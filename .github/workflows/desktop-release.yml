@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Skip onnxruntime-node's optional GPU (CUDA) download; it 404s and fails the install.
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 jobs:
   build:
     strategy:

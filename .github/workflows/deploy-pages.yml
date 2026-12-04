@@ -10,6 +10,12 @@ permissions:
   pages: write
   id-token: write
 
+env:
+  # onnxruntime-node (via @huggingface/transformers) downloads optional GPU (CUDA) binaries on
+  # Linux during install; that download 404s since Nov 2026 and failed every install. The app
+  # never uses the GPU build.
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 concurrency:
   group: pages
   cancel-in-progress: true

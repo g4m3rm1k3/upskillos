@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Skip onnxruntime-node's optional GPU (CUDA) download; it 404s and fails the install.
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 concurrency:
   group: pr-checks-${{ github.event.pull_request.number }}
   cancel-in-progress: true
