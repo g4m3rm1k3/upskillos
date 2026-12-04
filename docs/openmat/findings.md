@@ -50,7 +50,12 @@ The engine now behaves like MATLAB, which exposed lesson code that never ran in 
 - Handle classes keep value semantics (a method must return the changed object).
 - `yyaxis` draws both sides on one axis.
 
-## Next
+## Next: the studio rebuild
 
-1. Studio: open a folder of `.m` files (the engine already takes `files`), show printed output even when a run fails (`error.output`), and the beginner/expert rebuild of `src/labs/openmat/OpenMatStudio.jsx` (9.8k lines; examples already moved to `data/examples.js`).
-2. Python side-by-side for each script.
+`src/labs/openmat/OpenMatStudio.jsx` is 9.8k lines: 2.5k lines of helpers and data, then one 5.4k-line component, no tests. Examples already moved to `data/examples.js`. Plan, in order, each step tested and pushed before the next:
+
+1. **Pin what exists.** A test that renders the studio, runs the default script, and checks console, workspace and figure. Without it a split cannot be proven safe.
+2. **New studio beside the old one** in `src/labs/openmat/studio/` (TypeScript, small files): project files panel (several `.m` files, import a folder from disk, CSV/.mat data), editor with error-line markers and `%%` section run (Ctrl+Enter) and F5 run, command window that keeps the workspace, MATLAB-style workspace table (name, size, class, value), figures, files the script wrote (download). Runs `executeScript(main, { files, fileName })` and shows `error.output` above the error.
+3. **Teach as you use (beginner mode):** hover a function for its one-line help and an example; "explain this line" from the parse tree (`x = 3` stores 3 in x; `A\b` solves A·x = b); the friendly error messages the engine already writes, with a jump to the line. **Expert mode:** compact layout, no explanations, MATLAB keys.
+4. Switch the route to the new studio when it does everything the old one does (examples, simulations, tours, 3-D plots), then delete the old file.
+5. Python side-by-side for each script.
