@@ -177,8 +177,8 @@ fprintf('\\nAt (2,2)=1.5: det = %g  (singular!)\\n', det(A_sing))`,
               code: `A = [3 1; 2 4];
 b = [10; 8];
 
-% Correct approach: A \ b (backslash = solve)
-x_solve = A \ b;
+% Correct approach: A \\ b (backslash = solve)
+x_solve = A \\ b;
 fprintf('Solution via A\\b: x = [%.4f; %.4f]\\n', x_solve(1), x_solve(2))
 
 % Verify: A * x should equal b

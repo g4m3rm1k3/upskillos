@@ -133,6 +133,6 @@ export function Truss() {
     <div className="la-controls"><Slider label="Load P (kN)" tone="v" value={P} onChange={setP} min={0} max={20} step={1} /></div>
     <Readout>{meaning}</Readout>
     <Notes try="Drag joint C straight up and watch every force shrink. Then drag it towards B: which support takes more of the load?" truth="The two support pushes always add up to P, and the forces at each joint always cancel. The solve guarantees both." trap="A flat truss is not stronger. As C drops towards the ground, the sloping bars must squeeze very hard to hold the load up."
-      code={`L = ${L}; cx = ${fmt(apex[0])}; h = ${fmt(apex[1])}; P = ${fmt(P)};\nlac = sqrt(cx^2 + h^2); lbc = sqrt((cx - L)^2 + h^2);\nax = cx/lac; ay = h/lac; bx = (cx - L)/lbc; by = h/lbc;\nM = [1 ax 0 1 0 0; 0 ay 0 0 1 0; -1 0 bx 0 0 0; 0 0 by 0 0 1; 0 -ax -bx 0 0 0; 0 -ay -by 0 0 0];\nb = [0; 0; 0; 0; 0; P];\nforces = M \ b;\ndisp(forces)`} />
+      code={`L = ${L}; cx = ${fmt(apex[0])}; h = ${fmt(apex[1])}; P = ${fmt(P)};\nlac = sqrt(cx^2 + h^2); lbc = sqrt((cx - L)^2 + h^2);\nax = cx/lac; ay = h/lac; bx = (cx - L)/lbc; by = h/lbc;\nM = [1 ax 0 1 0 0; 0 ay 0 0 1 0; -1 0 bx 0 0 0; 0 0 by 0 0 1; 0 -ax -bx 0 0 0; 0 -ay -by 0 0 0];\nb = [0; 0; 0; 0; 0; P];\nforces = M \\ b;\ndisp(forces)`} />
   </>
 }

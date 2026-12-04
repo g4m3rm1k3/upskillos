@@ -25,7 +25,8 @@ const corners = (r, n) => [Array.from({ length: n }, () => r.int(-5, 5)), Array.
 // A camera at least 2 to the side of a target within 1 of the origin, so it never looks straight up or
 // down and cross(f, up) is never zero.
 const AWAY = [-6, -5, -4, -3, -2, 2, 3, 4, 5, 6]
-const cameraSetup = r => [`e = [${r.pick(AWAY)} ${r.int(-4, 4)} ${r.pick(AWAY)}];`, `g = [${r.int(-1, 1)} ${r.int(-1, 1)} ${r.int(-1, 1)}];`, 'up = [0 1 0];']
+// points and directions are columns, so C*(p - e) is a matrix times a column, as in MATLAB
+const cameraSetup = r => [`e = [${r.pick(AWAY)}; ${r.int(-4, 4)}; ${r.pick(AWAY)}];`, `g = [${r.int(-1, 1)}; ${r.int(-1, 1)}; ${r.int(-1, 1)}];`, 'up = [0; 1; 0];']
 const CAMERA = ['f = (g - e)/norm(g - e);', 'r = cross(f, up);', 'r = r/norm(r);', 'u = cross(r, f);', 'C = zeros(3,3);', 'C(1,:) = r;', 'C(2,:) = u;', 'C(3,:) = f;']
 
 export const graphicsPractice = {
@@ -213,7 +214,7 @@ export const graphicsPractice = {
       const ez = -r.int(6, 10)
       return {
         prompt: 'A camera at e looks at g, with world up direction up, and focal is the screen distance. Build C (rows r, u, f), store cam = C*(p - e), and the screen position sx, sy of the world point p.',
-        setup: lines(`e = [${r.int(-2, 2)} ${r.int(-2, 2)} ${ez}];`, 'g = [0 0 0];', 'up = [0 1 0];', `p = ${vec([r.int(-2, 2), r.int(-2, 2), r.int(-2, 2)])};`, `focal = ${r.int(1, 3)};`),
+        setup: lines(`e = [${r.int(-2, 2)}; ${r.int(-2, 2)}; ${ez}];`, 'g = [0; 0; 0];', 'up = [0; 1; 0];', `p = ${vec([r.int(-2, 2), r.int(-2, 2), r.int(-2, 2)])};`, `focal = ${r.int(1, 3)};`),
         solution: lines(...CAMERA, 'cam = C*(p - e);', 'sx = focal*cam(1)/cam(3);', 'sy = focal*cam(2)/cam(3);'),
         outputs: [['cam', 'Camera coordinates: right, up, ahead.'], ['sx', 'focal times right over ahead.'], ['sy', 'focal times up over ahead.']],
         hints: ['Build the camera as in the previous lesson.', 'cam = C*(p - e);', 'sx = focal*cam(1)/cam(3); sy = focal*cam(2)/cam(3);'],

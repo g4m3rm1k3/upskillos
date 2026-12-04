@@ -464,8 +464,7 @@ plot(t, a, 'g-', 'LineWidth', 2); hold on
 xline(t_apex, '--', 'Color', [1 0.6 0], 'LineWidth', 1.5)
 ylim([-15 5])
 text(t_apex + 0.05, -g + 0.8, 'a = -g always', 'Color', 'g')
-ylabel('a (m/s²)'); xlabel('t (s)')
-tight_layout`,
+ylabel('a (m/s²)'); xlabel('t (s)')`,
           prose: [
             `\`a = -g * ones(size(t))\` creates a vector of constant $-g$ values. \`ones(size(t))\` produces an array of 1s with the same dimensions as \`t\`. Multiplying by \`-g\` makes every element equal to $-9.8$. The a(t) plot is a flat horizontal line.`,
             `\`xline(t_apex, ...)\` draws a vertical dashed line at the apex time across all three subplots. In the y-plot this marks the vertex; in the v-plot it marks the zero crossing; in the a-plot it is unremarkable — emphasizing that the apex is not special for acceleration.`,

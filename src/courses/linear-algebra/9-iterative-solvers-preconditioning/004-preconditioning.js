@@ -193,7 +193,7 @@ kappa_A
 D = diag(diag(A))
 D_half = diag(sqrt(diag(A)))
 % Preconditioned system: D^{-1/2} A D^{-1/2}
-A_prec = D_half \ A / D_half
+A_prec = D_half \\ A / D_half
 kappa_prec = cond(A_prec)
 disp('Condition number after diagonal scaling:')
 kappa_prec
@@ -221,7 +221,7 @@ disp(['No preconditioner: iterations = ', num2str(iter_none)])
 
 % ILU(0) preconditioner
 [L, U] = ilu(sparse(A), struct('type','nofill'))
-M_apply = @(r) U \ (L \ r)   % apply preconditioner
+M_apply = @(r) U \\ (L \\ r)   % apply preconditioner
 
 % Preconditioned CG (use pcg with M1 and M2)
 [x_prec, flag2, relres2, iter_ilu] = pcg(A, b, 1e-10, 500, L, U)
@@ -229,7 +229,7 @@ disp(['ILU(0) preconditioner: iterations = ', num2str(iter_ilu)])
 
 disp('Condition numbers:')
 kappa_A = cond(full(A))
-[V,D] = eig(full(U\(L\A)))
+[V,D] = eig(full(U\\(L\\A)))
 eig_prec = sort(abs(diag(D)))
 kappa_prec = eig_prec(end)/eig_prec(1)
 [kappa_A, kappa_prec]

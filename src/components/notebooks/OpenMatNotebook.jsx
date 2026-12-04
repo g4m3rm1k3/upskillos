@@ -598,6 +598,14 @@ export default function OpenMatNotebook({ params }) {
     if (params?.initialCells) setCells(normalizeCells(params.initialCells));
   }, [params?.initialCells]);
 
+  // Cells share one workspace, like the sections of a MATLAB live script:
+  // a cell runs after the code cells above it (their output is not shown again).
+  const earlierCode = (list, id) => {
+    const at = list.findIndex(c => c.id === id);
+    return list.slice(0, Math.max(0, at)).filter(c => typeof c.code === "string" && c.code.trim() && c.type !== "markdown").map(c => c.code);
+  };
+  const errorText = (e) => (e?.output && e.output !== "No output." ? `${e.output}\n` : "") + `Error: ${e.message}`;
+
   const runCell = useCallback((id) => {
     setCells(prev => prev.map(c => c.id === id ? { ...c, status: "running", output: "", figureJson: null } : c));
     setExecuting(true);
@@ -608,11 +616,11 @@ export default function OpenMatNotebook({ params }) {
       execCount.current++;
       const count = execCount.current;
       try {
-        const result = runOpenMatScript(cell.code);
+        const result = runOpenMatScript(cell.code, { preludes: earlierCode(cells, id) });
         const output = result.logs.join("\n");
         setCells(prev => prev.map(c => c.id === id ? { ...c, status: "ok", output, figureJson: result.figureJson, execCount: count } : c));
       } catch (e) {
-        setCells(prev => prev.map(c => c.id === id ? { ...c, status: "error", output: `Error: ${e.message}`, figureJson: null, execCount: count } : c));
+        setCells(prev => prev.map(c => c.id === id ? { ...c, status: "error", output: errorText(e), figureJson: null, execCount: count } : c));
       }
       setExecuting(false);
     }, 20);
@@ -629,10 +637,10 @@ export default function OpenMatNotebook({ params }) {
         execCount.current++;
         const count = execCount.current;
         try {
-          const result = runOpenMatScript(cell.code);
+          const result = runOpenMatScript(cell.code, { preludes: earlierCode(cells, cell.id) });
           setCells(prev => prev.map(c => c.id === cell.id ? { ...c, status: "ok", output: result.logs.join("\n"), figureJson: result.figureJson, execCount: count } : c));
         } catch (e) {
-          setCells(prev => prev.map(c => c.id === cell.id ? { ...c, status: "error", output: `Error: ${e.message}`, figureJson: null, execCount: count } : c));
+          setCells(prev => prev.map(c => c.id === cell.id ? { ...c, status: "error", output: errorText(e), figureJson: null, execCount: count } : c));
         }
         runSeq(idx + 1);
       }, 20);

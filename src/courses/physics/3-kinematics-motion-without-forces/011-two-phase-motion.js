@@ -528,8 +528,7 @@ subplot(2,1,2)
 plot(t, v, 'r-', 'LineWidth', 2); hold on
 xline(t1_end, '--', 'Color', [1 0.6 0], 'LineWidth', 1.5)
 yline(0, 'k-', 'LineWidth', 0.8)
-xlabel('Time (s)'); ylabel('Velocity v (m/s)')
-tight_layout`,
+xlabel('Time (s)'); ylabel('Velocity v (m/s)')`,
           prose: [
             `MATLAB uses logical indexing: \`phase1 = t <= t1_end\` creates a logical array, and \`x(phase1)\` applies phase-1 SUVAT only to those indices. \`~phase1\` selects the complement. The local time variable \`tau2 = t - t1_end\` implements the clock reset.`,
             `The element-wise operators \`.*\` and \`.^\` are needed when multiplying or exponentiating arrays. Using \`*\` would attempt matrix multiplication, which fails for non-square arrays — a common MATLAB beginner error.`,

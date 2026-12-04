@@ -1,5 +1,15 @@
 // Grade computed workspace values, preserving shape and rejecting nonfinite answers.
-export function matchesNumeric(actual, expected, tolerance = 1e-6, kind) {
+// A vector may be written [a, b], [[a, b]] (one row) or [[a], [b]] (one column);
+// compare vectors by their values. Matrices keep their row structure.
+const asVector = (value) => {
+  if (!Array.isArray(value)) return value
+  if (value.length === 1 && Array.isArray(value[0])) return value[0]
+  if (value.length > 0 && value.every(row => Array.isArray(row) && row.length === 1)) return value.map(row => row[0])
+  return value
+}
+
+export function matchesNumeric(actualIn, expectedIn, tolerance = 1e-6, kind) {
+  const actual = asVector(actualIn), expected = asVector(expectedIn)
   if (Array.isArray(expected)) {
     return Array.isArray(actual) && actual.length === expected.length &&
       expected.every((value, i) => matchesNumeric(actual[i], value, tolerance, kind))

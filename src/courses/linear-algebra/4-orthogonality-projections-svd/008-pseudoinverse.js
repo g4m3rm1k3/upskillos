@@ -109,7 +109,7 @@ disp('Norms for various t (t=0 should be minimum):')
 
 % Verify x_min is in row space (perp to null space)
 disp('x_min perp to null space (should be ~0):')
-null_A'' * x_min
+null_A' * x_min
 `,
             },
           ],

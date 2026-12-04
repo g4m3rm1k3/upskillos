@@ -61,14 +61,14 @@ export default {
                 'The Spectral Theorem says $A = V\\Lambda V^\\top$ exactly: the eigenvectors of $A$ form an orthonormal basis of $\\mathbb{R}^n$ (hence $V^\\top V = I$), and $A$ acts by rotating to the eigenvector basis ($V^\\top$), scaling each coordinate by the corresponding eigenvalue ($\\Lambda$), then rotating back ($V$). `norm(V*D*V\' - A)` near $10^{-13}$ confirms this algebraically to machine precision — contrasting with general (non-symmetric) matrices, where `eig` may return complex eigenvectors that are NOT guaranteed orthogonal.',
               ],
               code: `A = [4 2 1; 2 3 1; 1 1 5];
-fprintf('Symmetry check: norm(A - A\\') = %g (should be 0)\\n', norm(A - A'))
+fprintf('Symmetry check: norm(A - A'') = %g (should be 0)\\n', norm(A - A'))
 
 [V, D] = eig(A);
 fprintf('Eigenvalues (all real for symmetric A):\\n')
 disp(diag(D)')
 
-fprintf('Eigenvectors orthonormal: norm(V\\' * V - I) = %g\\n', norm(V'*V - eye(3)))
-fprintf('Reconstruct: norm(V*D*V\\' - A) = %g\\n', norm(V*D*V' - A))`,
+fprintf('Eigenvectors orthonormal: norm(V'' * V - I) = %g\\n', norm(V'*V - eye(3)))
+fprintf('Reconstruct: norm(V*D*V'' - A) = %g\\n', norm(V*D*V' - A))`,
             },
             {
               id: 2,
@@ -125,7 +125,7 @@ end`,
 % MATLAB built-in Cholesky (returns upper triangular R s.t. A = R'*R)
 R = chol(A);
 fprintf('Cholesky factor R (upper triangular):\\n'); disp(R)
-fprintf('R\\' * R = A? norm diff = %g\\n', norm(R'*R - A))
+fprintf('R'' * R = A? norm diff = %g\\n', norm(R'*R - A))
 
 % Manual lower-triangular Cholesky
 L = zeros(2,2);
@@ -133,7 +133,7 @@ L(1,1) = sqrt(A(1,1));          % = sqrt(9) = 3
 L(2,1) = A(2,1) / L(1,1);      % = 3/3 = 1
 L(2,2) = sqrt(A(2,2) - L(2,1)^2);  % = sqrt(5-1) = 2
 fprintf('\\nManual L =\\n'); disp(L)
-fprintf('L * L\\' = A? norm diff = %g\\n', norm(L*L' - A))
+fprintf('L * L'' = A? norm diff = %g\\n', norm(L*L' - A))
 
 % Solve Ax = b using Cholesky: Ly = b, then L'x = y
 b = [12; 8];

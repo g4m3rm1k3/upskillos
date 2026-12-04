@@ -619,8 +619,8 @@ figure;
 subplot(1,2,1);
 plot(arm, omega, 'b-', 'LineWidth', 2);
 xlabel('Arm extension (0=in, 1=out)');
-ylabel('\omega (rad/s)');
-title('L = I\omega conserved: pull in \rightarrow spin faster');
+ylabel('\\omega (rad/s)');
+title('L = I\\omega conserved: pull in \\rightarrow spin faster');
 grid on;
 
 subplot(1,2,2);

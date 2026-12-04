@@ -99,7 +99,7 @@ export function Transform() {
     <div className="la-controls"><Slider label="Apply A repeatedly (Aᵏ·v)" tone="out" value={powers} onChange={setPowers} min={0} max={12} step={1} /></div>
     <Readout>{meaning}{powers > 0 ? ` After ${powers} steps, Aᵏ·v = ${vec(orbit.at(-1))}.` : ''}</Readout>
     <Notes try="Drag the red and green tips. The columns of A are where e₁ and e₂ land, and every grid square follows. Try Collapse, then Spiral with repeated application." truth="Grid lines stay straight, parallel and evenly spaced, and the origin stays put. The blue square's area is |det A|." trap="A·v is not entry-by-entry multiplication. It is v₁ times column 1 plus v₂ times column 2."
-      code={`A = [${A[0].map(fmt).join(' ')}; ${A[1].map(fmt).join(' ')}];\nv = [${v}];\ndisp(A*v)\ndisp(det(A))\ndisp(eig(A))`} />
+      code={`A = [${A[0].map(fmt).join(' ')}; ${A[1].map(fmt).join(' ')}];\nv = [${v.map(fmt).join('; ')}];   % a column, so A*v works\ndisp(A*v)\ndisp(det(A))\ndisp(eig(A))`} />
   </>
 }
 

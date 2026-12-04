@@ -223,7 +223,7 @@ disp('Is A symmetric?')
 norm(A - A', 'fro') < 1e-10
 
 % Solve with direct method
-x_exact = A \ b
+x_exact = A \\ b
 
 % GMRES (tolerance 1e-8, max 100 iters, restart 20)
 x_gmres = gmres(A, b, 20, 1e-8, 100)

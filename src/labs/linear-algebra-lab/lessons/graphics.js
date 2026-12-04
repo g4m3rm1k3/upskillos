@@ -172,22 +172,22 @@ C(2,:) = u;
 C(3,:) = f;
 check = C*transpose(C)   % the identity: perpendicular unit rows
 p = [1 1 1];
-view = C*(p - e)         % right, up, ahead`,
+view = C*(p - e)'        % right, up, ahead (' makes the row p - e a column)`,
       draw: t`${CUBE}
 seen = C*cube;
-w = C*e;
+w = C*e';
 for i = 1:3
   seen(i,:) = seen(i,:) - w(i);   % C*(corner - e) = C*corner - C*e
 end
 plot(seen(1,:), seen(2,:))
 title('The cube as seen from (4, 3, 5): right and up coordinates')
 xlabel('Right'); ylabel('Up'); axis equal; grid on`,
-      explain: [{ code: 'f = (g - e)/norm(g - e);', meaning: 'The unit arrow from the camera to the target.' }, { code: 'r = cross(f, up);', meaning: 'Perpendicular to both forward and the world\'s up, so it is level: the camera\'s right.' }, { code: 'check = C*transpose(C)', meaning: 'All the dot products of the rows: 1 on the diagonal, 0 elsewhere.' }, { code: 'view = C*(p - e)', meaning: 'The corner (1, 1, 1) is about 5.4 ahead of the camera, a little right of and above the centre of view.' }],
+      explain: [{ code: 'f = (g - e)/norm(g - e);', meaning: 'The unit arrow from the camera to the target.' }, { code: 'r = cross(f, up);', meaning: 'Perpendicular to both forward and the world\'s up, so it is level: the camera\'s right.' }, { code: 'check = C*transpose(C)', meaning: 'All the dot products of the rows: 1 on the diagonal, 0 elsewhere.' }, { code: 'view = C*(p - e)\'', meaning: 'The corner (1, 1, 1) is about 5.4 ahead of the camera, a little right of and above the centre of view.' }],
     },
     challenge: {
-      prompt: 'A camera at e looks at g, with world up direction up. Store the unit vectors f, r and u, the matrix C with rows r, u and f, and view = C*(p - e), the point p in camera coordinates (right, up, ahead).',
+      prompt: 'A camera at e looks at g, with world up direction up. Store the unit vectors f, r and u, the matrix C with rows r, u and f, and view = C*(p - e)\', the point p in camera coordinates (right, up, ahead).',
       setup: 'e = [0 0 -5];\ng = [0 0 0];\nup = [0 1 0];\np = [1 2 3];',
-      starter: 'f = g - e;   % not yet of length 1\nr = cross(f, up);\nu = cross(r, f);\nC = zeros(3,3);\nC(1,:) = r;\nC(2,:) = u;\nC(3,:) = f;\nview = C*(p - e);',
+      starter: 'f = g - e;   % not yet of length 1\nr = cross(f, up);\nu = cross(r, f);\nC = zeros(3,3);\nC(1,:) = r;\nC(2,:) = u;\nC(3,:) = f;\nview = C*(p - e)\';',
       solution: t`f = (g - e)/norm(g - e);
 r = cross(f, up);
 r = r/norm(r);
@@ -196,10 +196,10 @@ C = zeros(3,3);
 C(1,:) = r;
 C(2,:) = u;
 C(3,:) = f;
-view = C*(p - e);`,
+view = C*(p - e)';`,
       checks: [{ name: 'f', expected: [0, 0, 1], tolerance: 1e-9, message: 'Divide g − e by its length.' }, { name: 'r', expected: [-1, 0, 0], tolerance: 1e-9, message: 'cross(f, up), then divide by its length.' }, { name: 'u', expected: [0, 1, 0], tolerance: 1e-9, message: 'cross(r, f).' }, { name: 'C', expected: [[-1, 0, 0], [0, 1, 0], [0, 0, 1]], tolerance: 1e-9, message: 'Rows r, u and f, in that order.' }, { name: 'view', expected: [-1, 2, 8], tolerance: 1e-9, message: 'Measure p − e along each row.' }],
       cases: [{ setup: 'e = [3 0 0];\ng = [0 0 0];\nup = [0 1 0];\np = [0 0 1];', checks: [{ name: 'f', expected: [-1, 0, 0], tolerance: 1e-9, message: 'This camera looks along −x.' }, { name: 'view', expected: [-1, 0, 3], tolerance: 1e-9, message: 'The point is 3 ahead and 1 to the left.' }] }],
-      hints: ['f must have length 1: divide by norm(g - e).', 'Normalise r too; u = cross(r, f) then has length 1 already.', 'Fill C row by row, then view = C*(p - e);'],
+      hints: ['f must have length 1: divide by norm(g - e).', 'Normalise r too; u = cross(r, f) then has length 1 already.', 'Fill C row by row, then view = C*(p - e)\';'],
       transfer: 'Move the camera straight above the target, so g − e points along up. What goes wrong with cross(f, up), and how could a camera system avoid it?',
     },
     notation: [
@@ -278,13 +278,13 @@ C(3,:) = fwd;
 n = size(P, 2);
 cam = zeros(3, n);
 for k = 1:n
-  cam(:,k) = C*(P(:,k) - e);
+  cam(:,k) = C*(P(:,k) - e');
 end
 sx = focal*cam(1,:)./cam(3,:);
 sy = focal*cam(2,:)./cam(3,:);`,
       checks: [{ name: 'cam', expected: [[-1, 1, 0], [1, 1, -2], [5, 8, 4]], tolerance: 1e-9, message: 'Each column is C*(point − e).' }, { name: 'sx', expected: [-0.4, 0.25, 0], tolerance: 1e-9, message: 'focal times right, divided by depth.' }, { name: 'sy', expected: [0.4, 0.25, -1], tolerance: 1e-9, message: 'focal times up, divided by depth.' }],
       cases: [{ setup: 'e = [0 0 -10];\ng = [0 0 0];\nup = [0 1 0];\nP = [1 -1 0; 1 1 -2; 0 3 -1];\nfocal = 1;', checks: [{ name: 'cam', expected: [[-1, 1, 0], [1, 1, -2], [10, 13, 9]], tolerance: 1e-9, message: 'The camera stands further back.' }, { name: 'sx', expected: [-0.1, 1 / 13, 0], tolerance: 1e-9, message: 'Further away and a shorter screen distance: smaller.' }] }],
-      hints: ['Build fwd, r, u and C exactly as in the camera lesson. (f is not used here, so it cannot clash with focal.)', 'Loop over the columns: cam(:,k) = C*(P(:,k) - e);', 'sx = focal*cam(1,:)./cam(3,:); and the same for sy with row 2.'],
+      hints: ['Build fwd, r, u and C exactly as in the camera lesson. (f is not used here, so it cannot clash with focal.)', 'Loop over the columns: cam(:,k) = C*(P(:,k) - e\');', 'sx = focal*cam(1,:)./cam(3,:); and the same for sy with row 2.'],
       transfer: 'Move the camera to e = [0 0 0.5], so one point is behind it. What happens to that point\'s screen position if you divide anyway, and what should a renderer do instead?',
     },
     notation: [

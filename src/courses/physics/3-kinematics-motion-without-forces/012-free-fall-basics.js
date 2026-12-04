@@ -463,8 +463,7 @@ plot(t, v, 'r-', 'LineWidth', 2)
 yline(0, 'k-', 'LineWidth', 0.8)
 area(t, v, 'FaceAlpha', 0.15, 'FaceColor', 'r')
 xlabel('Time (s)'); ylabel('Velocity v (m/s)')
-legend(sprintf('area = Δy = %.1f m', -y0), 'Location', 'southwest')
-tight_layout`,
+legend(sprintf('area = Δy = %.1f m', -y0), 'Location', 'southwest')`,
           prose: [
             `\`t.^2\` uses the element-wise exponentiation operator. Without the dot, \`t^2\` would attempt matrix squaring (outer product), which fails for a row vector — a common MATLAB error.`,
             `\`yline(0, 'k--', 'ground')\` draws a horizontal reference line at $y = 0$ (the ground) with a label. This is MATLAB's equivalent of \`plt.axhline\`.`,
@@ -507,8 +506,7 @@ subplot(1,2,2)
 plot(t, v, 'r-', 'LineWidth', 2); hold on
 scatter(t_peak, 0, 80, 'orange', 'filled')
 yline(0,'k--','v=0 at peak'); ylabel('v (m/s)'); xlabel('t (s)')
-title('v(t) — upward throw'); grid on
-tight_layout`,
+title('v(t) — upward throw'); grid on`,
           prose: [
             `\`t_peak = v0/g\` comes from setting $v_f = 0$ in $v_f = v_0 - gt$. MATLAB scalar operations work identically to Python — no dots needed for scalar division.`,
             `\`t_total = 2*t_peak\` encodes the symmetry of free fall. The descent from the peak back to the launch height takes exactly as long as the ascent. This is only true when landing at the same height as the launch point.`,

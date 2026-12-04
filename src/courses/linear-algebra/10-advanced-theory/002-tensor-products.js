@@ -199,7 +199,7 @@ M
 
 % Solve via vec
 rhs = reshape(C, [], 1)  % = vec(C)
-x_vec = M \ rhs
+x_vec = M \\ rhs
 X = reshape(x_vec, n, n)
 disp('Solution X:')
 X

@@ -505,8 +505,7 @@ legend('Location', 'northeast'); grid on
 
 subplot(1,2,2)
 xlabel('t (s)'); ylabel('Speed (m/s, down+)'); title('Speed vs time')
-legend('Location', 'northwest'); grid on
-tight_layout`,
+legend('Location', 'northwest'); grid on`,
           prose: [
             `\`[colors{k} '-']\` concatenates the color character (e.g., \`'b'\`) with \`'-'\` to form a line-style string like \`'b-'\`. This is MATLAB's shorthand for blue solid line.`,
             `Left plot: height decreases from $h$ to 0. All three curves are downward-opening parabolas (in height-vs-time) — the thrown objects hit the ground sooner. Right plot: speed increases linearly from $v_0$. The three lines are parallel (same slope $g$) but offset vertically by their initial speeds.`,

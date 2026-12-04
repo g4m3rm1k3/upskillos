@@ -169,7 +169,7 @@ b1 = [4; 10; 20];
 b2 = [1; 0; 3];
 
 % For each b: forward substitution (Ly = Pb), then back (Ux = y)
-solve_LU = @(b) U \ (L \ (P * b));  % = A \ b
+solve_LU = @(b) U \\ (L \\ (P * b));  % = A \\ b
 
 x1 = solve_LU(b1);
 x2 = solve_LU(b2);

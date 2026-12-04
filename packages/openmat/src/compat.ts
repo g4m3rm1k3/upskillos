@@ -1,16 +1,14 @@
 // ── MATLAB compatibility warnings ─────────────────────────────────────────────
 
 const COMPAT_CHECKS: Array<{ pattern: RegExp; message: string }> = [
-  { pattern: /\b(syms?|vpa|dsolve|simplify|factor|expand|collect|subs)\b/i,
-    message: "This script looks symbolic. OpenMAT is numeric-first, so Symbolic Math Toolbox style commands may need CAS mode or a rewrite." },
-  { pattern: /\b(classdef|properties|methods|events)\b/i,
-    message: "MATLAB class-based code is not supported yet in OpenMAT. Flatten the lesson code into plain scripts and functions first." },
-  { pattern: /\b(readtable|writetable|table|timetable|readmatrix|writematrix|xlsread|xlswrite)\b/i,
-    message: "This script uses MATLAB table/file I/O helpers. OpenMAT currently works best with imported CSV data and plain matrices." },
-  { pattern: /\b(ode45|ode23|pdepe|fmincon|lsqnonlin|tf|ss|bode|lsim|fft2|imread|imshow)\b/i,
-    message: "This script calls a MATLAB toolbox/helper that OpenMAT does not fully match yet. Keep the numeric core and replace toolbox-specific calls." },
-  { pattern: /\bspdiags|sparse|symamd|cholinc\b/i,
-    message: "Sparse and advanced matrix-structure helpers are only partially supported right now." },
+  { pattern: /\b(dsolve|int|solve|vpasolve|fourier|laplace|ztrans|taylor)\s*\(/i,
+    message: "This script uses Symbolic Math Toolbox solvers. OpenMAT does syms, diff, simplify, expand, subs, limit and sym2poly; integration and solving are numeric only (integral, fzero, ode45)." },
+  { pattern: /\b(readtable|writetable|table|timetable|xlsread|xlswrite|readcell)\b/i,
+    message: "This script uses MATLAB tables. OpenMAT reads and writes numeric CSV files (readmatrix, writematrix, csvread) and .mat files (load, save); tables are not supported yet." },
+  { pattern: /\b(pdepe|fmincon|lsqnonlin|tf|ss|bode|lsim|step|fft2|imread|imshow|simulink)\s*\(/i,
+    message: "This script calls a MATLAB toolbox function that OpenMAT does not have yet. Keep the numeric core and replace the toolbox call." },
+  { pattern: /\bclassdef\b[^\n]*<\s*handle\b/i,
+    message: "Handle classes (classdef ... < handle) run with value semantics in OpenMAT: a method must return the changed object, like obj = obj.update()." },
 ]
 
 // Blank out string literals and % comments, so words inside disp('…') or a note never trigger a warning.

@@ -132,8 +132,13 @@ export {
   registerElementwiseUnary,
   HELP_TEXT,
 
-  // Primary API
+  // The older line-based engine: kept as the library behind the new interpreter
   createExecutionEngine,
-  executeScript,
-  runOpenMatScript,
+  executeScript as legacyExecuteScript,
 } from './openmatEngine.js'
+
+// Primary API: the MATLAB interpreter in ./m
+export { executeScript, OpenMatError } from './m/run.js'
+export type { RunOptions, RunResult } from './m/run.js'
+export { parse as parseMatlab } from './m/parser.js'
+export { runOpenMatScript } from './m/notebook.js'

@@ -110,7 +110,7 @@ export const foundationsPractice = {
       hints: ['Square brackets construct data; parentheses select from it.', 'Keep row first and column second.', 'Use the supplied observation and feature variables as indices.'],
     })),
     problem('extract-feature', 'Extract a whole feature column', 'Warm-up', r => ({
-      prompt: 'Store values as every row of the selected feature column. Also store observations and features, the two dimensions of the genuine rectangular data matrix. OpenMAT stores the extracted single column flat.',
+      prompt: 'Store values as every row of the selected feature column. Also store observations and features, the two dimensions of the genuine rectangular data matrix.',
       setup: lines(`data = ${mat(matrix(r, r.int(3, 5), 3))};`, `feature = ${r.int(1, 3)};`), solution: lines('values = data(:, feature);', 'observations = size(data, 1);', 'features = size(data, 2);'), outputs: [['values', 'A colon in the first index selects every observation.'], ['observations', 'Count the rows of the original matrix.'], ['features', 'Count the columns of the original matrix.']],
       hints: ['The feature stays fixed while the row index varies.', 'A colon means every position along an axis.', 'Select data(:, feature), and use size(data,1) and size(data,2) for the counts.'],
     })),
@@ -314,8 +314,8 @@ export const foundationsPractice = {
       hints: ['Columns show where the two basic directions land.', 'A colon in the row position keeps each column intact.', 'Weight column 1 by x(1) and column 2 by x(2), then add them.'],
     })),
     problem('row-data-coordinate-map', 'Apply a coordinate map to row-stored data', 'Apply', r => ({
-      prompt: 'Each row of records is a two-coordinate point. A acts on individual column vectors as A*x. Store transformed = records*transpose(A), and selected = A*records(selected_row,:). OpenMAT stores an extracted single vector flat.',
-      setup: lines(`A = ${mat(triangular(r))};`, `records = ${mat(matrix(r, 4, 2))};`, `selected_row = ${r.int(1, 4)};`), solution: lines('transformed = records*transpose(A);', 'selected = A*records(selected_row,:);'), outputs: [['transformed', 'Row-stored observations use the transpose of the column-vector map.'], ['selected', 'Apply A directly to the selected individual vector.']],
+      prompt: 'Each row of records is a two-coordinate point. A acts on individual column vectors as A*x. Store transformed = records*transpose(A), and selected = A*transpose(records(selected_row,:)): a row of records is a row vector, so turn it into a column before A acts on it.',
+      setup: lines(`A = ${mat(triangular(r))};`, `records = ${mat(matrix(r, 4, 2))};`, `selected_row = ${r.int(1, 4)};`), solution: lines('transformed = records*transpose(A);', 'selected = A*transpose(records(selected_row,:));'), outputs: [['transformed', 'Row-stored observations use the transpose of the column-vector map.'], ['selected', 'Apply A directly to the selected individual vector.']],
       hints: ['A row-data batch and an individual column-vector formula use different storage conventions.', 'Transpose the genuine two-by-two matrix for the row-data product.', 'Use records*transpose(A) for the batch, and A times the selected vector for the individual output.'],
     })),
     problem('construct-from-direction-images', 'Build a map from its direction images', 'Apply', r => ({

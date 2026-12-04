@@ -221,9 +221,9 @@ X = zeros(n, n_rhs)
 for j = 1:n_rhs
     b_reord = B(p, j)
     % Forward solve
-    y = L \ b_reord
+    y = L \\ b_reord
     % Back solve
-    z = L' \ y
+    z = L' \\ y
     % Undo permutation
     X(p, j) = z
 end

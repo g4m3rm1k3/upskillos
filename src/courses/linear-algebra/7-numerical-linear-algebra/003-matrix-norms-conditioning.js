@@ -174,7 +174,7 @@ kappa_bad
 A = [1 1; 1 1.0001]
 b = [2; 2.0001]
 
-x_exact = A \ b
+x_exact = A \\ b
 disp('Exact solution:')
 x_exact
 
@@ -182,7 +182,7 @@ x_exact
 delta_b = [0.0001; 0]  % tiny perturbation
 b_perturbed = b + delta_b
 
-x_perturbed = A \ b_perturbed
+x_perturbed = A \\ b_perturbed
 disp('Perturbed solution:')
 x_perturbed
 

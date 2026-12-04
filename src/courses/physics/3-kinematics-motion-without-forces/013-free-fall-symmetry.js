@@ -442,8 +442,7 @@ fill([t_dsc fliplr(t_dsc)], [v_dsc zeros(size(v_dsc))], 'r', 'FaceAlpha', 0.2)
 plot(t, v, 'r-', 'LineWidth', 2)
 xline(t_apex, '--', 'Color', [1 0.6 0], 'LineWidth', 1.5)
 yline(0, 'k-', 'LineWidth', 0.8)
-xlabel('Time (s)'); ylabel('v (m/s)'); title('v(t): linear (symmetric about apex)')
-tight_layout`,
+xlabel('Time (s)'); ylabel('v (m/s)'); title('v(t): linear (symmetric about apex)')`,
           prose: [
             `\`y = v0*t - 0.5*g*t.^2\` uses the element-wise \`.^\` operator. The result is a vector of y-values, one per time point. Similarly \`v = v0 - g*t\` produces the velocity vector.`,
             `The \`fill\` command shades regions under the v–t curve: green for the ascent (positive velocity) and red for the descent (negative velocity). \`fliplr(t_asc)\` reverses the time array so the fill polygon closes correctly.`,

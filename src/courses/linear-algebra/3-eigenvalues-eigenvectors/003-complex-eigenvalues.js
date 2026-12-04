@@ -178,7 +178,11 @@ for k = 1:length(lambda)
 end
 
 stable = all(abs(lambda) < 1);
-fprintf('\\nController is %s\\n', ternary(stable, 'STABLE', 'UNSTABLE'))`,
+fprintf('\\nController is %s\\n', ternary(stable, 'STABLE', 'UNSTABLE'))
+
+function s = ternary(cond, a, b)
+  if cond, s = a; else, s = b; end
+end`,
             },
           ]
         }

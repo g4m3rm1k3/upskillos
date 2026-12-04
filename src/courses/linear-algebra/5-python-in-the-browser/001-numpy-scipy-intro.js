@@ -156,7 +156,7 @@ print("\nLeast squares coeffs:", coeffs)`,
               prose: ['Backslash operator A\\b is the OpenMAT/MATLAB idiom for solving linear systems.'],
               code: `A = [4 -1 0; -1 4 -1; 0 -1 3];
 b = [15; 10; 10];
-x = A \ b
+x = A \\ b
 residual = A*x - b`,
             },
             {

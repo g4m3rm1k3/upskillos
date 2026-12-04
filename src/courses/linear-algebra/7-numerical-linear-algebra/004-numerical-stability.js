@@ -174,7 +174,7 @@ b = [1 + eps_val; 2]
 x_true = [1; 1]  % exact solution
 
 % MATLAB's backslash uses partial pivoting automatically
-x_computed = A \ b
+x_computed = A \\ b
 disp('Computed solution (with pivoting via backslash):')
 x_computed
 disp('True solution:')

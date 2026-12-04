@@ -529,7 +529,6 @@ ylabel('y (m, down = positive)')
 xlabel('t (s)'); title('WRONG: down+ but a = -g (mixed!)')
 grid on
 
-tight_layout
 disp('Moral: declare convention first; apply it to a before anything else.')`,
           prose: [
             `\`set(gca, 'YDir', 'reverse')\` flips the y-axis so that increasing $y$ (positive = downward) appears going downward on screen. This makes the correct plot look physically natural: the ball falls down toward the ground line.`,

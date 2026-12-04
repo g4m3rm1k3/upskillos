@@ -890,7 +890,7 @@ f_A = mu_k * N_A;
 A_mat = [m_A, -1; m_B, 1];   % coefficient matrix
 b_vec = [f_A; m_B*g];         % right-hand side
 
-x = A_mat \ b_vec;             % solve: x = [a; T]
+x = A_mat \\ b_vec;             % solve: x = [a; T]
 a = x(1); T = x(2);
 
 fprintf('Block A (%.1f kg) on table (mu=%.1f), Block B (%.1f kg) hanging\\n', m_A, mu_k, m_B);
@@ -923,7 +923,7 @@ theta2 = deg2rad(45);  % cable 2 from horizontal
 % TODO:
 % 1. Build 2x2 matrix A = [-cos(t1), cos(t2); sin(t1), sin(t2)]
 % 2. b = [0; W]
-% 3. Solve: tensions = A \ b
+% 3. Solve: tensions = A \\ b
 % 4. Print T1 and T2
 % 5. Verify ΣFy = T1*sin(t1) + T2*sin(t2) ≈ W
 `,

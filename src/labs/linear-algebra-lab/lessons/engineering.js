@@ -101,7 +101,7 @@ f = [10; 20];
 uf = Kf\f`,
       draw: t`x0 = [0 1 2 3];
 x = x0;
-x(free) = x0(free) + 2*uf;    % movements drawn twice as large
+x(free) = x0(free) + 2*uf';   % uf is a column; ' lines it up with the row x0. Drawn twice as large
 plot(x0, [0 0 0 0], 'o-')
 hold on
 plot(x, [-0.5 -0.5 -0.5 -0.5], 'o-')

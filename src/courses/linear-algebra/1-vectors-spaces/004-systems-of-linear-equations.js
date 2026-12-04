@@ -150,11 +150,11 @@ b = [8; 9];
 
 % Solve with backslash — the standard MATLAB approach
 x = A \\ b;
-fprintf('Solution: x = %.4f,  y = %.4f\n', x(1), x(2))
+fprintf('Solution: x = %.4f,  y = %.4f\\n', x(1), x(2))
 
 % Verify: A*x should equal b
 check = A * x;
-fprintf('Verify A*x = [%.2f; %.2f]  (should equal b = [8; 9])\n', check(1), check(2))
+fprintf('Verify A*x = [%.2f; %.2f]  (should equal b = [8; 9])\\n', check(1), check(2))
 
 % Avoid inv(A)*b — same answer, less stable
 x2 = inv(A) * b;

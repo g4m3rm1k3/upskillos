@@ -1,5 +1,4 @@
-// OpenMat exercises use explicit column means and factor products so the same
-// mathematics works with OpenMat's flat vector representation.
+// Exercises use explicit column means and factor products so each step is visible.
 const t = String.raw
 
 export const core = [
@@ -212,7 +211,7 @@ predictions=X*beta;`,
       'Centering subtracts each feature’s mean from that feature. The centered matrix C has one row per observation and zero mean in every column. Sample covariance is C\' *C divided by n-1, where n is the number of observations. Diagonal entries measure individual feature variance; off-diagonal entries measure joint variation.',
       'Principal component analysis, or PCA, chooses perpendicular directions with the greatest variance. For a real covariance matrix, its eigenvectors are those directions and eigenvalues are their variances. The largest eigenvalue belongs to the first principal component. The explained-variance ratio divides a selected eigenvalue by the sum of all eigenvalues.',
       'Projecting centered rows onto a unit component gives scores, one coordinate per observation. The projector onto the component line is unchanged if the component reverses sign. Reconstruct in centered coordinates, then add the feature means back. PCA maximizes variance retained by a linear projection; it does not use class labels or guarantee predictive value.',
-      'Use [mean(X(:,1)) mean(X(:,2))] to compute feature means explicitly: OpenMat’s mean(X) averages the whole array. repmat(mu,n,1) repeats a mean row n times. The demo draws the centered data and a diagonal reference direction; the printed covariance and variance ratio quantify what the eye sees.',
+      'Use [mean(X(:,1)) mean(X(:,2))] to compute the feature means one column at a time; mean(X) gives the same row of column means in one call. repmat(mu,n,1) repeats a mean row n times. The demo draws the centered data and a diagonal reference direction; the printed covariance and variance ratio quantify what the eye sees.',
     ],
     procedure: ['Compute feature means from training rows and subtract them column by column.', 'Form covariance C\' *C/(n-1) with at least two observations.', 'Select the eigenvector with the largest eigenvalue and compute its explained-variance ratio.', 'Project, reconstruct, add means back, and measure the information lost.'],
     prediction: { question: 'If a PCA implementation returns the opposite sign for the leading eigenvector, does the reconstructed data change?', answer: 'No. Scores reverse sign too, leaving their product unchanged. The component line and its projection matrix are identical.' },

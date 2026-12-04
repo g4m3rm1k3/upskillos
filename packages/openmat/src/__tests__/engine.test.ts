@@ -29,7 +29,7 @@ describe('executeScript — arithmetic', () => {
 
   it('fprintf supports MATLAB numeric formats, widths and literal percent signs', () => {
     const r = executeScript("fprintf('%08.2f %X %.2e %%', 3.5, 255, 1200)")
-    expect(r.output).toContain('00003.50 FF 1.20e+3 %')
+    expect(r.output).toContain('00003.50 FF 1.20e+03 %')
   })
 
   it('concatenates MATLAB character vectors without numeric coercion', () => {
@@ -38,8 +38,10 @@ describe('executeScript — arithmetic', () => {
       className: 'char',
       value: 'OpenMAT',
     })
+    // two texts of equal length stacked with ';' make a 2x4 char matrix, as in MATLAB
     expect(r.workspace.find((entry: any) => entry.name === 'rows')).toMatchObject({
-      className: 'string array',
+      className: 'char',
+      size: [2, 4],
       value: ['Open', 'Calc'],
     })
     expect(r.workspace.find((entry: any) => entry.name === 'message')?.value).toBe('OpenMAT works')
@@ -325,9 +327,9 @@ describe('executeScript — linear algebra', () => {
 })
 
 describe('executeScript — compatibility warnings', () => {
-  it('warns about symbolic commands', () => {
-    const r = executeScript('syms x; y = x^2;')
-    expect(r.compatibilityWarnings.length).toBeGreaterThan(0)
+  it('runs basic symbolic commands without a warning, and warns about symbolic solvers it does not have', () => {
+    expect(executeScript('syms x; y = x^2;').compatibilityWarnings).toEqual([])
+    expect(detectMatlabCompatibilityWarnings('syms x; s = int(x^2, x);').length).toBe(1)
   })
   it('ignores words inside strings and comments, but not transposes next to them', () => {
     expect(executeScript("disp('Rank of the weather table:')\nx = 1; % a table of values").compatibilityWarnings).toEqual([])
@@ -384,11 +386,12 @@ describe('polyfit / polyval', () => {
 
 describe('sum, prod and mean along a dimension', () => {
   const ws = (r: any, name: string) => r.workspace.find((w: any) => w.name === name)?.value
-  it('dim 2 gives one result per row, dim 1 one per column, and no dim keeps the single total', () => {
+  it('dim 2 gives one result per row, dim 1 one per column, and no dim sums down the columns', () => {
     const r = executeScript('C = [1 2 2; 1 4 8; 1 6 4; 1 8 6];\nrows = sum(C, 2);\ncols = sum(C, 1);\nall = sum(C);\nm = mean(C, 1);\np = prod([1 2; 3 4], 2);')
     expect(ws(r, 'rows')).toEqual([5, 13, 11, 15])
     expect(ws(r, 'cols')).toEqual([4, 20, 20])
-    expect(ws(r, 'all')).toBe(44)
+    // MATLAB: sum of a matrix with no dimension sums each column
+    expect(ws(r, 'all')).toEqual([4, 20, 20])
     expect(ws(r, 'm')).toEqual([1, 5, 5])
     expect(ws(r, 'p')).toEqual([2, 12])
   })
@@ -397,8 +400,9 @@ describe('sum, prod and mean along a dimension', () => {
     expect(ws(r, 'a')).toEqual(ws(r, 'b'))
     expect(ws(r, 'b')).toEqual([5, 13, 11, 15])
   })
-  it('rejects a dimension other than 1 or 2 with a clear message', () => {
-    expect(() => executeScript('s = sum([1 2; 3 4], 3)')).toThrow(/dimension must be 1 \(down columns\) or 2 \(across rows\)/)
+  it('sums along a third dimension like MATLAB (a 2-D array is unchanged) and rejects a non-whole dimension', () => {
+    expect(executeScript('s = sum([1 2; 3 4], 3);').workspace.find((w: any) => w.name === 's')?.value).toEqual([[1, 2], [3, 4]])
+    expect(() => executeScript('s = sum([1 2; 3 4], 1.5)')).toThrow(/dimension must be 1 \(down columns\) or 2 \(across rows\)/)
   })
 })
 
@@ -419,7 +423,7 @@ describe('executeScript — A(:) and ans', () => {
   it('A(:) = v sets every element, in column order, keeping the shape', () => {
     expect(value('A = [1 2; 3 4]; A(:) = 0;', 'A')).toEqual([[0, 0], [0, 0]])
     expect(value('A = [1 2; 3 4]; A(:) = [9 8 7 6];', 'A')).toEqual([[9, 7], [8, 6]])
-    expect(() => executeScript('A = [1 2; 3 4]; A(:) = [1 2];')).toThrow(/needs v to have 4 elements/)
+    expect(() => executeScript('A = [1 2; 3 4]; A(:) = [1 2];')).toThrow(/Cannot assign 2 values to 4 positions/)
   })
 
   it('ans holds the value of the last expression and appears in the workspace', () => {
@@ -542,7 +546,7 @@ describe('MATLAB behaviour fixed in the Linear Algebra Lab Phase 7 session', () 
     expect(value(r, 'R')).toEqual([[1, 3, 5], [2, 4, 6]])
     expect(value(r, 'B')).toEqual([[1, 5], [4, 3], [2, 6]])
     expect(value(r, 'c')).toEqual([1, 4, 2, 5, 3, 6])
-    expect(value(r, 'row')).toEqual([[1, 2, 3]])
+    expect(value(r, 'row')).toEqual([1, 2, 3])
     expect(() => executeScript('B = reshape([1 2 3], 2, 2);')).toThrow(/reshape needs 3 elements/)
   })
   it('indexes inside an index, a call or extra brackets, with end referring to the right variable', () => {
@@ -557,7 +561,7 @@ describe('MATLAB behaviour fixed in the Linear Algebra Lab Phase 7 session', () 
   })
   it('shows a bare variable under its own name and keeps statements on one line quiet', () => {
     const bare = executeScript('x = 5;\nx')
-    expect(bare.output).toBe('x =\n5')
+    expect(bare.output).toBe('x = 5')
     expect(bare.workspace.some((w: any) => w.name === 'ans')).toBe(false)
     const quiet = executeScript('i = 1; j = 3; k = 5;')
     expect(quiet.output).toBe('No output.')

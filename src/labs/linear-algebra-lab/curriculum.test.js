@@ -126,9 +126,9 @@ describe('gentle curve', () => {
 })
 
 describe('worker results', () => {
-  it('cannot send a workspace that holds a function unless it is made cloneable', () => {
+  it('sends a workspace that holds a function handle: the handle travels as its text', () => {
     const run = executeScript('f = @(x) x.^2;\ny = f(3);')
-    expect(() => structuredClone(run)).toThrow()
+    expect(structuredClone(run).workspace.find(entry => entry.name === 'f').value).toBe('@(x) x.^2')
     const safe = structuredClone(cloneable(run))
     expect(safe.workspace.find(entry => entry.name === 'y').value).toBe(9)
     expect(structuredClone(cloneable({ a: [Infinity, NaN, -0] })).a[0]).toBe(Infinity)
@@ -137,7 +137,9 @@ describe('worker results', () => {
 
 describe('numeric evidence', () => {
   it('rejects wrong shapes, missing values and nonfinite results', () => {
-    expect(matchesNumeric([1, 2], [[1], [2]])).toBe(false)
+    // a vector is compared by its values (its row/column shape is in the workspace size); matrices keep their shape
+    expect(matchesNumeric([1, 2], [[1], [2]])).toBe(true)
+    expect(matchesNumeric([[1, 2], [3, 4]], [1, 2, 3, 4])).toBe(false)
     expect(matchesNumeric(['1', 2], [1, 2])).toBe(false)
     expect(matchesNumeric(NaN, 0)).toBe(false)
     expect(matchesNumeric(Infinity, 0)).toBe(false)
