@@ -21,6 +21,7 @@ import { mergeProgress, normalizeLessonProgress, SYNC_MERGE_STRATEGIES } from '.
 import { writeLocalStorageKey } from '../hooks/useLocalStorage.js'
 import { getLessonIdLookup } from '../courses/courseLoader.js'
 import LESSON_ID_REPAIRS from '../data/lessonIdRepairs.json'
+import { fitsInDocument, mergeNotebookDocuments, NOTEBOOK_SYNC_KEYS, notebookDocument } from './notebookSync.ts'
 
 // ── Localhost guard ───────────────────────────────────────────────────────────
 // Never write to production Firestore from a dev machine.
@@ -81,11 +82,12 @@ function safeJSON(raw) {
   try { return JSON.parse(raw) } catch { return null }
 }
 
-function clearAllAppData() {
+// `keep`: keys to leave on this device, because their only copy is here (see signOut).
+function clearAllAppData(keep = []) {
   const toRemove = []
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i)
-    if (key?.startsWith(ALL_APP_KEYS_PREFIX)) toRemove.push(key)
+    if (key?.startsWith(ALL_APP_KEYS_PREFIX) && !keep.includes(key)) toRemove.push(key)
   }
   toRemove.forEach(k => localStorage.removeItem(k))
   ALL_APP_KEYS_EXACT.forEach(k => localStorage.removeItem(k))
@@ -130,13 +132,43 @@ function normalizeProgress(progress) {
 }
 
 // ── Firestore operations ──────────────────────────────────────────────────────
+// Resolves true when this device's Notebook Lab work is in the cloud (or there is none).
 async function pushToFirestore(uid) {
-  if (IS_LOCAL_ENV) return // never write dev data to production
+  if (IS_LOCAL_ENV) return false // never write dev data to production
+  const notebooks = pushNotebooks(uid).catch((e) => { console.warn('[Auth] notebook backup failed:', e); return false })
   const data = snapshotLocalStorage()
   if (data['oc-progress']) data['oc-progress'] = normalizeProgress(data['oc-progress'])
-  if (Object.keys(data).length === 0) return
-  const ref = doc(db, 'users', uid, 'appData', 'snapshot')
-  await setDoc(ref, firestoreSafe({ ...data, _syncedAt: Date.now() }), { merge: true })
+  if (Object.keys(data).length > 0) {
+    const ref = doc(db, 'users', uid, 'appData', 'snapshot')
+    await setDoc(ref, firestoreSafe({ ...data, _syncedAt: Date.now() }), { merge: true })
+  }
+  return notebooks
+}
+
+// Notebook Lab work lives in its own document (notebookSync.ts). The cloud copy is merged in before
+// writing, so a second device's newer notebooks are kept rather than overwritten.
+async function pushNotebooks(uid) {
+  const local = notebookDocument((k) => localStorage.getItem(k))
+  if (Object.keys(local).length === 0) return true
+  const ref = doc(db, 'users', uid, 'appData', 'notebooks')
+  const snap = await getDoc(ref)
+  const { merged, changed } = mergeNotebookDocuments(local, snap.exists() ? snap.data() : null)
+  if (!changed) return true
+  if (!fitsInDocument(merged)) {
+    console.warn('[Auth] Notebook Lab work is too large to back up; it stays on this device.')
+    return false
+  }
+  await setDoc(ref, { ...merged, _syncedAt: Date.now() })
+  return true
+}
+
+async function syncNotebooksOnSignIn(uid) {
+  const ref = doc(db, 'users', uid, 'appData', 'notebooks')
+  const snap = await getDoc(ref)
+  const local = notebookDocument((k) => localStorage.getItem(k))
+  const { merged, changed } = mergeNotebookDocuments(local, snap.exists() ? snap.data() : null)
+  for (const [key, value] of Object.entries(merged)) localStorage.setItem(key, value)
+  if (changed && fitsInDocument(merged)) await setDoc(ref, { ...merged, _syncedAt: Date.now() })
 }
 
 async function syncOnSignIn(uid) {
@@ -146,6 +178,9 @@ async function syncOnSignIn(uid) {
     }
     return
   }
+
+  // Independent of the main snapshot: a failure here must not stop progress from syncing.
+  await syncNotebooksOnSignIn(uid).catch((e) => console.warn('[Auth] notebook sync error:', e))
 
   const ref = doc(db, 'users', uid, 'appData', 'snapshot')
   const snap = await getDoc(ref)
@@ -278,9 +313,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const signOut = useCallback(async () => {
-    if (user && !IS_LOCAL_ENV) await pushToFirestore(user.uid).catch(() => {})
+    // Notebook Lab work is removed only once it is safely in the cloud; otherwise it stays on this
+    // device (before, signing out deleted it for good).
+    let notebooksSafe = false
+    if (user && !IS_LOCAL_ENV) notebooksSafe = (await pushToFirestore(user.uid).catch(() => false)) === true
     await fbSignOut(auth)
-    clearAllAppData()
+    clearAllAppData(notebooksSafe ? [] : [...NOTEBOOK_SYNC_KEYS])
   }, [user])
 
   const value = useMemo(
