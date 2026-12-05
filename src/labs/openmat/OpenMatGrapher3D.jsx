@@ -658,7 +658,7 @@ const OpenMatGrapher3D = ({ isOpen, onClose, onSwitchTo2D, onSwitchToJSX, launch
         </div>
 
         <div className="shrink-0 border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
-          <div className="flex items-center gap-1 overflow-x-auto px-2 py-2">
+          <div className="flex flex-wrap items-center gap-1 px-2 py-2">
             <span className="mr-1 hidden text-[10px] font-bold uppercase tracking-widest text-slate-400 sm:inline">3D controls</span>
             {panels.map((panel) => {
               const Icon = panel.icon;

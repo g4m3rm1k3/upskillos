@@ -29,6 +29,7 @@ import {
   BookOpen,
   X,
   CircleHelp,
+  Square,
 } from "lucide-react";
 import FigureRenderer from "../../components/notebooks/FigureRenderer.jsx";
 import OpenMatGrapher3D from "./OpenMatGrapher3D.jsx";
@@ -37,6 +38,7 @@ import { useGrapher } from "../../context/GrapherContext.jsx";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
 import openMatGuide from "../../../docs/OpenMAT.md?raw";
 import { HELP_TEXT as OPENMAT_ENGINE_HELP, createExecutionEngine, executeScript, normalizeLine as normalizeOpenMatLine } from "../../engines/openmat/openmatEngine.js";
+import { createBackgroundRunner } from "./backgroundRun.js";
 
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
@@ -1968,6 +1970,74 @@ function buildPolylinePath(xs, ys, width, height, padding = 28) {
     .join(" ");
 }
 
+// what a stopped run printed before Stop, then the note
+function withStoppedNote(printed) {
+  const text = String(printed || "").replace(/\n+$/, "");
+  return text ? `${text}\nStopped.` : "Stopped.";
+}
+
+function finiteNumbers(value) {
+  const list = Array.isArray(value) ? value.flat(Infinity) : [value];
+  return list.map(Number).filter(Number.isFinite);
+}
+
+// Projectile drawing in the coordinates of the WHOLE flight, so the ball moves across a fixed
+// picture instead of the trail being stretched to fill the box at every step.
+function projectileSceneLayout(workspaceItems, width, height) {
+  const num = (name, fallback) => toFiniteNumber(getWorkspaceItemValue(workspaceItems, name, fallback), fallback);
+  const xs = finiteNumbers(getWorkspaceItemValue(workspaceItems, "x", []));
+  const ys = finiteNumbers(getWorkspaceItemValue(workspaceItems, "y", []));
+  const vx = num("vx", NaN);
+  const vy = num("vy", NaN);
+  const g = num("g", NaN);
+  const hasModel = Number.isFinite(vx) && Number.isFinite(vy) && Number.isFinite(g) && g > 0;
+  const flight = hasModel ? Math.max(num("flight", (2 * vy) / g), 0) : 0;
+  const range = Math.max(hasModel ? vx * flight : 0, ...xs, 1e-6);
+  const peak = Math.max(hasModel ? (vy * vy) / (2 * g) : 0, ...ys, 1e-6);
+  const left = 34;
+  const right = width - 24;
+  const bottom = height - 34;
+  const top = 90;
+  const toX = (value) => left + (value / range) * (right - left);
+  const toY = (value) => bottom - (Math.max(value, 0) / peak) * (bottom - top);
+  const toPath = (points) => points
+    .map(([px, py], index) => `${index === 0 ? "M" : "L"} ${toX(px).toFixed(2)} ${toY(py).toFixed(2)}`)
+    .join(" ");
+  const arc = hasModel && flight > 0
+    ? toPath(Array.from({ length: 61 }, (_, index) => {
+      const t = (flight * index) / 60;
+      return [vx * t, vy * t - 0.5 * g * t * t];
+    }))
+    : "";
+  const trailPoints = xs.map((value, index) => [value, ys[index]]).filter(([, value]) => Number.isFinite(value));
+  const trail = trailPoints.length > 1 ? toPath(trailPoints) : "";
+  return {
+    arc,
+    trail,
+    markerX: toX(num("px", 0)),
+    markerY: toY(num("py", 0)),
+    ground: { x1: 28, y1: bottom, x2: right, y2: bottom },
+    axis: { x1: left, y1: height - 28, x2: left, y2: top - 10 },
+  };
+}
+
+// Split a caption into lines that fit the scene width (scenes are drawn at a fixed size).
+function wrapSceneText(text, maxWidth, fontSize) {
+  const maxChars = Math.max(8, Math.floor(maxWidth / (fontSize * 0.56)));
+  const lines = [];
+  let line = "";
+  for (const word of String(text).split(/\s+/)) {
+    if (line && (line + " " + word).length > maxChars) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = line ? `${line} ${word}` : word;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 function offsetPath(path, dx, dy) {
   if (!path) return "";
   return path.replace(/([ML])\s*([\d.-]+)\s*([\d.-]+)/g, (match, cmd, x, y) => (
@@ -2253,7 +2323,7 @@ function buildGuidedSceneElements(activeSimulation, workspaceItems, C) {
     const bobY = toFiniteNumber(getWorkspaceItemValue(workspaceItems, "y", -L), -L);
     const scale = 135 / Math.max(L, 1);
     const pivotX = 170;
-    const pivotY = 52;
+    const pivotY = 92;
     const viewX = pivotX + bobX * scale;
     const viewY = pivotY + Math.abs(bobY) * scale;
     return [
@@ -2274,18 +2344,11 @@ function buildGuidedSceneElements(activeSimulation, workspaceItems, C) {
   }
 
   if (activeSimulation.id === "projectile-lab") {
-    const px = toFiniteNumber(getWorkspaceItemValue(workspaceItems, "px", 0), 0);
-    const py = toFiniteNumber(getWorkspaceItemValue(workspaceItems, "py", 0), 0);
-    const xs = getWorkspaceItemValue(workspaceItems, "x", []);
-    const ys = getWorkspaceItemValue(workspaceItems, "y", []);
-    const xMax = Math.max(...(Array.isArray(xs) ? xs.map((value) => Number(value)).filter(Number.isFinite) : [1]), 1);
-    const yMax = Math.max(...(Array.isArray(ys) ? ys.map((value) => Number(value)).filter(Number.isFinite) : [1]), 1);
-    const markerX = 34 + (px / xMax) * (SIM_SCENE_WIDTH - 68);
-    const markerY = SIM_SCENE_HEIGHT - 34 - (Math.max(py, 0) / yMax) * (SIM_SCENE_HEIGHT - 68);
+    const layout = projectileSceneLayout(workspaceItems, SIM_SCENE_WIDTH, SIM_SCENE_HEIGHT);
     return [
-      { id: "guided-projectile-ground", type: "line", role: "anchor", name: "Ground", x1: 28, y1: SIM_SCENE_HEIGHT - 34, x2: SIM_SCENE_WIDTH - 24, y2: SIM_SCENE_HEIGHT - 34, stroke: C.border, source },
-      { id: "guided-projectile-axis", type: "line", role: "anchor", name: "Axis", x1: 34, y1: SIM_SCENE_HEIGHT - 28, x2: 34, y2: 30, stroke: C.border, source },
-      { id: "guided-projectile-body", type: "circle", role: "mass", name: "Projectile", cx: markerX, cy: markerY, r: 10, fill: C.blue, source },
+      { id: "guided-projectile-ground", type: "line", role: "anchor", name: "Ground", ...layout.ground, stroke: C.border, source },
+      { id: "guided-projectile-axis", type: "line", role: "anchor", name: "Axis", ...layout.axis, stroke: C.border, source },
+      { id: "guided-projectile-body", type: "circle", role: "mass", name: "Projectile", cx: layout.markerX, cy: layout.markerY, r: 10, fill: C.blue, source },
     ];
   }
 
@@ -3393,7 +3456,7 @@ function renderAuthoredSimElement(element, C, isSelected, onSelect, onDoubleSele
         <line x1={x1} y1={y1} x2={sx1} y2={sy1} stroke={color} strokeWidth={2} />
         <line x1={x2} y1={y2} x2={sx2} y2={sy2} stroke={color} strokeWidth={2} />
         <line x1={sx1} y1={sy1} x2={sx2} y2={sy2} stroke={color} strokeWidth={2} />
-        <text x={(sx1 + sx2) / 2 + nx * 8} y={(sy1 + sy2) / 2 + ny * 8} fill={color} fontSize="12" fontWeight="700">
+        <text x={(sx1 + sx2) / 2 + nx * 14} y={(sy1 + sy2) / 2 + ny * 14} fill={color} fontSize="12" fontWeight="700" textAnchor="middle" dominantBaseline="middle">
           {element.label ? element.label : `L ${length.toFixed(1)}`}
         </text>
       </g>
@@ -3424,7 +3487,7 @@ function buildSimulationScene(activeSimulation, workspaceItems, C, authoredEleme
     const bobY = toFiniteNumber(getWorkspaceItemValue(workspaceItems, "y", -L), -L);
     const scale = 135 / Math.max(L, 1);
     const pivotX = 170;
-    const pivotY = 52;
+    const pivotY = 92;
     const viewX = pivotX + bobX * scale;
     const viewY = pivotY + Math.abs(bobY) * scale;
 
@@ -3456,7 +3519,14 @@ function buildSimulationScene(activeSimulation, workspaceItems, C, authoredEleme
         ] : []),
         {
           type: "path",
-          d: `M ${pivotX - 90} ${pivotY + 170} Q ${pivotX} ${pivotY + 210} ${pivotX + 90} ${pivotY + 170}`,
+          // the swing: an arc of the rod's length around the pivot, out to the release angle
+          d: (() => {
+            const radius = Math.hypot(viewX - pivotX, viewY - pivotY) || L * scale;
+            const theta0 = Math.min(Math.abs(toFiniteNumber(getWorkspaceItemValue(workspaceItems, "theta0", 0.75), 0.75)), 1.5);
+            const dx = radius * Math.sin(theta0);
+            const dy = radius * Math.cos(theta0);
+            return `M ${pivotX - dx} ${pivotY + dy} A ${radius} ${radius} 0 0 0 ${pivotX + dx} ${pivotY + dy}`;
+          })(),
           fill: "none",
           stroke: C.border,
           strokeDasharray: "8 8",
@@ -3525,17 +3595,10 @@ function buildSimulationScene(activeSimulation, workspaceItems, C, authoredEleme
   }
 
   if (activeSimulation.id === "projectile-lab") {
-    const xs = getWorkspaceItemValue(workspaceItems, "x", []);
-    const ys = getWorkspaceItemValue(workspaceItems, "y", []);
-    const px = toFiniteNumber(getWorkspaceItemValue(workspaceItems, "px", 0), 0);
-    const py = toFiniteNumber(getWorkspaceItemValue(workspaceItems, "py", 0), 0);
     const width = 520;
     const height = 320;
-    const path = buildPolylinePath(xs, ys, width, height, 34);
-    const xMax = Math.max(...(Array.isArray(xs) ? xs.map((value) => Number(value)).filter(Number.isFinite) : [1]), 1);
-    const yMax = Math.max(...(Array.isArray(ys) ? ys.map((value) => Number(value)).filter(Number.isFinite) : [1]), 1);
-    const markerX = 34 + (px / xMax) * (width - 68);
-    const markerY = height - 34 - (Math.max(py, 0) / yMax) * (height - 68);
+    const layout = projectileSceneLayout(workspaceItems, width, height);
+    const { markerX, markerY } = layout;
 
     return {
       title: "Projectile scene",
@@ -3544,10 +3607,11 @@ function buildSimulationScene(activeSimulation, workspaceItems, C, authoredEleme
       shapes: [
         { type: "rect", x: 0, y: 0, width, height, fill: C.surface3 },
         ...(!hasAuthoredScene ? [
-          { type: "line", x1: 28, y1: height - 34, x2: width - 24, y2: height - 34, stroke: C.border, strokeWidth: 2 },
-          { type: "line", x1: 34, y1: height - 28, x2: 34, y2: 30, stroke: C.border, strokeWidth: 2 },
+          { type: "line", ...layout.ground, stroke: C.border, strokeWidth: 2 },
+          { type: "line", ...layout.axis, stroke: C.border, strokeWidth: 2 },
         ] : []),
-        ...(path ? [{ type: "path", d: path, fill: "none", stroke: C.teal, strokeWidth: 5, strokeLinecap: "round" }] : []),
+        ...(layout.arc ? [{ type: "path", d: layout.arc, fill: "none", stroke: C.teal, strokeWidth: 2, strokeDasharray: "6 6", opacity: 0.55 }] : []),
+        ...(layout.trail ? [{ type: "path", d: layout.trail, fill: "none", stroke: C.teal, strokeWidth: 5, strokeLinecap: "round" }] : []),
         ...(!hasAuthoredScene ? [
           { type: "circle", cx: markerX, cy: markerY, r: 10, fill: C.blue },
           { type: "circle", cx: markerX, cy: markerY, r: 18, fill: C.blue, opacity: 0.16 },
@@ -3746,9 +3810,14 @@ function SimulationSceneRenderer({
   const renderShape = (shape, index) => {
     const { type, text, ...rest } = shape;
     if (type === "text") {
+      const fontSize = Number(rest.fontSize) || 12;
+      const x = Number(rest.x) || 0;
+      const lines = wrapSceneText(text, scene.width - x - 12, fontSize);
       return (
         <text key={`${type}-${index}`} {...rest}>
-          {text}
+          {lines.length <= 1 ? text : lines.map((line, lineIndex) => (
+            <tspan key={lineIndex} x={x} dy={lineIndex === 0 ? 0 : fontSize * 1.25}>{line}</tspan>
+          ))}
         </text>
       );
     }
@@ -4453,7 +4522,10 @@ function OpenMatPlotWindow({
 
 export default function OpenMatStudio() {
   const navigate = useNavigate();
-  const C = useThemeColors();
+  const themeColors = useThemeColors();
+  // the scenes paint their backdrop with surface3, which the shared theme does not define
+  // (it fell back to black in both themes); use the page's backdrop colour
+  const C = useMemo(() => ({ surface3: themeColors.bg, ...themeColors }), [themeColors]);
   const { themeStyles } = useGlobalTheme();
   const monacoTheme = themeStyles?.monaco || (C.isDark ? "openmat-dark" : "openmat-light");
   const { openGrapher } = useGrapher();
@@ -4465,6 +4537,10 @@ export default function OpenMatStudio() {
   const [rightPaneWidth, setRightPaneWidth] = useLocalStorage("openmat-right-pane-width", 390);
   const [browserPaneWidth, setBrowserPaneWidth] = useLocalStorage("openmat-browser-pane-width", 340);
   const [running, setRunning] = useState(false);
+  // Scripts and console commands run in a Web Worker so a slow script cannot freeze the page;
+  // while one runs, the Run button becomes Stop (backgroundRun.js).
+  const backgroundRunner = useMemo(() => createBackgroundRunner({ onBusyChange: setRunning }), []);
+  useEffect(() => () => backgroundRunner.dispose(), [backgroundRunner]);
   const [output, setOutput] = useState("");
   const [lastRunReport, setLastRunReport] = useState(null);
   const [figureJson, setFigureJson] = useState(null);
@@ -5514,16 +5590,42 @@ export default function OpenMatStudio() {
       window.dispatchEvent(new CustomEvent("openmat:run", { detail: result }));
     }, [setControlPlayback, setControlValues, setWorkspaceTab]);
 
-  const runCode = useCallback((nextControlValues = controlValues) => {
-    setRunning(true);
-    try {
-      const result = executeScript(code, {
-        extensions: listOpenMatExtensions(),
-        controlValues: nextControlValues,
-      });
+  const runCode = useCallback((requestedControlValues) => {
+    // onClick={runCode} hands over a click event, not control values
+    const nextControlValues =
+      requestedControlValues && typeof requestedControlValues === "object" && !("nativeEvent" in requestedControlValues)
+        ? requestedControlValues
+        : controlValues;
+    const options = { extensions: listOpenMatExtensions(), controlValues: nextControlValues };
+    const succeed = (result) => {
       applyExecutionResult(result, code, nextControlValues, "");
       markInteractiveTourAction("run-workbench");
+    };
+    const scrollToOutput = () => requestAnimationFrame(() => {
+      outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    if (backgroundRunner.usesWorker(options)) {
+      // "script" key: while a run is going, only the newest slider position waits for its turn
+      backgroundRunner.run(code, options, "script")
+        .then(succeed, (error) => {
+          if (error.superseded) return;
+          if (error.stopped) { setOutput(withStoppedNote(error.output)); setWorkspaceTab("console"); return; }
+          fail(error);
+        })
+        .finally(scrollToOutput);
+      return;
+    }
+    setRunning(true);
+    try {
+      succeed(executeScript(code, options));
     } catch (error) {
+      fail(error);
+    } finally {
+      setRunning(false);
+      scrollToOutput();
+    }
+
+    function fail(error) {
       setOutput(`Error: ${error.message}`);
       setLastRunReport({
         status: "error",
@@ -5546,13 +5648,8 @@ export default function OpenMatStudio() {
       setWorkspaceItems([]);
       setSelectedVariable(null);
       setWorkspaceTab("console");
-    } finally {
-      setRunning(false);
-      requestAnimationFrame(() => {
-        outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
     }
-  }, [applyExecutionResult, code, controlValues, markInteractiveTourAction, setControlPlayback, setControlValues, setWorkspaceTab]);
+  }, [applyExecutionResult, backgroundRunner, code, controlValues, markInteractiveTourAction, setControlPlayback, setControlValues, setWorkspaceTab]);
 
   useEffect(() => {
     if (pendingAutoRunDocumentIdRef.current !== activeDocumentId) return;
@@ -5708,14 +5805,13 @@ export default function OpenMatStudio() {
   const runConsoleCommand = useCallback(() => {
     const command = commandInput.trim();
     if (!command) return;
-    setRunning(true);
-    try {
-      const source = command;
-      const result = executeScript(source, {
-        extensions: listOpenMatExtensions(),
-        controlValues,
-        initialWorkspace: workspaceItems,
-      });
+    const source = command;
+    const options = {
+      extensions: listOpenMatExtensions(),
+      controlValues,
+      initialWorkspace: workspaceItems,
+    };
+    const succeed = (result) => {
       applyExecutionResult(result, source, controlValues, command);
       setCommandHistory((current) => {
         const trimmed = current.filter((entry) => entry !== command);
@@ -5724,7 +5820,31 @@ export default function OpenMatStudio() {
       setCommandHistoryIndex(-1);
       setCommandInput("");
       setWorkspaceTab(result.figureJson || result.plot3DRequest ? "plot" : result.workspace?.length ? "workspace" : "console");
+    };
+    const afterRun = () => requestAnimationFrame(() => {
+      outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      consoleInputRef.current?.focus();
+    });
+    if (backgroundRunner.usesWorker(options)) {
+      backgroundRunner.run(source, options)
+        .then(succeed, (error) => {
+          if (error.stopped) { setOutput(`>> ${command}\n${withStoppedNote(error.output)}`); setWorkspaceTab("console"); return; }
+          fail(error);
+        })
+        .finally(afterRun);
+      return;
+    }
+    setRunning(true);
+    try {
+      succeed(executeScript(source, options));
     } catch (error) {
+      fail(error);
+    } finally {
+      setRunning(false);
+      afterRun();
+    }
+
+    function fail(error) {
       setOutput(`>> ${command}\nError: ${error.message}`);
       setLastConsoleCommand(command);
       setLastRunReport({
@@ -5738,15 +5858,10 @@ export default function OpenMatStudio() {
         compatibilityWarnings: detectMatlabCompatibilityWarnings(command),
       });
       setWorkspaceTab("console");
-    } finally {
-      setRunning(false);
-      requestAnimationFrame(() => {
-        outputRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        consoleInputRef.current?.focus();
-      });
     }
   }, [
     applyExecutionResult,
+    backgroundRunner,
     commandInput,
     controlSpecs.length,
     controlValues,
@@ -6536,13 +6651,13 @@ export default function OpenMatStudio() {
           <OpenMatTooltip content={workspaceMode === "sim" ? "Run the current workbench model. Static workbenches use Run plus sliders instead of a Play button." : "Run the current OpenMAT script and refresh the figure, workspace, and console."}>
             <button
               type="button"
-              onClick={runCode}
-              disabled={running}
+              onClick={running ? () => backgroundRunner.stop() : () => runCode()}
+              title={running ? "Stop the script that is running" : undefined}
               className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 ${runButtonHighlight.className}`}
-              style={{ background: "linear-gradient(135deg, #0f8d85, #1769d1)", borderColor: "transparent", ...runButtonHighlight.style }}
+              style={{ background: running ? "linear-gradient(135deg, #b4233a, #c2410c)" : "linear-gradient(135deg, #0f8d85, #1769d1)", borderColor: "transparent", ...runButtonHighlight.style }}
             >
-              <Play className="h-3.5 w-3.5" />
-              {running ? "Running..." : "Run"}
+              {running ? <Square className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {running ? "Stop" : "Run"}
             </button>
           </OpenMatTooltip>
           <button

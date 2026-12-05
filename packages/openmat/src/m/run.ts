@@ -26,6 +26,9 @@ export interface RunOptions extends EngineOptions {
    *  Their variables and functions are available; their output and plots are not shown. */
   preludes?: string[]
   timeLimitMs?: number
+  /** Called with each piece of text as the script prints it (not for preludes), so a caller can show
+   *  output while a long run is still going, or keep it if the run is stopped. */
+  onOutput?: (text: string) => void
 }
 
 export interface RunResult extends ExecutionResult {
@@ -55,13 +58,15 @@ export function executeScript(source: string, options: RunOptions = {}): RunResu
   const legacy = createExecutionEngine({ controlValues: options.controlValues ?? {}, extensions: options.extensions ?? [] })
   const mainName = options.fileName ?? 'script'
   let buf = ''
+  let quiet = false
+  const print = (text: string) => { buf += text; if (!quiet) options.onOutput?.(text) }
   const flushLegacy = () => {
     while (legacy.logs.length) {
       const line = legacy.logs.shift()
-      if (line) buf += line + '\n'
+      if (line) print(line + '\n')
     }
   }
-  const write = (s: string) => { flushLegacy(); buf += s }
+  const write = (s: string) => { flushLegacy(); print(s) }
 
   const files: Record<string, string> = { ...(options.files ?? {}) }
   const written: Record<string, string> = {}
@@ -152,8 +157,10 @@ export function executeScript(source: string, options: RunOptions = {}): RunResu
 
   for (const pre of options.preludes ?? []) {
     const saved = buf
+    quiet = true
     try { interp.runScript(pre, frame, 'earlier cell') } catch { /* an earlier cell's error is reported when that cell runs */ }
     flushLegacy()
+    quiet = false
     buf = saved
     Object.assign(legacy.plotState, makePlotState())
     Object.assign(legacy.subplotState, { active: false, rows: 1, cols: 1, current: 0, slots: [] })

@@ -17,7 +17,10 @@
     "isolatedModules": true,
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@opencalc/openmat": ["./packages/openmat/src/index.ts"]
+    }
   },
   "include": ["src"],
   "exclude": ["node_modules", "src/docs/tutorials/**", "src/features/compass/recovery/**"]

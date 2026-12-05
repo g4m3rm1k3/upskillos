@@ -67,8 +67,24 @@ function resolveColor(name, cc) {
   return map[name] || name
 }
 
-// ── FigureRenderer ────────────────────────────────────────────────────────────
+// ── FigureRenderer: one figure, or a subplot grid of them ─────────────────────
+// subplot(m, n, k) gives { type: 'opencalc_subplots', rows, cols, panels: [figureJson | null] }.
 export default function FigureRenderer({ figureJson, C }) {
+  let fig = null
+  try { fig = typeof figureJson === 'string' ? JSON.parse(figureJson) : figureJson } catch (e) {}
+  if (fig?.type !== 'opencalc_subplots') return <SingleFigure figureJson={figureJson} C={C} />
+  const { cols = 1, panels = [] } = fig
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 8 }}>
+      {panels.map((panel, i) => panel
+        ? <SingleFigure key={i} figureJson={panel} C={C} />
+        : <div key={i} style={{ height: 200, borderRadius: 8, border: '1px dashed var(--oc-border, #cbd5e1)' }} />)}
+    </div>
+  )
+}
+
+// ── SingleFigure ──────────────────────────────────────────────────────────────
+function SingleFigure({ figureJson, C }) {
   const canvasRef = useRef(null)
   const roRef = useRef(null)
 
