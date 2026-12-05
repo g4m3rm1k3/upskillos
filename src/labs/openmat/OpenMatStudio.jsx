@@ -30,6 +30,7 @@ import {
   X,
   CircleHelp,
   Square,
+  FolderOpen,
 } from "lucide-react";
 import FigureRenderer from "../../components/notebooks/FigureRenderer.jsx";
 import OpenMatGrapher3D from "./OpenMatGrapher3D.jsx";
@@ -43,6 +44,7 @@ import { createBackgroundRunner } from "./backgroundRun.js";
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
 import { DEFAULT_CODE, EXAMPLES, SIMULATION_WORKSPACES } from "./data/examples.js";
+import { guessMain, isDataFile, projectFilesFor, readPickedFiles, upsertDocuments } from "./projectFiles.js";
 const math = create(all);
 math.config({ matrix: "Array", number: "number" });
 
@@ -533,13 +535,11 @@ function buildRecoverySnapshot({
 
 function compactDocumentLabel(name, crowded = false) {
   const safeName = typeof name === "string" && name.trim() ? name.trim() : "untitled.m";
-  if (!crowded) return safeName;
-
-  const extIndex = safeName.lastIndexOf(".");
-  const base = extIndex > 0 ? safeName.slice(0, extIndex) : safeName;
-  const extension = extIndex > 0 ? safeName.slice(extIndex) : "";
-  const compactBase = base.length <= 6 ? base : `${base.slice(0, 3)}...`;
-  return `${compactBase}${extension}`;
+  // project files keep their folder in the name (lib/beam.m): the tab shows the file's own name
+  const fileName = safeName.split("/").pop() || safeName;
+  if (!crowded) return fileName;
+  // crowded: drop ".m" (scripts are the usual case) and let the tab's CSS cut the rest with an ellipsis
+  return fileName.toLowerCase().endsWith(".m") ? fileName.slice(0, -2) : fileName;
 }
 
 function registerOpenMatExtension(name, extension) {
@@ -4597,6 +4597,7 @@ export default function OpenMatStudio() {
   const consoleInputRef = useRef(null);
   const importRef = useRef(null);
   const dataImportRef = useRef(null);
+  const folderImportRef = useRef(null);
   const shellRef = useRef(null);
   const stateRef = useRef({});
   const controlValuesRef = useRef(controlValues);
@@ -5590,15 +5591,38 @@ export default function OpenMatStudio() {
       window.dispatchEvent(new CustomEvent("openmat:run", { detail: result }));
     }, [setControlPlayback, setControlValues, setWorkspaceTab]);
 
+  // Files a script wrote (writematrix, save, fprintf to a file) become tabs, like files on disk:
+  // the next run can read them, and Export downloads them.
+  const keepWrittenFiles = useCallback((result) => {
+    const written = result?.files && typeof result.files === "object" ? result.files : {};
+    const names = Object.keys(written);
+    if (!names.length) return;
+    setDocuments((current) => upsertDocuments(current, written, createOpenMatDocument));
+    setOutput((current) => `${current ? `${current}\n\n` : ""}Wrote ${names.join(", ")} (open as ${names.length === 1 ? "a tab" : "tabs"}).`);
+  }, [setDocuments]);
+
   const runCode = useCallback((requestedControlValues) => {
+    // a data tab (loads.csv) is read by scripts, not run
+    if (isDataFile(activeDocument?.name || "")) {
+      setOutput(`${activeDocument.name} is a data file: scripts read it (for example readmatrix('${activeDocument.name}')). Pick a .m tab to run.`);
+      setWorkspaceTab("console");
+      return;
+    }
     // onClick={runCode} hands over a click event, not control values
     const nextControlValues =
       requestedControlValues && typeof requestedControlValues === "object" && !("nativeEvent" in requestedControlValues)
         ? requestedControlValues
         : controlValues;
-    const options = { extensions: listOpenMatExtensions(), controlValues: nextControlValues };
+    const options = {
+      extensions: listOpenMatExtensions(),
+      controlValues: nextControlValues,
+      // the other tabs are the project: function files found by name, data files by path
+      files: projectFilesFor(documents, activeDocument?.id),
+      fileName: activeDocument?.name || "untitled.m",
+    };
     const succeed = (result) => {
       applyExecutionResult(result, code, nextControlValues, "");
+      keepWrittenFiles(result);
       markInteractiveTourAction("run-workbench");
     };
     const scrollToOutput = () => requestAnimationFrame(() => {
@@ -5649,7 +5673,7 @@ export default function OpenMatStudio() {
       setSelectedVariable(null);
       setWorkspaceTab("console");
     }
-  }, [applyExecutionResult, backgroundRunner, code, controlValues, markInteractiveTourAction, setControlPlayback, setControlValues, setWorkspaceTab]);
+  }, [activeDocument, applyExecutionResult, backgroundRunner, code, controlValues, documents, keepWrittenFiles, markInteractiveTourAction, setControlPlayback, setControlValues, setWorkspaceTab]);
 
   useEffect(() => {
     if (pendingAutoRunDocumentIdRef.current !== activeDocumentId) return;
@@ -5810,9 +5834,11 @@ export default function OpenMatStudio() {
       extensions: listOpenMatExtensions(),
       controlValues,
       initialWorkspace: workspaceItems,
+      files: projectFilesFor(documents, null),
     };
     const succeed = (result) => {
       applyExecutionResult(result, source, controlValues, command);
+      keepWrittenFiles(result);
       setCommandHistory((current) => {
         const trimmed = current.filter((entry) => entry !== command);
         return [...trimmed.slice(-99), command];
@@ -5866,6 +5892,8 @@ export default function OpenMatStudio() {
     controlSpecs.length,
     controlValues,
     displayFigureJson,
+    documents,
+    keepWrittenFiles,
     surfaceConfig,
     setCommandHistory,
     setWorkspaceTab,
@@ -6051,10 +6079,10 @@ export default function OpenMatStudio() {
 
   const exportActiveDocument = useCallback(() => {
     if (!activeDocument) return;
-    const filename = String(activeDocument.name || "untitled.m").endsWith(".m")
-      ? String(activeDocument.name || "untitled.m")
-      : `${String(activeDocument.name || "untitled")}.m`;
-    downloadTextFile(filename, activeDocument.code || "", "text/x-matlab;charset=utf-8");
+    // download under the file's own name (lib/beam.m -> beam.m); data files keep their extension
+    const name = String(activeDocument.name || "untitled.m").split("/").pop() || "untitled.m";
+    const filename = name.endsWith(".m") || isDataFile(name) ? name : `${name}.m`;
+    downloadTextFile(filename, activeDocument.code || "", isDataFile(name) ? "text/plain;charset=utf-8" : "text/x-matlab;charset=utf-8");
     setOutput(`Exported ${filename} from the active OpenMAT script tab.`);
   }, [activeDocument]);
 
@@ -6133,6 +6161,39 @@ export default function OpenMatStudio() {
     reader.readAsText(file);
     event.target.value = "";
   }, [captureRecoverySnapshot, clearRunState, setActiveDocumentId, setDocuments, setWorkspaceTab]);
+
+  // Open a project folder: its .m and data files become tabs (paths kept, e.g. lib/beam.m),
+  // and the main script (main*.m, run*.m, else the shallowest script) becomes the active tab.
+  const openProjectFolder = useCallback(async (event) => {
+    // copy first: clearing the input (so the same folder can be picked again) empties its live file list
+    const list = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!list?.length) return;
+    try {
+      const files = await readPickedFiles(list);
+      const names = Object.keys(files);
+      if (!names.length) {
+        setOutput("That folder has no .m or data files (.csv, .txt, .dat, .tsv, .json, .mat).");
+        setWorkspaceTab("console");
+        return;
+      }
+      captureRecoverySnapshot(`Open folder (${names.length} files)`);
+      const main = guessMain(files);
+      let next = upsertDocuments(documents, files, createOpenMatDocument);
+      setDocuments(next);
+      const mainDoc = next.find((doc) => doc.name === (main ?? names[0]));
+      if (mainDoc) setActiveDocumentId(mainDoc.id);
+      clearRunState();
+      setOutput(
+        `Opened ${names.length} file${names.length === 1 ? "" : "s"} as tabs: ${names.sort().join(", ")}.\n` +
+        (main ? `Main script: ${main}. Press Run.` : "No script found (only function or data files): open a script tab to run."),
+      );
+      setWorkspaceTab("console");
+    } catch (error) {
+      setOutput(`Error: Could not open the folder. ${error.message}`);
+      setWorkspaceTab("console");
+    }
+  }, [captureRecoverySnapshot, clearRunState, documents, setActiveDocumentId, setDocuments, setWorkspaceTab]);
 
   const createNewDocument = useCallback(() => {
     const document = createOpenMatDocument(getNextUntitledName(documents), "");
@@ -6686,6 +6747,16 @@ export default function OpenMatStudio() {
         className="hidden"
         onChange={importScriptOrData}
       />
+      <input
+        ref={folderImportRef}
+        type="file"
+        multiple
+        webkitdirectory=""
+        directory=""
+        className="hidden"
+        aria-label="Open project folder"
+        onChange={openProjectFolder}
+      />
 
       {workspaceMode === "sim" ? (
         interfaceLevel === "guided" ? (
@@ -7142,7 +7213,7 @@ export default function OpenMatStudio() {
                         style={{ background: active ? C.surface : C.surface2, borderColor: C.border, color: active ? C.text : C.muted }}
                         title={document.name}
                       >
-                        <span className={crowdedTabs ? "max-w-[74px] truncate" : "max-w-[116px] truncate"}>
+                        <span className={crowdedTabs ? "max-w-[74px] truncate" : "max-w-[116px] truncate"} title={document.name}>
                           {compactDocumentLabel(document.name, crowdedTabs)}
                         </span>
                       </button>
@@ -8835,7 +8906,7 @@ export default function OpenMatStudio() {
                             document.id === activeDocument?.id ? C.text : C.muted;
                         }}
                       >
-                        <span className={crowdedTabs ? "max-w-[74px] truncate" : "max-w-[116px] truncate"}>
+                        <span className={crowdedTabs ? "max-w-[74px] truncate" : "max-w-[116px] truncate"} title={document.name}>
                           {compactDocumentLabel(document.name, crowdedTabs)}
                         </span>
                         <span
@@ -8886,6 +8957,26 @@ export default function OpenMatStudio() {
                 title="New script tab"
               >
                 <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => folderImportRef.current?.click()}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-xs font-semibold"
+                style={{ borderColor: C.border, background: C.surface2, color: C.text }}
+                title="Open a project folder (scripts, function files and data become tabs)"
+                aria-label="Open project folder"
+              >
+                <FolderOpen className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={exportActiveDocument}
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border text-xs font-semibold"
+                style={{ borderColor: C.border, background: C.surface2, color: C.text }}
+                title={`Download ${activeDocument?.name || "this tab"}`}
+                aria-label="Download this tab"
+              >
+                <Download className="h-4 w-4" />
               </button>
             </div>
             <div className="text-[11px]" style={{ color: C.muted }}>

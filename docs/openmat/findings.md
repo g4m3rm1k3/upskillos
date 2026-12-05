@@ -62,7 +62,9 @@ Done in the original:
 3. **Stop keeps what was printed** (2026-12-05). `executeScript` takes `onOutput(text)` (not called for preludes); the worker passes printed text up as it goes (at most 50 messages per 100 ms when a loop floods), and Stop shows it above "Stopped.".
 4. **Sweep of the rest, 2026-12-05, nothing else broken:** Advanced mode, full workbench, part selection, tour start, benchmarks (pass), parameter study, `surf`, light theme, 390 px width (no sideways scroll). Benchmarks and parameter studies still run on the page itself (each is a few short runs; fine unless a model is slow).
 
-Candidates, in the owner's order: multi-file projects (open a folder, function files, data, download written files), Ctrl+Enter runs the `%%` section with the error line underlined.
+5. **Multi-file projects** (2026-12-05). The open tabs are the project (`projectFiles.js`): Run sends the other tabs as `files` (function files found by name, data by path; built-ins still win over a tab's name), console commands send all tabs. A folder button beside **+** opens a project folder (paths kept, `main*`/`run*` script made active); files the script writes become tabs, so the next run reads them; a download button beside it saves the active tab under its own name (Export .m no longer adds `.m` to data files). A data tab refuses to run with a hint. Crowded tabs show the file's own name (`beam_deflection`), full path on hover. Checked in a browser with the bracket project (right answers, `results.csv` written, read back from the console, downloaded) and the earlier run/Stop/slider checks; `projectFiles.test.js` (6 tests). Known: big data files live in localStorage with the other tabs (as CSV imports always did).
+
+Candidates, in the owner's order: Ctrl+Enter runs the `%%` section with the error line underlined.
 
 ## Earlier plan (superseded): a separate studio rebuild
 
