@@ -51,4 +51,4 @@ export const HINTS_MARKER = (i) => `@@hints-${i}@@`;
 
 // Splits step prose on prediction, hint and figure markers. The result alternates text, kind,
 // index: ['text', 'predict', '0', 'more text', 'hints', '0', 'end'].
-export const BLOCK_SPLIT = /^@@(predict|hints|figure)-(\d+)@@$/m;
+export const BLOCK_SPLIT = /^@@(predict|hints|figure|block|auto)-(\d+)@@$/m;

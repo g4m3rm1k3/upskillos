@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import FloatingWindow from './FloatingWindow.jsx'
+import { getLabEntry } from '../../labs/labLoader.js'
+import { getGameEntry } from '../../games/gameLoader.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import Taskbar from './Taskbar.jsx'
@@ -8,6 +10,24 @@ const DesktopContext = createContext(null)
 export const useDesktop = () => useContext(DesktopContext)
 
 const BASE_Z = 1700
+
+// The windows open in this browser tab, so a reload puts them back. A link to a lab opens it as a
+// window and leaves the address on the page underneath, so without this a reload lost every open
+// lab (and the learner's place in it). Session storage: a new tab or a new visit starts clean.
+const OPEN_KEY = 'oc-open-windows-v1'
+
+function readOpen() {
+  try {
+    const list = JSON.parse(sessionStorage.getItem(OPEN_KEY) || '[]')
+    return Array.isArray(list) ? list.filter(w => typeof w?.id === 'string') : []
+  } catch { return [] }
+}
+
+// A window's id is the key of the lab or game it shows. Anything else (a tool window opened with
+// its own id) isn't reopened.
+async function entryFor(id) {
+  return (await getLabEntry(id).catch(() => null)) ?? (await getGameEntry(id).catch(() => null))
+}
 
 export default function DesktopProvider({ children }) {
   const [windows, setWindows] = useState([])
@@ -58,6 +78,34 @@ export default function DesktopProvider({ children }) {
     ))
     setFocusOrder(prev => [...prev.filter(fid => fid !== id), id])
   }, [])
+
+  // Reopen the windows this tab had before a reload, in the order they were focused. Until that's
+  // done, the empty starting list must not overwrite what was saved.
+  const restored = useRef(false)
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      for (const saved of readOpen()) {
+        const entry = await entryFor(saved.id)
+        if (cancelled) return
+        if (!entry?.component) continue
+        openWindow({ id: saved.id, label: entry.label, emoji: entry.emoji, Component: entry.component, width: entry.width, height: entry.height, backTo: '/' })
+        if (saved.state === 'maximized' || saved.state === 'minimized') {
+          setWindows(prev => prev.map(w => w.id === saved.id ? { ...w, state: saved.state } : w))
+        }
+      }
+      restored.current = true
+    })()
+    // A cancelled run (React's dev double-mount) leaves `restored` false, so the saved list stays
+    // put for the run that replaces it.
+    return () => { cancelled = true }
+  }, [openWindow])
+
+  useEffect(() => {
+    if (!restored.current) return
+    const byFocus = [...windows].sort((a, b) => focusOrder.indexOf(a.id) - focusOrder.indexOf(b.id))
+    try { sessionStorage.setItem(OPEN_KEY, JSON.stringify(byFocus.map(w => ({ id: w.id, state: w.state })))) } catch {}
+  }, [windows, focusOrder])
 
   const setStyle = useCallback((value) => {
     setStyleState(value)

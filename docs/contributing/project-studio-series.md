@@ -176,6 +176,68 @@ Every lesson ends with at least one step whose title starts **Your turn**. It as
 
 A ```` ```figure ```` fence puts an interactive component in the lesson: `name: <module>/<Export>`, `caption:` and one line of JSON `props:`. Components live in `figures/*.jsx` and are registered in `figures/index.js`.
 
+### Cards
+
+A card fence breaks a step into the parts a learner looks for. The fence name is the kind, and the rest of the fence line is an optional title:
+
+````markdown
+```idea Interfaces
+An interface lists what a class must be able to do, without saying how.
+```
+````
+
+| Kind | Shows as |
+|---|---|
+| `why` | Why this step, now |
+| `idea` | A new idea, defined before it's used |
+| `think` | Questions to ask before writing code |
+| `turn` | The learner's task |
+| `expected` | What done looks like |
+| `errors` | If it breaks (usually a table) |
+| `deeper` | Extra depth, collapsed until opened |
+
+A card's body is ordinary Markdown. Code inside a card uses `~~~` fences, as in hints.
+
+Lessons get cards without fences too: the panel draws the lead-ins lessons already use as cards, labelled with the lesson's own words. **Build:**, **This step:**, **Check now:** and **Predict:** become a card of their own paragraph; **Understand:**, **How it works**, **What else, and why not**, **Build, on your own:**, **By the end you can:** and headings such as `### The story so far` take in everything up to the next lead-in, heading, interactive block or target file. The list is in `src/labs/project-studio/autoCards.js`. Only the drawing changes; the parsed lesson text stays as written. Cards are parsed by `src/labs/project-studio/blocks.js`, which is where the next interactive blocks are added.
+
+### Quizzes
+
+A ```` ```quiz ```` fence asks questions where every option has its own reason. A wrong pick shows why it's wrong and the learner tries again; the right pick shows every option's reason, so a lucky guess still teaches.
+
+````markdown
+```quiz
+? Which collection keeps operations in the order Mastercam lists them?
+- `HashSet`
+  > A set has no order you can rely on, and it drops duplicates.
+* `List`
+  > A list keeps items in the order you add them.
+> Operations run in sequence, so the order you read them in is the order they cut.
+```
+````
+
+`? ` starts a question, and lines after it continue it (code uses `~~~` fences). `- ` is a wrong option and `* ` the right one. The indented `> ` line under an option is its reason. A `> ` at the start of a line is the question's point, shown once it's answered. Each question needs at least two options, exactly one right one, and a reason under every option that isn't repeated elsewhere in the quiz. Options are shown in a shuffled order that stays the same on every visit. Use a quiz to check understanding; use a prediction (above) before the learner runs something.
+
+### Order and match
+
+Two drag-and-drop blocks. An ```` ```order ```` block lists its items in the **right** order, and the page shuffles them. A ```` ```match ```` block has one `term = meaning` per line, and the page shuffles the meanings. Both need a title (what to do) and at least two different items. A `> ` line is the point, shown once everything is in place.
+
+````markdown
+```order Put the one-click pipeline in the order it runs
+Read the report XML
+Check every tool's feed rate
+Save the job to the database
+> You can't check what you haven't read, and you only save what passed.
+```
+
+```match Match each status code to when you send it
+`200` = it worked, here's the data
+`404` = nothing matches
+> The code tells the client what happened before it reads a word.
+```
+````
+
+The learner drags, or uses the ↑ ↓ buttons (order) or clicks a meaning and then a term (match), so both work on a touch screen and from the keyboard. **Check** marks each place right or wrong; a solved block is remembered.
+
 ## The walkthrough
 
 `<series>.walkthrough.js` says what a learner does at each step, keyed by `"<chapter>/<lesson file name without .md>#<step title>"`. By default the walkthrough test types each step's file for you. An entry adds:

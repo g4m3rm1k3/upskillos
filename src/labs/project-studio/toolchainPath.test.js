@@ -16,7 +16,9 @@ afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
 const pathOf = (env) => env[Object.keys(env).find((k) => k.toLowerCase() === 'path')];
 
-describe('terminal and check PATH', () => {
+// shellEnv starts shells to read the learner's real PATH; on Windows each takes about 1.5
+// seconds, so two calls can pass the default 5-second limit on a busy machine.
+describe('terminal and check PATH', { timeout: 30000 }, () => {
   it('appends extra folders after the learner’s own PATH', async () => {
     const env = await shellEnv({ extraPath: [path.join(tmp, 'toolchain', 'bin')] });
     const entries = pathOf(env).split(path.delimiter);

@@ -35,6 +35,7 @@ import { parseChecks } from './checks.js';
 import { MARKER, parsePrediction } from './predictions.js';
 import { HINTS_MARKER, parseHints } from './hints.js';
 import { FIGURE_MARKER, parseFigure } from './figures.js';
+import { extractBlocks } from './blocks.js';
 
 function parseFrontmatter(text) {
   const match = text.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -71,7 +72,11 @@ function parseStepBody(rawBody) {
   const predictions = [];
   const hints = [];
   const figures = [];
-  const body = rawBody
+  // Cards and the other lesson blocks (blocks.js) come out first, the same way: a marker line
+  // where each was written. Code inside a block uses ~~~ fences, so nothing below sees it.
+  const extracted = extractBlocks(rawBody);
+  const blocks = extracted.blocks;
+  const body = extracted.body
     .replace(/```check[^\n]*\n([\s\S]*?)```\n?/g, (_, inner) => {
       checks.push(...parseChecks(inner));
       return '';
@@ -105,7 +110,7 @@ function parseStepBody(rawBody) {
     const m = edits[0];
     const { edit: file, lang, mode } = parseFenceInfo(m[1]);
     if (!['append', 'replace'].includes(mode)) throw new Error(`Unknown edit mode: ${mode}`);
-    return { prose: body.trim(), explain: '', file, lang, target: null, checks, predictions, hints, figures,
+    return { prose: body.trim(), explain: '', file, lang, target: null, checks, predictions, hints, figures, blocks,
       edit: { mode, code: m[2] }, extraTargets: [] };
   }
   let match;
@@ -123,12 +128,13 @@ function parseStepBody(rawBody) {
       predictions,
       hints,
       figures,
+      blocks,
       extraTargets,
     };
   }
   // A step with no target file is legitimate — a pure "read this / predict
   // what happens" beat between two code steps, or a step done in the terminal.
-  return { prose: body.trim(), explain: '', target: null, file: null, lang: null, checks, predictions, hints, figures };
+  return { prose: body.trim(), explain: '', target: null, file: null, lang: null, checks, predictions, hints, figures, blocks };
 }
 
 export function parseLesson(text, id) {

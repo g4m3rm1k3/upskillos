@@ -60,7 +60,11 @@ describe('file checks', () => {
   });
 });
 
-describe('run checks', () => {
+// Every run check starts Windows PowerShell, which takes about 1.5 seconds before the program
+// even runs, and a test here makes up to five checks: the default 5-second limit failed them.
+const SHELL_TESTS = { timeout: 30000 };
+
+describe('run checks', SHELL_TESTS, () => {
   const root = path.join(tmp, 'run');
   beforeAll(() => {
     fs.mkdirSync(root, { recursive: true });
@@ -141,7 +145,7 @@ describe('run checks', () => {
   }, 20000);
 });
 
-describe('tests checks', () => {
+describe('tests checks', SHELL_TESTS, () => {
   const root = path.join(tmp, 'tests');
   // Stand-ins for compiled test programs: each prints what studio_test.hpp (or GoogleTest) would.
   const program = (name, lines, code = 0) => fs.writeFileSync(path.join(root, name),

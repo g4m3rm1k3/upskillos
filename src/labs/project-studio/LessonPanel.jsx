@@ -12,6 +12,8 @@ import PredictionBox from './PredictionBox.jsx';
 import LessonCompanions from './LessonCompanions.jsx';
 import HintLadder from './HintLadder.jsx';
 import FigureBlock from './FigureBlock.jsx';
+import LessonBlock from './LessonBlock.jsx';
+import { autoCards } from './autoCards.js';
 import { BLOCK_SPLIT } from './hints.js';
 import { checkEvidence, checksPassed } from './checkEvidence.js';
 
@@ -85,7 +87,7 @@ export default function LessonPanel({
         {atFirst && <LessonCompanions lesson={lesson} seriesLessons={seriesLessons} isStepDone={isStepDone} C={C} />}
         {atFirst && lesson.intro && (
           <div style={{ color: C.text, marginBottom: 12, paddingBottom: 8, borderBottom: `1px solid ${C.border}` }}>
-            <MarkdownProse text={expandKeyHints(lesson.intro)} className={COMPACT_PROSE} components={hintComponents} />
+            <StepText text={lesson.intro} step={{ id: `${lesson.id}-intro` }} C={C} components={hintComponents} />
           </div>
         )}
 
@@ -178,7 +180,14 @@ export default function LessonPanel({
 // Step prose with its prediction checkpoints (```predict fences), hint ladders (```hints
 // fences) and interactive figures (```figure fences) in the places they were written.
 function StepText({ text, step, C, components }) {
-  const parts = text.split(BLOCK_SPLIT);
+  // Sections the lesson marks in words ("**Build:** …", "### The story so far") are drawn as cards
+  // (autoCards.js). Only the drawing changes: the lesson's parsed text, which checks and lints
+  // read, stays as written.
+  const { marked, cards } = useMemo(() => {
+    const found = [];
+    return { marked: autoCards(text, found, (i) => `@@auto-${i}@@`), cards: found };
+  }, [text]);
+  const parts = marked.split(BLOCK_SPLIT);
   const out = [];
   for (let i = 0; i < parts.length; i += 3) {
     if (parts[i].trim()) out.push(<MarkdownProse key={i} text={expandKeyHints(parts[i])} className={COMPACT_PROSE} components={components} />);
@@ -192,6 +201,10 @@ function StepText({ text, step, C, components }) {
       out.push(<HintLadder key={id} id={id} hints={step.hints[index]} C={C} proseClass={COMPACT_PROSE} />);
     } else if (kind === 'figure' && step.figures?.[index]) {
       out.push(<FigureBlock key={id} figure={step.figures[index]} proseClass={COMPACT_PROSE} />);
+    } else if (kind === 'block' && step.blocks?.[index]) {
+      out.push(<LessonBlock key={id} id={id} block={step.blocks[index]} C={C} proseClass={COMPACT_PROSE} components={components} />);
+    } else if (kind === 'auto' && cards[index]) {
+      out.push(<LessonBlock key={id} id={id} block={cards[index]} C={C} proseClass={COMPACT_PROSE} components={components} />);
     }
   }
   return out;
