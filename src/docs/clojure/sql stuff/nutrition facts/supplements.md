@@ -12,13 +12,18 @@ This tutorial takes the single-file Python/PySide6 app you shared and shows, pie
 - Mastercam SDK class and member names change between Mastercam versions. Anything marked **⚠ Verify** is from memory; confirm it in IntelliSense, the Object Browser, or the SDK help file on your work machine.
 - Add-ins run on **.NET Framework 4.8** (not modern .NET 8) for current Mastercam releases. Confirm for your version. All code here targets that.
 
+**Before you start.** This tutorial assumes you've done the **.NET Gym** (the companion file): types, `out` and `TryParse`, `null`, collections, LINQ, classes and references, interfaces, exceptions, `using`, encodings, NuGet, the debugger, unit tests, events, data binding, `async`, reflection, WinForms and SQLite. Where a section leans on one of those ideas, it names the Gym lab in brackets, like *(Gym 10)*. If a section loses you, do that lab first.
+
 **Suggested path:**
 
-1. Part A (big picture) - 15 minutes.
-2. Part B (setup + Hello World inside Mastercam) - do this *before* anything else, so you have a working loop.
-3. Part C (C# for a Python programmer) - read once, come back as reference.
-4. Parts D to I - port one layer at a time, bottom up.
+1. Part A (big picture): 15 minutes.
+2. Part B (setup + Hello World inside Mastercam): do this *before* anything else, so you have a working loop.
+3. Part C (C# for a Python programmer): read once, come back as reference.
+4. Parts D to I: port one layer at a time, bottom up.
 5. Part J is the step-by-step procedure for your real newest version. Part K is a glossary of the .NET things that usually confuse Python people.
+6. Part L builds the new storage (a database file per part, plus a master). Part M replaces the XML report with direct Mastercam API calls (Phase 2). Part N is how to keep learning .NET on your own. Part O covers the rest of the app: balloons, PDFs and Excel.
+
+**How to work through any code block here.** Don't type a whole class and then build. Use the staircase from Gym Lab 0: type the class with its properties only, build, then add one method at a time, building and running the harness (Part D7) after each. When a block is long, the sub-headings and comments are the seams to stop at.
 
 ---
 
@@ -103,15 +108,19 @@ Do this first. A tiny add-in that opens a form from Mastercam proves your whole 
 2. Name the solution `MCC` and the project `MCC.AddIn`.
 3. Confirm the target framework is **.NET Framework 4.8** and the platform is **x64** (Mastercam is 64-bit; an "Any CPU" build flagged *Prefer 32-bit* will fail to load).
 4. Look at the references the template added (`Mastercam.*.dll`). In each reference's properties, **Copy Local = False**. Mastercam already has these loaded; shipping your own copies causes confusing conflicts.
-5. Add two more projects to the solution: *Class Library (.NET Framework)* named `MCC.Core`, and *Console App (.NET Framework)* named `MCC.Harness`. Add project references: AddIn to Core, Harness to Core.
+5. Add two more projects to the solution: *Class Library (.NET Framework)* named `MCC.Core`, and *Console App (.NET Framework)* named `MCC.Harness`. Add project references: AddIn to Core, Harness to Core. (*Right-click the project, Add, Reference, Projects*, tick the other project.)
 
-In each `.csproj`, tell the compiler to use a modern C# language version (the default for net48 is old):
+What a **project reference** does: when you build `MCC.AddIn`, Visual Studio builds `MCC.Core` first and copies `MCC.Core.dll` next to `MCC.AddIn.dll`, the same way NuGet copied `Newtonsoft.Json.dll` in Gym Lab 12. The arrows only go one way. **Core must never reference AddIn or the Mastercam DLLs**: that's what keeps it testable without Mastercam (A3). If you ever find yourself adding a Mastercam reference to Core, the code you're writing belongs in AddIn.
+
+In each `.csproj`, tell the compiler to use a modern C# language version. The default for net48 is C# 7.3, which lacks things this tutorial uses, like `using var` and switch expressions. To edit it, right-click the project, *Edit Project File* (or *Unload Project*, then *Edit*), and add inside the top `<Project>` element:
 
 ```xml
 <PropertyGroup>
   <LangVersion>latest</LangVersion>
 </PropertyGroup>
 ```
+
+Newer *syntax* works on .NET Framework, but a few features that need newer *runtime* support don't (default interface methods, for example). If the compiler says a feature "is not supported by the target runtime", that's what happened: write it the older way.
 
 ## B3. The entry class
 
@@ -157,7 +166,10 @@ Translation to your Python mental model:
 
 - `class MccApp : NetHookApp` means "inherit from". It's `class MccApp(NetHookApp):`.
 - `override` is required in C# when you replace a base-class method (Python lets you just redefine it).
-- `Init`/`Run` are your `if __name__ == "__main__": main()`. There is no `QApplication(sys.argv)` and no `app.exec()`: **Mastercam already owns the Windows message loop**, so you just show a form.
+- `Init`/`Run` are your `if __name__ == "__main__": main()`. There is no `QApplication(sys.argv)` and no `app.exec()`: **Mastercam already owns the Windows message loop**, so you just show a form. (In the Gym you called `Application.Run(form)` yourself, because a console app has no message loop. Here you **must not**: Mastercam's is already running.)
+- `MCamReturn` is how you tell Mastercam how it went. Return `NoErrors` even after you've caught and shown an error, because you handled it. The other values are for telling Mastercam itself that something failed. **⚠ Verify** the names in IntelliSense.
+- `catch (Exception ex)` around everything is rule 2 from A5. `"MCC failed:\n" + ex` shows the whole `ToString()`: type, message *and* stack trace (Gym 9). That's ugly for users, but exactly what you need while building. Part I5 replaces it with a friendlier version that logs the details.
+- `using (var form = ...)` disposes the form when it closes (Gym 10). A form holds a Windows window handle, and a Mastercam session can run your add-in hundreds of times.
 
 A minimal `MainForm`:
 
@@ -187,6 +199,16 @@ namespace MCC.AddIn
 1. Build (x64, Debug).
 2. Make Mastercam able to find the DLL. ⚠ Verify for your version: the template usually sets the build output to a folder Mastercam scans (often a `chooks` folder under the Mastercam install, which needs admin rights to write) or documents another location. Follow the template's README.
 3. Start Mastercam, press **Alt+C** (*Run User Application*), pick your DLL. Your form should appear.
+
+**If it doesn't load**, check these in order. Each one is a thing you saw in the Gym:
+
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| "is not a valid application" / `BadImageFormatException` | built as 32-bit or *Prefer 32-bit* is ticked | platform **x64** (B2 step 3) |
+| "Could not load file or assembly 'MCC.Core'" | `MCC.Core.dll` isn't beside `MCC.AddIn.dll` in the folder Mastercam loads from | copy the whole output folder, not just the add-in DLL (Gym 12) |
+| "Could not load file or assembly 'Mastercam...'" with another version | you shipped a copy of a Mastercam DLL | **Copy Local = False** on every Mastercam reference |
+| Nothing happens, or "operation not supported" on a DLL copied from a network share or email | Windows has *blocked* the downloaded file | right-click the DLL, *Properties*, tick **Unblock** |
+| Your changes don't show up | Mastercam loaded an older copy | close Mastercam, rebuild, check the file date in the load folder (rule 6 in A5) |
 
 ## B5. Debugging loop (the most valuable five minutes in this document)
 
@@ -222,6 +244,17 @@ public static class Log
 }
 ```
 
+Reading it:
+
+- The field is called `Path_`, not `Path`, because a member named `Path` would hide the `System.IO.Path` class inside `Log`. `Path.Combine` would then mean "the field's `Combine`" and fail to compile.
+- `static readonly`: one value for the whole program, computed the first time `Log` is used, and never changed afterwards.
+- `LocalApplicationData` is your per-user app-data folder, so the log is at `%LOCALAPPDATA%\MCC\mcc.log`. Paste that into Explorer's address bar to open it. It's always writable, unlike the Mastercam install folder.
+- `Directory.CreateDirectory` does nothing if the folder already exists, so it's safe to call every time. `File.AppendAllText` opens, appends and **closes** the file in one call, so no handle stays open (Gym 10).
+- `DateTime.Now.ToString("s")` is a sortable timestamp, `2026-12-13T09:05:00`.
+- The empty `catch { }` is the one place where swallowing every error is right. If the log can't be written (disk full, file locked), the logger must not be the thing that takes Mastercam down.
+
+**Prove it works.** Add `Log.Info("Init");` to `Init`, `Log.Info("Run");` as the first line of `Run`, and `Log.Error(ex);` inside the `catch`. Rebuild, run the add-in twice, and open the log. You should see one `Init` and two `Run` lines. Then make the form throw on purpose (`throw new Exception("test");` in its constructor) and confirm the full stack trace lands in the log. Remove it afterwards.
+
 **Checkpoint:** you can press F5, run your add-in, hit a breakpoint, and see a form. Do not continue until this works.
 
 ---
@@ -229,6 +262,19 @@ public static class Log
 # Part C. C# for a Python programmer
 
 The fastest way to learn C# when you already know Python is to **see your own lines translated**. Keep this part open as a reference.
+
+**The `using` lines these snippets need.** A red squiggle under a name that's spelled right usually means a missing `using` (error CS0246 or CS0103). Hover over the name and press **Ctrl+.**, and Visual Studio offers to add it.
+
+| You use | Add |
+| --- | --- |
+| `List<T>`, `Dictionary<K,V>` | `using System.Collections.Generic;` |
+| `.Select`, `.Where`, `.ToList` ... | `using System.Linq;` |
+| `XDocument`, `XElement` | `using System.Xml.Linq;` (and a reference to `System.Xml.Linq`, there by default) |
+| `XmlException` | `using System.Xml;` |
+| `File`, `Path`, `StreamWriter` | `using System.IO;` |
+| `UTF8Encoding`, `StringBuilder` | `using System.Text;` |
+| `Regex` | `using System.Text.RegularExpressions;` |
+| `CultureInfo`, `NumberStyles` | `using System.Globalization;` |
 
 ## C1. The five big differences
 
@@ -257,7 +303,9 @@ if (!ops.TryGetValue(prog, out var list)) { list = new List<Operation>(); ops[pr
 list.Add(op);
 ```
 
-`$"...{x}..."` is an f-string. `TryGetValue(key, out var value)` is `dict.get` with a success flag: it returns `true/false` and fills `value` through the `out` parameter.
+`$"...{x}..."` is an f-string. `TryGetValue(key, out var value)` is `dict.get` with a success flag: it returns `true/false` and fills `value` through the `out` parameter (Gym 3).
+
+Walking through the `setdefault` line: if `prog` isn't in `ops` yet, `TryGetValue` returns `false`, the `!` makes the `if` run, and the block makes an empty list and stores it under `prog`. Either way `list` now holds *the* list for `prog`. It's the same object that's inside the dictionary (Gym 7), so `list.Add(op)` adds to the dictionary's list. Note that a variable declared with `out var` inside an `if` condition stays usable *after* the `if`. That's why `list.Add(op)` on the next line compiles.
 
 **Dict `.get` with default**
 
@@ -401,9 +449,14 @@ string value = m.Success ? m.Value.Trim('A') : null;
 **1. Slicing doesn't forgive you.** Python `comment.text[0:padding+2]` returns a shorter string if the text is short. C# `s.Substring(0, n)` **throws** if `n > s.Length`. Write a helper and use it everywhere you port a slice:
 
 ```csharp
-public static string Left(this string s, int n)
-    => string.IsNullOrEmpty(s) ? "" : (s.Length <= n ? s : s.Substring(0, n));
+public static class StringExt
+{
+    public static string Left(this string s, int n)
+        => string.IsNullOrEmpty(s) ? "" : (s.Length <= n ? s : s.Substring(0, n));
+}
 ```
+
+The `this` makes `Left` an **extension method** (Gym 6, Step G): you call it as `comment.Left(padding + 2)`, as if strings had always had it. Extension methods must live in a top-level `static class`, hence `StringExt`. Put it in `MCC.Core`, so every project can use it.
 
 **2. Number parsing and culture.** `float("1.5")` always works. `double.Parse("1.5")` uses the *Windows regional settings*: on a machine set to a comma-decimal locale it would fail or misread. Always pass the invariant culture for data from Mastercam:
 
@@ -440,9 +493,9 @@ machineInput.TextChanged += MachineInput_TextChanged;
 private void OpenOffsets_Click(object sender, EventArgs e) { ... }
 ```
 
-`+=` subscribes a handler; `-=` unsubscribes. Handlers always have the `(object sender, EventArgs e)` shape for WinForms. You can also pass a lambda: `btn.Click += (s, e) => OpenOffsets();`.
+`+=` subscribes a handler; `-=` unsubscribes. Handlers always have the `(object sender, EventArgs e)` shape for WinForms. You can also pass a lambda: `btn.Click += (s, e) => OpenOffsets();`. (Gym 15 builds an event from scratch.)
 
-*Parts D onward continue below.*
+One difference from Qt: a PySide `Signal` can carry any arguments you declare. A .NET event handler always gets `sender` and an `EventArgs` object, and extra data travels as properties on a subclass of `EventArgs`, like `FormClosingEventArgs.Cancel` (Gym 19).
 
 ---
 
@@ -483,6 +536,17 @@ Usage: `toolXml.Text("COMMENT")`. Mapping from ElementTree to `System.Xml.Linq`:
 | `ET.parse(path).getroot()` | `XDocument.Load(path).Root` |
 
 `Element(...)` returns `null` when absent (like `find` returns `None`), so `e == null` is your `is None` check.
+
+**Try it before going on** (Gym Lab 0's staircase). In `MCC.Harness`, `Main` can be just:
+
+```csharp
+var x = XElement.Parse("<TOOL><COMMENT>  hello  </COMMENT><NUMBER>5</NUMBER></TOOL>");
+Console.WriteLine("[" + x.Text("COMMENT") + "]");      // [hello]
+Console.WriteLine("[" + x.Text("MISSING") + "]");      // []
+Console.WriteLine("[" + ((XElement)null).Text("X") + "]");   // [] : no crash, even on null
+```
+
+`XElement.Parse` builds an element from a string, which is perfect for small experiments. The last line works because an extension method is really a static call, `XmlExt.Text(null, "X")`, and `Text` checks for `null` itself. A normal method call on `null` would have thrown (Gym 4).
 
 ## D2. Holder, Assembly, Tool
 
@@ -552,6 +616,10 @@ namespace MCC.Core
 Why `ToDict()` and not automatic JSON? Your Python `to_dict()` uses snake\_case keys (`ta_number`, `stick_out`) and your HTML/Jinja code reads those names. Hand-writing `ToDict()` first keeps the **output JSON byte-for-byte comparable** to what Python produced (Part J). Later you can replace it with serializer attributes if you like.
 
 The `["catalog"] = Catalog` form is a dictionary initializer. Property names go `PascalCase` in C#; the *JSON keys* stay exactly what your Python emitted.
+
+`Dictionary<string, object>`: the values are a mix of strings, numbers and nested dictionaries (`["holder"] = Holder.ToDict()`), and `object` is the one type that holds all of them, like a Python `dict` with mixed values. Newtonsoft writes each value according to what it really is (Gym 12, Step 3B).
+
+`if (xml == null) return new Holder();` copies a Python habit: an absent `<spHolder>` gives an empty holder, never `null`. So code further on can write `tool.Assembly.Holder.Name` without a null check.
 
 `Tool` follows the same pattern. The part worth showing is the validation, because that is where Python's dynamic style needs rewriting:
 
@@ -629,6 +697,8 @@ Things to notice:
 - `public ToolAssembly Assembly` is fine as a *property name* even though the type is `ToolAssembly`.
 - `Parse.TryDouble(text, out double dia)` declares `dia` right in the call. That `out` variable is visible in the following `else if`, which is why the chain reads like your Python.
 - `int?` (nullable int) is how `parse_int(..., default=None)` is represented. `?? 0` means "if null use 0".
+- **Copy the error messages character for character** from your Python, including the `—` dash, the spaces and the full stops. D7 compares the C# error text with the Python error text, and one stray space shows up as a difference. If the `—` comes out garbled, save the `.cs` file as UTF-8: *File, Save As*, then the arrow on *Save*, *Save with Encoding*. That's Gym 11 again.
+- `CheckPositive` below needs `using System.Text.RegularExpressions;`. Making the `Regex` a `static readonly` field compiles the pattern once, instead of on every call.
 - Your Python repeats the same "find the number in a string, check it's positive" block four times (feedrate, spindle, FPT, SFM). When you port, write it once:
 
 ```csharp
@@ -649,7 +719,48 @@ Note that your FPT/SFM checks only run when the value is present, while feedrate
 
 ## D3. Operation
 
-Same pattern. The A/B/C rotation extraction uses regex, ported once as a helper:
+Same pattern as `Tool`. Later code relies on a few members, so here is the skeleton to start from. The tag names in `FromXml` are the ones your Python `Operation.from_xml` reads: copy them from there, one `sg(...)` line at a time.
+
+```csharp
+public class Operation
+{
+    public string Number { get; set; } = "";      // the program key, e.g. "O1101" (D4 groups by it)
+    public string Comment { get; set; } = "";
+    public string Plane { get; set; } = "";       // the TPLANE-PLANE text
+    public string Op { get; set; } = "";
+    public string A { get; set; }                 // null when the plane has no A rotation
+    public string B { get; set; }
+    public string C { get; set; }
+    public string Feedrate { get; set; } = "";
+    public string SpindleSpeed { get; set; } = "";
+    public string Fpt { get; set; } = "";
+    public string Sfm { get; set; } = "";
+    public Operation Next { get; set; }           // your linked-list 'next' (set by Sequence.AddOperation)
+    // ... the rest of your dataclass fields
+
+    public static Operation FromXml(XElement opXml, XElement ncfile)
+    {
+        var o = new Operation
+        {
+            Comment = opXml.Text("COMMENT"),       // ⚠ use your Python's exact tag names
+            Plane   = opXml.Text("TPLANE-PLANE"),
+            // ...
+        };
+        o.A = Axis(o.Plane, "A"); o.B = Axis(o.Plane, "B"); o.C = Axis(o.Plane, "C");
+        o.Op = string.IsNullOrEmpty(o.Plane) ? "" : o.Plane.Split(' ')[0].Trim().Replace("OP", "");
+        return o;
+    }
+
+    public Dictionary<string, object> ToDict() => new Dictionary<string, object>
+    {
+        // the same snake_case keys as your Python to_dict(); never include Next (it would loop forever)
+    };
+}
+```
+
+`Next` must **not** go into `ToDict()`. The ops point at each other, and a serializer following `Next` would walk the whole chain from every op. If your Python `to_dict()` writes the next op's *number*, write that: `["next"] = Next?.Number`.
+
+The A/B/C rotation extraction uses regex, ported once as a helper. Put it inside `Operation`, since `FromXml` calls it:
 
 ```csharp
 static string Axis(string plane, string letter)
@@ -704,14 +815,37 @@ public class Sequence
 - `AllOps => ...` is an *expression-bodied property*: a read-only computed property. Your `iter_all_ops()` and `get_programs()` become properties/methods like this. `Programs.Select(p => p.Key)` replaces `get_programs()`.
 - `programKey = null` is a default argument, like `program_key=None`.
 
-`regroup_operations_by_subprogram` is a straight port: group by `ExtractSubprogramNumber(op.Comment)`, preserving order. In C#, `GroupBy` on LINQ *does* preserve first-appearance order of groups, so:
+**Look inside before moving on.** In the harness:
 
 ```csharp
-var grouped = sequence.AllOps
-    .GroupBy(op => { var n = ExtractSubprogramNumber(op.Comment); return n != "" ? "O" + n : originalProg; })
-    .Select(g => new ProgramGroup { Key = g.Key }.WithOps(g))   // or fill Ops in a loop
-    .ToList();
+var s = new Sequence { Number = 5 };
+s.AddOperation(new Operation { Number = "O1101", Comment = "a" });
+s.AddOperation(new Operation { Number = "O1201", Comment = "b" });
+s.AddOperation(new Operation { Number = "O1101", Comment = "c" });
+foreach (var p in s.Programs) Console.WriteLine(p.Key + ": " + string.Join(",", p.Ops.Select(o => o.Comment)));
+Console.WriteLine(s.Programs[0].Ops[0].Next.Comment);   // ?
 ```
+
+Expected: `O1101: a,c`, then `O1201: b`, then `c`. The groups keep the order they first appeared in, and `Next` links ops *within* a program group, not across groups. Check that this matches what your Python does with `next`. If it doesn't, change `AddOperation` now, while it's three lines long.
+
+`regroup_operations_by_subprogram` is a straight port: move each op to the program named in its comment, or keep it where it was, preserving first-appearance order. The simplest correct C# reuses `AddOperation`, which already keeps that order and the `Next` links:
+
+```csharp
+public static Sequence Regroup(Sequence sequence)
+{
+    var regrouped = new Sequence { Number = sequence.Number, Tool = sequence.Tool, Next = sequence.Next };
+    foreach (var prog in sequence.Programs)
+        foreach (var op in prog.Ops.ToList())               // ToList: a snapshot, since we change Next below
+        {
+            string n = ExtractSubprogramNumber(op.Comment);
+            op.Next = null;                                  // AddOperation re-links it inside its new group
+            regrouped.AddOperation(op, n != "" ? "O" + n : prog.Key);
+        }
+    return regrouped;
+}
+```
+
+`prog.Key` is the program the op was in before regrouping: the fallback when its comment names no subprogram. ⚠ Compare against your Python: if it builds the new groups differently (for example, regrouping across all sequences at once), port *that*. The golden files in D7 will tell you either way.
 
 and the subprogram extractor:
 
@@ -793,11 +927,13 @@ string progId = opLabel + incLabel + toolSlot.ToString().PadLeft(padding, '0');
 
 `PadLeft(padding, '0')` is `f"{n:0{padding}d}"`. No more `old_op` / `old_number` bookkeeping, because you never overwrote the originals.
 
-**Forgiving slices.** `comment.text[0:padding+2].isnumeric()` becomes `Left(text, padding + 2)` (C3 trap 1) followed by an "all digits and non-empty" check:
+**Forgiving slices.** `comment.text[0:padding+2].isnumeric()` becomes `text.Left(padding + 2)` (C3 trap 1) followed by an "all digits and non-empty" check:
 
 ```csharp
 static bool IsNumeric(string s) => s.Length > 0 && s.All(char.IsDigit);
 ```
+
+`s.All(char.IsDigit)` treats the string as a sequence of `char`s and asks LINQ whether every one passes `char.IsDigit`, which is passed as a method (Gym 15). ⚠ Python's `isnumeric()` also accepts characters like `²` and `½`, and `char.IsDigit` doesn't. Mastercam comments won't contain them, but this is exactly the kind of difference to know about when porting.
 
 **Observations about the code as shared** (check whether your newest version still has them):
 
@@ -812,9 +948,74 @@ var settings = new XmlWriterSettings { Encoding = Encoding.Unicode };   // UTF-1
 using (var w = XmlWriter.Create(path, settings)) doc.Save(w);
 ```
 
+(`XmlWriterSettings` and `XmlWriter` need `using System.Xml;`, and `Encoding` needs `using System.Text;`.)
+
+**How to build `XmlNormalizer` without drowning.** `modify_xml` is the one function where Gym Lab 0's method matters most:
+
+1. Create the class with one method, `public List<string> Normalize(XDocument doc)`, that returns an empty list. Build.
+2. Port the root-level checks first (machine group name, the dialog fields). Run the harness on one XML file, and print the errors and `doc.ToString()`.
+3. Port the per-operation loop **one rule at a time**, in the same order as your Python. After each rule, run the harness and compare the modified XML with what Python produced for the same file. (Have Python write its modified copy to a different file name for this.)
+4. Only when every rule matches, connect it to the parser (D6).
+
 ## D6. `parse_mastercam_xml`
 
-Keep the same structure: load, optionally normalize, build `Part`, loop NCFILE then OPERATION then TOOL, group operations into sequences. The sequence bookkeeping uses a dict *and* an ordered list:
+Keep the same structure: load, optionally normalize, build `Part`, loop NCFILE then OPERATION then TOOL, group operations into sequences.
+
+First, the two classes everything returns. `Part`'s header fields are whatever your Python `Part` dataclass has; the ones below are placeholders to show the shape:
+
+```csharp
+public class Part
+{
+    public string PartNumber { get; set; } = "";       // ⚠ placeholders: copy your dataclass's fields
+    public string MachineGroup { get; set; } = "";
+    public string Programmer { get; set; } = "";
+    public List<Sequence> Sequences { get; set; } = new List<Sequence>();
+
+    public Dictionary<string, object> ToDict() => new Dictionary<string, object>
+    {
+        ["part_number"] = PartNumber,                   // ⚠ your Python to_dict()'s exact keys
+        ["machine_group"] = MachineGroup,
+        ["programmer"] = Programmer,
+        ["sequences"] = Sequences.Select(s => s.ToDict()).ToList(),
+    };
+}
+
+public class ParseResult { public Part Part; public List<string> Errors; }
+```
+
+(`Sequence` needs a `ToDict()` too, built the same way from its fields and its `Programs`.) A result class replaces the Python tuple `(part, errors)`. C# does have tuples, `(Part, List<string>)`, but a named class reads better and is easier to extend.
+
+Then the parser's outline. The loop below goes where the comment is:
+
+```csharp
+public static class MastercamXmlParser
+{
+    public static ParseResult Parse(string xmlPath, bool modify)
+    {
+        var errors = new List<string>();
+        XDocument doc;
+        try { doc = XDocument.Load(xmlPath); }
+        catch (XmlException e)
+        {
+            throw new InvalidOperationException($"XML parse error in '{Path.GetFileName(xmlPath)}': {e.Message}", e);
+        }
+
+        if (modify) errors.AddRange(new XmlNormalizer().Normalize(doc));   // D5
+
+        XElement root = doc.Root;
+        var part = new Part { /* header fields from root, as your Python reads them */ };
+
+        // ... the sequence loop below ...
+
+        part.Sequences = sequences;
+        return new ParseResult { Part = part, Errors = errors };
+    }
+}
+```
+
+`XDocument.Load` reads the whole file, works out the encoding from the BOM and the `<?xml ... encoding=...?>` line (Gym 11), and gives back the tree. It throws `XmlException` for broken XML, and the `catch` turns that into your Python's message, keeping the original as the inner exception.
+
+The sequence bookkeeping uses a dict *and* an ordered list:
 
 ```csharp
 var sequences = new List<Sequence>();
@@ -853,13 +1054,7 @@ foreach (var opXml in ncfile.Elements("OPERATION"))
 
 Two C# details: two `foreach` statements stacked without braces is legal (the second is the body of the first), and `(n - tool.Number) % 200 == 0` is safe with negatives because you only compare against zero.
 
-Return a small result object instead of a Python tuple:
-
-```csharp
-public class ParseResult { public Part Part; public List<string> Errors; }
-```
-
-(C# does have tuples, `(Part, List<string>)`, but a named class reads better and is easier to extend.)
+Walking through the numbering with an example: tool 5 is used, then tool 7, then tool 5 again. First op: no sequences yet, `repeats = 0`, so `next = 5`. A new sequence 5 is created. Tool 7: `next = 7`, a new sequence. Tool 5 again: `byNumber` has keys 5 and 7. Only `5` satisfies `(5 - 5) % 200 == 0`, so `repeats = 1` and `next = 205`, a new sequence 205. That's your "same tool reused later gets +200" rule. Trace one of your real files this way, on paper or with a breakpoint (Gym 13), before trusting it.
 
 ## D7. Prove it: the harness and the golden-file test
 
@@ -868,19 +1063,54 @@ In `MCC.Harness`:
 ```csharp
 static int Main(string[] args)
 {
+    if (args.Length < 2)
+    {
+        Console.WriteLine("usage: MCC.Harness <report.xml> <out.json>");
+        return 1;
+    }
     var result = MastercamXmlParser.Parse(args[0], modify: false);
     var json = JsonConvert.SerializeObject(result.Part.ToDict(), Formatting.Indented);
-    File.WriteAllText(args[1], json);
+    File.WriteAllText(args[1], json, new UTF8Encoding(false));
     File.WriteAllLines(args[1] + ".errors.txt", result.Errors);
+    Console.WriteLine($"{result.Part.Sequences.Count} sequences, {result.Errors.Count} errors");
     return 0;
 }
 ```
+
+`args` holds the command-line arguments, like Python's `sys.argv[1:]` (without the program name). To pass them while debugging: harness project *Properties, Debug, Command line arguments*, for example `"C:\reports\1234567.xml" "C:\out\1234567.json"`. The quotes matter if a path has spaces. The harness needs Newtonsoft (NuGet, Gym 12) and `using Newtonsoft.Json; using System.IO; using System.Text;`. Returning `1` instead of `0` is the usual way for a console program to say "failed" to whatever ran it.
 
 Then, **for each of 5 to 10 real XML reports** (include your ugliest ones: SSB/MIN files, repeated tools, missing comments, rotations):
 
 1. Run your Python app's `_save_json` (or a 5-line script calling `parse_mastercam_xml` then `json.dump(part.to_dict())`) to get the **golden** JSON and validation messages.
 2. Run the harness to get the C# JSON and errors.
-3. Compare. Easiest: a short Python script that `json.load`s both and prints the first path where they differ (whitespace and key order won't matter), or WinMerge on the files.
+3. Compare. A text diff (WinMerge) gets confused by formatting, because Python escapes `Ø` as `\u00d8` and Newtonsoft doesn't. Compare the *data* instead, with this script:
+
+```python
+import json, sys
+
+def diff(a, b, path="$"):
+    if type(a) != type(b):
+        return f"{path}: type {type(a).__name__} vs {type(b).__name__} ({a!r} vs {b!r})"
+    if isinstance(a, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                return f"{path}.{k}: only in {'python' if k in a else 'c#'}"
+            d = diff(a[k], b[k], f"{path}.{k}")
+            if d: return d
+    elif isinstance(a, list):
+        if len(a) != len(b): return f"{path}: {len(a)} items vs {len(b)}"
+        for i, (x, y) in enumerate(zip(a, b)):
+            d = diff(x, y, f"{path}[{i}]")
+            if d: return d
+    elif a != b:
+        return f"{path}: {a!r} vs {b!r}"
+    return None
+
+py, cs = (json.load(open(p, encoding="utf-8")) for p in sys.argv[1:3])
+print(diff(py, cs) or "identical")
+```
+
+Run it as `python jsondiff.py golden.json csharp.json`. It prints the **first** place they differ, with the full path (`$.sequences[3].programs[0].ops[2].feedrate: '12.5' vs '12.50'`). Fix that, rerun, and repeat. A `type` difference (`int` vs `str`) usually means a field is a string in Python but a number in your C# class, or the other way round. Compare the `.errors.txt` files with a plain text diff: they should be identical line by line.
 
 Work until all golden files match, **including the validation error text**. Keep these golden files forever; they are your regression suite for every future change.
 
@@ -908,7 +1138,9 @@ public class XmlPartSource : IPartSource
 }
 ```
 
-Phase 1: the UI calls `new XmlPartSource(newestXmlPath).Load()`. Phase 2: you write `ApiPartSource : IPartSource` in `MCC.AddIn` (the project that references the Mastercam DLLs) that fills the **same** `Part` object from SDK calls. Nothing downstream changes: not the DB, not the coloring book, not the templates. An **interface** is simply a promise that a class has certain methods; it's how you swap implementations (Python gets this for free through duck typing).
+Phase 1: the UI calls `new XmlPartSource(newestXmlPath).Load()`. Phase 2: you write `ApiPartSource : IPartSource` in `MCC.AddIn` (the project that references the Mastercam DLLs) that fills the **same** `Part` object from SDK calls. Nothing downstream changes: not the DB, not the coloring book, not the templates. An **interface** is simply a promise that a class has certain methods; it's how you swap implementations (Python gets this for free through duck typing). This is the `Receptionist` and `IGreeter` from Gym 8, with real stakes.
+
+The rule that makes it work: everything after the source asks for an `IPartSource`, never an `XmlPartSource`. For example, the main form takes one in its constructor, `public MainForm(IPartSource source)`, and `Run` decides which one to hand it. The harness can then hand it a fake source that returns a hand-built `Part`, so you can test the UI and the database without any XML at all.
 
 ## E2. Finding out what the SDK gives you
 
@@ -937,8 +1169,6 @@ foreach (var op in SearchManager.GetOperations())
 - Reading is safe; **writing to the Mastercam database** (changing operations) is the kind of thing you do deliberately, usually inside the SDK's documented patterns. Your current app is read-only against Mastercam, so keep it that way until you need otherwise.
 - Wrap SDK calls in try/catch near the boundary, log the exception with `Log.Error`, and show a friendly message. SDK exceptions are often terse.
 - Don't cache SDK objects across runs: Mastercam may invalidate them when the user opens another file. Copy the values into your own `Part` and release the SDK objects.
-
-*Parts F onward (UI, database, templates, deployment, porting procedure, glossary) follow.*
 
 ---
 
@@ -1033,8 +1263,21 @@ public class MainForm : Form
 }
 ```
 
+**To make it build today**, before the real versions exist, add empty stand-ins inside `MainForm`. Then fill them in one at a time:
+
+```csharp
+void AutoLoad() { _status.Text = "AutoLoad not written yet"; }
+void OpenFileDialogAndLoad() { }
+void OpenOffsets() { }
+void OnMachineChanged(string text) { }
+void SafeRun(Action a) { try { a(); } catch (Exception ex) { MessageBox.Show(ex.Message); } }   // the real one is in Part I5
+```
+
+Run it: you should see the strip of controls along the top and "Ready" in the status bar along the bottom. That's the whole form skeleton working before any logic exists.
+
 Notes:
 
+- `AddButton(strip, "Reload", (s, e) => SafeRun(AutoLoad))`: `EventHandler` is the type of a click handler, `(object sender, EventArgs e)` with no return value. The lambda matches it. `SafeRun(AutoLoad)` passes the method itself, without parentheses, as an `Action` (Gym 15).
 - `readonly` on a field means "assign once (here or in the constructor)". It is `Final`-ish; it does *not* make the object's contents immutable.
 - `new ComboBox { Width = 80 }` is the object initializer again.
 - A **constructor** is a method named like the class: your `__init__`.
@@ -1061,9 +1304,12 @@ void FillSequences(DataGridView grid, IList<Sequence> seqs)
 
     grid.Rows.Clear();
     foreach (var s in seqs)
-        grid.Rows.Add(s.Number, s.Tool.Assembly.TaNumber, s.Tool.Number,
+    {
+        int row = grid.Rows.Add(s.Number, s.Tool.Assembly.TaNumber, s.Tool.Number,
                       string.IsNullOrEmpty(s.Tool.Comment) ? s.Tool.Description : s.Tool.Comment,
                       s.Tool.Type, s.Tool.Diameter, string.Join(", ", s.Programs.Select(p => p.Key)));
+        grid.Rows[row].Tag = s;                   // remember which Sequence this row shows
+    }
 
     grid.ReadOnly = true;
     grid.AllowUserToAddRows = false;
@@ -1074,6 +1320,8 @@ void FillSequences(DataGridView grid, IList<Sequence> seqs)
 
 `string.Join(", ", items)` is `", ".join(items)`. Notice the argument order flips.
 
+`grid.Columns.Add(name, headerText)` makes a text column. `grid.Rows.Add(a, b, c, ...)` takes one value per column, in column order, and returns the new row's index. Every row has a spare `Tag` property that can hold any object. We put the `Sequence` there, so the row itself knows what it shows.
+
 **Option 2: data binding.** Set `grid.DataSource = list` where `list` is a `BindingList<RowModel>` and the columns appear from the public properties. This is the "C# way" and gets you sorting and edit tracking cheaply. Use it for the Tool Editor, where you want edits written back (your `ToolEditorDialog._save` copies 16 cells by index, which is exactly what binding removes).
 
 **Double-click handler** (your `cellDoubleClicked.connect`):
@@ -1082,9 +1330,11 @@ void FillSequences(DataGridView grid, IList<Sequence> seqs)
 grid.CellDoubleClick += (s, e) =>
 {
     if (e.RowIndex < 0) return;                  // header double-click
-    ShowSequenceDetail(_part.Sequences[e.RowIndex]);
+    ShowSequenceDetail((Sequence)grid.Rows[e.RowIndex].Tag);
 };
 ```
+
+Why `Tag` and not `_part.Sequences[e.RowIndex]`: clicking a column header **sorts** the grid (it's on by default). After sorting, row 0 on screen is no longer sequence 0, and an index-based lookup silently opens the wrong sequence. The `Tag` travels with its row, wherever sorting puts it. Try it: sort by Diameter, then double-click a row.
 
 ## F6. A modal dialog end to end: `OffsetDialog`
 
@@ -1138,10 +1388,11 @@ public class OffsetDialog : Form
         };
 
         var ok = new Button { Text = "Accept", DialogResult = DialogResult.OK, Dock = DockStyle.Right };
-        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Dock = DockStyle.Right };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Dock = DockStyle.Right,
+                                  CausesValidation = false };   // Cancel must work even with a bad cell
         var buttons = new Panel { Dock = DockStyle.Bottom, Height = 40 };
         buttons.Controls.Add(ok); buttons.Controls.Add(cancel);
-        AcceptButton = ok; CancelButton = cancel;     // Enter / Esc work for free
+        AcceptButton = ok; CancelButton = cancel;     // Enter / Esc (see the note below about Enter)
 
         Controls.Add(_grid); Controls.Add(buttons); Controls.Add(_error);
     }
@@ -1177,7 +1428,13 @@ using (var dlg = new OffsetDialog(_part, (int)_numParts.Value, _offsets))
 }
 ```
 
-Concepts to absorb here: `DialogResult` buttons close the form automatically and make `ShowDialog` return that value; `AcceptButton`/`CancelButton` give Enter/Esc; `CellValidating` plus `e.Cancel = true` replaces your per-cell `textChanged` styling trick; the `(int)` is an explicit cast (C# won't silently convert `decimal` to `int`); `out _` discards an out value you don't need; `using` disposes the form (releases window handles) when done.
+Concepts to absorb here: `DialogResult` buttons close the form automatically and make `ShowDialog` return that value (Gym 19); `AcceptButton`/`CancelButton` give Enter/Esc; `CellValidating` plus `e.Cancel = true` replaces your per-cell `textChanged` styling trick; the `(int)` is an explicit cast (C# won't silently convert `decimal` to `int`); `out _` discards an out value you don't need; `using` disposes the form (releases window handles) when done.
+
+Three traps in this dialog, each easy to hit:
+
+- **`_grid[c, r]` is column first, then row**, the opposite of the `[row][col]` habit from Python lists of lists. Swap them and you get the wrong cell, or an `ArgumentOutOfRangeException` when the grid isn't square.
+- **`CausesValidation = false` on Cancel.** Clicking a button normally makes the grid validate the cell you're leaving. With `e.Cancel = true` on a bad value, focus can't leave, so without this line the user couldn't even *cancel* out of a typo.
+- **Enter inside the grid** moves to the next row (the grid handles the key itself) instead of pressing *Accept*. Enter means Accept only when focus is outside the grid. That's normal grid behaviour, but tell your users, or they'll think Enter is broken.
 
 ## F7. Modal vs. modeless inside Mastercam
 
@@ -1208,6 +1465,8 @@ _balloons.BringToFront();
 ```
 
 A modeless window outlives `Run`, so make sure the object that owns it isn't disposed, and test closing Mastercam while your window is open. ⚠ Verify how your SDK version expects add-ins to keep state between `Run` calls (a `static` field is the simple, common choice).
+
+What `HostWindow` is: `Show(owner)` and `ShowDialog(owner)` want an `IWin32Window`, a one-property interface meaning "something with a Windows window handle". Mastercam's main window isn't a .NET `Form`, but you can get its raw handle, and the five-line class wraps that handle so it fits the interface (Gym 8). **Use it for modal dialogs too:** `form.ShowDialog(new HostWindow(...))` in B3's `Run` keeps your dialog in front of Mastercam. Without an owner, a dialog can open *behind* Mastercam, and then Mastercam looks frozen because it's waiting for a window nobody can see.
 
 ## F8. Styling: your dark/gold `STYLE`
 
@@ -1252,23 +1511,39 @@ TabControl, scrollbars and menu strips resist coloring in WinForms; accept some 
 There's no `QSyntaxHighlighter`. Options, simplest first:
 
 1. **Don't highlight in v1.** Show the preview in a plain monospace `TextBox`. Add highlighting later.
-2. **`RichTextBox` + your same regex rules.** Run each rule over the text and color the matches. Wrap with the redraw trick to avoid flicker, and only re-run it when the preview text changes (not per keystroke):
+2. **`RichTextBox` + your same regex rules.** Run each rule over the text and color the matches. Only re-run it when the preview text changes (not per keystroke):
 
 ```csharp
+using System.Runtime.InteropServices;
+
+[DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+const int WM_SETREDRAW = 0x000B;
+
 void Highlight(RichTextBox rtb, IEnumerable<(Regex rx, Color color)> rules)
 {
-    rtb.SuspendLayout();
-    int selStart = rtb.SelectionStart, selLen = rtb.SelectionLength;
-    rtb.SelectAll(); rtb.SelectionColor = Theme.Fg;
-    foreach (var (rx, color) in rules)
-        foreach (Match m in rx.Matches(rtb.Text))
-        { rtb.Select(m.Index, m.Length); rtb.SelectionColor = color; }
-    rtb.Select(selStart, selLen);
-    rtb.ResumeLayout();
+    SendMessage(rtb.Handle, WM_SETREDRAW, IntPtr.Zero, IntPtr.Zero);       // stop painting
+    try
+    {
+        int selStart = rtb.SelectionStart, selLen = rtb.SelectionLength;
+        rtb.SelectAll(); rtb.SelectionColor = Theme.Fg;
+        foreach (var (rx, color) in rules)
+            foreach (Match m in rx.Matches(rtb.Text))
+            { rtb.Select(m.Index, m.Length); rtb.SelectionColor = color; }
+        rtb.Select(selStart, selLen);
+    }
+    finally
+    {
+        SendMessage(rtb.Handle, WM_SETREDRAW, (IntPtr)1, IntPtr.Zero);     // paint again
+        rtb.Invalidate();                                                   // and repaint once now
+    }
 }
 ```
 
-Your Python rules list (`(compiled_regex, QTextCharFormat)`) becomes a `List<(Regex, Color)>`: a **tuple list**. Your `controller` branches (`fanuc` / `siemens` / `okuma`) just append different rules to the list. 3. **A real editor control**: *ScintillaNET* (NuGet, supports lexers and styles, ships a native DLL you must deploy) or *AvalonEdit* (WPF, hosted via `ElementHost`).
+How it works: a `RichTextBox` can only color the **selected** text, so the code selects each match in turn and colors it, then puts your cursor back where it was. Done on screen, each of those selections is drawn, which flickers. `WM_SETREDRAW` is a Windows message that switches a control's painting off and on. `[DllImport]` declares a function that lives in Windows itself (`user32.dll`) rather than in .NET, so C# can call it. (`SuspendLayout` sounds like it should help, but it only pauses *layout*, the positioning of child controls, not painting.) The `finally` makes sure painting is always switched back on, even if a regex throws (Gym 9).
+
+Your Python rules list (`(compiled_regex, QTextCharFormat)`) becomes a `List<(Regex, Color)>`: a **tuple list**, built like `rules.Add((new Regex(@"\bG\d+"), Color.Gold));`. Note the double parentheses: the inner pair makes the tuple. Your `controller` branches (`fanuc` / `siemens` / `okuma`) just append different rules to the list.
+
+3. **A real editor control**: *ScintillaNET* (NuGet, supports lexers and styles, ships a native DLL you must deploy) or *AvalonEdit* (WPF, hosted via `ElementHost`).
 
 ## F10. Dynamic form from `fields.json` (`ExtraFieldsPanel`)
 
@@ -1299,8 +1574,10 @@ foreach (var d in defs)
         case "int":       w = new NumericUpDown { Maximum = 999999 }; break;
         default:          w = new TextBox(); break;
     }
+    ApplyDefault(w, d.Default);
     _widgets[d.Key] = w;       // Dictionary<string, Control>
-    // add label + w to your TableLayoutPanel here
+    _table.Controls.Add(new Label { Text = d.Label ?? d.Key, AutoSize = true, Anchor = AnchorStyles.Left });
+    _table.Controls.Add(w);
 }
 
 public Dictionary<string, string> GetValues()
@@ -1318,6 +1595,23 @@ public Dictionary<string, string> GetValues()
     return result;
 }
 ```
+
+`_table` is a `TableLayoutPanel` with two columns, created once: `new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoScroll = true }`. Each `Controls.Add` fills the next cell, left to right and then down a row, so a label then a widget makes one row per field. That's your `QFormLayout.addRow(label, widget)`.
+
+The defaults need care, because of the guessing you saw in Gym 12 Step 3B. `Default` is declared as `object`, so Newtonsoft decides the real type from the JSON: `true` becomes `bool`, `5` becomes **`long`** (`Int64`), not `int`, and `"x"` becomes `string`. Convert instead of casting:
+
+```csharp
+static void ApplyDefault(Control w, object def)
+{
+    if (def == null) return;
+    if (w is NumericUpDown num) num.Value = Convert.ToDecimal(def);       // long, int, double, "5": all fine
+    else if (w is ComboBox cb) cb.SelectedItem = def.ToString();
+    else if (w is TextBox tb) tb.Text = def.ToString();
+    // CheckBox was already handled when it was created
+}
+```
+
+A direct cast like `(int)def` throws `InvalidCastException` when the box holds a `long`. A *boxed* value can only be cast back to its exact type. `Convert.ToDecimal` reads whatever is there.
 
 Public *fields* (no `{ get; set; }`) are okay for simple serializer-bound classes like `FieldDef`, but prefer properties elsewhere.
 
@@ -1339,7 +1633,9 @@ private async void SaveToDb_Click(object sender, EventArgs e)
 }
 ```
 
-`async/await` is similar in spirit to Python's, but `await Task.Run(...)` really runs on another thread. Rules: `async void` is only for event handlers; **never** touch controls or **any Mastercam SDK object** from inside the `Task.Run` lambda; if you must update the UI from a worker thread, use `control.Invoke(() => ...)`.
+`async/await` is similar in spirit to Python's, but `await Task.Run(...)` really runs on another thread. Rules: `async void` is only for event handlers; **never** touch controls or **any Mastercam SDK object** from inside the `Task.Run` lambda; if you must update the UI from a worker thread, use `control.Invoke((Action)(() => ...))`. The `(Action)` cast is required: `Invoke` accepts any kind of delegate, so the compiler can't guess which one your lambda should become (error CS1660 without it).
+
+Why "back on the UI thread automatically" is true: the click handler started on the UI thread, which has a synchronization context, so `await` posts the rest of the method back there (Gym 17, Step G). The same is true inside Mastercam, because your form runs on Mastercam's UI thread. That's also why the Gym 17 deadlock applies here in full: **never** write `.Wait()` or `.Result` on a task from a click handler. In Mastercam it freezes Mastercam, not just your window.
 
 ---
 
@@ -1354,6 +1650,28 @@ I haven't seen `db.py`, so this part covers the patterns from what your main fil
 
 Both ship a **native DLL**, and inside Mastercam the process's "application folder" is Mastercam's, not yours. ⚠ Verify early: in your Hello World add-in, open an in-memory SQLite DB and run `SELECT sqlite_version();`. If it fails to load the native library, copy the interop DLL(s) next to your add-in DLL (and, if needed, pre-load with `LoadLibrary` using the full path of your add-in's folder). Find this out in week 1, not week 6.
 
+The day-one test, as a second button on B3's `MainForm`:
+
+```csharp
+var sql = new Button { Text = "Test SQLite", Dock = DockStyle.Top };
+sql.Click += (s, e) =>
+{
+    try
+    {
+        using (var c = new SQLiteConnection("Data Source=:memory:;Version=3;"))
+        {
+            c.Open();
+            using (var cmd = new SQLiteCommand("SELECT sqlite_version();", c))
+                MessageBox.Show("SQLite " + cmd.ExecuteScalar() + " works inside Mastercam");
+        }
+    }
+    catch (Exception ex) { Log.Error(ex); MessageBox.Show(ex.ToString()); }
+};
+Controls.Add(sql);
+```
+
+A *native* DLL (Gym 20 setup) is plain Windows machine code, not .NET. It's found by Windows' own search rules, not by .NET's assembly binding, so neither Copy Local nor `AssemblyResolve` (I4) helps it. A failure shows up as `DllNotFoundException: Unable to load DLL 'SQLite.Interop.dll'`. System.Data.SQLite looks for it in an `x64` folder beside `System.Data.SQLite.dll`, so deploy that folder too (I6).
+
 ## G2. Opening, pragmas, integrity check
 
 ```csharp
@@ -1365,10 +1683,20 @@ public class Db : IDisposable
 
     public Db(string path)
     {
-        _conn = new SQLiteConnection($"Data Source={path};Version=3;Busy Timeout=15000;");
+        var cs = new SQLiteConnectionStringBuilder { DataSource = path, Version = 3 };
+        _conn = new SQLiteConnection(cs.ToString());
         _conn.Open();
-        Exec("PRAGMA synchronous=NORMAL;");
-        if (!IntegrityOk()) throw new System.Data.DataException("Integrity check failed");
+        try
+        {
+            Exec("PRAGMA busy_timeout=15000;");   // wait up to 15 s for another writer, instead of failing at once
+            Exec("PRAGMA synchronous=NORMAL;");
+            if (!IntegrityOk()) throw new System.Data.DataException("Integrity check failed");
+        }
+        catch
+        {
+            _conn.Dispose();                     // a constructor that throws never gets Dispose() called
+            throw;
+        }
     }
 
     public void Exec(string sql)
@@ -1394,6 +1722,14 @@ public class Db : IDisposable
 ```
 
 `IDisposable` + `using` is how .NET releases files, connections and window handles deterministically. Anything that opens an external resource implements it; wrap those in `using`.
+
+Three details in this class, each one a bug avoided:
+
+- **`SQLiteConnectionStringBuilder`** instead of `$"Data Source={path};..."`. A connection string is `key=value;` pairs, so a path containing `;` or `=` would break a hand-glued one. That's the same idea as SQL injection (Gym 20), one level up. The builder quotes the values correctly.
+- **The `try`/`catch` in the constructor.** Callers write `using (var db = new Db(path))`. If the constructor throws, the `using` never gets an object to dispose, so a connection opened before the throw would stay open, and keep the file locked (Gym 10), until the garbage collector happened to notice. The `catch` closes it, then `throw;` passes the original error on (Gym 9).
+- **`PRAGMA busy_timeout`.** When another user is writing, SQLite reports "database is locked" *immediately* unless told to wait. 15 seconds of retrying is what your Python got from `sqlite3.connect(timeout=15)`.
+
+`IntegrityOk` uses `as string`: "treat this as a `string`, or give `null` if it isn't one". It never throws, unlike the cast `(string)`.
 
 ⚠ **Your own code raises two flags worth checking against your newest version:**
 
@@ -1425,6 +1761,8 @@ public Dictionary<string, object> GetTa(string taNumber)
 }
 ```
 
+`@ta` is a *named* parameter. The Gym used `?` placeholders, filled by position; names are clearer once a query has more than two values, and both work in SQLite. `r.FieldCount` is the number of columns, and `r.GetName(i)` is the column's name, so the loop works for any `SELECT *` without knowing the columns in advance.
+
 A row-as-dictionary helper like this gets you very close to what `db.py` returns today (`ta.get("holder_name", "")`), so your UI code ports unchanged. `DBNull` is the database's NULL, a different thing from C# `null`; the `IsDBNull` check handles it. Also consider **Dapper** (NuGet, tiny): `conn.Query<TaRow>("SELECT * FROM tas WHERE ta_number=@ta", new { ta })` maps rows straight to classes.
 
 ## G4. Transactions
@@ -1438,6 +1776,8 @@ using (var tx = _conn.BeginTransaction())
 ```
 
 Your `save_part` writes the TA rows, the part, the sequences and the history; do it in **one** transaction so a failure halfway doesn't leave half a part saved.
+
+Prove the rollback once, on a copy of the database. Make the third of several inserts fail on purpose (a duplicate key), then check that the first two aren't there either (Gym 20, Step D). Until you've seen it roll back, you're trusting it.
 
 ## G5. Your custom exceptions
 
@@ -1476,7 +1816,9 @@ public static Holder FromDict(JObject d) => new Holder
 };
 ```
 
-(`JObject` comes from Newtonsoft; `(string)d["x"]` casts a JSON value, and yields `null` for missing keys, hence `?? ""`.) The rule of thumb for any model change: **update `FromXml`, `ToDict`, `FromDict`, and the golden files together.** Forgetting one of these three is the most common source of "my new field disappears after Load DB" bugs.
+(`JObject` comes from Newtonsoft, in `using Newtonsoft.Json.Linq;`. It's a parsed JSON object you can index by key, made with `JObject.Parse(jsonText)`. `(string)d["x"]` converts a JSON value to a C# string, and yields `null` for missing keys, hence `?? ""`. For numbers use `(int?)d["x"]` or `(double?)d["x"]`, with the `?` so a missing key gives `null` instead of an exception.)
+
+**The round-trip test** catches every "forgot one of the three" bug at once. For each golden XML: parse it, `ToDict()`, serialize, `JObject.Parse`, `FromDict()`, `ToDict()` again, serialize again, and assert the two JSON strings are equal. If a field is missing from `FromDict`, the second JSON lacks it and the test names it. Put it in the unit tests (Gym 14) as a `[DataRow]` per golden file. The rule of thumb for any model change: **update `FromXml`, `ToDict`, `FromDict`, and the golden files together.** Forgetting one of these three is the most common source of "my new field disappears after Load DB" bugs.
 
 ## G7. Many users, one database
 
@@ -1500,8 +1842,6 @@ If your company already runs SQL Server or PostgreSQL, ask IT; moving to it make
 ## G8. Change tracking ("who made the edit")
 
 `getpass.getuser()` becomes `Environment.UserName` (or `WindowsIdentity.GetCurrent().Name` for `DOMAIN\user`). `datetime.now().strftime("%Y-%m-%d %H:%M:%S")` becomes `DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)`. Format strings differ (`yyyy`, `MM` for month, **lower-case `mm` is minutes**), and passing `InvariantCulture` guards against a different regional calendar or separators.
-
-*Parts H to K (templates, packaging and deployment, error handling, the porting procedure, glossary) follow.*
 
 ---
 
@@ -1552,6 +1892,19 @@ var text = RenderFile(path, new
 
 `new { part = ..., now = ... }` is an **anonymous type**: a throwaway object with those properties. Handy for template models.
 
+How it works: `Template.Parse` reads the template text once and checks its syntax, and `HasErrors` lists mistakes with line numbers. `ScriptObject.Import(model)` reads the model's public properties **by reflection** (Gym 18) and makes each one a variable the template can use. `Render` runs the template against those variables and returns the text.
+
+**Try it in the harness before porting a real template:**
+
+```csharp
+var t = Template.Parse("Hello {{ name }}! {{ for x in items }}[{{ x }}]{{ end }}");
+var so = new ScriptObject(); so.Import(new { name = "MCC", items = new[] { 1, 2, 3 } });
+var ctx = new TemplateContext(); ctx.PushGlobal(so);
+Console.WriteLine(t.Render(ctx));            // Hello MCC! [1][2][3]
+```
+
+Then change it to pass `new { part = somePart.ToDict() }` and print `{{ part.part_number }}`. This proves that dictionaries from `ToDict()` work the way H2's point 1 says, before you depend on it.
+
 Two behaviours that matter for porting:
 
 1. **Scriban renames members to snake\_case by default.** A C# property `TaNumber` is `ta_number` in the template. Your templates already use snake\_case names (they were built on your `to_dict()` output), so passing the **`ToDict()` dictionaries** (keys already snake\_case) is the lowest-risk path: `part.sequences`, `seq.tool.assembly.ta_number` just work.
@@ -1584,7 +1937,7 @@ trim_blocks / lstrip_blocks (your Environment)  no equivalent; use {{- -}} where
 
 Notes:
 
-- `\u26a0 Verify` any entry against the Scriban documentation for the version you install; syntax like `for.index` and the whitespace rules (`{{-` vs `{{~`) are the usual places for off-by-one-newline surprises.
+- \u26a0 Verify any entry against the Scriban documentation for the version you install; syntax like `for.index` and the whitespace rules (`{{-` vs `{{~`) are the usual places for off-by-one-newline surprises.
 - Your `get_jinja_env()` sets `trim_blocks=True, lstrip_blocks=True`. Those make Jinja swallow the newline after a block tag and indentation before it. Scriban has **no global switch**; you adjust each template's `{{ ... }}` tags with `-`. This is the single biggest source of diff noise in the golden files. Budget time for it.
 - `ProgramGroup` (D4) is why `.items()` disappears: iterate `seq.programs`, then `prog.key` and `prog.ops`.
 - Raw literal blocks in Scriban are written `{%{ ... }%}`.
@@ -1624,6 +1977,8 @@ static string ReadResource(string fileName)
         return r.ReadToEnd();
 }
 ```
+
+How it works: an *embedded resource* is a file stored inside the DLL itself, next to the compiled code. `GetManifestResourceNames()` lists them by their full names (like `MCC.Core.Templates.coloring_book.css`), and `GetManifestResourceStream` opens one for reading, like a file. If `First(...)` throws *"Sequence contains no matching element"*, the Build Action wasn't set to *Embedded Resource*, so the file isn't in the DLL. Print `GetManifestResourceNames()` to see what *is* there.
 
 4. Put **simple tokens** in the page file, like `@@PART_NUMBER@@`, `@@CSS@@`, `@@JS@@`, `@@SEQUENCE_TILES@@`, `@@SEQUENCE_CARDS@@`, and fill them with `string.Replace`. Tokens avoid every brace conflict with CSS, JavaScript template literals (`${...}`) and Scriban.
 5. Build only the **dynamic** HTML (tiles and cards per sequence, program cards, balloon spans) in C# with `StringBuilder`.
@@ -1691,7 +2046,17 @@ static bool VersionIsCurrent(out string message)
 }
 ```
 
-Set the version in the project's `AssemblyInfo.cs` (`[assembly: AssemblyVersion("0.1.3.0")]`). Your check `version != "0.1.3"` compares the *exact* string, so decide whether "newer than latest" (a developer build) should also block; usually it should not.
+The names `SysFile` and `FolderPath` are your Python's `executables` JSON path and `cbookloc` folder: make them `const string` fields in `MccApp`. `Task.Run(...).Wait(3000)` is how to put a time limit on a call that has none: the read runs on a worker thread (Gym 17), and `Wait(3000)` gives up waiting after 3 seconds and returns `false`. The read may carry on in the background, but nobody is stuck behind it. Use it at the top of `Run`:
+
+```csharp
+if (!VersionIsCurrent(out string msg))
+{
+    MessageBox.Show(msg, "Master Control Center");
+    return MCamReturn.NoErrors;          // stop this run; Mastercam carries on
+}
+```
+
+Set the version in the project's `AssemblyInfo.cs` (under *Properties* in Solution Explorer) with `[assembly: AssemblyVersion("0.1.3.0")]`. Your check `version != "0.1.3"` compares the *exact* string, so decide whether "newer than latest" (a developer build) should also block; usually it should not.
 
 Your "can't run from the root folder" check (`os.getcwd() == cbookloc`) disappears: an add-in is *installed*, not double-clicked. The equivalent question is "where do my DLLs live?" (I2).
 
@@ -1723,18 +2088,30 @@ When you add NuGet packages (Newtonsoft.Json, Scriban, System.Data.SQLite), Visu
 ```csharp
 public class MccApp : NetHookApp
 {
+    // Computed from THIS assembly, so it works even when MCC.Core.dll is the thing that's missing.
+    static readonly string MyDir = Path.GetDirectoryName(typeof(MccApp).Assembly.Location);
+
     static MccApp()
     {
         AppDomain.CurrentDomain.AssemblyResolve += (s, args) =>
         {
             string dll = new AssemblyName(args.Name).Name + ".dll";
-            string path = Path.Combine(AppPaths.BaseDir, dll);
+            string path = Path.Combine(MyDir, dll);
             return File.Exists(path) ? Assembly.LoadFrom(path) : null;
         };
     }
     // Init / Run ...
 }
 ```
+
+How it works (Gym 12, Step 3E): when .NET's normal search fails, it raises `AssemblyResolve` with the full name of what it wants, like `"Scriban, Version=5.0.0.0, Culture=neutral, PublicKeyToken=..."`. `new AssemblyName(...).Name` takes just `Scriban` from that, and the handler looks for `Scriban.dll` in your folder. Returning `null` means "not mine". A file-name check also quietly skips requests for things like `MCC.AddIn.resources` (localized-text assemblies .NET sometimes asks for), which you don't ship.
+
+A `static MccApp()` constructor runs **once**, automatically, before the class is first used, so the handler is in place before `Init`. Two traps it avoids:
+
+- `MyDir` uses only `MccApp`'s own assembly. `AppPaths` lives in `MCC.Core`, so using it here would make the handler *need* `MCC.Core.dll` in order to find `MCC.Core.dll`, and it would fail at exactly the moment it's needed.
+- Nothing in this constructor may use a type from a dependency (no Newtonsoft, no Core). Same reason.
+
+These need `using System.IO; using System.Reflection;`.
 
 If two components want *different versions* of the same library (the classic is Newtonsoft.Json), prefer the version Mastercam already loaded: find Mastercam's version in its install folder and **install exactly that NuGet version** in your project. The alternative, merging your dependency into your DLL, is possible with tools such as ILRepack but is an advanced fallback.
 
@@ -1856,7 +2233,13 @@ When something resists, paste the function (and the inputs/outputs you expect) b
 ```csharp
 foreach (var p in typeof(Tool).GetProperties())
     rows.Add(($"{{{{ seq.tool.{ToSnake(p.Name)} }}}}", "Tool." + p.Name));
+
+// "FluteLength" -> "flute_length", the same renaming Scriban does (H2)
+static string ToSnake(string name) =>
+    string.Concat(name.Select((ch, i) => i > 0 && char.IsUpper(ch) ? "_" + char.ToLowerInvariant(ch) : char.ToLowerInvariant(ch).ToString()));
 ```
+
+Inside a `$"..."` string, `{` starts a placeholder, so a literal brace is written doubled: `{{{{` prints `{{`. The line produces `{{ seq.tool.flute_length }}`. `Select((ch, i) => ...)` is the LINQ overload that also hands you each item's position, Python's `enumerate`.
 
 **Exceptions.** Same model as Python. `finally` runs always. Custom exceptions derive from `Exception` (G5). Use `throw;` to rethrow.
 
@@ -2050,7 +2433,23 @@ public static class Sql
 }
 ```
 
-`params object[] args` means "any number of extra arguments", so `Sql.Exec(c, "DELETE FROM t WHERE a = ? AND b = ?", a, b)` works like `execute(sql, (a, b))`. `a ?? DBNull.Value` is "use `a`, or the database's NULL if it's null".
+`params object[] args` means "any number of extra arguments", so `Sql.Exec(c, "DELETE FROM t WHERE a = ? AND b = ?", a, b)` works like `execute(sql, (a, b))`. `a ?? DBNull.Value` is "use `a`, or the database's NULL if it's null". This is the helper you built in Gym 20, plus `Rows`.
+
+**Try it before building on it**, in the harness, against an in-memory database:
+
+```csharp
+using (var c = new SQLiteConnection("Data Source=:memory:;Version=3;"))
+{
+    c.Open();
+    Sql.Exec(c, "CREATE TABLE t (a TEXT, b INTEGER)");
+    Sql.Exec(c, "INSERT INTO t VALUES (?, ?)", "x", 1);
+    Sql.Exec(c, "INSERT INTO t VALUES (?, ?)", null, 2);          // null becomes SQL NULL
+    foreach (var row in Sql.Rows(c, "SELECT * FROM t"))
+        Console.WriteLine("[" + Sql.Str(row, "a") + "] " + row["b"] + " (" + row["b"].GetType().Name + ")");
+}
+```
+
+Expected: `[x] 1 (Int64)`, then `[] 2 (Int64)`. Note the `Int64` again (Gym 20): an `INTEGER` column always comes back as `long`. That's why the code below uses `Convert.ToInt32(...)` and `Convert.ToInt64(...)` rather than casts.
 
 ## L5. The per-part database and versioned migration
 
@@ -2109,6 +2508,10 @@ CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);   -- pdf path, etc.
 The key habit: **`user_version` is a number stored inside the database file.** `Migrate` only touches the schema when the file is older than the code. When you later add a column, you add an `if (version < 2)` block and bump `Current`; you never edit old blocks. That replaces your "migrate on every open" and means two people opening at once can't both be altering tables.
 
 `@"..."` is a verbatim string that can span lines (used here for a SQL script). `const` is a value fixed at compile time.
+
+`RunScript` sends the whole multi-statement script in one command. System.Data.SQLite runs the statements one after another. All of them run inside `Migrate`'s transaction, so if statement 4 fails, statements 1 to 3 are rolled back and `user_version` stays at 0. The next open simply tries again from the start.
+
+**See the version number yourself.** Open a migrated part file in **DB Browser for SQLite** (free) and run `PRAGMA user_version;`: it says `1`. Set it back to `0` with `PRAGMA user_version = 0;`, drop a table, and open the file through your code again. `Migrate` sees `0`, tries to recreate *all* tables, and fails on the ones that still exist. That's why version blocks must only ever **add** to what the previous version left.
 
 ## L6. The lock: a file that says "I'm editing this"
 
@@ -2185,6 +2588,10 @@ How it works, step by step:
 
 ⚠ Verify on your own network: crash an app that holds a lock (kill it in Task Manager from another PC's view) and confirm the next person can take it over. Some servers keep a dead client's handle alive for a short time; if so, add a retry with a pause.
 
+The `FileStream` arguments are where the guarantee comes from, so read them slowly. `FileMode.CreateNew` means "create, and fail if it exists". `FileAccess.Write`: we'll write to it. `FileShare.Read` is the permission we grant **others while we hold it open**: they may read it (so `ReadWho` works), but not write it and **not delete it**. The stale-lock test relies on that last part. `ReadWho` opens with `FileShare.ReadWrite` because *it* must allow the holder's existing write access, or Windows would refuse to open it at all.
+
+**Try it on your own PC first**, with two console windows. Make a harness command that takes the lock, prints "got it", and waits for Enter (`Console.ReadLine()`) before disposing. Start it twice: the second prints the first one's user and time. Press Enter in the first, run the second again, and it gets the lock. Then kill the first with Task Manager while it holds the lock, and run the second again: it clears the stale file and gets it.
+
 ## L7. Check out, work locally, check in: `CheckedOutDb`
 
 One class handles the whole routine, and you use it for both part files and the master:
@@ -2258,11 +2665,29 @@ public sealed class CheckedOutDb : IDisposable
 }
 ```
 
-Using it from the UI:
+All the locations in one place, so the share's path is written exactly once:
+
+```csharp
+public static class Paths
+{
+    public static string Root = @"\\server\MCC";            // ⚠ your share; read it from config/ (I3) in the real app
+    public static string PartsDir   => Path.Combine(Root, "parts");
+    public static string MasterFile => Path.Combine(Root, "master", "master.db");
+    public static string Backups    => Path.Combine(Root, "backups");
+    static string Local => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MCC");
+    public static string LocalWork  => Path.Combine(Local, "work");
+    public static string Cache      => Path.Combine(Local, "cache");
+    public static string PartFile(PartKey k) => Path.Combine(PartsDir, k.FileStem + ".db");
+}
+```
+
+For testing, set `Paths.Root` to a local folder like `C:\temp\mcc-test` (L11). The same code then runs against a safe copy.
+
+Using it from the UI (`machine` is whatever your app calls the machine, such as the text in the Machine box from F3):
 
 ```csharp
 string heldBy;
-var key = new PartKey(part.PartNumber, part.Machine);
+var key = new PartKey(part.PartNumber, machine);
 var db = CheckedOutDb.Open(Paths.PartFile(key), Paths.LocalWork, Paths.Backups, PartSchema.Migrate, out heldBy);
 if (db == null)
 {
@@ -2271,16 +2696,27 @@ if (db == null)
 }
 using (db)
 {
-    // ... write to db.Conn with Sql.Exec(...) inside a transaction ...
+    string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+    using (var tx = db.Conn.BeginTransaction())
+    {
+        Sql.Exec(db.Conn, @"INSERT OR REPLACE INTO part_info (id, partnumber, machine, programmer, updated_at)
+                            VALUES (1, ?, ?, ?, ?)", key.PartNumber, key.Machine, Environment.UserName, now);
+        Sql.Exec(db.Conn, "INSERT INTO part_versions (part_data, saved_by, saved_at) VALUES (?, ?, ?)",
+                 JsonConvert.SerializeObject(part.ToDict()), Environment.UserName, now);
+        // ... sequence_tools rows, one Sql.Exec per sequence ...
+        tx.Commit();
+    }
     db.Save();       // copies the file back to the server, keeping a backup
 }                    // Dispose(): closes the connection and releases the lock
 ```
+
+`PartSchema.Migrate` is passed without parentheses: it's the method itself, as an `Action<SQLiteConnection>` (Gym 15). `Open` calls it on the fresh connection, so `CheckedOutDb` works for both schemas without knowing either. `INSERT OR REPLACE` with the fixed `id = 1` keeps `part_info` at exactly one row: the `CHECK (id = 1)` in L5 refuses any other.
 
 Things worth understanding:
 
 - **`Pooling=False`** stops the library from keeping the file open after you dispose the connection, which would block deleting or copying it.
 - **`Journal Mode=Delete`** is the default rollback journal. Copying the `.db` while a connection is open but idle (no transaction running) gives a consistent file; that's why `Save()` is only called *after* a commit.
-- **`File.Replace`** swaps files in one operation and keeps the old one as the backup. The temp file (`.tmp`) plus the size check means a network hiccup can't leave you with half a file in place of a good one.
+- **`File.Replace`** swaps files in one operation and keeps the old one as the backup. The temp file (`.tmp`) plus the size check means a network hiccup can't leave you with half a file in place of a good one. It needs all three files (`.tmp`, the server file and the backup) on the **same drive or share**, which is why `.tmp` sits beside the server file and `backups\` is on the same share. A backup folder on another server would make it throw.
 - **`OrderByDescending(...).Skip(keep)`** is LINQ: sort newest first, skip the 10 newest, delete the rest. (You'll need `using System.Linq;`.) That's the "backup retention" your current code lacks.
 - A **read-only view** of someone else's part needs no lock: copy the file to your cache folder and open it with `Read Only=True` in the connection string.
 
@@ -2336,11 +2772,19 @@ public static class Fingerprint
         using (var sha = SHA1.Create())          // not for security, just a stable short fingerprint
         {
             byte[] h = sha.ComputeHash(Encoding.UTF8.GetBytes(Key(holder, code, stickOut)));
-            return "NA" + BitConverter.ToString(h, 0, 3).Replace("-", "");     // e.g. NA3FA2C1
+            return "NA" + BitConverter.ToString(h, 0, 6).Replace("-", "");     // e.g. NA3FA2C19B07E4
         }
     }
 }
 ```
+
+(`Encoding` needs `using System.Text;`.)
+
+How it works: a *hash* turns any text into a fixed-size jumble of bytes. The same text always gives the same bytes, on every PC, and a tiny change to the text gives completely different bytes. SHA-1 gives 20 bytes, and we keep the first 6 as 12 hex characters.
+
+**Why 6 bytes and not 3.** Two *different* tools can get the same short number by chance, and the odds grow much faster than you'd guess (the "birthday problem"). With 3 bytes there are about 16.7 million possible numbers. That sounds like plenty, but with 5,000 distinct tools the chance that *some* two collide is about 50%, and then the second tool's `INSERT` fails on the primary key and that part's merge fails. With 6 bytes (281 trillion values), 5,000 tools have about a 1-in-10-billion chance. Check it yourself: the rough odds are `n² / (2 × number of values)`.
+
+Try it in the harness: print `NaNumber("BT40 ER32", "EM-500", "1.50")` and `NaNumber("bt40 er32 ", "EM-500", "1.5")`. They're the same, because `Norm` and `NormFloat` ran first. Change one letter of the code and the whole number changes.
 
 Now your `_validate_and_upsert_ta`, ported as a class that works inside the merge's transaction. The three cases are the same as your Python: *unknown tool* (mint or reuse an NA), *new real TA* (insert, warn about duplicates), *existing real TA* (update, warn about mismatches):
 
@@ -2536,7 +2980,8 @@ Why it's designed this way (these are the ideas to hold onto):
 - **Per-file transaction.** If part 7 of 20 fails, parts 1 to 6 are already merged and part 7 leaves no half-written rows. The failure goes in the report; the others continue.
 - **We read the part file through a second connection, not `ATTACH`.** SQLite forbids `ATTACH` inside a transaction. Reading two small tables into memory is simpler and easy to debug.
 - **We don't hold up the user.** If the master is locked, the merge is skipped with a message and project generation continues. The next generation picks up whatever was missed, because nothing is lost.
-- **`MasterSchema.Migrate`** is `PartSchema.Migrate` with the master's SQL from above and its own `user_version`.
+- **`MasterSchema.Migrate`** is `PartSchema.Migrate` with the master's SQL from above and its own `user_version`. Copy the `PartSchema` class, rename it, and paste L8's `CREATE` statements in as its `Version1`.
+- **`ToString("o")`** is the *round-trip* date format (`2026-12-13T09:05:00.1234567Z`). It keeps every digit, so "has this file changed since we merged it?" compares exactly. A format that drops the fractions of a second could miss a save made in the same second.
 
 Where you call it, in your generate flow:
 
@@ -2557,11 +3002,20 @@ public static string MasterSnapshot(string serverMaster, string cacheDir)
     string local = Path.Combine(cacheDir, "master.db");
     if (!File.Exists(serverMaster)) return File.Exists(local) ? local : null;
     if (!File.Exists(local) || File.GetLastWriteTimeUtc(serverMaster) > File.GetLastWriteTimeUtc(local))
-        File.Copy(serverMaster, local, true);
+    {
+        try { File.Copy(serverMaster, local, true); }
+        catch (IOException ex)                     // someone's Save() is swapping it in right now
+        {
+            Log.Error(ex);
+            if (!File.Exists(local)) throw;        // no older copy to fall back on
+        }                                          // otherwise: browse the slightly older copy
+    }
     return local;
 }
 // open the returned path with "Read Only=True" and run your search_tas / list_all_tas / get_ta_history SQL
 ```
+
+Why the timestamps compare correctly: `File.Copy` gives the copy the **same** last-write time as the original, so "server newer than cache" is only true after someone has saved a new master.
 
 Editing a TA (your `update_ta` and the TA editor dialog) is the one write that goes to the master outside a merge. Do it with the **same `CheckedOutDb` routine**: open the master, run the `UPDATE` plus the `ta_changes` insert inside one transaction, `Save()`, dispose. It's rare and quick; if someone else holds the master, tell the user to try again in a moment.
 
@@ -2596,11 +3050,11 @@ public interface ITaRegistry                // the shared, cross-part knowledge
 }
 ```
 
+`PartHandle` is whatever your UI needs from an open part. Today that's simply `CheckedOutDb` (so `IPartStore.Open` can return one), and later it might wrap a server connection instead.
+
 Today `ITaRegistry` is implemented by "master.db plus merger". Later it's implemented by "SQL Server", where `MergeNewParts()` becomes either a no-op (every save writes straight to the server) or the same idea with INSERT statements. The forms don't change.
 
 ---
-
-*Part M (replacing the XML source with the Mastercam API) and Part N (how to learn .NET with no mentor) follow.*
 
 # Part M. Replacing the XML source with the Mastercam API
 
@@ -2684,6 +3138,8 @@ public static class ObjectDumper
     }
 }
 ```
+
+**Try it on your own classes first**, in the harness, where nothing can go wrong: `Console.WriteLine(ObjectDumper.Dump(someParsedPart, 3));`. You know exactly what a `Part` contains, so you can check that the dump shows it correctly before trusting it on Mastercam's objects. Also try `ObjectDumper.Methods(typeof(string))`.
 
 What to notice: `o is IEnumerable items` tests the type and names the cast in one step; a property getter can throw (some SDK properties only work in certain states), so each read is wrapped in `try/catch` and the dump keeps going; `maxDepth` stops it from following references forever. It deliberately prints **names and values together**, which is what makes step 2 possible.
 
@@ -2777,16 +3233,20 @@ public sealed class SequenceBuilder
     public List<Sequence> Finish(List<string> errors)
     {
         for (int i = 0; i < _sequences.Count - 1; i++) _sequences[i].Next = _sequences[i + 1].Number;
-        foreach (var s in _sequences)
+        for (int i = 0; i < _sequences.Count; i++)
         {
-            try { s.RegroupBySubprogram(); }
-            catch (InvalidOperationException e) { errors.Add("[SEQUENCE " + s.Number + "] " + e.Message); }
+            var s = _sequences[i];
+            try { _sequences[i] = s = Sequence.Regroup(s); }                  // D4
+            catch (Exception e) when (e is InvalidOperationException || e is ArgumentException)
+            { errors.Add("[SEQUENCE " + s.Number + "] " + e.Message); }
             if (!s.Programs.Any()) errors.Add("[SEQUENCE " + s.Number + "] No operations found for tool " + s.Tool.Number + ".");
         }
         return _sequences;
     }
 }
 ```
+
+`Regroup` is the static method from D4; put it inside the `Sequence` class so it can be called as `Sequence.Regroup(s)`. It returns a *new* sequence, so the list slot is replaced (`_sequences[i] = ...`), and a `foreach` loop couldn't do that (Gym 5). The `when (...)` filter (Gym 9) catches the two exception types the regroup can throw. Anything else is a real bug and should travel up to `Guard`.
 
 Same idea for validation: pull the checks out of `Tool.FromXml` into `ToolValidator.Validate(tool, errors)` and the feed/spindle/FPT/SFM checks into `OperationValidator.Validate(op, errors)`. The XML reader and the API reader both build plain `Tool` and `Operation` objects and then call the *same* validators and the *same* builder. That's why a swap of the source is small: only the "read the raw values" part differs.
 
@@ -2840,6 +3300,8 @@ public class ApiPartSource : IPartSource
     static MCC.Core.Operation MapOperation(McOperation apiOp, List<string> errors) { /* same idea */ return null; }
 }
 ```
+
+While `MapOperation` still returns `null`, the `if (tool != null && op != null)` skips every operation, so `Load()` returns a part with **no sequences and no errors**. That's expected, not a bug. Fill `MapTool` first and `Log.Info` its `tool.Number` for each op to see it working, then fill `MapOperation`.
 
 `using Alias = Full.Type.Name;` is a **using alias**. When two types share a name, either alias one (as above) or write the full name (`MCC.Core.Operation`). Name collisions are a classic stumbling block; the compiler error is *"is an ambiguous reference"* (CS0104).
 
@@ -3149,6 +3611,14 @@ public class BalloonRepository
 
 `Select(FromRow)` passes a method where a function is expected; it's the same as `.Select(r => FromRow(r))`. A class with only public **fields** (no `{ get; set; }`) is fine for a simple data holder like this, and keeps it short.
 
+Three things to check as you type it:
+
+- `Sql.Rows`, `Sql.Exec` and `Sql.Str` are your helpers from L4. `Sql.Str(r, "note")` returns `""` when the column is `NULL`, so the model never holds `null` strings.
+- `Convert.ToInt32(r["balloon_num"])`, not `(int)r["balloon_num"]`: SQLite hands every integer back as a **boxed `long`** (you saw `Int64` in the L4 "Try it"), and unboxing a `long` straight to `int` throws `InvalidCastException`.
+- `Save` decides between INSERT and UPDATE by looking at `Id`. A new `Balloon` has `Id == 0` (the default for a `long` field), and SQLite's `AUTOINCREMENT` never hands out 0, so 0 safely means "not saved yet".
+
+**Try it** in the harness with an in-memory database (`Data Source=:memory:`) after running `PartSchema.Migrate`: save two balloons, change one's `Note` and save it again, then print `All()`. You should see two rows, not three; if you see three, the update path took the insert branch.
+
 **The annotation text** that `build_comment_annotations` produces (`D<1,2> H<3>`) is what your coloring book already parses out of Mastercam comments. Port it with LINQ; `GroupBy` is `defaultdict` plus sorting:
 
 ```csharp
@@ -3168,7 +3638,34 @@ public static class Annotations
 }
 ```
 
-`(int, string)` is a **tuple type**: a small unnamed bundle you can use as a dictionary key. For the coloring book, the cleanest approach is to pass these annotations to `ColoringBook.Write(...)` as data and let it add them to each program card, instead of writing them into operation comments and re-parsing them (your Python `inject_balloon_annotations` does that round trip). Keep the `D<..>` *format* because programmers can also type it by hand into Mastercam comments and your book already understands it.
+That chain is dense. Read it from the inside out, one step at a time:
+
+1. `GroupBy(b => (b.SeqNumber, b.ProgramKey))` puts balloons with the same sequence *and* program into one group. Each group `g` has a `g.Key` (the pair) and is itself a list of balloons.
+2. `ToDictionary(g => g.Key, g => ...)` makes one dictionary entry per group: key on the left lambda, value on the right.
+3. The value starts from the fixed list `D, H, T, P`, so the output order is always the same no matter what order the balloons were saved in.
+4. `.Where(t => g.Any(b => b.DimType == t))` drops the types this group doesn't have, so you never get an empty `H<>`.
+5. For each remaining type, the inner `string.Join(",", ...)` collects that type's balloon numbers, sorted, separated by commas, and wraps them in `D<` ... `>`.
+6. The outer `string.Join(" ", ...)` puts the pieces side by side.
+
+**Try it** with balloons you make by hand:
+
+```csharp
+var test = new[]
+{
+    new Balloon { BalloonNum = 2, DimType = "D", SeqNumber = 201, ProgramKey = "O1101" },
+    new Balloon { BalloonNum = 1, DimType = "D", SeqNumber = 201, ProgramKey = "O1101" },
+    new Balloon { BalloonNum = 3, DimType = "H", SeqNumber = 201, ProgramKey = "O1101" },
+    new Balloon { BalloonNum = 4, DimType = "T", SeqNumber = 202, ProgramKey = "O1101" },
+};
+foreach (var kv in Annotations.Build(test))
+    Console.WriteLine(kv.Key + " -> " + kv.Value);
+// (201, O1101) -> D<1,2> H<3>
+// (202, O1101) -> T<4>
+```
+
+Balloon 2 was added before balloon 1, yet the output says `D<1,2>`: that's the `OrderBy(n => n)`. Feed the same four balloons to your Python `build_comment_annotations` and compare the text.
+
+`(int, string)` is a **tuple type**: a small unnamed bundle you can use as a dictionary key. Two tuples are equal when all their parts are equal, which is exactly what a dictionary key needs (a plain class would compare by reference instead, Gym 4). For the coloring book, the cleanest approach is to pass these annotations to `ColoringBook.Write(...)` as data and let it add them to each program card, instead of writing them into operation comments and re-parsing them (your Python `inject_balloon_annotations` does that round trip). Keep the `D<..>` *format* because programmers can also type it by hand into Mastercam comments and your book already understands it.
 
 ## O4. Detecting balloons: separate "read the PDF" from "decide"
 
@@ -3270,6 +3767,14 @@ public static class BalloonLogic
 }
 ```
 
+How the pieces work:
+
+- **The regexes.** `^` and `$` anchor the pattern to the start and end of the text, which is how you get Python's `fullmatch` from .NET's `IsMatch` (which behaves like `search`). The `Ø` codes inside an `@"..."` string are not turned into characters by C# (verbatim strings don't process escapes); they reach the regex engine as text, and the **regex engine** understands `Ø` as "the character Ø". Writing the codes instead of the symbols keeps the file safe from editors that mangle special characters.
+- **`FirstOrDefault(condition)`** returns the first item that passes the test, or `null` when none does. That's why the next line checks `if (w == null) continue;`.
+- **`HashSet<WordBox>`** remembers which word objects became balloons. `WordBox` is a class, so the set compares **references**: it asks "is this the very same object?", not "does it have the same text?". That's what you want here: a dimension `7` elsewhere on the page is a different object and is not excluded.
+- **Step 3** is the Pythagorean distance between two centres, keeping the smallest one under `proximity` (150 points is about 2 inches).
+- **Step 4**: `GroupBy(f => f.Number)` collects duplicates (the same number found in two circles), and `OrderByDescending(...).First()` keeps the most confident of each group.
+
 The test (the whole point of the split): no PDF involved.
 
 ```csharp
@@ -3282,7 +3787,21 @@ var circles = new List<CircleBox> { new CircleBox { X0 = 196, Y0 = 94, X1 = 216,
 
 var result = BalloonLogic.Detect(words, circles, 1, 612, 792);
 // Expect exactly ONE balloon: Number 7, DimText "1.250". Not two, and not 7 paired with "7".
+Console.WriteLine(result.Count);
+foreach (var b in result)
+    Console.WriteLine(b.Number + " '" + b.DimText + "' " + b.DimType + " " + b.Confidence + " " + b.Method);
+// 1
+// 7 '1.250' ? 0.9 circle
 ```
+
+Trace it by hand once, the way O1 traced the Python, so you know *why* that's the answer:
+
+1. The circle spans x 196..216, y 94..114. Word `7` has its centre at (206, 103), inside the circle, and it is whole digits: balloon 7, confidence 0.9. Word `1.250` fails `IntOnly` (the `$` stops at the dot), so it's never a balloon.
+2. `found` isn't empty, so the text-only fallback doesn't run.
+3. Dimension candidates: `7` is excluded (it's in `balloonWords`), `1.250` matches `\d+\.\d+`. Its centre is (115, 105); distance to (206, 104) is about 91, under 150. Paired.
+4. `GuessType("1.250")` finds no diameter symbol: `?`, for the user to decide.
+
+Then change one number at a time and predict before you run: move the dimension to `X0 = 400, X1 = 430` (distance about 209, over 150, so `DimText` stays `""` and confidence drops to 0.5), or delete the circle (the fallback runs, and you'll see confidence 0.3 and method `text`).
 
 Every time you meet a new problem print (a balloon that wasn't found, a false one), reproduce it as a **small test like this with a few boxes**, then change the logic until it passes. Keep all of them; they protect your fixes.
 
@@ -3338,6 +3857,10 @@ public static class PdfBalloonReader
 }
 ```
 
+**Why the `h - ...` flip.** A PDF measures y **upwards** from the bottom of the page, in points (1/72 inch; a letter page is 612 by 792). pdfplumber, your Python and `WordBox` measure y **downwards** from the top, like a screen. So a word whose PDF box has `Bottom = 680, Top = 690` on a 792-point page becomes `Y0 = 792 - 690 = 102` and `Y1 = 792 - 680 = 112`. Note that the PDF's *Top* gives your *Y0*: the higher edge in PDF terms is the smaller number after the flip. Get this backwards and every box has `Y0 > Y1`, `Contains` is never true, and no balloon is ever found, with no error message. **Look inside** on a real print: print the first five `WordBox`es with their coordinates and check that a word near the top of the page has a small `Y0`.
+
+`page.Number` starts at 1, like a page number on paper. `Letters[0].FontSize` is the size of the word's first letter, used only as a hint.
+
 Tuning notes. The size limits (8 to 45 points) are guesses; measure a balloon on one of your prints and adjust. A square also has a square bounding box, so if you get false circles check that the path contains **curve** commands (look in the Object Browser or with your `ObjectDumper` from M2). A scanned print has no text or vectors at all: that's the OCR case, which belongs in the external app.
 
 **Measure instead of eyeballing.** For five of your prints, write down the balloon numbers that really exist. Then:
@@ -3390,6 +3913,16 @@ void Overlay_MouseClick(object sender, MouseEventArgs e)
 
 Because `X` and `Y` are fractions of the page (0 to 1), the same code works at any zoom level: multiply by the displayed size. That is why your pdf\_parser stored them that way.
 
+How this works in WinForms:
+
+- **`Paint`** runs whenever Windows decides the control needs redrawing (it was uncovered, resized, or you called `Invalidate()`). You never call `Overlay_Paint` yourself: you change `_candidates`, then call `_pic.Invalidate()`, and Windows calls your handler soon after. Anything drawn *outside* `Paint` disappears the next time the control redraws.
+- `e.Graphics` is the drawing surface for this one paint. `DrawEllipse(pen, x, y, width, height)` takes the **top-left corner** of the box around the circle, hence `px - 12` to centre a 24-pixel circle on the balloon.
+- `using (var pen = ...)`: pens and brushes hold Windows drawing handles, so you dispose them (Gym 10). `Brushes.Gold` is a shared built-in brush, which you must **not** dispose.
+- **`MouseClick`** gives `e.X`, `e.Y` in pixels relative to the PictureBox's top-left corner, the same coordinate system the drawing used. The hit test is the drawing in reverse.
+- The `b.X * _pic.Width` arithmetic is only right if the image fills the PictureBox exactly: set `_pic.SizeMode = PictureBoxSizeMode.StretchImage`, and keep the PictureBox's shape the same as the page's. With `Zoom`, the image is centred with empty bands at the sides, and every click would be off by the band's width.
+
+**Try it before you have a PDF renderer:** put a PictureBox on a test form with a plain white background, fill `_candidates` with three made-up candidates (`X = 0.2, Y = 0.3` and so on), and click on the circles. When clicking selects the right number, rendering the real page underneath is a separate, smaller problem.
+
 ## O6. Porting `BalloonTab` and the dialogs
 
 The UI port follows Part F. The balloon-specific points:
@@ -3411,11 +3944,13 @@ class SeqChoice
 {
     public Sequence Seq;
     public override string ToString() =>
-        "T" + (Seq.Number % 200).ToString("00") + "  TA#" + Seq.Tool.Assembly.TaNumber + "  " + Left(Seq.Tool.Comment, 35);
+        "T" + (Seq.Number % 200).ToString("00") + "  TA#" + Seq.Tool.Assembly.TaNumber + "  " + Seq.Tool.Comment.Left(35);   // your extension method from C3
 }
 // fill:     foreach (var s in sequences) _seqCombo.Items.Add(new SeqChoice { Seq = s });
 // read:     var chosen = ((SeqChoice)_seqCombo.SelectedItem).Seq;
 ```
+
+A ComboBox or ListBox can hold **any object**. To show it, the control calls that object's `ToString()`, which is why `SeqChoice` overrides it (`override`, Gym 9). When the user picks a line, `SelectedItem` gives you back the very object you added, typed as `object`, so you cast it back to `SeqChoice`. If nothing is selected, `SelectedItem` is `null` and the cast-then-`.Seq` throws `NullReferenceException`: check `if (_seqCombo.SelectedItem is SeqChoice choice)` when the user might not have picked anything.
 
 Your Python hack of finding the database through `sys.modules["__main__"]` (and the `color()` function the same way) exists because the tab can't import the main file without a circular import. In C# you avoid the whole problem by **passing what the panel needs into its constructor**:
 
@@ -3437,7 +3972,11 @@ public class BalloonPanel : UserControl
 }
 ```
 
-`Func<Part>` is a function-typed parameter: `() => _currentPart`. This idea (the panel receives its collaborators instead of finding them) is called **dependency injection**, and it is the single biggest reason C# code is easier to test than the Python above. The main form creates the repository and hands it down.
+`Func<Part>` is a function-typed parameter (Gym 15): the main form passes `() => _currentPart`, and the panel calls `_getPart()` whenever it needs the part. Why a function and not just the `Part`? Because the user can load a different part later; a function always returns the *current* one, while a `Part` passed once would go stale.
+
+`RebuildRequested?.Invoke(this, EventArgs.Empty)` raises the event. An event with no subscribers is `null`, so without `?.` it would crash when nobody listens. The main form subscribes once: `panel.RebuildRequested += (s, e) => RebuildColoringBook();`. That's your PySide6 `rebuild_requested.connect(...)`.
+
+This idea, where a class receives its collaborators instead of finding them, is called **dependency injection**, and it is the single biggest reason C# code is easier to test than the Python above. The main form creates the repository and hands it down.
 
 **Fix these while you port** (they're logic bugs, not Python vs C# differences):
 
@@ -3541,7 +4080,28 @@ public static class BalloonExcel
 }
 ```
 
-New things here: `s?.Tool.Comment ?? ""` (`?.` returns null instead of crashing when `s` is null, then `?? ""` supplies a default); `TryGetValue(..., out Sequence s)` declaring the out variable inline; and sorting numbers as **numbers** (`OrderBy(n => n)` on `int`), which removes the `key=int` crash risk from your Python. Some ClosedXML member names (`ShowGridLines`, `SheetView.FreezeRows`) are from memory: ⚠ Verify with IntelliSense.
+New things here: `s?.Tool.Comment ?? ""` (`?.` returns null instead of crashing when `s` is null, then `?? ""` supplies a default); `TryGetValue(..., out Sequence s)` declaring the out variable inline; and sorting numbers as **numbers** (`OrderBy(n => n)` on `int`), which removes the `key=int` crash risk from your Python.
+
+Two more things to know before you run it:
+
+- `sequences.ToDictionary(s => s.Number)` throws `ArgumentException: An item with the same key has already been added` if two sequences share a number. Your numbering (the `+ 200` rule, D6) should make them unique; if this ever throws, that's a parser bug worth finding, not something to hide.
+- `ws.Cell(row, col)` counts from **1**, like Excel's own row and column numbers, unlike C# arrays which count from 0. That's why the header loop writes to `c + 1`.
+
+**A CSV first version** needs no package at all, and is a good way to check your rows before adding ClosedXML:
+
+```csharp
+static string Csv(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";   // quote every field, double any quotes
+
+var lines = new List<string> { "Balloon #,Type,Dimension Text,Seq #,Program Key,Note" };
+foreach (var b in balloons.OrderBy(x => x.BalloonNum))
+    lines.Add(string.Join(",", b.BalloonNum, Csv(b.DimType), Csv(b.DimText),
+                          "T" + (b.SeqNumber % 200).ToString("00"), Csv(b.ProgramKey), Csv(b.Note)));
+File.WriteAllLines(path, lines, new UTF8Encoding(true));   // with BOM, so Excel reads Ø and ± correctly
+```
+
+Quoting matters because a note like `deburr, then check` contains a comma, which would otherwise split into two columns. Here, unlike the JSON in D7, you *want* the BOM: without it Excel guesses the encoding and turns `Ø` into `Ã˜`.
+
+Some ClosedXML member names (`ShowGridLines`, `SheetView.FreezeRows`) are from memory: ⚠ Verify with IntelliSense.
 
 ## O8. Launching the external tool from the add-in
 
@@ -3579,7 +4139,16 @@ static string Arg(string[] args, string name)
 }
 ```
 
-`Application.Run` is correct here (and wrong inside Mastercam) because this is its own process. `string[] args` is `sys.argv`.
+`Application.Run` is correct here (and wrong inside Mastercam) because this is its own process. `string[] args` is `sys.argv`, except that it does **not** include the program's name: `args[0]` is the first real argument.
+
+Details in the launcher:
+
+- `Process` and `ProcessStartInfo` need `using System.Diagnostics;`.
+- `"--part \"" + key.PartNumber + "\""` puts quotes around each value, so a part number with a space in it stays one argument. `\"` inside a C# string is a literal `"` character.
+- `UseShellExecute = false` starts the `.exe` directly instead of asking Windows "how do I open this file?". It's the right choice for running your own program.
+- `AppPaths.BaseDir` is the add-in's folder (I1), so `MCC.Balloons.exe` and its DLLs must be copied there. In the `MCC.Balloons` project, set the output folder to the same place, or add a post-build copy step.
+
+**Try it without Mastercam:** in Visual Studio, right-click `MCC.Balloons`, **Properties, Debug**, and put `--part 12345-A --machine HAAS1` in **Command line arguments**. Press F5 and put a breakpoint after the two `Arg` calls: `part` should be `12345-A`. Then try it with `--machine` missing and check that `Arg` returns `""` instead of crashing, which is what the `i + 1 < args.Length` test is for.
 
 **Locking.** If the add-in held the part's lock the whole time Mastercam was open, the balloon tool could never edit the same file. So both programs take the lock **only while writing**: check out, write, `Save()`, release (L7). If the balloon tool finds the part locked it shows "in use by ..." and retries, exactly like the add-in would.
 
