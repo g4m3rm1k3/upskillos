@@ -6,37 +6,10 @@ import {
   useRef,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
-import Editor from "@monaco-editor/react";
-import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
-import MarkdownToolbar from "../markdown-toolbar/MarkdownToolbar.jsx";
-import {
-  ChevronDown,
-  ChevronRight,
-  ChevronLeft,
-  File,
-  FilePenLine,
-  FilePlus,
-  Download,
-  Edit2,
-  Eye,
-  Upload,
-  RefreshCcw,
-  RotateCcw,
-  Code2,
-  Sparkles,
-  Menu,
-  Type,
-  Check,
-} from "lucide-react";
 import { buildOptionalBackendUrl } from "../../utils/optionalBackend.js";
 import { STUDIO_THEMES } from "../../utils/studioThemes.js";
-import { useGlobalTheme, FONT_OPTIONS } from "../../context/ThemeContext.jsx";
+import { useGlobalTheme } from "../../context/ThemeContext.jsx";
 import { useConceptWindow } from "../desktop/ConceptWindowProvider.jsx";
 import DocsCodeWorkspace from "./DocsCodeWorkspace.jsx";
 import AdaPanel from "./AdaPanel.jsx";
@@ -51,16 +24,11 @@ import {
   loadPersonal,
   savePersonal,
   readScrollMap,
-  saveEditorViewState,
-  loadEditorViewState,
   createLocalDoc,
 } from "./markdownHub/hubStorage.js";
 import { WORKSPACE_LANG } from "./markdownHub/languages.js";
 import { getMdCss } from "./markdownHub/mdCss.js";
 import { useIsDark, DocsCtx } from "./markdownHub/hubContext.js";
-import { MD_COMPONENTS, BASIC_MD_COMPONENTS } from "./markdownHub/markdownComponents.jsx";
-import { TreeNode, DocListItem, NotesSeriesGroup } from "./markdownHub/DocsSidebar.jsx";
-import { SectionedMarkdown } from "./markdownHub/SectionedMarkdown.jsx";
 export { SectionedMarkdown } from "./markdownHub/SectionedMarkdown.jsx";
 export { DOCS_MODULES } from "./markdownHub/docTree";
 export { findConceptDocPath } from "./markdownHub/docTree";
@@ -68,6 +36,9 @@ import { useStudioNotes } from "./markdownHub/useStudioNotes.js";
 import { useReadingProgress } from "./markdownHub/useReadingProgress.js";
 import { useStudioLayout } from "./markdownHub/useStudioLayout.js";
 import { useDocOutline } from "./markdownHub/useDocOutline.js";
+import StudioTopBar from "./markdownHub/StudioTopBar.jsx";
+import StudioSidebar from "./markdownHub/StudioSidebar.jsx";
+import StudioReader from "./markdownHub/StudioReader.jsx";
 
 export default function MarkdownHub() {
   const navigate = useNavigate();
@@ -774,830 +745,90 @@ export default function MarkdownHub() {
               : { left: 0, right: 0, width: "100%" }
         }
       >
-        <div
-          className={`${ui.bg1} bg-opacity-80 backdrop-blur-xl border-b ${ui.border} flex items-center justify-between px-3 sm:px-6 shrink-0 z-50 w-full gap-4 transition-all duration-300`}
-          style={{
-            height: hideTopBar ? 0 : "4rem",
-            borderBottomWidth: hideTopBar ? 0 : undefined,
-            overflow: hideTopBar ? "hidden" : "visible",
-          }}
-        >
-          {/* ── LEFT SECTION: Navigation & Context ── */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Exit Button */}
-            <button
-              onClick={() => navigate(-1)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${ui.border} ${ui.bg0} ${ui.hoverBg} ${ui.hoverTx} transition-all duration-300 shadow-sm hover:shadow-md font-semibold text-xs group`}
-              title="Exit Studio"
-            >
-              <ChevronLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-              <span className="hidden sm:inline">Exit</span>
-            </button>
-
-            <div
-              className={`w-px h-6 ${ui.border} mx-1 hidden sm:block border-l opacity-50`}
-            ></div>
-
-            {/* Nav Toggle */}
-            <button
-              onClick={() => setDocsNavOpen((v) => !v)}
-              className={`p-2 rounded-full border border-transparent ${ui.txt2} ${ui.hoverBg} ${ui.hoverTx} transition-all duration-300 hover:scale-105`}
-              title={docsNavOpen ? "Hide sidebar" : "Show sidebar"}
-            >
-              <Menu className="w-4 h-4" />
-            </button>
-
-            {/* Title */}
-            <span
-              className={`text-sm font-extrabold ${ui.txt1} tracking-tight ml-1 mr-3 hidden md:inline-block bg-clip-text text-transparent bg-gradient-to-r from-slate-700 to-slate-900 dark:from-slate-100 dark:to-slate-300`}
-            >
-              Studio
-            </span>
-
-            {/* Tab switcher */}
-            <div
-              className={`flex ${ui.bg2} p-1 rounded-full gap-1 shadow-inner relative`}
-            >
-              {["tutorials", "editor"].map((nextTab) => (
-                <button
-                  key={nextTab}
-                  onClick={() => setTab(nextTab)}
-                  className={`relative px-4 py-1.5 text-xs font-bold capitalize rounded-full transition-all duration-300 ease-out z-10 ${
-                    tab === nextTab
-                      ? `${ui.txt1} drop-shadow-sm`
-                      : `${ui.txt2} hover:opacity-80`
-                  }`}
-                >
-                  {tab === nextTab && (
-                    <span
-                      className={`absolute inset-0 ${ui.bg0} rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.08)] -z-10`}
-                    />
-                  )}
-                  {nextTab === "tutorials" ? "📖 Tutorials" : "✏️ Editor"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ── RIGHT SECTION: Actions & Tools ── */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Theme picker */}
-            <div className="relative hidden sm:block group">
-              <select
-                value={studioTheme}
-                onChange={(e) => {
-                  setStudioTheme(e.target.value);
-                  localStorage.setItem("studio_theme", e.target.value);
-                }}
-                className={`appearance-none text-xs font-semibold rounded-full pl-3 pr-8 py-1.5 border ${ui.border} ${ui.bg0} ${ui.txt1} cursor-pointer focus:outline-none shadow-sm hover:shadow transition-shadow`}
-                title="Studio theme"
-              >
-                {Object.entries(STUDIO_THEMES).map(([id, t]) => (
-                  <option key={id} value={id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className={`w-3.5 h-3.5 absolute right-2.5 top-2 pointer-events-none ${ui.txt2} group-hover:${ui.txt1} transition-colors`}
-              />
-            </div>
-
-            <div
-              className={`w-px h-6 ${ui.border} mx-1 hidden sm:block border-l opacity-50`}
-            ></div>
-
-            {/* Typography picker */}
-            <div className="relative hidden sm:block">
-              <button
-                onClick={() => setTypographyOpen(!typographyOpen)}
-                className={`p-1.5 rounded-full border border-transparent ${ui.txt2} ${ui.hoverBg} ${ui.hoverTx} transition-all duration-300 hover:scale-105 ${typographyOpen ? ui.bg0 : ""}`}
-                title="Typography settings"
-              >
-                <Type className="w-4 h-4" />
-              </button>
-
-              {typographyOpen && (
-                <div
-                  className={`absolute top-full right-0 mt-3 w-72 p-4 rounded-xl shadow-xl border ${ui.border} ${ui.bg0} z-50`}
-                >
-                  <div className="space-y-4">
-                    <div>
-                      <label
-                        className={`block text-[10px] uppercase font-bold tracking-widest ${ui.txt2} mb-2`}
-                      >
-                        Font Family
-                      </label>
-                      <div className="relative group">
-                        <select
-                          value={typography.font}
-                          onChange={(e) =>
-                            setTypography({ font: e.target.value })
-                          }
-                          className={`appearance-none w-full text-xs font-semibold rounded-lg pl-3 pr-8 py-2 border border-transparent bg-slate-100 dark:bg-slate-800 ${ui.txt1} cursor-pointer focus:outline-none hover:opacity-90`}
-                        >
-                          {FONT_OPTIONS.map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {f.name}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 absolute right-2.5 top-2.5 pointer-events-none ${ui.txt2} group-hover:${ui.txt1} transition-colors`}
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        className={`block text-[10px] uppercase font-bold tracking-widest ${ui.txt2} mb-2`}
-                      >
-                        Font Size
-                      </label>
-                      <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                        {["sm", "base", "lg", "xl"].map((fs) => (
-                          <button
-                            key={fs}
-                            onClick={() => setTypography({ fontSize: fs })}
-                            className={`flex-1 uppercase text-[10px] py-1.5 rounded-md transition-colors ${typography.fontSize === fs ? "bg-white dark:bg-slate-700 shadow-sm font-bold " + ui.txt1 : ui.txt2 + " hover:opacity-80"}`}
-                          >
-                            {fs}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        className={`block text-[10px] uppercase font-bold tracking-widest ${ui.txt2} mb-2`}
-                      >
-                        Text Align
-                      </label>
-                      <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                        {["left", "justify"].map((ta) => (
-                          <button
-                            key={ta}
-                            onClick={() => setTypography({ textAlign: ta })}
-                            className={`flex-1 capitalize text-xs py-1.5 rounded-md transition-colors ${typography.textAlign === ta ? "bg-white dark:bg-slate-700 shadow-sm font-bold " + ui.txt1 : ui.txt2 + " hover:opacity-80"}`}
-                          >
-                            {ta}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        className={`block text-[10px] uppercase font-bold tracking-widest ${ui.txt2} mb-2`}
-                      >
-                        Reading Width
-                      </label>
-                      <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                        {["narrow", "normal", "wide"].map((w) => (
-                          <button
-                            key={w}
-                            onClick={() => setTypography({ width: w })}
-                            className={`flex-1 capitalize text-xs py-1.5 rounded-md transition-colors ${typography.width === w ? "bg-white dark:bg-slate-700 shadow-sm font-bold " + ui.txt1 : ui.txt2 + " hover:opacity-80"}`}
-                          >
-                            {w}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        className={`block text-[10px] uppercase font-bold tracking-widest ${ui.txt2} mb-2`}
-                      >
-                        Line Height
-                      </label>
-                      <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
-                        {["compact", "standard", "relaxed"].map((lh) => (
-                          <button
-                            key={lh}
-                            onClick={() => setTypography({ lineHeight: lh })}
-                            className={`flex-1 capitalize text-xs py-1.5 rounded-md transition-colors ${typography.lineHeight === lh ? "bg-white dark:bg-slate-700 shadow-sm font-bold " + ui.txt1 : ui.txt2 + " hover:opacity-80"}`}
-                          >
-                            {lh}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <label
-                        className={`block text-[10px] uppercase font-bold tracking-widest ${ui.txt2} mb-2 mt-4`}
-                      >
-                        Look & Feel
-                      </label>
-                      <button
-                        onClick={() => setTypography({ basicWebpage: !typography.basicWebpage })}
-                        className={`w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg transition-colors ${
-                          typography.basicWebpage
-                            ? "bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
-                            : `bg-slate-100 dark:bg-slate-800 ${ui.txt1} hover:opacity-80`
-                        }`}
-                      >
-                        <span>Basic Webpage Style</span>
-                        <div className={`w-8 h-4 rounded-full p-0.5 transition-colors ${typography.basicWebpage ? 'bg-indigo-500' : 'bg-slate-400 dark:bg-slate-600'}`}>
-                          <div className={`w-3 h-3 rounded-full bg-white transition-transform ${typography.basicWebpage ? 'translate-x-4' : 'translate-x-0'}`} />
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className={`w-px h-6 ${ui.border} mx-1 hidden sm:block border-l opacity-50`}
-            ></div>
-
-            {/* AI / Tools */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCodeAlongOpen((v) => !v)}
-                className={`relative group overflow-hidden rounded-full p-[1px] shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 ${codeAlongOpen ? "ring-2 ring-cyan-400/50 ring-offset-1 ring-offset-transparent" : ""}`}
-                title="Code-along workspace"
-              >
-                <span
-                  className={`absolute inset-0 bg-gradient-to-r from-cyan-400 to-blue-500 opacity-60 group-hover:opacity-100 transition-opacity ${codeAlongOpen ? "opacity-100" : ""}`}
-                />
-                <div
-                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${ui.bg0} rounded-full ${ui.txt1}`}
-                >
-                  <Code2 className="w-3.5 h-3.5 text-cyan-500" />
-                  <span className="hidden xl:inline">Code Along</span>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setAdaOpen((v) => !v)}
-                className={`relative group overflow-hidden rounded-full p-[1px] shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 ${adaOpen ? "ring-2 ring-violet-400/50 ring-offset-1 ring-offset-transparent" : ""}`}
-                title="Ask Ada — AI code tutor"
-              >
-                <span
-                  className={`absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-60 group-hover:opacity-100 transition-opacity ${adaOpen ? "opacity-100" : ""}`}
-                />
-                <div
-                  className={`relative flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${ui.bg0} rounded-full ${ui.txt1}`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                  <span className="hidden xl:inline">Ask Ada</span>
-                </div>
-              </button>
-            </div>
-
-            <div
-              className={`w-px h-6 ${ui.border} mx-1 border-l opacity-50`}
-            ></div>
-
-            {/* Document Actions */}
-            <div className="flex items-center gap-2">
-              <div
-                className={`flex items-center gap-1 p-1 rounded-full ${ui.bg2} border ${ui.border} shadow-inner`}
-              >
-                <button
-                  onClick={refreshDocsIndex}
-                  className={`p-1.5 rounded-full ${ui.txt2} hover:bg-white dark:hover:bg-slate-700 ${ui.hoverTx} transition-all hover:shadow-sm`}
-                  title="Refresh docs index"
-                >
-                  <RefreshCcw className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`p-1.5 rounded-full ${ui.txt2} hover:bg-white dark:hover:bg-slate-700 ${ui.hoverTx} transition-all hover:shadow-sm`}
-                  title="Import document"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                </button>
-                {((tab === "tutorials" && activeFile) ||
-                  (tab === "editor" && activeDocType)) && (
-                  <button
-                    onClick={downloadCurrentMarkdown}
-                    className={`p-1.5 rounded-full ${ui.txt2} hover:bg-white dark:hover:bg-slate-700 ${ui.hoverTx} transition-all hover:shadow-sm`}
-                    title="Download markdown"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Conditional Editors */}
-              {tab === "tutorials" && activeFile && (
-                <div className="flex items-center gap-1.5 ml-1">
-                  <button
-                    onClick={openTutorialOverrideEditor}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-900/30 border border-emerald-300/50 dark:border-emerald-800/50 rounded-full hover:bg-emerald-200/50 dark:hover:bg-emerald-800/50 transition-all shadow-sm hover:shadow"
-                    title={
-                      tutorialOverrideActive
-                        ? "Edit override"
-                        : "Edit local version"
-                    }
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">
-                      {tutorialOverrideActive ? "Edit override" : "Edit local"}
-                    </span>
-                  </button>
-                  {tutorialOverrideActive && backendReady && (
-                    <button
-                      onClick={() => deleteOverrideDoc(activeFile)}
-                      className="p-1.5 rounded-full border border-amber-300/50 dark:border-amber-800/50 text-amber-600 dark:text-amber-400 bg-amber-100/50 dark:bg-amber-900/30 hover:bg-amber-200/50 dark:hover:bg-amber-800/50 transition-all shadow-sm hover:shadow"
-                      title="Restore built-in doc"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {tab === "editor" && activeDocType && (
-                <div className="flex items-center gap-1.5 ml-1">
-                  {previewMode ? (
-                    <button
-                      onClick={() => setPreviewMode(false)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-100/50 dark:bg-indigo-900/30 border border-indigo-300/50 dark:border-indigo-800/50 rounded-full hover:bg-indigo-200/50 transition-all shadow-sm hover:shadow"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Edit</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => setPreviewMode(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-900/30 border border-emerald-300/50 dark:border-emerald-800/50 rounded-full hover:bg-emerald-200/50 transition-all shadow-sm hover:shadow"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">Preview</span>
-                    </button>
-                  )}
-                  <button
-                    onClick={exportSharePack}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 bg-sky-100/50 dark:bg-sky-900/30 border border-sky-300/50 dark:border-sky-800/50 rounded-full hover:bg-sky-200/50 transition-all shadow-sm hover:shadow hidden sm:flex"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Export</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <StudioTopBar
+          navigate={navigate}
+          fileInputRef={fileInputRef}
+          tab={tab}
+          setTab={setTab}
+          activeFile={activeFile}
+          backendReady={backendReady}
+          activeDocType={activeDocType}
+          typographyOpen={typographyOpen}
+          setTypographyOpen={setTypographyOpen}
+          previewMode={previewMode}
+          setPreviewMode={setPreviewMode}
+          tutorialOverrideActive={tutorialOverrideActive}
+          codeAlongOpen={codeAlongOpen}
+          setCodeAlongOpen={setCodeAlongOpen}
+          docsNavOpen={docsNavOpen}
+          setDocsNavOpen={setDocsNavOpen}
+          adaOpen={adaOpen}
+          setAdaOpen={setAdaOpen}
+          hideTopBar={hideTopBar}
+          studioTheme={studioTheme}
+          setStudioTheme={setStudioTheme}
+          typography={typography}
+          setTypography={setTypography}
+          ui={ui}
+          refreshDocsIndex={refreshDocsIndex}
+          openTutorialOverrideEditor={openTutorialOverrideEditor}
+          deleteOverrideDoc={deleteOverrideDoc}
+          downloadCurrentMarkdown={downloadCurrentMarkdown}
+          exportSharePack={exportSharePack}
+        />
 
         <DocsCtx.Provider value={docsCtxValue}>
           <div
             className={`flex flex-1 min-h-0 overflow-hidden w-full relative ${codeAlongOpen ? "min-w-0" : ""}`}
           >
-            <div
-              className={`${
-                !docsNavOpen
-                  ? "hidden"
-                  : isNarrowPanel
-                    ? "flex absolute inset-y-0 left-0 z-30 shadow-2xl"
-                    : "flex"
-              } ${ui.bg1} border-r ${ui.border} flex-col shrink-0 overflow-hidden h-full`}
-              style={{ width: isNarrowPanel ? "100%" : effectiveSidebarWidth }}
-            >
-              {/* ── Search bar ── */}
-              {tab === "tutorials" && (
-                <div className={`shrink-0 px-2 py-2 border-b ${ui.border}`}>
-                  <div
-                    className={`flex items-center gap-1.5 px-2 py-1 rounded-md border ${ui.border} ${ui.bg1} transition-colors focus-within:ring-1`}
-                    style={{ "--tw-ring-color": accentColor }}
-                  >
-                    <svg
-                      className="w-3 h-3 shrink-0 opacity-40"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2.5}
-                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                      />
-                    </svg>
-                    <input
-                      type="text"
-                      value={sidebarTab === "notes" ? noteSearch : docSearch}
-                      onChange={(e) => sidebarTab === "notes" ? setNoteSearch(e.target.value) : setDocSearch(e.target.value)}
-                      placeholder={sidebarTab === "notes" ? "Search notes…" : sidebarTab === "toc" ? "Filter this page…" : sidebarTab === "reference" ? "Filter terms & objects…" : "Search docs…"}
-                      className={`flex-1 bg-transparent text-[12px] outline-none placeholder-slate-400 dark:placeholder-slate-600 ${ui.txt1}`}
-                    />
-                    {(sidebarTab === "notes" ? noteSearch : docSearch) && (
-                      <button
-                        onClick={() => sidebarTab === "notes" ? setNoteSearch("") : setDocSearch("")}
-                        className="opacity-40 hover:opacity-70 transition-opacity"
-                      >
-                        <svg
-                          className="w-3 h-3"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M6 18L18 6M6 6l12 12"
-                          />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Sidebar tab switcher — stays visible while searching too, so a
-                  query in one tab (e.g. "On This Page") doesn't hide the way
-                  back to another. "On This Page" only shows once the active
-                  doc has headings; Notes is always reachable. */}
-              {tab === "tutorials" && (
-                <div className={`flex shrink-0 p-2 gap-1 border-b ${ui.border} sticky top-0 z-20 ${ui.bg0}`}>
-                  <button
-                    onClick={() => setSidebarTab("docs")}
-                    className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold transition-all duration-300 ${sidebarTab === "docs" ? "shadow-sm ring-1 ring-black/5 dark:ring-white/10" : "opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"}`}
-                    style={
-                      sidebarTab === "docs"
-                        ? { backgroundColor: `${accentColor}1A`, color: accentColor, boxShadow: `0 0 10px ${accentColor}15` }
-                        : {}
-                    }
-                  >
-                    Documents
-                  </button>
-                  {(termsSection || objectsSection) && (
-                    <button
-                      onClick={() => setSidebarTab("reference")}
-                      className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold transition-all duration-300 ${sidebarTab === "reference" ? "shadow-sm ring-1 ring-black/5 dark:ring-white/10" : "opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"}`}
-                      style={
-                        sidebarTab === "reference"
-                          ? { backgroundColor: `${accentColor}1A`, color: accentColor, boxShadow: `0 0 10px ${accentColor}15` }
-                          : {}
-                      }
-                    >
-                      Reference
-                    </button>
-                  )}
-                  {headings.length > 0 && (
-                    <button
-                      onClick={() => setSidebarTab("toc")}
-                      className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold transition-all duration-300 ${sidebarTab === "toc" ? "shadow-sm ring-1 ring-black/5 dark:ring-white/10" : "opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"}`}
-                      style={
-                        sidebarTab === "toc"
-                          ? { backgroundColor: `${accentColor}1A`, color: accentColor, boxShadow: `0 0 10px ${accentColor}15` }
-                          : {}
-                      }
-                    >
-                      On This Page
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setSidebarTab("notes")}
-                    className={`flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold transition-all duration-300 ${sidebarTab === "notes" ? "shadow-sm ring-1 ring-black/5 dark:ring-white/10" : "opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/5"}`}
-                    style={
-                      sidebarTab === "notes"
-                        ? { backgroundColor: `${accentColor}1A`, color: accentColor, boxShadow: `0 0 10px ${accentColor}15` }
-                        : {}
-                    }
-                  >
-                    Notes
-                  </button>
-                </div>
-              )}
-
-              {/* ── Search results (Documents tab only — "On This Page" gets
-                  its own filtered list below instead of these doc-path
-                  results) ── */}
-              {tab === "tutorials" && sidebarTab === "docs" && docSearch.trim().length >= 2 && (
-                <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
-                  {searchResults.length === 0 ? (
-                    <p
-                      className={`px-3 py-4 text-[11px] text-center ${ui.txt2}`}
-                    >
-                      No results for "{docSearch.trim()}"
-                    </p>
-                  ) : (
-                    <>
-                      <p
-                        className={`px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest ${ui.txt2}`}
-                      >
-                        {searchResults.length} result
-                        {searchResults.length !== 1 ? "s" : ""}
-                      </p>
-                      {searchResults.map((r) => (
-                        <div
-                          key={r.path}
-                          onClick={() => {
-                            selectTutorial(r.path);
-                            setDocSearch("");
-                          }}
-                          className={`flex flex-col gap-1 px-3 py-2 mx-2 mb-1 rounded-md cursor-pointer transition-colors border ${
-                            activeFile === r.path
-                              ? `${ui.txt1} font-medium border-transparent shadow-sm`
-                              : `${ui.txt2} border-transparent ${ui.hoverBg}`
-                          }`}
-                          style={
-                            activeFile === r.path
-                              ? { backgroundColor: `${accentColor}1A`, borderColor: accentColor, color: accentColor }
-                              : {}
-                          }
-                        >
-                          <div className="flex items-center gap-2">
-                            <File className={`w-3.5 h-3.5 shrink-0 ${activeFile === r.path ? "opacity-100" : "opacity-70"}`} />
-                            <span
-                              className="text-[12px] font-medium truncate flex-1"
-                              style={
-                                activeFile === r.path
-                                  ? { color: accentColor }
-                                  : {}
-                              }
-                            >
-                              {r.fileName}
-                            </span>
-                          </div>
-                          {r.folder && (
-                            <span className={`text-[10px] truncate ml-[22px] ${ui.txt3}`}>
-                              {r.folder}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </div>
-              )}
-              {/* ── Normal tree (hidden only while showing Documents search results) ── */}
-              {!(tab === "tutorials" && sidebarTab === "docs" && docSearch.trim().length >= 2) && (
-                <div className="flex-1 overflow-y-auto overflow-x-auto py-3 custom-scrollbar min-h-0">
-                  {tab === "tutorials" &&
-                    (sidebarTab === "docs" ||
-                      (sidebarTab === "toc" && !headings.length)) &&
-                    (tree.length === 0 ? (
-                      <div className="p-4 text-xs text-slate-500 dark:text-slate-400">
-                        No docs found.
-                        <br />
-                        Add `.md` files to{" "}
-                        <code className="text-slate-700 dark:text-slate-300">
-                          src/docs/
-                        </code>
-                      </div>
-                    ) : (
-                      tree.map((node, index) => (
-                        <TreeNode
-                          key={`${node.name}-${index}`}
-                          node={node}
-                          activeFile={activeFile}
-                          onSelect={selectTutorial}
-                          overriddenPaths={overriddenPaths}
-                          accentColor={accentColor}
-                          ui={ui}
-                          docProgress={docProgress}
-                        />
-                      ))
-                    ))}
-
-                  {tab === "tutorials" &&
-                    sidebarTab === "toc" &&
-                    headings.length > 0 &&
-                    (visibleHeadings.length === 0 ? (
-                      <p className={`px-3 py-4 text-[11px] text-center ${ui.txt2}`}>
-                        No headings match "{docSearch.trim()}"
-                      </p>
-                    ) : (() => {
-                      const activeIdx = visibleHeadings.findIndex(
-                        (h) => h.id === activeHeadingId,
-                      );
-                      return (
-                        <div className="py-1">
-                          {visibleHeadings.map((h, i) => {
-                            const isActive = i === activeIdx;
-                            const isPassed = activeIdx !== -1 && i < activeIdx;
-                            return (
-                              <div key={i} className="relative group mx-2">
-                                {/* Vertical Indentation Guide */}
-                                {h.level > 1 && (
-                                  <div 
-                                    className="absolute left-0 top-0 bottom-0 border-l border-black/5 dark:border-white/5 group-hover:border-black/20 dark:group-hover:border-white/20 transition-colors"
-                                    style={{ left: (h.level - 1) * 12 + 4 }}
-                                  />
-                                )}
-                                <button
-                                  // Stay on "On This Page" after jumping — this
-                                  // is a reading-progress view, not a one-shot
-                                  // navigation menu, so it shouldn't bounce
-                                  // back to Documents.
-                                  onClick={() => scrollToHeading(h.id)}
-                                  className={`relative w-full flex items-center gap-2 text-left py-1.5 my-0.5 rounded-md text-[12px] transition-all truncate border border-transparent ${
-                                    isActive
-                                      ? "font-semibold shadow-sm"
-                                      : `${ui.txt2} hover:bg-black/5 dark:hover:bg-white/5`
-                                  }`}
-                                  style={{
-                                    paddingLeft: 10 + (h.level - 1) * 12,
-                                    paddingRight: 8,
-                                    ...(isActive ? {
-                                      color: accentColor,
-                                      backgroundColor: `${accentColor}10`,
-                                      boxShadow: `0 0 12px ${accentColor}15`
-                                    } : {})
-                                  }}
-                                  title={h.text}
-                                >
-                                  <span className="shrink-0 w-4 h-4 flex items-center justify-center relative z-10">
-                                    {isPassed ? (
-                                      <Check
-                                        className="w-3.5 h-3.5 opacity-60"
-                                        style={{ color: accentColor }}
-                                      />
-                                    ) : (
-                                      <span
-                                        className={`block rounded-full transition-all ${isActive ? "w-2 h-2 ring-2 ring-white dark:ring-black" : "w-1 h-1 opacity-30 bg-current"}`}
-                                        style={isActive ? { background: accentColor, boxShadow: `0 0 8px ${accentColor}80` } : {}}
-                                      />
-                                    )}
-                                  </span>
-                                  <span className={`truncate ${isPassed ? "opacity-60" : ""} ${isActive ? "drop-shadow-sm" : ""}`}>
-                                    {h.text}
-                                  </span>
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      );
-                    })())}
-
-                  {tab === "tutorials" && sidebarTab === "notes" && (
-                    <div>
-                      <div className="px-3 pb-2">
-                        <button
-                          onClick={createNote}
-                          className="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-bold text-white transition-opacity hover:opacity-90"
-                          style={{ background: accentColor }}
-                        >
-                          <FilePlus className="w-3.5 h-3.5" /> New Note
-                        </button>
-                      </div>
-                      {notes.length === 0 ? (
-                        <div className={`px-4 py-4 text-xs ${ui.txt2}`}>
-                          No notes yet. Select text in a doc, copy it, then
-                          create a note and paste it in.
-                        </div>
-                      ) : filteredNotesBySeries.length === 0 ? (
-                        <p
-                          className={`px-3 py-4 text-[11px] text-center ${ui.txt2}`}
-                        >
-                          No notes match "{noteSearch.trim()}"
-                        </p>
-                      ) : (
-                        filteredNotesBySeries.map(([seriesName, seriesNotes]) => (
-                          <NotesSeriesGroup
-                            key={seriesName}
-                            seriesName={seriesName}
-                            notes={seriesNotes}
-                            activeNoteId={activeNoteId}
-                            onOpen={(id) =>
-                              setActiveNoteId((prev) => (prev === id ? null : id))
-                            }
-                            onUpdate={updateNote}
-                            onDelete={deleteNote}
-                            onOpenSource={openNoteSource}
-                            accentColor={accentColor}
-                            ui={ui}
-                          />
-                        ))
-                      )}
-                    </div>
-                  )}
-
-                  {tab === "tutorials" && sidebarTab === "reference" && (
-                    <div className="px-3 py-2 space-y-5">
-                      {!termsSection && !objectsSection ? (
-                        <p className={`px-1 py-4 text-[11px] text-center ${ui.txt2}`}>
-                          No Terms or Objects section found for this lesson.
-                        </p>
-                      ) : (
-                        <>
-                          {termsSection && (
-                            <div>
-                              <p className={`px-1 pb-1.5 text-[10px] font-bold uppercase tracking-widest ${ui.txt2}`}>
-                                Terms
-                              </p>
-                              {filteredTermsMd ? (
-                                <div className="md-body">
-                                  <ReactMarkdown
-                                    remarkPlugins={[remarkGfm, remarkMath]}
-                                    rehypePlugins={[rehypeRaw, rehypeKatex]}
-                                    components={typography.basicWebpage ? BASIC_MD_COMPONENTS : MD_COMPONENTS}
-                                  >
-                                    {filteredTermsMd}
-                                  </ReactMarkdown>
-                                </div>
-                              ) : (
-                                <p className={`px-1 py-2 text-[11px] ${ui.txt2}`}>
-                                  No terms match "{docSearch.trim()}"
-                                </p>
-                              )}
-                            </div>
-                          )}
-                          {objectsSection && (
-                            <div>
-                              <p className={`px-1 pb-1.5 text-[10px] font-bold uppercase tracking-widest ${ui.txt2}`}>
-                                Objects &amp; Methods
-                              </p>
-                              {filteredObjectsMd ? (
-                                <div className="md-body">
-                                  <ReactMarkdown
-                                    remarkPlugins={[remarkGfm, remarkMath]}
-                                    rehypePlugins={[rehypeRaw, rehypeKatex]}
-                                    components={typography.basicWebpage ? BASIC_MD_COMPONENTS : MD_COMPONENTS}
-                                  >
-                                    {filteredObjectsMd}
-                                  </ReactMarkdown>
-                                </div>
-                              ) : (
-                                <p className={`px-1 py-2 text-[11px] ${ui.txt2}`}>
-                                  No objects match "{docSearch.trim()}"
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  )}
-
-                  {tab === "editor" && (
-                    <>
-                      <div className="px-4 py-2 text-[10px] font-bold text-slate-400 tracking-widest uppercase mb-1">
-                        My Documents
-                      </div>
-                      {userDocs.map((doc) => (
-                        <DocListItem
-                          key={doc.id}
-                          itemId={doc.id}
-                          label={doc.name}
-                          subtitle={
-                            backendReady
-                              ? new Date(doc.updatedAt).toLocaleString()
-                              : "Local browser storage"
-                          }
-                          kind="user"
-                          isActive={
-                            activeDocType === "user" && activeUserId === doc.id
-                          }
-                          onSelect={() => selectUserDoc(doc)}
-                          onDelete={() => deleteUserDoc(doc.id)}
-                          accentColor={accentColor}
-                          ui={ui}
-                          progress={docProgress[doc.id] || 0}
-                        />
-                      ))}
-                      {userDocs.length === 0 && (
-                        <div className="px-4 py-2 text-xs text-slate-500 dark:text-slate-400">
-                          No user docs yet.
-                        </div>
-                      )}
-
-                      <div className="px-4 py-3 text-[10px] font-bold text-slate-400 tracking-widest uppercase mb-1 mt-3">
-                        Bundled Doc Overrides
-                      </div>
-                      {overrideDocs.map((doc) => (
-                        <DocListItem
-                          key={doc.path}
-                          itemId={doc.path}
-                          label={doc.name}
-                          subtitle={doc.path.replace("/src/docs/", "")}
-                          kind="override"
-                          isActive={
-                            activeDocType === "override" &&
-                            activeOverridePath === doc.path
-                          }
-                          onSelect={() => selectOverrideDoc(doc)}
-                          onDelete={() => deleteOverrideDoc(doc.path)}
-                          accentColor={accentColor}
-                          ui={ui}
-                          progress={docProgress[doc.path] || 0}
-                        />
-                      ))}
-                      {overrideDocs.length === 0 && (
-                        <div className="px-4 py-2 text-xs text-slate-500 dark:text-slate-400">
-                          No doc overrides yet. Open a tutorial and choose `Edit
-                          local version`.
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-
-              {tab === "editor" && (
-                <div className={`shrink-0 p-3 border-t ${ui.border} ${ui.bg1}`}>
-                  <button
-                    onClick={createUserDoc}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 font-bold text-xs rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors shadow-sm"
-                  >
-                    <FilePlus className="w-4 h-4" /> New Document
-                  </button>
-                </div>
-              )}
-            </div>
+            <StudioSidebar
+              tree={tree}
+              tab={tab}
+              activeFile={activeFile}
+              backendReady={backendReady}
+              userDocs={userDocs}
+              overrideDocs={overrideDocs}
+              activeDocType={activeDocType}
+              activeUserId={activeUserId}
+              activeOverridePath={activeOverridePath}
+              docsNavOpen={docsNavOpen}
+              effectiveSidebarWidth={effectiveSidebarWidth}
+              isNarrowPanel={isNarrowPanel}
+              sidebarTab={sidebarTab}
+              setSidebarTab={setSidebarTab}
+              docSearch={docSearch}
+              setDocSearch={setDocSearch}
+              notes={notes}
+              noteSearch={noteSearch}
+              setNoteSearch={setNoteSearch}
+              activeNoteId={activeNoteId}
+              setActiveNoteId={setActiveNoteId}
+              createNote={createNote}
+              updateNote={updateNote}
+              deleteNote={deleteNote}
+              filteredNotesBySeries={filteredNotesBySeries}
+              docProgress={docProgress}
+              searchResults={searchResults}
+              headings={headings}
+              visibleHeadings={visibleHeadings}
+              termsSection={termsSection}
+              objectsSection={objectsSection}
+              filteredTermsMd={filteredTermsMd}
+              filteredObjectsMd={filteredObjectsMd}
+              scrollToHeading={scrollToHeading}
+              activeHeadingId={activeHeadingId}
+              typography={typography}
+              ui={ui}
+              accentColor={accentColor}
+              overriddenPaths={overriddenPaths}
+              selectTutorial={selectTutorial}
+              openNoteSource={openNoteSource}
+              selectUserDoc={selectUserDoc}
+              selectOverrideDoc={selectOverrideDoc}
+              createUserDoc={createUserDoc}
+              deleteUserDoc={deleteUserDoc}
+              deleteOverrideDoc={deleteOverrideDoc}
+            />
 
             {docsNavOpen && !isNarrowPanel && (
               <div
@@ -1607,195 +838,33 @@ export default function MarkdownHub() {
               />
             )}
 
-            <div
-              className={`flex-1 min-w-0 flex flex-col overflow-hidden ${ui.bg0} relative`}
-            >
-              {/* Subtle ambient theme gradient in the corners */}
-              <div 
-                className="absolute inset-0 pointer-events-none z-0"
-                style={{
-                  background: `radial-gradient(circle at 100% 0%, ${accentColor}1A 0%, transparent 40%), radial-gradient(circle at 0% 100%, ${accentColor}1A 0%, transparent 40%)`
-                }}
-              />
-              {tab === "tutorials" && (
-                <div
-                  ref={contentScrollRef}
-                  onScroll={handleContentScroll}
-                  className={`flex-1 overflow-y-auto py-8 custom-scrollbar relative z-10 ${
-                    typography.width === "wide" ? "px-2 sm:px-3" : "px-6 sm:px-10 lg:px-16"
-                  }`}
-                >
-                  {loading ? (
-                    <div className="text-slate-500 text-sm animate-pulse">
-                      Loading document...
-                    </div>
-                  ) : (
-                    <div className="w-full">
-                      {activeFile && (
-                        <div className="mb-6 flex items-center gap-2 flex-wrap px-4">
-                          <span className="text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500">
-                            {activeFile.replace("/src/docs/", "")}
-                          </span>
-                          {tutorialOverrideActive && (
-                            <span className="text-[10px] uppercase tracking-widest text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800/50 px-2 py-1 rounded">
-                              Local override active
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      <SectionedMarkdown
-                        content={content}
-                        ui={themeStyles.ui}
-                        accentColor={accentColor}
-                        isDark={themeStyles.isDark}
-                        font={typography.font}
-                        width={typography.width}
-                        lineHeight={typography.lineHeight}
-                        fontSize={typography.fontSize}
-                        textAlign={typography.textAlign}
-                        basicWebpage={typography.basicWebpage}
-                      />
-                      {nextTutorial && (
-                        <div className="mt-10 px-4 flex justify-end">
-                          <button
-                            onClick={() =>
-                              selectTutorial(nextTutorial.path, { resetScroll: true })
-                            }
-                            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm hover:shadow transition-all hover:brightness-110"
-                            style={{ background: accentColor }}
-                          >
-                            <span className="opacity-80 font-normal">Next:</span>
-                            {displayName(nextTutorial.name)}
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {tab === "editor" && !activeDocType && (
-                <div className="flex-1 flex flex-col items-center justify-center gap-4 text-slate-400 dark:text-slate-500 relative z-10">
-                  <FilePenLine className="w-16 h-16 opacity-30" />
-                  <p className="text-sm">
-                    Select a document, create one, or open a tutorial to
-                    override it.
-                  </p>
-                  <button
-                    onClick={createUserDoc}
-                    className="mt-2 flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl transition-colors shadow-sm shadow-indigo-500/20"
-                  >
-                    <FilePlus className="w-4 h-4" /> Create New Document
-                  </button>
-                </div>
-              )}
-
-              {tab === "editor" && activeDocType && previewMode && (
-                <div
-                  className="flex-1 overflow-y-auto px-2 sm:px-4 lg:px-6 py-8 custom-scrollbar relative z-10"
-                  style={{
-                    background: isDark
-                      ? themeStyles.md.preBg + "80"
-                      : "rgba(248,250,252,0.5)",
-                  }}
-                >
-                  <SectionedMarkdown
-                    content={editorContent}
-                    ui={themeStyles.ui}
-                    accentColor={accentColor}
-                    isDark={themeStyles.isDark}
-                    font={typography.font}
-                    width={typography.width}
-                    lineHeight={typography.lineHeight}
-                    fontSize={typography.fontSize}
-                    textAlign={typography.textAlign}
-                    basicWebpage={typography.basicWebpage}
-                  />
-                </div>
-              )}
-
-              {tab === "editor" && activeDocType && !previewMode && (
-                <div
-                  className={`flex-1 flex flex-col overflow-hidden ${ui.bg0} relative z-10`}
-                >
-                  <div
-                    className={`flex items-center gap-3 px-6 py-2 border-b ${ui.border}`}
-                    style={{ background: themeStyles.md.codeHeaderBg }}
-                  >
-                    <span
-                      className={`text-[10px] font-bold tracking-widest ${ui.txt2} uppercase`}
-                    >
-                      {activeDocType === "override" ? "Override" : "Document"}
-                    </span>
-                    <input
-                      value={editorName}
-                      onChange={(event) => setEditorName(event.target.value)}
-                      placeholder="Document name..."
-                      className={`flex-1 bg-transparent border-none text-sm font-semibold ${ui.txt1} outline-none focus:ring-0`}
-                      style={{ color: themeStyles.md.h1 }}
-                    />
-                    <span
-                      className={`text-[10px] ${ui.txt2} px-2 py-0.5 rounded flex items-center gap-1.5`}
-                      style={{ background: themeStyles.md.thBg }}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${isSaving ? "bg-amber-500" : "bg-emerald-500"}`}
-                      ></span>
-                      {isSaving ? "Saving" : "Saved"}
-                    </span>
-                  </div>
-                  <MarkdownToolbar onInsert={insertIntoEditor} />
-                  <div className="flex-1 min-h-0">
-                    <Editor
-                      key={editorDocKey}
-                      defaultValue={editorContent}
-                      language="markdown"
-                      theme={
-                        themeStyles.monaco ||
-                        (themeStyles.isDark
-                          ? "open-calc-dark"
-                          : "open-calc-light")
-                      }
-                      beforeMount={setupOpenCalcMonaco}
-                      onChange={(value) => setEditorContent(value ?? "")}
-                      onMount={(editor) => {
-                        editorInstanceRef.current = editor;
-                        // Restore cursor + scroll position from before the
-                        // last reload, if we have one saved for this doc.
-                        const savedViewState = loadEditorViewState(editorDocKey);
-                        if (savedViewState) editor.restoreViewState(savedViewState);
-
-                        let saveTimer = null;
-                        const persistViewState = () => {
-                          clearTimeout(saveTimer);
-                          saveTimer = setTimeout(() => {
-                            saveEditorViewState(editorDocKey, editor.saveViewState());
-                          }, 400);
-                        };
-                        // Cursor moves and pure scrolling (no edits) both
-                        // need their own listeners — onChange only fires on
-                        // edits.
-                        editor.onDidChangeCursorPosition(persistViewState);
-                        editor.onDidScrollChange(persistViewState);
-                      }}
-                      options={{
-                        fontSize: 13,
-                        fontFamily:
-                          "'JetBrains Mono', Consolas, 'Courier New', monospace",
-                        lineHeight: 22,
-                        minimap: { enabled: false },
-                        wordWrap: "on",
-                        scrollBeyondLastLine: false,
-                        automaticLayout: true,
-                        padding: { top: 20, bottom: 20 },
-                        lineNumbers: "on",
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+            <StudioReader
+              tab={tab}
+              activeFile={activeFile}
+              content={content}
+              loading={loading}
+              activeDocType={activeDocType}
+              editorName={editorName}
+              setEditorName={setEditorName}
+              editorContent={editorContent}
+              setEditorContent={setEditorContent}
+              editorInstanceRef={editorInstanceRef}
+              insertIntoEditor={insertIntoEditor}
+              previewMode={previewMode}
+              isSaving={isSaving}
+              tutorialOverrideActive={tutorialOverrideActive}
+              isDark={isDark}
+              handleContentScroll={handleContentScroll}
+              contentScrollRef={contentScrollRef}
+              themeStyles={themeStyles}
+              typography={typography}
+              ui={ui}
+              accentColor={accentColor}
+              editorDocKey={editorDocKey}
+              nextTutorial={nextTutorial}
+              selectTutorial={selectTutorial}
+              createUserDoc={createUserDoc}
+            />
 
             {codeAlongOpen && (
               <>
