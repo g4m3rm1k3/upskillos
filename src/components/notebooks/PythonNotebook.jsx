@@ -14,24 +14,12 @@ import { terminalText } from "./terminalText.js";
 import { parseProse } from "../math/parseProse.jsx";
 import { proseItems } from "../../tools/notebook-lab/lessonFormat.js";
 import { setupOpenCalcMonaco, applyPythonIndentRules } from "../../utils/monacoThemes.js";
-import { OPENCALC_LIB_SOURCE } from "./opencalcLibSource.js";
 import { useReportBug } from "../../hooks/useReportBug.js";
-import { createPyodide as createBundledPyodide } from "../../utils/pyodideRuntime.js";
 
 import { useThemeColors, withAlpha } from '../../hooks/useThemeColors';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
-// ── Colors hook (same as all viz components) ─────────────────────────────────
-
-
-// ── Detect opencalc figure JSON ───────────────────────────────────────────────
-function isFigureOutput(str) {
-  if (typeof str !== "string") return false;
-  const trimmed = str.trim();
-  return (
-    trimmed.startsWith('{"type":"opencalc_figure"') ||
-    trimmed.startsWith('{"type": "opencalc_figure"')
-  );
-}
+import { isFigureOutput, tracebackHeadline, cellTraceback, errorLine, ranWithoutError, difficultyStyle, splitTableRow, fixPythonBrokenStrings } from "./python/notebookText";
+import { getPyodide } from "./python/pyodideLoader.js";
 
 // ── Starter cells ─────────────────────────────────────────────────────────────
 const STARTER_CELLS = [
@@ -44,37 +32,6 @@ const STARTER_CELLS = [
     matplotlibImages: [],
   },
 ];
-
-// Pulls the headline ("ExceptionType: message") out of a Python traceback so
-// it can be shown prominently, with the full multi-line traceback available
-// but secondary — rather than dumping the raw traceback as the only thing a
-// student sees.
-function tracebackHeadline(output) {
-  const lines = output.trim().split('\n')
-  return lines[lines.length - 1] || output
-}
-
-// The traceback of a cell error with Pyodide's own frames removed: only the
-// frames in the learner's code (`File "<exec>"`) and the error itself remain.
-function cellTraceback(output) {
-  const start = output.indexOf('Traceback (most recent call last):')
-  const text = start === -1 ? output.replace(/^[\s\S]*?Error: /, '') : output.slice(start)
-  const out = []
-  let keep = true
-  for (const line of text.split('\n')) {
-    const frame = line.match(/^ {2}File "(.+?)"/)
-    if (frame) keep = frame[1] === '<exec>'
-    else if (!line.startsWith('    ')) keep = true
-    if (keep) out.push(line)
-  }
-  return out.join('\n').trim()
-}
-
-// The line of the learner's code where the error happened, if known.
-function errorLine(output) {
-  const lines = [...output.matchAll(/File "<exec>", line (\d+)/g)]
-  return lines.length ? lines[lines.length - 1][1] : null
-}
 
 // ── ExpectedOutput ────────────────────────────────────────────────────────────
 // A type-along cell (typeIt, from a lesson's ```python type block) can carry the output its
@@ -125,11 +82,6 @@ function ExpectedOutput({ cell, C }) {
 }
 
 // ── CellOutput ────────────────────────────────────────────────────────────────
-// A cell that has run and finished without an error.
-function ranWithoutError(cell) {
-  return cell.status === "idle" && cell.executionCount != null;
-}
-
 function CellOutput({ cell, C }) {
   const hasMatplotlib = cell.matplotlibImages && cell.matplotlibImages.length > 0;
   const { submit: submitReport, submitting: reportSubmitting, canSubmit: canReport } = useReportBug();
@@ -293,88 +245,6 @@ function CellOutput({ cell, C }) {
   );
 }
 
-// ── Pyodide Singleton Management ──────────────────────────────────────────
-// We use a global promise to ensure Pyodide is only loaded ONCE even if
-// multiple notebook components are mounted (e.g. lesson sandbox + global sandbox).
-let pyodidePromise = null;
-
-async function getPyodide() {
-  if (pyodidePromise) return pyodidePromise;
-
-  pyodidePromise = (async () => {
-    const py = await createBundledPyodide({
-      fullStdLib: false,
-    });
-
-    // 3. Setup filesystem
-    py.FS.writeFile("/home/pyodide/opencalc.py", OPENCALC_LIB_SOURCE);
-
-    // 4. Pre-load necessary packages. micropip is NOT auto-available just
-    // because Pyodide ships it — `import micropip` in a cell throws
-    // ModuleNotFoundError unless `loadPackage("micropip")` has already run
-    // once (confirmed live: a lesson cell doing `import micropip` with no
-    // JS-side preload failed this way in production).
-    await py.loadPackage([
-      "micropip",
-      "numpy",
-      "pandas",
-      "matplotlib",
-      "scikit-learn",
-      "scipy",
-      "statsmodels",
-      "sqlite3",
-      "sympy",
-    ]);
-
-    // Force Agg backend so matplotlib never injects HTML into the DOM
-    await py.runPythonAsync(`
-import warnings
-# scikit-learn's threadpoolctl calls a Pyodide API deprecated in 0.29; the
-# RuntimeWarning it prints on first use (e.g. KMeans) means nothing to learners.
-warnings.filterwarnings('ignore', message='JsProxy.as_object_map', category=RuntimeWarning)
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-import io as _io, base64 as _base64
-
-# Override plt.show() so figures are never closed before we can capture them
-plt.show = lambda *_a, **_k: None
-
-def _capture_matplotlib_figs():
-    nums = plt.get_fignums()
-    if not nums:
-        return []
-    result = []
-    for n in nums:
-        fig = plt.figure(n)
-        buf = _io.BytesIO()
-        fig.savefig(buf, format='png', bbox_inches='tight', dpi=120)
-        buf.seek(0)
-        result.append('data:image/png;base64,' + _base64.b64encode(buf.read()).decode())
-    plt.close('all')
-    return result
-`);
-    await py.runPythonAsync(
-      'from opencalc import Figure; print("Python stack ready")',
-    );
-    // Names present at startup survive "Reset variables"; everything a learner
-    // defines afterwards is cleared by it.
-    await py.runPythonAsync("_oc_base_names = set(globals()) | {'_oc_base_names'}");
-    return py;
-  })().catch(error => { pyodidePromise = null; throw error });
-
-  return pyodidePromise;
-}
-
-// ── Challenge difficulty color map ────────────────────────────────────────────
-function difficultyStyle(difficulty, C) {
-  if (difficulty === "easy")
-    return { bg: C.greenBg, border: C.greenBd, text: C.green };
-  if (difficulty === "hard")
-    return { bg: C.redBg, border: C.redBd, text: C.red };
-  return { bg: C.amberBg, border: C.amberBd, text: C.amber }; // medium default
-}
-
 // ── Reference code block ──────────────────────────────────────────────────
 // Read-only, syntax-highlighted display of a cell's `solution` — used by
 // `typeIt` cells (see below) to show the target code between the prose and
@@ -431,24 +301,9 @@ function ReferenceCodeBlock({ code, C }) {
   );
 }
 
-// ── Prose code block ──────────────────────────────────────────────────────
+// ── Prose table ───────────────────────────────────────────────────────────
 // A Markdown table ("| a | b |" rows, then a "|---|---|" separator) as an HTML
 // table. A "|" inside `code` or escaped as "\|" does not split a cell.
-export function splitTableRow(row) {
-  const cells = [];
-  let cell = "", inCode = false;
-  const s = row.trim().replace(/^\|/, "").replace(/\|$/, "");
-  for (let k = 0; k < s.length; k++) {
-    const ch = s[k];
-    if (ch === "\\" && s[k + 1] === "|") { cell += "|"; k++; continue; }
-    if (ch === "`") inCode = !inCode;
-    if (ch === "|" && !inCode) { cells.push(cell.trim()); cell = ""; continue; }
-    cell += ch;
-  }
-  cells.push(cell.trim());
-  return cells;
-}
-
 function ProseTable({ text, C, first }) {
   const rows = text.split("\n").map(splitTableRow);
   const isSeparator = (r) => r.every((c) => /^:?-{2,}:?$/.test(c));
@@ -1227,44 +1082,6 @@ const CellComponent = React.memo(
 );
 
 // ── Main notebook ─────────────────────────────────────────────────────────────
-// Rejoin lines broken inside Python string literals due to real \n in JS template literals.
-// Handles single-quoted, double-quoted strings. Skips triple-quoted strings (they're fine).
-function fixPythonBrokenStrings(src) {
-  const rawLines = src.split(/\r?\n/);
-  const out = [];
-  let pending = null;
-  let strCh = null; // '"' or "'"
-
-  for (const line of rawLines) {
-    const working = pending !== null ? pending + "\\n" + line : line;
-    let inStr = false, ch = null;
-    let i = 0;
-    while (i < working.length) {
-      const c = working[i];
-      if (inStr) {
-        if (c === "\\") { i += 2; continue; } // skip escape
-        if (c === ch) { inStr = false; ch = null; }
-      } else {
-        if (c === "#") break; // comment
-        // check for triple quote first
-        if ((c === '"' || c === "'") && working[i + 1] === c && working[i + 2] === c) {
-          // triple-quoted string — find its end (may span actual lines, but those are fine)
-          const tripleQ = c + c + c;
-          const end = working.indexOf(tripleQ, i + 3);
-          if (end !== -1) { i = end + 3; continue; }
-          else { i = working.length; break; } // unclosed triple — pass through as-is
-        }
-        if (c === '"' || c === "'") { inStr = true; ch = c; }
-      }
-      i++;
-    }
-    if (inStr) { pending = working; strCh = ch; }
-    else { out.push(working); pending = null; strCh = null; }
-  }
-  if (pending !== null) out.push(pending);
-  return out.join("\n");
-}
-
 // OpenMAT notebook embedded in a lesson. Loaded on demand, and its cells are
 // memoised on the code so re-renders of the lesson keep the cell's output.
 const OpenMatNotebookLazy = lazy(() => import("./OpenMatNotebook"));
