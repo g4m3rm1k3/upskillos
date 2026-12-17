@@ -55,6 +55,7 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 | A component with tests beside it | `npx vitest run <folder>` |
 | `package.json` scripts | [docs/contributing/setup.md](docs/contributing/setup.md) if a documented command changed |
 | Any Markdown in `AGENTS.md`, `CONTRIBUTING.md` or `docs/contributing/` | `npm run docs:check` |
+| Add, move or remove a file or folder at the top of `docs/` | List it in `docs/README.md`, then `npm run docs:check` |
 
 ## Verification
 

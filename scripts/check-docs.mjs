@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const rel = p => relative(root, p).split('\\').join('/')
-const DEFAULT_DOCS = ['README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/contributor-experience-and-lms-roadmap.md', ...readdirSync(join(root, 'docs/contributing')).filter(f => f.endsWith('.md')).map(f => `docs/contributing/${f}`)]
+const DEFAULT_DOCS = ['README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'docs/README.md', 'docs/contributor-experience-and-lms-roadmap.md', ...readdirSync(join(root, 'docs/contributing')).filter(f => f.endsWith('.md')).map(f => `docs/contributing/${f}`)]
 const files = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_DOCS
 
 const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {}
@@ -63,6 +63,16 @@ for (const file of files) {
   }
   for (const m of text.matchAll(/\bnode ((?:scripts|src)\/[\w./-]+\.(?:m?js|cjs))/g)) {
     if (!existsSync(join(root, m[1]))) report(m.index, `script does not exist: node ${m[1]}`)
+  }
+}
+
+// The docs index must list every entry at the top of docs/ (a folder may be
+// listed through a file inside it, such as cleanup/README.md).
+if (files.includes('docs/README.md')) {
+  const index = readFileSync(join(root, 'docs/README.md'), 'utf8')
+  const linked = new Set([...index.matchAll(/\]\(([^)#\s]+)/g)].map(m => decodeURIComponent(m[1]).split('/')[0]))
+  for (const entry of readdirSync(join(root, 'docs'))) {
+    if (entry !== 'README.md' && !linked.has(entry)) problems.push(`docs/README.md: not listed in the docs index: docs/${entry}`)
   }
 }
 
