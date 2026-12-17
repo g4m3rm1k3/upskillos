@@ -269,7 +269,7 @@ export function SectionStandards() {
         </span>
         See{" "}
         <code className="font-mono bg-white/60 dark:bg-black/20 px-1 rounded">
-          docs/lesson-writing-standard.md
+          docs/standards/lesson-writing-standard.md
         </code>{" "}
         in the repository for the full writing standard, and the pull request
         template for the checklist.

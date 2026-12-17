@@ -4,7 +4,7 @@
 // with the stub teaches nothing; one whose own solution fails is wrong.
 //
 // Lessons listed in REBUILT also get the structure the lesson standard asks for
-// (docs/lesson-writing-standard.md, docs/dp-course-plan.md).
+// (docs/standards/lesson-writing-standard.md, docs/dp-course-plan.md).
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'

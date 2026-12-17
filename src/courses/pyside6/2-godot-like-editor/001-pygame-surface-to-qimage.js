@@ -9,7 +9,7 @@
 // pygame's pixels onto a Qt widget without either fighting the other is
 // the seed the whole editor grows from.
 //
-// Content follows docs/Schema.md's rigor: every meaningful construct in
+// Content follows docs/standards/lesson-schema.md's rigor: every meaningful construct in
 // the code gets a real explanation (not a summary), the trap is
 // introduced only after the normal rule is established, and the
 // exercises are predict/modify/break/trace tasks, not "run the code."
