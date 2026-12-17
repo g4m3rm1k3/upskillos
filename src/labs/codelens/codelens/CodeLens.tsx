@@ -1,7 +1,7 @@
 import { useState, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode, type CSSProperties } from 'react'
 import Editor, { useMonaco } from '@monaco-editor/react'
 import { buildProgramModel } from '../../../engines/js/parser/jsParser.js'
-import { startPythonExecution } from './interpreter/pythonExecutionClient'
+import { startProjectExecution, startPythonExecution } from './interpreter/pythonExecutionClient'
 import { explainTraceEvent, eventLabel } from './explainTrace'
 import { heldValueText, nameObjects, objectNames } from './objectNames'
 import { refId } from './tableModel'
@@ -30,6 +30,9 @@ import InputPanel, { readsInput } from './InputPanel'
 import DataDock from './DataDock'
 import { HeapPreviewContext, objectPreview, referenceText } from './renderer/valuePreview'
 import ScreenPanel from './ScreenPanel'
+import SqlPanel from './SqlPanel'
+import ProjectBar from './ProjectBar'
+import { canOpenProjects, pickProject, rememberProject, TRY_FILE, type CodeLensProject } from './projectSession'
 import StagePanel from './StagePanel'
 import PackagesDialog from './PackagesDialog'
 import ExpressionSteps from './ExpressionSteps'
@@ -48,7 +51,7 @@ import type {
 import {
   ChevronRight, ChevronDown, Code2, Boxes, Braces, ArrowLeft,
   Zap, Play, Pause, StepForward, StepBack, SkipForward, Terminal,
-  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, RotateCcw, Package,
+  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, RotateCcw, Package, FolderOpen,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -543,14 +546,14 @@ function ConceptBadge({ concept, style: extraStyle }: { concept?: string; style?
 // ── Narration bar ─────────────────────────────────────────────────────────────
 // Synthesises the current event into a plain-English tutor sentence.
 
-function buildNarration(event: TraceEvent | null, prevEvent: TraceEvent | null): string | null {
+export function buildNarration(event: TraceEvent | null, prevEvent: TraceEvent | null): string | null {
   if (!event) return null
   const t  = event.type
   const pt = prevEvent?.type
 
   if (t === 'function_call') {
     const argc = event.args?.length ?? 0
-    const argPart = argc === 0 ? '' : ` with ${event.args?.map(formatValue).join(', ')}`
+    const argPart = argc === 0 ? '' : ` with ${event.args?.map((value: unknown) => formatValue(value)).join(', ')}`
     const wasReturn = pt === 'function_return'
     return wasReturn
       ? `\`${prevEvent!.functionName}\` just returned — now calling \`${event.functionName}\`${argPart}. A new stack frame is being pushed.`
@@ -779,7 +782,7 @@ function localText(value: unknown, snapshot: HeapSnapshot | null, language: stri
   if (language === 'py') {
     if (value === null || value === undefined) return 'None'
     if (value === true || value === false) return value ? 'True' : 'False'
-    if (typeof value === 'string' && !/^\[(Function|Class|Module): /.test(value) && !/^-?inf$|^nan$/.test(value)) return `'${value}'`
+    if (typeof value === 'string' && !/^\[(Function|Class|Module|Object): /.test(value) && !/^-?inf$|^nan$/.test(value)) return `'${value}'`
   }
   return formatValue(value)
 }
@@ -807,7 +810,7 @@ function StackFrame({ frame, depth }: { frame: StackFrame; depth: number }) {
         <span style={{ fontSize: 12, color: ui.accentBright, fontFamily: 'JetBrains Mono, monospace' }}>
           {frame.name}
         </span>
-        {frame.line && <span style={{ fontSize: 10, color: ui.textFaint }}>L{frame.line}</span>}
+        {frame.line && <span style={{ fontSize: 10, color: ui.textFaint }}>{frame.file ? `${frame.file} ` : ''}L{frame.line}</span>}
         {depth === 0 && <span style={{ marginLeft: 'auto', fontSize: 10, color: ui.accentSolid }}>← current</span>}
       </div>
       {open && locals.length > 0 && (
@@ -833,6 +836,13 @@ function StackFrame({ frame, depth }: { frame: StackFrame; depth: number }) {
 
 type CodeTab = 'structure' | 'tokens' | 'ast'
 
+// Breakpoints are kept as 'line' for one program and 'file:line' in a project.
+const breakpointKey = (file: string | null, line: number) => file === null ? `${line}` : `${file}:${line}`
+function breakpointLine(key: string, file: string | null): number | null {
+  const at = key.lastIndexOf(':')
+  return (at < 0 ? null : key.slice(0, at)) === file ? Number(key.slice(at + 1)) : null
+}
+
 interface FnModalState { node: CallGraphNode; callGraph: CallGraph | undefined }
 
 interface CodeLensProps {
@@ -854,7 +864,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     if (initialLang === 'cs' || initialLang === 'csharp') return 'cs'
     return 'js'
   })
-  const [source, setSource]         = useState(() => {
+  const [program, setSource]        = useState(() => {
     if (initialCode) return initialCode
     if (initialLang === 'ts') return STARTER_TS
     if (initialLang === 'py') return STARTER_PY
@@ -864,6 +874,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     if (initialLang === 'cs' || initialLang === 'csharp') return STARTER_CS
     return STARTER
   })
+  // Project mode (desktop): a folder instead of one program (projectSession.ts). `viewed` is the
+  // file in the editor: it follows the trace, and the learner can look at another.
+  const [project, setProject]       = useState<CodeLensProject | null>(null)
+  const [projectError, setProjectError] = useState<string | null>(null)
+  const [viewed, setViewed]         = useState(TRY_FILE)
+  const source = !project ? program : viewed === TRY_FILE ? project.code : project.files[viewed] ?? ''
+  const viewedRef = useRef<string | null>(null)   // for editor callbacks, which outlive a render
+  viewedRef.current = project ? viewed : null
   const [model, setModel]           = useState<ProgramModel | null>(null)
   const [execution, setExecution]   = useState<ExecutionResult | null>(null)
   const [step, setStep]             = useState(0)
@@ -885,13 +903,13 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   const [playSpeed, setPlaySpeed]   = useState('1x')
   const [fnModal, setFnModal]       = useState<FnModalState | null>(null)
   const [editorW, setEditorW]       = useState<number | null>(null)  // null = auto flex-grow
-  const [breakpoints, setBreakpoints] = useState<Set<number>>(() => new Set())
+  const [breakpoints, setBreakpoints] = useState<Set<string>>(() => new Set())   // breakpointKey()
   // The Input box: what the program reads while it's traced (scriptedInput.ts).
   const [inputText, setInputText]   = useState('')
   const [inputOpen, setInputOpen]   = useState(false)
   const scriptedInput = useMemo(() => parseScriptedInput(inputText), [inputText])
   // Opens by itself once the program reads input; only the learner closes it.
-  const programReadsInput = readsInput(source, lang)
+  const programReadsInput = project ? Object.values(project.files).some(text => /\binput\s*\(/.test(text)) : readsInput(source, lang)
   useEffect(() => { if (programReadsInput) setInputOpen(true) }, [programReadsInput])
   const eventListRef                = useRef<HTMLDivElement>(null)
   const editorRef                   = useRef<Parameters<NonNullable<Parameters<typeof Editor>[0]['onMount']>>[0] | null>(null)
@@ -931,6 +949,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   const lastRunSourceRef            = useRef<string | null>(null)
   const monaco                      = useMonaco()
 
+  // What the editor's text must equal for the trace's lines to fit it.
+  const ranSource = project ? execution?.files?.[viewed] : lastRunSourceRef.current
+
   const totalSteps   = execution?.events?.length ?? 0
   const currentEvent: TraceEvent | null = execution?.events?.[step]      ?? null
   const prevEvent: TraceEvent | null    = execution?.events?.[step - 1]  ?? null
@@ -939,6 +960,8 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   const expressionSteps: [number, unknown][] = currentEvent?.type === 'statement_enter'
     ? ((currentEvent.outcome as { expressions?: [number, unknown][] } | undefined)?.expressions ?? [])
     : []
+  const currentFile = currentEvent?.sourceLocation?.file
+  useEffect(() => { if (currentFile) setViewed(currentFile) }, [step, currentFile, execution])
   const [expressionPart, setExpressionPart] = useState<number | null>(null)
   useEffect(() => { setExpressionPart(null) }, [step, execution])
   const expressionDecorRef = useRef<string[]>([])
@@ -946,14 +969,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     const ed = editorRef.current
     if (!ed || !monaco) return
     const span = expressionPart !== null ? execution?.expressions?.[expressionSteps[expressionPart]?.[0]] : undefined
-    const stale = source !== lastRunSourceRef.current
+    const stale = source !== ranSource || !!(project && currentFile !== viewed)
     expressionDecorRef.current = ed.deltaDecorations(expressionDecorRef.current, span && !stale ? [{
       // The tracer's columns count from 0; Monaco's from 1.
       range: new monaco.Range(span.line, span.col + 1, span.endLine, span.endCol + 1),
       options: { className: 'cl-expression-part', hoverMessage: { value: `\`${span.code}\`` } },
     }] : [])
   }, [expressionPart, step, execution, monaco, source]) // eslint-disable-line react-hooks/exhaustive-deps
-  const compilerDiagnostics = source === lastRunSourceRef.current
+  const compilerDiagnostics = !project && source === lastRunSourceRef.current
     ? execution?.diagnostics ?? []
     : []
 
@@ -999,7 +1022,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   useEffect(() => {
     const ed = editorRef.current
     if (!ed || !monaco) return
-    const stale = source !== lastRunSourceRef.current
+    const stale = source !== ranSource || !!(project && currentFile !== viewed)
     const line = stale ? undefined : currentEvent?.sourceLocation?.line
     if (!line) {
       decorRef.current = ed.deltaDecorations(decorRef.current, [])
@@ -1036,7 +1059,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     const ed = editorRef.current
     if (!ed || !monaco) return
     bpDecorRef.current = ed.deltaDecorations(bpDecorRef.current,
-      [...breakpoints].map(line => ({
+      [...breakpoints].flatMap(key => breakpointLine(key, project ? viewed : null) ?? []).map(line => ({
         range: new monaco.Range(line, 1, line, 1),
         options: {
           isWholeLine: true,
@@ -1046,7 +1069,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
         }
       }))
     )
-  }, [breakpoints, monaco])
+  }, [breakpoints, monaco, project, viewed, source])
 
   // Code shadow — faint tint + a dim inline hint on previously-visited
   // lines, each showing the last thing that happened there (up to the
@@ -1055,7 +1078,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   // the current-line highlight above.
   useEffect(() => {
     const ed = editorRef.current
-    const stale = source !== lastRunSourceRef.current
+    const stale = source !== ranSource
     if (!ed || !monaco || !execution || stale) {
       if (ed && monaco) shadowDecorRef.current = ed.deltaDecorations(shadowDecorRef.current, [])
       return
@@ -1068,13 +1091,13 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     for (let i = 0; i <= step; i++) {
       const evt = execution.events[i]
       const ln = evt?.sourceLocation?.line
-      if (!ln) continue
+      if (!ln || (project && evt.sourceLocation?.file !== viewed)) continue
       const explained = evt.type === 'statement_enter' && !!evt.statement
       if (explained) explainedLines.add(ln)
       if (explained || !explainedLines.has(ln)) lastEventPerLine.set(ln, evt)
     }
     const currentLine = execution.events[step]?.sourceLocation?.line
-    if (currentLine) lastEventPerLine.delete(currentLine)
+    if (currentLine && (!project || currentFile === viewed)) lastEventPerLine.delete(currentLine)
     const model = ed.getModel()
     shadowDecorRef.current = ed.deltaDecorations(shadowDecorRef.current,
       [...lastEventPerLine.entries()].map(([line, evt]) => {
@@ -1093,7 +1116,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
         }
       })
     )
-  }, [step, execution, monaco, source])
+  }, [step, execution, monaco, source, viewed, project])
 
   // Auto-scroll event list to current step
   useEffect(() => {
@@ -1128,7 +1151,23 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     lastRunSourceRef.current = source
     try {
       let result: ExecutionResult
-      if (lang === 'py') {
+      if (project) {
+        setRunProgress(null)
+        const typed = project.entry === TRY_FILE
+        const handle = startProjectExecution(
+          { root: project.root, entry: project.entry, code: typed ? project.code : undefined, showImports: project.showImports, files: project.files },
+          scriptedInput,
+          line => { if (generation === runGenerationRef.current) setRunProgress(line.length > 110 ? `${line.slice(0, 109)}…` : line) },
+        )
+        activeExecutionRef.current = handle
+        handle.host.then(host => { if (generation === runGenerationRef.current) setRunHost(host) })
+        result = withExecutionStatus(await handle.promise)
+        if (generation !== runGenerationRef.current) return
+        // The files as they were when this ran: edits made in another editor show up here.
+        const { [TRY_FILE]: _typed, ...files } = result.files ?? {}
+        if (result.files) setProject(current => current && { ...current, files })
+        if (result.events.some(event => event.sql)) openInspector('sql')
+      } else if (lang === 'py') {
         setRunProgress(null)
         const handle = startPythonExecution(source, scriptedInput, line => {
           if (generation === runGenerationRef.current) setRunProgress(line.length > 90 ? `${line.slice(0, 89)}…` : line)
@@ -1173,7 +1212,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
         setRunning(false)
       }
     }
-  }, [source, lang, scriptedInput])
+  }, [source, lang, scriptedInput, project])
 
   const handleStop = useCallback(() => {
     activeExecutionRef.current?.stop()
@@ -1186,13 +1225,36 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     setRunning(false)
   }, [])
 
+  // Open or close a project: a different program, so the old trace and its marks go.
+  const switchProject = useCallback((next: CodeLensProject | null) => {
+    abandonActiveRun()
+    for (const ref of [decorRef, bpDecorRef, shadowDecorRef, expressionDecorRef]) ref.current = editorRef.current?.deltaDecorations(ref.current, []) ?? []
+    setExecution(null)
+    setStep(0)
+    setPlaying(false)
+    setBreakpoints(new Set())
+    setLoadedExample(null)
+    setProjectError(null)
+    setProject(next)
+    if (next) { setLang('py'); setViewed(next.entry) }
+  }, [abandonActiveRun])
+  const openProject = useCallback(async () => {
+    const picked = await pickProject()
+    if (picked.project) switchProject(picked.project)
+    else if (picked.error) setProjectError(picked.error)
+  }, [switchProject])
+  const updateProject = useCallback((change: Partial<CodeLensProject>) => {
+    setProject(current => current && { ...current, ...change })
+  }, [])
+  useEffect(() => { if (project) rememberProject(project) }, [project])
+
   const handleContinue = useCallback(() => {
     if (!execution) return
     setPlaying(false)
     const events = execution.events
     for (let i = step + 1; i < events.length; i++) {
-      const line = events[i]?.sourceLocation?.line
-      if (line && breakpoints.has(line)) { setStep(i); return }
+      const at = events[i]?.sourceLocation
+      if (at?.line && breakpoints.has(breakpointKey(at.file ?? null, at.line))) { setStep(i); return }
     }
     setStep(events.length - 1)
   }, [step, execution, breakpoints])
@@ -1236,9 +1298,12 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     return [...names].sort()
   }, [model])
 
+  const hasSql = useMemo(() => !!execution?.events.some(event => event.sql), [execution])
   const inspectorTabs = [
     { id: 'explain' as const, label: 'Explain' }, { id: 'events' as const, label: 'Events' },
     { id: 'picture' as const, label: 'Picture' }, { id: 'stage' as const, label: 'Stage' },
+    // What the program asked its database (SqlPanel.tsx).
+    ...(hasSql ? [{ id: 'sql' as const, label: 'SQL' }] : []),
     { id: 'output' as const, label: 'Output' }, { id: 'variables' as const, label: 'Values' },
     { id: 'heap' as const, label: 'Structures' }, { id: 'calltree' as const, label: 'Calls' },
     { id: 'scope' as const, label: 'Scope' }, ...CODE_TABS,
@@ -1326,6 +1391,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
               )
             )}
             {tabId === 'screen' && execution?.frames && <ScreenPanel frames={execution.frames} event={currentEvent} fit="column" />}
+            {tabId === 'sql' && execution && (
+              <SqlPanel events={execution.events} step={step} onSeek={(s) => { setPlaying(false); setStep(s) }} />
+            )}
             {tabId === 'output' && (
               visibleOutput.length > 0 ? (
                 <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>
@@ -1387,7 +1455,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
             )}
             {tabId === 'picture' && (
               <Picture events={execution?.events ?? []} step={step} snapshot={dockSnapshot}
-                source={lastRunSourceRef.current ?? source} lang={lang} />
+                source={(project ? execution?.files?.[currentFile ?? viewed] : lastRunSourceRef.current) ?? source} lang={lang} />
             )}
             {tabId === 'stage' && (
               <StagePanel event={currentEvent} snapshot={dockSnapshot} onStepKey={stepFromKey} lang={lang}
@@ -1471,7 +1539,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
         <span style={{ fontWeight: 700, fontSize: 14 }}>CodeLens</span>
         <span style={{ fontSize: 12, color: ui.textFaint }}>· Execution Visualizer</span>
         {runHost && <span style={{ fontSize: 11, color: ui.textFaint }} title="Where the last run happened">· ran on {runHost}</span>}
-        {running && runProgress && <span style={{ fontSize: 11, color: ui.amberSoft }} role="status">· {runProgress}</span>}
+        {running && runProgress && !project && <span style={{ fontSize: 11, color: ui.amberSoft }} role="status">· {runProgress}</span>}
 
         {/* Language toggle */}
         <div style={{ display: 'flex', gap: 2, background: ui.panelBg,
@@ -1488,7 +1556,8 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
             ] as { id: Lang; label: string }[]
           ).map(l => (
             <button key={l.id} onClick={() => {
-              if (l.id === lang) return
+              if (l.id === lang && !project) return
+              if (project) switchProject(null)
               abandonActiveRun()
               setLang(l.id)
               const starters: Record<string, string> = { py: STARTER_PY, ts: STARTER_TS, go: STARTER_GO, c: STARTER_C, cpp: STARTER_CPP, cs: STARTER_CS }
@@ -1517,6 +1586,13 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
         <Btn onClick={() => setLibraryOpen(true)} title="Browse examples with notes, in every language">
           <BookOpen size={12} /> Library
         </Btn>
+
+        {/* Desktop app: a whole project folder, stepped through across its files (projectSession.ts) */}
+        {pythonEnv && canOpenProjects() && (
+          <Btn onClick={openProject} active={!!project} title="Open a folder with a Python program in it and step through all its files">
+            <FolderOpen size={12} /> Open project
+          </Btn>
+        )}
 
         {/* Desktop app: CodeLens's Python environment and its packages (PackagesDialog.tsx) */}
         {lang === 'py' && pythonEnv && (
@@ -1585,7 +1661,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
               <Play size={14} fill="currentColor" />
               {running
                 ? (lang === 'py' ? 'Running Python…' : lang === 'c' || lang === 'cpp' || lang === 'cs' ? 'Compiling and tracing…' : 'Building Go…')
-                : execution && source === lastRunSourceRef.current ? 'Run again' : 'Run'}
+                : execution && (project || source === lastRunSourceRef.current) ? 'Run again' : 'Run'}
             </PrimaryRunBtn>
           )}
         </div>
@@ -1625,6 +1701,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
           </span>
         )}
       </div>
+
+      {projectError && (
+        <div role="alert" style={{ padding: '7px 14px', fontSize: 12, color: ui.redSoft, borderBottom: `1px solid ${ui.border}` }}>{projectError}</div>
+      )}
+      {project && (
+        <ProjectBar project={project} viewed={viewed} events={execution?.events ?? []} running={running} progress={runProgress}
+          onView={setViewed} onChange={updateProject} onClose={() => switchProject(null)} />
+      )}
 
       {/* ── Video-style playback controls ── */}
       {execution && (
@@ -1764,7 +1848,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
 
       {/* Each step's explanation, read out by screen readers as the step changes. */}
       <div aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>
-        {currentEvent ? `Step ${step + 1} of ${totalSteps}, line ${currentEvent.sourceLocation?.line ?? ''}: ${explainEvent(currentEvent).summary}` : ''}
+        {currentEvent ? `Step ${step + 1} of ${totalSteps}, ${currentFile ? `${currentFile} ` : ''}line ${currentEvent.sourceLocation?.line ?? ''}: ${explainEvent(currentEvent).summary}` : ''}
       </div>
 
       {/* ── The loaded library example: what to watch, reset, notes ── */}
@@ -1819,7 +1903,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
               background: ui.headerBg,
             }}>
               <Code2 size={13} color={ui.accent} />
-              <span style={{ fontSize: 11, fontWeight: 600, color: ui.text }}>Source</span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: ui.text }}>{project ? viewed : 'Source'}</span>
               <span style={{ fontSize: 10, color: ui.textFaint, marginLeft: 'auto' }}>
                 {lang === 'ts' ? 'TypeScript' : lang === 'py' ? 'Python' : lang === 'go' ? 'Go' : lang === 'c' ? 'C' : lang === 'cpp' ? 'C++' : lang === 'cs' ? 'C#' : 'JavaScript'}
               </span>
@@ -1830,10 +1914,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
                 // One editor model per language. With a single shared model, the JavaScript
                 // checker's error squiggles stayed on it after switching to C++ or Python,
                 // underlining valid code that the JavaScript checker couldn't parse.
-                path={`codelens/program.${lang}`}
+                path={project ? 'codelens/project.py' : `codelens/program.${lang}`}
                 language={lang === 'py' ? 'python' : lang === 'ts' ? 'typescript' : lang === 'go' ? 'go' : lang === 'c' ? 'c' : lang === 'cpp' ? 'cpp' : lang === 'cs' ? 'csharp' : 'javascript'}
                 value={source}
-                onChange={v => setSource(v ?? '')}
+                onChange={v => {
+                  // Project files are read-only; switching files also calls this.
+                  if (viewedRef.current === null) setSource(v ?? '')
+                  else if (viewedRef.current === TRY_FILE) updateProject({ code: v ?? '' })
+                }}
                 theme={activeTheme.monaco}
                 beforeMount={setupOpenCalcMonaco}
                 onMount={(ed, mo) => {
@@ -1848,14 +1936,17 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
                       if (!line) return
                       setBreakpoints(prev => {
                         const next = new Set(prev)
-                        if (next.has(line)) next.delete(line)
-                        else next.add(line)
+                        const key = breakpointKey(viewedRef.current, line)
+                        if (next.has(key)) next.delete(key)
+                        else next.add(key)
                         return next
                       })
                     }
                   })
                 }}
                 options={{
+                  readOnly: !!project && viewed !== TRY_FILE,
+                  readOnlyMessage: { value: 'Edit this file in your own editor: CodeLens reads the project again at every run.' },
                   fontSize: 13,
                   minimap: { enabled: false },
                   lineNumbers: 'on',
@@ -1929,6 +2020,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
           initialExampleId={typeof libraryOpen === 'string' ? libraryOpen : loadedExample?.example.id}
           onClose={() => setLibraryOpen(null)}
           onLoad={(example, exampleLang) => {
+            if (project) switchProject(null)
             abandonActiveRun()
             setLang(exampleLang)
             setSource(example.variants[exampleLang]!.code)
@@ -2049,7 +2141,7 @@ function ExplainHero({ event, prevEvent, step, total, snapshot }: { event: Trace
           <span style={{
             marginLeft: 'auto', fontSize: 10,
             color: ui.borderStrong, fontFamily: 'JetBrains Mono, monospace',
-          }}>L{loc.line}</span>
+          }}>{loc.file ? `${loc.file} ` : ''}L{loc.line}</span>
         )}
       </div>
 
@@ -3540,6 +3632,7 @@ function formatValue(v: unknown, rowName?: string, names?: Map<number, string[]>
   }
   if (typeof v === 'object' && v !== null && (v as { type?: string }).type === 'function') return `[Function ${(v as { name?: string }).name ?? ''}]`
   if (typeof v === 'object') return JSON.stringify(v).slice(0, 30)
+  if (typeof v === 'string' && v.startsWith('[Object: ')) return v   // described by the tracer, not text
   if (typeof v === 'string') return `"${v.length > 20 ? v.slice(0, 20) + '…' : v}"`
   return String(v)
 }

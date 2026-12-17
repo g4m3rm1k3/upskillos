@@ -6,6 +6,8 @@
 import type { ExecutionResult } from '../types'
 import { annotateOutcomes } from '../traceOutcomes'
 import TRACER_SOURCE from './python/codelens_tracer.py?raw'
+import SQL_SOURCE from './python/codelens_sql.py?raw'
+import PROJECT_SOURCE from './python/codelens_project.py?raw'
 import PYGAME_SOURCE from './python/codelens_pygame.py?raw'
 import type { ScriptedInput } from '../scriptedInput'
 import { codelensPythonStatus, runInCodeLensPython } from './codelensPythonEnv'
@@ -83,6 +85,69 @@ ${TRACER_SOURCE}
 _codelens_inputs = json.loads(${JSON.stringify(JSON.stringify({ stdin: inputs.stdin, events: inputs.events }))})
 _codelens_sys.stdout.write(${JSON.stringify(RESULT_MARKER)} + run_to_json(${JSON.stringify(source)}, ${JSON.stringify(PYTHON_TRACE_LIMITS)}, _codelens_inputs) + "\\n")
 `
+}
+
+/** A run of a project folder (python/codelens_project.py), on the desktop app. */
+export interface ProjectRun {
+  root: string
+  /** The file to run, by its path in the project. */
+  entry: string
+  /** Lines typed into CodeLens to run instead of a file. */
+  code?: string
+  /** Also step through the modules' own lines while they are imported. */
+  showImports: boolean
+  /** Every Python file's text, to find the packages the project imports. */
+  files: Record<string, string>
+}
+
+// No time limit: a window stays open until the learner closes it (the tracer doesn't check it).
+export function desktopProjectScript(run: ProjectRun, inputs: PythonInputs = NO_INPUT): string {
+  const options = { root: run.root, entry: run.entry, code: run.code ?? null, show_imports: run.showImports, limits: PYTHON_TRACE_LIMITS, inputs: { stdin: inputs.stdin } }
+  return `${TRACER_SOURCE}
+${SQL_SOURCE}
+${PROJECT_SOURCE}
+sys.stdout.write(${JSON.stringify(RESULT_MARKER)} + run_project_to_json(**json.loads(${JSON.stringify(JSON.stringify(options))})) + "\\n")
+`
+}
+
+/** `import x` lines for what the project imports from outside itself: the environment installs
+ *  missing packages from these, and would report the project's own modules as missing. */
+export function externalImports(files: Record<string, string>, code = ''): string {
+  const own = new Set(Object.keys(files).flatMap(path => path.split('/').map(part => part.replace(/\.py$/, ''))))
+  const names = new Set<string>()
+  for (const text of [...Object.values(files), code]) {
+    for (const match of text.matchAll(/^[ \t]*(?:from[ \t]+(\w+)[\w.]*[ \t]+import\b|import[ \t]+([^#\n;]+))/gm)) {
+      for (const name of (match[1] ?? match[2]).split(',')) names.add(name.trim().split(/[.\s]/)[0])
+    }
+  }
+  return [...names].filter(name => /^\w+$/.test(name) && !own.has(name)).sort().map(name => `import ${name}`).join('\n')
+}
+
+export function startProjectExecution(run: ProjectRun, inputs: PythonInputs = NO_INPUT, onProgress?: (line: string) => void): PythonExecutionHandle {
+  let stopped = false
+  let stop = () => {}
+  const opensWindow = Object.values(run.files).some(text => /^\s*(?:import|from)\s+tkinter\b/m.test(text))
+  const status = codelensPythonStatus()
+  const promise = (async (): Promise<ExecutionResult> => {
+    if (!await status) return failed('PythonError', 'Opening a project needs the desktop app and Python on this computer.')
+    if (stopped) return { events: [], output: [], error: null, status: 'stopped' }
+    const handle = runInCodeLensPython(
+      { action: 'trace', script: desktopProjectScript(run, inputs), source: externalImports(run.files, run.code) },
+      line => onProgress?.(line === 'Tracing…' && opensWindow ? "Running. If your program's window opened, use it, then close it to see the trace." : line),
+    )
+    stop = handle.stop
+    const finished = await handle.promise
+    if (stopped) return { events: [], output: [], error: null, status: 'stopped' }
+    const result = finished ? parseDesktopResult(finished.stdout) : null
+    if (!result) return failed('PythonError', finished?.stderr.trim() || 'Python did not return a trace.')
+    if (result.error?.type === 'ModuleNotFoundError' && finished!.notices.length) result.error.message += `\n\n${finished!.notices.join('\n')}`
+    return result
+  })().catch(error => failed('PythonError', error instanceof Error ? error.message : String(error)))
+  return {
+    promise,
+    host: status.then(env => env?.base ? `Python ${env.base.version}, on a copy of the project` : 'a copy of the project'),
+    stop: () => { stopped = true; stop() },
+  }
 }
 
 export function parseDesktopResult(stdout: string): ExecutionResult | null {

@@ -242,8 +242,17 @@ class Tracer:
             return True
         if isinstance(value, _NOT_DATA):
             return False
-        # Instances of the learner's own classes (defined in the program, so in __main__).
-        return getattr(type(value), '__module__', None) == '__main__'
+        return self.is_own_class(type(value))
+
+    # codelens_project.py overrides the small methods below (and is_user_frame, statement_at
+    # and frame_source) to follow a program made of several files.
+    def is_own_class(self, cls):
+        """The learner's own classes: defined in the program, so in __main__."""
+        return getattr(cls, '__module__', None) == '__main__'
+
+    def children(self, obj):
+        """The values an instance of a learner's class holds, for walking the object graph."""
+        return props_source(obj)
 
     def preview(self, obj):
         """A short text of what an object holds, such as (0, 1) or [-1, -1, -5, -7], for
@@ -413,6 +422,13 @@ class Tracer:
         code = frame.f_code
         return code.co_name != '<module>' and not (code.co_flags & CO_OPTIMIZED)
 
+    def frame_source(self, frame):
+        """{'file': name} in a project; one pasted program needs no file names."""
+        return {}
+
+    def statement_at(self, frame):
+        return self.statements.get(frame.f_lineno)
+
     def frame_locals(self, frame):
         return {name: self.value(item) for name, item in self.visible_locals(frame)}
 
@@ -421,7 +437,8 @@ class Tracer:
         current = frame
         while current is not None:
             if self.is_user_frame(current) and not self.is_class_body(current):
-                frames.append({'name': self.frame_name(current), 'line': current.f_lineno, 'locals': self.frame_locals(current)})
+                frames.append({'name': self.frame_name(current), 'line': current.f_lineno,
+                               'locals': self.frame_locals(current), **self.frame_source(current)})
             current = current.f_back
         frames.reverse()   # outermost first, like the JavaScript interpreter
         return frames
@@ -448,7 +465,7 @@ class Tracer:
             small = self.object_id(obj)
             props = self.properties(obj)
             current_state[small] = (self.type_name(obj), props)
-            children = obj.values() if isinstance(obj, dict) else (obj if isinstance(obj, _CONTAINERS) else props_source(obj))
+            children = obj.values() if isinstance(obj, dict) else (obj if isinstance(obj, _CONTAINERS) else self.children(obj))
             for child in list(children)[: self.limits['maxSnapshotItems']]:
                 if self.is_tracked(child) and id(child) not in seen:
                     queue.append(child)
@@ -517,7 +534,7 @@ class Tracer:
             'type': event_type,
             'language': 'python',
             'line': line,
-            'sourceLocation': {'line': line},
+            'sourceLocation': {'line': line, **self.frame_source(frame)},
             'stackSnapshot': stack,
             'heapDelta': self.heap_delta(frame),
             'changes': self.preview_changes(frame, self.changes(frame, current_locals)),
@@ -539,8 +556,9 @@ class Tracer:
             # those of functions it called.
             event['expressions'] = self.expressions
             self.expressions = []
-        if event_type == 'statement_enter' and line in self.statements:
-            event['statement'] = self.statements[line]
+        statement = self.statement_at(frame) if event_type == 'statement_enter' else None
+        if statement:
+            event['statement'] = statement
         self.events.append(event)
 
     # ── skipped functions ───────────────────────────────────────────────────
@@ -715,10 +733,11 @@ READ_HOOK = '__codelens_read__'
 
 
 class _ExpressionRecorder(ast.NodeTransformer):
-    def __init__(self, source):
+    def __init__(self, source, spans=None):
         self.source = source
         self.lines = source.split('\n')
-        self.spans = []   # expression id -> {line, col, endLine, endCol, code}; columns count characters from 0
+        # A project's files share one list, so each expression's id is unique across them.
+        self.spans = [] if spans is None else spans   # expression id -> {line, col, endLine, endCol, code}; columns count characters from 0
 
     def column(self, line, byte_offset):
         """The syntax tree counts columns in UTF-8 bytes; an editor counts characters."""

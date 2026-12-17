@@ -12,6 +12,7 @@
 // The variables the line changed are the event's `changes` when the tracer records them
 // (Python, GDB), otherwise the difference between the frame's variables before and after.
 import type { HeapDelta, StackFrame, TraceEvent } from './types'
+import type { SqlEntry } from './sqlModel'
 
 export interface LineOutcome {
   changes?: VariableChange[]
@@ -22,6 +23,8 @@ export interface LineOutcome {
   inputRead?: string[]
   /** pygame events the line received (python/codelens_pygame.py). */
   gameEvents?: string[]
+  /** What the line did with sqlite3, calls included (sqlModel.ts). */
+  sql?: SqlEntry[]
   /** The line's own sub-expressions in evaluation order, as [expression id, value]; the ids
    *  index ExecutionResult.expressions (Python: codelens_tracer.py _ExpressionRecorder). */
   expressions?: [number, unknown][]
@@ -94,6 +97,7 @@ export function annotateOutcomes(events: TraceEvent[], options: OutcomeOptions =
     let printed = ''
     const inputRead: string[] = []
     const gameEvents: string[] = []
+    const sql: SqlEntry[] = []
     const expressions: [number, unknown][] = []
     const outcome: LineOutcome = {}
     let ended = false   // the statement has finished; now only looking for the next line
@@ -105,6 +109,7 @@ export function annotateOutcomes(events: TraceEvent[], options: OutcomeOptions =
         printed += later.printed ?? ''
         inputRead.push(...(later.inputRead ?? []))
         gameEvents.push(...(later.gameEvents ?? []))
+        sql.push(...(later.sql ?? []))
         // Recorded at this line's depth: its own; deeper ones belong to the lines of functions it called.
         for (const [id, at, value] of (later.expressions ?? []) as [number, number, unknown][]) {
           if (at === depth) expressions.push([id, value])
@@ -156,6 +161,7 @@ export function annotateOutcomes(events: TraceEvent[], options: OutcomeOptions =
     if (printed) outcome.printed = printed
     if (inputRead.length) outcome.inputRead = inputRead
     if (gameEvents.length) outcome.gameEvents = gameEvents
+    if (sql.length) outcome.sql = sql
     if (expressions.length) outcome.expressions = expressions
     if (calls.length) outcome.calls = calls
     const binding = bound.get(event)

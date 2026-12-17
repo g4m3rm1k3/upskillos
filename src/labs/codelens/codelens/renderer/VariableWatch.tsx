@@ -37,7 +37,7 @@ function fmtVal(v: unknown, heap: HeapSnapshot | null | undefined, language?: st
   if (typeof v === 'number')  return String(v)
   if (typeof v === 'string') {
     const s = v.length > 28 ? v.slice(0, 28) + '…' : v
-    if (/^\[(Function|Class|Module): /.test(v)) return v   // a function or class, not text
+    if (/^\[(Function|Class|Module|Object): /.test(v)) return v   // a function or class, not text
     if (py && /^-?inf$|^nan$/.test(v)) return v   // Python's float('inf'), sent as text
     return py ? `'${s}'` : `"${s}"`
   }

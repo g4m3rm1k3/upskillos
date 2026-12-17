@@ -20,7 +20,7 @@ function display(value: unknown, lang: Lang, snapshot: HeapSnapshot | null, max 
   if (value === true || value === false) return lang === 'py' ? (value ? 'True' : 'False') : String(value)
   if (typeof value === 'number') return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(3)))
   if (typeof value === 'string') {
-    if (/^\[(Function|Class|Module):/.test(value) || /^-?inf$|^nan$/.test(value)) return value
+    if (/^\[(Function|Class|Module|Object):/.test(value) || /^-?inf$|^nan$/.test(value)) return value
     const text = lang === 'py' ? `'${value}'` : `"${value}"`
     return text.length > max ? text.slice(0, max - 1) + '…' : text
   }

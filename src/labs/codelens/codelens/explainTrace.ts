@@ -35,7 +35,7 @@ export function format(value: unknown, language: string): string {
   if (typeof value === 'string') {
     // Tracers describe things that aren't data as "[Function: f]", "[Class: C]", like the
     // JavaScript interpreter; show those as they are, not as quoted strings.
-    if (/^\[(Function|Class|Module): [^\]]*\]$/.test(value)) return value
+    if (/^\[(Function|Class|Module|Object): [^\]]*\]$/.test(value)) return value
     // The JavaScript interpreter shows an object in a variable as a preview: "[ 1, 2 ]".
     if ((language === 'javascript' || language === 'typescript') && /^[[{][\s\S]*[\]}]$/.test(value)) return value
     return JSON.stringify(value)

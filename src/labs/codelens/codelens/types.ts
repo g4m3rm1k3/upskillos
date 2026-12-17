@@ -10,6 +10,8 @@
 // 'c', 'cpp' and 'cs' (C#) are traced by the desktop app only (interpreter/nativeExecutionClient.ts).
 export type Lang = 'js' | 'ts' | 'py' | 'go' | 'c' | 'cpp' | 'cs'
 
+import type { SqlEntry } from './sqlModel'
+
 export interface SourceLocation {
   file?: string
   line: number
@@ -20,6 +22,8 @@ export interface SourceLocation {
 export interface StackFrame {
   name: string
   line?: number
+  /** Project mode: the file the frame's code is in. */
+  file?: string
   locals?: Record<string, unknown>
 }
 
@@ -50,6 +54,8 @@ export interface TraceEvent {
   gameFrame?: number
   screen?: number
   gameEvents?: string[]
+  /** Project mode: what the program did with sqlite3 since the previous event (sqlModel.ts). */
+  sql?: SqlEntry[]
   // Per-event-type payload fields (functionName, args, name, value, oldValue,
   // newValue, condition, branch, result, iteration, loopType, objectType,
   // objectId, property, returnValue, errorType, message, scopeId, ...) vary by
@@ -119,6 +125,9 @@ export interface ExecutionResult {
   /** Python: every sub-expression the tracer records values for, by id. Events carry
    *  `expressions: [id, depth, value][]`, collected per line into `outcome.expressions`. */
   expressions?: ExpressionSpan[]
+  /** Project mode (python/codelens_project.py): every Python file's text as it ran, by its
+   *  path in the project. Events then name their file in `sourceLocation.file`. */
+  files?: Record<string, string>
 }
 
 /** Where a sub-expression is in the source: lines from 1, columns in characters from 0. */

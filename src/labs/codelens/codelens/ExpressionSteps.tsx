@@ -13,6 +13,7 @@ export function pythonValue(value: unknown, names?: Map<number, string[]>): stri
   if (value === true) return 'True'
   if (value === false) return 'False'
   if (typeof value === 'string') {
+    if (/^\[(Function|Class|Module|Object): /.test(value)) return value   // described by the tracer, not text
     const text = value.length > 40 ? `${value.slice(0, 39)}…` : value
     return `'${text}'`
   }

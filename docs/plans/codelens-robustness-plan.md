@@ -38,6 +38,12 @@ Direction agreed: JavaScript, TypeScript and Python run in the browser; language
 - ✅ **Accessibility (part of step 9).** Keyboard playback (← → step, Home/End, Space), each step's explanation announced to screen readers, dialogs with Escape and focus handling, arrow keys in the library list.
 - ⏳ Still open: specialized DSA views and pattern diagrams (step 8); the rest of step 9 (splitting `CodeLens.tsx`, now 3,500 lines, and a typed event union); Rust; Java/Kotlin.
 
+### Implementation status — 2026-12-17
+
+- ✅ **Project mode (Python, desktop).** "Open project" opens a folder and steps through one of its files, or a few typed lines that import from it, across every Python file in the folder; the editor, highlights, breakpoints and call stack follow the file. `interpreter/python/codelens_project.py` extends the same tracer. It runs on a temporary copy, so the learner's files and database never change. A tkinter window opens for real and is stepped through after it's closed, so these runs have step and event limits but no time limit. Modules' own lines at import are left out unless "Step through imports" is ticked.
+- ✅ **SQL tab.** `codelens_sql.py` records what the program does with `sqlite3`: each statement with the value sent for every placeholder, the rows that came back, the table after a change, commits, and statements the database refused. `SqlPanel.tsx` shows the current line's SQL and everything before it.
+- ⏳ Not yet: databases other than `sqlite3`; threads and async code; editing project files in CodeLens; projects in other languages.
+
 ### Confirmed problems
 
 - All 10 examples in the CodeLens dropdown execute successfully.

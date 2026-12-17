@@ -16,7 +16,7 @@ function show(value: unknown, lang: Lang, snapshot: HeapSnapshot | null): string
   if (typeof value === 'number') return shortNumber(value)
   if (typeof value === 'string') {
     if (/^-?inf$|^nan$/.test(value)) return value   // Python's float('inf'), sent as text
-    return /^\[(Function|Class|Module):/.test(value) ? value : `'${value.length > 24 ? value.slice(0, 23) + '…' : value}'`
+    return /^\[(Function|Class|Module|Object):/.test(value) ? value : `'${value.length > 24 ? value.slice(0, 23) + '…' : value}'`
   }
   if (typeof value === 'object') {
     const ref = value as { $ref?: number; preview?: string; objectId?: number }
