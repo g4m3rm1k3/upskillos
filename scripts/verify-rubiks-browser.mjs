@@ -3,6 +3,8 @@ import { createServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 let server, browser
 const deadline = setTimeout(() => { console.error('Cube check timed out'); process.exit(1) }, 55000)
@@ -11,8 +13,8 @@ try {
     name: 'cube-test-page', configureServer(s) {
       s.middlewares.use('/cube-check', async (_req, res) => {
         const html = await s.transformIndexHtml('/cube-check', `<html><body style="margin:0;background:#080e1b"><div id="root"></div><script type="module">
-          import React from '/node_modules/.vite/deps/react.js';
-          import {createRoot} from '/node_modules/.vite/deps/react-dom_client.js';
+          import React from 'react';
+          import {createRoot} from 'react-dom/client';
           import Cube from '/src/games/rubiks-cube/RubiksCube.jsx';
           createRoot(document.getElementById('root')).render(React.createElement(React.StrictMode,null,React.createElement(Cube)));
         </script></body></html>`)
@@ -38,10 +40,10 @@ try {
   await page.getByText('Reset / Solved').click()
   await page.waitForTimeout(1800)
   assert.equal(await page.getByText('No moves yet').count(), 1)
-  await page.screenshot({ path: 'rubiks-desktop-check.png', fullPage: true })
+  await page.screenshot({ path: join(tmpdir(), 'rubiks-desktop-check.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'mobile must not overflow horizontally')
-  await page.screenshot({ path: 'rubiks-mobile-check.png', fullPage: true })
+  await page.screenshot({ path: join(tmpdir(), 'rubiks-mobile-check.png'), fullPage: true })
   assert.deepEqual(errors, [])
   console.log('PASS: real Chromium mount, turns, inverse, sequence cancellation, mobile width, no runtime errors')
 } finally {

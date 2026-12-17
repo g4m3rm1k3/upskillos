@@ -34,7 +34,7 @@ The pattern is not MVC folders. In this React app it is:
 | # | Part | State |
 |---|---|---|
 | 1 | This plan; delete committed one-off scripts from the root and the obsolete docs/CHAPTER_INDEX_TEMPLATE.js | done 2026-12-16 |
-| 2 | Root: decide each remaining item | done 2026-12-16: removed the duplicate root Schema.md (`docs/Schema.md` stays), q_maze.npy (a notebook's output) and two one-off scratch scripts; moved the Rubik's cube browser check to `scripts/verify-rubiks-browser.mjs` (it was already broken: it imports from Vite's internal deps cache, which no longer exports `createRoot`; not fixed); stopped tracking compiled `.class` files under `code/`; the folders that stay are explained in `docs/contributing/repository-tour.md` |
+| 2 | Root: decide each remaining item | done 2026-12-16: removed the duplicate root Schema.md (`docs/Schema.md` stays), q_maze.npy (a notebook's output) and two one-off scratch scripts; moved the Rubik's cube browser check to `scripts/verify-rubiks-browser.mjs`; stopped tracking compiled `.class` files under `code/`; the folders that stay are explained in `docs/contributing/repository-tour.md` |
 | 3 | `docs/`: non-doc files | done 2026-12-16: removed cartpole.html and Qreward.html (saved copies of web pages, nothing referenced them); the early CartPole notebook draft, superseded by the notebook series in `src/tools/notebook-lab/series/rl/`, moved to `docs/history/`; the CNC tombstone setup file moved to `src/labs/cnc-sim/examples/` and is named in `docs/cncsim-guide.md` |
 | 4 | Docs index | done 2026-12-16: `docs/README.md` groups every doc (contributing, standards, guides, plans, status and handoffs, audits, other); `npm run docs:check` now checks its links and fails when a top-level doc is not listed in it |
 | 5 | Move docs into folders by kind, rewriting references; active handoffs last | todo |
@@ -42,3 +42,7 @@ The pattern is not MVC folders. In this React app it is:
 | 7 | `src/`: map the overlapping folders, decide one home for each kind of code, write it in the repository tour, move | todo |
 | 8 | Flagship: split one large file into logic / hooks / components with tests; write the pattern up as "how code is organized" | todo |
 | 9 | Further splits, largest first, one file per part | todo |
+
+## Fixed along the way
+
+- 2026-12-16: `scripts/verify-rubiks-browser.mjs` was broken: it imported React from files in Vite's internal dependency cache, whose layout changed. It now imports `react` and `react-dom/client` by name and writes its screenshots to the system temp folder instead of the repository root. Proof: `node scripts/verify-rubiks-browser.mjs` prints PASS.
