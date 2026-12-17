@@ -256,6 +256,7 @@ def install_sql_recorder(tracer, original_root, copy_root):
         tracer.record_sql({'op': 'open', 'database': str(database) if str(database) == ':memory:' else os.path.basename(str(database))})
         return connection
 
+    connect.__codelens_real__ = real_connect   # what the Docs tab describes
     sqlite3.connect = sqlite3.dbapi2.connect = connect
 
     def restore():

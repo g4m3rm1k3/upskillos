@@ -149,6 +149,27 @@ describe.skipIf(!python)('CodeLens project mode on CPython', () => {
     expect(places(result).filter(p => p.startsWith('setup.py:')).map(p => Number(p.split(':')[1]))).toEqual([1, 3, 4, 8, 3, 3])
   })
 
+  it('describes what each call reached, through a callback, a decorator and the SQL recorder', () => {
+    const code = [
+      'from models.item import find', '', 'class View:', '    """Shows things."""', '    def __init__(self, on_click):', '        self.on_click = on_click',
+      '    def click(self):', '        return self.on_click("tea")', '', 'print(View(on_click=find).click().name)', '',
+    ].join('\n')
+    const { docs, output, error } = run({ entry: '(your code)', code })
+    expect(error).toBeNull()
+    expect(output).toEqual(['tea'])
+    const reached = (file: string, line: number) => docs!.calls.filter(c => c.file === file && c.from === line)
+      .map(c => [c.code, ...c.entries.map(i => `${docs!.entries[i].module ?? docs!.entries[i].file} ${docs!.entries[i].name}`)])
+    expect(reached('(your code)', 8)).toEqual([['self.on_click', 'models/item.py find']])
+    expect(reached('(your code)', 10)).toEqual([['View', '(your code) View'], ['(...).click', '(your code) View.click'], ['print', ' print']])
+    expect(reached('models/item.py', 14)).toEqual([['db.connect', 'db.py connect']])
+    expect(reached('models/item.py', 15)).toEqual([['conn.execute', 'sqlite3 Connection.execute'], ['(...).fetchone', 'sqlite3 Cursor.fetchone']])
+    expect(reached('db.py', 10)).toEqual([['sqlite3.connect', 'sqlite3 connect']])
+    expect(docs!.entries.find(e => e.name === 'View')).toMatchObject({ doc: 'Shows things.', signature: '(on_click)', line: 3 })
+    // Never called, but still the learner's own.
+    expect(docs!.entries.find(e => e.name === 'rename')).toMatchObject({ own: true, doc: '' })
+    expect(docs!.entries.find(e => e.name === 'Item')!.signature).toBe('(item_id: int, name: str, price: float)')
+  })
+
   it('reports the statement the database refused', () => {
     const result = run({ entry: '(your code)', code: 'import db\nwith db.connect() as conn:\n    conn.execute("INSERT INTO item (name, price) VALUES (?, ?)", ("tea", 1))\n' })
     expect(result.status).toBe('runtime-error')

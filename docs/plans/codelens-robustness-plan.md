@@ -42,7 +42,8 @@ Direction agreed: JavaScript, TypeScript and Python run in the browser; language
 
 - ✅ **Project mode (Python, desktop).** "Open project" opens a folder and steps through one of its files, or a few typed lines that import from it, across every Python file in the folder; the editor, highlights, breakpoints and call stack follow the file. `interpreter/python/codelens_project.py` extends the same tracer. It runs on a temporary copy, so the learner's files and database never change. A tkinter window opens for real and is stepped through after it's closed, so these runs have step and event limits but no time limit. Modules' own lines at import are left out unless "Step through imports" is ticked.
 - ✅ **SQL tab.** `codelens_sql.py` records what the program does with `sqlite3`: each statement with the value sent for every placeholder, the rows that came back, the table after a change, commits, and statements the database refused. `SqlPanel.tsx` shows the current line's SQL and everything before it.
-- ⏳ Not yet: databases other than `sqlite3`; threads and async code; editing project files in CodeLens; projects in other languages.
+- ✅ **Docs tab (Python, browser and desktop).** Shows the function the step is in, what the line calls and in which order, and every function and class in the learner's code, each with its signature and docstring. `codelens_docs.py` asks Python which function a call really reaches as it happens, so `self.on_login(...)` is shown as the controller's `login`. The result's `docs` (`docsModel.ts`) isn't tied to Python: JSDoc, C# `///` summaries and Doxygen comments can fill the same shape.
+- ⏳ Not yet: the Docs tab for JavaScript, TypeScript, C# and C/C++; databases other than `sqlite3`; threads and async code; editing project files in CodeLens; projects in other languages.
 
 ### Confirmed problems
 

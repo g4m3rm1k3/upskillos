@@ -129,6 +129,7 @@ class ProjectTracer(Tracer):
         self.importing = 0      # how deep inside module code that isn't being shown
         self.limit = None       # the limit that ended the trace, once one has
         self.sql = []           # what the database did since the previous event
+        self.docs = codelens_docs.Docs(sources, self.paths.get, self.file_of_class, hidden=own_code_files())
 
     # Which code is the learner's
     def is_user_frame(self, frame):
@@ -165,6 +166,9 @@ class ProjectTracer(Tracer):
                 return True
             frame = frame.f_back
         return False
+
+    def file_of_class(self, cls):
+        return self.paths.get(getattr(sys.modules.get(cls.__module__), '__file__', None))
 
     def is_own_class(self, cls):
         if cls not in self.own_classes:
@@ -274,29 +278,31 @@ class ProjectTracer(Tracer):
 
 # ── imports: the project's files, compiled so their expressions are recorded ─
 
-def compile_file(source, path, spans):
-    """Compile a project file with its expressions recorded, or as it is if that fails."""
+def compile_file(source, path, tracer):
+    """Compile a project file with its expressions and calls recorded, or as it is if that fails."""
     tree = ast.parse(source, path)
-    before = len(spans)
+    spans, calls = tracer.spans, tracer.docs.calls
+    before, calls_before = len(spans), len(calls)
     try:
-        return compile(ast.fix_missing_locations(_ExpressionRecorder(source, spans).visit(tree)), path, 'exec')
+        return compile(ast.fix_missing_locations(_ExpressionRecorder(source, spans, calls, tracer.paths[path]).visit(tree)), path, 'exec')
     except Exception:
         del spans[before:]
+        del calls[calls_before:]
         return compile(source, path, 'exec')
 
 
 class _ProjectLoader(importlib.machinery.SourceFileLoader):
-    spans = None
+    tracer = None
 
     def get_code(self, fullname):
         # Always from source: a cached .pyc would not record its expressions.
-        return compile_file(self.get_source(fullname), self.get_filename(fullname), self.spans)
+        return compile_file(self.get_source(fullname), self.get_filename(fullname), self.tracer)
 
 
 class _ProjectFinder:
     def __init__(self, tracer):
         self.paths = tracer.paths
-        self.loader = type('ProjectLoader', (_ProjectLoader,), {'spans': tracer.spans})
+        self.loader = type('ProjectLoader', (_ProjectLoader,), {'tracer': tracer})
 
     def find_spec(self, name, path=None, target=None):
         spec = importlib.machinery.PathFinder.find_spec(name, path, target)
@@ -381,7 +387,7 @@ def run_project(root, entry, code=None, show_imports=False, limits=None, inputs=
     try:
         if entry not in sources:
             raise FileNotFoundError(f'{entry} is not in this project')
-        program = compile_file(sources[entry], path, tracer.spans)
+        program = compile_file(sources[entry], path, tracer)
         main = types.ModuleType('__main__')
         main.__file__ = path
         main.__package__ = '.'.join(entry.split('/')[:-1]) if code is None else ''
@@ -389,6 +395,7 @@ def run_project(root, entry, code=None, show_imports=False, limits=None, inputs=
         builtins_module = sys.modules['builtins']   # every file of the project uses the hooks
         setattr(builtins_module, EXPR_HOOK, tracer.record_expression)
         setattr(builtins_module, READ_HOOK, tracer.record_read)
+        setattr(builtins_module, CALL_HOOK, tracer.docs.called)
         # Like `python -m folder.file` from the project folder, and also able to import what
         # sits beside the file, like `python folder/file.py`.
         sys.path.insert(0, copy)
@@ -436,6 +443,7 @@ def run_project(root, entry, code=None, show_imports=False, limits=None, inputs=
     result['output'] = output.lines()
     if tracer.spans:
         result['expressions'] = tracer.spans
+    result['docs'] = tracer.docs.result()
     return result
 
 

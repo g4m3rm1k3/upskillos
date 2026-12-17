@@ -28,6 +28,14 @@ describe.skipIf(!python)('CodeLens Python tracer on CPython', () => {
     expect(result.output).toEqual(['20'])
   })
 
+  it('keeps super(), recursion and locals() working while it notes what each call reaches', () => {
+    const { output, error, docs } = trace('class Base:\n    def __init__(self):\n        self.kind = "base"\nclass Child(Base):\n    """A child."""\n    def __init__(self):\n        super().__init__()\n        seen = 1\n        print(sorted(locals()))\nprint(Child().kind)\n')
+    expect(error).toBeNull()
+    expect(output).toEqual(["['__class__', 'seen', 'self']", 'base'])
+    const call = docs!.calls.find(c => c.code === 'super().__init__')!
+    expect(call.entries.map(i => docs!.entries[i].name)).toEqual(['Base.__init__'])
+  })
+
   it('shows shared references as the same object', () => {
     const result = trace('a = [1, 2]\nb = a\nb.append(3)\n')
     const last = result.events.at(-1)!

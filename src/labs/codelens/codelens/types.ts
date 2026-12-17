@@ -10,6 +10,7 @@
 // 'c', 'cpp' and 'cs' (C#) are traced by the desktop app only (interpreter/nativeExecutionClient.ts).
 export type Lang = 'js' | 'ts' | 'py' | 'go' | 'c' | 'cpp' | 'cs'
 
+import type { ProgramDocs } from './docsModel'
 import type { SqlEntry } from './sqlModel'
 
 export interface SourceLocation {
@@ -128,6 +129,8 @@ export interface ExecutionResult {
   /** Project mode (python/codelens_project.py): every Python file's text as it ran, by its
    *  path in the project. Events then name their file in `sourceLocation.file`. */
   files?: Record<string, string>
+  /** Signatures and docstrings of the program's functions and those it called (docsModel.ts). */
+  docs?: ProgramDocs
 }
 
 /** Where a sub-expression is in the source: lines from 1, columns in characters from 0. */

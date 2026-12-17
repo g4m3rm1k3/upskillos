@@ -3,6 +3,7 @@
 // terminating this worker. One Pyodide per worker, loaded on the first run and reused.
 import { createPyodide } from '../../../../utils/pyodideRuntime.js'
 import TRACER_SOURCE from './python/codelens_tracer.py?raw'
+import DOCS_SOURCE from './python/codelens_docs.py?raw'
 import PYGAME_SOURCE from './python/codelens_pygame.py?raw'
 
 interface RunMessage {
@@ -19,6 +20,7 @@ function pyodide() {
     ready = createPyodide({ fullStdLib: false }).then((py: any) => {
       // Load the tracer as a module so its names don't mix with the learner's program.
       py.FS.writeFile('/home/pyodide/codelens_tracer.py', TRACER_SOURCE)
+      py.FS.writeFile('/home/pyodide/codelens_docs.py', DOCS_SOURCE)
       py.FS.writeFile('/home/pyodide/codelens_pygame.py', PYGAME_SOURCE)
       py.runPython('import sys\nsys.path.insert(0, "/home/pyodide")\nimport codelens_tracer')
       return py

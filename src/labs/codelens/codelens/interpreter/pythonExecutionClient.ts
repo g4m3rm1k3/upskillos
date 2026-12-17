@@ -6,6 +6,7 @@
 import type { ExecutionResult } from '../types'
 import { annotateOutcomes } from '../traceOutcomes'
 import TRACER_SOURCE from './python/codelens_tracer.py?raw'
+import DOCS_SOURCE from './python/codelens_docs.py?raw'
 import SQL_SOURCE from './python/codelens_sql.py?raw'
 import PROJECT_SOURCE from './python/codelens_project.py?raw'
 import PYGAME_SOURCE from './python/codelens_pygame.py?raw'
@@ -70,13 +71,19 @@ export type PythonInputs = Pick<ScriptedInput, 'stdin' | 'events'>
 
 const NO_INPUT: PythonInputs = { stdin: [], events: [] }
 
+// codelens_docs.py as a module the tracer can import, without a file.
+const DOCS_MODULE = `import sys as _codelens_sys, types as _codelens_types
+_codelens_docs = _codelens_types.ModuleType('codelens_docs')
+exec(compile(${JSON.stringify(DOCS_SOURCE)}, 'codelens_docs.py', 'exec'), _codelens_docs.__dict__)
+_codelens_sys.modules['codelens_docs'] = _codelens_docs
+`
+
 // The pygame stand-in as an importable module (codelens_pygame), the tracer's source, then
 // a call that prints the result as one marked line. The learner's program, the stand-in and
 // the input are embedded as JSON strings, which are also valid Python string literals, so
 // no quoting can break out of them.
 export function desktopScript(source: string, inputs: PythonInputs = NO_INPUT): string {
-  return `import sys as _codelens_sys, types as _codelens_types
-_codelens_pygame = _codelens_types.ModuleType('codelens_pygame')
+  return `${DOCS_MODULE}_codelens_pygame = _codelens_types.ModuleType('codelens_pygame')
 exec(compile(${JSON.stringify(PYGAME_SOURCE)}, 'codelens_pygame.py', 'exec'), _codelens_pygame.__dict__)
 _codelens_sys.modules['codelens_pygame'] = _codelens_pygame
 
@@ -103,7 +110,8 @@ export interface ProjectRun {
 // No time limit: a window stays open until the learner closes it (the tracer doesn't check it).
 export function desktopProjectScript(run: ProjectRun, inputs: PythonInputs = NO_INPUT): string {
   const options = { root: run.root, entry: run.entry, code: run.code ?? null, show_imports: run.showImports, limits: PYTHON_TRACE_LIMITS, inputs: { stdin: inputs.stdin } }
-  return `${TRACER_SOURCE}
+  return `${DOCS_MODULE}
+${TRACER_SOURCE}
 ${SQL_SOURCE}
 ${PROJECT_SOURCE}
 sys.stdout.write(${JSON.stringify(RESULT_MARKER)} + run_project_to_json(**json.loads(${JSON.stringify(JSON.stringify(options))})) + "\\n")

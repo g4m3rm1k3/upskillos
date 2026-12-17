@@ -31,6 +31,7 @@ import DataDock from './DataDock'
 import { HeapPreviewContext, objectPreview, referenceText } from './renderer/valuePreview'
 import ScreenPanel from './ScreenPanel'
 import SqlPanel from './SqlPanel'
+import DocsPanel from './DocsPanel'
 import ProjectBar from './ProjectBar'
 import { canOpenProjects, pickProject, rememberProject, TRY_FILE, type CodeLensProject } from './projectSession'
 import StagePanel from './StagePanel'
@@ -1298,12 +1299,24 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     return [...names].sort()
   }, [model])
 
+  // A function's definition, from the Docs tab. Its file may not be the one in the editor yet.
+  const showInEditor = (file: string, line: number) => {
+    setPlaying(false)
+    if (file) setViewed(file)
+    setTimeout(() => {
+      editorRef.current?.revealLineInCenter(line)
+      editorRef.current?.setPosition({ lineNumber: line, column: 1 })
+    }, 60)
+  }
+
   const hasSql = useMemo(() => !!execution?.events.some(event => event.sql), [execution])
   const inspectorTabs = [
     { id: 'explain' as const, label: 'Explain' }, { id: 'events' as const, label: 'Events' },
     { id: 'picture' as const, label: 'Picture' }, { id: 'stage' as const, label: 'Stage' },
     // What the program asked its database (SqlPanel.tsx).
     ...(hasSql ? [{ id: 'sql' as const, label: 'SQL' }] : []),
+    // Signatures and docstrings (DocsPanel.tsx).
+    ...(execution?.docs?.entries.length ? [{ id: 'docs' as const, label: 'Docs' }] : []),
     { id: 'output' as const, label: 'Output' }, { id: 'variables' as const, label: 'Values' },
     { id: 'heap' as const, label: 'Structures' }, { id: 'calltree' as const, label: 'Calls' },
     { id: 'scope' as const, label: 'Scope' }, ...CODE_TABS,
@@ -1391,6 +1404,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
               )
             )}
             {tabId === 'screen' && execution?.frames && <ScreenPanel frames={execution.frames} event={currentEvent} fit="column" />}
+            {tabId === 'docs' && execution?.docs && <DocsPanel docs={execution.docs} event={currentEvent ?? null} onOpen={showInEditor} />}
             {tabId === 'sql' && execution && (
               <SqlPanel events={execution.events} step={step} onSeek={(s) => { setPlaying(false); setStep(s) }} />
             )}

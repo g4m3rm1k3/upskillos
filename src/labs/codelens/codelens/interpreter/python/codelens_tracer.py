@@ -41,6 +41,8 @@ import sys
 import time
 import types
 
+import codelens_docs
+
 USER_FILE = '<codelens>'
 
 DEFAULT_LIMITS = {
@@ -724,17 +726,24 @@ def statement_info(source):
 # `a and b` still skips b when a is false, since b's wrapper sits inside the `and`.
 #
 # Left alone, because rewriting them would change what the program means or is allowed:
-# assignment and `del` targets, the function part of a call (`super()` only works called
-# directly), patterns in `match`, annotations, decorators, `yield`, `await`, `*args`,
+# assignment and `del` targets, `super` (it only works called directly), patterns in `match`, annotations, decorators, `yield`, `await`, `*args`,
 # slices (`a[1:2]`), and constants (their value is in the code already).
+#
+# The function part of a call isn't a value to show, but it is passed through
+# `__codelens_call__(n, f)(...)`, which notes what call n reaches for the Docs tab
+# (codelens_docs.py).
 
 EXPR_HOOK = '__codelens_expr__'
 READ_HOOK = '__codelens_read__'
+CALL_HOOK = '__codelens_call__'
 
 
 class _ExpressionRecorder(ast.NodeTransformer):
-    def __init__(self, source, spans=None):
+    def __init__(self, source, spans=None, calls=None, file=''):
         self.source = source
+        self.calls = [] if calls is None else calls   # call id -> {file, from, to, code, entries}
+        self.file = file
+        self.lines_of_statement = (0, 0)
         self.lines = source.split('\n')
         # A project's files share one list, so each expression's id is unique across them.
         self.spans = [] if spans is None else spans   # expression id -> {line, col, endLine, endCol, code}; columns count characters from 0
@@ -762,6 +771,17 @@ class _ExpressionRecorder(ast.NodeTransformer):
         call = ast.Call(func=ast.Name(id=EXPR_HOOK, ctx=ast.Load()), args=[ast.Constant(ident), inner], keywords=[])
         return ast.copy_location(call, node)
 
+    def visit(self, node):
+        if not isinstance(node, (ast.stmt, ast.ExceptHandler)):
+            return super().visit(node)
+        # Which lines the calls in this statement belong to: for an `if`, a `with`... its header.
+        outer, body = self.lines_of_statement, getattr(node, 'body', None)
+        self.lines_of_statement = (node.lineno, max(node.lineno, body[0].lineno - 1 if body else node.end_lineno))
+        try:
+            return super().visit(node)
+        finally:
+            self.lines_of_statement = outer
+
     # Expressions: wrap each child expression, then the parent wraps this node.
     def generic_visit(self, node):
         for field, value in ast.iter_fields(node):
@@ -774,8 +794,12 @@ class _ExpressionRecorder(ast.NodeTransformer):
         return node
 
     def visit_Call(self, node):
-        # The function itself isn't wrapped (see above), but what it is looked up on is:
+        # The function itself isn't a recorded value, but what it is looked up on is:
         # in `rows[i].append(x)`, `rows[i]` is recorded.
+        code = ast.get_source_segment(self.source, node.func) or ''
+        if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Call) and not code.startswith('super('):
+            code = f'(...).{node.func.attr}'   # called on what the call before it returned
+        is_super = isinstance(node.func, ast.Name) and node.func.id == 'super'
         if isinstance(node.func, ast.Attribute):
             node.func.value = self.wrap(node.func.value)
         elif not isinstance(node.func, ast.Name):
@@ -783,6 +807,11 @@ class _ExpressionRecorder(ast.NodeTransformer):
         node.args = [self.wrap(arg) for arg in node.args]
         for keyword in node.keywords:
             keyword.value = self.wrap(keyword.value)
+        if code and not is_super:   # numbered after its arguments, so calls are in the order they run
+            first, last = self.lines_of_statement
+            hook = ast.Call(func=ast.Name(id=CALL_HOOK, ctx=ast.Load()), args=[ast.Constant(len(self.calls)), node.func], keywords=[])
+            node.func = ast.copy_location(hook, node.func)
+            self.calls.append({'file': self.file, 'from': first, 'to': last, 'code': ' '.join(code.split())[:80], 'entries': []})
         return node
 
     def visit_Subscript(self, node):
@@ -882,16 +911,18 @@ def skip_lines(source):
     return out
 
 
-def _compile_with_expressions(source):
-    """(code object, expression spans), or (plain code object, []) if rewriting fails."""
+def _compile_with_expressions(source, calls):
+    """(code object, expression spans), or (plain code object, []) if rewriting fails. The
+    program's calls are added to `calls`."""
     try:
         tree = ast.parse(source, USER_FILE)
-        recorder = _ExpressionRecorder(source)
+        recorder = _ExpressionRecorder(source, calls=calls)
         tree = ast.fix_missing_locations(recorder.visit(tree))
         return compile(tree, USER_FILE, 'exec'), recorder.spans
     except SyntaxError:
         raise
     except Exception:
+        calls.clear()
         return compile(source, USER_FILE, 'exec'), []
 
 
@@ -908,8 +939,10 @@ def run(source, limits=None, inputs=None):
     tracer.skip_lines = skip_lines(source)
     result = {'events': tracer.events, 'output': [], 'error': None, 'status': 'completed'}
 
+    docs = codelens_docs.Docs({'': source}, lambda name: '' if name == USER_FILE else None,
+                              lambda cls: '' if tracer.is_own_class(cls) else None, hidden=own_code_files())
     try:
-        code, spans = _compile_with_expressions(source)
+        code, spans = _compile_with_expressions(source, docs.calls)
     except SyntaxError as error:
         result['error'] = {'type': 'SyntaxError', 'message': error.msg, 'line': error.lineno}
         result['status'] = 'syntax-error'
@@ -928,7 +961,7 @@ def run(source, limits=None, inputs=None):
     sys.settrace(tracer.trace)
     try:
         exec(code, {'__name__': '__main__', '__builtins__': __builtins__, EXPR_HOOK: tracer.record_expression,
-                    READ_HOOK: tracer.record_read})
+                    READ_HOOK: tracer.record_read, CALL_HOOK: docs.called})
     except _LimitReached as limit:
         result['status'] = 'limit'
         result['limit'] = {'kind': limit.kind, 'message': limit.message}
@@ -964,7 +997,14 @@ def run(source, limits=None, inputs=None):
         result['frames'] = tracer.screen.frames
     if spans:
         result['expressions'] = spans
+    result['docs'] = docs.result()
     return result
+
+
+def own_code_files():
+    """The files CodeLens's own functions were compiled from, as their code objects name them."""
+    stand_in = sys.modules.get('codelens_pygame')
+    return {run.__code__.co_filename} | ({stand_in.install.__code__.co_filename} if stand_in else set())
 
 
 def _install_pygame_stand_in(source, tracer, events):
