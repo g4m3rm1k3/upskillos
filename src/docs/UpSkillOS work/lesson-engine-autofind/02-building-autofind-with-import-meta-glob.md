@@ -210,12 +210,12 @@ novel.
 There's one difference from `seriesLoader.js` worth naming before writing code:
 your lesson files already carry precise, structured metadata in frontmatter
 (`series`, `level`, `title`, `lang`) — parsed today by the private
-`parseFrontmatter` function inside `src/engine/lesson/parser.ts`. Re-deriving title
+`parseFrontmatter` function inside `src/engines/lesson-engine/parser.ts`. Re-deriving title
 from a `# Heading` guess, the way `seriesLoader.js` does, would be a step backward.
 Reuse what already exists instead of writing a second, competing parser.
 
 **3a. Export the function that's already correct.** Open
-`src/engine/lesson/parser.ts` and add one word:
+`src/engines/lesson-engine/parser.ts` and add one word:
 
 ```typescript
 export function parseFrontmatter(md: string): { meta: Record<string, string>; body: string } {
@@ -239,7 +239,7 @@ cheap function for the cheap job.
 **3b. Create `src/labs/lesson-engine/contentLoader.ts`:**
 
 ```typescript
-import { parseFrontmatter } from '../../engine/lesson/parser'
+import { parseFrontmatter } from '../../engines/lesson-engine/parser'
 
 const RAW_FILES = import.meta.glob('./content/**/*.md', {
   query: '?raw',
@@ -501,7 +501,7 @@ Step 3.
 
 ## Definition of Done
 
-- [ ] `parseFrontmatter` is exported from `src/engine/lesson/parser.ts` — no other
+- [ ] `parseFrontmatter` is exported from `src/engines/lesson-engine/parser.ts` — no other
       change to that file
 - [ ] `src/labs/lesson-engine/contentLoader.ts` exists, exports `LESSON_FILES` and
       `getLevelsForSeries`, and uses an eager `import.meta.glob` over

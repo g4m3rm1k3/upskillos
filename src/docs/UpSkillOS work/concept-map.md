@@ -161,7 +161,7 @@ longer assumed to be the primary path.
   started). Not yet read.
 - ❔ **Testing setup** — `vitest`, `happy-dom`, `@testing-library/react`
   in `devDependencies`; no test files exist yet for anything this series
-  has touched (`src/engine/lesson/`, `src/labs/lesson-engine/`,
+  has touched (`src/engines/lesson-engine/`, `src/labs/lesson-engine/`,
   `src/tools/matrix-reducer/`).
 
 ---

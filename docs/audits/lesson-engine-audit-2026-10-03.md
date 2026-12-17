@@ -13,7 +13,7 @@ Scope: source inspection of course discovery, progress derivation, lesson visual
 
 | Priority | Area | Evidence and improvement |
 |---|---|---|
-| High | SQL Fundamentals | `src/engine/lesson/testRunner.ts` binds raw query text for JavaScript checks; `src/labs/lesson-engine/content/sql-fundamentals/level-1.md` checks substrings. Execute against a small deterministic SQLite fixture and compare columns and rows, including NULL and empty-result cases. Keep textual checks only where style is explicitly assessed. |
+| High | SQL Fundamentals | `src/engines/lesson-engine/testRunner.ts` binds raw query text for JavaScript checks; `src/labs/lesson-engine/content/sql-fundamentals/level-1.md` checks substrings. Execute against a small deterministic SQLite fixture and compare columns and rows, including NULL and empty-result cases. Keep textual checks only where style is explicitly assessed. |
 | High | Course visualizations | `src/components/viz/VizFrame.jsx` builds a global registry keyed only by file stem; later course entries overwrite earlier ones. Resolve by course plus stem, retaining explicitly shared notebook components, and test two courses with the same visualization name. |
 | High | Spiral recovery guidance | `src/components/lesson/MicroCycleLesson.jsx` reads `pt.label` and `pt.note`, but the existing roadmap records bare-id content. Resolve references within the current course using chapter/slug routes; show an explicit unresolved reference rather than a blank card. |
 | Medium | Chemistry notebook delivery | The roadmap records Chemistry 1-0 cells present in the named lesson export while the loader prefers the default export. Compare exported content and wire the notebook through the rendered lesson. Verify in a browser before calling this repaired. |
@@ -26,12 +26,12 @@ The course loader already has useful regression coverage comparing manifest ids 
 
 ## Verification
 
-- `node node_modules/vitest/vitest.mjs run src/engine/lesson/testRunner.test.ts src/engine/lesson/parser.test.ts src/engine/lesson/executor.test.ts src/context/lessonProgress.test.js`: **4 files passed, 50 tests passed**. Vite printed deprecation warnings for esbuild configuration and said oxc takes precedence.
+- `node node_modules/vitest/vitest.mjs run src/engines/lesson-engine/testRunner.test.ts src/engines/lesson-engine/parser.test.ts src/engines/lesson-engine/executor.test.ts src/context/lessonProgress.test.js`: **4 files passed, 50 tests passed**. Vite printed deprecation warnings for esbuild configuration and said oxc takes precedence.
 - `node scripts/generate-project-facts.mjs --check`: **Project facts are current**, with existing content findings listed in the inventory.
 - `node src/scripts/build-lesson-titles.js --check` and `node scripts/build-lesson-ids.mjs --check`: **Lesson titles are current** and **Lesson id map is current**.
 - `node node_modules/vitest/vitest.mjs run src/courses/courseLoader.test.js`: **1 file passed, 8 tests passed**, including comparison against every loaded lesson id.
 - `node scripts/check-docs.mjs`: **Contributor docs checked: 8 file(s), links, paths and commands all exist**.
-- `git diff --check -- src/engine/lesson docs/audits/lesson-engine-audit-2026-10-03.md docs/contributor-experience-and-lms-roadmap.md`: no whitespace errors; Git printed CRLF conversion warnings.
+- `git diff --check -- src/engines/lesson-engine docs/audits/lesson-engine-audit-2026-10-03.md docs/contributor-experience-and-lms-roadmap.md`: no whitespace errors; Git printed CRLF conversion warnings.
 - `node node_modules/typescript/bin/tsc --noEmit --pretty false`: exited 1 with diagnostics in ConceptBlock, progressMigration tests, backend-lab, image-lab-wip, LessonEngineLab, PracticeExplorerModal, and useMathOSState. No diagnostics pointed to edited files. A pre-change TypeScript baseline was not captured, so this is not a verified baseline comparison.
 - The first test command using `npx` could not start because `npx` is unavailable in this shell. The DOM test initially ran without a DOM environment, then a jsdom attempt failed because that package is absent. It now uses the repository's installed happy-dom environment and passes.
 - The broad engine test attempt was interrupted; it included desktop WPF integration tests. No full-suite or production-build success is claimed.

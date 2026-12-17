@@ -5,7 +5,7 @@
 // lesson page uses (projectRunner.ts), with the desktop bridge pointed at
 // desktop/app/runtimes/dotnet.cjs. WPF challenge tests open real windows for a moment.
 //
-// Run one lesson: npx vitest run src/engine/lesson/wpfMastery.desktop.test.ts -t "level-28"
+// Run one lesson: npx vitest run src/engines/lesson-engine/wpfMastery.desktop.test.ts -t "level-28"
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'

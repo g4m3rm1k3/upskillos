@@ -37,9 +37,9 @@ For a new course, contributors can start from the [commented YAML course templat
 | Folder | What's in it |
 |---|---|
 | `src/components/` | Shared React components. `layout/` is the app shell; `lesson/` renders lessons; `notebooks/` holds the in-browser Python notebook; `viz/` holds visualizations; `ui/` holds general UI; `help/` holds the Help modal's sections (the modal shell is `ui/HelpModal.jsx`) |
-| `src/pages/` | One component per top-level page |
-| `src/engines/`, `src/engine/` | Non-UI logic, such as the CNC simulator engine and the lesson engine |
-| `src/features/` | Larger self-contained features: brain, calendar, compass, rpg |
+| `src/pages/` | One component per route: a page composes components and features, and holds little logic of its own |
+| `src/engines/` | Logic with no React in it, one folder per engine: `cnc/`, `mesh/`, `openmat/`, `scheme/`, `js/`, `lesson/` (enhancers applied to course lessons) and `lesson-engine/` (the Lesson Engine lab's parser, runner and steps) |
+| `src/features/` | Self-contained apps inside the app (brain, calendar, compass, rpg), each with its own components and state; a lab is in `src/labs/` instead when it teaches a subject |
 | `src/tools/` | Tools: calculator, graphers, JavaScript playground |
 | `src/context/`, `src/hooks/` | React context providers (auth, progress, theme) and shared hooks |
 | `src/data/` | Data files, several of them generated (see below) |

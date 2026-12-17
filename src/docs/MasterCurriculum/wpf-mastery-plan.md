@@ -4,7 +4,7 @@ Status: all 39 levels (0–38) written and verified (2026-10-02). Series id `wpf
 (`src/labs/lesson-engine/content/wpf-mastery/`). The examples and tests run in the
 desktop app: every example launches a real window on the learner's own .NET SDK, and
 challenges are tested by driving the learner's real UI (see
-`src/engine/lesson/projects/wpf.ts`). On the website every step is readable, and learners
+`src/engines/lesson-engine/projects/wpf.ts`). On the website every step is readable, and learners
 can type the code along in their own editor; only the Run buttons need the desktop app.
 
 ## Who it is for, and the goal
@@ -128,7 +128,7 @@ Module A was renumbered on 2026-10-01 (only levels 0 and 1 were written then): a
 | Level 7, 26 | Show the build's generated files (`*.g.cs`, source-generator output) — the **{ } Generated code** button | done |
 | Levels 3, 26–34 | NuGet packages: a lesson supplies its own `LessonApp.csproj` (with `PackageReference`s); the runner retargets its `TargetFramework` to the installed SDK and restores from nuget.org | done (2026-10-01) |
 | Level 28 | A lesson's own `Main` (an `App` that starts a host): the WPF launcher stays out when the lesson's files contain a `Main` | done (2026-10-01) |
-| All levels | Verification on the real SDK: `src/engine/lesson/wpfMastery.desktop.test.ts` builds every example, runs console ones, checks every challenge's starter fails and its reference solution (`__fixtures__/wpf-mastery-solutions.json`) passes | done (2026-10-01) |
+| All levels | Verification on the real SDK: `src/engines/lesson-engine/wpfMastery.desktop.test.ts` builds every example, runs console ones, checks every challenge's starter fails and its reference solution (`__fixtures__/wpf-mastery-solutions.json`) passes | done (2026-10-01) |
 | Level 31 | Running an xUnit test project | done (2026-10-02): an `xunit.v3` console project runs its own tests when launched; `projectRunner.ts` recognises its generated entry point (`generatesXunitMain`) |
 | Module F | Saving the learner's work between sessions | to do |
 
@@ -182,7 +182,7 @@ quotes rather than quoting it from memory.
 - **The learner types.** Each lesson has several small challenges placed right after the
   concept they practise (4–6 assertions each, per the corpus test), not one at the end:
   the learner writes the code and the tests check it.
-- **Add the reference solution** to `src/engine/lesson/__fixtures__/wpf-mastery-solutions.json`
-  and run `npx vitest run src/engine/lesson/wpfMastery.desktop.test.ts -t "level-N:"`.
+- **Add the reference solution** to `src/engines/lesson-engine/__fixtures__/wpf-mastery-solutions.json`
+  and run `npx vitest run src/engines/lesson-engine/wpfMastery.desktop.test.ts -t "level-N:"`.
 - **C# that is shown but not run** goes in a ```` ```dotnet ```` fence (highlighted as C#):
   a ```` ```csharp ```` fence is a runnable single-file example to the engine.

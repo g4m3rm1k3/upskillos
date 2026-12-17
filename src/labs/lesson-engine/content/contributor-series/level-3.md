@@ -47,9 +47,9 @@ import { executeCode } from '../../engine/lesson/executor'
 import LessonView from '../../engine/lesson/LessonView'
 
 // Now you know:
-// - Lessons are parsed by: src/engine/lesson/parser.ts
-// - Code is run by:        src/engine/lesson/executor.ts
-// - Lessons are shown by:  src/engine/lesson/LessonView.tsx
+// - Lessons are parsed by: src/engines/lesson-engine/parser.ts
+// - Code is run by:        src/engines/lesson-engine/executor.ts
+// - Lessons are shown by:  src/engines/lesson-engine/LessonView.tsx
 
 // Open parser.ts. You see:
 export function parseLesson(raw: string): ParsedLesson {

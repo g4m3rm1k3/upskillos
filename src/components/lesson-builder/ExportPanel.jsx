@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react'
 import { serializeLesson, buildLessonObject, getFilePath } from './lessonSerializer.js'
-import { resolveLessonFilePath, submitContribution, UPSTREAM_OWNER, UPSTREAM_REPO } from '../../services/githubContribution.js'
+import { resolveLessonFilePath, submitContribution, UPSTREAM_OWNER, UPSTREAM_REPO } from '../../utils/githubContribution.js'
 import { checkLessonLatex } from '../math/checkLessonLatex.js'
 
 const API = '/api/dev-fs'

@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { parseLesson } from '../../../engine/lesson/parser'
+import { parseLesson } from '../../../engines/lesson-engine/parser'
 import { SERIES } from '../series'
 
 const CONTENT_DIR = dirname(fileURLToPath(import.meta.url))

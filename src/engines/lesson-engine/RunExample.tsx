@@ -4,7 +4,7 @@ import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import type { CodeSnippet, Executor, UiTheme } from './types'
 import { runPython } from '../../labs/codelens/codelens/interpreter/pythonTracer'
-import { run as runJS } from '../../engines/js/interpreter/interpreter.js'
+import { run as runJS } from '../js/interpreter/interpreter.js'
 import type { TraceEvent } from '../../labs/codelens/codelens/types'
 
 interface Props {

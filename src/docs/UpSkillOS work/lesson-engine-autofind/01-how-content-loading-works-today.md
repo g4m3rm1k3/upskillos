@@ -242,7 +242,7 @@ where you could accidentally set `screen = 'lesson'` while `lesson` is still
 `LESSON_FILES[file]` gives you the *raw text* of a lesson — frontmatter, Markdown,
 code fences, all of it, still one big string. Turning that string into something
 the UI can render (a title, a list of steps, runnable code blocks) is the job of
-`parseLesson`, in `src/engine/lesson/parser.ts`:
+`parseLesson`, in `src/engines/lesson-engine/parser.ts`:
 
 ```typescript
 function parseFrontmatter(md: string): { meta: Record<string, string>; body: string } {

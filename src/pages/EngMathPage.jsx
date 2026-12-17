@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import EngMathReader from '../components/eng-math/EngMathReader.jsx'
 
-// Load interactive lessons from src/eng-math/ (separate from blog posts, never modified)
+// Load interactive lessons from src/components/eng-math/lessons/ (separate from blog posts, never modified)
 const POST_MODULES = import.meta.glob(
-  '../eng-math/*.md',
+  '../components/eng-math/lessons/*.md',
   { query: '?raw', import: 'default', eager: true }
 )
 

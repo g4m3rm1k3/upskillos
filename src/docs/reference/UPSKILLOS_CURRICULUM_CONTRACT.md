@@ -908,9 +908,9 @@ C# shown in the prose but not meant to run goes in a ```` ```dotnet ```` fence, 
 highlighted as C#: a ```` ```csharp ```` fence is extracted as a runnable single-file example.
 
 The `wpf-mastery` series is verified on the real SDK by
-`src/engine/lesson/wpfMastery.desktop.test.ts` (skipped without a .NET SDK): every example
+`src/engines/lesson-engine/wpfMastery.desktop.test.ts` (skipped without a .NET SDK): every example
 builds, console examples run, and each challenge's starter fails while its reference
-solution in `src/engine/lesson/__fixtures__/wpf-mastery-solutions.json` passes.
+solution in `src/engines/lesson-engine/__fixtures__/wpf-mastery-solutions.json` passes.
 
 Before publishing, build every example and run the challenge with a correct answer and
 with wrong answers that each break one requirement: each wrong answer should fail the

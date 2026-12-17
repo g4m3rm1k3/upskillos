@@ -247,7 +247,7 @@ both import from there. Neither lab owns shared code.
 | Python / JS / C++ runner | lesson engine executor | dsa-arrays-lab, dsa-linked-lists-lab |
 | SQL runner / panel | backend-lab `SqlPanel.tsx` | lesson engine (SQL series), backend-lab |
 | Output / console panel | lesson engine | backend-lab, codelens |
-| DOM tree renderer | `engine/lesson/DomTreePanel.tsx` | html-lab (reuse) |
+| DOM tree renderer | `engines/lesson-engine/DomTreePanel.tsx` | html-lab (reuse) |
 | CSS specificity panel | `engine/lesson/CssSpecificityPanel.tsx` | css-mastery (reuse) |
 | Syntax highlighter | various | all series |
 
@@ -411,10 +411,10 @@ but references it: "If you haven't done CSS Fundamentals, do that first."
 | `src/labs/lesson-engine/series.ts` | Series registry |
 | `src/labs/lesson-engine/LessonEngineLab.tsx` | Import map + lesson file registry |
 | `src/labs/lesson-engine/content/lessonCorpus.test.ts` | Automated corpus checks — run via `npm test` |
-| `src/engine/lesson/parser.test.ts` | Parser unit tests |
-| `src/engine/lesson/LessonView.tsx` | Lesson renderer, tab system, tool integration hooks |
-| `src/engine/lesson/parser.ts` | Markdown → ParsedLesson |
-| `src/engine/lesson/executor.ts` | Code runner dispatch |
-| `src/engine/lesson/testRunner.ts` | Per-language test harness builders |
+| `src/engines/lesson-engine/parser.test.ts` | Parser unit tests |
+| `src/engines/lesson-engine/LessonView.tsx` | Lesson renderer, tab system, tool integration hooks |
+| `src/engines/lesson-engine/parser.ts` | Markdown → ParsedLesson |
+| `src/engines/lesson-engine/executor.ts` | Code runner dispatch |
+| `src/engines/lesson-engine/testRunner.ts` | Per-language test harness builders |
 | `src/labs/backend-lab/SqlPanel.tsx` | SQL runner — candidate for shared extraction |
 | `src/labs/backend-lab/PostmanPanel.tsx` | HTTP client — candidate for shared extraction |

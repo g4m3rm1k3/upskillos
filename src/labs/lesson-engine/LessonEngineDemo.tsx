@@ -1,4 +1,4 @@
-import LessonEngine from '../../engine/lesson/LessonEngine'
+import LessonEngine from '../../engines/lesson-engine/LessonEngine'
 import demoMd from './demoLesson.md?raw'
 import styles from './LessonEngineDemo.module.css'
 
