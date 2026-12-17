@@ -1,0 +1,43 @@
+# Cleanup: make the repository presentable and easy to contribute to
+
+**Start every cleanup session here.** Do the next `todo` part, commit it, update the status board, and stop or continue.
+
+## Goal (owner, 2026-12-16)
+
+Developers have said the codebase is not clean, and new contributors cannot tell where things go. The owner wants to show the repository to employers. A visitor reads the README, looks at the top-level folders, opens two or three files and looks for tests. That path must look deliberate, and one area of the code must show the pattern every other area should follow.
+
+The pattern is not MVC folders. In this React app it is:
+
+- **logic** (rules, calculations, loading and saving) in plain TypeScript modules with tests, no React in them;
+- **hooks** that connect logic to state;
+- **components** that only draw, each small enough to read in one sitting.
+
+## How the work is done
+
+- One small part per commit, committed on `main` (owner, 2026-12-16). No push unless asked.
+- Stage only the files the part touched (`git add <paths>`); other sessions edit this repository at the same time.
+- Before deleting a file, read it and `git grep` for references. Before moving a file, rewrite every reference to it in the same commit.
+- Docs that an active series is using (handoffs, status docs named in `AGENTS.md` or in the owner's agent memory) move last, and only together with every pointer to them.
+- Source restructuring overlaps with the `unify` branch (its plan is docs/unify/README.md on that branch, step 7: split large files, real TypeScript). Large-file splits happen in small pieces so either branch can absorb them.
+- After each part, run what it could break: `npm run docs:check` for docs and links, `npx vitest run <folder>` for code, `npm run typecheck` for TypeScript moves.
+
+## Findings (2026-12-16)
+
+- Root folder: about a dozen committed one-off edit scripts (`patch.js`, `update_dot.py`, …), `Schema.md` duplicated in `docs/`, a NumPy file `q_maze.npy`, and folders `scratch/`, `.scratch-mini/`, `code/`, `data/`, `tools/`, `course-sources/` whose purpose is not stated anywhere.
+- `docs/`: 126 entries at the top level. Contributor guides, quality standards, course plans, handoffs, audits and non-doc files (`cartpole.html`, `Qreward.html`, an `.ipynb`, a `.cncsetup`) are mixed together.
+- `src/`: overlapping folders (`engine/` and `engines/`; `components/`, `features/`, `pages/`; `data/` and `services/`).
+- Large files: 52 non-lesson `.jsx` files over 1,000 lines. Largest: `src/labs/openmat/OpenMatStudio.jsx` (10,000), `src/labs/cnc-sim/cnc/CNCSim.jsx` (8,000), `src/components/docs/MarkdownHub.jsx` (4,900).
+
+## Status board
+
+| # | Part | State |
+|---|---|---|
+| 1 | This plan; delete committed one-off scripts from the root and the obsolete docs/CHAPTER_INDEX_TEMPLATE.js | done 2026-12-16 |
+| 2 | Root: decide each remaining item (`Schema.md` duplicate, `q_maze.npy`, `scratch/`, `.scratch-mini/` (used by `vite.config.js`), `code/`, `data/`, `tools/`, `course-sources/`); delete, move, or explain in the repository tour | todo |
+| 3 | `docs/`: non-doc files (`cartpole.html`, `Qreward.html`, `CartPole_Type_Discover_Learn.ipynb`, `cncsim-4part-tombstone.cncsetup`) | todo |
+| 4 | A new docs/README.md: an index that groups every doc by kind (contributor guide, standard, plan, status, audit, history) | todo |
+| 5 | Move docs into folders by kind, rewriting references; active handoffs last | todo |
+| 6 | Rewrite the root README for visitors: what it is, screenshot, run it, architecture in one paragraph, link to contributing | todo |
+| 7 | `src/`: map the overlapping folders, decide one home for each kind of code, write it in the repository tour, move | todo |
+| 8 | Flagship: split one large file into logic / hooks / components with tests; write the pattern up as "how code is organized" | todo |
+| 9 | Further splits, largest first, one file per part | todo |
