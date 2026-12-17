@@ -2,7 +2,7 @@
 
 Status: structural verification and initial repairs completed 2026-10-06; full teaching review remains open.
 
-Use the generated [per-lesson review inventory](generated/project-studio-lesson-review.md) and [machine-readable findings](generated/project-studio-lesson-review.json), regenerated with `node scripts/audit-project-studio-lessons.mjs --write`. The [Project Studio standard](standards/project-studio-lesson-standard.md) defines the evidence needed before calling a lesson ready. Signals are heuristics; no lesson is certified by this scan.
+Use the generated [per-lesson review inventory](../generated/project-studio-lesson-review.md) and [machine-readable findings](../generated/project-studio-lesson-review.json), regenerated with `node scripts/audit-project-studio-lessons.mjs --write`. The [Project Studio standard](../standards/project-studio-lesson-standard.md) defines the evidence needed before calling a lesson ready. Signals are heuristics; no lesson is certified by this scan.
 
 This document tracks the follow-up pass for Project Studio lessons. The target learner is a self-taught Python scripter, not a software engineer, game developer, C++ developer, Java developer or machine-learning practitioner.
 
@@ -132,7 +132,7 @@ Five lessons with independent-task headings and visible full targets now use opt
 These checks establish parser, navigation, assessment UI and reference-program behavior. They do not certify every lesson's explanation, prerequisite sequence, independent task or effectiveness with learners. No full production build or live browser inspection was run in this pass.
 ## Broader observation audit — 2026-10-06
 
-See the [full audit](audits/project-studio-full-audit-2026-10-06.md) and [all-track review queue](audits/project-studio-review-queue.md). This pass only changes documentation. The earlier statement that skipped checks cannot claim success applies to the visible panel; AUD-01 reproduces a separate saved-progress defect that remains open. Saved completion after failed rechecks/folder changes also remains open. Existing checked items describe the initial repair and do not certify all lessons.
+See the [full audit](../audits/project-studio-full-audit-2026-10-06.md) and [all-track review queue](../audits/project-studio-review-queue.md). This pass only changes documentation. The earlier statement that skipped checks cannot claim success applies to the visible panel; AUD-01 reproduces a separate saved-progress defect that remains open. Saved completion after failed rechecks/folder changes also remains open. Existing checked items describe the initial repair and do not certify all lessons.
 
 - [ ] Repair saved skipped/stale evidence (AUD-01/02).
 - [ ] Correct UDP guarantees (AUD-09).

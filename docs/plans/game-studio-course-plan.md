@@ -45,7 +45,7 @@ Two claims were wrong in the first draft and corrected before generating:
   title until the user picks another.
 
 The user asked for it once Phase 7 was finished: "a course that opens the game to try hands on, and goes back to
-the course to learn the next piece, repeat this way". Game Studio's progress is in [game-studio-status.md](../game-studio-status.md); its design is in
+the course to learn the next piece, repeat this way". Game Studio's progress is in [game-studio-status.md](../status/game-studio-status.md); its design is in
 [game-studio-architecture.md](game-studio-architecture.md).
 
 ## The idea: learn, try, come back

@@ -1,6 +1,6 @@
 # Data Science Studio: plan
 
-Status (2026-10-16): Parts 1 to 8 are built (`src/labs/data-science-studio/`, 75 lessons). Parts 7 (is the difference real?, 10 lessons) and 8 (models from data, 11 lessons) were built on 2026-10-16, with a new generated table (the website's A/B test). The Spreadsheet Lab gained what they needed: MMULT, MINVERSE and MDETERM, the IF family (COUNTIF, COUNTIFS, SUMIF, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS, MINIFS) taking arrays of criteria as Excel does, and the trial sheet with two things to try. Next: Parts 9 and 10. Each session starts from the handoff, `docs/data-science-studio-handoff.md`. The owner's direction: this is the deepest of the labs, because data science feeds so many branches (machine learning, statistics, visualisation, databases, every lab that trains on data). It teaches each idea in a spreadsheet, in Python by hand, in pandas and, for charts, in D3, and it uses and improves the Spreadsheet Lab.
+Status (2026-10-16): Parts 1 to 8 are built (`src/labs/data-science-studio/`, 75 lessons). Parts 7 (is the difference real?, 10 lessons) and 8 (models from data, 11 lessons) were built on 2026-10-16, with a new generated table (the website's A/B test). The Spreadsheet Lab gained what they needed: MMULT, MINVERSE and MDETERM, the IF family (COUNTIF, COUNTIFS, SUMIF, SUMIFS, AVERAGEIF, AVERAGEIFS, MAXIFS, MINIFS) taking arrays of criteria as Excel does, and the trial sheet with two things to try. Next: Parts 9 and 10. Each session starts from the handoff, `docs/status/data-science-studio-handoff.md`. The owner's direction: this is the deepest of the labs, because data science feeds so many branches (machine learning, statistics, visualisation, databases, every lab that trains on data). It teaches each idea in a spreadsheet, in Python by hand, in pandas and, for charts, in D3, and it uses and improves the Spreadsheet Lab.
 
 A lab in the format of NLP Studio, QMaze and Math for ML: the intuition and the ins and outs of working with data, for anyone who wants to understand it, and the data skills machine learning rests on. It is open source, so it is written for every learner, not only the owner.
 
@@ -404,7 +404,7 @@ The last part turns analysis into something a person can act on: uncertainty sho
 
 ## How it is built
 
-The owner's working rule (2026-10-20): keep building part after part until clearing the chat is cheaper than carrying on, then update the handoff (`docs/data-science-studio-handoff.md`) and clear the chat. The checking scripts live in the lab's `tools/` folder, so each session reuses them instead of writing them again.
+The owner's working rule (2026-10-20): keep building part after part until clearing the chat is cheaper than carrying on, then update the handoff (`docs/status/data-science-studio-handoff.md`) and clear the chat. The checking scripts live in the lab's `tools/` folder, so each session reuses them instead of writing them again.
 
 ## Constraints
 

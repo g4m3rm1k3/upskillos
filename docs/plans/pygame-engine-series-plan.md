@@ -1,6 +1,6 @@
 # Forge: learn software engineering by building a game engine, editor and service in Python — series plan
 
-Status (2026-10-07): **Chapters 0–8 written (lessons 0.1–0.3, 1.1–1.6, 2.1–2.6, 3.1–3.6, 4.1–4.7, 5.1–5.6, 6.1–6.5, 7.1–7.8, 8.1–8.7); Breakout 0.1.0 ships at the end of Chapter 7; Chapter 8 copies it into a shooter and measures the cost. Chapter 9 is next.** **Handoff:** read `docs/forge-audit-and-handoff.md` first: it says what the next session does (chapter-by-chapter audits of 0–7, a weak-check test, then Chapter 9 from `C:/Users/g4m3r/fg75/end87`) and how to keep sessions small. The beginner audit (below) is applied to all of them (2026-10-06): scratch examples, corrections, and challenges listed in each chapter's zoom-out. Every lesson was reviewed against "Teaching, not describing" by reviewer agents and rewritten in small steps (2026-10-05); the walkthrough passes 0.1–7.1 with every wrong answer. The user opened 0.1 in the
+Status (2026-10-07): **Chapters 0–8 written (lessons 0.1–0.3, 1.1–1.6, 2.1–2.6, 3.1–3.6, 4.1–4.7, 5.1–5.6, 6.1–6.5, 7.1–7.8, 8.1–8.7); Breakout 0.1.0 ships at the end of Chapter 7; Chapter 8 copies it into a shooter and measures the cost. Chapter 9 is next.** **Handoff:** read `docs/status/forge-audit-and-handoff.md` first: it says what the next session does (chapter-by-chapter audits of 0–7, a weak-check test, then Chapter 9 from `C:/Users/g4m3r/fg75/end87`) and how to keep sessions small. The beginner audit (below) is applied to all of them (2026-10-06): scratch examples, corrections, and challenges listed in each chapter's zoom-out. Every lesson was reviewed against "Teaching, not describing" by reviewer agents and rewritten in small steps (2026-10-05); the walkthrough passes 0.1–7.1 with every wrong answer. The user opened 0.1 in the
 app and approved it as the bar; they review the rest by doing the lessons, so writing continues in plan order
 without pausing.
 
@@ -556,7 +556,7 @@ Studio gives its users: example games, art to start with, tutorials inside the e
 shortcuts, and export.
 
 **Game Studio is still being developed.** So this list is where things stood on 2026-10-05, not a fixed scope.
-**Before writing each chapter from Part 2 on, re-read [game-studio-status.md](../game-studio-status.md),
+**Before writing each chapter from Part 2 on, re-read [game-studio-status.md](../status/game-studio-status.md),
 [game-studio-starters-plan.md](game-studio-starters-plan.md) and the Game Studio course**, and bring in whatever
 has been added or changed that applies to a desktop Python engine. Record what was taken, left out and why in this
 plan's chapter notes.

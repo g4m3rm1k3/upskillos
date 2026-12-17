@@ -94,7 +94,7 @@ const SERIES = [
     planned: 'Standalone beginner path from an empty folder through HTML, CSS, JavaScript, SVG, Three.js and tabular Q-learning. Builds complete Yahtzee against a simple heuristic and short-match Pig against a trainable Q-table. No C++ course required. Additional games, full-Yahtzee machine learning and neural networks are extensions. Editorial, learner and cross-platform review remain open; see docs/plans/curricula/tabletop-web-series.md.',
   },
   {
-    // Curriculum: docs/plans/software-engineering-curriculum.md. Conventions and status: docs/swe-course-status.md.
+    // Curriculum: docs/plans/software-engineering-curriculum.md. Conventions and status: docs/status/swe-course-status.md.
     // One folder for the whole course; each project is a subfolder of it (kit/, blockfall/, ...).
     key: 'swe',
     label: 'Software Engineering for the Age of AI',

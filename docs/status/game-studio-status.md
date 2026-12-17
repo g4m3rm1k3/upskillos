@@ -1,8 +1,8 @@
 # Game Studio: status
 
 What is done and what is next. The rules are in
-[`docs/plans/game-studio-architecture.md`](plans/game-studio-architecture.md); the product specification is
-[`docs/plans/game-plan.md`](plans/game-plan.md). Read this file first when resuming.
+[`docs/plans/game-studio-architecture.md`](../plans/game-studio-architecture.md); the product specification is
+[`docs/plans/game-plan.md`](../plans/game-plan.md). Read this file first when resuming.
 
 ## Now
 
@@ -1025,13 +1025,13 @@ In this order (proposed to the user, 2026-10-01):
 3. ~~Sprite Forge and Tile Mapper connected~~ and ~~brought to Game Studio's standard~~: done (above): round-trip
    editing, GUI → code with a Code panel, examples in both, and browser tests. Still open: the look.
 4. ~~The course, "Building Games with Game Studio"~~: all 33 lessons written (2026-10-01), in 8 chapters. Details are
-   in [game-studio-course-plan.md](plans/game-studio-course-plan.md). The bonus lesson was rebuilt around Q-learning on
+   in [game-studio-course-plan.md](../plans/game-studio-course-plan.md). The bonus lesson was rebuilt around Q-learning on
    2026-10-03, with a Try it task, and ML Lab lesson 37.4 links to it.
 5. ~~Phase 8, export~~ and ~~Phase 9 in Game Studio~~: done (above). For the ML Lab, the user chose a bonus lesson
    at the end of the course, linked from the ML Lab (item 4). A bridge from its Python stays possible later.
 6. **Starter projects** (2026-10-04): Quest Buddies (a multi-map RPG with a learning buddy), Kart Circuit (driving)
    and LAN Arena (co-op over a LAN). Each closes engine gaps as general features and has a chapter of lessons.
-   Plan and progress: [game-studio-starters-plan.md](plans/game-studio-starters-plan.md).
+   Plan and progress: [game-studio-starters-plan.md](../plans/game-studio-starters-plan.md).
 
 ## Phases
 

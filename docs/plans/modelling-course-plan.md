@@ -291,7 +291,7 @@ place in a lesson.
 
 ## MeshLab work before the lessons
 
-These are the open items in `docs/meshlab-status.md`, which lessons 3.7, 4.3, 4.5 and 6.5 depend on:
+These are the open items in `docs/status/meshlab-status.md`, which lessons 3.7, 4.3, 4.5 and 6.5 depend on:
 
 1. ~~More challenges, one per project group, and guides whose steps tick themselves.~~ Done 2026-09-30, along with Fill (F).
 2. ~~A camera object; a fly-through of the island; rendering a still to a PNG.~~ Done 2026-09-30.

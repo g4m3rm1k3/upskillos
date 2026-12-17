@@ -1,6 +1,6 @@
 # MeshLab — implementation status
 
-Updated 2026-09-28 (session 3). Read this first when resuming MeshLab work. The specification is [meshlab.md](guides/meshlab.md);
+Updated 2026-09-28 (session 3). Read this first when resuming MeshLab work. The specification is [meshlab.md](../guides/meshlab.md);
 this file records what is built, how it was checked, and what comes next.
 
 ## Where the code is

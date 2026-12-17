@@ -1,6 +1,6 @@
 # Bootcamp: handoff between sessions
 
-Start every bootcamp session here. The plan is [bootcamp-series-plan.md](plans/bootcamp-series-plan.md); the record of what's been checked, and the traps found, is [bootcamp-audit.md](audits/bootcamp-audit.md).
+Start every bootcamp session here. The plan is [bootcamp-series-plan.md](../plans/bootcamp-series-plan.md); the record of what's been checked, and the traps found, is [bootcamp-audit.md](../audits/bootcamp-audit.md).
 
 ## Where it stands
 
@@ -13,7 +13,7 @@ Update this table, and the plan's *Progress* table, at the end of every sprint.
 
 ## The standard
 
-Every lesson matches [07-01-tokens.md](../src/labs/project-studio/tracks/spreadsheet-build/07-01-tokens.md), which the owner approved: a story so far, what the lesson builds (a picture), what each supplied test protects, an inputs-and-returns table for every function, traces with real values, steps of at most 15 lines, a prediction, an experiment, and a Your turn with a hint ladder. Every number quoted is measured.
+Every lesson matches [07-01-tokens.md](../../src/labs/project-studio/tracks/spreadsheet-build/07-01-tokens.md), which the owner approved: a story so far, what the lesson builds (a picture), what each supplied test protects, an inputs-and-returns table for every function, traces with real values, steps of at most 15 lines, a prediction, an experiment, and a Your turn with a hint ladder. Every number quoted is measured.
 
 ## How to write a sprint
 

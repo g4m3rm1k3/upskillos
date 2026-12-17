@@ -1,4 +1,4 @@
-// The Frontier series' teaching rules, checked mechanically (docs/frontier-handoff.md, "Lesson format",
+// The Frontier series' teaching rules, checked mechanically (docs/status/frontier-handoff.md, "Lesson format",
 // and the plan's "The rules every lesson follows"). frontierLint.test.js runs it on every frontier-*
 // lesson; `node scripts/lint-frontier-lessons.mjs` prints the same report.
 //

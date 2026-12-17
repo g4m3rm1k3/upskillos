@@ -10,7 +10,7 @@ No release-blocking content failure was found in this audit. The lab is safe to 
 
 ## Evidence reviewed
 
-- Read `docs/ML_LAB_STATUS.md`, the lab README, roadmap, shell, learning path, Python runtimes, progress storage, and responsive styles.
+- Read `docs/status/ml-lab-status.md`, the lab README, roadmap, shell, learning path, Python runtimes, progress storage, and responsive styles.
 - Opened the real app and reviewed all three Lab 01 surfaces: Learn & experiment, Implement in Python, and Your learning path.
 - Confirmed the beginner lesson starts with Python runtime behavior, arrays, shapes, weighted sums, predictions, runnable cells, checks, math-to-code mapping, and a synchronized experiment.
 - Ran `vitest run src/labs/ml-lab`: 74 files and 576 tests passed.

@@ -7,7 +7,7 @@
 //   node scripts/frontier-safe-run.mjs --timeout 1800 --mem 3072 -- npx vitest run src/labs/project-studio/frontier.desktop.test.js
 //
 // FRONTIER_UNTIL, FRONTIER_KEEP, FRONTIER_START and FRONTIER_FROM walk part of the series
-// (docs/frontier-handoff.md).
+// (docs/status/frontier-handoff.md).
 import { walkSeries } from './walkSeries.js';
 import { WALKTHROUGH } from './tracks/frontier.walkthrough.js';
 

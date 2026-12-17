@@ -1,5 +1,5 @@
 // Game Studio, Phase 2 test: build a small platformer scene from the starter art and
-// run it with a following camera and a HUD (docs/game-studio-status.md).
+// run it with a following camera and a HUD (docs/status/game-studio-status.md).
 //
 //   drag starter art into the viewport → a player body with the character under it
 //   (dragged in the tree; it stays where it was) → a zoomed Camera2D under the player

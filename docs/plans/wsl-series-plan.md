@@ -1,6 +1,6 @@
 # WSL and Containers series: plan and status
 
-Two Project Studio series that use the desktop app on Windows with Linux running inside it through WSL (Windows Subsystem for Linux), plus the app work they need first. Read this file first when resuming, then [wsl-handoff.md](../wsl-handoff.md) for where the last session stopped.
+Two Project Studio series that use the desktop app on Windows with Linux running inside it through WSL (Windows Subsystem for Linux), plus the app work they need first. Read this file first when resuming, then [wsl-handoff.md](../status/wsl-handoff.md) for where the last session stopped.
 
 | Series | Key / prefix | trackOrder | Project |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Both are separate series, independent of the Terminal (`term`) and Neovim (`nvim
 ## Why
 
 - Most professional development on Windows now happens partly inside Linux, through WSL. Learners need to know which side a file, program or port is on, and how to cross between them.
-- The Terminal and Neovim series are written for zsh/bash. On Windows their lesson commands and `run` checks currently go to PowerShell and fail (found 2026-10-11; see [neovim-terminal-handoff.md](../neovim-terminal-handoff.md)). Running those checks through WSL fixes that for every Linux-shell series at once.
+- The Terminal and Neovim series are written for zsh/bash. On Windows their lesson commands and `run` checks currently go to PowerShell and fail (found 2026-10-11; see [neovim-terminal-handoff.md](../status/neovim-terminal-handoff.md)). Running those checks through WSL fixes that for every Linux-shell series at once.
 - Containers run on Linux, so on Windows they run inside WSL. The WSL series is the natural prerequisite.
 
 ## Starting facts (measured on the author's machine, 2026-10-11)
@@ -89,7 +89,7 @@ Possible later chapter: GUI Linux programs through WSLg.
 2. WSL chapters 1–6.
 3. Containers chapters 1–7.
 
-Each session does one Phase 0 item or one chapter, then updates [wsl-handoff.md](../wsl-handoff.md) and the status below, so the next session can start after a `/clear`.
+Each session does one Phase 0 item or one chapter, then updates [wsl-handoff.md](../status/wsl-handoff.md) and the status below, so the next session can start after a `/clear`.
 
 ## Status
 

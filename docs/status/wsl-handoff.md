@@ -1,6 +1,6 @@
 # Handoff: WSL and Containers series
 
-Start every session on this work by reading [wsl-series-plan.md](plans/wsl-series-plan.md), then this file. At the end of each session, rewrite the sections below (don't add to them) so they describe where things stand now.
+Start every session on this work by reading [wsl-series-plan.md](../plans/wsl-series-plan.md), then this file. At the end of each session, rewrite the sections below (don't add to them) so they describe where things stand now.
 
 ## Last session
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // Pins what the current OpenMAT studio does before it is replaced
-// (docs/openmat/findings.md, "Next: the studio rebuild", step 1).
+// (docs/status/openmat-findings.md, "Next: the studio rebuild", step 1).
 // The default script solves A\b, so the console, workspace and figure all
 // have a known answer to check.
 import { afterEach, describe, expect, it, vi } from 'vitest'

@@ -1,93 +1,90 @@
 # Documentation
 
-Every document in this folder, grouped by what you are looking for. New to the project? Read [contributing/](contributing/) first, starting with the [repository tour](contributing/repository-tour.md).
+Every document in this folder, grouped by what you are looking for. New to the project? Start with the [repository tour](contributing/repository-tour.md).
 
-When you add, move or remove a document, update this page. `npm run docs:check` checks that every link here still resolves.
+| Folder | What is in it |
+|---|---|
+| [contributing/](contributing/) | How to set up, make a change, and add content |
+| [standards/](standards/) | The quality bar for lessons, labs and notebooks |
+| [guides/](guides/) | How to use individual labs and tools |
+| [plans/](plans/) | Course, series and lab plans, including those still being written |
+| [status/](status/) | Work in progress: status pages and handoffs between sessions |
+| [audits/](audits/) | Audits, reviews and verification reports, dated |
+| [templates/](templates/) | Starting files for new courses and lessons |
+| [generated/](generated/) | Generated inventory (do not edit by hand) |
+| [history/](history/) | Replaced guides and early drafts, kept for reference |
+| [cleanup/](cleanup/README.md) | The repository cleanup plan and its status |
+
+When you add, move or remove a document, update this page. `npm run docs:check` fails when a file or folder at the top of `docs/` is not listed here.
 
 ## Contributing
 
-- [contributing/](contributing/): setup, a first change, the repository tour, courses from YAML
-- [catalog-discovery.md](contributing/catalog-discovery.md): how courses and labs are found automatically
-- [lesson-visualizations-and-notebooks.md](contributing/lesson-visualizations-and-notebooks.md): how an interactive block reaches the page
-- [optional-backend.md](guides/optional-backend.md): the optional local server
-- [templates/](templates/): starting files for new content
-- [generated/](generated/): generated inventory of courses, lessons, labs and games; do not edit by hand
-- [contributor-experience-and-lms-roadmap.md](contributor-experience-and-lms-roadmap.md): the prioritized backlog
-- [cleanup/README.md](cleanup/README.md): the repository cleanup plan and status
+- [Setup](contributing/setup.md), [your first change](contributing/first-change.md), [repository tour](contributing/repository-tour.md)
+- [Automatic course and lab discovery](contributing/catalog-discovery.md)
+- [Visualizations and notebooks in a lesson](contributing/lesson-visualizations-and-notebooks.md)
+- [Courses from YAML](contributing/course-from-yaml.md), [intuition lessons](contributing/intuition-lessons.md), [Project Studio series](contributing/project-studio-series.md)
+- [Contributor experience and LMS roadmap](contributor-experience-and-lms-roadmap.md): the prioritized backlog
 
 ## Standards
 
-- [lesson-writing-standard.md](standards/lesson-writing-standard.md): how a good lesson is written
-- [lesson-quality-standard.md](standards/lesson-quality-standard.md): lesson quality checklist
-- [lesson-schema.md](standards/lesson-schema.md): the adaptive technical lesson schema
-- [lab-quality-standard.md](standards/lab-quality-standard.md): what every lab should do
-- [project-studio-lesson-standard.md](standards/project-studio-lesson-standard.md): Project Studio lessons
-- [math-notebook-teaching-standard.md](standards/math-notebook-teaching-standard.md): mathematics notebooks
+- [Lesson writing standard](standards/lesson-writing-standard.md) and [lesson quality standard](standards/lesson-quality-standard.md)
+- [Lesson schema](standards/lesson-schema.md): the adaptive technical lesson format
+- [Lab quality standard](standards/lab-quality-standard.md)
+- [Project Studio lesson standard](standards/project-studio-lesson-standard.md)
+- [Mathematics notebook standard](standards/math-notebook-teaching-standard.md)
 
 ## Guides to labs and tools
 
-- [OpenMAT.md](guides/openmat.md) and [openmat/](openmat/): the OpenMAT language and studio
-- [cncsim-guide.md](guides/cncsim.md): the CNC simulator
-- [markdown-hub-workspace.md](guides/markdown-hub-workspace.md): the Markdown Hub workspace
-- [mathos-scientific-workspace.md](guides/mathos-scientific-workspace.md): MathOS
-- [dynamic-programming-lab.md](guides/dynamic-programming-lab.md), [linear-algebra-lab.md](guides/linear-algebra-lab.md), [ml-foundations-lab.md](guides/ml-foundations-lab.md), [meshlab.md](guides/meshlab.md)
-- [a-arcade-python.md](guides/a-arcade-python.md), [a-arcade-workbench.md](guides/a-arcade-workbench.md), [pycade.md](guides/pycade.md)
-- [dotnet environment.md](guides/dotnet-environment.md): the desktop app's .NET environment
-- [notebooks/](plans/notebook-drafts): notebook material
+- [OpenMAT](guides/openmat.md), [CNC simulator](guides/cncsim.md), [Markdown Hub](guides/markdown-hub-workspace.md), [MathOS](guides/mathos-scientific-workspace.md)
+- [Dynamic Programming Lab](guides/dynamic-programming-lab.md), [Linear Algebra Lab](guides/linear-algebra-lab.md), [ML Foundations Lab](guides/ml-foundations-lab.md), [MeshLab](guides/meshlab.md)
+- [A-Arcade Python](guides/a-arcade-python.md), [A-Arcade workbench](guides/a-arcade-workbench.md), [PyCade](guides/pycade.md)
+- [The desktop app's .NET environment](guides/dotnet-environment.md), [optional backend](guides/optional-backend.md), [external references](guides/external-references.md)
 
-## Course and series plans
+## Plans
 
 Software engineering and languages:
 
-- [software-engineering-curriculum.md](plans/software-engineering-curriculum.md), [java-software-engineering-curriculum.md](plans/java-software-engineering-curriculum.md)
-- [bootcamp-series-plan.md](plans/bootcamp-series-plan.md), [backend-bootcamp-curriculum.md](plans/backend-bootcamp-curriculum.md), [frontend-bootcamp-curriculum.md](plans/frontend-bootcamp-curriculum.md), [backend-learning-paths.md](plans/backend-learning-paths.md)
-- [spreadsheet-build-curriculum-improved.md](plans/spreadsheet-build-curriculum-improved.md), [mean-stack-curriculum.md](plans/mean-stack-curriculum.md), [mean-stack-mastery-scope.md](plans/mean-stack-mastery-scope.md)
-- [css-mastery-series-plan.md](plans/css-mastery-series-plan.md), [winforms-react-project-studio.md](plans/winforms-react-project-studio.md)
-- [cpp-mastery-curriculum.md](plans/cpp-mastery-curriculum.md), [cpp-foundations-project-studio.md](plans/cpp-foundations-project-studio.md), [cpp-classic-games-project-studio.md](plans/cpp-classic-games-project-studio.md), [cpp-games-learning-path.md](plans/cpp-games-learning-path.md), [dice-cpp-project-studio.md](plans/dice-cpp-project-studio.md), [yahtzee-cpp-course.md](plans/yahtzee-cpp-course.md)
-- [terminal-series-plan.md](plans/terminal-series-plan.md), [neovim-series-plan.md](plans/neovim-series-plan.md), [wsl-series-plan.md](plans/wsl-series-plan.md)
-- [curricula/](plans/curricula): further curricula (C++ games, database engineering, tabletop web)
+- [Software engineering curriculum](plans/software-engineering-curriculum.md), [software engineering with Java](plans/java-software-engineering-curriculum.md)
+- [Bootcamp](plans/bootcamp-series-plan.md), [backend bootcamp](plans/backend-bootcamp-curriculum.md), [frontend bootcamp](plans/frontend-bootcamp-curriculum.md), [backend learning paths](plans/backend-learning-paths.md)
+- [Build a spreadsheet](plans/spreadsheet-build-curriculum-improved.md), [MEAN stack](plans/mean-stack-curriculum.md) and [its scope](plans/mean-stack-mastery-scope.md), [CSS mastery](plans/css-mastery-series-plan.md), [WinForms to React](plans/winforms-react-project-studio.md)
+- C++: [mastery](plans/cpp-mastery-curriculum.md), [foundations](plans/cpp-foundations-project-studio.md), [classic games](plans/cpp-classic-games-project-studio.md), [Python to C++ games](plans/cpp-games-learning-path.md), [dice and Q-learning](plans/dice-cpp-project-studio.md), [Yahtzee](plans/yahtzee-cpp-course.md)
+- [Terminal](plans/terminal-series-plan.md), [Neovim](plans/neovim-series-plan.md), [WSL and containers](plans/wsl-series-plan.md)
+- [Further curricula](plans/curricula/): C++ games, database engineering, tabletop web
 
 Games and game engines:
 
-- [pygame-engine-series-plan.md](plans/pygame-engine-series-plan.md) (Forge), [game-plan.md](plans/game-plan.md), [studio-from-scratch-plan.md](plans/studio-from-scratch-plan.md)
-- [GAME_STUDIO_BUILD_PLAN.md](plans/game-studio-build-plan.md), [game-studio-architecture.md](plans/game-studio-architecture.md), [game-studio-course-plan.md](plans/game-studio-course-plan.md), [game-studio-starters-plan.md](plans/game-studio-starters-plan.md), [game-studio-learning-ai-plan.md](plans/game-studio-learning-ai-plan.md)
-- [3d-games-project-studio-curriculum.md](plans/3d-games-project-studio-curriculum.md), [3d-studio-completion-roadmap.md](plans/3d-studio-completion-roadmap.md), [3d-studio-assets-plan.md](plans/3d-studio-assets-plan.md), [3d-studio-ui-plan.md](plans/3d-studio-ui-plan.md), [3d-studio-teaching-pilot.md](plans/3d-studio-teaching-pilot.md)
-- [circuit-clash-course.md](plans/circuit-clash-course.md), [kart-lab.md](plans/kart-lab.md), [live-machine-plan.md](plans/live-machine-plan.md), [modelling-course-plan.md](plans/modelling-course-plan.md)
+- [Forge: a game engine, editor and service](plans/pygame-engine-series-plan.md), [browser Godot environment](plans/game-plan.md), [game studio from scratch](plans/studio-from-scratch-plan.md)
+- Game Studio: [build plan](plans/game-studio-build-plan.md), [architecture](plans/game-studio-architecture.md), [course](plans/game-studio-course-plan.md), [starters](plans/game-studio-starters-plan.md), [learning AI](plans/game-studio-learning-ai-plan.md)
+- C# 3D studio: [curriculum](plans/3d-games-project-studio-curriculum.md), [completion roadmap](plans/3d-studio-completion-roadmap.md), [assets](plans/3d-studio-assets-plan.md), [UI](plans/3d-studio-ui-plan.md), [teaching pilot](plans/3d-studio-teaching-pilot.md)
+- [Circuit Clash](plans/circuit-clash-course.md), [KartLab](plans/kart-lab.md), [Live Machine](plans/live-machine-plan.md), [3D modelling and geometry](plans/modelling-course-plan.md)
 
 Machine learning and AI:
 
-- [frontier-ai-series-plan.md](plans/frontier-ai-series-plan.md), [applied-ml-series-plan.md](plans/applied-ml-series-plan.md), [ml-project-studio-curriculum.md](plans/ml-project-studio-curriculum.md)
-- [ml-learning-platform-recommendations.md](plans/ml-learning-platform-recommendations.md), [ml-beginner-to-mastery-assessment.md](plans/ml-beginner-to-mastery-assessment.md), [ml-labs-beginner-pass.md](plans/ml-labs-beginner-pass.md)
-- [llm-lab-plan.md](plans/llm-lab-plan.md), [neural-net-lab-plan.md](plans/neural-net-lab-plan.md), [nlp-studio-plan.md](plans/nlp-studio-plan.md), [math-for-ml-lab.md](plans/math-for-ml-lab.md)
-- [q-arcade-series-plan.md](plans/q-arcade-series-plan.md) and [q-arcade-prototypes/](plans/q-arcade-prototypes), [rl-pygame-track-plan.md](plans/rl-pygame-track-plan.md), [cartpole-lab-plan.md](plans/cartpole-lab-plan.md), [qmaze-lab-plan.md](plans/qmaze-lab-plan.md), [tabletop-rl-lab.md](plans/tabletop-rl-lab.md)
+- [Frontier: modern AI from zero](plans/frontier-ai-series-plan.md), [applied machine learning](plans/applied-ml-series-plan.md), [ML from mathematics to production](plans/ml-project-studio-curriculum.md)
+- [A beginner-first ML platform](plans/ml-learning-platform-recommendations.md), [beginner-to-mastery assessment](plans/ml-beginner-to-mastery-assessment.md), [ML labs beginner pass](plans/ml-labs-beginner-pass.md)
+- [LLM Lab](plans/llm-lab-plan.md), [Neural Net Lab](plans/neural-net-lab-plan.md), [NLP Studio](plans/nlp-studio-plan.md), [Math for ML Lab](plans/math-for-ml-lab.md)
+- [Q-Arcade](plans/q-arcade-series-plan.md) and [its prototypes](plans/q-arcade-prototypes/), [RL in pygame](plans/rl-pygame-track-plan.md), [CartPole Lab](plans/cartpole-lab-plan.md), [QMaze Lab](plans/qmaze-lab-plan.md), [Tabletop RL Lab](plans/tabletop-rl-lab.md)
 
 Mathematics and data:
 
-- [notebook-series-curriculum.md](plans/notebook-series-curriculum.md), [math-series-curriculum.md](plans/math-series-curriculum.md), [math seires.md](plans/math-series-brief.md) (the owner's brief for it)
-- [natural-philosophy-math-plan.md](plans/natural-philosophy-math-plan.md) (Book of Nature), [linear-algebra-lab-gentle-plan.md](plans/linear-algebra-lab-gentle-plan.md)
-- [dp-course-plan.md](plans/dp-course-plan.md), [data-science-studio-plan.md](plans/data-science-studio-plan.md), [data-science-course-audit-and-plan.md](plans/data-science-course-audit-and-plan.md)
+- [Notebook Lab series](plans/notebook-series-curriculum.md), [mathematics through computation](plans/math-series-curriculum.md) and [its brief](plans/math-series-brief.md), [notebook drafts](plans/notebook-drafts/)
+- [Book of Nature](plans/natural-philosophy-math-plan.md), [Linear Algebra Lab redesign](plans/linear-algebra-lab-gentle-plan.md)
+- [Dynamic Programming course](plans/dp-course-plan.md), [Data Science Studio](plans/data-science-studio-plan.md), [Data Science course repair](plans/data-science-course-audit-and-plan.md)
 
 Platform:
 
-- [authoring-system-plan.md](plans/authoring-system-plan.md), [computing-foundry-master-brd.md](plans/computing-foundry-master-brd.md), [project-studio-platform-matrix.md](plans/project-studio-platform-matrix.md), [coden_Lens_robustness_plan.md](plans/codelens-robustness-plan.md)
+- [Authoring system](plans/authoring-system-plan.md), [Computing Foundry requirements](plans/computing-foundry-master-brd.md), [Project Studio platform matrix](plans/project-studio-platform-matrix.md), [CodeLens robustness](plans/codelens-robustness-plan.md)
 
 ## Status and handoffs
 
-Notes that carry work in progress from one session to the next.
-
-- [swe-course-status.md](swe-course-status.md), [forge-audit-and-handoff.md](forge-audit-and-handoff.md), [frontier-handoff.md](frontier-handoff.md), [bootcamp-handoff.md](bootcamp-handoff.md)
-- [data-science-studio-handoff.md](data-science-studio-handoff.md), [linear-algebra-lab-handoff.md](linear-algebra-lab-handoff.md), [neovim-terminal-handoff.md](neovim-terminal-handoff.md), [wsl-handoff.md](wsl-handoff.md)
-- [game-studio-status.md](game-studio-status.md), [ML_LAB_STATUS.md](ML_LAB_STATUS.md), [meshlab-status.md](meshlab-status.md), [project-studio-lesson-quality-todos.md](project-studio-lesson-quality-todos.md)
+- [Software Engineering course](status/swe-course-status.md), [Forge](status/forge-audit-and-handoff.md), [Frontier](status/frontier-handoff.md), [Bootcamp](status/bootcamp-handoff.md)
+- [Data Science Studio](status/data-science-studio-handoff.md), [Linear Algebra Lab](status/linear-algebra-lab-handoff.md), [Neovim and Terminal](status/neovim-terminal-handoff.md), [WSL](status/wsl-handoff.md)
+- [Game Studio](status/game-studio-status.md), [ML Lab](status/ml-lab-status.md), [MeshLab](status/meshlab-status.md), [OpenMAT findings](status/openmat-findings.md), [Project Studio lesson todos](status/project-studio-lesson-quality-todos.md)
 
 ## Audits and verification
 
-- [audits/](audits/): Frontier chapters and the Project Studio full audit
-- [ml-lab-audit-2026-09-27.md](audits/ml-lab-audit-2026-09-27.md), [baseline-audit-2026-10-03.md](audits/baseline-audit-2026-10-03.md), [lesson-engine-audit-2026-10-03.md](audits/lesson-engine-audit-2026-10-03.md)
-- [agent-architecture-course-audit.md](audits/agent-architecture-course-audit.md), [bootcamp-audit.md](audits/bootcamp-audit.md), [circuit-clash-course-audit.md](audits/circuit-clash-course-audit.md), [java-software-engineering-series-review.md](audits/java-software-engineering-series-review.md)
-- [backend-bootcamp-verification.md](audits/backend-bootcamp-verification.md), [3d-studio-opening-verification.md](audits/3d-studio-opening-verification.md), [trig-identities-verification.md](audits/trig-identities-verification.md)
-- [build-cleanup-verification.md](audits/build-cleanup-verification.md), [html-lab-rendering.md](audits/html-lab-rendering.md), [threejs-r168-r186-upgrade.md](audits/threejs-r168-r186-upgrade.md)
-
-## Other
-
-- [external references.md](guides/external-references.md): outside sources
-- [history/](history/): replaced guides and early drafts, kept for reference
+- [Frontier chapters 2](audits/frontier-ch2-audit.md), [3](audits/frontier-ch3-audit.md), [4](audits/frontier-ch4-audit.md); [Project Studio full audit](audits/project-studio-full-audit-2026-10-06.md) and [review queue](audits/project-studio-review-queue.md)
+- [ML Lab audit](audits/ml-lab-audit-2026-09-27.md), [baseline install audit](audits/baseline-audit-2026-10-03.md), [lesson engine audit](audits/lesson-engine-audit-2026-10-03.md)
+- [Software engineering curriculum audit](audits/agent-architecture-course-audit.md), [bootcamp audit](audits/bootcamp-audit.md), [Circuit Clash readiness](audits/circuit-clash-course-audit.md), [Java series review](audits/java-software-engineering-series-review.md)
+- [Backend bootcamp verification](audits/backend-bootcamp-verification.md), [3D studio opening](audits/3d-studio-opening-verification.md), [trigonometric identities](audits/trig-identities-verification.md)
+- [TypeScript and build cleanup](audits/build-cleanup-verification.md), [HTML Lab rendering](audits/html-lab-rendering.md), [Three.js upgrade](audits/threejs-r168-r186-upgrade.md)

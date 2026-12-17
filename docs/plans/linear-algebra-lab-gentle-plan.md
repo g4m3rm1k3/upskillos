@@ -1,6 +1,6 @@
 # Linear Algebra Lab: gentle-curve redesign plan
 
-Drafted 2026-10-17. Status: Phases 1–7 done (7a–7c 2026-10-18, engine fixes 7d 2026-10-19). Session state and next steps: [linear-algebra-lab-handoff.md](../linear-algebra-lab-handoff.md).
+Drafted 2026-10-17. Status: Phases 1–7 done (7a–7c 2026-10-18, engine fixes 7d 2026-10-19). Session state and next steps: [linear-algebra-lab-handoff.md](../status/linear-algebra-lab-handoff.md).
 
 ## Goal
 

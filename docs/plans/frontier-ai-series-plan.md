@@ -332,7 +332,7 @@ node scripts/frontier-safe-run.mjs --timeout 590 --mem 4096 -- npx vitest run sr
 
 ## Progress
 
-Lessons live in `src/labs/project-studio/tracks/frontier-*/`, Your turn answers in each chapter's `answers/`, prediction verify scripts in its `verify/`, and every step's walkthrough entry in `tracks/frontier.walkthrough.js`. The series is registered in `series.js` (all 74 chapter names) and `learningProfile.js`. Handoff for the next session: `docs/frontier-handoff.md`.
+Lessons live in `src/labs/project-studio/tracks/frontier-*/`, Your turn answers in each chapter's `answers/`, prediction verify scripts in its `verify/`, and every step's walkthrough entry in `tracks/frontier.walkthrough.js`. The series is registered in `series.js` (all 74 chapter names) and `learningProfile.js`. Handoff for the next session: `docs/status/frontier-handoff.md`.
 
 | Chapter | Lessons | Walkthrough |
 |---|---|---|

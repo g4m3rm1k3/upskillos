@@ -3,7 +3,7 @@
 Status: **decided**, 2026-09-30. This record comes before any Phase 1 code. The product specification is
 [`docs/plans/game-plan.md`](game-plan.md); this record fixes the contract that the specification leaves open, and
 records where this build differs from it. Progress is tracked in
-[`docs/game-studio-status.md`](../game-studio-status.md).
+[`docs/status/game-studio-status.md`](../status/game-studio-status.md).
 
 A decision here changes only by a new entry in "Changes to these decisions" at the end, with the reason.
 
