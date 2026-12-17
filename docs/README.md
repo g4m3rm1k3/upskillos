@@ -22,6 +22,7 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 ## Contributing
 
 - [Setup](contributing/setup.md), [your first change](contributing/first-change.md), [repository tour](contributing/repository-tour.md)
+- [How code is organized](contributing/code-organization.md): logic, hooks and components, with the app shell as the example
 - [Automatic course and lab discovery](contributing/catalog-discovery.md)
 - [Visualizations and notebooks in a lesson](contributing/lesson-visualizations-and-notebooks.md)
 - [Courses from YAML](contributing/course-from-yaml.md), [intuition lessons](contributing/intuition-lessons.md), [Project Studio series](contributing/project-studio-series.md)

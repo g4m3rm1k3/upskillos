@@ -76,7 +76,7 @@ npm run dev        # http://localhost:5173
 - **Progress is keyed by stable lesson ids**, stored locally and synced to Firestore when the learner signs in. Ids never change once published; a rename table migrates saved progress when one has to.
 - **Generated data is rebuilt on every dev and production build** (lesson titles, ids, the project inventory and search manifests), so nothing is counted or listed by hand.
 
-The [repository tour](docs/contributing/repository-tour.md) maps every folder.
+The [repository tour](docs/contributing/repository-tour.md) maps every folder; [how code is organized](docs/contributing/code-organization.md) explains the split into tested logic, hooks and drawing-only components, with the app shell as the worked example.
 
 ### The lesson format
 
