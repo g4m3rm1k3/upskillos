@@ -46,23 +46,11 @@ import {
   buildTree,
   displayName,
   findSiblingFiles,
-  seriesFromPath,
 } from "./markdownHub/docTree";
-import {
-  TERMS_LABEL_PATTERNS,
-  OBJECTS_LABEL_PATTERNS,
-  headingId,
-  extractHeaderListSection,
-  splitTopLevelBlocks,
-  highlightMatches,
-} from "./markdownHub/markdownText";
 import {
   loadPersonal,
   savePersonal,
-  loadNotes,
-  saveNotes,
   readScrollMap,
-  saveScrollPosition,
   saveEditorViewState,
   loadEditorViewState,
   createLocalDoc,
@@ -76,6 +64,10 @@ import { SectionedMarkdown } from "./markdownHub/SectionedMarkdown.jsx";
 export { SectionedMarkdown } from "./markdownHub/SectionedMarkdown.jsx";
 export { DOCS_MODULES } from "./markdownHub/docTree";
 export { findConceptDocPath } from "./markdownHub/docTree";
+import { useStudioNotes } from "./markdownHub/useStudioNotes.js";
+import { useReadingProgress } from "./markdownHub/useReadingProgress.js";
+import { useStudioLayout } from "./markdownHub/useStudioLayout.js";
+import { useDocOutline } from "./markdownHub/useDocOutline.js";
 
 export default function MarkdownHub() {
   const navigate = useNavigate();
@@ -127,46 +119,11 @@ export default function MarkdownHub() {
   const [isSaving, setIsSaving] = useState(false);
   const [tutorialOverrideActive, setTutorialOverrideActive] = useState(false);
   const [codeAlongOpen, setCodeAlongOpen] = useState(false);
-  const [docsNavOpen, setDocsNavOpen] = useState(
-    () => typeof window !== "undefined" && window.innerWidth >= 640,
-  );
-  // Tracks the Studio panel's own rendered width, not the viewport's — when
-  // code-along is docked, the panel is squeezed to 50vw of the window while
-  // window.innerWidth stays desktop-sized, so a `sm:` media query alone
-  // can't tell the sidebar to stop shoving that already-narrow content over.
-  const panelRef = useRef(null);
-  const [panelWidth, setPanelWidth] = useState(
-    () => (typeof window !== "undefined" ? window.innerWidth : 1024),
-  );
-  useEffect(() => {
-    const el = panelRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) => {
-      setPanelWidth(entry.contentRect.width);
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const {
+    docsNavOpen, setDocsNavOpen, panelRef, codeAlongPx, setCodeAlongPx, splitterDragging,
+    effectiveSidebarWidth, isNarrowPanel, explorerSplitterDragging, handleSplitterDrag, handleExplorerSplitterDrag,
+  } = useStudioLayout({ codeAlongOpen });
   const [pendingRun, setPendingRun] = useState(null);
-  const [codeAlongPx, setCodeAlongPx] = useState(560);
-  const [splitterDragging, setSplitterDragging] = useState(false);
-  const [explorerWidth, setExplorerWidth] = useState(() => {
-    try {
-      return Number(localStorage.getItem("mdhub_explorer_width")) || 300;
-    } catch {
-      return 300;
-    }
-  });
-  // "Narrow" means there isn't room for the sidebar's current width plus a
-  // reasonably readable content column beside it — true on phones, and also
-  // on a desktop once this panel itself gets docked/squeezed down (e.g.
-  // sharing the screen with a code-along window), even though the browser
-  // window itself is nowhere near mobile-sized.
-  const effectiveSidebarWidth = codeAlongOpen
-    ? Math.min(explorerWidth, 240)
-    : explorerWidth;
-  const isNarrowPanel = panelWidth < effectiveSidebarWidth + 480;
-  const [explorerSplitterDragging, setExplorerSplitterDragging] = useState(false);
   const [adaOpen, setAdaOpen] = useState(false);
   const [workspaceSnap, setWorkspaceSnap] = useState({
     code: "",
@@ -178,149 +135,21 @@ export default function MarkdownHub() {
   const isDark = useIsDark();
   const [sidebarTab, setSidebarTab] = useState("docs"); // 'docs' | 'toc' | 'notes'
   const [docSearch, setDocSearch] = useState("");
-  const [notes, setNotes] = useState(loadNotes);
-  const [noteSearch, setNoteSearch] = useState("");
-  const [activeNoteId, setActiveNoteId] = useState(null);
+  const {
+    notes, noteSearch, setNoteSearch, activeNoteId, setActiveNoteId, createNote,
+    updateNote, deleteNote, filteredNotesBySeries,
+  } = useStudioNotes({ activeFile, setSidebarTab });
 
-  const [docProgress, setDocProgress] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("mdhub_doc_progress") || "{}");
-    } catch {
-      return {};
-    }
-  });
-  const scrollPercentageRef = useRef(0);
-  const prevActiveFileRef = useRef(activeFile);
-  const [hideTopBar, setHideTopBar] = useState(false);
-  const lastScrollTopRef = useRef(0);
-  const hideTopBarRef = useRef(false);
-
-  useEffect(() => {
-    if (prevActiveFileRef.current && prevActiveFileRef.current !== activeFile) {
-      const prevPath = prevActiveFileRef.current;
-      const percentage = scrollPercentageRef.current;
-      setDocProgress((prev) => {
-        const next = { ...prev, [prevPath]: percentage };
-        try {
-          localStorage.setItem("mdhub_doc_progress", JSON.stringify(next));
-        } catch {}
-        return next;
-      });
-    }
-    prevActiveFileRef.current = activeFile;
-    scrollPercentageRef.current = 0;
-  }, [activeFile]);
-
-  const handleContentScroll = useCallback(() => {
-    const el = contentScrollRef.current;
-    if (!el) return;
-    const scrollHeight = el.scrollHeight;
-    const clientHeight = el.clientHeight;
-    const scrollTop = el.scrollTop;
-    
-    let percentage = 0;
-    if (scrollHeight <= clientHeight) {
-      percentage = 100;
-    } else {
-      percentage = Math.max(0, Math.min(100, (scrollTop / (scrollHeight - clientHeight)) * 100));
-    }
-    scrollPercentageRef.current = percentage;
-
-    // Auto-hide the top bar on scroll-down, bring it back on scroll-up, so
-    // the sticky lesson heading takes over that space while reading — only
-    // once past a small threshold so the bar doesn't flicker right at the top.
-    const delta = scrollTop - lastScrollTopRef.current;
-    lastScrollTopRef.current = scrollTop;
-    if (scrollTop < 40) {
-      if (hideTopBarRef.current) {
-        hideTopBarRef.current = false;
-        setHideTopBar(false);
-      }
-    } else if (delta > 4 && !hideTopBarRef.current) {
-      hideTopBarRef.current = true;
-      setHideTopBar(true);
-    } else if (delta < -4 && hideTopBarRef.current) {
-      hideTopBarRef.current = false;
-      setHideTopBar(false);
-    }
-
-    // Direct DOM manipulation for real-time 60fps progress bar updates
-    if (prevActiveFileRef.current) {
-      const safeId = prevActiveFileRef.current.replace(/[^a-zA-Z0-9-]/g, '-');
-      const progressEl = document.getElementById(`progress-${safeId}`);
-      if (progressEl) {
-        progressEl.style.width = `${percentage}%`;
-        // Optionally update color if reaching 100% (done via state on tab switch, but we can fake it here)
-        // Usually, users don't mind the color snapping when they leave, but the width update is crucial.
-      }
-    }
-  }, []);
+  const {
+    docProgress, hideTopBar, handleContentScroll, contentScrollRef,
+  } = useReadingProgress({ activeFile });
 
 
-  const createNote = useCallback(() => {
-    const id = `note-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const now = new Date().toISOString();
-    const newNote = {
-      id,
-      title: "Untitled note",
-      series: seriesFromPath(activeFile),
-      docPath: activeFile,
-      docTitle: activeFile ? displayName(activeFile.split("/").pop()) : "",
-      body: "",
-      createdAt: now,
-      updatedAt: now,
-    };
-    setNotes((prev) => {
-      const updated = [newNote, ...prev];
-      saveNotes(updated);
-      return updated;
-    });
-    setActiveNoteId(id);
-    setSidebarTab("notes");
-  }, [activeFile]);
 
-  const updateNote = useCallback((id, patch) => {
-    setNotes((prev) => {
-      const updated = prev.map((n) =>
-        n.id === id ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n,
-      );
-      saveNotes(updated);
-      return updated;
-    });
-  }, []);
 
-  const deleteNote = useCallback((id) => {
-    setNotes((prev) => {
-      const updated = prev.filter((n) => n.id !== id);
-      saveNotes(updated);
-      return updated;
-    });
-    setActiveNoteId((prev) => (prev === id ? null : prev));
-  }, []);
 
-  const filteredNotesBySeries = useMemo(() => {
-    const q = noteSearch.trim().toLowerCase();
-    const matches = q
-      ? notes.filter((n) =>
-          [n.title, n.series, n.body]
-            .join(" ")
-            .toLowerCase()
-            .includes(q),
-        )
-      : notes;
-    const groups = new Map();
-    for (const note of matches) {
-      const key = note.series || "General";
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(note);
-    }
-    for (const list of groups.values()) {
-      list.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-    }
-    return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  }, [notes, noteSearch]);
 
-  // Flat list of all doc paths for search — derived once from the glob keys
+
   const allDocPaths = useMemo(() => Object.keys(DOCS_MODULES), []);
 
   const searchResults = useMemo(() => {
@@ -344,152 +173,10 @@ export default function MarkdownHub() {
         };
       });
   }, [docSearch, allDocPaths]);
-  const contentScrollRef = useRef(null);
-  const headings = useMemo(() => {
-    if (!content) return [];
-    // Id scheme matches headingIdFromNode's, above: text slug + 1-indexed
-    // source line number, since a line number is unique with no counting
-    // needed. Fenced code blocks are the catch for the scan itself: a
-    // shell/Python sample's `# comment` line matches the bare heading regex
-    // but is never rendered as a real <h1-4>, so a naive per-line scan
-    // invents phantom ToC entries with no matching DOM id (click does
-    // nothing) — skip anything between fence markers.
-    const result = [];
-    let inFence = false;
-    let fenceMarker = null;
-    const lines = content.split("\n");
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i];
-      const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
-      if (fenceMatch) {
-        const marker = fenceMatch[1][0].repeat(3);
-        if (!inFence) {
-          inFence = true;
-          fenceMarker = marker;
-        } else if (line.trim().startsWith(fenceMarker)) {
-          inFence = false;
-        }
-        continue;
-      }
-      if (inFence) continue;
-      const m = line.match(/^(#{1,4}) (.+)/);
-      if (!m) continue;
-      const text = m[2]
-        .replace(/\*\*/g, "")
-        .replace(/`/g, "")
-        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-        .trim();
-      result.push({ level: m[1].length, text, id: `${headingId(text)}-${i + 1}` });
-    }
-    return result;
-  }, [content]);
-  const visibleHeadings = useMemo(() => {
-    const q = docSearch.trim().toLowerCase();
-    if (sidebarTab !== "toc" || !q) return headings;
-    return headings.filter((h) => h.text.toLowerCase().includes(q));
-  }, [headings, docSearch, sidebarTab]);
-  // Duplicated into the Reference tab so a reader mid-way through a
-  // lesson's code can look a term or an object/method (What it is /
-  // Implementation / Its use / CRC breakdown) back up without scrolling to
-  // the Header — see extractHeaderListSection's own comment for the exact
-  // format this matches.
-  const termsSection = useMemo(
-    () => extractHeaderListSection(content, TERMS_LABEL_PATTERNS),
-    [content],
-  );
-  const objectsSection = useMemo(
-    () => extractHeaderListSection(content, OBJECTS_LABEL_PATTERNS),
-    [content],
-  );
-  // The shared doc-search box doubles as the Reference tab's own filter —
-  // typing there narrows Terms/Objects down to entries that actually
-  // match (name or definition, either one) instead of leaving every
-  // non-matching card in the way, with the surviving matches highlighted
-  // in place. Scoped to only fire while Reference is the active tab so
-  // leftover text from a Documents/On-This-Page search doesn't silently
-  // filter this list before it's even been looked at.
-  const referenceQuery =
-    sidebarTab === "reference" ? docSearch.trim().toLowerCase() : "";
-  const filteredTermsMd = useMemo(() => {
-    const blocks = splitTopLevelBlocks(termsSection);
-    const kept = referenceQuery
-      ? blocks.filter((b) => b.toLowerCase().includes(referenceQuery))
-      : blocks;
-    return highlightMatches(kept.join(""), referenceQuery);
-  }, [termsSection, referenceQuery]);
-  const filteredObjectsMd = useMemo(() => {
-    const blocks = splitTopLevelBlocks(objectsSection);
-    const kept = referenceQuery
-      ? blocks.filter((b) => b.toLowerCase().includes(referenceQuery))
-      : blocks;
-    return highlightMatches(kept.join(""), referenceQuery);
-  }, [objectsSection, referenceQuery]);
-  const scrollToHeading = useCallback((id) => {
-    const el = contentScrollRef.current?.querySelector(
-      `[id="${CSS.escape(id)}"]`,
-    );
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-  // Heading id (or the '__TOP__' sentinel) to jump to, instantly, once the
-  // doc we're about to load finishes rendering — set by selectTutorial,
-  // consumed below.
-  const scrollRestoreRef = useRef(null);
-  const scrollSaveTimerRef = useRef(null);
-  // The heading currently crossing the vertical middle of the reading pane —
-  // drives both the ToC's "you are here" highlight and its "already read"
-  // progress marks, further down.
-  const [activeHeadingId, setActiveHeadingId] = useState(null);
-
-  // Jump to the saved reading position (or the top, for "Next Lesson") right
-  // after a tutorial finishes loading.
-  useEffect(() => {
-    if (tab !== "tutorials" || loading || !content) return;
-    const target = scrollRestoreRef.current;
-    if (!target) return;
-    const raf = requestAnimationFrame(() => {
-      if (target === "__TOP__") {
-        if (contentScrollRef.current) contentScrollRef.current.scrollTop = 0;
-        setActiveHeadingId(null);
-      } else {
-        const el = contentScrollRef.current?.querySelector(
-          `[id="${CSS.escape(target)}"]`,
-        );
-        el?.scrollIntoView({ behavior: "auto", block: "start" });
-      }
-    });
-    scrollRestoreRef.current = null;
-    return () => cancelAnimationFrame(raf);
-  }, [tab, loading, content]);
-
-  // Track whichever heading is crossing the vertical middle of the reading
-  // pane and remember it per-doc, so a reload can restore "where I was" —
-  // not just "which lesson I was on." Also drives the live ToC highlight.
-  useEffect(() => {
-    if (tab !== "tutorials" || loading || !content) return;
-    const container = contentScrollRef.current;
-    if (!container) return;
-    const headingEls = container.querySelectorAll("h1[id], h2[id], h3[id], h4[id]");
-    if (!headingEls.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.find((entry) => entry.isIntersecting);
-        if (!visible) return;
-        setActiveHeadingId(visible.target.id);
-        clearTimeout(scrollSaveTimerRef.current);
-        scrollSaveTimerRef.current = setTimeout(() => {
-          saveScrollPosition(activeFile, visible.target.id);
-        }, 300);
-      },
-      { root: container, rootMargin: "-50% 0px -50% 0px", threshold: 0 },
-    );
-
-    headingEls.forEach((el) => observer.observe(el));
-    return () => {
-      observer.disconnect();
-      clearTimeout(scrollSaveTimerRef.current);
-    };
-  }, [tab, loading, content, activeFile]);
+  const {
+    headings, visibleHeadings, termsSection, objectsSection, filteredTermsMd, filteredObjectsMd,
+    scrollToHeading, scrollRestoreRef, activeHeadingId, setActiveHeadingId,
+  } = useDocOutline({ tab, activeFile, content, loading, sidebarTab, docSearch, contentScrollRef });
   const {
     studioTheme,
     setStudioTheme,
@@ -504,57 +191,7 @@ export default function MarkdownHub() {
     setWorkspaceSnap(snap);
   }, []);
 
-  const handleSplitterDrag = useCallback(
-    (e) => {
-      e.preventDefault();
-      const startX = e.clientX;
-      const startW = codeAlongPx;
-      setSplitterDragging(true);
-      const onMove = (ev) => {
-        const delta = startX - ev.clientX;
-        setCodeAlongPx(
-          Math.max(300, Math.min(startW + delta, window.innerWidth - 350)),
-        );
-      };
-      const onUp = () => {
-        setSplitterDragging(false);
-        window.removeEventListener("mousemove", onMove);
-        window.removeEventListener("mouseup", onUp);
-      };
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onUp);
-    },
-    [codeAlongPx],
-  );
 
-  const handleExplorerSplitterDrag = useCallback(
-    (e) => {
-      e.preventDefault();
-      const startX = e.clientX;
-      const startW = explorerWidth;
-      setExplorerSplitterDragging(true);
-      const onMove = (ev) => {
-        const delta = ev.clientX - startX;
-        setExplorerWidth(
-          Math.max(200, Math.min(startW + delta, window.innerWidth - 400)),
-        );
-      };
-      const onUp = () => {
-        setExplorerSplitterDragging(false);
-        setExplorerWidth((width) => {
-          try {
-            localStorage.setItem("mdhub_explorer_width", String(width));
-          } catch {}
-          return width;
-        });
-        window.removeEventListener("mousemove", onMove);
-        window.removeEventListener("mouseup", onUp);
-      };
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("mouseup", onUp);
-    },
-    [explorerWidth],
-  );
 
   const handleRunInCodeAlong = useCallback((code, monacoLang) => {
     const wsLang = WORKSPACE_LANG[monacoLang] || "javascript";
