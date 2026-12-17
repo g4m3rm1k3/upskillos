@@ -30,6 +30,12 @@ UpSkillOS is a complete STEM learning environment that runs entirely in the brow
 <!-- /facts:headline -->
 
 
+| A lesson | A lab (OpenMAT) |
+|---|---|
+| ![A calculus lesson](docs/images/lesson.png) | ![The OpenMAT lab running a script](docs/images/lab-openmat.png) |
+
+![The UpSkillOS home screen](docs/images/home.png)
+
 Why it exists, how it compares, the roadmap and the case for funding are in [docs/about/mission-and-funding.md](docs/about/mission-and-funding.md).
 
 ---
