@@ -143,7 +143,7 @@ const README_BLOCKS = {
   scale: `| Lessons | **${c.lessons}** |${eol}| Courses | **${c.courses}** |${eol}| Interactive labs & simulators | **${c.labs}** |${eol}| Games built on real math & physics | **${c.games}** |`,
   'courses-heading': `### ${c.courses} Courses`,
   'labs-heading': `### ${c.labs} Interactive Labs and Simulators`,
-  built: `- **${c.lessons} lessons** across **${c.courses} courses** covering the full STEM-to-employability pipeline`,
+  'games-heading': `### ${c.games} Games Built on Real Math and Physics`,
 }
 // Markers sit on their own lines: a line that starts with an HTML comment is rendered as raw HTML.
 const readme = Object.entries(README_BLOCKS).reduce((text, [name, body]) =>

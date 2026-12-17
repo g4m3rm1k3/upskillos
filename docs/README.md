@@ -13,6 +13,7 @@ Every document in this folder, grouped by what you are looking for. New to the p
 | [templates/](templates/) | Starting files for new courses and lessons |
 | [generated/](generated/) | Generated inventory (do not edit by hand) |
 | [history/](history/) | Replaced guides and early drafts, kept for reference |
+| [about/](about/mission-and-funding.md) | Mission, comparison with other platforms, roadmap and the case for funding |
 | [cleanup/](cleanup/README.md) | The repository cleanup plan and its status |
 
 When you add, move or remove a document, update this page. `npm run docs:check` fails when a file or folder at the top of `docs/` is not listed here.

@@ -8,10 +8,12 @@
 
 [**▶ Open the App**](https://upskillos.io) · [**Download for Windows**](https://github.com/g4m3rm1k3/upskillos/releases/latest) · [**Contribute**](CONTRIBUTING.md) · [**Discussions**](https://github.com/g4m3rm1k3/upskillos/discussions)
 
-[![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)](https://reactjs.org)
+[![PR checks](https://github.com/g4m3rm1k3/upskillos/actions/workflows/pr-checks.yml/badge.svg)](https://github.com/g4m3rm1k3/upskillos/actions/workflows/pr-checks.yml)
+[![React](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev)
 [![D3](https://img.shields.io/badge/D3.js-7-f9a03c?logo=d3.js&logoColor=white)](https://d3js.org)
-[![Three.js](https://img.shields.io/badge/Three.js-0.168-black?logo=three.js)](https://threejs.org)
-[![Pyodide](https://img.shields.io/badge/Pyodide-0.26-37763b?logo=python&logoColor=white)](https://pyodide.org)
+[![Three.js](https://img.shields.io/badge/Three.js-r186-black?logo=three.js)](https://threejs.org)
+[![Pyodide](https://img.shields.io/badge/Pyodide-0.29-37763b?logo=python&logoColor=white)](https://pyodide.org)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/g4m3rm1k3/upskillos?style=social)](https://github.com/g4m3rm1k3/upskillos)
 
@@ -21,55 +23,92 @@
 
 ## What It Is
 
-UpSkillOS is a complete STEM learning environment that runs entirely in the browser — no account, no subscription, no install required. It is the only open-source platform that combines university-level curriculum, real interactive coding environments, physics and CNC simulations, a built-in AI tutor, and a WYSIWYG lesson authoring system in a single free application.
+UpSkillOS is a complete STEM learning environment that runs entirely in the browser — no account, no subscription, no install required. It combines university-level curriculum, real interactive coding environments, physics and CNC simulations, a built-in AI tutor, and a WYSIWYG lesson authoring system in a single free application.
 
 <!-- facts:headline -->
 **1374 lessons. 44 courses. 76 interactive labs and simulators. 16 games built on real math and physics. All free. All open source.**
 <!-- /facts:headline -->
 
----
 
-## Why This Exists
-
-Learning math, science, and engineering is hard. The tools that make it work — interactive platforms, tutoring, simulation software, MATLAB — are expensive. The students who need them most are the ones least able to afford them.
-
-The result is a compounding disadvantage. Students at well-resourced institutions get interactive labs, tutoring, and software licenses. Everyone else gets PDFs and YouTube. That gap is not about ability. It is about access.
-
-At the same time, the economy is moving fast up the technical stack. CNC programmers, data scientists, electronics technicians, embedded systems engineers — these roles are in high demand, pay well, and are genuinely reachable from a standing start. The barrier is not aptitude. It is the cost and friction of getting from zero to employable.
-
-UpSkillOS exists to close that gap. Not with watered-down content, but with the same depth a strong university course would cover — delivered through an environment that actually works for how people learn.
+Why it exists, how it compares, the roadmap and the case for funding are in [docs/about/mission-and-funding.md](docs/about/mission-and-funding.md).
 
 ---
 
-## What Makes It Different
+## Run it
 
-| | UpSkillOS | Khan Academy | Coursera | MATLAB |
-|---|---|---|---|---|
-| Runs fully offline | ✅ | ❌ | ❌ | ❌ |
-| Live Python in browser | ✅ | ❌ | ❌ | ❌ |
-| CNC / G-Code simulator | ✅ | ❌ | ❌ | ❌ |
-| Open source + self-host | ✅ | ❌ | ❌ | ❌ |
-| WYSIWYG lesson builder | ✅ | ❌ | ❌ | N/A |
-| University-level depth | ✅ | Partial | ✅ | N/A |
-| Free forever | ✅ | ✅ | ❌ | ❌ |
-| No account required | ✅ | ❌ | ❌ | ❌ |
+**Requirements:** Node.js 24 and the npm version bundled with it.
+
+```bash
+git clone https://github.com/g4m3rm1k3/upskillos.git
+cd upskillos
+npm install
+npm run dev        # http://localhost:5173
+```
+
+`npm run build` produces a static site in `dist/` that any static host can serve; `npm run desktop:build` packages the Electron desktop app. Full setup, including the optional backend, is in [docs/contributing/setup.md](docs/contributing/setup.md).
 
 ---
 
-## The Learning Model
+## How it is built
 
-Every lesson follows the same contract — **Hook → Intuition → Math → Rigor → Practice → Verify**:
+### Stack
 
-1. **Hook** — a real-world question that makes the concept feel necessary before defining it
-2. **Intuition** — visual, concrete, example-driven understanding first
-3. **Math** — precise formal treatment once the intuition is solid
-4. **Rigor** — proof or derivation for learners who need to know *why*
-5. **Examples** — worked problems with full step-by-step solutions
-6. **Challenges** — practice problems to test active recall
-7. **Checkpoints** — progress tracking so nothing gets skipped
-8. **Quiz** — spaced retrieval at the end of every lesson
+| Layer | Technology |
+|---|---|
+| UI | React 18, Vite 8, Tailwind CSS, TypeScript for newer code |
+| Routing | `HashRouter` (static hosting on GitHub Pages) |
+| Visualizations | D3.js 7, Three.js r186, KaTeX for math |
+| Code in the browser | Pyodide 0.29 (Python on WebAssembly), sandboxed JavaScript, Monaco Editor |
+| Sign-in and progress sync | Firebase Auth and Firestore (optional; progress is kept locally without an account) |
+| Desktop | Electron |
+| Tests | Vitest, Testing Library, Playwright for browser smoke tests |
 
-This structure is not cosmetic. It is the architecture of the lesson files in the codebase.
+### Architecture in brief
+
+- **Content is discovered, not registered.** A lesson is a JavaScript module at `src/courses/<course>/<N>-<chapter>/<NNN>-<slug>.js`; `src/courses/courseLoader.js` finds every lesson with `import.meta.glob` and loads each one only when it is opened. Labs are folders in `src/labs/` with a `meta.js`; games are listed in `src/games/registry.js`. Adding content means adding a file.
+- **A lesson is data.** Each lesson exports one object (hook, intuition, math, examples, quiz, notebooks). The lesson page renders it, and the in-app Lesson Builder edits the same object and exports it back to a file.
+- **Progress is keyed by stable lesson ids**, stored locally and synced to Firestore when the learner signs in. Ids never change once published; a rename table migrates saved progress when one has to.
+- **Generated data is rebuilt on every dev and production build** (lesson titles, ids, the project inventory and search manifests), so nothing is counted or listed by hand.
+
+The [repository tour](docs/contributing/repository-tour.md) maps every folder.
+
+### The lesson format
+
+Every lesson is a self-contained JavaScript object:
+
+```js
+export default {
+  id: 'stat4-003',
+  slug: 'conditional-probability',
+  title: 'Conditional Probability',
+  hook: { question: '...', realWorldContext: '...' },
+  intuition: {
+    prose: ['...'],
+    callouts: [{ type: 'insight', title: '...', body: '...' }],
+    visualizations: [{ id: 'PythonNotebook', props: { initialCells: [...] } }]
+  },
+  math: { prose: ['...'], equations: [{ label: '...', tex: '...' }] },
+  examples: [{ title: '...', problem: '...', steps: [...], answer: '...' }],
+  quiz: [{ type: 'choice', text: '...', options: [...], answer: '...' }],
+  python: { cells: [{ cellTitle: '...', prose: '...', code: '...' }] },
+  // ...
+}
+```
+
+This format is what makes the Lesson Builder work — and what makes the lessons parseable, searchable, and exportable without a database.
+
+### Checks
+
+Every pull request runs, in CI ([.github/workflows/pr-checks.yml](.github/workflows/pr-checks.yml)): the generated inventory is current, contributor docs point at files and commands that exist, in-app links use the router, every lab opens, Project Studio lessons parse, the production build succeeds, changed lessons pass the schema, LaTeX, Python and JavaScript cell checks, and a Playwright smoke test opens the built app.
+
+Locally:
+
+```bash
+npx vitest run <folder>   # tests for one area
+npm run typecheck         # TypeScript
+npm run docs:check        # contributor docs
+npm run catalog:check     # generated inventory is current
+```
 
 ---
 
@@ -154,7 +193,9 @@ The generated [project inventory](docs/generated/project-inventory.md#courses) c
 - **Robot Arm Simulator** — STEM robotics with real inverse kinematics
 - **Decomposition Lab**, **DSA Arrays/Linked Lists**, **Music Lab**, **CMM Lab**, **Drone Lab** — and more
 
-### 15 Games Built on Real Math and Physics
+<!-- facts:games-heading -->
+### 16 Games Built on Real Math and Physics
+<!-- /facts:games-heading -->
 
 These are not "gamified rewards." The game *is* the lesson:
 
@@ -168,6 +209,23 @@ These are not "gamified rewards." The game *is* the lesson:
 - **Card Academy / Card Quest** — spaced repetition through play
 - **Build Tetris** — complete guided project: from empty file to shipped game
 - **STEM Quest**, **Reality Runner**, **Open Craft**, **Matrix Game** — and more
+
+---
+
+## The Learning Model
+
+Every lesson follows the same contract — **Hook → Intuition → Math → Rigor → Practice → Verify**:
+
+1. **Hook** — a real-world question that makes the concept feel necessary before defining it
+2. **Intuition** — visual, concrete, example-driven understanding first
+3. **Math** — precise formal treatment once the intuition is solid
+4. **Rigor** — proof or derivation for learners who need to know *why*
+5. **Examples** — worked problems with full step-by-step solutions
+6. **Challenges** — practice problems to test active recall
+7. **Checkpoints** — progress tracking so nothing gets skipped
+8. **Quiz** — spaced retrieval at the end of every lesson
+
+This structure is not cosmetic. It is the architecture of the lesson files in the codebase.
 
 ---
 
@@ -204,193 +262,6 @@ This is the infrastructure layer that makes a community-authored curriculum real
 **Author new content** — use the Lesson Builder to create lessons. The full lesson schema supports prose, LaTeX equations, synchronized proofs, worked examples, quizzes, Python notebooks, and interactive visualizations. Export the `.js` file and submit it as a pull request.
 
 **Self-host** — run the full platform on your institution's network with one command. Students get the full experience with no external dependencies.
-
----
-
-## Technical Architecture
-
-### The Lesson Format
-
-Every lesson is a self-contained JavaScript object:
-
-```js
-export default {
-  id: 'stat4-003',
-  slug: 'conditional-probability',
-  title: 'Conditional Probability',
-  hook: { question: '...', realWorldContext: '...' },
-  intuition: {
-    prose: ['...'],
-    callouts: [{ type: 'insight', title: '...', body: '...' }],
-    visualizations: [{ id: 'PythonNotebook', props: { initialCells: [...] } }]
-  },
-  math: { prose: ['...'], equations: [{ label: '...', tex: '...' }] },
-  examples: [{ title: '...', problem: '...', steps: [...], answer: '...' }],
-  quiz: [{ type: 'choice', text: '...', options: [...], answer: '...' }],
-  python: { cells: [{ cellTitle: '...', prose: '...', code: '...' }] },
-  // ...
-}
-```
-
-This format is what makes the Lesson Builder work — and what makes the lessons parseable, searchable, and exportable without a database.
-
-### Stack
-
-| Layer | Technology |
-|---|---|
-| UI framework | React 18 + Vite 5 |
-| 2D visualizations | D3.js 7 |
-| 3D visualizations | Three.js |
-| Math rendering | KaTeX |
-| Python runtime | Pyodide (WebAssembly) |
-| Styling | Tailwind CSS + full dark mode |
-| Discovery search | Client-side keyword search across every course, lab, and game (Explore section) |
-| P2P study chat | Trystero + WebRTC (no server) |
-| Desktop app | Electron |
-| Code editor | Monaco Editor |
-
-### How It Runs Offline
-
-Python runs via Pyodide — the CPython interpreter compiled to WebAssembly. NumPy, SciPy, Pandas, Matplotlib, scikit-learn are all available in the browser with no server. Lesson titles are extracted from every lesson file at compile time into a static JSON map, so the app can show real titles without eager-loading lesson content. P2P chat uses WebRTC negotiated over Nostr/BitTorrent DHT — no signaling server required.
-
-### Self-Hosting
-
-```bash
-git clone https://github.com/g4m3rm1k3/upskillos.git
-cd upskillos
-npm install
-npm run build       # builds everything including search index
-npm run preview     # serve locally
-# or serve dist/ with any static host
-```
-
-```bash
-npm run backend:lan  # optional LAN server for institutional deployments
-```
-
----
-
-## Getting Started (Developers)
-
-**Requirements:** Node.js 24 and the npm version bundled with it
-
-```bash
-git clone https://github.com/g4m3rm1k3/upskillos.git
-cd upskillos
-npm install
-npm run dev        # http://localhost:5173
-```
-
-### Desktop App
-
-```bash
-npm run desktop:build    # Windows .exe / macOS .dmg
-```
-
----
-
-## Project Structure
-
-```
-src/
-  courses/               # course packages
-    {courseId}/
-      {N}-{chapter}/     # chapter folders
-        {NNN}-{slug}.js  # one lesson file per lesson
-      viz/               # course-specific visualizations
-      meta.json          # course metadata
-  components/
-    lesson/              # lesson layout, math solver, checkpoints
-    lesson-builder/      # WYSIWYG authoring system
-      blocks/            # IdentityBlock, HookBlock, PythonBlock, VisualizationBlock, ...
-      BuilderCanvas.jsx
-      ComponentPalette.jsx
-      ExportPanel.jsx
-      builderReducer.js
-      builderUtils.js
-      lessonSerializer.js
-    layout/              # AppShell, TopBar, MobileBottomNav
-    math/                # KaTeX wrappers, MarkdownProse
-    viz/                 # VizFrame registry (maps string IDs to components)
-  labs/                  # standalone labs and simulators
-  games/                 # 15 math and physics games
-  pages/                 # top-level route components
-  context/               # progress, theme, pins
-  data/
-    lessonTitles.json    # real lesson titles, generated at build time
-desktop/
-  app/                   # Electron main process
-```
-
----
-
-## Roadmap
-
-### Near-Term
-- [ ] Screenshots and demo GIFs in README
-- [ ] Accessibility audit (WCAG 2.1 AA)
-- [ ] macOS desktop app
-- [ ] Lesson Builder: drag-to-nest between sections
-- [ ] Lesson Builder: preview mode (render the lesson as it appears to learners)
-
-### With Funding
-- [ ] Multilingual content — Spanish first, covering the 10 highest-enrollment courses
-- [ ] Expanded manufacturing and trades tracks (welding, electrical, HVAC fundamentals)
-- [ ] Adaptive learning paths — prerequisite-aware course sequencing
-- [ ] Educator dashboard — track cohort progress without a central server
-- [ ] Mobile-first responsive pass — full experience on phones and tablets
-- [ ] Accessibility (WCAG 2.1 AA) — screen reader support, keyboard navigation, contrast audit
-- [ ] Community authoring portal — submit lessons without a GitHub account
-- [ ] Assessment export — generate printable problem sets from any lesson's examples and challenges
-
----
-
-## For Grant Funders and Foundations
-
-UpSkillOS is seeking support for full-time development. Here is the case clearly:
-
-### The Problem
-
-Access to high-quality, interactive STEM education is not equally distributed. The tools that make learning actually work — interactive simulations, live coding environments, AI tutoring, real lab software — cost money that disadvantaged students don't have and institutions in underserved communities can't afford. The result is a persistent skills gap that compounds over time: students who needed the tools to get in the door can't get the tools without being in the door.
-
-### What We've Already Built
-
-Without institutional funding, one developer has shipped:
-<!-- facts:built -->
-- **1374 lessons** across **44 courses** covering the full STEM-to-employability pipeline
-<!-- /facts:built -->
-- A **live Python execution environment** (Pyodide) that runs numpy, scipy, pandas, matplotlib, and scikit-learn with no server
-- A **CNC programming simulator** — one of the most in-demand industrial skills in the country, fully learnable without access to a physical machine
-- A **PLC ladder logic simulator** for industrial automation training
-- A **WYSIWYG lesson builder** that lets subject matter experts author full interactive lessons — including live Python notebooks — without writing code
-- A **desktop app** for offline use
-- **Full offline capability** — no server, no account, no dependency on internet access
-
-This is a proof of concept at real scale. The curriculum depth, the lesson format, the authoring system, and the simulator infrastructure are all in place. What is needed is time and resources to finish it properly.
-
-### What a Grant Would Fund
-
-| Priority | Description |
-|---|---|
-| **Full-time development** | The platform is maintained by one developer part-time. Full-time would 3× the pace of new content and features. |
-| **Spanish localization** | The 10 highest-enrollment courses translated and localized — reaching the largest underserved student population in the US. |
-| **Accessibility (WCAG 2.1 AA)** | Screen reader support, keyboard navigation, color contrast audit — making the platform usable for learners with disabilities. |
-| **Trades and manufacturing curriculum** | Welding, electrical, HVAC, industrial maintenance — skills in high demand, rarely taught well online. |
-| **Mobile optimization** | A full responsive pass so the platform works on phones — the primary computing device for many low-income learners. |
-| **Community authoring infrastructure** | A portal for educators and subject matter experts to submit lessons without GitHub access. |
-| **Educator tools** | Cohort progress tracking, custom lesson assignment, annotation export — making the platform usable in formal instruction. |
-
-### Grant Fit
-
-UpSkillOS is a strong match for organizations funding:
-
-- **Open education / OER** — GPL-3.0 licensed, permanently free, no paywall possible by design
-- **STEM access and equity** — serves learners who cannot afford commercial alternatives
-- **Workforce development** — covers the full pipeline from math fundamentals to CNC, data science, AI engineering, and electronics
-- **Digital equity** — runs offline, no account required, works on low-bandwidth connections
-- **Open source infrastructure** — the lesson format, authoring tools, and simulator components are reusable by any educational project
-
-**Contact:** Open a [Discussion](https://github.com/g4m3rm1k3/upskillos/discussions) or reach out via the repository. The full source code, architecture, and build pipeline are public.
 
 ---
 
