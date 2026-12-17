@@ -24,13 +24,13 @@ Last reconciled: 2026-09-26
 
 ### OpenMAT Linear Algebra Lab (2026-10-16)
 
-- [x] Authored the beginner-to-mastery series for data science, machine learning and dynamic programming. Includes first-use MATLAB-style syntax, editable OpenMAT examples, labelled plots, visual experiments, numeric challenge checks, progressive hints, saved drafts and transfer projects. See [curriculum and verification](linear-algebra-lab.md).
+- [x] Authored the beginner-to-mastery series for data science, machine learning and dynamic programming. Includes first-use MATLAB-style syntax, editable OpenMAT examples, labelled plots, visual experiments, numeric challenge checks, progressive hints, saved drafts and transfer projects. See [curriculum and verification](guides/linear-algebra-lab.md).
 - [x] Redesign and theory build-out (2026-10-17): highlighted code, an SVG plot component, eleven draggable playground experiments including 3D, Spaces and bases and Spectral theory modules (47 lessons), notation and quick checks in every lesson, step-by-step proofs in 25, spaced review and a mastery map. OpenMAT fixes for one-output `eig`/`svd`, `chol`, and `rank` of a vector.
 - [ ] Complete learner pacing sessions and independent human review of the advanced synthesis tasks. Automatic checks record practice evidence; they do not certify mastery.
 
 ### Dynamic Programming Lab (2026-10-16)
 
-- [x] Curriculum preview shell with a searchable, scrollable concept hierarchy, labeled difficulty colors, coverage overview, and Python/JavaScript workspace previews. See [scope and authoring plan](dynamic-programming-lab.md).
+- [x] Curriculum preview shell with a searchable, scrollable concept hierarchy, labeled difficulty colors, coverage overview, and Python/JavaScript workspace previews. See [scope and authoring plan](guides/dynamic-programming-lab.md).
 - [x] Recursion walkthrough with Python/JavaScript reference examples, reversible call-stack trace, and a checked prediction exercise with progressive hints.
 - [x] A lesson for every concept; 69 independently checked Python/JavaScript challenges with saved drafts and passes.
 - [x] (2026-10-17) Visual, hands-on walkthroughs to the [lab quality standard](standards/lab-quality-standard.md): a live table to watch, fill by typing or fill in your own order, on any input (31 lessons); a recursion call tree with prediction and memo collapse (15 lessons); Run with printed output beside Run & check; Open in CodeLens past Foundations.
@@ -39,7 +39,7 @@ Last reconciled: 2026-09-26
 - [x] (2026-10-18) Walk back the answer on 35 lessons: which choice made each cell, from the answer to a base case, read forwards as the solution; the learner can pick each cell. Every walk is checked to produce a real solution.
 - [x] (2026-10-18) Bug hunts on 12 Core lessons: a solution with one classic DP bug (loop direction, a shared row, an alias instead of a copy, a cache key missing a parameter, a wrong base case, a wrong starting value for a minimum, swapped loops, off by one). Run it, click the wrong line (a right line says why it is right), fix it, pass Run & check. Both versions are tested in JavaScript and real Python.
 - [x] (2026-10-18) Tree-shaped walk-backs on 8 interval lessons (bracketings, optimal BST, burst and cut orders, triangulations), each solution rebuilt and checked on 25 random inputs; and every Core lesson's reference solution explained line by line, with a maths-to-code table, after the learner's own attempt.
-- [ ] More bug hunts (28 Core lessons left), several checks per lesson, spaced review, and full lessons for the Advanced to Specialist rows. See the [plan](dynamic-programming-lab.md#plan).
+- [ ] More bug hunts (28 Core lessons left), several checks per lesson, spaced review, and full lessons for the Advanced to Specialist rows. See the [plan](guides/dynamic-programming-lab.md#plan).
 
 This is the master plan for contributor experience, application orientation, and the LMS direction. Keep this section current as work lands. The generated [project inventory](generated/project-inventory.md) is the source of truth for catalog counts and duplicate-content findings; do not copy its changing file lists here.
 
@@ -78,20 +78,20 @@ Status markers:
 
 ### A-Arcade standalone reinforcement-learning explorer (2026-10-11)
 
-- [x] Working CartPole Q-learning and A2C examples, component explanations and removal/rebuild controls, live memory and source inspection, recorded experience replay, frozen evaluation, and QMaze transfer. Existing labs remain unchanged. See [scope and verification](a-arcade-workbench.md).
+- [x] Working CartPole Q-learning and A2C examples, component explanations and removal/rebuild controls, live memory and source inspection, recorded experience replay, frozen evaluation, and QMaze transfer. Existing labs remain unchanged. See [scope and verification](guides/a-arcade-workbench.md).
 - [ ] Editable-code reconstruction, native Python/pygame execution, larger neural models and additional environments. These are follow-up scope, not capabilities claimed by the first workbench.
 
 ### PyCade: Python reinforcement learning from zero (2026-10-11)
 
-- [x] Separate lab with real NumPy/Gymnasium Q-learning and PyTorch/Gymnasium CartPole A2C, complete editable programs, native desktop trace capture, recorded-run replay, labeled tuples and expandable arrays/tensors, code/math/value translations, and adjacent nested explanations. Actual Python algorithm checks and macOS Electron runs pass. See [scope and verification](pycade.md).
-- [x] Added NumPy regression, PyTorch classification, bandit examples, and custom Python inspection with function/method tracing, return values, bounded numerical/model adapters, syntax-level input/output links, source import and scalar plots. Domain labels are restricted to guided examples. See [support boundaries](pycade.md#more-examples-and-automatic-inspection-2026-10-11).
+- [x] Separate lab with real NumPy/Gymnasium Q-learning and PyTorch/Gymnasium CartPole A2C, complete editable programs, native desktop trace capture, recorded-run replay, labeled tuples and expandable arrays/tensors, code/math/value translations, and adjacent nested explanations. Actual Python algorithm checks and macOS Electron runs pass. See [scope and verification](guides/pycade.md).
+- [x] Added NumPy regression, PyTorch classification, bandit examples, and custom Python inspection with function/method tracing, return values, bounded numerical/model adapters, syntax-level input/output links, source import and scalar plots. Domain labels are restricted to guided examples. See [support boundaries](guides/pycade.md#more-examples-and-automatic-inspection-2026-10-11).
 - [ ] Learner testing, expanded Python foundations, live interpreter suspension and library-internal tracing, longer training/evaluation workflows, and Windows/Linux packaged-app verification.
 
 ### MathOS scientific workspace (2026-10-10)
 
-- [x] Browser-filling and responsive workspace, visible calculation history, validated project file/clipboard exchange, programming entry points, an executable ML example and bounded graph rendering. See [scope, verification and remaining work](mathos-scientific-workspace.md).
+- [x] Browser-filling and responsive workspace, visible calculation history, validated project file/clipboard exchange, programming entry points, an executable ML example and bounded graph rendering. See [scope, verification and remaining work](guides/mathos-scientific-workspace.md).
 - [x] Shared browser dataset workflow: CSV/TSV preview, editable tables, column statistics, scatter plots, held-out linear regression, predictions/model exports, local persistence and project backups.
-- [ ] Extend units/uncertainty, reproducible programs and ML workflows; complete session persistence and publication exports. Follow the priorities in the [scientific workspace plan](mathos-scientific-workspace.md).
+- [ ] Extend units/uncertainty, reproducible programs and ML workflows; complete session persistence and publication exports. Follow the priorities in the [scientific workspace plan](guides/mathos-scientific-workspace.md).
 
 ### Backend Lab first-visit reliability (2026-10-10)
 

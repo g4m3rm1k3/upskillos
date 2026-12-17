@@ -283,7 +283,7 @@ Parts II to V get their own episode maps when Part I is under way.
 
 ## Building it
 
-- **Location:** a new lab, `src/labs/book-of-nature/` (`meta.js` + `index.jsx`, discovered automatically; see [catalog-discovery.md](catalog-discovery.md)).
+- **Location:** a new lab, `src/labs/book-of-nature/` (`meta.js` + `index.jsx`, discovered automatically; see [catalog-discovery.md](contributing/catalog-discovery.md)).
 - **One file per moment, data-driven.** Each moment is a small module: hook text, a visual component, the prediction, the reveal, a checked problem, the keep line, plus tags for thread, rigor level and Polya move. The lab shell renders the six beats the same way every time, so a moment's author writes only its content and its visual.
 - **Progress** follows the same ids-never-change rule as lessons.
 - **Visuals** are custom React/SVG components, one per moment, reusing shared pieces (pebble grids, number lines, coordinate planes, sliders) as they emerge.

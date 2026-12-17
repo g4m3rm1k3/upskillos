@@ -1,5 +1,5 @@
 // Reading a learner's face list for this course's notebook checks. The check gets the cell's code as a string
-// and does not run it (docs/lesson-visualizations-and-notebooks.md: check the thing, not a keyword), so this
+// and does not run it (docs/contributing/lesson-visualizations-and-notebooks.md: check the thing, not a keyword), so this
 // finds `const faces = [ … ]`, written one face per line, and parses it as data.
 
 /** The faces written in the code, or a message saying why they could not be read. */

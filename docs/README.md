@@ -7,9 +7,9 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 ## Contributing
 
 - [contributing/](contributing/): setup, a first change, the repository tour, courses from YAML
-- [catalog-discovery.md](catalog-discovery.md): how courses and labs are found automatically
-- [lesson-visualizations-and-notebooks.md](lesson-visualizations-and-notebooks.md): how an interactive block reaches the page
-- [optional-backend.md](optional-backend.md): the optional local server
+- [catalog-discovery.md](contributing/catalog-discovery.md): how courses and labs are found automatically
+- [lesson-visualizations-and-notebooks.md](contributing/lesson-visualizations-and-notebooks.md): how an interactive block reaches the page
+- [optional-backend.md](guides/optional-backend.md): the optional local server
 - [templates/](templates/): starting files for new content
 - [generated/](generated/): generated inventory of courses, lessons, labs and games; do not edit by hand
 - [contributor-experience-and-lms-roadmap.md](contributor-experience-and-lms-roadmap.md): the prioritized backlog
@@ -26,13 +26,13 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 
 ## Guides to labs and tools
 
-- [OpenMAT.md](OpenMAT.md) and [openmat/](openmat/): the OpenMAT language and studio
-- [cncsim-guide.md](cncsim-guide.md): the CNC simulator
-- [markdown-hub-workspace.md](markdown-hub-workspace.md): the Markdown Hub workspace
-- [mathos-scientific-workspace.md](mathos-scientific-workspace.md): MathOS
-- [dynamic-programming-lab.md](dynamic-programming-lab.md), [linear-algebra-lab.md](linear-algebra-lab.md), [ml-foundations-lab.md](ml-foundations-lab.md), [meshlab.md](meshlab.md)
-- [a-arcade-python.md](a-arcade-python.md), [a-arcade-workbench.md](a-arcade-workbench.md), [pycade.md](pycade.md)
-- [dotnet environment.md](dotnet%20environment.md): the desktop app's .NET environment
+- [OpenMAT.md](guides/openmat.md) and [openmat/](openmat/): the OpenMAT language and studio
+- [cncsim-guide.md](guides/cncsim.md): the CNC simulator
+- [markdown-hub-workspace.md](guides/markdown-hub-workspace.md): the Markdown Hub workspace
+- [mathos-scientific-workspace.md](guides/mathos-scientific-workspace.md): MathOS
+- [dynamic-programming-lab.md](guides/dynamic-programming-lab.md), [linear-algebra-lab.md](guides/linear-algebra-lab.md), [ml-foundations-lab.md](guides/ml-foundations-lab.md), [meshlab.md](guides/meshlab.md)
+- [a-arcade-python.md](guides/a-arcade-python.md), [a-arcade-workbench.md](guides/a-arcade-workbench.md), [pycade.md](guides/pycade.md)
+- [dotnet environment.md](guides/dotnet-environment.md): the desktop app's .NET environment
 - [notebooks/](notebooks/): notebook material
 
 ## Course and series plans
@@ -89,5 +89,5 @@ Notes that carry work in progress from one session to the next.
 
 ## Other
 
-- [external references.md](external%20references.md): outside sources
+- [external references.md](guides/external-references.md): outside sources
 - [history/](history/): replaced guides and early drafts, kept for reference

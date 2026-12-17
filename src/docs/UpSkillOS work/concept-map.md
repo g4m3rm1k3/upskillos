@@ -157,7 +157,7 @@ longer assumed to be the primary path.
   `desktop/app/main.mjs`, `productName: "UpSkillOS"` in `package.json`.
   Named because it's visibly there; not opened.
 - ❔ **The optional backend** — `backend/server.mjs`,
-  `docs/optional-backend.md` (open in the editor when this lesson series
+  `docs/guides/optional-backend.md` (open in the editor when this lesson series
   started). Not yet read.
 - ❔ **Testing setup** — `vitest`, `happy-dom`, `@testing-library/react`
   in `devDependencies`; no test files exist yet for anything this series

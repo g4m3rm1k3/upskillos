@@ -1,6 +1,6 @@
 // The lab's map: four parts that build, piece by piece, the learner shown in lesson 0.
 // A lesson with `built: true` has content in lessons/index.js; the rest are planned, in order,
-// each with what it will build (see docs/ml-foundations-lab.md for the plan).
+// each with what it will build (see docs/guides/ml-foundations-lab.md for the plan).
 export const PARTS = [
   {
     id: 'start', title: 'Start here', blurb: 'The finished learner, running on a maze. Every later lesson builds one of its ideas.',

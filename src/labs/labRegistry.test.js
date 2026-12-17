@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-// A lab is reachable in one of two ways (docs/catalog-discovery.md):
+// A lab is reachable in one of two ways (docs/contributing/catalog-discovery.md):
 // - an index.jsx/index.tsx, opened as a window at #/lab/<key> (EntryShell), or
 // - routes plus a component in meta.js, mounted as full pages by App.jsx.
 // A lab with neither shows "Lab not found" and nothing else says so.

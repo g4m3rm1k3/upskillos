@@ -13,7 +13,7 @@ Start with [docs/contributing/repository-tour.md](docs/contributing/repository-t
 - **Lessons:** a file at `src/courses/<course>/<N>-<chapter>/<NNN>-<slug>.js` is a lesson. `src/courses/courseLoader.js` finds it. Nothing else needs to be edited. Its route is `#/chapter/<course>-<N>/<slug>`.
 - **Courses:** a folder in `src/courses/` with a `meta.json` (label, description, icon, domain, color).
 - **Course authoring:** for a new course, copy `docs/templates/course-template.yaml` and run `npm run course:create -- <file> --dry-run`; see `docs/contributing/course-from-yaml.md`.
-- **Labs:** a folder in `src/labs/` with a `meta.js` and an `index.jsx` or `index.tsx`. See [docs/catalog-discovery.md](docs/catalog-discovery.md).
+- **Labs:** a folder in `src/labs/` with a `meta.js` and an `index.jsx` or `index.tsx`. See [docs/contributing/catalog-discovery.md](docs/contributing/catalog-discovery.md).
 - **Games:** an entry in `GAMES` in `src/games/registry.js`.
 
 There is no `src/content/` folder and no chapter `index.js` to register lessons in. Guides that say otherwise are out of date.
@@ -50,7 +50,7 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 | A Project Studio lesson (`src/labs/project-studio/tracks/`) | `npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"` |
 | A Software Engineering course lesson (`tracks/swe-*`) | Read [docs/swe-course-status.md](docs/swe-course-status.md) first and follow its workflow; update its status before stopping |
 | A Notebook Lab series lesson (`src/tools/notebook-lab/series/`) | `node scripts/check_notebook_series.mjs <lesson-id>`; format and standard in [docs/notebook-series-curriculum.md](docs/notebook-series-curriculum.md) |
-| Add a visualization or notebook to a lesson | Read [docs/lesson-visualizations-and-notebooks.md](docs/lesson-visualizations-and-notebooks.md) first, then **open the lesson in a browser** — neither checker can tell whether a notebook's cells actually reached the page |
+| Add a visualization or notebook to a lesson | Read [docs/contributing/lesson-visualizations-and-notebooks.md](docs/contributing/lesson-visualizations-and-notebooks.md) first, then **open the lesson in a browser** — neither checker can tell whether a notebook's cells actually reached the page |
 | `src/reference/special-characters-data.js` | `python3 scripts/build_special_characters.py`, then `npx vitest run src/reference src/pages/SpecialCharactersPage.test.jsx` |
 | A component with tests beside it | `npx vitest run <folder>` |
 | `package.json` scripts | [docs/contributing/setup.md](docs/contributing/setup.md) if a documented command changed |
@@ -78,5 +78,5 @@ Don't start a dev server and leave it running. If you need one for a browser che
 - [docs/cleanup/README.md](docs/cleanup/README.md): the repository cleanup plan and its status board. Start any cleanup work there.
 - [docs/contributor-experience-and-lms-roadmap.md](docs/contributor-experience-and-lms-roadmap.md): the prioritized backlog. Update its status board when completing or changing planned work.
 - [docs/standards/lesson-writing-standard.md](docs/standards/lesson-writing-standard.md): how a good lesson is written.
-- [docs/lesson-visualizations-and-notebooks.md](docs/lesson-visualizations-and-notebooks.md): how an interactive block reaches the page, and the two ways it silently does not.
+- [docs/contributing/lesson-visualizations-and-notebooks.md](docs/contributing/lesson-visualizations-and-notebooks.md): how an interactive block reaches the page, and the two ways it silently does not.
 - [ARCHITECTURE.md](ARCHITECTURE.md): design history. Parts describe systems that have since been replaced; trust the code and the repository tour first.

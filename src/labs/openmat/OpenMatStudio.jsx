@@ -37,7 +37,7 @@ import OpenMatGrapher3D from "./OpenMatGrapher3D.jsx";
 import { useLocalStorage } from "../../hooks/useLocalStorage.js";
 import { useGrapher } from "../../context/GrapherContext.jsx";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
-import openMatGuide from "../../../docs/OpenMAT.md?raw";
+import openMatGuide from "../../../docs/guides/openmat.md?raw";
 import { HELP_TEXT as OPENMAT_ENGINE_HELP, createExecutionEngine, executeScript, normalizeLine as normalizeOpenMatLine } from "../../engines/openmat/openmatEngine.js";
 import { createBackgroundRunner } from "./backgroundRun.js";
 
@@ -322,7 +322,7 @@ const HELP_TEXT = [
   "── Language Model ──",
   "OpenMAT is a MATLAB-like dialect built on top of a local math engine.",
   "It is not raw JavaScript, Python, or full MATLAB compatibility.",
-  "Docs source of truth: docs/OpenMAT.md",
+  "Docs source of truth: docs/guides/openmat.md",
   "",
   "── Interaction Model ──",
   "Editor tabs hold saved scripts and labs.",
@@ -447,7 +447,7 @@ const MATLAB_COMPATIBILITY = {
   rewriteTips: [
     "Start by testing a small numeric core, not the entire workplace script",
     "Replace toolbox calls with simpler matrix or plotting equivalents when possible",
-    "Use the Reference tab and docs/OpenMAT.md to see what is MATLAB-like versus OpenMAT-only",
+    "Use the Reference tab and docs/guides/openmat.md to see what is MATLAB-like versus OpenMAT-only",
     "Treat OpenMAT as a lab and engineering intuition runtime first, not a drop-in MATLAB replacement yet",
   ],
 };
@@ -9912,7 +9912,7 @@ export default function OpenMatStudio() {
                 >
                   <div className="mb-2 font-semibold">Docs To Keep Updated</div>
                   <div style={{ color: C.muted }}>
-                    Keep these in sync as features land: `docs/OpenMAT.md`, the in-app Reference tab,
+                    Keep these in sync as features land: `docs/guides/openmat.md`, the in-app Reference tab,
                     built-in `help`, and the example scripts. If a feature only exists in code, OpenMAT
                     becomes harder to learn and harder to extend.
                   </div>
@@ -9992,7 +9992,7 @@ export default function OpenMatStudio() {
                   OpenMAT Help
                 </div>
                 <div className="mt-1 text-sm" style={{ color: C.muted }}>
-                  Rendered from <code>docs/OpenMAT.md</code> so the in-app help stays aligned with the docs.
+                  Rendered from <code>docs/guides/openmat.md</code> so the in-app help stays aligned with the docs.
                 </div>
               </div>
               <button

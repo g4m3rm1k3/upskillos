@@ -1,6 +1,6 @@
 // MeshLab: a small 3D modelling application and graphics laboratory.
 //
-// Layers (see docs/meshlab.md §35):
+// Layers (see docs/guides/meshlab.md §35):
 //   core/    the scene model, mesh operations, traces, scripting: plain TypeScript, tested headlessly
 //   render/  the three.js viewport, built from the model and never the source of truth
 //   ui/      panels that read the editor and send it commands
