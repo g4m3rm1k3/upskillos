@@ -1,35 +1,6 @@
 import { useState, useCallback } from 'react'
-import { evaluate as mathEval, simplify as mathSimplify } from 'mathjs'
 import { parseProse } from '../math/parseProse.jsx'
-
-// ─── Answer evaluator (shared logic with LessonQuizBlock) ─────────────────────
-
-function evaluateAnswer(userRaw, correctRaw) {
-  if (!userRaw?.trim()) return false
-  const user = userRaw.trim()
-  const correct = correctRaw.trim()
-
-  if (user.toLowerCase() === correct.toLowerCase()) return true
-
-  try {
-    const scope = { x: 2.7183, t: 1.4142, n: 3 }
-    const uVal = mathEval(user, { ...scope })
-    const cVal = mathEval(correct, { ...scope })
-
-    if (typeof uVal === 'number' && typeof cVal === 'number') {
-      if (Math.abs(uVal - cVal) < 1e-6) return true
-    }
-
-    const diff = mathSimplify(`(${user}) - (${correct})`)
-    const diffVal = mathEval(diff.toString(), { ...scope })
-    if (typeof diffVal === 'number' && Math.abs(diffVal) < 1e-6) return true
-  } catch (_) {
-    // fall through
-  }
-
-  const norm = (s) => s.toLowerCase().replace(/\s/g, '').replace(/^\((.+)\)$/, '$1')
-  return norm(user) === norm(correct)
-}
+import { evaluateAnswer, resolveAnswer } from './quizGrading'
 
 // ─── Single question ───────────────────────────────────────────────────────────
 
@@ -45,7 +16,7 @@ function AssessmentQuestion({ q, index }) {
 
   const handleSubmit = () => {
     const userAnswer = q.type === 'choice' ? selected : inputVal
-    const isCorrect = evaluateAnswer(userAnswer, String(q.answer))
+    const isCorrect = evaluateAnswer(userAnswer, resolveAnswer(q))
     setCorrect(isCorrect)
     setSubmitted(true)
   }

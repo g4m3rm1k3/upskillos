@@ -6,7 +6,7 @@ export const meta = {
 }
 
 import { useState, useCallback, useEffect } from 'react'
-import { evaluate as mathEval, simplify as mathSimplify } from 'mathjs'
+import { evaluateAnswer, resolveAnswer } from './quizGrading'
 import { useProgress } from '../../hooks/useProgress.js'
 import { parseProse } from '../math/parseProse.jsx'
 import SVGImage from './SVGImage.jsx'
@@ -20,41 +20,10 @@ const MATH_TYPING_GUIDE = (
   </div>
 )
 
-function evaluateAnswer(userRaw, correctRaw) {
-  if (!userRaw?.trim()) return false
-  const user = userRaw.trim()
-  const correct = correctRaw.trim()
-
-  if (user.toLowerCase() === correct.toLowerCase()) return true
-
-  try {
-    const scope = { x: 2.7183, t: 1.4142, n: 3 }
-    const uVal = mathEval(user, { ...scope })
-    const cVal = mathEval(correct, { ...scope })
-
-    if (typeof uVal === 'number' && typeof cVal === 'number') {
-      if (Math.abs(uVal - cVal) < 1e-6) return true
-    }
-
-    const diff = mathSimplify(`(${user}) - (${correct})`)
-    const diffVal = mathEval(diff.toString(), { ...scope })
-    if (typeof diffVal === 'number' && Math.abs(diffVal) < 1e-6) return true
-  } catch (_) {
-    // fall through
-  }
-
-  const norm = (s) => s.toLowerCase().replace(/\s/g, '').replace(/^\((.+)\)$/, '$1')
-  return norm(user) === norm(correct)
-}
-
 function normalizeQuestion(q) {
   const type = q.type ?? 'choice'
   const text = q.text ?? q.question ?? ''
-  const answerIndex = typeof q.answer === 'number' ? q.answer
-    : (typeof q.correct === 'number' ? q.correct : undefined)
-  const answer = typeof answerIndex === 'number' && Array.isArray(q.options)
-    ? q.options[answerIndex]
-    : (q.answer ?? q.correct)
+  const answer = resolveAnswer(q)
   const hints = q.hints ?? (q.explanation ? [q.explanation] : [])
   return { ...q, type, text, answer, hints }
 }
