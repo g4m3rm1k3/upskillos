@@ -1,6 +1,6 @@
 # Data Science Studio: session handoff
 
-Start every Data Science Studio session by reading this file, then the plan (`docs/data-science-studio-plan.md`): its outline lists what each part must teach. At the end of the session, update this file (state, next steps, anything learned) and the plan's status, then stop so the owner can clear the chat.
+Start every Data Science Studio session by reading this file, then the plan (`docs/plans/data-science-studio-plan.md`): its outline lists what each part must teach. At the end of the session, update this file (state, next steps, anything learned) and the plan's status, then stop so the owner can clear the chat.
 
 ## The owner's rules
 

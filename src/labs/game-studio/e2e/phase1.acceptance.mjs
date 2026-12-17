@@ -1,4 +1,4 @@
-// Game Studio, Phase 1 acceptance test (docs/game-studio-architecture.md, ADR 13).
+// Game Studio, Phase 1 acceptance test (docs/plans/game-studio-architecture.md, ADR 13).
 //
 // Real clicks and keys in a real browser, with an empty browser profile:
 //   Create project → create scene → add node → add sprite → import a real image →

@@ -15,8 +15,8 @@ Written 2026-10-11, updated 2026-10-12 (scope cut to 8 chapters, Keys reference,
 
 | Series | Key / prefix | Plan and "Where we stopped" | Written | Walkthrough |
 |---|---|---|---|---|
-| The Terminal — zsh from Zero | `term` / `term-` | docs/terminal-series-plan.md | ch1 `term-basics` (5 lessons) | `npx vitest run src/labs/project-studio/term.desktop.test.js` |
-| Neovim — From First Keystroke to Fluency | `nvim` / `nvim-` | docs/neovim-series-plan.md | ch1 `nvim-start` (4 lessons), ch2 `nvim-motions` (5 lessons), ch3 `nvim-operators` (5 lessons), ch4 `nvim-textobjects` (4 lessons) | `npx vitest run src/labs/project-studio/nvim.desktop.test.js` |
+| The Terminal — zsh from Zero | `term` / `term-` | docs/plans/terminal-series-plan.md | ch1 `term-basics` (5 lessons) | `npx vitest run src/labs/project-studio/term.desktop.test.js` |
+| Neovim — From First Keystroke to Fluency | `nvim` / `nvim-` | docs/plans/neovim-series-plan.md | ch1 `nvim-start` (4 lessons), ch2 `nvim-motions` (5 lessons), ch3 `nvim-operators` (5 lessons), ch4 `nvim-textobjects` (4 lessons) | `npx vitest run src/labs/project-studio/nvim.desktop.test.js` |
 
 Both walk on macOS/Linux via `walkSeries({ unix: true })` (the Neovim walk is 23 tests after chapter 4).
 
@@ -28,7 +28,7 @@ Both walk on macOS/Linux via `walkSeries({ unix: true })` (the Neovim walk is 23
 
 ## Next work, in order
 
-1. **Neovim chapter 5, `nvim-search`** (chapters 1–4 are done; see "Where we stopped" and the rules for writing drills in docs/neovim-series-plan.md). Register it in `series.js`, add its keys to `keys/neovim.js`, include review drills, and prove every par with `drill()`.
+1. **Neovim chapter 5, `nvim-search`** (chapters 1–4 are done; see "Where we stopped" and the rules for writing drills in docs/plans/neovim-series-plan.md). Register it in `series.js`, add its keys to `keys/neovim.js`, include review drills, and prove every par with `drill()`.
 2. Neovim chapters 6–8 (the series was cut from 14 chapters to 8 on 2026-10-12; see "Scope" in the plan). The Keys reference on the Neovim pane is built; the "daily practice" generator and a Neovim game lab come after the chapters.
 3. Terminal chapter 2, `term-text` (pipes and text tools), when the user asks for it.
 

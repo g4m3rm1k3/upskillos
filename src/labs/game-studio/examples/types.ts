@@ -1,5 +1,5 @@
 // An example game: an ordinary project, built by Scene API code from starter art
-// (docs/game-studio-architecture.md, ADR 12). Opening one makes a new project, adds
+// (docs/plans/game-studio-architecture.md, ADR 12). Opening one makes a new project, adds
 // its images from the starter art, and runs its code as one command, so GUI → code
 // shows exactly how it was built.
 

@@ -1,4 +1,4 @@
-// Example: Quest Buddies, the RPG starter (docs/game-studio-starters-plan.md). Chapter 11 of the course builds it
+// Example: Quest Buddies, the RPG starter (docs/plans/game-studio-starters-plan.md). Chapter 11 of the course builds it
 // one feature at a time, and this example's code IS those steps, in order, from an empty project
 // (examples/questBuddiesBuild.ts), so the finished game and the lessons cannot drift apart.
 //

@@ -31,7 +31,7 @@ it('groups the aml-* tracks into the Applied Machine Learning series, separate f
  expect(aml.chapters.every(chapter=>chapter.key.startsWith('aml-'))).toBe(true);
  expect(grouped.find(item=>item.key==='ml-production').chapters.some(chapter=>chapter.key.startsWith('aml-'))).toBe(false);
  expect(grouped.some(item=>item.key==='aml-python')).toBe(false);
- expect(aml.planned).toContain('docs/applied-ml-series-plan.md');
+ expect(aml.planned).toContain('docs/plans/applied-ml-series-plan.md');
 });
 it('groups the ml-* tracks into the Machine Learning series, in chapter order',()=>{
  const grouped=studioSeries(TRACKS,TRACK_KEYS,trackTitle);const ml=grouped.find(item=>item.key==='ml-production');

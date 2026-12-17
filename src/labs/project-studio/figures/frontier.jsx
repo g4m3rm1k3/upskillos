@@ -1,4 +1,4 @@
-// Figures for the Frontier series (docs/frontier-ai-series-plan.md), placed in lesson steps with
+// Figures for the Frontier series (docs/plans/frontier-ai-series-plan.md), placed in lesson steps with
 // ```figure fences. Each shows one idea with the lesson's own numbers, and says its result in words.
 import React, { useState } from 'react';
 import { Controls, Slider, Check, Readout, MiniPlot, Path, Label, Table, curve, r, useStepper } from '../../ml-lab/kit/fig.jsx';

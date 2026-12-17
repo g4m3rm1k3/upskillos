@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs one command with limits, so an ML check can't freeze the machine it's written on.
 // Every Frontier run that imports NumPy, PyTorch or another ML library goes through this
-// (docs/frontier-ai-series-plan.md, "Testing safely on the authoring machine").
+// (docs/plans/frontier-ai-series-plan.md, "Testing safely on the authoring machine").
 //
 //   node scripts/frontier-safe-run.mjs [--timeout 120] [--mem 2048] [--threads 2] -- <command...>
 //

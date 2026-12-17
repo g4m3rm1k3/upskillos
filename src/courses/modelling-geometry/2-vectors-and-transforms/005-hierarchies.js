@@ -1,4 +1,4 @@
-// Lesson 2.5: hierarchies (docs/modelling-course-plan.md). Four parts: the maths (world = parent × local, all
+// Lesson 2.5: hierarchies (docs/plans/modelling-course-plan.md). Four parts: the maths (world = parent × local, all
 // the way up), building it (an arm's joints by hand and by matrices, re-parenting with an inverse, and a graded
 // "reach the target" challenge), watching MeshLab do it (a traced walk up and down the parent chain in Predict
 // mode), and using the tool (parenting in the Scene list, Clear parent, the robot arm).

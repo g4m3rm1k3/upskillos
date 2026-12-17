@@ -1,5 +1,5 @@
 // Game Studio: a browser game engine in the spirit of Godot, built on the rules in
-// docs/game-studio-architecture.md. The layout follows the specification's §4: menus
+// docs/plans/game-studio-architecture.md. The layout follows the specification's §4: menus
 // and a toolbar, the scene tree and files on the left, the viewport (or a script, or
 // the running game) in the middle, the Inspector on the right, Output and GUI → code
 // below.

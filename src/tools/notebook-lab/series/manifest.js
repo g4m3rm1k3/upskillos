@@ -4,7 +4,7 @@
 // A lesson's text lives in `./<series dir>/<slug>.md`; until that file exists
 // the lesson shows as "coming soon". Its id is `<prefix>-<slug>` and is a
 // progress key: once a lesson ships, never rename its slug. Reordering lessons
-// here is safe. Curriculum and lesson standard: docs/notebook-series-curriculum.md.
+// here is safe. Curriculum and lesson standard: docs/plans/notebook-series-curriculum.md.
 
 const series = (id, dir, prefix, title, blurb, lessons) => ({
   id,

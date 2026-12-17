@@ -235,7 +235,7 @@ export class Store {
     return answer === 'discard';
   }
 
-  // ── tasks: "Try it" from the course, and Help › Tutorials (docs/game-studio-course-plan.md) ──
+  // ── tasks: "Try it" from the course, and Help › Tutorials (docs/plans/game-studio-course-plan.md) ──
 
   /** The task being done, its link back to the lesson, and its checks' latest results. */
   task: { def: GameTask; link: TaskLink | null; results: CheckResult[]; ran: boolean; finished: boolean; runs: TrainingView['runs']; watched: boolean; sawFinished?: boolean; saved?: string[]; stepped?: number; predictions?: { right: number; total: number }; compared?: NonNullable<TrainingView['compared']> } | null = null;

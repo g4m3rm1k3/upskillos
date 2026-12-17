@@ -7,7 +7,7 @@
 // mounts. The sender then opens the lab (navigating to /lab/<id> opens its window, or brings it
 // forward).
 //
-// The messages (docs/game-studio-course-plan.md, "Sprite Forge and Tile Mapper connected"):
+// The messages (docs/plans/game-studio-course-plan.md, "Sprite Forge and Tile Mapper connected"):
 //   to Game Studio   { type: 'sprite', name, doc, frames: [{ blob, width, height, duration }], tags, link? }
 //                    { type: 'map', name, doc, map, tileset: { blob, name, imageWidth, imageHeight }, link? }
 //   to Sprite Forge  { type: 'new-sprite', name, link }       { type: 'edit-sprite', name, blob, doc?, link }

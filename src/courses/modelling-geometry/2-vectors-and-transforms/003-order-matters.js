@@ -1,4 +1,4 @@
-// Lesson 2.3: order matters (docs/modelling-course-plan.md). Four parts: the maths (matrix products do not
+// Lesson 2.3: order matters (docs/plans/modelling-course-plan.md). Four parts: the maths (matrix products do not
 // commute), building it (comparing orders, taking a matrix apart into T, R and S, and putting steps in order
 // as a graded challenge), watching MeshLab do it (a traced decomposition that finds a shear, in Predict mode),
 // and using the tool (the Inspector's "How it is built", parents, Object › Decompose the matrix).

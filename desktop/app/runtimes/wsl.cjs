@@ -2,7 +2,7 @@
 // WSL (Windows Subsystem for Linux): a real Linux, such as Ubuntu, running inside Windows. On
 // Windows, Project Studio can open a terminal in a WSL distro instead of PowerShell, so lessons
 // written for bash (the Terminal and Neovim series, the WSL and Containers series) work there.
-// Plan: docs/wsl-series-plan.md.
+// Plan: docs/plans/wsl-series-plan.md.
 //
 // This module only finds out what is installed. It never installs WSL: that needs administrator
 // rights and a restart, and differs between machines, so learners follow Microsoft's own

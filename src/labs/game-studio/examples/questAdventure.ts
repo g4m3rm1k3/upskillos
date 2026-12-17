@@ -1,4 +1,4 @@
-// Example: Quest Buddies: Adventure, the RPG starter with chapter 12's systems (docs/game-studio-starters-plan.md):
+// Example: Quest Buddies: Adventure, the RPG starter with chapter 12's systems (docs/plans/game-studio-starters-plan.md):
 //   12.1  classes and stats: a class is a row of data; levels need more experience each time; each level a skill point
 //   12.2  items and loot: a weighted loot table rolled with a seeded random generator kept in state; weapons with
 //         generated name parts (affixes) that add to their bonus; potions

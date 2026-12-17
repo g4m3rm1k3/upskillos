@@ -1,5 +1,5 @@
 // Chapters 4 and 5 of the course: "Animation" (sprite frames, keyframes, animation from scripts)
-// and "Tilemaps" (tilesets, layers, solid tiles, maps from Tiled). See docs/game-studio-course-plan.md.
+// and "Tilemaps" (tilesets, layers, solid tiles, maps from Tiled). See docs/plans/game-studio-course-plan.md.
 
 import type { GameTask } from './types';
 import { CHAR, GROUND, PLATFORMER, REST, block, player } from './physics';

@@ -1,4 +1,4 @@
-// Cribbage, chapter 10's build (docs/game-studio-course-plan.md, "The standard for every game chapter"): every
+// Cribbage, chapter 10's build (docs/plans/game-studio-course-plan.md, "The standard for every game chapter"): every
 // script as each lesson leaves it, and every task step's code. The finished example (examples/cribbage.ts) is these
 // steps, in order, from an empty project; the tasks (tasks/cribbage.ts) start and end at points along the same chain.
 //

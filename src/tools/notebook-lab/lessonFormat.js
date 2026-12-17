@@ -2,7 +2,7 @@
 // cells. Used by the app (series.js) and the checker
 // (scripts/check_notebook_series.mjs), so both see exactly the same cells.
 //
-// Format (full description: docs/notebook-series-curriculum.md):
+// Format (full description: docs/plans/notebook-series-curriculum.md):
 //
 //   # Lesson title
 //

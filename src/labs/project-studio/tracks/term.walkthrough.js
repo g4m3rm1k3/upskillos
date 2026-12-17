@@ -1,6 +1,6 @@
 // What a learner does at each step of the Terminal series, for the walkthrough test
 // (term.desktop.test.js). Keyed "<chapter>/<lesson file name>#<step title>". The guide is
-// docs/contributing/project-studio-series.md; this series' plan is docs/terminal-series-plan.md.
+// docs/contributing/project-studio-series.md; this series' plan is docs/plans/terminal-series-plan.md.
 // Commands are zsh, as the learner types them. Each check has at least one wrong answer that it
 // alone catches.
 

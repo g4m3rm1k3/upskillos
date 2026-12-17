@@ -4,7 +4,7 @@ Every `.json` file in this folder is a level. Drop a file in and it appears on t
 sorted by `season`, then `order`. Nothing else needs registering. Then run
 `npx vitest run src/labs/live-machine`: it checks every level (see "What the tests check").
 
-Copy `s0-01-lights.json` to start. The plan with all seasons is `docs/live-machine-plan.md`.
+Copy `s0-01-lights.json` to start. The plan with all seasons is `docs/plans/live-machine-plan.md`.
 
 ## Two rules for every level
 

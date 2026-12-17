@@ -1,5 +1,5 @@
 // A task: one thing to try in Game Studio, with checks that see when it is done
-// (docs/game-studio-course-plan.md, "How Try it works").
+// (docs/plans/game-studio-course-plan.md, "How Try it works").
 //
 // A lesson's "Try it" link opens a task; so does Help › Tutorials. The task panel shows the steps
 // and ticks each one off when its check passes. Checks come in three kinds:

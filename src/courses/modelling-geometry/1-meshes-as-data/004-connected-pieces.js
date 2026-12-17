@@ -1,4 +1,4 @@
-// Lesson 1.4: connected pieces (docs/modelling-course-plan.md). Four parts: the maths (the face graph and its
+// Lesson 1.4: connected pieces (docs/plans/modelling-course-plan.md). Four parts: the maths (the face graph and its
 // components), building it (breadth-first search with a queue, and a graded face-list challenge), watching
 // MeshLab do it (a traced search for the pieces in Predict mode), and using the tool (Select linked, a challenge).
 import { withPicture } from '../notebookScene.js';

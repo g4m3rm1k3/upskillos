@@ -22,7 +22,7 @@ describe('chapter 12: Quest Buddies: Adventure', () => {
   });
 
   it('every lesson explains every line its task wrote, and ends with questions a learner asks', () => {
-    // The standard's rule 4 (docs/game-studio-course-plan.md); chapter 12's steps run after chapter 11's.
+    // The standard's rule 4 (docs/plans/game-studio-course-plan.md); chapter 12's steps run after chapter 11's.
     const chain = [...QB_CHAIN.flatMap((task) => QB_STEPS[task].map((code) => ({ task, code }))), ...QA_CHAIN.flatMap((task) => QA_STEPS[task].map((code) => ({ task, code })))];
     for (const l of LESSONS) {
       const cells = cellsOf(l), walk = cells.find((c) => c.type === 'markdown' && /The code you wrote, line by line/.test(c.instruction));

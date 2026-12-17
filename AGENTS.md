@@ -46,10 +46,10 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 |---|---|
 | Add, remove or rename a lesson, course, lab or game | `npm run facts`, and commit the regenerated files |
 | A lesson file | `node scripts/validate-lesson-schema.mjs <file>`; for Python cells `node scripts/check_python_cells.mjs --files <file>`; **for JS sandbox cells `node scripts/check_js_cells.mjs --files <file>`**; for LaTeX `node scripts/check_latex.mjs --files <file>` |
-| A Dynamic Programming lesson (`src/courses/dynamic-programming/`) | `npx vitest run src/courses/dynamic-programming`: every challenge's solution passes its hidden tests and its starting code fails; method in [docs/dp-course-plan.md](docs/dp-course-plan.md) |
+| A Dynamic Programming lesson (`src/courses/dynamic-programming/`) | `npx vitest run src/courses/dynamic-programming`: every challenge's solution passes its hidden tests and its starting code fails; method in [docs/plans/dp-course-plan.md](docs/plans/dp-course-plan.md) |
 | A Project Studio lesson (`src/labs/project-studio/tracks/`) | `npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"` |
 | A Software Engineering course lesson (`tracks/swe-*`) | Read [docs/swe-course-status.md](docs/swe-course-status.md) first and follow its workflow; update its status before stopping |
-| A Notebook Lab series lesson (`src/tools/notebook-lab/series/`) | `node scripts/check_notebook_series.mjs <lesson-id>`; format and standard in [docs/notebook-series-curriculum.md](docs/notebook-series-curriculum.md) |
+| A Notebook Lab series lesson (`src/tools/notebook-lab/series/`) | `node scripts/check_notebook_series.mjs <lesson-id>`; format and standard in [docs/plans/notebook-series-curriculum.md](docs/plans/notebook-series-curriculum.md) |
 | Add a visualization or notebook to a lesson | Read [docs/contributing/lesson-visualizations-and-notebooks.md](docs/contributing/lesson-visualizations-and-notebooks.md) first, then **open the lesson in a browser** — neither checker can tell whether a notebook's cells actually reached the page |
 | `src/reference/special-characters-data.js` | `python3 scripts/build_special_characters.py`, then `npx vitest run src/reference src/pages/SpecialCharactersPage.test.jsx` |
 | A component with tests beside it | `npx vitest run <folder>` |

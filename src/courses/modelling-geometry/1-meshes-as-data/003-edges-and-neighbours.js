@@ -1,4 +1,4 @@
-// Lesson 1.3: edges and neighbours (docs/modelling-course-plan.md). Four parts: the maths (edges from faces,
+// Lesson 1.3: edges and neighbours (docs/plans/modelling-course-plan.md). Four parts: the maths (edges from faces,
 // counting corner slots twice, open and non-manifold edges), building it (an edge table as a hash map, and a
 // graded face-list fix), watching MeshLab do it (a traced edge-table build in Predict mode), and using the tool
 // (Wire, the status-bar counts, Edit › Select non-manifold, a challenge).

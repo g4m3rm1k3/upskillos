@@ -1,5 +1,5 @@
 // Lesson 1.1: what dynamic programming is, taught on climbing stairs. Every number in this
-// file was computed (docs/dp-course-plan.md); the challenges' hidden tests compare the
+// file was computed (docs/plans/dp-course-plan.md); the challenges' hidden tests compare the
 // learner's code with brute force, and dp-challenges.test.js proves each solution passes
 // and each starting point fails.
 import { KIT } from '../challengeKit.js'

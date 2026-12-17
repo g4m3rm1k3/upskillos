@@ -1,4 +1,4 @@
-// Lesson 2.1: vectors, dot and cross (docs/modelling-course-plan.md). Four parts: the maths (length, the dot
+// Lesson 2.1: vectors, dot and cross (docs/plans/modelling-course-plan.md). Four parts: the maths (length, the dot
 // product and angles, projection, the cross product), building it (vector code, and lighting a sphere by n · l
 // with a graded "aim the light" challenge), watching MeshLab do it (a traced Measure angle in Predict mode), and
 // using the tool (Inspector numbers, Mesh › Measure angle).

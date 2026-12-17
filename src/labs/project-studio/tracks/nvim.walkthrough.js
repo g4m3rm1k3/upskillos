@@ -1,6 +1,6 @@
 // What a learner does at each step of the Neovim series, for the walkthrough test
 // (nvim.desktop.test.js). Keyed "<chapter>/<lesson file name>#<step title>". The guide is
-// docs/contributing/project-studio-series.md; this series' plan is docs/neovim-series-plan.md.
+// docs/contributing/project-studio-series.md; this series' plan is docs/plans/neovim-series-plan.md.
 //
 // Neovim keystrokes can't be replayed, so a step's file is written as the learner's edits would
 // leave it (the default), and `run` holds shell commands. Each check has at least one wrong answer

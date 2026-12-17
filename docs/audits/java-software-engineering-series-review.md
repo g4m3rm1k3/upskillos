@@ -1,6 +1,6 @@
 # Common Ground series completion review
 
-This review covers the guided Software Engineering with Java series in Project Studio, including its optional practice and final handoff. It is an editorial map, not an automated claim that every learner has mastered the material. Read the [curriculum standard](../java-software-engineering-curriculum.md) for the teaching rules and the distinction between executable checks and learning evidence.
+This review covers the guided Software Engineering with Java series in Project Studio, including its optional practice and final handoff. It is an editorial map, not an automated claim that every learner has mastered the material. Read the [curriculum standard](../plans/java-software-engineering-curriculum.md) for the teaching rules and the distinction between executable checks and learning evidence.
 
 ## Coverage by lesson
 

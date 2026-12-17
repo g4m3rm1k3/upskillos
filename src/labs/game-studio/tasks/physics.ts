@@ -1,5 +1,5 @@
 // Chapter 2 of the course, "Physics": bodies and shapes, gravity and jumping, areas, rigid
-// bodies and bounce, collision layers (docs/game-studio-course-plan.md).
+// bodies and bounce, collision layers (docs/plans/game-studio-course-plan.md).
 
 import type { GameTask } from './types';
 import { childrenOf, named, need, noErrors, type Body, type Pos } from './helpers';

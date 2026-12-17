@@ -311,7 +311,7 @@ navigates back to the listing, which dropped the query; it now hands the query t
 project and challenge id round-trips through the link builder and parser; an unknown id throws; the hand-off is
 taken once and announced. Browser: a fresh load of `?project=walk-cycle` opened the walk cycle playing with its
 guide; changing the address to `?challenge=six-squares` while open started the challenge. The course plan these
-serve is `docs/modelling-course-plan.md`.
+serve is `docs/plans/modelling-course-plan.md`.
 
 ## Done (2026-09-29): "A mesh is two lists" project
 
@@ -478,7 +478,7 @@ seam sat inside the mirrored solid (now skipped, as Blender does); trace markers
 
 ## Next, in order
 
-These come before the lessons of the course in `docs/modelling-course-plan.md`, whose lessons 3.7, 4.3, 4.5
+These come before the lessons of the course in `docs/plans/modelling-course-plan.md`, whose lessons 3.7, 4.3, 4.5
 and 6.5 need them. That plan's "MeshLab tool coverage" table must gain a row for each new tool.
 
 

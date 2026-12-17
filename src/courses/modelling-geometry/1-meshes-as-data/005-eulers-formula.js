@@ -1,4 +1,4 @@
-// Lesson 1.5: Euler's formula (docs/modelling-course-plan.md). Four parts: the maths (V − E + F, Euler
+// Lesson 1.5: Euler's formula (docs/plans/modelling-course-plan.md). Four parts: the maths (V − E + F, Euler
 // operations, genus and boundary loops), building it (counting from the edge table, and a graded face-list
 // challenge), watching MeshLab do it (a traced count in Predict mode), and using the tool (the Inspector's MESH
 // section, a hole made by hand, and the curvature gallery).

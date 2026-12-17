@@ -1,6 +1,6 @@
 // The project model: everything a game is, as plain data. No React, no Phaser.
 //
-// This is the single source of truth (docs/game-studio-architecture.md, ADR 2).
+// This is the single source of truth (docs/plans/game-studio-architecture.md, ADR 2).
 // The editor changes it only through commands; the runtime receives a copy.
 import type { SoundRecipe } from './sound';
 

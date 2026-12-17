@@ -18,7 +18,7 @@ const SERIES = [
       ['winforms-workflow', '03 · Save, Open and Recover'],
       ['winforms-react', '04 · React and a C# Host'],
     ],
-    planned: 'Build FormDesk in one folder: C# explained through Python, Windows Forms controls and events, shared validation, defensive JSON files, and a React interface hosted by WebView2. Windows and the .NET 10 SDK are required; Node and WebView2 are introduced in the final chapter. No Mastercam SDK or add-in integration is assumed or taught. Editorial, learner and rendered native-interface review remain open. See docs/winforms-react-project-studio.md.',
+    planned: 'Build FormDesk in one folder: C# explained through Python, Windows Forms controls and events, shared validation, defensive JSON files, and a React interface hosted by WebView2. Windows and the .NET 10 SDK are required; Node and WebView2 are introduced in the final chapter. No Mastercam SDK or add-in integration is assumed or taught. Editorial, learner and rendered native-interface review remain open. See docs/plans/winforms-react-project-studio.md.',
   },
   {
     key: 'pyinternals',
@@ -55,7 +55,7 @@ const SERIES = [
       ['data-operations', '14 · Operating and Recovering the System'],
       ['data-capstone', '15 · Engineering Capstone and Transfer'],
     ],
-    planned: 'Standalone beginner series building Issue Desk: teams, projects, tickets, permissions and reporting. Fifteen chapters are written: SQL queries and constraints, design and relationships, accurate queries, joins, reporting, deliberate writes, PostgreSQL, application code in Python, concurrent edits, permissions and service boundaries, migrations, performance, operations and recovery, and a capstone. The plan is in docs/curricula/database-engineering.md. No prior course is required. Learner and platform review remain open.',
+    planned: 'Standalone beginner series building Issue Desk: teams, projects, tickets, permissions and reporting. Fifteen chapters are written: SQL queries and constraints, design and relationships, accurate queries, joins, reporting, deliberate writes, PostgreSQL, application code in Python, concurrent edits, permissions and service boundaries, migrations, performance, operations and recovery, and a capstone. The plan is in docs/plans/curricula/database-engineering.md. No prior course is required. Learner and platform review remain open.',
   },
   {
     key: 'mean',
@@ -70,7 +70,7 @@ const SERIES = [
       ['mean-angular', '05 · Angular Forms and HTTP State'],
       ['mean-quality', '06 · Integration Tests and Schema Evolution'],
     ],
-    planned: 'For basic JavaScript learners seeking depth. The authored first-app milestone includes language practice, identity/closures, async cancellation, relational/document modeling, a local MEAN board and tests. Full TypeScript, advanced Angular/RxJS, security, transactions, reliable workflows and production operations are required later stages, not yet authored. Coverage and mastery evidence: docs/mean-stack-mastery-scope.md. Editorial, learner and Desktop review remain open.',
+    planned: 'For basic JavaScript learners seeking depth. The authored first-app milestone includes language practice, identity/closures, async cancellation, relational/document modeling, a local MEAN board and tests. Full TypeScript, advanced Angular/RxJS, security, transactions, reliable workflows and production operations are required later stages, not yet authored. Coverage and mastery evidence: docs/plans/mean-stack-mastery-scope.md. Editorial, learner and Desktop review remain open.',
   },
   {
     key: 'tabletop',
@@ -91,10 +91,10 @@ const SERIES = [
       ['tabletop-lab', '11 · Train, Inspect and Play Your Model'],
       ['tabletop-release', '12 · Release and Extend the Collection'],
     ],
-    planned: 'Standalone beginner path from an empty folder through HTML, CSS, JavaScript, SVG, Three.js and tabular Q-learning. Builds complete Yahtzee against a simple heuristic and short-match Pig against a trainable Q-table. No C++ course required. Additional games, full-Yahtzee machine learning and neural networks are extensions. Editorial, learner and cross-platform review remain open; see docs/curricula/tabletop-web-series.md.',
+    planned: 'Standalone beginner path from an empty folder through HTML, CSS, JavaScript, SVG, Three.js and tabular Q-learning. Builds complete Yahtzee against a simple heuristic and short-match Pig against a trainable Q-table. No C++ course required. Additional games, full-Yahtzee machine learning and neural networks are extensions. Editorial, learner and cross-platform review remain open; see docs/plans/curricula/tabletop-web-series.md.',
   },
   {
-    // Curriculum: docs/software-engineering-curriculum.md. Conventions and status: docs/swe-course-status.md.
+    // Curriculum: docs/plans/software-engineering-curriculum.md. Conventions and status: docs/swe-course-status.md.
     // One folder for the whole course; each project is a subfolder of it (kit/, blockfall/, ...).
     key: 'swe',
     label: 'Software Engineering for the Age of AI',
@@ -105,19 +105,19 @@ const SERIES = [
       ['swe-s02-deciding', '02 · Deciding: Options, Data and Specifications'],
       ['swe-s03-structure', '03 · Structure: Boundaries, Design and Keeping Code Clean'],
     ],
-    planned: 'For programmers comfortable in at least one language. Computer science and software engineering from the bottom up, taught through several projects that grow side by side (Kit, Blockfall, Ledger, a C# web framework and more), so you can design systems and steer whoever builds them. Stages 1 and 2 are written and stage 3 is in progress; later stages follow the curriculum in docs/software-engineering-curriculum.md. Reviews and learner walkthroughs remain open.',
+    planned: 'For programmers comfortable in at least one language. Computer science and software engineering from the bottom up, taught through several projects that grow side by side (Kit, Blockfall, Ledger, a C# web framework and more), so you can design systems and steer whoever builds them. Stages 1 and 2 are written and stage 3 is in progress; later stages follow the curriculum in docs/plans/software-engineering-curriculum.md. Reviews and learner walkthroughs remain open.',
   },
   {
-    // Plan, chapter map and status: docs/terminal-series-plan.md.
+    // Plan, chapter map and status: docs/plans/terminal-series-plan.md.
     key: 'term',
     label: 'The Terminal — zsh from Zero',
     prefix: 'term-',
     sharedProject: true,
     chapters: [['term-basics', '01 · Find Your Way and Lay Out a Project']],
-    planned: 'Chapter 1 (navigation, files, redirection, PATH, variables, exit codes) is written. Pipes and text tools, processes, Git, shell scripts, shell configuration and remote work are planned in docs/terminal-series-plan.md. Written for zsh on macOS; bash on Linux and WSL work the same. A PowerShell edition is planned separately.',
+    planned: 'Chapter 1 (navigation, files, redirection, PATH, variables, exit codes) is written. Pipes and text tools, processes, Git, shell scripts, shell configuration and remote work are planned in docs/plans/terminal-series-plan.md. Written for zsh on macOS; bash on Linux and WSL work the same. A PowerShell edition is planned separately.',
   },
   {
-    // Plan, chapter map, practice design and status: docs/neovim-series-plan.md.
+    // Plan, chapter map, practice design and status: docs/plans/neovim-series-plan.md.
     key: 'nvim',
     label: 'Neovim — From First Keystroke to Fluency',
     prefix: 'nvim-',
@@ -128,7 +128,7 @@ const SERIES = [
       ['nvim-operators', '03 · Operators and the Dot'],
       ['nvim-textobjects', '04 · Text Objects'],
     ],
-    planned: 'Builds Shelf, a bookmark app with a Node backend and a plain HTML/CSS/JavaScript frontend, entirely in Neovim, with timed keystroke drills and spaced review so the keys become habits. Chapters 1 to 4 (modes, saving, motions, operators and text objects) are written; search and substitute, visual mode, files and windows, and configuration with a fuzzy finder and a language server are planned in docs/neovim-series-plan.md.',
+    planned: 'Builds Shelf, a bookmark app with a Node backend and a plain HTML/CSS/JavaScript frontend, entirely in Neovim, with timed keystroke drills and spaced review so the keys become habits. Chapters 1 to 4 (modes, saving, motions, operators and text objects) are written; search and substitute, visual mode, files and windows, and configuration with a fuzzy finder and a language server are planned in docs/plans/neovim-series-plan.md.',
   },
   {
     key: 'backend',
@@ -142,7 +142,7 @@ const SERIES = [
       ['backend-aspnet', '03 · ASP.NET Core — Stock Reservations'],
       ['backend-nestjs', '04 · NestJS — Webhook Inbox'],
     ],
-    planned: 'Standalone framework projects progress through command-line setup, data boundaries, authorization, transactions, testing and operational handoffs. Guided local reference applications and Desktop checks are verified on macOS, with independent advanced extensions assigned; learner review and production deployment validation remain open. Full-stack integration is a separate follow-on series. See docs/backend-bootcamp-curriculum.md.',
+    planned: 'Standalone framework projects progress through command-line setup, data boundaries, authorization, transactions, testing and operational handoffs. Guided local reference applications and Desktop checks are verified on macOS, with independent advanced extensions assigned; learner review and production deployment validation remain open. Full-stack integration is a separate follow-on series. See docs/plans/backend-bootcamp-curriculum.md.',
   },
   {
     key: 'frontend',
@@ -162,10 +162,10 @@ const SERIES = [
       ['frontend-production', '09+ · Production React and Browser Testing'],
       ['frontend-ship', '10 · Portfolio, Deployment and Capstone'],
     ],
-    planned: 'Start with no coding experience and build a portfolio through HTML, handmade CSS, UI/UX, JavaScript, APIs, Bootstrap, React and Tailwind. Includes a typed React app, routing, browser regression tests, release automation and an independent capstone. Editorial and learner review remain required; server rendering and backend authentication are follow-on topics. See docs/frontend-bootcamp-curriculum.md.',
+    planned: 'Start with no coding experience and build a portfolio through HTML, handmade CSS, UI/UX, JavaScript, APIs, Bootstrap, React and Tailwind. Includes a typed React app, routing, browser regression tests, release automation and an independent capstone. Editorial and learner review remain required; server rendering and backend authentication are follow-on topics. See docs/plans/frontend-bootcamp-curriculum.md.',
   },
   {
-    // Plan, chapter map and status: docs/css-mastery-series-plan.md.
+    // Plan, chapter map and status: docs/plans/css-mastery-series-plan.md.
     key: 'ui-mastery',
     label: 'CSS & Interface Engineering — Design Systems, UI/UX and Polish',
     prefix: 'ui-',
@@ -179,7 +179,7 @@ const SERIES = [
       ['ui-capstone', '06 · Capstone — The Production Web App'],
       ['ui-game', '07 · Playable CSS & DOM Game — 3D Perspective and Grid Matrix'],
     ],
-    planned: 'Demystifies CSS and interface engineering from first principles. Builds a high-converting showcase, application workspace, analytics cards, interactive components, accessible forms, a complete production productivity app, and a playable 3D CSS/DOM game. Teaches design tokens, 4px/8px spatial rhythm, modular typography scales, fluid sizing with clamp(), Flexbox, CSS Grid, Subgrid, Container Queries, oklch() color spaces, WCAG 2.2 accessibility, dark mode, 3D card tilt physics, skeleton shimmers, and responsive pivots. See docs/css-mastery-series-plan.md.',
+    planned: 'Demystifies CSS and interface engineering from first principles. Builds a high-converting showcase, application workspace, analytics cards, interactive components, accessible forms, a complete production productivity app, and a playable 3D CSS/DOM game. Teaches design tokens, 4px/8px spatial rhythm, modular typography scales, fluid sizing with clamp(), Flexbox, CSS Grid, Subgrid, Container Queries, oklch() color spaces, WCAG 2.2 accessibility, dark mode, 3D card tilt physics, skeleton shimmers, and responsive pivots. See docs/plans/css-mastery-series-plan.md.',
   },
   {
     key: 'games3d',
@@ -187,7 +187,7 @@ const SERIES = [
     prefix: 'games3d-',
     sharedProject: true,
     chapters: [['games3d-foundations', '01 · Scene Data, a 3D Viewport and Editing']],
-    planned: 'Scene editing, undo/redo, versioned save/open, visible box sizing and saved per-object dimensions, native UI layout, interaction states and dark/light modes, and an early native Q-learning playground are available. Play/Stop, export and genre projects are planned in docs/3d-games-project-studio-curriculum.md. Circuit Clash remains a separate reference course.',
+    planned: 'Scene editing, undo/redo, versioned save/open, visible box sizing and saved per-object dimensions, native UI layout, interaction states and dark/light modes, and an early native Q-learning playground are available. Play/Stop, export and genre projects are planned in docs/plans/3d-games-project-studio-curriculum.md. Circuit Clash remains a separate reference course.',
   },
   {
     key: 'cpp-mastery',
@@ -212,7 +212,7 @@ const SERIES = [
     planned: 'Further games, engine chapters and advanced mastery chapters are planned.',
   },
   {
-    // Plan, chapter map and status: docs/cpp-games-learning-path.md.
+    // Plan, chapter map and status: docs/plans/cpp-games-learning-path.md.
     key: 'dice-learning',
     label: 'C++ Games — From Python Scripts to Vulkan',
     prefix: 'dice-path-',
@@ -227,7 +227,7 @@ const SERIES = [
       planned: 'Upcoming chapters are still being authored: Q-learning and evaluation, SDL3, graphics and Vulkan. A full-stack application branch is also planned.',
   },
   {
-    // Plan, chapter map and status: docs/ml-project-studio-curriculum.md.
+    // Plan, chapter map and status: docs/plans/ml-project-studio-curriculum.md.
     key: 'ml-production',
     label: 'Machine Learning — From Mathematics to Production',
     prefix: 'ml-',
@@ -252,10 +252,10 @@ const SERIES = [
       ['ml-timeseries', '17 · Advanced: Time Series, a Spindle Bearing Watch'],
       ['ml-boosting', '18 · Advanced: Boosting and SVMs'],
     ],
-    planned: 'More optional advanced tracks are planned: sequence models and transformers, retrieval, and recommender systems. The full map is in docs/ml-project-studio-curriculum.md.',
+    planned: 'More optional advanced tracks are planned: sequence models and transformers, retrieval, and recommender systems. The full map is in docs/plans/ml-project-studio-curriculum.md.',
   },
   {
-    // Plan, lesson standard, chapter map and status: docs/applied-ml-series-plan.md.
+    // Plan, lesson standard, chapter map and status: docs/plans/applied-ml-series-plan.md.
     key: 'applied-ml',
     label: 'Applied Machine Learning — From Zero to Real Tools',
     prefix: 'aml-',
@@ -279,10 +279,10 @@ const SERIES = [
       ['aml-workflow', "16 · ML in the Team's Workflow"],
       ['aml-capstone', '17 · Capstone: Your Own Tool on Your Own Data'],
     ],
-    planned: 'Applied Machine Learning is being written chapter by chapter, from Python basics up. The full map is in docs/applied-ml-series-plan.md.',
+    planned: 'Applied Machine Learning is being written chapter by chapter, from Python basics up. The full map is in docs/plans/applied-ml-series-plan.md.',
   },
   {
-    // Plan, chapter map and status: docs/q-arcade-series-plan.md.
+    // Plan, chapter map and status: docs/plans/q-arcade-series-plan.md.
     key: 'qarcade',
     label: 'Q-Arcade — Q-learning by Building Games in pygame',
     prefix: 'qarcade-',
@@ -301,10 +301,10 @@ const SERIES = [
       ['qarcade-pixels', '09 · Learning from What It Sees'],
       ['qarcade-capstone', '10 · Capstone'],
     ],
-    planned: 'Q-Arcade is being written chapter by chapter: actor-critic (A2C and A3C) on CartPole, deep Q-learning on CartPole, then a Pac-Man clone with generated mazes. The full map is in docs/q-arcade-series-plan.md.',
+    planned: 'Q-Arcade is being written chapter by chapter: actor-critic (A2C and A3C) on CartPole, deep Q-learning on CartPole, then a Pac-Man clone with generated mazes. The full map is in docs/plans/q-arcade-series-plan.md.',
   },
   {
-    // Plan, chapter map and status: docs/pygame-engine-series-plan.md.
+    // Plan, chapter map and status: docs/plans/pygame-engine-series-plan.md.
     key: 'forge',
     label: 'Forge — Learn Software Engineering by Building a Game Engine in Python',
     prefix: 'forge-',
@@ -370,10 +370,10 @@ const SERIES = [
       ['forge-health', '58 · Keeping It Healthy'],
       ['forge-capstone', '59 · Capstone'],
     ],
-    planned: 'Forge is being written chapter by chapter. The full map is in docs/pygame-engine-series-plan.md.',
+    planned: 'Forge is being written chapter by chapter. The full map is in docs/plans/pygame-engine-series-plan.md.',
   },
   {
-    // Plan, chapter map and status: docs/frontier-ai-series-plan.md.
+    // Plan, chapter map and status: docs/plans/frontier-ai-series-plan.md.
     key: 'frontier',
     label: 'Frontier — Modern AI from First Principles',
     prefix: 'frontier-',
@@ -453,7 +453,7 @@ const SERIES = [
       ['frontier-reproduce', '72 · Reproduce a Paper'],
       ['frontier-capstone', '73 · Your Own Idea'],
     ],
-    planned: 'Frontier is being written chapter by chapter, from a real project setup to your own GPT, reinforcement learning for language models, AlphaZero-style search and shipping a product of your own. The full map is in docs/frontier-ai-series-plan.md.',
+    planned: 'Frontier is being written chapter by chapter, from a real project setup to your own GPT, reinforcement learning for language models, AlphaZero-style search and shipping a product of your own. The full map is in docs/plans/frontier-ai-series-plan.md.',
   },
   {
     key: 'electron-basics',

@@ -4,13 +4,13 @@
 // with the stub teaches nothing; one whose own solution fails is wrong.
 //
 // Lessons listed in REBUILT also get the structure the lesson standard asks for
-// (docs/standards/lesson-writing-standard.md, docs/dp-course-plan.md).
+// (docs/standards/lesson-writing-standard.md, docs/plans/dp-course-plan.md).
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import vm from 'node:vm'
 
-// Lessons rebuilt to the standard so far (docs/dp-course-plan.md). Add each as it is done.
+// Lessons rebuilt to the standard so far (docs/plans/dp-course-plan.md). Add each as it is done.
 export const REBUILT = ['dp1-001']
 
 const root = import.meta.dirname

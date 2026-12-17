@@ -1,5 +1,5 @@
 // What a task's steps write, line by line: for the rule that every lesson explains every line of the code its task
-// built (docs/game-studio-course-plan.md, "The standard for every game chapter", rule 4). The course tests check
+// built (docs/plans/game-studio-course-plan.md, "The standard for every game chapter", rule 4). The course tests check
 // that each of these lines appears in the lesson's "the code you wrote, line by line" walkthrough.
 
 /** A line that writes a whole file: a script, or an SVG picture (project.writeSvg), with its text as JSON. */

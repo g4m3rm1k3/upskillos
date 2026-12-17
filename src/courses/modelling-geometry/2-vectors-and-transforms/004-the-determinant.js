@@ -1,4 +1,4 @@
-// Lesson 2.4: the determinant (docs/modelling-course-plan.md). Four parts: the maths (area and volume scaling,
+// Lesson 2.4: the determinant (docs/plans/modelling-course-plan.md). Four parts: the maths (area and volume scaling,
 // the sign as a mirror), building it (2×2 and 3×3 determinants, the triple product and signed volume, what a
 // mirror does to winding, and a graded "mirror and double" challenge), watching MeshLab do it (a traced
 // determinant in Predict mode), and using the tool (negative scale, the determinant readout, flipping a baked

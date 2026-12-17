@@ -1,4 +1,4 @@
-// Lesson 1.6: welding, cleaning and filling holes (docs/modelling-course-plan.md). Four parts: the maths
+// Lesson 1.6: welding, cleaning and filling holes (docs/plans/modelling-course-plan.md). Four parts: the maths
 // (equality within a distance, boundary loops), building it (a spatial hash to merge close points, repointing
 // and compacting indices, filling a hole wound from its neighbours, and a graded choice of merge distance),
 // watching MeshLab do it (a traced merge by distance in Predict mode), and using the tool (Merge by distance,

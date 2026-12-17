@@ -1,6 +1,6 @@
 # Frontier: session handoff
 
-Start every Frontier writing session by reading this file, then the plan's chapter row for the chapter you're writing (`docs/frontier-ai-series-plan.md`). Don't re-read finished lessons unless a new one builds on their code: the *State of the project* section below says what exists.
+Start every Frontier writing session by reading this file, then the plan's chapter row for the chapter you're writing (`docs/plans/frontier-ai-series-plan.md`). Don't re-read finished lessons unless a new one builds on their code: the *State of the project* section below says what exists.
 
 At the end of a session, update this file (state, next steps, anything learned) and the plan's *Progress* table, then stop so the owner can clear the chat. **One whole chapter per session, then the handoff** (owner, 2026-10-14: a new session's ramp-up costs more than it saves to stop mid-chapter). A chapter's cold-reader audit is a session of its own, the one after the chapter is written, so it's read with fresh eyes.
 

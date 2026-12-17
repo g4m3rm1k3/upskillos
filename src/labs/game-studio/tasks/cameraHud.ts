@@ -1,5 +1,5 @@
 // Chapter 3 of the course, "Camera and HUD": a camera that follows, its limits, and a HUD that
-// stays on the screen (docs/game-studio-course-plan.md).
+// stays on the screen (docs/plans/game-studio-course-plan.md).
 
 import type { GameTask } from './types';
 import { CHAR, GROUND, PLATFORMER, REST, block, player } from './physics';

@@ -78,7 +78,7 @@ Browser review confirmed the early learning and persistence lesson titles, concr
 
 ## Teaching evidence pass, 2026-10-10
 
-Added lesson-specific observable outcomes and Explain and transfer prompts throughout Foundations. The Q-learning independent task now specifies controlled seeds/settings, fresh agents, every evaluation outcome, separate training/evaluation statistics and limits on conclusions. Prepared [a human observation guide](../3d-studio-teaching-pilot.md); no learner session is claimed.
+Added lesson-specific observable outcomes and Explain and transfer prompts throughout Foundations. The Q-learning independent task now specifies controlled seeds/settings, fresh agents, every evaluation outcome, separate training/evaluation statistics and limits on conclusions. Prepared [a human observation guide](../plans/3d-studio-teaching-pilot.md); no learner session is claimed.
 
 - Parsed before/after comparison: every existing step ID, required edit fragment and run-check definition was unchanged across the reviewed Foundations path. No native source changed, so the prior native reconstruction evidence remains applicable.
 - `node node_modules/vitest/vitest.mjs run src/labs/project-studio --exclude '**/*.desktop.test.js' --maxWorkers 1 --testTimeout 15000`: **1 file failed; 41 passed; 1 test failed; 198 passed**. The existing projectIsolation Stop assertion and EPERM cleanup remain the failure.
@@ -112,7 +112,7 @@ Final catalog checks: `node src/scripts/build-lesson-titles.js --check`, `node s
 
 ## Native UI layout and interaction continuation — 2026-10-10
 
-Added `10-ui-layout.md` after saved box dimensions, then `10a-ui-interactions.md`. The concrete select/inspect/resize/undo/reopen task motivates layout before additional authoring tools. The lessons teach spacing, grouping, typography hierarchy, named color roles, world clipping, measured ellipses, shared hit regions, mouse/keyboard presets, unavailable-command explanations and explicit rejection/file-failure feedback. Both include prediction, deliberate defects and repair, independent work with hints and evidence limits. The [UI plan](../3d-studio-ui-plan.md) places fonts/scaling, property entry, focus/accessibility and game HUDs at later concrete needs. Existing lesson and step IDs were compared before/after and remained unchanged.
+Added `10-ui-layout.md` after saved box dimensions, then `10a-ui-interactions.md`. The concrete select/inspect/resize/undo/reopen task motivates layout before additional authoring tools. The lessons teach spacing, grouping, typography hierarchy, named color roles, world clipping, measured ellipses, shared hit regions, mouse/keyboard presets, unavailable-command explanations and explicit rejection/file-failure feedback. Both include prediction, deliberate defects and repair, independent work with hints and evidence limits. The [UI plan](../plans/3d-studio-ui-plan.md) places fonts/scaling, property entry, focus/accessibility and game HUDs at later concrete needs. Existing lesson and step IDs were compared before/after and remained unchanged.
 
 Commands and observed results:
 

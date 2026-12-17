@@ -25,7 +25,7 @@ function Sidebar({ current, progress, onOpen }) {
         </button>
       </li>)}</ol>
     </section>)}
-    <p className="qm-hint nlp-coming">Next: parsing a sentence’s structure, counting to classify, words as vectors, predicting the next word, and a chatbot you train. See docs/nlp-studio-plan.md.</p>
+    <p className="qm-hint nlp-coming">Next: parsing a sentence’s structure, counting to classify, words as vectors, predicting the next word, and a chatbot you train. See docs/plans/nlp-studio-plan.md.</p>
   </nav>
 }
 

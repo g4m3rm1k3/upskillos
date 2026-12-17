@@ -1,4 +1,4 @@
-// Quest Buddies: Adventure, chapter 12's build (docs/game-studio-course-plan.md, "The standard for every game
+// Quest Buddies: Adventure, chapter 12's build (docs/plans/game-studio-course-plan.md, "The standard for every game
 // chapter"): every script as each lesson leaves it, and every task step's code. The chain starts from chapter 11's
 // finished game (QB_FINISHED); the finished example (examples/questAdventure.ts) is that game plus these steps, in
 // order, and the tasks (tasks/questAdventure.ts) start and end at points along the same chain.

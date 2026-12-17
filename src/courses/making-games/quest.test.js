@@ -24,7 +24,7 @@ describe('chapter 11: Quest Buddies', () => {
   });
 
   it('every lesson explains every line its tasks wrote, and ends with questions a learner asks', () => {
-    // The standard's rule 4 (docs/game-studio-course-plan.md): each line a task's steps write is shown in its lesson's
+    // The standard's rule 4 (docs/plans/game-studio-course-plan.md): each line a task's steps write is shown in its lesson's
     // "the code you wrote, line by line" cell, so a change to the build that the walkthrough misses fails here.
     const chain = QB_CHAIN.flatMap((task) => QB_STEPS[task].map((code) => ({ task, code })));
     const tour = QB_STEPS['qb-tour'].map((code) => ({ task: 'qb-tour', code }));

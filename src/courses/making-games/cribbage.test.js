@@ -68,7 +68,7 @@ describe('chapter 10: Cribbage', () => {
   }, 120000);
 
   it('every lesson explains every line its task wrote, and ends with questions a learner asks', () => {
-    // The standard's rule 4 (docs/game-studio-course-plan.md). The tour's own change is its solution.
+    // The standard's rule 4 (docs/plans/game-studio-course-plan.md). The tour's own change is its solution.
     const chain = CB_CHAIN.flatMap((task) => CB_STEPS[task].map((code) => ({ task, code })));
     const tour = { task: 'crib-tour', code: CRIBBAGE.find((t) => t.id === 'crib-tour').solution };
     for (const l of LESSONS) {

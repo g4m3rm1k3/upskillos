@@ -1,5 +1,5 @@
 // Chapter 1 of the course, "First steps": the tasks for lessons 1.1 to 1.4
-// (docs/game-studio-course-plan.md). Each starts from the previous one's solution.
+// (docs/plans/game-studio-course-plan.md). Each starts from the previous one's solution.
 
 import type { GameTask } from './types';
 import type { Vec2 } from '../core/types';

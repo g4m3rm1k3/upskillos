@@ -1,4 +1,4 @@
-// Links from lessons into Game Studio's tasks, and back (docs/game-studio-course-plan.md).
+// Links from lessons into Game Studio's tasks, and back (docs/plans/game-studio-course-plan.md).
 //
 //   #/lab/game-studio?task=first-script&from=/chapter/game-studio-1/first-script&lesson=gs1-3&checkpoint=cp-gs1-3-4
 //

@@ -1,4 +1,4 @@
-// Game Studio's tasks: the course's "Try it" loop (docs/game-studio-course-plan.md).
+// Game Studio's tasks: the course's "Try it" loop (docs/plans/game-studio-course-plan.md).
 // A lesson-style link opens a task; doing its steps in the editor ticks them off (project, editor
 // and play checks, the last running the learner's own scripts in a worker); finishing marks the
 // lesson's checkpoint and "Back to the lesson" goes back. Then Help › Tutorials, a script task done

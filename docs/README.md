@@ -33,43 +33,43 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 - [dynamic-programming-lab.md](guides/dynamic-programming-lab.md), [linear-algebra-lab.md](guides/linear-algebra-lab.md), [ml-foundations-lab.md](guides/ml-foundations-lab.md), [meshlab.md](guides/meshlab.md)
 - [a-arcade-python.md](guides/a-arcade-python.md), [a-arcade-workbench.md](guides/a-arcade-workbench.md), [pycade.md](guides/pycade.md)
 - [dotnet environment.md](guides/dotnet-environment.md): the desktop app's .NET environment
-- [notebooks/](notebooks/): notebook material
+- [notebooks/](plans/notebook-drafts): notebook material
 
 ## Course and series plans
 
 Software engineering and languages:
 
-- [software-engineering-curriculum.md](software-engineering-curriculum.md), [java-software-engineering-curriculum.md](java-software-engineering-curriculum.md)
-- [bootcamp-series-plan.md](bootcamp-series-plan.md), [backend-bootcamp-curriculum.md](backend-bootcamp-curriculum.md), [frontend-bootcamp-curriculum.md](frontend-bootcamp-curriculum.md), [backend-learning-paths.md](backend-learning-paths.md)
-- [spreadsheet-build-curriculum-improved.md](spreadsheet-build-curriculum-improved.md), [mean-stack-curriculum.md](mean-stack-curriculum.md), [mean-stack-mastery-scope.md](mean-stack-mastery-scope.md)
-- [css-mastery-series-plan.md](css-mastery-series-plan.md), [winforms-react-project-studio.md](winforms-react-project-studio.md)
-- [cpp-mastery-curriculum.md](cpp-mastery-curriculum.md), [cpp-foundations-project-studio.md](cpp-foundations-project-studio.md), [cpp-classic-games-project-studio.md](cpp-classic-games-project-studio.md), [cpp-games-learning-path.md](cpp-games-learning-path.md), [dice-cpp-project-studio.md](dice-cpp-project-studio.md), [yahtzee-cpp-course.md](yahtzee-cpp-course.md)
-- [terminal-series-plan.md](terminal-series-plan.md), [neovim-series-plan.md](neovim-series-plan.md), [wsl-series-plan.md](wsl-series-plan.md)
-- [curricula/](curricula/): further curricula (C++ games, database engineering, tabletop web)
+- [software-engineering-curriculum.md](plans/software-engineering-curriculum.md), [java-software-engineering-curriculum.md](plans/java-software-engineering-curriculum.md)
+- [bootcamp-series-plan.md](plans/bootcamp-series-plan.md), [backend-bootcamp-curriculum.md](plans/backend-bootcamp-curriculum.md), [frontend-bootcamp-curriculum.md](plans/frontend-bootcamp-curriculum.md), [backend-learning-paths.md](plans/backend-learning-paths.md)
+- [spreadsheet-build-curriculum-improved.md](plans/spreadsheet-build-curriculum-improved.md), [mean-stack-curriculum.md](plans/mean-stack-curriculum.md), [mean-stack-mastery-scope.md](plans/mean-stack-mastery-scope.md)
+- [css-mastery-series-plan.md](plans/css-mastery-series-plan.md), [winforms-react-project-studio.md](plans/winforms-react-project-studio.md)
+- [cpp-mastery-curriculum.md](plans/cpp-mastery-curriculum.md), [cpp-foundations-project-studio.md](plans/cpp-foundations-project-studio.md), [cpp-classic-games-project-studio.md](plans/cpp-classic-games-project-studio.md), [cpp-games-learning-path.md](plans/cpp-games-learning-path.md), [dice-cpp-project-studio.md](plans/dice-cpp-project-studio.md), [yahtzee-cpp-course.md](plans/yahtzee-cpp-course.md)
+- [terminal-series-plan.md](plans/terminal-series-plan.md), [neovim-series-plan.md](plans/neovim-series-plan.md), [wsl-series-plan.md](plans/wsl-series-plan.md)
+- [curricula/](plans/curricula): further curricula (C++ games, database engineering, tabletop web)
 
 Games and game engines:
 
-- [pygame-engine-series-plan.md](pygame-engine-series-plan.md) (Forge), [game-plan.md](game-plan.md), [studio-from-scratch-plan.md](studio-from-scratch-plan.md)
-- [GAME_STUDIO_BUILD_PLAN.md](GAME_STUDIO_BUILD_PLAN.md), [game-studio-architecture.md](game-studio-architecture.md), [game-studio-course-plan.md](game-studio-course-plan.md), [game-studio-starters-plan.md](game-studio-starters-plan.md), [game-studio-learning-ai-plan.md](game-studio-learning-ai-plan.md)
-- [3d-games-project-studio-curriculum.md](3d-games-project-studio-curriculum.md), [3d-studio-completion-roadmap.md](3d-studio-completion-roadmap.md), [3d-studio-assets-plan.md](3d-studio-assets-plan.md), [3d-studio-ui-plan.md](3d-studio-ui-plan.md), [3d-studio-teaching-pilot.md](3d-studio-teaching-pilot.md)
-- [circuit-clash-course.md](circuit-clash-course.md), [kart-lab.md](kart-lab.md), [live-machine-plan.md](live-machine-plan.md), [modelling-course-plan.md](modelling-course-plan.md)
+- [pygame-engine-series-plan.md](plans/pygame-engine-series-plan.md) (Forge), [game-plan.md](plans/game-plan.md), [studio-from-scratch-plan.md](plans/studio-from-scratch-plan.md)
+- [GAME_STUDIO_BUILD_PLAN.md](plans/game-studio-build-plan.md), [game-studio-architecture.md](plans/game-studio-architecture.md), [game-studio-course-plan.md](plans/game-studio-course-plan.md), [game-studio-starters-plan.md](plans/game-studio-starters-plan.md), [game-studio-learning-ai-plan.md](plans/game-studio-learning-ai-plan.md)
+- [3d-games-project-studio-curriculum.md](plans/3d-games-project-studio-curriculum.md), [3d-studio-completion-roadmap.md](plans/3d-studio-completion-roadmap.md), [3d-studio-assets-plan.md](plans/3d-studio-assets-plan.md), [3d-studio-ui-plan.md](plans/3d-studio-ui-plan.md), [3d-studio-teaching-pilot.md](plans/3d-studio-teaching-pilot.md)
+- [circuit-clash-course.md](plans/circuit-clash-course.md), [kart-lab.md](plans/kart-lab.md), [live-machine-plan.md](plans/live-machine-plan.md), [modelling-course-plan.md](plans/modelling-course-plan.md)
 
 Machine learning and AI:
 
-- [frontier-ai-series-plan.md](frontier-ai-series-plan.md), [applied-ml-series-plan.md](applied-ml-series-plan.md), [ml-project-studio-curriculum.md](ml-project-studio-curriculum.md)
-- [ml-learning-platform-recommendations.md](ml-learning-platform-recommendations.md), [ml-beginner-to-mastery-assessment.md](ml-beginner-to-mastery-assessment.md), [ml-labs-beginner-pass.md](ml-labs-beginner-pass.md)
-- [llm-lab-plan.md](llm-lab-plan.md), [neural-net-lab-plan.md](neural-net-lab-plan.md), [nlp-studio-plan.md](nlp-studio-plan.md), [math-for-ml-lab.md](math-for-ml-lab.md)
-- [q-arcade-series-plan.md](q-arcade-series-plan.md) and [q-arcade-prototypes/](q-arcade-prototypes/), [rl-pygame-track-plan.md](rl-pygame-track-plan.md), [cartpole-lab-plan.md](cartpole-lab-plan.md), [qmaze-lab-plan.md](qmaze-lab-plan.md), [tabletop-rl-lab.md](tabletop-rl-lab.md)
+- [frontier-ai-series-plan.md](plans/frontier-ai-series-plan.md), [applied-ml-series-plan.md](plans/applied-ml-series-plan.md), [ml-project-studio-curriculum.md](plans/ml-project-studio-curriculum.md)
+- [ml-learning-platform-recommendations.md](plans/ml-learning-platform-recommendations.md), [ml-beginner-to-mastery-assessment.md](plans/ml-beginner-to-mastery-assessment.md), [ml-labs-beginner-pass.md](plans/ml-labs-beginner-pass.md)
+- [llm-lab-plan.md](plans/llm-lab-plan.md), [neural-net-lab-plan.md](plans/neural-net-lab-plan.md), [nlp-studio-plan.md](plans/nlp-studio-plan.md), [math-for-ml-lab.md](plans/math-for-ml-lab.md)
+- [q-arcade-series-plan.md](plans/q-arcade-series-plan.md) and [q-arcade-prototypes/](plans/q-arcade-prototypes), [rl-pygame-track-plan.md](plans/rl-pygame-track-plan.md), [cartpole-lab-plan.md](plans/cartpole-lab-plan.md), [qmaze-lab-plan.md](plans/qmaze-lab-plan.md), [tabletop-rl-lab.md](plans/tabletop-rl-lab.md)
 
 Mathematics and data:
 
-- [notebook-series-curriculum.md](notebook-series-curriculum.md), [math-series-curriculum.md](math-series-curriculum.md), [math seires.md](math%20seires.md) (the owner's brief for it)
-- [natural-philosophy-math-plan.md](natural-philosophy-math-plan.md) (Book of Nature), [linear-algebra-lab-gentle-plan.md](linear-algebra-lab-gentle-plan.md)
-- [dp-course-plan.md](dp-course-plan.md), [data-science-studio-plan.md](data-science-studio-plan.md), [data-science-course-audit-and-plan.md](data-science-course-audit-and-plan.md)
+- [notebook-series-curriculum.md](plans/notebook-series-curriculum.md), [math-series-curriculum.md](plans/math-series-curriculum.md), [math seires.md](plans/math-series-brief.md) (the owner's brief for it)
+- [natural-philosophy-math-plan.md](plans/natural-philosophy-math-plan.md) (Book of Nature), [linear-algebra-lab-gentle-plan.md](plans/linear-algebra-lab-gentle-plan.md)
+- [dp-course-plan.md](plans/dp-course-plan.md), [data-science-studio-plan.md](plans/data-science-studio-plan.md), [data-science-course-audit-and-plan.md](plans/data-science-course-audit-and-plan.md)
 
 Platform:
 
-- [authoring-system-plan.md](authoring-system-plan.md), [computing-foundry-master-brd.md](computing-foundry-master-brd.md), [project-studio-platform-matrix.md](project-studio-platform-matrix.md), [coden_Lens_robustness_plan.md](coden_Lens_robustness_plan.md)
+- [authoring-system-plan.md](plans/authoring-system-plan.md), [computing-foundry-master-brd.md](plans/computing-foundry-master-brd.md), [project-studio-platform-matrix.md](plans/project-studio-platform-matrix.md), [coden_Lens_robustness_plan.md](plans/codelens-robustness-plan.md)
 
 ## Status and handoffs
 

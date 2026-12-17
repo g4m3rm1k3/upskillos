@@ -1,6 +1,6 @@
 # Bootcamp: handoff between sessions
 
-Start every bootcamp session here. The plan is [bootcamp-series-plan.md](bootcamp-series-plan.md); the record of what's been checked, and the traps found, is [bootcamp-audit.md](audits/bootcamp-audit.md).
+Start every bootcamp session here. The plan is [bootcamp-series-plan.md](plans/bootcamp-series-plan.md); the record of what's been checked, and the traps found, is [bootcamp-audit.md](audits/bootcamp-audit.md).
 
 ## Where it stands
 

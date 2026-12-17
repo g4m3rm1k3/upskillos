@@ -20,7 +20,7 @@ import { roadmap } from '../ml-lab/roadmap.js';
 export const AREAS = ['Python', 'Data', 'Mathematics', 'Machine learning', 'Software'];
 
 // requires: the concepts you need first. The graph runs from Python to production; concepts
-// whose lessons are not written yet are part of the plan in docs/ml-project-studio-curriculum.md.
+// whose lessons are not written yet are part of the plan in docs/plans/ml-project-studio-curriculum.md.
 export const ML_CONCEPTS = {
   // Python becomes software
   'functions': { label: 'Functions as units', area: 'Python', requires: [] },

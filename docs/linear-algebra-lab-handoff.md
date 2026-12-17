@@ -2,7 +2,7 @@
 
 > **Active again (2026-10-18).** The owner un-parked the lab: it matters for their own work. They also asked to extend OpenMAT when a lesson needs it. Engine changes go in `packages/openmat/src` with a test in `packages/openmat/src/__tests__/engine.test.ts`; the app and the tests load the source directly, and `dist/` is untracked.
 
-Start every Linear Algebra Lab session by reading this file, then the phase you are building in [linear-algebra-lab-gentle-plan.md](linear-algebra-lab-gentle-plan.md) (design rules and build order). [linear-algebra-lab.md](guides/linear-algebra-lab.md) holds the older design notes and engine conventions. Don't re-read finished lesson files unless the new work touches them.
+Start every Linear Algebra Lab session by reading this file, then the phase you are building in [linear-algebra-lab-gentle-plan.md](plans/linear-algebra-lab-gentle-plan.md) (design rules and build order). [linear-algebra-lab.md](guides/linear-algebra-lab.md) holds the older design notes and engine conventions. Don't re-read finished lesson files unless the new work touches them.
 
 **Keep going between pieces of work; don't update this file after each one.** Update it (state, next step, anything learned) and the plan's build-order entry only when clearing the chat becomes cheaper than continuing, then tell the owner it is time to clear.
 
@@ -28,8 +28,8 @@ Start every Linear Algebra Lab session by reading this file, then the phase you 
 - **Done but NOT committed:** Phases 7a, 7b and 7c. Files in `src/labs/linear-algebra-lab/`:
   - New: `lessons/graphics.js`, `lessons/engineering.js`, `practice/graphics.js`, `practice/engineering.js`.
   - Modified: `curriculum.js`, `curriculum.test.js`, `practice/index.js`, `lessons/core.js`, `lessons/applications.js`, `lessons/stage2.js`, `lessons/uses.js`.
-  - Docs: `docs/linear-algebra-lab-gentle-plan.md` and this file.
-  - Any untracked `docs/notebooks/*` files belong to another session. Don't stage them.
+  - Docs: `docs/plans/linear-algebra-lab-gentle-plan.md` and this file.
+  - Any untracked `docs/plans/notebook-drafts/*` files belong to another session. Don't stage them.
 - **Size:** 76 lessons in 14 modules: three stages of core modules, then four optional tracks (`STAGES` in `curriculum.js`).
 - **Optional tracks:** the last entry of `STAGES` is "Optional tracks" (`TRACK_STAGE`): "Machine learning" (6 lessons), "Graphics and 3D" (4), "Engineering" (4) and "Decisions" (5). Each lesson there gets `track: <module>`; the sidebar says "any order" and the lesson header shows "Optional track". A test keeps "mastery" out of the lessons. **Decisions must stay last**: the schema test requires the very last lesson to be a Capstone.
 - **New tracks (7c):** `lessons/graphics.js` (homogeneous coordinates, turning about a point and a robot arm, a look-at camera, perspective with a wireframe cube) and `lessons/engineering.js` (springs in a row, direct stiffness assembly, finite elements for a heated rod, reactions and a design check). These files carry `why`, `notation`, `quiz`, `uses` and `angles` inline instead of in `enrich.js` and `uses.js`. Each lesson has 6 practice families in `practice/graphics.js` and `practice/engineering.js`.

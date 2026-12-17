@@ -1,4 +1,4 @@
-// The Tetris tutorial: a whole game, one idea at a time (docs/game-studio-course-plan.md, "Tetris").
+// The Tetris tutorial: a whole game, one idea at a time (docs/plans/game-studio-course-plan.md, "Tetris").
 //
 // The game is one script, scripts/board.js, on a Node2D called Board, plus scripts/pieces.js (the
 // seven shapes and their pictures, given at the start). The board is a grid of numbers; the screen

@@ -1,6 +1,6 @@
 # Bootcamp audit: the existing spreadsheet lessons (Sprints 0–7)
 
-Started 2026-10-09. An audit of the 42 lessons in `src/labs/project-studio/tracks/spreadsheet-build/` against today's standard, so they can become Module 1 of the bootcamp ([bootcamp-series-plan.md](../bootcamp-series-plan.md)). Findings are written here as each sprint is read, then the upgrade work is tracked at the end.
+Started 2026-10-09. An audit of the 42 lessons in `src/labs/project-studio/tracks/spreadsheet-build/` against today's standard, so they can become Module 1 of the bootcamp ([bootcamp-series-plan.md](../plans/bootcamp-series-plan.md)). Findings are written here as each sprint is read, then the upgrade work is tracked at the end.
 
 ## What "best" means now
 

@@ -1,5 +1,5 @@
 # Building Games with Game Studio: the course around Game Studio (named by the user, 2026-10-01).
-# Plan: docs/game-studio-course-plan.md. Each lesson teaches one idea, then sends the learner to Game
+# Plan: docs/plans/game-studio-course-plan.md. Each lesson teaches one idea, then sends the learner to Game
 # Studio with a task (the GameStudioTask card, src/courses/making-games/viz/GameStudioTask.jsx); the
 # task's checks tick as they work, and "Back to the lesson" returns here.
 #

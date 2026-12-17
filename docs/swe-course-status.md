@@ -5,7 +5,7 @@
 ## 1. Read, in this order
 
 1. This file, all of it.
-2. [software-engineering-curriculum.md](software-engineering-curriculum.md): only the stage and modules you are building (their **Covers**, **Why** and **Builds** lines), plus sections 1 and 4 the first time.
+2. [software-engineering-curriculum.md](plans/software-engineering-curriculum.md): only the stage and modules you are building (their **Covers**, **Why** and **Builds** lines), plus sections 1 and 4 the first time.
 3. [lesson-quality-standard.md](standards/lesson-quality-standard.md): how a lesson is written, reviewed and released.
 4. [project-studio-lesson-standard.md](standards/project-studio-lesson-standard.md): platform mechanics.
 5. The platform's own source when a format question comes up: `src/labs/project-studio/parseTrack.js`, `checks.js`, `hints.js`, `predictions.js`.

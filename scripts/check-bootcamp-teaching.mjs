@@ -5,7 +5,7 @@
 //
 // The walkthrough test proves every check is right; it can't tell whether a lesson teaches. This
 // script measures the things that make a lesson a code dump, following the series' rules
-// (docs/bootcamp-series-plan.md, "Making sure it teaches"):
+// (docs/plans/bootcamp-series-plan.md, "Making sure it teaches"):
 //
 //   - lines added per step: every file is followed through the track (including what the learner
 //     writes in Your turn steps, from the walkthrough), so a step's count is what it really asks

@@ -1,4 +1,4 @@
-// Lesson 1.2: winding and normals (docs/modelling-course-plan.md). Four parts: the maths (the cross product and
+// Lesson 1.2: winding and normals (docs/plans/modelling-course-plan.md). Four parts: the maths (the cross product and
 // the right-hand rule), building it (a notebook with a graded face-list fix), watching MeshLab do it (a traced
 // Flip normals in Predict mode), and using the tool (Normals overlay, Mesh › Flip normals, a challenge).
 import { withPicture } from '../notebookScene.js';

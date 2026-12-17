@@ -1,5 +1,5 @@
 // Chapter 6 of the course, "Scenes": scenes used inside scenes, making things while the game runs,
-// groups, signals, and several scenes (docs/game-studio-course-plan.md).
+// groups, signals, and several scenes (docs/plans/game-studio-course-plan.md).
 
 import type { GameTask } from './types';
 import { CHAR, GROUND, PLATFORMER, REST, block, player } from './physics';

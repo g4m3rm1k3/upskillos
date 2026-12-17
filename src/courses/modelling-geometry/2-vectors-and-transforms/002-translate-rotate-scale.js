@@ -1,4 +1,4 @@
-// Lesson 2.2: translate, rotate, scale (docs/modelling-course-plan.md). Four parts: the maths (3×3 matrices,
+// Lesson 2.2: translate, rotate, scale (docs/plans/modelling-course-plan.md). Four parts: the maths (3×3 matrices,
 // the 4×4 homogeneous form), building it (moving vertices by hand, then by matrices, and writing a matrix as a
 // graded challenge), watching MeshLab do it (a traced M = T·R·S in Predict mode), and using the tool (Move,
 // Rotate, Scale, the Inspector's matrices).

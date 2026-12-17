@@ -1,7 +1,7 @@
 # Forge: audit, improvement plan and session handoff
 
 Read this first in every Forge session. It's kept short on purpose: the series plan
-(`docs/pygame-engine-series-plan.md`) holds the design; this file holds **what to do next** and **how to do it
+(`docs/plans/pygame-engine-series-plan.md`) holds the design; this file holds **what to do next** and **how to do it
 cheaply**.
 
 ## Where things stand (2026-10-08)

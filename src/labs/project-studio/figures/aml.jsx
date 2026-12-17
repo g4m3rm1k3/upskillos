@@ -1,4 +1,4 @@
-// Figures for the Applied Machine Learning series (docs/applied-ml-series-plan.md), placed in
+// Figures for the Applied Machine Learning series (docs/plans/applied-ml-series-plan.md), placed in
 // lesson steps with ```figure fences. Each one shows a single idea with the lesson's own
 // numbers (passed as props), and states its result in words as well as drawing it.
 import React, { useState } from 'react';

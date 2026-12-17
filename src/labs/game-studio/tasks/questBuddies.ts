@@ -1,5 +1,5 @@
 // Chapter 11 of the course, "Quest Buddies": the RPG starter built a feature at a time, from an empty project
-// (docs/game-studio-course-plan.md, "The standard for every game chapter"). Every task starts exactly where the one
+// (docs/plans/game-studio-course-plan.md, "The standard for every game chapter"). Every task starts exactly where the one
 // before it ends, and the finished example is all the steps in order: both come from examples/questBuddiesBuild.ts.
 // The first task (lesson 11.1) opens the finished starter to play and change.
 

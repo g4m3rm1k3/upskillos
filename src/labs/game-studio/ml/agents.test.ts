@@ -1,4 +1,4 @@
-// NPCs that learn (docs/game-studio-learning-ai-plan.md): a script agent trained on the real engine, saved as a
+// NPCs that learn (docs/plans/game-studio-learning-ai-plan.md): a script agent trained on the real engine, saved as a
 // brain in the project, and driven by that brain when the game runs, in the editor's runtime and an exported game.
 import { afterAll, describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';

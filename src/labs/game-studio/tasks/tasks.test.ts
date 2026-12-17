@@ -122,7 +122,7 @@ describe('Quest Buddies (chapters 11 and 12), step by step', () => {
 });
 
 describe('Quest Buddies chapter 11 is one build, from an empty project', () => {
-  // The standard for every game chapter (docs/game-studio-course-plan.md): each task starts exactly where the one
+  // The standard for every game chapter (docs/plans/game-studio-course-plan.md): each task starts exactly where the one
   // before it ended, and the finished example is nothing but the steps, in order.
   const built = (code: string) => {
     const d = new Doc(newProject('Quest Buddies'));

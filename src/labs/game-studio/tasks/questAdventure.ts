@@ -1,5 +1,5 @@
 // Chapter 12 of the course, "Quest Buddies: Adventure": classes and levels, loot, combat, a buddy that learns, a buddy
-// that copies you, and enemies matched to you, added to chapter 11's finished game (docs/game-studio-course-plan.md,
+// that copies you, and enemies matched to you, added to chapter 11's finished game (docs/plans/game-studio-course-plan.md,
 // "The standard for every game chapter"). Every task starts exactly where the one before ends, and the finished
 // example is chapter 11's game plus all these steps: both come from examples/questAdventureBuild.ts.
 

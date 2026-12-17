@@ -1,4 +1,4 @@
-// Example: Cribbage, a card game against an AI that learned to play it (docs/game-studio-learning-ai-plan.md).
+// Example: Cribbage, a card game against an AI that learned to play it (docs/plans/game-studio-learning-ai-plan.md).
 //
 // Nothing here is pixel art: every card, the board, the pegs and the buttons are SVG, drawn by two tool scripts
 // (cribbage/tools/cards.js and table.js, run in the editor). The game is in ordinary project scripts (cribbage/*.js):

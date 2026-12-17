@@ -1,4 +1,4 @@
-// Quest Buddies, chapter 11's build (docs/game-studio-course-plan.md, "The standard for every game chapter"): every
+// Quest Buddies, chapter 11's build (docs/plans/game-studio-course-plan.md, "The standard for every game chapter"): every
 // script as each lesson leaves it, and every task step's code. The finished example (examples/questBuddies.ts) is
 // these steps, in order, from an empty project; the tasks (tasks/questBuddies.ts) start and end at points along the
 // same chain. So the game and the lessons that build it cannot drift apart.

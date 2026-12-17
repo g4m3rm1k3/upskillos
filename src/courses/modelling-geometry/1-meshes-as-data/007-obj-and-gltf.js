@@ -1,4 +1,4 @@
-// Lesson 1.7: files, OBJ and glTF (docs/modelling-course-plan.md). Four parts: the maths (index bases, bytes
+// Lesson 1.7: files, OBJ and glTF (docs/plans/modelling-course-plan.md). Four parts: the maths (index bases, bytes
 // and buffers), building it (writing and reading OBJ, writing a glTF buffer and decoding it as a loader does,
 // and a graded fix of a broken OBJ file), watching MeshLab do it (a traced OBJ read in Predict mode), and using
 // the tool (File › Import and Export, round trips with Blender).
