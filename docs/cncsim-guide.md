@@ -457,7 +457,7 @@ The tool in the 3D view animates **along interpolated arc points** (not block-to
 
 ## 9. B-Axis Multi-Part Example
 
-This section describes the **4-part tombstone** built-in example available under `HAAS UMC` → `4-Part Tombstone (B-Axis)`.
+This section describes the **4-part tombstone** built-in example available under `HAAS UMC` → `4-Part Tombstone (B-Axis)`. A matching setup file to load with File → Import Setup is `src/labs/cnc-sim/examples/4-part-tombstone.cncsetup`.
 
 ### Machine Setup
 
