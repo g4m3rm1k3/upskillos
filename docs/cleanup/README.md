@@ -23,7 +23,7 @@ The pattern is not MVC folders. In this React app it is:
 
 ## Findings (2026-12-16)
 
-- Root folder: about a dozen committed one-off edit scripts (`patch.js`, `update_dot.py`, …), `Schema.md` duplicated in `docs/`, a NumPy file `q_maze.npy`, and folders `scratch/`, `.scratch-mini/`, `code/`, `data/`, `tools/`, `course-sources/` whose purpose is not stated anywhere.
+- Root folder: about a dozen committed one-off edit scripts (patch.js, update_dot.py, …), Schema.md duplicated in `docs/`, a NumPy file q_maze.npy, and folders `scratch/`, `.scratch-mini/`, `code/`, `data/`, tools/, `course-sources/` whose purpose is not stated anywhere.
 - `docs/`: 126 entries at the top level. Contributor guides, quality standards, course plans, handoffs, audits and non-doc files (`cartpole.html`, `Qreward.html`, an `.ipynb`, a `.cncsetup`) are mixed together.
 - `src/`: overlapping folders (`engine/` and `engines/`; `components/`, `features/`, `pages/`; `data/` and `services/`).
 - Large files: 52 non-lesson `.jsx` files over 1,000 lines. Largest: `src/labs/openmat/OpenMatStudio.jsx` (10,000), `src/labs/cnc-sim/cnc/CNCSim.jsx` (8,000), `src/components/docs/MarkdownHub.jsx` (4,900).
@@ -33,7 +33,7 @@ The pattern is not MVC folders. In this React app it is:
 | # | Part | State |
 |---|---|---|
 | 1 | This plan; delete committed one-off scripts from the root and the obsolete docs/CHAPTER_INDEX_TEMPLATE.js | done 2026-12-16 |
-| 2 | Root: decide each remaining item (`Schema.md` duplicate, `q_maze.npy`, `scratch/`, `.scratch-mini/` (used by `vite.config.js`), `code/`, `data/`, `tools/`, `course-sources/`); delete, move, or explain in the repository tour | todo |
+| 2 | Root: decide each remaining item | done 2026-12-16: removed the duplicate root Schema.md (`docs/Schema.md` stays), q_maze.npy (a notebook's output) and two one-off scratch scripts; moved the Rubik's cube browser check to `scripts/verify-rubiks-browser.mjs` (it was already broken: it imports from Vite's internal deps cache, which no longer exports `createRoot`; not fixed); stopped tracking compiled `.class` files under `code/`; the folders that stay are explained in `docs/contributing/repository-tour.md` |
 | 3 | `docs/`: non-doc files (`cartpole.html`, `Qreward.html`, `CartPole_Type_Discover_Learn.ipynb`, `cncsim-4part-tombstone.cncsetup`) | todo |
 | 4 | A new docs/README.md: an index that groups every doc by kind (contributor guide, standard, plan, status, audit, history) | todo |
 | 5 | Move docs into folders by kind, rewriting references; active handoffs last | todo |

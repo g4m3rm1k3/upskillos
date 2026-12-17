@@ -231,7 +231,7 @@ Each was confirmed against the renderer; none is fixed yet.
 - [ ] Rewrite `ARCHITECTURE.md` around the current `courseLoader`, lab discovery, game registry, HashRouter routes, shell, renderers, and progress system. Move obsolete architecture into `docs/history/` when it remains useful.
 - [ ] Finish the task guides planned under `docs/contributing/`: an index plus lessons, visualizations, UI/features, labs/games, tests/verification, documentation, and pull-request guides.
 - [ ] Add and validate a machine-readable change-impact map so contributors can determine which checks, generated files, and documentation accompany a change.
-- [ ] Choose one canonical schema document and remove or generate the duplicate `Schema.md` / `docs/Schema.md` copy.
+- [x] Choose one canonical schema document and remove or generate the duplicate `Schema.md` / `docs/Schema.md` copy. Done 2026-12-16: `docs/Schema.md` is the copy; the root duplicate was removed (`docs/cleanup/README.md`, part 2).
 - [ ] Expand the in-app contributor lessons to teach the production course layout, ordinary React changes, tests, generated files, and the checks for each change type.
 - [ ] Add an obvious link to the contributor learning series from the contributor entry point and from the in-app Contribute destination.
 - [ ] Test the setup and first-change guides on a clean clone rather than only against an already configured development machine.

@@ -53,3 +53,6 @@ __pycache__/
 # .NET build output from building support projects in place
 src/labs/project-studio/tracks/**/support/**/obj/
 src/labs/project-studio/tracks/**/support/**/bin/
+
+# Compiled Java classes from the code/ practice projects
+code/**/*.class
