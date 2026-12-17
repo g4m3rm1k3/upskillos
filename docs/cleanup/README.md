@@ -14,7 +14,8 @@ The pattern is not MVC folders. In this React app it is:
 
 ## How the work is done
 
-- One small part per commit, committed on `main` (owner, 2026-12-16). No push unless asked.
+- One small part per commit, committed on `main` and pushed once its checks pass (owner, 2026-12-16). Before pushing, `git fetch` and `git log origin/main..main`: push only when every commit ahead is a cleanup commit; if another session has unpushed commits, ask the owner first.
+- Fix broken things found along the way (owner, 2026-12-16), each as its own commit with the check that proves it.
 - Stage only the files the part touched (`git add <paths>`); other sessions edit this repository at the same time.
 - Before deleting a file, read it and `git grep` for references. Before moving a file, rewrite every reference to it in the same commit.
 - Docs that an active series is using (handoffs, status docs named in `AGENTS.md` or in the owner's agent memory) move last, and only together with every pointer to them.
