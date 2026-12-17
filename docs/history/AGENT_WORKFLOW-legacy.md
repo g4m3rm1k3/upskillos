@@ -91,7 +91,7 @@ Every Schema A lesson must have these sections before it is considered **Review-
 | `debugging` | At least 2 entries with `{commonError, symptom, whyItHappened, repairStrategy}` |
 | `mastery` | Object with `targetLevel` (1–4) and all four level descriptions |
 
-Full schema and field rules: `docs/lesson-writing-standard.md`  
+Full schema and field rules: `docs/standards/lesson-writing-standard.md`  
 Full PR checklist: `CONTRIBUTING.md`
 
 ---
@@ -104,7 +104,7 @@ When your task is to bring an existing lesson to gold standard:
 Open the lesson file. Note which required sections are missing or thin.
 
 ### Step 2 — Audit against the 14-point self-check
-Run through `docs/lesson-writing-standard.md` bottom section: "Self-Check Before Finishing a Lesson."  
+Run through `docs/standards/lesson-writing-standard.md` bottom section: "Self-Check Before Finishing a Lesson."  
 Make a list of exactly which of the 14 items fail.
 
 ### Step 3 — Check the chapter index

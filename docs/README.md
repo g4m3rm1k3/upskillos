@@ -17,12 +17,12 @@ When you add, move or remove a document, update this page. `npm run docs:check` 
 
 ## Standards
 
-- [lesson-writing-standard.md](lesson-writing-standard.md): how a good lesson is written
-- [lesson-quality-standard.md](lesson-quality-standard.md): lesson quality checklist
-- [Schema.md](Schema.md): the adaptive technical lesson schema
-- [lab-quality-standard.md](lab-quality-standard.md): what every lab should do
-- [project-studio-lesson-standard.md](project-studio-lesson-standard.md): Project Studio lessons
-- [math-notebook-teaching-standard.md](math-notebook-teaching-standard.md): mathematics notebooks
+- [lesson-writing-standard.md](standards/lesson-writing-standard.md): how a good lesson is written
+- [lesson-quality-standard.md](standards/lesson-quality-standard.md): lesson quality checklist
+- [lesson-schema.md](standards/lesson-schema.md): the adaptive technical lesson schema
+- [lab-quality-standard.md](standards/lab-quality-standard.md): what every lab should do
+- [project-studio-lesson-standard.md](standards/project-studio-lesson-standard.md): Project Studio lessons
+- [math-notebook-teaching-standard.md](standards/math-notebook-teaching-standard.md): mathematics notebooks
 
 ## Guides to labs and tools
 
@@ -82,10 +82,10 @@ Notes that carry work in progress from one session to the next.
 ## Audits and verification
 
 - [audits/](audits/): Frontier chapters and the Project Studio full audit
-- [ML_LAB_AUDIT_2026-09-27.md](ML_LAB_AUDIT_2026-09-27.md), [baseline-audit-2026-10-03.md](baseline-audit-2026-10-03.md), [lesson-engine-audit-2026-10-03.md](lesson-engine-audit-2026-10-03.md)
-- [agent-architecture-course-audit.md](agent-architecture-course-audit.md), [bootcamp-audit.md](bootcamp-audit.md), [circuit-clash-course-audit.md](circuit-clash-course-audit.md), [java-software-engineering-series-review.md](java-software-engineering-series-review.md)
-- [backend-bootcamp-verification.md](backend-bootcamp-verification.md), [3d-studio-opening-verification.md](3d-studio-opening-verification.md), [trig-identities-verification.md](trig-identities-verification.md)
-- [build-cleanup-verification.md](build-cleanup-verification.md), [html-lab-rendering.md](html-lab-rendering.md), [threejs-r168-r186-upgrade.md](threejs-r168-r186-upgrade.md)
+- [ml-lab-audit-2026-09-27.md](audits/ml-lab-audit-2026-09-27.md), [baseline-audit-2026-10-03.md](audits/baseline-audit-2026-10-03.md), [lesson-engine-audit-2026-10-03.md](audits/lesson-engine-audit-2026-10-03.md)
+- [agent-architecture-course-audit.md](audits/agent-architecture-course-audit.md), [bootcamp-audit.md](audits/bootcamp-audit.md), [circuit-clash-course-audit.md](audits/circuit-clash-course-audit.md), [java-software-engineering-series-review.md](audits/java-software-engineering-series-review.md)
+- [backend-bootcamp-verification.md](audits/backend-bootcamp-verification.md), [3d-studio-opening-verification.md](audits/3d-studio-opening-verification.md), [trig-identities-verification.md](audits/trig-identities-verification.md)
+- [build-cleanup-verification.md](audits/build-cleanup-verification.md), [html-lab-rendering.md](audits/html-lab-rendering.md), [threejs-r168-r186-upgrade.md](audits/threejs-r168-r186-upgrade.md)
 
 ## Other
 

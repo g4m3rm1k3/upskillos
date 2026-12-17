@@ -36,7 +36,7 @@ Both walk on macOS/Linux via `walkSeries({ unix: true })` (the Neovim walk is 23
 
 - Lessons: smallest runnable steps, every command, key and line of code explained at first use, in bullet lists.
 - Every Neovim lesson: learn → drills with par → apply to Shelf → review drills → Your turn with hints.
-- Read only these docs, the series guide (`docs/contributing/project-studio-series.md`), the lesson standard (`docs/project-studio-lesson-standard.md`) and the series' own files. Never open other series' lessons for format or content.
+- Read only these docs, the series guide (`docs/contributing/project-studio-series.md`), the lesson standard (`docs/standards/project-studio-lesson-standard.md`) and the series' own files. Never open other series' lessons for format or content.
 - Never commit or push. Don't stop between lessons to ask permission; pace by session length.
 - Close any Electron or Playwright processes you start (the machine is low on memory). Leave the user's own `npm run desktop:dev` app alone.
 

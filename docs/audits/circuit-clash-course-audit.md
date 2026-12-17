@@ -52,4 +52,4 @@ This is an applied engineering foundation. It does not cover all of computer sci
 3. Review manual steering, menu readability, input accessibility and the fixed desktop layout. Current keyboard menus are not evidence of screen-reader support.
 4. Keep the known broader Project Studio Git-path detection and process-tree termination failures visible; passing course checks does not make the whole application suite green.
 
-For commands, results, artifact boundaries and prior native/browser checks, see [the course verification record](circuit-clash-course.md).
+For commands, results, artifact boundaries and prior native/browser checks, see [the course verification record](../circuit-clash-course.md).

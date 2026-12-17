@@ -1,6 +1,6 @@
 # Build a 3D Game Studio — Learn Engineering Through Games
 
-Status: Foundations includes scene editing, undo/redo, versioned save/open, a visible box experiment followed by per-object asset recipes and saved dimensions, native UI layout, interaction and coherent dark/light theme lessons, and an early native Q-learning playground, 2026-10-10. Circuit Clash exists separately. Play/Stop isolation, editor-authored games, export and further genres remain planned. See [opening implementation and verification](3d-studio-opening-verification.md).
+Status: Foundations includes scene editing, undo/redo, versioned save/open, a visible box experiment followed by per-object asset recipes and saved dimensions, native UI layout, interaction and coherent dark/light theme lessons, and an early native Q-learning playground, 2026-10-10. Circuit Clash exists separately. Play/Stop isolation, editor-authored games, export and further genres remain planned. See [opening implementation and verification](audits/3d-studio-opening-verification.md).
 
 The [completion roadmap](3d-studio-completion-roadmap.md) maps current gaps to full 3D authoring/runtime capability, recurring Q-learning projects, deeper C# and the immediate author-play-export sequence. Planned features remain distinct from implemented lessons.
 
@@ -63,7 +63,7 @@ Each row is a project arc made of short lessons, not one lesson or a giant code 
 | Simulation: Workshop Worlds | Build a small factory with resources, machines and routes | Discrete simulation, queues, dependency graphs, scheduling, deterministic random sources, data-oriented storage, caching and economic balance | Explain a bottleneck using measurements; reproduce an event trace from the same seed and commands |
 | Capstone: An original game | A small released game in a learner-chosen genre | Requirements, prototypes, architecture decisions, risk, issue planning, code review, CI, licensing, accessibility, packaging and maintenance | Deliver a playable build, tests, performance evidence, design rationale and a post-release change |
 
-Circuit Clash's published files and progress keys remain stable. Its [readiness audit](circuit-clash-course-audit.md) still applies. The new foundation arc broadens entry to any introductory programmer without pretending that Circuit Clash's current Python-scripter audience has already been revalidated.
+Circuit Clash's published files and progress keys remain stable. Its [readiness audit](audits/circuit-clash-course-audit.md) still applies. The new foundation arc broadens entry to any introductory programmer without pretending that Circuit Clash's current Python-scripter audience has already been revalidated.
 
 ## The first studio is a usable small app
 
@@ -158,7 +158,7 @@ A remote database is an optional later service exercise, not a prerequisite for 
 
 ## Lesson contract
 
-Follow the [Project Studio lesson standard](project-studio-lesson-standard.md). Each lesson teaches one observable capability through a small worked example, a prediction, a runnable change, a deliberate failure and repair, and an independent transfer task with progressive hints.
+Follow the [Project Studio lesson standard](standards/project-studio-lesson-standard.md). Each lesson teaches one observable capability through a small worked example, a prediction, a runnable change, a deliberate failure and repair, and an independent transfer task with progressive hints.
 
 Show what the learner should see and explain what a check proves. A visual smoke check, a matching diff and a gameplay rule assertion provide different evidence. Require observation, explanation and an independently designed change; successful transcription alone is not mastery.
 

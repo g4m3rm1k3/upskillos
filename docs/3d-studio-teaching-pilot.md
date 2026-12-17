@@ -1,6 +1,6 @@
 # Teaching pilot for the C# 3D studio
 
-Status: prepared for human review, 2026-10-10. No introductory learner session has been observed yet. Author checks and native walkthroughs are recorded in [the verification record](3d-studio-opening-verification.md); they do not establish learning effectiveness.
+Status: prepared for human review, 2026-10-10. No introductory learner session has been observed yet. Author checks and native walkthroughs are recorded in [the verification record](audits/3d-studio-opening-verification.md); they do not establish learning effectiveness.
 
 ## What we need to learn
 

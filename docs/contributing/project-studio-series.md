@@ -270,4 +270,4 @@ Then open the series in the desktop app and do a lesson yourself. The tests prov
 - **Predictions before running.** Asking "what will this print?" first makes the answer stick.
 - **Checks catch wrong answers.** Write the wrong answers a learner is likely to try, and make sure a check fails on each.
 
-[docs/lesson-writing-standard.md](../lesson-writing-standard.md) has the house style, and [docs/frontier-handoff.md](../frontier-handoff.md) shows how one series records its rules and progress between writing sessions.
+[docs/standards/lesson-writing-standard.md](../standards/lesson-writing-standard.md) has the house style, and [docs/frontier-handoff.md](../frontier-handoff.md) shows how one series records its rules and progress between writing sessions.

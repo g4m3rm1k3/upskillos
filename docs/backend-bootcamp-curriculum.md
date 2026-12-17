@@ -89,7 +89,7 @@ The final demonstration should include a bug deliberately introduced and caught 
 
 Repository regression coverage lives in [backendBootcamp.test.js](../src/labs/project-studio/backendBootcamp.test.js); reconstruction lives in [check-backend-bootcamp.mjs](../scripts/check-backend-bootcamp.mjs). Run the required Project Studio suite after editing track Markdown. Regenerate facts rather than hand-editing generated inventories.
 
-Verification results for this change are recorded in [backend bootcamp verification](backend-bootcamp-verification.md). Open items remain cross-platform Desktop walkthroughs, real issuer configuration, production database/deployment checks, independent capstone solutions and learner pacing/editorial sessions.
+Verification results for this change are recorded in [backend bootcamp verification](audits/backend-bootcamp-verification.md). Open items remain cross-platform Desktop walkthroughs, real issuer configuration, production database/deployment checks, independent capstone solutions and learner pacing/editorial sessions.
 
 ## Full-stack follow-on
 

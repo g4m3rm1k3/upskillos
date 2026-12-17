@@ -1,6 +1,6 @@
 # Completing the C# 3D studio and game series
 
-Status: scoped implementation roadmap, 2026-10-10. This document separates implemented capabilities from future destinations. It complements the [curriculum](3d-games-project-studio-curriculum.md), [technical evidence](3d-studio-opening-verification.md) and [human teaching pilot](3d-studio-teaching-pilot.md). Future rows are not published lessons or available features.
+Status: scoped implementation roadmap, 2026-10-10. This document separates implemented capabilities from future destinations. It complements the [curriculum](3d-games-project-studio-curriculum.md), [technical evidence](audits/3d-studio-opening-verification.md) and [human teaching pilot](3d-studio-teaching-pilot.md). Future rows are not published lessons or available features.
 
 ## Where we are
 

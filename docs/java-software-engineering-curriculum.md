@@ -33,7 +33,7 @@ The review covers Java execution and tests; repository/build mechanics; records,
 
 Automated checks validate parsing, fragment reconstruction and selected product behavior. A minimum prose length does not establish explanation quality and is not used as an editorial pass criterion. These revisions still need learner observation to assess pacing, retention and independent transfer; passing the executable walkthrough does not certify those outcomes.
 
-The [series completion review](java-software-engineering-series-review.md) maps every lesson to its explanation coverage and observable evidence. The completion pass also removes required instruction from optional practice and finishes release/recovery, independent review and handoff procedures.
+The [series completion review](audits/java-software-engineering-series-review.md) maps every lesson to its explanation coverage and observable evidence. The completion pass also removes required instruction from optional practice and finishes release/recovery, independent review and handoff procedures.
 
 ## Learning progression
 

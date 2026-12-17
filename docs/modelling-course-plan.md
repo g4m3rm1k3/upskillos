@@ -39,7 +39,7 @@ Blender users do: the same audience as MeshLab.
 
 ## The shape of every lesson
 
-Each lesson follows `docs/lesson-writing-standard.md` and has four parts:
+Each lesson follows `docs/standards/lesson-writing-standard.md` and has four parts:
 
 1. **Learn: the maths.**
    - The one-sentence target first, then concrete numbers before any formula.

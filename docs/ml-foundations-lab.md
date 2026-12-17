@@ -1,6 +1,6 @@
 # ML Foundations Lab
 
-The lab at `#/lab/ml-foundations` (`src/labs/ml-foundations/`). Read this first when resuming, and update **Where we stopped**. It is built to [lab-quality-standard.md](lab-quality-standard.md).
+The lab at `#/lab/ml-foundations` (`src/labs/ml-foundations/`). Read this first when resuming, and update **Where we stopped**. It is built to [lab-quality-standard.md](standards/lab-quality-standard.md).
 
 ## The brief
 

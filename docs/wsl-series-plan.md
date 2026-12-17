@@ -75,7 +75,7 @@ Possible later chapter: GUI Linux programs through WSLg.
 
 ## Conventions (both series)
 
-- The lesson standard ([project-studio-lesson-standard.md](project-studio-lesson-standard.md)) and the series guide ([contributing/project-studio-series.md](contributing/project-studio-series.md)) apply.
+- The lesson standard ([project-studio-lesson-standard.md](standards/project-studio-lesson-standard.md)) and the series guide ([contributing/project-studio-series.md](contributing/project-studio-series.md)) apply.
 - Smallest runnable steps. Every command, flag and setting is explained at first use, in bullet lists (what it does exactly, then why).
 - Fences say which side a command runs on: ```` ```powershell ```` for Windows and ```` ```bash ```` for Linux. The prose names the side too, since mixing them up is the commonest WSL mistake.
 - Commands that change the machine (installing Docker, `--unregister`, `.wslconfig`) are explained before they're run, with how to undo them.

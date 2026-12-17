@@ -1,6 +1,6 @@
 # Lesson engine audit — 2026-10-03
 
-Scope: source inspection of course discovery, progress derivation, lesson visualization and recovery rendering, and the Markdown lesson engine's challenge grading. This is a focused engineering audit, not an exhaustive review of every lesson or a browser verification of every course. Catalog totals and identity findings remain in [the generated inventory](generated/project-inventory.md).
+Scope: source inspection of course discovery, progress derivation, lesson visualization and recovery rendering, and the Markdown lesson engine's challenge grading. This is a focused engineering audit, not an exhaustive review of every lesson or a browser verification of every course. Catalog totals and identity findings remain in [the generated inventory](../generated/project-inventory.md).
 
 ## Fixed in this audit
 
@@ -31,7 +31,7 @@ The course loader already has useful regression coverage comparing manifest ids 
 - `node src/scripts/build-lesson-titles.js --check` and `node scripts/build-lesson-ids.mjs --check`: **Lesson titles are current** and **Lesson id map is current**.
 - `node node_modules/vitest/vitest.mjs run src/courses/courseLoader.test.js`: **1 file passed, 8 tests passed**, including comparison against every loaded lesson id.
 - `node scripts/check-docs.mjs`: **Contributor docs checked: 8 file(s), links, paths and commands all exist**.
-- `git diff --check -- src/engine/lesson docs/lesson-engine-audit-2026-10-03.md docs/contributor-experience-and-lms-roadmap.md`: no whitespace errors; Git printed CRLF conversion warnings.
+- `git diff --check -- src/engine/lesson docs/audits/lesson-engine-audit-2026-10-03.md docs/contributor-experience-and-lms-roadmap.md`: no whitespace errors; Git printed CRLF conversion warnings.
 - `node node_modules/typescript/bin/tsc --noEmit --pretty false`: exited 1 with diagnostics in ConceptBlock, progressMigration tests, backend-lab, image-lab-wip, LessonEngineLab, PracticeExplorerModal, and useMathOSState. No diagnostics pointed to edited files. A pre-change TypeScript baseline was not captured, so this is not a verified baseline comparison.
 - The first test command using `npx` could not start because `npx` is unavailable in this shell. The DOM test initially ran without a DOM environment, then a jsdom attempt failed because that package is absent. It now uses the repository's installed happy-dom environment and passes.
 - The broad engine test attempt was interrupted; it included desktop WPF integration tests. No full-suite or production-build success is claimed.

@@ -1,6 +1,6 @@
 # Curriculum: Computer Science and Software Engineering for the Age of AI
 
-> Working copy (2026-11-14) of `src/docs/clojure/sql stuff/CAD-CAM/software_engineering_ai_directed_curriculum_final.md`. It adds the projects each module builds (the **Builds** line in every module) and applies the findings of [the audit](agent-architecture-course-audit.md). Section 5 lists what changed.
+> Working copy (2026-11-14) of `src/docs/clojure/sql stuff/CAD-CAM/software_engineering_ai_directed_curriculum_final.md`. It adds the projects each module builds (the **Builds** line in every module) and applies the findings of [the audit](audits/agent-architecture-course-audit.md). Section 5 lists what changed.
 
 **Goal:** understand computing from the bottom up, well enough to design complex systems and _steer_ whoever builds them, teammates or AI agents: choose the architecture, state it precisely, verify the result, and keep the codebase healthy. These are engineering skills, not agent techniques. You are not learning to out-type anyone. You are learning to understand the machine, the mechanisms, and the trade-offs well enough that every implementation decision is yours to judge.
 
@@ -57,7 +57,7 @@ Each module lists a **Target**: the level to reach first. Targets are a starting
 
 ### Teaching method (applies to every module)
 
-Seven stages per concept (the [Lesson Quality Standard](lesson-quality-standard.md) makes them operational):
+Seven stages per concept (the [Lesson Quality Standard](standards/lesson-quality-standard.md) makes them operational):
 
 0. **Start from a problem**: a puzzle, failure, or observation that the learner's current model cannot explain, so the concept has a reason to exist.
 1. **Expose** the mechanism in isolation, with no framework and no application.
@@ -230,7 +230,7 @@ There are no runway lessons. Learners already program in some language, so a les
 8. **Idioms at the point of use and smallest increments** are standing rules. HTML and CSS are explained in the lessons before 7.6 that first need them: a dependency, not a later enhancement.
 9. **Still to do, in order:**
    1. **Module-to-lesson map.** Divide every module's full **Covers** scope into lessons, with nothing missing and nothing added. A lesson belongs to a module and never claims to complete it alone. For example, 1.4 might be four lessons: names and identity; state and copying; invariants and value objects; reading unfamiliar code.
-   2. **Lesson specification.** The [Lesson Quality Standard](lesson-quality-standard.md) governs how every lesson is written, reviewed and released. `docs/project-studio-lesson-standard.md` governs platform mechanics.
+   2. **Lesson specification.** The [Lesson Quality Standard](standards/lesson-quality-standard.md) governs how every lesson is written, reviewed and released. `docs/standards/project-studio-lesson-standard.md` governs platform mechanics.
    3. **Per-module work.** Write each module's mastery-level outcomes and checks, and decide which existing app courses serve as deeper material.
 
 ---

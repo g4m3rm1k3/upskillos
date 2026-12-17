@@ -45,7 +45,7 @@ Run `node scripts/check-circuit-clash-course.mjs --dotnet /path/to/dotnet --keep
 
 The native course deliberately differs from the browser sample in presentation: Raylib receives CPU-shaded generated triangles; input is desktop keyboard driving and pointer/keyboard menus; held-out evaluation is printed as CSV. Steering is scripted in both versions. Q-learning chooses legal equipment actions, and policies do not update during human races. The course explicitly documents arcade height attachment, discrete collisions, a fixed desktop layout, and local persistence. It does not claim a browser export, rigid-body vehicle physics, general optimal learning, or identical numerical outcomes across implementations.
 
-See [the prerequisite and readiness audit](circuit-clash-course-audit.md) for coverage, corrections and the remaining learner review.
+See [the prerequisite and readiness audit](audits/circuit-clash-course-audit.md) for coverage, corrections and the remaining learner review.
 
 ## Remaining review
 

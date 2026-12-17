@@ -37,4 +37,4 @@ A lab meets the standard when every lesson can tick each line, or the lab's doc 
 | Dynamic Programming | ✓ (87 full lessons) | ✓ (42 lessons) | ✓ | ✓ | to do | ✓ | ✓ | ✓ | to do |
 | ML Foundations (2026-10-18, lessons 0–3) | ✓ | ✓ (with predictions) | ✓ | ✓ | ✓ | ✓ | ✓ (+ random maps) | ✓ | to do |
 
-What the DP lab still needs to meet the standard everywhere is in [dynamic-programming-lab.md](dynamic-programming-lab.md#plan).
+What the DP lab still needs to meet the standard everywhere is in [dynamic-programming-lab.md](../dynamic-programming-lab.md#plan).

@@ -35,7 +35,7 @@ npm run course:create -- course-sources/<course-id>.yaml --force
 - multiple-choice answers exactly match one of their options;
 - existing files are preserved unless `--force` is explicit.
 
-It warns when a lesson has fewer than three worked examples, fewer than three challenges, or no mastery goals. The complete teaching requirements remain in [`docs/lesson-writing-standard.md`](../lesson-writing-standard.md).
+It warns when a lesson has fewer than three worked examples, fewer than three challenges, or no mastery goals. The complete teaching requirements remain in [`docs/standards/lesson-writing-standard.md`](../standards/lesson-writing-standard.md).
 
 ## Check the result
 

@@ -132,7 +132,7 @@ A fix is done when its stated acceptance evidence is recorded, existing progress
 - [Machine-readable observations](project-studio-observations.json): raw metadata and detector signals; generated, do not edit by hand.
 - [Read-only scanner](project-studio-observation-scan.mjs): from repository root run `node docs/audits/project-studio-observation-scan.mjs . <temporary-output-directory>`. It writes observation, excerpt and source-hash JSON to the chosen existing output directory; it does not alter lessons.
 - [Skipped-check probe](project-studio-skipped-check-probe.mjs): `node docs/audits/project-studio-skipped-check-probe.mjs .`; executes only an OS-skipped file check, without creating project files.
-- Existing [quality backlog](../project-studio-lesson-quality-todos.md), [lesson standard](../project-studio-lesson-standard.md) and [initial generated review](../generated/project-studio-lesson-review.md) remain complementary. Their lesson-level regex signals differ from this step-level census; do not add the counts together or infer that a smaller count means fixes were made.
+- Existing [quality backlog](../project-studio-lesson-quality-todos.md), [lesson standard](../standards/project-studio-lesson-standard.md) and [initial generated review](../generated/project-studio-lesson-review.md) remain complementary. Their lesson-level regex signals differ from this step-level census; do not add the counts together or infer that a smaller count means fixes were made.
 
 The source snapshot hashes cover Studio, Notebook Lab, desktop app, production scripts and workflows. Final verification compares them after documentation edits. No native runtime or visual evidence should be inferred from this source census.
 

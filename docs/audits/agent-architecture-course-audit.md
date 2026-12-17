@@ -171,4 +171,4 @@ Paired-codebase lessons (finding 4) also need a folder and a diff view.
 
 ## Next step
 
-Platform is decided (Project Studio). The projects are laid out across the whole map in [software-engineering-curriculum.md](software-engineering-curriculum.md). That file is a working copy of the curriculum: every module has a **Builds** line, section 4 lists the projects, and section 5 lists the audit changes applied. Next: review the project set, then write each module's tiers and checks.
+Platform is decided (Project Studio). The projects are laid out across the whole map in [software-engineering-curriculum.md](../software-engineering-curriculum.md). That file is a working copy of the curriculum: every module has a **Builds** line, section 4 lists the projects, and section 5 lists the audit changes applied. Next: review the project set, then write each module's tiers and checks.

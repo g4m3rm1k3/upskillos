@@ -33,7 +33,7 @@ Last reconciled: 2026-09-26
 - [x] Curriculum preview shell with a searchable, scrollable concept hierarchy, labeled difficulty colors, coverage overview, and Python/JavaScript workspace previews. See [scope and authoring plan](dynamic-programming-lab.md).
 - [x] Recursion walkthrough with Python/JavaScript reference examples, reversible call-stack trace, and a checked prediction exercise with progressive hints.
 - [x] A lesson for every concept; 69 independently checked Python/JavaScript challenges with saved drafts and passes.
-- [x] (2026-10-17) Visual, hands-on walkthroughs to the [lab quality standard](lab-quality-standard.md): a live table to watch, fill by typing or fill in your own order, on any input (31 lessons); a recursion call tree with prediction and memo collapse (15 lessons); Run with printed output beside Run & check; Open in CodeLens past Foundations.
+- [x] (2026-10-17) Visual, hands-on walkthroughs to the [lab quality standard](standards/lab-quality-standard.md): a live table to watch, fill by typing or fill in your own order, on any input (31 lessons); a recursion call tree with prediction and memo collapse (15 lessons); Run with printed output beside Run & check; Open in CodeLens past Foundations.
 - [x] (2026-10-17) "Design it yourself" for all 87 Core and Structured lessons, every number checked by brute force; DP progress synced to the account (`oc-dp-lab`) with a ✓ on every solved lesson.
 - [x] (2026-10-18) Live tables for every Core and Structured lesson (86): interval tables filled diagonal by diagonal, two-string grids, state machines, and three-index tables as stacked layers. Each agrees with a brute-force answer on its example and 25 random inputs, and each lesson's design ends on one of its cells.
 - [x] (2026-10-18) Walk back the answer on 35 lessons: which choice made each cell, from the answer to a base case, read forwards as the solution; the learner can pick each cell. Every walk is checked to produce a real solution.
@@ -101,7 +101,7 @@ Status markers:
 
 - [x] Repair Visual JS module resolution, import supported statements independently, show import completion, and expose selected-element deletion above the preview (2026-10-10). Add cleanup for cancelled Tree drags. Follow-up adds expression recognition and synchronized controls, in-page delete/move handles, keyboard deletion and drag cancellation with Undo.
 
-- [x] Share a live renderer between Inspect and Interact; patch CSS without restarting JavaScript, preserve mixed HTML text and conditional CSS, add execution controls and a runtime console, and prevent Visual JS imports/file switches from overwriting source. See [implementation, verification and remaining work](html-lab-rendering.md).
+- [x] Share a live renderer between Inspect and Interact; patch CSS without restarting JavaScript, preserve mixed HTML text and conditional CSS, add execution controls and a runtime console, and prevent Visual JS imports/file switches from overwriting source. See [implementation, verification and remaining work](audits/html-lab-rendering.md).
 - [ ] Extend document preservation to arbitrary head resources/comments, add module resolution and per-file runtime source mapping, and investigate state-preserving structural HTML edits.
 
 ### Project Studio learning quality (2026-10-06)
@@ -124,7 +124,7 @@ Status markers:
 - [ ] **Backend Developer Bootcamp (2026-10-11, in development):** standalone FastAPI equipment booking, Django service desk, ASP.NET Core inventory reservations and NestJS webhook ingestion projects. Includes CLI setup, framework-specific architecture, data contracts, authorization, transaction/concurrency behavior, security regressions and independent operational extensions. Local reference applications and Desktop command checks pass on macOS; learner pacing, deployment and cross-platform review remain tracked in the [backend curriculum](backend-bootcamp-curriculum.md). Full-stack integration remains a separate follow-on series.
 - [ ] **Frontend Developer Bootcamp (2026-10-10, in development):** authored the beginner-to-portfolio path through semantic HTML, UI/UX, handmade CSS and themes, JavaScript apps, APIs, Bootstrap, React, Tailwind, TypeScript, testing and release work. Includes explanatory teaching with guided code visible by default (visibility corrected 2026-10-11), small React worked examples, independent exercises, diagnostic experiments, a visual-design critique workshop, a typed and routed React app, browser regressions, a CI release gate, an author reconstruction runner and a capstone review rubric. Editorial pacing, learner sessions and cross-platform desktop review remain open. See [curriculum and verification](frontend-bootcamp-curriculum.md).
 
-- [ ] **Build a 3D game studio and its games (2026-10-09, in progress):** implemented Foundations through a native 3D viewport, object editing, creation/deletion, keyboard selection, snapshot-based undo/redo, versioned save/open and an early native Q-learning bot, with behavioral assertions and an author reconstruction checker. Isolated play, export and game-driven studio extensions remain planned. See [the curriculum](3d-games-project-studio-curriculum.md) and [implementation evidence and remaining review](3d-studio-opening-verification.md).
+- [ ] **Build a 3D game studio and its games (2026-10-09, in progress):** implemented Foundations through a native 3D viewport, object editing, creation/deletion, keyboard selection, snapshot-based undo/redo, versioned save/open and an early native Q-learning bot, with behavioral assertions and an author reconstruction checker. Isolated play, export and game-driven studio extensions remain planned. See [the curriculum](3d-games-project-studio-curriculum.md) and [implementation evidence and remaining review](audits/3d-studio-opening-verification.md).
 
 - [ ] **C++ teaching repairs before A23 (2026-10-08):** educational review captured; inverse arithmetic, table construction, representation reasoning and A22c independent delivery/Git recovery are implemented. Compiler, structural, progress-identity and non-desktop checks pass. Browser review is pending after browser tools stopped, so the gate stays open; broader DSA and collaborative Git remain explicit unfinished strands in the [repair log](curricula/cpp-games/teaching-review.md).
 
@@ -135,13 +135,13 @@ Status markers:
 - [x] **C++ terminal-game milestone and probability entry through A20 (2026-10-07):** focused ownership lessons, shared CMake builds, deterministic rules, whole-line parsing, seeded dice and a playable fixed-opponent match. Independent work includes hints and wrong-answer trials; compiled walkthroughs pass. Added exact-outcome probability exploration and independent C++ practice. Fixed Windows checks confusing a blank line with EOF. Q-learning updates/training, SDL, Vulkan and the newly drafted full-stack branch remain unfinished; see the [milestone audit](cpp-games-learning-path.md#playable-terminal-milestone--2026-10-07).
 
 - [x] Catalog-wide structural audit and initial repairs: audience/maturity labels, a recommended Forge entry path, honest check evidence, optional independent references, and Java/C++/C# opening repairs. See [verification and remaining work](project-studio-lesson-quality-todos.md) and the generated [per-lesson review queue](generated/project-studio-lesson-review.md).
-- [ ] Complete human review and task-specific repairs across every lesson under the [Project Studio standard](project-studio-lesson-standard.md). Structural signals and passing references do not certify teaching quality.
+- [ ] Complete human review and task-specific repairs across every lesson under the [Project Studio standard](standards/project-studio-lesson-standard.md). Structural signals and passing references do not certify teaching quality.
 
 ### Last verified baseline
 
 - [x] **C++ games entry chapter (2026-10-06):** implemented the game-first opening and initial C++ foundations for Python script writers. Includes a playable, explicitly rule-based preview, incremental file diffs, explanations, predictions, experiments and independent challenges. Real compiler walkthroughs and browser/C++ rule-parity tests pass. The continuation now teaches classes and the first shared source files through A15; full project integration, SDL3 and Vulkan remain planned in [the learning path](cpp-games-learning-path.md).
 
-- [x] **Install and Studio baseline audit (2026-10-03):** regenerated missing lockfile peers with current npm and verified isolated Windows/Linux dependency selection; excluded learner walkthrough fixtures from the route scanner. Clean production build, grouped Studio unit tests, compiled C++ foundations and a live matplotlib probe were checked. Remaining findings and exact verification are in [the baseline audit](baseline-audit-2026-10-03.md).
+- [x] **Install and Studio baseline audit (2026-10-03):** regenerated missing lockfile peers with current npm and verified isolated Windows/Linux dependency selection; excluded learner walkthrough fixtures from the route scanner. Clean production build, grouped Studio unit tests, compiled C++ foundations and a live matplotlib probe were checked. Remaining findings and exact verification are in [the baseline audit](audits/baseline-audit-2026-10-03.md).
 
 | Check | Result on 2026-09-26 | Meaning |
 |---|---|---|
@@ -181,7 +181,7 @@ These 14 are the only findings left; the `la8-001` collision and the Guttag Pyth
 
 ### P1 — Content rendering defects found during the Help review (2026-10-01)
 
-- [x] **Challenge grading robustness (2026-10-03):** JavaScript assertion labels serialize safely, runtime failures after passing assertions remain failures, empty runs fail explicitly, and CSS/JSX results must originate from their test frame. The Run Tests control recovers from rejected execution. Focused engine/progress checks passed; remaining course priorities and audit scope are in [the lesson engine audit](lesson-engine-audit-2026-10-03.md).
+- [x] **Challenge grading robustness (2026-10-03):** JavaScript assertion labels serialize safely, runtime failures after passing assertions remain failures, empty runs fail explicitly, and CSS/JSX results must originate from their test frame. The Run Tests control recovers from rejected execution. Focused engine/progress checks passed; remaining course priorities and audit scope are in [the lesson engine audit](audits/lesson-engine-audit-2026-10-03.md).
 
 Each was confirmed against the renderer; none is fixed yet.
 
@@ -193,9 +193,9 @@ Each was confirmed against the renderer; none is fixed yet.
 
 ### P1 — Connected maths demo
 
-- [ ] **Mathematics Through Computation completion (2026-10-04, in progress):** finish missing notebooks in manifest order before deciding whether to rewrite older material. New notebooks follow the [teaching and reference standard](math-notebook-teaching-standard.md): explain operations and code before compact notation, define symbols locally, link prerequisites, and include reusable reference procedures. The geometry continuation through `math-conic-sections` is authored and passes its Pyodide, LaTeX and prerequisite-link checks; browser verification is being recorded with the batch. The next unwritten topic is `math-the-dot-product`. Earlier notebooks remain unchanged.
+- [ ] **Mathematics Through Computation completion (2026-10-04, in progress):** finish missing notebooks in manifest order before deciding whether to rewrite older material. New notebooks follow the [teaching and reference standard](standards/math-notebook-teaching-standard.md): explain operations and code before compact notation, define symbols locally, link prerequisites, and include reusable reference procedures. The geometry continuation through `math-conic-sections` is authored and passes its Pyodide, LaTeX and prerequisite-link checks; browser verification is being recorded with the batch. The next unwritten topic is `math-the-dot-product`. Earlier notebooks remain unchanged.
 
-- [x] **Notebook Lab trigonometric identities (2026-10-04):** completed the next Mathematics Through Computation notebook, `math-trig-identities`, with geometric derivations, vibration experiments, and graded challenges covering rotations, amplitude/phase, and cancellation-safe displacement. The series checker executes the demos and verifies failing starters and passing reference solutions; parsed notebook LaTeX also passes validation. Browser Run all produced the expected outputs and rendered plots. See [verification details](trig-identities-verification.md).
+- [x] **Notebook Lab trigonometric identities (2026-10-04):** completed the next Mathematics Through Computation notebook, `math-trig-identities`, with geometric derivations, vibration experiments, and graded challenges covering rotations, amplitude/phase, and cancellation-safe displacement. The series checker executes the demos and verifies failing starters and passing reference solutions; parsed notebook LaTeX also passes validation. Browser Run all produced the expected outputs and rendered plots. See [verification details](audits/trig-identities-verification.md).
 
 - [x] Apply discovery-first starting states, optional comparison views, and transfer prompts across the connected maths lab. Add everyday experiments for sharing, fractions, measurement, equality, volume, proportion, observer frames, repeating multiples, and near-base calculation.
 
@@ -209,11 +209,11 @@ Each was confirmed against the renderer; none is fixed yet.
 
 - [x] **Circuit Clash playable reference (2026-10-05):** add a browser-playable third-person kart racer with combat, persistent garage choices, trained tactical Q-learning, reproducible evaluation, and a Project Studio opening lesson that launches the sample before setup. [Scope and implementation status](circuit-clash-course.md).
 - [x] **Circuit Clash standalone C# guided implementation (2026-10-08):** authored the .NET 10/Raylib-cs path from first execution through low-poly geometry, complete racing/combat, menus, saves, Q-learning, tests and native packaging. Published fragments reconstruct, compile and pass their behavioral checks; an Apple silicon self-contained build was exercised. Beginner pacing, accessibility and other platforms remain review work; the catalog says Review pending. [Verification and boundaries](circuit-clash-course.md).
-- [x] **Circuit Clash beginner audit and live diffs (2026-10-08):** strengthen type/logic/algorithm/graphics/probability prerequisites; add shared typed-code diffs and adversarial save, hazard and learning regressions. Author mutation checks establish that plausible broken rules are detected. Human pacing and additional native platforms remain pending. [Audit and remaining review](circuit-clash-course-audit.md).
+- [x] **Circuit Clash beginner audit and live diffs (2026-10-08):** strengthen type/logic/algorithm/graphics/probability prerequisites; add shared typed-code diffs and adversarial save, hazard and learning regressions. Author mutation checks establish that plausible broken rules are detected. Human pacing and additional native platforms remain pending. [Audit and remaining review](audits/circuit-clash-course-audit.md).
 
 - [x] **Desktop classic-game C++ starting point (2026-10-03):** Project Studio uses the existing desktop compiler to build a persistent C++ entry file and headers. Pong lesson 1, compiler setup UI, and compiled behavior tests are implemented; the course loader remains unchanged. Scope, validation, and the proposed next classics are in [the C++ Project Studio guide](cpp-classic-games-project-studio.md).
 - [ ] Extend the classic-game track with smaller Pong refinements and subsequent classic projects; validate each runnable step and deliberately broken game rules before publishing lessons.
-- [x] **Common Ground guided-series completion (2026-10-04):** complete the remaining framework/test explanations, move required input/branch teaching ahead of optional practice, and finish the release/recovery rehearsal, independent review rubric and engineering handoff. The [lesson-by-lesson review](java-software-engineering-series-review.md) records coverage and the boundary between guided completion and independent competence.
+- [x] **Common Ground guided-series completion (2026-10-04):** complete the remaining framework/test explanations, move required input/branch teaching ahead of optional practice, and finish the release/recovery rehearsal, independent review rubric and engineering handoff. The [lesson-by-lesson review](audits/java-software-engineering-series-review.md) records coverage and the boundary between guided completion and independent competence.
 - [x] **Java engineering explanation revision (2026-10-04):** replace assumed prerequisites with explicit execution explanations, worked state traces, optional predictions and failure experiments throughout the Common Ground track. Preserve learner typing, stable progress keys and deferrable challenges. The [curriculum guide](java-software-engineering-curriculum.md) records the Pygame/PySide teaching references and separates executable verification from learner-understanding evidence.
 - [x] **Pong setup repair and C++ foundations:** keep starter repair available when the entry file matches, preserve typed learner code while supplying missing headers, supply infrastructure on Run, and explain older desktop-process support. Lesson 1 now teaches C++ syntax explicitly alongside game behavior; focused repair and compiled-step tests pass.
 - [x] **Visible native game and Stop:** remove the hidden-window launch flag from C++ project executables, wire Stop to individual project processes, and retain early exit events. Native visibility and live-process termination tests pass.
@@ -231,7 +231,7 @@ Each was confirmed against the renderer; none is fixed yet.
 - [ ] Rewrite `ARCHITECTURE.md` around the current `courseLoader`, lab discovery, game registry, HashRouter routes, shell, renderers, and progress system. Move obsolete architecture into `docs/history/` when it remains useful.
 - [ ] Finish the task guides planned under `docs/contributing/`: an index plus lessons, visualizations, UI/features, labs/games, tests/verification, documentation, and pull-request guides.
 - [ ] Add and validate a machine-readable change-impact map so contributors can determine which checks, generated files, and documentation accompany a change.
-- [x] Choose one canonical schema document and remove or generate the duplicate `Schema.md` / `docs/Schema.md` copy. Done 2026-12-16: `docs/Schema.md` is the copy; the root duplicate was removed (`docs/cleanup/README.md`, part 2).
+- [x] Choose one canonical schema document and remove or generate the duplicate `Schema.md` / `docs/standards/lesson-schema.md` copy. Done 2026-12-16: `docs/standards/lesson-schema.md` is the copy; the root duplicate was removed (`docs/cleanup/README.md`, part 2).
 - [ ] Expand the in-app contributor lessons to teach the production course layout, ordinary React changes, tests, generated files, and the checks for each change type.
 - [ ] Add an obvious link to the contributor learning series from the contributor entry point and from the in-app Contribute destination.
 - [ ] Test the setup and first-change guides on a clean clone rather than only against an already configured development machine.
@@ -394,14 +394,14 @@ Contributor guidance currently lives in at least these places:
 - `CONTRIBUTING.md`;
 - `ARCHITECTURE.md`;
 - [docs/history/AGENT_WORKFLOW-legacy.md](history/AGENT_WORKFLOW-legacy.md);
-- `docs/lesson-writing-standard.md`;
+- `docs/standards/lesson-writing-standard.md`;
 - `Schema.md`;
-- `docs/Schema.md`;
+- `docs/standards/lesson-schema.md`;
 - the 3,600-line `HelpModal.jsx`;
 - the eight lessons in `src/labs/lesson-engine/content/contributor-series/`;
 - the Lesson Builder and Viz Builder UI.
 
-`Schema.md` and `docs/Schema.md` are currently byte-for-byte duplicates. Duplication without generation or validation guarantees future drift.
+`Schema.md` and `docs/standards/lesson-schema.md` are currently byte-for-byte duplicates. Duplication without generation or validation guarantees future drift.
 
 ### The hidden contributor course is useful but too narrow
 

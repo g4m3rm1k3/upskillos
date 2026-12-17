@@ -1004,14 +1004,14 @@ apply alongside this one.
 
 ### Relationship to the existing standards
 
-- **`docs/project-studio-lesson-standard.md` governs the platform and
+- **`docs/standards/project-studio-lesson-standard.md` governs the platform and
   takes precedence on mechanics.** It defines the authoring format
   (`src/labs/project-studio/parseTrack.js`), the hints fence
   (`nudge:`, `concept:`, `shape:`), the predict fence (`question:`,
   `explain:`), optional challenges (a bold **Optional** marker), and
   the rule that lesson and step ids are progress keys. This standard
   adds the teaching requirements that standard does not cover.
-- **`docs/lesson-writing-standard.md` governs the mathematics courses'
+- **`docs/standards/lesson-writing-standard.md` governs the mathematics courses'
   JSON lesson schema** and does not apply to this course's format. Its
   mastery scale (Compute, Explain, Detect, Transfer) is not this
   course's scale; this course uses U, R, A, E. Two of its rules are

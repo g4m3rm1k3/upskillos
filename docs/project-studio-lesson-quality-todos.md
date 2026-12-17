@@ -2,7 +2,7 @@
 
 Status: structural verification and initial repairs completed 2026-10-06; full teaching review remains open.
 
-Use the generated [per-lesson review inventory](generated/project-studio-lesson-review.md) and [machine-readable findings](generated/project-studio-lesson-review.json), regenerated with `node scripts/audit-project-studio-lessons.mjs --write`. The [Project Studio standard](project-studio-lesson-standard.md) defines the evidence needed before calling a lesson ready. Signals are heuristics; no lesson is certified by this scan.
+Use the generated [per-lesson review inventory](generated/project-studio-lesson-review.md) and [machine-readable findings](generated/project-studio-lesson-review.json), regenerated with `node scripts/audit-project-studio-lessons.mjs --write`. The [Project Studio standard](standards/project-studio-lesson-standard.md) defines the evidence needed before calling a lesson ready. Signals are heuristics; no lesson is certified by this scan.
 
 This document tracks the follow-up pass for Project Studio lessons. The target learner is a self-taught Python scripter, not a software engineer, game developer, C++ developer, Java developer or machine-learning practitioner.
 

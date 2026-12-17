@@ -77,6 +77,6 @@ Don't start a dev server and leave it running. If you need one for a browser che
 - [docs/contributing/](docs/contributing/): setup, first change, repository tour.
 - [docs/cleanup/README.md](docs/cleanup/README.md): the repository cleanup plan and its status board. Start any cleanup work there.
 - [docs/contributor-experience-and-lms-roadmap.md](docs/contributor-experience-and-lms-roadmap.md): the prioritized backlog. Update its status board when completing or changing planned work.
-- [docs/lesson-writing-standard.md](docs/lesson-writing-standard.md): how a good lesson is written.
+- [docs/standards/lesson-writing-standard.md](docs/standards/lesson-writing-standard.md): how a good lesson is written.
 - [docs/lesson-visualizations-and-notebooks.md](docs/lesson-visualizations-and-notebooks.md): how an interactive block reaches the page, and the two ways it silently does not.
 - [ARCHITECTURE.md](ARCHITECTURE.md): design history. Parts describe systems that have since been replaced; trust the code and the repository tour first.

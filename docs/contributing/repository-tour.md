@@ -28,7 +28,7 @@ Where things live, and how the app finds them. How many courses, lessons, labs a
 | `src/posts/` | Blog posts (`#/blog`) | Every `.md` file under it |
 | `src/concepts/`, `src/practice/` | Concept explainers and practice files | Generated manifests in each folder |
 
-A lesson file exports one object: title, prose, checks, notebooks and so on. [docs/lesson-writing-standard.md](../lesson-writing-standard.md) covers how to write one well; the in-app Lesson Builder (`#/lesson-builder`) can open, edit and export them.
+A lesson file exports one object: title, prose, checks, notebooks and so on. [docs/standards/lesson-writing-standard.md](../standards/lesson-writing-standard.md) covers how to write one well; the in-app Lesson Builder (`#/lesson-builder`) can open, edit and export them.
 
 For a new course, contributors can start from the [commented YAML course template](../templates/course-template.yaml). The [YAML course guide](course-from-yaml.md) explains how to validate it and generate the normal discovered lesson files.
 

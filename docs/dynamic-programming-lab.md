@@ -1,6 +1,6 @@
 # Dynamic Programming Lab
 
-The lab at `#/lab/dynamic-programming` (`src/labs/dynamic-programming/`). Read this first when resuming. **Update this doc only when the context is large enough that a fresh session (which must re-read the code) is cheaper than carrying on.** Finishing a family, a plan item or a lab is not a reason to update it, to stop, or to ask whether to continue: go straight on to the next piece. The owner has had to repeat this every session. The bar it is built to is [lab-quality-standard.md](lab-quality-standard.md).
+The lab at `#/lab/dynamic-programming` (`src/labs/dynamic-programming/`). Read this first when resuming. **Update this doc only when the context is large enough that a fresh session (which must re-read the code) is cheaper than carrying on.** Finishing a family, a plan item or a lab is not a reason to update it, to stop, or to ask whether to continue: go straight on to the next piece. The owner has had to repeat this every session. The bar it is built to is [lab-quality-standard.md](standards/lab-quality-standard.md).
 
 The owner's brief (2026-10-17): DP should be **better than every other lab**, really teach and challenge, and cover every topic. It must be **very visual and hands-on**, because DP teaches how to think and break problems down: animations, step through, "click this, watch". When solving, the learner wants to **run and print**, not only check, and to **open the harder problems in CodeLens**.
 
@@ -44,7 +44,7 @@ All lesson progress (drafts, passes, quiz, design) is in one localStorage key, `
 
 ## Plan
 
-In order of value. Each item lists what it adds against [the standard](lab-quality-standard.md).
+In order of value. Each item lists what it adds against [the standard](standards/lab-quality-standard.md).
 
 1. **"Design it yourself" for every lesson** (standard 1, 3). Done for all 87 Core and Structured lessons (2026-10-17). The Advanced to Specialist rows get theirs with item 8, when they become full lessons. What it is: before the explanation, the learner builds the DP: what the state means, what the last choice was, the recurrence, base cases, order, where the answer is. Each a choice with a reason for every option, wrong options written from real misconceptions. This is the "how to think" core of the lab.
 2. **Visuals for every family that has a table** (2, 3, 4). Done: every Core and Structured lesson (2026-10-17 and 2026-10-18), three-dimensional ones included. Still to do:
@@ -77,7 +77,7 @@ Pace: keep building in the same session, family after family, without pausing. U
 
 This file is the handoff between sessions. Nothing in it is deleted until every item in the Plan is done; finished items move to Where we stopped, with the date.
 
-1. Read this file, then [lab-quality-standard.md](lab-quality-standard.md).
+1. Read this file, then [lab-quality-standard.md](standards/lab-quality-standard.md).
 2. Run `npx vitest run src/labs/dynamic-programming` to confirm the starting state.
 3. Do the **Next** item below, then keep going to the following one, without stopping to report or ask.
 4. After each family: its tests and its browser check (and a look at the screenshots). Only when the context is nearly full: `npm run typecheck`, then update Plan and Where we stopped here, and tell the owner to clear.
@@ -129,7 +129,7 @@ Reusable, permanent tools: `tools/browser-check.mjs` (browser), `tables.test.js`
 
 2026-10-17, session "best of every lab":
 
-- Reviewed the Linear Algebra, Book of Nature, QMaze and Data Science labs; wrote [lab-quality-standard.md](lab-quality-standard.md).
+- Reviewed the Linear Algebra, Book of Nature, QMaze and Data Science labs; wrote [lab-quality-standard.md](standards/lab-quality-standard.md).
 - Built the live table (watch / you fill it / fill order / change the input) and wired the 31 traces that existed in `tables.js` but were never shown (the `TableTrace.jsx` their comment named had never been written). Every trace now takes an input. Fixed on the way: `word-break-count` counted words that didn't match the text; `max-product`, `max-square` and `lis` read their answer from a fixed cell, right only for the built-in example; they now take the best cell.
 - Built the call tree with prediction, memo collapse and tree-to-table order.
 - Added Run (prints, return value, error line; both languages), "Put this input in the Run box", and Open in CodeLens past Foundations; the lab remembers the open lesson and stage.

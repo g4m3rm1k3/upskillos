@@ -4,7 +4,7 @@ Date: 2026-10-09. Maturity: in development. This is an opening implementation mi
 
 ## Available path
 
-In Project Studio select **Build a 3D Game Studio — Then Make Games**, then Foundations. The [opening lesson](../src/labs/project-studio/tracks/games3d-foundations/00-your-studio.md) names the audience and destination. Follow the lessons in order in an empty learner folder.
+In Project Studio select **Build a 3D Game Studio — Then Make Games**, then Foundations. The [opening lesson](../../src/labs/project-studio/tracks/games3d-foundations/00-your-studio.md) names the audience and destination. Follow the lessons in order in an empty learner folder.
 
 The authored code builds a native C# scene editor with a real 3D camera, a grid and unit cubes. Click an object name to select it; use Left/Right for X, PageDown/PageUp for Y, and Down/Up for Z. Each press edits a quarter unit. The object highlight and inspector read the same scene/session state. Scene IDs survive movement; invalid coordinates and unknown selections are rejected without changing existing state.
 
@@ -14,7 +14,7 @@ The implementation is taught through required edit fragments, not supplied suppo
 
 ## Author checks
 
-[check-games3d-course.mjs](../scripts/check-games3d-course.mjs) reconstructs required edits in a fresh temporary folder and runs the lesson checks at their designated milestones. It isolates CLI configuration and NuGet packages from the user's account. It never writes to a learner's selected project.
+[check-games3d-course.mjs](../../scripts/check-games3d-course.mjs) reconstructs required edits in a fresh temporary folder and runs the lesson checks at their designated milestones. It isolates CLI configuration and NuGet packages from the user's account. It never writes to a learner's selected project.
 
 It also changes a taught expected result to require a red assertion, then mutates object targeting, identity preservation, overflow validation and failed-selection preservation. Each mutation must fail at its named assertion, not merely fail to compile. Source is restored in finally blocks and the original assertions run again.
 
@@ -78,7 +78,7 @@ Browser review confirmed the early learning and persistence lesson titles, concr
 
 ## Teaching evidence pass, 2026-10-10
 
-Added lesson-specific observable outcomes and Explain and transfer prompts throughout Foundations. The Q-learning independent task now specifies controlled seeds/settings, fresh agents, every evaluation outcome, separate training/evaluation statistics and limits on conclusions. Prepared [a human observation guide](3d-studio-teaching-pilot.md); no learner session is claimed.
+Added lesson-specific observable outcomes and Explain and transfer prompts throughout Foundations. The Q-learning independent task now specifies controlled seeds/settings, fresh agents, every evaluation outcome, separate training/evaluation statistics and limits on conclusions. Prepared [a human observation guide](../3d-studio-teaching-pilot.md); no learner session is claimed.
 
 - Parsed before/after comparison: every existing step ID, required edit fragment and run-check definition was unchanged across the reviewed Foundations path. No native source changed, so the prior native reconstruction evidence remains applicable.
 - `node node_modules/vitest/vitest.mjs run src/labs/project-studio --exclude '**/*.desktop.test.js' --maxWorkers 1 --testTimeout 15000`: **1 file failed; 41 passed; 1 test failed; 198 passed**. The existing projectIsolation Stop assertion and EPERM cleanup remain the failure.
@@ -112,7 +112,7 @@ Final catalog checks: `node src/scripts/build-lesson-titles.js --check`, `node s
 
 ## Native UI layout and interaction continuation — 2026-10-10
 
-Added `10-ui-layout.md` after saved box dimensions, then `10a-ui-interactions.md`. The concrete select/inspect/resize/undo/reopen task motivates layout before additional authoring tools. The lessons teach spacing, grouping, typography hierarchy, named color roles, world clipping, measured ellipses, shared hit regions, mouse/keyboard presets, unavailable-command explanations and explicit rejection/file-failure feedback. Both include prediction, deliberate defects and repair, independent work with hints and evidence limits. The [UI plan](3d-studio-ui-plan.md) places fonts/scaling, property entry, focus/accessibility and game HUDs at later concrete needs. Existing lesson and step IDs were compared before/after and remained unchanged.
+Added `10-ui-layout.md` after saved box dimensions, then `10a-ui-interactions.md`. The concrete select/inspect/resize/undo/reopen task motivates layout before additional authoring tools. The lessons teach spacing, grouping, typography hierarchy, named color roles, world clipping, measured ellipses, shared hit regions, mouse/keyboard presets, unavailable-command explanations and explicit rejection/file-failure feedback. Both include prediction, deliberate defects and repair, independent work with hints and evidence limits. The [UI plan](../3d-studio-ui-plan.md) places fonts/scaling, property entry, focus/accessibility and game HUDs at later concrete needs. Existing lesson and step IDs were compared before/after and remained unchanged.
 
 Commands and observed results:
 
@@ -128,7 +128,7 @@ Final generated-file checks: `node src/scripts/build-lesson-titles.js --check`, 
 
 ## Coherent dark/light studio modes — 2026-10-10
 
-Added [10b-ui-themes.md](../src/labs/project-studio/tracks/games3d-foundations/10b-ui-themes.md) after layout/interaction. The pale viewport between dark panels was inconsistent despite readable text. This lesson teaches a complete semantic palette, enum/record/named-argument choices, computed versus captured palette values, one mouse/F6 toggle operation, shared hit geometry and separation of display preferences from scene/history/storage. It includes prediction, hard-coded-background and stale-field failure/repair experiments, and an independent contrast/data audit with parsed hints. Dark is the startup default; the mode is session-only. Preference persistence, property entry, fonts/scaling, focus and platform accessibility remain later work.
+Added [10b-ui-themes.md](../../src/labs/project-studio/tracks/games3d-foundations/10b-ui-themes.md) after layout/interaction. The pale viewport between dark panels was inconsistent despite readable text. This lesson teaches a complete semantic palette, enum/record/named-argument choices, computed versus captured palette values, one mouse/F6 toggle operation, shared hit geometry and separation of display preferences from scene/history/storage. It includes prediction, hard-coded-background and stale-field failure/repair experiments, and an independent contrast/data audit with parsed hints. Dark is the startup default; the mode is session-only. Preference persistence, property entry, fonts/scaling, focus and platform accessibility remain later work.
 
 Commands and observed results:
 

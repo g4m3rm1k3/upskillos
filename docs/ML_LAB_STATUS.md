@@ -1,6 +1,6 @@
 # ML Lab — implementation status against the beginner-to-mastery assessment
 
-Updated 2026-09-27. Read this first when resuming implementation work. The current product audit and prioritized next steps are in [ML_LAB_AUDIT_2026-09-27.md](ML_LAB_AUDIT_2026-09-27.md). The target is the assessment dated 2026-09-24
+Updated 2026-09-27. Read this first when resuming implementation work. The current product audit and prioritized next steps are in [ML_LAB_AUDIT_2026-09-27.md](audits/ml-lab-audit-2026-09-27.md). The target is the assessment dated 2026-09-24
 (“ML beginner-to-mastery assessment and implementation handoff”). This file records what is
 done, how it was verified, and what is open. It does not claim that learners have mastered anything.
 

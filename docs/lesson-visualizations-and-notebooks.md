@@ -3,7 +3,7 @@
 How an interactive block gets from a lesson file onto the page, what shape it
 has to be in, and the two ways it can fail without telling you.
 
-Companion to [lesson-writing-standard.md](lesson-writing-standard.md), which
+Companion to [lesson-writing-standard.md](standards/lesson-writing-standard.md), which
 covers what a good lesson *says*. This covers what makes the interactive parts
 actually appear.
 

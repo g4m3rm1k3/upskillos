@@ -77,7 +77,7 @@ Each series should teach, in order:
    bare SHA-256 password helper into a deployable application.
 6. API documentation, logs, integration tests, configuration, packaging and deployment.
 
-Use the [Project Studio lesson standard](project-studio-lesson-standard.md):
+Use the [Project Studio lesson standard](standards/project-studio-lesson-standard.md):
 predict, observe a failure, explain it, repair it, then make an independent change.
 Each language needs an executable walkthrough and checks that reject plausible
 wrong answers. Publish an opening chapter only after its real server lifecycle,

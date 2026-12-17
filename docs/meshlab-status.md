@@ -83,7 +83,7 @@ slerp weights, and how many degrees Euler would be off. The active object's moti
 `scene.setTimeline`. GLB export bakes every frame into a glTF animation (Blender imports it as an action). Example:
 "Euler vs quaternion rotation" (two boxes, same keys).
 
-**three.js r186.** The repository moved from r168 to r186 (see `docs/threejs-r168-r186-upgrade.md`). MeshLab
+**three.js r186.** The repository moved from r168 to r186 (see `docs/audits/threejs-r168-r186-upgrade.md`). MeshLab
 needed no change: it already handled `TransformControls.getHelper()`, uses no removed API, and passed its tests,
 typecheck and the browser run below on r186.
 

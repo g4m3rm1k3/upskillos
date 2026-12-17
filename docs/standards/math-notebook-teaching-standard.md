@@ -1,6 +1,6 @@
 # Mathematics notebooks: learning path and reference standard
 
-This standard applies to new Mathematics Through Computation notebooks. Finishing the missing series material is the current priority; revisions of published notebooks are deferred for a later decision. It supplements [the curriculum](math-series-curriculum.md) and [the notebook format](notebook-series-curriculum.md).
+This standard applies to new Mathematics Through Computation notebooks. Finishing the missing series material is the current priority; revisions of published notebooks are deferred for a later decision. It supplements [the curriculum](../math-series-curriculum.md) and [the notebook format](../notebook-series-curriculum.md).
 
 ## Two ways to use each notebook
 

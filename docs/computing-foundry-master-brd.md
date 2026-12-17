@@ -273,8 +273,8 @@ Decisions proposed for implementation approval: desktop-first full path; Windows
 ## Repository sources
 
 - [Repository tour](contributing/repository-tour.md)
-- [Lab quality standard](lab-quality-standard.md)
-- [Lesson writing standard](lesson-writing-standard.md)
+- [Lab quality standard](standards/lab-quality-standard.md)
+- [Lesson writing standard](standards/lesson-writing-standard.md)
 - [Dynamic Programming audit and plan](dp-course-plan.md)
 - [Desktop architecture and runtime guide](../desktop/README.md)
 - [Contributor experience and LMS roadmap](contributor-experience-and-lms-roadmap.md)

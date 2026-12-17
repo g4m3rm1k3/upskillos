@@ -6,13 +6,13 @@
 
 1. This file, all of it.
 2. [software-engineering-curriculum.md](software-engineering-curriculum.md): only the stage and modules you are building (their **Covers**, **Why** and **Builds** lines), plus sections 1 and 4 the first time.
-3. [lesson-quality-standard.md](lesson-quality-standard.md): how a lesson is written, reviewed and released.
-4. [project-studio-lesson-standard.md](project-studio-lesson-standard.md): platform mechanics.
+3. [lesson-quality-standard.md](standards/lesson-quality-standard.md): how a lesson is written, reviewed and released.
+4. [project-studio-lesson-standard.md](standards/project-studio-lesson-standard.md): platform mechanics.
 5. The platform's own source when a format question comes up: `src/labs/project-studio/parseTrack.js`, `checks.js`, `hints.js`, `predictions.js`.
 
 **Do not read other courses' or tracks' lessons** for format or content, not even "just to check a convention". They were written against older standards. If a convention is missing, decide it, and record it in section 4 of this file.
 
-History and the reasoning behind the decisions: [agent-architecture-course-audit.md](agent-architecture-course-audit.md). It is background, not instructions.
+History and the reasoning behind the decisions: [agent-architecture-course-audit.md](audits/agent-architecture-course-audit.md). It is background, not instructions.
 
 ## 2. What the course is (owner decisions, 2026-11-14)
 

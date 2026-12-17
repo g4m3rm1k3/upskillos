@@ -253,7 +253,7 @@ hood** is the maths or algorithm the lesson explains.
 
 1. **"Try it" in Game Studio:** links, tasks, checks, the task panel, the way back, progress, and tests. About
    1–2 agent sessions.
-2. **Lessons 1.1 to 1.4 as a trial,** written to [lesson-writing-standard.md](lesson-writing-standard.md) through
+2. **Lessons 1.1 to 1.4 as a trial,** written to [lesson-writing-standard.md](standards/lesson-writing-standard.md) through
    the YAML course workflow ([course-from-yaml.md](contributing/course-from-yaml.md)). The user reviews them and
    the loop before the rest is written.
 3. **Chapters 2–8,** about one session per chapter. The bottleneck is checking that each task's checks are fair:
