@@ -200,6 +200,8 @@ export function translatePts(pts: Points, dx: number, dy: number): Points {
 // ─── OSNAP — object snap ────────────────────────────────────────────────────
 
 export const OSNAP_THRESH = 18
+// How close a click must be to a polygon's first point to close it.
+export const SNAP_DIST = 14
 
 /** Precompute all discrete snap points for a shape set */
 export function getSnapPoints(shapes: Shape[]): SnapPoint[] {
