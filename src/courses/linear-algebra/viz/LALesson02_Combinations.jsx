@@ -108,7 +108,7 @@ export default function LALesson02_Combinations() {
       <div className="mb-4">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-lg font-semibold">Linear Combinations &amp; Span</h3>
-          <span className="text-xs text-slate-400">{step + 1} / {STEPS.length}</span>
+          <span className="text-xs text-app-muted">{step + 1} / {STEPS.length}</span>
         </div>
         <div className="flex gap-1 mb-3">
           {STEPS.map((_, i) => (

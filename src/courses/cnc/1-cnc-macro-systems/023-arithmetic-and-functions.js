@@ -113,7 +113,7 @@ export default {
                 '    x = R * math.cos(math.radians(deg))\n' +
                 '    y = R * math.sin(math.radians(deg))\n' +
                 '    print(f"  {deg:5.1f}°: X={x:7.3f}  Y={y:7.3f}")\n' +
-                '    print(f"  Fanuc: #104=[#101*COS[#103]]  #105=[#101*SIN[#103]}")',
+                '    print("  Fanuc: #104=[#101*COS[#103]]  #105=[#101*SIN[#103]]")',
               output: '',
               status: 'idle',
               figureJson: null,

@@ -86,7 +86,7 @@ export default {
             // ── CELL 4: NameError (intentional) ─────────────────────────────
             {
               id: 4,
-              cellTitle: 'Cell 4 of 17 — The kernel only knows what you\'ve run',
+              cellTitle: 'Cell 4 of 17 — The kernel only knows what you\'ve run', expectError: 'NameError',
               prose: 'The kernel\'s memory starts empty. It only contains what cells you have actually run.',
               instructions: 'Run THIS cell first (before Cell 5).\nYou will see a red NameError — that error is the lesson.\nThen run Cell 5, and come back and run this cell again.',
               code: 'radius * 2',
@@ -154,7 +154,7 @@ export default {
             // ── CELL 10: Out-of-order bug ────────────────────────────────────
             {
               id: 10,
-              cellTitle: 'Cell 10 of 17 — Running out of order causes bugs',
+              cellTitle: 'Cell 10 of 17 — Running out of order causes bugs', expectError: 'NameError',
               prose: 'Here is a concrete out-of-order bug. These two cells depend on each other — but only if run in the right order.\n\nThe "result" variable is used in Cell 10, but defined in Cell 11 (below). If you run Cell 10 first, you get a NameError. If you run Cell 11 first, then Cell 10, it works.\n\nThis is the core danger of notebooks: you can create a state where the notebook only works because of a specific, non-obvious run order.',
               instructions: 'Run THIS cell first. Observe the NameError.\nThen run Cell 11 below, then re-run this cell.\nThis is what "out of order" means in practice.',
               code: [
@@ -222,7 +222,7 @@ export default {
             // ── CELL 15: SyntaxError ─────────────────────────────────────────
             {
               id: 15,
-              cellTitle: 'Cell 15 of 17 — SyntaxError: what a broken cell looks like',
+              cellTitle: 'Cell 15 of 17 — SyntaxError: what a broken cell looks like', expectError: 'SyntaxError',
               prose: 'If a cell contains invalid Python syntax, the kernel refuses to run it and shows a SyntaxError in the output area. The error message tells you which line is wrong and often points directly at the problem.\n\nImportant: a SyntaxError in one cell does not affect other cells. The rest of the notebook still works. Fix the syntax and re-run.',
               instructions: 'Run this cell. Read the SyntaxError. Then fix the code (remove one of the extra parentheses) and run again.',
               code: [

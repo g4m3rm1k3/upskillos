@@ -281,7 +281,11 @@ bench("Python sum(x>0.5 for x in lst)", lambda: sum(1 for x in lst if x > 0.5))
 bench("(arr > 0.5).sum()",         lambda: (arr > 0.5).sum())
 
 print("\\n5. Normalise to zero mean, unit std:")
-bench("loop + stats",              lambda: [(x - sum(lst)/n) for x in lst])
+def normalise_loop():
+    mean = sum(lst) / n   # once, not once for each x: that would take n * n steps
+    std = (sum((x - mean) ** 2 for x in lst) / n) ** 0.5
+    return [(x - mean) / std for x in lst]
+bench("loop + stats",              normalise_loop)
 bench("(arr - arr.mean())/arr.std()", lambda: (arr - arr.mean()) / arr.std())`,
               output: '', status: 'idle', figureJson: null,
             },
@@ -634,7 +638,8 @@ def moving_avg_cumsum(arr, r):
     n = len(arr)
     # Pad with edge values so every window is full
     padded = np.concatenate([np.full(r, arr[0]), arr, np.full(r, arr[-1])])
-    cs = np.cumsum(padded)
+    # cs[k] is the sum of the first k values, so cs[0] is 0
+    cs = np.concatenate([[0.0], np.cumsum(padded)])
     # Window from i-r to i+r (length 2r+1) — use prefix sums
     window = 2*r + 1
     # cs[i+window] - cs[i] gives sum of window elements
@@ -667,7 +672,8 @@ print(f"Signal length: {n}")
 print(f"Loop method:   {t_loop:.2f} ms")
 print(f"Cumsum method: {t_cumsum:.3f} ms")
 print(f"Speedup:       {t_loop/t_cumsum:.0f}×" if t_cumsum > 0 else "Speedup: (cumsum too fast to measure)")
-print(f"Results match: {np.allclose(smoothed_loop, smoothed_cumsum, atol=1e-10)}")
+# The first and last r points differ: the loop shrinks its window there, the pad repeats the edge.
+print(f"Results match away from the edges: {np.allclose(smoothed_loop[r:-r], smoothed_cumsum[r:-r])}")
 
 # Plot original vs smoothed
 step = 5

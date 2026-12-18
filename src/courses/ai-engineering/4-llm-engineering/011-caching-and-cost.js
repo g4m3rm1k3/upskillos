@@ -131,7 +131,7 @@ request_body = {
 }
 
 print(json.dumps(request_body, indent=2))
-print("\nEverything before the last cache_control is eligible for caching.")`,
+print("\\nEverything before the last cache_control is eligible for caching.")`,
             output: '',
             status: 'idle',
             figureJson: null,

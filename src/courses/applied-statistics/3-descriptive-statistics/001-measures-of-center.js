@@ -118,7 +118,7 @@ ax2.hist(normal, bins=6, color="steelblue", edgecolor="white")
 ax2.axvline(median_income, color="seagreen", lw=2, ls="--",
             label=f"Median = {median_income}k")
 ax2.set_xlabel("Income ($000s)")
-ax2.set_title("Zoomed: 8 typical households\n($980k outlier excluded)")
+ax2.set_title("Zoomed: 8 typical households\\n($980k outlier excluded)")
 ax2.legend(fontsize=8)
 plt.tight_layout()
 plt.show()

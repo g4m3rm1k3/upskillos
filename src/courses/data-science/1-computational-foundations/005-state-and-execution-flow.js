@@ -74,8 +74,8 @@ export default {
       ),
       notebook('NameErrors', [
         demo(8, 'Stage 5 — NameError from order', [
-          'This cell reads `x` and `y` before they are bound. Here the cause is order.',
-        ], 'Run the cell and read the error. Then fix it by moving the total line below the assignments.', 'total = x + y    # x and y are not bound yet\nx = 15\ny = 25\nprint(total)', { expectError: 'NameError' }),
+          'This cell reads `width` and `height` before they are bound. Here the cause is order.',
+        ], 'Run the cell and read the error. Then fix it by moving the total line below the assignments.', 'total = width + height    # neither is bound yet\nwidth = 15\nheight = 25\nprint(total)', { expectError: 'NameError' }),
         demo(9, 'Stage 6 — NameErrors that are not about order', [
           'In the first part, the assignment is already above the read, but the name is misspelled. In the second part, `discount` is bound inside a function, so it is a **local** name: it exists only while the function runs. (Lesson A.08 covers functions properly.)',
         ], 'Run the cell and read the error — Python even suggests the right spelling. Fix it and run again: a second NameError appears, from the scope problem. Fix that by using the value the function returns: discount = get_discount().', 'price_total = 120\nprint(price_totl)      # misspelled name\n\ndef get_discount():\n    discount = 0.1     # local to get_discount\n    return discount\n\nget_discount()\nprint(discount)        # discount only existed inside the function', { expectError: 'NameError' }),

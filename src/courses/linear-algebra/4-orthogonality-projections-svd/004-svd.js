@@ -247,24 +247,22 @@ plt.show()`,
             },
             {
               id: 2,
-              cellTitle: 'Low-rank approximation — Eckart-Young theorem',
+              cellTitle: 'What the SVD does to the unit circle',
               prose: [
-                'The rank-k approximation keeps only the k largest singular values. It is the best possible rank-k approximation (Eckart-Young theorem). Watch how quickly the approximation improves as k increases.',
                 'The visualization maps the unit circle (input space) to an ellipse (output space) via $A$. The axes of the ellipse are the left singular vectors $\\mathbf{u}_1, \\mathbf{u}_2$, and their lengths are the singular values $\\sigma_1, \\sigma_2$. The condition number $\\sigma_1/\\sigma_2$ is the ratio of the ellipse semi-axes — a nearly circular ellipse means a well-conditioned matrix; a very elongated one means ill-conditioned.',
-                'The left singular vectors $V$ columns tell you which input directions get stretched most: $A\\mathbf{v}_1 = \\sigma_1\\mathbf{u}_1$ means $\\mathbf{v}_1$ maps to $\\sigma_1\\mathbf{u}_1$ in the output. The energy fraction $\\sigma_k^2 / \\|A\\|_F^2$ tells you what fraction of the total stretching power is in the $k$-th singular value — for most data matrices, the first few account for 95%+ of the energy.',
+                'The columns of $V$, the right singular vectors, tell you which input directions get stretched most: $A\\mathbf{v}_1 = \\sigma_1\\mathbf{u}_1$ means $\\mathbf{v}_1$ maps to $\\sigma_1\\mathbf{u}_1$ in the output. The energy fraction $\\sigma_k^2 / \\|A\\|_F^2$ tells you what fraction of the total stretching power is in the $k$-th singular value — for most data matrices, the first few account for 95%+ of the energy.',
               ],
               code: `import numpy as np
 import matplotlib.pyplot as plt
 
-A = np.array([[3., 1.], [2., 2.], [0., 1.]])
-U, s, Vt = np.linalg.svd(A, full_matrices=False)
+A = np.array([[3., 1.], [0., 2.]])   # 2 by 2, so that the output can be drawn too
+U, s, Vt = np.linalg.svd(A)
 V = Vt.T
 
 # Geometric view: SVD maps unit circle to ellipse
 # Unit circle in input space -> scale by s -> rotate by U
 theta = np.linspace(0, 2*np.pi, 200)
 circle = np.array([np.cos(theta), np.sin(theta)])  # 2D input space
-ellipse = U * s[:, np.newaxis]  # columns scaled by singular values
 
 print("Singular values:", s.round(4))
 print("Condition number:", s[0]/s[-1], "(ratio of largest to smallest)")

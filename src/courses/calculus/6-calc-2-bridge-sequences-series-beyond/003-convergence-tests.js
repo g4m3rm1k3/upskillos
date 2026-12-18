@@ -158,8 +158,8 @@ def verdict(L):
 print("=" * 60)
 print("Series 1: Σ n²/3ⁿ")
 a1 = lambda n: n**2 / 3**n
-print("  Ratio:", verdict(ratio_test(a1)))
-print("  Root: ", verdict(root_test(a1)))
+print("  Ratio:", verdict(ratio_test(a1, n=200)))   # by n=1000 the terms round to 0
+print("  Root: ", verdict(root_test(a1, n=200)))
 
 print()
 print("Series 2: Σ n!/nⁿ")

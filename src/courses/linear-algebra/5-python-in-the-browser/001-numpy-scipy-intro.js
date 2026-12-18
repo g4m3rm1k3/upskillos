@@ -91,7 +91,7 @@ A = np.array([[6., 2.],
 
 vals, vecs = np.linalg.eig(A)
 print("Eigenvalues:", vals)
-print("Eigenvectors (columns):\n", vecs)
+print("Eigenvectors (columns):\\n", vecs)
 
 # Verify A v1 = lambda1 * v1
 v1 = vecs[:, 0]
@@ -109,9 +109,9 @@ A = np.array([[3., 1., 1.],
               [-1., 3., 1.]])
 
 U, s, Vt = np.linalg.svd(A)
-print("U =\n", U)
+print("U =\\n", U)
 print("singular values =", s)
-print("Vt =\n", Vt)
+print("Vt =\\n", Vt)
 print("rank =", np.linalg.matrix_rank(A))
 print("cond =", np.linalg.cond(A))
 
@@ -130,14 +130,14 @@ print("Reconstruction error:", np.linalg.norm(A - U @ Sigma @ Vt))`,
 # QR factorization
 A = np.array([[1., 1.], [1., 2.], [1., 3.], [1., 4.]])
 Q, R = np.linalg.qr(A)
-print("Q =\n", Q)
-print("R =\n", R)
-print("Q.T @ Q (should be I):\n", np.round(Q.T @ Q, 6))
+print("Q =\\n", Q)
+print("R =\\n", R)
+print("Q.T @ Q (should be I):\\n", np.round(Q.T @ Q, 6))
 
 # Least squares fit to y = c0 + c1*x
 y = np.array([1.1, 2.0, 2.9, 3.95])
 coeffs, res, rank, sv = np.linalg.lstsq(A, y, rcond=None)
-print("\nLeast squares coeffs:", coeffs)`,
+print("\\nLeast squares coeffs:", coeffs)`,
               status: 'idle',
             },
           ]

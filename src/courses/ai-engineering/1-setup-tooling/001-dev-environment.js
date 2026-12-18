@@ -61,11 +61,15 @@ else:
     print(f"✗ Need Python 3.11+. You have {major}.{minor}. Install uv and run: uv python install 3.12")
 
 # Layer 1: Check git
-result = subprocess.run(["git", "--version"], capture_output=True, text=True)
-if result.returncode == 0:
-    print(f"✓ {result.stdout.strip()}")
-else:
-    print("✗ git not found — install it from git-scm.com")`,
+def version_of(*command):
+    """What a program prints, or None if it isn't installed."""
+    try:
+        result = subprocess.run(command, capture_output=True, text=True)
+    except OSError:   # not installed, or Python runs in the browser, which can't start programs
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+print(version_of("git", "--version") or "✗ git not found — install it from git-scm.com")`,
               output: '', status: 'idle', figureJson: null,
             },
             {
@@ -117,14 +121,9 @@ print(f"Python executable: {sys.executable}")
 print(f"Virtual env: {'YES ✓' if in_venv else 'NO ✗ — activate with: source .venv/bin/activate'}")
 print(f"Env path: {venv_path}")
 
-# Show installed packages count
-import subprocess
-result = subprocess.run(
-    [sys.executable, '-m', 'pip', 'list', '--format=columns'],
-    capture_output=True, text=True
-)
-lines = result.stdout.strip().split('\\n')
-print(f"\\nInstalled packages: {len(lines) - 2}")  # subtract header lines`,
+# Count the installed packages, as pip list would
+from importlib.metadata import distributions
+print(f"\\nInstalled packages: {len(list(distributions()))}")`,
               output: '', status: 'idle', figureJson: null,
             },
             {
@@ -140,12 +139,12 @@ print(f"\\nInstalled packages: {len(lines) - 2}")  # subtract header lines`,
               code: `import subprocess
 
 # Check Node.js
-for cmd in [['node', '--version'], ['npm', '--version']]:
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode == 0:
-        print(f"✓ {' '.join(cmd)}: {result.stdout.strip()}")
-    else:
-        print(f"✗ {cmd[0]} not found")
+for program in ['node', 'npm']:
+    try:
+        result = subprocess.run([program, '--version'], capture_output=True, text=True)
+        print(f"✓ {program}: {result.stdout.strip()}")
+    except OSError:   # not installed, or Python runs in the browser, which can't start programs
+        print(f"✗ {program} not found")
         print(f"  Install: curl -fsSL https://fnm.vercel.app/install | bash")
         print(f"  Then: fnm install 22 && fnm use 22")`,
               output: '', status: 'idle', figureJson: null,
@@ -165,12 +164,12 @@ for cmd in [['node', '--version'], ['npm', '--version']]:
               code: `import subprocess
 
 # Check Rust
-for cmd in [['rustc', '--version'], ['cargo', '--version']]:
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode == 0:
+for program in ['rustc', 'cargo']:
+    try:
+        result = subprocess.run([program, '--version'], capture_output=True, text=True)
         print(f"✓ {result.stdout.strip()}")
-    else:
-        print(f"✗ {cmd[0]} not found")
+    except OSError:   # not installed, or Python runs in the browser, which can't start programs
+        print(f"✗ {program} not found")
         print(f"  Install: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh")`,
               output: '', status: 'idle', figureJson: null,
             },

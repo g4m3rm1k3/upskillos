@@ -152,7 +152,7 @@ class ColumnTransformer:
     def __init__(self, num_cols, cat_cols):
         self.num_cols = num_cols; self.cat_cols = cat_cols
         self.scaler = Standardizer()
-        self.encoders = [OneHotEncoder() for _ in cat_cols]
+        self.encoders = [OneHotEncoder() for _ in range(cat_cols)]
     def fit_transform(self, X_num, X_cat_list):
         out = [self.scaler.fit_transform(X_num)]
         for enc, col in zip(self.encoders, X_cat_list):

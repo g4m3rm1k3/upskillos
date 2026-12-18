@@ -33,10 +33,14 @@ class Figure:
         self._elements.append({'type':'point','pos':list(pos),'color':color,'label':label,'radius':radius});return self
     def line(self,start,end,color='muted',width=1.5,dashed=False,alpha=1.0):
         self._elements.append({'type':'line','start':list(start),'end':list(end),'color':color,'width':width,'dashed':dashed,'alpha':alpha});return self
-    def hline(self,y,color='muted',width=1,dashed=True):
-        self._elements.append({'type':'line','start':[self._xmin,y],'end':[self._xmax,y],'color':color,'width':width,'dashed':dashed,'alpha':0.7});return self
-    def vline(self,x,color='muted',width=1,dashed=True):
-        self._elements.append({'type':'line','start':[x,self._ymin],'end':[x,self._ymax],'color':color,'width':width,'dashed':dashed,'alpha':0.7});return self
+    def hline(self,y,color='muted',width=1,dashed=True,label=None):
+        self._elements.append({'type':'line','start':[self._xmin,y],'end':[self._xmax,y],'color':color,'width':width,'dashed':dashed,'alpha':0.7})
+        if label:self.text(self._xmax,y,label,color=color,size=12,align='right')
+        return self
+    def vline(self,x,color='muted',width=1,dashed=True,label=None):
+        self._elements.append({'type':'line','start':[x,self._ymin],'end':[x,self._ymax],'color':color,'width':width,'dashed':dashed,'alpha':0.7})
+        if label:self.text(x,self._ymax,label,color=color,size=12)
+        return self
     def plot(self,fn_or_xs,xmin=None,xmax=None,steps=300,color='blue',width=2.5,label=None,fill=False,fill_alpha=0.15,dashed=False):
         if isinstance(fn_or_xs,(list,tuple)):
             self._elements.append({'type':'curve','xs':list(fn_or_xs),'ys':list(xmin),'color':color,'width':width,'label':label,'fill':fill,'fill_alpha':fill_alpha,'dashed':dashed});return self

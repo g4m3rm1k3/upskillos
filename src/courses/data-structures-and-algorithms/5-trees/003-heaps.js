@@ -450,7 +450,7 @@ h = MinHeap()
 for v in [5, 3, 8, 1, 9, 2, 4]:
     h.insert(v)
 result = []
-while h.size():
+for _ in range(h.size()):   # not "while h.size()": that never ends if extract_min removes nothing
     result.append(h.extract_min())
 assert result == [1, 2, 3, 4, 5, 8, 9]
 print("✓ heap sort:", result)`,
@@ -491,7 +491,7 @@ for v in [5, 3, 8, 1, 9, 2, 4]:
 assert h.min_val() == 1
 assert h.size()    == 7
 result = []
-while h.size():
+for _ in range(h.size()):   # not "while h.size()": that never ends if extract_min removes nothing
     result.append(h.extract_min())
 assert result == [1, 2, 3, 4, 5, 8, 9]
 top = sorted(top_k([3, 1, 5, 12, 2, 11, 7], 3))

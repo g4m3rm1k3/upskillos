@@ -419,14 +419,14 @@ print(f"Cable (α=60°, β=45°): Fx={Fx:.1f} N, Fy={Fy:.1f} N, Fz={Fz:.1f} N")
 print(f"Magnitude check: {check:.1f} N (should be 200)")
 
 # A second cable with explicit γ=120°
-Fx2, Fy2, Fz2, _ = cable_components(300, alpha_deg=50, beta_deg=40, gamma_deg=120)
+Fx2, Fy2, Fz2, _ = cable_components(300, alpha_deg=60, beta_deg=45, gamma_deg=120)
 print(f"\\nCable 2 (γ=120°): Fx={Fx2:.1f} N, Fy={Fy2:.1f} N, Fz={Fz2:.1f} N")
 
 # Net force from both cables
 print(f"\\nNet: ({Fx+Fx2:.1f}, {Fy+Fy2:.1f}, {Fz+Fz2:.1f}) N")`,
           prose: [
             `The function uses the identity $\\cos^2\\gamma = 1 - \\cos^2\\alpha - \\cos^2\\beta$ to find the missing direction cosine when only $\\alpha$ and $\\beta$ are given. The \`z_positive\` flag resolves the sign ambiguity. The magnitude check confirms the decomposition is correct.`,
-            `For the first cable (200 N, $\\alpha=60°$, $\\beta=45°$): $\\cos\\gamma = \\sqrt{1-0.25-0.5} = 0.5$, giving $(100, 141, 100)$ N. For the second cable with explicit $\\gamma=120°$: $\\cos 120° = -0.5$, so $F_z$ is negative (cable pulls downward in z).`,
+            `For the first cable (200 N, $\\alpha=60°$, $\\beta=45°$): $\\cos\\gamma = \\sqrt{1-0.25-0.5} = 0.5$, giving $(100, 141, 100)$ N. For the second cable with explicit $\\gamma=120°$: $\\cos 120° = -0.5$, so $F_z$ is negative (cable pulls downward in z). The three angles must satisfy $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = 1$; here $0.25 + 0.5 + 0.25 = 1$.`,
             `Adding the force components gives the net load on whatever structure the cables are supporting. This is exactly how structural engineers analyze 3D trusses: resolve every member's tension into $(F_x, F_y, F_z)$ using direction cosines, then apply equilibrium ($\\sum F_x = 0$, etc.) at each joint.`,
           ],
         },
@@ -554,8 +554,8 @@ end
 fprintf('Cable 1: Fx=%.1f N, Fy=%.1f N, Fz=%.1f N\\n', Fx1, Fy1, Fz1)
 fprintf('Magnitude: %.1f N\\n', norm([Fx1, Fy1, Fz1]))
 
-% Cable 2: alpha=50, beta=40, gamma>90 (z_positive=false)
-[Fx2, Fy2, Fz2] = cable_components(300, 50, 40, false);
+% Cable 2: alpha=60, beta=45, gamma>90 (z_positive=false)
+[Fx2, Fy2, Fz2] = cable_components(300, 60, 45, false);
 fprintf('\\nCable 2: Fx=%.1f N, Fy=%.1f N, Fz=%.1f N\\n', Fx2, Fy2, Fz2)
 
 fprintf('\\nNet force: (%.1f, %.1f, %.1f) N\\n', Fx1+Fx2, Fy1+Fy2, Fz1+Fz2)`,

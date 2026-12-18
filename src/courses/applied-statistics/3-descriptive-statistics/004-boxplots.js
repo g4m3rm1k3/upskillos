@@ -121,7 +121,7 @@ bp = ax.boxplot(salaries, patch_artist=True,
                                 markersize=8, linestyle="none"))
 ax.set_ylabel("Salary ($000s)")
 ax.set_xticklabels(["All Staff"])
-ax.set_title("Salary Distribution\n(orange dot = outlier)")
+ax.set_title("Salary Distribution\\n(orange dot = outlier)")
 ax.yaxis.grid(True, linestyle="--", alpha=0.5)
 plt.tight_layout()
 plt.show()

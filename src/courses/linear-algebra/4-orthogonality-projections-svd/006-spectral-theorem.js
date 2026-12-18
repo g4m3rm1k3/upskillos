@@ -177,7 +177,7 @@ import matplotlib.pyplot as plt
 A = np.array([[4., 2.], [2., 1.]])  # symmetric
 evals, evecs = np.linalg.eig(A)
 print("Eigenvalues (all real):", evals.round(4))
-print("Eigenvectors (columns):\n", evecs.round(4))
+print("Eigenvectors (columns):\\n", evecs.round(4))
 print("Orthogonal?", np.allclose(evecs.T @ evecs, np.eye(2)))
 
 # Spectral decomposition: A = sum of lambda_i * v_i * v_i^T
@@ -230,7 +230,7 @@ fig, ax = plt.subplots(figsize=(5, 5))
 origin = np.zeros(2)
 for i, (ev, eval_, color) in enumerate(zip(Q.T, evals, ['steelblue','darkorange'])):
     ax.annotate('', xy=ev*eval_, xytext=origin, arrowprops=dict(arrowstyle='->', color=color, lw=3))
-    ax.text(ev[0]*eval_+0.1, ev[1]*eval_+0.1, f'lam={eval_:.1f}\nv{i+1}', color=color, fontsize=10)
+    ax.text(ev[0]*eval_+0.1, ev[1]*eval_+0.1, f'lam={eval_:.1f}\\nv{i+1}', color=color, fontsize=10)
 ax.set_title("Eigenvectors are orthogonal principal axes", fontsize=11)
 ax.set_xlim(-4, 4); ax.set_ylim(-4, 4)
 ax.set_aspect('equal'); ax.grid(True, alpha=0.3)

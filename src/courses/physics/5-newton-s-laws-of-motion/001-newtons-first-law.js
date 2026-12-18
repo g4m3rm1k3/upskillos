@@ -587,7 +587,7 @@ def simulate_friction(v0, mu_k, g=9.8, t_end=5, dt=0.005):
 
 v0 = 5  # initial speed (m/s)
 scenarios = [
-    ('Aristotle\'s rough table (μ=0.50)', 0.50),
+    ("Aristotle's rough table (μ=0.50)", 0.50),
     ('Smooth floor (μ=0.10)', 0.10),
     ('Near-frictionless (μ=0.01)', 0.01),
 ]

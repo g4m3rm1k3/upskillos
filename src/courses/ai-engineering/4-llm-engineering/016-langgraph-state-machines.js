@@ -104,7 +104,7 @@ while state["steps"] < MAX_STEPS:
     else:
         state = call_llm_node(state)
 
-print(f"\nFinal answer: {state['final_answer']}")`,
+print(f"\\nFinal answer: {state['final_answer']}")`,
             output: '',
             status: 'idle',
             figureJson: null,
@@ -134,7 +134,7 @@ graph_definition = {
 }
 
 print(json.dumps(graph_definition, indent=2))
-print("\nThis graph implements the classic ReAct agent loop.")
+print("\\nThis graph implements the classic ReAct agent loop.")
 print("The router decides whether to loop or terminate on each LLM call.")`,
             output: '',
             status: 'idle',

@@ -188,7 +188,7 @@ print(f"Singular values: {s.round(4)}")
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
 axes[0].bar(['s1', 's2'], s, color=['steelblue','darkorange'], alpha=0.85, edgecolor='k')
-axes[0].set_title(f"Singular values of A\ncondition number = {s[0]/s[-1]:.2f}", fontsize=11)
+axes[0].set_title(f"Singular values of A\\ncondition number = {s[0]/s[-1]:.2f}", fontsize=11)
 axes[0].grid(True, alpha=0.3, axis='y')
 lim = max(abs(A_pinv).max(), 0.1)
 axes[1].imshow(A_pinv, cmap='RdBu_r', aspect='auto', vmin=-lim, vmax=lim)

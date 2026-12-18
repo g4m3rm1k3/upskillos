@@ -442,7 +442,7 @@ print(f"  rank(L) = {np.linalg.matrix_rank(L)}  (3 = full rank = valid 3D cell)"
 # Degenerate case: a3 lies in the a1-a2 plane
 a3_bad = 2*a1 + a2
 L_bad = np.column_stack([a1, a2, a3_bad])
-print(f"\nDegenerate: det = {np.linalg.det(L_bad):.6f}  (≈ 0)")
+print(f"\\nDegenerate: det = {np.linalg.det(L_bad):.6f}  (≈ 0)")
 print(f"  rank(L_bad) = {np.linalg.matrix_rank(L_bad)}  (only 2 independent directions!)")
 
 # Plot both as parallelepipeds

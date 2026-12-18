@@ -298,15 +298,13 @@ det_expansion = sum(A[0,j] * C[0,j] for j in range(3))
 print(f"det(A) by cofactor expansion = {det_expansion:.4f}")
 print(f"np.linalg.det(A) = {np.linalg.det(A):.4f}")
 print(f"Match: {np.isclose(det_expansion, np.linalg.det(A))}")
-print("
-Cofactor matrix C:")
+print("\\nCofactor matrix C:")
 print(C.round(4))
 
 fig, axes = plt.subplots(1, 3, figsize=(11, 3.5))
 for ax, (M, title) in zip(axes, [(A, f'A (det={np.linalg.det(A):.1f})'), 
                                    (C, 'Cofactor matrix C'),
-                                   (C.T, 'adj(A) = C^T
-A_inv = adj(A)/det')]):
+                                   (C.T, 'adj(A) = C^T\\nA_inv = adj(A)/det')]):
     lim = max(abs(M).max(), 1)
     ax.imshow(M, cmap='RdBu_r', aspect='equal', vmin=-lim, vmax=lim)
     ax.set_title(title, fontsize=11)

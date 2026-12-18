@@ -130,7 +130,7 @@ class GaussianNB:
         log_scores = np.zeros((len(X), len(self.classes_)))
         for i in range(len(self.classes_)):
             log_p = -0.5 * np.log(2 * np.pi * self.vars_[i])
-            log_p -= (X - self.means_[i])**2 / (2 * self.vars_[i])
+            log_p = log_p - (X - self.means_[i])**2 / (2 * self.vars_[i])
             log_scores[:, i] = log_p.sum(1) + np.log(self.priors_[i])
         return log_scores
     def predict(self, X):

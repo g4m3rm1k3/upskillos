@@ -659,7 +659,7 @@ def draw_fbd(forces, title="Free Body Diagram"):
         ax.annotate('', xy=(Fx*scale, Fy*scale), xytext=(0, 0),
                     arrowprops=dict(arrowstyle='->', color=colors[i % len(colors)],
                                    lw=2.5, mutation_scale=20))
-        ax.text(Fx*scale*1.15, Fy*scale*1.15, f'{label}\n({Fx:.0f}N, {Fy:.0f}N)',
+        ax.text(Fx*scale*1.15, Fy*scale*1.15, f'{label}\\n({Fx:.0f}N, {Fy:.0f}N)',
                 color=colors[i % len(colors)], fontsize=9, ha='center')
 
     ax.set_xlim(-1.2, 1.2); ax.set_ylim(-1.2, 1.2)

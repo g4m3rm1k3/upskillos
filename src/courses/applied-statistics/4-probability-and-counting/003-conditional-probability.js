@@ -278,7 +278,7 @@ print(f"  P(r1)×P(r2)   = {p_r1 * p_r2_marginal:.4f}  ← different → DEPENDE
 
 # Plot the two conditionals vs. the marginal
 fig, ax = plt.subplots(figsize=(7, 4))
-scenarios = ['P(2nd red\n| 1st red)', 'P(2nd red\n| 1st blue)', 'P(2nd red)\nMarginal']
+scenarios = ['P(2nd red\\n| 1st red)', 'P(2nd red\\n| 1st blue)', 'P(2nd red)\\nMarginal']
 values = [p_r2_given_r1, p_r2_given_b1, p_r2_marginal]
 colors = ['coral', 'steelblue', 'green']
 bars = ax.bar(scenarios, values, color=colors, alpha=0.85, edgecolor='white')

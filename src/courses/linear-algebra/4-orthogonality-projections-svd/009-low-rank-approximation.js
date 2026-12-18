@@ -188,7 +188,7 @@ for ax, (M, title) in zip(axes, [(A,'Original'), (rank_k(U,s,Vt,1),'Rank-1'),
                                    (rank_k(U,s,Vt,3),'Rank-3'), (rank_k(U,s,Vt,10),'Rank-10')]):
     ax.imshow(M, cmap='RdBu_r', aspect='equal', vmin=-1.5, vmax=1.5)
     err = np.linalg.norm(A - M, 'fro') / np.linalg.norm(A, 'fro')
-    ax.set_title(f"{title}\nerror={err:.3f}", fontsize=10)
+    ax.set_title(f"{title}\\nerror={err:.3f}", fontsize=10)
     ax.set_xticks([]); ax.set_yticks([])
 plt.suptitle("Low-rank approximation via SVD truncation", fontsize=11)
 plt.tight_layout()

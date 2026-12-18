@@ -79,7 +79,7 @@ print(f"{'lr':>8}  {'final x':>10}  {'final y':>10}  {'loss':>14}")
 print("-" * 46)
 for lr in [0.0001, 0.0005, 0.001, 0.005]:
     steps, x, y, loss = gradient_descent(lr)
-    if loss == float('inf') or math.isnan(loss) if loss != float('inf') else False:
+    if x is None:   # gradient_descent gave up: the steps grew without end
         print(f"{lr:>8.4f}  {'diverged':>10}  {'':>10}  {'inf':>14}")
     else:
         print(f"{lr:>8.4f}  {x:>10.6f}  {y:>10.6f}  {loss:>14.8f}")`,

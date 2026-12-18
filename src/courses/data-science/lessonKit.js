@@ -43,8 +43,8 @@ export const demo = (id, cellTitle, prose, instructions, code, extra = {}) => ({
  * A graded exercise. `testCode` must evaluate to a string containing SUCCESS;
  * failing assertions should explain the likely misconception.
  */
-export const exercise = (id, number, title, difficulty, { prompt, prose, instructions, code, testCode, hint, solution, misconceptions }) => ({
+export const exercise = (id, number, title, difficulty, { prompt, prose, instructions, code, testCode, hint, solution, misconceptions, startsBroken }) => ({
   id, challengeType: 'write', challengeNumber: number, challengeTitle: title, difficulty,
-  prompt, prose, instructions, code, testCode, hint, solution, misconceptions,
+  prompt, prose, instructions, code, testCode, hint, solution, misconceptions, startsBroken,
   output: '', status: 'idle',
 })

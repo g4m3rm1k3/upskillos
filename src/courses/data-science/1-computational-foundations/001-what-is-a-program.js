@@ -104,6 +104,7 @@ assert answer == 42, f"Your expression evaluates to {answer}, not 42"
         exercise(12, 2, 'Challenge 2 — Read and fix a syntax error', 'easy', {
           prompt: 'This cell has a syntax error, so nothing in it runs. Fix it so greeting holds the text Hello World.',
           instructions: '1. Run the cell and read the error. Notice that nothing printed.\n2. Work out why Python thinks a string was never closed.\n3. Fix it and run again.',
+          startsBroken: true,
           code: 'greeting = "Hello" + " " + World"\nprint(greeting)',
           testCode: `assert greeting == "Hello World", f"greeting is {greeting!r}; it should be 'Hello World'"
 "SUCCESS: you read the syntax error and fixed the string."`,

@@ -447,8 +447,8 @@ L = 4.0  # m beam length
 g = 9.8
 
 loads = [
-    {'pos': 1.0, 'mass': 30, 'label': '30 kg\n@1m'},
-    {'pos': 3.0, 'mass': 20, 'label': '20 kg\n@3m'},
+    {'pos': 1.0, 'mass': 30, 'label': '30 kg\\n@1m'},
+    {'pos': 3.0, 'mass': 20, 'label': '20 kg\\n@3m'},
 ]
 
 # Find support reactions: take moments about left support (A)

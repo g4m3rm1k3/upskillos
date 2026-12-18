@@ -108,7 +108,7 @@ plt.tight_layout(); plt.show()
               cellTitle: 'CG iteration count vs preconditioner quality',
               prose: [
                 'Compare CG convergence with three preconditioners on a larger system. Count iterations needed to reach tolerance 1e-8.',
-                '`scipy.sparse.linalg.cg(A, b, M=M_pc, tol=1e-8)` runs preconditioned CG. The M parameter is the preconditioner (approximate inverse of A). No preconditioner: `M=None`. Jacobi: `M=diags(1/A.diagonal())`. ILU: `M=spilu(A)`. Record iteration counts for each.',
+                '`scipy.sparse.linalg.cg(A, b, M=M_pc, rtol=1e-8)` runs preconditioned CG. The M parameter is the preconditioner (approximate inverse of A). No preconditioner: `M=None`. Jacobi: `M=diags(1/A.diagonal())`. ILU: `M=spilu(A)`. Record iteration counts for each.',
                 'Bar chart of iteration counts: [None, Jacobi, ILU]. ILU is typically 5-10× fewer iterations than no preconditioner. The tradeoff: ILU is expensive to compute and apply (one sparse triangular solve per iteration vs one diagonal multiply). For small problems, the overhead of ILU exceeds the benefit. For large problems (n>1000), ILU almost always wins.',
               ],
               code: `import numpy as np
@@ -124,11 +124,11 @@ def count_cg(A, b, M_apply=None, tol=1e-8):
     count = [0]
     def callback(x): count[0] += 1
     if M_apply is None:
-        x, info = cg(A, b, tol=tol, callback=callback, maxiter=500)
+        x, info = cg(A, b, rtol=tol, callback=callback, maxiter=500)
     else:
         n = len(b)
         M_op = LinearOperator((n, n), matvec=M_apply)
-        x, info = cg(A, b, M=M_op, tol=tol, callback=callback, maxiter=500)
+        x, info = cg(A, b, M=M_op, rtol=tol, callback=callback, maxiter=500)
     return count[0], info
 
 results = []

@@ -70,23 +70,14 @@ print(f"N(A^T):dim={m-r}  (left null space, subset of R^{m})")
 
 # Verify orthogonality: row space perp null space
 null_A = linalg.null_space(A)
-row_space_A = linalg.null_space(A.T).T  # left null space orthocomp
-print("
-Row space and null space dimensions sum to n:", r + null_A.shape[1], "=", n)
-print("Dot products (row space basis) * (null space):", np.round(A[:r].T @ null_A, 8))
+print("\\nRow space and null space dimensions sum to n:", r + null_A.shape[1], "=", n)
+print("Rows of A times null space basis (all 0):")
+print(np.round(A @ null_A, 8))
 
 fig, ax = plt.subplots(figsize=(7, 4))
 dims = [r, n-r, r, m-r]
-spaces = [f'C(A)
-dim={r}
-subset R^{m}', f'N(A)
-dim={n-r}
-subset R^{n}',
-          f'C(A^T)
-dim={r}
-subset R^{n}', f'N(A^T)
-dim={m-r}
-subset R^{m}']
+spaces = [f'C(A)\\ndim={r}\\nsubset R^{m}', f'N(A)\\ndim={n-r}\\nsubset R^{n}',
+          f'C(A^T)\\ndim={r}\\nsubset R^{n}', f'N(A^T)\\ndim={m-r}\\nsubset R^{m}']
 colors = ['steelblue', 'crimson', 'darkorange', 'green']
 bars = ax.bar(spaces, dims, color=colors, alpha=0.8, edgecolor='k', linewidth=0.5)
 ax.set_ylabel('Dimension'); ax.set_title(f"Four Fundamental Subspaces of A ({m}x{n}, rank={r})", fontsize=12)

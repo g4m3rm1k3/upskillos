@@ -214,7 +214,7 @@ export default {
             // ── CELL 12: NameError timing ─────────────────────────────────────
             {
               id: 12,
-              cellTitle: 'NameError Fires at Evaluation Time',
+              cellTitle: 'NameError Fires at Evaluation Time', expectError: 'NameError',
               prose: 'Python does not scan for undefined names when you open a file or write a cell. It only checks when the line that uses the name actually runs.\n\nThis means the first four lines of a cell can succeed perfectly, and then line 5 raises a NameError. Execution halts at the moment of the bad lookup — not before.',
               instructions: 'Lines 1–3 run successfully. Line 4 raises a NameError because `z` was never assigned. The `print` on line 5 never runs.',
               code: [

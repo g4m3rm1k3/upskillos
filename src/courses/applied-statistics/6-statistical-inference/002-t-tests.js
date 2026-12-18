@@ -146,8 +146,7 @@ else:
 # Quick comparison: what if we (wrongly) used a z-test?
 z_stat = t_stat  # same formula, different reference distribution
 p_z = 2 * stats.norm.sf(abs(z_stat))
-print(f"
-For comparison: z-test p-value = {p_z:.4f} (underestimates uncertainty)")`,
+print(f"\\nFor comparison: z-test p-value = {p_z:.4f} (underestimates uncertainty)")`,
             },
             {
               id: 'cell2',
@@ -180,12 +179,12 @@ else:
 # Effect size: Cohen's d
 pooled_sd = np.sqrt((method_A.var(ddof=1) + method_B.var(ddof=1)) / 2)
 cohens_d = (method_B.mean() - method_A.mean()) / pooled_sd
-print(f"\nEffect size (Cohen's d) = {cohens_d:.3f}")
+print(f"\\nEffect size (Cohen's d) = {cohens_d:.3f}")
 print("(Rule of thumb: 0.2=small, 0.5=medium, 0.8=large)")
 
 # Also show what pooled t-test gives (requires equal_var=True)
 t_pooled, p_pooled = stats.ttest_ind(method_B, method_A, equal_var=True)
-print(f"\nPooled t-test (for comparison): t={t_pooled:.4f}, p={p_pooled:.4f}")`,
+print(f"\\nPooled t-test (for comparison): t={t_pooled:.4f}, p={p_pooled:.4f}")`,
             },
             {
               id: 'cell3',

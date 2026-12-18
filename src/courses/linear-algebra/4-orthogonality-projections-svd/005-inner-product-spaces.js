@@ -201,7 +201,7 @@ ax.bar(['<u,v>', '||u||*||v||', '|<u,v>_W|', '||u||_W*||v||_W'],
        [abs(ip_std), np.linalg.norm(u)*np.linalg.norm(v),
         abs(ip_weighted), np.sqrt(u@W@u)*np.sqrt(v@W@v)],
        color=['steelblue','darkorange','green','crimson'], alpha=0.85, edgecolor='k')
-ax.set_title(f"Cauchy-Schwarz: |<u,v>| <= ||u||*||v||\nAngle = {np.degrees(theta):.1f} deg", fontsize=11)
+ax.set_title(f"Cauchy-Schwarz: |<u,v>| <= ||u||*||v||\\nAngle = {np.degrees(theta):.1f} deg", fontsize=11)
 ax.grid(True, alpha=0.3, axis='y')
 plt.tight_layout()
 plt.show()`,

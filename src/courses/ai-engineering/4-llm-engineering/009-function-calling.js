@@ -79,7 +79,7 @@ def calculator(expression: str) -> float:
 result = calculator(mock_tool_call["input"]["expression"])
 tool_result = {"tool_use_id": mock_tool_call["id"], "content": str(result)}
 
-print(f"\nTool result sent back: {tool_result}")
+print(f"\\nTool result sent back: {tool_result}")
 print(f"Model would now reply: 'The answer is {result}.'")`,
             output: '',
             status: 'idle',
@@ -109,7 +109,7 @@ elapsed = time.time() - start
 
 for call, res in zip(parallel_calls, results):
     print(f"{call['id']} → {res}")
-print(f"\nTotal time (sequential sim): {elapsed:.2f}s")`,
+print(f"\\nTotal time (sequential sim): {elapsed:.2f}s")`,
             output: '',
             status: 'idle',
             figureJson: null,

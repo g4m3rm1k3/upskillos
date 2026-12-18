@@ -121,7 +121,7 @@ export default function SVDGeometricViz() {
       <div className="mb-3">
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-base font-bold text-slate-800 dark:text-slate-100">SVD: Rotate → Stretch → Rotate</h3>
-          <span className="text-xs text-slate-400">{step+1}/{STEPS.length}</span>
+          <span className="text-xs text-app-muted">{step+1}/{STEPS.length}</span>
         </div>
         <div className="flex gap-1 mb-3">
           {STEPS.map((_,i)=>(

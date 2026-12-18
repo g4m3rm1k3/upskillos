@@ -181,7 +181,7 @@ print()
 print(f"P(A ∪ B) = {p_a} + {p_b} - {p_ab} = {p_union:.4f}")
 
 fig, ax = plt.subplots(figsize=(8, 4))
-regions = ['Only A', 'A ∩ B\n(both)', 'Only B', 'Neither']
+regions = ['Only A', 'A ∩ B\\n(both)', 'Only B', 'Neither']
 values = [p_only_a, p_ab, p_only_b, p_neither]
 colors = ['#4e9af1', '#a66ef5', '#61c99e', '#d0d0d0']
 bars = ax.bar(regions, values, color=colors, edgecolor='white', linewidth=1.5)

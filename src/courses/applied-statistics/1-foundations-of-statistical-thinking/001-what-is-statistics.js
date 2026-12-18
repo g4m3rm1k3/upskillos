@@ -163,7 +163,7 @@ print(f"  full_time  → categorical (binary):   {[s['full_time'] for s in stude
 # Descriptive statistics on GPA (quantitative variable)
 gpas = [s['gpa'] for s in students]
 mean_gpa = sum(gpas) / len(gpas)
-print(f"\nMean GPA = {mean_gpa:.2f}  (makes sense — GPA is quantitative)")
+print(f"\\nMean GPA = {mean_gpa:.2f}  (makes sense — GPA is quantitative)")
 
 # Count majors (categorical variable)
 from collections import Counter

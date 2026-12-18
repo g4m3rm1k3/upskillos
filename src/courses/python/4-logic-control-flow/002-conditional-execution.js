@@ -88,7 +88,7 @@ export default {
             },
             {
               id: 3,
-              cellTitle: 'Indentation is syntax',
+              cellTitle: 'Indentation is syntax', expectError: 'IndentationError',
               prose:
                 'The indented lines ARE the block. Python uses whitespace to define structure — not curly braces like many other languages. Use exactly 4 spaces (most editors insert this automatically with Tab).',
               instructions:

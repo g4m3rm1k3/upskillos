@@ -101,10 +101,10 @@ print(f"  Random: {len(set(round(r[0],4) for r in top_rand))}")`,
                 `EI naturally trades off: it is high where μ is high (exploitation near known good regions) AND where σ is high (exploration of uncertain regions). This is what makes Bayesian optimization more efficient than random search — it doesn't repeat work near already-explored bad regions.`,
               ],
               code: `import numpy as np
-from math import erf, sqrt, pi, exp
+from scipy.special import erf   # unlike math.erf, it takes a whole array
 
-def norm_cdf(z): return 0.5 * (1 + erf(z / sqrt(2)))
-def norm_pdf(z): return exp(-0.5 * z**2) / sqrt(2 * pi)
+def norm_cdf(z): return 0.5 * (1 + erf(z / np.sqrt(2)))
+def norm_pdf(z): return np.exp(-0.5 * z**2) / np.sqrt(2 * np.pi)
 
 def gp_predict(X_obs, y_obs, X_new, length=0.5, noise=1e-4):
     def kern(a, b): return np.exp(-0.5 * np.sum((a-b)**2) / length**2)

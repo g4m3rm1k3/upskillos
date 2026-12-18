@@ -110,7 +110,7 @@ clean.loc[(clean["weight_kg"] < 2) | (clean["weight_kg"] > 400), "weight_kg"] = 
 print(clean[["age", "weight_kg"]].isna().sum().to_dict())
 
 train = clean.iloc[:6]
-fill = {"age": train["age"].median(), "weight_kg": train["weight_kg"].median()}
+fill = {"age": float(train["age"].median()), "weight_kg": float(train["weight_kg"].median())}
 print("fill values from training rows:", fill)
 
 for col, value in fill.items():

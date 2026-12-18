@@ -311,14 +311,22 @@ nothing on the page. That is exactly how 58 lessons shipped broken.
 If you are adding a notebook, the test is not "does CI pass". It is **open the
 lesson and look at it.**
 
-### Two known sources of noise
+### What the Python checker expects
 
-- **Fill-in-the-blank cells.** A cell containing `# YOUR CODE HERE` is a
-  deliberate exercise and cannot run. It is reported as a `SyntaxError`. 12
-  physics lessons are in this state on purpose.
-- **Non-Python cells.** An `OpenMatNotebook` holds MATLAB. The checker now
-  skips any cell whose `language` is not Python; before that it reported six
-  SyntaxErrors per lesson on the wave chapter.
+`npm run check-code:python` runs every lesson's cells in about two minutes. A cell may stop with
+an error only if:
+
+- **the learner has to complete it**: it has a `challengeType`, or its code has a blank (`___`), a
+  `TODO` or a `pass`. Its strings and brackets must still be right. If the task is to fix a syntax
+  error, add `startsBroken: true`;
+- **the error is the point**: add `expectError: 'TypeError'`. The notebook then shows the error as
+  a demonstration, and the checker wants that error and no other.
+
+A cell may not run for more than 30 seconds: it would freeze the learner's page. Cells of other
+notebooks, such as `OpenMatNotebook`, are left out.
+
+In a template literal, write `\\n` for a line break inside a Python string. A single `\n` breaks
+the string over two lines, and Python can't read it.
 
 ## Fixing an existing lesson
 

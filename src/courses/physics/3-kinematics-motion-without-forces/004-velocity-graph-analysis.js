@@ -341,7 +341,7 @@ for tm, a, d in zip(t_mid, a_avg, descriptions):
 
 # Displacement = total signed area
 dx_total = np.trapz(v_data, t_data)
-print(f"\nTotal displacement: {dx_total:.1f} m")
+print(f"\\nTotal displacement: {dx_total:.1f} m")
 
 # Plot both x-t (reconstructed) and v-t
 from scipy.integrate import cumulative_trapezoid

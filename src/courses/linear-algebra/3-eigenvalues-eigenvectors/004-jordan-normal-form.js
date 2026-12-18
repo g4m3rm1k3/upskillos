@@ -240,16 +240,16 @@ plt.show()`,
 import matplotlib.pyplot as plt
 
 matrices = [
-    ('Diagonalizable\n[[4,1],[2,3]]', np.array([[4.,1.],[2.,3.]])),
-    ('Jordan 2x2\n[[2,1],[0,2]]',      np.array([[2.,1.],[0.,2.]])),
-    ('Jordan 3x3\n[[1,1,0],[0,1,1],[0,0,1]]', np.array([[1.,1.,0.],[0.,1.,1.],[0.,0.,1.]])),
+    ('Diagonalizable\\n[[4,1],[2,3]]', np.array([[4.,1.],[2.,3.]])),
+    ('Jordan 2x2\\n[[2,1],[0,2]]',      np.array([[2.,1.],[0.,2.]])),
+    ('Jordan 3x3\\n[[1,1,0],[0,1,1],[0,0,1]]', np.array([[1.,1.,0.],[0.,1.,1.],[0.,0.,1.]])),
 ]
 
 fig, axes = plt.subplots(1, 3, figsize=(12, 4))
 for ax, (name, M) in zip(axes, matrices):
     evals = np.linalg.eig(M)[0]
     ax.imshow(M, cmap='RdBu_r', aspect='equal', vmin=-2, vmax=2)
-    ax.set_title(f"{name}\nevals={evals.round(1)}", fontsize=9)
+    ax.set_title(f"{name}\\nevals={evals.round(1)}", fontsize=9)
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
             ax.text(j, i, f'{M[i,j]:.0f}', ha='center', va='center', fontsize=12,

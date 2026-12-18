@@ -133,7 +133,7 @@ export default {
             // ── CELL 8: Type mismatch ────────────────────────────────────────
             {
               id: 8,
-              cellTitle: 'Values have types — mixing them causes errors',
+              cellTitle: 'Values have types — mixing them causes errors', expectError: 'TypeError',
               prose: 'Each kind of value has a type. Operations that make sense for one type may not make sense for another.\n\nAdding two integers works. Combining two strings works. Adding an integer and a string — Python does not know what you mean and raises a TypeError.',
               instructions: 'Run this cell. Read the TypeError message carefully — it tells you exactly what went wrong.',
               code: '1 + "one"',
@@ -222,7 +222,7 @@ export default {
             // ── CELL 16: Not a value — identifier without quotes ──────────────
             {
               id: 16,
-              cellTitle: 'What is NOT a value — an identifier without quotes',
+              cellTitle: 'What is NOT a value — an identifier without quotes', expectError: 'NameError',
               prose: 'A common beginner mistake: writing text without quotes, thinking it is a string.\n\n`hello` (no quotes) is not a string. Python treats it as a **variable name** — an identifier — and looks it up in the kernel. If no variable called `hello` exists, you get a NameError.\n\nRule: text in code is only a string if it has quotes. Without quotes, it is a name.',
               instructions: 'Run this cell to see the NameError that results from a bare identifier.',
               code: [
@@ -277,6 +277,7 @@ export default {
             // ── CHALLENGE 3: Fix a broken string literal ──────────────────────
             {
               id: 23,
+              startsBroken: true,
               challengeType: 'fill',
               challengeNumber: 3,
               challengeTitle: 'Fix the Broken String',

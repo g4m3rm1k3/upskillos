@@ -56,7 +56,7 @@ for item in dataset:
 
 pass_rate = sum(r["passed"] for r in results) / len(results)
 print(json.dumps(results, indent=2))
-print(f"\nPass rate: {pass_rate:.0%}")`,
+print(f"\\nPass rate: {pass_rate:.0%}")`,
             output: '',
             status: 'idle',
             figureJson: null,
@@ -90,7 +90,7 @@ cases = [
 for case in cases:
     result = llm_judge(case["q"], case["a"], "factuality and completeness")
     print(f"Answer: '{case['a'][:50]}...'")
-    print(f"  Score: {result['score']}/5 — {result['reasoning']}\n")`,
+    print(f"  Score: {result['score']}/5 — {result['reasoning']}\\n")`,
             output: '',
             status: 'idle',
             figureJson: null,

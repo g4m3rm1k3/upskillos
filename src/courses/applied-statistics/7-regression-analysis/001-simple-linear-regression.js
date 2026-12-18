@@ -241,7 +241,8 @@ ax.legend(); plt.tight_layout(); plt.show()
 print("\\n--- Key Inference ---")
 print(f"β̂₁ = {results.params[1]:.4f}, SE = {results.bse[1]:.4f}")
 print(f"t  = {results.tvalues[1]:.3f},  p = {results.pvalues[1]:.4e}")
-print(f"95% CI for β₁: ({results.conf_int().loc['x1',0]:.4f}, {results.conf_int().loc['x1',1]:.4f})")`,
+low, high = results.conf_int()[1]   # row 0 is the intercept, row 1 the slope
+print(f"95% CI for β₁: ({low:.4f}, {high:.4f})")`,
             },
             {
               id: 'py3',

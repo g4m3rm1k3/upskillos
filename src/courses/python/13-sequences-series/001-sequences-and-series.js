@@ -478,7 +478,7 @@ print("Fibonacci:", terms)
 
 # Ratio convergence to golden ratio φ
 phi = (1 + math.sqrt(5)) / 2
-print(f"\nGolden ratio φ = {phi:.8f}")
+print(f"\\nGolden ratio φ = {phi:.8f}")
 print(f"{'n':>4}  {'F(n)':>10}  {'F(n+1)/F(n)':>14}  {'error':>12}")
 for n in [2, 5, 10, 15, 20, 30]:
     ratio = fib(n + 1) / fib(n)
@@ -526,7 +526,7 @@ total, n = 0.0, 0
 while not math.isclose(total, math.e, rel_tol=1e-15):
     total += 1 / math.factorial(n)
     n += 1
-print(f"\nMachine precision reached after {n} terms!")
+print(f"\\nMachine precision reached after {n} terms!")
 print(f"Series value: {total:.15f}")
 print(f"math.e:       {math.e:.15f}")
 

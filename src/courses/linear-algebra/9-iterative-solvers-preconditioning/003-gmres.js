@@ -137,8 +137,8 @@ def cg_callback(x):
 
 x_exact = np.linalg.solve(A, b)
 
-x_gm, info_gm = gmres(A, b, restart=30, maxiter=200, tol=1e-10, callback=gmres_callback)
-x_cg, info_cg = cg(A, b, maxiter=200, tol=1e-10, callback=cg_callback)
+x_gm, info_gm = gmres(A, b, restart=30, maxiter=200, rtol=1e-10, callback=gmres_callback, callback_type='pr_norm')
+x_cg, info_cg = cg(A, b, maxiter=200, rtol=1e-10, callback=cg_callback)
 
 print(f"GMRES: converged={info_gm==0}, error={norm(x_gm - x_exact):.2e}")
 print(f"CG:    converged={info_cg==0}, error={norm(x_cg - x_exact):.2e}  (CG may fail on non-symmetric!)")

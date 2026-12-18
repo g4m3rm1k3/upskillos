@@ -63,6 +63,7 @@ export default {
       prose('**Practice.** Challenge 1 is a guided bug hunt with three different bugs. Challenge 2 builds a small decision you can test. Challenge 3 is a fresh, unfamiliar bug: fix it and name its cause.'),
       notebook('Practice', [
         exercise(11, 1, 'Challenge 1 — Bug hunt', 'medium', {
+          startsBroken: true,
           prompt: 'pass_rate should return the percentage of scores that are 60 or more, and 0.0 for an empty list. It has three bugs: one syntax error, one silent wrong answer, and one crash on empty input. Fix all three.',
           instructions: '1. Run it and fix the SyntaxError.\n2. Run again: the answer is wrong but there is no error. Trace passing.\n3. Try pass_rate([]) and guard against it.',
           code: 'def pass_rate(scores):\n    passing = 0\n    for score in scores:\n        if score => 60:\n            passing =+ 1\n    return passing / len(scores) * 100\n\nprint(pass_rate([70, 45, 85, 55, 90]))',

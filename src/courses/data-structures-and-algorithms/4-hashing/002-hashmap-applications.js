@@ -512,7 +512,7 @@ assert most_frequent([1,1,2,3,3,3]) == 3
 print("✓ most_frequent")
 
 # Show Counter comparison
-print(f"\nYour result: {freq}")
+print(f"\\nYour result: {freq}")
 print(f"Counter:     {dict(Counter(data))}")
 
 # Visualize

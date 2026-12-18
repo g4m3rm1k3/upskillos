@@ -336,8 +336,8 @@ def structured_output_pipeline(prompt, schema, simulate_llm_fn, max_retries=3):
 # Simulate LLM with improving compliance across attempts
 def flaky_llm(prompt, attempt):
     responses = [
-        "Here's the information you requested:\\n\`\`\`json\\n{\"name\": \"Alice\", \"score\": 87}\\n\`\`\`",  # markdown-wrapped
-        "The candidate data: {\"name\": \"Alice\", \"score\": 87}",  # text prefix
+        'Here is the information you requested:\\n\`\`\`json\\n{"name": "Alice", "score": 87}\\n\`\`\`',  # markdown-wrapped
+        'The candidate data: {"name": "Alice", "score": 87}',  # text prefix
         '{"name": "Alice", "score": 87}',  # clean JSON (attempt 2)
     ]
     return responses[min(attempt, len(responses)-1)]

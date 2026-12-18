@@ -161,7 +161,7 @@ for k in range(N // 2 + 1):
 
 def fft(x):
     N = len(x)
-    if N == 1: return [(x[0], 0.0)]
+    if N == 1: return [x[0] if isinstance(x[0], tuple) else (x[0], 0.0)]
     even, odd = fft(x[0::2]), fft(x[1::2])
     X = [(0.0, 0.0)] * N
     for k in range(N // 2):
@@ -172,12 +172,13 @@ def fft(x):
         X[k+N//2]   = (even[k][0]-tw_odd[0], even[k][1]-tw_odd[1])
     return X
 
+# ifft calls fft with pairs (real, imaginary), so fft must accept both pairs and plain numbers.
 def ifft(X):
     """Inverse FFT: conjugate, FFT, conjugate, divide by N."""
     N = len(X)
     X_conj = [(r, -i) for r, i in X]
     x_conj = fft(X_conj)
-    return [(r / N, i / N) for r, i in x_conj]
+    return [(r / N, -i / N) for r, i in x_conj]
 
 def complex_pointwise_mul(A, B):
     return [(A[k][0]*B[k][0]-A[k][1]*B[k][1], A[k][0]*B[k][1]+A[k][1]*B[k][0])

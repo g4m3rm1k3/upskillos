@@ -249,7 +249,7 @@ try:
         WHERE  discounted > 500
     """)
     print("SQLite accepts the alias:", cur.fetchall())
-    print("PostgreSQL says: column \"discounted\" does not exist")
+    print('PostgreSQL says: column "discounted" does not exist')
 except Exception as e:
     print(f"ERROR: {e}")
 

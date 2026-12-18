@@ -132,7 +132,7 @@ print(f"  {'TOTAL':<20} {n:>10} {expected.sum():>10.2f} {chi2_manual:>10.4f}")
 df = len(observed) - 1
 p_value = 1 - stats.chi2.cdf(chi2_manual, df=df)
 
-print(f"\nχ² statistic = {chi2_manual:.4f}")
+print(f"\\nχ² statistic = {chi2_manual:.4f}")
 print(f"Degrees of freedom = {df}")
 print(f"p-value = {p_value:.4f}")
 print(f"χ²_critical (α=0.05) = {stats.chi2.ppf(0.95, df=df):.4f}")
@@ -175,7 +175,7 @@ print(f"  {'Col Total':<10} {col_totals[0]:>10} {col_totals[1]:>14} {n:>12}")
 
 # Expected counts
 expected = np.outer(row_totals, col_totals) / n
-print(f"\nExpected Counts:")
+print(f"\\nExpected Counts:")
 for i, label in enumerate(['Vaccine A', 'Vaccine B', 'Placebo']):
     print(f"  {label:<10} {expected[i, 0]:>10.2f} {expected[i, 1]:>14.2f}")
 
@@ -187,13 +187,13 @@ p_value = 1 - stats.chi2.cdf(chi2_stat, df=df)
 # Cramér's V
 cramers_v = np.sqrt(chi2_stat / (n * min(observed.shape[0]-1, observed.shape[1]-1)))
 
-print(f"\nχ² statistic = {chi2_stat:.4f}")
+print(f"\\nχ² statistic = {chi2_stat:.4f}")
 print(f"Degrees of freedom = {df}")
 print(f"p-value = {p_value:.4f}")
 print(f"Cramér's V = {cramers_v:.4f}")
 
 chi2_scipy, p_scipy, df_scipy, expected_scipy = stats.chi2_contingency(observed)
-print(f"\nscipy chi2_contingency: χ²={chi2_scipy:.4f}, p={p_scipy:.4f}, df={df_scipy}")
+print(f"\\nscipy chi2_contingency: χ²={chi2_scipy:.4f}, p={p_scipy:.4f}, df={df_scipy}")
 print()
 if p_value < 0.05:
     print("REJECT H0: vaccine type and infection status are NOT independent")

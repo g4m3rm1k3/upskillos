@@ -361,8 +361,7 @@ for ax, M, title in [(axes[0], A, "Diagonalizable A"), (axes[1], B, "Non-diagona
     ax.plot(traj[:,0], traj[:,1], 'o-', color='steelblue', lw=2)
     ax.scatter([traj[0,0]], [traj[0,1]], color='green', s=80, zorder=5, label='start')
     ax.scatter([traj[-1,0]], [traj[-1,1]], color='crimson', s=80, zorder=5, label='end')
-    ax.set_title(f"{title}
-evals={np.linalg.eig(M)[0].round(2)}", fontsize=11)
+    ax.set_title(f"{title}\\nevals={np.linalg.eig(M)[0].round(2)}", fontsize=11)
     ax.set_xlim(-1.5, 1.5); ax.set_ylim(-1.5, 1.5)
     ax.set_aspect('equal'); ax.grid(True, alpha=0.3)
     ax.axhline(0, color='k', lw=0.5); ax.axvline(0, color='k', lw=0.5)

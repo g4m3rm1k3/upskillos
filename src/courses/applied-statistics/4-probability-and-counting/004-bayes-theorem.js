@@ -321,7 +321,7 @@ for name, lk_H, lk_Hc in tests:
     p_curr = odds_to_p(p_to_odds(p_curr) * bayes_factor(lk_H, lk_Hc))
     priors_seq.append(p_curr)
 
-labels = ['Prior'] + [f'After\n{t[0][:6]}' for t in tests]
+labels = ['Prior'] + [f'After\\n{t[0][:6]}' for t in tests]
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.bar(labels, priors_seq, color='steelblue', alpha=0.85, edgecolor='white')
 for i, p in enumerate(priors_seq):

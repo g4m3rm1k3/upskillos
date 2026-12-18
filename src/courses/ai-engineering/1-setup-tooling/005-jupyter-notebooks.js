@@ -142,8 +142,8 @@ print("\\nIn a real Jupyter cell, use %timeit for accurate benchmarking.")`,
                 '## For AI work specifically',
                 'Use `IPython.display.Markdown` to render LLM outputs with formatting. Use `IPython.display.JSON` to inspect structured API responses. Use `IPython.display.HTML` to display evaluation tables.',
               ],
-              code: `# Demonstrate rich display objects (works in real Jupyter)
-from IPython.display import display, Markdown, JSON
+              code: `# Real Jupyter can also draw rich objects. There, start with:
+# from IPython.display import display, Markdown, JSON
 
 # Simulate an LLM API response
 mock_llm_response = {

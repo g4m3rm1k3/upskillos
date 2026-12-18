@@ -115,7 +115,7 @@ export default {
             // ── CELL 5: TypeError — incompatible types ───────────────────────
             {
               id: 5,
-              cellTitle: 'TypeError — when types are incompatible',
+              cellTitle: 'TypeError — when types are incompatible', expectError: 'TypeError',
               prose: 'Not all type combinations make sense. Python raises a `TypeError` when you try an operation that has no meaning for those types.\n\nA `TypeError` is informative — it tells you exactly which types were involved and what operation failed.',
               instructions: 'Run this cell and read the full error message. It tells you the types and the operation.',
               code: '1 + "one"',
@@ -260,7 +260,7 @@ export default {
             // ── CELL 16: int() raises ValueError ─────────────────────────────
             {
               id: 16,
-              cellTitle: 'int() raises ValueError on non-numeric strings',
+              cellTitle: 'int() raises ValueError on non-numeric strings', expectError: 'ValueError',
               prose: '`int()` can convert a numeric string like `"42"` to an integer. But if the string is not a valid integer, Python raises a `ValueError` — not a TypeError.\n\n`int("hello")` → `ValueError: invalid literal for int() with base 10: \'hello\'`\n\n`int("3.14")` also fails — even though the string looks numeric, it contains a decimal point. To handle that, you need `float()` first: `int(float("3.14"))` → `3`.',
               instructions: 'Run this to see the ValueError. Then fix it by wrapping in float() first.',
               code: 'int("hello")    # raises ValueError',

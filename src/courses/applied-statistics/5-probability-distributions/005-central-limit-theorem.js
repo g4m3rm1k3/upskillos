@@ -129,7 +129,7 @@ for ax, n in zip(axes, sample_sizes):
     x = np.linspace(xbar.min(), xbar.max(), 300)
     ax.plot(x, stats.norm.pdf(x, loc=mu_true, scale=se), 'r-', linewidth=2, label='CLT N(μ, σ²/n)')
 
-    ax.set_title(f'n = {n}\nSE = {se:.3f}')
+    ax.set_title(f'n = {n}\\nSE = {se:.3f}')
     ax.set_xlabel('x̄')
     ax.legend(fontsize=7)
     if n == 1:

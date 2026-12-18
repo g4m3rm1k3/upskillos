@@ -1534,8 +1534,9 @@ print()
 print("now break it on purpose:")
 broken = triangles.copy()
 broken[0][0] = 99                      # an index that does not exist
-print("indices_valid  ", describe(points, broken)["indices_valid"])
-print("Nothing raised. It would raise later, somewhere that looks unrelated.")`,
+print("indices_valid  ", bool(broken.min() >= 0 and broken.max() < len(points)))
+print("Nothing raised when 99 was stored. It raises later, at points[broken],")
+print("somewhere that looks unrelated.")`,
             },
             {
               id: 6,

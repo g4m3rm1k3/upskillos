@@ -88,7 +88,7 @@ print(f"p50  (median):    {percentile(latencies, 50):.2f}s")
 print(f"p95:              {percentile(latencies, 95):.2f}s")
 print(f"p99:              {percentile(latencies, 99):.2f}s")
 print(f"mean:             {statistics.mean(latencies):.2f}s")
-print(f"\nNote: mean hides the tail — p99 is {percentile(latencies, 99)/statistics.mean(latencies):.1f}x the mean")`,
+print(f"\\nNote: mean hides the tail — p99 is {percentile(latencies, 99)/statistics.mean(latencies):.1f}x the mean")`,
             output: '',
             status: 'idle',
             figureJson: null,

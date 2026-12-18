@@ -145,7 +145,7 @@ export default {
             // ── CELL 7: NameError ─────────────────────────────────────────────
             {
               id: 7,
-              cellTitle: 'NameError — using a name before assigning it',
+              cellTitle: 'NameError — using a name before assigning it', expectError: 'NameError',
               prose: 'If you use a name that has never been assigned in this kernel session, Python raises a `NameError`. It has no idea what value to look up.\n\nThis is the same error you saw in Chapter 0.1 — now you know precisely why it happens.',
               instructions: 'Run this cell. Read the NameError message — it tells you the exact name that was not found.',
               code: 'unassigned_name * 2',
@@ -293,7 +293,7 @@ export default {
             // ── CELL 17: NameError fires at evaluation time ───────────────────
             {
               id: 17,
-              cellTitle: 'NameError fires at evaluation time — not at write time',
+              cellTitle: 'NameError fires at evaluation time — not at write time', expectError: 'NameError',
               prose: 'Python does not check whether names exist when you *write* code. It only checks when it *runs* the line that uses the name.\n\nThis means a cell can have a NameError lurking on line 5 even if lines 1–4 run perfectly. The error fires the moment Python tries to evaluate the missing name — not before.',
               instructions: 'Run this cell. Lines 1 and 2 succeed. Line 3 raises a NameError because `z` was never assigned. The value of `result` is never set.',
               code: [
