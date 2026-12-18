@@ -124,7 +124,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/340, 0.1, 100);
 camera.position.set(0, 4, 14);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(16,16,0x1a1a2e,0x1a1a2e));
 
 // ── 1. CatmullRom Curve ────────────────────────────────────────────────────────
@@ -345,7 +347,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 8, 14);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(14,14,0x1a1a2e,0x1a1a2e));
 
 // Path control points (race track shape)

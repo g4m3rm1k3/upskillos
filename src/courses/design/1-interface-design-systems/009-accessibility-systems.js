@@ -1300,9 +1300,9 @@ document.head.appendChild(srOnly);
 // ── FIX AC-3: Focus management for load more ─────────────────────────────────
 // The load more button should retain focus after loading
 // (the broken behaviour would be to move focus away)
-const loadMore = document.getElementById('su-load-more');
-loadMore.onclick = null; // remove old handler
-loadMore.addEventListener('click', () => {
+const loadMoreButton = document.getElementById('su-load-more');
+loadMoreButton.onclick = null; // remove old handler
+loadMoreButton.addEventListener('click', () => {
   // Keep focus on the button after action completes
   // Announce the new results via the live region
   const region = document.getElementById('su-live');
@@ -1325,7 +1325,6 @@ function doSearch() {
     });
   }
 }
-function loadMore() {} // replaced above
 
 // ── AUDIT ─────────────────────────────────────────────────────────────────────
 setTimeout(() => {

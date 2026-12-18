@@ -76,7 +76,7 @@ const W = canvas.offsetWidth, H = canvas.offsetHeight;
 //         4
 //       /   \
 //      2     6
-//     / \   / \
+//     / \\   / \
 //    1   3 5   7
 const nodes = [
   { val:4, x:0.50, y:0.12, left:1, right:2 },

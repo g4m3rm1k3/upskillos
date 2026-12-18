@@ -44,6 +44,7 @@
     "check-code": "npm run check-code:python && npm run check-code:js",
     "check-code:python": "node scripts/check_python_cells.mjs",
     "check-code:js": "node scripts/check_js_cells.mjs",
+    "run-code:js": "node scripts/run_js_cells.mjs",
     "starter-tasks": "node scripts/starter-tasks.mjs",
     "check-lessons": "vitest run src/components/lesson-builder/saving",
     "test-challenges": "node scripts/test-lesson-challenges.mjs",

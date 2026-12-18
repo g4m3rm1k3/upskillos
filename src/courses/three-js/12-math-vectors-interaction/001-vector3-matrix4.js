@@ -195,9 +195,9 @@ function update() {
   scene.add(arrowA, arrowB, arrowCross);
 
   info.textContent =
-    'A = (' + vA.x.toFixed(1)+', '+vA.y.toFixed(1)+', '+vA.z.toFixed(1) + ')  |A| = ' + vA.length().toFixed(2) + '\n' +
-    'B = (' + vB.x.toFixed(1)+', '+vB.y.toFixed(1)+', '+vB.z.toFixed(1) + ')  |B| = ' + vB.length().toFixed(2) + '\n' +
-    'A·B = ' + dot.toFixed(3) + '   angle = ' + (angle * 180 / Math.PI).toFixed(1) + '°\n' +
+    'A = (' + vA.x.toFixed(1)+', '+vA.y.toFixed(1)+', '+vA.z.toFixed(1) + ')  |A| = ' + vA.length().toFixed(2) + '\\n' +
+    'B = (' + vB.x.toFixed(1)+', '+vB.y.toFixed(1)+', '+vB.z.toFixed(1) + ')  |B| = ' + vB.length().toFixed(2) + '\\n' +
+    'A·B = ' + dot.toFixed(3) + '   angle = ' + (angle * 180 / Math.PI).toFixed(1) + '°\\n' +
     'A×B = (' + cross.x.toFixed(2)+', '+cross.y.toFixed(2)+', '+cross.z.toFixed(2) + ')  |A×B| = ' + cross.length().toFixed(2);
 }
 ['ay','az','bx','bz'].forEach(function(id) {

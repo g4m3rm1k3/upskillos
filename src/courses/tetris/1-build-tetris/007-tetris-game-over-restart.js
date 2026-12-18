@@ -195,7 +195,7 @@ document.querySelector('#tc2').innerHTML = 'Score: <b style="color:#22d3ee">1500
 // Result: "Score:" then bold cyan "1500"
 
 // Why textContent is safer
-const userInput = '<img src=x onerror="alert(\'XSS\')">';
+const userInput = '<img src=x onerror="alert(\\'XSS\\')">';
 document.querySelector('#tc3').textContent = 'User said: ' + userInput;
 // textContent treats it as plain text — no script executes
 // If you used innerHTML here, the script WOULD execute
@@ -204,7 +204,7 @@ document.querySelector('#tcLog').innerHTML = [
   'textContent: treats everything as plain text',
   'innerHTML:   parses as HTML — renders tags',
   '',
-  'Rule: use textContent for data you don\'t fully control.',
+  'Rule: use textContent for data you don\\'t fully control.',
   'Use innerHTML only when you need to inject HTML structure',
   'and you control the entire string.',
 ].join('<br>');`,

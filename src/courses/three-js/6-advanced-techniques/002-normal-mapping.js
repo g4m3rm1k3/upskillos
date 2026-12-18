@@ -313,8 +313,8 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,S,S,0,gl.RGBA,gl.UNSIGNED_BYTE,data)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
-const vs=\\\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 uniform sampler2D uNmap;varying vec2 vUV;
 void main(){
   vec3 L=normalize(vec3(1.,1.,1.));
@@ -324,7 +324,7 @@ void main(){
   // TODO 4: float NdL = max(0.0, dot(N, L))
   float NdL=0.5; // placeholder
   gl_FragColor=vec4(vec3(.8,.75,.6)*(0.15+NdL),1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -351,8 +351,8 @@ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,S,S,0,gl.RGBA,gl.UNSIGNED_BYTE,data)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT)
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
-const vs=\\\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 uniform sampler2D uNmap;varying vec2 vUV;
 void main(){
   vec3 L=normalize(vec3(1.,1.,1.));
@@ -361,7 +361,7 @@ void main(){
   N=normalize(N);
   float NdL=max(0.,dot(N,L));
   gl_FragColor=vec4(vec3(.8,.75,.6)*(0.15+NdL),1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

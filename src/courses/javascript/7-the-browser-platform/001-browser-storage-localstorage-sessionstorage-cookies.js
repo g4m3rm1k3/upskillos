@@ -50,7 +50,7 @@ The localStorage API is synchronous and only stores strings. Objects require \`J
 </div>`,
       css: `body{margin:0;padding:0;background:#09111c;}`,
       startCode: `const out = document.getElementById('output');
-const log = (msg) => { out.textContent += msg + '\n'; };
+const log = (msg) => { out.textContent += msg + '\\n'; };
 
 function refreshDisplay() {
   out.textContent = '';
@@ -389,7 +389,8 @@ form.addEventListener('submit', e => {
       check: (code, logs) =>
         /sessionStorage/.test(code) &&
         /addEventListener\s*\(\s*['"]input['"]/.test(code) &&
-        logs.some(l => l === 'saved'),
+        /sessionStorage\.setItem/.test(code) &&
+        /sessionStorage\.getItem/.test(code),
       successMessage: 'Correct! Form auto-save prevents users from losing data on accidental refresh. sessionStorage is ideal because the draft should not persist across sessions.',
       failMessage: 'Add an \'input\' event listener on the form that saves all field values to sessionStorage. Restore on load and log the right messages.',
       outputHeight: 300,

@@ -453,15 +453,15 @@ export default function UnitCircleMirror({ params }) {
                   <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">Tangent (Vertical Wall)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-indigo-50 dark:bg-indigo-900/300 border border-dashed border-slate-400" />
+                  <div className="w-3 h-3 rounded-full bg-app-accent border border-dashed border-slate-400" />
                   <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">Secant (Extended Radius)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-pink-50 dark:bg-pink-900/300" />
+                  <div className="w-3 h-3 rounded-full bg-app-chart-red" />
                   <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">Cotangent (Horizontal Ceiling)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-rose-50 dark:bg-rose-900/300 border border-dashed border-slate-400" />
+                  <div className="w-3 h-3 rounded-full bg-app-chart-red border border-dashed border-slate-400" />
                   <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">Cosecant (Extended Radius)</span>
                 </div>
             </div>

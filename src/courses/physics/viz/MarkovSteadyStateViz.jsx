@@ -125,7 +125,7 @@ export default function MarkovSteadyStateViz() {
         <div className="flex gap-1 mb-3">
           {STEPS.map((_, i) => (
             <button key={i} onClick={() => setStep(i)}
-              className={`h-1.5 flex-1 rounded-full transition-colors ${i === step ? 'bg-purple-50 dark:bg-purple-900/300' : i < step ? 'bg-purple-300 dark:bg-purple-700' : 'bg-slate-200 dark:bg-slate-700'}`} />
+              className={`h-1.5 flex-1 rounded-full transition-colors ${i === step ? 'bg-app-chart-purple' : i < step ? 'bg-purple-300 dark:bg-purple-700' : 'bg-slate-200 dark:bg-slate-700'}`} />
           ))}
         </div>
         <div className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-3 mb-3">

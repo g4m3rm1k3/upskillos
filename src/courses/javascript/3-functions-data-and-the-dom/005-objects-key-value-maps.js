@@ -410,7 +410,7 @@ The \`entries\` + for...of combination is how you iterate objects cleanly — yo
 // Object.entries — [key, value] pairs, destructured in the loop header
 let entriesLog = "";
 for (const [key, val] of Object.entries(config)) {
-  entriesLog += key + " → " + val + "\n";
+  entriesLog += key + " → " + val + "\\n";
 }
 
 // Merging — spread, later source wins

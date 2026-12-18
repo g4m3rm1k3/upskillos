@@ -3,7 +3,7 @@
 // blocks used by geometry/CNC/etc visualizations) using acorn (already a
 // dependency). This is a lighter check than scripts/check_python_cells.mjs —
 // it parses the code but doesn't execute it, since these cells need a real
-// DOM/canvas to run meaningfully. It still catches real syntax errors
+// DOM/canvas to run meaningfully (scripts/run_js_cells.mjs does that, in a browser). It still catches real syntax errors
 // (unbalanced braces, stray tokens) before a student hits them.
 //
 // Usage:
@@ -11,73 +11,50 @@
 //   node scripts/check_js_cells.mjs <courseId>        # only that course
 //   node scripts/check_js_cells.mjs --files <file> [file...]  # PR diff
 
-import { readdirSync, statSync } from 'fs'
-import { resolve, dirname, relative } from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
+import { register } from 'module'
+import { relative } from 'path'
+import { pathToFileURL } from 'url'
 import * as acorn from 'acorn'
+import { cellName, extractJsCells } from './lib/js-cells.mjs'
+import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const root = resolve(__dirname, '..')
-const coursesDir = resolve(root, 'src/courses')
+// Lessons import diagrams the Vite way (`import url from './x.svg?url'`), which Node can't load.
+register('./lib/asset-import-hooks.mjs', import.meta.url)
 
-function isDir(path) {
-  try { return statSync(path).isDirectory() } catch { return false }
+// The code runs inside a function in the cell's frame, and `???` marks a blank for the learner.
+function syntaxError(code) {
+  try {
+    acorn.parse(code.replaceAll('???', 'BLANK'), { ecmaVersion: 'latest', allowReturnOutsideFunction: true })
+    return null
+  } catch (error) {
+    const line = code.split('\n')[error.loc.line - 1].trim().slice(0, 100)
+    return `${error.message}: ${line}`
+  }
 }
 
-function findLessonFiles(courseFilter) {
-  const files = []
-  for (const courseId of readdirSync(coursesDir)) {
-    if (courseFilter && courseId !== courseFilter) continue
-    const courseDir = resolve(coursesDir, courseId)
-    if (!isDir(courseDir)) continue
-    for (const chapterDir of readdirSync(courseDir)) {
-      const chapterPath = resolve(courseDir, chapterDir)
-      if (!isDir(chapterPath)) continue
-      for (const fileName of readdirSync(chapterPath)) {
-        if (fileName.endsWith('.js')) files.push(resolve(chapterPath, fileName))
-      }
-    }
+// A challenge to fix a syntax error says so with `startsBroken: true`; its solution must still parse.
+function cellProblems(cell) {
+  const fields = cell.startsBroken ? ['solutionCode'] : ['startCode', 'solutionCode']
+  const problems = fields
+    .filter((field) => typeof cell[field] === 'string')
+    .map((field) => ({ field, problem: syntaxError(cell[field]) }))
+    .filter(({ problem }) => problem)
+  if (cell.startsBroken && !syntaxError(cell.startCode)) {
+    problems.push({ field: 'startsBroken', problem: 'The starting code has no syntax error, so remove startsBroken.' })
   }
-  return files
-}
-
-// Same "cells"/"initialCells" walk as check_python_cells.mjs, but picks out
-// the opposite cell shape: a "startCode" field marks a JS sandbox cell
-// (Python cells use "code" with no "startCode" — see that script).
-function extractJsCells(lesson) {
-  const cells = []
-  function walk(value, key) {
-    if (value == null || typeof value !== 'object') return
-    if (Array.isArray(value)) {
-      if (key === 'cells' || key === 'initialCells') {
-        for (const item of value) {
-          if (item && typeof item.startCode === 'string') cells.push(item)
-        }
-      }
-      value.forEach(v => walk(v, key))
-      return
-    }
-    for (const [k, v] of Object.entries(value)) walk(v, k)
-  }
-  walk(lesson, null)
-  return cells
+  return problems
 }
 
 async function main() {
   const args = process.argv.slice(2)
-  let files
-  if (args[0] === '--files') {
-    files = args.slice(1).map(p => resolve(root, p))
-  } else {
-    files = findLessonFiles(args[0])
-  }
+  const files = lessonFilesFromArgs(args)
 
   let failed = false
   let cellCount = 0
   let lessonsWithCells = 0
 
   for (const file of files) {
-    const label = relative(root, file)
+    const label = relative(repoRoot, file)
     let mod
     try {
       mod = await import(pathToFileURL(file).href)
@@ -97,12 +74,10 @@ async function main() {
 
     for (const cell of cells) {
       cellCount++
-      try {
-        acorn.parse(cell.startCode, { ecmaVersion: 'latest' })
-      } catch (error) {
+      for (const { field, problem } of cellProblems(cell)) {
         failed = true
         lessonFailed = true
-        console.error(`✗ ${label} — cell "${cell.cellTitle ?? cell.id ?? '?'}"\n    ${error.message}`)
+        console.error(`✗ ${label} — ${field} of the cell "${cellName(cell)}"\n    ${problem}`)
       }
     }
 

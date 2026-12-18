@@ -193,11 +193,11 @@ const ctx=c.getContext('2d');
 ctx.fillStyle='#0d0d12';ctx.fillRect(0,0,560,300);
 
 const passes=[
-  {name:'Shadow\nPass',col:'#7af',desc:'depth tex'},
-  {name:'Main\nRender',col:'#7f9',desc:'HDR FBO'},
+  {name:'Shadow\\nPass',col:'#7af',desc:'depth tex'},
+  {name:'Main\\nRender',col:'#7f9',desc:'HDR FBO'},
   {name:'Bloom',col:'#fa7',desc:'blur+add'},
-  {name:'Tone\nMap',col:'#f87',desc:'[0,1]'},
-  {name:'UI\nPass',col:'#af7',desc:'overlay'},
+  {name:'Tone\\nMap',col:'#f87',desc:'[0,1]'},
+  {name:'UI\\nPass',col:'#af7',desc:'overlay'},
   {name:'Screen',col:'#fff',desc:'display'},
 ];
 const BW=72,BH=70,GAP=12;
@@ -212,7 +212,7 @@ passes.forEach((p,i)=>{
   ctx.beginPath();ctx.roundRect(x,y,BW,BH,6);ctx.fill();ctx.stroke();
   // Name
   ctx.fillStyle=p.col;ctx.font='bold 11px monospace';ctx.textAlign='center';
-  const lines=p.name.split('\n');
+  const lines=p.name.split('\\n');
   lines.forEach((l,li)=>ctx.fillText(l,x+BW/2,y+22+li*15));
   // Desc
   ctx.fillStyle='#666';ctx.font='10px monospace';

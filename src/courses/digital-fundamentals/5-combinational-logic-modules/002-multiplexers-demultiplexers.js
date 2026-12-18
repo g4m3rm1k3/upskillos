@@ -349,20 +349,20 @@ var PRESETS=[
 
 var FUNC_NAMES={
   '0000':'0 (always false)',
-  '0001':'A\u00b7B (AND)',
-  '0010':'A\u00b7B\u0305 (A AND NOT B)',
+  '0001':'A\\u00b7B (AND)',
+  '0010':'A\\u00b7B\\u0305 (A AND NOT B)',
   '0011':'A (pass A)',
-  '0100':'A\u0305\u00b7B (NOT A AND B)',
+  '0100':'A\\u0305\\u00b7B (NOT A AND B)',
   '0101':'B (pass B)',
-  '0110':'A\u2295B (XOR)',
+  '0110':'A\\u2295B (XOR)',
   '0111':'A+B (OR)',
-  '1000':'A\u0305\u00b7B\u0305 (NOR)',  // corrected: NOR = NOT(A+B)
-  '1001':'\u0305A\u2295\u0305B\u0305 (XNOR)',
-  '1010':'B\u0305 (NOT B)',
-  '1011':'A+B\u0305',
-  '1100':'A\u0305 (NOT A)',
-  '1101':'A\u0305+B',
-  '1110':'\u0305A\u0305\u0305\u00b7\u0305B\u0305 (NAND)',
+  '1000':'A\\u0305\\u00b7B\\u0305 (NOR)',  // corrected: NOR = NOT(A+B)
+  '1001':'\\u0305A\\u2295\\u0305B\\u0305 (XNOR)',
+  '1010':'B\\u0305 (NOT B)',
+  '1011':'A+B\\u0305',
+  '1100':'A\\u0305 (NOT A)',
+  '1101':'A\\u0305+B',
+  '1110':'\\u0305A\\u0305\\u0305\\u00b7\\u0305B\\u0305 (NAND)',
   '1111':'1 (always true)',
 };
 
@@ -405,7 +405,6 @@ function draw(){
   ctx.fillText('F(A,B)',W-14,by+bh/2+4);
 }
 
-canvas.addEventListener=undefined; // use click instead
 cv.onclick=function(e){
   var rect=cv.getBoundingClientRect();
   var my=(e.clientY-rect.top)*(cv.height/rect.height);
@@ -421,7 +420,7 @@ function updateInfo(){
   document.getElementById('fgExpr').textContent='F = '+(FUNC_NAMES[key]||key);
   var tt='';
   [[0,0],[0,1],[1,0],[1,1]].forEach(function(ab,i){
-    tt+='A='+ab[0]+' B='+ab[1]+' \u2192 D'+i+'='+D[i]+'\n';
+    tt+='A='+ab[0]+' B='+ab[1]+' \\u2192 D'+i+'='+D[i]+'\\n';
   });
   document.getElementById('fgTT').innerHTML=
     [[0,0],[0,1],[1,0],[1,1]].map(function(ab,i){

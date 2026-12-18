@@ -146,7 +146,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 3, 8);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,10,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 10, 5);
+scene.add(sun);
 
 // Pickable objects
 var pickable = [];
@@ -232,10 +234,10 @@ cv.addEventListener('click', function() {
 
     var localPt = selected.worldToLocal(h.point.clone());
     info.textContent =
-      'Selected: ' + selected.geometry.type + '\n' +
-      'Hit world: (' + h.point.x.toFixed(2)+', '+h.point.y.toFixed(2)+', '+h.point.z.toFixed(2) + ')\n' +
-      'Hit local: (' + localPt.x.toFixed(2)+', '+localPt.y.toFixed(2)+', '+localPt.z.toFixed(2) + ')\n' +
-      'Face normal: (' + h.face.normal.x.toFixed(2)+', '+h.face.normal.y.toFixed(2)+', '+h.face.normal.z.toFixed(2) + ')\n' +
+      'Selected: ' + selected.geometry.type + '\\n' +
+      'Hit world: (' + h.point.x.toFixed(2)+', '+h.point.y.toFixed(2)+', '+h.point.z.toFixed(2) + ')\\n' +
+      'Hit local: (' + localPt.x.toFixed(2)+', '+localPt.y.toFixed(2)+', '+localPt.z.toFixed(2) + ')\\n' +
+      'Face normal: (' + h.face.normal.x.toFixed(2)+', '+h.face.normal.y.toFixed(2)+', '+h.face.normal.z.toFixed(2) + ')\\n' +
       'Distance: ' + h.distance.toFixed(3);
   } else {
     info.textContent = 'Click an object to select it';
@@ -290,7 +292,9 @@ var camera = new THREE.PerspectiveCamera(55, 640/320, 0.1, 100);
 camera.position.set(0, 7, 9);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,10,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 10, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(12,12,0x1a1a2e,0x1a1a2e));
 
 // Three draggable spheres
@@ -395,7 +399,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 2, 7);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,10,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 10, 5);
+scene.add(sun);
 
 // Pickable objects
 var pickable = [];
@@ -452,10 +458,10 @@ cv.addEventListener('mousemove', function(e) {
     // normalArrow.visible = true;
 
     info.textContent =
-      'hit: ' + h.object.geometry.type + '\n' +
-      'point: (' + h.point.x.toFixed(3)+', '+h.point.y.toFixed(3)+', '+h.point.z.toFixed(3) + ')\n' +
+      'hit: ' + h.object.geometry.type + '\\n' +
+      'point: (' + h.point.x.toFixed(3)+', '+h.point.y.toFixed(3)+', '+h.point.z.toFixed(3) + ')\\n' +
       'faceIndex: ' + h.faceIndex;
-      // + '\nworld normal: (' + worldNormal.x.toFixed(2)+', '+worldNormal.y.toFixed(2)+', '+worldNormal.z.toFixed(2) + ')';
+      // + '\\nworld normal: (' + worldNormal.x.toFixed(2)+', '+worldNormal.y.toFixed(2)+', '+worldNormal.z.toFixed(2) + ')';
   } else {
     faceIndicator.visible = false;
     normalArrow.visible   = false;

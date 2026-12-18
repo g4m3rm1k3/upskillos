@@ -326,8 +326,8 @@ When correct, both spheres show a specular highlight. The right (Blinn-Phong) on
       startCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; uv.x*=1.7;
@@ -351,7 +351,7 @@ void main(){
   }
   vec3 col=(0.15*lCol+lCol*max(0.,dot(N,L)))*vec3(.2,.5,.9)+.7*lCol*spec;
   gl_FragColor=vec4(col,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -364,8 +364,8 @@ gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_S
       solutionCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; uv.x*=1.7;
@@ -388,7 +388,7 @@ void main(){
   }
   vec3 col=(0.15*lCol+lCol*max(0.,dot(N,L)))*vec3(.2,.5,.9)+.7*lCol*spec;
   gl_FragColor=vec4(col,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

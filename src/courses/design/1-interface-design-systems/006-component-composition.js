@@ -1720,11 +1720,11 @@ function renderRow(p) {
 }
 DATA.forEach(p => body.appendChild(renderRow(p)));`,
       check: (code) => {
-        const hasGrid    = /grid|dt-header-row[\s\S]*?display.*grid/i.test(code);
+        const hasHeader  = /header(?:Row)?\.style/i.test(code);
         const hasRows    = /renderRow|DATA\.forEach|dt-data-row/i.test(code);
         const hasBadge   = /status|border-radius.*100px|badge/i.test(code);
-        const hasHover   = /mouseenter|hover|mouseover/i.test(code);
-        return hasGrid && hasRows && hasBadge;
+        const hasHover   = /mouseenter|mouseover|:hover/i.test(code);
+        return hasHeader && hasRows && hasBadge && hasHover;
       },
       successMessage: `Data table built from spec. You applied the composition process to a more complex component: anatomy (column structure), structure (grid template), rhythm (spacing + type tokens from the spec), surface (semantic colour tokens, hierarchy levels). The delete button hover state and row hover are Layer 4 details — visual feedback that communicates interactivity without requiring a separate component.`,
       failMessage: `Three required: (1) The header row must have a visible background colour different from the body rows. (2) Status badges must exist — the badge span with border-radius:100px must be rendered. (3) DATA.forEach must actually call renderRow() and append to the body. Check that the table has 5 data rows and the header has a visible background.`,

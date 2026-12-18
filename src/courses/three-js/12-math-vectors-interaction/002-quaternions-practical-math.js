@@ -156,7 +156,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 2, 6);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.AxesHelper(2));
 
 var cube = new THREE.Mesh(
@@ -218,8 +220,8 @@ function animate() {
 
   var e = new THREE.Euler().setFromQuaternion(q);
   info.textContent =
-    't = ' + sliderT.toFixed(3) + '\n' +
-    'q = (' + q.x.toFixed(3)+', '+q.y.toFixed(3)+', '+q.z.toFixed(3)+', '+q.w.toFixed(3) + ')\n' +
+    't = ' + sliderT.toFixed(3) + '\\n' +
+    'q = (' + q.x.toFixed(3)+', '+q.y.toFixed(3)+', '+q.z.toFixed(3)+', '+q.w.toFixed(3) + ')\\n' +
     'euler = (' + (e.x*180/Math.PI).toFixed(1)+'°, '+(e.y*180/Math.PI).toFixed(1)+'°, '+(e.z*180/Math.PI).toFixed(1)+'°)';
 
   renderer.render(scene, camera);
@@ -263,7 +265,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 5, 10);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(10,10,0x1a1a2e,0x1a1a2e));
 
 // Cone — tip points up by default (ConeGeometry opens downward, tip at +Y)
@@ -336,7 +340,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 5, 12);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(12,12,0x1a1a2e,0x1a1a2e));
 
 var BASE_COLOR = 0x64d8cb;

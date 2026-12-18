@@ -132,11 +132,13 @@ console.log("Sidekick:", sidekick.name);`,
       solutionCode: `const hero = { name: "Batman" };
 const sidekick = { name: "Batman" };
 sidekick.name = "Robin";
+console.log("Hero:", hero.name);
+console.log("Sidekick:", sidekick.name);
 document.getElementById('status').textContent = 'Hero is still Batman. Success!';
 document.getElementById('status').style.color = '#10b981';`,
       check: (js, logs) => {
-        return logs.some(l => l.msg.includes("Hero: Batman")) && 
-               logs.some(l => l.msg.includes("Sidekick: Robin"));
+        return logs.some(l => l.includes("Hero: Batman")) && 
+               logs.some(l => l.includes("Sidekick: Robin"));
       },
       successMessage: "Great! You created a separate spot in the Heap instead of just copying the address.",
     },
@@ -263,10 +265,12 @@ console.log("Check 2:", check2);`,
 const r2 = r1;
 const r3 = { x: 10 };
 const check1 = true;
-const check2 = false;`,
+const check2 = false;
+console.log("Check 1:", check1);
+console.log("Check 2:", check2);`,
       check: (js, logs) => {
-        return logs.some(l => l.msg.includes("Check 1: true")) && 
-               logs.some(l => l.msg.includes("Check 2: false"));
+        return logs.some(l => l.includes("Check 1: true")) && 
+               logs.some(l => l.includes("Check 2: false"));
       },
       successMessage: "Spot on! You understand that identity depends on memory address, not content.",
     },

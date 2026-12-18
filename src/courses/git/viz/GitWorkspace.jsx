@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useGitRepository } from "../useGitRepository.js";
+import { chartColor } from "../../../utils/themeTokens.js";
 
 /**
  * GitWorkspace — An interactive text editor + git simulation.
@@ -266,26 +267,26 @@ export default function GitWorkspace({ params = {} }) {
 
   return (
     <div
-      className="flex h-full min-h-[520px] max-h-[680px] rounded-lg overflow-hidden border border-slate- text-sm"
+      className="flex h-full min-h-[520px] max-h-[680px] rounded-lg overflow-hidden border border-app-line text-sm"
       style={{
-        background: "#1e1e1e",
+        background: "var(--app-panel)",
         fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace",
       }}
     >
       {/* ── LEFT: File Tree ── */}
       <div
-        className="w-44 flex-shrink-0 flex flex-col border-r border-slate-"
-        style={{ background: "#252526" }}
+        className="w-44 flex-shrink-0 flex flex-col border-r border-app-line"
+        style={{ background: "var(--app-sunk)" }}
       >
         {/* Repo header */}
-        <div className="px-3 py-2 border-b border-slate-">
-          <div className="text-[9px] font-bold text-slate- dark:text-slate- uppercase tracking-widest truncate">
+        <div className="px-3 py-2 border-b border-app-line">
+          <div className="text-[9px] font-bold text-app-muted uppercase tracking-widest truncate">
             {label}
           </div>
           <div className="flex items-center gap-1 mt-0.5">
             <div
               className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-              style={{ background: isDetached ? "#f0a040" : "#34d399" }}
+              style={{ background: isDetached ? "var(--app-warn)" : "var(--app-ok)" }}
             />
             {showBranching &&
             Object.keys(git.branches).length > 1 &&
@@ -294,13 +295,13 @@ export default function GitWorkspace({ params = {} }) {
                 value={git.head}
                 onChange={(e) => handleSwitchBranch(e.target.value)}
                 className="text-[10px] bg-transparent outline-none cursor-pointer flex-1 min-w-0"
-                style={{ color: "#34d399" }}
+                style={{ color: "var(--app-ok)" }}
               >
                 {Object.keys(git.branches).map((name) => (
                   <option
                     key={name}
                     value={name}
-                    style={{ background: "#2d2d2d" }}
+                    style={{ background: "var(--app-sunk)" }}
                   >
                     {name}
                   </option>
@@ -309,7 +310,7 @@ export default function GitWorkspace({ params = {} }) {
             ) : (
               <span
                 className="text-[10px] flex-1 truncate"
-                style={{ color: isDetached ? "#f0a040" : "#34d399" }}
+                style={{ color: isDetached ? "var(--app-warn)" : "var(--app-ok)" }}
               >
                 {isDetached ? git.head.slice(0, 7) + " (detached)" : git.head}
               </span>
@@ -317,7 +318,7 @@ export default function GitWorkspace({ params = {} }) {
             {showBranching && !showNewBranch && !isDetached && (
               <button
                 onClick={() => setShowNewBranch(true)}
-                className="text-[11px] text-slate- dark:text-slate- hover:text-slate- px-0.5 flex-shrink-0 leading-none"
+                className="text-[11px] text-app-muted hover:text-app-text px-0.5 flex-shrink-0 leading-none"
                 title="New branch"
               >
                 +
@@ -339,14 +340,14 @@ export default function GitWorkspace({ params = {} }) {
                     setNewBranchName("");
                   }
                 }}
-                className="flex-1 text-[10px] bg-transparent border border-slate- rounded px-1 py-0.5 outline-none focus:border-blue-500 text-slate- min-w-0"
+                className="flex-1 text-[10px] bg-transparent border border-app-line rounded px-1 py-0.5 outline-none focus:border-app-accent text-app-text min-w-0"
               />
               <button
                 onClick={() => {
                   if (newBranchName.trim())
                     handleCreateBranch(newBranchName.trim());
                 }}
-                className="text-[10px] px-1 rounded bg-blue-600/20 text-blue-400 hover:bg-blue-600/40 flex-shrink-0"
+                className="text-[10px] px-1 rounded bg-app-accent-soft text-app-accent hover:bg-app-accent-soft flex-shrink-0"
               >
                 ✓
               </button>
@@ -355,7 +356,7 @@ export default function GitWorkspace({ params = {} }) {
         </div>
 
         {/* Explorer label */}
-        <div className="px-3 pt-2 pb-0.5 text-[9px] font-bold text-slate- dark:text-slate- uppercase tracking-widest">
+        <div className="px-3 pt-2 pb-0.5 text-[9px] font-bold text-app-muted uppercase tracking-widest">
           Explorer
         </div>
 
@@ -378,16 +379,16 @@ export default function GitWorkspace({ params = {} }) {
                     ? "M"
                     : null;
             const statusColor = del
-              ? "#f47067"
+              ? "var(--app-error)"
               : stg || unt
-                ? "#73c991"
-                : "#e2c08d";
+                ? "var(--app-ok)"
+                : "var(--app-warn)";
             const isRenaming = renaming === name;
             return (
               <div
                 key={name}
                 className="flex items-center transition-colors"
-                style={{ background: active ? "#37373d" : "transparent" }}
+                style={{ background: active ? "var(--app-accent-soft)" : "transparent" }}
                 onContextMenu={(e) => handleContextMenu(e, name)}
               >
                 {isRenaming ? (
@@ -395,9 +396,9 @@ export default function GitWorkspace({ params = {} }) {
                     autoFocus
                     className="flex-1 mx-2 my-0.5 px-1 text-xs rounded outline-none"
                     style={{
-                      background: "#3c3c3c",
-                      border: "1px solid #0078d4",
-                      color: "#cccccc",
+                      background: "var(--app-panel)",
+                      border: "1px solid var(--app-accent)",
+                      color: "var(--app-text)",
                     }}
                     value={renameValue}
                     onChange={(e) => setRenameValue(e.target.value)}
@@ -413,12 +414,12 @@ export default function GitWorkspace({ params = {} }) {
                     className="flex-1 text-left px-3 py-1 flex items-center gap-2 min-w-0"
                     style={{
                       color: del
-                        ? "#f47067"
+                        ? "var(--app-error)"
                         : mod
-                          ? "#e2c08d"
+                          ? "var(--app-warn)"
                           : stg || unt
-                            ? "#73c991"
-                            : "#cccccc",
+                            ? "var(--app-ok)"
+                            : "var(--app-text)",
                     }}
                   >
                     <svg
@@ -441,7 +442,7 @@ export default function GitWorkspace({ params = {} }) {
                       {unsv && (
                         <span
                           className="w-1.5 h-1.5 rounded-full"
-                          style={{ background: "#aaaaaa" }}
+                          style={{ background: "var(--app-muted)" }}
                           title="Unsaved"
                         />
                       )}
@@ -465,36 +466,36 @@ export default function GitWorkspace({ params = {} }) {
       {/* ── CENTER: Editor ── */}
       <div
         className="flex-1 flex flex-col min-w-0"
-        style={{ background: "#1e1e1e" }}
+        style={{ background: "var(--app-panel)" }}
       >
         {activeFile ? (
           <>
             {/* Tab bar */}
             <div
-              className="flex items-center border-b border-slate-"
-              style={{ background: "#2d2d2d" }}
+              className="flex items-center border-b border-app-line"
+              style={{ background: "var(--app-sunk)" }}
             >
               <div
                 className="flex items-center gap-2 px-4 py-1.5 border-t-2 text-xs"
                 style={{
-                  borderTopColor: "#0078d4",
-                  background: "#1e1e1e",
-                  color: isModified(activeFile) ? "#e2c08d" : "#cccccc",
+                  borderTopColor: "var(--app-accent)",
+                  background: "var(--app-panel)",
+                  color: isModified(activeFile) ? "var(--app-warn)" : "var(--app-text)",
                 }}
               >
                 <span>{activeFile}</span>
                 {unsaved.has(activeFile) && (
                   <span
                     className="w-2 h-2 rounded-full flex-shrink-0"
-                    style={{ background: "#cccccc", opacity: 0.65 }}
+                    style={{ background: "var(--app-text)", opacity: 0.65 }}
                     title="Unsaved — Ctrl+S to save"
                   />
                 )}
                 {!unsaved.has(activeFile) && isModified(activeFile) && (
-                  <span className="w-2 h-2 rounded-full bg-yellow-400 flex-shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-app-warn flex-shrink-0" />
                 )}
                 {isDeleted(activeFile) && (
-                  <span className="text-[9px] text-red-400 font-bold ml-1">
+                  <span className="text-[9px] text-app-error font-bold ml-1">
                     DELETED
                   </span>
                 )}
@@ -502,8 +503,8 @@ export default function GitWorkspace({ params = {} }) {
               {unsaved.has(activeFile) && (
                 <button
                   onClick={handleSave}
-                  className="ml-auto mr-3 px-2 py-0.5 rounded text-[10px] font-medium hover:bg-blue-600/20 transition-colors"
-                  style={{ color: "#4fc3f7" }}
+                  className="ml-auto mr-3 px-2 py-0.5 rounded text-[10px] font-medium hover:bg-app-accent-soft transition-colors"
+                  style={{ color: "var(--app-accent)" }}
                   title="Save (Ctrl+S)"
                 >
                   Save
@@ -518,8 +519,8 @@ export default function GitWorkspace({ params = {} }) {
                 ref={textareaRef}
                 className="flex-1 bg-transparent outline-none resize-none p-3 leading-6 text-sm"
                 style={{
-                  color: "#d4d4d4",
-                  caretColor: "#aeafad",
+                  color: "var(--app-text)",
+                  caretColor: "var(--app-text)",
                   fontFamily: "inherit",
                 }}
                 value={activeContent}
@@ -529,7 +530,7 @@ export default function GitWorkspace({ params = {} }) {
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-slate- dark:text-slate- text-sm">
+          <div className="flex-1 flex items-center justify-center text-app-muted text-sm">
             Select a file to edit
           </div>
         )}
@@ -537,41 +538,41 @@ export default function GitWorkspace({ params = {} }) {
 
       {/* ── RIGHT: Git Panel ── */}
       <div
-        className="w-60 flex-shrink-0 flex flex-col border-l border-slate-"
-        style={{ background: "#252526" }}
+        className="w-60 flex-shrink-0 flex flex-col border-l border-app-line"
+        style={{ background: "var(--app-sunk)" }}
       >
         {/* Panel title */}
-        <div className="px-3 py-2 border-b border-slate- flex items-center justify-between">
-          <span className="text-[9px] font-bold text-slate- dark:text-slate- uppercase tracking-widest">
+        <div className="px-3 py-2 border-b border-app-line flex items-center justify-between">
+          <span className="text-[9px] font-bold text-app-muted uppercase tracking-widest">
             Source Control
           </span>
-          <span className="text-[9px] text-slate- dark:text-slate-">git</span>
+          <span className="text-[9px] text-app-muted">git</span>
         </div>
 
         {/* Commit area */}
-        <div className="p-3 border-b border-slate-">
+        <div className="p-3 border-b border-app-line">
           <input
             type="text"
             placeholder="Message (Enter to commit)"
             value={commitMsg}
             onChange={(e) => setCommitMsg(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleCommit()}
-            className="w-full bg-transparent border border-slate- rounded px-2 py-1 text-xs text-slate- outline-none focus:border-blue-500 placeholder-slate- mb-2"
+            className="w-full bg-transparent border border-app-line rounded px-2 py-1 text-xs text-app-text outline-none focus:border-app-accent placeholder-app-muted mb-2"
           />
           <button
             onClick={handleCommit}
             disabled={!canCommit}
             className="w-full py-1.5 rounded text-xs font-bold transition-all"
             style={{
-              background: canCommit ? "#0078d4" : "#3a3a3a",
-              color: canCommit ? "#ffffff" : "#666666",
+              background: canCommit ? "var(--app-accent)" : "var(--app-line)",
+              color: canCommit ? "var(--app-on-accent)" : "var(--app-muted)",
               cursor: canCommit ? "pointer" : "not-allowed",
             }}
           >
             ✓ Commit
           </button>
           {commitError && (
-            <div className="mt-1 text-[10px] text-red-400 whitespace-pre-wrap">
+            <div className="mt-1 text-[10px] text-app-error whitespace-pre-wrap">
               {commitError}
             </div>
           )}
@@ -581,9 +582,9 @@ export default function GitWorkspace({ params = {} }) {
         {showBranching &&
           Object.keys(git.branches).filter((n) => n !== git.head && !isDetached)
             .length > 0 && (
-            <div className="px-3 py-1.5 border-b border-slate- flex-shrink-0">
+            <div className="px-3 py-1.5 border-b border-app-line flex-shrink-0">
               {mergeError && (
-                <div className="text-[10px] text-red-400 mb-1">
+                <div className="text-[10px] text-app-error mb-1">
                   {mergeError}
                 </div>
               )}
@@ -597,15 +598,15 @@ export default function GitWorkspace({ params = {} }) {
                     <div className="flex items-center gap-1 min-w-0">
                       <div
                         className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                        style={{ background: "#d4a057" }}
+                        style={{ background: "var(--app-warn)" }}
                       />
-                      <span className="text-[10px] text-slate- truncate">
+                      <span className="text-[10px] text-app-muted truncate">
                         {name}
                       </span>
                     </div>
                     <button
                       onClick={() => handleMerge(name)}
-                      className="text-[9px] px-1.5 py-0.5 rounded hover:bg-green-600/20 text-green-400 flex-shrink-0 ml-1"
+                      className="text-[9px] px-1.5 py-0.5 rounded hover:bg-app-accent-soft text-app-ok flex-shrink-0 ml-1"
                       title={`Merge ${name} into ${git.head}`}
                     >
                       ↓ merge
@@ -623,13 +624,13 @@ export default function GitWorkspace({ params = {} }) {
           staged.length > 0 ||
           unsaved.size > 0) && (
           <div
-            className="px-3 py-2 border-b border-slate- flex-shrink-0 overflow-auto"
+            className="px-3 py-2 border-b border-app-line flex-shrink-0 overflow-auto"
             style={{ maxHeight: "9rem" }}
           >
             {/* Unsaved buffers */}
             {unsaved.size > 0 && (
               <>
-                <div className="text-[9px] text-slate- dark:text-slate- uppercase tracking-widest mb-1">
+                <div className="text-[9px] text-app-muted uppercase tracking-widest mb-1">
                   Unsaved
                 </div>
                 {Array.from(unsaved.keys()).map((f) => (
@@ -637,17 +638,17 @@ export default function GitWorkspace({ params = {} }) {
                     key={f}
                     className="flex items-center justify-between py-0.5"
                   >
-                    <span className="text-[11px] truncate text-slate-">
+                    <span className="text-[11px] truncate text-app-text">
                       {f}
                     </span>
                     <div className="flex items-center gap-1 flex-shrink-0 ml-1">
                       <span
                         className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                        style={{ background: "#aaaaaa" }}
+                        style={{ background: "var(--app-muted)" }}
                       />
                       <button
                         onClick={handleSave}
-                        className="text-[10px] px-1 py-0.5 rounded hover:bg-blue-600/30 text-blue-400"
+                        className="text-[10px] px-1 py-0.5 rounded hover:bg-app-accent-soft text-app-accent"
                         title="Save (Ctrl+S)"
                       >
                         Save
@@ -663,7 +664,7 @@ export default function GitWorkspace({ params = {} }) {
               untracked.length > 0 ||
               recentlyDeletedUntracked.length > 0) && (
               <>
-                <div className="text-[9px] text-slate- dark:text-slate- uppercase tracking-widest mb-1 mt-1">
+                <div className="text-[9px] text-app-muted uppercase tracking-widest mb-1 mt-1">
                   Changes
                 </div>
                 {[
@@ -685,10 +686,10 @@ export default function GitWorkspace({ params = {} }) {
                       style={{
                         color:
                           type === "D"
-                            ? "#f47067"
+                            ? "var(--app-error)"
                             : type === "U"
-                              ? "#73c991"
-                              : "#e2c08d",
+                              ? "var(--app-ok)"
+                              : "var(--app-warn)",
                         textDecoration: type === "D" ? "line-through" : "none",
                       }}
                     >
@@ -700,10 +701,10 @@ export default function GitWorkspace({ params = {} }) {
                         style={{
                           color:
                             type === "D"
-                              ? "#f47067"
+                              ? "var(--app-error)"
                               : type === "U"
-                                ? "#73c991"
-                                : "#e2c08d",
+                                ? "var(--app-ok)"
+                                : "var(--app-warn)",
                         }}
                       >
                         {type}
@@ -714,7 +715,7 @@ export default function GitWorkspace({ params = {} }) {
                         fullHistory.length > 0 && (
                           <button
                             onClick={() => handleDiscard(f)}
-                            className="text-[10px] px-1 py-0.5 rounded hover:bg-blue-600/30 text-blue-400"
+                            className="text-[10px] px-1 py-0.5 rounded hover:bg-app-accent-soft text-app-accent"
                             title="Discard changes (git restore)"
                           >
                             ↩
@@ -732,7 +733,7 @@ export default function GitWorkspace({ params = {} }) {
                             });
                             refresh();
                           }}
-                          className="text-[10px] px-1 py-0.5 rounded hover:bg-blue-600/30 text-blue-400"
+                          className="text-[10px] px-1 py-0.5 rounded hover:bg-app-accent-soft text-app-accent"
                           title="Restore file"
                         >
                           ↩
@@ -741,7 +742,7 @@ export default function GitWorkspace({ params = {} }) {
                       {showStaging && type !== "D" && !fromCache && (
                         <button
                           onClick={() => handleStage(f)}
-                          className="text-[10px] px-1 py-0.5 rounded hover:bg-green-600/30 text-green-400"
+                          className="text-[10px] px-1 py-0.5 rounded hover:bg-app-accent-soft text-app-ok"
                           title="Stage this file"
                         >
                           +
@@ -754,20 +755,20 @@ export default function GitWorkspace({ params = {} }) {
             )}
             {staged.length > 0 && (
               <div className="mt-1">
-                <div className="text-[9px] text-slate- dark:text-slate- uppercase tracking-widest mb-1">
+                <div className="text-[9px] text-app-muted uppercase tracking-widest mb-1">
                   Staged
                 </div>
                 {staged.map((f) => (
                   <div key={f} className="flex items-center py-0.5">
                     <span
                       className="text-[11px] truncate flex-1"
-                      style={{ color: "#73c991" }}
+                      style={{ color: "var(--app-ok)" }}
                     >
                       {f}
                     </span>
                     <span
                       className="text-[9px] font-bold ml-1"
-                      style={{ color: "#73c991" }}
+                      style={{ color: "var(--app-ok)" }}
                     >
                       A
                     </span>
@@ -780,7 +781,7 @@ export default function GitWorkspace({ params = {} }) {
 
         {/* Git Graph */}
         <div className="flex-1 overflow-auto">
-          <div className="px-3 pt-2 pb-1 text-[9px] font-bold text-slate- dark:text-slate- uppercase tracking-widest">
+          <div className="px-3 pt-2 pb-1 text-[9px] font-bold text-app-muted uppercase tracking-widest">
             Git Graph
           </div>
           {isDetached && (
@@ -793,9 +794,9 @@ export default function GitWorkspace({ params = {} }) {
                     onClick={() => goTo(name)}
                     className="py-1 rounded text-[10px] font-bold transition-all"
                     style={{
-                      background: "#1a2a1a",
-                      border: "1px solid #4a7a4a",
-                      color: "#73c991",
+                      background: "var(--app-sunk)",
+                      border: "1px solid var(--app-ok)",
+                      color: "var(--app-ok)",
                     }}
                   >
                     ↩ Return to {name}
@@ -804,7 +805,7 @@ export default function GitWorkspace({ params = {} }) {
             </div>
           )}
           {fullHistory.length === 0 ? (
-            <div className="px-3 pb-2 text-[10px] text-slate- dark:text-slate-">
+            <div className="px-3 pb-2 text-[10px] text-app-muted">
               No commits yet.
             </div>
           ) : (
@@ -827,15 +828,15 @@ export default function GitWorkspace({ params = {} }) {
             style={{
               top: contextMenu.y,
               left: contextMenu.x,
-              background: "#252526",
-              border: "1px solid #454545",
+              background: "var(--app-sunk)",
+              border: "1px solid var(--app-line)",
               minWidth: 150,
             }}
             onMouseDown={(e) => e.stopPropagation()}
           >
             {!isDeleted(contextMenu.file) && (
               <button
-                className="w-full text-left px-3 py-1.5 text-xs text-slate- hover:bg-slate- flex items-center gap-2"
+                className="w-full text-left px-3 py-1.5 text-xs text-app-text hover:bg-app-accent-soft flex items-center gap-2"
                 onClick={() => {
                   setRenaming(contextMenu.file);
                   setRenameValue(contextMenu.file);
@@ -847,8 +848,8 @@ export default function GitWorkspace({ params = {} }) {
             )}
             {!isDeleted(contextMenu.file) && (
               <button
-                className="w-full text-left px-3 py-1.5 text-xs hover:bg-red-900/30 flex items-center gap-2"
-                style={{ color: "#f47067" }}
+                className="w-full text-left px-3 py-1.5 text-xs hover:bg-app-accent-soft flex items-center gap-2"
+                style={{ color: "var(--app-error)" }}
                 onClick={() => {
                   handleDeleteFile(contextMenu.file);
                   setContextMenu(null);
@@ -859,7 +860,7 @@ export default function GitWorkspace({ params = {} }) {
             )}
             {isDeleted(contextMenu.file) && (
               <button
-                className="w-full text-left px-3 py-1.5 text-xs text-blue-400 hover:bg-blue-900/30 flex items-center gap-2"
+                className="w-full text-left px-3 py-1.5 text-xs text-app-accent hover:bg-app-accent-soft flex items-center gap-2"
                 onClick={() => {
                   if (fullHistory.length > 0) {
                     handleDiscard(contextMenu.file);
@@ -890,7 +891,7 @@ export default function GitWorkspace({ params = {} }) {
 
 // ─── Multi-lane git graph ────────────────────────────────────────────────────
 
-const LANE_COLORS = ["#1e6bbf", "#d4a057", "#c75c80", "#5cba8a", "#8b6cc8"];
+const LANE_COLORS = ["blue", "orange", "red", "green", "purple"].map(chartColor);
 
 function buildGraphLayout(git, fullHistory) {
   if (!fullHistory || fullHistory.length === 0)
@@ -1035,8 +1036,8 @@ function GitGraphPane({
               cx={cx(commit.hash)}
               cy={cy(i)}
               r={5}
-              fill={isCurrent ? "#0078d4" : isFlashing ? "#34d399" : laneColor}
-              stroke={isCurrent ? "#4fc3f7" : "#1a1a1a"}
+              fill={isCurrent ? "var(--app-accent)" : isFlashing ? "var(--app-ok)" : laneColor}
+              stroke={isCurrent ? "var(--app-accent)" : "var(--app-panel)"}
               strokeWidth={isCurrent ? 2 : 1}
               style={{
                 filter: isCurrent
@@ -1063,7 +1064,7 @@ function GitGraphPane({
                 flexDirection: "column",
                 justifyContent: "center",
               }}
-              className="w-full text-left pr-3 rounded hover:bg-white/5 transition-colors"
+              className="w-full text-left pr-3 rounded hover:bg-app-accent-soft transition-colors"
             >
               <div className="flex items-center gap-1 flex-wrap">
                 {branches.map((name) => (
@@ -1073,13 +1074,13 @@ function GitGraphPane({
                     style={{
                       background:
                         name === git.head && !isDetached
-                          ? "#0d2a44"
-                          : "#1d1d2e",
+                          ? "var(--app-accent-soft)"
+                          : "var(--app-sunk)",
                       color:
                         name === git.head && !isDetached
-                          ? "#4fc3f7"
-                          : "#8888aa",
-                      border: `1px solid ${name === git.head && !isDetached ? "#1e5a8a" : "#333355"}`,
+                          ? "var(--app-accent)"
+                          : "var(--app-muted)",
+                      border: `1px solid ${name === git.head && !isDetached ? "var(--app-accent)" : "var(--app-line)"}`,
                     }}
                   >
                     {name === git.head && !isDetached ? `● ${name}` : name}
@@ -1089,9 +1090,9 @@ function GitGraphPane({
                   <span
                     className="text-[8px] px-1 rounded font-bold"
                     style={{
-                      background: "#3a2a00",
-                      color: "#f0a040",
-                      border: "1px solid #8a6000",
+                      background: "var(--app-sunk)",
+                      color: "var(--app-warn)",
+                      border: "1px solid var(--app-warn)",
                     }}
                   >
                     HEAD
@@ -1099,14 +1100,14 @@ function GitGraphPane({
                 )}
                 <span
                   className="text-[9px] font-mono"
-                  style={{ color: "#6a9955" }}
+                  style={{ color: "var(--app-muted)" }}
                 >
                   {commit.hash.slice(0, 7)}
                 </span>
               </div>
               <div
                 className="text-[11px] leading-tight"
-                style={{ color: isCurrent ? "#e0e0e0" : "#888" }}
+                style={{ color: isCurrent ? "var(--app-text)" : "var(--app-muted)" }}
               >
                 {commit.message}
               </div>
@@ -1123,8 +1124,8 @@ function LineNumbers({ content }) {
   const lines = (content || "").split("\n").length;
   return (
     <div
-      className="py-3 pr-3 pl-2 text-right select-none leading-6 text-xs border-r border-slate- min-w-[2.5rem]"
-      style={{ color: "#5a5a5a", background: "#1e1e1e" }}
+      className="py-3 pr-3 pl-2 text-right select-none leading-6 text-xs border-r border-app-line min-w-[2.5rem]"
+      style={{ color: "var(--app-muted)", background: "var(--app-panel)" }}
     >
       {Array.from({ length: lines }, (_, i) => (
         <div key={i}>{i + 1}</div>

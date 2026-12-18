@@ -44,7 +44,7 @@ The most useful operations for real data manipulation. Run this and compare the 
       css: `body{margin:0;padding:0;background:#09111c;height:100vh;}`,
       startCode: `const log = (label, val) => {
   const el = document.getElementById('log');
-  el.textContent += label + ':\n' + JSON.stringify(val, null, 2) + '\n\n';
+  el.textContent += label + ':\\n' + JSON.stringify(val, null, 2) + '\\n\\n';
 };
 
 const employees = [
@@ -141,7 +141,7 @@ const debouncedSearch = _.debounce((query) => {
   debouncedCount++;
   document.getElementById('searchLog').textContent =
     'Raw keystrokes: ' + rawInputCount + '  |  Debounced API calls: ' + debouncedCount +
-    '\nLast query: "' + query + '"';
+    '\\nLast query: "' + query + '"';
   console.log('debounced search:', query);
 }, 300);
 
@@ -155,7 +155,7 @@ const throttledMove = _.throttle((x, y) => {
   throttledCount++;
   document.getElementById('throttleLog').textContent =
     'Raw mousemove events: ' + rawMoveCount + '  |  Throttled handler calls: ' + throttledCount +
-    '\nLast pos: (' + x + ', ' + y + ')';
+    '\\nLast pos: (' + x + ', ' + y + ')';
 }, 200);
 
 document.getElementById('throttleArea').addEventListener('mousemove', (e) => {
@@ -222,7 +222,7 @@ Compare this to the fetch version — no manual \`.json()\`, no \`response.ok\` 
       startCode: `const BASE = 'https://jsonplaceholder.typicode.com';
 const out = document.getElementById('output');
 function show(data, label = '') {
-  out.textContent = (label ? label + '\n\n' : '') + JSON.stringify(data, null, 2);
+  out.textContent = (label ? label + '\\n\\n' : '') + JSON.stringify(data, null, 2);
 }
 
 document.getElementById('getBtn').onclick = async () => {
@@ -347,7 +347,7 @@ buildCompletionChart();`,
   new Chart(document.getElementById('completionChart'), {
     type: 'bar',
     data: { labels, datasets: [{ label: 'Completion %', data, backgroundColor: 'rgba(52,211,153,0.7)', borderRadius: 4 }] },
-    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100, ticks: { color: '#64748b' }, grid: { color: 'var(--color-text-primary, #1e293b)" } }, y: { ticks: { color: '#64748b' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { min: 0, max: 100, ticks: { color: '#64748b' }, grid: { color: '#334155' } }, y: { ticks: { color: '#64748b' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } },
   });
 }
 buildCompletionChart();`,

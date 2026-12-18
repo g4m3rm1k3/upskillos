@@ -10,6 +10,8 @@ import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from 'remark-gfm';
 import PrismInlineCode from "./PrismInlineCode";
+import { judgeChallenge } from "./cellCode.js";
+import { buildCellDocument } from "./cellDocument.js";
 
 import { makeNotebookTokens } from '../../utils/themeTokens';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
@@ -43,146 +45,9 @@ function makeT(dark) {
   };
 }
 
-// CSS vars injected into every iframe so lesson CSS (var(--color-*)) resolves correctly
-function iframeThemeVars(dark) {
-  return dark ? `
-    --color-background-primary:   #0f172a;
-    --color-background-secondary: #1e293b;
-    --color-background-tertiary:  #0f172a;
-    --color-background-info:      #172554;
-    --color-border-primary:       #334155;
-    --color-border-secondary:     #475569;
-    --color-border-tertiary:      #334155;
-    --color-text-primary:         #e2e8f0;
-    --color-text-secondary:       #94a3b8;
-    --color-text-tertiary:        #64748b;
-    --color-text-info:            #93c5fd;
-  ` : `
-    --color-background-primary:   #ffffff;
-    --color-background-secondary: #f8fafc;
-    --color-background-tertiary:  #f1f5f9;
-    --color-background-info:      #eff6ff;
-    --color-border-primary:       #e2e8f0;
-    --color-border-secondary:     #cbd5e1;
-    --color-border-tertiary:      #e2e8f0;
-    --color-text-primary:         #1e293b;
-    --color-text-secondary:       #475569;
-    --color-text-tertiary:        #64748b;
-    --color-text-info:            #1d4ed8;
-  `;
-}
-
 const TABS = ["html", "css", "js"];
 const TAB_LABEL = { html: "HTML", css: "CSS", js: "JavaScript" };
 const MONACO_LANG = { html: "html", css: "css", js: "javascript" };
-
-// ── Build sandboxed iframe document ──────────────────────────────────────────
-function buildIframeDoc(html = "", css = "", js = "", cellIndex, dark) {
-  const uid = Math.random().toString(36).slice(2);
-  const escapedJs = js.replace(/<\/script>/gi, "<\\/script>");
-  const iframeBg   = dark ? "#0f1923" : "#ffffff";
-  const iframeText = dark ? "#e2e8f0" : "#1e293b";
-
-  // Feedback colors accessible to lesson JS as window.__theme
-  const theme = dark ? {
-    ok:    { bg:"#052e16", border:"#10b981", color:"#4ade80" },
-    err:   { bg:"#450a0a", border:"#ef4444", color:"#f87171" },
-    warn:  { bg:"#451a03", border:"#f59e0b", color:"#fbbf24" },
-  } : {
-    ok:    { bg:"#d1fae5", border:"#10b981", color:"#065f46" },
-    err:   { bg:"#fee2e2", border:"#ef4444", color:"#991b1b" },
-    warn:  { bg:"#fef3c7", border:"#f59e0b", color:"#92400e" },
-  };
-
-  return `<!DOCTYPE html>
-<html class="${dark ? "dark" : ""}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root {
-  ${iframeThemeVars(dark)}
-}
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0; padding: 14px;
-  font-family: 'Segoe UI', system-ui, sans-serif;
-  font-size: 14px;
-  background: ${iframeBg};
-  color: ${iframeText};
-}
-/* ── Dark-mode overrides for common lesson CSS patterns ── */
-html.dark .ch1 { background: #052e16 !important; border-color: #166534 !important; }
-html.dark .ch1 .ch-label { color: #4ade80 !important; }
-html.dark .ch2 { background: #172554 !important; border-color: #1e40af !important; }
-html.dark .ch2 .ch-label { color: #93c5fd !important; }
-html.dark .ch3 { background: #2e1065 !important; border-color: #7c3aed !important; }
-html.dark .ch3 .ch-label { color: #c4b5fd !important; }
-html.dark .ch4 { background: #431407 !important; border-color: #c2410c !important; }
-html.dark .ch4 .ch-label { color: #fdba74 !important; }
-html.dark .burns  { background: #451a03 !important; color: #fbbf24 !important; }
-html.dark .stable { background: #052e16 !important; color: #4ade80 !important; }
-html.dark .dissolves { background: #052e16 !important; color: #4ade80 !important; }
-html.dark .separates { background: #450a0a !important; color: #f87171 !important; }
-html.dark .atom-card { background: #1e293b !important; border-color: #334155 !important; }
-html.dark .fact-card  { background: #1e293b !important; border-color: #334155 !important; }
-html.dark .result-box { background: #1e293b !important; border-color: #334155 !important; }
-html.dark .comp-item  { background: #1e293b !important; border-color: #334155 !important; }
-html.dark .demo       { background: #1e293b !important; border-color: #334155 !important; }
-${css}
-</style>
-</head>
-<body>
-${html}
-<script>
-window.__cellId = '${uid}';
-window.__theme = ${JSON.stringify(theme)};
-// localStorage mock — sandbox lacks allow-same-origin so the getter throws.
-// window.localStorage = {...} silently fails (no setter); Object.defineProperty bypasses the accessor.
-(function() {
-  try { window.localStorage; } catch(_) {
-    var _store = {};
-    var _mock = {
-      getItem:    function(k)    { return Object.prototype.hasOwnProperty.call(_store, k) ? _store[k] : null; },
-      setItem:    function(k, v) { _store[String(k)] = String(v); },
-      removeItem: function(k)    { delete _store[k]; },
-      clear:      function()     { _store = {}; },
-      key:        function(i)    { return Object.keys(_store)[i] || null; },
-      get length(){ return Object.keys(_store).length; }
-    };
-    try { Object.defineProperty(window, 'localStorage', { value: _mock, writable: true, configurable: true }); } catch(__) {}
-  }
-})();
-(function() {
-  const _log = console.log.bind(console);
-  const _err = console.error.bind(console);
-  const _warn = console.warn.bind(console);
-  function post(level, args) {
-    const msg = args.map(a => {
-      try { return typeof a === 'object' ? JSON.stringify(a, null, 2) : String(a); }
-      catch(_) { return String(a); }
-    }).join(' ');
-    window.parent.postMessage({ type: 'jsnb_console', level, msg, id: window.__cellId, cellIndex: ${cellIndex} }, '*');
-  }
-  console.log   = (...a) => { _log(...a);  post('log',  a); };
-  console.error = (...a) => { _err(...a);  post('error',a); };
-  console.warn  = (...a) => { _warn(...a); post('warn', a); };
-  window.addEventListener('error', e => {
-    if (e.error) post('error', [e.message]);
-    e.preventDefault();
-  }, true);
-})();
-try {
-  (function() {
-${escapedJs}
-  })();
-} catch(e) {
-  console.error('Runtime error: ' + e.message);
-}
-<\/script>
-</body>
-</html>`;
-}
 
 // ── Markdown instruction text ─────────────────────────────────────────────────
 function InstructionText({ text, T }) {
@@ -255,6 +120,10 @@ function NotebookCell({ cell, cellIndex, T, dark, monacoTheme }) {
   const [css,  setCss]  = useState(cell.css  || "");
   const [js,   setJs]   = useState(cell.startCode || "");
   const [logs, setLogs] = useState([]);
+  // The same lines, readable by a challenge's check after the run that printed them.
+  const printed = useRef([]);
+  // Judges the challenge again when a run prints something after it was judged.
+  const judgeAgain = useRef(null);
   const [hasRun, setHasRun] = useState(false);
   const [challengeState, setChallengeState] = useState(null);
   const [challengeMessage, setChallengeMessage] = useState(null);
@@ -266,7 +135,9 @@ function NotebookCell({ cell, cellIndex, T, dark, monacoTheme }) {
     const handler = (e) => {
       if (!e.data || e.data.type !== "jsnb_console") return;
       if (e.data.cellIndex !== cellIndex) return;
-      setLogs(prev => [...prev, { level: e.data.level, msg: e.data.msg }]);
+      printed.current = [...printed.current, { level: e.data.level, msg: e.data.msg }];
+      setLogs(printed.current);
+      judgeAgain.current?.();
       setShowConsole(true);
     };
     window.addEventListener("message", handler);
@@ -274,6 +145,8 @@ function NotebookCell({ cell, cellIndex, T, dark, monacoTheme }) {
   }, [cellIndex]);
 
   const run = useCallback(() => {
+    printed.current = [];
+    judgeAgain.current = null;
     setLogs([]);
     setHasRun(true);
     const needsPreview = html.trim() || css.trim();
@@ -281,28 +154,21 @@ function NotebookCell({ cell, cellIndex, T, dark, monacoTheme }) {
     setShowConsole(true);
     const activeJs = showSolution ? (cell.solutionCode || js) : js;
     if (iframeRef.current) {
-      iframeRef.current.srcdoc = buildIframeDoc(html, css, activeJs, cellIndex, dark);
+      iframeRef.current.srcdoc = buildCellDocument({ html, css, js: activeJs, cellIndex, dark });
     }
     if (cell.type === "challenge" && cell.check) {
-      setTimeout(() => {
-        try {
-          // check() may return a plain boolean, or { pass, message } to say
-          // WHY it failed. "Not quite — try again" on its own leaves the
-          // reader guessing, which is the opposite of what a challenge is
-          // for. Booleans keep behaving exactly as they did.
-          const result = cell.check(activeJs, logs, html);
-          const detailed = result && typeof result === "object";
-          setChallengeState((detailed ? result.pass : result) ? "pass" : "fail");
-          setChallengeMessage(detailed && result.message ? result.message : null);
-        } catch (_) {
-          setChallengeState("fail");
-          setChallengeMessage(null);
-        }
-      }, 300);
+      const judge = () => {
+        const { pass, message } = judgeChallenge(cell, activeJs, printed.current, html);
+        setChallengeState(pass ? "pass" : "fail");
+        setChallengeMessage(message);
+        judgeAgain.current = pass ? null : judge;
+      };
+      setTimeout(judge, 300);
     }
-  }, [html, css, js, showSolution, cell, logs, cellIndex, dark]);
+  }, [html, css, js, showSolution, cell, cellIndex, dark]);
 
   const reset = () => {
+    judgeAgain.current = null;
     setHtml(cell.html || "");
     setCss(cell.css || "");
     setJs(cell.startCode || "");

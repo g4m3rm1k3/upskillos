@@ -162,7 +162,7 @@ draw();`,
 <b>Tetrahedron vertices:</b><br>
 A: x<input id="ax" type="number" value="0" style="width:40px"> y<input id="ay" type="number" value="0" style="width:40px"> z<input id="az" type="number" value="0" style="width:40px">
 B: x<input id="bx" type="number" value="6" style="width:40px"> y<input id="by" type="number" value="0" style="width:40px"> z<input id="bz" type="number" value="0" style="width:40px"><br>
-C: x<input id="cx2" type="number" value="3" style="width:40px"> y<input id="cy2" type="number" value="0" style="width:40px"> z<input id="cz2" type="number" value="6" style="width:40px">
+C: x<input id="c2x" type="number" value="3" style="width:40px"> y<input id="c2y" type="number" value="0" style="width:40px"> z<input id="c2z" type="number" value="6" style="width:40px">
 D: x<input id="dx" type="number" value="3" style="width:40px"> y<input id="dy" type="number" value="4" style="width:40px"> z<input id="dz" type="number" value="2" style="width:40px">
 <button id="calcG" style="margin-left:10px;padding:4px 10px;cursor:pointer">Compute Centroid</button>
 <pre id="gout" style="background:#1e293b;color:#93c5fd;border-radius:8px;padding:10px;margin-top:8px;font-size:12px;min-height:100px"></pre>

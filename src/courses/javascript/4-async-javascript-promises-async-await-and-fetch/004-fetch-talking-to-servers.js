@@ -230,8 +230,8 @@ document.getElementById('sendBtn').onclick = async () => {
   const { url, options } = configs[method];
 
   document.getElementById('request-display').textContent =
-    method + ' ' + url + '\n' +
-    (options.headers ? 'Headers: ' + JSON.stringify(options.headers) + '\n' : '') +
+    method + ' ' + url + '\\n' +
+    (options.headers ? 'Headers: ' + JSON.stringify(options.headers) + '\\n' : '') +
     (options.body    ? 'Body: '    + options.body : '');
 
   document.getElementById('response-display').textContent = 'loading…';
@@ -242,7 +242,7 @@ document.getElementById('sendBtn').onclick = async () => {
     const data = text ? JSON.parse(text) : '(empty body)';
 
     document.getElementById('response-display').textContent =
-      'Status: ' + res.status + ' ' + res.statusText + '\n\n' +
+      'Status: ' + res.status + ' ' + res.statusText + '\\n\\n' +
       JSON.stringify(data, null, 2);
     console.log(method, res.status, data);
   } catch (e) {

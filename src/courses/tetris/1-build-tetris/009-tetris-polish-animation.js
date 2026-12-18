@@ -182,9 +182,9 @@ container.addEventListener('click', () => {
 
   document.querySelector('#transLog').textContent =
     'Clicked. State: ' + (toggled ? 'ON' : 'OFF') +
-    '\nBox 1: instant (no transition declared)' +
-    '\nBox 2: smooth 300ms background transition' +
-    '\nBox 3: smooth background AND scale transition';
+    '\\nBox 1: instant (no transition declared)' +
+    '\\nBox 2: smooth 300ms background transition' +
+    '\\nBox 3: smooth background AND scale transition';
 });
 
 document.querySelector('#transLog').textContent = 'Click the boxes to see transitions.';`,
@@ -259,7 +259,7 @@ document.querySelector('#flashBtn').addEventListener('click', () => {
 
   // Note: step 2 fires in the callback queue — the browser renders the animation
   // between "addClass" and "setTimeout callback"
-  log.textContent += '\n2. setTimeout scheduled for 350ms. Animation playing...';
+  log.textContent += '\\n2. setTimeout scheduled for 350ms. Animation playing...';
 });
 
 log.textContent = 'Click "Flash all" to see the line-clear animation.';`,

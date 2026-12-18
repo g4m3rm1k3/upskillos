@@ -448,7 +448,7 @@ This is a good example of why the ordering of operations in a game loop matters 
       css: `body{background:#0a1220;padding:14px;}
 #orderDemo{border:1px solid #334155;border-radius:8px;background:#111827;color:#94a3b8;font-family:monospace;padding:14px;font-size:13px;line-height:2;}`,
       startCode: `document.querySelector('#orderDemo').innerHTML = [
-  'tick() sequence when a piece can\'t fall further:',
+  'tick() sequence when a piece can\\'t fall further:',
   '',
   '  1. lockPiece(activePiece, boardData)',
   '     └── writes piece colours into boardData',

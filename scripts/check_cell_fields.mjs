@@ -58,7 +58,7 @@ function renderedFields(componentFile) {
 
 // Fields that are plumbing rather than content: harmless if a component
 // happens not to mention them, because nothing is meant to be displayed.
-const STRUCTURAL = new Set(['id', 'key', 'type'])
+const STRUCTURAL = new Set(['id', 'key', 'type', 'startsBroken'])
 
 function allLessonFiles() {
   const out = []

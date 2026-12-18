@@ -54,7 +54,7 @@ Day.js accepts ISO strings, timestamps, native Dates, and format strings. Every 
       css: `body{margin:0;padding:0;background:#09111c;}`,
       startCode: `const out = document.getElementById('out');
 const log = (label, val) => {
-  out.textContent += label.padEnd(28) + val + '\n';
+  out.textContent += label.padEnd(28) + val + '\\n';
 };
 
 const now = dayjs();
@@ -212,7 +212,7 @@ dayjs.extend(dayjs_plugin_isBetween);
 
 const out = document.getElementById('out');
 const log = (label, val) => {
-  out.textContent += label.padEnd(28) + val + '\n';
+  out.textContent += label.padEnd(28) + val + '\\n';
 };
 
 // --- RelativeTime plugin ---

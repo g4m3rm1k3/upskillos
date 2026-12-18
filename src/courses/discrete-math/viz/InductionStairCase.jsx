@@ -89,7 +89,7 @@ export default function InductionProofEngine() {
             <div
               key={i}
               className={`w-10 h-10 rounded flex items-center justify-center text-xs font-bold text-white
-                ${cell.type === 'stair' ? 'bg-orange-50 dark:bg-orange-900/300' : 'bg-blue-50 dark:bg-blue-900/300'}
+                ${cell.type === 'stair' ? 'bg-app-chart-orange' : 'bg-app-chart-blue'}
               `}
               style={{
                 gridColumn: cell.col + 1,

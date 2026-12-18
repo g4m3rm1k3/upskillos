@@ -304,10 +304,10 @@ document.getElementById('runBtn').onclick = () => {
   // Promise.all — rejects immediately when API-2 fails
   Promise.all(promises.map(p => p.catch(e => { throw e; })))
     .then(results => {
-      document.getElementById('all-result').textContent = 'All succeeded:\n' + results.join('\n');
+      document.getElementById('all-result').textContent = 'All succeeded:\\n' + results.join('\\n');
     })
     .catch(err => {
-      document.getElementById('all-result').textContent = 'REJECTED: ' + err.message + '\n(other results discarded)';
+      document.getElementById('all-result').textContent = 'REJECTED: ' + err.message + '\\n(other results discarded)';
     });
 
   // Promise.allSettled — waits for all, reports each outcome
@@ -320,7 +320,7 @@ document.getElementById('runBtn').onclick = () => {
       r.status === 'fulfilled'
         ? '✓ ' + r.value
         : '✗ ' + r.reason.message
-    ).join('\n');
+    ).join('\\n');
     document.getElementById('settled-result').textContent = report;
   });
 };`,

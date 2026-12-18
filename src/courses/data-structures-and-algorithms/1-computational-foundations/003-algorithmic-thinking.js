@@ -413,7 +413,7 @@ const lines = [
   {
     pseudo: '  return NOT-FOUND',
     python: '  return -1',
-    js:     '  return -1;\n}',
+    js:     '  return -1;\\n}',
     note:   'Search space is empty (lo > hi). Target is not in the array. Return -1 by convention.',
   },
 ];

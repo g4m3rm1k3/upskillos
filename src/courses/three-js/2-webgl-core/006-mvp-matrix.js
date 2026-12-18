@@ -124,12 +124,12 @@ function updateMatrix() {
 
   // Display as 4×4 (row-major for human readability)
   var matEl = document.getElementById('matrix');
-  matEl.textContent = 'Model Matrix (M):\n' + [
+  matEl.textContent = 'Model Matrix (M):\\n' + [
     [sc*c, -sc*s, 0, tx],
     [sc*s,  sc*c, 0, ty],
     [0,     0,    1, 0 ],
     [0,     0,    0, 1 ],
-  ].map(row => row.map(v => v.toFixed(2).padStart(6)).join(' ')).join('\n');
+  ].map(row => row.map(v => v.toFixed(2).padStart(6)).join(' ')).join('\\n');
 
   return { tx, ty, rz, sc, c, s };
 }

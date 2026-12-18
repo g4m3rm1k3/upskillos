@@ -265,16 +265,16 @@ var filledRows=0;
 var CIRCUITS={
   xor2:{
     inputs:['A','B'],
-    cols:['A','B','\u0100','B\u0305','A\u0305\u00b7B','A\u00b7B\u0305','F'],
+    cols:['A','B','\\u0100','B\\u0305','A\\u0305\\u00b7B','A\\u00b7B\\u0305','F'],
     colors:['#94a3b8','#94a3b8','#38bdf8','#38bdf8','#a78bfa','#a78bfa','#4ade80'],
     compute:function(r){ var A=r[0],B=r[1]; var nA=1-A,nB=1-B; return [A,B,nA,nB,nA&B,A&nB,(nA&B)|(A&nB)]; },
     rows:4,
-    name:'XOR (A\u2295B)',
+    name:'XOR (A\\u2295B)',
     verdict:'Output column 0,1,1,0 = XOR truth table. This is one gate-level implementation of XOR using NOT, AND, and OR gates.'
   },
   mux:{
     inputs:['A','B','S'],
-    cols:['A','B','S','S\u0305','A\u00b7S\u0305','B\u00b7S','F'],
+    cols:['A','B','S','S\\u0305','A\\u00b7S\\u0305','B\\u00b7S','F'],
     colors:['#94a3b8','#94a3b8','#f472b6','#f472b6','#38bdf8','#a78bfa','#4ade80'],
     compute:function(r){ var A=r[0],B=r[1],S=r[2]; var nS=1-S; return [A,B,S,nS,A&nS,B&S,(A&nS)|(B&S)]; },
     rows:8,
@@ -283,7 +283,7 @@ var CIRCUITS={
   },
   maj:{
     inputs:['A','B','C'],
-    cols:['A','B','C','A\u00b7B','B\u00b7C','A\u00b7C','F'],
+    cols:['A','B','C','A\\u00b7B','B\\u00b7C','A\\u00b7C','F'],
     colors:['#94a3b8','#94a3b8','#94a3b8','#38bdf8','#a78bfa','#f472b6','#4ade80'],
     compute:function(r){ var A=r[0],B=r[1],C=r[2]; return [A,B,C,A&B,B&C,A&C,(A&B)|(B&C)|(A&C)]; },
     rows:8,
@@ -359,7 +359,7 @@ function draw(){
       // Placeholder dashes for unfilled intermediate+output
       for(var ci=inRow.length;ci<nCols;ci++){
         ctx.fillStyle='rgba(255,255,255,0.1)'; ctx.font='12px monospace'; ctx.textAlign='center';
-        ctx.fillText('\u2014', startX+ci*colW+colW/2, y);
+        ctx.fillText('\\u2014', startX+ci*colW+colW/2, y);
       }
     }
   });
@@ -371,10 +371,10 @@ function draw(){
 
 function updateVerdict(){
   if(filledRows>=cur.rows){
-    document.getElementById('verdict').textContent='\u2714 Complete! '+cur.verdict;
+    document.getElementById('verdict').textContent='\\u2714 Complete! '+cur.verdict;
     document.getElementById('verdict').style.color='#4ade80';
   } else {
-    document.getElementById('verdict').textContent='Fill rows to reveal the circuit\'s function. ('+(cur.rows-filledRows)+' remaining)';
+    document.getElementById('verdict').textContent='Fill rows to reveal the circuit\\'s function. ('+(cur.rows-filledRows)+' remaining)';
     document.getElementById('verdict').style.color='rgba(255,255,255,0.35)';
   }
 }

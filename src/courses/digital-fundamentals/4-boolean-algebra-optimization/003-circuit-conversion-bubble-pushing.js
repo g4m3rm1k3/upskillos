@@ -496,7 +496,7 @@ var CIRCUITS=[
    fn:function(){return A&B;},
    draw:function(W,H){drawNANDtoNAND(W,H,A,B);}},
   {inputs:['A','B'],
-   desc:'NAND gate output (bubble) connects to OR gate with input bubble. Bubble-to-bubble cancels on that wire. OR-with-bubble-input = real inversion before the OR? No — bubble pairs cancel, this implements (NOT(NOT(AB))) in the OR\'s context. Trace: NAND out = NOT(AB), OR-bubble on that input = NOT(NOT(AB)) = AB. F = AB + (other inputs).',
+   desc:'NAND gate output (bubble) connects to OR gate with input bubble. Bubble-to-bubble cancels on that wire. OR-with-bubble-input = real inversion before the OR? No — bubble pairs cancel, this implements (NOT(NOT(AB))) in the OR\\'s context. Trace: NAND out = NOT(AB), OR-bubble on that input = NOT(NOT(AB)) = AB. F = AB + (other inputs).',
    fn:function(){return (A&B)|0;},
    draw:function(W,H){drawMixed1(W,H,A,B);}},
   {inputs:['A','B','C'],

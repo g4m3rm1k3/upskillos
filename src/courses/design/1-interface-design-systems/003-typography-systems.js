@@ -602,11 +602,13 @@ assignments.forEach(({ sel, step }) => {
 console.log('Scale applied. Title:', scaleStep(4) + 'px, body:', scaleStep(0) + 'px');
 console.log('Ratio between title and body:', (scaleStep(4)/scaleStep(0)).toFixed(2) + '×');`,
       check: (code) => {
-        // Check: uses scaleStep or similar function, applies to at least 4 elements, has lineHeight logic
+        // Uses a scale of the learner's own, applies it, and sets the line-height.
         const hasScale    = /scaleStep|Math\.pow|RATIO/.test(code);
-        const applies4    = (code.match(/\.style\.fontSize/g) || []).length >= 4;
+        // The starting code already applies a scale, so the learner has to choose a different one.
+        const ownScale    = !(/BASE\s*=\s*14\b/.test(code) && /RATIO\s*=\s*1\.333\b/.test(code) && /pc-title',\s*step:\s*3\b/.test(code));
+        const applies     = /\.style\.fontSize/.test(code);
         const hasLH       = /lineHeight|line-height|\.style\.lineHeight/.test(code);
-        return hasScale && applies4 && hasLH;
+        return hasScale && ownScale && applies && hasLH;
       },
       successMessage: `Scale built and applied. You've just done what every serious design system does: derive all sizes mathematically from one base and one ratio. The card now has a consistent typographic rhythm regardless of what content fills it.`,
       failMessage: `Three things to check: (1) Is the scale formula using Math.pow(RATIO, n)? (2) Are you applying fontSize to at least 4 different elements? (3) Are you setting lineHeight on each element? The practice doesn't need a "perfect" ratio — any mathematically consistent scale passes.`,
@@ -870,11 +872,9 @@ document.querySelectorAll('.al-body').forEach(el => {
 
 // FIX 3: Line-height — heading too loose, caption too loose
 document.querySelector('.al-title').style.lineHeight   = '1.15';
-document.querySelector('.al-caption').style.lineHeight = '1.4';
-
-auditReadability();`,
+document.querySelector('.al-caption').style.lineHeight = '1.4';`,
       check: (code) => {
-        const fixesMeasure = /max-?width.*(?:ch|px)/.test(code) && !/maxWidth.*none/i.test(code);
+        const fixesMeasure = /max-?width.*(?:ch|px)/i.test(code) && !/maxWidth.*none/i.test(code);
         const fixesBodyLH  = /al-body[\s\S]*?lineHeight.*(?:1\.[5-9])|lineHeight.*['"]1\.(?:5|6|7)['"]/i.test(code);
         const fixesTitleLH = /al-title[\s\S]*?lineHeight.*(?:1\.[012])|lineHeight.*['"]1\.(?:0|1|2|3)['"]/i.test(code);
         return fixesMeasure && fixesBodyLH && fixesTitleLH;
@@ -1149,7 +1149,7 @@ document.querySelector('.ba-title').style.maxWidth = '22ch';`,
         const fixesWeight  = /ba-title[\s\S]*?fontWeight.*(?:600|700|800)|fontWeight.*['"](?:600|700|800)['"]/i.test(code);
         const fixesBodyLH  = /ba-body[\s\S]*?lineHeight.*(?:1\.[5-9])|lineHeight.*['"]1\.[6-9]['"]/i.test(code);
         const fixesTitleLH = /ba-title[\s\S]*?lineHeight.*(?:1\.[012])|lineHeight.*['"]1\.[0-2]['"]/i.test(code);
-        const fixesMeasure = /max-?width.*(?:ch|px)/.test(code);
+        const fixesMeasure = /max-?width.*(?:ch|px)/i.test(code);
         return fixesWeight && fixesMeasure && fixesBodyLH;
       },
       successMessage: `Seven violations identified and fixed. You can now diagnose typography failures by name — TY-1 through TY-8 — and apply precise corrections. The audit function gives you a pass/fail result you can defend: "heading line-height 1.15, body line-height 1.65, 65ch measure — all three readability constraints satisfied."`,

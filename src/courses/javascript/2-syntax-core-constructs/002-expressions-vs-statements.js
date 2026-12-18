@@ -414,6 +414,8 @@ document.getElementById('c2').style.color = '#10b981';`,
 The arrow function below returns \`undefined\`. Fix it so it returns the object \`{ name, score }\`.`,
       html: `<div class="panel" id="c3">Waiting...</div>`,
       css: `.panel{height:100%;border:1px solid #334155;border-radius:12px;background:#0a1220;display:grid;place-items:center;color:#94a3b8;font-size:14px;font-weight:800;font-family:monospace;}`,
+      // The challenge is to fix this syntax error.
+      startsBroken: true,
       startCode: `const makePlayer = (name, score) => { name: name, score: score };
 
 const p = makePlayer('Ada', 99);

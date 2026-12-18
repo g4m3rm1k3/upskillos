@@ -185,7 +185,7 @@ const output = shapes.map(s => [
   s.toString(),
   "instanceof Shape: " + (s instanceof Shape),
   "instanceof Rectangle: " + (s instanceof Rectangle),
-].join("\n")).join("\n\n");
+].join("\\n")).join("\\n\\n");
 
 document.getElementById('output').textContent = output;
 document.getElementById('runBtn').onclick = () => {

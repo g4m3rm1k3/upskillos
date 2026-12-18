@@ -172,7 +172,7 @@ function draw(res){
   if(OPS[op].name.indexOf('-')>=0||OPS[op].name.indexOf('+')>=0){
     note+='  (signed: '+toSigned(A)+' → '+toSigned(r)+')';
   }
-  note+='\nFlags: Z='+Z+' C='+c+' N='+N+' V='+V;
+  note+='\\nFlags: Z='+Z+' C='+c+' N='+N+' V='+V;
   if(Z) note+=' | Result is zero';
   if(c&&OPS[op].code<'100') note+=' | Carry/borrow out';
   if(V) note+=' | Signed overflow!';
@@ -515,7 +515,7 @@ function compute(){
 var CONDS={
   eq:{name:'EQ',rule:'Z=1',test:function(f){return f.Z===1;},color:'#4ade80'},
   ne:{name:'NE',rule:'Z=0',test:function(f){return f.Z===0;},color:'#4ade80'},
-  lt:{name:'LT (signed)',rule:'N\u2260V (N XOR V = 1)',test:function(f){return (f.N^f.V)===1;},color:'#a78bfa'},
+  lt:{name:'LT (signed)',rule:'N\\u2260V (N XOR V = 1)',test:function(f){return (f.N^f.V)===1;},color:'#a78bfa'},
   ge:{name:'GE (signed)',rule:'N=V (N XOR V = 0)',test:function(f){return (f.N^f.V)===0;},color:'#a78bfa'},
   lo:{name:'LO (unsigned)',rule:'C=1',test:function(f){return f.C===1;},color:'#ef4444'},
   hs:{name:'HS (unsigned)',rule:'C=0',test:function(f){return f.C===0;},color:'#38bdf8'},
@@ -528,8 +528,8 @@ function draw2(){
   var flags=[
     {name:'Z',val:f.Z,col:'#4ade80',logic:'NOR of all result bits'},
     {name:'C',val:f.C,col:'#ef4444',logic:'Carry-out of MSB adder'},
-    {name:'N',val:f.N,col:'#a78bfa',logic:'MSB of result (R\u2087)'},
-    {name:'V',val:f.V,col:'#fbbf24',logic:'C\u1d62\u2099,MSB \u2295 C\u2092\u1d64\u209c,MSB'},
+    {name:'N',val:f.N,col:'#a78bfa',logic:'MSB of result (R\\u2087)'},
+    {name:'V',val:f.V,col:'#fbbf24',logic:'C\\u1d62\\u2099,MSB \\u2295 C\\u2092\\u1d64\\u209c,MSB'},
   ];
 
   var fw=90,fgap=14,fY=20,fH=68;
@@ -575,7 +575,7 @@ function draw2(){
   document.getElementById('fB2').textContent=fB;
   document.getElementById('flagNote').textContent=
     'Operation: '+flagOp2.toUpperCase()+' '+fA+(flagOp2==='add'?'+':flagOp2==='sub'?'-':'&')+fB+' = '+f.r+
-    '. Signed: '+(fA<128?fA:fA-256)+(flagOp2==='add'?'+':'-')+(fB<128?fB:fB-256)+'='+(fA<128?fA:fA-256)+(flagOp2==='add'?fB:-fB)+(flagOp2!=='and'?'='+(((fA<128?fA:fA-256)+(flagOp2==='add'?1:-1)*(fB<128?fB:fB-256))):'')+'.\n'+
+    '. Signed: '+(fA<128?fA:fA-256)+(flagOp2==='add'?'+':'-')+(fB<128?fB:fB-256)+'='+(fA<128?fA:fA-256)+(flagOp2==='add'?fB:-fB)+(flagOp2!=='and'?'='+(((fA<128?fA:fA-256)+(flagOp2==='add'?1:-1)*(fB<128?fB:fB-256))):'')+'.\\n'+
     'Condition '+selC.name+': '+selC.rule+' → '+(taken?'branch taken (condition true)':'branch not taken (condition false)')+'.';
 }
 
@@ -696,7 +696,7 @@ function draw3(){
   // Instruction Memory
   box(80,H/2-25,70,50,'IMEM','#94a3b8',true);
   // Register File
-  box(180,H/2-40,80,80,'Reg\nFile',col,true);
+  box(180,H/2-40,80,80,'Reg\\nFile',col,true);
   // MUX (B operand select)
   box(290,H/2+5,30,30,'MUX',col,useImm);
   // ALU

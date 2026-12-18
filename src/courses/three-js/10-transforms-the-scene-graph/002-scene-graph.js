@@ -213,7 +213,7 @@ function animate() {
   moon.getWorldPosition(moonWorldPos);
 
   info.textContent =
-    'earth world pos: (' + earthOrbit.rotation.y.toFixed(2) + ' rad)\n' +
+    'earth world pos: (' + earthOrbit.rotation.y.toFixed(2) + ' rad)\\n' +
     'moon world pos:  (' + moonWorldPos.x.toFixed(1) + ', ' +
     moonWorldPos.y.toFixed(1) + ', ' + moonWorldPos.z.toFixed(1) + ')';
 
@@ -256,7 +256,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/360, 0.1, 100);
 camera.position.set(3, 4, 6);
 camera.lookAt(0, 1.5, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position: new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(8, 8, 0x1a1a2e, 0x1a1a2e));
 scene.add(new THREE.AxesHelper(2));
 

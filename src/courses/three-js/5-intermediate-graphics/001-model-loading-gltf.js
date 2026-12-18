@@ -419,7 +419,7 @@ for (let row = 0; row < 5; row++) {
   for (let col = 0; col < 5; col++) {
     const x = 30 + col * 60
     const y = 30 + row * 60
-    ctx.fillStyle = \\\`hsl(\\\${(row*5+col)*14},70%,55%)\\\`
+    ctx.fillStyle = \`hsl(\${(row*5+col)*14},70%,55%)\`
     ctx.fillRect(x, y, 40, 40)
   }
 }`,

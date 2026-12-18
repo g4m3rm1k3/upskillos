@@ -94,10 +94,10 @@ var code = \`<div class="card">
 function hlHTML(raw) {
   var e = raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   return e
-    .replace(/(&lt;[\/]?)([\w\d-]+)/g,'$1<b style="color:#60a5fa">$2</b>')
+    .replace(/(&lt;[\/]?)([\\w\\d-]+)/g,'$1<b style="color:#60a5fa">$2</b>')
     .replace(/(&gt;)/g,'<span style="color:var(--color-text-secondary, #475569)">$1</span>')
     .replace(/(&lt;)/g,'<span style="color:var(--color-text-secondary, #475569)">$1</span>')
-    .replace(/([\w\d-]+)(=)(&quot;[^&]*&quot;)/g,'<span style="color:#fb923c">$1</span><span style="color:#4ade80">$2</span><span style="color:#4ade80">$3</span>');
+    .replace(/([\\w\\d-]+)(=)(&quot;[^&]*&quot;)/g,'<span style="color:#fb923c">$1</span><span style="color:#4ade80">$2</span><span style="color:#4ade80">$3</span>');
 }
 
 function startTyping() {
@@ -165,10 +165,10 @@ em  { color: #4ade80; font-style: normal; font-weight: 600; }
 
 function hlCSS(raw) {
   return raw
-    .replace(/([#.]?[\w-]+)\s*\{/g,'<span style="color:#60a5fa">$1</span> {')
-    .replace(/([\w-]+)(\s*:)/g,'<span style="color:#c084fc">$1</span>$2')
+    .replace(/([#.]?[\\w-]+)\\s*\\{/g,'<span style="color:#60a5fa">$1</span> {')
+    .replace(/([\\w-]+)(\\s*:)/g,'<span style="color:#c084fc">$1</span>$2')
     .replace(/(#[0-9a-fA-F]{3,6})/g,'<span style="color:#4ade80">$1</span>')
-    .replace(/\b([\d.]+(?:px|em|rem|%|s|vh|vw))\b/g,'<span style="color:#fb923c">$1</span>');
+    .replace(/\\b([\\d.]+(?:px|em|rem|%|s|vh|vw))\\b/g,'<span style="color:#fb923c">$1</span>');
 }
 
 function startTyping() {

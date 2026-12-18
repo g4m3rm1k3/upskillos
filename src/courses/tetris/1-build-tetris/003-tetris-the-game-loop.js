@@ -179,9 +179,9 @@ const wrongId = setInterval(() => {
   let x = 0;   // ← declared inside: resets to 0 every tick
   x++;
   document.querySelector('#wrong').textContent =
-    '✗ State INSIDE loop:\n' +
-    'x resets to 0 every tick\n' +
-    'x after ++ = ' + x + '  (always 1)\n' +
+    '✗ State INSIDE loop:\\n' +
+    'x resets to 0 every tick\\n' +
+    'x after ++ = ' + x + '  (always 1)\\n' +
     'tick #' + (++wrongCount);
   if (wrongCount >= 4) clearInterval(wrongId);
 }, 700);
@@ -192,9 +192,9 @@ let rightCount = 0;
 const rightId = setInterval(() => {
   y++;         // y accumulates across ticks
   document.querySelector('#right').textContent =
-    '✓ State OUTSIDE loop:\n' +
-    'y persists between ticks\n' +
-    'y = ' + y + '  (grows each tick)\n' +
+    '✓ State OUTSIDE loop:\\n' +
+    'y persists between ticks\\n' +
+    'y = ' + y + '  (grows each tick)\\n' +
     'tick #' + (++rightCount);
   if (rightCount >= 4) clearInterval(rightId);
 }, 700);`,

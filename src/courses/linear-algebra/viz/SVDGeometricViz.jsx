@@ -126,7 +126,7 @@ export default function SVDGeometricViz() {
         <div className="flex gap-1 mb-3">
           {STEPS.map((_,i)=>(
             <button key={i} onClick={()=>setStep(i)}
-              className={`h-1.5 flex-1 rounded-full transition-colors ${i===step?'bg-cyan-50 dark:bg-cyan-900/300':i<step?'bg-cyan-300 dark:bg-cyan-700':'bg-slate-200 dark:bg-slate-700'}`}/>
+              className={`h-1.5 flex-1 rounded-full transition-colors ${i===step?'bg-app-chart-teal':i<step?'bg-cyan-300 dark:bg-cyan-700':'bg-slate-200 dark:bg-slate-700'}`}/>
           ))}
         </div>
         <div className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-3 mb-2">

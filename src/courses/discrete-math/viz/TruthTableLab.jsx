@@ -87,9 +87,9 @@ export default function TruthTableLab() {
     if (valid === 0) return null;
     
     const pct = Math.round((tCount / valid) * 100);
-    if (pct === 100) return { label: 'Tautology', pct, color: 'bg-yellow-50 dark:bg-yellow-900/300' };
-    if (pct === 0) return { label: 'Contradiction', pct, color: 'bg-red-50 dark:bg-red-900/300' };
-    return { label: 'Contingency', pct, color: 'bg-blue-50 dark:bg-blue-900/300' };
+    if (pct === 100) return { label: 'Tautology', pct, color: 'bg-app-chart-orange' };
+    if (pct === 0) return { label: 'Contradiction', pct, color: 'bg-app-chart-red' };
+    return { label: 'Contingency', pct, color: 'bg-app-chart-blue' };
   };
 
   return (
@@ -122,7 +122,7 @@ export default function TruthTableLab() {
         <button 
           onClick={addStatement}
           disabled={statements.length >= 7}
-          className="px-4 py-1.5 bg-emerald-50 dark:bg-emerald-900/300 hover:bg-emerald-600 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded transition-colors"
+          className="px-4 py-1.5 bg-app-ok hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-app-on-accent font-bold text-sm rounded transition-colors"
         >
           + Add Statement
         </button>

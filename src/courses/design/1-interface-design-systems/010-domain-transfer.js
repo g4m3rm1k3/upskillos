@@ -93,7 +93,7 @@ Run it. Then refer back to it as you work through Qt and Unity in the cells belo
     n: '02',
     text: '<b>Spacing comes from one base unit.</b> 4px (or its device equivalent). ' +
           'All gaps are multiples. Within-group < between-group, always by ≥2.5×. ' +
-          'The token names change; the ratios don't.',
+          'The token names change; the ratios don\\'t.',
   },
   {
     n: '03',
@@ -116,7 +116,7 @@ Run it. Then refer back to it as you work through Qt and Unity in the cells belo
   {
     n: '06',
     text: '<b>Every interactive element makes a contract.</b> ' +
-          'Role (what it is), accessible name (what it's called), state (checked/expanded/disabled). ' +
+          'Role (what it is), accessible name (what it\\'s called), state (checked/expanded/disabled). ' +
           'CSS uses ARIA. Qt uses QAccessible. Unity uses AccessibilityNode.',
   },
   {
@@ -373,13 +373,13 @@ QPushButton[class="secondary"]:hover {
 // Syntax highlighting helper
 function highlight(code) {
   return code
-    .replace(/\/\*.*?\*\//gs, m => \`<span style="color:#334155">\${m}</span>\`)
-    .replace(/(QPushButton|QLabel|QWidget|QLineEdit)(\[.*?\])?(\:[a-z]+)?/g,
+    .replace(/\\/\\*.*?\\*\\//gs, m => \`<span style="color:#334155">\${m}</span>\`)
+    .replace(/(QPushButton|QLabel|QWidget|QLineEdit)(\\[.*?\\])?(\\:[a-z]+)?/g,
       m => \`<span style="color:#a78bfa">\${m}</span>\`)
-    .replace(/\\.([a-z][a-zA-Z-]*)(\:[a-z-]+)?/g,
+    .replace(/\\.([a-z][a-zA-Z-]*)(\\:[a-z-]+)?/g,
       m => \`<span style="color:#60a5fa">\${m}</span>\`)
-    .replace(/\{|\}/g, m => \`<span style="color:var(--color-text-secondary, #475569)">\${m}</span>\`)
-    .replace(/([a-z-]+)(\s*:)(?=\s)/g,
+    .replace(/\\{|\\}/g, m => \`<span style="color:var(--color-text-secondary, #475569)">\${m}</span>\`)
+    .replace(/([a-z-]+)(\\s*:)(?=\\s)/g,
       (_,p,c) => \`<span style="color:#94a3b8">\${p}</span>\${c}\`);
 }
 
@@ -854,7 +854,7 @@ const checks = {
   'Primitives layer (blue500/slate)':  /blue500|slate900|slate100/i.test(csharp),
   'Semantic layer (colorInteractive)': /colorInteractive|colorBg|colorText/i.test(csharp),
   'Component layer (btnBg)':           /btnBg|btnText/i.test(csharp),
-  'Color constructor used':            /Color\.|HSVToRGB|new Color/i.test(csharp),
+  'Color constructor used':            /Color\\.|HSVToRGB|new Color/i.test(csharp),
   'Three-layer architecture present':  /Primitive|Semantic|Component/i.test(csharp),
 };
 console.log('=== UNITY TOKEN AUDIT ===');
@@ -1542,17 +1542,17 @@ function auditTransfer(spec) {
   const checks = [];
 
   // 1. Layout: constraint-based (no px widths)
-  const hasPxWidth = /width:\s*\d+px/i.test(spec) && !/min-width|max-width/i.test(spec);
+  const hasPxWidth = /width:\\s*\\d+px/i.test(spec) && !/min-width|max-width/i.test(spec);
   checks.push({ label: 'Layout uses constraints (not pixel widths)', pass: !hasPxWidth });
 
   // 2. Type scale: at least two distinct font-size values
-  const sizes = [...spec.matchAll(/font-size[:\s=]+(\d+)/gi)].map(m => parseInt(m[1]));
+  const sizes = [...spec.matchAll(/font-size[:\\s=]+(\\d+)/gi)].map(m => parseInt(m[1]));
   const uniqueSizes = new Set(sizes);
   checks.push({ label: 'Type scale: ≥2 distinct font sizes', pass: uniqueSizes.size >= 2 });
 
   // 3. Colour: token references (not hardcoded hex)
   const hasHardcodedHex = /#[0-9a-f]{6}/i.test(spec);
-  const hasTokenRef     = /--color|tokens\.|kColor|COLOR_/i.test(spec);
+  const hasTokenRef     = /--color|tokens\\.|kColor|COLOR_/i.test(spec);
   checks.push({ label: 'Colour: token references (not hardcoded hex)',
     pass: !hasHardcodedHex || hasTokenRef });
 
@@ -1580,14 +1580,14 @@ States: default, disabled (setEnabled(false)), hover (QSS :hover)
 
 const results = auditTransfer(statCardSpec);
 const audit   = document.getElementById('rc-audit');
-let out = '=== auditTransfer() — STAT CARD SPEC ===\n\n';
+let out = '=== auditTransfer() — STAT CARD SPEC ===\\n\\n';
 results.forEach(({ label, pass }) => {
-  out += (pass ? '✓ ' : '✗ ') + label + '\n';
+  out += (pass ? '✓ ' : '✗ ') + label + '\\n';
 });
 const score = results.filter(r => r.pass).length;
-out += '\n' + score + '/' + results.length + ' checks pass';
+out += '\\n' + score + '/' + results.length + ' checks pass';
 if (score === results.length) {
-  out += '\n\n✓ Spec is platform-independent. Can be implemented in CSS, Qt, or Unity.';
+  out += '\\n\\n✓ Spec is platform-independent. Can be implemented in CSS, Qt, or Unity.';
 }
 audit.textContent = out;
 

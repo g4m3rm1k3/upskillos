@@ -56,7 +56,7 @@ export default function TruthTableViz() {
   const isContradiction = tableData.every((row) => row.result === "F");
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white dark:bg-slate-900 rounded-lg shadow-lg">
+    <div className="max-w-4xl mx-auto p-6 bg-app-panel rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold mb-4 text-center">
         Truth Table Visualizer
       </h2>
@@ -94,7 +94,7 @@ export default function TruthTableViz() {
           </div>
         </div>
 
-        <div className="text-sm text-slate- dark:text-slate- mb-4">
+        <div className="text-sm text-app-muted mb-4">
           <p>
             <strong>Syntax:</strong> Use AND, OR, NOT, IMPLIES (-&gt;), IFF
             (&lt;-&gt;), or symbols ∧ ∨ ¬ → ↔
@@ -106,18 +106,18 @@ export default function TruthTableViz() {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse border border-slate-">
+        <table className="w-full border-collapse border border-app-line">
           <thead>
-            <tr className="bg-slate- dark:bg-slate-800">
+            <tr className="bg-app-sunk">
               {activeVars.map((varName) => (
                 <th
                   key={varName}
-                  className="border border-slate- px-4 py-2 text-center font-bold"
+                  className="border border-app-line px-4 py-2 text-center font-bold"
                 >
                   {varName}
                 </th>
               ))}
-              <th className="border border-slate- px-4 py-2 text-center font-bold">
+              <th className="border border-app-line px-4 py-2 text-center font-bold">
                 {expression || "Expression"}
               </th>
             </tr>
@@ -126,23 +126,23 @@ export default function TruthTableViz() {
             {tableData.map((row, index) => (
               <tr
                 key={index}
-                className={index % 2 === 0 ? "bg-white dark:bg-slate-900" : "bg-slate- dark:bg-slate-800"}
+                className={index % 2 === 0 ? "bg-app-panel" : "bg-app-sunk"}
               >
                 {activeVars.map((varName) => (
                   <td
                     key={varName}
-                    className="border border-slate- px-4 py-2 text-center font-mono"
+                    className="border border-app-line px-4 py-2 text-center font-mono"
                   >
                     {row[varName] ? "T" : "F"}
                   </td>
                 ))}
                 <td
-                  className={`border border-slate- px-4 py-2 text-center font-mono font-bold ${
+                  className={`border border-app-line px-4 py-2 text-center font-mono font-bold ${
                     row.result === "T"
-                      ? "text-green-600 dark:text-green-400"
+                      ? "text-app-ok"
                       : row.result === "F"
-                        ? "text-red-600 dark:text-red-400"
-                        : "text-orange-600 dark:text-orange-400"
+                        ? "text-app-error"
+                        : "text-app-warn"
                   }`}
                 >
                   {row.result}
@@ -153,7 +153,7 @@ export default function TruthTableViz() {
         </table>
       </div>
 
-      <div className="mt-6 p-4 bg-slate- dark:bg-slate-800 rounded-lg">
+      <div className="mt-6 p-4 bg-app-sunk rounded-lg">
         <h3 className="font-bold mb-2">Analysis:</h3>
         <div className="space-y-1">
           <p>
@@ -166,7 +166,7 @@ export default function TruthTableViz() {
             <strong>Tautology:</strong>{" "}
             <span
               className={
-                isTautology ? "text-green-600 dark:text-green-400 font-bold" : "text-slate- dark:text-slate-"
+                isTautology ? "text-app-ok font-bold" : "text-app-muted"
               }
             >
               {isTautology ? "YES" : "NO"}
@@ -177,7 +177,7 @@ export default function TruthTableViz() {
             <strong>Contradiction:</strong>{" "}
             <span
               className={
-                isContradiction ? "text-red-600 dark:text-red-400 font-bold" : "text-slate- dark:text-slate-"
+                isContradiction ? "text-app-error font-bold" : "text-app-muted"
               }
             >
               {isContradiction ? "YES" : "NO"}
@@ -187,7 +187,7 @@ export default function TruthTableViz() {
         </div>
       </div>
 
-      <div className="mt-4 text-sm text-slate- dark:text-slate-">
+      <div className="mt-4 text-sm text-app-muted">
         <p>
           <strong>Interactive Tip:</strong> Try expressions like "P OR NOT P"
           (tautology), "P AND NOT P" (contradiction), or "(P → Q) ↔ (¬P ∨ Q)"

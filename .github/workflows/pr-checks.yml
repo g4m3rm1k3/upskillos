@@ -83,14 +83,9 @@ jobs:
             node scripts/check_python_cells.mjs --files $CHANGED
           fi
 
-      - name: Check JS sandbox cells in changed lesson files
-        run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
-          if [ -z "$CHANGED" ]; then
-            echo "No lesson files changed — skipping JS cell check."
-          else
-            node scripts/check_js_cells.mjs --files $CHANGED
-          fi
+      # Reading every cell takes two seconds, so this covers the whole catalogue.
+      - name: Check that every JavaScript cell parses
+        run: npm run check-code:js
 
       # Runs each changed Notebook Lab series lesson in Pyodide: demo cells run, and every
       # challenge's starter fails its test while the reference solution passes.
@@ -105,6 +100,15 @@ jobs:
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
+
+      - name: Run the JavaScript cells in changed lesson files
+        run: |
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          if [ -z "$CHANGED" ]; then
+            echo "No lesson files changed — skipping."
+          else
+            node scripts/run_js_cells.mjs --files $CHANGED
+          fi
 
       - name: Smoke test
         run: |

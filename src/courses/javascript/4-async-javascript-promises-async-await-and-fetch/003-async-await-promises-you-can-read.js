@@ -79,7 +79,7 @@ document.getElementById('btn1').onclick = () => {
   document.getElementById('p1').textContent = 'loading…';
   loadDataPromise().then(result => {
     document.getElementById('p1').textContent =
-      'user: ' + result.user.name + '\nposts: ' + result.posts.join(', ');
+      'user: ' + result.user.name + '\\nposts: ' + result.posts.join(', ');
   });
 };
 
@@ -94,7 +94,7 @@ document.getElementById('btn2').onclick = async () => {
   document.getElementById('p2').textContent = 'loading…';
   const result = await loadDataAsync();
   document.getElementById('p2').textContent =
-    'user: ' + result.user.name + '\nposts: ' + result.posts.join(', ');
+    'user: ' + result.user.name + '\\nposts: ' + result.posts.join(', ');
 };`,
       outputHeight: 260,
     },
@@ -198,7 +198,7 @@ async function loadProfile(fail) {
     statusEl.className = 'status-box err';
     statusEl.textContent = 'FAILED — using fallback';
     const fallback = { data: "cached profile", cached: true };
-    resultEl.textContent = 'Error: ' + error.message + '\n\nFallback:\n' + JSON.stringify(fallback, null, 2);
+    resultEl.textContent = 'Error: ' + error.message + '\\n\\nFallback:\\n' + JSON.stringify(fallback, null, 2);
     console.log('caught:', error.message, '→ using fallback');
     return fallback;
   } finally {
@@ -312,7 +312,7 @@ document.getElementById('seqBtn').onclick = async () => {
 
   const elapsed = Date.now() - t;
   document.getElementById('seq-result').textContent =
-    'Got: ' + [a,b,c].join(', ') + '\nTime: ' + elapsed + 'ms  (3 × ' + DELAY + 'ms)';
+    'Got: ' + [a,b,c].join(', ') + '\\nTime: ' + elapsed + 'ms  (3 × ' + DELAY + 'ms)';
 };
 
 document.getElementById('parBtn').onclick = async () => {
@@ -328,7 +328,7 @@ document.getElementById('parBtn').onclick = async () => {
 
   const elapsed = Date.now() - t;
   document.getElementById('par-result').textContent =
-    'Got: ' + [a,b,c].join(', ') + '\nTime: ' + elapsed + 'ms  (~' + DELAY + 'ms)';
+    'Got: ' + [a,b,c].join(', ') + '\\nTime: ' + elapsed + 'ms  (~' + DELAY + 'ms)';
 };`,
       outputHeight: 300,
     },

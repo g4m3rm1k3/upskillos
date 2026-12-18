@@ -1330,7 +1330,7 @@ setTimeout(() => {
   const checks = {
     'IX-2 no full-card overlay': overlay.style.display === 'none' || !overlay.style.display,
     'IX-3 radio targets adequate': pass >= radios.length,
-    'IX-6 timeout exists':    !!loadingTimeout || /setTimeout[\s\\S]*?10000|loadingTimeout/i.test(arguments.callee.toString()),
+    'IX-6 timeout exists':    !!loadingTimeout || /setTimeout[\\s\\S]*?10000|loadingTimeout/i.test(arguments.callee.toString()),
   };
 
   const errorOk = !error.textContent.includes('Error code:') && error.textContent.length > 5;
@@ -1772,7 +1772,8 @@ document.getElementById('ca-analysis').innerHTML =
       check: (code) => {
         const hasSteps     = /REDESIGNED_STEPS\s*=\s*\[[\s\S]*?\{/.test(code);
         const fiveOrFewer  = (code.match(/\{\s*name:/g) || []).length <= 8; // 8 orig + 5 redesign max
-        const noForcedReg  = !/account creation[\s\S]*?keep/i.test(code);
+        const redesign     = code.match(/REDESIGNED_STEPS\s*=\s*\[[\s\S]*?\]/)?.[0] ?? '';
+        const noForcedReg  = !/account creation/i.test(redesign);
         const rendersFlow  = /renderSteps|ca-redesigned/i.test(code);
         return hasSteps && rendersFlow && noForcedReg;
       },

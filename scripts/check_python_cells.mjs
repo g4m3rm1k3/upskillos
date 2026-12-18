@@ -16,40 +16,15 @@
 //   node scripts/check_python_cells.mjs <courseId>        # only that course
 //   node scripts/check_python_cells.mjs --files <file> [file...]  # PR diff
 
-import { readdirSync, statSync } from 'fs'
-import { resolve, dirname, relative } from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
+import { register } from 'module'
+import { relative } from 'path'
+import { pathToFileURL } from 'url'
 import { loadPyodide } from 'pyodide'
 import { OPENCALC_LIB_SOURCE } from '../src/components/notebooks/opencalcLibSource.js'
-
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const root = resolve(__dirname, '..')
-const coursesDir = resolve(root, 'src/courses')
 
 // Same package list PythonNotebook.jsx preloads — a cell using one of these
 // shouldn't fail here just because the checker didn't load it.
 const PACKAGES = ['numpy', 'pandas', 'matplotlib', 'scikit-learn', 'scipy', 'statsmodels', 'sqlite3', 'sympy']
-
-function isDir(path) {
-  try { return statSync(path).isDirectory() } catch { return false }
-}
-
-function findLessonFiles(courseFilter) {
-  const files = []
-  for (const courseId of readdirSync(coursesDir)) {
-    if (courseFilter && courseId !== courseFilter) continue
-    const courseDir = resolve(coursesDir, courseId)
-    if (!isDir(courseDir)) continue
-    for (const chapterDir of readdirSync(courseDir)) {
-      const chapterPath = resolve(courseDir, chapterDir)
-      if (!isDir(chapterPath)) continue
-      for (const fileName of readdirSync(chapterPath)) {
-        if (fileName.endsWith('.js')) files.push(resolve(chapterPath, fileName))
-      }
-    }
-  }
-  return files
-}
 
 // Lesson schemas vary a lot (same lesson as scripts/check_latex.mjs found),
 // and Python cells turn up in more places than the 4 "official" schema keys
@@ -91,12 +66,7 @@ function extractPythonCells(lesson) {
 
 async function main() {
   const args = process.argv.slice(2)
-  let files
-  if (args[0] === '--files') {
-    files = args.slice(1).map(p => resolve(root, p))
-  } else {
-    files = findLessonFiles(args[0])
-  }
+  const files = lessonFilesFromArgs(args)
 
   console.log('Starting Pyodide...')
   const pyodide = await loadPyodide()
@@ -110,6 +80,10 @@ async function main() {
   // fail with an ImportError that has nothing to do with the lesson itself.
   await pyodide.runPythonAsync(`
 import matplotlib
+import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
+
+// Lessons import diagrams the Vite way (`import url from './x.svg?url'`), which Node can't load.
+register('./lib/asset-import-hooks.mjs', import.meta.url)
 matplotlib.use('Agg')
 `)
   console.log('Pyodide ready.\n')
@@ -119,7 +93,7 @@ matplotlib.use('Agg')
   let lessonsWithCells = 0
 
   for (const file of files) {
-    const label = relative(root, file)
+    const label = relative(repoRoot, file)
     let mod
     try {
       mod = await import(pathToFileURL(file).href)

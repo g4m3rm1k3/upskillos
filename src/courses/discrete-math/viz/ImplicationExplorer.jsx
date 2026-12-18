@@ -105,13 +105,13 @@ export default function ImplicationExplorer() {
     selectedCase !== null ? scenario.cases[selectedCase] : null;
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white dark:bg-slate-900 rounded-lg shadow-lg">
+    <div className="max-w-4xl mx-auto p-6 bg-app-panel rounded-lg shadow-lg">
       <h2 className="text-2xl font-bold mb-4 text-center">
         Implication: When Is a Promise Broken?
       </h2>
 
       <div className="mb-6">
-        <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg mb-4">
+        <div className="bg-app-sunk p-4 rounded-lg mb-4">
           <h3 className="font-bold mb-2">Choose a Real-World Promise</h3>
           <div className="grid grid-cols-1 gap-2">
             {SCENARIOS.map((s, index) => (
@@ -123,8 +123,8 @@ export default function ImplicationExplorer() {
                 }}
                 className={`p-3 border rounded-lg text-left transition-colors ${
                   selectedScenario === index
-                    ? "bg-blue-50 dark:bg-blue-900/300 text-white border-blue-500"
-                    : "bg-white dark:bg-slate-900 hover:bg-slate- dark:bg-slate-800 border-slate-"
+                    ? "bg-app-chart-blue text-app-on-accent border-app-chart-blue"
+                    : "bg-app-panel hover:bg-app-accent-soft border-app-line"
                 }`}
               >
                 <div className="font-semibold">{s.expression}</div>
@@ -137,13 +137,13 @@ export default function ImplicationExplorer() {
           </div>
         </div>
 
-        <div className="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg">
+        <div className="bg-app-sunk p-4 rounded-lg">
           <h3 className="font-bold mb-2">Current Promise</h3>
           <p className="text-lg mb-2">
             <strong>If</strong> {scenario.premise.toLowerCase()},{" "}
             <strong>then</strong> {scenario.conclusion.toLowerCase()}.
           </p>
-          <p className="text-sm text-slate- dark:text-slate-">
+          <p className="text-sm text-app-muted">
             This promise is only broken when the premise is met but the
             conclusion fails.
           </p>
@@ -159,23 +159,23 @@ export default function ImplicationExplorer() {
               onClick={() => setSelectedCase(index)}
               className={`p-4 border-2 rounded-lg text-left transition-all ${
                 selectedCase === index
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30"
+                  ? "border-app-accent bg-app-sunk"
                   : caseData.valid
-                    ? "border-green-300 dark:border-green-700/50 bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-800/50 dark:bg-green-900/50"
-                    : "border-red-300 dark:border-red-700/50 bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-800/50 dark:bg-red-900/50"
+                    ? "border-app-ok bg-app-sunk hover:bg-app-accent-soft"
+                    : "border-app-error bg-app-sunk hover:bg-app-accent-soft"
               }`}
             >
               <div className="flex items-center justify-between mb-2">
                 <span
                   className={`text-sm font-bold px-2 py-1 rounded ${
                     caseData.valid
-                      ? "bg-green-200 dark:bg-green-800/50 text-green-800 dark:text-green-300"
-                      : "bg-red-200 dark:bg-red-800/50 text-red-800 dark:text-red-300"
+                      ? "bg-app-ok text-app-ok"
+                      : "bg-app-error text-app-error"
                   }`}
                 >
                   {caseData.valid ? "VALID" : "INVALID"}
                 </span>
-                <span className="text-sm text-slate- dark:text-slate-">Case {index + 1}</span>
+                <span className="text-sm text-app-muted">Case {index + 1}</span>
               </div>
               <p className="text-sm">{caseData.description}</p>
               <div className="mt-2 text-xs">
@@ -183,8 +183,8 @@ export default function ImplicationExplorer() {
                 <span
                   className={
                     caseData.p
-                      ? "text-green-600 dark:text-green-400 font-bold"
-                      : "text-red-600 dark:text-red-400 font-bold"
+                      ? "text-app-ok font-bold"
+                      : "text-app-error font-bold"
                   }
                 >
                   {caseData.p ? "TRUE" : "FALSE"}
@@ -193,8 +193,8 @@ export default function ImplicationExplorer() {
                 <span
                   className={
                     caseData.q
-                      ? "text-green-600 dark:text-green-400 font-bold"
-                      : "text-red-600 dark:text-red-400 font-bold"
+                      ? "text-app-ok font-bold"
+                      : "text-app-error font-bold"
                   }
                 >
                   {caseData.q ? "TRUE" : "FALSE"}
@@ -209,8 +209,8 @@ export default function ImplicationExplorer() {
         <div
           className={`p-4 rounded-lg mb-6 ${
             selectedCaseData.valid
-              ? "bg-green-100 dark:bg-green-900/50 border border-green-300 dark:border-green-700/50"
-              : "bg-red-100 dark:bg-red-900/50 border border-red-300 dark:border-red-700/50"
+              ? "bg-app-sunk border border-app-ok"
+              : "bg-app-sunk border border-app-error"
           }`}
         >
           <h3 className="font-bold mb-2">Analysis of Selected Case</h3>
@@ -220,14 +220,14 @@ export default function ImplicationExplorer() {
           <p className="mb-2">
             <strong>Promise Status:</strong>
             <span
-              className={`font-bold ml-2 ${selectedCaseData.valid ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
+              className={`font-bold ml-2 ${selectedCaseData.valid ? "text-app-ok" : "text-app-error"}`}
             >
               {selectedCaseData.valid
                 ? "KEPT (Valid implication)"
                 : "BROKEN (Invalid implication)"}
             </span>
           </p>
-          <p className="text-sm text-slate- dark:text-slate-">
+          <p className="text-sm text-app-muted">
             {selectedCaseData.valid
               ? "The implication holds because either the premise wasn't met (so the promise wasn't invoked) or both premise and conclusion are true."
               : "The implication fails because the premise is true but the conclusion is false — the promise was made and broken."}
@@ -235,7 +235,7 @@ export default function ImplicationExplorer() {
         </div>
       )}
 
-      <div className="bg-yellow-50 dark:bg-yellow-900/30 p-4 rounded-lg">
+      <div className="bg-app-sunk p-4 rounded-lg">
         <h3 className="font-bold mb-2">The Key Insight</h3>
         <div className="space-y-2 text-sm">
           <p>

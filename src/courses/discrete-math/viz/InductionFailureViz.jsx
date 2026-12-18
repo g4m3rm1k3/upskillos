@@ -59,7 +59,7 @@ export default function InductionFailureViz() {
           <span
             key={index}
             className={
-              index >= scenario.failurePoint ? "text-red-500" : "text-green-500"
+              index >= scenario.failurePoint ? "text-app-error" : "text-app-ok"
             }
           >
             {char}
@@ -70,13 +70,13 @@ export default function InductionFailureViz() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-6 bg-white dark:bg-slate-900 rounded-lg shadow-lg">
+    <div className="max-w-5xl mx-auto p-6 bg-app-panel rounded-lg shadow-lg">
       <h2 className="text-3xl font-bold mb-6 text-center">
         Why Induction Fails: The Domino Effect of Errors
       </h2>
 
       <div className="mb-6">
-        <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg mb-4">
+        <div className="bg-app-sunk p-4 rounded-lg mb-4">
           <h3 className="font-bold mb-2">Choose a Scenario to Break</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {FAILURE_SCENARIOS.map((scenario, index) => (
@@ -88,8 +88,8 @@ export default function InductionFailureViz() {
                 }}
                 className={`p-4 border rounded-lg text-left transition-colors ${
                   selectedScenario === index
-                    ? "bg-blue-50 dark:bg-blue-900/300 text-white border-blue-500"
-                    : "bg-white dark:bg-slate-900 hover:bg-slate- dark:bg-slate-800 border-slate-"
+                    ? "bg-app-chart-blue text-app-on-accent border-app-chart-blue"
+                    : "bg-app-panel hover:bg-app-accent-soft border-app-line"
                 }`}
               >
                 <div className="font-semibold mb-1">{scenario.name}</div>
@@ -99,21 +99,21 @@ export default function InductionFailureViz() {
           </div>
         </div>
 
-        <div className="bg-green-50 dark:bg-green-900/30 p-4 rounded-lg mb-4">
+        <div className="bg-app-sunk p-4 rounded-lg mb-4">
           <h3 className="font-bold mb-2">Current Scenario: {scenario.name}</h3>
           <p className="mb-3">
             <strong>Description:</strong> {scenario.description}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div className="bg-white dark:bg-slate-900 p-3 rounded border">
-              <div className="font-semibold text-green-600 dark:text-green-400 mb-1">
+            <div className="bg-app-panel p-3 rounded border">
+              <div className="font-semibold text-app-ok mb-1">
                 ✓ Base Case
               </div>
               <div className="text-sm">{scenario.baseCase}</div>
             </div>
-            <div className="bg-white dark:bg-slate-900 p-3 rounded border">
-              <div className="font-semibold text-blue-600 dark:text-blue-400 mb-1">
+            <div className="bg-app-panel p-3 rounded border">
+              <div className="font-semibold text-app-accent mb-1">
                 → Inductive Step
               </div>
               <div className="text-sm">{scenario.inductiveStep}</div>
@@ -123,7 +123,7 @@ export default function InductionFailureViz() {
           <div className="text-center">
             <button
               onClick={() => setShowFailure(!showFailure)}
-              className="px-6 py-3 bg-red-50 dark:bg-red-900/300 text-white rounded-lg hover:bg-red-600 transition-colors font-bold"
+              className="px-6 py-3 bg-app-chart-red text-app-on-accent rounded-lg hover:brightness-110 transition-colors font-bold"
             >
               {showFailure ? "Hide Failure" : "Show Where It Breaks"}
             </button>
@@ -138,16 +138,16 @@ export default function InductionFailureViz() {
         {renderVisual()}
 
         {showFailure && (
-          <div className="bg-red-50 dark:bg-red-900/30 p-4 rounded-lg border border-red-300 dark:border-red-700/50">
-            <h4 className="font-bold text-red-700 dark:text-red-300 mb-2">💥 Failure Point</h4>
-            <p className="text-red-700 dark:text-red-300">{scenario.failure}</p>
+          <div className="bg-app-sunk p-4 rounded-lg border border-app-error">
+            <h4 className="font-bold text-app-error mb-2">💥 Failure Point</h4>
+            <p className="text-app-error">{scenario.failure}</p>
           </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <div className="border-2 border-green-300 dark:border-green-700/50 rounded-lg p-4">
-          <h3 className="text-lg font-bold mb-3 text-center text-green-700 dark:text-green-300">
+        <div className="border-2 border-app-ok rounded-lg p-4">
+          <h3 className="text-lg font-bold mb-3 text-center text-app-ok">
             What Makes Induction Work
           </h3>
           <div className="space-y-2 text-sm">
@@ -166,8 +166,8 @@ export default function InductionFailureViz() {
           </div>
         </div>
 
-        <div className="border-2 border-red-300 dark:border-red-700/50 rounded-lg p-4">
-          <h3 className="text-lg font-bold mb-3 text-center text-red-700 dark:text-red-300">
+        <div className="border-2 border-app-error rounded-lg p-4">
+          <h3 className="text-lg font-bold mb-3 text-center text-app-error">
             Common Failure Modes
           </h3>
           <div className="space-y-2 text-sm">
@@ -187,7 +187,7 @@ export default function InductionFailureViz() {
         </div>
       </div>
 
-      <div className="bg-purple-50 dark:bg-purple-900/30 p-4 rounded-lg">
+      <div className="bg-app-sunk p-4 rounded-lg">
         <h3 className="font-bold mb-2">
           The Mathematics of Failure Propagation
         </h3>

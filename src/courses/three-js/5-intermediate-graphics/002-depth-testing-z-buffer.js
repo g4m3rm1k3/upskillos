@@ -361,8 +361,8 @@ When correct, green always appears in front regardless of draw order.`,
       startCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs=\\\`attribute vec3 p;uniform vec3 u;varying vec3 vc;void main(){vc=u;gl_Position=vec4(p,1.);}\\\`
-const fs=\\\`precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.);}\\\`
+const vs=\`attribute vec3 p;uniform vec3 u;varying vec3 vc;void main(){vc=u;gl_Position=vec4(p,1.);}\`
+const fs=\`precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.);}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -383,8 +383,8 @@ gl.uniform3f(u,.9,.2,.2);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,
       solutionCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs=\\\`attribute vec3 p;uniform vec3 u;varying vec3 vc;void main(){vc=u;gl_Position=vec4(p,1.);}\\\`
-const fs=\\\`precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.);}\\\`
+const vs=\`attribute vec3 p;uniform vec3 u;varying vec3 vc;void main(){vc=u;gl_Position=vec4(p,1.);}\`
+const fs=\`precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.);}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

@@ -274,8 +274,8 @@ Set diffuse weight \`Kd = 0.7\` and specular weight \`Ks = 0.3\` (they sum to 1.
       startCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -294,7 +294,7 @@ void main(){
   // TODO 3: vec3 colour = 0.1*albedo + Kd*albedo*NdL + Ks*lCol*spec
   vec3 colour=vec3(0.5); // placeholder
   gl_FragColor=vec4(colour,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -307,8 +307,8 @@ gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_S
       solutionCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -326,7 +326,7 @@ void main(){
   float Ks=0.3;
   vec3 colour=0.1*albedo+Kd*albedo*NdL+Ks*lCol*spec;
   gl_FragColor=vec4(colour,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

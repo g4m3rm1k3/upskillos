@@ -151,7 +151,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/300, 0.1, 100);
 camera.position.set(0, 2, 6);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 
 // Frame-dependent cube (WRONG)
 var cubeFrameDep = new THREE.Mesh(
@@ -170,14 +172,16 @@ cubeDT.position.x = 2;
 scene.add(cubeDT);
 
 // Labels
-scene.add(Object.assign(new THREE.Mesh(
-  new THREE.PlaneGeometry(1.8, 0.3),
-  new THREE.MeshBasicMaterial({ color: 0xe06c75, transparent:true, opacity:0.6 })
-), {position: new THREE.Vector3(-2, -1, 0)}));
-scene.add(Object.assign(new THREE.Mesh(
-  new THREE.PlaneGeometry(1.8, 0.3),
-  new THREE.MeshBasicMaterial({ color: 0x64d8cb, transparent:true, opacity:0.6 })
-), {position: new THREE.Vector3(2, -1, 0)}));
+function addLabel(color, x) {
+  var label = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.8, 0.3),
+    new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.6 })
+  );
+  label.position.set(x, -1, 0);
+  scene.add(label);
+}
+addLabel(0xe06c75, -2);
+addLabel(0x64d8cb, 2);
 
 var clock      = new THREE.Clock();
 var fpsCount   = 0;
@@ -219,8 +223,8 @@ function animate() {
 
   renderer.render(scene, camera);
   info.textContent =
-    'Left (frame-dep): rotation.y = ' + (cubeFrameDep.rotation.y % (Math.PI*2)).toFixed(3) + ' rad\n' +
-    'Right (delta-time):rotation.y = ' + (cubeDT.rotation.y % (Math.PI*2)).toFixed(3) + ' rad\n' +
+    'Left (frame-dep): rotation.y = ' + (cubeFrameDep.rotation.y % (Math.PI*2)).toFixed(3) + ' rad\\n' +
+    'Right (delta-time):rotation.y = ' + (cubeDT.rotation.y % (Math.PI*2)).toFixed(3) + ' rad\\n' +
     'dt this frame = ' + (dt * 1000).toFixed(1) + ' ms';
 }
 animate();`,
@@ -296,7 +300,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/260, 0.1, 100);
 camera.position.set(0, 3, 8);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(10,10,0x1a1a2e,0x1a1a2e));
 
 // Spring class (given)
@@ -349,8 +355,8 @@ function animate() {
 
   renderer.render(scene, camera);
   info.textContent =
-    'target.x   = ' + target.position.x.toFixed(3) + '\n' +
-    // 'spring.pos = ' + (typeof spring !== 'undefined' ? spring.position.toFixed(3) : '—') + '\n' +
+    'target.x   = ' + target.position.x.toFixed(3) + '\\n' +
+    // 'spring.pos = ' + (typeof spring !== 'undefined' ? spring.position.toFixed(3) : '—') + '\\n' +
     // 'spring.vel = ' + (typeof spring !== 'undefined' ? spring.velocity.toFixed(3) : '—') +
     '';
 }
@@ -390,7 +396,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/280, 0.1, 100);
 camera.position.set(0, 2, 8);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position:new THREE.Vector3(5,8,5)}));
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(5, 8, 5);
+scene.add(sun);
 scene.add(new THREE.GridHelper(10,10,0x1a1a2e,0x1a1a2e));
 
 var cube = new THREE.Mesh(
@@ -431,8 +439,8 @@ function animate() {
 
   renderer.render(scene, camera);
   info.textContent =
-    'raw t:   ' + rawT.toFixed(3) + '\n' +
-    'eased t: ' + tEased.toFixed(3) + '\n' +
+    'raw t:   ' + rawT.toFixed(3) + '\\n' +
+    'eased t: ' + tEased.toFixed(3) + '\\n' +
     'cube.x:  ' + cube.position.x.toFixed(3);
 }
 animate();`,

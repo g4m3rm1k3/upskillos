@@ -71,11 +71,9 @@ function needsStdin(lang, code) {
 
 // Splits output on __OC_IMG__....__OC_IMG_END__ markers and renders
 // base64 PNG images inline alongside any text output.
-function OutputBody({ output, isError, isDarkGlobal }) {
+function OutputBody({ output, isError }) {
   const textClass = `m-0 px-4 pb-3 text-[13px] leading-[1.6] font-mono overflow-x-auto whitespace-pre-wrap ${
-    isError
-      ? isDarkGlobal ? 'text-red-300' : 'text-red-700'
-      : isDarkGlobal ? 'text-emerald-300' : 'text-emerald-800'
+    isError ? 'text-app-error' : 'text-app-text'
   }`
 
   const parts = output.split(new RegExp(`(${IMG_SENTINEL}[\\s\\S]*?${IMG_SENTINEL_END})`))
@@ -90,7 +88,7 @@ function OutputBody({ output, isError, isDarkGlobal }) {
               <img
                 src={`data:image/png;base64,${b64}`}
                 alt="matplotlib figure"
-                className="max-w-full rounded-lg border border-slate-200 dark:border-slate-700"
+                className="max-w-full rounded-lg border border-app-line"
                 style={{ display: 'block' }}
               />
             </div>
@@ -176,15 +174,12 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
   // Terminal / plain output block
   if (isTerminalOutput) {
     return (
-      <div className={`my-3 rounded-xl overflow-hidden border ${isDarkGlobal ? 'border-slate- bg-slate-' : 'border-slate-200 bg-white'}`}>
-        <div className={`px-4 py-1.5 flex items-center gap-2 ${isDarkGlobal ? 'bg-slate-' : 'bg-slate-100 border-b border-slate-200'}`}>
-          <span className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
-          <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
-          <span className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
-          <span className={`ml-2 text-xs font-mono flex-1 ${isDarkGlobal ? 'text-slate-' : 'text-slate-500'}`}>output</span>
+      <div className="my-3 rounded-xl overflow-hidden border border-app-line bg-app-panel">
+        <div className="px-4 py-1.5 flex items-center gap-2 bg-app-sunk border-b border-app-line">
+          <span className="text-xs font-mono flex-1 text-app-muted">output</span>
           <CopyButton getText={() => trimmedCode} />
         </div>
-        <pre className={`m-0 px-4 py-3 text-[13px] leading-[1.6] font-mono overflow-x-auto whitespace-pre-wrap ${isDarkGlobal ? 'text-emerald-300' : 'text-slate-700'}`}>
+        <pre className="m-0 px-4 py-3 text-[13px] leading-[1.6] font-mono overflow-x-auto whitespace-pre-wrap text-app-text">
           {trimmedCode}
         </pre>
       </div>
@@ -192,37 +187,30 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
   }
 
   return (
-    <div className={`my-4 rounded-xl border border-indigo-500/20 shadow-[0_4px_20px_-5px_rgba(99,102,241,0.3),inset_0_0_0_1px_rgba(99,102,241,0.15)] transition-all duration-300 hover:shadow-[0_8px_30px_-5px_rgba(99,102,241,0.4),inset_0_0_0_1px_rgba(99,102,241,0.25),0_0_15px_rgba(99,102,241,0.2)]`}>
+    <div className="my-4 rounded-xl border border-app-line">
       {/* Header */}
-      <div className={`rounded-t-xl flex items-center justify-between px-4 py-2.5 border-b border-indigo-500/30 border-t border-indigo-500/40 bg-gradient-to-br ${isDarkGlobal ? 'from-slate-900 via-indigo-900/15 to-sky-900/10' : 'from-slate-100 via-indigo-500/10 to-sky-500/5'}`}>
+      <div className="rounded-t-xl flex items-center justify-between px-4 py-2 border-b border-app-line bg-app-sunk">
         <div className="flex items-center gap-2">
-          <span className="text-[12px] font-black uppercase tracking-[0.15em] bg-gradient-to-r from-indigo-400 to-sky-400 bg-clip-text text-transparent font-mono drop-shadow-[0_0_10px_rgba(129,140,248,0.2)]">
+          <span className="text-xs font-semibold font-mono text-app-text">
             {label}
           </span>
           {isWandbox && isRunnable && (
-            <span className={`text-[10px] font-mono ${isDarkGlobal ? 'text-slate-500' : 'text-slate-400'}`}>via Wandbox</span>
+            <span className="text-[10px] font-mono text-app-muted">via Wandbox</span>
           )}
           {!isWandbox && isPiston && isRunnable && (
-            <span className={`text-[10px] font-mono ${isDarkGlobal ? 'text-slate-500' : 'text-slate-400'}`}>via Piston</span>
+            <span className="text-[10px] font-mono text-app-muted">via Piston</span>
           )}
           {(lang === 'matlab' || lang === 'm') && (
-            <span className={`text-[10px] font-mono ${isDarkGlobal ? 'text-slate-500' : 'text-slate-400'}`}>via OpenMAT</span>
+            <span className="text-[10px] font-mono text-app-muted">via OpenMAT</span>
           )}
         </div>
         <div className="flex items-center gap-1.5 relative">
-          <button 
-            onClick={() => setSettingsOpen(!settingsOpen)} 
-            className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors px-2 py-0.5 rounded flex items-center justify-center"
-            title="Code Settings"
-          >
-            <Settings className="w-3 h-3" />
-          </button>
           <CodeSettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
           <CopyButton getText={() => editing ? editorCode : trimmedCode} />
           {editing && editorCode !== trimmedCode && (
             <button
               onClick={() => { setEditorCode(trimmedCode); setOutput(null); onCodeChange?.(cellIndex, lang, trimmedCode) }}
-              className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors px-2 py-0.5 rounded"
+              className="text-[11px] text-app-muted hover:text-app-text transition-colors px-2 py-0.5 rounded"
             >
               Reset
             </button>
@@ -231,7 +219,7 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
             <button
               onClick={() => openInCodeLens(editing ? editorCode : trimmedCode, lang, navigate)}
               title="Open in CodeLens visualizer"
-              className={`text-[11px] transition-colors px-2 py-0.5 rounded border ${isDarkGlobal ? 'text-indigo-300 hover:text-indigo-200 border-indigo-500/40 hover:border-indigo-400/60' : 'text-indigo-600 hover:text-indigo-700 border-indigo-300 hover:border-indigo-400'}`}
+              className="text-[11px] transition-colors px-2 py-0.5 rounded border border-app-line text-app-accent hover:bg-app-accent-soft"
             >
               ↗ CodeLens
             </button>
@@ -240,18 +228,14 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
             <button
               onClick={() => openInAbstractionViz(editing ? editorCode : trimmedCode, navigate)}
               title="Open in Abstraction Visualizer"
-              className={`text-[11px] transition-colors px-2 py-0.5 rounded border ${isDarkGlobal ? 'text-violet-300 hover:text-violet-200 border-violet-500/40 hover:border-violet-400/60' : 'text-violet-600 hover:text-violet-700 border-violet-300 hover:border-violet-400'}`}
+              className="text-[11px] transition-colors px-2 py-0.5 rounded border border-app-line text-app-accent hover:bg-app-accent-soft"
             >
               ↗ Abstraction
             </button>
           )}
           <button 
             onClick={() => setSettingsOpen(!settingsOpen)}
-            className={`text-[11px] font-semibold px-3 py-1.5 rounded-md border transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm hover:-translate-y-px active:translate-y-0 ${
-              isDarkGlobal 
-                ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-indigo-500/20 hover:border-indigo-500/50 hover:text-indigo-400 hover:shadow-[0_2px_10px_rgba(99,102,241,0.2)]'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-indigo-50 hover:border-indigo-500/40 hover:text-indigo-600 hover:shadow-[0_2px_10px_rgba(99,102,241,0.2)]'
-            }`}
+            className="text-[11px] font-semibold px-3 py-1.5 rounded-md border border-app-line bg-app-panel text-app-text hover:bg-app-accent-soft hover:text-app-accent transition-colors flex items-center justify-center gap-1.5"
             title="Code Settings"
           >
             <Settings className="w-3.5 h-3.5" />
@@ -260,11 +244,7 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
           {isRunnable && !editing && (
             <button
               onClick={() => setEditing(true)}
-              className={`text-[11px] font-semibold px-3 py-1.5 rounded-md border transition-all duration-200 flex items-center justify-center gap-1.5 shadow-sm hover:-translate-y-px active:translate-y-0 ${
-                isDarkGlobal 
-                  ? 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-sky-500/20 hover:border-sky-500/50 hover:text-sky-400 hover:shadow-[0_2px_10px_rgba(14,165,233,0.2)]'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-sky-50 hover:border-sky-500/40 hover:text-sky-600 hover:shadow-[0_2px_10px_rgba(14,165,233,0.2)]'
-              }`}
+              className="text-[11px] font-semibold px-3 py-1.5 rounded-md border border-app-line bg-app-panel text-app-text hover:bg-app-accent-soft hover:text-app-accent transition-colors flex items-center justify-center gap-1.5"
             >
               Edit
             </button>
@@ -274,11 +254,11 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
             <button
               onClick={handleRun}
               disabled={running}
-              className="flex items-center gap-1.5 text-[11px] font-semibold px-4 py-1.5 rounded-md bg-gradient-to-br from-indigo-500 to-sky-500 text-white border-none shadow-[0_2px_10px_rgba(99,102,241,0.4)] hover:shadow-[0_4px_15px_rgba(99,102,241,0.6)] transition-all duration-200 hover:-translate-y-px active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed hover:opacity-90"
+              className="flex items-center gap-1.5 text-[11px] font-semibold px-4 py-1.5 rounded-md bg-app-accent text-app-on-accent hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {running ? (
                 <>
-                  <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="inline-block w-3 h-3 border-2 border-app-on-accent border-t-transparent rounded-full animate-spin" />
                   Running…
                 </>
               ) : (
@@ -292,7 +272,7 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
       {/* Code area */}
       <div style={{ backgroundColor: codeBgColor }}>
         {editing ? (
-          <Suspense fallback={<div className="px-4 py-3 text-slate-400 text-sm font-mono">Loading editor…</div>}>
+          <Suspense fallback={<div className="px-4 py-3 text-app-muted text-sm font-mono">Loading editor…</div>}>
             <MonacoEditor
               height={`${editorHeight}px`}
               language={monacoLang}
@@ -331,16 +311,16 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
 
       {/* Stdin panel — shown when code contains input calls */}
       {showStdin && (
-        <div className="border-t border-slate-200 dark:border-slate-700">
-          <div className="flex items-center justify-between px-3 py-1.5 bg-amber-50 dark:bg-amber-950/20">
+        <div className="border-t border-app-line">
+          <div className="flex items-center justify-between px-3 py-1.5 bg-app-sunk">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Stdin</span>
-              <span className="text-[10px] text-amber-500/70 dark:text-amber-600/70">one value per line</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-app-warn">Stdin</span>
+              <span className="text-[10px] text-app-muted">one value per line</span>
             </div>
             {stdinValue && (
               <button
                 onClick={() => setStdinValue('')}
-                className="text-[10px] text-amber-500 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
+                className="text-[10px] text-app-muted hover:text-app-text transition-colors"
               >
                 Clear
               </button>
@@ -352,21 +332,21 @@ export default function CodeBlock({ language = '', code, cellIndex, getPriorCont
             placeholder="Type program inputs here…"
             rows={Math.min(Math.max(stdinValue.split('\n').length, 2), 6)}
             spellCheck={false}
-            className="w-full px-4 py-2.5 text-[13px] font-mono leading-relaxed bg-amber-50/60 dark:bg-amber-950/10 text-slate-800 dark:text-slate-200 border-0 outline-none resize-none placeholder-amber-400/60 dark:placeholder-amber-700/60"
+            className="w-full px-4 py-2.5 text-[13px] font-mono leading-relaxed bg-app-panel text-app-text border-0 outline-none resize-none placeholder:text-app-muted"
           />
         </div>
       )}
 
       {/* Output panel */}
       {output !== null && (
-        <div className={`border-t ${isError ? isDarkGlobal ? 'border-red-500/30 bg-red-950/40' : 'border-red-200 bg-red-50' : isDarkGlobal ? 'border-emerald-500/20 bg-slate-' : 'border-emerald-200 bg-emerald-50/50'}`}>
+        <div className="border-t border-app-line bg-app-panel">
           <div className="flex items-center justify-between px-3 py-1">
-            <span className={`text-[10px] font-semibold uppercase tracking-wider ${isError ? isDarkGlobal ? 'text-red-400' : 'text-red-600' : isDarkGlobal ? 'text-emerald-500' : 'text-emerald-700'}`}>
+            <span className={`text-[10px] font-semibold uppercase tracking-wider ${isError ? 'text-app-error' : 'text-app-ok'}`}>
               {isError ? 'Error' : 'Output'}
             </span>
             <CopyButton getText={() => output.replace(new RegExp(`${IMG_SENTINEL}[\\s\\S]*?${IMG_SENTINEL_END}`, 'g'), '[image]')} />
           </div>
-          <OutputBody output={output} isError={isError} isDarkGlobal={isDarkGlobal} />
+          <OutputBody output={output} isError={isError} />
         </div>
       )}
     </div>

@@ -311,8 +311,8 @@ Result: sphere edge glows white (Fresnel peak), centre stays dark blue.`,
       css: `body{margin:0;background:#0a0f1e;padding:8px}`,
       startCode: `const c=document.getElementById('c'),gl=c.getContext('webgl')
 gl.viewport(0,0,c.width,c.height)
-const vs=\\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 varying vec2 v;
 // TODO 1: vec3 F_Schlick(float cosTheta, vec3 F0){ return F0+(1.-F0)*pow(clamp(1.-cosTheta,0.,1.),5.); }
 void main(){
@@ -326,7 +326,7 @@ void main(){
   // TODO 4: vec3 fresnel = F_Schlick(cosTheta, F0)
   vec3 fresnel=vec3(0.04); // placeholder
   gl_FragColor=vec4(mix(vec3(.05,.1,.5),vec3(1.),fresnel),1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -338,8 +338,8 @@ gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
 gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,
       solutionCode: `const c=document.getElementById('c'),gl=c.getContext('webgl')
 gl.viewport(0,0,c.width,c.height)
-const vs=\\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 varying vec2 v;
 vec3 F_Schlick(float cosTheta,vec3 F0){return F0+(1.-F0)*pow(clamp(1.-cosTheta,0.,1.),5.);}
 void main(){
@@ -352,7 +352,7 @@ void main(){
   vec3 F0=vec3(.04);
   vec3 fresnel=F_Schlick(cosTheta,F0);
   gl_FragColor=vec4(mix(vec3(.05,.1,.5),vec3(1.),fresnel),1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

@@ -417,15 +417,15 @@ vec3 aces(vec3 x){
       css: `body{margin:0;background:#0a0f1e;padding:8px}`,
       startCode: `const c=document.getElementById('c'),gl=c.getContext('webgl')
 gl.viewport(0,0,c.width,c.height)
-const vs=\\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 varying vec2 v;
 // TODO 1: vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.); }
 void main(){
   vec3 hdr=vec3(v.x*3.,v.x*2.,v.x*1.5);
   // TODO 2: gl_FragColor=vec4(aces(hdr),1.)
   gl_FragColor=vec4(hdr,1.); // raw — clips to white
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -437,14 +437,14 @@ gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
 gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,
       solutionCode: `const c=document.getElementById('c'),gl=c.getContext('webgl')
 gl.viewport(0,0,c.width,c.height)
-const vs=\\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 varying vec2 v;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.,1.);}
 void main(){
   vec3 hdr=vec3(v.x*3.,v.x*2.,v.x*1.5);
   gl_FragColor=vec4(aces(hdr),1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

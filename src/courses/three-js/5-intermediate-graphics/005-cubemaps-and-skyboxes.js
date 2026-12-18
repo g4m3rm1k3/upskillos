@@ -355,8 +355,8 @@ Result: sphere edge reflects the sky colour; centre shows the surface colour.`,
       css: `body{margin:0;background:#0a0f1e;padding:8px}`,
       startCode: `const c=document.getElementById('c'),gl=c.getContext('webgl')
 gl.viewport(0,0,c.width,c.height)
-const vs=\\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -370,7 +370,7 @@ void main(){
   // TODO 2: float fresnel  = pow(1.0 - cosTheta, 5.0)
   // TODO 3: gl_FragColor   = vec4(mix(albedo, envCol, fresnel), 1.0)
   gl_FragColor=vec4(albedo,1.); // placeholder
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -382,8 +382,8 @@ gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0)
 gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,
       solutionCode: `const c=document.getElementById('c'),gl=c.getContext('webgl')
 gl.viewport(0,0,c.width,c.height)
-const vs=\\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs=\\\`precision mediump float;
+const vs=\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs=\`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -396,7 +396,7 @@ void main(){
   float cosTheta=max(0.,dot(N,V));
   float fresnel=pow(1.-cosTheta,5.);
   gl_FragColor=vec4(mix(albedo,envCol,fresnel),1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

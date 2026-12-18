@@ -408,19 +408,19 @@ function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShade
 function mkprog(v,f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p}
 const quad=new Float32Array([-1,-1,1,-1,-1,1,1,1])
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,quad,gl.STATIC_DRAW)
-const p1=mkprog(\\\`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}\\\`,\\\`precision mediump float;void main(){vec2 uv=gl_FragCoord.xy/vec2(400.,260.);gl_FragColor=vec4(uv.x,uv.y,0.5,1.);}\\\`)
+const p1=mkprog(\`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}\`,\`precision mediump float;void main(){vec2 uv=gl_FragCoord.xy/vec2(400.,260.);gl_FragColor=vec4(uv.x,uv.y,0.5,1.);}\`)
 gl.useProgram(p1);gl.enableVertexAttribArray(gl.getAttribLocation(p1,'p'));gl.vertexAttribPointer(gl.getAttribLocation(p1,'p'),2,gl.FLOAT,false,0,0)
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
 gl.bindFramebuffer(gl.FRAMEBUFFER,null)
-const fsP=\\\`precision mediump float;
+const fsP=\`precision mediump float;
 uniform sampler2D uTex;varying vec2 vUV;
 void main(){
   // TODO 1: vec4 col = texture2D(uTex, vUV)
   // TODO 2: float L  = 0.299*col.r + 0.587*col.g + 0.114*col.b
   // TODO 3: gl_FragColor = vec4(L, L, L, 1.0)
   gl_FragColor=vec4(.5,.5,.5,1.); // placeholder
-}\\\`
-const p2=mkprog(\\\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`,fsP)
+}\`
+const p2=mkprog(\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\`,fsP)
 gl.useProgram(p2);gl.enableVertexAttribArray(gl.getAttribLocation(p2,'p'));gl.vertexAttribPointer(gl.getAttribLocation(p2,'p'),2,gl.FLOAT,false,0,0)
 gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(p2,'uTex'),0)
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,
@@ -436,18 +436,18 @@ function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShade
 function mkprog(v,f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p}
 const quad=new Float32Array([-1,-1,1,-1,-1,1,1,1])
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,quad,gl.STATIC_DRAW)
-const p1=mkprog(\\\`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}\\\`,\\\`precision mediump float;void main(){vec2 uv=gl_FragCoord.xy/vec2(400.,260.);gl_FragColor=vec4(uv.x,uv.y,0.5,1.);}\\\`)
+const p1=mkprog(\`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}\`,\`precision mediump float;void main(){vec2 uv=gl_FragCoord.xy/vec2(400.,260.);gl_FragColor=vec4(uv.x,uv.y,0.5,1.);}\`)
 gl.useProgram(p1);gl.enableVertexAttribArray(gl.getAttribLocation(p1,'p'));gl.vertexAttribPointer(gl.getAttribLocation(p1,'p'),2,gl.FLOAT,false,0,0)
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4)
 gl.bindFramebuffer(gl.FRAMEBUFFER,null)
-const fsP=\\\`precision mediump float;
+const fsP=\`precision mediump float;
 uniform sampler2D uTex;varying vec2 vUV;
 void main(){
   vec4 col=texture2D(uTex,vUV);
   float L=0.299*col.r+0.587*col.g+0.114*col.b;
   gl_FragColor=vec4(L,L,L,1.);
-}\\\`
-const p2=mkprog(\\\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`,fsP)
+}\`
+const p2=mkprog(\`attribute vec2 p;varying vec2 vUV;void main(){vUV=p*.5+.5;gl_Position=vec4(p,0,1);}\`,fsP)
 gl.useProgram(p2);gl.enableVertexAttribArray(gl.getAttribLocation(p2,'p'));gl.vertexAttribPointer(gl.getAttribLocation(p2,'p'),2,gl.FLOAT,false,0,0)
 gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(p2,'uTex'),0)
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,

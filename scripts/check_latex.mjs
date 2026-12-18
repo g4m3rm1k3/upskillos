@@ -11,54 +11,23 @@
 //   node scripts/check_latex.mjs <courseId>       # only that course (e.g. "physics")
 //   node scripts/check_latex.mjs --files <file> [file...]  # specific files (PR diff)
 
-import { readdirSync, statSync } from 'fs'
 import { register } from 'module'
-import { resolve, dirname, relative } from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
+import { relative } from 'path'
+import { pathToFileURL } from 'url'
 import { checkLessonLatex } from '../src/components/math/checkLessonLatex.js'
+import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
 
 // Lessons that import diagrams (`import url from '../diagrams/x.svg?url'`) failed to
 // import in plain Node ("Unknown file extension .svg"), so their LaTeX was never checked.
 register('./lib/asset-import-hooks.mjs', import.meta.url)
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const root = resolve(__dirname, '..')
-const coursesDir = resolve(root, 'src/courses')
-
-function isDir(path) {
-  try { return statSync(path).isDirectory() } catch { return false }
-}
-
-function findLessonFiles(courseFilter) {
-  const files = []
-  for (const courseId of readdirSync(coursesDir)) {
-    if (courseFilter && courseId !== courseFilter) continue
-    const courseDir = resolve(coursesDir, courseId)
-    if (!isDir(courseDir)) continue
-    for (const chapterDir of readdirSync(courseDir)) {
-      const chapterPath = resolve(courseDir, chapterDir)
-      if (!isDir(chapterPath)) continue
-      for (const fileName of readdirSync(chapterPath)) {
-        // Test files (e.g. a viz folder's *.test.js) aren't lessons, and import vitest.
-        if (fileName.endsWith('.js') && !fileName.endsWith('.test.js')) files.push(resolve(chapterPath, fileName))
-      }
-    }
-  }
-  return files
-}
-
 async function main() {
   const args = process.argv.slice(2)
-  let files
-  if (args[0] === '--files') {
-    files = args.slice(1).map(p => resolve(root, p))
-  } else {
-    files = findLessonFiles(args[0])
-  }
+  const files = lessonFilesFromArgs(args)
 
   let failed = false
   for (const file of files) {
-    const label = relative(root, file)
+    const label = relative(repoRoot, file)
     let mod
     try {
       mod = await import(pathToFileURL(file).href)

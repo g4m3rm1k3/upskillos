@@ -255,7 +255,7 @@ function setSurface(key) {
   wireMesh.geometry    = geo;
   currentSurfaceName = key;
   currentSurfaceFn   = s.fn;
-  hud.textContent    = key.toUpperCase() + ' — ' + s.eq + '\nClick the surface to inspect a point.';
+  hud.textContent    = key.toUpperCase() + ' — ' + s.eq + '\\nClick the surface to inspect a point.';
 }
 setSurface('saddle');
 
@@ -324,8 +324,8 @@ cv.addEventListener('click', function(e) {
     normalArrow.setDirection(wn);
     normalArrow.visible = true;
     hud.textContent =
-      currentSurfaceName.toUpperCase() + ' — ' + SURFACES[currentSurfaceName].eq + '\n' +
-      'Hit: (' + h.point.x.toFixed(3)+', '+h.point.y.toFixed(3)+', '+h.point.z.toFixed(3) + ')\n' +
+      currentSurfaceName.toUpperCase() + ' — ' + SURFACES[currentSurfaceName].eq + '\\n' +
+      'Hit: (' + h.point.x.toFixed(3)+', '+h.point.y.toFixed(3)+', '+h.point.z.toFixed(3) + ')\\n' +
       'Normal: (' + wn.x.toFixed(3)+', '+wn.y.toFixed(3)+', '+wn.z.toFixed(3) + ')   dist: ' + h.distance.toFixed(3);
   }
 });

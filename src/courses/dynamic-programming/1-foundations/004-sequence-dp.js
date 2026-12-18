@@ -473,8 +473,8 @@ Build the string by prepending each emitted character.`,
                 html: `<div id="out" style="font-family:monospace;font-size:13px"></div>`,
                 css: `body{margin:0;padding:14px;background:#0f172a;color:#e2e8f0;box-sizing:border-box}.pass{color:#4ade80;margin:2px 0}.fail{color:#f87171;margin:2px 0}`,
                 startCode: `function lcsString(s1, s2) {
-  // Step 1: fill the DP table (same recurrence as Step 1)
-  // Step 2: trace back to reconstruct the actual LCS string
+  // TODO: Step 1: fill the DP table (same recurrence as Step 1)
+  // TODO: Step 2: trace back to reconstruct the actual LCS string
 }
 
 const out = document.getElementById("out");

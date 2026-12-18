@@ -232,7 +232,7 @@ Recursion explains generation.
       render: (state) => (
         <div className="flex flex-wrap gap-2 justify-center">
           {state.nodes.map((_, i) => (
-            <div key={i} className="px-2 py-1 bg-blue-50 dark:bg-blue-900/300 text-white text-xs rounded">
+            <div key={i} className="px-2 py-1 bg-app-chart-blue text-app-on-accent text-xs rounded">
               {i.toString(2)}
             </div>
           ))}
@@ -399,8 +399,8 @@ function gridRender(state) {
           key={i}
           className={`w-8 h-8 rounded
             ${c.role === 'primary'
-              ? 'bg-orange-50 dark:bg-orange-900/300'
-              : 'bg-blue-50 dark:bg-blue-900/300'}
+              ? 'bg-app-chart-orange'
+              : 'bg-app-chart-blue'}
           `}
           style={{
             gridColumn: c.x + 1,

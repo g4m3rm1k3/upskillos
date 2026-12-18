@@ -510,9 +510,9 @@ labels.forEach(label => console.log(label));`,
       type: 'challenge',
       instruction: `### Challenge 3: Total Revenue with reduce
 
-Use \`.reduce()\` to calculate the total revenue from the orders array. Each order has a \`quantity\` and \`unitPrice\`. Log the result as: \`"total: 485"\`
+Use \`.reduce()\` to calculate the total revenue from the orders array. Each order has a \`quantity\` and \`unitPrice\`. Log the result as: \`"total: 370"\`
 
-Expected: \`total: 485\``,
+Expected: \`total: 370\``,
       startCode: `const orders = [
   { item: "Widget",  quantity: 3, unitPrice: 25  },
   { item: "Gadget",  quantity: 2, unitPrice: 80  },
@@ -531,7 +531,7 @@ console.log("total:", total);`,
 const total = orders.reduce((sum, o) => sum + o.quantity * o.unitPrice, 0);
 console.log("total:", total);`,
       check: (code, logs) =>
-        /\.reduce\s*\(/.test(code) && logs[0] === 'total: 485',
+        /\.reduce\s*\(/.test(code) && logs[0] === 'total: 370',
       successMessage: 'Correct! reduce folds the whole array into one value — totals, max, groupings, all use this pattern.',
       failMessage: 'Use .reduce((sum, o) => sum + o.quantity * o.unitPrice, 0). The second argument is the starting value.',
     },

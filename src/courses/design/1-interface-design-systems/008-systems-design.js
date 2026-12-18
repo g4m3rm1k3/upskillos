@@ -1460,7 +1460,7 @@ function setBrand(hue) {
       '  .bcd-badge colour = hardcoded rgba(59,130,246,...) → STUCK ✗',
       '  .bcd-link colour = hardcoded #2563eb → STUCK ✗',
       '',
-      'Elements that didn\'t update: 3 (SD-4 violations)',
+      'Elements that didn\\'t update: 3 (SD-4 violations)',
     ];
 
     document.getElementById('bc-report').innerHTML = report.join('<br>');

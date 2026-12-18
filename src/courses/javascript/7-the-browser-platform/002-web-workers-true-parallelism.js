@@ -134,7 +134,7 @@ document.getElementById('blockBtn').onclick = () => {
       const t = performance.now();
       const result = heavyWork(500_000_000);
       const ms = (performance.now() - t).toFixed(0);
-      status.textContent = 'Result: ' + result + '\nTime: ' + ms + 'ms (UI was frozen!)';
+      status.textContent = 'Result: ' + result + '\\nTime: ' + ms + 'ms (UI was frozen!)';
     });
   });
 };
@@ -159,7 +159,7 @@ document.getElementById('workerBtn').onclick = () => {
 
   worker.onmessage = ({ data }) => {
     const ms = (performance.now() - startTime).toFixed(0);
-    status.textContent = 'Result: ' + data.result + '\nTime: ' + ms + 'ms (UI stayed responsive!)';
+    status.textContent = 'Result: ' + data.result + '\\nTime: ' + ms + 'ms (UI stayed responsive!)';
     worker.terminate();
   };
 };`,
@@ -210,7 +210,7 @@ const chunks = [
 
 document.getElementById('runBtn').onclick = async () => {
   const out = document.getElementById('results');
-  out.textContent = 'Running...\n';
+  out.textContent = 'Running...\\n';
 
   // PARALLEL: 4 workers, each gets a chunk
   const t1 = performance.now();
@@ -237,8 +237,8 @@ document.getElementById('runBtn').onclick = async () => {
   const serialTime = (performance.now() - t2).toFixed(0);
 
   out.textContent =
-    'Parallel (4 workers): ' + parallelTime + 'ms — ' + allPrimes.length + ' primes\n' +
-    'Serial (main thread): ' + serialTime + 'ms — ' + serialPrimes.length + ' primes\n' +
+    'Parallel (4 workers): ' + parallelTime + 'ms — ' + allPrimes.length + ' primes\\n' +
+    'Serial (main thread): ' + serialTime + 'ms — ' + serialPrimes.length + ' primes\\n' +
     'Speedup: ~' + (serialTime / parallelTime).toFixed(1) + 'x';
 };`,
       outputHeight: 260,

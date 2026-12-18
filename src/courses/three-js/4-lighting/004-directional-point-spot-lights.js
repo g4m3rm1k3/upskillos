@@ -387,8 +387,8 @@ The sphere should be brightest nearest the light and fall off with distance.`,
       startCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -402,7 +402,7 @@ void main(){
   float NdL=max(0.,dot(N,L));
   vec3 albedo=vec3(.8,.5,.1);
   gl_FragColor=vec4(albedo*NdL*atten*3.+albedo*.05,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -415,8 +415,8 @@ gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_S
       solutionCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -430,7 +430,7 @@ void main(){
   float NdL=max(0.,dot(N,L));
   vec3 albedo=vec3(.8,.5,.1);
   gl_FragColor=vec4(albedo*NdL*atten*3.+albedo*.05,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

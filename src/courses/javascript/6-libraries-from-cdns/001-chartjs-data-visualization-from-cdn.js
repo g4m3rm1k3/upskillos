@@ -86,8 +86,8 @@ new Chart(ctx, {
       legend: { labels: { color: '#94a3b8' } },
     },
     scales: {
-      x: { ticks: { color: '#64748b' }, grid: { color: 'var(--color-text-primary, #1e293b)" } },
-      y: { ticks: { color: '#64748b' }, grid: { color: 'var(--color-text-primary, #1e293b)" } },
+      x: { ticks: { color: '#64748b' }, grid: { color: '#334155' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: '#334155' } },
     },
   }
 });
@@ -176,7 +176,7 @@ const chart = new Chart(document.getElementById('liveChart'), {
     plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 12 } } },
     scales: {
       x: { display: false },
-      y: { min: 0, max: 100, ticks: { color: '#64748b' }, grid: { color: 'var(--color-text-primary, #1e293b)" } },
+      y: { min: 0, max: 100, ticks: { color: '#64748b' }, grid: { color: '#334155' } },
     },
   }
 });
@@ -311,7 +311,7 @@ new Chart(document.getElementById('radarChart'), {
       { label: 'Dev 3', data: dev3, borderColor: '#a78bfa', backgroundColor: 'rgba(167,139,250,0.2)' },
     ]
   },
-  options: { scales: { r: { ticks: { color: '#64748b' }, grid: { color: 'var(--color-text-primary, #1e293b)" }, pointLabels: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } }
+  options: { scales: { r: { ticks: { color: '#64748b' }, grid: { color: '#334155' }, pointLabels: { color: '#94a3b8' } } }, plugins: { legend: { labels: { color: '#94a3b8' } } } }
 });`,
       check: (code) =>
         /type\s*:\s*['"]radar['"]/.test(code) &&

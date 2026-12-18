@@ -213,9 +213,10 @@ instead of tiling it — each with its own sentence.
 |---|---|---|
 | `validate-lesson-schema.mjs` | the lesson survives the builder's load/save round-trip | anything inside a visualization entry |
 | `check_python_cells.mjs` | every Python cell runs under Pyodide | **where the cells live** |
-| `check_js_cells.mjs` | every `startCode` block parses, via acorn | whether it does the right thing — it is not run |
+| `check_js_cells.mjs` | every `startCode` and `solutionCode` parses, via acorn | whether it works — it is not run |
+| `run_js_cells.mjs` | every example runs in a browser without an error, and every challenge's solution passes its own check | whether the picture it draws is right |
 
-### Run the JS checker. It catches the escape bug.
+### Run the JS checkers. They catch the escape bug.
 
 A sandbox cell's code is a string inside a template literal, so escapes go
 through twice. The standard failure is losing a backslash:
@@ -241,8 +242,14 @@ node scripts/check_js_cells.mjs --files <file>
 
 reports it as `Unterminated string constant` with a line and column. It is
 cheap, and it is the difference between finding this in one second and
-finding it by accident. **It is not listed in every older guide — run it
-anyway.**
+finding it by accident. Then run the cells:
+
+```
+node scripts/run_js_cells.mjs --files <file>
+```
+
+Write `???` where the learner fills in a blank. If a challenge is to fix a
+syntax error, give the cell `startsBroken: true`, or the checker reports it.
 
 `check_python_cells.mjs` finds cells by walking for any array named `cells`
 **or** `initialCells`, anywhere in the object. So a notebook with its cells in

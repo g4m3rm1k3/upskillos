@@ -125,7 +125,7 @@ function draw() {
   ctx.fillText(sp.name, 46, 142);
   ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
 
-  var lines = sp.desc.match(/.{1,80}(\s|$)/g) || [sp.desc];
+  var lines = sp.desc.match(/.{1,80}(\\s|$)/g) || [sp.desc];
   lines.forEach(function(l, i) { ctx.fillText(l.trim(), 46, 162 + i*16); });
 
   ctx.fillStyle = sp.color; ctx.font = 'bold 11px monospace';

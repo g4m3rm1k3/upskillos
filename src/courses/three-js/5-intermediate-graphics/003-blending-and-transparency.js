@@ -367,8 +367,8 @@ You should see blue through the orange in the overlap region.`,
       startCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs=\\\`attribute vec2 p;uniform vec4 u;varying vec4 vc;void main(){vc=u;gl_Position=vec4(p,0,1.);}\\\`
-const fs=\\\`precision mediump float;varying vec4 vc;void main(){gl_FragColor=vc;}\\\`
+const vs=\`attribute vec2 p;uniform vec4 u;varying vec4 vc;void main(){vc=u;gl_Position=vec4(p,0,1.);}\`
+const fs=\`precision mediump float;varying vec4 vc;void main(){gl_FragColor=vc;}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -388,8 +388,8 @@ gl.uniform4f(u,.9,.5,.1,.6);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)`,
       solutionCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs=\\\`attribute vec2 p;uniform vec4 u;varying vec4 vc;void main(){vc=u;gl_Position=vec4(p,0,1.);}\\\`
-const fs=\\\`precision mediump float;varying vec4 vc;void main(){gl_FragColor=vc;}\\\`
+const vs=\`attribute vec2 p;uniform vec4 u;varying vec4 vc;void main(){vc=u;gl_Position=vec4(p,0,1.);}\`
+const fs=\`precision mediump float;varying vec4 vc;void main(){gl_FragColor=vc;}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

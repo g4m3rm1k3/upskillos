@@ -91,34 +91,34 @@ var stages=[
    px:3,py:-2,pz:-4.47},
   {name:'Clip Space',color:'#f87171',
    coords:'(2.58, -1.72, 0.87, 4.47)',
-   note:'After Projection matrix. W=4.47 (depth). X,Y scaled by FOV. W \u2260 1.',
+   note:'After Projection matrix. W=4.47 (depth). X,Y scaled by FOV. W \\u2260 1.',
    px:2.58/4.47,py:-1.72/4.47,pz:0.87},
   {name:'NDC',color:'#4ade80',
    coords:'(0.577, -0.385, 0.195, 1.00)',
-   note:'After \u00f7W. All values in [-1,1]. GPU clips anything outside this cube.',
+   note:'After \\u00f7W. All values in [-1,1]. GPU clips anything outside this cube.',
    px:0.577,py:-0.385,pz:0.195},
   {name:'Screen Space',color:'#fde68a',
    coords:'(1035, 748, 0.597)',
-   note:'After viewport transform for 1920\u00d71080. x\u2208[0,1920], y\u2208[0,1080]. Pixel coordinates.',
+   note:'After viewport transform for 1920\\u00d71080. x\\u2208[0,1920], y\\u2208[0,1080]. Pixel coordinates.',
    px:0.577,py:-0.385,pz:0.195},
 ];
 
 var matrices=[
-  {name:'\u00d7 Model Matrix',color:'#a78bfa',
+  {name:'\\u00d7 Model Matrix',color:'#a78bfa',
    mat:[[1,0,0,3],[0,1,0,0],[0,0,1,-4],[0,0,0,1]],
    desc:'Translates the object from origin to world position (3, 0, -4). W row unchanged.'},
-  {name:'\u00d7 View Matrix',color:'#fb923c',
+  {name:'\\u00d7 View Matrix',color:'#fb923c',
    mat:[[1,0,0,0],[0,0.894,0.447,-1.789],[0,-0.447,0.894,3.578],[0,0,0,1]],
    desc:'Moves world so camera (was at 0,2,0) becomes the origin. Involves inverse of camera transform.'},
-  {name:'\u00d7 Projection',color:'#f87171',
+  {name:'\\u00d7 Projection',color:'#f87171',
    mat:[[1.81,0,0,0],[0,2.41,0,0],[0,0,-1.002,-0.2],[0,0,-1,0]],
-   desc:'Perspective projection (FOV=60\u00b0, aspect=1.78, near=0.1, far=100). Makes W\u22601.'},
-  {name:'\u00f7 W (Perspective Divide)',color:'#4ade80',
+   desc:'Perspective projection (FOV=60\\u00b0, aspect=1.78, near=0.1, far=100). Makes W\\u22601.'},
+  {name:'\\u00f7 W (Perspective Divide)',color:'#4ade80',
    mat:null,
-   desc:'Not a matrix \u2014 hardware divides x,y,z by W automatically. Result fits in [-1,1]\u00b3.'},
-  {name:'\u00d7 Viewport Transform',color:'#fde68a',
+   desc:'Not a matrix \\u2014 hardware divides x,y,z by W automatically. Result fits in [-1,1]\\u00b3.'},
+  {name:'\\u00d7 Viewport Transform',color:'#fde68a',
    mat:[[960,0,0,960],[0,-540,0,540],[0,0,0.5,0.5],[0,0,0,1]],
-   desc:'Maps NDC [-1,1] to pixel coordinates. For 1920\u00d71080: x=960*xNDC+960, y=-540*yNDC+540.'},
+   desc:'Maps NDC [-1,1] to pixel coordinates. For 1920\\u00d71080: x=960*xNDC+960, y=-540*yNDC+540.'},
 ];
 
 var selStage=0,selMat=-1;
@@ -234,7 +234,7 @@ function draw(){
   ctx.fillText(s.note,CW/2,42);
 
   // Info panel update
-  document.getElementById('info').textContent = s.name+'\n'+s.coords+(selMat>=0?'\n\nMatrix: '+matrices[selMat].name+'\n'+matrices[selMat].desc:'');
+  document.getElementById('info').textContent = s.name+'\\n'+s.coords+(selMat>=0?'\\n\\nMatrix: '+matrices[selMat].name+'\\n'+matrices[selMat].desc:'');
 }
 
 buildStack();draw();`,
@@ -525,38 +525,38 @@ var CW=canvas.width,CH=canvas.height;
 var hovered=-1;
 
 var spaces=[
-  {name:'Object\nSpace',color:'#38bdf8',
-   lives:'Mesh vertices\nVBO positions\nSkinning weights',
-   bugs:'Using world-space light\ndirection without transforming it',
-   shortcut:'THREE.Mesh\n.geometry.attributes'},
-  {name:'World\nSpace',color:'#a78bfa',
-   lives:'Object positions\nLight positions & dirs\nCamera position',
-   bugs:'Transforming normals\nwith model matrix\n(use normalMatrix!)',
-   shortcut:'mesh.matrixWorld\ncamera.position'},
-  {name:'View (Eye)\nSpace',color:'#fb923c',
-   lives:'View-space normals\nFog depth (−z value)\nView-space lighting',
-   bugs:'Mixing world-space\nand view-space vectors\nin the same calculation',
-   shortcut:'camera.matrixWorldInverse\nmodelViewMatrix'},
-  {name:'Clip\nSpace',color:'#f87171',
-   lives:'gl_Position output\nClipping plane tests\nW \u2260 1',
-   bugs:'Writing to gl_Position\nbefore projection\n(forgetting projMatrix)',
-   shortcut:'projectionMatrix\nprojectionMatrixInverse'},
+  {name:'Object\\nSpace',color:'#38bdf8',
+   lives:'Mesh vertices\\nVBO positions\\nSkinning weights',
+   bugs:'Using world-space light\\ndirection without transforming it',
+   shortcut:'THREE.Mesh\\n.geometry.attributes'},
+  {name:'World\\nSpace',color:'#a78bfa',
+   lives:'Object positions\\nLight positions & dirs\\nCamera position',
+   bugs:'Transforming normals\\nwith model matrix\\n(use normalMatrix!)',
+   shortcut:'mesh.matrixWorld\\ncamera.position'},
+  {name:'View (Eye)\\nSpace',color:'#fb923c',
+   lives:'View-space normals\\nFog depth (−z value)\\nView-space lighting',
+   bugs:'Mixing world-space\\nand view-space vectors\\nin the same calculation',
+   shortcut:'camera.matrixWorldInverse\\nmodelViewMatrix'},
+  {name:'Clip\\nSpace',color:'#f87171',
+   lives:'gl_Position output\\nClipping plane tests\\nW \\u2260 1',
+   bugs:'Writing to gl_Position\\nbefore projection\\n(forgetting projMatrix)',
+   shortcut:'projectionMatrix\\nprojectionMatrixInverse'},
   {name:'NDC',color:'#4ade80',
-   lives:'gl_FragCoord.xy/wh\nDepth buffer values\n[-1,1] unit cube',
-   bugs:'Assuming linear depth\n(NDC depth is non-linear\nnear near plane)',
-   shortcut:'gl_FragCoord\ngl_FragDepth'},
-  {name:'Screen\nSpace',color:'#fde68a',
-   lives:'gl_FragCoord pixels\nViewport dimensions\nMSAA sample positions',
-   bugs:'Hard-coding pixel\noffsets without\ndividing by resolution',
-   shortcut:'vec2 uv=\ngl_FragCoord.xy\n/resolution'},
+   lives:'gl_FragCoord.xy/wh\\nDepth buffer values\\n[-1,1] unit cube',
+   bugs:'Assuming linear depth\\n(NDC depth is non-linear\\nnear near plane)',
+   shortcut:'gl_FragCoord\\ngl_FragDepth'},
+  {name:'Screen\\nSpace',color:'#fde68a',
+   lives:'gl_FragCoord pixels\\nViewport dimensions\\nMSAA sample positions',
+   bugs:'Hard-coding pixel\\noffsets without\\ndividing by resolution',
+   shortcut:'vec2 uv=\\ngl_FragCoord.xy\\n/resolution'},
 ];
 
 var matrices_labels=[
-  {label:'\u00d7 Model',sub:'Object\u2192World',color:'#a78bfa'},
-  {label:'\u00d7 View',sub:'World\u2192Eye',color:'#fb923c'},
-  {label:'\u00d7 Proj',sub:'Eye\u2192Clip',color:'#f87171'},
-  {label:'\u00f7 W',sub:'Clip\u2192NDC',color:'#4ade80'},
-  {label:'Viewport',sub:'NDC\u2192Screen',color:'#fde68a'},
+  {label:'\\u00d7 Model',sub:'Object\\u2192World',color:'#a78bfa'},
+  {label:'\\u00d7 View',sub:'World\\u2192Eye',color:'#fb923c'},
+  {label:'\\u00d7 Proj',sub:'Eye\\u2192Clip',color:'#f87171'},
+  {label:'\\u00f7 W',sub:'Clip\\u2192NDC',color:'#4ade80'},
+  {label:'Viewport',sub:'NDC\\u2192Screen',color:'#fde68a'},
 ];
 
 var PW=80,PH=100,GAP=20;
@@ -595,7 +595,7 @@ function draw(){
     ctx.shadowBlur=0;
     ctx.fillStyle=active?s.color:'rgba(255,255,255,0.55)';
     ctx.font='bold 9px monospace';ctx.textAlign='center';
-    var lines=s.name.split('\n');
+    var lines=s.name.split('\\n');
     lines.forEach(function(l,li){ctx.fillText(l,p.x+p.w/2,p.y+20+li*14);});
     ctx.fillStyle=active?s.color+'aa':'rgba(255,255,255,0.2)';
     ctx.font='bold 16px monospace';
@@ -627,26 +627,26 @@ function draw(){
     ctx.textAlign='left';
     // Lives here
     ctx.fillStyle=s.color;ctx.font='bold 10px monospace';
-    ctx.fillText('What lives in '+s.name.replace('\n',' ')+':',bx+12,by+18);
+    ctx.fillText('What lives in '+s.name.replace('\\n',' ')+':',bx+12,by+18);
     ctx.fillStyle='rgba(255,255,255,0.65)';ctx.font='10px monospace';
-    s.lives.split('\n').forEach(function(l,li){ctx.fillText('• '+l,bx+12,by+34+li*16);});
+    s.lives.split('\\n').forEach(function(l,li){ctx.fillText('• '+l,bx+12,by+34+li*16);});
     // Common bug
     ctx.fillStyle='#f87171';ctx.font='bold 10px monospace';
     ctx.fillText('Common bug:',bx+260,by+18);
     ctx.fillStyle='rgba(255,150,150,0.7)';ctx.font='10px monospace';
-    s.bugs.split('\n').forEach(function(l,li){ctx.fillText(l,bx+260,by+34+li*16);});
+    s.bugs.split('\\n').forEach(function(l,li){ctx.fillText(l,bx+260,by+34+li*16);});
     // Three.js
     ctx.fillStyle='#4ade80';ctx.font='bold 10px monospace';
     ctx.fillText('Three.js:',bx+500,by+18);
     ctx.fillStyle='rgba(100,255,150,0.65)';ctx.font='10px monospace';
-    s.shortcut.split('\n').forEach(function(l,li){ctx.fillText(l,bx+500,by+34+li*16);});
+    s.shortcut.split('\\n').forEach(function(l,li){ctx.fillText(l,bx+500,by+34+li*16);});
   } else {
     ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='bold 10px monospace';ctx.textAlign='center';
     ctx.fillText('Hover any space to see what lives there, common bugs, and Three.js API',CW/2,panelY+PH+40);
   }
 
   ctx.fillStyle='rgba(255,255,255,0.25)';ctx.font='10px monospace';ctx.textAlign='center';
-  ctx.fillText('Complete coordinate space pipeline \u2014 Object \u2192 Screen',CW/2,CH-8);
+  ctx.fillText('Complete coordinate space pipeline \\u2014 Object \\u2192 Screen',CW/2,CH-8);
 }
 draw();`,
       outputHeight: 420,

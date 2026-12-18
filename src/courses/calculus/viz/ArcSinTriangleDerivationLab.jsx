@@ -426,7 +426,7 @@ export default function ArcSinTriangleDerivationLab() {
                   <div 
                     key={i} 
                     onClick={() => setCurrentStep(i)}
-                    className={`h-1.5 flex-1 rounded-full cursor-pointer transition-all ${i <= currentStep ? 'bg-indigo-50 dark:bg-indigo-900/300' : 'bg-slate-200 dark:bg-slate-800'}`} 
+                    className={`h-1.5 flex-1 rounded-full cursor-pointer transition-all ${i <= currentStep ? 'bg-app-accent' : 'bg-slate-200 dark:bg-slate-800'}`} 
                   />
                 ))}
               </div>

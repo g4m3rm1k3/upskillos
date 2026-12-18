@@ -739,7 +739,7 @@ const elements = [
   { selector: '.l4-footnote',level: 4, expectedSize: '≤12px', expectedWeight: '400' },
 ];
 
-console.log('=== HIERARCHY AUDIT ===\n');
+console.log('=== HIERARCHY AUDIT ===\\n');
 
 elements.forEach(({ selector, level, expectedSize, expectedWeight }) => {
   const el = document.querySelector(selector);
@@ -1498,7 +1498,7 @@ const audit = [
 ];
 
 let allPass = true;
-console.log('=== LESSON 1 — FINAL HIERARCHY AUDIT ===\n');
+console.log('=== LESSON 1 — FINAL HIERARCHY AUDIT ===\\n');
 
 audit.forEach(({ sel, minSize, minWeight, maxWeight }) => {
   const el = document.querySelector(sel);

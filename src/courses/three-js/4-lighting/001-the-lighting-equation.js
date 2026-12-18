@@ -489,8 +489,8 @@ The canvas should show a lit orange sphere when all three terms are correct.`,
       startCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -506,7 +506,7 @@ void main(){
   // TODO 2: vec3 diffuse  = 0.8 * lCol * max(0.0, dot(N, L))
   // TODO 3: vec3 specular = 0.6 * lCol * pow(max(0.0, dot(N, H)), 32.0)
   gl_FragColor=vec4((ambient+diffuse)*albedo+specular,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))
@@ -519,8 +519,8 @@ gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_S
       solutionCode: `const c = document.getElementById('c')
 const gl = c.getContext('webgl')
 gl.viewport(0, 0, c.width, c.height)
-const vs = \\\`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\\\`
-const fs = \\\`precision mediump float;
+const vs = \`attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}\`
+const fs = \`precision mediump float;
 varying vec2 v;
 void main(){
   vec2 uv=v*2.-1.; float r2=dot(uv,uv);
@@ -536,7 +536,7 @@ void main(){
   vec3 diffuse  = 0.8 * lCol * max(0.0, dot(N, L));
   vec3 specular = 0.6 * lCol * pow(max(0.0, dot(N, H)), 32.0);
   gl_FragColor=vec4((ambient+diffuse)*albedo+specular,1.);
-}\\\`
+}\`
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
 const prog=gl.createProgram()
 gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs))

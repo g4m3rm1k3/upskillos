@@ -173,10 +173,10 @@ function animate() {
   // Show the model matrix of the rotation cube
   cubeRot.updateMatrix();
   var m = cubeRot.matrix.elements;
-  info.textContent = 'cubeRot.matrix (col-major):\n' +
-    '[' + m[0].toFixed(2) + ' ' + m[4].toFixed(2) + ' ' + m[8].toFixed(2)  + ' ' + m[12].toFixed(2) + ']\n' +
-    '[' + m[1].toFixed(2) + ' ' + m[5].toFixed(2) + ' ' + m[9].toFixed(2)  + ' ' + m[13].toFixed(2) + ']\n' +
-    '[' + m[2].toFixed(2) + ' ' + m[6].toFixed(2) + ' ' + m[10].toFixed(2) + ' ' + m[14].toFixed(2) + ']\n' +
+  info.textContent = 'cubeRot.matrix (col-major):\\n' +
+    '[' + m[0].toFixed(2) + ' ' + m[4].toFixed(2) + ' ' + m[8].toFixed(2)  + ' ' + m[12].toFixed(2) + ']\\n' +
+    '[' + m[1].toFixed(2) + ' ' + m[5].toFixed(2) + ' ' + m[9].toFixed(2)  + ' ' + m[13].toFixed(2) + ']\\n' +
+    '[' + m[2].toFixed(2) + ' ' + m[6].toFixed(2) + ' ' + m[10].toFixed(2) + ' ' + m[14].toFixed(2) + ']\\n' +
     '[' + m[3].toFixed(2) + ' ' + m[7].toFixed(2) + ' ' + m[11].toFixed(2) + ' ' + m[15].toFixed(2) + ']';
   renderer.render(scene, camera);
 }
@@ -257,7 +257,9 @@ var camera = new THREE.PerspectiveCamera(60, 640/320, 0.1, 100);
 camera.position.set(0, 6, 10);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position: new THREE.Vector3(5,8,5)}));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(5, 8, 5);
+scene.add(light);
 scene.add(new THREE.GridHelper(12, 12, 0x1a1a2e, 0x1a1a2e));
 
 // Sun at origin
@@ -333,7 +335,9 @@ var camera = new THREE.PerspectiveCamera(55, 640/320, 0.1, 100);
 camera.position.set(5, 5, 10);
 camera.lookAt(0, 0, 0);
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-scene.add(Object.assign(new THREE.DirectionalLight(0xffffff, 2), {position: new THREE.Vector3(5,8,5)}));
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(5, 8, 5);
+scene.add(light);
 scene.add(new THREE.GridHelper(10, 10, 0x1a1a2e, 0x1a1a2e));
 scene.add(new THREE.AxesHelper(4));
 

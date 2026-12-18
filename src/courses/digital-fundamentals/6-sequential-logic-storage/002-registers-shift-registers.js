@@ -382,7 +382,7 @@ function updateNote(){
     SISO:'SISO (Serial-In Serial-Out): a chain of N flip-flops delays any signal by exactly N clock cycles. Used in audio delay lines, digital delay-locked loops, and pipeline registers.',
   };
   document.getElementById('srNote2').textContent=notes[srMode]+
-    '\nContents: ['+srRegs.join(',')+']';
+    '\\nContents: ['+srRegs.join(',')+']';
 }
 
 function setSRMode(m){
