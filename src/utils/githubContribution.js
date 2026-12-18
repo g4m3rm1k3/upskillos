@@ -3,8 +3,8 @@
 // GitHub REST API. No Firebase involved; caller supplies a personal access token.
 
 const GITHUB_API = 'https://api.github.com'
-export const UPSTREAM_OWNER = 'g4m3rm1k3'
-export const UPSTREAM_REPO = 'upskillos'
+const UPSTREAM_OWNER = 'g4m3rm1k3'
+const UPSTREAM_REPO = 'upskillos'
 
 async function gh(token, path, options = {}) {
   const response = await fetch(`${GITHUB_API}${path}`, {
@@ -54,7 +54,7 @@ async function findExistingFork(token, repo) {
   return null
 }
 
-export async function ensureFork(token, owner = UPSTREAM_OWNER, repo = UPSTREAM_REPO) {
+async function ensureFork(token, owner = UPSTREAM_OWNER, repo = UPSTREAM_REPO) {
   // First look for an existing fork across personal account + all orgs
   let forkInfo = await findExistingFork(token, repo)
 
@@ -74,21 +74,6 @@ export async function ensureFork(token, owner = UPSTREAM_OWNER, repo = UPSTREAM_
   return { forkOwner: forkInfo.owner.login, defaultBranch: forkInfo.default_branch }
 }
 
-// Course chapter folders are named "{N}-{slug}" but the builder only knows N,
-// not the slug, so look up the real folder name before computing a file path.
-export async function resolveChapterFolder(token, forkOwner, repo, courseId, chapterNumber, fallbackSlug, defaultBranch) {
-  let entries
-  try {
-    entries = await gh(token, `/repos/${forkOwner}/${repo}/contents/src/courses/${courseId}?ref=${defaultBranch}`)
-  } catch {
-    entries = []
-  }
-  const match = (Array.isArray(entries) ? entries : []).find(
-    entry => entry.type === 'dir' && entry.name.startsWith(`${chapterNumber}-`)
-  )
-  return match?.name ?? `${chapterNumber}-${fallbackSlug || 'new-chapter'}`
-}
-
 async function getDefaultBranchSha(token, owner, repo) {
   const repoInfo = await gh(token, `/repos/${owner}/${repo}`)
   const branch = repoInfo.default_branch
@@ -96,7 +81,7 @@ async function getDefaultBranchSha(token, owner, repo) {
   return { sha: ref.object.sha, branch }
 }
 
-export async function createContributionBranch(token, forkOwner, repo, slug) {
+async function createContributionBranch(token, forkOwner, repo, slug) {
   const { sha: baseSha, branch: baseBranch } = await getDefaultBranchSha(token, forkOwner, repo)
   const branch = `contribute/${slug}-${Date.now()}`
   await gh(token, `/repos/${forkOwner}/${repo}/git/refs`, {
@@ -107,7 +92,7 @@ export async function createContributionBranch(token, forkOwner, repo, slug) {
 }
 
 // Commits one or more files atomically via the Git Data API (blob → tree → commit).
-export async function commitFiles(token, forkOwner, repo, branch, baseSha, files) {
+async function commitFiles(token, forkOwner, repo, branch, baseSha, files, message) {
   const blobs = await Promise.all(
     files.map(file =>
       gh(token, `/repos/${forkOwner}/${repo}/git/blobs`, {
@@ -128,7 +113,7 @@ export async function commitFiles(token, forkOwner, repo, branch, baseSha, files
   const commit = await gh(token, `/repos/${forkOwner}/${repo}/git/commits`, {
     method: 'POST',
     body: JSON.stringify({
-      message: `Add lesson: ${files[0]?.path ?? 'contribution'}`,
+      message,
       tree: tree.sha,
       parents: [baseSha],
     }),
@@ -142,7 +127,7 @@ export async function commitFiles(token, forkOwner, repo, branch, baseSha, files
   return commit.sha
 }
 
-export async function openContributionPR(token, { forkOwner, branch, baseBranch, title, body }) {
+async function openContributionPR(token, { forkOwner, branch, baseBranch, title, body }) {
   return gh(token, `/repos/${UPSTREAM_OWNER}/${UPSTREAM_REPO}/pulls`, {
     method: 'POST',
     body: JSON.stringify({
@@ -155,24 +140,12 @@ export async function openContributionPR(token, { forkOwner, branch, baseBranch,
   })
 }
 
-// lessonSerializer.getFilePath() returns a path with a literal "[N-chapter-folder]"
-// segment AND a numeric prefix derived from meta.order (which may differ from the
-// actual file's prefix). Resolve the real folder, then match by slug so the commit
-// updates the correct file even when order != file number.
-export async function resolveLessonFilePath(token, forkOwner, defaultBranch, courseId, chapterNumber, chapterSlugFallback, placeholderPath) {
-  const chapterFolder = await resolveChapterFolder(token, forkOwner, UPSTREAM_REPO, courseId, chapterNumber, chapterSlugFallback, defaultBranch)
-  const withFolder = placeholderPath.replace(/\[[^/]*chapter-folder\]/, chapterFolder)
-
-  // Extract the slug portion (strip the numeric prefix) and find the real filename
-  const slugMatch = withFolder.match(/^(.+\/)(\d+)-(.+\.js)$/)
-  if (!slugMatch) return withFolder
-  const [, dir, , slugFile] = slugMatch
-  try {
-    const entries = await gh(token, `/repos/${forkOwner}/${UPSTREAM_REPO}/contents/${dir.replace(/\/$/, '')}?ref=${defaultBranch}`)
-    const actual = Array.isArray(entries) && entries.find(e => e.name === slugFile || e.name.endsWith(`-${slugFile}`))
-    if (actual) return `${dir}${actual.name}`
-  } catch { /* new file — fall through */ }
-  return withFolder
+/** A file as it is on the project's main branch now, or null if it isn't there. Needs no token. */
+export async function readProjectFile(path) {
+  const response = await fetch(`https://raw.githubusercontent.com/${UPSTREAM_OWNER}/${UPSTREAM_REPO}/main/${path}`, { cache: 'no-store' })
+  if (response.status === 404) return null
+  if (!response.ok) throw new Error(`GitHub could not give the current version of ${path} (${response.status}).`)
+  return response.text()
 }
 
 // Check whether the token has push access to the upstream repo.
@@ -190,7 +163,7 @@ async function hasWriteAccess(token) {
 /**
  * End-to-end: push → PR.
  * Collaborators push a branch directly to the upstream; everyone else forks first.
- * `files` must have real repo-relative paths (see resolveLessonFilePath).
+ * `files` have paths from the top of the repository.
  */
 export async function submitContribution({ token, files, title, body }) {
   const slugForBranch = files[0]?.path.split('/').pop()?.replace(/\.\w+$/, '') ?? 'contribution'
@@ -199,13 +172,13 @@ export async function submitContribution({ token, files, title, body }) {
   if (canPushDirect) {
     // Collaborator: branch directly on upstream, no fork needed
     const { branch, baseSha, baseBranch } = await createContributionBranch(token, UPSTREAM_OWNER, UPSTREAM_REPO, slugForBranch)
-    await commitFiles(token, UPSTREAM_OWNER, UPSTREAM_REPO, branch, baseSha, files)
+    await commitFiles(token, UPSTREAM_OWNER, UPSTREAM_REPO, branch, baseSha, files, title)
     return openContributionPR(token, { forkOwner: UPSTREAM_OWNER, branch, baseBranch, title, body })
   } else {
     // External contributor: fork → branch on fork → PR
     const { forkOwner, defaultBranch } = await ensureFork(token)
     const { branch, baseSha, baseBranch } = await createContributionBranch(token, forkOwner, UPSTREAM_REPO, slugForBranch)
-    await commitFiles(token, forkOwner, UPSTREAM_REPO, branch, baseSha, files)
+    await commitFiles(token, forkOwner, UPSTREAM_REPO, branch, baseSha, files, title)
     return openContributionPR(token, { forkOwner, branch, baseBranch, title, body })
   }
 }

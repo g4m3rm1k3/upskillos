@@ -43,7 +43,7 @@
     "check-code": "npm run check-code:python && npm run check-code:js",
     "check-code:python": "node scripts/check_python_cells.mjs",
     "check-code:js": "node scripts/check_js_cells.mjs",
-    "check-lessons": "node scripts/check-lesson-roundtrip.mjs",
+    "check-lessons": "vitest run src/components/lesson-builder/saving",
     "test-challenges": "node scripts/test-lesson-challenges.mjs",
     "game:runtime": "vite build --config src/labs/game-studio/runtime/vite.config.mjs",
     "game:shots": "npm run game:runtime && node src/labs/game-studio/e2e/tutorials.shots.mjs",

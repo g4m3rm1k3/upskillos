@@ -10,8 +10,8 @@ import LessonTargetPicker from './LessonTargetPicker.jsx'
 import { insertVizIntoLessonState } from './insertVizIntoLesson.js'
 import { loadLesson } from '../../courses/courseLoader.js'
 import { loadLessonSource } from '../../courses/lessonSource.js'
-import { lessonToState } from '../lesson-builder/builderUtils.js'
-import LessonExportPanel from '../lesson-builder/ExportPanel.jsx'
+import { lessonToState } from '../lesson-builder/state/lessonState'
+import SavePanel from '../lesson-builder/SavePanel.jsx'
 
 // ── Export panel ────────────────────────────────────────────────────────────
 function CopyButton({ text, label }) {
@@ -41,12 +41,7 @@ function ExportPanel({ vizConfig, onClose }) {
   ],
 },`
 
-  // A viz config only has meaning embedded inside a lesson file — there's no
-  // standalone viz file to write or PR on its own. So "contribute this viz"
-  // means: load the chosen lesson's real state, insert this viz into the
-  // chosen section, and hand the result to the exact same ExportPanel lessons
-  // already use (diff/save/PR) — no separate viz contribution pipeline to
-  // build or maintain.
+  // A visualization has no file of its own: it is added to a lesson, and the lesson is saved.
   async function handlePickLesson(lesson, sectionType) {
     setMode('loading')
     try {
@@ -64,9 +59,7 @@ function ExportPanel({ vizConfig, onClose }) {
   }
 
   if (lessonState) {
-    // Reuse the lesson contribution pipeline wholesale — same diff preview,
-    // save-to-disk, and submit-as-PR flow lessons already have.
-    return <LessonExportPanel state={lessonState} onClose={onClose} />
+    return <SavePanel state={lessonState} onClose={onClose} />
   }
 
   return (

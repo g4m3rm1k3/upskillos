@@ -127,10 +127,27 @@ export function getCourseMeta(courseId) {
   }
 }
 
+function chapterLessons(chapterId) {
+  const [, courseId, chapterNum] = chapterId.match(/^(.+)-(\d+)$/) ?? []
+  return tree[courseId]?.[Number(chapterNum)]?.lessons ?? []
+}
+
 /** The lesson's file as this folder's globs name it, or undefined when there is no such lesson. */
 export function lessonFilePath(chapterId, slug) {
-  const [, courseId, chapterNum] = chapterId.match(/^(.+)-(\d+)$/) ?? []
-  return tree[courseId]?.[Number(chapterNum)]?.lessons.find(l => l.slug === slug)?._path
+  return chapterLessons(chapterId).find(l => l.slug === slug)?._path
+}
+
+/** Where a new lesson at the end of a chapter goes, as `{ path, order }`. */
+export function newLessonFile(chapterId, slug) {
+  const lessons = chapterLessons(chapterId)
+  const order = Math.max(0, ...lessons.map(l => l._order)) + 1
+  const folder = lessons[0]._path.split('/').slice(0, -1).join('/')
+  return { path: `${folder}/${String(order).padStart(3, '0')}-${slug}.js`, order }
+}
+
+/** True when a lesson in any course already has this id. Ids are what progress is saved under. */
+export function isLessonIdTaken(id) {
+  return Object.values(LESSON_IDS).includes(id)
 }
 
 // Lazy-load a single lesson's full content on demand

@@ -42,7 +42,7 @@ For a lesson file:
 node scripts/validate-lesson-schema.mjs src/courses/calculus/3-<chapter-name>/<NNN>-chain-rule.js
 ```
 
-It opens the lesson the same way the in-app Lesson Builder does and reports anything that would break it. [CONTRIBUTING.md](../../CONTRIBUTING.md#checks) lists the checks for other kinds of change.
+It opens the lesson the way the in-app Lesson Builder does, and reports a lesson that can't be opened or that saving would change. [CONTRIBUTING.md](../../CONTRIBUTING.md#checks) lists the checks for other kinds of change.
 
 ## 5. Commit and push
 

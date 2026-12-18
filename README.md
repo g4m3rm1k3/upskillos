@@ -237,25 +237,13 @@ This structure is not cosmetic. It is the architecture of the lesson files in th
 
 ## The Lesson Builder
 
-UpSkillOS ships with a full **WYSIWYG lesson authoring system** built directly into the platform. This is what makes community-scale content creation possible.
+Write or improve a lesson inside the app, without a code editor. Open it from the Start menu, or with **Edit in Builder** on any lesson page.
 
-**From any lesson:** click **🔨 Lesson Builder** in the top nav, or use the "Edit in Builder" button on any lesson page.
-
-### What the Builder Does
-
-- **Click-to-edit** — every field is inline-editable; no JSON, no file system required
-- **Component palette** — drag sections onto the canvas: Intuition, Math, Rigor, Examples, Challenges, Checkpoints, Quiz, Python Notebook
-- **Nested blocks** — visualizations (including full Python notebooks with Pyodide) live *inside* sections; nest and unnest with one click
-- **Live Python notebook editing** — add, remove, and edit cells directly; each cell has prose, code, title, and instructions
-- **Zero data loss** — the serializer overlays edits onto the original lesson object; every field not touched by the editor passes through unchanged
-- **Export** — generates ready-to-paste `.js` lesson file content with the correct file path shown
-- **Load any existing lesson** — navigate from a lesson page and the builder loads the full content, including all four Python notebook format variants used across the codebase
-
-### Why This Matters
-
-A lesson builder inside the platform means educators can create and iterate on content without touching code. Subject matter experts who know Python, physics, or CNC but not React can author complete interactive lessons — with real running Python notebooks, quizzes, proofs, and examples — and export a single file.
-
-This is the infrastructure layer that makes a community-authored curriculum realistic at scale.
+- **The finished page is beside you.** The preview uses the same components as the lesson page.
+- **Every part has a form**: text, equations, visualizations, notebook cells, examples, quizzes and more. LaTeX mistakes are shown as you type.
+- **Only what you edit changes.** The builder edits the lesson's source in place, so comments and formatting stay. A test checks this on every lesson.
+- **Nothing is lost.** Edits are kept as a draft in your browser, with undo.
+- **Saving shows the changed lines first.** Then write the file into a local copy of the project, copy it, or open a pull request on GitHub.
 
 ---
 
@@ -273,7 +261,7 @@ This is the infrastructure layer that makes a community-authored curriculum real
 
 ## Contributing
 
-**Lesson writing** — the Lesson Builder (🔨 in the top nav) provides a full WYSIWYG authoring environment. No codebase knowledge required to write a lesson. Export the `.js` file and submit a pull request.
+**Lesson writing** — use the Lesson Builder (in the Start menu). You don't need to know the codebase, and it can open the pull request for you.
 
 **Visualization creation** — add a D3, Three.js, or React visualization to an existing lesson. The VizFrame registry makes this a two-step process: write the component, register the string ID.
 

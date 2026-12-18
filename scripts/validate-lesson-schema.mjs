@@ -1,117 +1,50 @@
 #!/usr/bin/env node
-// The schema for a lesson file is whatever the in-app Lesson Builder can load
-// and re-export — not a hand-maintained field checklist. Older course tracks
-// (e.g. c-plus-plus) predate the builder and use a different shape entirely
-// (plain-string "hook", "mentalModel" instead of "intuition"); this script
-// doesn't try to lint those, it just confirms that running a lesson through
-// the builder's own lessonToState() -> serializeLesson() round-trip succeeds.
-// That's the same code path LessonBuilderPage.jsx uses to open a lesson for
-// editing, so a failure here means the builder would actually crash on it.
+// Checks that the Lesson Builder can open a lesson file, show what is in it, and save it
+// without an edit leaving the file exactly as it was.
 //
-// CI always passes the PR's changed files explicitly, so this only ever
-// gates new/edited lessons — it's informational (not a merge gate) when run
-// with no args across the whole content base.
-//
-// Usage:
-//   node scripts/validate-lesson-schema.mjs                  # informational: every lesson file
-//   node scripts/validate-lesson-schema.mjs <file> [file...] # validate specific files (PR diff) — used by CI
+//   node scripts/validate-lesson-schema.mjs                  # every lesson
+//   node scripts/validate-lesson-schema.mjs <file> [file...] # these lessons; CI passes a pull request's
 
-import { readdirSync, statSync } from 'fs'
-import { register } from 'module'
-import { resolve, dirname, relative } from 'path'
-import { fileURLToPath, pathToFileURL } from 'url'
-import { lessonToState } from '../src/components/lesson-builder/builderUtils.js'
+import { globSync, readFileSync } from 'node:fs'
+import { register } from 'node:module'
+import { relative, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { lessonSource } from '../src/components/lesson-builder/saving/saveLesson.ts'
+import { lessonToState } from '../src/components/lesson-builder/state/lessonState.ts'
 
-// Lessons that import diagrams (`import url from '../diagrams/x.svg?url'`) failed to
-// import in plain Node ("Unknown file extension .svg"), so they were never validated.
 register('./lib/asset-import-hooks.mjs', import.meta.url)
-import { serializeLesson } from '../src/components/lesson-builder/lessonSerializer.js'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const root = resolve(__dirname, '..')
-const coursesDir = resolve(root, 'src/courses')
+const ROOT = resolve(import.meta.dirname, '..')
 
-function isDir(path) {
-  try { return statSync(path).isDirectory() } catch { return false }
-}
-
-function findAllLessonFiles() {
-  const files = []
-  for (const courseId of readdirSync(coursesDir)) {
-    const courseDir = resolve(coursesDir, courseId)
-    if (!isDir(courseDir)) continue
-    for (const chapterDir of readdirSync(courseDir)) {
-      const chapterPath = resolve(courseDir, chapterDir)
-      if (!isDir(chapterPath)) continue
-      for (const fileName of readdirSync(chapterPath)) {
-        if (fileName.endsWith('.js')) files.push(resolve(chapterPath, fileName))
-      }
-    }
+/** What is wrong with a lesson file, or null. */
+async function problemWith(file) {
+  let lesson
+  try {
+    lesson = (await import(pathToFileURL(file).href)).default
+  } catch (error) {
+    return `It can't be imported: ${error.message}`
   }
-  return files
-}
+  if (!lesson || typeof lesson !== 'object') return 'It has no default export that is a lesson.'
 
-// Derive the same { chapterId, lessonSlug } that LessonBuilderPage.jsx gets
-// from the route params, straight from the file's path on disk.
-function deriveIdsFromPath(file) {
-  const rel = relative(coursesDir, file).replaceAll('\\', '/')
-  const [courseId, chapterFolder, fileName] = rel.split('/')
-  const chapterNum = chapterFolder?.match(/^(\d+)-/)?.[1]
-  const lessonSlug = fileName?.replace(/\.js$/, '').replace(/^\d+-/, '')
-  return {
-    chapterId: courseId && chapterNum ? `${courseId}-${chapterNum}` : '',
-    lessonSlug: lessonSlug ?? '',
+  try {
+    const source = readFileSync(file, 'utf8')
+    const state = lessonToState(lesson, '', '', source)
+    if (state.sections.length === 0 && !state.hook.question) return 'It has no opening question and no section the lesson page can show.'
+    if (lessonSource(state) !== source) return 'Saving it from the Lesson Builder without an edit would change it.'
+    return null
+  } catch (error) {
+    return `The Lesson Builder can't open it: ${error.message}`
   }
 }
 
-async function main() {
-  const args = process.argv.slice(2)
-  // Explicit args (e.g. from `git diff` in CI) are trusted as-is; otherwise
-  // validate every lesson file in the repo.
-  const files = args.length > 0 ? args.map(p => resolve(root, p)) : findAllLessonFiles()
+const named = process.argv.slice(2)
+const files = named.length ? named.map(file => resolve(ROOT, file)) : globSync('src/courses/*/[0-9]*/[0-9]*.js', { cwd: ROOT }).map(file => resolve(ROOT, file))
 
-  let failed = false
-  for (const file of files) {
-    const label = relative(root, file)
-    let mod
-    try {
-      mod = await import(pathToFileURL(file).href)
-    } catch (error) {
-      failed = true
-      console.error(`✗ ${label}\n    failed to import: ${error.message}`)
-      continue
-    }
-
-    const lesson = mod.default
-    if (!lesson || typeof lesson !== 'object') {
-      failed = true
-      console.error(`✗ ${label}\n    no default export object`)
-      continue
-    }
-
-    const { chapterId, lessonSlug } = deriveIdsFromPath(file)
-    try {
-      const state = lessonToState(lesson, chapterId, lessonSlug)
-      const code = serializeLesson(state)
-      if (!code.trim().startsWith('export default {')) {
-        throw new Error('serializeLesson() produced unexpected output')
-      }
-      // lessonToState() is defensive by design (every field falls back to ''/[]),
-      // so it won't throw on a lesson shape it doesn't understand — it'll just
-      // silently produce an empty builder state. That silence is itself the
-      // signal that the builder can't actually represent this lesson.
-      if (state.sections.length === 0 && !state.hook.question) {
-        throw new Error('builder loaded the file but found no recognizable sections or hook — schema mismatch')
-      }
-      console.log(`✓ ${label}`)
-    } catch (error) {
-      failed = true
-      console.error(`✗ ${label}\n    Lesson Builder can't load this lesson: ${error.message}`)
-    }
-  }
-
-  console.log(`\n${files.length} lesson file(s) checked.`)
-  process.exit(failed ? 1 : 0)
+let failures = 0
+for (const file of files) {
+  const problem = await problemWith(file)
+  if (problem) failures += 1
+  console.log(problem ? `✗ ${relative(ROOT, file)}\n    ${problem}` : `✓ ${relative(ROOT, file)}`)
 }
-
-main()
+console.log(`\n${files.length} lesson file(s) checked, ${failures} with problems.`)
+process.exitCode = failures ? 1 : 0

@@ -4,8 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load as parseYaml } from 'js-yaml'
-import { lessonToState } from '../src/components/lesson-builder/builderUtils.js'
-import { serializeLesson } from '../src/components/lesson-builder/lessonSerializer.js'
+import { writeLesson } from '../src/components/lesson-builder/saving/patchLesson.ts'
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url)
 const REPO_ROOT = resolve(dirname(SCRIPT_PATH), '..')
@@ -147,10 +146,8 @@ export function buildCourseFiles(document, repoRoot = REPO_ROOT) {
     const chapterFolder = `${chapter.number}-${chapter.slug}`
     for (const lesson of chapter.lessons) {
       const value = lessonObject(course.id, chapter, lesson)
-      const chapterId = `${course.id}-${chapter.number}`
-      const state = lessonToState(value, chapterId, lesson.slug)
       const filename = `${String(lesson.order).padStart(3, '0')}-${lesson.slug}.js`
-      files.push({ path: resolve(courseRoot, chapterFolder, filename), content: serializeLesson(state) })
+      files.push({ path: resolve(courseRoot, chapterFolder, filename), content: writeLesson(value) })
     }
   }
   return files
