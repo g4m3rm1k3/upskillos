@@ -162,8 +162,9 @@ export default {
       options: [
         'A sorting algorithm that requires no extra memory allocation proportional to the input size. It exists To avoid the memory pressure and allocation time of creating temporary arrays during sorting.',
         'A chosen element from the array used as a dividing line. It exists To act as a reference point for comparing and organizing all other elements in the current segment.',
-        'A hybrid sorting algorithm that begins with Quicksort and switches to Heapsort when recursion depth becomes too high. It exists To provide the fast average-case performance of Quicksort while guaranteeing a worst-case O(n log n) runtime without stack overflows.'
+        'A hybrid sorting algorithm that begins with Quicksort and switches to Heapsort when recursion depth becomes too high.'
       ],
+      explanation: 'It exists To provide the fast average-case performance of Quicksort while guaranteeing a worst-case O(n log n) runtime without stack overflows.',
       correct: 2,
     },
     {
@@ -184,8 +185,9 @@ export default {
       options: [
         'A sorting algorithm that requires no extra memory allocation proportional to the input size. It exists To avoid the memory pressure and allocation time of creating temporary arrays during sorting.',
         'A chosen element from the array used as a dividing line. It exists To act as a reference point for comparing and organizing all other elements in the current segment.',
-        'The process of rearranging the array so that elements smaller than the pivot are on one side and elements larger are on the other. It exists To guarantee the pivot is placed in its final sorted position (or to guarantee separate smaller/larger blocks), breaking the problem into smaller independent subproblems.'
+        'The process of rearranging the array so that elements smaller than the pivot are on one side and elements larger are on the other.'
       ],
+      explanation: 'It exists To guarantee the pivot is placed in its final sorted position (or to guarantee separate smaller/larger blocks), breaking the problem into smaller independent subproblems.',
       correct: 2,
     },
   ],

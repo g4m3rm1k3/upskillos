@@ -415,9 +415,10 @@ export default {
       text: 'The Pythagorean identity sin²(x) + cos²(x) = 1. What geometric fact does this express?',
       options: [
         'That sine and cosine are both bounded between -1 and 1',
-        'Any point (cos θ, sin θ) on the unit circle satisfies x² + y² = 1 — the equation of the unit circle; the identity is simply the Pythagorean theorem applied to the right triangle formed by the radius, the x-coordinate (cos θ), and the y-coordinate (sin θ)',
+        'Any point (cos θ, sin θ) on the unit circle satisfies x² + y² = 1',
         'That the sum of sine and cosine over any interval equals 1',
       ],
+      explanation: 'The equation of the unit circle; the identity is simply the Pythagorean theorem applied to the right triangle formed by the radius, the x-coordinate (cos θ), and the y-coordinate (sin θ).',
       correct: 1,
     },
     {
@@ -426,9 +427,10 @@ export default {
       text: 'The double angle formula cos(2θ) = 1 - 2sin²(θ). This rearranges to sin²(θ) = (1 - cos(2θ))/2. Why is this power-reduction form critical in integration?',
       options: [
         'Power reduction makes the formula shorter and easier to remember',
-        'Integrals of sin²(x) have no closed form without power reduction; substituting sin²(x) = (1-cos(2x))/2 converts the integral to ∫(1-cos(2x))/2 dx = x/2 - sin(2x)/4 + C — a standard antiderivative. This is the fundamental technique for integrating even powers of trig functions',
+        'Integrals of sin²(x) have no closed form without power reduction; substituting sin²(x) = (1-cos(2x))/2 converts the integral to ∫(1-cos(2x))/2 dx = x/2 - sin(2x)/4 + C',
         'Power reduction is needed only when the angle is greater than π',
       ],
+      explanation: 'A standard antiderivative. This is the fundamental technique for integrating even powers of trig functions.',
       correct: 1,
     },
     {
@@ -437,9 +439,10 @@ export default {
       text: 'The sum-to-product formula: sin(A) + sin(B) = 2·sin((A+B)/2)·cos((A-B)/2). Why was this historically important?',
       options: [
         'It was used to simplify logarithm calculations before calculators',
-        'It converts a SUM of sines (hard to compute by hand) into a PRODUCT (easier to compute using logarithms — multiplication becomes addition in log space). Astronomers and navigators used these "prostaphaeresis" formulas for hundreds of years to replace expensive multiplication with addition',
+        'It converts a SUM of sines (hard to compute by hand) into a PRODUCT (easier to compute using logarithms — multiplication becomes addition in log space).',
         'It is used to solve triangles when two angles are given without any sides',
       ],
+      explanation: 'Astronomers and navigators used these "prostaphaeresis" formulas for hundreds of years to replace expensive multiplication with addition.',
       correct: 1,
     },
     {

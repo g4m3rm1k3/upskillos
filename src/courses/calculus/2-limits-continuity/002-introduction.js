@@ -507,8 +507,9 @@ export default {
         id: 'lim-assess-3',
         type: 'choice',
         text: 'When you get 0/0 from direct substitution, this means:',
-        options: ['The limit is zero', 'The limit does not exist', 'More algebraic work is needed — it is indeterminate', 'The function is continuous'],
-        answer: 'More algebraic work is needed \u2014 it is indeterminate',
+        options: ['The limit is zero', 'The limit does not exist', 'More algebraic work is needed', 'The function is continuous'],
+        explanation: 'It is indeterminate.',
+        answer: 'More algebraic work is needed',
         hint: '0/0 is the indeterminate form. It signals that factoring, conjugates, or another technique is needed.'
       },
       {

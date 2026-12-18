@@ -651,9 +651,10 @@ export default {
       text: 'Why do mathematicians prefer radians over degrees?',
       options: [
         'Radians make the numbers smaller, which reduces rounding errors in calculations',
-        'Radians make the calculus formulas clean — d/dθ[sin θ] = cos θ only holds when θ is in radians; with degrees there is an extra π/180 factor',
+        'Radians make the calculus formulas clean',
         'Radians were standardized by an international committee, so they are required in scientific work',
       ],
+      explanation: 'd/dθ[sin θ] = cos θ only holds when θ is in radians; with degrees there is an extra π/180 factor.',
       correct: 1,
     },
     {

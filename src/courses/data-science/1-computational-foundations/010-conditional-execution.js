@@ -141,7 +141,8 @@ assert 1 in test_weights and 5 in test_weights, "test_weights should include bot
     {
       id: 'q1', type: 'choice',
       text: 'x = 7. if x > 10: big / elif x > 5: medium / else: small. What prints?',
-      options: ['big', 'medium — 7 > 10 is False, then 7 > 5 is True', 'medium and small'],
+      options: ['big', 'medium', 'medium and small'],
+      explanation: '7 > 10 is False, then 7 > 5 is True.',
       correct: 1,
     },
     {

@@ -75,10 +75,11 @@ export default {
       type: 'choice',
       text: '"Heavy sync functions block the UI paint." What is the practical consequence for a user?',
       options: [
-        'The page becomes unresponsive — clicks and scrolls do not register until the function returns',
+        'The page becomes unresponsive',
         'The function runs slower but the UI stays responsive',
         'The browser automatically moves sync functions to a background thread',
       ],
+      explanation: 'Clicks and scrolls do not register until the function returns.',
       correct: 0,
     },
     {
@@ -87,9 +88,10 @@ export default {
       text: '"The Loop feeds the empty stack." When does the event loop dispatch a queued callback?',
       options: [
         'Immediately when the callback is scheduled, even if code is running',
-        'Only after the current call stack is completely empty — the event loop waits for a clear stack',
+        'Only after the current call stack is completely empty',
         'After a fixed 100ms delay to batch multiple callbacks together',
       ],
+      explanation: 'The event loop waits for a clear stack.',
       correct: 1,
     },
     {

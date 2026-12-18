@@ -456,9 +456,10 @@ export default {
       text: 'Why would you create an Axios instance instead of using the global axios object directly?',
       options: [
         'Instances are faster because they skip the CDN overhead',
-        'An instance lets you configure a base URL and interceptors once — all requests from it share that configuration',
+        'An instance lets you configure a base URL and interceptors once',
         'Global axios does not support POST requests; only instances do',
       ],
+      explanation: 'All requests from it share that configuration.',
       correct: 1,
     },
   ],

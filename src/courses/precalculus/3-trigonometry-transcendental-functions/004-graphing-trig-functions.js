@@ -344,9 +344,10 @@ export default {
       text: 'Secant is defined as sec(x) = 1/cos(x). Why does the secant graph have U-shaped curves rather than looking like cosine?',
       options: [
         'Secant is the absolute value of cosine, which creates U-shapes at every cycle',
-        'Taking the reciprocal of cosine inverts values: where cos is near 1 (peak), sec ≈ 1 (small); where cos is near 0 (approaching asymptote), sec → ±∞ (large). The reciprocal transformation stretches values near zero to infinity, creating the U-shaped branches that open toward ±∞ at the asymptotes',
+        'Taking the reciprocal of cosine inverts values: where cos is near 1 (peak), sec ≈ 1 (small); where cos is near 0 (approaching asymptote), sec → ±∞ (large).',
         'Secant curves are U-shaped only when the cosine has a positive leading coefficient',
       ],
+      explanation: 'The reciprocal transformation stretches values near zero to infinity, creating the U-shaped branches that open toward ±∞ at the asymptotes.',
       correct: 1,
     },
   ],

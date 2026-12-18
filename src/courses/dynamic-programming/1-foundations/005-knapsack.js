@@ -1117,9 +1117,10 @@ plt.tight_layout(); plt.show()
       text: '0/1 Knapsack: dp[i][w] represents the max value using items 0..i with capacity w. The recurrence: dp[i][w] = max(dp[i-1][w], dp[i-1][w-weights[i]] + values[i]). What do the two options mean?',
       options: [
         'Take half the item or all of it',
-        'Skip item i (inherit best from i-1 with same capacity) OR take item i (inherit best from i-1 with capacity reduced by item\'s weight, plus item\'s value) — the "0/1" in the name means each item can only be used at most once (0 times or 1 time)',
+        'Skip item i (inherit best from i-1 with same capacity) OR take item i (inherit best from i-1 with capacity reduced by item\'s weight, plus item\'s value)',
         'Use items in ascending weight order or descending weight order',
       ],
+      explanation: 'The "0/1" in the name means each item can only be used at most once (0 times or 1 time).',
       correct: 1,
     },
     {
@@ -1128,9 +1129,10 @@ plt.tight_layout(); plt.show()
       text: 'The 1D space-optimized knapsack fills the capacity array BACKWARDS (from W down to weights[i]). Why backward?',
       options: [
         'Backward iteration is faster because it avoids cache misses',
-        'Forward iteration would allow an item to be counted multiple times in the same pass — if you update dp[w] forward and later compute dp[w + weights[i]], you might use dp[w] which was already updated to include item i; backward ensures each cell still reflects the state BEFORE item i was considered',
+        'Forward iteration would allow an item to be counted multiple times in the same pass',
         'The backward loop is equivalent to using two separate arrays and is just a code style choice',
       ],
+      explanation: 'If you update dp[w] forward and later compute dp[w + weights[i]], you might use dp[w] which was already updated to include item i; backward ensures each cell still reflects the state BEFORE item i was considered.',
       correct: 1,
     },
     {

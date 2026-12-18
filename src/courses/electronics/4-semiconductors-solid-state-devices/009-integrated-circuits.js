@@ -91,9 +91,10 @@ export default {
       text: 'Why does IC fabrication make it economically beneficial to add more transistors to a design, even when only a few are needed?',
       options: [
         'More transistors lower the chip\'s resistance, which improves power efficiency',
-        'Once the photolithographic masks are made, adding transistors costs only silicon area — the marginal cost per transistor is near zero, so integrating more function on-chip is almost free',
+        'Once the photolithographic masks are made, adding transistors costs only silicon area',
         'Additional transistors provide redundancy, which increases reliability and justifies a higher selling price',
       ],
+      explanation: 'The marginal cost per transistor is near zero, so integrating more function on-chip is almost free.',
       correct: 1,
     },
     {

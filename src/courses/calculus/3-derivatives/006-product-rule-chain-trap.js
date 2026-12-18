@@ -332,9 +332,10 @@ export default {
       text: 'A student differentiates (x³)(ln x) and writes 3x²·(1/x) = 3x. What did they do wrong?',
       options: [
         'They applied the chain rule when they should have applied the quotient rule',
-        'They multiplied the two derivatives together (d/dx[x³] · d/dx[ln x]) instead of applying the product rule — the correct answer is (3x²)(ln x) + (x³)(1/x) = 3x² ln x + x²',
+        'They multiplied the two derivatives together (d/dx[x³] · d/dx[ln x]) instead of applying the product rule',
         'The derivative of ln x is x, not 1/x, so the final simplification is wrong',
       ],
+      explanation: 'The correct answer is (3x²)(ln x) + (x³)(1/x) = 3x² ln x + x².',
       correct: 1,
     },
   ],

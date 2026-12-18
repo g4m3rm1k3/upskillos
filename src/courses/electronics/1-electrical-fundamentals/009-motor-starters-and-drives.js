@@ -125,9 +125,10 @@ export default {
       text: 'Why does a motor draw 500–700% of its rated current at the moment of startup?',
       options: [
         'The starting capacitor charges, drawing a brief surge before the motor stabilizes',
-        'At standstill, back-EMF is zero, so only the low winding resistance limits current — as speed builds, back-EMF grows and current drops to rated value',
+        'At standstill, back-EMF is zero, so only the low winding resistance limits current',
         'Motor starters intentionally supply excess current to overcome static friction in the bearings',
       ],
+      explanation: 'As speed builds, back-EMF grows and current drops to rated value.',
       correct: 1,
     },
     {

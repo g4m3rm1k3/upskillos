@@ -1254,13 +1254,13 @@ export default {
     {
       question: 'An STL is 1,082,384 bytes. How many triangles, and how do you know?',
       options: [
-        '21,646 — (1,082,384 − 84) / 50, because the stride never varies',
+        '21,646',
         'You cannot know without reading the file',
         '1,082,384 / 50',
         'It depends on the units',
       ],
       answer: 0,
-      explanation: '84 bytes of header and count, then a fixed 50 per triangle. The division must come out whole, which also proves the file is a binary STL.',
+      explanation: '(1,082,384 − 84) / 50, because the stride never varies. 84 bytes of header and count, then a fixed 50 per triangle. The division must come out whole, which also proves the file is a binary STL.',
     },
     {
       question: 'What happens if you read the floats big-endian instead of little-endian?',
@@ -1276,13 +1276,13 @@ export default {
     {
       question: 'What is in the 80-byte header?',
       options: [
-        'Nothing about the model — some exporters write a name, many write zeros',
+        'Nothing about the model',
         'The units and the scale',
         'The triangle count',
         'The bounding box',
       ],
       answer: 0,
-      explanation: 'It is ignored by the format. You must skip it because the count sits at a fixed offset, but there is nothing in it to learn.',
+      explanation: 'Some exporters write a name, many write zeros. It is ignored by the format. You must skip it because the count sits at a fixed offset, but there is nothing in it to learn.',
     },
     {
       question: 'Why can a 2" part take far longer to process than a 4" part?',

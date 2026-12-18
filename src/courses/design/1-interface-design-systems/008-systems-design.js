@@ -1962,9 +1962,10 @@ export default {
       text: '"Drift is entropy. Governance is the work that fights entropy." A design system has no review process — designers and engineers add tokens ad hoc. What eventually happens?',
       options: [
         'The system improves organically as contributors add what they need',
-        'The token count expands without pruning, names conflict, and the system fractures into inconsistent micro-systems — each team drifts to its own conventions',
+        'The token count expands without pruning, names conflict, and the system fractures into inconsistent micro-systems',
         'Performance degrades as token files grow larger',
       ],
+      explanation: 'Each team drifts to its own conventions.',
       correct: 1,
     },
     {
@@ -1972,10 +1973,11 @@ export default {
       type: 'choice',
       text: '"Token lifecycle: create → use → deprecate (with replacement) → migrate → delete." Why must deprecated tokens include a replacement before removal?',
       options: [
-        'Deprecated tokens without replacements require consumers to discover the correct alternative themselves — this causes stalled migrations and teams continuing to use the deprecated token indefinitely',
+        'Deprecated tokens without replacements require consumers to discover the correct alternative themselves',
         'Build tools throw errors on deprecated tokens with no replacement',
         'Deprecated tokens cannot be compiled until a replacement exists',
       ],
+      explanation: 'This causes stalled migrations and teams continuing to use the deprecated token indefinitely.',
       correct: 0,
     },
     {
@@ -1984,9 +1986,10 @@ export default {
       text: '"Four naming patterns — global semantic (correct), tier+category+property (enterprise)." Why is a name like button-background-color (component) worse than color-surface-interactive (global semantic)?',
       options: [
         'Component names are longer and harder to type',
-        'Component names cannot be reused — every new component needs its own token even when the role is identical, proliferating the token count',
+        'Component names cannot be reused',
         'Component names are not valid CSS custom property identifiers',
       ],
+      explanation: 'Every new component needs its own token even when the role is identical, proliferating the token count.',
       correct: 1,
     },
     {
@@ -1995,9 +1998,10 @@ export default {
       text: '"Conway\'s Law: system structure mirrors team structure." A platform team owns tokens, a web team owns components, and a mobile team owns native implementations — all separately. What does Conway\'s Law predict about the resulting design system?',
       options: [
         'The three-team split will produce a unified cross-platform system with clear separation of concerns',
-        'The system will fracture along team boundaries — token decisions will not match component needs, and mobile implementations will diverge from web',
+        'The system will fracture along team boundaries',
         'Conway\'s Law only applies to software architecture, not design systems',
       ],
+      explanation: 'Token decisions will not match component needs, and mobile implementations will diverge from web.',
       correct: 1,
     },
   ],

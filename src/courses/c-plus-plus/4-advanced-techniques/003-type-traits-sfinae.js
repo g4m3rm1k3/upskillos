@@ -281,13 +281,13 @@ void copyRange(T* dst, const T* src, size_t n) {
         text: "What is SFINAE?",
         options: [
           "A runtime exception handling mechanism",
-          "Substitution Failure Is Not An Error — failed template instantiation is silently discarded, and the compiler tries other overloads",
+          "Substitution Failure Is Not An Error",
           "A compiler optimization for templates",
           "A way to detect memory leaks at compile time",
         ],
         answer: 1,
         explanation:
-          "SFINAE (Substitution Failure Is Not An Error) means that when the compiler tries to instantiate a template and the substitution fails (e.g., a type doesn't have the required member), it silently skips that overload and tries others — instead of issuing a compile error. This enables conditional template selection.",
+          "Failed template instantiation is silently discarded, and the compiler tries other overloads. SFINAE (Substitution Failure Is Not An Error) means that when the compiler tries to instantiate a template and the substitution fails (e.g., a type doesn't have the required member), it silently skips that overload and tries others — instead of issuing a compile error. This enables conditional template selection.",
       },
       {
         id: "cpp3-003-q2",
@@ -295,13 +295,13 @@ void copyRange(T* dst, const T* src, size_t n) {
         text: "What does `std::enable_if_t<std::is_integral_v<T>, int>` evaluate to when T is `double`?",
         options: [
           "int",
-          "Substitution failure — the type doesn't exist, causing that overload to be discarded",
+          "Substitution failure",
           "void",
           "double",
         ],
         answer: 1,
         explanation:
-          "`enable_if_t<false, int>` does not define a `type` member — accessing it is a substitution failure. For SFINAE to work, this failure must occur in the immediate context of the template signature. The overload is silently discarded.",
+          "The type doesn't exist, causing that overload to be discarded. `enable_if_t<false, int>` does not define a `type` member — accessing it is a substitution failure. For SFINAE to work, this failure must occur in the immediate context of the template signature. The overload is silently discarded.",
       },
       {
         id: "cpp3-003-q3",

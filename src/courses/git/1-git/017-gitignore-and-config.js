@@ -139,11 +139,12 @@ const lesson = {
         options: [
           "Add the file to .gitignore",
           "Delete the commit with `git reset --hard`",
-          "Revoke and rotate the API key immediately — assume it's compromised",
+          "Revoke and rotate the API key immediately",
           "Push a new commit that removes the key from the file",
         ],
+        explanation: "Assume it's compromised.",
         answer:
-          "Revoke and rotate the API key immediately — assume it's compromised",
+          "Revoke and rotate the API key immediately",
       },
       {
         id: "git0-017-q3",

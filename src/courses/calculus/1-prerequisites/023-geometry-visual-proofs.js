@@ -174,9 +174,10 @@ export default {
       text: 'The area formula for a circle A = πr² can be derived by "unrolling" the circle. What does that mean?',
       options: [
         'Cutting the circle into two half-circles and placing them side by side to form a rectangle with sides π and r',
-        'Slicing the circle into thin concentric rings, straightening each ring into a thin rectangle of length 2πr, and stacking them — the stack forms a triangle with base 2πr and height r, giving area (1/2)(2πr)(r) = πr²',
+        'Slicing the circle into thin concentric rings, straightening each ring into a thin rectangle of length 2πr, and stacking them',
         'Drawing a square around the circle and subtracting the four corner regions using the formula for circular segments',
       ],
+      explanation: 'The stack forms a triangle with base 2πr and height r, giving area (1/2)(2πr)(r) = πr².',
       correct: 1,
     },
     {
@@ -185,9 +186,10 @@ export default {
       text: 'The Pythagorean theorem a² + b² = c² is proven by rearranging four copies of the same right triangle. What does this prove?',
       options: [
         'That the sum of the four triangle areas equals the area of the square on the hypotenuse',
-        'That the area of the square built on the hypotenuse equals the sum of areas of squares built on the two legs — the same four triangles can be rearranged inside both arrangements, so the remaining areas (the squares) must be equal',
+        'That the area of the square built on the hypotenuse equals the sum of areas of squares built on the two legs',
         'That the perimeter of a right triangle is always greater than the hypotenuse alone',
       ],
+      explanation: 'The same four triangles can be rearranged inside both arrangements, so the remaining areas (the squares) must be equal.',
       correct: 1,
     },
     {

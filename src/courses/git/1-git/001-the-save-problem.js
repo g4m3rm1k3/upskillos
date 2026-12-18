@@ -133,7 +133,7 @@ const lesson = {
           "Once committed, a snapshot is permanent and always recoverable",
           "Files are automatically synced to a server on every save",
         ],
-        answer: "Once committed, a state is permanent and always recoverable",
+        answer: "Once committed, a snapshot is permanent and always recoverable",
       },
     ],
   },

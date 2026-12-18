@@ -314,9 +314,10 @@ plt.show()`,
       text: 'Why does the "*" case in wildcard matching require checking TWO neighboring cells (an OR), while literal-character and "?" cases only check one?',
       options: [
         'This is an arbitrary implementation choice; a single neighbor would also work correctly',
-        'A "*" genuinely has two distinct valid histories that could lead to a match here: it might have just consumed one more string character while continuing to wait (dp[i-1][j]), or it might be finished contributing and control has passed to the rest of the pattern (dp[i][j-1]). Either possibility succeeding makes this cell true',
+        'A "*" genuinely has two distinct valid histories that could lead to a match here: it might have just consumed one more string character while continuing to wait (dp[i-1][j]), or it might be finished contributing and control has passed to the rest of the pattern (dp[i][j-1]).',
         'Two neighbors are checked only for performance reasons, not correctness',
       ],
+      explanation: 'Either possibility succeeding makes this cell true.',
       correct: 1,
     },
     {
@@ -325,9 +326,10 @@ plt.show()`,
       text: 'Why is dp[0][j] (empty string against pattern prefix) True only when every character in that pattern prefix is "*"?',
       options: [
         'It should actually always be False for any non-empty pattern',
-        'A "*" can shrink to consume zero characters, so a prefix made entirely of "*" characters can match an empty string. A literal character or "?" requires an actual character to be present in the string, which an empty string cannot provide — so the moment a non-"*" character appears in the pattern prefix, matching an empty string becomes impossible',
+        'A "*" can shrink to consume zero characters, so a prefix made entirely of "*" characters can match an empty string.',
         'dp[0][j] is always equal to dp[0][0] regardless of the pattern',
       ],
+      explanation: 'A literal character or "?" requires an actual character to be present in the string, which an empty string cannot provide — so the moment a non-"*" character appears in the pattern prefix, matching an empty string becomes impossible.',
       correct: 1,
     },
     {

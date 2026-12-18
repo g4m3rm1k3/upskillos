@@ -251,13 +251,13 @@ const double TAX = 0.13;
         text: "Why is `if (a + b == 0.3)` dangerous when `a = 0.1` and `b = 0.2`?",
         options: [
           "Floating-point addition is always exact",
-          "0.1 and 0.2 can't be represented exactly in binary — their sum may differ from 0.3 by a tiny rounding error",
+          "0.1 and 0.2 can't be represented exactly in binary",
           "The `==` operator is not defined for double",
           "You must cast to int before comparing",
         ],
         answer: 1,
         explanation:
-          "Floating-point numbers are stored in binary, and 0.1 and 0.2 are repeating fractions in binary — like 1/3 in decimal. The nearest representable values add up to something like 0.30000000000000004, not exactly 0.3. Use `fabs(a + b - 0.3) < 1e-9` for floating-point comparisons.",
+          "Their sum may differ from 0.3 by a tiny rounding error. Floating-point numbers are stored in binary, and 0.1 and 0.2 are repeating fractions in binary — like 1/3 in decimal. The nearest representable values add up to something like 0.30000000000000004, not exactly 0.3. Use `fabs(a + b - 0.3) < 1e-9` for floating-point comparisons.",
       },
       {
         id: "cpp0-002-q4",

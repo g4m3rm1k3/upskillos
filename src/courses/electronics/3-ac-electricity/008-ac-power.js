@@ -91,9 +91,10 @@ export default {
       text: 'A facility operates at 0.65 power factor lagging. Why does this concern the utility even though the customer only pays for real power (kWh)?',
       options: [
         'Low PF means the load is consuming more energy than metered, so the utility loses revenue',
-        'The utility\'s generators, cables, and transformers must carry the full apparent current (kVA) to deliver the real power — 0.65 PF means 54% more current than a unity-PF load for the same kW, increasing I²R losses and occupying grid capacity',
+        'The utility\'s generators, cables, and transformers must carry the full apparent current (kVA) to deliver the real power',
         'Low PF causes the supply voltage to drop, which reduces power delivered to all customers on the same feeder',
       ],
+      explanation: '0.65 PF means 54% more current than a unity-PF load for the same kW, increasing I²R losses and occupying grid capacity.',
       correct: 1,
     },
     {
@@ -102,9 +103,10 @@ export default {
       text: 'A capacitor bank is installed at a motor\'s terminals for power factor correction. What does it change?',
       options: [
         'It reduces the motor\'s real power consumption and shaft output',
-        'It supplies the reactive current the motor needs locally — reactive current now flows between the capacitor and motor winding rather than from the utility, reducing total line current without changing the motor\'s real power',
+        'It supplies the reactive current the motor needs locally',
         'It stores energy during light load and releases it during heavy load, smoothing real power demand',
       ],
+      explanation: 'Reactive current now flows between the capacitor and motor winding rather than from the utility, reducing total line current without changing the motor\'s real power.',
       correct: 1,
     },
     {

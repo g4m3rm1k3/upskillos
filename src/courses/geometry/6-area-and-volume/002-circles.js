@@ -415,9 +415,10 @@ export default {
       text: 'The sector area formula $A = \\frac{1}{2}r^2\\theta$ (in radians) resembles the triangle area $\\frac{1}{2}bh$. Why?',
       options: [
         'A sector can be cut and rearranged into a triangle of the same area',
-        'As the angle gets very small, the sector becomes a thin triangle with base $r\\theta$ (the arc) and height $r$ — the areas converge',
+        'As the angle gets very small, the sector becomes a thin triangle with base $r\\theta$ (the arc) and height $r$',
         'The two formulas are not related',
       ],
+      explanation: 'The areas converge.',
       correct: 1,
     },
   ],

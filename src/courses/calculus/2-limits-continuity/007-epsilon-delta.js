@@ -1359,12 +1359,13 @@ $\\lim_{x \\to c} f(x) = L$ if and only if: for every $\\epsilon > 0$, there exi
       text: "The formal $\\varepsilon$-$\\delta$ definition requires $0 < |x - c| < \\delta$. Why the strict inequality $0 < |x - c|$?",
       options: [
         "To ensure $x$ is greater than $c$",
-        "To exclude $x = c$ — the limit only depends on what happens near $c$, not at $c$",
+        "To exclude $x = c$",
         "To guarantee $\\delta$ is positive",
         "To prevent division by zero",
       ],
+      explanation: "The limit only depends on what happens near $c$, not at $c$.",
       answer:
-        "To exclude $x = c$ — the limit only depends on what happens near $c$, not at $c$",
+        "To exclude $x = c$",
       hints: ["Limits can exist even where the function is undefined."],
       reviewSection: "Math tab — ε-δ formal definition",
     },

@@ -1158,9 +1158,10 @@ export default {
       text: '"boardData = locked pieces. activePiece = floating piece. Never write activePiece into boardData until it lands." Why keep these separate?',
       options: [
         'Writing to boardData would be slower than keeping a separate activePiece object',
-        'The active piece can still move — writing it into boardData would make the occupied cells permanent before the piece has stopped, breaking future collision checks',
+        'The active piece can still move',
         'boardData is read-only and cannot be written to',
       ],
+      explanation: 'Writing it into boardData would make the occupied cells permanent before the piece has stopped, breaking future collision checks.',
       correct: 1,
     },
     {
@@ -1169,9 +1170,10 @@ export default {
       text: '"renderBoard: pass 1 = board data, pass 2 = active piece on top." Why is rendering done in two passes?',
       options: [
         'Two passes is faster than one for large boards',
-        'First draw the locked pieces from boardData, then overdraw the active piece on top — this correctly shows the active piece floating over the settled board without merging them in data',
+        'First draw the locked pieces from boardData, then overdraw the active piece on top',
         'The board and active piece use different rendering APIs',
       ],
+      explanation: 'This correctly shows the active piece floating over the settled board without merging them in data.',
       correct: 1,
     },
     {

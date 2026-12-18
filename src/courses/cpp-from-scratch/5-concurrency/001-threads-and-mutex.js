@@ -178,10 +178,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Undefined behavior (UB)"?',
       options: [
-        'a situation where the C++ standard provides no guarantees about what a program will do, allowing it to crash, produce garbage, or appear to work normally. It exists It is the tradeoff C++ makes for maximum performance; instead of the compiler adding safety checks that slow down every operation, it assumes the programmer follows the rules, and if they don\'t, the execution contract is void.',
+        'a situation where the C++ standard provides no guarantees about what a program will do, allowing it to crash, produce garbage, or appear to work normally.',
         'an independent sequence of execution within a program that the operating system schedules on a CPU core. It exists It allows a single process to execute multiple functions simultaneously, maximizing hardware utilization.',
         'a condition where two or more threads access the same memory location simultaneously, and at least one is writing to it. It exists It is the fundamental concurrency bug; without enforced ordering, threads read and write at unpredictable nanosecond intervals, destroying intermediate state.'
       ],
+      explanation: 'It exists It is the tradeoff C++ makes for maximum performance; instead of the compiler adding safety checks that slow down every operation, it assumes the programmer follows the rules, and if they don\'t, the execution contract is void.',
       correct: 0,
     },
     {

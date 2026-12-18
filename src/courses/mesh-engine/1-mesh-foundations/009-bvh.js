@@ -1329,13 +1329,13 @@ export default {
     {
       question: 'A BVH tests 0.7% of the triangles on an 8,192-triangle mesh. How does its wall-clock time compare to vectorised brute force?',
       options: [
-        'Slower — about 0.7x — because the interpreted traversal costs more than the compiled sweep it avoids',
+        'Slower',
         'About 140x faster, matching the work removed',
         'Identical, since both give the same answer',
         'Faster, but only by about 2x',
       ],
       answer: 0,
-      explanation: 'Measured. The crossover is around 32,000 triangles; below it the tree loses despite doing a fraction of the work. The work done and the time taken are different measurements.',
+      explanation: 'About 0.7x — because the interpreted traversal costs more than the compiled sweep it avoids. Measured. The crossover is around 32,000 triangles; below it the tree loses despite doing a fraction of the work. The work done and the time taken are different measurements.',
     },
     {
       question: 'Why push the further child first?',
@@ -1362,13 +1362,13 @@ export default {
     {
       question: 'How close is the BVH answer to brute force?',
       options: [
-        'Identical — worst disagreement over 200 queries was exactly zero',
+        'Identical',
         'Within about 1e-6',
         'Within the leaf size',
         'It is approximate by design',
       ],
       answer: 0,
-      explanation: 'A subtree is discarded only when its lower bound already exceeds a distance that has genuinely been achieved. The box distance decides what to skip and never answers the question.',
+      explanation: 'Worst disagreement over 200 queries was exactly zero. A subtree is discarded only when its lower bound already exceeds a distance that has genuinely been achieved. The box distance decides what to skip and never answers the question.',
     },
     {
       question: 'Where does a BVH degenerate to roughly brute force?',
@@ -1384,13 +1384,13 @@ export default {
     {
       question: 'Sweeping the leaf size, which is true?',
       options: [
-        'The size that tests the fewest triangles is not the size that runs fastest — it trades traversal against leaf work',
+        'The size that tests the fewest triangles is not the size that runs fastest',
         'Smaller is always better, since it prunes more finely',
         'Larger is always better, since it reduces tree depth',
         'It makes no measurable difference',
       ],
       answer: 0,
-      explanation: 'A small leaf prunes finely and pays for it in traversal; a large leaf does unnecessary work per leaf. It is a knob to sweep on real data rather than a constant to inherit.',
+      explanation: 'It trades traversal against leaf work. A small leaf prunes finely and pays for it in traversal; a large leaf does unnecessary work per leaf. It is a knob to sweep on real data rather than a constant to inherit.',
     },
   ],
 };

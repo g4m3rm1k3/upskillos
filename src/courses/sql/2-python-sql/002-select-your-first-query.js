@@ -368,12 +368,13 @@ print("This is not a bug in SQL — it is mathematically correct three-valued lo
         text: "You write: SELECT price * 0.8 AS sale_price FROM products WHERE sale_price < 50. What happens?",
         options: [
           "Returns products where the 20%-off price is under $50",
-          "Error or no results — WHERE runs before SELECT, so sale_price doesn't exist yet",
+          "Error or no results",
           "Returns all products",
           "Returns products where price < 50",
         ],
+        explanation: "WHERE runs before SELECT, so sale_price doesn't exist yet.",
         answer:
-          "Error or no results — WHERE runs before SELECT, so sale_price doesn't exist yet",
+          "Error or no results",
       },
       {
         id: "sql1-002-q2",

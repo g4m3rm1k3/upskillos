@@ -68,9 +68,10 @@ export default {
       text: '"Memory holds current state." In a web app, what is "state"?',
       options: [
         'The HTML structure of the page',
-        'The data that represents what the application currently knows — things like user input, loaded items, and toggle flags',
+        'The data that represents what the application currently knows',
         'The CSS classes currently applied to elements',
       ],
+      explanation: 'Things like user input, loaded items, and toggle flags.',
       correct: 1,
     },
     {
@@ -101,9 +102,10 @@ export default {
       text: 'A counter in your app shows the wrong number. You update the variable but the displayed count does not change. What step are you missing?',
       options: [
         'You must use let instead of const for the counter to update',
-        'The DOM element displaying the count must also be updated — changing a variable does not automatically update the UI',
+        'The DOM element displaying the count must also be updated',
         'You need to reload the page for variable changes to appear',
       ],
+      explanation: 'Changing a variable does not automatically update the UI.',
       correct: 1,
     },
   ],

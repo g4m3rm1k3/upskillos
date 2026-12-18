@@ -62,9 +62,10 @@ export default {
       text: 'A comparator has V− connected to a 2.5V reference. The input at V+ is slowly rising from 0V. What happens when it crosses 2.5V?',
       options: [
         'The output rises proportionally, tracking the difference between V+ and V−',
-        'The output switches abruptly from its low rail to its high rail — the comparator operates open-loop so any positive difference instantly saturates the output',
+        'The output switches abruptly from its low rail to its high rail',
         'The output stays low until V+ reaches at least 3V, due to the comparator\'s built-in hysteresis',
       ],
+      explanation: 'The comparator operates open-loop so any positive difference instantly saturates the output.',
       correct: 1,
     },
     {
@@ -73,9 +74,10 @@ export default {
       text: 'A temperature sensor signal hovers near the thermostat setpoint with 50 mV of noise superimposed. A simple comparator switches the heater relay on and off repeatedly. What solves this chattering problem?',
       options: [
         'Replace the comparator with a faster op-amp so it responds before the noise can cause switching',
-        'Add a Schmitt trigger with hysteresis wider than the noise — for example, set UTP = setpoint + 100 mV and LTP = setpoint − 100 mV so noise within the 200 mV dead band causes no switching',
+        'Add a Schmitt trigger with hysteresis wider than the noise',
         'Add a large capacitor across the relay coil to slow the relay\'s mechanical response to the rapid switching',
       ],
+      explanation: 'For example, set UTP = setpoint + 100 mV and LTP = setpoint − 100 mV so noise within the 200 mV dead band causes no switching.',
       correct: 1,
     },
     {

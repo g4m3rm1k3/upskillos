@@ -443,9 +443,10 @@ export const GEO_2_PARALLEL_DEFAULT = {
       text: 'The exterior angle sum of an octagon (8 sides) is:',
       options: [
         '1080°',
-        '360° — exterior angle sum is always 360° for any convex polygon',
+        '360°',
         '45°',
       ],
+      explanation: 'Exterior angle sum is always 360° for any convex polygon.',
       correct: 1,
     },
     {
@@ -465,9 +466,10 @@ export const GEO_2_PARALLEL_DEFAULT = {
       text: 'Which property of a parallelogram is proved by drawing a diagonal and using ASA congruence?',
       options: [
         'All four sides are equal',
-        'Opposite sides are equal — the diagonal creates two triangles; ASA shows they are congruent; CPCTC gives equal opposite sides',
+        'Opposite sides are equal',
         'All four angles are 90°',
       ],
+      explanation: 'The diagonal creates two triangles; ASA shows they are congruent; CPCTC gives equal opposite sides.',
       correct: 1,
     },
     {

@@ -278,10 +278,11 @@ export default {
       type: 'choice',
       text: 'Why is "cancel factors, not terms" a critical algebra rule in calculus?',
       options: [
-        '(a²−b²)/(a−b) = a+b (cancel the factor (a−b)), but (a+b)/b ≠ a (b is a term, not a factor). Canceling terms is division applied to only part of the expression — it changes the value',
+        '(a²−b²)/(a−b) = a+b (cancel the factor (a−b)), but (a+b)/b ≠ a (b is a term, not a factor).',
         'Terms can be canceled only when they appear on both sides of an equation, not within a single fraction',
         'Canceling terms is valid in algebra but not in calculus, because limits involve infinitely small quantities',
       ],
+      explanation: 'Canceling terms is division applied to only part of the expression — it changes the value.',
       correct: 0,
     },
     {
@@ -290,9 +291,10 @@ export default {
       text: 'Similar triangles are used frequently in calculus. What property makes them useful?',
       options: [
         'Similar triangles have equal perimeters, so their side lengths can be set equal in equations',
-        'Corresponding sides of similar triangles are proportional — if two triangles are similar with ratio k, every length in one is k times the corresponding length in the other, enabling proportion equations that relate unknown lengths',
+        'Corresponding sides of similar triangles are proportional',
         'Similar triangles always share one side, so you can use the common side to find unknown angles',
       ],
+      explanation: 'If two triangles are similar with ratio k, every length in one is k times the corresponding length in the other, enabling proportion equations that relate unknown lengths.',
       correct: 1,
     },
   ],

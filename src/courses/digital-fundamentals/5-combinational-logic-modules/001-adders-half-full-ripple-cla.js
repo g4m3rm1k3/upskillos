@@ -934,10 +934,11 @@ export default {
       type: 'choice',
       text: '"Chain N full adders: Cout[i] → Cin[i+1]. The carry ripples." Why is a ripple-carry adder slow for wide operands?',
       options: [
-        'Each full adder must wait for the carry from the previous stage before it can compute its sum bit — the delay grows linearly with word width',
+        'Each full adder must wait for the carry from the previous stage before it can compute its sum bit',
         'Full adders use more gates than half adders, increasing total delay',
         'Ripple adders work in reverse order, requiring an extra reversal step',
       ],
+      explanation: 'The delay grows linearly with word width.',
       correct: 0,
     },
     {
@@ -946,9 +947,10 @@ export default {
       text: '"Ripple worst case: 0111...1 + 0000...1. Carry starts at bit 0 and touches every stage." Why is this the worst case?',
       options: [
         'All-ones inputs require the most power',
-        'A carry is generated at bit 0 and must propagate through every subsequent bit position — maximising the delay path',
+        'A carry is generated at bit 0 and must propagate through every subsequent bit position',
         'The result requires more bits than the operands, causing overflow in every stage',
       ],
+      explanation: 'Maximising the delay path.',
       correct: 1,
     },
     {
@@ -957,9 +959,10 @@ export default {
       text: '"CLA: precompute G=AB and P=A⊕B for each bit, then compute all carries in parallel." What is the key advantage of carry-lookahead?',
       options: [
         'CLA uses fewer gates than ripple-carry',
-        'All carry bits are computed simultaneously rather than sequentially — carry delay becomes constant regardless of word width',
+        'All carry bits are computed simultaneously rather than sequentially',
         'CLA stores partial results in registers to avoid recalculation',
       ],
+      explanation: 'Carry delay becomes constant regardless of word width.',
       correct: 1,
     },
   ],

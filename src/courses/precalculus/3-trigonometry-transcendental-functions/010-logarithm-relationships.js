@@ -326,9 +326,10 @@ export default {
       text: 'The natural logarithm ln(x) is defined as the integral of 1/t from 1 to x. Why define ln this way rather than as the inverse of e^x?',
       options: [
         'Because integration was discovered before exponentiation in mathematical history',
-        'Defining ln(x) = ∫(1 to x) 1/t dt makes ln a well-defined function (the area under 1/t) without needing to know e first; you can then DERIVE that d/dx[ln(x)] = 1/x directly from the definition, and discover that the base of the exponential whose inverse is ln is exactly e ≈ 2.718... — everything follows',
+        'Defining ln(x) = ∫(1 to x) 1/t dt makes ln a well-defined function (the area under 1/t) without needing to know e first; you can then DERIVE that d/dx[ln(x)] = 1/x directly from the definition, and discover that the base of the exponential whose inverse is ln is exactly e ≈ 2.718...',
         'The integral definition is only used in analysis; for calculus problems you still use ln as the inverse of e^x',
       ],
+      explanation: 'Everything follows.',
       correct: 1,
     },
     {
@@ -336,10 +337,11 @@ export default {
       type: 'choice',
       text: 'Solving 5^x = 100: take log of both sides to get x·log(5) = log(100), giving x = log(100)/log(5) = 2/log(5) ≈ 2.86. What law makes this step work?',
       options: [
-        'The power rule for logs: log(aⁿ) = n·log(a) — the exponent x "comes down" as a multiplier, transforming the exponential equation into a linear equation in x that can be solved by division',
+        'The power rule for logs: log(aⁿ) = n·log(a)',
         'The product rule for logs: log(5x) = log(5) + log(x)',
         'The change-of-base formula converts 5^x to a natural logarithm',
       ],
+      explanation: 'The exponent x "comes down" as a multiplier, transforming the exponential equation into a linear equation in x that can be solved by division.',
       correct: 0,
     },
   ],

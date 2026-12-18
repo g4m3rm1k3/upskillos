@@ -298,13 +298,13 @@ void processChunks(std::span<int> data, size_t chunkSize) {
         text: "What is the advantage of `span<const int>` over `const vector<int>&` as a function parameter?",
         options: [
           "span is faster to copy",
-          "span accepts vector, array, C array, and raw pointers — const vector& only accepts vectors",
+          "span accepts vector, array, C array, and raw pointers",
           "span is always const while vector& can be modified",
           "span stores elements more compactly",
         ],
         answer: 1,
         explanation:
-          "`span<const int>` accepts any contiguous sequence: `vector<int>`, `array<int,N>`, C arrays, and `{ptr, size}` — all without copying. `const vector<int>&` only accepts `vector` (or types that implicitly convert to one). `span` is the zero-overhead unifying abstraction.",
+          "Const vector& only accepts vectors. `span<const int>` accepts any contiguous sequence: `vector<int>`, `array<int,N>`, C arrays, and `{ptr, size}` — all without copying. `const vector<int>&` only accepts `vector` (or types that implicitly convert to one). `span` is the zero-overhead unifying abstraction.",
       },
       {
         id: "cpp2-008-q2",
@@ -326,13 +326,13 @@ void processChunks(std::span<int> data, size_t chunkSize) {
         text: "Why can't you call `string_view::c_str()` like `string::c_str()`?",
         options: [
           "string_view doesn't have string operations",
-          "string_view data may not be null-terminated — there's no guarantee of a \\0 after the last character",
+          "string_view data may not be null-terminated",
           "c_str() requires heap allocation which string_view avoids",
           "string_view::data() already returns a null-terminated string",
         ],
         answer: 1,
         explanation:
-          "`string::c_str()` guarantees a null-terminated C string. `string_view` is just a pointer + length into arbitrary character data — the character at `data()[size()]` may be anything. A `string_view` into the middle of a string has no null terminator. Use `string(sv).c_str()` when a C string is needed.",
+          "There's no guarantee of a \\0 after the last character. `string::c_str()` guarantees a null-terminated C string. `string_view` is just a pointer + length into arbitrary character data — the character at `data()[size()]` may be anything. A `string_view` into the middle of a string has no null terminator. Use `string(sv).c_str()` when a C string is needed.",
       },
       {
         id: "cpp2-008-q4",

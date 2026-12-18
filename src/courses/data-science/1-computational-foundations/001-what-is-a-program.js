@@ -184,9 +184,10 @@ assert sorted(lines_that_print) == [1, 2], "Which lines run before the error on 
       text: 'Why are "state" and "control flow" two of the most important ideas in programming?',
       options: [
         'They are just technical terms for variables and loops',
-        'State (the values stored at a moment) and control flow (which instruction runs next) together describe what a program does at every step — tracing both is how you debug systematically',
+        'State (the values stored at a moment) and control flow (which instruction runs next) together describe what a program does at every step',
         'State is the program\'s progress through a file, and control flow means keyboard input',
       ],
+      explanation: 'Tracing both is how you debug systematically.',
       correct: 1,
     },
   ],

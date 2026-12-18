@@ -90,10 +90,11 @@ export default {
       type: 'choice',
       text: 'Three-phase power delivered to a balanced load is constant (no pulsation), unlike single-phase power. Why does this matter for industrial motors?',
       options: [
-        'Constant power means constant torque — no vibration from twice-per-cycle torque dips that single-phase motors experience, leading to smoother operation and less mechanical stress',
+        'Constant power means constant torque',
         'Constant power allows the motor to run at higher RPM without a gearbox',
         'Constant power means the motor draws the same current regardless of load, simplifying overcurrent protection',
       ],
+      explanation: 'No vibration from twice-per-cycle torque dips that single-phase motors experience, leading to smoother operation and less mechanical stress.',
       correct: 0,
     },
     {
@@ -102,9 +103,10 @@ export default {
       text: 'A three-phase motor runs clockwise. A technician needs to reverse its rotation. What is the correct procedure?',
       options: [
         'Reverse the polarity of all three phase conductors simultaneously',
-        'Swap any two of the three phase conductors — swapping any pair reverses the phase sequence, which reverses motor rotation',
+        'Swap any two of the three phase conductors',
         'Replace the motor with one wound for the opposite rotation direction',
       ],
+      explanation: 'Swapping any pair reverses the phase sequence, which reverses motor rotation.',
       correct: 1,
     },
     {
@@ -113,9 +115,10 @@ export default {
       text: 'A factory with many variable frequency drives (VFDs) uses a transformer with a delta secondary rather than a wye secondary. What is the main reason?',
       options: [
         'Delta secondaries provide higher voltage, which improves VFD efficiency',
-        'A delta secondary circulates triple-frequency (3rd harmonic) currents within itself rather than letting them propagate onto the line — important because VFDs generate significant harmonic currents',
+        'A delta secondary circulates triple-frequency (3rd harmonic) currents within itself rather than letting them propagate onto the line',
         'Delta secondaries have lower impedance, which reduces voltage sag when VFDs demand inrush current during startup',
       ],
+      explanation: 'Important because VFDs generate significant harmonic currents.',
       correct: 1,
     },
   ],

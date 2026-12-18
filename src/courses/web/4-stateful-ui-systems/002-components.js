@@ -64,9 +64,10 @@ export default {
       text: '"Components are just UI functions." What makes a component reusable?',
       options: [
         'Each component must be in its own file',
-        'A component is a function that takes inputs and returns UI — call it with different inputs to get different output',
+        'A component is a function that takes inputs and returns UI',
         'Components are reusable because they share global state',
       ],
+      explanation: 'Call it with different inputs to get different output.',
       correct: 1,
     },
     {
@@ -86,9 +87,10 @@ export default {
       text: '"Trees map directly to the DOM." How does a component tree relate to the page structure?',
       options: [
         'Components are abstract and have no direct DOM relationship',
-        'The hierarchy of components maps to the hierarchy of DOM elements — parent components wrap child elements',
+        'The hierarchy of components maps to the hierarchy of DOM elements',
         'Component trees are only for logic; the DOM is built separately',
       ],
+      explanation: 'Parent components wrap child elements.',
       correct: 1,
     },
     {

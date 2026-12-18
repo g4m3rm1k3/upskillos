@@ -300,9 +300,10 @@ export default {
       text: '"Atoms explain fixed combination ratios." Why can hydrogen and oxygen only form water as H₂O, never H₁.₅O?',
       options: [
         'Chemical reactions happen too fast to make partial molecules',
-        'Atoms are discrete — they combine in whole-number ratios because you cannot have a fraction of an atom',
+        'Atoms are discrete',
         'Only certain temperatures allow H and O to combine, limiting the ratio',
       ],
+      explanation: 'They combine in whole-number ratios because you cannot have a fraction of an atom.',
       correct: 1,
     },
     {
@@ -311,9 +312,10 @@ export default {
       text: '"Tiny dense nucleus + vast electron cloud." An atom is ~100,000× wider than its nucleus. What does this imply?',
       options: [
         'The nucleus stores most of the atom\'s energy',
-        'An atom is mostly empty space — virtually all the volume is the electron cloud, while virtually all the mass is in the tiny nucleus',
+        'An atom is mostly empty space',
         'The electron cloud is heavier than the nucleus because it takes up more space',
       ],
+      explanation: 'Virtually all the volume is the electron cloud, while virtually all the mass is in the tiny nucleus.',
       correct: 1,
     },
     {
@@ -333,9 +335,10 @@ export default {
       text: 'Which statement about atomic structure is correct?',
       options: [
         'Almost all the mass is in the electron cloud because it takes up most of the volume',
-        'The nucleus contains almost all the mass but almost none of the volume — the electron cloud is the opposite',
+        'The nucleus contains almost all the mass but almost none of the volume',
         'Protons and electrons have roughly equal mass, so mass is evenly distributed',
       ],
+      explanation: 'The electron cloud is the opposite.',
       correct: 1,
     },
   ],

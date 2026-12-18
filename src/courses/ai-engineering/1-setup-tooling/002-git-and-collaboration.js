@@ -435,12 +435,12 @@ res
       question: 'Why do AI engineers use experiment branches instead of committing experiments to main?',
       options: [
         'Branches are required by all CI/CD systems',
-        'Branches allow experimenting freely and reverting cleanly — if the experiment fails, delete the branch; if it works, merge it',
+        'Branches allow experimenting freely and reverting cleanly',
         'Branches are faster than committing to main',
         'git does not allow committing directly to main',
       ],
       correct: 1,
-      explanation: 'An experiment branch is a parallel timeline. You can commit as many changes as you want without affecting the stable main branch. If the experiment fails, `git branch -d experiment/xyz` removes it completely. If it succeeds, `git merge` brings it in.',
+      explanation: 'If the experiment fails, delete the branch; if it works, merge it. An experiment branch is a parallel timeline. You can commit as many changes as you want without affecting the stable main branch. If the experiment fails, `git branch -d experiment/xyz` removes it completely. If it succeeds, `git merge` brings it in.',
     },
   ],
 }

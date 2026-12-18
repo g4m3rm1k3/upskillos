@@ -289,13 +289,13 @@ public:
         text: "Why is `volatile int x` NOT safe for inter-thread communication?",
         options: [
           "volatile variables are read-only",
-          "volatile only prevents compiler register-caching — it does not prevent CPU reordering, does not create happens-before edges, and does not make operations atomic",
+          "volatile only prevents compiler register-caching",
           "volatile is deprecated in C++20",
           "volatile requires a special lock",
         ],
         answer: 1,
         explanation:
-          "`volatile` was designed for memory-mapped I/O where hardware can change a variable's value outside the program. It tells the compiler: 'don't cache this in a register, always load/store to memory.' But it says nothing about ordering or atomicity at the CPU level. On ARM, a volatile store can still be reordered with a volatile load. Use `std::atomic`.",
+          "It does not prevent CPU reordering, does not create happens-before edges, and does not make operations atomic. `volatile` was designed for memory-mapped I/O where hardware can change a variable's value outside the program. It tells the compiler: 'don't cache this in a register, always load/store to memory.' But it says nothing about ordering or atomicity at the CPU level. On ARM, a volatile store can still be reordered with a volatile load. Use `std::atomic`.",
       },
       {
         id: "cpp3-010-q3",
@@ -303,13 +303,13 @@ public:
         text: "What is the 'happens-before' relationship?",
         options: [
           "A guarantee that A executes before B in wall-clock time",
-          "A formal ordering: if A happens-before B, B is guaranteed to see all side effects of A — includes sequenced-before (within a thread) and synchronizes-with (across threads via atomics/mutex)",
+          "A formal ordering: if A happens-before B, B is guaranteed to see all side effects of A",
           "The order in which threads are scheduled by the OS",
           "A guarantee only provided by seq_cst operations",
         ],
         answer: 1,
         explanation:
-          "'Happens-before' is a formal partial order defined by the C++ memory model. It's not about time — it's about visibility. If A happens-before B, B must observe all writes done by A. It's built from: sequenced-before (same thread), synchronizes-with (atomic acquire/release pairs, mutex lock/unlock), and is transitively closed.",
+          "Includes sequenced-before (within a thread) and synchronizes-with (across threads via atomics/mutex). 'Happens-before' is a formal partial order defined by the C++ memory model. It's not about time — it's about visibility. If A happens-before B, B must observe all writes done by A. It's built from: sequenced-before (same thread), synchronizes-with (atomic acquire/release pairs, mutex lock/unlock), and is transitively closed.",
       },
       {
         id: "cpp3-010-q4",
@@ -317,13 +317,13 @@ public:
         text: "Under what conditions can the compiler optimize away a spin-wait loop like `while (!flag)` making it an infinite loop?",
         options: [
           "When flag is declared static",
-          "When flag is a non-atomic, non-volatile plain variable — the compiler assumes no other thread modifies it (no data race allowed) and may hoist the load out of the loop",
+          "When flag is a non-atomic, non-volatile plain variable",
           "Only when -O3 is used",
           "When the thread has high priority",
         ],
         answer: 1,
         explanation:
-          "The compiler assumes your code has no undefined behavior. A non-atomic `flag` accessed by multiple threads is a data race (UB). Given that UB 'can't happen', the compiler concludes only this thread modifies `flag`. Since `flag` is false before the loop and not written in the loop, it hoists the load: `if (!flag) while(true)`. This is why `atomic<bool>` is required for signal flags between threads.",
+          "The compiler assumes no other thread modifies it (no data race allowed) and may hoist the load out of the loop. The compiler assumes your code has no undefined behavior. A non-atomic `flag` accessed by multiple threads is a data race (UB). Given that UB 'can't happen', the compiler concludes only this thread modifies `flag`. Since `flag` is false before the loop and not written in the loop, it hoists the load: `if (!flag) while(true)`. This is why `atomic<bool>` is required for signal flags between threads.",
       },
     ],
   },

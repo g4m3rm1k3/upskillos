@@ -161,9 +161,10 @@ export default {
       text: 'A machine starts when: door is closed (D) AND e-stop is released (E) AND start button is pressed (S). Which boolean expression describes this?',
       options: [
         'D + E + S',
-        'D · E · S — all three conditions must be true (1) simultaneously; AND (·) is false if any input is 0, which is the correct safe behavior for a machine interlock',
+        'D · E · S',
         'D · (E + S)',
       ],
+      explanation: 'All three conditions must be true (1) simultaneously; AND (·) is false if any input is 0, which is the correct safe behavior for a machine interlock.',
       correct: 1,
     },
     {
@@ -194,9 +195,10 @@ export default {
       text: 'The Absorption law states A + A·B = A. Why is the A·B term completely redundant?',
       options: [
         'Because A and A·B always have the same value when A = 0',
-        'When A = 1, the whole OR expression is 1 regardless of B — so A·B adds nothing. When A = 0, A·B = 0·B = 0 anyway. In both cases A·B never contributes anything A doesn\'t already determine; the entire term can be removed',
+        'When A = 1, the whole OR expression is 1 regardless of B',
         'The Absorption law only holds when B is also 1',
       ],
+      explanation: 'So A·B adds nothing. When A = 0, A·B = 0·B = 0 anyway. In both cases A·B never contributes anything A doesn\'t already determine; the entire term can be removed.',
       correct: 1,
     },
   ],

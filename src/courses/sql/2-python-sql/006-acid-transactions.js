@@ -372,12 +372,13 @@ for f in ['/tmp/wal_demo.db', '/tmp/wal_demo.db-wal', '/tmp/wal_demo.db-shm']:
         text: 'Which isolation anomaly does "REPEATABLE READ" prevent but "READ COMMITTED" does not?',
         options: [
           "Dirty reads",
-          "Non-repeatable reads — seeing different values for the same row in the same transaction",
+          "Non-repeatable reads",
           "Phantom reads",
           "Constraint violations",
         ],
+        explanation: "Seeing different values for the same row in the same transaction.",
         answer:
-          "Non-repeatable reads — seeing different values for the same row in the same transaction",
+          "Non-repeatable reads",
       },
       {
         id: "sql1-006-q3",

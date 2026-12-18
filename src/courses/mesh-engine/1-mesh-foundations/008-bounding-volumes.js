@@ -1175,24 +1175,24 @@ export default {
     {
       question: 'What is the distance from a point inside an AABB to that box?',
       options: [
-        'Zero — pessimistic, and correct for a lower bound',
+        'Zero',
         'The distance to the nearest face',
         'Negative, by convention',
         'Undefined',
       ],
       answer: 0,
-      explanation: 'The bound answers how close anything in the box could be. Inside it, something could be exactly where you are. Returning the distance to a face would overstate, and overstating discards real candidates.',
+      explanation: 'pessimistic, and correct for a lower bound. The bound answers how close anything in the box could be. Inside it, something could be exactly where you are. Returning the distance to a face would overstate, and overstating discards real candidates.',
     },
     {
       question: 'Measured on 8,192 triangles, how does a box compare to a bounding sphere?',
       options: [
-        'Mean slack 0.0102 against 0.0169 — the box is about 1.65x tighter and rejects roughly 30% more',
+        'Mean slack 0.0102 against 0.0169',
         'They are equivalent',
         'The sphere is tighter because it has no corners',
         'The box is looser but cheaper',
       ],
       answer: 0,
-      explanation: 'A triangle is flat. A sphere containing it is sized by the longest direction and applies that radius in all three, so most of it is empty. A box sizes each axis independently.',
+      explanation: 'The box is about 1.65x tighter and rejects roughly 30% more. A triangle is flat. A sphere containing it is sized by the longest direction and applies that radius in all three, so most of it is empty. A box sizes each axis independently.',
     },
     {
       question: 'A ray straight up the z axis reports zero hits against 8,192 boxes. Why?',

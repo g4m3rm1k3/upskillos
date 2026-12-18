@@ -391,12 +391,12 @@ res
       question: 'What is the primary advantage of RAG over fine-tuning for knowledge retrieval?',
       options: [
         'RAG is always faster at inference time',
-        'RAG is cheaper to update — just re-index the documents; fine-tuning requires an expensive retraining run',
+        'RAG is cheaper to update',
         'RAG produces better answers for style and format tasks',
         'Fine-tuning cannot store factual knowledge',
       ],
       correct: 1,
-      explanation: 'When your knowledge base updates, RAG requires only re-embedding and re-indexing the changed documents. Fine-tuning requires a full retraining run (expensive, slow) and the new knowledge may interfere with old knowledge (catastrophic forgetting). RAG also provides attribution — you can show exactly which document the answer came from.',
+      explanation: 'Just re-index the documents; fine-tuning requires an expensive retraining run. When your knowledge base updates, RAG requires only re-embedding and re-indexing the changed documents. Fine-tuning requires a full retraining run (expensive, slow) and the new knowledge may interfere with old knowledge (catastrophic forgetting). RAG also provides attribution — you can show exactly which document the answer came from.',
     },
     {
       id: 'q3',

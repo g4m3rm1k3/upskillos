@@ -63,9 +63,10 @@ export default {
       text: 'FM radio sounds cleaner than AM radio in the presence of electrical noise from lightning or power lines. Why can\'t AM use the same noise-rejection technique?',
       options: [
         'AM uses different frequencies where lightning is more intense, giving FM an unfair comparison',
-        'FM receivers use a hard limiter that strips amplitude variations before demodulation — noise appears as amplitude changes which are discarded. AM encodes its information in amplitude, so stripping amplitude changes would destroy the audio signal',
+        'FM receivers use a hard limiter that strips amplitude variations before demodulation',
         'AM signals have narrower bandwidth, which concentrates noise into fewer frequencies and makes it harder to filter',
       ],
+      explanation: 'Noise appears as amplitude changes which are discarded. AM encodes its information in amplitude, so stripping amplitude changes would destroy the audio signal.',
       correct: 1,
     },
     {
@@ -85,9 +86,10 @@ export default {
       text: 'FM broadcasts in North America apply preemphasis (boosting high audio frequencies) before transmission. Why does this improve the received audio quality?',
       options: [
         'High frequencies are harder to modulate, so boosting them compensates for the FM modulator\'s limitations',
-        'High frequencies accumulate more noise in the FM demodulation process; pre-boosting them before transmission means the receiver can apply de-emphasis to cut high-frequency noise — the audio is restored while noise is reduced',
+        'High frequencies accumulate more noise in the FM demodulation process; pre-boosting them before transmission means the receiver can apply de-emphasis to cut high-frequency noise',
         'Preemphasis extends the FM signal\'s bandwidth, allowing more audio content to be transmitted simultaneously',
       ],
+      explanation: 'The audio is restored while noise is reduced.',
       correct: 1,
     },
   ],

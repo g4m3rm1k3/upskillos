@@ -237,9 +237,10 @@ export default {
       text: 'Elimination: adding equations to cancel a variable. Why does this preserve the solution?',
       options: [
         'Adding equations is valid only when both equations have the same constant term',
-        'Adding one true equation to another produces a new true equation — equality is preserved under addition of equals. The resulting equation has fewer variables but all solutions of the original system satisfy it; you haven\'t changed which (x,y) pairs are solutions, just derived a consequence',
+        'Adding one true equation to another produces a new true equation',
         'Elimination only works for systems with integer solutions',
       ],
+      explanation: 'Equality is preserved under addition of equals. The resulting equation has fewer variables but all solutions of the original system satisfy it; you haven\'t changed which (x,y) pairs are solutions, just derived a consequence.',
       correct: 1,
     },
     {
@@ -247,10 +248,11 @@ export default {
       type: 'choice',
       text: 'When does a 2×2 system have infinitely many solutions?',
       options: [
-        'When the coefficients in both equations are multiples of each other — the equations describe the same line (one is a scalar multiple of the other). Any point on that line satisfies both equations, giving infinitely many solutions parameterizable as (t, expression in t)',
+        'When the coefficients in both equations are multiples of each other',
         'When both equations have the same constant term (right-hand side)',
         'When the system cannot be solved by substitution',
       ],
+      explanation: 'The equations describe the same line (one is a scalar multiple of the other). Any point on that line satisfies both equations, giving infinitely many solutions parameterizable as (t, expression in t).',
       correct: 0,
     },
     {

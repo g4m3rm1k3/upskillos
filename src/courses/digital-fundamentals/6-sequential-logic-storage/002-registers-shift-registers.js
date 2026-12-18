@@ -875,9 +875,10 @@ export default {
       text: '"LFSR: 2ᴺ−1 states (all-zeros excluded). CRC = LFSR mod-2 division." Why is the all-zeros state excluded from an LFSR sequence?',
       options: [
         'Zero is not a valid digital state in hardware',
-        'If all flip-flops are zero, every XOR feedback tap also produces zero — the register stays at zero forever and never generates a sequence',
+        'If all flip-flops are zero, every XOR feedback tap also produces zero',
         'The LFSR design wastes one state for synchronisation',
       ],
+      explanation: 'The register stays at zero forever and never generates a sequence.',
       correct: 1,
     },
   ],

@@ -316,13 +316,13 @@ public:
         text: "Why is `atomic<int>` NOT sufficient to protect a multi-field struct?",
         options: [
           "atomic only works with primitive types",
-          "An atomic protects a single variable — two atomic stores to separate fields are not jointly atomic; another thread can observe one update but not the other",
+          "An atomic protects a single variable",
           "atomic is slower than mutex for structs",
           "Structs require shared_mutex",
         ],
         answer: 1,
         explanation:
-          "A data structure invariant often requires multiple fields to be updated together (e.g., `size` and `capacity`). Two separate atomic operations are NOT a single atomic transaction — a thread can observe `size` updated but `capacity` not yet. Use `mutex` to protect invariants spanning multiple variables.",
+          "Two atomic stores to separate fields are not jointly atomic; another thread can observe one update but not the other. A data structure invariant often requires multiple fields to be updated together (e.g., `size` and `capacity`). Two separate atomic operations are NOT a single atomic transaction — a thread can observe `size` updated but `capacity` not yet. Use `mutex` to protect invariants spanning multiple variables.",
       },
     ],
   },

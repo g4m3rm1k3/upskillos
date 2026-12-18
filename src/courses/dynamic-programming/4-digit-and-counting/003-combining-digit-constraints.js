@@ -457,9 +457,10 @@ def count_mastery(n, k):
       text: 'The "every digit is even" constraint needs no extra state dimension beyond (pos, tight, started). Why not?',
       options: [
         'Because even numbers are always smaller than odd numbers',
-        'This constraint only restricts which digits are ALLOWED at each position — it does not depend on anything about previously chosen digits, so there is nothing extra that a future digit needs to remember',
+        'This constraint only restricts which digits are ALLOWED at each position',
         'Every digit DP problem secretly needs the same four dimensions regardless of the constraint',
       ],
+      explanation: 'It does not depend on anything about previously chosen digits, so there is nothing extra that a future digit needs to remember.',
       correct: 1,
     },
     {
@@ -468,9 +469,10 @@ def count_mastery(n, k):
       text: 'Why does digit DP fail to handle a property like "is this number prime"?',
       options: [
         'Digit DP can handle primality just fine with enough extra state dimensions',
-        'Primality depends on the number\'s actual numeric value as a whole (divisibility by every smaller number), not on a running fact about digits seen so far that can be checked incrementally, one digit at a time — digit DP only works for properties expressible that way',
+        'Primality depends on the number\'s actual numeric value as a whole (divisibility by every smaller number), not on a running fact about digits seen so far that can be checked incrementally, one digit at a time',
         'Digit DP cannot handle numbers larger than 1000',
       ],
+      explanation: 'Digit DP only works for properties expressible that way.',
       correct: 1,
     },
     {

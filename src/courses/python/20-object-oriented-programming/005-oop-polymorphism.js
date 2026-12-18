@@ -444,9 +444,10 @@ export default {
       text: 'You write `3 * v` where `v` is a Vector. Python first tries `int.__mul__(3, v)` which returns `NotImplemented`. What happens next?',
       options: [
         'Python raises TypeError immediately',
-        'Python tries `v.__rmul__(3)` — the reflected operation on the right operand',
+        'Python tries `v.__rmul__(3)`',
         'Python converts 3 to a Vector and retries',
       ],
+      explanation: 'The reflected operation on the right operand.',
       correct: 1,
     },
     {

@@ -968,11 +968,12 @@ mpg = 55 - 0.015 .* weight + 2.5 .* randn(15, 1);
       text: 'A residual-vs-fitted plot shows a U-shaped (curved) pattern with residuals negative at low fits, positive in the middle, negative again at high fits. This indicates:',
       options: [
         'Heteroscedasticity',
-        'Non-linearity — the relationship is curved, not linear',
+        'Non-linearity',
         'Autocorrelation in residuals',
         'Normality of residuals (a good sign)',
       ],
-      answer: 'Non-linearity — the relationship is curved, not linear',
+      explanation: 'The relationship is curved, not linear.',
+      answer: 'Non-linearity',
       hints: [
         'Systematic patterns in residuals indicate a violation of the linearity assumption.',
         'A U-shape means the model underpredicts at extreme x values and overpredicts in the middle — the true relationship is curved.',

@@ -1548,13 +1548,13 @@ export default {
     {
       question: 'Two pairs of colours are each exactly 0.10 apart in RGB. How different can they look?',
       options: [
-        'Very — measured, perceived difference ranges from 1.22 to 29.85, a 24× spread',
+        'Very',
         'Identically, by definition of distance',
         'Within about 10% of each other',
         'It depends only on their brightness',
       ],
       answer: 0,
-      explanation: 'RGB distance is not perceptual distance, which is why a palette cannot be spaced by nudging channels.',
+      explanation: 'measured, perceived difference ranges from 1.22 to 29.85, a 24× spread. RGB distance is not perceptual distance, which is why a palette cannot be spaced by nudging channels.',
     },
     {
       question: 'What does a hue rainbow do to a scalar with evenly spaced data?',
@@ -1581,35 +1581,35 @@ export default {
     {
       question: 'What does making that palette robust cost in the normal-vision case?',
       options: [
-        'Almost nothing — the closest pair moves from 26.52 to 25.81',
+        'Almost nothing',
         'About half the distinctness',
         'It cannot be done without losing colours',
         'The palette has to shrink to four entries',
       ],
       answer: 0,
-      explanation: 'Varying lightness raises the worst deficiency case from 0.00 to 3.47. The hue-only palette was not buying anything with what it gave up.',
+      explanation: 'The closest pair moves from 26.52 to 25.81. Varying lightness raises the worst deficiency case from 0.00 to 3.47. The hue-only palette was not buying anything with what it gave up.',
     },
     {
       question: 'What limits the number of distinguishable categorical colours?',
       options: [
-        'Colour-vision deficiency, at about 6 — normal vision still has 32 colours 30.9 apart',
+        'Colour-vision deficiency, at about 6',
         'Normal vision, at about a dozen',
         'Screen gamut, at about 20',
         'Nothing; any number can be distinguished',
       ],
       answer: 0,
-      explanation: 'This measurement was built to find a normal-vision limit and found there is not one at these sizes. 30.9 is thirteen times the just-noticeable difference.',
+      explanation: 'Normal vision still has 32 colours 30.9 apart. This measurement was built to find a normal-vision limit and found there is not one at these sizes. 30.9 is thirteen times the just-noticeable difference.',
     },
     {
       question: 'Twenty operation regions on a part. How many colours are needed?',
       options: [
-        'About 4 — regions only need to differ from their neighbours',
+        'About 4',
         'Twenty, one per region',
         'Two, like any map',
         'It depends on the number of faces',
       ],
       answer: 0,
-      explanation: 'Graph colouring on region adjacency. Measured, greedy gets 4 busiest-first and 5 index-order on an irregular layout.',
+      explanation: 'Regions only need to differ from their neighbours. Graph colouring on region adjacency. Measured, greedy gets 4 busiest-first and 5 index-order on an irregular layout.',
     },
     {
       question: 'What does adjacency-aware colouring cost?',

@@ -338,13 +338,13 @@ void serialize(const T& val) {
         text: "Why use `if constexpr` instead of regular `if` in templates?",
         options: [
           "if constexpr is faster at runtime",
-          "if constexpr discards the false branch before type-checking — allowing code that would be invalid for some types to exist in the branch",
+          "if constexpr discards the false branch before type-checking",
           "Regular if doesn't work inside templates",
           "if constexpr allows non-boolean conditions",
         ],
         answer: 1,
         explanation:
-          "With a regular `if`, both branches must compile for every template instantiation. With `if constexpr`, the false branch is completely discarded — it's not type-checked. This allows you to write `if constexpr (is_integral_v<T>) { /* uses integer ops */ } else { /* uses float ops */ }` without the integer branch breaking float instantiations.",
+          "Allowing code that would be invalid for some types to exist in the branch. With a regular `if`, both branches must compile for every template instantiation. With `if constexpr`, the false branch is completely discarded — it's not type-checked. This allows you to write `if constexpr (is_integral_v<T>) { /* uses integer ops */ } else { /* uses float ops */ }` without the integer branch breaking float instantiations.",
       },
       {
         id: "cpp3-002-q4",

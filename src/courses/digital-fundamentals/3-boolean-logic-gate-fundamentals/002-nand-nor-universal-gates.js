@@ -890,9 +890,10 @@ export default {
       text: '"NAND is faster than NOR in CMOS." Why does a NAND gate have faster high-to-low output than a NOR gate?',
       options: [
         'NAND uses fewer transistors than NOR',
-        'NAND\'s pull-down network has NMOS transistors in series (slow); NOR\'s pull-up has PMOS in series — wait, actually NAND pulls HIGH via parallel PMOS (fast), while NOR pulls HIGH via series PMOS (slow)',
+        'NAND\'s pull-down network has NMOS transistors in series (slow); NOR\'s pull-up has PMOS in series',
         'NAND switches less voltage than NOR',
       ],
+      explanation: 'wait, actually NAND pulls HIGH via parallel PMOS (fast), while NOR pulls HIGH via series PMOS (slow).',
       correct: 1,
     },
   ],

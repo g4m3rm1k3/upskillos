@@ -485,9 +485,10 @@ export default {
       text: '"Debug: output values as colour." A fragment shader produces incorrect lighting. You can\'t use console.log. What is the most effective debug technique?',
       options: [
         'Add a breakpoint in the browser\'s JavaScript debugger',
-        'Output the suspect value as a colour — e.g., gl_FragColor = vec4(vec3(suspectValue), 1.0) — and inspect the rendered result visually to understand what the shader is computing',
+        'Output the suspect value as a colour',
         'Check the vertex shader output instead',
       ],
+      explanation: 'For example, write gl_FragColor = vec4(vec3(suspectValue), 1.0) and look at the rendered result to understand what the shader is computing.',
       correct: 1,
     },
     {
@@ -495,10 +496,11 @@ export default {
       type: 'choice',
       text: '"Bottleneck ablation: halve cost → if fps changes, you found it." You halve draw calls from 1000 to 500 and fps does not change. What does this tell you?',
       options: [
-        'Draw calls are not the bottleneck — the bottleneck is elsewhere (possibly fragment-bound, memory-bound, or vertex-bound)',
+        'Draw calls are not the bottleneck',
         'Your GPU is too fast to measure the difference',
         'The scene is balanced and has no bottleneck',
       ],
+      explanation: 'The bottleneck is elsewhere (possibly fragment-bound, memory-bound, or vertex-bound).',
       correct: 0,
     },
     {
@@ -507,9 +509,10 @@ export default {
       text: '"renderer.info.render.calls < 500." Why does draw call count matter for performance?',
       options: [
         'Each draw call executes the vertex shader once',
-        'Each draw call requires CPU-GPU communication — the driver validates state, submits commands, and synchronises. With hundreds or thousands of calls, CPU overhead becomes the bottleneck even if the GPU has capacity',
+        'Each draw call requires CPU-GPU communication',
         'Draw calls consume VRAM',
       ],
+      explanation: 'The driver validates state, submits commands, and synchronises. With hundreds or thousands of calls, CPU overhead becomes the bottleneck even if the GPU has capacity.',
       correct: 1,
     },
     {
@@ -518,9 +521,10 @@ export default {
       text: '"Check gl.getShaderInfoLog()." You compile a shader and it produces no output. What is the first thing to check?',
       options: [
         'Whether the GPU driver is up to date',
-        'gl.getShaderInfoLog(shader) and gl.getProgramInfoLog(program) — these return compile/link errors that are silent by default. Missing this step can waste hours on phantom issues',
+        'gl.getShaderInfoLog(shader) and gl.getProgramInfoLog(program)',
         'Whether the vertex buffer is correctly bound',
       ],
+      explanation: 'These return compile/link errors that are silent by default. Missing this step can waste hours on phantom issues.',
       correct: 1,
     },
   ],

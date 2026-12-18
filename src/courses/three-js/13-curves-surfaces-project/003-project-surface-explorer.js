@@ -560,9 +560,10 @@ export default {
       text: '"SRP: each class/function does one thing. Swap the renderer without touching surface math." What is the practical benefit of Single Responsibility Principle here?',
       options: [
         'It makes the code longer but easier to document',
-        'Changing the renderer (e.g., from WebGL to WebGPU) only requires modifying the renderer class — surface math, curve tracing, and picking are untouched because they do not depend on rendering internals',
+        'Changing the renderer (e.g., from WebGL to WebGPU) only requires modifying the renderer class',
         'SRP only applies to functions, not classes',
       ],
+      explanation: 'Surface math, curve tracing, and picking are untouched because they do not depend on rendering internals.',
       correct: 1,
     },
     {
@@ -571,9 +572,10 @@ export default {
       text: '"Project architecture: CONFIG → setup → SurfaceManager → CurveTracer → Picker → HUD → tick." Why put CONFIG at the top of this flow?',
       options: [
         'CONFIG must execute last to override defaults',
-        'CONFIG defines shared constants (segment counts, colors, light positions) that every module reads. Placing it first means any module can safely reference it without worrying about initialization order',
+        'CONFIG defines shared constants (segment counts, colors, light positions) that every module reads.',
         'CONFIG handles GPU initialization before the renderer is ready',
       ],
+      explanation: 'Placing it first means any module can safely reference it without worrying about initialization order.',
       correct: 1,
     },
     {
@@ -582,9 +584,10 @@ export default {
       text: '"The project combines: parametric geometry + scene graph + PBR + delta-time loop + raycasting + curves." Why does this capstone integrate all these systems rather than just one?',
       options: [
         'To increase the line count for assessment purposes',
-        'Real interactive 3D applications require all these systems simultaneously — geometry, lighting, camera control, input, and animation work together. Practising integration is as important as learning each system individually',
+        'Real interactive 3D applications require all these systems simultaneously',
         'Three.js requires all systems to be active simultaneously',
       ],
+      explanation: 'geometry, lighting, camera control, input, and animation work together. Practising integration is as important as learning each system individually.',
       correct: 1,
     },
     {
@@ -592,10 +595,11 @@ export default {
       type: 'choice',
       text: '"Self-referencing ScienceNotebook: the lesson object is the notebook. Cells contain the demos." What architectural pattern does this describe?',
       options: [
-        'The lesson metadata and the interactive content are the same object — the lesson structure is both the documentation and the executable code, eliminating a separate demo registration step',
+        'The lesson metadata and the interactive content are the same object',
         'The lesson imports itself recursively',
         'ScienceNotebook is a Three.js built-in for documentation',
       ],
+      explanation: 'The lesson structure is both the documentation and the executable code, eliminating a separate demo registration step.',
       correct: 0,
     },
   ],

@@ -2094,9 +2094,10 @@ export default {
       text: '"Every interactive component is an FSM: states, events, transitions. Write the machine before writing CSS." Why does writing the machine first matter?',
       options: [
         'Machines generate CSS automatically, saving time',
-        'Defining states and transitions first reveals all the states that need CSS before any are missed — undefined states become impossible',
+        'Defining states and transitions first reveals all the states that need CSS before any are missed',
         'FSM diagrams are required for design system documentation',
       ],
+      explanation: 'Undefined states become impossible.',
       correct: 1,
     },
     {

@@ -299,13 +299,13 @@ std::vector<int> makeTestData(int n, unsigned seed = 42) {
         text: "Why use `steady_clock` instead of `system_clock` for benchmarking?",
         options: [
           "steady_clock has better resolution than system_clock",
-          "steady_clock is monotonic — it never goes backward; system_clock can be adjusted by NTP or DST",
+          "steady_clock is monotonic",
           "system_clock is deprecated in C++17",
           "steady_clock is faster to query",
         ],
         answer: 1,
         explanation:
-          "`steady_clock` is guaranteed to be monotonic — time only moves forward, regardless of system time adjustments (NTP, DST, user changes). `system_clock` maps to wall-clock time and can jump backward. For timing code duration, `steady_clock` always gives correct positive elapsed times.",
+          "It never goes backward; system_clock can be adjusted by NTP or DST. `steady_clock` is guaranteed to be monotonic — time only moves forward, regardless of system time adjustments (NTP, DST, user changes). `system_clock` maps to wall-clock time and can jump backward. For timing code duration, `steady_clock` always gives correct positive elapsed times.",
       },
       {
         id: "cpp2-006-q2",
@@ -327,13 +327,13 @@ std::vector<int> makeTestData(int n, unsigned seed = 42) {
         text: "What is wrong with `mt19937 rng(time(0))` as a seed?",
         options: [
           "time(0) doesn't compile with mt19937",
-          "time(0) has 1-second resolution — programs started in the same second get the same seed and produce identical sequences",
+          "time(0) has 1-second resolution",
           "mt19937 doesn't accept integer seeds",
           "time(0) returns a negative number",
         ],
         answer: 1,
         explanation:
-          "`time(0)` returns seconds since epoch — two processes started within the same second get the same seed. Use `std::random_device{}()` for hardware entropy-based seeding. `random_device` is the correct C++11 way to get a non-predictable seed.",
+          "Programs started in the same second get the same seed and produce identical sequences. `time(0)` returns seconds since epoch — two processes started within the same second get the same seed. Use `std::random_device{}()` for hardware entropy-based seeding. `random_device` is the correct C++11 way to get a non-predictable seed.",
       },
       {
         id: "cpp2-006-q4",

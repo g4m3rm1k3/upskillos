@@ -209,9 +209,10 @@ export default {
       text: "Why does geometry accept \"point,\" \"line,\" and \"plane\" without formal definitions?",
       options: [
         "Mathematicians haven't found the right definitions yet",
-        "Every definition requires prior terms; you must start somewhere — undefined terms are the bedrock everyone agrees to accept intuitively",
+        "Every definition requires prior terms; you must start somewhere",
         "They are too simple to need defining",
       ],
+      explanation: "Undefined terms are the bedrock everyone agrees to accept intuitively.",
       correct: 1,
     },
     {
@@ -266,9 +267,10 @@ export default {
       text: "Postulate IV states \"all right angles are equal.\" What geometric property of space does this postulate express?",
       options: [
         "Space has no edges",
-        "Space is homogeneous and isotropic — it looks the same everywhere and in every direction",
+        "Space is homogeneous and isotropic",
         "Two parallel lines never meet",
       ],
+      explanation: "It looks the same everywhere and in every direction.",
       correct: 1,
     },
     {
@@ -277,9 +279,10 @@ export default {
       text: "Why did Euclid's fifth postulate (the Parallel Postulate) trouble mathematicians for 2,000 years?",
       options: [
         "It was harder to state in Latin than the other postulates",
-        "Mathematicians suspected it could be proved from the other four — but it cannot; it is genuinely independent",
+        "Mathematicians suspected it could be proved from the other four",
         "It was only needed for three-dimensional geometry",
       ],
+      explanation: "But it cannot; it is genuinely independent.",
       correct: 1,
     },
     {

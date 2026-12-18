@@ -271,9 +271,10 @@ res
       text: 'A global variable x = 10 exists. A function does x = 5 inside its body, with no `global` declaration. What happens to the global x after the function returns?',
       options: [
         'The global x becomes 5',
-        'The global x remains 10 — the assignment created a new local x that shadowed it and disappeared when the function returned',
+        'The global x remains 10',
         'Python raises an error because x already exists globally',
       ],
+      explanation: 'The assignment created a new local x that shadowed it and disappeared when the function returned.',
       correct: 1,
     },
     {

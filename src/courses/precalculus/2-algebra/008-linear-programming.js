@@ -173,9 +173,10 @@ export default {
       text: 'A linear programming problem has an UNBOUNDED feasible region in the direction of maximization. What does this mean about the maximum?',
       options: [
         'The maximum exists at the corner with the largest coordinates',
-        'No finite maximum exists — you can always move further in the objective function\'s increasing direction without hitting a constraint boundary. The feasible region has no "lid" — the objective value can grow without bound',
+        'No finite maximum exists',
         'The unbounded region means the problem has infinitely many optimal solutions',
       ],
+      explanation: 'You can always move further in the objective function\'s increasing direction without hitting a constraint boundary. The feasible region has no "lid" — the objective value can grow without bound.',
       correct: 1,
     },
     {
@@ -184,9 +185,10 @@ export default {
       text: 'Constraints in LP are inequalities like 2x + 3y ≤ 12. Each inequality defines a half-plane. The feasible region is the INTERSECTION of all half-planes. Why use inequalities rather than equalities?',
       options: [
         'Inequalities are used because LP cannot solve equality constraints',
-        'Real constraints are bounds, not exact requirements: a factory has AT MOST 12 hours of machine time (not exactly 12). The feasible region is all combinations that satisfy ALL bounds simultaneously — using equalities would restrict you to the boundary lines only, giving no flexibility',
+        'Real constraints are bounds, not exact requirements: a factory has AT MOST 12 hours of machine time (not exactly 12).',
         'Equalities are used for constraints; inequalities define the objective function',
       ],
+      explanation: 'The feasible region is all combinations that satisfy ALL bounds simultaneously — using equalities would restrict you to the boundary lines only, giving no flexibility.',
       correct: 1,
     },
     {

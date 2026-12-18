@@ -534,9 +534,10 @@ export default {
       text: '"Cap dt: Math.min(dt, 0.1) prevents spiral of death." What is the spiral of death?',
       options: [
         'A memory leak caused by uncapped animation loops',
-        'When a frame takes too long, dt is large → physics updates take longer → next frame also takes too long → dt grows further. The simulation falls further behind indefinitely. Capping dt breaks the cycle',
+        'When a frame takes too long, dt is large → physics updates take longer → next frame also takes too long → dt grows further.',
         'An infinite loop caused by recursive animation callbacks',
       ],
+      explanation: 'The simulation falls further behind indefinitely. Capping dt breaks the cycle.',
       correct: 1,
     },
     {
@@ -545,9 +546,10 @@ export default {
       text: '"Fixed timestep: while(acc >= FIXED_DT) { physicsStep(FIXED_DT); acc -= FIXED_DT; }" Why would physics use a fixed step while rendering uses a variable dt?',
       options: [
         'Fixed steps are faster to compute',
-        'Physics simulations (spring forces, collision detection) are numerically unstable with large variable steps — a fixed step ensures deterministic, stable results regardless of frame rate variation',
+        'Physics simulations (spring forces, collision detection) are numerically unstable with large variable steps',
         'Variable dt causes the physics engine to run at double speed',
       ],
+      explanation: 'A fixed step ensures deterministic, stable results regardless of frame rate variation.',
       correct: 1,
     },
   ],

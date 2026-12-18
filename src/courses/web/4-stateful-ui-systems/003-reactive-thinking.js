@@ -86,9 +86,10 @@ export default {
       text: '"State defines reality entirely." If you want to show a loading spinner, what is the reactive approach?',
       options: [
         'Directly show the spinner element with spinner.style.display = "block"',
-        'Set a state variable like isLoading = true — the UI re-renders and the spinner appears because state says so',
+        'Set a state variable like isLoading = true',
         'Add a CSS class "loading" to the body element',
       ],
+      explanation: 'The UI re-renders and the spinner appears because state says so.',
       correct: 1,
     },
     {
@@ -97,9 +98,10 @@ export default {
       text: 'Why is reactive thinking easier to debug than direct DOM manipulation?',
       options: [
         'Reactive systems run faster so errors are easier to catch',
-        'The UI is always a pure function of state — you inspect state to understand the UI, rather than tracing DOM mutations',
+        'The UI is always a pure function of state',
         'Reactive systems never produce errors',
       ],
+      explanation: 'You inspect state to understand the UI, rather than tracing DOM mutations.',
       correct: 1,
     },
   ],

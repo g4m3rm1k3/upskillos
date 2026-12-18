@@ -516,12 +516,12 @@ export default {
       question: `Why do we tilt coordinate axes to align with the slope in inclined plane problems?`,
       options: [
         `It makes the math look prettier but gives the same difficulty`,
-        `It decouples the x and y equations — N appears only in y, acceleration only in x`,
+        `It decouples the x and y equations`,
         `It is required by Newton's Second Law in two dimensions`,
         `It eliminates the need for trigonometry`,
       ],
       answer: 1,
-      explanation: `In tilted axes, the normal force N is purely in the y-direction and the acceleration is purely in the x-direction. The two equations decouple completely: N = mg cosθ from ΣFy = 0, then a = g(sinθ − μcosθ) from ΣFx = ma. In standard axes the same forces appear in both equations, requiring more algebra to solve.`,
+      explanation: `N appears only in y, acceleration only in x. In tilted axes, the normal force N is purely in the y-direction and the acceleration is purely in the x-direction. The two equations decouple completely: N = mg cosθ from ΣFy = 0, then a = g(sinθ − μcosθ) from ΣFx = ma. In standard axes the same forces appear in both equations, requiring more algebra to solve.`,
     },
     {
       id: 'p1-ch4-007-q2',

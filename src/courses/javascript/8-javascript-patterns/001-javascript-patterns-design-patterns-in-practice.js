@@ -568,9 +568,10 @@ export default {
       text: 'Why would you use the Singleton pattern?',
       options: [
         'To make a class faster by caching its prototype',
-        'To ensure only one instance of a class ever exists — useful for shared resources like a config store or event bus',
+        'To ensure only one instance of a class ever exists',
         'To prevent subclasses from overriding methods',
       ],
+      explanation: 'Useful for shared resources like a config store or event bus.',
       correct: 1,
     },
     {
@@ -590,9 +591,10 @@ export default {
       text: 'A state machine receives an event that has no transition defined for the current state. What should happen?',
       options: [
         'The machine transitions to its initial state',
-        'The event is rejected and the machine stays in its current state — invalid transitions are simply ignored',
+        'The event is rejected and the machine stays in its current state',
         'The machine throws an error and resets',
       ],
+      explanation: 'Invalid transitions are simply ignored.',
       correct: 1,
     },
   ],

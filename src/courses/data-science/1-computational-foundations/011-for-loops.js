@@ -145,7 +145,8 @@ assert max_so_far([7]) == [7], "A single element is its own running maximum"
     {
       id: 'q2', type: 'choice',
       text: 'What does list(range(3, 8)) produce?',
-      options: ['[3, 4, 5, 6, 7, 8]', '[3, 4, 5, 6, 7] — the stop value is excluded', '[0, 1, 2, 3, 4, 5, 6, 7]'],
+      options: ['[3, 4, 5, 6, 7, 8]', '[3, 4, 5, 6, 7]', '[0, 1, 2, 3, 4, 5, 6, 7]'],
+      explanation: 'The stop value is excluded.',
       correct: 1,
     },
     {

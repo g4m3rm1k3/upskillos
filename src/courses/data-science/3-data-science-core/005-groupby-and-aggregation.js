@@ -148,7 +148,8 @@ assert reason == "A", "The difference comes from unequal class sizes: class Y ha
     {
       id: 'q2', type: 'choice',
       text: 'You want a column showing each order\'s share of its region\'s total. Which do you need?',
-      options: ['groupby(...).sum()', 'groupby(...).transform("sum") — one value per order, aligned with the original rows', 'pivot_table'],
+      options: ['groupby(...).sum()', 'groupby(...).transform("sum")', 'pivot_table'],
+      explanation: 'One value per order, aligned with the original rows.',
       correct: 1,
     },
     {

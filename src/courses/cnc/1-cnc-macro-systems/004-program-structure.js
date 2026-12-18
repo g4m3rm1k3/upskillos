@@ -254,11 +254,12 @@ export default {
         text: 'How does the controller handle text inside parentheses ( ) in G-code?',
         options: [
           'It treats them as a sub-program call',
-          'It completely ignores them — they are comments',
+          'It completely ignores them',
           'It uses them to set dwell time',
           'It treats them as axis coordinates',
         ],
-        answer: 'It completely ignores them — they are comments',
+        explanation: 'They are comments.',
+        answer: 'It completely ignores them',
       },
       {
         id: 'cnc-struct-4',

@@ -131,9 +131,10 @@ export default {
       text: 'Which of these best defines "Circular buffer"?',
       options: [
         'The operation of adding an item to the back of a queue. It exists To record a new arrival without disturbing the items already waiting in line.',
-        'An array where the end wraps around to the beginning. It exists To allow a queue to reuse array space continuously as items are enqueued and dequeued, preventing the items from walking off the end of fixed-size memory.',
+        'An array where the end wraps around to the beginning.',
         'The operation of removing an item from the front of a queue. It exists To consume the oldest item so the system can move on to the next one in line.'
       ],
+      explanation: 'It exists To allow a queue to reuse array space continuously as items are enqueued and dequeued, preventing the items from walking off the end of fixed-size memory.',
       correct: 1,
     },
     {

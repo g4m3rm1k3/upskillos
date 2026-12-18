@@ -63,9 +63,10 @@ export default {
       text: 'A ferrite bead is installed on a USB cable to reduce EMI. What current does the bead suppress, and what current does it leave unchanged?',
       options: [
         'The bead suppresses high-frequency differential-mode signal currents and leaves the low-frequency common-mode currents unchanged',
-        'The bead suppresses common-mode currents (flowing the same direction on all conductors) which are the primary source of radiated EMI, while leaving differential-mode signal currents (equal and opposite) unchanged — this is why ferrite clamps on cables reduce radiated emissions without affecting data',
+        'The bead suppresses common-mode currents (flowing the same direction on all conductors) which are the primary source of radiated EMI, while leaving differential-mode signal currents (equal and opposite) unchanged',
         'The bead equally reduces both common-mode and differential-mode currents; the effect on signal quality is acceptable because data is encoded with redundancy',
       ],
+      explanation: 'This is why ferrite clamps on cables reduce radiated emissions without affecting data.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'A metal enclosure provides good shielding on five sides, but a 15 cm unsealed slot runs along the seam on one face. What RF problem does this create?',
       options: [
         'The slot increases the enclosure\'s thermal resistance, causing internal components to overheat and emit more EMI',
-        'A 15 cm slot acts as a half-wave slot antenna resonant at approximately 1 GHz — at resonance, the slot radiates internal emissions efficiently and also admits external interference, degrading shielding effectiveness to near zero at that frequency',
+        'A 15 cm slot acts as a half-wave slot antenna resonant at approximately 1 GHz',
         'The slot allows convection airflow that creates charge separation, generating electrostatic discharge internally',
       ],
+      explanation: 'At resonance, the slot radiates internal emissions efficiently and also admits external interference, degrading shielding effectiveness to near zero at that frequency.',
       correct: 1,
     },
     {
@@ -85,9 +87,10 @@ export default {
       text: 'A 100 nF decoupling capacitor is placed on the PCB but connected to an IC\'s VCC pin via a 5 mm trace. Why might this fail to suppress high-frequency noise effectively?',
       options: [
         'A 100 nF capacitor is too large for high-frequency decoupling; values below 10 nF are needed above 10 MHz',
-        'The 5 mm trace adds approximately 5 nH of inductance in series with the capacitor, forming an LC resonant circuit that may amplify rather than suppress noise at the resonant frequency — place the capacitor\'s pads as close as physically possible to the IC VCC and GND pins to minimise trace inductance',
+        'The 5 mm trace adds approximately 5 nH of inductance in series with the capacitor, forming an LC resonant circuit that may amplify rather than suppress noise at the resonant frequency',
         'Ceramic capacitors self-resonate above 1 MHz and become inductive, making them useless for decoupling regardless of placement',
       ],
+      explanation: 'Place the capacitor\'s pads as close as physically possible to the IC VCC and GND pins to minimise trace inductance.',
       correct: 1,
     },
   ],

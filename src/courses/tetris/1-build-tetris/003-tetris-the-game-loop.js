@@ -1165,9 +1165,10 @@ export default {
       text: '"setInterval(fn, ms) → returns ID. clearInterval(id) → stops it." Why do you need to store the interval ID?',
       options: [
         'The ID is used as the game score',
-        'Without the ID you cannot stop the interval — clearInterval needs it to know which timer to cancel',
+        'Without the ID you cannot stop the interval',
         'The ID tells you how many ticks have elapsed',
       ],
+      explanation: 'clearInterval needs it to know which timer to cancel.',
       correct: 1,
     },
     {
@@ -1176,9 +1177,10 @@ export default {
       text: '"State lives outside the loop. Variables inside the callback reset every tick." Where should `score` be stored?',
       options: [
         'Inside the setInterval callback as a local variable',
-        'Outside the setInterval callback — as a module-level variable that persists between ticks',
+        'Outside the setInterval callback',
         'In the DOM and read back each tick',
       ],
+      explanation: 'As a module-level variable that persists between ticks.',
       correct: 1,
     },
     {
@@ -1187,9 +1189,10 @@ export default {
       text: '"Tick pattern: check validity → update state → render. Always in that order." Why must you render AFTER updating state?',
       options: [
         'Rendering is expensive and should happen as late as possible',
-        'The DOM should always reflect the current state — rendering first would show stale data, then the update would leave the display out of sync until the next tick',
+        'The DOM should always reflect the current state',
         'The browser enforces this order automatically',
       ],
+      explanation: 'Rendering first would show stale data, then the update would leave the display out of sync until the next tick.',
       correct: 1,
     },
     {

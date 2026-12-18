@@ -276,7 +276,7 @@ from scipy.optimize import minimize
 
 # CNC surface finish optimization via Hessian analysis
 # Objective: minimize surface roughness Ra as function of (feed f, speed v)
-# Near optimal point, Ra(f,v) â‰ˆ Ra* + [df dv] H [df;dv]
+# Near optimal point, Ra(f,v) ≈ Ra* + [df dv] H [df;dv]
 # If H is PD at optimum => confirmed local minimum
 
 # Simulated Ra landscape (quadratic approximation near f=0.1, v=200)

@@ -130,11 +130,12 @@ const lesson = {
         text: "A Git blob stores:",
         options: [
           "A filename and its contents",
-          "Raw file content only — no filename or permissions",
+          "Raw file content only",
           "A directory listing",
           "A commit message and timestamp",
         ],
-        answer: "Raw file content only — no filename or permissions",
+        explanation: "No filename or permissions.",
+        answer: "Raw file content only",
       },
       {
         id: "git0-019-q2",

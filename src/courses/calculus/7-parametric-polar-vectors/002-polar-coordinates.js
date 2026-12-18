@@ -271,9 +271,10 @@ export default {
       text: 'Why is the polar equation r = 2cos θ a circle, not an open curve?',
       options: [
         'All polar equations with r as a function of θ are closed curves',
-        'Converting: r = 2cos θ → r² = 2r·cos θ → x² + y² = 2x → (x−1)² + y² = 1, which is a circle of radius 1 centered at (1, 0) — the polar form conceals the circular nature that becomes obvious in Cartesian form',
+        'Converting: r = 2cos θ → r² = 2r·cos θ → x² + y² = 2x → (x−1)² + y² = 1, which is a circle of radius 1 centered at (1, 0)',
         'The coefficient 2 and the cosine function together force the curve to close at θ = π',
       ],
+      explanation: 'The polar form conceals the circular nature that becomes obvious in Cartesian form.',
       correct: 1,
     },
   ],

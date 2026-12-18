@@ -399,9 +399,10 @@ def is_scramble_scratch(s1, s2):
       text: 'Why is the character-count prune (comparing sorted characters or character counts) checked BEFORE any recursive splitting is attempted?',
       options: [
         'It is not actually necessary for correctness, only a minor speed optimization that could be skipped',
-        'If two strings do not contain the same multiset of characters, no rearrangement or split-and-swap sequence can ever transform one into the other — checking this first (a cheap O(n log n) or O(n) operation) eliminates hopeless recursive exploration immediately, before the expensive split logic runs',
+        'If two strings do not contain the same multiset of characters, no rearrangement or split-and-swap sequence can ever transform one into the other',
         'The character-count check is what actually determines the final answer; the recursive splitting is only used to double-check its result',
       ],
+      explanation: 'Checking this first (a cheap O(n log n) or O(n) operation) eliminates hopeless recursive exploration immediately, before the expensive split logic runs.',
       correct: 1,
     },
     {
@@ -410,9 +411,10 @@ def is_scramble_scratch(s1, s2):
       text: 'Why must BOTH the no-swap and swap orientations be checked at every split position, rather than stopping after checking one orientation?',
       options: [
         'Checking both is redundant; if no-swap fails, swap always fails too',
-        'A given split position might fail in one orientation but succeed in the other (or a different split position might succeed where this one fails in both) — the two orientations represent genuinely different candidate scrambles, and missing either could produce a false negative',
+        'A given split position might fail in one orientation but succeed in the other (or a different split position might succeed where this one fails in both)',
         'Only the swap orientation ever needs to be checked; no-swap is never actually possible in a genuine scramble',
       ],
+      explanation: 'The two orientations represent genuinely different candidate scrambles, and missing either could produce a false negative.',
       correct: 1,
     },
     {
@@ -432,9 +434,10 @@ def is_scramble_scratch(s1, s2):
       text: 'Why does memoization matter for Scramble String specifically — what is being computed repeatedly without it?',
       options: [
         'Without memoization, nothing is repeated; the recursion tree would already be optimally small',
-        'The same pair of substrings (or equivalently, the same (start-in-s1, start-in-s2, length) state) can be reached through multiple different split paths in the recursion tree — this is the overlapping-subproblems condition from Lesson 1 of the whole course, and memoizing on that pair turns an exponential brute-force tree into a polynomial-time algorithm',
+        'The same pair of substrings (or equivalently, the same (start-in-s1, start-in-s2, length) state) can be reached through multiple different split paths in the recursion tree',
         'Memoization is only useful here for reducing memory usage, not for reducing time complexity',
       ],
+      explanation: 'This is the overlapping-subproblems condition from Lesson 1 of the whole course, and memoizing on that pair turns an exponential brute-force tree into a polynomial-time algorithm.',
       correct: 1,
     },
   ],

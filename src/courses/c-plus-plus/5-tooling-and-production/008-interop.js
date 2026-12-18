@@ -363,13 +363,13 @@ void image_destroy(Image* img) { delete img; }`,
         text: "Why does PIMPL provide ABI stability?",
         options: [
           "It prevents virtual functions from being added",
-          "The public class always contains only a single pointer (same sizeof). Adding private members to the hidden Impl struct doesn't change the public class layout — binary compatibility is maintained.",
+          "The public class always contains only a single pointer (same sizeof).",
           "It forces all implementations to be identical",
           "It prevents the compiler from optimizing the class",
         ],
         answer: 1,
         explanation:
-          "Without PIMPL, `sizeof(MyClass)` includes all its data members. Adding a private member changes sizeof — users who compiled against the old header have the wrong size baked in, causing memory corruption. With PIMPL, `sizeof(MyClass)` is always `sizeof(unique_ptr<Impl>)` — one pointer size — regardless of what's in Impl. Users never need to recompile.",
+          "Adding private members to the hidden Impl struct doesn't change the public class layout — binary compatibility is maintained. Without PIMPL, `sizeof(MyClass)` includes all its data members. Adding a private member changes sizeof — users who compiled against the old header have the wrong size baked in, causing memory corruption. With PIMPL, `sizeof(MyClass)` is always `sizeof(unique_ptr<Impl>)` — one pointer size — regardless of what's in Impl. Users never need to recompile.",
       },
       {
         id: "cpp4-008-q3",
@@ -377,13 +377,13 @@ void image_destroy(Image* img) { delete img; }`,
         text: "Why must you compile shared libraries with `-fPIC`?",
         options: [
           "PIC makes the code faster",
-          "ASLR loads libraries at random addresses — Position Independent Code generates instructions that work regardless of load address (using PC-relative addressing instead of absolute addresses)",
+          "ASLR loads libraries at random addresses",
           "Without -fPIC, dlopen fails",
           "-fPIC enables C++ exception support in shared libraries",
         ],
         answer: 1,
         explanation:
-          "Address Space Layout Randomization (ASLR) loads shared libraries at different base addresses each run. Position Independent Code uses PC-relative addressing — all addresses are computed relative to the current instruction pointer. Without -fPIC, the linker embeds absolute addresses that must be patched (text relocation) — slower and incompatible with read-only shared text sections.",
+          "Position Independent Code generates instructions that work regardless of load address (using PC-relative addressing instead of absolute addresses). Address Space Layout Randomization (ASLR) loads shared libraries at different base addresses each run. Position Independent Code uses PC-relative addressing — all addresses are computed relative to the current instruction pointer. Without -fPIC, the linker embeds absolute addresses that must be patched (text relocation) — slower and incompatible with read-only shared text sections.",
       },
       {
         id: "cpp4-008-q4",

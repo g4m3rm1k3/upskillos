@@ -871,9 +871,10 @@ export default {
       text: '"Z flag: one big NOR gate. If any result bit is 1, Z=0." What computation is the Z flag useful for?',
       options: [
         'Detecting when the result has overflowed',
-        'Branching on equality — subtract A−B; if Z=1, all result bits are zero, meaning A=B',
+        'Branching on equality',
         'Measuring the sign of the result',
       ],
+      explanation: 'Subtract A−B; if Z=1, all result bits are zero, meaning A=B.',
       correct: 1,
     },
     {
@@ -882,9 +883,10 @@ export default {
       text: '"V flag: carry into sign bit XOR carry out of sign bit." When does overflow occur when adding two signed numbers?',
       options: [
         'Whenever the carry out of the MSB is 1',
-        'When two positive numbers produce a negative result, or two negative numbers produce a positive result — detected by the carry-in vs carry-out of the sign bit differing',
+        'When two positive numbers produce a negative result, or two negative numbers produce a positive result',
         'Overflow only occurs in unsigned arithmetic',
       ],
+      explanation: 'Detected by the carry-in vs carry-out of the sign bit differing.',
       correct: 1,
     },
   ],

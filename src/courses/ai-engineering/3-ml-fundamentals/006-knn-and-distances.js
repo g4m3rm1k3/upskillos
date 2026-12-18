@@ -299,11 +299,12 @@ except AssertionError as e:
       question: 'KNN is called a "lazy learner." What does that mean?',
       options: [
         'It converges slowly during training',
-        'It does no computation at training time — all computation happens at prediction time',
+        'It does no computation at training time',
         'It uses a simplified version of the loss function',
         'It only works on small datasets',
       ],
-      answer: 'It does no computation at training time — all computation happens at prediction time',
+      explanation: 'All computation happens at prediction time.',
+      answer: 'It does no computation at training time',
       hints: [
         'KNN has no training phase — you just store the data',
         'Every prediction requires computing distances to all training points',

@@ -173,8 +173,9 @@ export default {
       options: [
         'a reference declared as auto&& that can adapt to bind to any value category. It exists to allow a single variable to safely capture any kind of data without unnecessary copying.',
         'the process where type deduction drops reference and const qualifiers. It exists to ensure that a basic assignment creates a safe, independent copy of the data by default.',
-        'the language rule that merges a reference to a reference into a single valid reference. It exists so that generic code can accept both temporary values and persistent variables without generating illegal syntax like int& &.'
+        'the language rule that merges a reference to a reference into a single valid reference.'
       ],
+      explanation: 'It exists so that generic code can accept both temporary values and persistent variables without generating illegal syntax like int& &.',
       correct: 2,
     },
     {

@@ -143,9 +143,10 @@ export default {
       text: 'Binary 1011 = decimal 11. How is this computed?',
       options: [
         'Add the digits: 1 + 0 + 1 + 1 = 3',
-        '1×2³ + 0×2² + 1×2¹ + 1×2⁰ = 8 + 0 + 2 + 1 = 11 — each bit position is a power of 2 (rightmost = 2⁰); multiply each bit by its position value and sum them',
+        '1×2³ + 0×2² + 1×2¹ + 1×2⁰ = 8 + 0 + 2 + 1 = 11',
         'Multiply the digits in order: 1 × 0 × 1 × 1 = 0',
       ],
+      explanation: 'Each bit position is a power of 2 (rightmost = 2⁰); multiply each bit by its position value and sum them.',
       correct: 1,
     },
     {
@@ -154,9 +155,10 @@ export default {
       text: 'Hex 0xFF = decimal 255. Why is hexadecimal preferred over binary when reading memory addresses or fault codes in PLCs and CNC?',
       options: [
         'Hexadecimal is a newer standard that PLCs switched to for compatibility',
-        'Each hex digit represents exactly 4 bits — so 8 bits (one byte) is 2 hex digits (00 to FF), and 16 bits is 4 hex digits (0000 to FFFF). Hex is compact (reading 0x1A3F is easier than 0001101000111111) while still mapping directly to binary without mental arithmetic',
+        'Each hex digit represents exactly 4 bits',
         'Hexadecimal is required by all ANSI/IEC PLC standards and cannot be avoided',
       ],
+      explanation: 'So 8 bits (one byte) is 2 hex digits (00 to FF), and 16 bits is 4 hex digits (0000 to FFFF). Hex is compact (reading 0x1A3F is easier than 0001101000111111) while still mapping directly to binary without mental arithmetic.',
       correct: 1,
     },
     {
@@ -165,9 +167,10 @@ export default {
       text: 'To test if bit 3 of a register is set, you AND the register with 8 (binary 1000). If the result is non-zero, bit 3 is set. Why does this work?',
       options: [
         'The AND with 8 shifts the bits right by 3 positions to reveal bit 3',
-        'ANDing with a mask that has only bit 3 set (1000 = 8) zeroes all other bits; if bit 3 of the register was 1, the result is 8 (non-zero); if bit 3 was 0, the result is 0. This "bit masking" isolates any individual bit without affecting others',
+        'ANDing with a mask that has only bit 3 set (1000 = 8) zeroes all other bits; if bit 3 of the register was 1, the result is 8 (non-zero); if bit 3 was 0, the result is 0.',
         'Only even-numbered bits can be tested with AND; odd bits require OR masking',
       ],
+      explanation: 'This "bit masking" isolates any individual bit without affecting others.',
       correct: 1,
     },
     {
@@ -176,9 +179,10 @@ export default {
       text: 'A CNC alarm word shows 0x0400. Without a manual, how would you identify which bit is set?',
       options: [
         'Read the hex digits as decimal: 0x0400 = 400 decimal = bit 400',
-        'Convert to binary: 0x0400 = 0000_0100_0000_0000 (binary). Count from right starting at bit 0: bit 10 is the only 1. Then look up bit 10 in the alarm bit table — this tells you exactly which fault it represents, regardless of the decimal or hex representation',
+        'Convert to binary: 0x0400 = 0000_0100_0000_0000 (binary).',
         'Multiply the hex value by 4 to get the bit number: 0x0400 × 4 = bit 16',
       ],
+      explanation: 'Count from right starting at bit 0: bit 10 is the only 1. Then look up bit 10 in the alarm bit table — this tells you exactly which fault it represents, regardless of the decimal or hex representation.',
       correct: 1,
     },
   ],

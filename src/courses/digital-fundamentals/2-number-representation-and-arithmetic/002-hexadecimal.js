@@ -441,9 +441,10 @@ export default {
       text: '"Memory addresses, file offsets, opcodes are written in hex." Why is hex preferred over decimal for memory addresses?',
       options: [
         'Hex is faster to type than decimal',
-        'Each hex digit maps directly to 4 bits — a 32-bit address is exactly 8 hex digits, making the binary representation immediately obvious',
+        'Each hex digit maps directly to 4 bits',
         'Processors only understand hexadecimal input',
       ],
+      explanation: 'A 32-bit address is exactly 8 hex digits, making the binary representation immediately obvious.',
       correct: 1,
     },
   ],

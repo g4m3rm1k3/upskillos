@@ -236,10 +236,11 @@ export default {
         options: [
           'The controller executes both sequentially',
           'The controller uses the last one written',
-          'The controller triggers an alarm — two codes from the same group cannot be in one block',
+          'The controller triggers an alarm',
           'G00 always takes priority',
         ],
-        answer: 'The controller triggers an alarm — two codes from the same group cannot be in one block',
+        explanation: 'Two codes from the same group cannot be in one block.',
+        answer: 'The controller triggers an alarm',
       },
       {
         id: 'cnc-modal-2',

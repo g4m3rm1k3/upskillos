@@ -635,9 +635,10 @@ export default {
       text: 'Why should you avoid for...in when iterating an array?',
       options: [
         'for...in is slower than for...of on arrays',
-        'for...in iterates over all enumerable properties including inherited ones — not just array indexes, leading to unexpected keys',
+        'for...in iterates over all enumerable properties including inherited ones',
         'for...in skips the last element of every array',
       ],
+      explanation: 'Not just array indexes, leading to unexpected keys.',
       correct: 1,
     },
   ],

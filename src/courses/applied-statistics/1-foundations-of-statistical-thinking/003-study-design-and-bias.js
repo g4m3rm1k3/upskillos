@@ -727,11 +727,12 @@ print(f"Randomized experiment estimate:  {random_est:.1f} points  ← close to t
       options: [
         "Confounders can never be completely measured in any real study",
         "Sample sizes are always too small to reliably detect causal effects",
-        "Only one potential outcome per unit is ever observable — the one corresponding to the treatment actually received",
+        "Only one potential outcome per unit is ever observable",
         "Correlation can never imply causation under any study design",
       ],
+      explanation: "The one corresponding to the treatment actually received.",
       answer:
-        "Only one potential outcome per unit is ever observable — the one corresponding to the treatment actually received",
+        "Only one potential outcome per unit is ever observable",
       hints: [
         "Each unit has Y_i(1) and Y_i(0) — but you can only observe one.",
         "The counterfactual (what would have happened under the other treatment) is permanently unobservable.",

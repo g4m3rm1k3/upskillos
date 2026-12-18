@@ -2001,9 +2001,10 @@ export default {
       text: '"repeat(auto-fill, minmax(min, 1fr)) = responsive grid, zero breakpoints." Why does this pattern eliminate breakpoints?',
       options: [
         'It uses JavaScript to recalculate column count on resize',
-        'The browser computes how many columns fit at any container width — the grid reflows automatically without media query thresholds',
+        'The browser computes how many columns fit at any container width',
         'auto-fill is a media query shorthand that handles common breakpoints internally',
       ],
+      explanation: 'The grid reflows automatically without media query thresholds.',
       correct: 1,
     },
     {

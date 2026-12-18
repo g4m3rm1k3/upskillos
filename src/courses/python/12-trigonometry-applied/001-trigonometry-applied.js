@@ -1011,9 +1011,10 @@ res
       text: 'Daily temperature data shows a clear sinusoidal pattern over a year. How do you identify the amplitude A and vertical shift D from the data?',
       options: [
         'A = maximum temperature; D = minimum temperature',
-        'A = (max - min) / 2 (half the total swing) and D = (max + min) / 2 (the average — the midline). The maximum is D + A and the minimum is D - A',
+        'A = (max - min) / 2 (half the total swing) and D = (max + min) / 2 (the average — the midline).',
         'A = average deviation from the mean; D = the standard deviation',
       ],
+      explanation: 'The maximum is D + A and the minimum is D - A.',
       correct: 1,
     },
     {
@@ -1022,9 +1023,10 @@ res
       text: 'The Pythagorean identity sin²(x) + cos²(x) = 1 holds for all x. What does this express computationally?',
       options: [
         'The sum of sin and cos is always 1 for any angle',
-        'For any angle x, the point (cos(x), sin(x)) lies on the unit circle (radius 1) — x²+y²=1 for those coordinates. Computationally, you can always use this to simplify: if you know sin(x), you can find cos(x) = ±√(1-sin²(x))',
+        'For any angle x, the point (cos(x), sin(x)) lies on the unit circle (radius 1)',
         'Squaring a trig function always gives the same result as the other squared',
       ],
+      explanation: 'x²+y²=1 for those coordinates. Computationally, you can always use this to simplify: if you know sin(x), you can find cos(x) = ±√(1-sin²(x)).',
       correct: 1,
     },
   ],

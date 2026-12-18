@@ -506,9 +506,10 @@ export default {
       text: 'Canvas is described as "immediate mode." What does that mean?',
       options: [
         'The browser immediately renders any HTML changes without waiting',
-        'You draw directly to pixels with no persistent scene graph — to move something, you clear and redraw everything',
+        'You draw directly to pixels with no persistent scene graph',
         'Canvas renders faster than the DOM in all circumstances',
       ],
+      explanation: 'To move something, you clear and redraw everything.',
       correct: 1,
     },
     {
@@ -517,9 +518,10 @@ export default {
       text: 'You set `<canvas style="width:400px; height:300px">` but forget to set the `width` and `height` attributes. What happens?',
       options: [
         'The canvas renders at 400×300 pixels, as specified by CSS',
-        'The canvas uses a 300×150 drawing buffer scaled up to 400×300 — producing a blurry result',
+        'The canvas uses a 300×150 drawing buffer scaled up to 400×300',
         'The browser throws an error and the canvas does not render',
       ],
+      explanation: 'Producing a blurry result.',
       correct: 1,
     },
     {

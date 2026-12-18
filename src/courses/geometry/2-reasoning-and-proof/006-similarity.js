@@ -507,9 +507,10 @@ export default {
       text: 'In the right triangle with altitude drawn to the hypotenuse, the altitude creates two smaller triangles. What is their relationship to the original triangle and to each other?',
       options: [
         'The two smaller triangles are congruent to each other but not to the original',
-        'All three triangles (original + two smaller) are mutually similar — they share angles by the AA criterion',
+        'All three triangles (original + two smaller) are mutually similar',
         'The smaller triangles are only similar if the original is isosceles',
       ],
+      explanation: 'They share angles by the AA criterion.',
       correct: 1,
     },
     {
@@ -540,9 +541,10 @@ export default {
       text: 'Why does sin(45°) = √2/2 for any right triangle containing a 45° angle, regardless of the triangle\'s size?',
       options: [
         'It is a coincidence that works only for the specific triangle where the legs each have length 1',
-        'All right triangles with a 45° angle are similar by AA (they share 45° and 90°). Similarity guarantees the ratio opposite/hypotenuse is the same constant for all of them. That constant is √2/2.',
+        'All right triangles with a 45° angle are similar by AA (they share 45° and 90°).',
         'Trigonometric ratios are defined by convention to be size-independent',
       ],
+      explanation: 'Similarity guarantees the ratio opposite/hypotenuse is the same constant for all of them. That constant is √2/2.',
       correct: 1,
     },
   ],

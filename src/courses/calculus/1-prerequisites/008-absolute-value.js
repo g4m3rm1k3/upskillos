@@ -357,9 +357,10 @@ export default {
       text: 'In an epsilon-delta proof, we write |f(x) − L| < ε to mean f(x) is close to L. What is the geometric meaning of this expression?',
       options: [
         'f(x) is positive and less than ε + L',
-        'The distance from f(x) to L on the number line is less than ε — f(x) lies in the interval (L − ε, L + ε)',
+        'The distance from f(x) to L on the number line is less than ε',
         'f(x) minus L is a small negative number bounded by −ε',
       ],
+      explanation: 'f(x) lies in the interval (L − ε, L + ε).',
       correct: 1,
     },
   ],

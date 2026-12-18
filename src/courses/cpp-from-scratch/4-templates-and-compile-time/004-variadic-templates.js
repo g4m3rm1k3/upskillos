@@ -138,10 +138,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Pack expansion"?',
       options: [
-        'The process of unpacking a parameter pack into separate, comma-separated arguments using an ellipsis. It exists Because a pack cannot be used directly as a value; it must be expanded so the compiler can feed the individual items to functions or classes that expect discrete variables.',
+        'The process of unpacking a parameter pack into separate, comma-separated arguments using an ellipsis.',
         'A template that takes a variable number of template parameters. It exists To allow functions and classes to accept an arbitrary list of types without writing separate overloads for one, two, or ten arguments.',
         'The actual list of parameters accepted by a variadic template, denoted by an ellipsis (...). It exists To bundle an unknown number of types or values into a single referencable name so the compiler can process them together.'
       ],
+      explanation: 'It exists Because a pack cannot be used directly as a value; it must be expanded so the compiler can feed the individual items to functions or classes that expect discrete variables.',
       correct: 0,
     },
     {

@@ -221,10 +221,11 @@ export default {
       type: 'choice',
       text: 'The average value of a continuous function f on [a, b] is f_avg = (1/(b−a)) ∫[a to b] f(x) dx. What does the factor 1/(b−a) do?',
       options: [
-        'It converts the area under the curve into a representative single height — the average value is the height of a rectangle with the same width (b−a) and same area as the integral',
+        'It converts the area under the curve into a representative single height',
         'It normalizes the integral to account for the units of x and makes the average dimensionless',
         'It cancels the (b−a) that appears inside the integral, simplifying the computation',
       ],
+      explanation: 'The average value is the height of a rectangle with the same width (b−a) and same area as the integral.',
       correct: 0,
     },
     {
@@ -233,9 +234,10 @@ export default {
       text: 'The Mean Value Theorem for Integrals says: if f is continuous on [a, b], there exists c in (a, b) where f(c) = f_avg. What does this mean geometrically?',
       options: [
         'The average value must be achieved at the midpoint c = (a+b)/2 of the interval',
-        'There is at least one point c where the function equals its own average — the horizontal line y = f_avg intersects the graph of f somewhere in the interior',
+        'There is at least one point c where the function equals its own average',
         'The derivative f\'(c) equals the average rate of change (f(b)−f(a))/(b−a) at some interior point',
       ],
+      explanation: 'The horizontal line y = f_avg intersects the graph of f somewhere in the interior.',
       correct: 1,
     },
     {
@@ -254,10 +256,11 @@ export default {
       type: 'choice',
       text: 'Why is the integral definition of average value (1/(b−a))∫f dx better than just averaging f(a) and f(b)?',
       options: [
-        'Averaging endpoints is only valid for linear functions — for nonlinear f, the function\'s values in the interior matter, and the integral weighs every point continuously, not just two endpoints',
+        'Averaging endpoints is only valid for linear functions',
         'The integral definition includes the endpoints twice, giving them extra weight that the simple average lacks',
         'The integral formula is better only when f is differentiable; for non-smooth functions both formulas give the same result',
       ],
+      explanation: 'For nonlinear f, the function\'s values in the interior matter, and the integral weighs every point continuously, not just two endpoints.',
       correct: 0,
     },
   ],

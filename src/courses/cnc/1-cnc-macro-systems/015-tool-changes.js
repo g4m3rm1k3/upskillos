@@ -397,10 +397,11 @@ draw();
         options: [
           'The machine alarms out immediately',
           'The controller uses the previous tool\'s offset',
-          'Z operates with zero length offset — the wrong tool tip depth',
+          'Z operates with zero length offset',
           'G49 is automatically applied',
         ],
-        answer: 'Z operates with zero length offset — the wrong tool tip depth',
+        explanation: 'The wrong tool tip depth.',
+        answer: 'Z operates with zero length offset',
       },
     ]
   },

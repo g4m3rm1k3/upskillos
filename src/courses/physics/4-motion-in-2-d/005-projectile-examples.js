@@ -476,12 +476,12 @@ export default {
       question: `What does it mean physically that the landing speed equals the launch speed for flat-ground projectile motion?`,
       options: [
         `The path length up equals the path length down`,
-        `The kinetic energy is conserved — gravity did zero net work over the round trip`,
+        `The kinetic energy is conserved`,
         `The projectile returns to the same height`,
         `The horizontal distance up equals the horizontal distance down`,
       ],
       answer: 1,
-      explanation: `Gravity did positive work on the way down and negative work on the way up. Over the full round trip (same start and end height), the net work by gravity is zero, so kinetic energy — and therefore speed — is conserved. This previews the work-energy theorem from Ch5.`,
+      explanation: `Gravity did zero net work over the round trip. Gravity did positive work on the way down and negative work on the way up. Over the full round trip (same start and end height), the net work by gravity is zero, so kinetic energy — and therefore speed — is conserved. This previews the work-energy theorem from Ch5.`,
     },
     {
       id: 'p1-ch3-100-q8',

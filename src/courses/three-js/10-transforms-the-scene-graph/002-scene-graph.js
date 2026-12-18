@@ -499,9 +499,10 @@ export default {
       text: '"Group = transform-only Object3D. Use it as a pivot or orbit centre." You want a moon to orbit a planet. The moon is 5 units from the planet. What is the cleanest setup?',
       options: [
         'Animate the moon\'s world position directly using sin/cos each frame',
-        'Create a Group at the planet\'s position, add the moon as a child at (5, 0, 0) local offset, then rotate the Group — the moon orbits as the group rotates around its center',
+        'Create a Group at the planet\'s position, add the moon as a child at (5, 0, 0) local offset, then rotate the Group',
         'Parent the moon directly to the planet mesh and offset its position',
       ],
+      explanation: 'The moon orbits as the group rotates around its center.',
       correct: 1,
     },
     {
@@ -510,9 +511,10 @@ export default {
       text: '"object.getWorldPosition(vec) always gives correct world position, even in deep hierarchies." Why not just read object.position directly?',
       options: [
         'object.position is unreliable and may be stale',
-        'object.position is the local position relative to the parent — in a deep hierarchy, computing world position means multiplying all ancestor matrices. getWorldPosition does this correctly by traversing up the chain',
+        'object.position is the local position relative to the parent',
         'object.position uses integers internally',
       ],
+      explanation: 'In a deep hierarchy, computing world position means multiplying all ancestor matrices. getWorldPosition does this correctly by traversing up the chain.',
       correct: 1,
     },
     {

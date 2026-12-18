@@ -834,9 +834,10 @@ function update(dt) {
       text: 'The boat\'s heading changes with arrow keys: `heading += TURN_RATE * dt * input`. Why multiply TURN_RATE by dt?',
       options: [
         'dt converts radians to degrees for the Three.js rotation system',
-        'Turn rate is in radians per second. Multiplying by dt (seconds elapsed) gives the angle change for this specific frame. Without dt, the boat would turn faster on a slow machine (large dt) and slower on a fast one — multiplying by dt makes turning speed frame-rate independent',
+        'Turn rate is in radians per second.',
         'Multiplying by dt prevents heading from exceeding 2π',
       ],
+      explanation: 'Multiplying by dt (seconds elapsed) gives the angle change for this specific frame. Without dt, the boat would turn faster on a slow machine (large dt) and slower on a fast one — multiplying by dt makes turning speed frame-rate independent.',
       correct: 1,
     },
     {
@@ -855,10 +856,11 @@ function update(dt) {
       type: 'choice',
       text: 'The boat tilts to match the wave: `pitch = waveHeight(x+dx) - waveHeight(x-dx)` gives the slope, and `boatGroup.rotation.x = pitch`. Why sample two points and subtract rather than sampling just one?',
       options: [
-        'Sampling one point gives the height; subtracting two adjacent points gives the slope (rise over run). The pitch angle is proportional to the slope of the water surface under the boat — a forward-tilting bow means the water is rising ahead. The two-point difference is the discrete equivalent of the derivative of the wave function',
+        'Sampling one point gives the height; subtracting two adjacent points gives the slope (rise over run).',
         'Three.js rotation requires two sample points to compute a quaternion',
         'A single sample point gives the average height but not the orientation',
       ],
+      explanation: 'The pitch angle is proportional to the slope of the water surface under the boat — a forward-tilting bow means the water is rising ahead. The two-point difference is the discrete equivalent of the derivative of the wave function.',
       correct: 0,
     },
     {
@@ -867,9 +869,10 @@ function update(dt) {
       text: 'The lesson describes "three independent systems bolted together": keyboard input, spring camera, and buoyancy. What is the advantage of designing them independently?',
       options: [
         'Independent systems run on separate CPU cores automatically',
-        'Each system has a clear input (keyboard state, boat position, wave function) and output (heading/speed, camera position, boat Y/rotation). They can be developed, tested, and modified in isolation. Changing the camera stiffness does not touch the buoyancy code; adding a joystick only changes the input layer',
+        'Each system has a clear input (keyboard state, boat position, wave function) and output (heading/speed, camera position, boat Y/rotation).',
         'Three.js requires each system to be in a separate file',
       ],
+      explanation: 'They can be developed, tested, and modified in isolation. Changing the camera stiffness does not touch the buoyancy code; adding a joystick only changes the input layer.',
       correct: 1,
     },
   ],

@@ -640,9 +640,10 @@ export default {
       text: '"Barycentric: P = αA + βB + γC, α+β+γ=1. Negative weight → outside triangle → discard." Why are barycentric coordinates useful for the rasteriser?',
       options: [
         'They convert world positions to screen pixels efficiently',
-        'They express any point as a weighted sum of the triangle\'s vertices — the weights double as interpolation factors for varyings (colour, UV, normal)',
+        'They express any point as a weighted sum of the triangle\'s vertices',
         'They are used to compute normal maps',
       ],
+      explanation: 'The weights double as interpolation factors for varyings (colour, UV, normal).',
       correct: 1,
     },
     {
@@ -651,9 +652,10 @@ export default {
       text: '"Pipeline: Object→World→View→Clip→NDC→Screen." Which matrix transforms from World space to View (eye) space?',
       options: [
         'The model matrix (M)',
-        'The view matrix (V) — which is the inverse of the camera\'s world transform',
+        'The view matrix (V)',
         'The projection matrix (P)',
       ],
+      explanation: 'Which is the inverse of the camera\'s world transform.',
       correct: 1,
     },
     {
@@ -662,9 +664,10 @@ export default {
       text: '"Homogeneous coords: (x,y,z,w). When w=1: point behaves normally." Why does the projection matrix produce w≠1?',
       options: [
         'A non-unit w is an error condition that triggers clipping',
-        'The projection matrix encodes depth into w so that dividing by it (perspective divide) creates the foreshortening effect — farther objects shrink',
+        'The projection matrix encodes depth into w so that dividing by it (perspective divide) creates the foreshortening effect',
         'w stores the alpha transparency of the vertex',
       ],
+      explanation: 'Farther objects shrink.',
       correct: 1,
     },
   ],

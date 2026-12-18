@@ -1009,9 +1009,10 @@ export default {
       text: '"Restore height: unshift empty rows at the top." Why must you add new rows at the TOP after clearing?',
       options: [
         'Empty rows should go at the bottom since cleared rows were at the bottom',
-        'Cleared rows were always somewhere in the middle or top — to keep the board the correct height, new empty rows must be prepended at the top so settled pieces stay at the bottom',
+        'Cleared rows were always somewhere in the middle or top',
         'unshift adds to the end of an array in JavaScript',
       ],
+      explanation: 'To keep the board the correct height, new empty rows must be prepended at the top so settled pieces stay at the bottom.',
       correct: 1,
     },
     {
@@ -1020,9 +1021,10 @@ export default {
       text: '"Copy back in place: for each row, boardData[r] = remaining[r]." Why not just set boardData = remaining?',
       options: [
         'Assignment is slower than copying rows one by one',
-        'boardData is referenced by many parts of the program — reassigning boardData creates a new array that other code still points to the old array, breaking state synchronisation',
+        'boardData is referenced by many parts of the program',
         'You cannot assign arrays in JavaScript',
       ],
+      explanation: 'Reassigning boardData creates a new array that other code still points to the old array, breaking state synchronisation.',
       correct: 1,
     },
   ],

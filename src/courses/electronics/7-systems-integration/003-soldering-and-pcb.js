@@ -52,9 +52,10 @@ export default {
       text: 'A technician touches the soldering iron tip directly to the solder and the solder melts onto the tip, then tries to push it onto the joint. What is wrong with this technique?',
       options: [
         'The iron temperature is too high, causing the solder to melt before it reaches the joint',
-        'Solder flows toward heat — melting solder on the iron tip creates a cold blob that will not wet the pad or component lead. The correct technique is to heat the pad and lead simultaneously with the iron, then touch solder to the joint itself so it flows by capillary action into a proper intermetallic bond',
+        'Solder flows toward heat',
         'Lead-free solder cannot be applied this way; only leaded solder can be applied to the iron tip',
       ],
+      explanation: 'Melting solder on the iron tip creates a cold blob that will not wet the pad or component lead. The correct technique is to heat the pad and lead simultaneously with the iron, then touch solder to the joint itself so it flows by capillary action into a proper intermetallic bond.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'A PCB design has a continuous copper ground plane on the layer directly below the high-speed signal layer. What does this achieve that separate traces could not?',
       options: [
         'The ground plane acts as a heatsink that draws heat away from fast-switching ICs and prevents thermal shutdown',
-        'High-speed signals need a constant characteristic impedance — a continuous ground plane provides a uniform return current path directly below each signal trace, controlling impedance, reducing EMI from loop area, and preventing signal integrity problems caused by return current detours around gaps',
+        'High-speed signals need a constant characteristic impedance',
         'The ground plane electrically isolates the signal layer from the power layer, preventing cross-regulation between voltage rails',
       ],
+      explanation: 'A continuous ground plane provides a uniform return current path directly below each signal trace, controlling impedance, reducing EMI from loop area, and preventing signal integrity problems caused by return current detours around gaps.',
       correct: 1,
     },
     {

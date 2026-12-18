@@ -1625,9 +1625,10 @@ export default {
       text: '"Size ratio ≥ 1.3× for meaningful hierarchy." An L1 heading is 32px. What is the minimum L2 size to show clear hierarchy below it?',
       options: [
         '28px',
-        '22px — 32 / 1.45 ≈ 22, which is ≥ 1.3× smaller than 32',
+        '22px',
         '30px',
       ],
+      explanation: '32 / 1.45 ≈ 22, which is ≥ 1.3× smaller than 32.',
       correct: 1,
     },
     {
@@ -1636,9 +1637,10 @@ export default {
       text: '"Semantic colours are reserved: red = error. Never decorative." You want to make a marketing banner eye-catching using red. What is the problem?',
       options: [
         'Red is too common and overused in design',
-        'Users are trained to associate red with errors — using it decoratively will make them assume something went wrong',
+        'Users are trained to associate red with errors',
         'Red has poor contrast on most backgrounds',
       ],
+      explanation: 'Using it decoratively will make them assume something went wrong.',
       correct: 1,
     },
     {
@@ -1647,9 +1649,10 @@ export default {
       text: '"Hierarchy must survive extreme data: long strings, large numbers, empty states." Why test with extreme data during design?',
       options: [
         'Extreme data makes the design look more impressive',
-        'A hierarchy that works for normal data can collapse with real-world edge cases — long labels, overflow, and empty states reveal structural weaknesses before users do',
+        'A hierarchy that works for normal data can collapse with real-world edge cases',
         'QA engineers prefer testing with extreme data',
       ],
+      explanation: 'Long labels, overflow, and empty states reveal structural weaknesses before users do.',
       correct: 1,
     },
   ],

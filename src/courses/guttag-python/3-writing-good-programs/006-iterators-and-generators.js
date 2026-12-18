@@ -258,10 +258,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "StopIteration"?',
       options: [
-        'the specific exception raised by an iterator\'s __next__ method when there are no more items to return. It exists as a formal signal to consumers (like the for loop) that the iteration has cleanly finished, rather than crashing due to an error.',
+        'the specific exception raised by an iterator\'s __next__ method when there are no more items to return.',
         'the built-in function that requests an iterator object from an iterable. It exists to initialize the iteration process by calling the underlying __iter__ method on the target object.',
         'a function that uses yield instead of return to emit a sequence of values over time. It exists to allow computing a series of values lazily without storing the entire sequence in memory at once.'
       ],
+      explanation: 'It exists as a formal signal to consumers (like the for loop) that the iteration has cleanly finished, rather than crashing due to an error.',
       correct: 0,
     },
     {

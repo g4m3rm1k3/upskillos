@@ -468,9 +468,10 @@ export default {
       text: 'You access a property on an object and it is not found directly on the object. What happens next?',
       options: [
         'JavaScript returns undefined immediately',
-        'JavaScript looks up the prototype chain — checking the object\'s [[Prototype]], then its [[Prototype]], up to Object.prototype',
+        'JavaScript looks up the prototype chain',
         'JavaScript throws a ReferenceError because the property does not exist',
       ],
+      explanation: 'Checking the object\'s [[Prototype]], then its [[Prototype]], up to Object.prototype.',
       correct: 1,
     },
     {

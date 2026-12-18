@@ -102,9 +102,10 @@ export default {
       text: 'Why do blue and white LEDs have a higher forward voltage (3.0–3.4V) than red LEDs (1.8–2.2V)?',
       options: [
         'Blue LEDs draw more current and the extra voltage drop is due to internal resistance',
-        'LED forward voltage reflects the junction\'s band gap — blue photons have more energy than red photons, requiring a wider band gap material (GaN vs GaAsP) and thus a higher forward voltage',
+        'LED forward voltage reflects the junction\'s band gap',
         'Blue LEDs use a different doping technique that raises the built-in junction potential as a manufacturing side effect',
       ],
+      explanation: 'Blue photons have more energy than red photons, requiring a wider band gap material (GaN vs GaAsP) and thus a higher forward voltage.',
       correct: 1,
     },
     {
@@ -113,9 +114,10 @@ export default {
       text: 'A 100 kHz switching power supply uses Schottky diodes for output rectification instead of standard silicon diodes. Why does reverse recovery time matter at 100 kHz but not at 60 Hz?',
       options: [
         'At 60 Hz the diodes heat up less, so reverse recovery is not needed',
-        'At 100 kHz, each switching cycle is 10 μs; a standard silicon diode with 1 μs recovery time wastes ~10% of every cycle in shoot-through current — Schottky diodes recover in nanoseconds, essentially eliminating this loss',
+        'At 100 kHz, each switching cycle is 10 μs; a standard silicon diode with 1 μs recovery time wastes ~10% of every cycle in shoot-through current',
         'Schottky diodes are required only because 100 kHz signals would bypass a standard diode through its junction capacitance',
       ],
+      explanation: 'Schottky diodes recover in nanoseconds, essentially eliminating this loss.',
       correct: 1,
     },
     {

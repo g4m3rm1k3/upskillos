@@ -624,9 +624,10 @@ export default {
       text: '"Proof = finite logical chain: Given → definitions/theorems → conclusion. Every step justified." What makes a proof different from an explanation?',
       options: [
         'Proofs are longer than explanations',
-        'Every step in a proof must cite a specific axiom, definition, or previously proved theorem — no step can rely on intuition or visual appearance',
+        'Every step in a proof must cite a specific axiom, definition, or previously proved theorem',
         'Proofs use symbols while explanations use words',
       ],
+      explanation: 'No step can rely on intuition or visual appearance.',
       correct: 1,
     },
     {
@@ -668,9 +669,10 @@ export default {
       text: 'A proof contains the step: "AB = CD because they look the same in the diagram." Why is this step invalid?',
       options: [
         'Diagrams in geometry are always accurate, so this is actually fine',
-        'A proof must cite a specific justification (a given, a definition, a theorem, or an earlier step) — "looks the same" is a visual impression, not a logical justification. The diagram could be drawn inaccurately or might not represent all cases.',
+        'A proof must cite a specific justification (a given, a definition, a theorem, or an earlier step)',
         'The step should say "AB ≅ CD" instead of "AB = CD"',
       ],
+      explanation: '"looks the same" is a visual impression, not a logical justification. The diagram could be drawn inaccurately or might not represent all cases.',
       correct: 1,
     },
     {
@@ -690,9 +692,10 @@ export default {
       text: 'In a two-column proof, what is the justification for the statement "AB = AB"?',
       options: [
         'Given',
-        'Reflexive Property — any quantity equals itself',
+        'Reflexive Property',
         'Symmetric Property',
       ],
+      explanation: 'Any quantity equals itself.',
       correct: 1,
     },
     {

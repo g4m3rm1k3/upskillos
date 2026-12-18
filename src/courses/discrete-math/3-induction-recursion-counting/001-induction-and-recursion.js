@@ -127,12 +127,12 @@ This is why induction works. The Well-Ordering Principle guarantees a smallest c
         question: 'A student proves the inductive step perfectly but never checks the base case. What does this show?',
         options: [
           'The statement is proven true for all n',
-          'Nothing — without the base case, the domino chain never starts, so the proof is invalid',
+          'Nothing',
           'The statement is proven true for n ≥ 2',
           'The inductive step alone is sufficient for even n',
         ],
-        answer: 'Nothing — without the base case, the domino chain never starts, so the proof is invalid',
-        explanation: 'The inductive step only shows dominoes would knock each other over IF the chain started. Skipping the base case means you never pushed the first domino — the proof is incomplete.',
+        answer: 'Nothing',
+        explanation: 'Without the base case, the domino chain never starts, so the proof is invalid. The inductive step only shows dominoes would knock each other over IF the chain started. Skipping the base case means you never pushed the first domino — the proof is incomplete.',
       },
     ],
 

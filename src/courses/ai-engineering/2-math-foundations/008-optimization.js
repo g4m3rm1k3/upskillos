@@ -478,11 +478,11 @@ res
       options: [
         'Because the loss function is convex in most neural networks',
         'Because gradient descent always escapes saddle points',
-        'In high dimensions, a critical point must be a minimum in ALL directions — any downward direction makes it a saddle',
+        'In high dimensions, a critical point must be a minimum in ALL directions',
         'Because neural networks are initialized near saddle points by design',
       ],
       correct: 2,
-      explanation: 'For a true local minimum, the Hessian must be positive definite (all eigenvalues > 0). In high-dimensional spaces, the probability that all eigenvalues are positive is exponentially small. Almost every critical point has at least one negative curvature direction, making it a saddle.',
+      explanation: 'Any downward direction makes it a saddle. For a true local minimum, the Hessian must be positive definite (all eigenvalues > 0). In high-dimensional spaces, the probability that all eigenvalues are positive is exponentially small. Almost every critical point has at least one negative curvature direction, making it a saddle.',
     },
   ],
 }

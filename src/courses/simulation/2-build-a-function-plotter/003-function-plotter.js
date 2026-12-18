@@ -789,9 +789,10 @@ drawGrid()`,
       text: 'The coordinate transform converts math coordinates (x, y) to canvas pixels (cx, cy). Why is a transform necessary?',
       options: [
         'Canvas only accepts integer coordinates, but math values can be decimals',
-        'Canvas pixels start at (0,0) top-left with y increasing downward, while math coordinates use a centered origin with y increasing upward. The transform maps the math viewport (xMin..xMax, yMin..yMax) to the canvas rectangle, inverting y in the process',
+        'Canvas pixels start at (0,0) top-left with y increasing downward, while math coordinates use a centered origin with y increasing upward.',
         'Canvas uses radians while math functions use degrees',
       ],
+      explanation: 'The transform maps the math viewport (xMin..xMax, yMin..yMax) to the canvas rectangle, inverting y in the process.',
       correct: 1,
     },
     {
@@ -800,9 +801,10 @@ drawGrid()`,
       text: 'The plotter draws the curve as hundreds of short line segments rather than a smooth curve object. Why?',
       options: [
         'Canvas does not support curved lines, only straight segments',
-        'A mathematical function f(x) has no built-in "draw me" operation. Sampling f at many x values and connecting consecutive points with lineTo approximates the curve. Enough segments make the approximation visually indistinguishable from a smooth curve',
+        'A mathematical function f(x) has no built-in "draw me" operation.',
         'Line segments are rendered by the GPU; curved objects use the CPU',
       ],
+      explanation: 'Sampling f at many x values and connecting consecutive points with lineTo approximates the curve. Enough segments make the approximation visually indistinguishable from a smooth curve.',
       correct: 1,
     },
     {

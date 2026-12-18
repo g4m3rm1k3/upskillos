@@ -866,9 +866,10 @@ def pow_fast(x, n):
       text: 'A recursive function without a base case runs forever (until stack overflow). What makes a base case correct?',
       options: [
         'The base case must return 0 or None',
-        'The base case must cover the smallest input(s) where the answer is known directly, without further recursion. And every recursive call must move toward the base case — the input must shrink (or approach termination) with each call. If either fails, the recursion either bottoms out wrong or runs forever',
+        'The base case must cover the smallest input(s) where the answer is known directly, without further recursion.',
         'There must be exactly one base case per recursive function',
       ],
+      explanation: 'Every recursive call must move toward the base case — the input must shrink (or approach termination) with each call. If either fails, the recursion either bottoms out wrong or runs forever.',
       correct: 1,
     },
     {
@@ -876,10 +877,11 @@ def pow_fast(x, n):
       type: 'choice',
       text: 'Fibonacci computed naively is O(2ⁿ). With memoization it becomes O(n). Where does the exponential growth come from without memoization?',
       options: [
-        'Each fib call makes two more calls, doubling the work — but the same subproblems (fib(3), fib(4), etc.) are recomputed independently for every branch of the call tree. fib(40) recomputes fib(2) millions of times. Memoization stores each result and reuses it, reducing the total unique computations to n',
+        'Each fib call makes two more calls, doubling the work',
         'Fibonacci numbers grow exponentially so the computation must also be exponential',
         'The function uses too much stack memory for large inputs',
       ],
+      explanation: 'But the same subproblems (fib(3), fib(4), etc.) are recomputed independently for every branch of the call tree. fib(40) recomputes fib(2) millions of times. Memoization stores each result and reuses it, reducing the total unique computations to n.',
       correct: 0,
     },
     {
@@ -899,9 +901,10 @@ def pow_fast(x, n):
       text: 'Tail recursion is a special form where the recursive call is the last operation in the function. Why do some languages optimize tail recursion to iteration?',
       options: [
         'Tail recursive functions are mathematically equivalent to while loops',
-        'When the recursive call is the last operation, the caller\'s stack frame is no longer needed — the callee can reuse it. This prevents stack growth with recursion depth. Python does NOT optimize tail calls (deliberate design choice); Scala, Haskell, and optimized Lisp dialects do',
+        'When the recursive call is the last operation, the caller\'s stack frame is no longer needed',
         'Tail recursion always has O(1) space complexity in any language',
       ],
+      explanation: 'The callee can reuse it. This prevents stack growth with recursion depth. Python does NOT optimize tail calls (deliberate design choice); Scala, Haskell, and optimized Lisp dialects do.',
       correct: 1,
     },
   ],

@@ -117,9 +117,10 @@ export default {
       text: 'Which of the following best describes what a "value" is in JavaScript?',
       options: [
         'A named storage location in memory',
-        'A piece of data — the actual thing a program works with',
+        'A piece of data',
         'A line of code that performs an action',
       ],
+      explanation: 'The actual thing a program works with.',
       correct: 1,
     },
     {

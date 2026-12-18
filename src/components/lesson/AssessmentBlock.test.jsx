@@ -19,7 +19,7 @@ describe('AssessmentBlock', () => {
   it('marks the option at the answer index correct', () => {
     render(<AssessmentBlock assessment={{ questions: [first] }} />)
     choose(first.options[first.answer])
-    expect(screen.getByText('Correct!')).toBeTruthy()
+    expect(screen.getByText('Correct')).toBeTruthy()
   })
 
   it('marks another option wrong', () => {

@@ -166,19 +166,22 @@ assert remove_outliers([], 5) == [], "An empty list should give an empty list"
     {
       id: 'q1', type: 'choice',
       text: 'lst = [10, 20, 30, 40, 50]. What is lst[1:4]?',
-      options: ['[10, 20, 30, 40]', '[20, 30, 40] — start included, stop excluded', '[20, 30, 40, 50]'],
+      options: ['[10, 20, 30, 40]', '[20, 30, 40]', '[20, 30, 40, 50]'],
+      explanation: 'Start included, stop excluded.',
       correct: 1,
     },
     {
       id: 'q2', type: 'choice',
       text: 'a = [1, 2, 3]; b = a; b.append(4). What is a?',
-      options: ['[1, 2, 3]', '[1, 2, 3, 4] — a and b are two names for one list', '[1, 2, 3, [4]]'],
+      options: ['[1, 2, 3]', '[1, 2, 3, 4]', '[1, 2, 3, [4]]'],
+      explanation: 'a and b are two names for one list.',
       correct: 1,
     },
     {
       id: 'q3', type: 'choice',
       text: 'grid = [[1, 2], [3, 4]]; c = grid.copy(); c[0][0] = 99. What is grid[0][0]?',
-      options: ['1', '99 — copy() is shallow, so the rows are shared', 'An error'],
+      options: ['1', '99', 'An error'],
+      explanation: 'copy() is shallow, so the rows are shared.',
       correct: 1,
     },
     {

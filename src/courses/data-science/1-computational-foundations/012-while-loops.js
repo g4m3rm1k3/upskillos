@@ -148,9 +148,10 @@ assert ok is False, "With max_iter=3 there are not enough iterations to converge
       text: 'A loop\'s condition tests a name that the body never changes. Is it certainly infinite?',
       options: [
         'Yes, always',
-        'Not necessarily — a break, return or exception inside the body can still end it; but it is a warning sign',
+        'Not necessarily',
         'No, Python stops loops automatically after a while',
       ],
+      explanation: 'A break, return or exception inside the body can still end it; but it is a warning sign.',
       correct: 1,
     },
   ],

@@ -128,7 +128,8 @@ assert budget == 202, f"budget should be the total, 202; got {budget}"
     {
       id: 'q1', type: 'choice',
       text: 'Dataset [10, 20, 30, 40, 1000]: mean 220, median 30. Which describes a typical value?',
-      options: ['Mean', 'Median — the single extreme value drags the mean far from where most values lie', 'Either'],
+      options: ['Mean', 'Median', 'Either'],
+      explanation: 'The single extreme value drags the mean far from where most values lie.',
       correct: 1,
     },
     {

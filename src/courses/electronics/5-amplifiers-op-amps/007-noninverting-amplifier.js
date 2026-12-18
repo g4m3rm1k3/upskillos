@@ -73,9 +73,10 @@ export default {
       text: 'A glass pH electrode has 100 MΩ internal impedance. Why must a voltage follower op-amp be used as the first stage rather than connecting the electrode directly to an ADC with 1 MΩ input impedance?',
       options: [
         'The op-amp amplifies the small millivolt signal from the electrode to a level the ADC can measure',
-        'The 1 MΩ ADC input would form a voltage divider with the 100 MΩ electrode impedance, measuring only 1/101 of the actual voltage. The voltage follower\'s near-infinite input impedance draws negligible current, preserving the electrode voltage',
+        'The 1 MΩ ADC input would form a voltage divider with the 100 MΩ electrode impedance, measuring only 1/101 of the actual voltage.',
         'ADCs cannot accept analog signals directly; an op-amp converts the signal to digital format first',
       ],
+      explanation: 'The voltage follower\'s near-infinite input impedance draws negligible current, preserving the electrode voltage.',
       correct: 1,
     },
     {

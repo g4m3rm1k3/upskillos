@@ -1048,9 +1048,10 @@ export default {
         text: '"touchstart: record startX, startY. touchend: calculate dx, dy. classifySwipe(dx, dy)." Why record the start position on touchstart rather than calculating it on touchend?',
         options: [
           'touchend fires before touchstart',
-          'You need both the start and end positions to compute the delta — touchend only gives you where the finger lifted, not where it began',
+          'You need both the start and end positions to compute the delta',
           'touchstart gives more accurate coordinates than touchend',
         ],
+        explanation: 'Touchend only gives you where the finger lifted, not where it began.',
         correct: 1,
       },
       {
@@ -1059,9 +1060,10 @@ export default {
         text: '"classifySwipe: abs(dx) < threshold AND abs(dy) < threshold → tap." What does this threshold check accomplish?',
         options: [
           'It filters out accidental drags that are too long',
-          'It distinguishes a tap (minimal movement) from a swipe — small displacements in both axes mean the finger barely moved, so treat it as a tap not a directional swipe',
+          'It distinguishes a tap (minimal movement) from a swipe',
           'It prevents two swipes from registering simultaneously',
         ],
+        explanation: 'Small displacements in both axes mean the finger barely moved, so treat it as a tap not a directional swipe.',
         correct: 1,
       },
       {
@@ -1081,9 +1083,10 @@ export default {
         text: '"pointerdown fires for both mouse and touch." Why is pointerdown preferred over mousedown for D-pad buttons?',
         options: [
           'mousedown is deprecated in modern browsers',
-          'pointerdown fires for mouse, touch, and stylus — one handler covers all input methods rather than needing separate mousedown and touchstart handlers',
+          'pointerdown fires for mouse, touch, and stylus',
           'pointerdown fires faster than mousedown on mobile',
         ],
+        explanation: 'One handler covers all input methods rather than needing separate mousedown and touchstart handlers.',
         correct: 1,
       },
     ],

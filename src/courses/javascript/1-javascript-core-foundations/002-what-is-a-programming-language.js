@@ -454,9 +454,10 @@ export default {
       text: 'Node.js can read files from disk. A browser cannot. But both run JavaScript. Why the difference?',
       options: [
         'Node.js uses a different version of JavaScript',
-        'The runtime context differs — host APIs (like file system) are environment-specific, not part of the core language',
+        'The runtime context differs',
         'File access requires a different programming language entirely',
       ],
+      explanation: 'Host APIs (like file system) are environment-specific, not part of the core language.',
       correct: 1,
     },
     {

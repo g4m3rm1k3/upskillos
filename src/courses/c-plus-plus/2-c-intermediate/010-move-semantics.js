@@ -304,13 +304,13 @@ Person p3(std::move(s));         // move into n, move into member — s is empty
         text: "What does `std::move(x)` actually do at runtime?",
         options: [
           "Immediately transfers x's resources to a new object",
-          "Performs a cast to rvalue reference — the actual resource transfer happens in the move constructor that receives it",
+          "Performs a cast to rvalue reference",
           "Copies x into a temporary then destroys x",
           "Marks x as invalid so future accesses are compile errors",
         ],
         answer: 1,
         explanation:
-          "`std::move(x)` is purely a cast to `T&&`. At runtime it does nothing by itself — it just changes overload resolution so the move constructor is called instead of the copy constructor. The actual resource stealing happens in the constructor that receives the `T&&`.",
+          "The actual resource transfer happens in the move constructor that receives it. `std::move(x)` is purely a cast to `T&&`. At runtime it does nothing by itself — it just changes overload resolution so the move constructor is called instead of the copy constructor. The actual resource stealing happens in the constructor that receives the `T&&`.",
       },
       {
         id: "cpp1-010-q2",
@@ -332,13 +332,13 @@ Person p3(std::move(s));         // move into n, move into member — s is empty
         text: "Why should you avoid `return std::move(local);` in a function?",
         options: [
           "std::move is not allowed in return statements",
-          "It disables Return Value Optimization — the compiler would otherwise construct the object directly in the caller's storage with zero overhead",
+          "It disables Return Value Optimization",
           "It causes a double-free of the local variable",
           "std::move only works on heap-allocated objects",
         ],
         answer: 1,
         explanation:
-          "With RVO, the compiler constructs the local variable directly in the caller's storage — no copy, no move. `return std::move(local)` prevents this by explicitly requesting a move, which is slower than RVO (which does nothing). Always write `return local;`.",
+          "The compiler would otherwise construct the object directly in the caller's storage with zero overhead. With RVO, the compiler constructs the local variable directly in the caller's storage — no copy, no move. `return std::move(local)` prevents this by explicitly requesting a move, which is slower than RVO (which does nothing). Always write `return local;`.",
       },
       {
         id: "cpp1-010-q4",
@@ -346,13 +346,13 @@ Person p3(std::move(s));         // move into n, move into member — s is empty
         text: "What is the state of a `std::string` after it has been moved from?",
         options: [
           "Undefined behavior to access it",
-          "Valid but unspecified — guaranteed to be a valid empty-or-arbitrary string; safe to re-assign",
+          "Valid but unspecified",
           "Always exactly empty string (\"\")",
           "The string is destroyed and accessing it is a crash",
         ],
         answer: 1,
         explanation:
-          "The C++ standard requires moved-from objects to be in a 'valid but unspecified state'. For `std::string`, this means it's a valid string (destructor is safe, re-assignment works), but the content is unspecified — may be empty, may not be. Don't read the content; do re-assign before using it again.",
+          "Guaranteed to be a valid empty-or-arbitrary string; safe to re-assign. The C++ standard requires moved-from objects to be in a 'valid but unspecified state'. For `std::string`, this means it's a valid string (destructor is safe, re-assignment works), but the content is unspecified — may be empty, may not be. Don't read the content; do re-assign before using it again.",
       },
     ],
   },

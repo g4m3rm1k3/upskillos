@@ -318,9 +318,10 @@ export default {
       text: 'Why is e ≈ 2.718 the "natural" base for exponential functions in calculus?',
       options: [
         'e is natural because it is irrational, and irrational bases simplify calculus formulas by removing fractions',
-        'With base e, the derivative of eˣ is eˣ itself — the function is its own rate of change. For any other base aˣ, the derivative gains a factor of ln(a), making e the unique base where d/dx[eˣ] = eˣ exactly',
+        'With base e, the derivative of eˣ is eˣ itself',
         'e was chosen by convention to make compound interest formulas produce whole numbers at common interest rates',
       ],
+      explanation: 'The function is its own rate of change. For any other base aˣ, the derivative gains a factor of ln(a), making e the unique base where d/dx[eˣ] = eˣ exactly.',
       correct: 1,
     },
     {
@@ -351,9 +352,10 @@ export default {
       text: 'How does exponential growth differ from polynomial growth for large x?',
       options: [
         'Polynomial growth like x¹⁰⁰ eventually dominates exponential growth eˣ, because polynomials have arbitrarily high powers',
-        'Exponential growth eˣ eventually dominates any polynomial xⁿ — the derivative of eˣ is eˣ so it accelerates at the same rate it grows, while polynomials slow down their acceleration',
+        'Exponential growth eˣ eventually dominates any polynomial xⁿ',
         'They grow at the same asymptotic rate; exponentials only appear faster because their initial value is usually higher',
       ],
+      explanation: 'The derivative of eˣ is eˣ so it accelerates at the same rate it grows, while polynomials slow down their acceleration.',
       correct: 1,
     },
   ],

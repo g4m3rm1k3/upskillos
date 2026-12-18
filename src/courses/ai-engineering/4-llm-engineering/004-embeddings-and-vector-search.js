@@ -345,12 +345,12 @@ res
       question: 'Why is cosine similarity preferred over Euclidean distance for text embeddings?',
       options: [
         'Cosine similarity is faster to compute',
-        'Cosine measures angular similarity (direction), ignoring magnitude — making it length-invariant: a short and long document about the same topic score similarly',
+        'Cosine measures angular similarity (direction), ignoring magnitude',
         'Euclidean distance cannot work with high-dimensional vectors',
         'Cosine similarity is required by the OpenAI embedding API',
       ],
       correct: 1,
-      explanation: 'Cosine similarity measures the angle between vectors, not their magnitude. A 100-word document and a 1000-word document about machine learning will both point in roughly the same direction in embedding space, so their cosine similarity is high even though their Euclidean distance is large (different magnitudes).',
+      explanation: 'Making it length-invariant: a short and long document about the same topic score similarly. Cosine similarity measures the angle between vectors, not their magnitude. A 100-word document and a 1000-word document about machine learning will both point in roughly the same direction in embedding space, so their cosine similarity is high even though their Euclidean distance is large (different magnitudes).',
     },
   ],
 }

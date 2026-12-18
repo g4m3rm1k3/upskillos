@@ -598,10 +598,11 @@ const lesson9 = {
       question: 'Why does hitCircle compare squared distances (dx*dx + dy*dy <= r*r) instead of using Math.sqrt?',
       options: [
         'sqrt is not available in JavaScript',
-        'Avoiding sqrt is faster — you can compare squares directly without loss of correctness',
+        'Avoiding sqrt is faster',
         'It handles the case where the circle is off-screen',
         'Squared distance gives a more accurate result',
       ],
+      explanation: 'You can compare squares directly without loss of correctness.',
       answer: 1,
     },
     {
@@ -617,11 +618,12 @@ const lesson9 = {
     {
       question: 'What makes color-buffer picking reliably handle overlapping objects?',
       options: [
-        'Each object has a unique color ID — reading one pixel tells you exactly which object is on top',
+        'Each object has a unique color ID',
         'It uses a separate z-buffer to track depth',
         'It renders from front-to-back so only visible objects are sampled',
         'isPointInPath handles overlapping automatically',
       ],
+      explanation: 'Reading one pixel tells you exactly which object is on top.',
       answer: 0,
     },
     {

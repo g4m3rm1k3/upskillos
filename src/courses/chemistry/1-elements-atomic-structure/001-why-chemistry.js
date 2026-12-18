@@ -351,9 +351,10 @@ export default {
       text: '"Chemistry bridges the invisible atomic world and the visible phenomena we observe." What does this mean?',
       options: [
         'Chemistry is only useful for explaining things too small to see',
-        'Observable phenomena like ice melting or things burning are explained by atomic-level events — chemistry connects those two scales',
+        'Observable phenomena like ice melting or things burning are explained by atomic-level events',
         'Chemistry studies the visible world; physics studies the atomic world',
       ],
+      explanation: 'Chemistry connects those two scales.',
       correct: 1,
     },
     {
@@ -362,9 +363,10 @@ export default {
       text: 'Ice floats on liquid water — an unusual property for a solid. What is the atomic explanation?',
       options: [
         'Ice is lighter because it contains fewer water molecules per unit volume',
-        'When water freezes, its molecules form a lattice that is less dense than the disordered liquid structure — so the solid occupies more volume',
+        'When water freezes, its molecules form a lattice that is less dense than the disordered liquid structure',
         'Cold temperatures cause molecules to repel each other, expanding outward',
       ],
+      explanation: 'So the solid occupies more volume.',
       correct: 1,
     },
     {
@@ -373,9 +375,10 @@ export default {
       text: '"Burning is electrons reacting with oxygen." What chemically happens when something burns?',
       options: [
         'The burning material gets hotter until it disappears',
-        'Outer electrons of the fuel interact with oxygen — bonds break and form, releasing energy as light and heat',
+        'Outer electrons of the fuel interact with oxygen',
         'Atoms in the fuel are destroyed by the heat',
       ],
+      explanation: 'Bonds break and form, releasing energy as light and heat.',
       correct: 1,
     },
     {
@@ -384,9 +387,10 @@ export default {
       text: '"Like dissolves like." Why does oil not dissolve in water?',
       options: [
         'Oil molecules are too large to fit between water molecules',
-        'Oil is nonpolar and water is polar — their intermolecular forces are incompatible, so mixing costs more energy than it releases',
+        'Oil is nonpolar and water is polar',
         'Oil is denser than water so it sinks rather than dissolving',
       ],
+      explanation: 'Their intermolecular forces are incompatible, so mixing costs more energy than it releases.',
       correct: 1,
     },
   ],

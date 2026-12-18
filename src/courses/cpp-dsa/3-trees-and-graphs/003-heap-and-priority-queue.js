@@ -190,8 +190,9 @@ export default {
       options: [
         'A complete binary tree that satisfies the heap property. It exists To implement a priority queue efficiently using an array without the memory overhead of node pointers.',
         'The process of moving a newly inserted element up the tree until the heap property is restored. It exists To fix the heap after an insertion at the bottom.',
-        'An abstract data type where elements are extracted in order of their priority (e.g., largest or smallest first), rather than the order they were inserted. It exists To schedule tasks, route network packets, or run greedy algorithms where the "next best" item must be retrieved repeatedly as the data changes.'
+        'An abstract data type where elements are extracted in order of their priority (e.g., largest or smallest first), rather than the order they were inserted.'
       ],
+      explanation: 'It exists To schedule tasks, route network packets, or run greedy algorithms where the "next best" item must be retrieved repeatedly as the data changes.',
       correct: 2,
     },
     {

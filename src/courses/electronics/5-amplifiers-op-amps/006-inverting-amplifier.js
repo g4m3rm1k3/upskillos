@@ -95,9 +95,10 @@ export default {
       text: 'A summing amplifier has three inputs with resistors R1 = 10 kΩ, R2 = 20 kΩ, R3 = 40 kΩ, and Rf = 40 kΩ. Why can the inputs be summed independently without interacting with each other?',
       options: [
         'The inputs are buffered by unity-gain followers before reaching the summing node',
-        'The virtual ground node holds V− at 0V, so each input source sees only its own resistor to ground — the inputs are decoupled from each other by the virtual ground',
+        'The virtual ground node holds V− at 0V, so each input source sees only its own resistor to ground',
         'Summing is possible because the op-amp has infinite input impedance, blocking current from flowing between input nodes',
       ],
+      explanation: 'The inputs are decoupled from each other by the virtual ground.',
       correct: 1,
     },
   ],

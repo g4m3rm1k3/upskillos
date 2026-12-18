@@ -378,9 +378,10 @@ piles = [1, 2, 3, 4, 5, 100]
       text: 'What makes the sliding-window version of New 21 Game O(n) instead of O(n · maxPts)?',
       options: [
         'It skips computing dp[x] for most values of x',
-        'It maintains a running windowSum, adding and removing one term per step as x advances, instead of re-summing up to maxPts terms from scratch for every x — the same amortized O(1)-per-step idea as Chapter 6\'s monotonic deque optimization, applied to a sum instead of a max',
+        'It maintains a running windowSum, adding and removing one term per step as x advances, instead of re-summing up to maxPts terms from scratch for every x',
         'It replaces the probability calculation with an exact closed-form formula requiring no loop at all',
       ],
+      explanation: 'The same amortized O(1)-per-step idea as Chapter 6\'s monotonic deque optimization, applied to a sum instead of a max.',
       correct: 1,
     },
     {
@@ -389,9 +390,10 @@ piles = [1, 2, 3, 4, 5, 100]
       text: 'In Stone Game II, why is M tracked as part of the DP state rather than fixed at 1 throughout?',
       options: [
         'M is not actually needed; it is only cosmetic',
-        'Because M changes after every move (M becomes max(M, x) where x piles were just taken), which changes how many piles the NEXT mover is allowed to take — M is a genuine piece of state the future recurrence depends on, so it must be part of the DP key, the same "extra dimension for a changing constraint" idea used in Chapter 3\'s bitmask DP and Chapter 4\'s digit DP',
+        'Because M changes after every move (M becomes max(M, x) where x piles were just taken), which changes how many piles the NEXT mover is allowed to take',
         'M is tracked purely for visualization purposes and does not affect correctness',
       ],
+      explanation: 'M is a genuine piece of state the future recurrence depends on, so it must be part of the DP key, the same "extra dimension for a changing constraint" idea used in Chapter 3\'s bitmask DP and Chapter 4\'s digit DP.',
       correct: 1,
     },
     {
@@ -400,9 +402,10 @@ piles = [1, 2, 3, 4, 5, 100]
       text: 'What is the common thread between New 21 Game\'s "still drawing" flag and Stone Game II\'s multiplier M?',
       options: [
         'Both are unrelated quirks specific to their individual problems',
-        'Both are extra state dimensions layered onto a core recurrence already taught earlier (Lesson 1\'s probability propagation, Lesson 2\'s minimax subtraction) — recognizing when a new constraint needs its own DP dimension, rather than treating each new problem as requiring an entirely new technique, is the actual transferable skill',
+        'Both are extra state dimensions layered onto a core recurrence already taught earlier (Lesson 1\'s probability propagation, Lesson 2\'s minimax subtraction)',
         'Both require abandoning dynamic programming entirely in favor of greedy heuristics',
       ],
+      explanation: 'Recognizing when a new constraint needs its own DP dimension, rather than treating each new problem as requiring an entirely new technique, is the actual transferable skill.',
       correct: 1,
     },
   ],

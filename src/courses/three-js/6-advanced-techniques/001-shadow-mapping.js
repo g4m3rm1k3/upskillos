@@ -396,9 +396,10 @@ export default {
       text: '"Shadow map = depth texture rendered from light\'s view. Compare each fragment\'s depth to stored depth." A fragment is in shadow when?',
       options: [
         'Its depth is less than the stored shadow map depth (it is closer to the light)',
-        'Its depth is greater than the stored shadow map depth — something else was closer to the light at that position, blocking it',
+        'Its depth is greater than the stored shadow map depth',
         'Its depth equals the stored depth exactly',
       ],
+      explanation: 'Something else was closer to the light at that position, blocking it.',
       correct: 1,
     },
     {
@@ -407,9 +408,10 @@ export default {
       text: '"PointLight shadow = 6 renders (cube map). DirectionalLight = 1 render." Why does a PointLight require 6x the shadow rendering cost?',
       options: [
         'Point lights are brighter and need more samples',
-        'A point light emits in all directions — the shadow map must cover all 6 faces of a cube to capture occlusion from every direction',
+        'A point light emits in all directions',
         'Three.js shadows are inefficient for point lights',
       ],
+      explanation: 'The shadow map must cover all 6 faces of a cube to capture occlusion from every direction.',
       correct: 1,
     },
     {
@@ -418,9 +420,10 @@ export default {
       text: '"shadow.bias = -0.0005: prevents acne without causing peter-pan." What is shadow acne and what causes it?',
       options: [
         'A performance issue where too many shadow maps are allocated simultaneously',
-        'Self-shadowing artifacts — a surface\'s own depth compared to the shadow map fails the test due to floating-point imprecision, making the surface shadow itself in a striped pattern',
+        'Self-shadowing artifacts',
         'Shadows that disappear at grazing angles',
       ],
+      explanation: 'A surface\'s own depth compared to the shadow map fails the test due to floating-point imprecision, making the surface shadow itself in a striped pattern.',
       correct: 1,
     },
     {

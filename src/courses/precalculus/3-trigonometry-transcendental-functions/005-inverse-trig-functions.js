@@ -376,9 +376,10 @@ export default {
       text: 'arcsin has domain [-1, 1] and range [-π/2, π/2]. Why is the range restricted to this interval?',
       options: [
         'To match the unit circle, which only has y-values between -1 and 1',
-        'Sine is not one-to-one over its full domain — sin(π/6) = sin(5π/6) = 0.5, so "which angle?" is ambiguous. Restricting to [-π/2, π/2] selects a piece where sine IS one-to-one (each y-value appears exactly once), enabling a well-defined inverse — this is the principal value branch',
+        'Sine is not one-to-one over its full domain',
         'The restriction is due to convention about radian measure always being positive',
       ],
+      explanation: 'sin(π/6) = sin(5π/6) = 0.5, so "which angle?" is ambiguous. Restricting to [-π/2, π/2] selects a piece where sine IS one-to-one (each y-value appears exactly once), enabling a well-defined inverse — this is the principal value branch.',
       correct: 1,
     },
     {
@@ -409,9 +410,10 @@ export default {
       text: 'To evaluate sin(arctan(3/4)), the recommended approach is to draw a right triangle with opposite=3, adjacent=4. Why is this more useful than computing arctan(3/4) numerically?',
       options: [
         'Numerical computation of arctan is impossible without a calculator',
-        'arctan(3/4) means "the angle whose tangent is 3/4"; a right triangle with legs 3 and 4 has hypotenuse 5. sin(that angle) = 3/5 exactly — no approximation needed. The triangle reveals exact ratios that the inverse-function definition guarantees',
+        'arctan(3/4) means "the angle whose tangent is 3/4"; a right triangle with legs 3 and 4 has hypotenuse 5. sin(that angle) = 3/5 exactly',
         'Right triangles only apply to inverse sine; arctan problems need the unit circle',
       ],
+      explanation: 'No approximation needed. The triangle reveals exact ratios that the inverse-function definition guarantees.',
       correct: 1,
     },
   ],

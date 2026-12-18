@@ -64,9 +64,10 @@ export default {
       text: '"Frameworks solve repeating boundaries." What is the core problem a framework like React solves?',
       options: [
         'Frameworks prevent all bugs by checking your code at compile time',
-        'Frameworks handle the repetitive work of syncing state to DOM, routing, and component lifecycle — work every app needs but nobody should reimplement',
+        'Frameworks handle the repetitive work of syncing state to DOM, routing, and component lifecycle',
         'Frameworks replace the need for JavaScript entirely',
       ],
+      explanation: 'Work every app needs but nobody should reimplement.',
       correct: 1,
     },
     {
@@ -75,9 +76,10 @@ export default {
       text: '"Logic encapsulation drives rapid scaling." What does encapsulation give you as an app grows?',
       options: [
         'Faster network requests because logic is bundled more efficiently',
-        'Self-contained units that can be developed, tested, and reused independently — changes inside one unit don\'t break others',
+        'Self-contained units that can be developed, tested, and reused independently',
         'Automatic code splitting so less JavaScript is downloaded',
       ],
+      explanation: 'Changes inside one unit don\'t break others.',
       correct: 1,
     },
     {
@@ -86,9 +88,10 @@ export default {
       text: '"UI becomes a singular data expression." What does this mean architecturally?',
       options: [
         'You store all data in a single global variable to keep things simple',
-        'The entire UI is derived from data — given the same data, the UI always looks the same, making it predictable and testable',
+        'The entire UI is derived from data',
         'You can only have one UI component per page',
       ],
+      explanation: 'Given the same data, the UI always looks the same, making it predictable and testable.',
       correct: 1,
     },
     {

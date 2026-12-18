@@ -743,9 +743,10 @@ export default {
       text: 'Where do JavaScript objects and arrays live in memory?',
       options: [
         'On the call stack, alongside primitive values',
-        'In the heap — a large memory region for reference-type values',
+        'In the heap',
         'In a separate thread dedicated to object storage',
       ],
+      explanation: 'A large memory region for reference-type values.',
       correct: 1,
     },
     {
@@ -754,9 +755,10 @@ export default {
       text: 'JavaScript is described as "single-threaded." What does this mean in practice?',
       options: [
         'Only one script file can be loaded per page',
-        'Only one piece of code can run at any given moment — there is no true parallelism',
+        'Only one piece of code can run at any given moment',
         'JavaScript can only handle one HTTP request at a time',
       ],
+      explanation: 'There is no true parallelism.',
       correct: 1,
     },
     {

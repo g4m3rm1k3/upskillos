@@ -447,9 +447,10 @@ export default {
       text: '"Non-linear: precision at near. far/near < 10000." Why is a far/near ratio of 1,000,000 dangerous?',
       options: [
         'The ratio exceeds the GPU\'s texture unit count',
-        'Depth buffer precision is distributed non-linearly — most precision clusters near the camera. With a huge ratio, distant objects get almost no precision, causing z-fighting',
+        'Depth buffer precision is distributed non-linearly',
         'The GPU cannot represent numbers larger than 10000 in depth buffers',
       ],
+      explanation: 'Most precision clusters near the camera. With a huge ratio, distant objects get almost no precision, causing z-fighting.',
       correct: 1,
     },
     {

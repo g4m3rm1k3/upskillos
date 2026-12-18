@@ -141,9 +141,10 @@ export default {
       text: 'A Finite State Machine (FSM) has states, inputs, and transitions. What property makes it fundamentally different from a combinational circuit?',
       options: [
         'FSMs process multiple inputs simultaneously; combinational circuits process one input at a time',
-        'FSMs have internal state — the same input can cause different outputs depending on the current state. A push button in state IDLE triggers START; the same button in state RUNNING triggers ESTOP_OVERRIDE. Combinational circuits have no state: the same input always produces the same output',
+        'FSMs have internal state',
         'FSMs use analog signals; combinational circuits use digital logic',
       ],
+      explanation: 'The same input can cause different outputs depending on the current state. A push button in state IDLE triggers START; the same button in state RUNNING triggers ESTOP_OVERRIDE. Combinational circuits have no state: the same input always produces the same output.',
       correct: 1,
     },
     {
@@ -152,9 +153,10 @@ export default {
       text: 'A pick-and-place robot has states: IDLE → EXTEND → CLAMP → RETRACT → PLACE → UNCLAMP → IDLE. A bug causes it to sometimes skip from CLAMP directly to PLACE without retracting. What FSM design practice would prevent this?',
       options: [
         'Add more sensors to detect the current position of the arm',
-        'Enforce state transition guards — each transition is only valid FROM a specific current state AND with a specific condition. PLACE is only reachable from RETRACT (never directly from CLAMP). The one-integer "Step" variable approach enforces this: you can only compare-equal and transition in the right order',
+        'Enforce state transition guards',
         'Use a faster PLC scan rate so the transition cannot be missed',
       ],
+      explanation: 'Each transition is only valid FROM a specific current state AND with a specific condition. PLACE is only reachable from RETRACT (never directly from CLAMP). The one-integer "Step" variable approach enforces this: you can only compare-equal and transition in the right order.',
       correct: 1,
     },
     {
@@ -163,9 +165,10 @@ export default {
       text: 'Why is an FSM-based PLC program (one INT "Step" variable, transition rungs, output rungs) preferred over nested if-else rungs for multi-step sequences?',
       options: [
         'FSMs use fewer PLC memory tags than if-else logic',
-        'FSMs make the state explicit and visible: Step = 3 tells you exactly where the machine is. If-else nesting can have multiple paths simultaneously active (if latched bits cross-influence). Adding new steps to an FSM is O(1) work; adding a step to nested if-else can require modifying many existing rungs',
+        'FSMs make the state explicit and visible: Step = 3 tells you exactly where the machine is.',
         'Nested if-else is not valid ladder logic syntax; FSMs are the only valid approach',
       ],
+      explanation: 'If-else nesting can have multiple paths simultaneously active (if latched bits cross-influence). Adding new steps to an FSM is O(1) work; adding a step to nested if-else can require modifying many existing rungs.',
       correct: 1,
     },
     {
@@ -174,9 +177,10 @@ export default {
       text: 'An FSM for a traffic light has a transition from RED to GREEN only when the timer expires. The timer is reset each time a new state is entered. Why reset the timer on every state entry rather than running one continuous timer?',
       options: [
         'PLCs do not support continuous timers across scan cycles',
-        'Each state has a different preset time (GREEN=20s, YELLOW=3s, RED=30s); resetting the timer on state entry configures the preset for the new state\'s duration. A single continuous timer would need complex offset calculations to know when each phase ends — per-state reset is both simpler and immediately readable',
+        'Each state has a different preset time (GREEN=20s, YELLOW=3s, RED=30s); resetting the timer on state entry configures the preset for the new state\'s duration.',
         'Timer reset prevents the timer value from overflowing 16-bit integers',
       ],
+      explanation: 'A single continuous timer would need complex offset calculations to know when each phase ends — per-state reset is both simpler and immediately readable.',
       correct: 1,
     },
   ],

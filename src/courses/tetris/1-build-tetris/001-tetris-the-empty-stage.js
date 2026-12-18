@@ -871,9 +871,10 @@ export default {
       text: '"The DOM is a live tree. Changing a node immediately updates the screen." You set cell.style.background = \'red\'. When does the cell turn red?',
       options: [
         'After the next call to render()',
-        'Immediately — any mutation to a DOM node is reflected live in the browser',
+        'Immediately',
         'Only after the current JavaScript function returns',
       ],
+      explanation: 'Any mutation to a DOM node is reflected live in the browser.',
       correct: 1,
     },
     {

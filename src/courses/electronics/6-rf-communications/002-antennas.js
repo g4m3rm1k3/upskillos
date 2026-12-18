@@ -63,9 +63,10 @@ export default {
       text: 'A Yagi antenna has 12 dBi gain and narrow beamwidth. What is the tradeoff compared to a 2 dBi omnidirectional antenna?',
       options: [
         'The Yagi can only transmit; it cannot receive signals',
-        'The Yagi concentrates far more power toward one target (useful for long-distance point-to-point links) but has very limited coverage angle — if the target moves off-axis, signal drops sharply. The omni covers all directions but with much lower power density in any one direction',
+        'The Yagi concentrates far more power toward one target (useful for long-distance point-to-point links) but has very limited coverage angle',
         'The Yagi operates only at higher frequencies while the omni works across all bands',
       ],
+      explanation: 'If the target moves off-axis, signal drops sharply. The omni covers all directions but with much lower power density in any one direction.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'A car radio monopole antenna is a quarter-wave element mounted on the car roof. How does the car body contribute to the antenna\'s operation?',
       options: [
         'The car body shields the antenna from interference, improving signal-to-noise ratio',
-        'The metal car roof acts as a ground plane, creating an electrical mirror image of the missing half of the dipole — the monopole plus its image together behave like a full half-wave dipole',
+        'The metal car roof acts as a ground plane, creating an electrical mirror image of the missing half of the dipole',
         'The car body absorbs the antenna\'s reactive near-field, converting it to useful current in the antenna element',
       ],
+      explanation: 'The monopole plus its image together behave like a full half-wave dipole.',
       correct: 1,
     },
     {

@@ -312,13 +312,13 @@ public:
         text: "What does a pure virtual method (`= 0`) do to a class?",
         options: [
           "Makes the method private",
-          "Makes the class abstract — it cannot be instantiated directly",
+          "Makes the class abstract",
           "Removes the method from the vtable",
           "Makes the method inline",
         ],
         answer: 1,
         explanation:
-          "A class with at least one pure virtual method is abstract — you can't create instances of it. Derived classes must implement all pure virtuals (or they too become abstract). Abstract classes define interfaces.",
+          "It cannot be instantiated directly. A class with at least one pure virtual method is abstract — you can't create instances of it. Derived classes must implement all pure virtuals (or they too become abstract). Abstract classes define interfaces.",
       },
       {
         id: "cpp1-003-q3",
@@ -326,13 +326,13 @@ public:
         text: "Why must base classes with virtual methods have a virtual destructor?",
         options: [
           "To enable calling delete on derived objects",
-          "Without it, deleting a derived object through a base pointer only calls the base destructor — the derived destructor is skipped",
+          "Without it, deleting a derived object through a base pointer only calls the base destructor",
           "To prevent memory fragmentation",
           "C++ requires it for all classes",
         ],
         answer: 1,
         explanation:
-          "When you `delete base_ptr` where base_ptr points to a Derived object, if the destructor is non-virtual, only `Base::~Base` runs. `Derived::~Derived` is skipped — leaking any resources the derived class owns. Virtual destructor ensures the correct derived destructor is called.",
+          "The derived destructor is skipped. When you `delete base_ptr` where base_ptr points to a Derived object, if the destructor is non-virtual, only `Base::~Base` runs. `Derived::~Derived` is skipped — leaking any resources the derived class owns. Virtual destructor ensures the correct derived destructor is called.",
       },
       {
         id: "cpp1-003-q4",

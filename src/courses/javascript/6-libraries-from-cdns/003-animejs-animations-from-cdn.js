@@ -424,9 +424,10 @@ export default {
       text: 'You use anime.timeline() and add a second animation with offset "-=300". What does this mean?',
       options: [
         'The second animation is 300ms shorter than the first',
-        'The second animation starts 300ms before the first one ends — they overlap by 300ms',
+        'The second animation starts 300ms before the first one ends',
         'The second animation starts 300ms after the first one ends',
       ],
+      explanation: 'They overlap by 300ms.',
       correct: 1,
     },
     {

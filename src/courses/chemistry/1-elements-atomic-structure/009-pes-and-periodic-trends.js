@@ -286,9 +286,10 @@ export default {
       text: '"Z_eff stays roughly flat down a group." Why don\'t elements in the same column have wildly different ionization energies despite having very different atomic numbers?',
       options: [
         'They actually do have wildly different ionization energies',
-        'Extra protons going down a group are largely offset by extra shielding from added inner shells, keeping Z_eff — and therefore ionization energy — relatively similar',
+        'Extra protons going down a group are largely offset by extra shielding from added inner shells',
         'Ionization energy has nothing to do with nuclear charge',
       ],
+      explanation: 'So the pull on the outer electrons (Z_eff), and with it the ionization energy, stays similar.',
       correct: 1,
     },
     {

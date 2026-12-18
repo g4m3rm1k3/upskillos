@@ -451,10 +451,11 @@ export default {
       type: 'choice',
       text: '"transparent=true disables depthWrite in Three.js." Why is depthWrite disabled for transparent objects?',
       options: [
-        'Transparent objects should not write to the depth buffer — doing so would block opaque geometry behind them from being correctly composited with other transparent layers',
+        'Transparent objects should not write to the depth buffer',
         'Depth testing is completely disabled for transparent objects',
         'Writing depth values would cause z-fighting with the transparent surface itself',
       ],
+      explanation: 'Doing so would block opaque geometry behind them from being correctly composited with other transparent layers.',
       correct: 0,
     },
     {
@@ -463,9 +464,10 @@ export default {
       text: '"Additive: src+dst, order-independent." A fire particle system uses additive blending. What visual property makes additive blending ideal for fire and glow effects?',
       options: [
         'It makes each particle fully opaque, creating solid-looking flames',
-        'Overlapping particles accumulate brightness — areas with many particles glow brighter, naturally simulating emissive light accumulation',
+        'Overlapping particles accumulate brightness',
         'Additive blending avoids the need to sort particles',
       ],
+      explanation: 'Areas with many particles glow brighter, naturally simulating emissive light accumulation.',
       correct: 1,
     },
     {

@@ -222,8 +222,9 @@ export default {
       options: [
         'The process of quantifying how well a trained model generalizes to unseen data. It exists to prevent overfitting and to choose the most capable algorithm for the task.',
         'The process of using domain knowledge to create new features (columns) from raw data. It exists to highlight underlying patterns that might make predictive models more accurate.',
-        'A resampling procedure used to evaluate machine learning models on a limited data sample. It exists to ensure that a model\'s performance metrics are robust and not overly dependent on a single random split of the training data.'
+        'A resampling procedure used to evaluate machine learning models on a limited data sample.'
       ],
+      explanation: 'It exists to ensure that a model\'s performance metrics are robust and not overly dependent on a single random split of the training data.',
       correct: 2,
     },
     {

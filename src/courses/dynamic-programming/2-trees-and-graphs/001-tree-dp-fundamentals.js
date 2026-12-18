@@ -485,9 +485,10 @@ deep_tree = TreeNode(5,
       text: 'Why does House Robber III not need a memoization cache, unlike naive recursive Fibonacci?',
       options: [
         'Because trees are always small enough that exponential time does not matter',
-        'Because every node in a tree has exactly one parent, so post-order DFS visits each subtree exactly once — there is no repeated subproblem to cache, unlike fib(n-2) which is reachable through multiple different call paths',
+        'Because every node in a tree has exactly one parent, so post-order DFS visits each subtree exactly once',
         'Because JavaScript and Python automatically cache recursive function calls',
       ],
+      explanation: 'There is no repeated subproblem to cache, unlike fib(n-2) which is reachable through multiple different call paths.',
       correct: 1,
     },
     {
@@ -496,9 +497,10 @@ deep_tree = TreeNode(5,
       text: 'In the House Robber III recurrence, why does robThis use leftSkip and rightSkip (not leftRob/rightRob)?',
       options: [
         'Because skip values are always larger than rob values',
-        'If the current node is robbed, its direct children cannot also be robbed (shared alarm) — so the children\'s contribution must come from their "skipped" state, which still allows the children\'s own children to be robbed',
+        'If the current node is robbed, its direct children cannot also be robbed (shared alarm)',
         'Because of operator precedence in the max() function',
       ],
+      explanation: 'So the children\'s contribution must come from their "skipped" state, which still allows the children\'s own children to be robbed.',
       correct: 1,
     },
     {

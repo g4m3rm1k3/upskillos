@@ -212,9 +212,10 @@ assert out["weight_was_missing"].tolist() == [True, True, False], "Add weight_wa
       text: 'Heavier patients were more likely to refuse to be weighed. What does filling missing weights with the median do?',
       options: [
         'Nothing harmful',
-        'It biases weights downward, because the missing values were probably higher than typical — flag the filled rows and treat results with caution',
+        'It biases weights downward, because the missing values were probably higher than typical',
         'It increases the average weight',
       ],
+      explanation: 'Flag the filled rows and treat results with caution.',
       correct: 1,
     },
     {
@@ -222,9 +223,10 @@ assert out["weight_was_missing"].tolist() == [True, True, False], "Add weight_wa
       text: 'Why compute the fill median from training rows only?',
       options: [
         'It is faster',
-        'New rows must be cleaned with the same stored rule, and test rows must not influence training — otherwise information leaks from evaluation data',
+        'New rows must be cleaned with the same stored rule, and test rows must not influence training',
         'Medians of small tables are more accurate',
       ],
+      explanation: 'Otherwise information leaks from evaluation data.',
       correct: 1,
     },
   ],

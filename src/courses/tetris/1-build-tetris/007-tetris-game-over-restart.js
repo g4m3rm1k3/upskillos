@@ -1025,9 +1025,10 @@ export default {
       text: '"STATE = { IDLE, PLAYING, GAME_OVER } — exactly one active at a time." Why use an explicit state machine instead of boolean flags?',
       options: [
         'Booleans cannot represent more than two states',
-        'A single state variable makes impossible combinations impossible — with three booleans you could accidentally have isPlaying=true AND isGameOver=true simultaneously',
+        'A single state variable makes impossible combinations impossible',
         'State machines are required by the browser for game applications',
       ],
+      explanation: 'With three booleans you could accidentally have isPlaying=true AND isGameOver=true simultaneously.',
       correct: 1,
     },
     {
@@ -1036,9 +1037,10 @@ export default {
       text: '"gameState drives all UI. Call renderUI() after every transition." A player presses Restart. In what order should events happen?',
       options: [
         'Update the DOM to show the playing screen, then reset game state',
-        'Update gameState to PLAYING first, call resetGame(), then call renderUI() — always update state before rendering so the DOM reflects actual state',
+        'Update gameState to PLAYING first, call resetGame(), then call renderUI()',
         'Both can happen in any order since they use different variables',
       ],
+      explanation: 'Always update state before rendering so the DOM reflects actual state.',
       correct: 1,
     },
     {
@@ -1047,9 +1049,10 @@ export default {
       text: '"resetGame(): wipe boardData rows in place, reset scalars, spawn new piece." Why wipe rows in place instead of reassigning boardData to a new empty array?',
       options: [
         'In-place mutation is always faster than creating new arrays',
-        'Other code holds references to boardData — if you reassign it to a new array, those references still point to the old filled board',
+        'Other code holds references to boardData',
         'JavaScript does not allow array reassignment',
       ],
+      explanation: 'If you reassign it to a new array, those references still point to the old filled board.',
       correct: 1,
     },
     {
@@ -1058,9 +1061,10 @@ export default {
       text: '"startOrRestart(): stop → reset → PLAYING → renderUI → start." Why stop the interval before resetting?',
       options: [
         'Stopping the interval is required before spawning a new piece',
-        'If a game loop is already running and you reset without stopping it, the old loop continues ticking while the new state is being set up — causing race conditions',
+        'If a game loop is already running and you reset without stopping it, the old loop continues ticking while the new state is being set up',
         'You only need to stop the interval when transitioning to GAME_OVER',
       ],
+      explanation: 'Causing race conditions.',
       correct: 1,
     },
   ],

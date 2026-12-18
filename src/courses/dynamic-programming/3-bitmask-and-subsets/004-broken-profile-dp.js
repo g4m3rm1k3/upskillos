@@ -452,9 +452,10 @@ def count_tilings_scratch(rows, cols):
       text: 'Why does tiling a 2×n strip reduce to a simple Fibonacci-style recurrence, while 3+ rows needs a genuine bitmask?',
       options: [
         'Because Fibonacci only works for exactly 2 rows by mathematical coincidence',
-        'With only 2 rows, the set of possible "what protrudes into the next column" shapes is small enough (essentially just two cases) that two named variables capture it. With 3 or more rows, any subset of the row could be pre-filled by earlier verticals — genuinely 2^rows possibilities, which is exactly what a bitmask is for',
+        'With only 2 rows, the set of possible "what protrudes into the next column" shapes is small enough (essentially just two cases) that two named variables capture it.',
         '3+ row tilings cannot actually be counted with dynamic programming at all',
       ],
+      explanation: 'With 3 or more rows, any subset of the row could be pre-filled by earlier verticals — genuinely 2^rows possibilities, which is exactly what a bitmask is for.',
       correct: 1,
     },
     {
@@ -463,9 +464,10 @@ def count_tilings_scratch(rows, cols):
       text: 'What does the bitmask in broken profile DP actually represent?',
       options: [
         'Which dominoes have been placed so far, in placement order',
-        'Which cells of the CURRENT row are already filled in — either because they were decided earlier in this same row (horizontal domino) or because a vertical domino from the row above reaches down into them',
+        'Which cells of the CURRENT row are already filled in',
         'The total number of dominoes used so far',
       ],
+      explanation: 'Either because they were decided earlier in this same row (horizontal domino) or because a vertical domino from the row above reaches down into them.',
       correct: 1,
     },
     {

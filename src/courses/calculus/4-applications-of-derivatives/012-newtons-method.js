@@ -1102,7 +1102,7 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
         'Cycles between two values and never converges',
         'Diverges to $+\\infty$',
       ],
-      answer: 'c',
+      answer: 2,
       explanation: "At $x_0 = 0$: $f(0) = 2$, $f'(0) = -2$, so $x_1 = 0 - 2/(-2) = 1$. At $x_1 = 1$: $f(1) = 1$, $f'(1) = 1$, so $x_2 = 1 - 1/1 = 0$. The iteration cycles between $0$ and $1$ indefinitely. This is a classic 2-cycle failure. Fix: graph $f$ first to see the root near $x \\approx -1.77$ is far from this region, then start from $x_0 = -2$.",
       hints: [
         'Compute $x_1$ from $x_0 = 0$, then compute $x_2$ from $x_1$. Notice anything?',
@@ -1119,7 +1119,7 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
         'Cubic convergence — the number of correct digits triples each step',
         'Divergence — the iterates are moving away from a root',
       ],
-      answer: 'b',
+      answer: 1,
       explanation: "$x_4 \\approx \\sqrt{2} \\approx 1.41421356$. The errors are roughly $0.59$, $0.086$, $0.002$, $0.00001$, $0.0000000...$. Each error is approximately the previous error squared — halving the decimal places each step ($1 \\to 2 \\to 4 \\to 8$ correct digits). This is the hallmark of quadratic convergence.",
       hints: [
         'Count how many correct decimal digits each iterate shares with $\\sqrt{2} \\approx 1.41421356...$',
@@ -1147,7 +1147,7 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
         'The starting guess landed in a bad basin of attraction causing cycling — graph $f$, find a sign change, and restart from within that bracket',
         'Quadratic convergence is naturally slow at first — keep iterating',
       ],
-      answer: 'c',
+      answer: 2,
       explanation: "Oscillation between two distant values is a 2-cycle: the tangent line at each point sends you to the other side of a local extremum, which sends you back again. The fix is not to iterate more — it is to start over. Graph $f(x)$, find an interval $(a, b)$ where $f(a)$ and $f(b)$ have opposite signs (IVT sign check), and restart Newton from a point inside that bracket.",
       hints: [
         'The iterates are not getting closer to each other. More iterations will not fix a structural cycling problem.',
@@ -1176,7 +1176,7 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
         type: 'multiple-choice',
         question: "Apply one step of Newton's Method to $f(x) = x^2 - 5$ starting from $x_0 = 2$. What is $x_1$?",
         options: ['2.5', '2.25', '2.1', '2.4'],
-        answer: 'b',
+        answer: 1,
         explanation: "$f(x_0) = 4 - 5 = -1$, $f'(x_0) = 2(2) = 4$. So $x_1 = 2 - (-1)/4 = 2 + 0.25 = 2.25$. This is approaching $\\sqrt{5} \\approx 2.236$.",
       },
       {
@@ -1184,7 +1184,7 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
         type: 'multiple-choice',
         question: "Newton's Method converges quadratically. If the error at step $n$ is $10^{-3}$, roughly what is the error at step $n+1$?",
         options: ['$10^{-3}$', '$10^{-4}$', '$10^{-6}$', '$10^{-9}$'],
-        answer: 'c',
+        answer: 2,
         explanation: "Quadratic convergence means $|e_{n+1}| \\approx C|e_n|^2$. With $C \\approx 1$ and $e_n = 10^{-3}$, we get $e_{n+1} \\approx (10^{-3})^2 = 10^{-6}$. The number of correct digits doubles.",
       },
       {
@@ -1192,7 +1192,7 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
         type: 'multiple-choice',
         question: "Newton's Method is applied to $f(x) = \\sin(x)$ starting near $x_0 = 3$. To which root does it converge?",
         options: ['$x = 0$', '$x = \\pi$', '$x = 2\\pi$', 'It diverges'],
-        answer: 'b',
+        answer: 1,
         explanation: "Starting near $x = 3 \\approx \\pi$, the nearest root of $\\sin(x) = 0$ is $x = \\pi \\approx 3.14159$. Newton's Method converges to the root closest to the initial guess (when the function is well-behaved near that root).",
       },
     ],

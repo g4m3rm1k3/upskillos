@@ -133,9 +133,10 @@ assert cause == "B", "The wrong answers come from counting spaces as letters (an
       text: '"IndexError: list index out of range" appears for lst[5]. What does that tell you?',
       options: [
         'The list has exactly 5 items',
-        'The list has at most 5 items (indices up to 4), so index 5 does not exist — compare the expected size with len(lst)',
+        'The list has at most 5 items (indices up to 4), so index 5 does not exist',
         'The list is empty',
       ],
+      explanation: 'Compare the expected size with len(lst).',
       correct: 1,
     },
     {

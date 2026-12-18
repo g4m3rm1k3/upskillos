@@ -948,9 +948,10 @@ function update(deltaTime) {
       text: 'The game tracks state in a single variable: `gameState = "rolling" | "settling" | "scored"`. What problem does a state machine solve compared to many boolean flags?',
       options: [
         'State machines are faster than if/else chains with booleans',
-        'Multiple booleans can contradict each other (isRolling=true and isSettling=true simultaneously) and make every state transition require updating several flags in sync. A single state variable makes the current mode unambiguous — exactly one state is active, and transitions are explicit assignments. No invalid combinations are possible',
+        'Multiple booleans can contradict each other (isRolling=true and isSettling=true simultaneously) and make every state transition require updating several flags in sync.',
         'Boolean flags cannot represent more than two states',
       ],
+      explanation: 'A single state variable makes the current mode unambiguous — exactly one state is active, and transitions are explicit assignments. No invalid combinations are possible.',
       correct: 1,
     },
     {
@@ -959,9 +960,10 @@ function update(deltaTime) {
       text: 'The "settling" phase waits until all pin velocities drop below STOP_SPEED before displaying the score. Why wait rather than showing the score immediately on collision?',
       options: [
         'Three.js renders scores asynchronously',
-        'Pins are still moving after impact — some that looked like they would fall might wobble and stay up, or chain-react and knock down more pins. Counting knocked-down pins while motion is ongoing gives an incorrect count. Waiting for the scene to fully settle (all motion stopped) gives the final accurate score',
+        'Pins are still moving after impact',
         'The score display blocks the physics update',
       ],
+      explanation: 'Some that looked like they would fall might wobble and stay up, or chain-react and knock down more pins. Counting knocked-down pins while motion is ongoing gives an incorrect count. Waiting for the scene to fully settle (all motion stopped) gives the final accurate score.',
       correct: 1,
     },
     {
@@ -970,9 +972,10 @@ function update(deltaTime) {
       text: 'Between throws, only the ball position resets. Between frames (after 2 throws), everything resets. Why do these two resets differ in scope?',
       options: [
         'The browser\'s garbage collector requires a full reset between frames',
-        'A frame in bowling is 2 throws at the same 10 pins (unless a strike). After throw 1, the ball resets but standing pins remain for throw 2. After both throws, the frame is complete and all 10 pins reset to their starting positions for the next frame. The scope mirrors the actual rules of the game',
+        'A frame in bowling is 2 throws at the same 10 pins (unless a strike).',
         'Resetting everything between throws is too expensive at 60fps',
       ],
+      explanation: 'After throw 1, the ball resets but standing pins remain for throw 2. After both throws, the frame is complete and all 10 pins reset to their starting positions for the next frame. The scope mirrors the actual rules of the game.',
       correct: 1,
     },
     {

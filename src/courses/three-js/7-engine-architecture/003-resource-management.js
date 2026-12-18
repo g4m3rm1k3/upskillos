@@ -423,9 +423,10 @@ export default {
       text: '"traverse → geometry.dispose() + material.dispose() + texture.dispose()." Why must you dispose of all three separately?',
       options: [
         'They are the same resource and one dispose() call would work',
-        'Each is a separate GPU resource — geometry lives in vertex buffers, material defines shader programs, and textures live in texture units. All three must be freed independently',
+        'Each is a separate GPU resource',
         'Three.js only allows disposing geometry; materials and textures free themselves',
       ],
+      explanation: 'geometry lives in vertex buffers, material defines shader programs, and textures live in texture units. All three must be freed independently.',
       correct: 1,
     },
     {
@@ -434,9 +435,10 @@ export default {
       text: '"Share via Map cache." Two meshes use the same brick texture. How does caching help?',
       options: [
         'It reduces the number of draw calls',
-        'Without caching, loading the same texture twice uploads it to VRAM twice, doubling memory use. A Map cache returns the already-uploaded texture, using VRAM once for both meshes',
+        'Without caching, loading the same texture twice uploads it to VRAM twice, doubling memory use.',
         'Caching prevents z-fighting between similar textures',
       ],
+      explanation: 'A Map cache returns the already-uploaded texture, using VRAM once for both meshes.',
       correct: 1,
     },
     {

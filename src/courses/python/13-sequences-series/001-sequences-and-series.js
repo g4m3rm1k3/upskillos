@@ -1075,9 +1075,10 @@ res
       text: 'The Taylor series for sin(x) is x − x³/6 + x⁵/120 − ... For small x like x=0.1, why does keeping only two terms give excellent accuracy?',
       options: [
         'The first two terms are exact for x = 0.1',
-        'Higher-order terms have x raised to higher powers divided by growing factorials; for x=0.1, x³/6 ≈ 0.000167 and x⁵/120 ≈ 8×10⁻⁸ — each additional term is about 100× smaller than the previous',
+        'Higher-order terms have x raised to higher powers divided by growing factorials; for x=0.1, x³/6 ≈ 0.000167 and x⁵/120 ≈ 8×10⁻⁸',
         'sin is linear for x < 1, so only the first term matters',
       ],
+      explanation: 'Each additional term is about 100× smaller than the previous.',
       correct: 1,
     },
     {

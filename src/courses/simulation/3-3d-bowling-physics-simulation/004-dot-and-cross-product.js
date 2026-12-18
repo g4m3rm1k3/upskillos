@@ -446,9 +446,10 @@ function update(deltaTime) {
       text: 'Using the dot product to colour pins by alignment with the ball\'s direction: `dot(pinDir, ballDir)` ranges from −1 to 1. What does a value near 0 indicate?',
       options: [
         'The pin is directly in the ball\'s path',
-        'The pin is roughly perpendicular to the ball\'s direction — to the side of the lane. A value near 1 means the pin is directly ahead; near −1 means it is behind the ball',
+        'The pin is roughly perpendicular to the ball\'s direction',
         'The pin has been knocked down',
       ],
+      explanation: 'To the side of the lane. A value near 1 means the pin is directly ahead; near −1 means it is behind the ball.',
       correct: 1,
     },
     {
@@ -457,9 +458,10 @@ function update(deltaTime) {
       text: 'The cross product a × b produces a vector perpendicular to both a and b. What determines which of the two possible perpendicular directions it points?',
       options: [
         'It always points toward the camera',
-        'The right-hand rule: curl the fingers of your right hand from a toward b; your thumb points in the direction of a × b. This means a × b = −(b × a) — order matters. For a bowling impact, the cross product gives the spin axis direction, and the order determines clockwise vs counter-clockwise spin',
+        'The right-hand rule: curl the fingers of your right hand from a toward b; your thumb points in the direction of a × b.',
         'It points in the direction of the larger input vector',
       ],
+      explanation: 'This means a × b = −(b × a) — order matters. For a bowling impact, the cross product gives the spin axis direction, and the order determines clockwise vs counter-clockwise spin.',
       correct: 1,
     },
     {
@@ -468,9 +470,10 @@ function update(deltaTime) {
       text: 'Normalizing a vector (dividing by its magnitude) converts it to a unit vector. Why is normalization important when using vectors as directions?',
       options: [
         'Three.js only accepts unit vectors for position and rotation',
-        'Dot and cross products on unnormalized vectors are scaled by the magnitudes: dot(a,b) = |a||b|cos(θ). For coloring by angle, you want cos(θ) directly, not scaled by distances. A fast ball that travels far would produce larger dot products than a slow one at the same angle — normalization removes the magnitude and leaves only direction',
+        'Dot and cross products on unnormalized vectors are scaled by the magnitudes: dot(a,b) = |a||b|cos(θ).',
         'Unnormalized vectors cause floating-point overflow after many frames',
       ],
+      explanation: 'For coloring by angle, you want cos(θ) directly, not scaled by distances. A fast ball that travels far would produce larger dot products than a slow one at the same angle — normalization removes the magnitude and leaves only direction.',
       correct: 1,
     },
   ],

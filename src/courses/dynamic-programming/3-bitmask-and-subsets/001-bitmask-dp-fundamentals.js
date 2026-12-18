@@ -461,9 +461,10 @@ dist5 = [
       text: 'In TSP\'s dp[mask][i], why is "the exact order cities were visited" NOT part of the state, even though the problem is fundamentally about finding an ordering?',
       options: [
         'The order does not matter at all for computing distances',
-        'Two different visiting orders that cover the same set of cities and end at the same current city are completely interchangeable for every future decision — the future only depends on (which cities remain, where you are now), never on the specific path taken to get there. This is optimal substructure',
+        'Two different visiting orders that cover the same set of cities and end at the same current city are completely interchangeable for every future decision',
         'TSP does not actually require visiting cities in any particular order',
       ],
+      explanation: 'The future only depends on (which cities remain, where you are now), never on the specific path taken to get there. This is optimal substructure.',
       correct: 1,
     },
     {
@@ -483,9 +484,10 @@ dist5 = [
       text: 'What must always be true before treating dp[mask][i] as a valid, meaningful entry?',
       options: [
         'mask must be greater than i',
-        'Bit i must actually be set in mask — it is meaningless to ask "cost ending at city i" for a visited-set that does not even include city i; unchecked, this silently allows invalid states to pollute the table',
+        'Bit i must actually be set in mask',
         'mask must be a power of two',
       ],
+      explanation: 'It is meaningless to ask "cost ending at city i" for a visited-set that does not even include city i; unchecked, this silently allows invalid states to pollute the table.',
       correct: 1,
     },
   ],

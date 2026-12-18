@@ -1253,13 +1253,13 @@ export default {
     {
       question: 'Why is the per-triangle cost at 1,000 triangles meaningless?',
       options: [
-        'It is the fixed per-call overhead divided by the triangle count — it varied 431 ns to 169 ns between runs',
+        'It is the fixed per-call overhead divided by the triangle count',
         'Because 1,000 triangles is not a realistic mesh',
         'Because numpy is inaccurate at small sizes',
         'It is not meaningless; it is the best estimate available',
       ],
       answer: 0,
-      explanation: 'The measurement is dominated by costs that would exist for one triangle. That is why a fast result on a small mesh is not evidence about a large one.',
+      explanation: 'It varied 431 ns to 169 ns between runs. The measurement is dominated by costs that would exist for one triangle. That is why a fast result on a small mesh is not evidence about a large one.',
     },
     {
       question: 'From 10,000 to 1,000,000 triangles the cost per triangle rose 1.8x. Why?',
@@ -1275,13 +1275,13 @@ export default {
     {
       question: 'A bounding-sphere filter removes 99.4% of the expensive work. How much faster is the query?',
       options: [
-        'About 15x — the filter itself is O(n) and becomes most of the remaining time',
+        'About 15x',
         'About 170x, matching the work removed',
         'No faster, since the filter costs as much as it saves',
         'It depends only on the mesh size',
       ],
       answer: 0,
-      explanation: 'Computing the distance to every sphere centre still touches every triangle. Roughly 70% of the filtered query is the filter pass, and making it cheaper moves the constant rather than the exponent.',
+      explanation: 'The filter itself is O(n) and becomes most of the remaining time. Computing the distance to every sphere centre still touches every triangle. Roughly 70% of the filtered query is the filter pass, and making it cheaper moves the constant rather than the exponent.',
     },
     {
       question: 'Which of these is a valid upper bound for the rejection test?',

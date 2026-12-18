@@ -1691,9 +1691,10 @@ export default {
       text: '"Measure: max-width 65ch on all body text." Why is this described as a biological constraint rather than a convention?',
       options: [
         'It was established by law in the printing industry',
-        'Eye-saccade research shows the human eye loses its place when lines exceed 75 characters — the brain must re-scan for the line start',
+        'Eye-saccade research shows the human eye loses its place when lines exceed 75 characters',
         'It is simply a common design pattern, with no scientific basis',
       ],
+      explanation: 'The brain must re-scan for the line start.',
       correct: 1,
     },
     {

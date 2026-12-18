@@ -314,10 +314,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "lambda"?',
       options: [
-        'keyword for anonymous functions. Evaluates to a function object without assigning a name. Solves the problem of defining short, single-expression functions inline.',
+        'keyword for anonymous functions.',
         'exits a function, passing a computed value back to the caller. Solves the problem of retrieving results from function bodies.',
         'singleton representing the absence of a value. Solves the problem of needing a null literal.'
       ],
+      explanation: 'Evaluates to a function object without assigning a name. Solves the problem of defining short, single-expression functions inline.',
       correct: 0,
     },
     {

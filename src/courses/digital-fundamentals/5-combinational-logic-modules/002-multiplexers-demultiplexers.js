@@ -917,10 +917,11 @@ export default {
       type: 'choice',
       text: '"Function generator: 2ᴺ-to-1 MUX implements any N-variable function. FPGA LUT = this." How does an 8-to-1 MUX implement any 3-variable Boolean function?',
       options: [
-        'Connect the 3 input variables to the 3 select lines — the 8 data inputs D0–D7 are set to the desired truth table output values',
+        'Connect the 3 input variables to the 3 select lines',
         'Connect the 3 input variables to the 3 data inputs and use the select lines to pick the function',
         'The MUX automatically generates the function from its gate structure',
       ],
+      explanation: 'The 8 data inputs D0–D7 are set to the desired truth table output values.',
       correct: 0,
     },
     {

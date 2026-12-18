@@ -192,7 +192,8 @@ assert n_changed == 2, "Two catalogue products (A1 and C3) have a change; Z9 is 
     {
       id: 'q2', type: 'choice',
       text: 'The index is [10, 20, 30]. What is df.loc[10:20]?',
-      options: ['Only the row labelled 10', 'The rows labelled 10 and 20 — label slices include the end', 'An error'],
+      options: ['Only the row labelled 10', 'The rows labelled 10 and 20', 'An error'],
+      explanation: 'Label slices include the end.',
       correct: 1,
     },
     {
@@ -208,7 +209,8 @@ assert n_changed == 2, "Two catalogue products (A1 and C3) have a change; Z9 is 
     {
       id: 'q4', type: 'choice',
       text: 'Two Series with different index labels are added. What happens at a label found in only one of them?',
-      options: ['The value from the Series that has it', 'NaN — pandas aligns by label and has nothing to add', 'An error'],
+      options: ['The value from the Series that has it', 'NaN', 'An error'],
+      explanation: 'Pandas aligns by label and has nothing to add.',
       correct: 1,
     },
   ],

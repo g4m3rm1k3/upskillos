@@ -921,9 +921,10 @@ export default {
       text: '"Collision theory: rate ∝ (frequency) × (fraction E≥Eₐ) × (steric factor)." Doubling concentration doubles collision frequency. Why does this increase the reaction rate?',
       options: [
         'More molecules means each molecule has more energy',
-        'More collisions per second means more chances for productive collisions with E≥Eₐ and correct orientation — proportionally more reactions occur per second',
+        'More collisions per second means more chances for productive collisions with E≥Eₐ and correct orientation',
         'Concentration changes the activation energy',
       ],
+      explanation: 'Proportionally more reactions occur per second.',
       correct: 1,
     },
     {
@@ -931,10 +932,11 @@ export default {
       type: 'choice',
       text: '"Arrhenius: k = A·e^(−Eₐ/RT)." Why does a small decrease in Eₐ have a large effect on reaction rate?',
       options: [
-        'The exponential term e^(−Eₐ/RT) amplifies small changes in Eₐ — halving Eₐ doesn\'t double k; it multiplies k exponentially',
+        'The exponential term e^(−Eₐ/RT) amplifies small changes in Eₐ',
         'Eₐ and k are directly proportional',
         'A small Eₐ decrease has a small effect; it only matters at very high temperatures',
       ],
+      explanation: 'Halving Eₐ doesn\'t double k; it multiplies k exponentially.',
       correct: 0,
     },
     {
@@ -943,9 +945,10 @@ export default {
       text: 'A pharmacist stores a drug at 4°C instead of room temperature (25°C). Why does cold storage slow the drug\'s decomposition reaction?',
       options: [
         'Cold temperatures make molecules smaller, so they collide less',
-        'Lower temperature reduces the average kinetic energy of molecules — the fraction of collisions with E≥Eₐ drops exponentially, dramatically reducing the decomposition rate',
+        'Lower temperature reduces the average kinetic energy of molecules',
         'Refrigeration changes the drug\'s chemical formula',
       ],
+      explanation: 'The fraction of collisions with E≥Eₐ drops exponentially, dramatically reducing the decomposition rate.',
       correct: 1,
     },
   ],

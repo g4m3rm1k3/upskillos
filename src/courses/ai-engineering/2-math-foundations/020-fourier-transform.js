@@ -346,11 +346,12 @@ except Exception as e:
       question: 'In the Transformer\'s sinusoidal positional encodings, why are different dimension pairs assigned geometrically spaced frequencies?',
       options: [
         'It reduces the computational cost of attention',
-        'Each frequency provides a different resolution — high frequencies encode fine position, low frequencies encode coarse position, giving each position a unique fingerprint',
+        'Each frequency provides a different resolution',
         'Geometric spacing is required by the FFT algorithm',
         'It ensures all encoding values are between 0 and 1',
       ],
-      answer: 'Each frequency provides a different resolution — high frequencies encode fine position, low frequencies encode coarse position, giving each position a unique fingerprint',
+      explanation: 'High frequencies encode fine position, low frequencies encode coarse position, giving each position a unique fingerprint.',
+      answer: 'Each frequency provides a different resolution',
       hints: [
         'High-frequency dimensions complete a full cycle in a few positions (fine detail)',
         'Low-frequency dimensions complete a cycle over thousands of positions (coarse structure) — together, each position is uniquely identified',

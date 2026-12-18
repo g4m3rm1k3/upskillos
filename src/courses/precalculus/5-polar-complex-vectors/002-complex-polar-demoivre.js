@@ -251,10 +251,11 @@ export default {
       type: 'choice',
       text: 'Euler\'s formula: e^(iθ) = cos(θ) + i·sin(θ). What does this say about e^(iπ)?',
       options: [
-        'e^(iπ) = cos(π) + i·sin(π) = -1 + i·0 = -1, giving e^(iπ) + 1 = 0 — Euler\'s identity, connecting the five most fundamental constants in mathematics (e, i, π, 1, 0) in one equation',
+        'e^(iπ) = cos(π) + i·sin(π) = -1 + i·0 = -1, giving e^(iπ) + 1 = 0',
         'e^(iπ) = eπ (the real part only, since imaginary parts cancel)',
         'e^(iπ) is undefined because you cannot raise e to a complex power',
       ],
+      explanation: 'Euler\'s identity, connecting the five most fundamental constants in mathematics (e, i, π, 1, 0) in one equation.',
       correct: 0,
     },
     {
@@ -274,9 +275,10 @@ export default {
       text: 'De Moivre\'s theorem: (cos θ + i sin θ)ⁿ = cos(nθ) + i sin(nθ). How is this used to find cos(3θ) in terms of cos(θ)?',
       options: [
         'Substitute 3θ into the cosine power series expansion',
-        'Expand (cos θ + i sin θ)³ using the binomial theorem, then separate real and imaginary parts. The real part gives cos(3θ); collecting cos and sin terms and using sin²θ = 1-cos²θ gives the triple angle formula cos(3θ) = 4cos³θ - 3cos θ',
+        'Expand (cos θ + i sin θ)³ using the binomial theorem, then separate real and imaginary parts.',
         'Apply cos(3θ) = cos(2θ+θ) repeatedly using the addition formula',
       ],
+      explanation: 'The real part gives cos(3θ); collecting cos and sin terms and using sin²θ = 1-cos²θ gives the triple angle formula cos(3θ) = 4cos³θ - 3cos θ.',
       correct: 1,
     },
     {

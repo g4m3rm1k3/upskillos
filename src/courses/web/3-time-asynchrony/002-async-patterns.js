@@ -65,9 +65,10 @@ export default {
       text: '"Promises are asynchronous wrappers." What does a Promise represent?',
       options: [
         'A function that will be called later',
-        'A value that may not be available yet — a container for an eventual result',
+        'A value that may not be available yet',
         'A timer that runs code after a delay',
       ],
+      explanation: 'A container for an eventual result.',
       correct: 1,
     },
     {
@@ -76,9 +77,10 @@ export default {
       text: '"Await blocks locally, not globally." What does this mean?',
       options: [
         'await freezes the entire page while waiting',
-        'await pauses the current async function and returns control to the caller — the rest of the program continues running',
+        'await pauses the current async function and returns control to the caller',
         'await is the same as a synchronous delay and blocks everything',
       ],
+      explanation: 'The rest of the program continues running.',
       correct: 1,
     },
     {

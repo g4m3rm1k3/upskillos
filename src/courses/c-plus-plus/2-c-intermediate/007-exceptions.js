@@ -292,13 +292,13 @@ void transferFunds(Account& from, Account& to, double amount) {
         text: "Why catch by `const reference` (`catch (const exception& e)`) rather than by value?",
         options: [
           "References are faster to catch",
-          "Catching by value slices derived types — the derived class's what() is lost",
+          "Catching by value slices derived types",
           "The exception object doesn't exist on the stack",
           "const prevents re-throwing",
         ],
         answer: 1,
         explanation:
-          "Catching by value copies the exception — if it's a derived type, the copy is sliced to the base class. The derived class's overridden `what()` is lost. Catching by `const&` preserves the full derived type.",
+          "The derived class's what() is lost. Catching by value copies the exception — if it's a derived type, the copy is sliced to the base class. The derived class's overridden `what()` is lost. Catching by `const&` preserves the full derived type.",
       },
       {
         id: "cpp1-007-q3",

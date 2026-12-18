@@ -984,10 +984,11 @@ export default {
         type: 'choice',
         text: '"7-bag: one of each piece per bag, shuffled. Never more than 12 pieces between any specific piece." Why use a 7-bag instead of purely random selection?',
         options: [
-          'Pure random can produce long droughts of one piece type — the bag guarantees each piece appears at least once every 7 draws',
+          'Pure random can produce long droughts of one piece type',
           'Pure random is slower to compute than the bag system',
           'The 7-bag system is required by the official Tetris guidelines',
         ],
+        explanation: 'The bag guarantees each piece appears at least once every 7 draws.',
         correct: 0,
       },
       {
@@ -996,9 +997,10 @@ export default {
         text: '"Fisher-Yates: for i from end to 1, swap arr[i] with random arr[0..i]. The correct shuffle." Why is Fisher-Yates unbiased?',
         options: [
           'It runs in O(n) time, which guarantees equal probability',
-          'Each element gets exactly one chance to be placed at each position — the probability of any permutation is 1/n!, which is mathematically uniform',
+          'Each element gets exactly one chance to be placed at each position',
           'It uses a cryptographic random number generator',
         ],
+        explanation: 'The probability of any permutation is 1/n!, which is mathematically uniform.',
         correct: 1,
       },
       {

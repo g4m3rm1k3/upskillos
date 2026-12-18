@@ -1500,35 +1500,35 @@ export default {
     {
       question: 'What does indexing an indexed buffer cost?',
       options: [
-        'One normal per vertex — so a vertex on a crease needs duplicating anyway',
+        'One normal per vertex',
         'Nothing; it is a pure saving',
         'Extra draw calls',
         'Precision in the vertex positions',
       ],
       answer: 0,
-      explanation: 'Averaging across a 90° rim puts the normal 33.97° out. The fix duplicates the rim vertices, using lesson 16A’s crease angle to decide where.',
+      explanation: 'So a vertex on a crease needs duplicating anyway. Averaging across a 90° rim puts the normal 33.97° out. The fix duplicates the rim vertices, using lesson 16A’s crease angle to decide where.',
     },
     {
       question: 'A section plane left in world space while the orbit rotates the model. What happens?',
       options: [
-        'It removes 25% of the part at one angle and 0% at another — and looks correct head-on',
+        'It removes 25% of the part at one angle and 0% at another',
         'Nothing; the maths is equivalent',
         'The cut disappears entirely',
         'The part is clipped away completely',
       ],
       answer: 0,
-      explanation: 'Measured variation: 6.008 cubic inches on a 6×2×2 plate. Both schemes agree exactly at 0°, so a screenshot proves nothing.',
+      explanation: 'Looks correct head-on. Measured variation: 6.008 cubic inches on a 6×2×2 plate. Both schemes agree exactly at 0°, so a screenshot proves nothing.',
     },
     {
       question: 'A label moves on screen when data is recalculated but the camera has not moved. What rule was broken?',
       options: [
-        'If a calculation reads the camera, it must be driven by camera events — never by a data event',
+        'If a calculation reads the camera, it must be driven by camera events',
         'Labels should be in world space',
         'Screen-space passes should run every frame',
         'Render order must be set on the parent group',
       ],
       answer: 0,
-      explanation: 'Anchoring a label is a world problem; de-overlapping labels is a screen problem. Mixing them makes a data change look like the view breaking.',
+      explanation: 'Never by a data event. Anchoring a label is a world problem; de-overlapping labels is a screen problem. Mixing them makes a data change look like the view breaking.',
     },
   ],
 };

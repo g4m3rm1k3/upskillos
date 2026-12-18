@@ -164,13 +164,15 @@ Four required paragraphs, each with a distinct purpose:
 
 ### `assessment.questions[]`
 - [ ] ID format: `la[ch]-[num]-assess-1`
-- [ ] Format: `{id, type: 'choice', text, options, answer: string, hint}`
+- [ ] Format: `{id, type: 'choice', text, options, answer: string, hint, explanation}`
 - [ ] `answer` must **exactly match** one option string (copy-paste it)
-- [ ] `hint` explains the reasoning, not just restates the answer
+- [ ] `hint` points at the reasoning without giving the answer: the learner can open it first
+- [ ] `explanation` says why the answer is right. It shows only after a right answer, so the reasoning goes here and **not in the option**: "O(n), because every item is visited" gives itself away beside "O(1)"
+- [ ] The right option is about as long as the others. Its place doesn't matter: the page mixes the options
 
 ### `quiz[]`
 - [ ] ID format: `la[ch]-[num]-quiz-[N]`
-- [ ] Format: `{id, type: 'choice', text, options, answer: string, hints: [...], reviewSection}`
+- [ ] Format: `{id, type: 'choice', text, options, answer: string, hints: [...], explanation, reviewSection}`
 - [ ] 6 questions minimum
 - [ ] `answer` must **exactly match** one option string
 - [ ] `hints` is an **array** (not a single string)

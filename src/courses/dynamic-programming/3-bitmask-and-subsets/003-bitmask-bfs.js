@@ -415,9 +415,10 @@ graph6 = [[1, 2], [0, 2], [0, 1, 3], [2, 4, 5], [3, 5], [3, 4]]
       text: 'Why is BFS the right base algorithm here instead of the DP table-fill approach used for TSP?',
       options: [
         'BFS is always better than DP, regardless of the problem',
-        'Every edge costs exactly 1 step (unweighted) — BFS naturally explores states in nondecreasing distance order via its queue, so the first time any (mask, node) state is reached is guaranteed to be via the shortest path. TSP needed weighted-edge DP because costs varied and no simple traversal order would guarantee correctness',
+        'Every edge costs exactly 1 step (unweighted)',
         'BFS uses less memory than DP for any bitmask problem',
       ],
+      explanation: 'BFS naturally explores states in nondecreasing distance order via its queue, so the first time any (mask, node) state is reached is guaranteed to be via the shortest path. TSP needed weighted-edge DP because costs varied and no simple traversal order would guarantee correctness.',
       correct: 1,
     },
     {
@@ -437,9 +438,10 @@ graph6 = [[1, 2], [0, 2], [0, 1, 3], [2, 4, 5], [3, 5], [3, 4]]
       text: 'Why must the "visited" check track (mask, node) together, rather than just node?',
       options: [
         'Tracking just node would be more efficient and give the same correct answer',
-        'The same physical node can legitimately be revisited multiple times with genuinely different visited-sets attached — deduplicating on node alone would incorrectly block a revisit that is necessary to later reach new, still-unvisited nodes',
+        'The same physical node can legitimately be revisited multiple times with genuinely different visited-sets attached',
         'Because node alone is not a valid array index in most languages',
       ],
+      explanation: 'Deduplicating on node alone would incorrectly block a revisit that is necessary to later reach new, still-unvisited nodes.',
       correct: 1,
     },
   ],

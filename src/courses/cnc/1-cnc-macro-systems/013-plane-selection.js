@@ -259,11 +259,12 @@ export default {
         text: 'You have G18 active and command G02 with I and J values. What happens?',
         options: [
           'The arc is cut correctly in the XY plane',
-          'The arc is cut in the ZX plane using I and K — J is ignored',
+          'The arc is cut in the ZX plane using I and K',
           'The controller alarms out immediately',
           'The arc is cut as a helix',
         ],
-        answer: 'The arc is cut in the ZX plane using I and K — J is ignored',
+        explanation: 'J is ignored.',
+        answer: 'The arc is cut in the ZX plane using I and K',
       },
     ]
   },

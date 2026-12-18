@@ -89,9 +89,10 @@ export default {
       text: '"Nesting dictates DOM inheritance." If a child element inherits font-family, where does it come from?',
       options: [
         'The browser default stylesheet only',
-        'Its closest ancestor in the tree that has font-family set — inheritance flows down from parent to child',
+        'Its closest ancestor in the tree that has font-family set',
         'The last CSS file loaded on the page',
       ],
+      explanation: 'inheritance flows down from parent to child.',
       correct: 1,
     },
     {

@@ -311,13 +311,13 @@ TEST_F(BankAccountTest, WithdrawFailsIfInsufficient) {
         text: "When should you use a `TEST_F` fixture?",
         options: [
           "Whenever you test a class",
-          "When multiple tests need the same initialized objects — the fixture's SetUp() creates a fresh copy for each test, preventing state leakage",
+          "When multiple tests need the same initialized objects",
           "Only for performance tests",
           "When tests must run in a specific order",
         ],
         answer: 1,
         explanation:
-          "Fixtures are useful when test setup is non-trivial and repeated. Each `TEST_F` gets a fresh fixture instance — `SetUp()` runs before, `TearDown()` after. This eliminates copy-paste setup code and ensures tests don't share state (each test starts from the same known state).",
+          "The fixture's SetUp() creates a fresh copy for each test, preventing state leakage. Fixtures are useful when test setup is non-trivial and repeated. Each `TEST_F` gets a fresh fixture instance — `SetUp()` runs before, `TearDown()` after. This eliminates copy-paste setup code and ensures tests don't share state (each test starts from the same known state).",
       },
       {
         id: "cpp4-002-q3",
@@ -339,13 +339,13 @@ TEST_F(BankAccountTest, WithdrawFailsIfInsufficient) {
         text: "Why are parametric tests (`TEST_P`) better than copying the same test with different literals?",
         options: [
           "Parametric tests run faster",
-          "New test cases are added by adding a value to INSTANTIATE_TEST_SUITE_P — the test logic doesn't change. Each case is independently reported on failure.",
+          "New test cases are added by adding a value to INSTANTIATE_TEST_SUITE_P",
           "Parametric tests support multithreading",
           "They allow testing private methods",
         ],
         answer: 1,
         explanation:
-          "Copy-paste tests diverge — you fix a bug in one and forget the others. Parametric tests keep the logic in one place. Adding a new case (e.g., a boundary value you missed) is one line in the `Values(...)` call. Each parametric run is reported independently: you see exactly which input caused the failure.",
+          "The test logic doesn't change. Each case is independently reported on failure. Copy-paste tests diverge — you fix a bug in one and forget the others. Parametric tests keep the logic in one place. Adding a new case (e.g., a boundary value you missed) is one line in the `Values(...)` call. Each parametric run is reported independently: you see exactly which input caused the failure.",
       },
     ],
   },

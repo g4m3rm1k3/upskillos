@@ -451,9 +451,10 @@ function update(dt) {
       text: 'A ball moves with `ball.x += speed * dt`. Why multiply speed by dt instead of using a fixed step like `speed * 0.016`?',
       options: [
         'Multiplying by dt makes the math simpler',
-        'dt is the actual elapsed time since the last frame. If a frame takes 32ms instead of 16ms, `speed * dt` moves the ball twice as far — exactly the right distance for that larger step. A fixed 0.016 would produce double movement at 30fps, making a faster machine simulate faster physics',
+        'dt is the actual elapsed time since the last frame.',
         '0.016 only works at 30fps; dt makes it work at 60fps',
       ],
+      explanation: 'If a frame takes 32ms instead of 16ms, `speed * dt` moves the ball twice as far — exactly the right distance for that larger step. A fixed 0.016 would produce double movement at 30fps, making a faster machine simulate faster physics.',
       correct: 1,
     },
     {
@@ -461,10 +462,11 @@ function update(dt) {
       type: 'choice',
       text: '`init()` is called once; `update(dt)` is called 60 times per second. Which code belongs in init()?',
       options: [
-        'Creating new geometry, meshes, and adding them to the scene — one-time world setup that would be wasteful and incorrect to repeat every frame',
+        'Creating new geometry, meshes, and adding them to the scene',
         'Applying velocity to positions and advancing animation timers',
         'Calling renderer.render(scene, camera) to draw the frame',
       ],
+      explanation: 'one-time world setup that would be wasteful and incorrect to repeat every frame.',
       correct: 0,
     },
     {
@@ -484,9 +486,10 @@ function update(dt) {
       text: 'Euler integration (`position += velocity * dt`) is used in the Sim Lab. Why is it an approximation rather than the exact trajectory?',
       options: [
         'Floating-point numbers are imprecise, so any calculation is approximate',
-        'Euler assumes velocity is constant over each dt interval, but velocity is actually changing continuously. The approximation error accumulates over time. Smaller dt means better accuracy — but never perfect except for simple linear motion',
+        'Euler assumes velocity is constant over each dt interval, but velocity is actually changing continuously.',
         'The browser throttles requestAnimationFrame so dt is never exactly right',
       ],
+      explanation: 'The approximation error accumulates over time. Smaller dt means better accuracy — but never perfect except for simple linear motion.',
       correct: 1,
     },
   ],

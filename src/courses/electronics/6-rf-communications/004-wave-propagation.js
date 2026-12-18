@@ -74,9 +74,10 @@ export default {
       text: 'Why are geostationary communication satellites placed at 35,786 km altitude rather than at a lower orbit of 500 km?',
       options: [
         'At lower orbits, atmospheric drag causes the satellite to deorbit; 35,786 km is the minimum drag-free altitude',
-        'At 35,786 km, the orbital period equals exactly 24 hours — the satellite appears stationary over one point on Earth, allowing fixed ground antennas to maintain a constant link without tracking',
+        'At 35,786 km, the orbital period equals exactly 24 hours',
         'Lower orbit satellites cannot relay signals because signals are blocked by the ionosphere below 30,000 km altitude',
       ],
+      explanation: 'The satellite appears stationary over one point on Earth, allowing fixed ground antennas to maintain a constant link without tracking.',
       correct: 1,
     },
     {

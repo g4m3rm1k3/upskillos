@@ -895,9 +895,10 @@ export default {
       text: '"Chemical reaction: bonds break, bonds form, atoms rearrange." How do you know a chemical reaction has occurred vs a physical change?',
       options: [
         'A chemical reaction always produces a gas',
-        'A chemical reaction produces new substances with different chemical identities — atoms are rearranged into different combinations, not just reorganised in space',
+        'A chemical reaction produces new substances with different chemical identities',
         'Any change you can see with your eyes is a chemical reaction',
       ],
+      explanation: 'Atoms are rearranged into different combinations, not just reorganised in space.',
       correct: 1,
     },
     {
@@ -917,9 +918,10 @@ export default {
       text: '"Balanced equation: change coefficients only, never subscripts." Why can\'t you change subscripts to balance an equation?',
       options: [
         'Subscripts are set by convention and cannot be changed',
-        'Changing a subscript changes the identity of the molecule — H₂O₂ is not the same as H₂O; you\'d be balancing a different reaction',
+        'Changing a subscript changes the identity of the molecule',
         'Subscripts are only for counting electrons, not atoms',
       ],
+      explanation: 'H₂O₂ is not the same as H₂O; you\'d be balancing a different reaction.',
       correct: 1,
     },
     {

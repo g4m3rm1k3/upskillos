@@ -316,9 +316,10 @@ export default {
       text: 'Units are described as a "model check." What does this mean?',
       options: [
         'Units tell you which variable is the input and which is the output, identifying the direction of causation',
-        'If the units on both sides of an equation do not match, the formula is wrong — units propagate through algebra just like numbers, so a dimensional mismatch reveals a modeling error',
+        'If the units on both sides of an equation do not match, the formula is wrong',
         'Unit analysis converts imperial to metric automatically when building math models',
       ],
+      explanation: 'Units propagate through algebra just like numbers, so a dimensional mismatch reveals a modeling error.',
       correct: 1,
     },
     {
@@ -327,9 +328,10 @@ export default {
       text: 'Three seemingly different systems — a spring, a pendulum, and a population near carrying capacity — all involve the same mathematical structure. What is it?',
       options: [
         'Linear growth, because all three can be approximated by a straight line for small values',
-        'A restoring force or feedback proportional to displacement from equilibrium, leading to oscillation or logistic growth — the same differential equation structure governs all three despite different physical contexts',
+        'A restoring force or feedback proportional to displacement from equilibrium, leading to oscillation or logistic growth',
         'Polynomial equations, because the position, angle, or population can all be expressed as polynomial functions of time',
       ],
+      explanation: 'The same differential equation structure governs all three despite different physical contexts.',
       correct: 1,
     },
     {
@@ -338,9 +340,10 @@ export default {
       text: 'How does recognizing the "shape" of a situation help you in calculus?',
       options: [
         'It allows you to skip algebraic manipulation entirely and graph the answer directly from pattern recognition',
-        'It lets you choose the right tool before computing — recognizing a rate-of-change problem suggests derivatives, recognizing an accumulation problem suggests integrals, and recognizing periodic behavior suggests trig functions',
+        'It lets you choose the right tool before computing',
         'Shape recognition only matters for geometry problems; algebraic and rate problems must be solved from scratch each time',
       ],
+      explanation: 'Recognizing a rate-of-change problem suggests derivatives, recognizing an accumulation problem suggests integrals, and recognizing periodic behavior suggests trig functions.',
       correct: 1,
     },
   ],

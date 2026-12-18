@@ -102,9 +102,10 @@ export default {
       text: 'Why is a VFD output choke (series inductor) effective at reducing voltage spikes on long motor cables?',
       options: [
         'The inductor stores the spike energy and releases it slowly as heat',
-        'The inductor limits dV/dt by opposing rapid changes in current — V = L × dI/dt — slowing the voltage rise that causes cable reflections',
+        'The inductor limits dV/dt by opposing rapid changes in current',
         'The inductor filters the PWM carrier frequency while blocking the fundamental motor frequency',
       ],
+      explanation: 'Since V = L × dI/dt, it slows the voltage rise that causes cable reflections.',
       correct: 1,
     },
     {
@@ -113,9 +114,10 @@ export default {
       text: 'An ideal inductor in an AC circuit consumes no real power. Why not?',
       options: [
         'The inductor has zero resistance, so it cannot convert electrical energy to heat',
-        'Energy is stored in the magnetic field during one half-cycle and returned to the circuit during the next — the average power over a full cycle is zero',
+        'Energy is stored in the magnetic field during one half-cycle and returned to the circuit during the next',
         'Inductors only resist change in current, so they cannot do work on charge carriers',
       ],
+      explanation: 'The average power over a full cycle is zero.',
       correct: 1,
     },
   ],

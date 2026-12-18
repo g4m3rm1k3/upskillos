@@ -385,9 +385,10 @@ export default {
       text: 'You load Chart.js via a script tag from a CDN. How do you then use it in your code?',
       options: [
         'You must import it with import Chart from "chart.js" first',
-        'The CDN script creates a global Chart variable — you access it directly without any import',
+        'The CDN script creates a global Chart variable',
         'You call require("chart.js") to make the global available',
       ],
+      explanation: 'You access it directly without any import.',
       correct: 1,
     },
     {
@@ -407,9 +408,10 @@ export default {
       text: 'You want to show two different data series on the same line chart. How do you structure the data?',
       options: [
         'Create two separate Chart instances on the same canvas element',
-        'Add two objects to the datasets array — each object is one series with its own data and styling',
+        'Add two objects to the datasets array',
         'Use a second chart type nested inside the first',
       ],
+      explanation: 'Each object is one series with its own data and styling.',
       correct: 1,
     },
     {
@@ -418,9 +420,10 @@ export default {
       text: 'To create a scrolling real-time chart, you push new data and shift old data. What does shift() do to the data array?',
       options: [
         'It moves the last element to the front of the array',
-        'It removes and returns the first element — keeping the array the same length as you add new values',
+        'It removes and returns the first element',
         'It sorts the array so the smallest value is first',
       ],
+      explanation: 'Keeping the array the same length as you add new values.',
       correct: 1,
     },
   ],

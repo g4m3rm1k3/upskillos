@@ -802,12 +802,12 @@ res
       question: 'What is the most common prompt engineering mistake?',
       options: [
         'Using too low a temperature',
-        'Being vague — every ambiguity is a branch point where the model guesses',
+        'Being vague',
         'Using too many examples in the system prompt',
         'Not using the OpenAI API',
       ],
       correct: 1,
-      explanation: 'Vagueness is the root cause of most bad LLM outputs. Every ambiguity in your prompt is a place where the model picks arbitrarily from many valid interpretations. Specificity — format, length, audience, inclusions, exclusions — constrains the output space and dramatically improves results.',
+      explanation: 'Every ambiguity is a branch point where the model guesses. Vagueness is the root cause of most bad LLM outputs. Every ambiguity in your prompt is a place where the model picks arbitrarily from many valid interpretations. Specificity — format, length, audience, inclusions, exclusions — constrains the output space and dramatically improves results.',
     },
     {
       id: 'q2',
@@ -827,23 +827,23 @@ res
       options: [
         'LLMs cannot produce structured output without explicit instructions',
         'The format instructions increase token count, improving quality',
-        'Without format instructions, the model chooses arbitrarily — explicit format produces consistent, parseable outputs',
+        'Without format instructions, the model chooses arbitrarily',
         'Output format only matters for JSON, not other formats',
       ],
       correct: 2,
-      explanation: 'Without format instructions, the model defaults to whatever format appears most common in training data for that context. For consistent, machine-parseable outputs (JSON, bullet lists, specific templates), explicit format instructions dramatically reduce variance.',
+      explanation: 'Explicit format produces consistent, parseable outputs. Without format instructions, the model defaults to whatever format appears most common in training data for that context. For consistent, machine-parseable outputs (JSON, bullet lists, specific templates), explicit format instructions dramatically reduce variance.',
     },
     {
       id: 'q4',
       question: 'What is the purpose of a system prompt?',
       options: [
         'It compresses the user message for faster processing',
-        'It sets the model\'s identity, behavioral rules, and output constraints — processed with highest priority and persisting across all turns',
+        'It sets the model\'s identity, behavioral rules, and output constraints',
         'It is equivalent to the first user message',
         'It is only used by OpenAI, not Anthropic or Google',
       ],
       correct: 1,
-      explanation: 'The system prompt establishes the model\'s persistent identity and rules for the entire conversation. It is processed with higher attention weight than user messages. Anthropic gives system prompts the strongest adherence among major providers.',
+      explanation: 'Processed with highest priority and persisting across all turns. The system prompt establishes the model\'s persistent identity and rules for the entire conversation. It is processed with higher attention weight than user messages. Anthropic gives system prompts the strongest adherence among major providers.',
     },
     {
       id: 'q5',

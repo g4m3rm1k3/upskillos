@@ -226,9 +226,10 @@ export default {
       text: 'A power series Σcₙ(x−a)ⁿ is "centered at a." What does the center a mean geometrically?',
       options: [
         'a is the point where the series has its largest term, and all terms decrease away from a',
-        'a is the center of the interval of convergence — the series converges within |x − a| < R and diverges outside; the power series is a function of (x − a), not just x, so it naturally describes behavior near x = a',
+        'a is the center of the interval of convergence',
         'a must be 0 for any practical power series; other centers are just shifted versions with no geometric meaning',
       ],
+      explanation: 'The series converges within |x − a| < R and diverges outside; the power series is a function of (x − a), not just x, so it naturally describes behavior near x = a.',
       correct: 1,
     },
     {

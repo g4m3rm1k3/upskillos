@@ -148,7 +148,8 @@ assert units_matter is True, "The nearest customer changed when only the units c
     {
       id: 'q4', type: 'choice',
       text: 'np.array([1, 2, 3]) + np.array([4, 5, 6]) gives what?',
-      options: ['[5, 7, 9] — component-wise, like placing arrows tip to tail', '[4, 10, 18]', '[1, 2, 3, 4, 5, 6]'],
+      options: ['[5, 7, 9]', '[4, 10, 18]', '[1, 2, 3, 4, 5, 6]'],
+      explanation: 'component-wise, like placing arrows tip to tail.',
       correct: 0,
     },
   ],

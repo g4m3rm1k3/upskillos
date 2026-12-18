@@ -327,13 +327,13 @@ ParseResult parse(std::string_view input) {
         text: "What does placement new do differently from regular `new`?",
         options: [
           "It allocates on the stack instead of the heap",
-          "It constructs an object at a caller-provided address without allocating memory — the memory must already exist and be suitably aligned",
+          "It constructs an object at a caller-provided address without allocating memory",
           "It uses a pool allocator automatically",
           "It calls a different constructor overload",
         ],
         answer: 1,
         explanation:
-          "`new(ptr) T{...}` calls `T`'s constructor with `ptr` as the address — no memory allocation happens. You must provide properly aligned memory (use `alignas(T)` or `std::aligned_storage`). You must also explicitly call the destructor (`ptr->~T()`) when done — delete is wrong here (it would also try to free `ptr`).",
+          "The memory must already exist and be suitably aligned. `new(ptr) T{...}` calls `T`'s constructor with `ptr` as the address — no memory allocation happens. You must provide properly aligned memory (use `alignas(T)` or `std::aligned_storage`). You must also explicitly call the destructor (`ptr->~T()`) when done — delete is wrong here (it would also try to free `ptr`).",
       },
       {
         id: "cpp4-006-q2",
@@ -355,13 +355,13 @@ ParseResult parse(std::string_view input) {
         text: "What problem does `std::pmr` solve compared to traditional template allocators?",
         options: [
           "pmr allocators are faster",
-          "Traditional allocators are part of the container type — `vector<int>` and `vector<int, PoolAlloc>` are incompatible types. pmr containers have a fixed type; the allocator is a runtime-swappable pointer.",
+          "Traditional allocators are part of the container type",
           "pmr supports thread-safe allocation",
           "Traditional allocators can't handle strings",
         ],
         answer: 1,
         explanation:
-          "With `vector<T, Alloc>`, the allocator is a template parameter — different allocators create different types. You can't pass `vector<int, MyAlloc>` to a function expecting `vector<int>`. `pmr::vector<int>` has one type regardless of which `memory_resource*` it uses — the allocator is runtime-polymorphic, not compile-time-polymorphic.",
+          "`vector<int>` and `vector<int, PoolAlloc>` are incompatible types. pmr containers have a fixed type; the allocator is a runtime-swappable pointer. With `vector<T, Alloc>`, the allocator is a template parameter — different allocators create different types. You can't pass `vector<int, MyAlloc>` to a function expecting `vector<int>`. `pmr::vector<int>` has one type regardless of which `memory_resource*` it uses — the allocator is runtime-polymorphic, not compile-time-polymorphic.",
       },
       {
         id: "cpp4-006-q4",
@@ -369,13 +369,13 @@ ParseResult parse(std::string_view input) {
         text: "What is the advantage of `monotonic_buffer_resource` for short-lived allocations?",
         options: [
           "It is the only thread-safe pmr resource",
-          "Allocation is a pointer bump (extremely fast), and all memory is freed at once when the resource is destroyed — no per-object deallocation overhead, no fragmentation",
+          "Allocation is a pointer bump (extremely fast), and all memory is freed at once when the resource is destroyed",
           "It automatically grows when the buffer is full",
           "It is compatible with regular delete",
         ],
         answer: 1,
         explanation:
-          "`monotonic_buffer_resource` allocates by simply incrementing a pointer (bump allocation). `do_deallocate` is a no-op. When the resource is destroyed, the whole buffer is freed at once. This makes it ideal for per-request or per-frame allocations: allocate freely during the request, destroy the resource at the end to free everything in O(1).",
+          "No per-object deallocation overhead, no fragmentation. `monotonic_buffer_resource` allocates by simply incrementing a pointer (bump allocation). `do_deallocate` is a no-op. When the resource is destroyed, the whole buffer is freed at once. This makes it ideal for per-request or per-frame allocations: allocate freely during the request, destroy the resource at the end to free everything in O(1).",
       },
     ],
   },

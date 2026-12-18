@@ -457,9 +457,10 @@ export default {
       text: 'You call dayjs().add(7, "day"). What does it return?',
       options: [
         'It modifies the original dayjs object in place and returns it',
-        'A new dayjs object representing 7 days from now — dayjs objects are immutable',
+        'A new dayjs object representing 7 days from now',
         'A JavaScript Date object, not a dayjs object',
       ],
+      explanation: 'dayjs objects are immutable.',
       correct: 1,
     },
     {
@@ -479,9 +480,10 @@ export default {
       text: 'date1.diff(date2, "day") returns -3. What does this tell you?',
       options: [
         'date2 is 3 days in the future relative to date1',
-        'date1 is 3 days earlier than date2 — the result is negative because date2 is ahead',
+        'date1 is 3 days earlier than date2',
         'The two dates cannot be compared because one is in the past',
       ],
+      explanation: 'The result is negative because date2 is ahead.',
       correct: 1,
     },
     {

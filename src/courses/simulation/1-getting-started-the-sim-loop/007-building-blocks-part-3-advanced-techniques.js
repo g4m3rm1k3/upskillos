@@ -742,9 +742,10 @@ function update(dt) {
       text: 'Verlet integration stores previous position instead of velocity: `newPos = 2*pos - prevPos + accel*dt²`. What advantage does this have over Euler integration for constrained systems like cloth?',
       options: [
         'Verlet is more accurate for constant velocity but equally accurate with forces',
-        'Verlet encodes velocity implicitly as (pos - prevPos) and is naturally energy-conserving. Constraints (like keeping two cloth nodes a fixed distance apart) can be applied directly to positions without accumulating velocity errors — Euler accumulates drift that causes cloth to slowly stretch or explode',
+        'Verlet encodes velocity implicitly as (pos - prevPos) and is naturally energy-conserving.',
         'Verlet avoids all numerical error because it uses two data points',
       ],
+      explanation: 'Constraints (like keeping two cloth nodes a fixed distance apart) can be applied directly to positions without accumulating velocity errors — Euler accumulates drift that causes cloth to slowly stretch or explode.',
       correct: 1,
     },
     {
@@ -753,9 +754,10 @@ function update(dt) {
       text: 'A fireworks burst uses one BufferGeometry with 200 positions rather than 200 individual Mesh objects. What is the main performance advantage?',
       options: [
         'BufferGeometry supports colors while Mesh does not',
-        'One BufferGeometry = one GPU draw call. 200 Mesh objects = 200 draw calls. GPU draw-call overhead dominates at high particle counts. Updating positions and colors directly in typed Float32Arrays and setting needsUpdate=true lets the GPU re-upload only the changed data, not re-process the full scene graph',
+        'One BufferGeometry = one GPU draw call. 200 Mesh objects = 200 draw calls.',
         'BufferGeometry particles can be larger than standard Mesh spheres',
       ],
+      explanation: 'GPU draw-call overhead dominates at high particle counts. Updating positions and colors directly in typed Float32Arrays and setting needsUpdate=true lets the GPU re-upload only the changed data, not re-process the full scene graph.',
       correct: 1,
     },
     {

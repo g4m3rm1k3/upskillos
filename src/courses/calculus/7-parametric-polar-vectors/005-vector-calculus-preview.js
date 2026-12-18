@@ -186,9 +186,10 @@ export default {
       text: 'A vector-valued function r(t) = ⟨x(t), y(t)⟩ has derivative r\'(t) = ⟨x\'(t), y\'(t)⟩. What does r\'(t) represent?',
       options: [
         'The length of the curve traced from the starting point to position r(t)',
-        'The velocity vector at time t — it points tangent to the path in the direction of motion and has magnitude equal to the speed |r\'(t)|',
+        'The velocity vector at time t',
         'The position on the path after one unit of time has elapsed',
       ],
+      explanation: 'It points tangent to the path in the direction of motion and has magnitude equal to the speed |r\'(t)|.',
       correct: 1,
     },
     {

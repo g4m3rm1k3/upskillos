@@ -574,9 +574,10 @@ export default {
       text: 'You call a function before its definition appears in the file. It works with a function declaration but fails with a function expression. Why?',
       options: [
         'Function expressions use the wrong syntax for early calls',
-        'Function declarations are hoisted to the top of their scope; function expressions are not — they live in a variable',
+        'Function declarations are hoisted to the top of their scope; function expressions are not',
         'The JavaScript engine ignores function expressions until the page finishes loading',
       ],
+      explanation: 'They live in a variable.',
       correct: 1,
     },
     {
@@ -585,9 +586,10 @@ export default {
       text: 'You use an arrow function as a method on an object, but "this" inside it is undefined (or the global object). Why?',
       options: [
         'Arrow functions don\'t support "this" at all',
-        'Arrow functions inherit "this" from the enclosing scope — they don\'t bind their own "this" when called as a method',
+        'Arrow functions inherit "this" from the enclosing scope',
         'You forgot to bind the arrow function using .bind()',
       ],
+      explanation: 'They don\'t bind their own "this" when called as a method.',
       correct: 1,
     },
     {

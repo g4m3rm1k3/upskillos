@@ -355,9 +355,10 @@ print("Corner square (0,0) survival probs by k:", [round(knight_probability_grid
       text: 'In the Knight Probability recurrence dp[k][r][c] = (1/8) · Σ dp[k-1][nr][nc] over on-board destinations, why is the base case dp[0][r][c] = 1 for every square?',
       options: [
         'Because every square is assumed to be a corner, which trivially has probability 1',
-        'Because with zero remaining moves, the knight has not moved at all, so it trivially "survives" — this is the same trivial-base-case instinct used throughout the course (e.g., an empty interval or an empty prefix costs 0)',
+        'Because with zero remaining moves, the knight has not moved at all, so it trivially "survives"',
         'Because the knight always starts at the center of the board, which has the highest survival probability',
       ],
+      explanation: 'This is the same trivial-base-case instinct used throughout the course (e.g., an empty interval or an empty prefix costs 0).',
       correct: 1,
     },
     {
@@ -365,10 +366,11 @@ print("Corner square (0,0) survival probs by k:", [round(knight_probability_grid
       type: 'choice',
       text: 'A move that lands the knight off the board contributes what to the sum in dp[k][r][c]?',
       options: [
-        'Exactly 0 — it is a failed branch, not an omitted one, so the division is still by the fixed constant 8, not by the count of valid on-board moves',
+        'Exactly 0',
         'It is excluded from both the sum and the denominator, so dp[k][r][c] is renormalized over only the on-board moves',
         'It contributes dp[k-1][r][c] itself, since the knight is assumed to stay in place instead',
       ],
+      explanation: 'It is a failed branch, not an omitted one, so the division is still by the fixed constant 8, not by the count of valid on-board moves.',
       correct: 0,
     },
     {
@@ -377,9 +379,10 @@ print("Corner square (0,0) survival probs by k:", [round(knight_probability_grid
       text: 'Why can this DP be computed with two alternating n×n grids instead of storing all k layers in a 3D array?',
       options: [
         'Because n is always small enough that memory is never a concern',
-        'Because layer k only ever reads layer k-1, never itself or any earlier layer — the same "roll the array down" pattern used to reduce 1D DP space throughout Chapter 1',
+        'Because layer k only ever reads layer k-1, never itself or any earlier layer',
         'Because the knight can only make at most 2 moves in any well-posed version of this problem',
       ],
+      explanation: 'The same "roll the array down" pattern used to reduce 1D DP space throughout Chapter 1.',
       correct: 1,
     },
     {

@@ -739,9 +739,10 @@ export default {
       text: 'Why does SSA not prove congruence?',
       options: [
         'SSA provides too much information',
-        'Given two sides and a non-included angle, the third vertex can swing to two positions — two different triangles satisfy the same SSA data',
+        'Given two sides and a non-included angle, the third vertex can swing to two positions',
         'SSA only works for right triangles',
       ],
+      explanation: 'Two different triangles satisfy the same SSA data.',
       correct: 1,
     },
     {
@@ -761,9 +762,10 @@ export default {
       text: 'Why does HL work for right triangles when SSA generally fails?',
       options: [
         'Right triangles have simpler math',
-        'Given hypotenuse and one leg, the Pythagorean theorem determines the third side uniquely — the ambiguity of SSA is eliminated',
+        'Given hypotenuse and one leg, the Pythagorean theorem determines the third side uniquely',
         'HL is an axiom accepted without justification',
       ],
+      explanation: 'The ambiguity of SSA is eliminated.',
       correct: 1,
     },
     {

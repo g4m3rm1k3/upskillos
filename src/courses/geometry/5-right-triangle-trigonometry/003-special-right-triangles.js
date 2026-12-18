@@ -445,9 +445,10 @@ export default {
       text: 'Why are these called "special" right triangles?',
       options: [
         'They are the only right triangles that exist',
-        'Their side ratios are exact surds that appear in trigonometry — every other right triangle requires a calculator',
+        'Their side ratios are exact surds that appear in trigonometry',
         'They are only used in advanced mathematics',
       ],
+      explanation: 'Every other right triangle requires a calculator.',
       correct: 1,
     },
   ],

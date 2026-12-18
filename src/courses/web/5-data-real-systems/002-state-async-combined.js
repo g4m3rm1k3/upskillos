@@ -64,9 +64,10 @@ export default {
       text: '"Network returns are highly unreliable." Which of these best describes what makes network responses unreliable?',
       options: [
         'Servers sometimes return data in the wrong programming language',
-        'Responses can be slow, time out, return server errors, or return malformed data — none of this is under your control',
+        'Responses can be slow, time out, return server errors, or return malformed data',
         'Network calls only fail in production, not in development',
       ],
+      explanation: 'None of this is under your control.',
       correct: 1,
     },
     {

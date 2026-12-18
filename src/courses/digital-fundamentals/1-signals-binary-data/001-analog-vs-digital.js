@@ -533,9 +533,10 @@ export default {
       text: '"Digital: noise-immune up to threshold, perfect copies." Why does a cassette tape degrade with each copy but a digital file does not?',
       options: [
         'Digital files are larger, so they have more data to fall back on',
-        'A digital copy reads the exact 0/1 values and writes them fresh — noise cannot accumulate because any voltage above the threshold is re-snapped to a perfect 1',
+        'A digital copy reads the exact 0/1 values and writes them fresh',
         'Digital signals travel faster so they have less time to pick up noise',
       ],
+      explanation: 'Noise cannot accumulate because any voltage above the threshold is re-snapped to a perfect 1.',
       correct: 1,
     },
     {
@@ -544,9 +545,10 @@ export default {
       text: '"Sampling rate determines temporal resolution." You sample audio at 44,100 Hz. What does this mean?',
       options: [
         'The audio file is 44,100 bits long',
-        '44,100 amplitude measurements are taken per second — sounds that change faster than this cannot be captured accurately',
+        '44,100 amplitude measurements are taken per second',
         'The audio plays back 44,100 times per second',
       ],
+      explanation: 'Sounds that change faster than this cannot be captured accurately.',
       correct: 1,
     },
     {

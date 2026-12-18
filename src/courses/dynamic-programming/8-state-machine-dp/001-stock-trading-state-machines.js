@@ -358,9 +358,10 @@ prices = [6, 1, 3, 2, 4, 7]
       text: 'In the cooldown state machine, why does hold[i] read from rest[i-1] but never from sold[i-1]?',
       options: [
         'Reading from sold[i-1] would just be redundant with rest[i-1], since they always hold equal values',
-        'Because the transition sold -> hold (buying the day immediately after selling) is illegal under the cooldown rule — it is structurally absent from the state diagram, not merely penalized in the arithmetic',
+        'Because the transition sold -> hold (buying the day immediately after selling) is illegal under the cooldown rule',
         'Because sold[i-1] is always less profitable than rest[i-1], so it would never be chosen by the max anyway',
       ],
+      explanation: 'It is structurally absent from the state diagram, not merely penalized in the arithmetic.',
       correct: 1,
     },
     {
@@ -369,9 +370,10 @@ prices = [6, 1, 3, 2, 4, 7]
       text: 'What is the recommended first step before writing any state-machine DP recurrence?',
       options: [
         'Write the base cases first, then figure out the states afterward',
-        'Sketch the states as nodes and the legal single-step transitions as arrows — each state\'s recurrence is then mechanical: a max/sum over every arrow pointing INTO that state from the previous step',
+        'Sketch the states as nodes and the legal single-step transitions as arrows',
         'Directly translate the naive brute-force recursion into an array without identifying states at all',
       ],
+      explanation: 'Each state\'s recurrence is then mechanical: a max/sum over every arrow pointing INTO that state from the previous step.',
       correct: 1,
     },
     {
@@ -380,9 +382,10 @@ prices = [6, 1, 3, 2, 4, 7]
       text: 'The transaction-fee variant uses only two states (hold, cash) instead of the cooldown variant\'s three (hold, sold, rest). Why?',
       options: [
         'Because the fee variant is a simpler problem overall',
-        'Because the fee rule does not need to distinguish "just sold today" from "resting" as separate situations — there is no cooldown restricting the next buy, so those two cases collapse into a single "not holding" state, with the fee simply subtracted at the moment of selling',
+        'Because the fee rule does not need to distinguish "just sold today" from "resting" as separate situations',
         'Because two states are always sufficient for any stock trading variant, regardless of the rules',
       ],
+      explanation: 'There is no cooldown restricting the next buy, so those two cases collapse into a single "not holding" state, with the fee simply subtracted at the moment of selling.',
       correct: 1,
     },
   ],

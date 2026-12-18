@@ -441,10 +441,11 @@ export default {
       type: 'choice',
       text: 'Why is the sphere the most efficient shape for enclosing volume?',
       options: [
-        'It is the shape that contains the most volume for a given surface area — proved by the isoperimetric inequality',
+        'It is the shape that contains the most volume for a given surface area',
         'It is the easiest shape to manufacture',
         'It is efficient only for very large objects',
       ],
+      explanation: 'Proved by the isoperimetric inequality.',
       correct: 0,
     },
     {

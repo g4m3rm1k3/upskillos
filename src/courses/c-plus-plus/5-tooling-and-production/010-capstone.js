@@ -449,13 +449,13 @@ public:
         text: "Why does the HTTP parser use `string_view` instead of `string` for parsing?",
         options: [
           "string_view is faster to allocate",
-          "string_view is a non-owning reference to existing data — parsing substrings creates views into the original input buffer without copying, so parsing 10KB of headers allocates no extra memory",
+          "string_view is a non-owning reference to existing data",
           "string_view supports regex",
           "string_view is required for variant",
         ],
         answer: 1,
         explanation:
-          "`string_view` is a pointer + length into existing memory — no allocation. Parsing with `std::string` substrings copies each token. For an HTTP parser handling thousands of requests per second, those copies add up. `string_view` allows zero-copy tokenization. Limitation: the view is only valid as long as the underlying buffer is — the parsed request must not outlive the raw input buffer.",
+          "Parsing substrings creates views into the original input buffer without copying, so parsing 10KB of headers allocates no extra memory. `string_view` is a pointer + length into existing memory — no allocation. Parsing with `std::string` substrings copies each token. For an HTTP parser handling thousands of requests per second, those copies add up. `string_view` allows zero-copy tokenization. Limitation: the view is only valid as long as the underlying buffer is — the parsed request must not outlive the raw input buffer.",
       },
       {
         id: "cpp4-010-q2",
@@ -477,13 +477,13 @@ public:
         text: "In the LRU cache, why does `get(key)` move the accessed item to the front of the list?",
         options: [
           "To keep the list sorted by key",
-          "To maintain LRU order: the most recently accessed item is at the front. The back is the least recently used. When evicting, remove the back item.",
+          "To maintain LRU order: the most recently accessed item is at the front.",
           "To improve cache hit rate",
           "For thread safety",
         ],
         answer: 1,
         explanation:
-          "LRU (Least Recently Used) eviction: when the cache is full, remove the item that was accessed least recently. We maintain this by keeping items in access-time order: most recent at front, least recent at back. `get` moves the accessed item to the front via `list::splice` (O(1)). `put` with a full cache removes `list.back()` — the LRU item.",
+          "The back is the least recently used. When evicting, remove the back item. LRU (Least Recently Used) eviction: when the cache is full, remove the item that was accessed least recently. We maintain this by keeping items in access-time order: most recent at front, least recent at back. `get` moves the accessed item to the front via `list::splice` (O(1)). `put` with a full cache removes `list.back()` — the LRU item.",
       },
       {
         id: "cpp4-010-q4",
@@ -491,13 +491,13 @@ public:
         text: "What is the main benefit of using `variant<HttpRequest, ParseError>` as the return type instead of throwing exceptions?",
         options: [
           "variant is faster than exceptions at runtime",
-          "Parse failures are expected/normal — using variant makes the error explicit in the type system, forces callers to handle both cases, and eliminates exception propagation overhead",
+          "Parse failures are expected/normal",
           "variant supports more error types",
           "Exceptions can't carry structured data",
         ],
         answer: 1,
         explanation:
-          "An HTTP parser fails on malformed input frequently — this is not exceptional, it's expected. Using `variant<Success, Error>` makes the error path explicit in the function signature. The caller cannot accidentally ignore the error (they must visit both arms). There's no exception overhead for the common error case. The `ParseError` struct carries structured information (line number, message) that guides debugging.",
+          "Using variant makes the error explicit in the type system, forces callers to handle both cases, and eliminates exception propagation overhead. An HTTP parser fails on malformed input frequently — this is not exceptional, it's expected. Using `variant<Success, Error>` makes the error path explicit in the function signature. The caller cannot accidentally ignore the error (they must visit both arms). There's no exception overhead for the common error case. The `ParseError` struct carries structured information (line number, message) that guides debugging.",
       },
     ],
   },

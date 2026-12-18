@@ -170,9 +170,10 @@ export default {
       text: 'A polar curve r = 2cos(θ) traces a circle. How do you verify this from the equation?',
       options: [
         'Divide both sides by cos(θ) to get r/cos(θ) = 2, and r/cos(θ) = x is always a vertical line',
-        'Multiply both sides by r to get r² = 2r·cos(θ); substitute x = r·cos(θ) and r² = x² + y²: x² + y² = 2x → (x-1)² + y² = 1 — a circle of radius 1 centered at (1,0)',
+        'Multiply both sides by r to get r² = 2r·cos(θ); substitute x = r·cos(θ) and r² = x² + y²: x² + y² = 2x → (x-1)² + y² = 1',
         'Any equation of the form r = f(cos θ) is always a circle',
       ],
+      explanation: 'A circle of radius 1 centered at (1,0).',
       correct: 1,
     },
     {
@@ -181,9 +182,10 @@ export default {
       text: 'The polar area formula is A = (1/2)∫r² dθ. Why r² rather than just r?',
       options: [
         'r² is used to avoid taking square roots during integration',
-        'The area element in polar coordinates is a thin "pie slice" with angle dθ and radius r; the area of a circular sector is (1/2)r²·dθ (angle in radians). This is the polar analogue of the Cartesian area strip f(x)dx, but accounting for the two-dimensional "spreading" as θ increases',
+        'The area element in polar coordinates is a thin "pie slice" with angle dθ and radius r; the area of a circular sector is (1/2)r²·dθ (angle in radians).',
         'r² appears because polar integration always squares the radial variable to normalize distance',
       ],
+      explanation: 'This is the polar analogue of the Cartesian area strip f(x)dx, but accounting for the two-dimensional "spreading" as θ increases.',
       correct: 1,
     },
     {

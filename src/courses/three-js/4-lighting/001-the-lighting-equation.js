@@ -592,9 +592,10 @@ export default {
       text: '"Diffuse = shape." A matte sphere lit from the left. Describe the Kd×(N·L) term across the sphere\'s surface.',
       options: [
         'It is the same value everywhere because the surface colour is uniform',
-        'It varies smoothly from bright (N·L ≈ 1 where the normal faces the light) to zero (N·L ≤ 0 on the dark side) — revealing the 3D shape',
+        'It varies smoothly from bright (N·L ≈ 1 where the normal faces the light) to zero (N·L ≤ 0 on the dark side)',
         'It only applies at the very edge of the sphere',
       ],
+      explanation: 'Revealing the 3D shape.',
       correct: 1,
     },
     {

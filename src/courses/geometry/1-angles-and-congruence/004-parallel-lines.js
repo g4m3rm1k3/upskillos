@@ -551,9 +551,10 @@ export default {
       text: 'A transversal crosses two lines. Corresponding angles are equal. You can conclude the lines are:',
       options: [
         'Perpendicular',
-        'Parallel — equal corresponding angles is the converse of the Corresponding Angles Postulate',
+        'Parallel',
         'The same line',
       ],
+      explanation: 'equal corresponding angles is the converse of the Corresponding Angles Postulate.',
       correct: 1,
     },
     {

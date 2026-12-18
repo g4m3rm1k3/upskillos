@@ -329,9 +329,10 @@ export default {
       text: 'What is the DOM?',
       options: [
         'The CSS stylesheet applied to the page',
-        'The HTML document parsed into a live tree of JavaScript objects — one object per HTML element',
+        'The HTML document parsed into a live tree of JavaScript objects',
         'The JavaScript engine that runs in the browser',
       ],
+      explanation: 'One object per HTML element.',
       correct: 1,
     },
     {

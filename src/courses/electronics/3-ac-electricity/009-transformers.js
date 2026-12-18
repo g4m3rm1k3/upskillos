@@ -102,9 +102,10 @@ export default {
       text: 'Why must a transformer\'s primary be powered from AC rather than DC?',
       options: [
         'DC voltages are too low to create adequate flux in the transformer core',
-        'A constant DC current produces a constant (non-changing) flux — Faraday\'s law requires changing flux (dΦ/dt) to induce voltage in the secondary; DC produces no changing flux so no secondary voltage is induced',
+        'A constant DC current produces a constant (non-changing) flux',
         'DC would cause the iron core to corrode over time, destroying the transformer',
       ],
+      explanation: 'Faraday\'s law requires changing flux (dΦ/dt) to induce voltage in the secondary; DC produces no changing flux so no secondary voltage is induced.',
       correct: 1,
     },
     {

@@ -618,9 +618,10 @@ export default {
       text: 'What is the standard equation of the circle with center (3, 4) and radius 5?',
       options: [
         '(x + 3)² + (y + 4)² = 5',
-        '(x − 3)² + (y − 4)² = 25 — using (x − h)² + (y − k)² = r²; note r² = 25, not r = 25',
+        '(x − 3)² + (y − 4)² = 25',
         '(x − 3)² + (y − 4)² = 5',
       ],
+      explanation: 'Using (x − h)² + (y − k)² = r²; note r² = 25, not r = 25.',
       correct: 1,
     },
     {

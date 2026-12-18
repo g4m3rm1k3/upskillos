@@ -559,9 +559,10 @@ df = pd.DataFrame({"salary": salaries})
       text: 'A salary dataset has 16 values near $65,000 and two outliers: $180,000 and $3,000. The mean is much higher than the median. Why?',
       options: [
         'The median formula is incorrect for datasets with outliers',
-        'The mean sums all values then divides — extreme outliers pull it toward them. The median finds the middle value and ignores magnitude, so $180,000 and $3,000 each count as "one position" rather than shifting the center by their dollar amount',
+        'The mean sums all values then divides',
         'The mean uses the sample variance while the median uses the population variance',
       ],
+      explanation: 'Extreme outliers pull it toward them. The median finds the middle value and ignores magnitude, so $180,000 and $3,000 each count as "one position" rather than shifting the center by their dollar amount.',
       correct: 1,
     },
     {
@@ -570,9 +571,10 @@ df = pd.DataFrame({"salary": salaries})
       text: 'The IQR fence marks values below Q1 − 1.5×IQR or above Q3 + 1.5×IQR as outliers. What does this rule assume?',
       options: [
         'The data is normally distributed, so outliers are beyond 3 standard deviations',
-        'Most of the data lies within 1.5 fence-lengths of the central box; values far outside represent unusual observations. It makes no distributional assumption — it is based on percentile spread, so it works for skewed data too',
+        'Most of the data lies within 1.5 fence-lengths of the central box; values far outside represent unusual observations.',
         'Exactly 5% of values are outliers by construction',
       ],
+      explanation: 'It makes no distributional assumption — it is based on percentile spread, so it works for skewed data too.',
       correct: 1,
     },
     {
@@ -592,9 +594,10 @@ df = pd.DataFrame({"salary": salaries})
       text: 'After removing outliers from the salary data, the mean drops significantly but the median barely changes. What does this tell you about the dataset?',
       options: [
         'The outliers were errors and should always be removed',
-        'The outliers were extreme high (or low) values that pulled the mean far from the center — the median was already a better measure of the typical salary. This confirms the original distribution was right-skewed, not symmetric',
+        'The outliers were extreme high (or low) values that pulled the mean far from the center',
         'The dataset is too small to compute a reliable mean',
       ],
+      explanation: 'The median was already a better measure of the typical salary. This confirms the original distribution was right-skewed, not symmetric.',
       correct: 1,
     },
   ],

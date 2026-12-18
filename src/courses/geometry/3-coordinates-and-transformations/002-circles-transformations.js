@@ -449,10 +449,11 @@ export default {
       type: 'choice',
       text: 'The rotation matrix is built from sine and cosine because…',
       options: [
-        'Sine and cosine were defined to describe rotation — that is their geometric origin',
+        'Sine and cosine were defined to describe rotation',
         'Rotation requires multiplication, which sine and cosine speed up',
         'Sine and cosine only appear in trigonometry, not geometry',
       ],
+      explanation: 'That is their geometric origin.',
       correct: 0,
     },
     {
@@ -486,9 +487,10 @@ export default {
       text: 'A translation maps $(x, y) \\to (x + 4,\\ y - 3)$. Which statement is true?',
       options: [
         'The shape is reflected across a vertical line',
-        'Every point shifts right 4 and down 3 — distances and angles are preserved',
+        'Every point shifts right 4 and down 3',
         'The shape is scaled by a factor of 4 horizontally',
       ],
+      explanation: 'Distances and angles are preserved.',
       correct: 1,
     },
   ],

@@ -527,9 +527,10 @@ fig.show()`,
       text: 'A heap is stored in an array using index arithmetic: for node at index i, parent is at (i−1)//2, left child at 2i+1, right child at 2i+2. Why store a tree in an array instead of using pointers?',
       options: [
         'Arrays are required by Python\'s heapq module',
-        'A complete binary tree maps perfectly to an array with no wasted slots. Index arithmetic replaces pointers with arithmetic — no memory overhead for left/right references, better cache locality (elements are contiguous), and simpler implementation. The completeness property (filled level by level, left to right) ensures no gaps',
+        'A complete binary tree maps perfectly to an array with no wasted slots.',
         'Pointer-based trees cannot implement the heap property',
       ],
+      explanation: 'Index arithmetic replaces pointers with arithmetic — no memory overhead for left/right references, better cache locality (elements are contiguous), and simpler implementation. The completeness property (filled level by level, left to right) ensures no gaps.',
       correct: 1,
     },
     {
@@ -538,9 +539,10 @@ fig.show()`,
       text: 'Heapify (building a heap from an unsorted array) is O(n), faster than inserting n elements one by one (O(n log n)). Why is bottom-up heapify O(n)?',
       options: [
         'Bottom-up only processes the bottom half of the array (leaf nodes)',
-        'Most nodes are near the bottom of the heap and have little sifting to do. The few nodes near the top can sift down O(log n) levels, but the many nodes near the bottom sift down O(1) or O(2) levels. Summing over all levels gives a geometric series that converges to O(n), not O(n log n)',
+        'Most nodes are near the bottom of the heap and have little sifting to do.',
         'The heapify operation uses a faster comparison algorithm than insertion',
       ],
+      explanation: 'The few nodes near the top can sift down O(log n) levels, but the many nodes near the bottom sift down O(1) or O(2) levels. Summing over all levels gives a geometric series that converges to O(n), not O(n log n).',
       correct: 1,
     },
     {

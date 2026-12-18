@@ -292,9 +292,10 @@ export default {
       text: 'The second derivative test says: if f\'(a) = 0 and f\'\'(a) > 0, then f has a local minimum at a. Why does the positive second derivative indicate a minimum (not maximum)?',
       options: [
         'Because f\'\'(a) > 0 means the function is increasing at a, and an increasing function cannot have a maximum',
-        'Because f\'\'(a) > 0 means f\' is increasing at a; since f\'(a) = 0 and the slope is increasing, the slope was negative just before a and positive just after — that pattern is exactly a local minimum',
+        'Because f\'\'(a) > 0 means f\' is increasing at a; since f\'(a) = 0 and the slope is increasing, the slope was negative just before a and positive just after',
         'Because the second derivative test only applies at minima; for maxima you must use the first derivative test instead',
       ],
+      explanation: 'That pattern is exactly a local minimum.',
       correct: 1,
     },
   ],

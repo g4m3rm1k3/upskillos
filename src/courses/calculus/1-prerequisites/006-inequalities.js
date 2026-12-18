@@ -221,9 +221,10 @@ export default {
       text: 'You are solving (x + 1)/(x − 2) ≤ 0. Why is it wrong to multiply both sides by (x − 2) to clear the denominator?',
       options: [
         'Multiplying by a denominator always changes a rational inequality into a polynomial one, which requires starting over with a sign chart',
-        'You do not know the sign of (x − 2) — if it is negative, you must flip the inequality; if positive, you do not. Since x can be anything, you cannot apply one fixed rule. Instead, use a sign chart on the factored form',
+        'You do not know the sign of (x − 2)',
         'You can multiply by (x − 2) as long as you square both sides afterward to eliminate any sign ambiguity',
       ],
+      explanation: 'If it is negative, you must flip the inequality; if positive, you do not. Since x can be anything, you cannot apply one fixed rule. Instead, use a sign chart on the factored form.',
       correct: 1,
     },
     {

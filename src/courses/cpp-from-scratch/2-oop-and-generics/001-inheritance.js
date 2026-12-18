@@ -136,9 +136,10 @@ export default {
       text: 'Which of these best defines "vtable (virtual method table)"?',
       options: [
         'the class being inherited from. It exists to serve as a common template or contract for specialized classes.',
-        'a hidden array of function pointers created by the compiler for polymorphic classes. It exists to look up and execute the correct overridden function at runtime when the exact object type isn\'t known at compile time.',
+        'a hidden array of function pointers created by the compiler for polymorphic classes.',
         'the class that inherits from a base class. It exists to add specific features or override behaviors while keeping the shared foundation.'
       ],
+      explanation: 'It exists to look up and execute the correct overridden function at runtime when the exact object type isn\'t known at compile time.',
       correct: 1,
     },
     {

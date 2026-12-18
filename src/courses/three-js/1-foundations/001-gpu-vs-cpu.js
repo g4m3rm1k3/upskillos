@@ -544,9 +544,10 @@ export default {
       text: '"GPU = thousands of slow cores running simultaneously." Why is this architecture better suited for rendering than a CPU\'s few fast cores?',
       options: [
         'GPUs have more RAM so they can store larger textures',
-        'Each pixel\'s colour calculation is independent — thousands of pixels can be computed in parallel simultaneously, matching the GPU\'s wide core count',
+        'Each pixel\'s colour calculation is independent',
         'GPUs run at higher clock speeds than CPUs',
       ],
+      explanation: 'Thousands of pixels can be computed in parallel simultaneously, matching the GPU\'s wide core count.',
       correct: 1,
     },
     {
@@ -565,10 +566,11 @@ export default {
       type: 'choice',
       text: '"Three.js wraps WebGL. ShaderMaterial lets you write GLSL without leaving Three.js." What happens when you use a standard MeshStandardMaterial instead of ShaderMaterial?',
       options: [
-        'Three.js writes GLSL shaders for you automatically — you configure them via material properties rather than writing shader code directly',
+        'Three.js writes GLSL shaders for you automatically',
         'The GPU runs a default rendering mode that doesn\'t use shaders',
         'You lose all lighting support because shaders control lighting',
       ],
+      explanation: 'You configure them via material properties rather than writing shader code directly.',
       correct: 0,
     },
     {

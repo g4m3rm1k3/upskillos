@@ -211,10 +211,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Encapsulation"?',
       options: [
-        'Bundling data with the methods that operate on that data, restricting direct access to some of the object\'s components. This prevents external code from putting the object into an invalid state.',
+        'Bundling data with the methods that operate on that data, restricting direct access to some of the object\'s components.',
         'Organizing a system such that different sections address separate concerns, reducing dependencies between them.',
         'A way to define methods that can be accessed like attributes, allowing computation or validation on access/mutation while maintaining an intuitive syntax.'
       ],
+      explanation: 'This prevents external code from putting the object into an invalid state.',
       correct: 0,
     },
     {

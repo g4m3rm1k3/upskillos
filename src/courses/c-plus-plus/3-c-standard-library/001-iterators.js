@@ -311,13 +311,13 @@ void removeEvens(std::vector<int>& v) {
         text: "What does `v.end()` point to?",
         options: [
           "The last element of the vector",
-          "One past the last element — dereferencing it is undefined behavior",
+          "One past the last element",
           "A null pointer",
           "The first element of the next container in memory",
         ],
         answer: 1,
         explanation:
-          "`end()` marks the boundary of the range but does not point to a valid element. Dereferencing `v.end()` is undefined behavior. Always check `it != v.end()` before dereferencing a result from `find` or similar.",
+          "Dereferencing it is undefined behavior. `end()` marks the boundary of the range but does not point to a valid element. Dereferencing `v.end()` is undefined behavior. Always check `it != v.end()` before dereferencing a result from `find` or similar.",
       },
       {
         id: "cpp2-001-q3",

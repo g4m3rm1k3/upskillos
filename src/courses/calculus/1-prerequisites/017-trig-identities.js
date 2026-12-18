@@ -317,10 +317,11 @@ export default {
       type: 'choice',
       text: 'In trig integration, why is the power-reduction identity cos²θ = (1 + cos2θ)/2 so useful?',
       options: [
-        'It converts a squared trig function into a linear trig function, making it directly integrable — ∫cos²θ dθ becomes ∫(1 + cos2θ)/2 dθ, which is straightforward',
+        'It converts a squared trig function into a linear trig function, making it directly integrable',
         'It cancels the squared term completely so the integrand becomes a constant 1/2',
         'It allows substitution u = cos θ to remove the angle variable entirely',
       ],
+      explanation: '∫cos²θ dθ becomes ∫(1 + cos2θ)/2 dθ, which is straightforward.',
       correct: 0,
     },
     {
@@ -329,9 +330,10 @@ export default {
       text: 'What is sin(A + B) expanded?',
       options: [
         'sin(A)·sin(B) + cos(A)·cos(B)',
-        'sin(A)·cos(B) + cos(A)·sin(B) — each angle contributes a sine and cosine cross term',
+        'sin(A)·cos(B) + cos(A)·sin(B)',
         'sin(A)·cos(B) − cos(A)·sin(B)',
       ],
+      explanation: 'Each angle contributes a sine and cosine cross term.',
       correct: 1,
     },
   ],

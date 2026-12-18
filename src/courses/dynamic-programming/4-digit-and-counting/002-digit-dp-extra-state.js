@@ -424,9 +424,10 @@ def count_no_adjacent_equal(n):
       text: 'What is the general procedure for adding a new constraint to a digit DP recursion?',
       options: [
         'Rewrite the entire algorithm from scratch, since every new constraint requires a fundamentally different technique',
-        'Identify the minimum additional fact a future digit choice needs to know that (pos, tight, started) does not already capture, and add exactly that as one more recursion parameter — a running sum, the previous digit, a bitmask of digits used, etc.',
+        'Identify the minimum additional fact a future digit choice needs to know that (pos, tight, started) does not already capture, and add exactly that as one more recursion parameter',
         'Add a nested loop over all possible values of the new constraint outside the digit-by-digit recursion entirely',
       ],
+      explanation: 'A running sum, the previous digit, a bitmask of digits used, etc.',
       correct: 1,
     },
     {

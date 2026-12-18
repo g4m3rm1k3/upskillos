@@ -489,9 +489,10 @@ print(f"   lim comparison with 1/n: L = {a5(100000)/(1/100000):.6f}")
       text: 'The Ratio Test gives L = lim|aₙ₊₁/aₙ|. The series diverges if L > 1. Why?',
       options: [
         'L > 1 means the terms aₙ are eventually bigger than 1, which violates the nth term test',
-        'L > 1 means consecutive terms grow by a factor > 1 eventually — the terms don\'t approach 0 (they grow), so the series cannot converge by the nth term test',
+        'L > 1 means consecutive terms grow by a factor > 1 eventually',
         'L > 1 means the ratio of consecutive terms exceeds the radius of convergence',
       ],
+      explanation: 'The terms don\'t approach 0 (they grow), so the series cannot converge by the nth term test.',
       correct: 1,
     },
     {

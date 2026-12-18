@@ -165,8 +165,9 @@ export default {
       options: [
         'the act of intercepting an exception. It exists To stop the program from crashing, inspect the error, and execute recovery logic.',
         'the act of raising an exception. It exists To abort the current function immediately and begin searching up the call stack for a handler.',
-        'a signal that a function has failed to achieve its documented purpose and cannot proceed. It exists To forcefully interrupt normal execution and transfer control to an error-handling block, rather than relying on the caller to manually check return codes.'
+        'a signal that a function has failed to achieve its documented purpose and cannot proceed.'
       ],
+      explanation: 'It exists To forcefully interrupt normal execution and transfer control to an error-handling block, rather than relying on the caller to manually check return codes.',
       correct: 2,
     },
     {

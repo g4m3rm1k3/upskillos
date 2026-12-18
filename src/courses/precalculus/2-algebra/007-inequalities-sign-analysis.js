@@ -236,9 +236,10 @@ export default {
       text: 'Solving |x - 3| < 5 gives the compound inequality -5 < x-3 < 5, which simplifies to -2 < x < 8. Why does absolute value inequality split into a compound inequality?',
       options: [
         'Because absolute value always produces two solutions in different quadrants',
-        '|A| < B means -B < A < B — the distance from zero is less than B in BOTH directions (negative and positive); the absolute value strips the sign, so you must account for both cases where A could be positive or negative while still satisfying the bound',
+        '|A| < B means -B < A < B',
         'The splitting rule only applies when B is positive',
       ],
+      explanation: 'The distance from zero is less than B in BOTH directions (negative and positive); the absolute value strips the sign, so you must account for both cases where A could be positive or negative while still satisfying the bound.',
       correct: 1,
     },
     {
@@ -247,9 +248,10 @@ export default {
       text: 'When solving a rational inequality like (x+1)/(x-2) > 0, why must x=2 be included as a critical point even though it is NOT a zero of the expression?',
       options: [
         'Because x=2 would make the expression equal to 1, which is a boundary case',
-        'Sign changes can occur where the expression is ZERO (numerator = 0) OR UNDEFINED (denominator = 0); at x=2 the expression blows up to ±∞, which is a sign-change boundary — the sign can flip across a vertical asymptote just as it does across a zero',
+        'Sign changes can occur where the expression is ZERO (numerator = 0) OR UNDEFINED (denominator = 0); at x=2 the expression blows up to ±∞, which is a sign-change boundary',
         'x=2 must be excluded from the domain and therefore included as a critical point by convention',
       ],
+      explanation: 'The sign can flip across a vertical asymptote just as it does across a zero.',
       correct: 1,
     },
     {
@@ -258,9 +260,10 @@ export default {
       text: 'Flipping the inequality sign when multiplying by a NEGATIVE number: 3 > 2 but (-1)×3 < (-1)×2. Why does multiplication by negative flip the inequality?',
       options: [
         'This is an arbitrary rule that must be memorized',
-        'Multiplying by -1 reflects all numbers around zero — larger numbers become more negative (smaller). 3 is to the RIGHT of 2 on the number line, but -3 is to the LEFT of -2; the order relationship reverses on reflection, hence the inequality flips',
+        'Multiplying by -1 reflects all numbers around zero',
         'The sign flips only when both sides of the inequality are positive',
       ],
+      explanation: 'Larger numbers become more negative (smaller). 3 is to the RIGHT of 2 on the number line, but -3 is to the LEFT of -2; the order relationship reverses on reflection, hence the inequality flips.',
       correct: 1,
     },
   ],

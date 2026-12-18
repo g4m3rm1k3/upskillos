@@ -415,9 +415,10 @@ export default {
       text: 'In this notebook, what is the role of JavaScript — separate from HTML and CSS?',
       options: [
         'It defines the page structure and layout',
-        'It controls behavior — what happens when the user interacts',
+        'It controls behavior',
         'It styles colors, fonts, and spacing',
       ],
+      explanation: 'What happens when the user interacts.',
       correct: 1,
     },
     {

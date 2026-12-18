@@ -139,9 +139,10 @@ export default {
       text: 'Which of these best defines "Comparison sort"?',
       options: [
         'An algorithm that transforms input using no auxiliary data structures. It exists To sort datasets strictly within their existing memory bounds, preventing out-of-memory crashes and allocation overhead when working with huge vectors.',
-        'An algorithm that orders elements by examining pairs and deciding which should come first based on a strict less-than relationship. It exists To provide a generic way to sort any type of data as long as it defines an ordering operator, abstracting the sorting logic away from the specific data type.',
+        'An algorithm that orders elements by examining pairs and deciding which should come first based on a strict less-than relationship.',
         'A sorting algorithm that preserves the relative order of equal elements. It exists To allow sorting by multiple criteria sequentially (e.g., sorting objects by first name, then by last name) without scrambling the previous sort\'s work.'
       ],
+      explanation: 'It exists To provide a generic way to sort any type of data as long as it defines an ordering operator, abstracting the sorting logic away from the specific data type.',
       correct: 1,
     },
     {

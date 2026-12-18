@@ -325,13 +325,13 @@ void atomicWrite(const fs::path& target, const std::string& content) {
         text: "What does `fs::create_directories(\"a/b/c\")` do if `a/b` doesn't exist?",
         options: [
           "Throws an error because the parent doesn't exist",
-          "Creates a, a/b, and a/b/c — all missing intermediate directories",
+          "Creates a, a/b, and a/b/c",
           "Creates only a/b/c, leaving a and a/b as-is",
           "Returns false without creating anything",
         ],
         answer: 1,
         explanation:
-          "`create_directories` (plural) creates all missing intermediate directories in the path — equivalent to `mkdir -p`. `create_directory` (singular) only creates the final component and throws if the parent doesn't exist.",
+          "All missing intermediate directories. `create_directories` (plural) creates all missing intermediate directories in the path — equivalent to `mkdir -p`. `create_directory` (singular) only creates the final component and throws if the parent doesn't exist.",
       },
       {
         id: "cpp2-005-q3",
@@ -339,13 +339,13 @@ void atomicWrite(const fs::path& target, const std::string& content) {
         text: "What is the advantage of `fs::rename` for atomic file replacement?",
         options: [
           "rename is faster than copy+delete",
-          "On the same filesystem, rename is atomic — the target either has the old content or the new content, never partial",
+          "On the same filesystem, rename is atomic",
           "rename doesn't require filesystem permissions",
           "rename preserves file timestamps",
         ],
         answer: 1,
         explanation:
-          "On most filesystems (same volume), `rename` is atomic — it replaces the target in a single system call. If the process crashes mid-write, the target is either the old file or the new file. This is why the pattern 'write to temp, then rename' is used for safe file updates.",
+          "The target either has the old content or the new content, never partial. On most filesystems (same volume), `rename` is atomic — it replaces the target in a single system call. If the process crashes mid-write, the target is either the old file or the new file. This is why the pattern 'write to temp, then rename' is used for safe file updates.",
       },
       {
         id: "cpp2-005-q4",

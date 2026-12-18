@@ -193,9 +193,10 @@ export default {
       text: 'The universal 5-step workflow starts with "read the prompt and classify the type." Why is classification the first step?',
       options: [
         'Classification determines which textbook chapter contains the answer, avoiding calculation entirely',
-        'The correct workflow (derivative rules vs. integration vs. limit algebra) depends on the problem type — applying the wrong tool wastes time and produces wrong setups, so identifying the type first prevents the most common failure mode',
+        'The correct workflow (derivative rules vs. integration vs. limit algebra) depends on the problem type',
         'Classification assigns a difficulty score that determines how long to spend on the problem',
       ],
+      explanation: 'Applying the wrong tool wastes time and produces wrong setups, so identifying the type first prevents the most common failure mode.',
       correct: 1,
     },
     {

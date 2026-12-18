@@ -519,9 +519,10 @@ export default {
       text: '"Three.js: WebGLRenderTarget + EffectComposer." You want to add a blur post-process effect. At what point in the rendering sequence should the blur pass run?',
       options: [
         'Before the main scene render, on an empty buffer',
-        'After the main scene is rendered into a RenderTarget — the blur pass reads that texture and outputs the blurred result, which can then feed the next pass or the screen',
+        'After the main scene is rendered into a RenderTarget',
         'During the scene render, one object at a time',
       ],
+      explanation: 'The blur pass reads that texture and outputs the blurred result, which can then feed the next pass or the screen.',
       correct: 1,
     },
   ],

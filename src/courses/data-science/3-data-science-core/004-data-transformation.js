@@ -177,9 +177,10 @@ assert np.isclose(new_out.loc[0, "floors"], 1.0), "floors: (2 - 1) / 1 = 1.0 usi
       text: 'When is z-score standardisation typically preferred to min-max scaling?',
       options: [
         'Always',
-        'When a few extreme values would squash most min-max values near 0, or when a model is sensitive to feature scale around a centre — z-scores are measured in standard deviations and have no fixed bounds',
+        'When a few extreme values would squash most min-max values near 0, or when a model is sensitive to feature scale around a centre',
         'Only for neural networks',
       ],
+      explanation: 'z-scores are measured in standard deviations and have no fixed bounds.',
       correct: 1,
     },
     {

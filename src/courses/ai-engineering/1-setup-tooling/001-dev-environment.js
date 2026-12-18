@@ -434,11 +434,11 @@ res
       options: [
         'Virtual environments make code run faster',
         'Package managers require them',
-        'Different projects have conflicting package versions — global installs cause subtle, hard-to-reproduce bugs',
+        'Different projects have conflicting package versions',
         'They are required only for GPU code',
       ],
       correct: 2,
-      explanation: 'PyTorch, JAX, and TensorFlow each ship different CUDA bindings. If installed globally, they conflict. Virtual environments isolate each project\'s dependencies.',
+      explanation: 'Global installs cause subtle, hard-to-reproduce bugs. PyTorch, JAX, and TensorFlow each ship different CUDA bindings. If installed globally, they conflict. Virtual environments isolate each project\'s dependencies.',
     },
     {
       id: 'q4',
@@ -457,12 +457,12 @@ res
       question: 'For the LLM Engineering phase (Phase 11), which hardware requirement is necessary?',
       options: [
         'An NVIDIA GPU with at least 8GB VRAM',
-        'No GPU required — Phase 11 calls external LLM APIs (Anthropic, OpenAI)',
+        'No GPU required',
         'Apple Silicon M2 or higher',
         'At least 64GB RAM',
       ],
       correct: 1,
-      explanation: 'Phase 11 is about LLM engineering patterns — prompt engineering, RAG, function calling, etc. All of these call external APIs. No local GPU is required. A GPU matters for training lessons in Phases 3–10.',
+      explanation: 'Phase 11 calls external LLM APIs (Anthropic, OpenAI). Phase 11 is about LLM engineering patterns — prompt engineering, RAG, function calling, etc. All of these call external APIs. No local GPU is required. A GPU matters for training lessons in Phases 3–10.',
     },
   ],
 }

@@ -449,9 +449,10 @@ def check_record_scratch(n):
       text: 'Why must the transition from (a=1, l) on letter \'A\', and from (a, l=2) on letter \'L\', be OMITTED from the recurrence rather than included with a count of 0?',
       options: [
         'Omitting vs. including with 0 makes no difference to the final answer either way',
-        'Because these are genuinely illegal transitions (a second absence, or a third consecutive late, disqualifies the record) — accidentally including them (e.g. forgetting the a==0 or l<2 guard) would silently add ineligible records into the count, overcounting the true answer',
+        'Because these are genuinely illegal transitions (a second absence, or a third consecutive late, disqualifies the record)',
         'Because Python dictionaries cannot store a value of 0',
       ],
+      explanation: 'Accidentally including them (e.g. forgetting the a==0 or l<2 guard) would silently add ineligible records into the count, overcounting the true answer.',
       correct: 1,
     },
     {
@@ -460,9 +461,10 @@ def check_record_scratch(n):
       text: 'What is the single biggest takeaway from seeing the same recipe applied to stock trading, k-transaction budgets, and attendance-record counting across this chapter?',
       options: [
         'That dynamic programming problems must always involve either money or scheduling',
-        'That the surface story of a problem (trading stocks vs. counting valid strings) is not what determines the technique — recognizing the underlying state-machine SHAPE (a small set of situations with legal transitions between them) is what allows the same recipe to solve genuinely new, unfamiliar problems',
+        'That the surface story of a problem (trading stocks vs. counting valid strings) is not what determines the technique',
         'That state-machine DP only works when the number of states is exactly 3',
       ],
+      explanation: 'Recognizing the underlying state-machine SHAPE (a small set of situations with legal transitions between them) is what allows the same recipe to solve genuinely new, unfamiliar problems.',
       correct: 1,
     },
   ],

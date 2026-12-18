@@ -1138,11 +1138,11 @@ export default {
       options: [
         'Pixel coordinates. Centre = (width/2, height/2).',
         'UV coordinates (0 to 1). Centre = (0.5, 0.5).',
-        'NDC (Normalised Device Coordinates). Centre = (0.0, 0.0), edges = ±1.',
+        'NDC (Normalised Device Coordinates).',
         'World space. Centre depends on the camera position.',
       ],
       answer: 2,
-      explanation: 'WebGL vertex shaders output NDC. The canvas centre is always (0, 0); edges are ±1 on both axes. Anything outside ±1 is clipped. Pixel coordinates, UV, and world space all exist in 3D pipelines but are not what gl_Position expects directly.',
+      explanation: 'Centre = (0.0, 0.0), edges = ±1. WebGL vertex shaders output NDC. The canvas centre is always (0, 0); edges are ±1 on both axes. Anything outside ±1 is clipped. Pixel coordinates, UV, and world space all exist in 3D pipelines but are not what gl_Position expects directly.',
     },
     {
       question: 'A triangle renders with no JavaScript exceptions but the canvas is completely black. What is your first diagnostic step?',

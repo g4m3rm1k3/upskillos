@@ -783,9 +783,10 @@ export default {
       text: '"Constructible lengths ↔ polynomials of degree 2ⁿ over ℚ. Square roots reachable; cube roots not." Trisecting an arbitrary angle requires solving a cubic equation. Why does this make it impossible with compass and straightedge?',
       options: [
         'Angles cannot be divided by 3 in Euclidean geometry',
-        'Compass-and-straightedge constructions can only solve equations up to degree 2 (repeated square roots) — cube roots require degree 3, which is algebraically unreachable by these tools',
+        'Compass-and-straightedge constructions can only solve equations up to degree 2 (repeated square roots)',
         'Trisection is possible but takes infinitely many steps',
       ],
+      explanation: 'Cube roots require degree 3, which is algebraically unreachable by these tools.',
       correct: 1,
     },
     {
@@ -831,9 +832,10 @@ export default {
       text: 'Why is a ruler banned from classical construction? After all, a ruler can draw straight lines just like a straightedge.',
       options: [
         'The ruler makes longer lines than the straightedge',
-        'A ruler carries measurement marks — using them would allow constructions not derivable from Euclid\'s postulates, which permit only "draw a line through two given points" (no lengths specified)',
+        'A ruler carries measurement marks',
         'Rulers were not invented when Euclid was alive',
       ],
+      explanation: 'Using them would allow constructions not derivable from Euclid\'s postulates, which permit only "draw a line through two given points" (no lengths specified).',
       correct: 1,
     },
     {

@@ -523,9 +523,10 @@ export default {
       text: 'In the Solar System demo, each planet is drawn at `ctx.translate(orbitRadius, 0)`. Why does this produce orbital motion?',
       options: [
         'The translate moves the planet along the X axis in screen space each frame',
-        'Before the translate, ctx.rotate(angle) was called — so the entire coordinate system is rotated, and "right" now points along the orbit direction',
+        'Before the translate, ctx.rotate(angle) was called',
         'The planet position is computed with Math.cos/sin before translating',
       ],
+      explanation: 'So the entire coordinate system is rotated, and "right" now points along the orbit direction.',
       correct: 1,
     },
     {
@@ -534,9 +535,10 @@ export default {
       text: 'ctx.setTransform(1, 0, 0, 1, 0, 0) does what?',
       options: [
         'Saves the current transform to the stack',
-        'Resets the transformation matrix to the identity — no scale, no rotation, no translation',
+        'Resets the transformation matrix to the identity',
         'Applies a 1:1 pixel scaling factor for Retina displays',
       ],
+      explanation: 'No scale, no rotation, no translation.',
       correct: 1,
     },
   ],

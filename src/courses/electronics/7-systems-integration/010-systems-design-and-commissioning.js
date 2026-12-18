@@ -52,9 +52,10 @@ export default {
       text: 'Before energising a completed motor control panel for the first time, you spend 30 minutes doing a "dead check." What does this check involve and why is it done before applying power?',
       options: [
         'Running the motor at reduced load to check for abnormal vibration or heat before applying full voltage',
-        'Measuring insulation resistance between every power conductor and ground with a megohmmeter while power is off — this catches wiring shorts, misrouted cables, and contaminated insulation before they can cause a fault arc, equipment damage, or injury when the breaker is first closed',
+        'Measuring insulation resistance between every power conductor and ground with a megohmmeter while power is off',
         'Checking that all control panel components are installed per the bill of materials before the customer arrives for acceptance testing',
       ],
+      explanation: 'This catches wiring shorts, misrouted cables, and contaminated insulation before they can cause a fault arc, equipment damage, or injury when the breaker is first closed.',
       correct: 1,
     },
     {
@@ -85,9 +86,10 @@ export default {
       text: 'A design review takes one hour and costs nothing extra. A PCB re-spin takes three weeks and costs $15,000. How does this explain why design reviews are the most cost-effective quality tool in electronics development?',
       options: [
         'Design reviews are only valuable for complex designs; simple boards do not need them because errors are easier to fix in hardware',
-        'An error caught on a schematic takes minutes to fix; the same error discovered after PCB fabrication requires a re-spin — weeks of delay and thousands of dollars. An experienced reviewer can find 5–10 such errors per hour, making the review the cheapest possible test, especially when schedule pressure tempts the team to skip it',
+        'An error caught on a schematic takes minutes to fix; the same error discovered after PCB fabrication requires a re-spin',
         'Design reviews catch only schematic errors; manufacturing and assembly errors must be found by inspection after production, so the review saves only a portion of potential costs',
       ],
+      explanation: 'Weeks of delay and thousands of dollars. An experienced reviewer can find 5–10 such errors per hour, making the review the cheapest possible test, especially when schedule pressure tempts the team to skip it.',
       correct: 1,
     },
   ],

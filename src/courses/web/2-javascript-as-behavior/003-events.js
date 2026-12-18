@@ -68,9 +68,10 @@ export default {
       text: '"The engine never stops listening." What does this tell you about how a browser waits for user interaction?',
       options: [
         'The browser polls the page every second to check for changes',
-        'The browser\'s event loop continuously monitors for events — your listeners are called the moment an event fires',
+        'The browser\'s event loop continuously monitors for events',
         'You must repeatedly call checkForEvents() in a loop',
       ],
+      explanation: 'Your listeners are called the moment an event fires.',
       correct: 1,
     },
     {
@@ -79,9 +80,10 @@ export default {
       text: '"User actions spawn Data Events." A user clicks a button. What does JavaScript receive?',
       options: [
         'A string with the button\'s text content',
-        'An Event object containing details about what happened — the target element, coordinates, modifiers, etc.',
+        'An Event object containing details about what happened',
         'A boolean indicating the click succeeded',
       ],
+      explanation: 'The target element, coordinates, modifiers, etc.',
       correct: 1,
     },
     {

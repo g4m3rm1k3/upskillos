@@ -470,9 +470,10 @@ for i in range(1, 7):
       text: 'In the tree diameter algorithm, why is the value returned by dfs() not the final answer?',
       options: [
         'Because JavaScript and Python cannot return two values from a function',
-        'The returned height is only what a PARENT needs to compute its own height — but the longest path in the whole tree might be entirely contained within one subtree and never reach the root, so it has to be tracked as a running best-so-far value updated at every node, independent of what gets returned upward',
+        'The returned height is only what a PARENT needs to compute its own height',
         'Because diameter is always found at the root of the tree',
       ],
+      explanation: 'But the longest path in the whole tree might be entirely contained within one subtree and never reach the root, so it has to be tracked as a running best-so-far value updated at every node, independent of what gets returned upward.',
       correct: 1,
     },
     {
@@ -481,9 +482,10 @@ for i in range(1, 7):
       text: 'Why does the diameter calculation need the top TWO child heights, not just the tallest one?',
       options: [
         'Using two heights is only a minor optimization for speed, not correctness',
-        'A path through a node can only enter from one neighbor and exit through another — so the longest path passing through a given node combines its two best downward branches, not just its single tallest one',
+        'A path through a node can only enter from one neighbor and exit through another',
         'Binary trees need one height; only N-ary trees need two',
       ],
+      explanation: 'So the longest path passing through a given node combines its two best downward branches, not just its single tallest one.',
       correct: 1,
     },
     {

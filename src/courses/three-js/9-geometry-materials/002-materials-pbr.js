@@ -383,9 +383,10 @@ export default {
       text: '"BRDF = what fraction of incoming light reflects in each direction — that IS what a material is." Why is the BRDF a better definition of material than "colour and shininess"?',
       options: [
         'BRDFs use more parameters, giving higher accuracy',
-        'BRDF captures how reflectance varies with both light direction and view direction — a single colour cannot express why a surface looks different at different viewing angles or under different lighting',
+        'BRDF captures how reflectance varies with both light direction and view direction',
         'BRDF is required by WebGL but colour is not',
       ],
+      explanation: 'A single colour cannot express why a surface looks different at different viewing angles or under different lighting.',
       correct: 1,
     },
     {
@@ -416,9 +417,10 @@ export default {
       text: '"MeshNormalMaterial → immediate normal direction feedback, no lights needed." When is this material useful?',
       options: [
         'For final production rendering where accurate normals matter most',
-        'For debugging — it colours surfaces by normal direction, making it easy to spot incorrect normals, flipped faces, or missing computeVertexNormals() calls without setting up any lights',
+        'For debugging',
         'For transparent surfaces that cannot receive shadows',
       ],
+      explanation: 'It colours surfaces by normal direction, making it easy to spot incorrect normals, flipped faces, or missing computeVertexNormals() calls without setting up any lights.',
       correct: 1,
     },
   ],

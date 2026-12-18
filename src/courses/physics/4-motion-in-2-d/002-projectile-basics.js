@@ -435,12 +435,12 @@ export default {
       question: `In the trajectory $y(x)$ for a projectile launched at 37° (sin37°=0.6, cos37°=0.8), what is the y-intercept?`,
       options: [
         `$v_0 \\sin\\theta$`,
-        `$0$ — the projectile starts at the origin`,
+        `$0$`,
         `$\\tan\\theta$`,
         `$v_0^2\\sin^2\\theta / (2g)$`,
       ],
       answer: 1,
-      explanation: `At $x = 0$, $y(0) = 0 \\cdot \\tan\\theta - 0 = 0$. The trajectory passes through the origin because the projectile is launched from $(0, 0)$.`,
+      explanation: `The projectile starts at the origin. At $x = 0$, $y(0) = 0 \\cdot \\tan\\theta - 0 = 0$. The trajectory passes through the origin because the projectile is launched from $(0, 0)$.`,
     },
     {
       id: 'p1-ch3-002-q7',

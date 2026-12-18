@@ -370,10 +370,11 @@ export default {
       type: 'choice',
       text: '"Kd+Ks≤1 for energy conservation." A material has Kd=0.8 and Ks=0.6. What physical law does this violate?',
       options: [
-        'A surface cannot reflect more energy than it receives — Kd+Ks=1.4 means the material emits 40% more light than hits it',
+        'A surface cannot reflect more energy than it receives',
         'The specular component must always be smaller than diffuse',
         'Energy conservation only applies to metallic materials',
       ],
+      explanation: 'Kd+Ks=1.4 means the material emits 40% more light than hits it.',
       correct: 0,
     },
     {
@@ -381,10 +382,11 @@ export default {
       type: 'choice',
       text: '"Metals have tinted specular; dielectrics have white specular." Why does gold have a yellow specular highlight while plastic has a white one?',
       options: [
-        'Metals absorb all diffuse light, leaving only specular — and metals\' reflection is tinted by their own colour (gold reflects yellow frequencies more than blue)',
+        'Metals absorb all diffuse light, leaving only specular',
         'Plastic is always white-coloured',
         'The specular colour is set by the light colour, not the material',
       ],
+      explanation: 'Metals\' reflection is tinted by their own colour (gold reflects yellow frequencies more than blue).',
       correct: 0,
     },
     {
@@ -393,9 +395,10 @@ export default {
       text: '"Ka, Kd, Ks, shininess define any Phong surface." Increasing shininess from 10 to 200 produces what visual change?',
       options: [
         'The object becomes generally brighter across its surface',
-        'The specular highlight shrinks and sharpens — high shininess = mirror-like, low shininess = large diffuse-looking specular',
+        'The specular highlight shrinks and sharpens',
         'The ambient term increases',
       ],
+      explanation: 'High shininess = mirror-like, low shininess = large diffuse-looking specular.',
       correct: 1,
     },
     {

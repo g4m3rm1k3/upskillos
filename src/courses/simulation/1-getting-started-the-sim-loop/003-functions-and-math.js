@@ -441,9 +441,10 @@ function update(dt) {
       text: 'Why extract repeated formulas into named helper functions like `lerp(a, b, t)` or `randRange(lo, hi)` rather than writing the expression inline each time?',
       options: [
         'JavaScript is faster when functions are named',
-        'A single authoritative place means a bug fix or tweak propagates everywhere at once. With inline expressions, a typo in one of the five copies could silently compute the wrong result without any error. Named helpers also make the intent readable: `lerp(start, end, t)` communicates more than `start + (end-start)*t` scattered in the code',
+        'A single authoritative place means a bug fix or tweak propagates everywhere at once.',
         'Helper functions allow the JavaScript engine to cache the result',
       ],
+      explanation: 'With inline expressions, a typo in one of the five copies could silently compute the wrong result without any error. Named helpers also make the intent readable: `lerp(start, end, t)` communicates more than `start + (end-start)*t` scattered in the code.',
       correct: 1,
     },
   ],

@@ -549,9 +549,10 @@ export default {
       text: '"Context = software bridge to GPU. One canvas, one context." You try to get a second WebGL context on the same canvas. What happens?',
       options: [
         'Both contexts work independently and can render simultaneously',
-        'The browser returns null or invalidates the first context — one canvas supports only one rendering context at a time',
+        'The browser returns null or invalidates the first context',
         'The second context overwrites the first silently',
       ],
+      explanation: 'One canvas supports only one rendering context at a time.',
       correct: 1,
     },
     {
@@ -570,10 +571,11 @@ export default {
       type: 'choice',
       text: '"DeltaTime: move × (currentTime - prevTime) / 1000." Why divide by 1000?',
       options: [
-        'To convert from milliseconds (what the browser provides) to seconds — movement speeds are typically expressed in units/second',
+        'To convert from milliseconds (what the browser provides) to seconds',
         'To normalize the frame rate to 60fps',
         'To avoid floating point overflow',
       ],
+      explanation: 'Movement speeds are typically expressed in units/second.',
       correct: 0,
     },
     {

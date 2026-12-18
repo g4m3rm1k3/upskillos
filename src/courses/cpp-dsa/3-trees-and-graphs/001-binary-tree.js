@@ -162,8 +162,9 @@ export default {
       options: [
         'The single topmost node in a tree. It exists To serve as the definitive entry point for the entire structure; if you lose the root, you lose the tree.',
         'The process of visiting every node in a tree exactly once. It exists To serialize or inspect a multi-dimensional structure into a flat sequence of actions.',
-        'A hierarchical data structure where each element has at most two outgoing connections. It exists To represent data with branching relationships, or to organize data to make search and insertion significantly faster than a flat linear array.'
+        'A hierarchical data structure where each element has at most two outgoing connections.'
       ],
+      explanation: 'It exists To represent data with branching relationships, or to organize data to make search and insertion significantly faster than a flat linear array.',
       correct: 2,
     },
     {

@@ -320,13 +320,13 @@ BENCHMARK_MAIN();
         text: "Why is `std::list` often slower than `std::vector` for iteration despite O(n) for both?",
         options: [
           "list has more function call overhead",
-          "list nodes are scattered in heap memory — each node access is a potential cache miss (pointer chasing). vector elements are contiguous — sequential access is cache-friendly.",
+          "list nodes are scattered in heap memory",
           "list uses more memory",
           "vector is hardware-accelerated",
         ],
         answer: 1,
         explanation:
-          "Modern CPUs prefetch sequential memory automatically — iterating a contiguous array is nearly as fast as registers. `std::list` nodes are individually heap-allocated and scattered in memory. Each `->next` dereference is a pointer chase that likely misses the L1 and L2 cache, costing ~100ns. This is why `vector` is the default container even for frequent insertions.",
+          "Each node access is a potential cache miss (pointer chasing). vector elements are contiguous — sequential access is cache-friendly. Modern CPUs prefetch sequential memory automatically — iterating a contiguous array is nearly as fast as registers. `std::list` nodes are individually heap-allocated and scattered in memory. Each `->next` dereference is a pointer chase that likely misses the L1 and L2 cache, costing ~100ns. This is why `vector` is the default container even for frequent insertions.",
       },
       {
         id: "cpp4-007-q2",
@@ -334,13 +334,13 @@ BENCHMARK_MAIN();
         text: "What does 'Array of Structs vs Struct of Arrays' mean for cache performance?",
         options: [
           "SoA uses less memory than AoS",
-          "AoS: each struct has all fields together (interleaved). SoA: all values of each field are contiguous. If a loop only uses some fields, SoA is more cache-efficient (no wasted loads of unused fields).",
+          "AoS: each struct has all fields together (interleaved).",
           "AoS is for small structs, SoA for large ones",
           "They have identical cache behavior",
         ],
         answer: 1,
         explanation:
-          "If a Particle has 6 floats (x,y,z,vx,vy,vz) and a loop only updates positions (x,y,z += vx,vy,vz * dt), then each AoS cache line also loads the unused velocity data. SoA has x,y,z in separate arrays — a loop over x only loads x values. This doubles the useful data per cache line for position-only operations.",
+          "SoA: all values of each field are contiguous. If a loop only uses some fields, SoA is more cache-efficient (no wasted loads of unused fields). If a Particle has 6 floats (x,y,z,vx,vy,vz) and a loop only updates positions (x,y,z += vx,vy,vz * dt), then each AoS cache line also loads the unused velocity data. SoA has x,y,z in separate arrays — a loop over x only loads x values. This doubles the useful data per cache line for position-only operations.",
       },
       {
         id: "cpp4-007-q3",
@@ -348,13 +348,13 @@ BENCHMARK_MAIN();
         text: "Why should you always benchmark at the target optimization level (-O2 or -O3)?",
         options: [
           "The program doesn't run at -O0",
-          "At -O0, loops aren't vectorized and functions aren't inlined — you're measuring unrepresentative code. The relative performance of different approaches may completely change under optimization.",
+          "At -O0, loops aren't vectorized and functions aren't inlined",
           "-O2 runs faster so benchmarks complete sooner",
           "Sanitizers only work at -O2",
         ],
         answer: 1,
         explanation:
-          "At -O0, `accumulate` may be many times slower than a manual loop (not inlined). At -O2, both may generate identical assembly. You're shipping -O2 code — benchmark what you ship. Also: the compiler may eliminate benchmark code entirely at -O2 if results aren't used. Use `benchmark::DoNotOptimize` or `volatile` sinks.",
+          "You're measuring unrepresentative code. The relative performance of different approaches may completely change under optimization. At -O0, `accumulate` may be many times slower than a manual loop (not inlined). At -O2, both may generate identical assembly. You're shipping -O2 code — benchmark what you ship. Also: the compiler may eliminate benchmark code entirely at -O2 if results aren't used. Use `benchmark::DoNotOptimize` or `volatile` sinks.",
       },
       {
         id: "cpp4-007-q4",
@@ -362,13 +362,13 @@ BENCHMARK_MAIN();
         text: "What does `__builtin_expect(condition, 1)` tell the compiler?",
         options: [
           "The condition is always true",
-          "The condition is likely true — the compiler should lay out code so the likely branch is in the fall-through path (no jump), improving branch prediction and instruction cache utilization",
+          "The condition is likely true",
           "The condition should be evaluated at compile time",
           "The branch should be eliminated",
         ],
         answer: 1,
         explanation:
-          "Processors predict branches and prefetch along the predicted path. A misprediction costs 15-20 cycles. `__builtin_expect(x, 1)` tells the compiler the branch is usually taken — it lays out code so the taken path is sequential (no jump instruction), improving the pipeline. C++20's `[[likely]]` and `[[unlikely]]` attributes are the standard way to express this.",
+          "The compiler should lay out code so the likely branch is in the fall-through path (no jump), improving branch prediction and instruction cache utilization. Processors predict branches and prefetch along the predicted path. A misprediction costs 15-20 cycles. `__builtin_expect(x, 1)` tells the compiler the branch is usually taken — it lays out code so the taken path is sequential (no jump instruction), improving the pipeline. C++20's `[[likely]]` and `[[unlikely]]` attributes are the standard way to express this.",
       },
     ],
   },

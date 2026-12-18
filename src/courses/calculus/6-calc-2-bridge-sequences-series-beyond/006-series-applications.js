@@ -240,9 +240,10 @@ export default {
       text: 'You use the Taylor series sin(x) ≈ x − x³/6 to estimate sin(0.1). Why is this a good approximation?',
       options: [
         'The series truncation is always accurate when you use at least 2 terms',
-        'At x = 0.1, the omitted term x⁵/120 = (0.1)⁵/120 ≈ 8×10⁻⁸ — extremely small, so the two-term polynomial is accurate to 7 decimal places near the expansion point',
+        'At x = 0.1, the omitted term x⁵/120 = (0.1)⁵/120 ≈ 8×10⁻⁸',
         'sin(x) ≈ x is always accurate to within 1% for any x since sine is bounded by 1',
       ],
+      explanation: 'Extremely small, so the two-term polynomial is accurate to 7 decimal places near the expansion point.',
       correct: 1,
     },
     {

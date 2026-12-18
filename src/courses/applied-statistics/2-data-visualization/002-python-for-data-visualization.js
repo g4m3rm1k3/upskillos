@@ -28,18 +28,18 @@
     question:
       "If you have 150 numbers representing exam scores, what is the fastest way to understand the distribution?",
     realWorldContext:
-      "A statistics professor collects midterm scores from 150 students: the lowest is 31, the highest is 99, and everything in between. She could compute the mean and standard deviation â€” but those two numbers would not tell her whether the scores are symmetric or skewed, whether there are clusters, or how many students are at risk of failing. In about 3 lines of Python with matplotlib, she can produce a histogram that answers all of those questions visually at once. This lesson shows you exactly how.",
+      "A statistics professor collects midterm scores from 150 students: the lowest is 31, the highest is 99, and everything in between. She could compute the mean and standard deviation — but those two numbers would not tell her whether the scores are symmetric or skewed, whether there are clusters, or how many students are at risk of failing. In about 3 lines of Python with matplotlib, she can produce a histogram that answers all of those questions visually at once. This lesson shows you exactly how.",
   },
 
   intuition: {
     prose: [
       "**The matplotlib pattern.** Every matplotlib visualization follows the same core structure:\n```python\nimport matplotlib.pyplot as plt\n\n# 1. Prepare your data\nscores = [72, 85, 91, 63, 77, 88]\n\n# 2. Call the chart function\nplt.hist(scores, bins=5, color='steelblue')\nplt.title('Score Distribution')\nplt.xlabel('Score')\n\n# 3. Render\nplt.show()\n```\nImport once, call chart functions, call `plt.show()` at the end.",
-      "**Histogram: one continuous variable.** `plt.hist(data, bins=10, color='steelblue', edgecolor='white')` bins the raw data, counts how many values fall in each bin, and draws one bar per bin. The bars touch because the x-axis is a continuous number line. The `bins` parameter controls the resolution: fewer bins â†’ smoother shape, more bins â†’ more detail but noisier. Use `density=True` to normalize so the total area equals 1 (useful for probability comparisons).",
+      "**Histogram: one continuous variable.** `plt.hist(data, bins=10, color='steelblue', edgecolor='white')` bins the raw data, counts how many values fall in each bin, and draws one bar per bin. The bars touch because the x-axis is a continuous number line. The `bins` parameter controls the resolution: fewer bins → smoother shape, more bins → more detail but noisier. Use `density=True` to normalize so the total area equals 1 (useful for probability comparisons).",
       "**Before reading on, predict:** If `data = [72, 85, 91, 63, 77, 88, 95, 70, 82, 76]` and you call `plt.hist(data, bins=5)`, how many bars would the histogram have, and what would each bar's height represent?",
-      "**Scatter plot: two quantitative variables.** `plt.scatter(x, y, color='coral', s=40, alpha=0.7)` plots one point per (x, y) pair. `s` is the marker size in pointsÂ². `alpha` controls transparency (0 = invisible, 1 = opaque) â€” useful when many points overlap. Use scatter to look for relationships: linear, curved, clustered, or none.",
-      "**Bar chart: one categorical variable.** `plt.bar(categories, values, color='seagreen')` draws one bar per category. The height encodes count or proportion. The x-axis labels are discrete categories â€” the bars are separated by small gaps to signal this. Sort by value with `sorted()` to make comparisons easier.",
+      "**Scatter plot: two quantitative variables.** `plt.scatter(x, y, color='coral', s=40, alpha=0.7)` plots one point per (x, y) pair. `s` is the marker size in points². `alpha` controls transparency (0 = invisible, 1 = opaque) — useful when many points overlap. Use scatter to look for relationships: linear, curved, clustered, or none.",
+      "**Bar chart: one categorical variable.** `plt.bar(categories, values, color='seagreen')` draws one bar per category. The height encodes count or proportion. The x-axis labels are discrete categories — the bars are separated by small gaps to signal this. Sort by value with `sorted()` to make comparisons easier.",
       "**Line chart: sequential data.** `plt.plot(xs, ys, color='navy', lw=2, marker='o')` connects consecutive (x, y) points with a line. Use for time series or any ordered sequence where the trend between consecutive points is meaningful. `lw` = line width; `marker` = point style ('o', 's', '^', etc.).",
-      "**Pie chart: part-to-whole.** `plt.pie(values, labels=labels, autopct='%1.1f%%')` draws sectors sized proportional to each value. The `autopct` format string controls the percentage display. Best with â‰¤5 categories and large proportion differences. For more categories, a sorted bar chart is more readable.",
+      "**Pie chart: part-to-whole.** `plt.pie(values, labels=labels, autopct='%1.1f%%')` draws sectors sized proportional to each value. The `autopct` format string controls the percentage display. Best with ≤5 categories and large proportion differences. For more categories, a sorted bar chart is more readable.",
       "**Figure size and multiple subplots.** `fig, axes = plt.subplots(nrows, ncols, figsize=(width, height))` creates a grid of plots. `figsize` is in inches. `axes` is a numpy array of Axes objects; index into it with `axes[i]` or `axes[i][j]` for 2D grids. Call chart methods on individual axes: `axes[0].hist(data, bins=10)`. This is the standard pattern for side-by-side comparisons.",
     ],
     callouts: [
@@ -66,8 +66,8 @@ Step 5. Render: \`plt.show()\``,
       },
       {
         type: "insight",
-        title: "hist() vs. bar() â€” Choosing the Right Function",
-        body: "`plt.hist(data, bins)` â€” pass RAW continuous data as a list. matplotlib computes the bins for you. Use when you have individual observations.\n\n`plt.bar(categories, values)` â€” pass PRE-COMPUTED counts and their category labels. Use when you already have category totals.\n\nCommon mistake: calling `plt.bar()` with raw continuous data. This creates one bar per unique value â€” usually wrong. Always use `plt.hist()` for raw continuous data.",
+        title: "hist() vs. bar() — Choosing the Right Function",
+        body: "`plt.hist(data, bins)` — pass RAW continuous data as a list. matplotlib computes the bins for you. Use when you have individual observations.\n\n`plt.bar(categories, values)` — pass PRE-COMPUTED counts and their category labels. Use when you already have category totals.\n\nCommon mistake: calling `plt.bar()` with raw continuous data. This creates one bar per unique value — usually wrong. Always use `plt.hist()` for raw continuous data.",
       },
       {
         type: "warning",
@@ -87,8 +87,8 @@ Step 5. Render: \`plt.show()\``,
 
   rigor: {
     prose: [
-      "**R1 â€” matplotlib's two interfaces.** matplotlib has two coding styles: the `pyplot` (functional) interface (`plt.hist()`, `plt.show()`) and the object-oriented interface (`fig, ax = plt.subplots(); ax.hist(); plt.show()`). Both produce the same output. The pyplot interface is shorter for single plots; the OO interface is required for subplots and for fine-grained control over individual axes. In production code, the OO interface is preferred because it is explicit about which axes each call modifies.",
-      "**R2 â€” Why `density=True` matters for comparisons.** If two histograms have different sample sizes ($n_1 \\ne n_2$), their raw-count histograms are not directly comparable â€” the group with more observations will always have taller bars. Setting `density=True` normalizes each histogram to unit area, converting counts to probability density. This makes shape comparisons valid regardless of sample size: the height at $x$ now estimates the probability density $f(x)$, not the count.",
+      "**R1 — matplotlib's two interfaces.** matplotlib has two coding styles: the `pyplot` (functional) interface (`plt.hist()`, `plt.show()`) and the object-oriented interface (`fig, ax = plt.subplots(); ax.hist(); plt.show()`). Both produce the same output. The pyplot interface is shorter for single plots; the OO interface is required for subplots and for fine-grained control over individual axes. In production code, the OO interface is preferred because it is explicit about which axes each call modifies.",
+      "**R2 — Why `density=True` matters for comparisons.** If two histograms have different sample sizes ($n_1 \\ne n_2$), their raw-count histograms are not directly comparable — the group with more observations will always have taller bars. Setting `density=True` normalizes each histogram to unit area, converting counts to probability density. This makes shape comparisons valid regardless of sample size: the height at $x$ now estimates the probability density $f(x)$, not the count.",
     ],
     visualizations: [],
   },
@@ -97,7 +97,7 @@ Step 5. Render: \`plt.show()\``,
     cells: [
       {
         id: 'stat2-002-py1',
-        cellTitle: 'Histogram â€” Distribution of Exam Scores',
+        cellTitle: 'Histogram — Distribution of Exam Scores',
         prose: `A histogram bins raw continuous data and shows how many values fall in each range. Run this cell, then try changing bins from 5 to 10 to see how the shape changes.`,
         code: `import matplotlib.pyplot as plt
 
@@ -105,27 +105,27 @@ scores = [72, 85, 91, 63, 77, 88, 95, 70, 82, 76,
           58, 89, 74, 67, 93, 81, 71, 86, 62, 78]
 
 print(f"n={len(scores)}, min={min(scores)}, max={max(scores)}")
-print(f"mean â‰ˆ {sum(scores)/len(scores):.1f}")
+print(f"mean ≈ {sum(scores)/len(scores):.1f}")
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 
 # 5 bins
 axes[0].hist(scores, bins=5, color='steelblue', edgecolor='white', alpha=0.9)
-axes[0].set_title('5 bins â€” coarser view')
+axes[0].set_title('5 bins — coarser view')
 axes[0].set_xlabel('Score'); axes[0].set_ylabel('Count')
 
 # 10 bins
 axes[1].hist(scores, bins=10, color='tomato', edgecolor='white', alpha=0.9)
-axes[1].set_title('10 bins â€” finer view')
+axes[1].set_title('10 bins — finer view')
 axes[1].set_xlabel('Score'); axes[1].set_ylabel('Count')
 
-plt.suptitle('Midterm Score Distribution â€” Effect of Bin Width', fontsize=12, fontweight='bold')
+plt.suptitle('Midterm Score Distribution — Effect of Bin Width', fontsize=12, fontweight='bold')
 plt.tight_layout()
 plt.show()`,
       },
       {
         id: 'stat2-002-py2',
-        cellTitle: 'Scatter Plot â€” Study Hours vs. Exam Score',
+        cellTitle: 'Scatter Plot — Study Hours vs. Exam Score',
         prose: `A scatter plot reveals the relationship between two quantitative variables. Each point is one student: (hours studied, exam score). Look for direction, form (linear vs. curved), and outliers.`,
         code: `import matplotlib.pyplot as plt
 import numpy as np
@@ -137,7 +137,7 @@ scores = [52,  57,  63,  65,  70,  73,  78,  79,  85,  86,
 
 r = np.corrcoef(hours, scores)[0, 1]
 print(f"Pearson r = {r:.3f} (strong positive linear association)")
-print(f"Range: {min(hours)}â€“{max(hours)} study hours, {min(scores)}â€“{max(scores)} score")
+print(f"Range: {min(hours)}–{max(hours)} study hours, {min(scores)}–{max(scores)} score")
 
 fig, ax = plt.subplots(figsize=(8, 5))
 ax.scatter(hours, scores, color='coral', s=60, alpha=0.85, edgecolor='white', zorder=3)
@@ -155,8 +155,8 @@ plt.show()`,
       },
       {
         id: 'stat2-002-py3',
-        cellTitle: 'Bar Chart â€” Students Per Major',
-        prose: `A bar chart displays pre-computed counts for categorical groups. The categories (majors) have no inherent numeric order â€” you can sort them by count to make comparisons easier. Run this cell and notice how sorting changes readability.`,
+        cellTitle: 'Bar Chart — Students Per Major',
+        prose: `A bar chart displays pre-computed counts for categorical groups. The categories (majors) have no inherent numeric order — you can sort them by count to make comparisons easier. Run this cell and notice how sorting changes readability.`,
         code: `import matplotlib.pyplot as plt
 
 majors = ["CS", "Math", "Physics", "Stats", "Biology"]
@@ -192,7 +192,7 @@ print("Total students:", sum(counts))`,
       {
         id: 'stat2-002-py4',
         cellTitle: 'Pie Chart and Line Chart',
-        prose: `Pie charts show part-to-whole proportions (best with â‰¤5 categories). Line charts show sequential trends over time. Run this cell to see both.`,
+        prose: `Pie charts show part-to-whole proportions (best with ≤5 categories). Line charts show sequential trends over time. Run this cell to see both.`,
         code: `import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
@@ -228,7 +228,7 @@ plt.show()`,
   examples: [
     {
       id: "stat2-002-ex1",
-      title: "Build a histogram from raw data â€” step by step",
+      title: "Build a histogram from raw data — step by step",
       difficulty: "easy",
       problem:
         "You have commute times (in minutes) for 12 employees: [15, 22, 8, 35, 47, 19, 28, 12, 41, 25, 33, 18]. Write the complete matplotlib code to display a histogram with 4 bins.",
@@ -239,9 +239,9 @@ plt.show()`,
           strategyTitle: "Step 1: Inspect data",
         },
         {
-          expression: "h = (47 - 8) / 4 = 9.75 \\text{ â€” 4 bins of width 9.75}",
+          expression: "h = (47 - 8) / 4 = 9.75 \\text{ — 4 bins of width 9.75}",
           annotation:
-            "With 4 bins, bin edges fall at roughly 8, 17.75, 27.5, 37.25, 47. Max count per bin is about 3â€“4 values.",
+            "With 4 bins, bin edges fall at roughly 8, 17.75, 27.5, 37.25, 47. Max count per bin is about 3–4 values.",
           strategyTitle: "Step 2: Plan the bins",
         },
         {
@@ -273,10 +273,10 @@ plt.show()`,
       title: "Scatter plot with trend observation",
       difficulty: "medium",
       problem:
-        "Temperature (Â°C) and ice cream sales (units) for 8 days: temp = [18, 21, 25, 28, 30, 33, 35, 27], sales = [120, 145, 190, 230, 265, 310, 335, 210]. Build a scatter plot and describe what you see.",
+        "Temperature (°C) and ice cream sales (units) for 8 days: temp = [18, 21, 25, 28, 30, 33, 35, 27], sales = [120, 145, 190, 230, 265, 310, 335, 210]. Build a scatter plot and describe what you see.",
       steps: [
         {
-          expression: "\\text{Two quantitative variables â†’ scatter plot}",
+          expression: "\\text{Two quantitative variables → scatter plot}",
           annotation:
             "Temperature and sales are both continuous quantitative variables. A scatter plot is the correct chart type.",
           strategyTitle: "Step 1: Chart selection",
@@ -290,7 +290,7 @@ plt.show()`,
         },
         {
           expression:
-            "\\texttt{plt.xlabel('Temperature (Â°C)')}\\text{ + title}",
+            "\\texttt{plt.xlabel('Temperature (°C)')}\\text{ + title}",
           annotation: "Label both axes. Always include units.",
           strategyTitle: "Step 3: Label",
         },
@@ -311,7 +311,7 @@ plt.show()`,
         "A satisfaction survey had 5 response options. Results: Very Satisfied=48, Satisfied=62, Neutral=25, Dissatisfied=14, Very Dissatisfied=9. Build a sorted bar chart.",
       steps: [
         {
-          expression: "\\text{Pre-computed category counts â†’ plt.bar()}",
+          expression: "\\text{Pre-computed category counts → plt.bar()}",
           annotation:
             "Category totals are already computed. Use plt.bar(), not plt.hist(). The x-axis will be discrete labels, not a continuous number line.",
           strategyTitle: "Step 1: Identify chart type",
@@ -326,7 +326,7 @@ plt.show()`,
           expression:
             "\\texttt{plt.bar(labels, [48, 62, 25, 14, 9], color='steelblue')}",
           annotation:
-            "Each label gets one bar of the corresponding height. Categories are not reordered by default â€” sort explicitly if desired.",
+            "Each label gets one bar of the corresponding height. Categories are not reordered by default — sort explicitly if desired.",
           strategyTitle: "Step 3: Build chart",
         },
       ],
@@ -406,7 +406,7 @@ plt.show()`,
     },
     {
       id: "cp-stat2-002-2",
-      label: "Lab: run cell 1 and change bins from 5 to 10 â€” describe what changes",
+      label: "Lab: run cell 1 and change bins from 5 to 10 — describe what changes",
       type: "lab",
     },
     {
@@ -453,7 +453,7 @@ plt.show()`,
       ],
       answer: `Divides the data range into 8 equal-width intervals and counts how many values fall in each`,
       hints: [`plt.hist() bins continuous data automatically. The bins parameter controls how many intervals to create.`],
-      reviewSection: 'Intuition â€” Histogram paragraph',
+      reviewSection: 'Intuition — Histogram paragraph',
     },
     {
       type: 'choice',
@@ -465,8 +465,8 @@ plt.show()`,
         `plt.plot([30, 45, 20])`,
       ],
       answer: `plt.bar(['A', 'B', 'C'], [30, 45, 20])`,
-      hints: [`The data is pre-computed category counts â€” use plt.bar(), not plt.hist(). plt.hist() takes raw continuous data.`],
-      reviewSection: 'Insight callout â€” hist() vs. bar()',
+      hints: [`The data is pre-computed category counts — use plt.bar(), not plt.hist(). plt.hist() takes raw continuous data.`],
+      reviewSection: 'Insight callout — hist() vs. bar()',
     },
     {
       type: 'choice',
@@ -479,7 +479,7 @@ plt.show()`,
       ],
       answer: `It normalizes bar heights so the total area of all bars equals 1`,
       hints: [`A probability density integrates to 1. density=True converts counts to densities, enabling comparison with probability distributions.`],
-      reviewSection: 'Math section â€” histogram bin count',
+      reviewSection: 'Math section — histogram bin count',
     },
     {
       type: 'choice',
@@ -492,7 +492,7 @@ plt.show()`,
       ],
       answer: `You have two quantitative variables and want to explore their relationship`,
       hints: [`Think: how many variables? What type? Scatter uses both axes for quantitative scales.`],
-      reviewSection: 'Intuition â€” Scatter plot paragraph',
+      reviewSection: 'Intuition — Scatter plot paragraph',
     },
     {
       type: 'choice',
@@ -505,15 +505,15 @@ plt.show()`,
       ],
       answer: `A single figure with both the scatter points and the line overlaid`,
       hints: [`plt.show() renders everything accumulated since the last show(). Multiple chart calls before show() overlay on the same axes.`],
-      reviewSection: 'Warning callout â€” plt.show() clears the figure',
+      reviewSection: 'Warning callout — plt.show() clears the figure',
     },
     {
       type: 'choice',
       question: `Which matplotlib function is best for plotting a company's monthly revenue over 12 months?`,
       options: [`plt.hist()`, `plt.bar()`, `plt.plot()`, `plt.pie()`],
       answer: `plt.plot()`,
-      hints: [`Monthly revenue over time is sequential and ordered â€” a line chart shows how the value changes between consecutive months.`],
-      reviewSection: 'Intuition â€” Line chart paragraph',
+      hints: [`Monthly revenue over time is sequential and ordered — a line chart shows how the value changes between consecutive months.`],
+      reviewSection: 'Intuition — Line chart paragraph',
     },
     {
       type: 'choice',
@@ -526,7 +526,7 @@ plt.show()`,
       ],
       answer: `axes[0].hist(data, bins=10)`,
       hints: [`plt.subplots() returns an array of Axes objects. Index 0 = left subplot, index 1 = right subplot. Call chart methods on individual axes objects.`],
-      reviewSection: 'Intuition â€” subplots paragraph',
+      reviewSection: 'Intuition — subplots paragraph',
     },
     {
       type: 'choice',
@@ -539,28 +539,28 @@ plt.show()`,
       ],
       answer: `The transparency of points (0 = invisible, 1 = fully opaque)`,
       hints: [`Alpha = transparency. alpha=0.3 means 30% opaque. When many points overlap, lower alpha lets overlapping points appear darker.`],
-      reviewSection: 'Intuition â€” scatter plot paragraph',
+      reviewSection: 'Intuition — scatter plot paragraph',
     },
     {
       type: 'choice',
-      question: `A dataset has 1000 observations. Using Sturges' rule âŒˆlogâ‚‚(n) + 1âŒ‰, how many histogram bins does it recommend?`,
+      question: `A dataset has 1000 observations. Using Sturges' rule ⌈log₂(n) + 1⌉, how many histogram bins does it recommend?`,
       options: [`8`, `11`, `20`, `32`],
       answer: `11`,
-      hints: [`logâ‚‚(1000) â‰ˆ 9.97. k = âŒˆ9.97 + 1âŒ‰ = âŒˆ10.97âŒ‰ = 11.`],
-      reviewSection: 'Math section â€” Sturges rule',
+      hints: [`log₂(1000) ≈ 9.97. k = ⌈9.97 + 1⌉ = ⌈10.97⌉ = 11.`],
+      reviewSection: 'Math section — Sturges rule',
     },
     {
       type: 'choice',
       question: `When is a pie chart the BEST choice over a bar chart?`,
       options: [
         `When you have more than 10 categories`,
-        `When you have 3â€“5 categories with clearly different proportions and want to show part-to-whole`,
+        `When you have 3–5 categories with clearly different proportions and want to show part-to-whole`,
         `When comparing distributions across groups`,
         `When showing a trend over time`,
       ],
-      answer: `When you have 3â€“5 categories with clearly different proportions and want to show part-to-whole`,
-      hints: [`Pie charts work best with few categories (â‰¤5) where the proportions are large enough to distinguish by eye. For comparisons, bar charts are more accurate.`],
-      reviewSection: 'Intuition â€” pie chart paragraph',
+      answer: `When you have 3–5 categories with clearly different proportions and want to show part-to-whole`,
+      hints: [`Pie charts work best with few categories (≤5) where the proportions are large enough to distinguish by eye. For comparisons, bar charts are more accurate.`],
+      reviewSection: 'Intuition — pie chart paragraph',
     },
   ],
 

@@ -272,9 +272,10 @@ export default {
       text: 'The cover-up method finds A in A/(x-a) + ... by substituting x=a into the original numerator over all OTHER factors. Why does this work?',
       options: [
         'Substituting x=a zeros out the entire denominator, revealing A',
-        'Multiplying both sides by (x-a) and then substituting x=a zeros out all terms containing (x-a), leaving only A = [numerator/(all other factors)] evaluated at x=a — the other terms vanish because they still contain the factor (x-a) which is zero',
+        'Multiplying both sides by (x-a) and then substituting x=a zeros out all terms containing (x-a), leaving only A = [numerator/(all other factors)] evaluated at x=a',
         'The cover-up method only works when all roots are distinct integers',
       ],
+      explanation: 'The other terms vanish because they still contain the factor (x-a) which is zero.',
       correct: 1,
     },
     {
@@ -283,9 +284,10 @@ export default {
       text: 'Partial fractions are described as "what calculus uses to integrate rational functions." Why does decomposing x/((x+1)(x+2)) into -1/(x+1) + 2/(x+2) help with integration?',
       options: [
         'The sum form avoids the product rule when differentiating',
-        'Each simple fraction integrates directly to a logarithm: ∫1/(x+a)dx = ln|x+a|+C; the original product form has no standard antiderivative. Partial fractions transform one hard integral into a sum of standard easy integrals',
+        'Each simple fraction integrates directly to a logarithm: ∫1/(x+a)dx = ln|x+a|+C; the original product form has no standard antiderivative.',
         'Partial fraction form is required by the fundamental theorem of calculus',
       ],
+      explanation: 'Partial fractions transform one hard integral into a sum of standard easy integrals.',
       correct: 1,
     },
   ],

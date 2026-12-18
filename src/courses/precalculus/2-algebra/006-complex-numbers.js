@@ -238,9 +238,10 @@ export default {
       text: 'i² = -1. Why was inventing i necessary rather than just declaring √(-1) undefined?',
       options: [
         'To make calculators work with negative square roots',
-        'Without i, polynomial equations like x² + 1 = 0 have no solutions — the algebra is "incomplete." Introducing i creates the complex numbers where EVERY polynomial has roots (Fundamental Theorem of Algebra). Declaring negative square roots undefined would leave vast classes of equations unsolvable',
+        'Without i, polynomial equations like x² + 1 = 0 have no solutions',
         'i was invented to simplify trigonometry formulas in the 17th century',
       ],
+      explanation: 'The algebra is "incomplete." Introducing i creates the complex numbers where EVERY polynomial has roots (Fundamental Theorem of Algebra). Declaring negative square roots undefined would leave vast classes of equations unsolvable.',
       correct: 1,
     },
     {
@@ -249,9 +250,10 @@ export default {
       text: 'To divide complex numbers, you multiply numerator and denominator by the conjugate of the denominator. Why the conjugate?',
       options: [
         'The conjugate has the same modulus as the denominator, so division preserves length',
-        '(a+bi)(a-bi) = a² + b² — a real number with no imaginary part. Multiplying by the conjugate converts the denominator to a real number, making division straightforward since dividing by a real is just dividing each component',
+        '(a+bi)(a-bi) = a² + b²',
         'The conjugate rule only applies when the denominator is purely imaginary',
       ],
+      explanation: 'A real number with no imaginary part. Multiplying by the conjugate converts the denominator to a real number, making division straightforward since dividing by a real is just dividing each component.',
       correct: 1,
     },
     {
@@ -260,9 +262,10 @@ export default {
       text: 'Complex number z = a + bi has modulus |z| = √(a²+b²). Geometrically, what does |z| represent?',
       options: [
         'The imaginary part of z measured on the vertical axis',
-        'The distance from the origin to point (a,b) in the complex plane — the complex plane identifies a+bi with the coordinate (a,b), and |z| is the Euclidean distance from (0,0) to (a,b)',
+        'The distance from the origin to point (a,b) in the complex plane',
         'The real part a, since the imaginary part does not contribute to the magnitude',
       ],
+      explanation: 'The complex plane identifies a+bi with the coordinate (a,b), and |z| is the Euclidean distance from (0,0) to (a,b).',
       correct: 1,
     },
     {

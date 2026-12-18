@@ -165,9 +165,10 @@ export default {
       text: 'Which of these best defines "Undefined Behavior (UB)"?',
       options: [
         'a pointer that explicitly holds no valid memory address. It exists to provide a safe, testable state indicating that a pointer is not currently pointing at any valid data.',
-        'a situation where the C++ standard deliberately does not specify what must happen, allowing the compiler to do whatever it wants (including crashing, corrupting data, or seemingly working fine). It exists to allow compilers to optimize code heavily by assuming you will never write code that breaks fundamental memory rules.',
+        'a situation where the C++ standard deliberately does not specify what must happen, allowing the compiler to do whatever it wants (including crashing, corrupting data, or seemingly working fine).',
         'a variable whose value is a memory address rather than a piece of application data. It exists so that a program can share, observe, or modify a single piece of data from multiple places without making expensive copies of it.'
       ],
+      explanation: 'It exists to allow compilers to optimize code heavily by assuming you will never write code that breaks fundamental memory rules.',
       correct: 1,
     },
     {
@@ -186,10 +187,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Pointer"?',
       options: [
-        'a variable whose value is a memory address rather than a piece of application data. It exists so that a program can share, observe, or modify a single piece of data from multiple places without making expensive copies of it.',
+        'a variable whose value is a memory address rather than a piece of application data.',
         'a pointer that explicitly holds no valid memory address. It exists to provide a safe, testable state indicating that a pointer is not currently pointing at any valid data.',
         'a unique numerical identifier for a specific byte of RAM. It exists so the computer\'s hardware and the operating system know exactly where to store and retrieve specific data.'
       ],
+      explanation: 'It exists so that a program can share, observe, or modify a single piece of data from multiple places without making expensive copies of it.',
       correct: 0,
     },
   ],

@@ -63,9 +63,10 @@ export default {
       text: 'A thermocouple in an industrial furnace produces a 8 mV differential signal in the presence of 5 V of common-mode noise from nearby VFDs. Why is an instrumentation amplifier chosen over a standard op-amp to amplify this signal?',
       options: [
         'An instrumentation amplifier has higher gain than a standard op-amp, allowing the 8 mV signal to be amplified to a usable level',
-        'An instrumentation amplifier has very high common-mode rejection ratio (CMRR > 100 dB) — it amplifies only the difference between its two inputs and ignores voltage common to both; the 5 V common-mode noise appears equally on both inputs and is suppressed by 100,000×, while the 8 mV thermocouple signal — which is differential — is amplified normally',
+        'An instrumentation amplifier has very high common-mode rejection ratio (CMRR > 100 dB)',
         'An instrumentation amplifier requires no external gain resistors, simplifying the circuit compared to a standard op-amp differential amplifier',
       ],
+      explanation: 'It amplifies only the difference between its two inputs and ignores voltage common to both; the 5 V common-mode noise appears equally on both inputs and is suppressed by 100,000×, while the 8 mV thermocouple signal — which is differential — is amplified normally.',
       correct: 1,
     },
     {
@@ -85,9 +86,10 @@ export default {
       text: 'A Type K thermocouple is extended to a measurement instrument using ordinary copper wire. The temperature reading is 35°C higher than actual. What causes this?',
       options: [
         'Copper wire has higher resistance than thermocouple alloy, attenuating the Seebeck voltage and causing a high reading',
-        'Where the copper wire meets the thermocouple alloy at the instrument terminal block, a new thermocouple junction is formed that generates its own Seebeck voltage at room temperature, adding to the signal and creating a large temperature error — always use matched thermocouple extension cable (KX for Type K) so no dissimilar-metal junctions are introduced',
+        'Where the copper wire meets the thermocouple alloy at the instrument terminal block, a new thermocouple junction is formed that generates its own Seebeck voltage at room temperature, adding to the signal and creating a large temperature error',
         'Copper wire acts as an antenna in industrial environments, picking up electromagnetic interference that appears as a higher-than-actual temperature reading',
       ],
+      explanation: 'Always use matched thermocouple extension cable (KX for Type K) so no dissimilar-metal junctions are introduced.',
       correct: 1,
     },
   ],

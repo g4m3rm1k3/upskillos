@@ -297,7 +297,7 @@ fig.show()`,
               challengeNumber: 1,
               challengeTitle: 'Fit a quadratic',
               difficulty: 'hard',
-              prompt: 'The data below follows a quadratic pattern y â‰ˆ ax² + bx + c. Build the matrix A with columns [x², x, 1] and use np.linalg.lstsq to find the best-fit quadratic. Then plot the data (scatter) and the fitted curve (fig.plot(lambda t: ...)) on the same figure.',
+              prompt: 'The data below follows a quadratic pattern y ≈ ax² + bx + c. Build the matrix A with columns [x², x, 1] and use np.linalg.lstsq to find the best-fit quadratic. Then plot the data (scatter) and the fitted curve (fig.plot(lambda t: ...)) on the same figure.',
               code: `import numpy as np
 from opencalc import Figure, BLUE, AMBER
 
@@ -797,11 +797,12 @@ y = np.array([1., 3., 9., 19., 33., 51., 73.])  # roughly 2x² + x + 1
       text: 'In GPS, position is solved as a least squares problem because:',
       options: [
         'GPS uses exactly 3 satellites for 3 unknowns',
-        'More than 4 satellites give more equations than unknowns (overdetermined) — the least squares solution minimizes combined distance errors',
+        'More than 4 satellites give more equations than unknowns (overdetermined)',
         'GPS signals are orthogonal by construction',
         'The exact system has no solution due to Earth\'s curvature',
       ],
-      answer: 'More than 4 satellites give more equations than unknowns (overdetermined) — the least squares solution minimizes combined distance errors',
+      explanation: 'The least squares solution minimizes combined distance errors.',
+      answer: 'More than 4 satellites give more equations than unknowns (overdetermined)',
       hints: ['Modern GPS uses 8—12 satellites. Each gives one distance equation for 4 unknowns (x,y,z,clock offset). The overdetermined system is solved via least squares.'],
       reviewSection: 'Hook — real-world context',
     },
@@ -816,7 +817,7 @@ y = np.array([1., 3., 9., 19., 33., 51., 73.])  # roughly 2x² + x + 1
         'The covariance matrix',
       ],
       answer: 'The pseudoinverse of $A$',
-      hints: ['The pseudoinverse Aâº = (AᵀA)⁻¹Aᵀ generalizes the inverse to rectangular matrices. For square invertible A, Aâº = A⁻¹. More generally, Aâº = VΣâºUᵀ via SVD.'],
+      hints: ['The pseudoinverse A⁺ = (AᵀA)⁻¹Aᵀ generalizes the inverse to rectangular matrices. For square invertible A, A⁺ = A⁻¹. More generally, A⁺ = VΣ⁺Uᵀ via SVD.'],
       reviewSection: 'Math — pseudoinverse',
     },
   ],

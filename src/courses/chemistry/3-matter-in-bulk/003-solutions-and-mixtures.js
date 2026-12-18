@@ -866,9 +866,10 @@ export default {
       text: '"Like dissolves like: polar in polar, nonpolar in nonpolar." Why will gasoline (nonpolar) not dissolve in water (polar)?',
       options: [
         'Gasoline molecules are too large to fit between water molecules',
-        'Water\'s polar molecules form strong hydrogen bonds with each other — inserting nonpolar gasoline molecules would break those bonds without forming comparable new ones, which is energetically unfavourable',
+        'Water\'s polar molecules form strong hydrogen bonds with each other',
         'Gasoline is less dense than water, so it cannot mix',
       ],
+      explanation: 'Inserting nonpolar gasoline molecules would break those bonds without forming comparable new ones, which is energetically unfavourable.',
       correct: 1,
     },
     {

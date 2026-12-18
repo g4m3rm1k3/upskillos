@@ -139,9 +139,10 @@ assert most_common == "red" or most_common == "blue", "Count each cleaned answer
       text: 'Why is dictionary lookup fast even for very large dicts?',
       options: [
         'Dicts are sorted, so Python uses binary search',
-        'The key\'s hash tells Python where to look, so it does not scan every entry — constant time on average',
+        'The key\'s hash tells Python where to look, so it does not scan every entry',
         'Python caches recent lookups',
       ],
+      explanation: 'Constant time on average.',
       correct: 1,
     },
     {

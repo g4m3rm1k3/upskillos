@@ -294,13 +294,13 @@ cout << findIndex(v, 99) << endl;      // -1`,
         text: "Why does `maxOf(3, 3.14)` fail to compile without explicit type arguments?",
         options: [
           "Templates don't support floating-point types",
-          "T must be the same for both arguments — 3 is int, 3.14 is double, they don't match",
+          "T must be the same for both arguments",
           "You can't use templates with mixed arithmetic",
           "maxOf doesn't support comparison between numbers",
         ],
         answer: 1,
         explanation:
-          "Template argument deduction requires unambiguous type inference. `maxOf(3, 3.14)` tries to deduce `T` as both `int` (from 3) and `double` (from 3.14) — a conflict. Fix: `maxOf<double>(3, 3.14)` forces both to double, or use two type parameters.",
+          "3 is int, 3.14 is double, they don't match. Template argument deduction requires unambiguous type inference. `maxOf(3, 3.14)` tries to deduce `T` as both `int` (from 3) and `double` (from 3.14) — a conflict. Fix: `maxOf<double>(3, 3.14)` forces both to double, or use two type parameters.",
       },
       {
         id: "cpp1-004-q3",

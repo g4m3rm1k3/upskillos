@@ -162,9 +162,10 @@ export default {
       text: 'Completing the square on x² − 4x + y² + 6y − 12 = 0 gives (x−2)² + (y+3)² = 25. What conic is this, and what are its center and radius?',
       options: [
         'Ellipse with semi-axes 5 and 5, centered at (2, −3)',
-        'Circle with center (2, −3) and radius 5 — both squared terms have equal coefficients with the same sign, and the right side is r²',
+        'Circle with center (2, −3) and radius 5',
         'Parabola opening rightward with vertex at (2, −3)',
       ],
+      explanation: 'Both squared terms have equal coefficients with the same sign, and the right side is r².',
       correct: 1,
     },
     {

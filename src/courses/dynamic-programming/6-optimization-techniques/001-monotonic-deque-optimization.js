@@ -426,9 +426,10 @@ def max_result_scratch(nums, k):
       text: 'What does "amortized O(1) per step" mean for the monotonic deque, given that some individual steps pop multiple entries?',
       options: [
         'Every single step literally takes the same constant time with no variation',
-        'While any individual step COULD pop several entries at once, each index is pushed exactly once and popped at most once across the ENTIRE algorithm — so the total number of push/pop operations across all n steps is O(n), making the AVERAGE cost per step O(1), even though costs vary step to step',
+        'While any individual step COULD pop several entries at once, each index is pushed exactly once and popped at most once across the ENTIRE algorithm',
         'Amortized O(1) means the algorithm is only correct on average, not on every input',
       ],
+      explanation: 'So the total number of push/pop operations across all n steps is O(n), making the AVERAGE cost per step O(1), even though costs vary step to step.',
       correct: 1,
     },
     {
@@ -448,9 +449,10 @@ def max_result_scratch(nums, k):
       text: 'Why does a monotonic deque NOT help optimize a recurrence like dp[i] = nums[i] + SUM(dp[j] for j in a sliding window)?',
       options: [
         'It actually does help, in exactly the same way as for max/min',
-        'A sum cannot discard old values the way max/min can — every value in the window genuinely still contributes to the total, so there is no way to declare an old entry "dominated" and safely drop it; a running sum (adding the new entry, subtracting the expired one) or a different structure entirely is needed instead',
+        'A sum cannot discard old values the way max/min can',
         'Sums are always O(1) to compute already, so no optimization is ever needed',
       ],
+      explanation: 'Every value in the window genuinely still contributes to the total, so there is no way to declare an old entry "dominated" and safely drop it; a running sum (adding the new entry, subtracting the expired one) or a different structure entirely is needed instead.',
       correct: 1,
     },
   ],

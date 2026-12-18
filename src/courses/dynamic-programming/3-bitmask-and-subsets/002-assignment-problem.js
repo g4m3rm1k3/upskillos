@@ -446,9 +446,10 @@ cost4 = [
       text: 'In the Assignment Problem, why does dp[mask] not need a second dimension for "current worker," unlike dp[mask][city] in TSP?',
       options: [
         'Because the Assignment Problem always has fewer workers than TSP has cities',
-        'Workers are assigned in a fixed order (0, 1, 2, ...), so the next worker to assign is always popcount(mask) — a value already determined by the mask itself, not independent information that needs its own dimension',
+        'Workers are assigned in a fixed order (0, 1, 2, ...), so the next worker to assign is always popcount(mask)',
         'Because tasks and workers are always the same number, making the extra dimension redundant',
       ],
+      explanation: 'A value already determined by the mask itself, not independent information that needs its own dimension.',
       correct: 1,
     },
     {
@@ -468,9 +469,10 @@ cost4 = [
       text: 'When does a DP problem need to "promote" a numeric state (like knapsack\'s capacity-used) to a bitmask state?',
       options: [
         'Whenever the numbers involved are larger than about 20',
-        'When the resources being tracked are NOT interchangeable — a single number can represent "how much capacity is used" because units of capacity are identical, but it cannot represent "which specific distinct items are used," which requires knowing exactly which ones, not just how many',
+        'When the resources being tracked are NOT interchangeable',
         'A numeric state should always be promoted to a bitmask for better performance',
       ],
+      explanation: 'A single number can represent "how much capacity is used" because units of capacity are identical, but it cannot represent "which specific distinct items are used," which requires knowing exactly which ones, not just how many.',
       correct: 1,
     },
     {
@@ -479,9 +481,10 @@ cost4 = [
       text: 'Why is using popcount(mask) as a direct array index into the cost matrix\'s worker rows only valid under a specific condition?',
       options: [
         'It is always valid regardless of the problem structure',
-        'It is only valid because workers are processed in a strict, predetermined order (0, 1, 2, ...) — if a problem instead let you freely choose which worker to assign next, popcount(mask) would no longer uniquely identify "whose turn it is," and a second DP dimension would be needed',
+        'It is only valid because workers are processed in a strict, predetermined order (0, 1, 2, ...)',
         'It requires the cost matrix to be square',
       ],
+      explanation: 'If a problem instead let you freely choose which worker to assign next, popcount(mask) would no longer uniquely identify "whose turn it is," and a second DP dimension would be needed.',
       correct: 1,
     },
   ],

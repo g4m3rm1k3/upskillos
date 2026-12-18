@@ -1011,9 +1011,10 @@ print(q.dequeue())  # 4`,
       text: 'BFS (breadth-first search) requires a queue; DFS (depth-first search) naturally uses a stack (or recursion). Why does BFS need a queue?',
       options: [
         'BFS only works on trees; queues match tree structures',
-        'BFS explores neighbors in the order they were discovered. A queue\'s FIFO property ensures level 1 nodes are all processed before level 2, which are processed before level 3 — breadth-first order. A stack would cause the last discovered neighbor to be explored first, producing depth-first behavior',
+        'BFS explores neighbors in the order they were discovered.',
         'Queues are faster than stacks for graph traversal',
       ],
+      explanation: 'A queue\'s FIFO property ensures level 1 nodes are all processed before level 2, which are processed before level 3 — breadth-first order. A stack would cause the last discovered neighbor to be explored first, producing depth-first behavior.',
       correct: 1,
     },
     {

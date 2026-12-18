@@ -91,9 +91,10 @@ export default {
       text: 'A JFET is described as "normally ON" while an enhancement-mode MOSFET is "normally OFF." What is the key structural difference that causes this?',
       options: [
         'JFETs use P-type material while MOSFETs use N-type material, and P-type naturally conducts at zero bias',
-        'A JFET has a physical conduction channel at VGS = 0; an enhancement MOSFET has no channel at VGS = 0 — the gate voltage must create one by attracting carriers to the surface under the gate oxide',
+        'A JFET has a physical conduction channel at VGS = 0; an enhancement MOSFET has no channel at VGS = 0',
         'MOSFETs have a thicker gate oxide that requires more voltage to turn on',
       ],
+      explanation: 'The gate voltage must create one by attracting carriers to the surface under the gate oxide.',
       correct: 1,
     },
     {
@@ -113,9 +114,10 @@ export default {
       text: 'Unlike BJTs, paralleled power MOSFETs naturally share current without emitter ballast resistors. Why?',
       options: [
         'MOSFETs are voltage-controlled so they don\'t draw any current from the gate driver, preventing imbalance',
-        'MOSFET RDS(on) has a positive temperature coefficient — if one device runs hotter and tries to take more current, its resistance increases, diverting current to cooler devices and self-balancing the array',
+        'MOSFET RDS(on) has a positive temperature coefficient',
         'All MOSFETs from the same manufacturer are matched to within 1% on RDS(on), ensuring equal current sharing',
       ],
+      explanation: 'If one device runs hotter and tries to take more current, its resistance increases, diverting current to cooler devices and self-balancing the array.',
       correct: 1,
     },
     {

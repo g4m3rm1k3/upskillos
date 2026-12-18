@@ -52,9 +52,10 @@ export default {
       text: 'A 10 A fast-blow fuse protects a motor circuit. Every time the motor starts, the fuse blows even though the motor runs normally once it is running. What is the correct fix?',
       options: [
         'Install a 15 A fast-blow fuse to handle the startup current',
-        'Switch to a 10 A slow-blow fuse — slow-blow fuses have a much higher I²t rating and tolerate the brief motor inrush current (which can be 5–8× rated current for several hundred milliseconds) without clearing, while still protecting against a sustained overload',
+        'Switch to a 10 A slow-blow fuse',
         'Add a soft starter before the fuse to limit the startup current below 10 A',
       ],
+      explanation: 'slow-blow fuses have a much higher I²t rating and tolerate the brief motor inrush current (which can be 5–8× rated current for several hundred milliseconds) without clearing, while still protecting against a sustained overload.',
       correct: 1,
     },
     {
@@ -85,9 +86,10 @@ export default {
       text: 'A breaker upstream of a fuse must coordinate so that only the fuse clears a fault downstream, leaving the breaker closed and the rest of the panel energised. What must be true about their I²t ratings?',
       options: [
         'The upstream breaker must have a lower I²t rating so it clears the fault faster than the fuse',
-        'The upstream breaker must have a higher I²t rating than the fuse — the fuse clears the fault first (lower I²t = less energy tolerance = faster clearing), and the breaker, having higher I²t, does not trip; this selectivity ensures only the faulted branch goes dark while the rest of the system stays live',
+        'The upstream breaker must have a higher I²t rating than the fuse',
         'Both devices must have identical I²t ratings so they respond simultaneously to a fault',
       ],
+      explanation: 'The fuse clears the fault first (lower I²t = less energy tolerance = faster clearing), and the breaker, having higher I²t, does not trip; this selectivity ensures only the faulted branch goes dark while the rest of the system stays live.',
       correct: 1,
     },
   ],

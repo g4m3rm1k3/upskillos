@@ -694,9 +694,10 @@ export default {
       text: 'Two inscribed angles both subtend the same arc of a circle. Without measuring, what can you conclude?',
       options: [
         'They are supplementary (sum to 180°)',
-        'They are equal — inscribed angles over the same arc are always congruent',
+        'They are equal',
         'They sum to the central angle over that arc',
       ],
+      explanation: 'Inscribed angles over the same arc are always congruent.',
       correct: 1,
     },
     {
@@ -728,7 +729,8 @@ export default {
       id: 'q6',
       type: 'choice',
       text: 'A tangent line meets a circle at point T. A radius is drawn to T. The angle between the tangent and the radius at T is…',
-      options: ['45°', '90° — tangent is always perpendicular to the radius at the point of tangency', '60°'],
+      options: ['45°', '90°', '60°'],
+      explanation: 'Tangent is always perpendicular to the radius at the point of tangency.',
       correct: 1,
     },
     {
@@ -736,10 +738,11 @@ export default {
       type: 'choice',
       text: 'Two tangent segments are drawn from an external point P to points T₁ and T₂ on a circle. By HL congruence (applied to △OT₁P and △OT₂P), what can you conclude?',
       options: [
-        'PT₁ = PT₂ — the tangent segments are equal in length',
+        'PT₁ = PT₂',
         'T₁T₂ is a diameter',
         '∠T₁OT₂ = 90°',
       ],
+      explanation: 'The tangent segments are equal in length.',
       correct: 0,
     },
     {

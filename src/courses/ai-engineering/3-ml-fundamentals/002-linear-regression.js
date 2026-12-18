@@ -373,10 +373,11 @@ except AssertionError as e:
       options: [
         'Gradient descent always gives more accurate results',
         'The normal equation does not work for linear regression',
-        'Matrix inversion in the normal equation is O(n³) in features — too slow for large feature counts',
+        'Matrix inversion in the normal equation is O(n³) in features',
         'Gradient descent requires less memory than storing the data',
       ],
-      answer: 'Matrix inversion in the normal equation is O(n³) in features — too slow for large feature counts',
+      explanation: 'Too slow for large feature counts.',
+      answer: 'Matrix inversion in the normal equation is O(n³) in features',
       hints: [
         'The normal equation must invert XᵀX which is a d×d matrix (d = number of features)',
         'O(d³) = O((100,000)³) = 10¹⁵ operations — gradient descent takes O(n·d) per epoch instead',

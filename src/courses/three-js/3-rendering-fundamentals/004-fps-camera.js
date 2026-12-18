@@ -300,9 +300,10 @@ export default {
       text: '"Yaw: rotate world Y. Pitch: rotate local X. Clamp pitch ±89°." Why clamp pitch instead of allowing full 360° vertical rotation?',
       options: [
         'GPUs cannot handle negative Y rotation',
-        'At ±90° the up vector aligns with the look direction, causing a gimbal flip — the camera\'s orientation becomes undefined and the view snaps or flips',
+        'At ±90° the up vector aligns with the look direction, causing a gimbal flip',
         'Clamping improves performance by reducing matrix calculations',
       ],
+      explanation: 'The camera\'s orientation becomes undefined and the view snaps or flips.',
       correct: 1,
     },
     {
@@ -311,9 +312,10 @@ export default {
       text: '"Strafe = cross(dir, worldUp). Normalise before movement." Why normalise the strafe vector?',
       options: [
         'The cross product always returns a unit vector',
-        'The cross product magnitude varies with the angle between dir and worldUp — normalising ensures strafe speed is consistent regardless of pitch angle',
+        'The cross product magnitude varies with the angle between dir and worldUp',
         'Normalisation converts the vector from world space to camera space',
       ],
+      explanation: 'Normalising ensures strafe speed is consistent regardless of pitch angle.',
       correct: 1,
     },
     {

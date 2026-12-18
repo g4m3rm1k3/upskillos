@@ -291,13 +291,13 @@ gdb ./myapp
         text: "What does AddressSanitizer detect that a regular crash does not?",
         options: [
           "Logic errors in algorithms",
-          "The exact line of the memory violation — including violations that corrupt memory silently without crashing (yet)",
+          "The exact line of the memory violation",
           "Performance bottlenecks",
           "Missing return statements",
         ],
         answer: 1,
         explanation:
-          "Without ASan, a heap buffer overflow might corrupt memory that isn't accessed until 10 function calls later — the crash is misleading. ASan instruments every memory access with bounds checks, detecting the violation precisely where it happens with a full stack trace to both the access and the allocation.",
+          "Including violations that corrupt memory silently without crashing (yet). Without ASan, a heap buffer overflow might corrupt memory that isn't accessed until 10 function calls later — the crash is misleading. ASan instruments every memory access with bounds checks, detecting the violation precisely where it happens with a full stack trace to both the access and the allocation.",
       },
       {
         id: "cpp4-003-q2",
@@ -305,13 +305,13 @@ gdb ./myapp
         text: "Why does UBSan catch bugs that crash at -O0 but disappear at -O2?",
         options: [
           "-O2 fixes undefined behavior automatically",
-          "The compiler assumes UB cannot happen and optimizes based on that assumption — the undefined operation is compiled away, but the program's behavior is now wrong in a different way",
+          "The compiler assumes UB cannot happen and optimizes based on that assumption",
           "-O2 turns off UBSan",
           "UBSan only works at -O0",
         ],
         answer: 1,
         explanation:
-          "The compiler transforms code assuming no UB. Signed overflow 'can't happen', so `if (x + 1 > x)` (true for non-INT_MAX) gets optimized to `if (true)`. At -O2 this check disappears. The bug is still there — UBSan catches it at -O2 too, before the compiler makes incorrect assumptions. This is why UBSan matters most at high optimization.",
+          "The undefined operation is compiled away, but the program's behavior is now wrong in a different way. The compiler transforms code assuming no UB. Signed overflow 'can't happen', so `if (x + 1 > x)` (true for non-INT_MAX) gets optimized to `if (true)`. At -O2 this check disappears. The bug is still there — UBSan catches it at -O2 too, before the compiler makes incorrect assumptions. This is why UBSan matters most at high optimization.",
       },
       {
         id: "cpp4-003-q3",
@@ -319,13 +319,13 @@ gdb ./myapp
         text: "Why can't AddressSanitizer and ThreadSanitizer be used simultaneously?",
         options: [
           "They slow the program too much together",
-          "Both use incompatible shadow memory implementations — they claim overlapping address ranges for instrumentation metadata",
+          "Both use incompatible shadow memory implementations",
           "ASan only works on Linux, TSan only on macOS",
           "TSan requires LLVM, ASan requires GCC",
         ],
         answer: 1,
         explanation:
-          "ASan uses a shadow memory mapping to track 8 bytes of application memory per 1 byte of shadow. TSan uses a different shadow memory layout to track per-address thread access history. Both try to use fixed shadow memory address ranges that overlap — enabling both causes a startup crash or incorrect behavior.",
+          "They claim overlapping address ranges for instrumentation metadata. ASan uses a shadow memory mapping to track 8 bytes of application memory per 1 byte of shadow. TSan uses a different shadow memory layout to track per-address thread access history. Both try to use fixed shadow memory address ranges that overlap — enabling both causes a startup crash or incorrect behavior.",
       },
       {
         id: "cpp4-003-q4",

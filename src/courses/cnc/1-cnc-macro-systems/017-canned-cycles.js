@@ -377,11 +377,12 @@ drawScene(initZ);
         text: 'In G83, what does the Q parameter define?',
         options: [
           'The dwell time at the bottom of the hole',
-          'The peck depth — how far to drill before retracting',
+          'The peck depth',
           'The number of holes to drill',
           'The rapid speed override',
         ],
-        answer: 'The peck depth — how far to drill before retracting',
+        explanation: 'How far to drill before retracting.',
+        answer: 'The peck depth',
       },
       {
         id: 'cnc-canned-3',

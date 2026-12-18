@@ -773,10 +773,11 @@ export default {
       diagramAlt: 'Two intersecting lines. Top angle is 62°. Bottom angle is x, left angle is y, right angle is z.',
       text: 'Two straight lines intersect. The top angle is 62°. Find x, y, and z.',
       options: [
-        'x = 62°, y = 118°, z = 118° — vertical angles equal; adjacent angles supplementary',
+        'x = 62°, y = 118°, z = 118°',
         'x = 118°, y = 62°, z = 62°',
         'x = 62°, y = 62°, z = 62°',
       ],
+      explanation: 'Vertical angles equal; adjacent angles supplementary.',
       correct: 0,
     },
     {
@@ -792,9 +793,10 @@ export default {
       text: 'Which is a valid reason in a two-column proof?',
       options: [
         '"Clearly equal by inspection"',
-        '"Vertical Angles Theorem" — a specific named theorem',
+        '"Vertical Angles Theorem"',
         '"From the picture"',
       ],
+      explanation: 'A specific named theorem.',
       correct: 1,
     },
     {

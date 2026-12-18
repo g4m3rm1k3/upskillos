@@ -538,9 +538,10 @@ export default {
       text: 'JavaScript classes were introduced in ES6. What new runtime mechanism do they add?',
       options: [
         'A new object model separate from prototypes',
-        'No new mechanism — class is syntactic sugar that still compiles to constructor functions and prototype chains',
+        'No new mechanism',
         'A real class system that prevents prototype manipulation',
       ],
+      explanation: 'Class is syntactic sugar that still compiles to constructor functions and prototype chains.',
       correct: 1,
     },
     {

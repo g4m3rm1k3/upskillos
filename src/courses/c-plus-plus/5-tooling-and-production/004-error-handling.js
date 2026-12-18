@@ -333,13 +333,13 @@ std::expected<int, std::string> double_parse(std::string_view s) {
         text: "Why does marking a move constructor `noexcept` matter for `std::vector`?",
         options: [
           "noexcept move constructors run faster by skipping error checks",
-          "If the move ctor is not noexcept, std::vector falls back to copying during reallocation to preserve the strong exception guarantee — noexcept allows O(n) moves instead",
+          "If the move ctor is not noexcept, std::vector falls back to copying during reallocation to preserve the strong exception guarantee",
           "noexcept is required for move constructors to compile",
           "std::vector only calls move constructors if they are noexcept",
         ],
         answer: 1,
         explanation:
-          "`std::vector::push_back` may reallocate. During reallocation, it must copy or move existing elements. If the move ctor might throw, a half-moved vector would be in an inconsistent state — violating the strong exception guarantee. So vector copies (safe: original is intact if copy throws). If the move ctor is `noexcept`, vector moves — faster, no copying.",
+          "Noexcept allows O(n) moves instead. `std::vector::push_back` may reallocate. During reallocation, it must copy or move existing elements. If the move ctor might throw, a half-moved vector would be in an inconsistent state — violating the strong exception guarantee. So vector copies (safe: original is intact if copy throws). If the move ctor is `noexcept`, vector moves — faster, no copying.",
       },
       {
         id: "cpp4-004-q3",

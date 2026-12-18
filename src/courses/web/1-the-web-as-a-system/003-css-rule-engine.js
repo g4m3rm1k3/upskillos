@@ -69,9 +69,10 @@ export default {
       text: 'Two CSS rules target the same element and set the same property to different values. What decides which one wins?',
       options: [
         'The rule that appears first in the stylesheet always wins',
-        'Specificity — the more specific selector wins; when specificity is equal, the later rule wins',
+        'Specificity',
         'The browser picks whichever value is alphabetically first',
       ],
+      explanation: 'The more specific selector wins; when specificity is equal, the later rule wins.',
       correct: 1,
     },
     {
@@ -91,9 +92,10 @@ export default {
       text: '"Higher math weight always trumps load order." What does this mean when a later stylesheet tries to override an earlier rule?',
       options: [
         'The later stylesheet always wins, regardless of specificity',
-        'If the earlier rule has higher specificity, it wins even though it was loaded first — specificity beats order',
+        'If the earlier rule has higher specificity, it wins even though it was loaded first',
         'You must use !important to override any earlier rule',
       ],
+      explanation: 'Specificity beats order.',
       correct: 1,
     },
     {
@@ -102,9 +104,10 @@ export default {
       text: 'CSS "matches patterns against the DOM." What does this mean about when styles are applied?',
       options: [
         'Styles are applied once when the page loads and never update',
-        'The browser continuously matches CSS selectors against the live DOM — when the DOM changes, matching re-runs',
+        'The browser continuously matches CSS selectors against the live DOM',
         'CSS matches only happen when JavaScript explicitly triggers a repaint',
       ],
+      explanation: 'When the DOM changes, matching re-runs.',
       correct: 1,
     },
   ],

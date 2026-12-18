@@ -351,10 +351,11 @@ stones = [5, 3, 4, 9, 1, 8, 2]
       type: 'choice',
       text: 'In dp[i][j] = max(stones[i] - dp[i+1][j], stones[j] - dp[i][j-1]), why is the recursive term SUBTRACTED rather than added?',
       options: [
-        'Because dp[i][j] tracks the current mover\'s score MINUS the opponent\'s score, and after the current mover takes an end, the opponent moves next on the remaining interval and achieves dp of that sub-interval as THEIR advantage — which must be subtracted from the current mover\'s perspective',
+        'Because dp[i][j] tracks the current mover\'s score MINUS the opponent\'s score, and after the current mover takes an end, the opponent moves next on the remaining interval and achieves dp of that sub-interval as THEIR advantage',
         'Subtraction is simply a convention with no mathematical necessity; addition would also work',
         'Because stones values are assumed to always be negative in this formulation',
       ],
+      explanation: 'Which must be subtracted from the current mover\'s perspective.',
       correct: 0,
     },
     {
@@ -363,9 +364,10 @@ stones = [5, 3, 4, 9, 1, 8, 2]
       text: 'What determines the fill order required for this DP table, and why?',
       options: [
         'Any fill order works since dp[i][j] does not depend on any other table entries',
-        'Intervals must be filled by increasing length, because dp[i][j] depends on dp[i+1][j] and dp[i][j-1] — both strictly shorter intervals — the identical discipline required by every interval DP in this course',
+        'Intervals must be filled by increasing length, because dp[i][j] depends on dp[i+1][j] and dp[i][j-1]',
         'The table must be filled in decreasing length order, starting from the full array',
       ],
+      explanation: 'Both are strictly shorter intervals, as in every interval DP in this course.',
       correct: 1,
     },
     {
@@ -374,9 +376,10 @@ stones = [5, 3, 4, 9, 1, 8, 2]
       text: 'What is the deeper lesson in recognizing that this "two players take from either end" game reuses Chapter 1\'s interval DP shape?',
       options: [
         'That all DP problems are secretly identical and no new thinking is ever required',
-        'That the surface-level story of a problem (a game, a matrix-chain multiplication, a search tree) can differ completely while the underlying state-and-transition shape (an interval built from two shorter, adjacent intervals) stays the same — recognizing that shared shape is what generalizes to solving genuinely new problems',
+        'That the surface-level story of a problem (a game, a matrix-chain multiplication, a search tree) can differ completely while the underlying state-and-transition shape (an interval built from two shorter, adjacent intervals) stays the same',
         'That minimax games can only ever be solved with interval DP, never with any other technique',
       ],
+      explanation: 'Recognizing that shared shape is what generalizes to solving genuinely new problems.',
       correct: 1,
     },
   ],

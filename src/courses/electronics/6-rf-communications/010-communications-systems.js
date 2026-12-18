@@ -63,9 +63,10 @@ export default {
       text: 'A receiver chain has a low-noise amplifier (NF = 1 dB, gain = 20 dB) followed by a mixer (NF = 10 dB). Why is the LNA placed first, directly at the antenna?',
       options: [
         'The LNA must come first because mixers cannot operate without a pre-amplified signal above a minimum threshold',
-        'The first stage dominates overall system noise figure — a 1 dB NF LNA with 20 dB gain reduces the mixer\'s 10 dB NF contribution by a factor of 100, keeping total system NF near 1 dB regardless of later noisy stages',
+        'The first stage dominates overall system noise figure',
         'Placing the LNA first protects downstream components from large interfering signals that could cause overload',
       ],
+      explanation: 'A 1 dB NF LNA with 20 dB gain reduces the mixer\'s 10 dB NF contribution by a factor of 100, keeping total system NF near 1 dB regardless of later noisy stages.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'A satellite link budget shows 12 dB of margin. The required minimum SNR for the modulation scheme is 8 dB. What does the 12 dB margin protect against?',
       options: [
         'It allows the satellite to transmit 12 dB less power than the design value to conserve battery life during normal operations',
-        'Margin is headroom above the minimum required SNR — it absorbs rain fade, equipment aging, pointing errors, and atmospheric absorption that can temporarily reduce received signal power by several dB without breaking the link',
+        'Margin is headroom above the minimum required SNR',
         'The 12 dB margin compensates for the 12 dB noise figure of the receiver, which Shannon\'s theorem assumes is zero',
       ],
+      explanation: 'It absorbs rain fade, equipment aging, pointing errors, and atmospheric absorption that can temporarily reduce received signal power by several dB without breaking the link.',
       correct: 1,
     },
     {

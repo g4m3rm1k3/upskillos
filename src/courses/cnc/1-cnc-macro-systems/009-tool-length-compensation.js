@@ -400,11 +400,12 @@ document.getElementById('withG43').addEventListener('click', ()=>drawScene(true)
         text: 'You change to tool T5 with M06 but forget to update G43 to H5. What happens?',
         options: [
           'The controller triggers an alarm',
-          'The compensation for the previous tool remains active — Z depth is wrong for T5',
+          'The compensation for the previous tool remains active',
           'G43 automatically updates to the correct H value',
           'The tool change is cancelled',
         ],
-        answer: 'The compensation for the previous tool remains active — Z depth is wrong for T5',
+        explanation: 'Z depth is wrong for T5.',
+        answer: 'The compensation for the previous tool remains active',
       },
       {
         id: 'cnc-tlo-3',

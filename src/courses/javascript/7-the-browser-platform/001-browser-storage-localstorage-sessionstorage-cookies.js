@@ -473,9 +473,10 @@ export default {
       text: 'You store an object in localStorage. When you read it back, you get the string "[object Object]". What went wrong?',
       options: [
         'Objects cannot be stored in localStorage at all',
-        'You stored the object directly — you must use JSON.stringify() to write and JSON.parse() to read objects',
+        'You stored the object directly',
         'You used the wrong key name',
       ],
+      explanation: 'You must use JSON.stringify() to write and JSON.parse() to read objects.',
       correct: 1,
     },
     {
@@ -495,9 +496,10 @@ export default {
       text: 'The storage event fires when localStorage changes. Which tabs receive this event?',
       options: [
         'The tab that made the change',
-        'All OTHER open tabs on the same origin — the tab that wrote the change does not receive the event',
+        'All OTHER open tabs on the same origin',
         'All tabs, including the one that made the change',
       ],
+      explanation: 'The tab that wrote the change does not receive the event.',
       correct: 1,
     },
   ],

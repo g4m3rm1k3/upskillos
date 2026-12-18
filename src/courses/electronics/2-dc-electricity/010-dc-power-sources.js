@@ -113,9 +113,10 @@ export default {
       text: 'Why do industrial 24VDC control panels use switching-mode power supplies (SMPS) instead of linear regulators?',
       options: [
         'SMPS provide better voltage accuracy than linear regulators can achieve',
-        'SMPS achieve 85–95% efficiency by switching rather than dissipating excess voltage — linear regulators waste voltage drop × current as heat, which is impractical for panel loads',
+        'SMPS achieve 85–95% efficiency by switching rather than dissipating excess voltage',
         'SMPS are simpler to design and more reliable than linear regulators',
       ],
+      explanation: 'Linear regulators waste voltage drop × current as heat, which is impractical for panel loads.',
       correct: 1,
     },
     {

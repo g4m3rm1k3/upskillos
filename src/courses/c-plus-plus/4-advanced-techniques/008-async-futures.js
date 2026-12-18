@@ -291,13 +291,13 @@ int parallel_sum(const std::vector<int>& v, int threads) {
         text: "Why does `auto f = std::async(std::launch::async, work);` sometimes block unexpectedly?",
         options: [
           "async with launch::async always blocks the calling thread",
-          "If f goes out of scope without .get() being called, f's destructor joins the thread — blocking there",
+          "If f goes out of scope without .get() being called, f's destructor joins the thread",
           "async uses launch::deferred by default",
           "Futures are not movable",
         ],
         answer: 1,
         explanation:
-          "For `launch::async`, the future returned is special: if it's destroyed without `.get()` being called, the destructor blocks until the thread finishes. So `{ auto f = async(launch::async, work); }` — `f` goes out of scope at `}`, destructor blocks. This makes 'fire and forget' impossible with async futures.",
+          "Blocking there. For `launch::async`, the future returned is special: if it's destroyed without `.get()` being called, the destructor blocks until the thread finishes. So `{ auto f = async(launch::async, work); }` — `f` goes out of scope at `}`, destructor blocks. This makes 'fire and forget' impossible with async futures.",
       },
       {
         id: "cpp3-008-q4",

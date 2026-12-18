@@ -65,9 +65,10 @@ export default {
       text: '"Frames demand 16ms render ceilings." Why is 16ms the critical threshold for smooth animation?',
       options: [
         'Browsers can only process one frame every 16ms due to hardware limits',
-        '60 frames per second means each frame has ~16ms to complete — miss it and the animation stutters visibly',
+        '60 frames per second means each frame has ~16ms to complete',
         'JavaScript timers have a minimum resolution of 16ms',
       ],
+      explanation: 'Miss it and the animation stutters visibly.',
       correct: 1,
     },
     {
@@ -98,9 +99,10 @@ export default {
       text: 'You want to animate a card sliding across the screen smoothly. Which approach is most performant?',
       options: [
         'Change the left CSS property on every animation frame using setInterval',
-        'Use CSS transform: translateX() with a transition — this runs on the GPU and avoids triggering layout',
+        'Use CSS transform: translateX() with a transition',
         'Use JavaScript to update the margin-left value in a requestAnimationFrame loop',
       ],
+      explanation: 'This runs on the GPU and avoids triggering layout.',
       correct: 1,
     },
   ],

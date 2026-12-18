@@ -75,9 +75,10 @@ export default {
       text: '"UI is just a visual reflection." What does this mental model change about how you handle user interactions?',
       options: [
         'You update the DOM directly in response to events',
-        'You update the state in response to events — the UI re-renders automatically from the new state',
+        'You update the state in response to events',
         'You tell the UI to update itself using JavaScript animations',
       ],
+      explanation: 'The UI re-renders automatically from the new state.',
       correct: 1,
     },
     {

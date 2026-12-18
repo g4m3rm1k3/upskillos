@@ -352,10 +352,11 @@ split = 160
       options: [
         'Ignore the row entirely and return no prediction',
         'Retrain the entire model from scratch',
-        'Handle unknown categories gracefully — e.g., using an "unknown" bucket or all-zeros one-hot vector',
+        'Handle unknown categories gracefully',
         'Convert the unknown category to the number zero',
       ],
-      answer: 'Handle unknown categories gracefully — e.g., using an "unknown" bucket or all-zeros one-hot vector',
+      explanation: 'e.g., using an "unknown" bucket or all-zeros one-hot vector.',
+      answer: 'Handle unknown categories gracefully',
       hints: ['In OneHotEncoder(handle_unknown="ignore"), unknown categories produce a zero vector. The model still gets a prediction rather than crashing.'],
       reviewSection: 'intuition',
     },

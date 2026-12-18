@@ -431,9 +431,10 @@ export default {
       text: '`EBook` inherits from `Book`. Which OOP relationship does this represent?',
       options: [
         'HAS-A (composition)',
-        'IS-A (inheritance) — an EBook is a Book with different checkout rules',
+        'IS-A (inheritance)',
         'USES-A (dependency)',
       ],
+      explanation: 'An EBook is a Book with different checkout rules.',
       correct: 1,
     },
     {
@@ -464,9 +465,10 @@ export default {
       text: 'Adding `AudioBook` as a new media type requires changes to:',
       options: [
         'Library, LibraryMember, and all existing media classes',
-        'Only the new AudioBook class — the rest of the system is open for extension',
+        'Only the new AudioBook class',
         'The checkout() and checkin() methods in LibraryMedia',
       ],
+      explanation: 'The rest of the system is open for extension.',
       correct: 1,
     },
   ],

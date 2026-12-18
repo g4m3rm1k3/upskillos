@@ -476,9 +476,10 @@ export default {
       text: '"Parametric curve: t ∈ [0,1] → (x,y,z). Equal t ≠ equal distance along curve." Why does uniform t sampling produce uneven spacing?',
       options: [
         'The curve math uses floats, which are imprecise',
-        'Curves can have sections that curve more tightly or loosely — the same change in t maps to different arc lengths in different regions. Equal t steps are only equal-distance on straight lines',
+        'Curves can have sections that curve more tightly or loosely',
         'Parametric curves always have gaps at t=0.5',
       ],
+      explanation: 'The same change in t maps to different arc lengths in different regions. Equal t steps are only equal-distance on straight lines.',
       correct: 1,
     },
     {
@@ -509,9 +510,10 @@ export default {
       text: '"mover.quaternion.setFromUnitVectors(up, curve.getTangent(t)): orient object along path." What does getTangent(t) return?',
       options: [
         'The position on the curve at parameter t',
-        'The normalised direction the curve is heading at t — the instantaneous direction of travel, used to align the object so it faces forward along the path',
+        'The normalised direction the curve is heading at t',
         'The curvature (how sharply the path bends) at t',
       ],
+      explanation: 'The instantaneous direction of travel, used to align the object so it faces forward along the path.',
       correct: 1,
     },
   ],

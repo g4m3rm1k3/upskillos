@@ -396,10 +396,11 @@ export default {
       type: 'choice',
       text: '"metalness=0: dielectric (plastic). metalness=1: conductor (metal)." A gold material has metalness=1. How does this change the diffuse term compared to metalness=0?',
       options: [
-        'The diffuse term becomes zero — metals have no diffuse scattering; all light either reflects specularly or is absorbed',
+        'The diffuse term becomes zero',
         'The diffuse term becomes tinted gold',
         'The diffuse term doubles to compensate for the reduced transmission',
       ],
+      explanation: 'Metals have no diffuse scattering; all light either reflects specularly or is absorbed.',
       correct: 0,
     },
     {
@@ -408,9 +409,10 @@ export default {
       text: '"roughness=0: mirror. roughness=1: matte." A surface transitions from roughness=0 to roughness=1. What changes in the appearance?',
       options: [
         'The surface goes from dark to bright as roughness increases',
-        'The specular highlight goes from a sharp, mirror-like reflection to a large, spread, diffuse-looking scatter — all energy is conserved but distributed differently',
+        'The specular highlight goes from a sharp, mirror-like reflection to a large, spread, diffuse-looking scatter',
         'The colour becomes desaturated',
       ],
+      explanation: 'All energy is conserved but distributed differently.',
       correct: 1,
     },
     {
@@ -418,10 +420,11 @@ export default {
       type: 'choice',
       text: '"F0=0.04 for dielectrics; F0=albedo for metals." F0 represents Fresnel reflectance at normal incidence. What does F0=0.04 mean for glass or plastic?',
       options: [
-        'Plastic reflects 4% of light when viewed head-on — most light transmits or scatters diffusely',
+        'Plastic reflects 4% of light when viewed head-on',
         'Plastic is 4% opaque',
         'The material has 4% metalness',
       ],
+      explanation: 'Most light transmits or scatters diffusely.',
       correct: 0,
     },
     {
@@ -430,9 +433,10 @@ export default {
       text: '"scene.environment = HDR map for PBR." Why does PBR material quality improve significantly with an environment map versus a flat ambient colour?',
       options: [
         'Environment maps provide more light samples, which increases frame rate',
-        'PBR materials reflect and respond to directional information — an HDR environment provides realistic image-based lighting with varied directions and intensities, matching how real materials look in natural environments',
+        'PBR materials reflect and respond to directional information',
         'Flat ambient colour is not supported by MeshStandardMaterial',
       ],
+      explanation: 'An HDR environment provides realistic image-based lighting with varied directions and intensities, matching how real materials look in natural environments.',
       correct: 1,
     },
   ],

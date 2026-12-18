@@ -711,9 +711,10 @@ export default {
       text: 'What does the area-dissection proof show?',
       options: [
         'The perimeters of the two leg-squares sum to the hypotenuse-square perimeter',
-        'Four identical triangles fill the same outer square two ways, leaving areas c² or a²+b² — so they must be equal',
+        'Four identical triangles fill the same outer square two ways, leaving areas c² or a²+b²',
         'Area of the triangle equals half the hypotenuse',
       ],
+      explanation: 'So they must be equal.',
       correct: 1,
     },
     {
@@ -733,9 +734,10 @@ export default {
       text: 'The distance formula d = √((x₂−x₁)² + (y₂−y₁)²) is a version of:',
       options: [
         'The midpoint formula',
-        'The Pythagorean Theorem — Δx and Δy are the legs, d is the hypotenuse',
+        'The Pythagorean Theorem',
         'The slope formula',
       ],
+      explanation: 'Δx and Δy are the legs, d is the hypotenuse.',
       correct: 1,
     },
     {
@@ -766,10 +768,11 @@ export default {
       type: 'choice',
       text: 'In the similar-triangles proof, the altitude from the right angle to the hypotenuse creates:',
       options: [
-        'Two triangles, each with a right angle and one shared angle with the original — proving similarity by AA',
+        'Two triangles, each with a right angle and one shared angle with the original',
         'Two congruent triangles by HL',
         'A new triangle that is equilateral',
       ],
+      explanation: 'Proving similarity by AA.',
       correct: 0,
     },
     {

@@ -396,9 +396,10 @@ for n in range(30):
       text: 'A 3rd-degree Taylor polynomial T₃(x) centered at a = 0 for a function f satisfies T₃(0) = f(0), T₃\'(0) = f\'(0), T₃\'\'(0) = f\'\'(0), T₃\'\'\'(0) = f\'\'\'(0). What is the geometric meaning?',
       options: [
         'T₃ passes through the same 4 points on the graph of f as the 4 known function values at x = 0, 1, 2, 3',
-        'T₃ matches f in value, slope, concavity, and third-order curvature at x = 0 — it is the unique cubic that touches f with maximum contact at the center, making it the best cubic approximation near that point',
+        'T₃ matches f in value, slope, concavity, and third-order curvature at x = 0',
         'T₃ is the regression cubic that minimizes the squared distance from f over an interval around 0',
       ],
+      explanation: 'It is the unique cubic that touches f with maximum contact at the center, making it the best cubic approximation near that point.',
       correct: 1,
     },
     {

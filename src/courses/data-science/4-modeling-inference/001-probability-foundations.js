@@ -145,7 +145,8 @@ assert independent is False, "P(spam | flagged) ≈ 0.918 is far from P(spam) = 
     {
       id: 'q2', type: 'choice',
       text: 'A disease affects 1% of people; a test has 95% sensitivity and a 5% false-positive rate. You test positive. The chance you are ill is about:',
-      options: ['95%', 'About 16% — most positives come from the many healthy people', '50%'],
+      options: ['95%', 'About 16%', '50%'],
+      explanation: 'Most positives come from the many healthy people.',
       correct: 1,
     },
     {

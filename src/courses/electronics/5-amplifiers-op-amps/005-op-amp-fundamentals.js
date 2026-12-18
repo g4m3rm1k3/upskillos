@@ -84,9 +84,10 @@ export default {
       text: 'When does the virtual short principle (V+ = V−) NOT apply to an op-amp circuit?',
       options: [
         'When the op-amp supply voltage is below 5V',
-        'When the circuit uses open-loop or positive feedback configuration — the virtual short only exists in stable closed-loop negative feedback; without it, the output saturates and V+ ≠ V−',
+        'When the circuit uses open-loop or positive feedback configuration',
         'When the op-amp is used as a current source rather than a voltage amplifier',
       ],
+      explanation: 'The virtual short only exists in stable closed-loop negative feedback; without it, the output saturates and V+ ≠ V−.',
       correct: 1,
     },
     {
@@ -95,9 +96,10 @@ export default {
       text: 'An ideal op-amp assumes zero current flows into the input terminals. Why does this matter for circuit analysis?',
       options: [
         'It means the op-amp draws no power, making efficiency calculations trivial',
-        'It means all current entering the inverting input through the feedback resistor must come from the input source — this is the basis for KCL analysis of op-amp circuits and why input impedance is set by external resistors, not by the op-amp itself',
+        'It means all current entering the inverting input through the feedback resistor must come from the input source',
         'It prevents the op-amp from charging its internal capacitors, ensuring consistent frequency response',
       ],
+      explanation: 'This is the basis for KCL analysis of op-amp circuits and why input impedance is set by external resistors, not by the op-amp itself.',
       correct: 1,
     },
   ],

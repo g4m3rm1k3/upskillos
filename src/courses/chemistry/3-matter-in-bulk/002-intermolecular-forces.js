@@ -744,9 +744,10 @@ export default {
       text: '"London dispersion forces are present in ALL molecules." Which of these molecules has London dispersion forces?',
       options: [
         'Only polar molecules like HCl and H₂O',
-        'Every molecule including nonpolar ones like N₂, CH₄, and noble gases — all have fluctuating electron distributions',
+        'Every molecule including nonpolar ones like N₂, CH₄, and noble gases',
         'Only large molecules with more than 10 atoms',
       ],
+      explanation: 'All have fluctuating electron distributions.',
       correct: 1,
     },
     {
@@ -766,9 +767,10 @@ export default {
       text: '"Hydrogen bond: H on F/O/N attracted to lone pair on F/O/N." Why can H–Cl form dipole-dipole interactions but NOT hydrogen bonds?',
       options: [
         'Cl is not electronegative enough to make H–Cl bonds polar',
-        'Hydrogen bonding specifically requires H bonded to F, O, or N — Cl does not qualify even though H–Cl is polar',
+        'Hydrogen bonding specifically requires H bonded to F, O, or N',
         'HCl is a gas, and gases cannot form hydrogen bonds',
       ],
+      explanation: 'Cl does not qualify even though H–Cl is polar.',
       correct: 1,
     },
     {
@@ -777,9 +779,10 @@ export default {
       text: 'Methane (CH₄) boils at −161°C. Propane (C₃H₈) boils at −42°C. Both are nonpolar. What explains the difference?',
       options: [
         'Propane has stronger dipole-dipole forces because it is asymmetric',
-        'Propane has more electrons and greater surface area — its London dispersion forces are stronger, requiring more energy to vaporise',
+        'Propane has more electrons and greater surface area',
         'Propane contains oxygen, which increases its boiling point',
       ],
+      explanation: 'Its London dispersion forces are stronger, requiring more energy to vaporise.',
       correct: 1,
     },
   ],

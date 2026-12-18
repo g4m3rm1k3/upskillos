@@ -233,10 +233,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Regression"?',
       options: [
-        'a statistical process for estimating the relationships among variables, specifically focusing on the relationship between a dependent variable and one or more independent variables. It exists to predict unknown values based on known data.',
+        'a statistical process for estimating the relationships among variables, specifically focusing on the relationship between a dependent variable and one or more independent variables.',
         'the difference between the observed value and the estimated value of the quantity of interest.',
         'a form of regression analysis in which the relationship between the independent variable x and the dependent variable y is modeled as an nth degree polynomial in x.'
       ],
+      explanation: 'It exists to predict unknown values based on known data.',
       correct: 0,
     },
     {

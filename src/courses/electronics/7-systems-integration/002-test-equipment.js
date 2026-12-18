@@ -74,9 +74,10 @@ export default {
       text: 'A signal generator is set to 1.0 V output and has a 50 Ω source impedance. When connected directly to a 1 MΩ oscilloscope input (no 50 Ω terminator), the scope reads nearly 2.0 V. Why?',
       options: [
         'The oscilloscope amplifier has a gain error that doubles the reading on 1× probes',
-        'The generator\'s 50 Ω source forms a voltage divider with the load; with a 1 MΩ load, almost no voltage drops across the 50 Ω source resistance, so the full open-circuit voltage (~2× the specified output) appears at the load — add a 50 Ω terminator to restore the correct 1.0 V reading',
+        'The generator\'s 50 Ω source forms a voltage divider with the load; with a 1 MΩ load, almost no voltage drops across the 50 Ω source resistance, so the full open-circuit voltage (~2× the specified output) appears at the load',
         'The scope is measuring peak voltage instead of RMS, which doubles the apparent AC amplitude',
       ],
+      explanation: 'Add a 50 Ω terminator to restore the correct 1.0 V reading.',
       correct: 1,
     },
     {

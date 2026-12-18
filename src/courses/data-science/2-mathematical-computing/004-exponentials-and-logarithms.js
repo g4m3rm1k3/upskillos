@@ -161,7 +161,8 @@ assert better_model == "B", "The model with the LARGER (less negative) log-likel
     {
       id: 'q4', type: 'choice',
       text: 'What does np.log(0.0) return?',
-      options: ['0', '-inf (with a warning) — log is only defined for positive inputs', 'nan'],
+      options: ['0', '-inf (with a warning)', 'nan'],
+      explanation: 'log is only defined for positive inputs.',
       correct: 1,
     },
   ],

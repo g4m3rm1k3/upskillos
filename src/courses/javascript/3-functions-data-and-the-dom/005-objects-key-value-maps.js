@@ -642,9 +642,10 @@ export default {
       text: 'You pass an object to a function and the function modifies one of its properties. Back in the calling code, the object is changed. Why?',
       options: [
         'JavaScript always deep-copies objects when passing them to functions',
-        'Objects are passed by reference — the function receives the same memory address, so mutations are visible to the caller',
+        'Objects are passed by reference',
         'The function returned the modified object and it was implicitly re-assigned',
       ],
+      explanation: 'The function receives the same memory address, so mutations are visible to the caller.',
       correct: 1,
     },
     {

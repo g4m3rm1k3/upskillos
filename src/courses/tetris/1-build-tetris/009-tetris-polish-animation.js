@@ -1074,9 +1074,10 @@ export default {
         text: '"CSS transition: property + duration + easing declared in CSS. JS just changes the value." Why keep the transition definition in CSS rather than JS?',
         options: [
           'CSS transitions run on the GPU; JS transitions do not',
-          'Separation of concerns — CSS owns visual behaviour; JS only triggers state changes. The CSS can be tweaked or disabled without touching game logic',
+          'Separation of concerns',
           'JS cannot define transition durations',
         ],
+        explanation: 'CSS owns visual behaviour; JS only triggers state changes. The CSS can be tweaked or disabled without touching game logic.',
         correct: 1,
       },
       {
@@ -1085,9 +1086,10 @@ export default {
         text: '"@keyframes: applied via a class. Removed after duration." Why must you remove the animation class after the animation completes?',
         options: [
           'CSS animations that stay active prevent new animations from starting on the same element',
-          'The class keeps the element frozen in its final animation frame — removing it lets the element return to normal and allows the same animation to be triggered again',
+          'The class keeps the element frozen in its final animation frame',
           'Animations consume memory until their class is removed',
         ],
+        explanation: 'Removing it lets the element return to normal and allows the same animation to be triggered again.',
         correct: 1,
       },
       {
@@ -1096,9 +1098,10 @@ export default {
         text: '"classList.add → animation plays. setTimeout(300) → classList.remove." What happens if you call classList.add again before the 300ms setTimeout fires?',
         options: [
           'The animation restarts from the beginning',
-          'Nothing visible — the class is already present; the animation does not re-trigger until the class is removed and re-added',
+          'Nothing visible',
           'The two animations play simultaneously',
         ],
+        explanation: 'The class is already present; the animation does not re-trigger until the class is removed and re-added.',
         correct: 1,
       },
       {
@@ -1107,9 +1110,10 @@ export default {
         text: '"Sequencing: stop() → flash rows → callback: clearLines + updateScore + spawnNext + start()." Why stop the game loop before the flash animation?',
         options: [
           'Animations cannot run while setInterval is active',
-          'The game must pause during the flash so pieces don\'t continue falling while lines are being cleared — starting the loop again in the callback resumes after clearing is complete',
+          'The game must pause during the flash so pieces don\'t continue falling while lines are being cleared',
           'Stopping the loop prevents score from incrementing during the animation',
         ],
+        explanation: 'Starting the loop again in the callback resumes after clearing is complete.',
         correct: 1,
       },
     ],

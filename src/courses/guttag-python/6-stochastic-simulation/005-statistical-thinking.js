@@ -245,9 +245,10 @@ export default {
       text: 'Which of these best defines "Confidence Interval"?',
       options: [
         'The arithmetic average of a dataset, representing the central value. Exists to summarize data with a single typical value.',
-        'A range of values derived from sample statistics that is likely to contain the true population parameter. Exists to quantify the uncertainty of an estimate.',
+        'A range of values derived from sample statistics that is likely to contain the true population parameter.',
         'A measure of dispersion showing how far data points spread from the mean. Exists to quantify variability.'
       ],
+      explanation: 'Exists to quantify the uncertainty of an estimate.',
       correct: 1,
     },
   ],

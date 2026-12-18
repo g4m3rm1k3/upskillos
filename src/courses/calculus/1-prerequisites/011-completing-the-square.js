@@ -281,9 +281,10 @@ export default {
       text: 'Why does completing the square appear in integration (calculus) and not just in algebra?',
       options: [
         'Completing the square is used to find the derivative of quadratic functions by converting to power form',
-        'Integrals of the form ∫ dx/(x² + bx + c) cannot be evaluated directly — completing the square converts the denominator to (x + b/2)² + k, which matches the standard arctangent integral formula ∫ du/(u² + a²) = (1/a)arctan(u/a) + C',
+        'Integrals of the form ∫ dx/(x² + bx + c) cannot be evaluated directly',
         'Completing the square is used to remove the x term from quadratic expressions so that u-substitution can be applied to any polynomial',
       ],
+      explanation: 'Completing the square converts the denominator to (x + b/2)² + k, which matches the standard arctangent integral formula ∫ du/(u² + a²) = (1/a)arctan(u/a) + C.',
       correct: 1,
     },
   ],

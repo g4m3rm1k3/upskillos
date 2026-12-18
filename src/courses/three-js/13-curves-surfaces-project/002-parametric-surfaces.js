@@ -473,9 +473,10 @@ export default {
       text: '"Surface = sampled (u,v) grid → positions + normals + UVs + index buffer." Why does a parametric surface need an index buffer?',
       options: [
         'Parametric surfaces cannot use triangle strips',
-        'The (N+1)² grid vertices are shared between adjacent quad triangles — the index buffer lets multiple triangles reference the same vertex, avoiding duplication in the position array',
+        'The (N+1)² grid vertices are shared between adjacent quad triangles',
         'Index buffers are required for all Three.js geometries',
       ],
+      explanation: 'The index buffer lets multiple triangles reference the same vertex, avoiding duplication in the position array.',
       correct: 1,
     },
     {
@@ -484,9 +485,10 @@ export default {
       text: '"Normal = normalize(∂P/∂u × ∂P/∂v). Use finite differences with ε=0.001." Why use finite differences instead of computing the derivative analytically?',
       options: [
         'Finite differences are more accurate than analytical derivatives',
-        'Many surface functions are too complex or user-defined to differentiate analytically. Finite differences (sampling P at u±ε and v±ε) work for any function without needing a derivative formula',
+        'Many surface functions are too complex or user-defined to differentiate analytically.',
         'WebGL does not support mathematical derivatives',
       ],
+      explanation: 'Finite differences (sampling P at u±ε and v±ε) work for any function without needing a derivative formula.',
       correct: 1,
     },
     {
@@ -506,9 +508,10 @@ export default {
       text: '"Dynamic mesh: posAttr.needsUpdate=true + computeVertexNormals() each frame." Why must needsUpdate be set to true?',
       options: [
         'Three.js tracks changes automatically; needsUpdate is optional',
-        'Three.js caches the GPU buffer — setting needsUpdate=true signals that the CPU-side array has changed and must be re-uploaded to the GPU vertex buffer this frame',
+        'Three.js caches the GPU buffer',
         'needsUpdate invalidates the material cache',
       ],
+      explanation: 'Setting needsUpdate=true signals that the CPU-side array has changed and must be re-uploaded to the GPU vertex buffer this frame.',
       correct: 1,
     },
   ],

@@ -91,9 +91,10 @@ export default {
       text: 'Why is admittance Y = G + jB more convenient than impedance for analyzing parallel AC circuits?',
       options: [
         'Admittance is always a real number, making calculations simpler',
-        'Parallel admittances add directly, just as conductances do in DC parallel circuits — no reciprocal sums needed',
+        'Parallel admittances add directly, just as conductances do in DC parallel circuits',
         'Admittance eliminates the need to work with complex numbers',
       ],
+      explanation: 'No reciprocal sums needed.',
       correct: 1,
     },
     {
@@ -113,9 +114,10 @@ export default {
       text: 'An industrial plant has motors drawing inductive reactive power. Installing a capacitor bank reduces the total current from the utility. How?',
       options: [
         'The capacitors reduce the supply voltage, which reduces current proportionally',
-        'Capacitive current leads voltage while inductive motor current lags — they partially cancel in the phasor sum, reducing the reactive component of total current',
+        'Capacitive current leads voltage while inductive motor current lags',
         'Capacitors increase the system resistance, which limits total current according to Ohm\'s Law',
       ],
+      explanation: 'They partially cancel in the phasor sum, reducing the reactive component of total current.',
       correct: 1,
     },
   ],

@@ -384,11 +384,12 @@ except AssertionError as e:
       question: 'What distinguishes unsupervised learning from supervised learning?',
       options: [
         'Unsupervised learning uses more data than supervised learning',
-        'Unsupervised learning has no labeled outputs — the algorithm finds structure on its own',
+        'Unsupervised learning has no labeled outputs',
         'Unsupervised learning only works with text data',
         'Unsupervised learning always produces better results than supervised',
       ],
-      answer: 'Unsupervised learning has no labeled outputs — the algorithm finds structure on its own',
+      explanation: 'The algorithm finds structure on its own.',
+      answer: 'Unsupervised learning has no labeled outputs',
       hints: [
         'In supervised learning, you provide (input, correct_output) pairs. In unsupervised, you only provide inputs.',
         'Without labels, you cannot compute accuracy — you need other metrics like silhouette score',
@@ -448,11 +449,12 @@ except AssertionError as e:
       question: 'How does a Gaussian Mixture Model differ from K-Means in cluster assignments?',
       options: [
         'GMM uses hard assignments where each point belongs to exactly one cluster',
-        'GMM gives soft (probabilistic) assignments — each point has a probability of belonging to each Gaussian',
+        'GMM gives soft (probabilistic) assignments',
         'GMM does not use cluster centers at all',
         'GMM only works with one-dimensional data',
       ],
-      answer: 'GMM gives soft (probabilistic) assignments — each point has a probability of belonging to each Gaussian',
+      explanation: 'Each point has a probability of belonging to each Gaussian.',
+      answer: 'GMM gives soft (probabilistic) assignments',
       hints: [
         'K-Means: each point → exactly one cluster. GMM: each point → probability vector over K clusters',
         'GMM can model elliptical clusters and naturally handles overlapping distributions',

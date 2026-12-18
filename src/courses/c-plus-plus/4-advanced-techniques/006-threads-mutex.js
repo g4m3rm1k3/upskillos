@@ -324,13 +324,13 @@ public:
         text: "Why is `lock_guard` preferred over manual `mutex.lock()/unlock()`?",
         options: [
           "lock_guard is faster",
-          "lock_guard uses RAII — the mutex is always unlocked when the guard goes out of scope, even on exceptions",
+          "lock_guard uses RAII",
           "lock_guard supports recursive locking",
           "lock_guard prevents priority inversion",
         ],
         answer: 1,
         explanation:
-          "Manual `lock()`/`unlock()` requires a matching unlock for every code path, including exceptions and early returns. Missing one causes a deadlock. `lock_guard` is RAII — its destructor always unlocks, regardless of how the scope is exited.",
+          "The mutex is always unlocked when the guard goes out of scope, even on exceptions. Manual `lock()`/`unlock()` requires a matching unlock for every code path, including exceptions and early returns. Missing one causes a deadlock. `lock_guard` is RAII — its destructor always unlocks, regardless of how the scope is exited.",
       },
       {
         id: "cpp3-006-q3",
@@ -338,13 +338,13 @@ public:
         text: "Why must `cv.wait()` use `unique_lock` instead of `lock_guard`?",
         options: [
           "unique_lock is faster for condition variables",
-          "cv.wait() must release the mutex while sleeping — unique_lock supports manual unlock; lock_guard does not",
+          "cv.wait() must release the mutex while sleeping",
           "lock_guard doesn't work with condition_variable",
           "unique_lock provides better spurious wakeup protection",
         ],
         answer: 1,
         explanation:
-          "`cv.wait(lock, pred)` atomically releases the lock and sleeps. When notified, it reacquires the lock. This requires unlocking and relocking the mutex, which `lock_guard` doesn't support (it's locked for its entire lifetime). `unique_lock` supports `unlock()` and `lock()` calls.",
+          "unique_lock supports manual unlock; lock_guard does not. `cv.wait(lock, pred)` atomically releases the lock and sleeps. When notified, it reacquires the lock. This requires unlocking and relocking the mutex, which `lock_guard` doesn't support (it's locked for its entire lifetime). `unique_lock` supports `unlock()` and `lock()` calls.",
       },
       {
         id: "cpp3-006-q4",

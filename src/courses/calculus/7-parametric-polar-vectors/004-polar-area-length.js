@@ -179,10 +179,11 @@ export default {
       type: 'choice',
       text: 'The polar area formula A = (1/2)∫[α to β] r² dθ uses r², not r. Why?',
       options: [
-        'r² appears because the area element in polar coordinates is the sector area (1/2)r²·dθ — a thin wedge swept out by rotating through angle dθ at radius r; the area of a circular sector with radius r and angle dθ is (1/2)r²dθ',
+        'r² appears because the area element in polar coordinates is the sector area (1/2)r²·dθ',
         'The square comes from converting (r, θ) to (x, y) via the Jacobian r² of the polar transformation',
         'r² is used to make the formula match the Cartesian area formula ∫∫ dA when expressed in coordinates',
       ],
+      explanation: 'A thin wedge swept out by rotating through angle dθ at radius r; the area of a circular sector with radius r and angle dθ is (1/2)r²dθ.',
       correct: 0,
     },
     {

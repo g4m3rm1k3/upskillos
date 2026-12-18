@@ -319,13 +319,13 @@ int main() {
         text: "What is the memory advantage of `v | views::filter | views::transform` over the classic approach?",
         options: [
           "Ranges use less stack memory",
-          "The classic approach creates intermediate vectors; ranges pipeline creates none — O(1) extra memory",
+          "The classic approach creates intermediate vectors; ranges pipeline creates none",
           "Ranges compress the data",
           "There is no memory difference",
         ],
         answer: 1,
         explanation:
-          "Classic `copy_if` → `transform` creates an intermediate vector after each step. A ranges pipeline threads each element through all adaptors without any intermediate storage — O(1) extra memory regardless of input size. For large inputs, this can be significant.",
+          "O(1) extra memory. Classic `copy_if` → `transform` creates an intermediate vector after each step. A ranges pipeline threads each element through all adaptors without any intermediate storage — O(1) extra memory regardless of input size. For large inputs, this can be significant.",
       },
       {
         id: "cpp2-009-q3",

@@ -170,10 +170,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "The Narrowest Contract"?',
       options: [
-        'The software engineering principle of choosing the most restrictive type that still allows a function to do its job. It exists Broad types (like taking a std::string when you only need to read it, or returning a raw pointer when you mean "optional value") force the compiler to allow behaviors the function wasn\'t actually designed to handle. Narrow types turn those misuses into compile-time errors.',
+        'The software engineering principle of choosing the most restrictive type that still allows a function to do its job.',
         'A standard library type that exists purely to express a specific meaning or contract in function signatures, rather than to do heavy computation itself. It exists To give programmers a shared, standard way to say "this might be missing" or "this is a read-only view" without inventing custom types for every project.',
         'A type that looks at memory belonging to someone else, but is not responsible for allocating or freeing it. It exists To allow fast, zero-copy read access to data without the overhead of copying or the danger of manual pointer arithmetic.'
       ],
+      explanation: 'It exists Broad types (like taking a std::string when you only need to read it, or returning a raw pointer when you mean "optional value") force the compiler to allow behaviors the function wasn\'t actually designed to handle. Narrow types turn those misuses into compile-time errors.',
       correct: 0,
     },
   ],

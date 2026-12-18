@@ -944,9 +944,10 @@ export default {
       text: '"Brønsted-Lowry: acid = H⁺ donor, base = H⁺ acceptor." Why is the Brønsted-Lowry definition more useful than the Arrhenius definition?',
       options: [
         'Brønsted-Lowry only applies to water solutions, making it more precise',
-        'Arrhenius is limited to water — Brønsted-Lowry works in any solvent, covering many more acid-base reactions including those in biological systems',
+        'Arrhenius is limited to water',
         'Brønsted-Lowry predicts reaction rates; Arrhenius does not',
       ],
+      explanation: 'Brønsted-Lowry works in any solvent, covering many more acid-base reactions including those in biological systems.',
       correct: 1,
     },
     {

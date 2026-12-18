@@ -1567,46 +1567,46 @@ export default {
     {
       question: 'Why does exporting a finer mesh not fix faces covered by two operations?',
       options: [
-        'The straddling fraction falls like 1/n while the face count grows like n² — 256× the faces for 16× the improvement',
+        'The straddling fraction falls like 1/n while the face count grows like n²',
         'Finer meshes have more straddling faces, not fewer',
         'Because the boundary moves when the mesh changes',
         'It does fix it, given enough resolution',
       ],
       answer: 0,
-      explanation: 'Measured 10.00% → 0.62% across a 16× refinement, with a ratio of exactly 2.00 per doubling. Those faces lie along a line; the total covers an area.',
+      explanation: '256× the faces for 16× the improvement. Measured 10.00% → 0.62% across a 16× refinement, with a ratio of exactly 2.00 per doubling. Those faces lie along a line; the total covers an area.',
     },
     {
       question: 'How many triangles does cutting one triangle at a line produce?',
       options: [
-        'Three — one corner is cut off and the remaining quad needs two triangles',
+        'Three',
         'Two',
         'Four, as in a midpoint subdivision',
         'It depends where the line crosses',
       ],
       answer: 0,
-      explanation: 'The line crosses two of the three edges, separating the lone vertex from the other two.',
+      explanation: 'One corner is cut off and the remaining quad needs two triangles. The line crosses two of the three edges, separating the lone vertex from the other two.',
     },
     {
       question: 'A cut that runs all the way across the mesh, splitting 48 faces. How many interior cracks?',
       options: [
-        'None — it crosses every interior edge on both sides, so both triangles gain the same vertex',
+        'None',
         'One per split, so 48',
         'Two per split, so 96',
         'One, at the start of the cut',
       ],
       answer: 0,
-      explanation: 'Boundary edges went 128 → 130, and both extras are the plate rim. The crack is at the termination, not along the cut.',
+      explanation: 'It crosses every interior edge on both sides, so both triangles gain the same vertex. Boundary edges went 128 → 130, and both extras are the plate rim. The crack is at the termination, not along the cut.',
     },
     {
       question: 'Splitting one interior face by hand adds how many boundary edges?',
       options: [
-        'Three — one per edge, because none of its three neighbours was told',
+        'Three',
         'None, if the area is preserved',
         'One',
         'Six',
       ],
       answer: 0,
-      explanation: 'Measured 128 → 131. This is the case a user creates, and nothing errors.',
+      explanation: 'One per edge, because none of its three neighbours was told. Measured 128 → 131. This is the case a user creates, and nothing errors.',
     },
     {
       question: 'How do you repair a T-junction left by a terminated cut?',
@@ -1633,13 +1633,13 @@ export default {
     {
       question: 'What does a tombstone cost?',
       options: [
-        'A degenerate triangle in the array forever — 8.6% after 200 splits — and a nan normal in any pass that forgets to skip it',
+        'A degenerate triangle in the array forever',
         'Nothing; it is strictly better',
         'Extra memory proportional to the whole mesh',
         'It breaks watertightness',
       ],
       answer: 0,
-      explanation: 'A zero-area triangle normalises to nan silently. The trade is one corrupted array against a permanent filtering obligation — and the second is far cheaper.',
+      explanation: '8.6% after 200 splits — and a nan normal in any pass that forgets to skip it. A zero-area triangle normalises to nan silently. The trade is one corrupted array against a permanent filtering obligation — and the second is far cheaper.',
     },
   ],
 };

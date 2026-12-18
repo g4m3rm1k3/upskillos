@@ -419,12 +419,12 @@ res
       question: 'Why is computing PCA via SVD of X̃ preferred over eigendecomposing the covariance matrix X̃ᵀX̃?',
       options: [
         'SVD is always faster regardless of matrix size',
-        'The covariance matrix XᵀX has condition number σ²_max/σ²_min — the square of SVD\'s condition number — losing accuracy for ill-conditioned data',
+        'The covariance matrix XᵀX has condition number σ²_max/σ²_min',
         'SVD can handle non-square matrices but eigendecomposition cannot',
         'The covariance matrix does not have eigenvalues for non-square data',
       ],
       correct: 1,
-      explanation: 'The condition number of AᵀA = (condition number of A)². For ill-conditioned data (small singular values), this squares the numerical error. Direct SVD of the centered data X̃ computes singular values directly without squaring, maintaining twice as many digits of precision.',
+      explanation: 'The square of SVD\'s condition number — losing accuracy for ill-conditioned data. The condition number of AᵀA = (condition number of A)². For ill-conditioned data (small singular values), this squares the numerical error. Direct SVD of the centered data X̃ computes singular values directly without squaring, maintaining twice as many digits of precision.',
     },
   ],
 }

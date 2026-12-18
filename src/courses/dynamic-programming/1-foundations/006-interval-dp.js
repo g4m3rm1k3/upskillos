@@ -1155,9 +1155,10 @@ tests = [("aaabbb", 2), ("aba", 2), ("leetcode", 6), ("a", 1), ("aab", 2)]
       text: 'The base case for interval DP is dp[i][i] (a single element interval). What is typically its value?',
       options: [
         'dp[i][i] = i, because the index is the cost for a single element',
-        'dp[i][i] = 0 for most interval DP problems — a single matrix requires no multiplications, a single stone has no burst cost without neighbors, a single character requires one print turn. The base case represents the trivial problem (length-1 interval)',
+        'dp[i][i] = 0 for most interval DP problems',
         'dp[i][i] = infinity, since you cannot perform an operation on a single element',
       ],
+      explanation: 'A single matrix requires no multiplications, a single stone has no burst cost without neighbors, a single character requires one print turn. The base case represents the trivial problem (length-1 interval).',
       correct: 1,
     },
   ],

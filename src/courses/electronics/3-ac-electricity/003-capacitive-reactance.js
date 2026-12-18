@@ -113,9 +113,10 @@ export default {
       text: 'An ideal capacitor in an AC circuit consumes no real power. Why not?',
       options: [
         'The capacitor has zero resistance, so no heat is generated regardless of current',
-        'The instantaneous power averages to zero over each cycle — the capacitor stores energy for half the cycle and returns it the other half',
+        'The instantaneous power averages to zero over each cycle',
         'Current never actually flows through a capacitor, only across it, so no power is consumed',
       ],
+      explanation: 'The capacitor stores energy for half the cycle and returns it the other half.',
       correct: 1,
     },
   ],

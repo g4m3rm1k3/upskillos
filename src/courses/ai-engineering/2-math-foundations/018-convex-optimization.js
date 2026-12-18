@@ -333,11 +333,12 @@ except AssertionError as e:
       question: 'In the KKT conditions, what does complementary slackness (λᵢ · gᵢ(x) = 0) mean?',
       options: [
         'All constraints must be active at the optimum',
-        'Either a constraint is active (gᵢ = 0) or its multiplier is zero (λᵢ = 0) — an inactive constraint has no effect',
+        'Either a constraint is active (gᵢ = 0) or its multiplier is zero (λᵢ = 0)',
         'The gradients of all constraints must be orthogonal',
         'The Lagrangian is always zero at the optimum',
       ],
-      answer: 'Either a constraint is active (gᵢ = 0) or its multiplier is zero (λᵢ = 0) — an inactive constraint has no effect',
+      explanation: 'An inactive constraint has no effect.',
+      answer: 'Either a constraint is active (gᵢ = 0) or its multiplier is zero (λᵢ = 0)',
       hints: [
         'If a constraint is not binding (gᵢ(x) < 0), the solution is in the interior — the constraint plays no role → λᵢ = 0',
         'In SVMs, support vectors are the points where the margin constraint is binding (λᵢ > 0). All other points have λᵢ = 0',

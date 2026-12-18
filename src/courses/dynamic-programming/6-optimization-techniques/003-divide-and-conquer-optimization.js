@@ -528,9 +528,10 @@ nums = [2, 4, 1, 8, 3, 7, 5, 6, 9, 2]
       text: "Why does this technique use recursion over answer positions (solve(lo, hi, optLo, optHi)) instead of a direct range lookup like Knuth's optimization used?",
       options: [
         'Because recursion is always faster than iteration in every language',
-        'Because within a single layer, the n answer positions don\'t have an "already computed, shorter" ordering to look up the way interval DP\'s shorter intervals do — so the algorithm instead computes the middle position first and uses monotonicity to bound the search range for the two recursive halves',
+        'Because within a single layer, the n answer positions don\'t have an "already computed, shorter" ordering to look up the way interval DP\'s shorter intervals do',
         'Because the cost function can only be evaluated recursively, never iteratively',
       ],
+      explanation: 'So the algorithm instead computes the middle position first and uses monotonicity to bound the search range for the two recursive halves.',
       correct: 1,
     },
     {
@@ -550,9 +551,10 @@ nums = [2, 4, 1, 8, 3, 7, 5, 6, 9, 2]
       text: 'What precondition must the cost function satisfy for this optimization to give a correct (not just faster) answer?',
       options: [
         'The cost function must be a simple linear function of its inputs',
-        'The cost function must satisfy the monotonicity condition (typically convexity) that guarantees opt(k,i) is genuinely non-decreasing in i — without it, restricting the search range can silently skip the true optimal split and produce a wrong answer, so a new application should always be cross-checked against the naive version on small cases',
+        'The cost function must satisfy the monotonicity condition (typically convexity) that guarantees opt(k,i) is genuinely non-decreasing in i',
         'The array must contain only positive numbers',
       ],
+      explanation: 'Without it, restricting the search range can silently skip the true optimal split and produce a wrong answer, so a new application should always be cross-checked against the naive version on small cases.',
       correct: 1,
     },
   ],

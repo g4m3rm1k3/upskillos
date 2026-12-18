@@ -1328,24 +1328,24 @@ export default {
     {
       question: 'Why does the anti-parallel case matter so much here?',
       options: [
-        'Mating faces means opposing their normals, so it is the main case — and the cross product is zero there',
+        'Mating faces means opposing their normals, so it is the main case',
         'It only arises when the model is mirrored',
         'It is rare, but causes a crash when it happens',
         'It does not; the general formula covers it',
       ],
       answer: 0,
-      explanation: 'The cross product of a and −a is the zero vector, so there is no axis to read off. Code treating this as exceptional has treated the main case as exceptional.',
+      explanation: 'The cross product is zero there. The cross product of a and −a is the zero vector, so there is no axis to read off. Code treating this as exceptional has treated the main case as exceptional.',
     },
     {
       question: 'A measurement reports that spinning about the shared normal breaks the mate. What is the first hypothesis?',
       options: [
-        'The instrument is wrong — rotating about a vector cannot change that vector',
+        'The instrument is wrong',
         'The mate was never satisfied in the first place',
         'Floating-point error accumulated over the spin',
         'The faces are not actually parallel',
       ],
       answer: 0,
-      explanation: 'This happened while building this lesson: a rotation-vector round trip at exactly 180°, where the axis-angle recovery divides by sin(angle) = 0. The result was wrong in a way the world cannot be.',
+      explanation: 'Rotating about a vector cannot change that vector. This happened while building this lesson: a rotation-vector round trip at exactly 180°, where the axis-angle recovery divides by sin(angle) = 0. The result was wrong in a way the world cannot be.',
     },
     {
       question: 'What must an alignment tool show the user after an over-constrained fit?',

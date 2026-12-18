@@ -509,9 +509,10 @@ app.innerHTML = \`
       text: 'Why use CSS custom properties like `--color-text: #e2e8f0` instead of hardcoding `color: #e2e8f0` throughout your CSS?',
       options: [
         'CSS custom properties load faster than hardcoded hex values',
-        'One change to `--color-text` updates every element that uses it. Essential for dark/light mode: set different values per theme in one block, and the whole UI switches automatically. With hardcoded values, you must hunt down every hex occurrence',
+        'One change to `--color-text` updates every element that uses it.',
         'Custom properties allow values that hex codes cannot represent, like gradients',
       ],
+      explanation: 'Essential for dark/light mode: set different values per theme in one block, and the whole UI switches automatically. With hardcoded values, you must hunt down every hex occurrence.',
       correct: 1,
     },
     {
@@ -531,9 +532,10 @@ app.innerHTML = \`
       text: 'The sandbox gives you an `app` div as root. Why is appending to `document.body` directly a problem here?',
       options: [
         'document.body is read-only in the sandbox environment',
-        'The sandbox injects shell UI (nav, theme controls) into the body alongside your app. Appending to body directly places your elements outside the designated container, causing layout collisions with the shell',
+        'The sandbox injects shell UI (nav, theme controls) into the body alongside your app.',
         'CSS custom properties defined on app are not accessible from body children',
       ],
+      explanation: 'Appending to body directly places your elements outside the designated container, causing layout collisions with the shell.',
       correct: 1,
     },
     {
@@ -542,9 +544,10 @@ app.innerHTML = \`
       text: '`box-sizing: border-box` is described as "always first." What problem does it solve?',
       options: [
         'Without it, borders inherit the wrong color from parent elements',
-        'By default (content-box), padding and border add to an element\'s declared width. width:200px + padding:20px = 240px actual width. border-box includes padding and border inside the declared width, so width:200px is always exactly 200px — predictable for layout arithmetic',
+        'By default (content-box), padding and border add to an element\'s declared width. width:200px + padding:20px = 240px actual width. border-box includes padding and border inside the declared width, so width:200px is always exactly 200px',
         'It enables CSS grid and flexbox on elements that would otherwise not support them',
       ],
+      explanation: 'Predictable for layout arithmetic.',
       correct: 1,
     },
   ],

@@ -295,9 +295,10 @@ export default {
       text: 'The left-hand limit lim(x→a⁻) f(x) and right-hand limit lim(x→a⁺) f(x) both exist but are not equal. What does this tell you about lim(x→a) f(x)?',
       options: [
         'The two-sided limit equals the average of the left and right limits',
-        'The two-sided limit does not exist — for the two-sided limit to exist, the left and right limits must be equal',
+        'The two-sided limit does not exist',
         'The two-sided limit equals the larger of the two one-sided limits',
       ],
+      explanation: 'For the two-sided limit to exist, the left and right limits must be equal.',
       correct: 1,
     },
     {
@@ -328,9 +329,10 @@ export default {
       text: 'Why are one-sided limits needed when studying piecewise functions like f(x) = {x+1 for x < 2, x²−1 for x ≥ 2}?',
       options: [
         'Piecewise functions are not continuous, so ordinary limits do not exist and must be replaced by one-sided limits throughout',
-        'The behavior of the function changes at the boundary x = 2 — each piece applies on a different side, so the left limit uses x+1 and the right limit uses x²−1; checking whether they match tells you if the two-sided limit exists',
+        'The behavior of the function changes at the boundary x = 2',
         'One-sided limits are only needed when the function value at the boundary is undefined',
       ],
+      explanation: 'Each piece applies on a different side, so the left limit uses x+1 and the right limit uses x²−1; checking whether they match tells you if the two-sided limit exists.',
       correct: 1,
     },
   ],

@@ -203,8 +203,9 @@ export default {
       options: [
         'an expression that points to a specific memory location and has an identifiable name or address. It exists It represents data that persists beyond a single expression, meaning you can safely assign to it or take its address.',
         'an expression that does not have a persistent memory address, typically a temporary value or literal. It exists It represents data that is about to be destroyed, making it safe to "steal" its resources instead of copying them.',
-        'a C++ rule stating that if a class requires a custom destructor, copy constructor, or copy assignment operator, it almost certainly requires all five (adding move constructor and move assignment). It exists It ensures a class correctly manages its memory across all possible lifecycle events—creation, copying, moving, and destruction.'
+        'a C++ rule stating that if a class requires a custom destructor, copy constructor, or copy assignment operator, it almost certainly requires all five (adding move constructor and move assignment).'
       ],
+      explanation: 'It exists It ensures a class correctly manages its memory across all possible lifecycle events—creation, copying, moving, and destruction.',
       correct: 2,
     },
   ],

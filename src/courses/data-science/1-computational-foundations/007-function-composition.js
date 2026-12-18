@@ -137,7 +137,8 @@ assert p2 == 4, f"p2 should be len('3.14') = 4, got {p2}"
     {
       id: 'q3', type: 'choice',
       text: 'result = sorted(set([3, 1, 4, 1, 5])). What is result?',
-      options: ['[3, 1, 4, 1, 5]', '[1, 3, 4, 5] — set removes the repeated 1, then sorted orders the values', '[1, 1, 3, 4, 5]'],
+      options: ['[3, 1, 4, 1, 5]', '[1, 3, 4, 5]', '[1, 1, 3, 4, 5]'],
+      explanation: 'set removes the repeated 1, then sorted orders the values.',
       correct: 1,
     },
     {
@@ -145,9 +146,10 @@ assert p2 == 4, f"p2 should be len('3.14') = 4, got {p2}"
       text: 'print(sorted(numbers)) displays a sorted list. Why can you not use that sorted list on the next line?',
       options: [
         'print consumes the value',
-        'The sorted list was passed straight to print and never bound to a name; print returns None. Store it first: result = sorted(numbers)',
+        'The sorted list was passed straight to print and never bound to a name; print returns None.',
         'sorted only works inside print',
       ],
+      explanation: 'Store it first: result = sorted(numbers).',
       correct: 1,
     },
   ],

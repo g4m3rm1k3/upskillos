@@ -331,12 +331,12 @@ res
       question: 'Why does L1 regularization produce sparse models (many zero weights) while L2 does not?',
       options: [
         'L1 is stronger regularization so it pushes more weights to zero',
-        'The L1 ball has corners on the axes; L2 is a smooth sphere. Loss surfaces first touch corners, setting those weights to exactly zero',
+        'The L1 ball has corners on the axes; L2 is a smooth sphere.',
         'L1 regularization clips weights below a threshold to zero',
         'L2 regularization adds a soft constraint while L1 adds a hard constraint',
       ],
       correct: 1,
-      explanation: 'Geometrically, the constrained optimal solution is where the loss surface first touches the norm ball. The L1 ball (diamond) has corners at axis-aligned points like [1,0,0,...]. These are the most likely contact points. The L2 ball (sphere) is smooth — contact occurs everywhere with equal probability, almost never exactly on an axis.',
+      explanation: 'Loss surfaces first touch corners, setting those weights to exactly zero. Geometrically, the constrained optimal solution is where the loss surface first touches the norm ball. The L1 ball (diamond) has corners at axis-aligned points like [1,0,0,...]. These are the most likely contact points. The L2 ball (sphere) is smooth — contact occurs everywhere with equal probability, almost never exactly on an axis.',
     },
     {
       id: 'q3',

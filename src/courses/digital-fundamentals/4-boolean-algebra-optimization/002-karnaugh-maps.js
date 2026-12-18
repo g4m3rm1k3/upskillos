@@ -1123,9 +1123,10 @@ export default {
       text: '"K-map = truth table rearranged so adjacency = one-variable difference." Why does grouping adjacent cells in a K-map simplify the expression?',
       options: [
         'Adjacent cells always represent the same minterm',
-        'Adjacent cells differ in exactly one variable — when you group them, that variable cancels out, leaving a simpler term with one fewer variable',
+        'Adjacent cells differ in exactly one variable',
         'Grouping adds cells to create a larger truth table',
       ],
+      explanation: 'When you group them, that variable cancels out, leaving a simpler term with one fewer variable.',
       correct: 1,
     },
     {
@@ -1156,9 +1157,10 @@ export default {
       text: '"Find prime implicants (largest groups). Select essential ones." Why should you always use the largest possible group?',
       options: [
         'Larger groups are harder to draw and more impressive',
-        'Larger groups eliminate more variables — bigger group = simpler term = fewer gates in the final circuit',
+        'Larger groups eliminate more variables',
         'Larger groups cover more 0-cells, which is required for correctness',
       ],
+      explanation: 'Bigger group = simpler term = fewer gates in the final circuit.',
       correct: 1,
     },
   ],

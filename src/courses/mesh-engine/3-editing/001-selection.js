@@ -1375,35 +1375,35 @@ export default {
     {
       question: 'What happens to the disagreement between rules as the window shrinks?',
       options: [
-        'It grows — 4.0% on a large window, 39.2% on a small patch, 100% on a sliver',
+        'It grows',
         'It shrinks, because fewer triangles are involved',
         'It stays constant',
         'It depends only on the mesh density',
       ],
       answer: 0,
-      explanation: 'The gap is the cut boundary, whose share of a region grows as the region shrinks. The rule matters most when the user is being precise.',
+      explanation: '4.0% on a large window, 39.2% on a small patch, 100% on a sliver. The gap is the cut boundary, whose share of a region grows as the region shrinks. The rule matters most when the user is being precise.',
     },
     {
       question: 'Why ship the centroid rule when the other two have cleaner guarantees?',
       options: [
-        'It is the only one stable under re-triangulation — 3.6% against 30.3% and unbounded',
+        'It is the only one stable under re-triangulation',
         'It is faster to compute',
         'It always selects the most triangles',
         'It matches what CAD systems do',
       ],
       answer: 0,
-      explanation: 'The application splits faces. A rule that changes its answer when a face is split cannot be trusted across an edit, and the surface never moved.',
+      explanation: '3.6% against 30.3% and unbounded. The application splits faces. A rule that changes its answer when a face is split cannot be trusted across an edit, and the surface never moved.',
     },
     {
       question: 'A brush with no crease limit, seeded on the floor of a stepped plate. What does it select?',
       options: [
-        'All 2,304 triangles — the floor, the wall and the upper floor are one connected surface',
+        'All 2,304 triangles',
         'The 960 floor triangles',
         'Only the seed face',
         'It depends on the seed position',
       ],
       answer: 0,
-      explanation: 'Every surface on a solid connects to every other. The limit is not a refinement; it is what makes a brush a brush.',
+      explanation: 'The floor, the wall and the upper floor are one connected surface. Every surface on a solid connects to every other. The limit is not a refinement; it is what makes a brush a brush.',
     },
     {
       question: 'The crease threshold is bounded by what?',
@@ -1419,13 +1419,13 @@ export default {
     {
       question: 'Which combination leaves no usable brush threshold at all?',
       options: [
-        'A coarsely tessellated fillet next to a shallow boundary — 22.5° facets against a 15° crease',
+        'A coarsely tessellated fillet next to a shallow boundary',
         'Any coarsely tessellated fillet',
         'Any shallow boundary',
         'A finely tessellated fillet next to a sharp crease',
       ],
       answer: 0,
-      explanation: 'A coarse fillet alone is survivable: 45° facets against a 90° crease still leaves a 45° band. Every failing combination measured involves a shallow crease.',
+      explanation: '22.5° facets against a 15° crease. A coarse fillet alone is survivable: 45° facets against a 90° crease still leaves a 45° band. Every failing combination measured involves a shallow crease.',
     },
   ],
 };

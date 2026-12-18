@@ -130,9 +130,10 @@ export default {
       text: 'You add a new parallel device to a 24VDC bus. What happens to the voltage across existing devices?',
       options: [
         'The voltage drops slightly because the new device shares the supply voltage with the others',
-        'The voltage stays the same — each parallel branch still has the full supply voltage across it, though total supply current increases',
+        'The voltage stays the same',
         'The voltage increases because the supply compensates for the lower total resistance',
       ],
+      explanation: 'Each parallel branch still has the full supply voltage across it, though total supply current increases.',
       correct: 1,
     },
   ],

@@ -481,9 +481,10 @@ probs = [0.04, 0.06, 0.08, 0.02, 0.10, 0.12, 0.14, 0.03, 0.09, 0.32]
       text: "What does Knuth's monotonicity bound, opt[i][j-1] ≤ opt[i][j] ≤ opt[i+1][j], actually guarantee?",
       options: [
         'That the optimal split point is always exactly in the middle of the interval',
-        'That the optimal split point for interval [i,j] is bounded below by the optimal split of the slightly-shorter interval [i,j-1], and bounded above by the optimal split of the slightly-shorter interval [i+1,j] — letting the search for [i,j]\'s optimum be restricted to that range without ever missing the true best split',
+        'That the optimal split point for interval [i,j] is bounded below by the optimal split of the slightly-shorter interval [i,j-1], and bounded above by the optimal split of the slightly-shorter interval [i+1,j]',
         'That every interval of the same length has the identical optimal split point',
       ],
+      explanation: 'Letting the search for [i,j]\'s optimum be restricted to that range without ever missing the true best split.',
       correct: 1,
     },
     {
@@ -503,9 +504,10 @@ probs = [0.04, 0.06, 0.08, 0.02, 0.10, 0.12, 0.14, 0.03, 0.09, 0.32]
       text: "What precondition must a cost function satisfy before Knuth's optimization can be safely applied?",
       options: [
         'The cost function must always return an integer',
-        'The cost function must satisfy the quadrangle inequality (a specific monotonicity condition) — this is what guarantees the opt[][] bound actually holds; applying the restricted search to a cost function that does not satisfy it can silently skip the true optimal split point and produce a WRONG answer, not just a slow one',
+        'The cost function must satisfy the quadrangle inequality (a specific monotonicity condition)',
         'The array being processed must already be sorted in increasing order',
       ],
+      explanation: 'This is what guarantees the opt[][] bound actually holds; applying the restricted search to a cost function that does not satisfy it can silently skip the true optimal split point and produce a WRONG answer, not just a slow one.',
       correct: 1,
     },
     {
@@ -514,9 +516,10 @@ probs = [0.04, 0.06, 0.08, 0.02, 0.10, 0.12, 0.14, 0.03, 0.09, 0.32]
       text: "Why must intervals still be processed in increasing order of LENGTH, exactly as in Chapter 3's interval DP, when applying Knuth's optimization?",
       options: [
         'It is not actually required for Knuth\'s optimization specifically, only for the unoptimized version',
-        'Computing dp[i][j] and opt[i][j] requires opt[i][j-1] and opt[i+1][j] to already be known — both belong to strictly shorter intervals, so the fill order must guarantee every shorter interval is fully processed before any longer interval that depends on it',
+        'Computing dp[i][j] and opt[i][j] requires opt[i][j-1] and opt[i+1][j] to already be known',
         'Length-based ordering is only a performance convenience with no correctness implications',
       ],
+      explanation: 'Both belong to strictly shorter intervals, so the fill order must guarantee every shorter interval is fully processed before any longer interval that depends on it.',
       correct: 1,
     },
   ],

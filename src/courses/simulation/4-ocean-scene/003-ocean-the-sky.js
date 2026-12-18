@@ -774,9 +774,10 @@ function update(dt){
       text: 'A sun on a circular orbit drives both the light direction and color. At sunrise (angle near 0), the light is orange-red. At midday (angle near π/2), it is white. Why does real sunlight change color with angle?',
       options: [
         'The sun changes temperature throughout the day',
-        'At low angles, sunlight travels through more atmosphere. Air scatters short wavelengths (blue) more than long ones (red/orange). The thicker the atmospheric path, the more blue is scattered away, leaving red/orange light. At midday the path is shortest, so less scattering occurs and the light appears white',
+        'At low angles, sunlight travels through more atmosphere.',
         'The sun emits different colors at different times due to nuclear oscillation cycles',
       ],
+      explanation: 'Air scatters short wavelengths (blue) more than long ones (red/orange). The thicker the atmospheric path, the more blue is scattered away, leaving red/orange light. At midday the path is shortest, so less scattering occurs and the light appears white.',
       correct: 1,
     },
     {
@@ -807,9 +808,10 @@ function update(dt){
       text: 'The sky lesson wires three independent layers (sky, ocean from Lesson 1, boat from Lesson 2) into one update loop. What makes this composition possible without rewriting those earlier layers?',
       options: [
         'Three.js merges update functions automatically when scenes are combined',
-        'Each earlier lesson built a self-contained system with a clear interface: waveHeight(x, z, t) is just a function you can call from anywhere. The sky lesson calls it to scale waves during a storm. The boat lesson calls it for buoyancy. Neither lesson needs to know about the other — they share the same wave formula through a common interface',
+        'Each earlier lesson built a self-contained system with a clear interface: waveHeight(x, z, t) is just a function you can call from anywhere.',
         'JavaScript modules export all functions automatically to parent modules',
       ],
+      explanation: 'The sky lesson calls it to scale waves during a storm. The boat lesson calls it for buoyancy. Neither lesson needs to know about the other — they share the same wave formula through a common interface.',
       correct: 1,
     },
   ],

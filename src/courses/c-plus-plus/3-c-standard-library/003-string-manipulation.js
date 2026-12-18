@@ -322,13 +322,13 @@ const lesson = {
         text: "What is the key advantage of `string_view` over `const string&` as a function parameter?",
         options: [
           "string_view is always faster than const string&",
-          "string_view accepts string literals, char*, and string without making a copy — const string& would copy when passed a char*",
+          "string_view accepts string literals, char*, and string without making a copy",
           "string_view allows modification of the string",
           "string_view has a built-in null terminator",
         ],
         answer: 1,
         explanation:
-          "`const string& s` accepts string literals by constructing a temporary `string` (which copies the literal's characters). `string_view s` just stores a pointer + length — no allocation for any input. This makes it universally zero-copy for read-only string parameters.",
+          "Const string& would copy when passed a char*. `const string& s` accepts string literals by constructing a temporary `string` (which copies the literal's characters). `string_view s` just stores a pointer + length — no allocation for any input. This makes it universally zero-copy for read-only string parameters.",
       },
       {
         id: "cpp2-003-q3",

@@ -467,13 +467,13 @@ export default {
       id: 'p1-ch4-006-q7',
       question: `In the ladder problem (lean against frictionless wall), why can't you find the wall force from $\\sum F_x = 0$ alone?`,
       options: [
-        `$\\sum F_x = 0$ gives N_wall = floor friction — two unknowns, one equation without torque`,
+        `$\\sum F_x = 0$ gives N_wall = floor friction`,
         `Horizontal forces are zero in all ladder problems`,
         `You need the mass distribution along the ladder`,
         `The wall exerts no horizontal force`,
       ],
       answer: 0,
-      explanation: `$\\sum F_x = 0$ gives $N_{wall} = f_{floor}$ — but both are unknown. You need the torque equation ($\\sum \\tau = 0$) to solve for one of them. That's why the full ladder problem requires rotational equilibrium from a later chapter.`,
+      explanation: `Two unknowns, one equation without torque. $\\sum F_x = 0$ gives $N_{wall} = f_{floor}$ — but both are unknown. You need the torque equation ($\\sum \\tau = 0$) to solve for one of them. That's why the full ladder problem requires rotational equilibrium from a later chapter.`,
     },
     {
       id: 'p1-ch4-006-q8',
@@ -481,11 +481,11 @@ export default {
       options: [
         `Tension halves`,
         `Tension doubles (approximately, for small angles)`,
-        `Tension more than doubles — $T = W/(2\\sin\\theta)$ grows faster than 1/θ`,
+        `Tension more than doubles`,
         `Tension stays the same`,
       ],
       answer: 2,
-      explanation: `$T = W/(2\\sin\\theta)$. For small angles, $\\sin\\theta \\approx \\theta$ (in radians), so halving $\\theta$ roughly doubles T. But for larger angles, $\\sin\\theta$ is not linear, so the increase can be even more dramatic.`,
+      explanation: `$T = W/(2\\sin\\theta)$ grows faster than 1/θ. $T = W/(2\\sin\\theta)$. For small angles, $\\sin\\theta \\approx \\theta$ (in radians), so halving $\\theta$ roughly doubles T. But for larger angles, $\\sin\\theta$ is not linear, so the increase can be even more dramatic.`,
     },
     {
       id: 'p1-ch4-006-q9',

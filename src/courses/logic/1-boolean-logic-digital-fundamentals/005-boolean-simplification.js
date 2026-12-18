@@ -143,9 +143,10 @@ export default {
       text: 'K-map groups must be rectangular and contain exactly 1, 2, 4, 8, or 16 cells (powers of 2). Why must the size be a power of 2?',
       options: [
         'Powers of 2 are required because boolean variables only have 2 values',
-        'Only power-of-2 groups allow complete variable cancellation — in a group of 4, exactly 2 variables change (covering all 4 combinations of those 2 bits) which eliminates both from the product term. A group of 3 would leave a fractional variable that cannot be expressed as a simple AND term',
+        'Only power-of-2 groups allow complete variable cancellation',
         'The K-map grid dimensions are always powers of 2, so groups must match',
       ],
+      explanation: 'In a group of 4, exactly 2 variables change (covering all 4 combinations of those 2 bits) which eliminates both from the product term. A group of 3 would leave a fractional variable that cannot be expressed as a simple AND term.',
       correct: 1,
     },
     {
@@ -176,9 +177,10 @@ export default {
       text: 'Boolean simplification: A·B·C + A·B·C̄ + A·B̄·C + A·B̄·C̄ = A. What makes this simplification possible?',
       options: [
         'The complement law: A·Ā = 0 eliminates all terms but one',
-        'The expression covers ALL combinations of B and C when A=1; since A=1 covers the full domain of B and C, both B and C are irrelevant — the output is determined entirely by A. The 4 terms are just the 4 rows of a truth table where A=1, which simplifies to just A',
+        'The expression covers ALL combinations of B and C when A=1; since A=1 covers the full domain of B and C, both B and C are irrelevant',
         'Idempotent law: A + A = A combines the four terms into one',
       ],
+      explanation: 'The output is determined entirely by A. The 4 terms are just the 4 rows of a truth table where A=1, which simplifies to just A.',
       correct: 1,
     },
   ],

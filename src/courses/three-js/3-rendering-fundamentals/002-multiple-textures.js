@@ -293,9 +293,10 @@ export default {
       text: '"Additive blending: src + dst. Order-independent — fire, glow, particles." Why is additive blending order-independent while alpha blending is not?',
       options: [
         'Additive blending does not use the alpha channel',
-        'Addition is commutative — adding A then B equals adding B then A. Alpha over (src×a + dst×(1-a)) depends on what is already in dst, so draw order changes the result',
+        'Addition is commutative',
         'The GPU sorts particles automatically for additive blending',
       ],
+      explanation: 'Adding A then B equals adding B then A. Alpha over (src×a + dst×(1-a)) depends on what is already in dst, so draw order changes the result.',
       correct: 1,
     },
     {

@@ -348,9 +348,10 @@ nums = [4, 8, 2, 5, 1, 9, 3, 7]
       text: 'A recurrence has the shape dp[i] = f(i) + best(dp over a fixed-size trailing window of k previous entries). Which optimization fits?',
       options: [
         "Knuth's optimization, since any windowed search is really a disguised interval split",
-        'Monotonic deque optimization — a single 1D table with a bounded sliding window is exactly its signature shape',
+        'Monotonic deque optimization',
         'Divide and conquer optimization, since the window could be treated as a mini-layer',
       ],
+      explanation: 'A single 1D table with a bounded sliding window is exactly its signature shape.',
       correct: 1,
     },
     {
@@ -381,9 +382,10 @@ nums = [4, 8, 2, 5, 1, 9, 3, 7]
       text: 'A recurrence is simply dp[i] = dp[i-1] * 2 + 1. What is the correct response?',
       options: [
         'Apply monotonic deque optimization anyway, since it never hurts to try',
-        'Recognize that this recurrence is already O(1) work per step (O(n) total) with no search to speed up — recognizing "no optimization needed" is a correct, valuable answer, not a failure to find a trick',
+        'Recognize that this recurrence is already O(1) work per step (O(n) total) with no search to speed up',
         'Apply divide and conquer optimization, since any recurrence with an index can be split in half',
       ],
+      explanation: 'Recognizing "no optimization needed" is a correct, valuable answer, not a failure to find a trick.',
       correct: 1,
     },
   ],

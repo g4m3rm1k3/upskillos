@@ -458,9 +458,10 @@ export default {
       text: 'What makes an object compatible with for...of and array spread?',
       options: [
         'It must extend Array or Set',
-        'It must implement [Symbol.iterator]() returning an iterator — this is the iterable protocol',
+        'It must implement [Symbol.iterator]() returning an iterator',
         'It must be declared with the iterator keyword',
       ],
+      explanation: 'This is the iterable protocol.',
       correct: 1,
     },
     {
@@ -469,9 +470,10 @@ export default {
       text: 'What happens to local variables inside a generator function when it hits yield?',
       options: [
         'They are reset to their initial values',
-        'They are saved — the generator pauses and resumes with all local state intact on the next .next() call',
+        'They are saved',
         'They are garbage-collected to save memory while the generator is paused',
       ],
+      explanation: 'The generator pauses and resumes with all local state intact on the next .next() call.',
       correct: 1,
     },
     {
@@ -480,9 +482,10 @@ export default {
       text: 'Why is an infinite generator safe to use without causing an infinite loop?',
       options: [
         'Generators automatically stop after 1,000 iterations',
-        'Values are computed lazily — the generator only produces the next value when .next() is called, so you control how many you take',
+        'Values are computed lazily',
         'Infinite generators run on a background thread so they do not block the main thread',
       ],
+      explanation: 'The generator only produces the next value when .next() is called, so you control how many you take.',
       correct: 1,
     },
   ],

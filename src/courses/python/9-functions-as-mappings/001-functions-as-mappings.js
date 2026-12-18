@@ -882,9 +882,10 @@ res
       text: 'A function maps each input to exactly ONE output. Which of these is NOT a valid mathematical function?',
       options: [
         'f(x) = x² (each x maps to exactly one squared value)',
-        'A relation where f(4) = 2 AND f(4) = -2 simultaneously — this violates the function definition; one input (4) maps to two outputs (2 and -2). This is the vertical line test failure: the relation is a set of points that does not pass',
+        'A relation where f(4) = 2 AND f(4) = -2 simultaneously',
         'f(x) = √x for x ≥ 0 (defined only on non-negative reals)',
       ],
+      explanation: 'This violates the function definition; one input (4) maps to two outputs (2 and -2). This is the vertical line test failure: the relation is a set of points that does not pass.',
       correct: 1,
     },
     {
@@ -904,9 +905,10 @@ res
       text: 'math.sqrt(x) raises ValueError for x < 0, but a custom safe_sqrt function could return None instead. What does this say about domain?',
       options: [
         'Python functions can accept any input; domain restrictions are only mathematical conventions',
-        'The function\'s domain is the set of inputs for which it is defined and returns a valid output; math.sqrt has domain [0, ∞) because square roots of negative reals don\'t exist in the reals. Defining safe_sqrt to return None for negatives doesn\'t extend the mathematical domain — it just handles the error differently',
+        'The function\'s domain is the set of inputs for which it is defined and returns a valid output; math.sqrt has domain [0, ∞) because square roots of negative reals don\'t exist in the reals.',
         'Domain restrictions only apply to trigonometric functions, not square roots',
       ],
+      explanation: 'Defining safe_sqrt to return None for negatives doesn\'t extend the mathematical domain — it just handles the error differently.',
       correct: 1,
     },
     {
@@ -915,9 +917,10 @@ res
       text: 'Lambda functions in Python: double = lambda x: x * 2. What is the main use case for lambda?',
       options: [
         'Lambda is required for any function that takes more than one argument',
-        'Lambda creates anonymous one-expression functions inline — useful when passing a simple function as an argument (e.g., sorted(data, key=lambda x: x[1]) or map(lambda x: x**2, numbers)) without the overhead of naming it with def. For complex or reusable logic, def is clearer',
+        'Lambda creates anonymous one-expression functions inline',
         'Lambda functions are faster than def functions because they skip the naming step',
       ],
+      explanation: 'Useful when passing a simple function as an argument (e.g., sorted(data, key=lambda x: x[1]) or map(lambda x: x**2, numbers)) without the overhead of naming it with def. For complex or reusable logic, def is clearer.',
       correct: 1,
     },
   ],

@@ -292,7 +292,7 @@ b = np.array([1., 2., 3.])
 # proj = P @ b
 # error = b - proj
 # verify P² = P, Pᵀ = P
-# verify A.T @ error â‰ˆ 0
+# verify A.T @ error ≈ 0
 `,
               hint: 'P = A @ np.linalg.inv(A.T @ A) @ A.T. Check np.allclose(P @ P, P) for idempotency. np.allclose(A.T @ (b - P @ b), 0) checks perpendicularity of error to col(A).',
             },
@@ -651,10 +651,11 @@ b = np.array([1., 2., 3.])
         options: [
           'The dot product of the tool position with the path direction',
           'The length of the projection of the tool position onto the path',
-          '$\\|\\mathbf{b} - \\text{proj}_{\\mathbf{a}}\\mathbf{b}\\|$ — the distance from the tool to its closest point on the path',
+          '$\\|\\mathbf{b} - \\text{proj}_{\\mathbf{a}}\\mathbf{b}\\|$',
           'The angle between the tool direction and path direction',
         ],
-        answer: '$\\|\\mathbf{b} - \\text{proj}_{\\mathbf{a}}\\mathbf{b}\\|$ — the distance from the tool to its closest point on the path',
+        explanation: 'The distance from the tool to its closest point on the path.',
+        answer: '$\\|\\mathbf{b} - \\text{proj}_{\\mathbf{a}}\\mathbf{b}\\|$',
         hints: ['The cross-track error is the perpendicular deviation: e = b − proj gives the direction off-path, and its length is the magnitude of the error. This is exactly the norm of the error vector.'],
         reviewSection: 'Intuition tab — CNC cross-track error',
       },

@@ -393,11 +393,12 @@ draw(toolX, toolY);
         text: 'Why is G91 G28 Z0 safer than G90 G28 Z0 for a Z home return?',
         options: [
           'G91 makes the machine move faster',
-          'In G90, Z0 is work zero — the tool could try to move DOWN to Z=0 before retracting',
+          'In G90, Z0 is work zero',
           'G90 G28 cancels the work offset',
           'G91 is required for the G28 command to work at all',
         ],
-        answer: 'In G90, Z0 is work zero — the tool could try to move DOWN to Z=0 before retracting',
+        explanation: 'The tool could try to move DOWN to Z=0 before retracting.',
+        answer: 'In G90, Z0 is work zero',
       },
       {
         id: 'cnc-home-3',

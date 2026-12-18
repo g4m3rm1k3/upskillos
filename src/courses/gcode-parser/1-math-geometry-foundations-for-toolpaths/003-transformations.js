@@ -847,10 +847,11 @@ export default {
       text: 'Why does a 2D point become (x, y, 1) in homogeneous coordinates?',
       options: [
         'To make the vector three-dimensional so it can be cross-multiplied',
-        'So that translation can be expressed as a matrix multiply — the 1 activates the translation column',
+        'So that translation can be expressed as a matrix multiply',
         'To normalize the coordinates so magnitude equals 1',
         'Python lists require a third element for indexing',
       ],
+      explanation: 'The 1 activates the translation column.',
       correct: 1,
     },
     {

@@ -367,9 +367,10 @@ export default {
       text: 'The Law of Sines: a/sin(A) = b/sin(B). When is the Law of Cosines needed instead?',
       options: [
         'The Law of Cosines is always preferred because it handles more cases',
-        'Law of Cosines is needed when you have SAS (two sides + included angle) or SSS (three sides) — situations where you cannot set up a ratio with a known opposite pair. Law of Sines requires at least one known angle-opposite side pair: ASA, AAS, or SSA',
+        'Law of Cosines is needed when you have SAS (two sides + included angle) or SSS (three sides)',
         'Law of Cosines only works for right triangles; Law of Sines works for all triangles',
       ],
+      explanation: 'Situations where you cannot set up a ratio with a known opposite pair. Law of Sines requires at least one known angle-opposite side pair: ASA, AAS, or SSA.',
       correct: 1,
     },
     {
@@ -389,9 +390,10 @@ export default {
       text: 'Area of a triangle = (1/2)ab·sin(C), where a and b are two sides and C is the included angle. Why does sin(C) appear?',
       options: [
         'sin(C) converts the angle to the correct unit system',
-        'Area = (1/2)×base×height; the height of the triangle equals b·sin(C) (the perpendicular from b to the base a, at angle C). So area = (1/2)×a×b·sin(C). When C = 90°, sin(C) = 1, recovering the right triangle formula',
+        'Area = (1/2)×base×height; the height of the triangle equals b·sin(C) (the perpendicular from b to the base a, at angle C).',
         'The sine appears because the area formula requires converting between polar and rectangular coordinates',
       ],
+      explanation: 'So area = (1/2)×a×b·sin(C). When C = 90°, sin(C) = 1, recovering the right triangle formula.',
       correct: 1,
     },
     {
@@ -400,9 +402,10 @@ export default {
       text: 'The Law of Cosines: c² = a² + b² - 2ab·cos(C). What does this reduce to when C = 90°?',
       options: [
         'c² = a² + b² + 2ab (the angles add when they are right angles)',
-        'c² = a² + b² — the Pythagorean theorem, since cos(90°) = 0 eliminates the third term; the Law of Cosines is the general version of the Pythagorean theorem for any triangle angle',
+        'c² = a² + b²',
         'c² = a² - b² (the cosine term becomes negative for right angles)',
       ],
+      explanation: 'The Pythagorean theorem, since cos(90°) = 0 eliminates the third term; the Law of Cosines is the general version of the Pythagorean theorem for any triangle angle.',
       correct: 1,
     },
   ],

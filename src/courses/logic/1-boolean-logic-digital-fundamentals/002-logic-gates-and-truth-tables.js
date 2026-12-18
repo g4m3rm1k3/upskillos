@@ -139,9 +139,10 @@ export default {
       text: 'A NAND gate outputs 0 only when both inputs are 1. Why is NAND called a "universal gate"?',
       options: [
         'Because NAND is the most common gate in industrial control systems',
-        'Any boolean function can be built using only NAND gates — NOT, AND, and OR can all be constructed from NAND alone. This makes it possible to manufacture any circuit using only one gate type, simplifying production',
+        'Any boolean function can be built using only NAND gates',
         'NAND gates are universal because they operate at any voltage level',
       ],
+      explanation: 'NOT, AND, and OR can all be constructed from NAND alone. This makes it possible to manufacture any circuit using only one gate type, simplifying production.',
       correct: 1,
     },
     {
@@ -150,9 +151,10 @@ export default {
       text: 'XOR outputs 1 when inputs differ. A=1, B=1 gives XOR = 0 but OR = 1. Why is this distinction useful?',
       options: [
         'XOR is just a faster way to compute OR when inputs are equal',
-        'XOR detects disagreement — when two signals SHOULD match (like dual-channel safety contacts), XOR = 1 flags a mismatch; for parity checking, XOR adds the "odd vs even" property; for encryption, XOR is its own inverse (A XOR K XOR K = A)',
+        'XOR detects disagreement',
         'XOR is identical to OR except for historical naming conventions',
       ],
+      explanation: 'When two signals SHOULD match (like dual-channel safety contacts), XOR = 1 flags a mismatch; for parity checking, XOR adds the "odd vs even" property; for encryption, XOR is its own inverse (A XOR K XOR K = A).',
       correct: 1,
     },
     {
@@ -172,9 +174,10 @@ export default {
       text: 'A NOR gate outputs 1 only when ALL inputs are 0. Why is NOR also a "universal gate"?',
       options: [
         'NOR is universal only for 2-input functions; for 3+ inputs you need NAND',
-        'Like NAND, NOR can implement NOT (NOR(A,A) = NOT A), OR, and AND using combinations — any boolean function can be built from NOR alone. NAND and NOR are the two universal single-gate building blocks',
+        'Like NAND, NOR can implement NOT (NOR(A,A) = NOT A), OR, and AND using combinations',
         'NOR is not actually universal; that claim only applies to NAND',
       ],
+      explanation: 'Any boolean function can be built from NOR alone. NAND and NOR are the two universal single-gate building blocks.',
       correct: 1,
     },
   ],

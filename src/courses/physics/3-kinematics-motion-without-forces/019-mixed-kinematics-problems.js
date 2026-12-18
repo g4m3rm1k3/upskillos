@@ -413,12 +413,12 @@ export default {
       question: `A ball is thrown upward at 14 m/s. When is the ball above height $h = 5$ m? Which equation determines those times?`,
       options: [
         `$v = 0$ at the apex`,
-        `$\\tfrac{1}{2}g t^2 - v_0 t + h = 0$ — a quadratic in $t$`,
+        `$\\tfrac{1}{2}g t^2 - v_0 t + h = 0$`,
         `$v^2 = v_0^2 - 2g h$`,
         `$t = h / v_0$`,
       ],
       answer: 1,
-      explanation: `Set $y(t) = h$: $v_0 t - \\tfrac{1}{2}g t^2 = h \\Rightarrow \\tfrac{1}{2}g t^2 - v_0 t + h = 0$. This quadratic has two positive roots: the time going up through $h$ and the time coming back down through $h$.`,
+      explanation: `A quadratic in $t$. Set $y(t) = h$: $v_0 t - \\tfrac{1}{2}g t^2 = h \\Rightarrow \\tfrac{1}{2}g t^2 - v_0 t + h = 0$. This quadratic has two positive roots: the time going up through $h$ and the time coming back down through $h$.`,
     },
     {
       id: 'p1-ch2-019-q8',

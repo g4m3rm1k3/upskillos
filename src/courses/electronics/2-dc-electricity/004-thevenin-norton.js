@@ -124,9 +124,10 @@ export default {
       text: 'Why does a 4–20mA transmitter\'s signal remain accurate even over long cables that add resistance to the loop?',
       options: [
         'The transmitter adjusts its voltage output to compensate for cable resistance',
-        'The transmitter is a Norton current source with very high Rth — it forces the specified current regardless of loop resistance variations',
+        'The transmitter is a Norton current source with very high Rth',
         '4–20mA signals are immune to resistance because they use frequency modulation rather than amplitude',
       ],
+      explanation: 'It forces the specified current regardless of loop resistance variations.',
       correct: 1,
     },
   ],

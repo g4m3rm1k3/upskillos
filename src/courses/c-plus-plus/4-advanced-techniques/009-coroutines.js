@@ -332,13 +332,13 @@ struct Yield {
         text: "What does `co_yield x` do in a coroutine?",
         options: [
           "Terminates the coroutine and returns x to the caller",
-          "Suspends the coroutine, saves its state, and makes x available to the caller — the coroutine resumes from this point on the next .resume() call",
+          "Suspends the coroutine, saves its state, and makes x available to the caller",
           "Allocates x on the heap for later retrieval",
           "Launches a new coroutine with value x",
         ],
         answer: 1,
         explanation:
-          "`co_yield x` calls `promise.yield_value(x)`, then suspends the coroutine. The coroutine's entire local state (variables, instruction pointer) is preserved. When `.resume()` is called on the coroutine handle, execution continues from immediately after the `co_yield`. `co_return` terminates the coroutine.",
+          "The coroutine resumes from this point on the next .resume() call. `co_yield x` calls `promise.yield_value(x)`, then suspends the coroutine. The coroutine's entire local state (variables, instruction pointer) is preserved. When `.resume()` is called on the coroutine handle, execution continues from immediately after the `co_yield`. `co_return` terminates the coroutine.",
       },
       {
         id: "cpp3-009-q2",
@@ -346,13 +346,13 @@ struct Yield {
         text: "What does `initial_suspend() { return suspend_always{}; }` mean?",
         options: [
           "The coroutine runs to completion immediately on construction",
-          "The coroutine suspends immediately when called — it doesn't execute any body code until the first .resume()",
+          "The coroutine suspends immediately when called",
           "The coroutine is destroyed before executing",
           "The coroutine runs in a new thread",
         ],
         answer: 1,
         explanation:
-          "`initial_suspend` controls what happens right after the coroutine frame is created. `suspend_always` means it suspends immediately — no code in the function body runs until you call `.resume()`. `suspend_never` means it runs until the first explicit suspend point. Most generators use `suspend_always` so they don't execute until asked.",
+          "It doesn't execute any body code until the first .resume(). `initial_suspend` controls what happens right after the coroutine frame is created. `suspend_always` means it suspends immediately — no code in the function body runs until you call `.resume()`. `suspend_never` means it runs until the first explicit suspend point. Most generators use `suspend_always` so they don't execute until asked.",
       },
       {
         id: "cpp3-009-q3",

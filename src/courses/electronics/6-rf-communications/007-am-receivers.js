@@ -63,9 +63,10 @@ export default {
       text: 'A superheterodyne receiver is tuned to 1000 kHz with a 455 kHz IF. An unwanted signal at 1910 kHz also appears at the IF output. Why?',
       options: [
         'The 1910 kHz signal is a harmonic of the LO that mixes back down to IF',
-        'This is the image frequency: 1000 + 2 × 455 = 1910 kHz. The LO at 1455 kHz minus 1910 kHz also equals 455 kHz — both signals mix to the same IF and cannot be separated afterward',
+        'This is the image frequency: 1000 + 2 × 455 = 1910 kHz.',
         'The 1910 kHz signal is a spurious emission from the desired 1000 kHz station that appears at twice the carrier frequency',
       ],
+      explanation: 'The LO at 1455 kHz minus 1910 kHz also equals 455 kHz — both signals mix to the same IF and cannot be separated afterward.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'Why does the superheterodyne architecture make it easier to build a selective, high-gain AM receiver than a direct-conversion (tunable RF) design?',
       options: [
         'The superheterodyne uses digital signal processing that eliminates the need for analog filters',
-        'All high-gain amplification and sharp filtering happen at a fixed IF (455 kHz) that is designed once and optimized permanently — only a low-gain, loosely tuned front-end filter needs to track the dial, which is far easier to build than a high-gain tunable amplifier',
+        'All high-gain amplification and sharp filtering happen at a fixed IF (455 kHz) that is designed once and optimized permanently',
         'The superheterodyne cancels AM noise by converting to a lower frequency where electrical interference is weaker',
       ],
+      explanation: 'Only a low-gain, loosely tuned front-end filter needs to track the dial, which is far easier to build than a high-gain tunable amplifier.',
       correct: 1,
     },
     {

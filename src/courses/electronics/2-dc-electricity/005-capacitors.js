@@ -92,9 +92,10 @@ export default {
       text: 'A fully charged capacitor is connected in a DC circuit where voltage is no longer changing. What current flows through it?',
       options: [
         'A steady current proportional to V/C',
-        'Zero — current only flows when voltage is changing (I = C × dV/dt, and dV/dt = 0 for DC steady state)',
+        'Zero',
         'A small leakage current equal to the capacitance times the supply voltage',
       ],
+      explanation: 'Current only flows when voltage is changing (I = C × dV/dt, and dV/dt = 0 for DC steady state).',
       correct: 1,
     },
     {
@@ -125,9 +126,10 @@ export default {
       text: 'Why do capacitors block DC but pass AC signals?',
       options: [
         'Capacitors have zero resistance to AC but infinite resistance to DC',
-        'Current flows through a capacitor only when voltage is changing — AC oscillates continuously so current flows continuously, while DC has constant voltage so current stops once the capacitor is charged',
+        'Current flows through a capacitor only when voltage is changing',
         'The dielectric conducts AC but blocks DC because of its molecular structure',
       ],
+      explanation: 'AC oscillates continuously so current flows continuously, while DC has constant voltage so current stops once the capacitor is charged.',
       correct: 1,
     },
   ],

@@ -127,9 +127,10 @@ export default {
       text: 'A live conductor contacts an ungrounded metal panel. A person touches the panel while standing on a concrete floor. Why is this dangerous when the same situation with a grounded panel would not be?',
       options: [
         'Grounding adds resistance to the circuit, limiting current through the person',
-        'Without grounding the panel floats at line voltage; the person becomes the fault path. With grounding, fault current flows through the low-resistance ground wire and trips the breaker before the person is harmed',
+        'Without grounding the panel floats at line voltage; the person becomes the fault path.',
         'Grounded panels have lower voltage because grounding dissipates electrical energy',
       ],
+      explanation: 'With grounding, fault current flows through the low-resistance ground wire and trips the breaker before the person is harmed.',
       correct: 1,
     },
     {
@@ -149,9 +150,10 @@ export default {
       text: 'Why does each worker apply their own personal padlock during LOTO, rather than using one shared lock?',
       options: [
         'Multiple locks provide higher current-carrying capacity in the grounding path',
-        'Each person\'s lock gives them a physical veto — no one else can remove their lock, so the equipment cannot be re-energized while they are still working inside',
+        'Each person\'s lock gives them a physical veto',
         'OSHA regulations require the number of locks to equal the number of isolation points',
       ],
+      explanation: 'No one else can remove their lock, so the equipment cannot be re-energized while they are still working inside.',
       correct: 1,
     },
     {
@@ -160,9 +162,10 @@ export default {
       text: 'Arc flash is not the same hazard as electric shock. What makes arc flash uniquely dangerous?',
       options: [
         'Arc flash travels through insulated gloves because the insulation melts instantly',
-        'Arc flash creates a plasma explosion reaching ~35,000°F along with a pressure wave, UV/IR radiation, and vaporized metal — PPE is rated in cal/cm² not voltage',
+        'Arc flash creates a plasma explosion reaching ~35,000°F along with a pressure wave, UV/IR radiation, and vaporized metal',
         'Arc flash affects only AC circuits; DC systems cannot produce arc flash events',
       ],
+      explanation: 'PPE is rated in cal/cm² not voltage.',
       correct: 1,
     },
   ],

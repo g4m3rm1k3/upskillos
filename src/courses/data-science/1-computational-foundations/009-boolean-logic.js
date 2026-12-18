@@ -166,7 +166,8 @@ assert boundary_results == [True, False, True], "Check your predictions against 
     {
       id: 'q3', type: 'choice',
       text: 'What is "" or "guest"?',
-      options: ['True', '"guest" — empty text counts as false, so or returns its second operand', '""'],
+      options: ['True', '"guest"', '""'],
+      explanation: 'Empty text counts as false, so or returns its second operand.',
       correct: 1,
     },
     {

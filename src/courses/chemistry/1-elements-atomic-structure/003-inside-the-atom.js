@@ -728,9 +728,10 @@ export default {
       text: '"Neutrons determine isotopes — same chemistry, different mass." What makes some isotopes radioactive?',
       options: [
         'Radioactive isotopes have too many protons relative to neutrons',
-        'An unstable ratio of protons to neutrons makes the nucleus energetically unstable — it decays to reach a stable configuration',
+        'An unstable ratio of protons to neutrons makes the nucleus energetically unstable',
         'Isotopes are radioactive whenever they have more neutrons than protons',
       ],
+      explanation: 'It decays to reach a stable configuration.',
       correct: 1,
     },
     {
@@ -739,9 +740,10 @@ export default {
       text: '"The outermost shell holds valence electrons." Why do valence electrons matter more than inner electrons?',
       options: [
         'Valence electrons have more mass, so they carry more energy',
-        'Valence electrons are the ones that interact with neighbouring atoms — they determine bonding, reactivity, and chemical personality',
+        'Valence electrons are the ones that interact with neighbouring atoms',
         'Inner electrons are shared between atoms; valence electrons stay fixed in the nucleus',
       ],
+      explanation: 'They determine bonding, reactivity, and chemical personality.',
       correct: 1,
     },
     {
@@ -750,9 +752,10 @@ export default {
       text: '"Incomplete shells create reactivity." Noble gases (helium, neon, argon) are almost completely unreactive. Why?',
       options: [
         'Noble gases have no electrons at all',
-        'Noble gases have completely full outer shells — no drive to gain, lose, or share electrons',
+        'Noble gases have completely full outer shells',
         'Noble gases are too heavy to form bonds',
       ],
+      explanation: 'No drive to gain, lose, or share electrons.',
       correct: 1,
     },
   ],

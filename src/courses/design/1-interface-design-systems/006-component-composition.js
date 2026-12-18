@@ -2041,10 +2041,11 @@ export default {
       type: 'choice',
       text: '"States as CSS modifier classes. Never inline style mutations." Why does JavaScript toggling style.color = \'red\' for an error state cause problems?',
       options: [
-        'Inline styles have higher specificity than CSS, so the theme system cannot override them — the component breaks on theme switch',
+        'Inline styles have higher specificity than CSS, so the theme system cannot override them',
         'JavaScript is too slow for colour changes',
         'Inline styles work fine for single-property changes but not for multi-property states',
       ],
+      explanation: 'The component breaks on theme switch.',
       correct: 0,
     },
   ],

@@ -117,7 +117,8 @@ assert mean_temp == 13.7, f"mean_temp should be 68.6 / 5 = 13.72, rounded to 13.
     {
       id: 'q1', type: 'choice',
       text: 'x = print("hello"). What is the value of x?',
-      options: ['"hello"', 'None — print shows text as a side effect and returns None', 'True'],
+      options: ['"hello"', 'None', 'True'],
+      explanation: 'print shows text as a side effect and returns None.',
       correct: 1,
     },
     {

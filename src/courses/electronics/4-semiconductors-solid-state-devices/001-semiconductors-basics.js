@@ -91,9 +91,10 @@ export default {
       text: 'Pure silicon at room temperature has very low conductivity. What happens when you add a tiny amount of phosphorus (a group-V element)?',
       options: [
         'Phosphorus fills in crystal defects, making the silicon more insulating',
-        'Each phosphorus atom donates one extra free electron — even 1 ppm of doping can increase conductivity by a factor of a million, creating N-type silicon',
+        'Each phosphorus atom donates one extra free electron',
         'Phosphorus replaces silicon atoms but does not change carrier density because it has similar atomic mass',
       ],
+      explanation: 'Even 1 ppm of doping can increase conductivity by a factor of a million, creating N-type silicon.',
       correct: 1,
     },
     {
@@ -124,9 +125,10 @@ export default {
       text: 'Why are silicon carbide (SiC) power devices preferred over silicon for electric vehicle inverters that run at high temperatures?',
       options: [
         'SiC has lower on-resistance than silicon at room temperature',
-        'SiC has a wider band gap (3.26 eV vs 1.12 eV), so thermal excitation does not swamp the intentional doping at high temperatures — junctions remain controlled and leakage stays low above 150°C',
+        'SiC has a wider band gap (3.26 eV vs 1.12 eV), so thermal excitation does not swamp the intentional doping at high temperatures',
         'SiC devices are smaller than silicon equivalents, so they fit in more compact EV inverter housings',
       ],
+      explanation: 'Junctions remain controlled and leakage stays low above 150°C.',
       correct: 1,
     },
   ],

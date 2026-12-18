@@ -1063,9 +1063,10 @@ export default {
       text: '"After spawnPiece, always check isValidPosition — false means game over." Why does spawning a piece in an invalid position mean the game is over?',
       options: [
         'The spawn position is always valid by design',
-        'If the spawn area is already occupied by locked pieces, the board has filled to the top — no room for any new piece, so the game cannot continue',
+        'If the spawn area is already occupied by locked pieces, the board has filled to the top',
         'Spawning failure is a rendering bug, not a game over condition',
       ],
+      explanation: 'No room for any new piece, so the game cannot continue.',
       correct: 1,
     },
   ],

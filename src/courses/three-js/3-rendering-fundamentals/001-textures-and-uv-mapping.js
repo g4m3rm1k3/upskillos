@@ -776,9 +776,10 @@ export default {
       text: '"Filtering: NEAREST = pixelated. LINEAR_MIPMAP_LINEAR = trilinear, best quality." When would you intentionally choose NEAREST filtering?',
       options: [
         'For photorealistic textures on curved surfaces',
-        'For pixel art or retro aesthetics where sharp, blocky pixels are desired — blurring would ruin the look',
+        'For pixel art or retro aesthetics where sharp, blocky pixels are desired',
         'For textures that are very small',
       ],
+      explanation: 'Blurring would ruin the look.',
       correct: 1,
     },
     {
@@ -787,9 +788,10 @@ export default {
       text: '"generateMipmap after upload." What problem do mipmaps solve?',
       options: [
         'They compress textures to save VRAM',
-        'When a textured surface is far away, sampling the full-resolution texture causes aliasing (sparkle). Mipmaps pre-compute smaller versions the GPU selects at appropriate distances',
+        'When a textured surface is far away, sampling the full-resolution texture causes aliasing (sparkle).',
         'They allow textures to be larger than GPU memory',
       ],
+      explanation: 'Mipmaps pre-compute smaller versions the GPU selects at appropriate distances.',
       correct: 1,
     },
   ],

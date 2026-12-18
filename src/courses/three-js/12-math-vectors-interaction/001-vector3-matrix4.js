@@ -474,9 +474,10 @@ export default {
       text: '"dot(a,b) = |a||b|cos(θ). Sign tells you angle relationship." A dot product returns a negative value. What does this tell you about the two vectors?',
       options: [
         'The vectors are perpendicular',
-        'The angle between them is greater than 90° — they point in broadly opposite directions',
+        'The angle between them is greater than 90°',
         'One of the vectors is normalised incorrectly',
       ],
+      explanation: 'They point in broadly opposite directions.',
       correct: 1,
     },
     {
@@ -496,9 +497,10 @@ export default {
       text: '"clone() before any in-place operation if you need the original unchanged." You write: const result = vec.normalize(). What happens to vec?',
       options: [
         'vec is unchanged; result is a new normalized vector',
-        'vec is modified in place (normalized) and result points to the same object — the original is lost. Use vec.clone().normalize() to preserve vec',
+        'vec is modified in place (normalized) and result points to the same object',
         'normalize() always returns a copy',
       ],
+      explanation: 'The original is lost. Use vec.clone().normalize() to preserve vec.',
       correct: 1,
     },
     {
@@ -507,9 +509,10 @@ export default {
       text: '"closest point on line: t = (P-A)·d, closest = A + t*d." What does t represent geometrically?',
       options: [
         'The distance from A to the closest point along the line',
-        'The signed scalar distance along the line direction — how far you travel from point A in direction d to reach the closest point to P',
+        'The signed scalar distance along the line direction',
         'The angle between d and (P-A)',
       ],
+      explanation: 'How far you travel from point A in direction d to reach the closest point to P.',
       correct: 1,
     },
   ],

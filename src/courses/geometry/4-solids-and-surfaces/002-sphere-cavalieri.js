@@ -384,9 +384,10 @@ export default {
       text: 'Why does a leaning (skewed) cylinder have the same volume as an upright cylinder of the same base and height?',
       options: [
         'They are both cylinders, so the formula applies regardless of angle',
-        "By Cavalieri's Principle — at every height, the circular cross-sections have the same area, so the total volumes must be equal",
+        "By Cavalieri's Principle",
         'The leaning changes the surface area but not the volume formula',
       ],
+      explanation: "At every height, the circular cross-sections have the same area, so the total volumes must be equal.",
       correct: 1,
     },
     {
@@ -395,9 +396,10 @@ export default {
       text: 'The surface area of a sphere equals the lateral surface of which cylinder?',
       options: [
         'A cylinder with the same radius and half the sphere height',
-        'The smallest cylinder that fits around the sphere — radius $r$, height $2r$',
+        'The smallest cylinder that fits around the sphere',
         'A cylinder with the same volume as the sphere',
       ],
+      explanation: 'Radius $r$, height $2r$.',
       correct: 1,
     },
     {

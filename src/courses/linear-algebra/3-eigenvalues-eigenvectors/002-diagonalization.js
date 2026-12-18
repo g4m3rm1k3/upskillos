@@ -200,7 +200,7 @@ fprintf('Peak displacement at node 2: %.4f mm\\n', max(abs(x(2,:)))*1e3)`,
       {
         id: 'PythonNotebook',
         title: 'Code: Diagonalization and Matrix Powers',
-        mathBridge: 'A = P D P⁻¹. eig() gives P and D. A^k = P D^k P⁻¹ — raise diagonal entries to the k-th power, no repeated multiplication. Verify: P @ D @ P_inv â‰ˆ A.',
+        mathBridge: 'A = P D P⁻¹. eig() gives P and D. A^k = P D^k P⁻¹ — raise diagonal entries to the k-th power, no repeated multiplication. Verify: P @ D @ P_inv ≈ A.',
         caption: 'Diagonalize a matrix, then use it to compute high matrix powers instantly.',
         initialProps: {
           initialCells: [
@@ -864,10 +864,11 @@ plt.show()`,
       options: [
         'They have the same entries.',
         'They have the same rank.',
-        '$B = P^{-1}AP$ for some invertible $P$ — they represent the same transformation in different coordinate systems.',
+        '$B = P^{-1}AP$ for some invertible $P$',
         'They have the same dimensions.',
       ],
-      answer: '$B = P^{-1}AP$ for some invertible $P$ — they represent the same transformation in different coordinate systems.',
+      explanation: 'They represent the same transformation in different coordinate systems.',
+      answer: '$B = P^{-1}AP$ for some invertible $P$',
       hints: ['Similar matrices represent the same linear map in different bases. They share eigenvalues, trace, determinant, rank — all invariants of the transformation, not of the coordinate system.'],
       reviewSection: 'Rigor tab — Similar Matrices',
     },

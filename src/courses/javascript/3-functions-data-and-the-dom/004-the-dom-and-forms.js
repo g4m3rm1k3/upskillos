@@ -657,9 +657,10 @@ export default {
       text: 'You read a number from an input field and try to add it to another number, but get string concatenation instead of addition. Why?',
       options: [
         'You used += instead of +',
-        'input.value always returns a string — you must convert it with Number() or the unary + before doing arithmetic',
+        'input.value always returns a string',
         'Form inputs can only store booleans and strings; numbers must come from a data source',
       ],
+      explanation: 'You must convert it with Number() or the unary + before doing arithmetic.',
       correct: 1,
     },
     {
@@ -679,9 +680,10 @@ export default {
       text: 'You add an event listener to a button. The callback runs once, but then the button stops responding. What is the most likely cause?',
       options: [
         'Event listeners automatically remove themselves after firing once by default',
-        'The button element was replaced in the DOM — the old listener was attached to the now-gone element',
+        'The button element was replaced in the DOM',
         'addEventListener only works with click events registered during page load',
       ],
+      explanation: 'The old listener was attached to the now-gone element.',
       correct: 1,
     },
   ],

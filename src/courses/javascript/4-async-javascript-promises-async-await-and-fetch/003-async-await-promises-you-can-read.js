@@ -510,9 +510,10 @@ export default {
       text: 'What does marking a function with async actually do to its return value?',
       options: [
         'It makes the function run on a separate thread',
-        'It wraps the return value in a Promise automatically — even if you return a plain value',
+        'It wraps the return value in a Promise automatically',
         'It pauses the function at every line until that line resolves',
       ],
+      explanation: 'Even if you return a plain value.',
       correct: 1,
     },
     {

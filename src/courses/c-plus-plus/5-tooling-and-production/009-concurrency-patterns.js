@@ -411,13 +411,13 @@ struct WorkStealingDeque {
         text: "Why does a thread pool improve performance for many short-lived tasks?",
         options: [
           "Thread pools run on dedicated CPU cores",
-          "Thread creation takes ~50-100µs — for tasks shorter than that, creation overhead dominates. A pool creates threads once and reuses them, dispatching work via a queue.",
+          "Thread creation takes ~50-100µs",
           "Thread pools use SIMD instructions",
           "Thread pools bypass the OS scheduler",
         ],
         answer: 1,
         explanation:
-          "Creating a thread involves kernel calls, stack allocation, and scheduling overhead. If tasks are short (microseconds), creating a new thread per task means most time is spent in thread lifecycle management, not actual work. A thread pool amortizes creation cost: N threads are created once at startup and reuse their state for thousands of tasks.",
+          "For tasks shorter than that, creation overhead dominates. A pool creates threads once and reuses them, dispatching work via a queue. Creating a thread involves kernel calls, stack allocation, and scheduling overhead. If tasks are short (microseconds), creating a new thread per task means most time is spent in thread lifecycle management, not actual work. A thread pool amortizes creation cost: N threads are created once at startup and reuse their state for thousands of tasks.",
       },
       {
         id: "cpp4-009-q2",
@@ -439,13 +439,13 @@ struct WorkStealingDeque {
         text: "Why does a bounded concurrent queue use TWO condition variables (`not_empty` and `not_full`)?",
         options: [
           "Two condition variables are required for thread safety",
-          "Producers wait on `not_full` (queue was full, now has space). Consumers wait on `not_empty` (queue was empty, now has items). Using one cv would wake both producers and consumers unnecessarily.",
+          "Producers wait on `not_full` (queue was full, now has space).",
           "Each condition variable is for one thread type",
           "Two condition variables improve throughput",
         ],
         answer: 1,
         explanation:
-          "With one condition variable: both producers and consumers wait on it. After a push, you notify — but this might wake another producer (which can't proceed) instead of the waiting consumer. Two CVs: `not_full` is only for producers (notified after a pop creates space). `not_empty` is only for consumers (notified after a push adds an item). Each notify wakes the right waiter.",
+          "Consumers wait on `not_empty` (queue was empty, now has items). Using one cv would wake both producers and consumers unnecessarily. With one condition variable: both producers and consumers wait on it. After a push, you notify — but this might wake another producer (which can't proceed) instead of the waiting consumer. Two CVs: `not_full` is only for producers (notified after a pop creates space). `not_empty` is only for consumers (notified after a push adds an item). Each notify wakes the right waiter.",
       },
       {
         id: "cpp4-009-q4",
@@ -453,13 +453,13 @@ struct WorkStealingDeque {
         text: "What does closing a concurrent queue signal to consumers?",
         options: [
           "That the queue's memory will be freed immediately",
-          "That no more items will be produced — consumers should drain remaining items and then exit (pop returns nullopt when closed and empty)",
+          "That no more items will be produced",
           "That consumers should stop polling",
           "That the queue is locked for maintenance",
         ],
         answer: 1,
         explanation:
-          "Without a close signal, consumers waiting on `cv.wait` hang forever when the producer thread exits — the condition `!q.empty()` will never become true. `close()` sets a flag and `notify_all()`. Consumer's `pop()` checks: if queue is empty AND closed, return `nullopt` — consumer knows to exit. This is the standard way to gracefully shut down producer-consumer pipelines.",
+          "Consumers should drain remaining items and then exit (pop returns nullopt when closed and empty). Without a close signal, consumers waiting on `cv.wait` hang forever when the producer thread exits — the condition `!q.empty()` will never become true. `close()` sets a flag and `notify_all()`. Consumer's `pop()` checks: if queue is empty AND closed, return `nullopt` — consumer knows to exit. This is the standard way to gracefully shut down producer-consumer pipelines.",
       },
     ],
   },

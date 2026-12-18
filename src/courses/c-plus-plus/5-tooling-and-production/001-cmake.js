@@ -271,13 +271,13 @@ add_test(NAME math_tests COMMAND test_math)`,
         text: "What does `target_link_libraries(myapp PUBLIC mylib)` mean vs `PRIVATE mylib`?",
         options: [
           "PUBLIC is for shared libraries, PRIVATE for static",
-          "PUBLIC: myapp and anything that links to myapp gets mylib's interface. PRIVATE: only myapp gets it — consumers don't see mylib.",
+          "PUBLIC: myapp and anything that links to myapp gets mylib's interface.",
           "PUBLIC links at compile time, PRIVATE at link time",
           "There is no difference",
         ],
         answer: 1,
         explanation:
-          "Visibility controls transitive propagation. `PRIVATE mylib`: myapp uses mylib internally — consumers of myapp don't automatically get mylib. `PUBLIC mylib`: myapp uses mylib AND any target that links to myapp also gets mylib automatically. Use `PRIVATE` unless consumers of your target need the dependency themselves.",
+          "PRIVATE: only myapp gets it — consumers don't see mylib. Visibility controls transitive propagation. `PRIVATE mylib`: myapp uses mylib internally — consumers of myapp don't automatically get mylib. `PUBLIC mylib`: myapp uses mylib AND any target that links to myapp also gets mylib automatically. Use `PRIVATE` unless consumers of your target need the dependency themselves.",
       },
       {
         id: "cpp4-001-q2",
@@ -285,13 +285,13 @@ add_test(NAME math_tests COMMAND test_math)`,
         text: "Why should you always build out-of-source?",
         options: [
           "CMake requires it",
-          "Build artifacts (object files, Makefiles, binaries) go in a separate directory — keeps the source tree clean, allows multiple build configurations simultaneously",
+          "Build artifacts (object files, Makefiles, binaries) go in a separate directory",
           "Out-of-source builds are faster",
           "In-source builds don't support shared libraries",
         ],
         answer: 1,
         explanation:
-          "In-source builds scatter Makefiles, object files, and CMake cache files throughout your source tree. They're hard to clean (what's source vs generated?), can't easily have parallel Debug/Release builds, and pollute git status. Out-of-source: `mkdir build && cmake -S . -B build` keeps everything separate.",
+          "Keeps the source tree clean, allows multiple build configurations simultaneously. In-source builds scatter Makefiles, object files, and CMake cache files throughout your source tree. They're hard to clean (what's source vs generated?), can't easily have parallel Debug/Release builds, and pollute git status. Out-of-source: `mkdir build && cmake -S . -B build` keeps everything separate.",
       },
       {
         id: "cpp4-001-q3",
@@ -299,13 +299,13 @@ add_test(NAME math_tests COMMAND test_math)`,
         text: "What is wrong with `file(GLOB SOURCES src/*.cpp)` in CMakeLists.txt?",
         options: [
           "GLOB doesn't work recursively",
-          "CMake evaluates the glob at configure time and caches it — adding a new .cpp file won't be detected until you re-run cmake manually",
+          "CMake evaluates the glob at configure time and caches it",
           "GLOB only works on Unix",
           "GLOB can't handle spaces in filenames",
         ],
         answer: 1,
         explanation:
-          "When you add a new source file and run `cmake --build .`, CMake uses cached build rules and doesn't re-run the glob. The new file is silently ignored until you delete the build directory or re-run `cmake`. Always list sources explicitly — if the list is long, put it in a variable.",
+          "Adding a new .cpp file won't be detected until you re-run cmake manually. When you add a new source file and run `cmake --build .`, CMake uses cached build rules and doesn't re-run the glob. The new file is silently ignored until you delete the build directory or re-run `cmake`. Always list sources explicitly — if the list is long, put it in a variable.",
       },
       {
         id: "cpp4-001-q4",

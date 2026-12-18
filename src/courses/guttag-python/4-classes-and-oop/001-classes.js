@@ -287,10 +287,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Class"?',
       options: [
-        'a blueprint for creating objects, defining their initial state and behavior. It exists so we can create many independent objects of the same type without duplicating code.',
+        'a blueprint for creating objects, defining their initial state and behavior.',
         'a variable bound to the class itself, shared by all instances. It exists to hold state or configuration common to the entire type.',
         'a variable bound to a specific instance (self.name). It exists to hold state unique to one object.'
       ],
+      explanation: 'It exists so we can create many independent objects of the same type without duplicating code.',
       correct: 0,
     },
     {

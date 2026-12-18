@@ -137,9 +137,10 @@ export default {
       text: 'A combinational circuit and a sequential circuit receive the same inputs at two different times. The combinational circuit gives the same output both times. The sequential circuit gives different outputs. Why?',
       options: [
         'Sequential circuits have more inputs that were not described in the question',
-        'Sequential circuits have memory — their output depends on current inputs AND the internal state built from past inputs. The same inputs produce different outputs depending on what happened before. Combinational circuits have no memory: identical inputs always produce identical outputs regardless of history',
+        'Sequential circuits have memory',
         'Sequential circuits use analog signals while combinational circuits use digital',
       ],
+      explanation: 'Their output depends on current inputs AND the internal state built from past inputs. The same inputs produce different outputs depending on what happened before. Combinational circuits have no memory: identical inputs always produce identical outputs regardless of history.',
       correct: 1,
     },
     {
@@ -170,9 +171,10 @@ export default {
       text: 'An OTL (Output Latch) instruction holds a bit ON until an OTU (Output Unlatch) clears it, even across PLC scan cycles. Why does this matter for fault alarms?',
       options: [
         'OTL is faster than a standard output coil, so fault response is quicker',
-        'A fault that clears before the next scan would be missed by a standard output coil (it would turn off when the fault signal clears); OTL persists the bit independently of the triggering condition — the fault is recorded even if it was momentary, requiring explicit operator acknowledgment via OTU',
+        'A fault that clears before the next scan would be missed by a standard output coil (it would turn off when the fault signal clears); OTL persists the bit independently of the triggering condition',
         'OTL and standard coils behave identically; OTL is just older ladder syntax',
       ],
+      explanation: 'The fault is recorded even if it was momentary, requiring explicit operator acknowledgment via OTU.',
       correct: 1,
     },
   ],

@@ -1410,24 +1410,24 @@ export default {
     {
       question: 'A matrix satisfies MᵀM = I. Is it a rotation?',
       options: [
-        'Not necessarily — if det(M) = −1 it is a reflection, and the part is mirrored',
+        'Not necessarily',
         'Yes, that is the definition of a rotation',
         'Only if it is also symmetric',
         'Only if its trace is positive',
       ],
       answer: 0,
-      explanation: 'The Y/Z axis swap is orthogonal with determinant −1. It stands a Z-up part upright exactly as the correct rotation does, with the same bounding box numbers, and mirrors it.',
+      explanation: 'If det(M) = −1 it is a reflection, and the part is mirrored. The Y/Z axis swap is orthogonal with determinant −1. It stands a Z-up part upright exactly as the correct rotation does, with the same bounding box numbers, and mirrors it.',
     },
     {
       question: 'At what pitch does the angles-to-rotation map start being badly conditioned?',
       options: [
-        '78.6° — about 11 degrees of orientation is degraded before the lock at 90°',
+        '78.6°',
         'Exactly 90°, and not before',
         '45°, halfway to lock',
         'It depends on yaw and roll, not pitch',
       ],
       answer: 0,
-      explanation: 'Measured: conditioning passes 10:1 at 78.6°. The remaining freedom shrinks like cos(pitch) on the way in — 0.174 at 80°, 0.0175 at 89°.',
+      explanation: 'About 11 degrees of orientation is degraded before the lock at 90°. Measured: conditioning passes 10:1 at 78.6°. The remaining freedom shrinks like cos(pitch) on the way in — 0.174 at 80°, 0.0175 at 89°.',
     },
     {
       question: 'yaw=40, pitch=90, roll=0 versus yaw=0, pitch=90, roll=−40. How far apart are these orientations?',
@@ -1443,13 +1443,13 @@ export default {
     {
       question: 'What does interpolating Euler angles cost, compared with slerp?',
       options: [
-        '17.6% further travelled, with the step size varying 1.59× — the extra distance and the lurch',
+        '17.6% further travelled, with the step size varying 1.59×',
         'Nothing measurable; it is a matter of taste',
         'It is faster but less accurate',
         'It only differs when passing through gimbal lock',
       ],
       answer: 0,
-      explanation: 'Measured over 200 steps: slerp travels exactly the shortest 135.581° at a constant 0.6779° per step; the angle version travels 159.509° unevenly.',
+      explanation: 'The extra distance and the lurch. Measured over 200 steps: slerp travels exactly the shortest 135.581° at a constant 0.6779° per step; the angle version travels 159.509° unevenly.',
     },
     {
       question: 'Why does a pre-multiply/post-multiply bug survive a test suite?',
@@ -1465,24 +1465,24 @@ export default {
     {
       question: 'Do rotation matrices drift enough to require quaternions?',
       options: [
-        'Not in float64 — 1.6e-10 after a million compositions. In float32 they do: 4.6e-03 after 100,000',
+        'Not in float64',
         'Yes, drift makes matrices unusable after a few thousand compositions',
         'No, drift is never an issue at any precision',
         'Only when the rotation angle is large',
       ],
       answer: 0,
-      explanation: 'The folklore is about the wrong precision. The better argument for quaternions is bookkeeping: 4 numbers with 1 constraint against 9 with 6.',
+      explanation: '1.6e-10 after a million compositions. In float32 they do: 4.6e-03 after 100,000. The folklore is about the wrong precision. The better argument for quaternions is bookkeeping: 4 numbers with 1 constraint against 9 with 6.',
     },
     {
       question: 'A gimbal-lock measurement reports exactly 1.00e-06 at lock, using a finite difference with step 1e-6. What has been measured?',
       options: [
-        'The step size — the instrument has a floor and cannot measure below it',
+        'The step size',
         'The true residual freedom at lock',
         'Floating-point round-off in the matrix multiply',
         'The condition number',
       ],
       answer: 0,
-      explanation: 'This actually happened while building this lesson. The analytic derivative gives 1.7e-16 and rank 2. A tool with a noise floor cannot measure something that goes to zero.',
+      explanation: 'The instrument has a floor and cannot measure below it. This actually happened while building this lesson. The analytic derivative gives 1.7e-16 and rank 2. A tool with a noise floor cannot measure something that goes to zero.',
     },
   ],
 };

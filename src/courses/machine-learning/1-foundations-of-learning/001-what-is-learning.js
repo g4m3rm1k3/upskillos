@@ -684,10 +684,11 @@ def knn_regress(X_train, y_train, X_query, k, batch=1024):
         options: [
           'It increases, because the problem is now harder',
           'It decreases, because there is more information available',
-          'It is unchanged — $R^*$ depends only on $\\mathcal{D}$, and the optimal rule ignores uninformative features',
+          'It is unchanged',
           'It becomes undefined in high dimensions',
         ],
-        answer: 'It is unchanged — $R^*$ depends only on $\\mathcal{D}$, and the optimal rule ignores uninformative features',
+        explanation: '$R^*$ depends only on $\\mathcal{D}$, and the optimal rule ignores uninformative features.',
+        answer: 'It is unchanged',
         hint: 'This is the exact experiment in Cell 4. The Bayes rule conditions on $X$ and the noise columns carry no information about $Y$, so $\\mathbb{P}(Y \\mid X)$ is unaffected. $k$-NN degrades badly, but that is estimation error, not a harder problem.',
       },
       {
@@ -854,11 +855,12 @@ def knn_regress(X_train, y_train, X_query, k, batch=1024):
       text: 'Why can the true risk $R(h)$ never be computed?',
       options: [
         'It requires solving an intractable optimization problem',
-        'It is an expectation over $\\mathcal{D}$, which is never observed — only sampled from',
+        'It is an expectation over $\\mathcal{D}$, which is never observed',
         'It requires infinite floating-point precision',
         'It can be computed, but only for convex losses',
       ],
-      answer: 'It is an expectation over $\\mathcal{D}$, which is never observed — only sampled from',
+      explanation: 'Only sampled from.',
+      answer: 'It is an expectation over $\\mathcal{D}$, which is never observed',
       hints: ['$R(h) = \\mathbb{E}_{(x,y)\\sim\\mathcal{D}}[L(y,h(x))]$. The obstacle is not computational difficulty; the distribution itself is inaccessible in principle.'],
       reviewSection: 'Intuition tab — the limitation',
     },

@@ -801,9 +801,10 @@ res
       text: '0.1 + 0.2 == 0.3 evaluates to False in Python. Why?',
       options: [
         'Python has a bug in its addition implementation',
-        'Floating point numbers are stored in binary (base 2); 0.1 cannot be represented exactly in binary — it becomes a repeating fraction, like 1/3 in decimal. The accumulated representation error means 0.1 + 0.2 ≈ 0.30000000000000004, not exactly 0.3',
+        'Floating point numbers are stored in binary (base 2); 0.1 cannot be represented exactly in binary',
         '0.1 and 0.2 are integers stored as floats, which requires rounding',
       ],
+      explanation: 'It becomes a repeating fraction, like 1/3 in decimal. The accumulated representation error means 0.1 + 0.2 ≈ 0.30000000000000004, not exactly 0.3.',
       correct: 1,
     },
     {
@@ -823,9 +824,10 @@ res
       text: 'Why is Python\'s int type able to represent arbitrarily large integers (like 2**1000) while float has a maximum?',
       options: [
         'Python int uses more bytes than float by default',
-        'Python int is arbitrary precision — it allocates more memory as the number grows, with no fixed bit limit. Float uses a fixed 64-bit IEEE 754 format with a limited exponent range, so numbers beyond ~1.8×10³⁰⁸ overflow to inf',
+        'Python int is arbitrary precision',
         'Python stores large ints as strings internally to avoid overflow',
       ],
+      explanation: 'It allocates more memory as the number grows, with no fixed bit limit. Float uses a fixed 64-bit IEEE 754 format with a limited exponent range, so numbers beyond ~1.8×10³⁰⁸ overflow to inf.',
       correct: 1,
     },
     {

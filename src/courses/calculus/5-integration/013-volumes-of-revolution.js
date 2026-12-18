@@ -260,10 +260,11 @@ export default {
       type: 'choice',
       text: 'Rotating y = f(x) around the x-axis using the disk method gives volume V = π∫[a to b] [f(x)]² dx. Where does the π[f(x)]² come from?',
       options: [
-        'Each thin slice perpendicular to the x-axis is a disk with radius f(x) and thickness dx — its area is π[f(x)]² (area of circle), so integrating gives total volume',
+        'Each thin slice perpendicular to the x-axis is a disk with radius f(x) and thickness dx',
         'The π comes from converting degrees to radians during the rotation, and [f(x)]² comes from squaring the arc length',
         'The formula is the surface area of a cylinder with height f(x) and circumference 2π',
       ],
+      explanation: 'Its area is π[f(x)]² (area of circle), so integrating gives total volume.',
       correct: 0,
     },
     {

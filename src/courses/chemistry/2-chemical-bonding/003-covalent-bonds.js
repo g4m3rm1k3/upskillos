@@ -735,10 +735,11 @@ export default {
       type: 'choice',
       text: '"Covalent bond: atoms share electrons so both reach a full outer shell." How does sharing one electron pair satisfy carbon\'s need for 4 more electrons?',
       options: [
-        'It doesn\'t — carbon needs to form 4 separate covalent bonds, sharing one pair with each of 4 other atoms',
+        'It doesn\'t',
         'The shared pair counts for both atoms, so one bond is enough for carbon',
         'Carbon forms one bond and then gains electrons from the other atom',
       ],
+      explanation: 'Carbon needs to form 4 separate covalent bonds, sharing one pair with each of 4 other atoms.',
       correct: 0,
     },
     {
@@ -747,9 +748,10 @@ export default {
       text: '"Bond order = number of shared pairs. Higher order = shorter + stronger." A C=C double bond vs a C–C single bond: which is harder to break?',
       options: [
         'Single bonds are stronger because the atoms are further apart and the bond is more relaxed',
-        'Double bonds are stronger — two shared pairs create more electron density between nuclei, pulling them closer and requiring more energy to separate',
+        'Double bonds are stronger',
         'Both have the same strength because they involve the same two atoms',
       ],
+      explanation: 'Two shared pairs create more electron density between nuclei, pulling them closer and requiring more energy to separate.',
       correct: 1,
     },
     {
@@ -757,10 +759,11 @@ export default {
       type: 'choice',
       text: '"Sigma bonds allow rotation; pi bonds restrict it." Why does a C=C double bond lock the molecule into a fixed geometry?',
       options: [
-        'Pi bonds are formed by side-by-side p-orbital overlap — rotating the bond would break that alignment and destroy the pi bond',
+        'Pi bonds are formed by side-by-side p-orbital overlap',
         'Double bonds are too short to rotate',
         'The electrons in a pi bond spin in one direction, preventing rotation',
       ],
+      explanation: 'Rotating the bond would break that alignment and destroy the pi bond.',
       correct: 0,
     },
     {

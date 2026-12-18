@@ -674,9 +674,10 @@ export default {
       text: '"Clock period must exceed the longest path through all gate delays." Why does adding more gates in series limit clock speed?',
       options: [
         'More gates require more power, which heats the chip and slows it down',
-        'Each gate adds propagation delay — the clock must wait until the slowest chain of gates has finished computing before capturing the result',
+        'Each gate adds propagation delay',
         'Gates in series reduce voltage below the threshold for the final gate',
       ],
+      explanation: 'The clock must wait until the slowest chain of gates has finished computing before capturing the result.',
       correct: 1,
     },
     {

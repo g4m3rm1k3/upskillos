@@ -384,9 +384,10 @@ export default {
       text: 'd/dx[sin(x)] = cos(x). What does this say geometrically about the sine graph?',
       options: [
         'The derivative of sine is 1 because sine is a unit function',
-        'At each point on the sine curve, the slope equals the cosine value: where sin(x) is rising fastest (x=0), cos(0)=1 (maximum slope); at sin\'s peak (x=π/2), cos(π/2)=0 (flat tangent); where sin is falling (x=π), cos(π)=-1 (steepest descent). The derivative encodes the slope behavior of sine exactly',
+        'At each point on the sine curve, the slope equals the cosine value: where sin(x) is rising fastest (x=0), cos(0)=1 (maximum slope); at sin\'s peak (x=π/2), cos(π/2)=0 (flat tangent); where sin is falling (x=π), cos(π)=-1 (steepest descent).',
         'The formula d/dx[sin] = cos means sine and cosine cancel each other when integrated',
       ],
+      explanation: 'The derivative encodes the slope behavior of sine exactly.',
       correct: 1,
     },
     {
@@ -395,9 +396,10 @@ export default {
       text: '∫sin(x)dx = -cos(x) + C. Why the negative sign?',
       options: [
         'Integration always introduces a negative sign for periodic functions',
-        'Because d/dx[-cos(x)] = -(-sin(x)) = sin(x) — verifying the antiderivative. The negative sign comes from the chain of derivative rules: cosine\'s derivative is -sine, so the antiderivative of sine must be negative cosine',
+        'Because d/dx[-cos(x)] = -(-sin(x)) = sin(x)',
         'The negative sign is a convention to distinguish the integral from the derivative',
       ],
+      explanation: 'Verifying the antiderivative. The negative sign comes from the chain of derivative rules: cosine\'s derivative is -sine, so the antiderivative of sine must be negative cosine.',
       correct: 1,
     },
     {
@@ -417,9 +419,10 @@ export default {
       text: 'Trig substitution: for an integral containing √(1-x²), substitute x = sin(θ). Why?',
       options: [
         'Because sin is bounded by 1, matching the range of √(1-x²)',
-        'With x = sin(θ), √(1-x²) = √(1-sin²(θ)) = √(cos²(θ)) = cos(θ) — the square root disappears using the Pythagorean identity. The substitution transforms an algebraically difficult square root into a simple trig function that can be integrated directly',
+        'With x = sin(θ), √(1-x²) = √(1-sin²(θ)) = √(cos²(θ)) = cos(θ)',
         'Trig substitution converts the integral to polar form, which is easier to evaluate',
       ],
+      explanation: 'The square root disappears using the Pythagorean identity. The substitution transforms an algebraically difficult square root into a simple trig function that can be integrated directly.',
       correct: 1,
     },
   ],

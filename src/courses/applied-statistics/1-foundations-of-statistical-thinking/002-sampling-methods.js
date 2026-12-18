@@ -670,12 +670,13 @@ print(f"Stratified is {srs_sd/strat_sd:.1f}x more precise than SRS for this popu
       text: "A national researcher wants to measure reading scores across thousands of schools spread across the entire country. The most cost-effective probability sampling approach is:",
       options: [
         "Simple random sample of individual students nationwide",
-        "Cluster sampling — randomly select school districts, then test all schools in those districts",
+        "Cluster sampling",
         "Systematic sample of every 100th enrolled student",
         "Stratified sampling by student grade level only",
       ],
+      explanation: "Randomly select school districts, then test all schools in those districts.",
       answer:
-        "Cluster sampling — randomly select school districts, then test all schools in those districts",
+        "Cluster sampling",
       hints: [
         "The schools are geographically dispersed — how can you minimize travel costs?",
         "Cluster sampling trades some precision for large field-cost savings when units are spread out.",

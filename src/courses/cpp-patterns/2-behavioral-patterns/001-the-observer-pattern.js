@@ -160,9 +160,10 @@ export default {
       text: 'Which of these best defines "Observer Pattern"?',
       options: [
         'a pointer or reference that points to a memory location that has been deleted or deallocated. It exists as a constant hazard in systems where objects outlive the things pointing to them, leading to undefined behavior (UB).',
-        'a behavioral design pattern where an object (the subject) maintains a list of its dependents (observers) and notifies them automatically of any state changes, usually by calling one of their methods. It exists to break tight coupling, allowing the subject and observers to evolve independently.',
+        'a behavioral design pattern where an object (the subject) maintains a list of its dependents (observers) and notifies them automatically of any state changes, usually by calling one of their methods.',
         'the entity that holds state and broadcasts changes. It exists to be the single source of truth that others listen to, rather than having others constantly poll it.'
       ],
+      explanation: 'It exists to break tight coupling, allowing the subject and observers to evolve independently.',
       correct: 1,
     },
   ],

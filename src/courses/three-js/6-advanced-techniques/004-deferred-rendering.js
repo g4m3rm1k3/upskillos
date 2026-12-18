@@ -342,9 +342,10 @@ export default {
       text: '"Pass 1: geo → G-buffer (albedo, normal, position). Pass 2: per light, fullscreen quad." Why separate geometry and lighting into two passes?',
       options: [
         'The GPU cannot process geometry and lighting in the same shader',
-        'With forward rendering, every light runs for every geometry fragment even if not visible. Deferred rendering first rasterises only visible fragments into the G-buffer, then applies lights only to those — eliminating wasted light computation on hidden surfaces',
+        'With forward rendering, every light runs for every geometry fragment even if not visible.',
         'It allows using more texture units per draw call',
       ],
+      explanation: 'Deferred rendering first rasterises only visible fragments into the G-buffer, then applies lights only to those — eliminating wasted light computation on hidden surfaces.',
       correct: 1,
     },
     {
@@ -363,10 +364,11 @@ export default {
       type: 'choice',
       text: '"Transparent: forward pass after." Why can\'t transparency use deferred rendering?',
       options: [
-        'The G-buffer stores one surface per pixel — transparent surfaces stack, and deferred rendering cannot capture multiple overlapping layers at the same pixel',
+        'The G-buffer stores one surface per pixel',
         'Transparent materials cannot be stored in texture formats',
         'Deferred rendering does not support alpha channels',
       ],
+      explanation: 'Transparent surfaces stack, and deferred rendering cannot capture multiple overlapping layers at the same pixel.',
       correct: 0,
     },
     {
@@ -375,9 +377,10 @@ export default {
       text: '"G-buffer stores albedo, normal, position." In Pass 2, the shader reads these values from the G-buffer. What does it NOT need at this stage?',
       options: [
         'The light\'s position and colour',
-        'The original vertex data — the G-buffer already contains all surface information needed for lighting; the geometry has already been processed',
+        'The original vertex data',
         'The camera position for specular calculations',
       ],
+      explanation: 'The G-buffer already contains all surface information needed for lighting; the geometry has already been processed.',
       correct: 1,
     },
   ],

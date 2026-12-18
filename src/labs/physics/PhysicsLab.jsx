@@ -1712,30 +1712,6 @@ const LAB_META = {
   }
 };
 
-function cleanPhysicsText(value) {
-  if (typeof value !== "string") return value;
-  return value
-    .replaceAll("â€”", "—")
-    .replaceAll("â€“", "–")
-    .replaceAll("â†’", "→")
-    .replaceAll("â‰ˆ", "≈")
-    .replaceAll("âˆš", "√")
-    .replaceAll("âˆ’", "−")
-    .replaceAll("Â½", "½")
-    .replaceAll("Â·", "·")
-    .replaceAll("Â²", "²")
-    .replaceAll("Â³", "³")
-    .replaceAll("Î¸", "θ")
-    .replaceAll("Ï†", "φ")
-    .replaceAll("â‚€", "₀")
-    .replaceAll("â‚", "₁")
-    .replaceAll("â‚‚", "₂")
-    .replaceAll("â‚ƒ", "₃")
-    .replaceAll("â‰¤", "≤")
-    .replaceAll("â‰¥", "≥")
-    .replaceAll("Ã—", "×");
-}
-
 // ─────────────────────────────────────────────────────────────────
 //  LIVE THEORY CALCULATOR FUNCTIONS
 // ─────────────────────────────────────────────────────────────────
@@ -2147,8 +2123,8 @@ export default function PhysicsLab({ onClose }) {
   // ─────────────────────────────────────────────────────────────
   const sch = lab.dataSchema;
   const meta = LAB_META[lab.id];
-  const theoryHtml = cleanPhysicsText(lab.theory());
-  const guideHtml = cleanPhysicsText(GUIDES[lab.id] ?? "<div class='pl-guide'><div class='pl-guide-title'>No guide yet for this lab.</div></div>");
+  const theoryHtml = lab.theory();
+  const guideHtml = GUIDES[lab.id] ?? "<div class='pl-guide'><div class='pl-guide-title'>No guide yet for this lab.</div></div>";
 
   return (
     <div id="physlab-root" style={{
@@ -2188,8 +2164,8 @@ export default function PhysicsLab({ onClose }) {
         <aside className="pl-sidebar">
           <div className="pl-sb-section">
             <div className="pl-sb-label">Current Lab</div>
-            <div className="pl-lab-name">{cleanPhysicsText(`${lab.name} — ${lab.subtitle}`)}</div>
-            <div className="pl-lab-obj">{cleanPhysicsText(lab.objective)}</div>
+            <div className="pl-lab-name">{`${lab.name} — ${lab.subtitle}`}</div>
+            <div className="pl-lab-obj">{lab.objective}</div>
           </div>
           <div className="pl-sb-section" style={{paddingTop:"10px",paddingBottom:"6px"}}>
             <div className="pl-sb-label">Procedure</div>
@@ -2203,12 +2179,12 @@ export default function PhysicsLab({ onClose }) {
                 >
                   <div className="pl-step-n">{i+1}</div>
                   <div>
-                    <div className="pl-step-title">{cleanPhysicsText(s.title)}</div>
-                    <div className="pl-step-desc">{cleanPhysicsText(s.desc)}</div>
+                    <div className="pl-step-title">{s.title}</div>
+                    <div className="pl-step-desc">{s.desc}</div>
                   </div>
                 </div>
                 {i===stepIdx && s.question && (
-                  <div className="pl-question">{cleanPhysicsText(s.question)}</div>
+                  <div className="pl-question">{s.question}</div>
                 )}
               </div>
             ))}
@@ -2235,24 +2211,24 @@ export default function PhysicsLab({ onClose }) {
                   <div className="pl-overview-grid">
                     <div className="pl-overview-card wide">
                       <div className="pl-overview-head">Concept</div>
-                      <div className="pl-overview-copy">{cleanPhysicsText(meta.learn)}</div>
+                      <div className="pl-overview-copy">{meta.learn}</div>
                     </div>
                     <div className="pl-overview-card">
                       <div className="pl-overview-head">Variables</div>
                       <div className="pl-chip-row">
                         {meta.variables.map((item) => {
                           const [symbol, meaning] = item.split(" = ");
-                          return <div key={item} className="pl-chip"><b>{cleanPhysicsText(symbol)}</b> = {cleanPhysicsText(meaning)}</div>;
+                          return <div key={item} className="pl-chip"><b>{symbol}</b> = {meaning}</div>;
                         })}
                       </div>
                     </div>
                     <div className="pl-overview-card">
                       <div className="pl-overview-head">Why This Plot Works</div>
-                      <div className="pl-overview-copy">{cleanPhysicsText(meta.graphWhy)}</div>
+                      <div className="pl-overview-copy">{meta.graphWhy}</div>
                     </div>
                     <div className="pl-overview-card wide">
                       <div className="pl-overview-head">Common Mistake</div>
-                      <div className="pl-overview-copy">{cleanPhysicsText(meta.commonMistake)}</div>
+                      <div className="pl-overview-copy">{meta.commonMistake}</div>
                     </div>
                   </div>
                 )}
@@ -2353,7 +2329,7 @@ export default function PhysicsLab({ onClose }) {
                           <div className="pl-result-row"><span className="pl-rk">Theory</span><span className="pl-rv theory">{regResult.res.theory} {regResult.res.unit}</span></div>
                           <div className="pl-result-row"><span className="pl-rk">% Error</span><span className={`pl-rv ${parseFloat(regResult.res.pctError)<2?"good":parseFloat(regResult.res.pctError)<5?"":"warn"}`}>{regResult.res.pctError}%</span></div>
                         </div>
-                        <div className="pl-analysis-insight" dangerouslySetInnerHTML={{__html:cleanPhysicsText(lab.analysisInsight(regResult.slope,regResult.intercept,regResult.r2,state))}} />
+                        <div className="pl-analysis-insight" dangerouslySetInnerHTML={{__html:lab.analysisInsight(regResult.slope,regResult.intercept,regResult.r2,state)}} />
                       </>
                     ) : (
                       <div className="pl-result-card">

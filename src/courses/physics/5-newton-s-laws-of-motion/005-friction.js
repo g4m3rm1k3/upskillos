@@ -521,12 +521,12 @@ export default {
       question: `Friction is described as a "piecewise function" in calculus. Why?`,
       options: [
         `Because friction changes direction randomly`,
-        `Because $f_s$ adjusts continuously up to $f_{s,max}$, then $f_k$ takes a constant value — two different rules depending on motion state`,
+        `Because $f_s$ adjusts continuously up to $f_{s,max}$, then $f_k$ takes a constant value`,
         `Because friction is proportional to area`,
         `Because friction requires two separate equations for x and y`,
       ],
       answer: 1,
-      explanation: `The friction function has two pieces: $f = F_{app}$ (static, variable) for $F_{app} \\le \\mu_s N$, and $f = \\mu_k N$ (kinetic, constant) when sliding. At the transition point, the function is not differentiable.`,
+      explanation: `Two different rules depending on motion state. The friction function has two pieces: $f = F_{app}$ (static, variable) for $F_{app} \\le \\mu_s N$, and $f = \\mu_k N$ (kinetic, constant) when sliding. At the transition point, the function is not differentiable.`,
     },
     {
       id: 'p1-ch4-005-q9',

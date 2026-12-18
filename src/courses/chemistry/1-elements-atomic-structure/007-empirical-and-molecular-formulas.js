@@ -294,9 +294,10 @@ export default {
       text: '"Empirical formula is a ratio, not necessarily the real formula." Why can\'t percent composition alone tell you the molecular formula?',
       options: [
         'Because percent composition measurements are never accurate enough',
-        'Because many different real molecules (whole-number multiples of the same ratio) share identical percent composition — you need an independent molar mass measurement to distinguish them',
+        'Because many different real molecules (whole-number multiples of the same ratio) share identical percent composition',
         'Because percent composition only works for mixtures, not compounds',
       ],
+      explanation: 'You need an independent molar mass measurement to distinguish them.',
       correct: 1,
     },
     {

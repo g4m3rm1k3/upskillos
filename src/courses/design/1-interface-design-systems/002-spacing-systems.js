@@ -1595,9 +1595,10 @@ export default {
       text: '"Squish token: horizontal padding > vertical padding." When is squish appropriate?',
       options: [
         'For decorative elements where appearance matters more than function',
-        'For compact interactive elements like chips, tags, and tight buttons — it gives them enough vertical breathing room without becoming too tall',
+        'For compact interactive elements like chips, tags, and tight buttons',
         'For mobile layouts where vertical space is limited',
       ],
+      explanation: 'It gives them enough vertical breathing room without becoming too tall.',
       correct: 1,
     },
   ],

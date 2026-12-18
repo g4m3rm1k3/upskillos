@@ -76,9 +76,10 @@ export default {
       text: '"JSON is just stringified tree logic." What is JSON actually?',
       options: [
         'A database format used by browsers',
-        'A text format for representing structured data — objects and arrays serialised as a string for transmission',
+        'A text format for representing structured data',
         'A JavaScript function for making network requests',
       ],
+      explanation: 'Objects and arrays serialised as a string for transmission.',
       correct: 1,
     },
     {
@@ -87,9 +88,10 @@ export default {
       text: '"Network calls inherently demand Time." What does this mean for your UI?',
       options: [
         'You should block the UI until data arrives to avoid showing stale content',
-        'Data will not arrive instantly — you must handle the loading state and show the user that something is happening',
+        'Data will not arrive instantly',
         'Network calls are fast enough that loading states are unnecessary',
       ],
+      explanation: 'You must handle the loading state and show the user that something is happening.',
       correct: 1,
     },
     {

@@ -1355,13 +1355,13 @@ export default {
     {
       question: 'Your vectorised solver agrees with the scalar one on the nearest triangle at every test point. How strong is that?',
       options: [
-        'Weak — the nearest triangle is usually an interior case, so bugs in the six boundary branches never show',
+        'Weak',
         'Conclusive, since the nearest triangle is the only output that matters',
         'Meaningless, because the two implementations share code',
         'Strong, provided there are more than ten test points',
       ],
       answer: 0,
-      explanation: 'Comparing only the winner exercises mostly the interior branch. The check in this lesson compares all N results at twelve probes — 49,152 comparisons — which is what makes it evidence.',
+      explanation: 'The nearest triangle is usually an interior case, so bugs in the six boundary branches never show. Comparing only the winner exercises mostly the interior branch. The check in this lesson compares all N results at twelve probes — 49,152 comparisons — which is what makes it evidence.',
     },
   ],
 };

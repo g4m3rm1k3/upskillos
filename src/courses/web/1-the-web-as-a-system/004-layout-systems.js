@@ -79,9 +79,10 @@ export default {
       text: 'In Flexbox, "parents distribute children." What does a flex container do that a normal block element does not?',
       options: [
         'It adds a border around all children automatically',
-        'It controls the size and position of its direct children along a main axis — distributing space between them',
+        'It controls the size and position of its direct children along a main axis',
         'It forces all children to be the same width',
       ],
+      explanation: 'Distributing space between them.',
       correct: 1,
     },
     {

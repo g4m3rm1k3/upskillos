@@ -102,9 +102,10 @@ export default {
       text: 'Voltage divider bias with an emitter resistor stabilizes the Q-point. Why does the emitter resistor specifically reduce the effect of β variation?',
       options: [
         'The emitter resistor limits maximum current to IC = VCC / RE regardless of base current',
-        'If IC tries to increase, VE = IC × RE increases, reducing VBE (since VB is fixed by the divider), which reduces IB and IB — negative feedback that opposes the change',
+        'If IC tries to increase, VE = IC × RE increases, reducing VBE (since VB is fixed by the divider), which reduces IB and IB',
         'The emitter resistor blocks high-frequency variations in β while passing the DC bias current unchanged',
       ],
+      explanation: 'Negative feedback that opposes the change.',
       correct: 1,
     },
     {

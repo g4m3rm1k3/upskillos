@@ -435,9 +435,10 @@ print("route requests by user ID, and each shard only needs to do O(1) lookups."
       text: 'A key-value store does O(1) lookups by key. What query is impossible with a pure key-value store that SQL handles easily?',
       options: [
         'Retrieving a value given its key',
-        'Finding all users whose age is between 25 and 35. Without a secondary index, a key-value store can only look up by exact key. Range scans, filters, and aggregations require scanning all keys — O(n) — or adding indexes that the key-value model does not natively provide',
+        'Finding all users whose age is between 25 and 35.',
         'Storing binary blob data larger than 1MB',
       ],
+      explanation: 'Without a secondary index, a key-value store can only look up by exact key. Range scans, filters, and aggregations require scanning all keys — O(n) — or adding indexes that the key-value model does not natively provide.',
       correct: 1,
     },
     {
@@ -446,9 +447,10 @@ print("route requests by user ID, and each shard only needs to do O(1) lookups."
       text: 'CAP theorem states distributed systems can guarantee at most 2 of: Consistency (C), Availability (A), Partition Tolerance (P). Why is choosing to sacrifice P not a realistic option?',
       options: [
         'P is required by cloud providers',
-        'Network partitions (machines losing contact with each other) happen in any real distributed system — cables fail, switches drop packets, datacenters go offline. You cannot prevent partitions; you can only decide how to behave when they occur. So the real choice is always between C and A during a partition, not whether to tolerate partitions at all',
+        'Network partitions (machines losing contact with each other) happen in any real distributed system',
         'Partition tolerance is required by the TCP/IP protocol',
       ],
+      explanation: 'Cables fail, switches drop packets, datacenters go offline. You cannot prevent partitions; you can only decide how to behave when they occur. So the real choice is always between C and A during a partition, not whether to tolerate partitions at all.',
       correct: 1,
     },
   ],

@@ -874,9 +874,10 @@ export default {
       text: '"Enable = AND gate on all outputs. Disabled → all LOW." Why is an enable input useful on a decoder?',
       options: [
         'Enable reduces the decoder\'s power consumption when idle',
-        'Enable lets you select one of several decoders in a system — only the enabled decoder asserts its outputs, allowing multiple decoders to share output buses',
+        'Enable lets you select one of several decoders in a system',
         'Enable adds an extra output bit to the decoder',
       ],
+      explanation: 'Only the enabled decoder asserts its outputs, allowing multiple decoders to share output buses.',
       correct: 1,
     },
     {

@@ -259,9 +259,10 @@ export default {
       text: 'You are asked to decompose (x³ + 1)/(x² − 1) into partial fractions. What must you do first, before setting up partial fractions?',
       options: [
         'Factor x² − 1 = (x−1)(x+1) immediately and write A/(x−1) + B/(x+1)',
-        'Perform polynomial long division first — the numerator degree (3) exceeds the denominator degree (2), so dividing gives a polynomial plus a proper remainder fraction, and only the remainder fraction is decomposed',
+        'Perform polynomial long division first',
         'Multiply both numerator and denominator by (x + 1) to eliminate the denominator before decomposition',
       ],
+      explanation: 'The numerator degree (3) exceeds the denominator degree (2), so dividing gives a polynomial plus a proper remainder fraction, and only the remainder fraction is decomposed.',
       correct: 1,
     },
     {
@@ -270,9 +271,10 @@ export default {
       text: 'Why does partial fraction decomposition make integrals like ∫ 1/(x² − 1) dx tractable?',
       options: [
         'It converts the quadratic denominator into a form where u-substitution u = x² − 1 applies directly',
-        '1/(x² − 1) has no simple antiderivative, but 1/(2(x−1)) − 1/(2(x+1)) does — each piece integrates to a natural log, so the decomposition turns one hard integral into two simple ones',
+        '1/(x² − 1) has no simple antiderivative, but 1/(2(x−1)) − 1/(2(x+1)) does',
         'Partial fractions eliminate the denominator so the integral becomes a polynomial, which is always easy to compute',
       ],
+      explanation: 'Each piece integrates to a natural log, so the decomposition turns one hard integral into two simple ones.',
       correct: 1,
     },
   ],

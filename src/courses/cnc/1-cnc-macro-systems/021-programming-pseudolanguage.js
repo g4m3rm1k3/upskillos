@@ -1056,11 +1056,12 @@ draw();
         text: 'Okuma uses VC100, Fanuc uses #100, Siemens uses R100. What do all three represent?',
         options: [
           'Different hardware registers with different capabilities',
-          'The same concept — a numbered variable slot — in different controller syntaxes',
+          'The same concept',
           'Okuma is metric, Fanuc is imperial, Siemens is both',
           'They store different types of data',
         ],
-        answer: 'The same concept — a numbered variable slot — in different controller syntaxes',
+        explanation: 'Each is a numbered slot that holds a value. Only the way to write it differs.',
+        answer: 'The same concept',
       },
       {
         id: 'cnc-pseudo-5',

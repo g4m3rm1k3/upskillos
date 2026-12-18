@@ -896,9 +896,10 @@ export default {
       text: '"K = Π[products]^n / Π[reactants]^n. Pure solids/liquids omitted." Why are pure solids excluded from the K expression?',
       options: [
         'Solid concentrations are zero and cannot be included in the formula',
-        'Pure solids and liquids have fixed, constant "concentrations" (activity = 1) — including them would just multiply K by a constant, so by convention they are omitted',
+        'Pure solids and liquids have fixed, constant "concentrations" (activity = 1)',
         'Solids do not participate in equilibrium reactions',
       ],
+      explanation: 'Including them would just multiply K by a constant, so by convention they are omitted.',
       correct: 1,
     },
     {

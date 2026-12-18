@@ -327,13 +327,13 @@ auto d2 = d1->clone();  // polymorphic copy — no virtual needed`,
         text: "In `template<typename D> class Base`, what does `static_cast<D*>(this)` inside Base do?",
         options: [
           "Creates a new Derived object",
-          "Casts the Base pointer to a Derived pointer — valid because Derived extends Base<Derived>",
+          "Casts the Base pointer to a Derived pointer",
           "Calls a virtual function",
           "Copies the object as type Derived",
         ],
         answer: 1,
         explanation:
-          "Since `Derived : public Base<Derived>`, every `Base<Derived>` object is a sub-object of a `Derived` object. The `static_cast` is valid — it reinterprets the Base pointer as a Derived pointer, giving access to Derived's methods. This cast is resolved at compile time with zero overhead.",
+          "Valid because Derived extends Base<Derived>. Since `Derived : public Base<Derived>`, every `Base<Derived>` object is a sub-object of a `Derived` object. The `static_cast` is valid — it reinterprets the Base pointer as a Derived pointer, giving access to Derived's methods. This cast is resolved at compile time with zero overhead.",
       },
       {
         id: "cpp3-005-q2",
@@ -341,13 +341,13 @@ auto d2 = d1->clone();  // polymorphic copy — no virtual needed`,
         text: "What is the main limitation of CRTP compared to virtual functions?",
         options: [
           "CRTP is slower than virtual functions",
-          "CRTP can't be used for runtime polymorphism — there's no common base pointer type for all CRTP-derived classes",
+          "CRTP can't be used for runtime polymorphism",
           "CRTP doesn't support inheritance",
           "CRTP requires more memory per object",
         ],
         answer: 1,
         explanation:
-          "`Base<Dog>` and `Base<Cat>` are different classes with no common base. You can't have a `Base<?>*` that points to either. Virtual functions allow `Animal* ptr` to point to any derived class. CRTP is strictly compile-time — the set of types must be known when writing the code.",
+          "There's no common base pointer type for all CRTP-derived classes. `Base<Dog>` and `Base<Cat>` are different classes with no common base. You can't have a `Base<?>*` that points to either. Virtual functions allow `Animal* ptr` to point to any derived class. CRTP is strictly compile-time — the set of types must be known when writing the code.",
       },
       {
         id: "cpp3-005-q3",
@@ -355,13 +355,13 @@ auto d2 = d1->clone();  // polymorphic copy — no virtual needed`,
         text: "Why does `class Comparable<T>` need `static_cast<const T&>(*this)` in `operator>`?",
         options: [
           "To avoid infinite recursion when calling operator<",
-          "To access T's operator< rather than Base's — the cast is needed because 'this' is type Base<T>*, not T*",
+          "To access T's operator< rather than Base's",
           "To make a copy of the object",
           "To ensure const-correctness",
         ],
         answer: 1,
         explanation:
-          "`*this` inside `Comparable<T>` has type `Comparable<T>`. Calling `(*this) < o` would call Comparable's own (possibly non-existent) `operator<`. `static_cast<const T&>(*this) < o` calls T's `operator<` which is defined in the derived class — the correct behavior.",
+          "The cast is needed because 'this' is type Base<T>*, not T*. `*this` inside `Comparable<T>` has type `Comparable<T>`. Calling `(*this) < o` would call Comparable's own (possibly non-existent) `operator<`. `static_cast<const T&>(*this) < o` calls T's `operator<` which is defined in the derived class — the correct behavior.",
       },
       {
         id: "cpp3-005-q4",

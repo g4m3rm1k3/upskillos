@@ -812,9 +812,10 @@ function update(dt) {
       text: 'After modifying a Float32Array backing a BufferAttribute, you must set `burstPosAttr.needsUpdate = true`. Why does Three.js require this flag?',
       options: [
         'Setting the flag allocates new GPU memory for the updated array',
-        'Three.js caches buffer data on the GPU. Without the flag, Three.js skips the upload assuming nothing changed — the GPU keeps stale positions. needsUpdate = true tells the renderer to re-upload the typed array to GPU memory on the next render call',
+        'Three.js caches buffer data on the GPU. Without the flag, Three.js skips the upload assuming nothing changed',
         'The flag triggers garbage collection of the old array before uploading the new one',
       ],
+      explanation: 'The GPU keeps stale positions. needsUpdate = true tells the renderer to re-upload the typed array to GPU memory on the next render call.',
       correct: 1,
     },
     {
@@ -823,9 +824,10 @@ function update(dt) {
       text: 'Burst particle color fades with: `burstColArr[i*3] *= fade` where `fade = Math.max(0, 1 - age/lifetime)`. What does multiplying by fade do to the color channel?',
       options: [
         'It converts the color from RGB to HSL format',
-        'It scales the color toward zero (black). At age=0, fade=1 and the color is unchanged. At age=lifetime, fade=0 and the channel is zeroed — the particle has faded to black. Applying this each frame causes exponential darkening, not linear, because each frame multiplies the already-dimmed value',
+        'It scales the color toward zero (black).',
         'It clamps the color to [0, 1] to prevent overflow',
       ],
+      explanation: 'At age=0, fade=1 and the color is unchanged. At age=lifetime, fade=0 and the channel is zeroed — the particle has faded to black. Applying this each frame causes exponential darkening, not linear, because each frame multiplies the already-dimmed value.',
       correct: 1,
     },
     {

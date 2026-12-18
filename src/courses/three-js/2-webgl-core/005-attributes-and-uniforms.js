@@ -670,9 +670,10 @@ export default {
       text: '"Three.js: uniforms: { uTime: { value: 0 } } → material.uniforms.uTime.value = t each frame." Why does Three.js wrap uniform values in an object with a value property?',
       options: [
         'It is required by the GLSL specification',
-        'The object reference stays stable — Three.js can inspect the value field each frame without rebinding the uniform location lookup, and it also enables type annotations and default tracking',
+        'The object reference stays stable',
         'It prevents accidental uniform deletion',
       ],
+      explanation: 'Three.js can inspect the value field each frame without rebinding the uniform location lookup, and it also enables type annotations and default tracking.',
       correct: 1,
     },
   ],

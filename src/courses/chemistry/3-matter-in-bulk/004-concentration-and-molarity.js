@@ -838,9 +838,10 @@ export default {
       text: '"Mole = 6.022 × 10²³ particles." Why do chemists use moles instead of just counting atoms?',
       options: [
         'Counting individual atoms is impossible even with computers',
-        'Atoms are so small that a useful amount of substance contains ~10²³ of them — the mole lets you convert between mass (what you can weigh) and particle count (what chemistry depends on)',
+        'Atoms are so small that a useful amount of substance contains ~10²³ of them',
         'Moles are a historical unit that has no scientific justification',
       ],
+      explanation: 'The mole lets you convert between mass (what you can weigh) and particle count (what chemistry depends on).',
       correct: 1,
     },
     {
@@ -871,9 +872,10 @@ export default {
       text: '"Add acid to water, never water to acid." Why is the order of mixing critical when diluting concentrated acids?',
       options: [
         'Water reacts chemically with acid if added first, neutralising it',
-        'Mixing generates intense heat — adding acid to water distributes the heat through a large volume of water; adding water to acid concentrates the heat, potentially causing a violent splatter',
+        'Mixing generates intense heat',
         'The dilution only works correctly if acid is added to water, not the other way',
       ],
+      explanation: 'Adding acid to water distributes the heat through a large volume of water; adding water to acid concentrates the heat, potentially causing a violent splatter.',
       correct: 1,
     },
   ],

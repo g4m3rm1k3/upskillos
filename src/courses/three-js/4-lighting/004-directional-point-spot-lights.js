@@ -475,9 +475,10 @@ export default {
       text: '"Directional: L=-lightDir, no attenuation." Why does a directional light not attenuate with distance?',
       options: [
         'Directional lights are infinitely bright, overriding distance falloff',
-        'A directional light models an infinitely distant source like the sun — all rays are parallel and equal-strength, so distance from the surface to the "source" is undefined',
+        'A directional light models an infinitely distant source like the sun',
         'Attenuation is disabled by default and must be enabled manually',
       ],
+      explanation: 'All rays are parallel and equal-strength, so distance from the surface to the "source" is undefined.',
       correct: 1,
     },
     {

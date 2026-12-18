@@ -97,9 +97,10 @@ export default {
       text: 'Why does an RC debounce circuit filter out switch bounce but still let the real signal through?',
       options: [
         'The RC circuit detects the number of transitions and rejects anything with more than one',
-        'Bounce is brief (high-frequency noise above the RC cutoff frequency) while the real signal is sustained — the capacitor smooths over the short bounce but charges up for the real signal',
+        'Bounce is brief (high-frequency noise above the RC cutoff frequency) while the real signal is sustained',
         'The resistor blocks the bounce current while the capacitor stores the real signal voltage',
       ],
+      explanation: 'The capacitor smooths over the short bounce but charges up for the real signal.',
       correct: 1,
     },
     {

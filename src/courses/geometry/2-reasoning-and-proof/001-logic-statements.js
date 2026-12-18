@@ -699,9 +699,10 @@ export default {
       text: 'The contrapositive is always logically equivalent to the original. The converse…',
       options: [
         'Is also always equivalent to the original',
-        'Requires a separate proof — it may be true or false independently',
+        'Requires a separate proof',
         'Is equivalent to the inverse of the contrapositive',
       ],
+      explanation: 'It may be true or false independently.',
       correct: 1,
     },
     {
@@ -721,9 +722,10 @@ export default {
       text: 'To prove "There exists a triangle with all angles equal," you need…',
       options: [
         'A general proof for all triangles',
-        'One specific example — the equilateral triangle (60°-60°-60°)',
+        'One specific example',
         'A proof by contradiction',
       ],
+      explanation: 'The equilateral triangle (60°-60°-60°).',
       correct: 1,
     },
     {
@@ -732,9 +734,10 @@ export default {
       text: 'Definitions in geometry are biconditionals because…',
       options: [
         'They are written by convention using "if and only if"',
-        'The term applies exactly when the defining properties hold — both directions are built into the meaning of the definition',
+        'The term applies exactly when the defining properties hold',
         'Mathematicians prefer biconditionals for style',
       ],
+      explanation: 'Both directions are built into the meaning of the definition.',
       correct: 1,
     },
     {
@@ -743,9 +746,10 @@ export default {
       text: 'Theorem: "If ABCD is a rhombus, then its diagonals are perpendicular." A student concludes from this that a quadrilateral with perpendicular diagonals must be a rhombus. What error is the student making?',
       options: [
         'Confusing the theorem with its inverse',
-        'Treating the converse as automatically true — the converse needs its own proof, and is actually false (e.g., a kite has perpendicular diagonals but is not a rhombus)',
+        'Treating the converse as automatically true',
         'Misapplying the contrapositive',
       ],
+      explanation: 'The converse needs its own proof, and is actually false (e.g., a kite has perpendicular diagonals but is not a rhombus).',
       correct: 1,
     },
     {

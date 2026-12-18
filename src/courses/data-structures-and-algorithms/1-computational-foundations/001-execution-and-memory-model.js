@@ -526,9 +526,10 @@ def deep_copy_matrix(matrix):
       text: 'Python integers and strings are immutable. When you do `x = 5; x = x + 1`, what happens in memory?',
       options: [
         'The integer object at x\'s location changes from 5 to 6',
-        'A new integer object with value 6 is created and x is rebound to point at it. The old integer object 5 is unchanged — other variables pointing to 5 are unaffected. Immutability means the object never changes; instead, new objects are created',
+        'A new integer object with value 6 is created and x is rebound to point at it.',
         'x becomes a float because addition creates a new type',
       ],
+      explanation: 'The old integer object 5 is unchanged — other variables pointing to 5 are unaffected. Immutability means the object never changes; instead, new objects are created.',
       correct: 1,
     },
     {
@@ -537,9 +538,10 @@ def deep_copy_matrix(matrix):
       text: 'The call stack grows with each function call and shrinks when functions return. What happens if recursion is too deep?',
       options: [
         'Python automatically converts deep recursion to iteration',
-        'A RecursionError (stack overflow): each frame consumes memory and Python\'s default limit is ~1000 frames. If the base case is never reached or the input is too large, the stack fills up and Python raises an error. Iterative solutions with an explicit stack avoid this limit',
+        'A RecursionError (stack overflow): each frame consumes memory and Python\'s default limit is ~1000 frames.',
         'The function silently returns None after the limit is reached',
       ],
+      explanation: 'If the base case is never reached or the input is too large, the stack fills up and Python raises an error. Iterative solutions with an explicit stack avoid this limit.',
       correct: 1,
     },
   ],

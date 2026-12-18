@@ -113,9 +113,10 @@ export default {
       text: 'Why do modern variable frequency drives use IGBTs rather than SCRs for the output inverter stage?',
       options: [
         'IGBTs cost less than SCRs at industrial current ratings',
-        'SCRs require natural commutation (AC zero crossing) to turn off — IGBTs turn off by removing gate voltage at any time, enabling the arbitrary frequency switching that VFDs need to generate variable-frequency AC',
+        'SCRs require natural commutation (AC zero crossing) to turn off',
         'SCRs can only handle DC loads, while IGBTs can switch AC loads directly',
       ],
+      explanation: 'IGBTs turn off by removing gate voltage at any time, enabling the arbitrary frequency switching that VFDs need to generate variable-frequency AC.',
       correct: 1,
     },
     {
@@ -124,9 +125,10 @@ export default {
       text: 'At voltage ratings above 600V, IGBTs outperform power MOSFETs. Why does a 1200V silicon MOSFET have much higher on-resistance than a 1200V IGBT?',
       options: [
         'MOSFETs require thicker gate oxide at high voltage, which limits gate drive voltage and prevents full enhancement',
-        'High-voltage silicon MOSFETs need a thick, high-resistivity drift region to support the blocking voltage — RDS(on) scales as V^2.5; IGBTs use minority carrier injection (conductivity modulation) to reduce the drift region resistance regardless of voltage rating',
+        'High-voltage silicon MOSFETs need a thick, high-resistivity drift region to support the blocking voltage',
         'IGBTs use silicon carbide while high-voltage MOSFETs use standard silicon, and SiC has inherently lower resistance',
       ],
+      explanation: 'RDS(on) scales as V^2.5; IGBTs use minority carrier injection (conductivity modulation) to reduce the drift region resistance regardless of voltage rating.',
       correct: 1,
     },
   ],

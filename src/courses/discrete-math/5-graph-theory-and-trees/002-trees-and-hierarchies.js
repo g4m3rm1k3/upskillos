@@ -40,12 +40,12 @@ export default {
         question: 'Why does evaluating an expression tree require postorder traversal specifically?',
         options: [
           'Postorder is just faster than the other orders',
-          'A node\'s operator can\'t be computed until both children\'s values are known — "children before parent" is exactly what postorder guarantees',
+          'A node\'s operator can\'t be computed until both children\'s values are known',
           'Because expression trees are always binary',
           'Preorder would give the same result',
         ],
-        answer: 'A node\'s operator can\'t be computed until both children\'s values are known — "children before parent" is exactly what postorder guarantees',
-        explanation: 'Postorder visits left subtree, then right subtree, then the node itself — so by the time you evaluate a node, both its children are already resolved.',
+        answer: 'A node\'s operator can\'t be computed until both children\'s values are known',
+        explanation: '"children before parent" is exactly what postorder guarantees. Postorder visits left subtree, then right subtree, then the node itself — so by the time you evaluate a node, both its children are already resolved.',
       },
     ],
     visualizations: [

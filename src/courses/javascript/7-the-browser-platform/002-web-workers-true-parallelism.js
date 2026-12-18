@@ -419,9 +419,10 @@ export default {
       text: 'How do you stop a running Web Worker from the main thread?',
       options: [
         'Call worker.cancel()',
-        'Call worker.terminate() — it immediately stops the worker regardless of what it is doing',
+        'Call worker.terminate()',
         'Send a "stop" message via postMessage and the worker stops itself',
       ],
+      explanation: 'It immediately stops the worker regardless of what it is doing.',
       correct: 1,
     },
   ],

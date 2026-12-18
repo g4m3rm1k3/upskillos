@@ -755,7 +755,7 @@ plt.show()`,
       ],
       answer: "$e^{At}\\mathbf{x}_0$",
       hints: [
-        "This is the matrix analogue of x(t) = e^(at)x₀ for the scalar equation áº‹ = ax. The matrix exponential e^(At) is the transition matrix.",
+        "This is the matrix analogue of x(t) = e^(at)x₀ for the scalar equation ẋ = ax. The matrix exponential e^(At) is the transition matrix.",
       ],
       reviewSection: "Intuition — It solves the matrix ODE",
     },
@@ -803,7 +803,7 @@ plt.show()`,
       ],
       answer: "They spiral inward toward the origin",
       hints: [
-        "Re(λ) = -1 < 0 → e^(Re(λ)t) = e^(-t) → 0. Im(λ) = Â±3 → oscillation at frequency 3/(2π). Combined: decaying oscillation = inward spiral.",
+        "Re(λ) = -1 < 0 → e^(Re(λ)t) = e^(-t) → 0. Im(λ) = ±3 → oscillation at frequency 3/(2π). Combined: decaying oscillation = inward spiral.",
       ],
       reviewSection: "Intuition — Eigenvalue → Solution Behavior",
     },
@@ -890,11 +890,11 @@ plt.show()`,
     {
       id: "q-la3-007-10",
       type: "choice",
-      text: "Why does MATLAB's `expm` use PadÃ© approximation + scaling-and-squaring instead of summing the power series directly?",
+      text: "Why does MATLAB's `expm` use Padé approximation + scaling-and-squaring instead of summing the power series directly?",
       options: [
         "The power series always diverges",
         "The power series converges but is numerically unstable for large $\\|A\\|$",
-        "PadÃ© gives an exact answer while the series is only approximate",
+        "Padé gives an exact answer while the series is only approximate",
         "The power series requires eigenvalues to be real",
       ],
       answer:
@@ -954,7 +954,7 @@ plt.show()`,
       whyItHappened:
         "The matrix exponential is NOT entry-wise exponentiation — it is defined by the power series $I + A + A^2/2! + \\cdots$. Entry-wise exponentiation ($\\exp(A)$ in numpy notation) is a different operation entirely.",
       repairStrategy:
-        "Use `scipy.linalg.expm(A)` (not `np.exp(A)`). In MATLAB, use `expm(A)` (not `exp(A)`). Always verify with `expm(A) @ expm(-A) â‰ˆ I`.",
+        "Use `scipy.linalg.expm(A)` (not `np.exp(A)`). In MATLAB, use `expm(A)` (not `exp(A)`). Always verify with `expm(A) @ expm(-A) ≈ I`.",
     },
     {
       commonError:

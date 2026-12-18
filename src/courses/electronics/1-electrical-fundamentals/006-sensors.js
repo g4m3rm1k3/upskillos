@@ -149,9 +149,10 @@ export default {
       text: 'You replace an NPN proximity sensor with a physically identical PNP model. The machine faults even though the sensor detects targets correctly. What is the most likely cause?',
       options: [
         'The PNP sensor requires a higher supply voltage than the NPN model did',
-        'The PLC input card expects an NPN signal (pulled to 0V when active), but the PNP sensor pulls the signal to +24V — the logic is inverted',
+        'The PLC input card expects an NPN signal (pulled to 0V when active), but the PNP sensor pulls the signal to +24V',
         'The PNP sensor\'s output current is too high for the PLC input, overloading it',
       ],
+      explanation: 'The logic is inverted.',
       correct: 1,
     },
     {

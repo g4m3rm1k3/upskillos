@@ -462,9 +462,10 @@ export default {
       text: '"4×4 because homogeneous coords allow translation as matrix multiplication." Why can\'t a 3×3 matrix encode translation?',
       options: [
         '3×3 matrices are too slow for GPU multiplication',
-        'A 3×3 matrix can only encode linear transformations (scale, rotate, shear). Translation is an affine operation — it requires the homogeneous W component and a 4th column to work as matrix multiplication',
+        'A 3×3 matrix can only encode linear transformations (scale, rotate, shear).',
         '3×3 matrices cannot store rotation correctly',
       ],
+      explanation: 'Translation is an affine operation — it requires the homogeneous W component and a 4th column to work as matrix multiplication.',
       correct: 1,
     },
     {
@@ -473,9 +474,10 @@ export default {
       text: '"Euler.XYZ: X applied first, then Y, then Z. Gimbal lock at Y=±90°." Why does Y=±90° cause gimbal lock?',
       options: [
         'The GPU cannot represent angles greater than 89°',
-        'At Y=±90°, the X and Z rotation axes become parallel — two independent degrees of freedom collapse into one, making certain orientations unreachable by adjusting the remaining angles',
+        'At Y=±90°, the X and Z rotation axes become parallel',
         'Euler angles are undefined beyond ±90° on the Y axis',
       ],
+      explanation: 'Two independent degrees of freedom collapse into one, making certain orientations unreachable by adjusting the remaining angles.',
       correct: 1,
     },
     {
@@ -484,9 +486,10 @@ export default {
       text: '"Local vs world: position.x = world translation. translateX() = local-axis movement." An object is rotated 90° around Y. You call mesh.translateX(1). Which direction does it actually move in world space?',
       options: [
         'World +X direction',
-        'World -Z direction — translateX moves along the object\'s local X axis, which after a 90° Y rotation now points in the -Z world direction',
+        'World -Z direction',
         'World +Z direction',
       ],
+      explanation: 'translateX moves along the object\'s local X axis, which after a 90° Y rotation now points in the -Z world direction.',
       correct: 1,
     },
   ],

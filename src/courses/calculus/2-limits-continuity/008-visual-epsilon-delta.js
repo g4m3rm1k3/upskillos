@@ -440,10 +440,11 @@ export default {
       type: 'choice',
       text: 'The graphical method for finding δ involves drawing a horizontal band of width 2ε around the target value L. What do you do next?',
       options: [
-        'Find the y-values where the function enters and exits the band, then project those points down to the x-axis to find the corresponding x-interval — the δ is the smaller of the two distances from a to those x-values',
+        'Find the y-values where the function enters and exits the band, then project those points down to the x-axis to find the corresponding x-interval',
         'Extend the band horizontally until it covers the entire function domain, then the width of that horizontal region is δ',
         'Increase ε until the ε-band contains the entire graph, then set δ equal to the ε value that achieves this',
       ],
+      explanation: 'The δ is the smaller of the two distances from a to those x-values.',
       correct: 0,
     },
     {

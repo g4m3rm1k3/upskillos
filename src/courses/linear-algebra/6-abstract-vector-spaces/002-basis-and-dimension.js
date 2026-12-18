@@ -173,7 +173,7 @@ print("Basis for null space:")
 print(null_basis.round(6))
 print()
 
-# Verify: A @ null_basis â‰ˆ 0
+# Verify: A @ null_basis ≈ 0
 print("Verification A @ null_basis (should be ~0):")
 print((A @ null_basis).round(10))
 `,
@@ -563,10 +563,11 @@ print("Standard coordinates of v:", coords_std, "(same as v itself)")
       options: [
         'The determinant of the feature matrix becoming too large',
         'The volume of the $p$-dimensional unit hypercube shrinking to zero',
-        'Data becoming increasingly sparse as dimension grows — exponentially more data needed to fill the space',
+        'Data becoming increasingly sparse as dimension grows',
         'The basis vectors becoming linearly dependent in high dimensions',
       ],
-      answer: 'Data becoming increasingly sparse as dimension grows — exponentially more data needed to fill the space',
+      explanation: 'Exponentially more data needed to fill the space.',
+      answer: 'Data becoming increasingly sparse as dimension grows',
       hints: ['In dimension $p$, to have $k$ samples per unit length in each dimension requires $k^p$ total samples. As $p$ grows, the space has exponentially more "volume" — any fixed dataset becomes increasingly sparse. This is purely a consequence of the dimension of the feature vector space.'],
       reviewSection: 'intuition',
     },
@@ -575,7 +576,7 @@ print("Standard coordinates of v:", coords_std, "(same as v itself)")
       type: 'choice',
       text: 'If $A$ is a $5 \\times 8$ matrix with rank 3, what are the dimensions of the null space and column space?',
       options: [
-        'Null space dim $= 5$, column space dim $= 3$',
+        'Null space dim $= 2$, column space dim $= 3$',
         'Null space dim $= 5$, column space dim $= 8$',
         'Null space dim $= 5$, column space dim $= 5$',
         'Null space dim $= 5$, column space dim $= 3$',

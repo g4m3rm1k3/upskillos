@@ -52,9 +52,10 @@ export default {
       text: 'A motor drive faults every morning during startup but runs fine after 30 minutes of warm-up. Before opening the enclosure, what is the single most useful question to ask?',
       options: [
         'Which component is most likely to fail in this type of drive?',
-        'What changed recently? — a system that worked yesterday and fails today has one new variable: an aged component, a changed setting, a new ambient temperature pattern, or a recent modification',
+        'What changed recently?',
         'Is the supply voltage within specification?',
       ],
+      explanation: 'A system that worked yesterday and fails today has one new variable: an aged component, a changed setting, a new ambient temperature pattern, or a recent modification.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'A PCB works on the bench at room temperature but fails intermittently after 20 minutes of operation. What troubleshooting technique best isolates the faulty component?',
       options: [
         'Replace all electrolytic capacitors since they are the most common thermal failure',
-        'Apply freeze spray and a heat gun systematically to individual components while monitoring the output — the component whose cooling or heating triggers the fault is the culprit',
+        'Apply freeze spray and a heat gun systematically to individual components while monitoring the output',
         'Reduce the supply voltage to 90% to lower power dissipation and extend the time before failure',
       ],
+      explanation: 'The component whose cooling or heating triggers the fault is the culprit.',
       correct: 1,
     },
     {
@@ -85,9 +87,10 @@ export default {
       text: 'You replace a blown fuse in a power supply and it immediately blows again. What is the correct next step?',
       options: [
         'Install a higher-rated fuse so it can handle the fault current without blowing',
-        'Find the root cause — a fuse blowing a second time confirms a fault is still present; replacing it again wastes the fuse and risks damaging other components that depend on the fuse for protection',
+        'Find the root cause',
         'Add a larger filter capacitor on the DC output to absorb the current spike that is blowing the fuse',
       ],
+      explanation: 'A fuse blowing a second time confirms a fault is still present; replacing it again wastes the fuse and risks damaging other components that depend on the fuse for protection.',
       correct: 1,
     },
   ],

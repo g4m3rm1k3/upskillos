@@ -85,9 +85,10 @@ export default {
       text: 'A maintenance engineer installs power factor correction capacitors between a VFD\'s output and the motor to improve power factor. What dangerous consequence can result?',
       options: [
         'The capacitors absorb braking energy, causing the DC bus to overvoltage when the motor decelerates',
-        'The capacitors resonate with the motor winding inductance at a frequency near a PWM switching harmonic, creating catastrophic voltage oscillations that can trip or destroy the drive — PFC capacitors must only be placed on the VFD\'s AC input side, never between the drive output and motor',
+        'The capacitors resonate with the motor winding inductance at a frequency near a PWM switching harmonic, creating catastrophic voltage oscillations that can trip or destroy the drive',
         'Output capacitors increase the effective motor cable length, causing voltage doubling reflections that damage the motor winding insulation',
       ],
+      explanation: 'PFC capacitors must only be placed on the VFD\'s AC input side, never between the drive output and motor.',
       correct: 1,
     },
   ],

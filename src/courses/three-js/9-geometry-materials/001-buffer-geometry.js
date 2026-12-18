@@ -414,9 +414,10 @@ export default {
       text: '"BufferGeometry = named Float32Arrays (attributes) + an index array, uploaded to GPU as VBOs." What is the purpose of the index array?',
       options: [
         'It stores the order in which materials are applied',
-        'It references vertices by number, allowing the same vertex to be reused by multiple triangles — reducing duplication in the position array',
+        'It references vertices by number, allowing the same vertex to be reused by multiple triangles',
         'It defines the rendering order of triangles',
       ],
+      explanation: 'Reducing duplication in the position array.',
       correct: 1,
     },
     {
@@ -425,9 +426,10 @@ export default {
       text: '"CCW winding = front face. Swap two vertices to flip normal direction." You see a face from outside an object but it is invisible. What is the likely cause?',
       options: [
         'The material is transparent',
-        'The vertices are in CW (clockwise) order from the outside view — the GPU\'s back-face culling discards the face because it thinks you are looking at the back',
+        'The vertices are in CW (clockwise) order from the outside view',
         'The geometry is too small',
       ],
+      explanation: 'The GPU\'s back-face culling discards the face because it thinks you are looking at the back.',
       correct: 1,
     },
     {
@@ -447,9 +449,10 @@ export default {
       text: '"computeVertexNormals() estimates normals from face geometry." When is this not sufficient and manual normals are better?',
       options: [
         'computeVertexNormals() is always sufficient',
-        'On a sharp-edged cube — computed normals average adjacent face normals across the edge, producing smooth shading where hard edges are needed. Manual per-face normals or split vertices preserve the hard look',
+        'On a sharp-edged cube',
         'When the geometry has more than 1000 vertices',
       ],
+      explanation: 'Computed normals average adjacent face normals across the edge, producing smooth shading where hard edges are needed. Manual per-face normals or split vertices preserve the hard look.',
       correct: 1,
     },
   ],

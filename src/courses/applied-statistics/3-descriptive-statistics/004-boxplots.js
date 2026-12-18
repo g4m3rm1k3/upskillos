@@ -588,12 +588,13 @@ for label, data, _, _ in groups:
       text: "Which major limitation do boxplots have?",
       options: [
         "They cannot show the median",
-        "They can hide bimodality — two groups with different modes may look identical",
+        "They can hide bimodality",
         "They cannot display outliers",
         "They require the data to be normally distributed",
       ],
+      explanation: "Two groups with different modes may look identical.",
       answer:
-        "They can hide bimodality — two groups with different modes may look identical",
+        "They can hide bimodality",
       hints: [
         "A bimodal distribution can have the same quartiles as a unimodal one.",
         "Boxplots summarize position statistics; they do not show the shape within groups.",

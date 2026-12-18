@@ -1183,13 +1183,13 @@ export default {
     {
       question: 'Two thirds of nearest-point queries are ties, so argmin picks a triangle by storage order. What does that do to the inside/outside sign?',
       options: [
-        'Nothing — measured at zero errors over 80,000 points, because the tied triangles share the edge the closest point is on',
+        'Nothing',
         'It makes it wrong about a third of the time',
         'It makes it wrong only on concave shapes',
         'It makes the sign undefined',
       ],
       answer: 0,
-      explanation: 'At a tie the closest point lies on the shared edge, and a point is on the same side of both triangles meeting there. The choice is arbitrary and the answer does not depend on it.',
+      explanation: 'Measured at zero errors over 80,000 points, because the tied triangles share the edge the closest point is on. At a tie the closest point lies on the shared edge, and a point is on the same side of both triangles meeting there. The choice is arbitrary and the answer does not depend on it.',
     },
     {
       question: 'Why must a normal-directed ray start slightly off the surface?',
@@ -1205,13 +1205,13 @@ export default {
     {
       question: 'An as-cut surface identical to the design reports a gap of +0.300 on a slot of half-width 0.15. What happened?',
       options: [
-        'The ray skipped the coincident face via epsilon and hit the far wall of the slot — a real triangle at a real distance, answering the wrong question',
+        'The ray skipped the coincident face via epsilon and hit the far wall of the slot',
         'A floating-point error',
         'The normal is inverted',
         'The slot is genuinely 0.3 wider than designed',
       ],
       answer: 0,
-      explanation: 'Nothing malfunctioned. A search band is what turns this into "no corresponding surface found", which is the honest answer and the fourth classification.',
+      explanation: 'A real triangle at a real distance, answering the wrong question. Nothing malfunctioned. A search band is what turns this into "no corresponding surface found", which is the honest answer and the fourth classification.',
     },
     {
       question: 'What bounds a usable search band?',
@@ -1227,13 +1227,13 @@ export default {
     {
       question: 'Why report "no corresponding surface" as a state rather than returning zero?',
       options: [
-        'Zero means "measured, and unchanged". No surface means "not measured" — collapsing them turns an unknown into a confident claim',
+        'Zero means "measured, and unchanged". No surface means "not measured"',
         'Because zero is ambiguous in floating point',
         'To make the output easier to plot',
         'There is no difference in practice',
       ],
       answer: 0,
-      explanation: 'The two lead to opposite actions. One says the feature is right; the other says nobody looked, or there was nothing there to look at.',
+      explanation: 'Collapsing them turns an unknown into a confident claim. The two lead to opposite actions. One says the feature is right; the other says nobody looked, or there was nothing there to look at.',
     },
   ],
 };

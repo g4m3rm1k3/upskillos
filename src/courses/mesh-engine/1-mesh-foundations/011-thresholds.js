@@ -1122,24 +1122,24 @@ export default {
     {
       question: 'A 1 inch bore exported at 32 facets, measured against a one thou tolerance. How much error does the model itself contribute?',
       options: [
-        '2.41 thou — more than double the tolerance, before anything is machined',
+        '2.41 thou',
         'About 0.1 thou, well within tolerance',
         'None; faceting affects appearance, not measurement',
         'It depends on the machine',
       ],
       answer: 0,
-      explanation: 'R(1 - cos(pi/n)) with R = 0.5 and n = 32. Eight of sixteen common bore-and-facet combinations exceed a one thou tolerance this way.',
+      explanation: 'More than double the tolerance, before anything is machined. R(1 - cos(pi/n)) with R = 0.5 and n = 32. Eight of sixteen common bore-and-facet combinations exceed a one thou tolerance this way.',
     },
     {
       question: 'Why does taking more measurements not reduce the faceting error?',
       options: [
-        'It is one-sided — every facet is inside the true circle, so it is a bias and not noise',
+        'It is one-sided',
         'Because the measurements are correlated',
         'It does reduce it, as the square root of the count',
         'Because floating-point error dominates',
       ],
       answer: 0,
-      explanation: 'Noise averages out; a bias does not. Every instinct about repeating a measurement fails against a systematic offset.',
+      explanation: 'Every facet is inside the true circle, so it is a bias and not noise. Noise averages out; a bias does not. Every instinct about repeating a measurement fails against a systematic offset.',
     },
     {
       question: 'How large is the floating-point error compared with the faceting error?',
@@ -1166,24 +1166,24 @@ export default {
     {
       question: 'What does a known systematic bias cost?',
       options: [
-        'Nothing — it is absorbed entirely by moving the threshold, with identical achievable cost',
+        'Nothing',
         'It doubles the error rate',
         'It cannot be corrected, only reduced by re-exporting',
         'It costs the same whether you know about it or not',
       ],
       answer: 0,
-      explanation: 'Measured at K=20: cost 11,255 with the bias at threshold 0.0010, and 11,255 corrected at 0.0022. The damage comes from not knowing.',
+      explanation: 'It is absorbed entirely by moving the threshold, with identical achievable cost. Measured at K=20: cost 11,255 with the bias at threshold 0.0010, and 11,255 corrected at 0.0022. The damage comes from not knowing.',
     },
     {
       question: 'You write a threshold of 0.002 and there is an unaccounted bias of 0.0012. What are you really flagging at?',
       options: [
-        '0.0032 — an effective tolerance 60% wider than written, with nothing in the output saying so',
+        '0.0032',
         '0.002, since the bias affects all points equally',
         '0.0008, because the bias is subtracted',
         'It varies per point, so no single figure applies',
       ],
       answer: 0,
-      explanation: 'The measurement is truth minus bias, so comparing against 0.002 passes anything up to 0.0032. The parts pass and the report looks clean.',
+      explanation: 'An effective tolerance 60% wider than written, with nothing in the output saying so. The measurement is truth minus bias, so comparing against 0.002 passes anything up to 0.0032. The parts pass and the report looks clean.',
     },
   ],
 };

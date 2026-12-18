@@ -741,9 +741,10 @@ export default {
       text: '"View = inverse(camera world matrix)." A camera at position (0, 5, 10) looking at the origin. What does the view matrix do to the scene?',
       options: [
         'It moves the camera to (0, 5, 10)',
-        'It translates the entire scene by (-0, -5, -10) and rotates it so the camera direction aligns with the -Z axis — placing the viewer at the origin',
+        'It translates the entire scene by (-0, -5, -10) and rotates it so the camera direction aligns with the -Z axis',
         'It scales the scene to match the camera\'s field of view',
       ],
+      explanation: 'Placing the viewer at the origin.',
       correct: 1,
     },
     {

@@ -67,9 +67,10 @@ export default {
       text: '"JS pulls node references from RAM." What does this mean when you call document.getElementById()?',
       options: [
         'It searches the page HTML source file for the element',
-        'It returns a live JavaScript object that is the element — a reference to the actual DOM node in memory',
+        'It returns a live JavaScript object that is the element',
         'It returns a copy of the element that you must re-insert into the page',
       ],
+      explanation: 'A reference to the actual DOM node in memory.',
       correct: 1,
     },
     {
@@ -78,9 +79,10 @@ export default {
       text: '"Memory modifications trigger paints." When you set element.textContent, what happens next?',
       options: [
         'The page must be reloaded to reflect the change',
-        'The browser schedules a repaint — the changed DOM node gets re-rendered on screen',
+        'The browser schedules a repaint',
         'The change only appears when the user scrolls',
       ],
+      explanation: 'The changed DOM node gets re-rendered on screen.',
       correct: 1,
     },
     {
@@ -100,9 +102,10 @@ export default {
       text: '"UI updates are strictly reactive loops." What does this say about the ideal approach to building a UI?',
       options: [
         'Manually update every element whenever the user interacts',
-        'Update the underlying state, then derive the UI from that state — not the other way around',
+        'Update the underlying state, then derive the UI from that state',
         'Use CSS animations instead of JavaScript for all UI changes',
       ],
+      explanation: 'Not the other way around.',
       correct: 1,
     },
   ],

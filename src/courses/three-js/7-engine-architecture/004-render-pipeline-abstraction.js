@@ -371,9 +371,10 @@ export default {
       text: '"Pass order: shadows → opaque (F2B) → skybox → transparent (B2F) → post → UI." Why must the skybox render after opaque geometry?',
       options: [
         'The skybox shader requires completed depth buffer data to work',
-        'With skybox depth set to 1.0, opaque geometry always passes the depth test against it. Rendering skybox first would write depth=1.0 everywhere, but rendering opaque first lets the depth buffer cull the skybox behind it — saving fill rate',
+        'With skybox depth set to 1.0, opaque geometry always passes the depth test against it.',
         'The skybox cannot be rendered while there are active shadow maps',
       ],
+      explanation: 'Rendering skybox first would write depth=1.0 everywhere, but rendering opaque first lets the depth buffer cull the skybox behind it — saving fill rate.',
       correct: 1,
     },
     {
@@ -382,9 +383,10 @@ export default {
       text: '"mesh.frustumCulled=true (default)." What does frustum culling do and why does the default matter?',
       options: [
         'It removes meshes from the scene permanently when they move off-screen',
-        'It skips submitting meshes whose bounding sphere does not intersect the view frustum — the default means every mesh is automatically skipped when out of view, saving vertex shader work',
+        'It skips submitting meshes whose bounding sphere does not intersect the view frustum',
         'It improves texture filtering for off-screen objects',
       ],
+      explanation: 'The default means every mesh is automatically skipped when out of view, saving vertex shader work.',
       correct: 1,
     },
     {
@@ -404,9 +406,10 @@ export default {
       text: '"Opaque front-to-back (F2B)." Why render opaque objects front-to-back?',
       options: [
         'To ensure correct alpha blending results',
-        'Fragments that fail the depth test are discarded early (early-Z). Front-to-back means closer objects are drawn first — their depth values reject further fragment shader invocations for covered pixels behind them, reducing wasted GPU work',
+        'Fragments that fail the depth test are discarded early (early-Z).',
         'It is required for shadow maps to work correctly',
       ],
+      explanation: 'Front-to-back means closer objects are drawn first — their depth values reject further fragment shader invocations for covered pixels behind them, reducing wasted GPU work.',
       correct: 1,
     },
   ],

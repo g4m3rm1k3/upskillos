@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Checks that the Lesson Builder can open a lesson file, show what is in it, and save it
-// without an edit leaving the file exactly as it was.
+// without an edit leaving the file exactly as it was. Also finds questions that nobody can
+// answer, because the answer is not one of the options.
 //
 //   node scripts/validate-lesson-schema.mjs                  # every lesson
 //   node scripts/validate-lesson-schema.mjs <file> [file...] # these lessons; CI passes a pull request's
@@ -9,12 +10,30 @@ import { globSync, readFileSync } from 'node:fs'
 import { register } from 'node:module'
 import { relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { resolveAnswer } from '../src/components/lesson/quizGrading.ts'
 import { lessonSource } from '../src/components/lesson-builder/saving/saveLesson.ts'
 import { lessonToState } from '../src/components/lesson-builder/state/lessonState.ts'
 
 register('./lib/asset-import-hooks.mjs', import.meta.url)
 
 const ROOT = resolve(import.meta.dirname, '..')
+
+/** The questions with options anywhere in a lesson. */
+function questionsIn(value) {
+  if (!value || typeof value !== 'object') return []
+  const isQuestion = Array.isArray(value.options) && value.options.every((option) => typeof option === 'string')
+    && (value.text ?? value.question) && (value.answer ?? value.correct) !== undefined
+  return isQuestion ? [value] : Object.values(value).flatMap(questionsIn)
+}
+
+function questionProblem(lesson) {
+  for (const question of questionsIn(lesson)) {
+    const name = `"${(question.text ?? question.question).slice(0, 70)}"`
+    if (!question.options.includes(resolveAnswer(question))) return `The answer to ${name} is not one of its options.`
+    if (new Set(question.options).size < question.options.length) return `${name} has the same option twice.`
+  }
+  return null
+}
 
 /** What is wrong with a lesson file, or null. */
 async function problemWith(file) {
@@ -31,7 +50,7 @@ async function problemWith(file) {
     const state = lessonToState(lesson, '', '', source)
     if (state.sections.length === 0 && !state.hook.question) return 'It has no opening question and no section the lesson page can show.'
     if (lessonSource(state) !== source) return 'Saving it from the Lesson Builder without an edit would change it.'
-    return null
+    return questionProblem(lesson)
   } catch (error) {
     return `The Lesson Builder can't open it: ${error.message}`
   }

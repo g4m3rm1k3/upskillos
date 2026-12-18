@@ -848,9 +848,10 @@ def calculate_minimum_hp(dungeon: list[list[int]]) -> int:
       text: 'In a grid DP problem (count paths from top-left to bottom-right, moving only right or down), why does dp[i][j] = dp[i-1][j] + dp[i][j-1]?',
       options: [
         'Because you are averaging the paths from the two adjacent cells',
-        'Every path to cell (i,j) must come from either (i-1,j) (from above) or (i,j-1) (from the left) — those are the only two predecessor cells given the movement constraints. The total number of paths to (i,j) is exactly the sum of paths to each predecessor',
+        'Every path to cell (i,j) must come from either (i-1,j) (from above) or (i,j-1) (from the left)',
         'The formula adds the row index and column index to get the path count',
       ],
+      explanation: 'Those are the only two predecessor cells given the movement constraints. The total number of paths to (i,j) is exactly the sum of paths to each predecessor.',
       correct: 1,
     },
     {
@@ -881,9 +882,10 @@ def calculate_minimum_hp(dungeon: list[list[int]]) -> int:
       text: 'The Dungeon game fills the DP table from bottom-right to top-left (reverse order). Why work backwards?',
       options: [
         'Working backwards avoids having to sort the dungeon values',
-        'The knight\'s minimum health at any cell depends on what health is needed to survive the REST of the path (which comes after). To know "how much health do I need to enter cell (i,j)?", you must already know the answer for cells (i+1,j) and (i,j+1) — which are known only if you\'ve already filled them, requiring right-to-left, bottom-to-top order',
+        'The knight\'s minimum health at any cell depends on what health is needed to survive the REST of the path (which comes after).',
         'Bottom-right initialization is always required for grid DP to avoid index-out-of-bounds errors',
       ],
+      explanation: 'To know "how much health do I need to enter cell (i,j)?", you must already know the answer for cells (i+1,j) and (i,j+1) — which are known only if you\'ve already filled them, requiring right-to-left, bottom-to-top order.',
       correct: 1,
     },
   ],

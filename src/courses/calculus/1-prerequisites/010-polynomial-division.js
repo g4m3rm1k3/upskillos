@@ -285,9 +285,10 @@ export default {
       text: 'Why must you insert placeholder zero coefficients when dividing x³ + 1 by (x − 1)?',
       options: [
         'Because the leading coefficient must always be 1, and zeros adjust it to satisfy this requirement',
-        'Because x³ + 1 has missing x² and x terms — writing x³ + 0x² + 0x + 1 keeps the columns aligned so terms of different degrees are not combined incorrectly during subtraction',
+        'Because x³ + 1 has missing x² and x terms',
         'Because synthetic division requires an even number of coefficients and the zeros pad the list to satisfy this rule',
       ],
+      explanation: 'Writing x³ + 0x² + 0x + 1 keeps the columns aligned so terms of different degrees are not combined incorrectly during subtraction.',
       correct: 1,
     },
   ],

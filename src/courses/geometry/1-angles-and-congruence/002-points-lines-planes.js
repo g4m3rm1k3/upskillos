@@ -474,9 +474,10 @@ export default {
       text: 'Skew lines are lines that…',
       options: [
         'Are parallel and in different planes',
-        'Are not parallel and do not intersect — they lie in different planes',
+        'Are not parallel and do not intersect',
         'Intersect but are not perpendicular',
       ],
+      explanation: 'They lie in different planes.',
       correct: 1,
     },
   ],

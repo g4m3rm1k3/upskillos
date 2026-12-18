@@ -418,9 +418,10 @@ export default {
       text: '"TBN = mat3(T, B, N) transforms tangent-space normal to world space." Why is this transformation needed?',
       options: [
         'The GPU only processes world-space normals',
-        'Lighting calculations (N·L, N·H) require normals and light vectors in the same space. The normal map stores directions in tangent space local to the surface; TBN converts them to world space where light vectors live',
+        'Lighting calculations (N·L, N·H) require normals and light vectors in the same space.',
         'It converts the normal map from sRGB to linear',
       ],
+      explanation: 'The normal map stores directions in tangent space local to the surface; TBN converts them to world space where light vectors live.',
       correct: 1,
     },
     {
@@ -428,10 +429,11 @@ export default {
       type: 'choice',
       text: '"geometry.computeTangents()." Why must tangents be computed for normal mapping?',
       options: [
-        'Tangents define the T axis of the TBN matrix — the local "right" direction on the surface. Without them, there is no way to orient the normal map correctly on the mesh',
+        'Tangents define the T axis of the TBN matrix',
         'Three.js requires tangents for all PBR materials',
         'Tangents replace the need for UV coordinates',
       ],
+      explanation: 'The local "right" direction on the surface. Without them, there is no way to orient the normal map correctly on the mesh.',
       correct: 0,
     },
     {

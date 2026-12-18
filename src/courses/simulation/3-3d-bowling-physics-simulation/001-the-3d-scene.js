@@ -360,10 +360,11 @@ function update(deltaTime) {
       type: 'choice',
       text: 'A scene hierarchy: `scene.add(mesh)`. The lane is 18m long and placed with `lane.position.z = -9`. Why position it in the −Z direction?',
       options: [
-        'Three.js cameras always look in the −Z direction by default. The lane extends away from the camera, which starts near Z=0 looking down −Z. Negative Z is "into the scene" — where the pins are',
+        'Three.js cameras always look in the −Z direction by default.',
         'Positive Z is reserved for the camera position',
         'The bowling convention is that gutters are along the Z axis',
       ],
+      explanation: 'The lane extends away from the camera, which starts near Z=0 looking down −Z. Negative Z is "into the scene" — where the pins are.',
       correct: 0,
     },
     {
@@ -372,9 +373,10 @@ function update(deltaTime) {
       text: 'The bowling app calls `renderer.render(scene, camera)` inside `update(deltaTime)`. Why is rendering inside update correct here, even though more complex apps often separate update and render passes?',
       options: [
         'Three.js requires render to be called inside update',
-        'This simple scene has no post-processing or multi-pass rendering. Calling render once per frame at the end of update is the standard Three.js pattern: advance physics, then draw. Separate update/render passes are only needed for shadow maps, reflections, or render-to-texture effects',
+        'This simple scene has no post-processing or multi-pass rendering.',
         'Rendering inside update doubles the frame rate',
       ],
+      explanation: 'Calling render once per frame at the end of update is the standard Three.js pattern: advance physics, then draw. Separate update/render passes are only needed for shadow maps, reflections, or render-to-texture effects.',
       correct: 1,
     },
   ],

@@ -2097,10 +2097,11 @@ export default {
       type: 'choice',
       text: '"Live regions: role=alert (assertive), role=status (polite). Must pre-exist in DOM." Why must live regions exist in the DOM before content is injected?',
       options: [
-        'Live regions injected with content already inside are not announced by screen readers — the element must be present and empty, then content added dynamically',
+        'Live regions injected with content already inside are not announced by screen readers',
         'Injected live regions cause layout shift that breaks screen readers',
         'Screen readers only support live regions defined in the initial HTML, not added via JavaScript',
       ],
+      explanation: 'The element must be present and empty, then content added dynamically.',
       correct: 0,
     },
     {

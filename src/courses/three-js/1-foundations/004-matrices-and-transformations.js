@@ -634,10 +634,11 @@ export default {
       type: 'choice',
       text: '"4×4 needed for translation: 3×3 can\'t encode translation." Why does adding a 4th row/column (w component) allow translation as matrix multiplication?',
       options: [
-        'It stores the translation in the extra column, and multiplying by a point with w=1 adds that column\'s values — translating the point',
+        'It stores the translation in the extra column, and multiplying by a point with w=1 adds that column\'s values',
         'The 4th dimension carries colour information',
         'It doubles the number of operations, making translation faster',
       ],
+      explanation: 'Translating the point.',
       correct: 0,
     },
     {
@@ -646,9 +647,10 @@ export default {
       text: '"Quaternion: 4D unit vector = (sin(θ/2)·axis, cos(θ/2)). Immune to gimbal lock." When does gimbal lock occur with Euler angles?',
       options: [
         'When all three angles are zero',
-        'When the middle rotation (typically Y) hits ±90°, one degree of freedom collapses — two axes align and the rotation loses a dimension',
+        'When the middle rotation (typically Y) hits ±90°, one degree of freedom collapses',
         'When the rotation speed is too fast',
       ],
+      explanation: 'Two axes align and the rotation loses a dimension.',
       correct: 1,
     },
     {

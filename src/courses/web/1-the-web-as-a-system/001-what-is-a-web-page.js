@@ -173,9 +173,10 @@ p  { color: #94a3b8; margin: 6px 0; font-size: 14px; }`,
       text: 'The renderer "translates tree paths into 2D boxes." What triggers a re-layout?',
       options: [
         'Any change to a CSS color property',
-        'Changes that affect element size or position — like modifying width, height, or adding/removing elements',
+        'Changes that affect element size or position',
         'Only full page reloads cause the renderer to re-layout',
       ],
+      explanation: 'Like modifying width, height, or adding/removing elements.',
       correct: 1,
     },
     {

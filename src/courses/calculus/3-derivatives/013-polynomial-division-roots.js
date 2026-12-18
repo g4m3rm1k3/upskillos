@@ -481,9 +481,10 @@ You now have the full detective kit. The next time you meet a stubborn polynomia
       text: 'Why does finding polynomial roots matter when computing critical points in calculus?',
       options: [
         'Critical points require integration, and polynomial roots determine the limits of integration',
-        'Setting f\'(x) = 0 produces a polynomial equation; solving it means finding its roots — the same rational zeros / synthetic division techniques apply to the derivative polynomial',
+        'Setting f\'(x) = 0 produces a polynomial equation; solving it means finding its roots',
         'Roots of the original function f(x) are always the same as critical points, so the same calculation finds both',
       ],
+      explanation: 'The same rational zeros / synthetic division techniques apply to the derivative polynomial.',
       correct: 1,
     },
     {

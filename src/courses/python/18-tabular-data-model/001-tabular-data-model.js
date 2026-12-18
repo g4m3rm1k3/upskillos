@@ -601,9 +601,10 @@ df = pd.DataFrame({
       text: 'Selecting a single column with df["gdp_trillion"] returns a pandas Series, not a DataFrame. Why does this distinction matter?',
       options: [
         'Series has fewer methods than DataFrame, so you lose functionality',
-        'Series is 1-D with an index; DataFrame is 2-D. Many operations (groupby, merge, to_csv) expect a DataFrame. When you need to preserve column context (e.g., for correlation or concatenation), use df[["gdp_trillion"]] (double brackets) to keep a single-column DataFrame',
+        'Series is 1-D with an index; DataFrame is 2-D. Many operations (groupby, merge, to_csv) expect a DataFrame.',
         'Pandas converts Series back to DataFrame automatically whenever needed',
       ],
+      explanation: 'When you need to preserve column context (e.g., for correlation or concatenation), use df[["gdp_trillion"]] (double brackets) to keep a single-column DataFrame.',
       correct: 1,
     },
     {
@@ -612,9 +613,10 @@ df = pd.DataFrame({
       text: 'Pandas stores data in column-oriented format (each column is a contiguous block in memory). Why does this help analytics workloads?',
       options: [
         'Column orientation allows pandas to use GPU acceleration',
-        'Analytics queries typically scan a few columns across all rows (e.g., sum GDP across all countries). Column storage keeps those values contiguous in memory, maximising CPU cache hits. Row storage would require jumping over every other column\'s data for each value',
+        'Analytics queries typically scan a few columns across all rows (e.g., sum GDP across all countries).',
         'Column storage prevents duplicate index labels from occurring',
       ],
+      explanation: 'Column storage keeps those values contiguous in memory, maximising CPU cache hits. Row storage would require jumping over every other column\'s data for each value.',
       correct: 1,
     },
     {

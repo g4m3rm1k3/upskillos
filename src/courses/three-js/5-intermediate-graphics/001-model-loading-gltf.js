@@ -469,9 +469,10 @@ export default {
       text: '"InstancedMesh(geo, mat, count) + setMatrixAt() = N objects, 1 draw call." What problem does InstancedMesh solve?',
       options: [
         'It allows different materials on each instance',
-        'Drawing 1000 separate meshes issues 1000 draw calls — the CPU-GPU overhead dominates. InstancedMesh batches all instances into a single draw call, dramatically reducing overhead',
+        'Drawing 1000 separate meshes issues 1000 draw calls',
         'It automatically generates LODs for distant instances',
       ],
+      explanation: 'The CPU-GPU overhead dominates. InstancedMesh batches all instances into a single draw call, dramatically reducing overhead.',
       correct: 1,
     },
     {
@@ -480,9 +481,10 @@ export default {
       text: '"glTF: JSON + binary." What is stored in the binary (.bin) file of a glTF?',
       options: [
         'The material definitions and texture filenames',
-        'Vertex buffers, index buffers, and animation data — the dense numeric arrays that would be large and slow to parse as JSON',
+        'Vertex buffers, index buffers, and animation data',
         'The shader source code',
       ],
+      explanation: 'The dense numeric arrays that would be large and slow to parse as JSON.',
       correct: 1,
     },
     {

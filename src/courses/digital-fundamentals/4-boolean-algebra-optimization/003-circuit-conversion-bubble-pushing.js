@@ -885,9 +885,10 @@ export default {
       text: '"NAND-NAND = AND-OR." If you have an AND-OR two-level circuit and want to convert it to all NAND gates, what is the procedure?',
       options: [
         'Replace each AND with NOR and each OR with NAND',
-        'Replace every AND and OR gate with a NAND gate — the bubble pairs at inter-gate connections cancel, leaving the same logic function',
+        'Replace every AND and OR gate with a NAND gate',
         'Add an inverter before each OR gate input to convert them to NAND',
       ],
+      explanation: 'The bubble pairs at inter-gate connections cancel, leaving the same logic function.',
       correct: 1,
     },
     {
@@ -895,10 +896,11 @@ export default {
       type: 'choice',
       text: '"Mixed logic: bubble-to-bubble cancels, bubble-to-plain is a real inversion." What happens when a gate with an output bubble drives a gate with an input bubble?',
       options: [
-        'The two bubbles produce a double inversion, which cancels — equivalent to a wire',
+        'The two bubbles produce a double inversion, which cancels',
         'The bubbles create an XOR function on that connection',
         'Double bubbles always indicate an error in the circuit diagram',
       ],
+      explanation: 'Equivalent to a wire.',
       correct: 0,
     },
     {
@@ -918,9 +920,10 @@ export default {
       text: '"POS of F = De Morgan applied to SOP of F̄." If you know the SOP of the complement F̄, how do you get the POS of F?',
       options: [
         'Negate all the literals in the SOP of F̄',
-        'Apply De Morgan to the SOP of F̄ — change AND to OR, OR to AND, and complement all literals',
+        'Apply De Morgan to the SOP of F̄',
         'Add one more minterm to the SOP of F̄',
       ],
+      explanation: 'Change AND to OR, OR to AND, and complement all literals.',
       correct: 1,
     },
   ],

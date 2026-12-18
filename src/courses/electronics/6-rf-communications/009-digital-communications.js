@@ -63,9 +63,10 @@ export default {
       text: 'As you walk away from a WiFi access point, your data rate drops significantly even though the channel bandwidth stays the same. What causes this?',
       options: [
         'The access point reduces the number of OFDM subcarriers to limit interference from distant stations, narrowing effective bandwidth',
-        'Lower SNR at distance means constellation points can no longer be reliably distinguished in high-order modulation — the AP steps down from 256-QAM through 64-QAM, 16-QAM, to QPSK or BPSK, reducing bits per symbol and therefore throughput',
+        'Lower SNR at distance means constellation points can no longer be reliably distinguished in high-order modulation',
         'Multipath reflections cancel out entire OFDM subcarrier groups, removing large chunks of bandwidth at distance',
       ],
+      explanation: 'The AP steps down from 256-QAM through 64-QAM, 16-QAM, to QPSK or BPSK, reducing bits per symbol and therefore throughput.',
       correct: 1,
     },
     {
@@ -73,10 +74,11 @@ export default {
       type: 'choice',
       text: 'OFDM divides a wide channel into hundreds of narrow subcarriers instead of one fast wideband signal. What multipath problem does this solve?',
       options: [
-        'Multipath causes frequency-selective fading that can deep-null a wideband signal; OFDM\'s narrow subcarriers each experience a nearly flat channel — only a few may fade deeply while the majority remain intact, limiting total signal loss',
+        'Multipath causes frequency-selective fading that can deep-null a wideband signal; OFDM\'s narrow subcarriers each experience a nearly flat channel',
         'Multipath forces a wideband signal to use more transmit power; OFDM reduces power consumption by distributing energy across many subcarriers',
         'Wideband signals cannot carry QAM modulation in multipath environments; OFDM is required because each subcarrier carries a different modulation type',
       ],
+      explanation: 'Only a few may fade deeply while the majority remain intact, limiting total signal loss.',
       correct: 0,
     },
     {

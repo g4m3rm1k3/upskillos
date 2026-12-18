@@ -273,9 +273,10 @@ export default {
       text: 'Why is W = ∫F(x) dx (an integral) rather than just W = F·d (force times distance)?',
       options: [
         'Integration is always more accurate than multiplication, even when force is constant',
-        'When force varies with position — like a spring, which exerts force F = kx that increases as it stretches — a single constant force value cannot represent the whole process; the integral sums up infinitely many tiny work contributions F(x)·dx as force changes',
+        'When force varies with position',
         'The integral form applies only when force is measured in Newtons; for other units you use multiplication',
       ],
+      explanation: 'Like a spring, which exerts force F = kx that increases as it stretches — a single constant force value cannot represent the whole process; the integral sums up infinitely many tiny work contributions F(x)·dx as force changes.',
       correct: 1,
     },
     {
@@ -295,9 +296,10 @@ export default {
       text: 'To pump water out of a tank, you integrate W = ρg∫ x·A(x) dx where x is depth. What does x represent in this formula?',
       options: [
         'The total height of water in the tank',
-        'The distance that a thin horizontal slice at depth x must be lifted to exit the tank — deeper slices require more work to lift, and this factor times the slice weight gives the work for each infinitesimal slice',
+        'The distance that a thin horizontal slice at depth x must be lifted to exit the tank',
         'The pressure at depth x, which determines the force needed to push water up',
       ],
+      explanation: 'Deeper slices require more work to lift, and this factor times the slice weight gives the work for each infinitesimal slice.',
       correct: 1,
     },
     {
@@ -306,9 +308,10 @@ export default {
       text: 'Fluid force on a submerged vertical plate is F = ρg∫ depth(y)·w(y) dy, where w(y) is width at height y. Why does depth matter here?',
       options: [
         'Greater depth means the plate is further from the observer, so projected area is smaller',
-        'Fluid pressure increases with depth (P = ρgh), so deeper parts of the plate experience more force per unit area — the integral accounts for this varying pressure across the plate\'s height',
+        'Fluid pressure increases with depth (P = ρgh), so deeper parts of the plate experience more force per unit area',
         'The integral converts depth into area so the formula is dimensionally consistent',
       ],
+      explanation: 'The integral accounts for this varying pressure across the plate\'s height.',
       correct: 1,
     },
   ],

@@ -1709,9 +1709,10 @@ export default {
       text: '"Qt QSS = CSS subset. :hover/:disabled work. No flex/grid. Only px/pt." A Qt stylesheet uses `width: 100%` on a QPushButton. What happens?',
       options: [
         'The button stretches to fill its container like CSS',
-        'The rule is ignored — QSS does not support percentage units. Layout sizing is controlled by the layout manager (QHBoxLayout/QVBoxLayout), not stylesheets',
+        'The rule is ignored',
         'The button width defaults to the parent width minus padding',
       ],
+      explanation: 'QSS does not support percentage units. Layout sizing is controlled by the layout manager (QHBoxLayout/QVBoxLayout), not stylesheets.',
       correct: 1,
     },
     {
@@ -1720,9 +1721,10 @@ export default {
       text: '"Unity RectTransform anchors = CSS layout constraints. LayoutElement.flexibleWidth=1 = flex:1." A Unity UI panel should fill all available width alongside a fixed sidebar. Which setting achieves this?',
       options: [
         'Set the panel width to Screen.width minus the sidebar width in a script',
-        'Set flexibleWidth=1 on the panel\'s LayoutElement — the Layout Group distributes remaining space proportionally, exactly like flex:1 in CSS',
+        'Set flexibleWidth=1 on the panel\'s LayoutElement',
         'Use a Canvas Scaler to scale the panel to fit',
       ],
+      explanation: 'The Layout Group distributes remaining space proportionally, exactly like flex:1 in CSS.',
       correct: 1,
     },
     {

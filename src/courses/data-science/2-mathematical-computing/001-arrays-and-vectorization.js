@@ -157,7 +157,8 @@ assert np.allclose(centered.mean(axis=0), 0), "Each column of centered should ha
     {
       id: 'q2', type: 'choice',
       text: 'What does a[a > 3] return for a = np.array([1, 4, 2, 5])?',
-      options: ['[False, True, False, True]', '[4, 5] — the mask keeps elements where it is True', '2'],
+      options: ['[False, True, False, True]', '[4, 5]', '2'],
+      explanation: 'The mask keeps elements where it is True.',
       correct: 1,
     },
     {

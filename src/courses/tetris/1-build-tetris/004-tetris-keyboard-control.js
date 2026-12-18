@@ -1026,9 +1026,10 @@ export default {
       text: '"event.preventDefault() — stops browser default behaviour." Why call it for arrow keys in a Tetris game?',
       options: [
         'To increase key repeat speed',
-        'Arrow keys normally scroll the page — preventDefault stops the page from scrolling when the player presses them to move pieces',
+        'Arrow keys normally scroll the page',
         'To prevent the keyboard event from bubbling up to parent elements',
       ],
+      explanation: 'preventDefault stops the page from scrolling when the player presses them to move pieces.',
       correct: 1,
     },
     {
@@ -1037,9 +1038,10 @@ export default {
       text: '"Pure movement: { ...piece, x: piece.x - 1 }. Original unchanged." Why return a new object instead of mutating piece.x directly?',
       options: [
         'Creating a new object is faster than modifying the existing one',
-        'The caller can validate the new position first without losing the original — if the move is invalid you simply discard the new object and keep the original',
+        'The caller can validate the new position first without losing the original',
         'piece.x is read-only in JavaScript',
       ],
+      explanation: 'If the move is invalid you simply discard the new object and keep the original.',
       correct: 1,
     },
   ],

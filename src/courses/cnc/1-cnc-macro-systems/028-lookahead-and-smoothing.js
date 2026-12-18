@@ -701,11 +701,12 @@ draw();
         text: 'What is the advantage of NURBS/spline interpolation over short-segment G01 toolpaths?',
         options: [
           'NURBS does not require the controller to have a lookahead buffer',
-          'The controller interpolates on a smooth mathematical curve — eliminating segment-count limitations and producing genuine smooth motion with far fewer blocks',
+          'The controller interpolates on a smooth mathematical curve',
           'NURBS paths always run at exactly the programmed feedrate',
           'NURBS works only in G61 mode',
         ],
-        answer: 'The controller interpolates on a smooth mathematical curve — eliminating segment-count limitations and producing genuine smooth motion with far fewer blocks',
+        explanation: 'Eliminating segment-count limitations and producing genuine smooth motion with far fewer blocks.',
+        answer: 'The controller interpolates on a smooth mathematical curve',
       },
     ]
   },

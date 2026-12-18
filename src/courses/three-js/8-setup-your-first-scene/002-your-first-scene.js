@@ -403,9 +403,10 @@ export default {
       text: '"Holy trinity: WebGLRenderer + Scene + PerspectiveCamera." What does the Scene object represent?',
       options: [
         'The visible area of the screen',
-        'The container for all 3D objects, lights, and cameras — a tree structure the renderer traverses each frame to produce an image',
+        'The container for all 3D objects, lights, and cameras',
         'The rendering settings and GPU configuration',
       ],
+      explanation: 'A tree structure the renderer traverses each frame to produce an image.',
       correct: 1,
     },
     {

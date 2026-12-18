@@ -245,9 +245,10 @@ export default {
       text: 'Which of these best defines "Test-driven development (TDD)"?',
       options: [
         'A collection of test cases grouped together for execution. It exists to verify a module or system as a whole.',
-        'A software engineering practice where tests are written before the implementation code. It exists to force developers to design the interface and edge cases before getting bogged down in implementation details.',
+        'A software engineering practice where tests are written before the implementation code.',
         'The built-in exception raised when an assert statement fails. It exists to violently crash the program with a traceback rather than proceeding with invalid state.'
       ],
+      explanation: 'It exists to force developers to design the interface and edge cases before getting bogged down in implementation details.',
       correct: 1,
     },
   ],

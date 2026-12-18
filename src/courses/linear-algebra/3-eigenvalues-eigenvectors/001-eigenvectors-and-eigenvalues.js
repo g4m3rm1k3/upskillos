@@ -191,7 +191,7 @@ for iter = 1:10
     lambda_est = norm(x_new);   % eigenvalue estimate
     x = x_new / lambda_est;     % normalize
     if mod(iter, 2) == 0
-        fprintf('  iter %2d: x=[%.6f; %.6f], λâ‰ˆ%.6f\\n', iter, x(1), x(2), lambda_est)
+        fprintf('  iter %2d: x=[%.6f; %.6f], λ≈%.6f\\n', iter, x(1), x(2), lambda_est)
     end
 end`,
             },
@@ -240,7 +240,7 @@ fprintf('\\nChatter avoidance: choose spindle speed NOT in [%.0f, %.0f] RPM\\n',
       {
         id: 'PythonNotebook',
         title: 'Code: Eigenvalues and Eigenvectors',
-        mathBridge: 'np.linalg.eig(A) returns (eigenvalues, eigenvectors). Each column of the eigenvector matrix is an eigenvector. Verify: A @ v â‰ˆ λ * v. Sanity check: trace(A) = sum of eigenvalues, det(A) = product of eigenvalues.',
+        mathBridge: 'np.linalg.eig(A) returns (eigenvalues, eigenvectors). Each column of the eigenvector matrix is an eigenvector. Verify: A @ v ≈ λ * v. Sanity check: trace(A) = sum of eigenvalues, det(A) = product of eigenvalues.',
         caption: 'Compute eigenvalues, verify the defining equation Av = λv, and visualize the invariant directions.',
         initialProps: {
           initialCells: [
@@ -773,7 +773,7 @@ A = np.array([[5., 2.],
     'Eigenvalues: the stretching factors for each eigenvector direction.',
     'Find λ: solve det(A − λI) = 0 (characteristic equation).',
     'Find v: for each λ, solve (A − λI)v = 0 (null space problem).',
-    'Trace = Σλᵢ, det = Î λᵢ — fast sanity checks.',
+    'Trace = Σλᵢ, det = Πλᵢ — fast sanity checks.',
   ],
 
   // ── Checkpoints ──────────────────────────────────────────────────
@@ -818,12 +818,13 @@ A = np.array([[5., 2.],
         type: 'choice',
         text: 'For $A = \\begin{bmatrix}2&1\\\\0&3\\end{bmatrix}$, what are the eigenvalues?',
         options: [
-          '$\\lambda_1 = 2$, $\\lambda_2 = 3$ — upper triangular matrix, diagonal entries are eigenvalues',
+          '$\\lambda_1 = 2$, $\\lambda_2 = 3$',
           '$\\lambda_1 = 5$, $\\lambda_2 = 6$',
           '$\\lambda = 0$ (matrix is singular)',
           '$\\lambda = \\pm\\sqrt{6}$',
         ],
-        answer: '$\\lambda_1 = 2$, $\\lambda_2 = 3$ — upper triangular matrix, diagonal entries are eigenvalues',
+        explanation: 'Upper triangular matrix, diagonal entries are eigenvalues.',
+        answer: '$\\lambda_1 = 2$, $\\lambda_2 = 3$',
         hints: ['For a triangular matrix, the eigenvalues are the diagonal entries. Verify: $\\det(A - \\lambda I) = (2-\\lambda)(3-\\lambda) = 0$ gives $\\lambda = 2$ or $\\lambda = 3$.'],
       },
       {
@@ -874,10 +875,11 @@ A = np.array([[5., 2.],
       options: [
         '$A$ is the identity matrix',
         '$A$ is the zero matrix',
-        '$A$ is singular — it collapses some direction to the origin',
+        '$A$ is singular',
         '$A$ has no other eigenvalues',
       ],
-      answer: '$A$ is singular — it collapses some direction to the origin',
+      explanation: 'It collapses some direction to the origin.',
+      answer: '$A$ is singular',
       hints: ['$\\lambda = 0$ means $A\\mathbf{v} = 0\\mathbf{v} = \\mathbf{0}$ for some non-zero $\\mathbf{v}$. That means $\\mathbf{v}$ is in the null space of $A$, so $A$ is not invertible.'],
       reviewSection: 'Intuition tab — Eigenvalues Encode the Transformation\'s Personality',
     },

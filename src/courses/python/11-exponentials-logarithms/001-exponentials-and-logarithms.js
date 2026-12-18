@@ -1008,9 +1008,10 @@ res
       text: 'Why is e ≈ 2.718 the "natural" base for exponentials in calculus and data science?',
       options: [
         'e is used because it is close to 2.5, making mental math easier',
-        'The exponential function e^x is the ONLY function equal to its own derivative — d/dx[eˣ] = eˣ. This self-referential property makes differential equations involving e tractable. Continuous growth rates (compound interest, population growth, radioactive decay) naturally produce e as the base when rates are expressed continuously',
+        'The exponential function e^x is the ONLY function equal to its own derivative',
         'e was standardized internationally for scientific computing',
       ],
+      explanation: 'd/dx[eˣ] = eˣ. This self-referential property makes differential equations involving e tractable. Continuous growth rates (compound interest, population growth, radioactive decay) naturally produce e as the base when rates are expressed continuously.',
       correct: 1,
     },
   ],

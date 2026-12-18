@@ -5,7 +5,7 @@
   order: 4,
   title: "Bar Charts and Pie Charts",
   subtitle:
-    "Displaying categorical frequencies â€” and knowing when each is appropriate.",
+    "Displaying categorical frequencies — and knowing when each is appropriate.",
   tags: [
     "bar chart",
     "pie chart",
@@ -27,13 +27,13 @@
     question:
       "A study has 400 survey responses: 120 Strongly Agree, 140 Agree, 80 Neutral, 45 Disagree, 15 Strongly Disagree. Which chart should you use, and what will it reveal?",
     realWorldContext:
-      "A company surveys 400 employees about job satisfaction. The results are counts of responses in five ordered categories. A pie chart would show that SA+A together are 65% of responses â€” the majority are satisfied. But a bar chart would reveal something additional: the distribution is left-skewed (most responses cluster at the top) and the drop from Disagree (45) to Strongly Disagree (15) is steep. For five ordered Likert-scale categories, a bar chart sorted by category order is almost always better than a pie chart, because the ordinal structure (Strongly Disagree < Disagree < Neutral < Agree < Strongly Agree) is visible in the bar ordering but lost in a pie chart.",
+      "A company surveys 400 employees about job satisfaction. The results are counts of responses in five ordered categories. A pie chart would show that SA+A together are 65% of responses — the majority are satisfied. But a bar chart would reveal something additional: the distribution is left-skewed (most responses cluster at the top) and the drop from Disagree (45) to Strongly Disagree (15) is steep. For five ordered Likert-scale categories, a bar chart sorted by category order is almost always better than a pie chart, because the ordinal structure (Strongly Disagree < Disagree < Neutral < Agree < Strongly Agree) is visible in the bar ordering but lost in a pie chart.",
   },
 
   intuition: {
     prose: [
       "**When to use a bar chart.** Use a bar chart when:\n- You have a single categorical variable and want to compare frequencies or proportions across categories.\n- You have two categorical variables and want to compare groups (grouped or stacked bars).\n- You have more than 5 categories (a pie chart becomes unreadable).\n- The categories have a natural order (ordinal: grades A/B/C/D/F, Likert scale, age groups).\n- Precise comparisons between categories matter (bar lengths are easier to compare than pie angles).",
-      '**When to use a pie chart.** Use a pie chart when:\n- You have at most 5 categories (ideally 3â€“4).\n- The proportions differ enough to be visually distinct (no two slices of nearly equal size).\n- The emphasis is on part-to-whole composition, not comparison between specific parts.\n- You are showing a simple "majority/minority" message (e.g., 72% voted Yes).\n- The audience is non-technical and the chart will be in a presentation or infographic.',
+      '**When to use a pie chart.** Use a pie chart when:\n- You have at most 5 categories (ideally 3–4).\n- The proportions differ enough to be visually distinct (no two slices of nearly equal size).\n- The emphasis is on part-to-whole composition, not comparison between specific parts.\n- You are showing a simple "majority/minority" message (e.g., 72% voted Yes).\n- The audience is non-technical and the chart will be in a presentation or infographic.',
       "**Before reading on, predict:** A market share report shows 6 brands with shares: 32%, 28%, 15%, 12%, 8%, 5%. Should you use a bar chart or a pie chart? Why?",
       '**Proportions vs. counts.** Bar charts can show either raw counts or proportions (percentages). Proportions are better when comparing two groups of different sizes (e.g., the satisfaction distribution for a department with 50 employees vs. one with 500). `df.groupby("dept")["satisfied"].value_counts(normalize=True)` gives proportions in pandas.',
       "**Grouped bar charts.** When you have one quantitative outcome and two categorical variables (e.g., exam pass rates by school AND by grade level), a grouped bar chart places bars for each inner category side-by-side within each outer category. Use `fig.bars()` with multiple color-coded series, or generate each group as a separate bars call with offset x-positions.",
@@ -43,17 +43,17 @@
       {
         type: "procedure",
         title: "Procedure: Bar Chart vs. Pie Chart Decision",
-        body: 'Step 1. Count the categories. More than 5? â†’ Bar chart (mandatory).\n\nStep 2. Are categories ordinal (naturally ordered)? â†’ Bar chart (maintains order).\n\nStep 3. Is the main message "how do these categories compare to each other"? â†’ Bar chart.\n\nStep 4. Is the main message "what fraction of the whole is each part"? AND â‰¤5 categories AND proportions clearly differ? â†’ Pie chart may work.\n\nStep 5. Will the audience need to read precise values? â†’ Bar chart (easier to judge bar height than slice angle).\n\nDefault: when in doubt, use a bar chart. Pie charts have a narrow appropriate use case.',
+        body: 'Step 1. Count the categories. More than 5? → Bar chart (mandatory).\n\nStep 2. Are categories ordinal (naturally ordered)? → Bar chart (maintains order).\n\nStep 3. Is the main message "how do these categories compare to each other"? → Bar chart.\n\nStep 4. Is the main message "what fraction of the whole is each part"? AND ≤5 categories AND proportions clearly differ? → Pie chart may work.\n\nStep 5. Will the audience need to read precise values? → Bar chart (easier to judge bar height than slice angle).\n\nDefault: when in doubt, use a bar chart. Pie charts have a narrow appropriate use case.',
       },
       {
         type: "insight",
         title: "The Problem with Pie Charts",
-        body: "Cognitive science research (Cleveland & McGill, 1984) established that humans estimate lengths more accurately than angles. In a bar chart, you judge length â€” a preattentive process. In a pie chart, you judge angle or arc â€” which requires more cognitive work.\n\nSpecifically:\n- Two adjacent pie slices of sizes 23% and 27% look nearly identical in a pie chart.\n- Two bars of heights 23 and 27 on the same axis are easily distinguishable.\n\nFor comparison tasks (which category is larger? by how much?), bar charts are almost always more accurate. Pie charts are primarily a part-to-whole encoding device â€” useful when the distinction is obvious (e.g., 75% vs. 25%).",
+        body: "Cognitive science research (Cleveland & McGill, 1984) established that humans estimate lengths more accurately than angles. In a bar chart, you judge length — a preattentive process. In a pie chart, you judge angle or arc — which requires more cognitive work.\n\nSpecifically:\n- Two adjacent pie slices of sizes 23% and 27% look nearly identical in a pie chart.\n- Two bars of heights 23 and 27 on the same axis are easily distinguishable.\n\nFor comparison tasks (which category is larger? by how much?), bar charts are almost always more accurate. Pie charts are primarily a part-to-whole encoding device — useful when the distinction is obvious (e.g., 75% vs. 25%).",
       },
       {
         type: "warning",
         title: "Common Bar Chart Errors",
-        body: '1. **Skipping the zero baseline:** For bar charts, the y-axis must start at 0. Bar length encodes the full value from zero. A y-axis starting at 80% makes a 4% difference look like a 100% difference.\n\n2. **Double-encoding:** Coloring each bar a different color when the bars are all the same category type adds visual complexity without information. Use color to encode a second variable (group), not to decorate the first.\n\n3. **Too many bars:** More than 15â€“20 bars on one chart is hard to read. Consider grouping rare categories into "Other," or using a different visualization (e.g., treemap, dot chart).\n\n4. **Misleading proportions:** A bar chart of raw counts from groups of different sizes implies the groups are equally sized. If you compare departments with 50 vs. 500 employees, show proportions (%) not raw counts.',
+        body: '1. **Skipping the zero baseline:** For bar charts, the y-axis must start at 0. Bar length encodes the full value from zero. A y-axis starting at 80% makes a 4% difference look like a 100% difference.\n\n2. **Double-encoding:** Coloring each bar a different color when the bars are all the same category type adds visual complexity without information. Use color to encode a second variable (group), not to decorate the first.\n\n3. **Too many bars:** More than 15–20 bars on one chart is hard to read. Consider grouping rare categories into "Other," or using a different visualization (e.g., treemap, dot chart).\n\n4. **Misleading proportions:** A bar chart of raw counts from groups of different sizes implies the groups are equally sized. If you compare departments with 50 vs. 500 employees, show proportions (%) not raw counts.',
       },
     ],
     visualizations: [],
@@ -61,15 +61,15 @@
 
   math: {
     prose: [
-      "**Relative frequency (proportion).** For a categorical variable with $k$ categories and $n$ total observations, the relative frequency of category $j$ is $\\hat{p}_j = n_j / n$, where $n_j$ is the count in category $j$. The bar heights in a proportion bar chart sum to 1: $\\sum_{j=1}^k \\hat{p}_j = 1$. In a pie chart, each slice spans $\\hat{p}_j \\times 360Â°$ degrees.",
+      "**Relative frequency (proportion).** For a categorical variable with $k$ categories and $n$ total observations, the relative frequency of category $j$ is $\\hat{p}_j = n_j / n$, where $n_j$ is the count in category $j$. The bar heights in a proportion bar chart sum to 1: $\\sum_{j=1}^k \\hat{p}_j = 1$. In a pie chart, each slice spans $\\hat{p}_j \\times 360°$ degrees.",
       "**Chi-square test preview.** The chi-square goodness-of-fit test (stat7) evaluates whether the observed frequency distribution $\\{n_1, n_2, \\ldots, n_k\\}$ is consistent with a hypothesized distribution $\\{e_1, e_2, \\ldots, e_k\\}$. The bar chart is the visual version of the same comparison: plot observed bar heights against expected heights. The test provides a p-value; the chart provides intuition about which categories deviate most from the expectation.",
     ],
   },
 
   rigor: {
     prose: [
-      "**R1 â€” Ordinal vs. nominal categories and bar ordering.** Ordinal categories have a natural order that must be preserved in the x-axis: Strongly Disagree, Disagree, Neutral, Agree, Strongly Agree. Nominal categories have no natural order (colors, country names, product types). For nominal categories, sorting by frequency (descending) maximizes the information in the chart â€” the reader sees immediately which categories are most and least common. Sorting alphabetically is a common default in software but is rarely the best choice for data visualization.",
-      "**R2 â€” Mosaic plots for two-way categorical data.** A grouped bar chart works for two categorical variables when one variable has 2â€“4 categories. For richer two-way categorical comparisons (e.g., comparing the full distribution of a 5-level ordinal variable across 6 demographic groups), a mosaic plot or heat map may convey more information than a grouped bar chart. These are beyond the opencalc Figure API but are worth knowing exist.",
+      "**R1 — Ordinal vs. nominal categories and bar ordering.** Ordinal categories have a natural order that must be preserved in the x-axis: Strongly Disagree, Disagree, Neutral, Agree, Strongly Agree. Nominal categories have no natural order (colors, country names, product types). For nominal categories, sorting by frequency (descending) maximizes the information in the chart — the reader sees immediately which categories are most and least common. Sorting alphabetically is a common default in software but is rarely the best choice for data visualization.",
+      "**R2 — Mosaic plots for two-way categorical data.** A grouped bar chart works for two categorical variables when one variable has 2–4 categories. For richer two-way categorical comparisons (e.g., comparing the full distribution of a 5-level ordinal variable across 6 demographic groups), a mosaic plot or heat map may convey more information than a grouped bar chart. These are beyond the opencalc Figure API but are worth knowing exist.",
     ],
     visualizations: [],
   },
@@ -78,8 +78,8 @@
     cells: [
       {
         id: 'stat2-004-py1',
-        cellTitle: 'Bar Chart â€” Likert Scale Survey Responses',
-        prose: `Likert scale data is ordinal (SD < D < N < A < SA). The bars must stay in that natural order â€” sorting by frequency would destroy the meaning. Run this cell to see the distribution.`,
+        cellTitle: 'Bar Chart — Likert Scale Survey Responses',
+        prose: `Likert scale data is ordinal (SD < D < N < A < SA). The bars must stay in that natural order — sorting by frequency would destroy the meaning. Run this cell to see the distribution.`,
         code: `import matplotlib.pyplot as plt
 from collections import Counter
 
@@ -112,7 +112,7 @@ plt.show()`,
       },
       {
         id: 'stat2-004-py2',
-        cellTitle: 'Proportion Bar Chart â€” Grouped Comparison',
+        cellTitle: 'Proportion Bar Chart — Grouped Comparison',
         prose: `When comparing groups of different sizes, use proportions (not raw counts). This cell computes segment proportions for two cities and displays them side by side for comparison.`,
         code: `import pandas as pd
 import matplotlib.pyplot as plt
@@ -147,7 +147,7 @@ plt.show()`,
       },
       {
         id: 'stat2-004-py3',
-        cellTitle: 'Pie Chart â€” Budget Allocation',
+        cellTitle: 'Pie Chart — Budget Allocation',
         prose: `A pie chart works here: only 4 categories, with clearly different proportions (64% vs 17% vs 14% vs 5%). Run this cell, then try adding a 5th category "Other: 30000" to see when pie charts become hard to read.`,
         code: `import matplotlib.pyplot as plt
 
@@ -170,11 +170,11 @@ wedges, texts, autotexts = axes[0].pie(
 )
 axes[0].set_title('Budget Allocation (pie chart)', fontsize=12, fontweight='bold')
 
-# Same data as a sorted bar chart â€” often more accurate for comparison
+# Same data as a sorted bar chart — often more accurate for comparison
 sorted_pairs = sorted(zip(amounts, categories), reverse=True)
 amt_s, cat_s = zip(*sorted_pairs)
 axes[1].bar(cat_s, amt_s, color=colors, alpha=0.85, edgecolor='white')
-axes[1].set_title('Budget Allocation (bar chart â€” easier to compare)', fontsize=12, fontweight='bold')
+axes[1].set_title('Budget Allocation (bar chart — easier to compare)', fontsize=12, fontweight='bold')
 axes[1].set_ylabel('Amount ($)')
 axes[1].tick_params(axis='x', rotation=15)
 
@@ -190,25 +190,25 @@ plt.show()`,
       title: "When to use bar chart vs. pie chart",
       difficulty: "easy",
       problem:
-        "For each scenario, justify the choice of chart type:\n(a) Six product categories with sales: Electronics=840, Clothing=520, Food=390, Toys=210, Books=175, Other=95.\n(b) Three payment methods with proportions: Credit=60%, Debit=28%, Cash=12%.\n(c) Five-point satisfaction scale responses: 1â˜…=12, 2â˜…=18, 3â˜…=35, 4â˜…=48, 5â˜…=37.",
+        "For each scenario, justify the choice of chart type:\n(a) Six product categories with sales: Electronics=840, Clothing=520, Food=390, Toys=210, Books=175, Other=95.\n(b) Three payment methods with proportions: Credit=60%, Debit=28%, Cash=12%.\n(c) Five-point satisfaction scale responses: 1★=12, 2★=18, 3★=35, 4★=48, 5★=37.",
       steps: [
         {
-          expression: "\\text{(a) 6 categories â†’ bar chart}",
+          expression: "\\text{(a) 6 categories → bar chart}",
           annotation:
-            "Six categories exceeds the recommended maximum for pie charts (5). Bar chart sorts by value (Electronics â†’ Other) for immediate comparison of relative size. The reader can see Electronics is nearly twice the size of Clothing.",
+            "Six categories exceeds the recommended maximum for pie charts (5). Bar chart sorts by value (Electronics → Other) for immediate comparison of relative size. The reader can see Electronics is nearly twice the size of Clothing.",
           strategyTitle: "(a) 6 categories: bar",
         },
         {
           expression:
-            "\\text{(b) 3 categories, proportions â†’ pie chart acceptable}",
+            "\\text{(b) 3 categories, proportions → pie chart acceptable}",
           annotation:
-            'Three categories with clearly different proportions (60%, 28%, 12%) â€” the slices are visually distinct. A pie chart communicates "credit is the majority method" effectively. A bar chart would also work but the pie is fine here.',
+            'Three categories with clearly different proportions (60%, 28%, 12%) — the slices are visually distinct. A pie chart communicates "credit is the majority method" effectively. A bar chart would also work but the pie is fine here.',
           strategyTitle: "(b) 3 proportions: pie OK",
         },
         {
-          expression: "\\text{(c) 5-level ordinal â†’ bar chart (ordered)}",
+          expression: "\\text{(c) 5-level ordinal → bar chart (ordered)}",
           annotation:
-            "The 5-star scale is ordinal: order matters (1â˜… < 2â˜… < 3â˜… < 4â˜… < 5â˜…). A bar chart preserves this left-to-right ordering. A pie chart loses the ordinal structure â€” you cannot tell which slice is â˜…1 vs â˜…5 without labels, and the ordering conveys important meaning.",
+            "The 5-star scale is ordinal: order matters (1★ < 2★ < 3★ < 4★ < 5★). A bar chart preserves this left-to-right ordering. A pie chart loses the ordinal structure — you cannot tell which slice is ★1 vs ★5 without labels, and the ordering conveys important meaning.",
           strategyTitle: "(c) Ordinal: bar (preserve order)",
         },
       ],
@@ -254,7 +254,7 @@ plt.show()`,
       title: "Proportion chart for group comparison",
       difficulty: "medium",
       problem:
-        "A survey asked 200 students at two schools whether they prefer online or in-person learning. School A: 80 students â€” 52 Online, 28 In-person. School B: 120 students â€” 66 Online, 54 In-person. Why should you display proportions rather than raw counts, and what are the proportions?",
+        "A survey asked 200 students at two schools whether they prefer online or in-person learning. School A: 80 students — 52 Online, 28 In-person. School B: 120 students — 66 Online, 54 In-person. Why should you display proportions rather than raw counts, and what are the proportions?",
       steps: [
         {
           expression:
@@ -270,7 +270,7 @@ plt.show()`,
         },
         {
           expression:
-            "\\text{Raw counts: School B has 66 vs. School A 52 â€” looks like School B prefers online more}",
+            "\\text{Raw counts: School B has 66 vs. School A 52 — looks like School B prefers online more}",
           annotation:
             "But School B is 50% larger! Comparing raw counts of 52 and 66 is misleading because the group sizes differ. The correct comparison is 65% vs. 55%.",
           strategyTitle: "Step 3: Why proportions matter",
@@ -338,19 +338,19 @@ plt.show()`,
           expression:
             "\\text{Truncated axis: y from \\$8.0M makes Q1=\\$8.2M appear near-zero, Q4=\\$9.1M appears much taller}",
           annotation:
-            "The Q4 bar appears to be about 9Ã— the height of the Q1 bar visually (0.9M difference out of a 1.2M axis range). The actual ratio of Q4 to Q1 is 9.1/8.2 = 1.11 â€” only 11% larger. The visual implies a much larger difference.",
+            "The Q4 bar appears to be about 9× the height of the Q1 bar visually (0.9M difference out of a 1.2M axis range). The actual ratio of Q4 to Q1 is 9.1/8.2 = 1.11 — only 11% larger. The visual implies a much larger difference.",
           strategyTitle: "Step 2: Axis distortion",
         },
         {
           expression:
             '\\texttt{fig.axes(xmin=-1, xmax=4, ymin=0, ymax=11)}\\\\\\texttt{fig.bars(labels=["Q1","Q2","Q3","Q4"], values=[8.2,8.7,8.5,9.1])}',
           annotation:
-            "y-axis starts at 0. Q4 bar is visually only slightly taller than Q1 â€” the true 11% difference is preserved. The reader can accurately judge the magnitude of the improvement.",
+            "y-axis starts at 0. Q4 bar is visually only slightly taller than Q1 — the true 11% difference is preserved. The reader can accurately judge the magnitude of the improvement.",
           strategyTitle: "Step 3: Honest chart",
         },
       ],
       answer:
-        "Actual Q1-to-Q4 change is 11.0%. Truncated axis inflates visual difference by ~8Ã—. Honest chart starts y-axis at 0.",
+        "Actual Q1-to-Q4 change is 11.0%. Truncated axis inflates visual difference by ~8×. Honest chart starts y-axis at 0.",
     },
     ,
     {
@@ -378,13 +378,13 @@ plt.show()`,
           "Sample proportion for category j = n_j / n. Bar height in a proportion chart.",
       },
       {
-        symbol: "\\hat{p}_j \\times 360Â°",
+        symbol: "\\hat{p}_j \\times 360°",
         meaning: "Slice angle in a pie chart for category j.",
       },
       {
         symbol: "\\texttt{value\\_counts()}",
         meaning:
-          "pandas method â€” counts occurrences of each unique value in a Series, sorted by frequency descending.",
+          "pandas method — counts occurrences of each unique value in a Series, sorted by frequency descending.",
       },
       {
         symbol: "\\texttt{value\\_counts(normalize=True)}",
@@ -392,12 +392,12 @@ plt.show()`,
       },
     ],
     rulesOfThumb: [
-      "More than 5 categories â†’ bar chart, always.",
-      "Ordinal categories â†’ bar chart, always (preserves order).",
-      "Group size comparison â†’ use proportions, not raw counts.",
+      "More than 5 categories → bar chart, always.",
+      "Ordinal categories → bar chart, always (preserves order).",
+      "Group size comparison → use proportions, not raw counts.",
       "Bar chart y-axis must start at 0.",
       "Sort nominal bars by value (descending) unless there is a natural order.",
-      "Pie charts: use only for â‰¤5 clearly different proportions, part-to-whole message, non-technical audience.",
+      "Pie charts: use only for ≤5 clearly different proportions, part-to-whole message, non-technical audience.",
     ],
   },
 
@@ -446,7 +446,7 @@ plt.show()`,
     },
     {
       id: "cp-stat2-004-3",
-      label: "Lab: run cell 1 and explain why bars are in SDâ†’SA order",
+      label: "Lab: run cell 1 and explain why bars are in SD→SA order",
       type: "lab",
     },
     {
@@ -514,9 +514,9 @@ plt.show()`,
       answer: "Humans judge bar lengths more accurately than pie angles",
       hints: [
         "This comes from Cleveland & McGill (1984) cognitive science research.",
-        "Which visual attribute is processed preattentively â€” length or angle?",
+        "Which visual attribute is processed preattentively — length or angle?",
       ],
-      reviewSection: "Insight callout â€” The Problem with Pie Charts",
+      reviewSection: "Insight callout — The Problem with Pie Charts",
     },
     {
       id: "stat2-004-quiz-2",
@@ -530,10 +530,10 @@ plt.show()`,
       ],
       answer: "Proportions (percentage who passed)",
       hints: [
-        "The schools have very different sizes â€” a school with 40 passing out of 80 is 50%, and a school with 80 passing out of 210 is 38%.",
+        "The schools have very different sizes — a school with 40 passing out of 80 is 50%, and a school with 80 passing out of 210 is 38%.",
         "Raw counts favor larger schools regardless of pass rate.",
       ],
-      reviewSection: "Example 3 â€” Proportion chart for group comparison",
+      reviewSection: "Example 3 — Proportion chart for group comparison",
     },
     {
       id: "stat2-004-quiz-3",
@@ -542,15 +542,15 @@ plt.show()`,
       options: [
         "A pie chart",
         "A bar chart with bars sorted by frequency",
-        "A bar chart with bars in the natural Likert order (SDâ†’Dâ†’Nâ†’Aâ†’SA)",
+        "A bar chart with bars in the natural Likert order (SD→D→N→A→SA)",
         "A scatter plot",
       ],
-      answer: "A bar chart with bars in the natural Likert order (SDâ†’Dâ†’Nâ†’Aâ†’SA)",
+      answer: "A bar chart with bars in the natural Likert order (SD→D→N→A→SA)",
       hints: [
-        "The Likert scale is ordinal â€” the order carries meaning.",
+        "The Likert scale is ordinal — the order carries meaning.",
         "Sorting by frequency would destroy the scale's meaning.",
       ],
-      reviewSection: "Rigor section â€” Ordinal vs. nominal categories",
+      reviewSection: "Rigor section — Ordinal vs. nominal categories",
     },
     {
       id: "stat2-004-quiz-4",
@@ -566,9 +566,9 @@ plt.show()`,
         "All slices are nearly equal in size and impossible to distinguish visually",
       hints: [
         "Pie charts work when proportions are clearly different.",
-        "When all slices are 14â€“20%, no slice visually dominates.",
+        "When all slices are 14–20%, no slice visually dominates.",
       ],
-      reviewSection: 'Intuition â†’ "When to use a pie chart" paragraph',
+      reviewSection: 'Intuition → "When to use a pie chart" paragraph',
     },
     {
       id: "stat2-004-quiz-5",
@@ -585,7 +585,7 @@ plt.show()`,
         "normalize=True divides each count by the total count.",
         "The values sum to 1.0, not to the total count.",
       ],
-      reviewSection: "semantics â€” value_counts(normalize=True)",
+      reviewSection: "semantics — value_counts(normalize=True)",
     },
     {
       id: "stat2-004-quiz-6",
@@ -602,20 +602,20 @@ plt.show()`,
         "Bar length encodes the full value from the baseline.",
         "A bar starting at 80% instead of 0% visually inflates differences.",
       ],
-      reviewSection: "Warning callout â€” Common Bar Chart Errors",
+      reviewSection: "Warning callout — Common Bar Chart Errors",
     },
     {
       type: 'choice',
       question: `You want to compare Category A (n=150) vs Category B (n=400) on a success/fail outcome. Should you use raw counts or proportions?`,
       options: [
-        `Raw counts â€” they show the absolute number of successes`,
-        `Proportions â€” raw counts favor larger groups regardless of success rate`,
-        `Neither â€” use a scatter plot instead`,
+        `Raw counts — they show the absolute number of successes`,
+        `Proportions — raw counts favor larger groups regardless of success rate`,
+        `Neither — use a scatter plot instead`,
         `Raw counts for the bar chart, proportions only for the pie chart`,
       ],
-      answer: `Proportions â€” raw counts favor larger groups regardless of success rate`,
+      answer: `Proportions — raw counts favor larger groups regardless of success rate`,
       hints: [`If A has 90 successes out of 150 (60%) and B has 160 out of 400 (40%), raw counts make B look better. Proportions reveal that A actually has a higher rate.`],
-      reviewSection: 'Cell 2 â€” proportion bar chart',
+      reviewSection: 'Cell 2 — proportion bar chart',
     },
     {
       type: 'choice',
@@ -628,7 +628,7 @@ plt.show()`,
       ],
       answer: `Call plt.bar() twice with offset x positions (e.g., x - width/2 and x + width/2)`,
       hints: [`Shift one set of bars left by half the bar width and the other right by half the bar width to create side-by-side groups.`],
-      reviewSection: 'Cell 2 â€” grouped bar chart with numpy offset',
+      reviewSection: 'Cell 2 — grouped bar chart with numpy offset',
     },
     {
       type: 'choice',
@@ -641,31 +641,31 @@ plt.show()`,
       ],
       answer: `The format string for percentage labels displayed inside each slice`,
       hints: [`autopct stands for "automatic percentage." '%1.1f%%' formats each percentage as a float with 1 decimal place followed by the % symbol.`],
-      reviewSection: 'Cell 3 â€” pie chart with autopct',
+      reviewSection: 'Cell 3 — pie chart with autopct',
     },
     {
       type: 'choice',
       question: `When should you add direct count labels above bars (as in cell 1)?`,
       options: [
-        `Always â€” readers should never have to read the y-axis`,
+        `Always — readers should never have to read the y-axis`,
         `When the exact values matter and the y-axis scale is hard to read precisely`,
         `Only when the chart has more than 10 bars`,
-        `Never â€” it clutters the chart`,
+        `Never — it clutters the chart`,
       ],
       answer: `When the exact values matter and the y-axis scale is hard to read precisely`,
       hints: [`Direct labels (ax.text() above each bar) improve precision when exact counts matter. For large datasets with many bars, labels become cluttered and are better omitted.`],
-      reviewSection: 'Cell 1 â€” annotating bar values',
+      reviewSection: 'Cell 1 — annotating bar values',
     },
   ],
 
   misconceptions: [
     {
       falseBelief:
-        "Pie charts are interchangeable with bar charts â€” they show the same information.",
+        "Pie charts are interchangeable with bar charts — they show the same information.",
       whyStudentsThinkIt:
         "Both show category frequencies. Students see them used interchangeably in business reports.",
       correctionExample:
-        "A pie chart with 8 categories of similar size (10â€“15% each) is completely unreadable. A bar chart of the same data sorted by frequency is immediately informative. They share the same data but have very different readability.",
+        "A pie chart with 8 categories of similar size (10–15% each) is completely unreadable. A bar chart of the same data sorted by frequency is immediately informative. They share the same data but have very different readability.",
       contrastCase:
         "A pie chart with three categories (Yes=68%, No=21%, Unsure=11%) communicates the majority position instantly. The bar chart would work too, but neither is wrong here.",
     },
@@ -676,16 +676,16 @@ plt.show()`,
       correctionExample:
         "Coloring each bar a different color in a single-variable bar chart adds visual noise without information. The reader must match each bar to a legend instead of reading the label directly. Use a single color for all bars when there is one categorical variable.",
       contrastCase:
-        "In a grouped bar chart (two categorical variables), different colors per group are necessary to distinguish the groups. Color encodes the grouping variable â€” that is genuine information.",
+        "In a grouped bar chart (two categorical variables), different colors per group are necessary to distinguish the groups. Color encodes the grouping variable — that is genuine information.",
     },
     {
       falseBelief: "Sorting bars alphabetically is the standard practice.",
       whyStudentsThinkIt:
         'Most software defaults to alphabetical ordering. Students see it as the "correct" order.',
       correctionExample:
-        "A bar chart of countries sorted alphabetically (Albania â†’ Zimbabwe) makes it impossible to see which countries are most or least common. Sorting by frequency (highest to lowest) reveals the Pareto structure immediately.",
+        "A bar chart of countries sorted alphabetically (Albania → Zimbabwe) makes it impossible to see which countries are most or least common. Sorting by frequency (highest to lowest) reveals the Pareto structure immediately.",
       contrastCase:
-        "Exception: ordinal variables must keep their natural order regardless of frequency (Strongly Disagree â†’ Strongly Agree, Q1 â†’ Q4). Alphabetical is the right choice only if there is no better ordering and the reader needs to look up specific values by name.",
+        "Exception: ordinal variables must keep their natural order regardless of frequency (Strongly Disagree → Strongly Agree, Q1 → Q4). Alphabetical is the right choice only if there is no better ordering and the reader needs to look up specific values by name.",
     },
   ],
 
@@ -710,7 +710,7 @@ plt.show()`,
         "Stacked bar chart (two bars, one per year, with segments for each product line)",
       ],
       whyThisTechniqueWins:
-        "Grouped bar chart is best for comparing year-over-year change within each product line â€” the reader directly compares the two bars side by side for each category. Stacked bars make it hard to compare non-bottom segments. Two pie charts require flipping between them mentally. With 5 product lines and 2 years, grouped bars with consistent colors per product line give the clearest year-over-year comparison.",
+        "Grouped bar chart is best for comparing year-over-year change within each product line — the reader directly compares the two bars side by side for each category. Stacked bars make it hard to compare non-bottom segments. Two pie charts require flipping between them mentally. With 5 product lines and 2 years, grouped bars with consistent colors per product line give the clearest year-over-year comparison.",
     },
   ],
 
@@ -731,15 +731,15 @@ plt.show()`,
       symptom:
         "You pass values=[50, 30, 20] to fig.pie() but the slices do not look like 50%, 30%, 20%.",
       whyItHappened:
-        "This may be expected behavior â€” fig.pie() normalizes the values so they sum to 100% (proportional to their total). Passing [50, 30, 20] (total=100) gives 50%, 30%, 20%. Passing [500, 300, 200] (total=1000) gives the same visual result. If your values are already proportions (0.5, 0.3, 0.2), fig.pie() will normalize them again â€” converting 0.5 to 50/(0.5+0.3+0.2)*100 = 50% (same result here, but could differ if they don't sum to 1).",
+        "This may be expected behavior — fig.pie() normalizes the values so they sum to 100% (proportional to their total). Passing [50, 30, 20] (total=100) gives 50%, 30%, 20%. Passing [500, 300, 200] (total=1000) gives the same visual result. If your values are already proportions (0.5, 0.3, 0.2), fig.pie() will normalize them again — converting 0.5 to 50/(0.5+0.3+0.2)*100 = 50% (same result here, but could differ if they don't sum to 1).",
       repairStrategy:
-        "Check that your values represent the relative size of each category correctly. Both raw counts and proportions work as inputs to fig.pie() â€” the internal normalization handles either.",
+        "Check that your values represent the relative size of each category correctly. Both raw counts and proportions work as inputs to fig.pie() — the internal normalization handles either.",
     },
   ],
 
   mastery: {
     targetLevel:
-      "Apply (Level 3) â€” given a dataset and an analytical question, select bar chart vs. pie chart with justification, compute proportions where needed, and write correct opencalc code including sorted labels and appropriate axes.",
+      "Apply (Level 3) — given a dataset and an analytical question, select bar chart vs. pie chart with justification, compute proportions where needed, and write correct opencalc code including sorted labels and appropriate axes.",
     solveIndependently:
       "Given frequency data for a categorical variable, decide between bar and pie chart, sort nominal bars by frequency, write the complete opencalc code, and identify whether raw counts or proportions should be displayed.",
     explainVerbally:
@@ -747,6 +747,6 @@ plt.show()`,
     detectIncorrectApplication:
       "Identify and fix: (1) pie chart with 8 nearly-equal categories; (2) bar chart with y-axis not starting at zero; (3) alphabetically-sorted bars for a nominal variable.",
     transferToUnfamiliar:
-      "Given a novel categorical dataset (e.g., app usage categories, political party affiliation by region), design the complete visualization strategy: which chart(s), which axes, raw counts vs. proportions, sort order â€” and justify each decision.",
+      "Given a novel categorical dataset (e.g., app usage categories, political party affiliation by region), design the complete visualization strategy: which chart(s), which axes, raw counts vs. proportions, sort order — and justify each decision.",
   },
 };

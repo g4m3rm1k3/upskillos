@@ -263,9 +263,10 @@ export default {
       text: 'f(x) = |x| is continuous at x = 0 but not differentiable there. Why not?',
       options: [
         'The function value f(0) = 0 is not in the domain of the derivative formula',
-        'The left-hand derivative (slope approaching from x < 0 is −1) and right-hand derivative (slope from x > 0 is +1) are not equal — the two sides give a corner, so the limit defining f\'(0) does not exist',
+        'The left-hand derivative (slope approaching from x < 0 is −1) and right-hand derivative (slope from x > 0 is +1) are not equal',
         'Absolute value functions are never differentiable because they contain a condition',
       ],
+      explanation: 'The two sides give a corner, so the limit defining f\'(0) does not exist.',
       correct: 1,
     },
     {
@@ -295,10 +296,11 @@ export default {
       type: 'choice',
       text: 'Why does a vertical tangent make a function non-differentiable at that point?',
       options: [
-        'Vertical lines have undefined slope — the derivative is the slope of the tangent line, so if the tangent is vertical, the derivative limit is +∞ or −∞ (not a finite real number)',
+        'Vertical lines have undefined slope',
         'Vertical tangents only occur at endpoints, and endpoints are always excluded from the domain',
         'The chain rule fails at vertical tangents because the inner function\'s derivative is zero there',
       ],
+      explanation: 'The derivative is the slope of the tangent line, so if the tangent is vertical, the derivative limit is +∞ or −∞ (not a finite real number).',
       correct: 0,
     },
   ],

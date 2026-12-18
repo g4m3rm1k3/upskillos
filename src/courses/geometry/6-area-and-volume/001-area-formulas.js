@@ -369,9 +369,10 @@ export default {
       text: 'Why is the area formula for a parallelogram $bh$ and not $b \\times \\text{slant side}$?',
       options: [
         'Slant side and height are always equal in a parallelogram',
-        'Area measures how much flat surface is covered — perpendicular height is the correct dimension, not the slant',
+        'Area measures how much flat surface is covered',
         'The formula was defined that way by convention',
       ],
+      explanation: 'Perpendicular height is the correct dimension, not the slant.',
       correct: 1,
     },
     {

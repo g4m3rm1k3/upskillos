@@ -699,9 +699,10 @@ def rob_circular(nums: list[int]) -> int:
       text: 'House Robber: dp[i] = max(dp[i-1], dp[i-2] + nums[i]). What does dp[i-1] represent in this recurrence?',
       options: [
         'The amount stolen from house i-1 alone',
-        'The best total if you SKIP house i (you inherit whatever the best was through house i-1); dp[i-2] + nums[i] is the best if you TAKE house i — the recurrence is an include-vs-exclude decision at each step',
+        'The best total if you SKIP house i (you inherit whatever the best was through house i-1); dp[i-2] + nums[i] is the best if you TAKE house i',
         'The index of the previous house you robbed',
       ],
+      explanation: 'The recurrence is an include-vs-exclude decision at each step.',
       correct: 1,
     },
     {
@@ -710,9 +711,10 @@ def rob_circular(nums: list[int]) -> int:
       text: 'Min Cost Climbing Stairs: you can climb 1 or 2 steps. dp[i] = cost[i] + min(dp[i-1], dp[i-2]). Why add cost[i] BEFORE taking the min?',
       options: [
         'Cost[i] is added after the min to avoid counting it twice',
-        'You pay cost[i] when you STAND on step i, then choose to jump 1 or 2 steps; the total cost at step i includes the landing cost plus the cheapest way to reach the top from here — so cost[i] is always paid regardless of which direction you jump next',
+        'You pay cost[i] when you STAND on step i, then choose to jump 1 or 2 steps; the total cost at step i includes the landing cost plus the cheapest way to reach the top from here',
         'The min is taken first; cost[i] is only added if cost[i] > 0',
       ],
+      explanation: 'So cost[i] is always paid regardless of which direction you jump next.',
       correct: 1,
     },
     {
@@ -732,9 +734,10 @@ def rob_circular(nums: list[int]) -> int:
       text: 'House Robber II: houses are in a circle so house 0 and house n-1 are adjacent. You cannot rob both endpoints. The standard fix is:',
       options: [
         'Add a special case: if nums[0] + nums[n-1] > max(nums), take both',
-        'Run the linear House Robber algorithm twice — once on nums[0..n-2] (skip last) and once on nums[1..n-1] (skip first) — then take the max of both results; this guarantees both endpoints are never simultaneously included',
+        'Run the linear House Robber algorithm twice',
         'Sort the houses by value and rob every other one starting from the highest',
       ],
+      explanation: 'Run it once on nums[0..n-2] (skip the last house) and once on nums[1..n-1] (skip the first), then take the larger result. This guarantees both endpoints are never simultaneously included.',
       correct: 1,
     },
   ],

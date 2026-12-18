@@ -457,9 +457,10 @@ def count_without_unlucky(n):
       text: 'What does the "tight" flag represent in digit DP, and why can it only turn off, never back on?',
       options: [
         'It tracks whether the current digit is odd or even; parity can toggle back and forth freely',
-        '"Tight" means every digit chosen so far exactly matches N\'s digits at those positions — still walking N\'s exact boundary. Once a digit strictly less than N\'s digit is chosen, the number is already guaranteed smaller than N regardless of what follows, so there is no way to become "tight" again',
+        '"Tight" means every digit chosen so far exactly matches N\'s digits at those positions',
         'It tracks whether the number built so far is even; it can turn on and off with each digit',
       ],
+      explanation: 'Still walking N\'s exact boundary. Once a digit strictly less than N\'s digit is chosen, the number is already guaranteed smaller than N regardless of what follows, so there is no way to become "tight" again.',
       correct: 1,
     },
     {
@@ -468,9 +469,10 @@ def count_without_unlucky(n):
       text: 'Why is the "started" flag necessary — what goes wrong without it?',
       options: [
         'Nothing goes wrong; started is purely a stylistic choice',
-        'Without tracking whether a nonzero digit has appeared yet, a leading zero would be treated as a real chosen digit, incorrectly turning (for example) the number 7 into a padded "007" — which matters for any constraint (digit sum, digit count, adjacent-digit rules) that should only apply to the digits that actually exist in the number',
+        'Without tracking whether a nonzero digit has appeared yet, a leading zero would be treated as a real chosen digit, incorrectly turning (for example) the number 7 into a padded "007"',
         'started is required by JavaScript and Python\'s recursion limits, not by the algorithm itself',
       ],
+      explanation: 'Which matters for any constraint (digit sum, digit count, adjacent-digit rules) that should only apply to the digits that actually exist in the number.',
       correct: 1,
     },
     {
@@ -489,10 +491,11 @@ def count_without_unlucky(n):
       type: 'choice',
       text: 'To count numbers with a property in the range [L, R], the lesson uses count(R) - count(L-1). Why subtract count(L-1) rather than count(L)?',
       options: [
-        'count(X) is defined as counting qualifying numbers in [1, X] inclusive, so count(R) already includes R itself, but count(L) would also include L, which needs to remain in the range — subtracting count(L-1) correctly excludes everything strictly below L while keeping L itself counted',
+        'count(X) is defined as counting qualifying numbers in [1, X] inclusive, so count(R) already includes R itself, but count(L) would also include L, which needs to remain in the range',
         'It does not matter; count(L) and count(L-1) always give the same result',
         'Because L is always 0 in digit DP problems, making this subtraction unnecessary in practice',
       ],
+      explanation: 'Subtracting count(L-1) correctly excludes everything strictly below L while keeping L itself counted.',
       correct: 0,
     },
   ],

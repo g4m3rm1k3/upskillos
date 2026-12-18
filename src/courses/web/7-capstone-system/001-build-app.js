@@ -63,9 +63,10 @@ export default {
       text: '"Everything operates simultaneously." In a full application, what does this mean in practice?',
       options: [
         'All code runs in parallel threads simultaneously',
-        'State, async data fetching, UI rendering, and event handling are all active at once — you must design for their interaction, not treat them as sequential steps',
+        'State, async data fetching, UI rendering, and event handling are all active at once',
         'Multiple users can edit the same file at the same time',
       ],
+      explanation: 'You must design for their interaction, not treat them as sequential steps.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: '"UI translates structural reality natively." When your app data changes, what should the UI do automatically?',
       options: [
         'Alert the user that data has changed and ask them to refresh',
-        'Re-render to reflect the new data — the UI is a direct translation of state, so state changes always produce updated UI',
+        'Re-render to reflect the new data',
         'Write the change to localStorage first, then render',
       ],
+      explanation: 'The UI is a direct translation of state, so state changes always produce updated UI.',
       correct: 1,
     },
     {
@@ -85,9 +87,10 @@ export default {
       text: '"You are executing complete systems." What distinguishes a complete system from a collection of features?',
       options: [
         'A complete system has more features than a collection',
-        'The layers communicate coherently — state, services, and UI work together in a predictable data flow rather than being independently patched together',
+        'The layers communicate coherently',
         'A complete system uses a framework; a collection uses vanilla JavaScript',
       ],
+      explanation: 'state, services, and UI work together in a predictable data flow rather than being independently patched together.',
       correct: 1,
     },
     {

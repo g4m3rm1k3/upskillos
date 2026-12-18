@@ -944,9 +944,10 @@ export default {
       text: '"Fan-out: over-limit → add buffer." A CMOS gate drives 50 other inputs. What problem does exceeding fan-out limit cause?',
       options: [
         'The gate overheats and burns out immediately',
-        'The output cannot drive all the input capacitances fast enough — rise/fall times increase, which degrades timing and may cause logic errors at speed',
+        'The output cannot drive all the input capacitances fast enough',
         'The driven gates switch to a different voltage rail',
       ],
+      explanation: 'rise/fall times increase, which degrades timing and may cause logic errors at speed.',
       correct: 1,
     },
     {
@@ -966,9 +967,10 @@ export default {
       text: '"T_clk ≥ t_clk-to-Q + (N × t_pd) + t_setup. Violate this → wrong data captured." What happens if the clock period is too short?',
       options: [
         'The circuit stops responding to inputs entirely',
-        'The combinational logic has not finished computing when the clock edge arrives — the flip-flop captures an intermediate (wrong) value',
+        'The combinational logic has not finished computing when the clock edge arrives',
         'The flip-flop captures the correct value but stores it for less time',
       ],
+      explanation: 'The flip-flop captures an intermediate (wrong) value.',
       correct: 1,
     },
   ],

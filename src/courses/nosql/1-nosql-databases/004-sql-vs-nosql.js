@@ -340,11 +340,12 @@ print("Before reaching for MongoDB, check if PostgreSQL JSONB meets your needs."
         text: "The most important factor when choosing between SQL and NoSQL is:",
         options: [
           "Which database has more GitHub stars",
-          "Your data access patterns — how data will be read and written",
+          "Your data access patterns",
           "Whether your team has used it before",
           "The size of your current data set",
         ],
-        answer: "Your data access patterns — how data will be read and written",
+        explanation: "How data will be read and written.",
+        answer: "Your data access patterns",
       },
       {
         id: "nosql1-004-q2",
@@ -402,9 +403,10 @@ print("Before reaching for MongoDB, check if PostgreSQL JSONB meets your needs."
       text: 'PostgreSQL\'s JSONB column type can store and query JSON documents with indexes. How does this blur the SQL/NoSQL line?',
       options: [
         'JSONB makes PostgreSQL a document database and it should be used instead of MongoDB always',
-        'You get SQL\'s ACID transactions, joins, and schema enforcement alongside flexible JSON storage for columns that need it. Many "NoSQL" use cases (flexible schemas, nested documents) can be solved within Postgres without adding another database technology and its operational burden',
+        'You get SQL\'s ACID transactions, joins, and schema enforcement alongside flexible JSON storage for columns that need it.',
         'JSONB only stores strings; it cannot be queried like a real document store',
       ],
+      explanation: 'Many "NoSQL" use cases (flexible schemas, nested documents) can be solved within Postgres without adding another database technology and its operational burden.',
       correct: 1,
     },
     {
@@ -413,9 +415,10 @@ print("Before reaching for MongoDB, check if PostgreSQL JSONB meets your needs."
       text: 'Polyglot persistence uses multiple databases (SQL for orders, Redis for sessions, Elasticsearch for search). What is the primary operational cost?',
       options: [
         'Each database requires a separate programming language',
-        'Each database system requires separate expertise, monitoring, backup procedures, upgrade paths, and failure modes to understand. A bug in the session service might require Redis expertise; a search ranking problem requires Elasticsearch knowledge. The more database types you run, the larger the operational surface area your team must maintain',
+        'Each database system requires separate expertise, monitoring, backup procedures, upgrade paths, and failure modes to understand.',
         'Polyglot persistence violates ACID across the system',
       ],
+      explanation: 'A bug in the session service might require Redis expertise; a search ranking problem requires Elasticsearch knowledge. The more database types you run, the larger the operational surface area your team must maintain.',
       correct: 1,
     },
     {

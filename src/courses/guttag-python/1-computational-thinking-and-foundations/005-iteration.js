@@ -284,9 +284,10 @@ res
       text: 'What is the fundamental difference between while and for?',
       options: [
         'while is faster than for in every case',
-        'while is condition-controlled — it tests a condition each iteration; for is iterator-controlled — it consumes items from an iterable',
+        'while is condition-controlled',
         'for can only be used with numbers, while while can be used with anything',
       ],
+      explanation: 'It tests a condition each iteration; for is iterator-controlled — it consumes items from an iterable.',
       correct: 1,
     },
     {

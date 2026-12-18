@@ -129,7 +129,8 @@ assert split_bill(10, 3, 0) == 3.33, "split_bill(10, 3, 0) should be 3.33: round
     {
       id: 'q1', type: 'choice',
       text: 'def f(x): x * 2 — what does f(5) return?',
-      options: ['10', 'None — the value is computed but never returned', 'An error'],
+      options: ['10', 'None', 'An error'],
+      explanation: 'The value is computed but never returned.',
       correct: 1,
     },
     {

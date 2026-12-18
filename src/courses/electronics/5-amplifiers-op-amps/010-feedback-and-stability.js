@@ -72,10 +72,11 @@ export default {
       type: 'choice',
       text: 'An amplifier oscillates when its loop gain |Aol × β| equals 1 AND the phase around the loop is exactly −180°. Why is that specific combination dangerous?',
       options: [
-        'At unity gain with −180° phase, the feedback that was negative becomes positive — the amplifier reinforces its own noise at that frequency and sustains oscillation indefinitely',
+        'At unity gain with −180° phase, the feedback that was negative becomes positive',
         'At unity gain with −180° phase, the output saturates because the op-amp cannot drive 180° phase-shifted current',
         'Loop gain of exactly 1 means the signal is amplified by infinity at the −180° frequency, instantly destroying the device',
       ],
+      explanation: 'The amplifier reinforces its own noise at that frequency and sustains oscillation indefinitely.',
       correct: 0,
     },
     {

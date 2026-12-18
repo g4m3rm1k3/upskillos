@@ -52,9 +52,10 @@ export default {
       text: 'An FM receiver uses a limiter stage that deliberately clips the IF signal to a constant amplitude. How can clipping improve audio quality rather than destroy information?',
       options: [
         'Clipping increases IF signal power, improving the signal-to-noise ratio by boosting the signal level',
-        'FM information is encoded in frequency, not amplitude — clipping removes amplitude noise completely without affecting the frequency variations that carry the audio; the square wave output still contains all the FM information',
+        'FM information is encoded in frequency, not amplitude',
         'The limiter eliminates the carrier component of the FM signal, leaving only the audio-frequency sidebands for demodulation',
       ],
+      explanation: 'Clipping removes amplitude noise completely without affecting the frequency variations that carry the audio; the square wave output still contains all the FM information.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'While driving, you suddenly switch from one clear FM station to another, rather than hearing them blend gradually as you enter an area of overlap. What causes this sharp switching?',
       options: [
         'Car FM receivers use a band-split filter that automatically selects whichever station has a higher frequency carrier',
-        'The limiter in the FM receiver strongly favors the stronger signal — when one station is even a few dB stronger, the limiter suppresses the other by 20–40 dB (the capture effect), producing a sharp switch rather than a gradual blend',
+        'The limiter in the FM receiver strongly favors the stronger signal',
         'FM stations broadcast in time slots that prevent two stations from transmitting simultaneously in the same area',
       ],
+      explanation: 'When one station is even a few dB stronger, the limiter suppresses the other by 20–40 dB (the capture effect), producing a sharp switch rather than a gradual blend.',
       correct: 1,
     },
     {
@@ -85,9 +87,10 @@ export default {
       text: 'FM broadcast receivers use 10.7 MHz as the standard IF, while AM receivers use 455 kHz. Why is a higher IF used for FM?',
       options: [
         'FM signals are at higher frequencies than AM, so a higher IF is needed to avoid audio-frequency interference from the demodulation process',
-        'A higher IF places the image frequency further away from the desired station — for FM (88–108 MHz band), a 10.7 MHz IF puts the image 21.4 MHz away, making it much easier to reject than with a 455 kHz IF which would put the image only 910 kHz away',
+        'A higher IF places the image frequency further away from the desired station',
         'FM demodulation circuits only work above 10 MHz; lower frequencies cannot be demodulated using a discriminator',
       ],
+      explanation: 'For FM (88–108 MHz band), a 10.7 MHz IF puts the image 21.4 MHz away, making it much easier to reject than with a 455 kHz IF which would put the image only 910 kHz away.',
       correct: 1,
     },
   ],

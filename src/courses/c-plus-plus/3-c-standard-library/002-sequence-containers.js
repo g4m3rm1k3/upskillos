@@ -313,13 +313,13 @@ std::vector<int> slidingMax(const std::vector<int>& v, int k) {
         text: "What is `list::splice` and why is it O(1)?",
         options: [
           "splice copies elements from one list to another",
-          "splice transfers nodes (by relinking pointers) without copying or allocating — just pointer updates",
+          "splice transfers nodes (by relinking pointers) without copying or allocating",
           "splice is O(n) because it iterates through the moved range",
           "splice is a sorting operation",
         ],
         answer: 1,
         explanation:
-          "`list::splice` transfers nodes from one list to another by relinking the `next`/`prev` pointers — no elements are copied or allocated. The node memory stays the same; only the pointer connections change. This makes it O(1) for single elements and O(1) for a full-list transfer (the range version is O(n) because it needs to count elements).",
+          "Just pointer updates. `list::splice` transfers nodes from one list to another by relinking the `next`/`prev` pointers — no elements are copied or allocated. The node memory stays the same; only the pointer connections change. This makes it O(1) for single elements and O(1) for a full-list transfer (the range version is O(n) because it needs to count elements).",
       },
       {
         id: "cpp2-002-q3",
@@ -327,13 +327,13 @@ std::vector<int> slidingMax(const std::vector<int>& v, int k) {
         text: "Why does `forward_list` use `insert_after` instead of `insert`?",
         options: [
           "insert_after is faster than insert",
-          "Singly-linked nodes only know their successor — to insert before a node, you'd need the previous node which isn't stored",
+          "Singly-linked nodes only know their successor",
           "forward_list can only grow at the back",
           "insert_after is the C++11 naming convention",
         ],
         answer: 1,
         explanation:
-          "A singly-linked list node only stores a pointer to the *next* node, not the previous. To insert before position `it`, you'd need the node before `it`, but you can't get there without traversal. `insert_after` only needs the current node's pointer (to the next), which is immediately available.",
+          "To insert before a node, you'd need the previous node which isn't stored. A singly-linked list node only stores a pointer to the *next* node, not the previous. To insert before position `it`, you'd need the node before `it`, but you can't get there without traversal. `insert_after` only needs the current node's pointer (to the next), which is immediately available.",
       },
       {
         id: "cpp2-002-q4",

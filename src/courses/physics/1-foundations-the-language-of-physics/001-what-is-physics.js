@@ -927,11 +927,12 @@ t_query = [6, 9, 1.5];
       text: 'Galileo\'s thought experiment (tying a heavy and light stone together) showed that Aristotle\'s theory leads to:',
       options: [
         'A result that needs more experimental data to test',
-        'A logical contradiction — the tied stones must fall both faster and slower than H alone',
+        'A logical contradiction',
         'Proof that heavier objects do fall faster, confirming Aristotle',
         'A result that only applies in vacuum',
       ],
-      answer: 'A logical contradiction — the tied stones must fall both faster and slower than H alone',
+      explanation: 'The tied stones must fall both faster and slower than H alone.',
+      answer: 'A logical contradiction',
       hints: [
         'If heavier = faster, the combined object is heavier than H, so it should fall faster. But L should drag H back, making them slower. Both can\'t be true.',
       ],

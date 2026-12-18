@@ -141,7 +141,8 @@ assert np.isclose(forecast(u, 5.0 * 3.0 ** u, 7), 5.0 * 3 ** 7), "forecast on an
     {
       id: 'q1', type: 'choice',
       text: 'A series has differences 20, 21, 19, 20, 22. Which model fits best?',
-      options: ['Linear — the differences are roughly constant', 'Exponential', 'Neither'],
+      options: ['Linear', 'Exponential', 'Neither'],
+      explanation: 'The differences are roughly constant.',
       correct: 0,
     },
     {

@@ -331,9 +331,10 @@ export default {
       text: 'What pattern does `DataPipeline.load().transform().filter().output()` use?',
       options: [
         'Observer pattern',
-        'Method chaining — each step returns `self`',
+        'Method chaining',
         'Strategy pattern',
       ],
+      explanation: 'Each step returns `self`.',
       correct: 1,
     },
     {
@@ -342,9 +343,10 @@ export default {
       text: 'Why is the event listener code completely decoupled from `DataPipeline`?',
       options: [
         'The pipeline inherits from EventBus, so listeners use inheritance',
-        'The pipeline emits events through the bus — it doesn\'t know or care who is listening',
+        'The pipeline emits events through the bus',
         'Listeners are hard-coded inside each pipeline method',
       ],
+      explanation: 'It doesn\'t know or care who is listening.',
       correct: 1,
     },
   ],

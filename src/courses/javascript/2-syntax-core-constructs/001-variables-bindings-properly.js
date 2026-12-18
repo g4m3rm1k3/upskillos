@@ -455,9 +455,10 @@ export default {
       text: 'What is the Temporal Dead Zone (TDZ)?',
       options: [
         'A period after a function returns where its variables are cleaned up',
-        'The zone between where a let/const is hoisted and where it is initialised — accessing it throws a ReferenceError',
+        'The zone between where a let/const is hoisted and where it is initialised',
         'A memory leak caused by variables that are never reassigned',
       ],
+      explanation: 'Accessing it throws a ReferenceError.',
       correct: 1,
     },
     {

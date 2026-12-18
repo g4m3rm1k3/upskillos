@@ -763,7 +763,7 @@ This is what curve sketching actually is: not drawing, but *reading*.`,
         "Yes — as long as $f'(c) \\ne 0$",
         "No — only if $f'(c) = 0$ too",
       ],
-      answer: "$No — $f''$ must also change sign at $c$ for it to be an inflection point",
+      answer: "No — $f''$ must also change sign at $c$ for it to be an inflection point",
       hints: [
         "Counterexample: $f(x) = x^4$, $f''(0) = 0$ but $f''(x) = 12x^2 \\ge 0$ everywhere — no sign change, no inflection point.",
       ],

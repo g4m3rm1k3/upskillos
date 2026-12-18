@@ -360,9 +360,10 @@ export default {
       text: '"sRGB: perceptual encoding. Linear: physical light. Always decode sRGB textures before lighting." What goes wrong if you skip the decode step?',
       options: [
         'The texture fails to load',
-        'Lighting calculations run on gamma-encoded values — dark colours appear too bright and highlights too dim, producing washed-out, incorrect lighting',
+        'Lighting calculations run on gamma-encoded values',
         'The GPU automatically handles sRGB decoding',
       ],
+      explanation: 'Dark colours appear too bright and highlights too dim, producing washed-out, incorrect lighting.',
       correct: 1,
     },
     {
@@ -371,9 +372,10 @@ export default {
       text: '"Phong = ambient + Kd×(N·L) + Ks×(R·V)^shininess." What does the shininess exponent control?',
       options: [
         'The overall brightness of the surface',
-        'The tightness of the specular highlight — higher shininess = smaller, sharper highlight (mirror-like); lower = large, spread highlight (rough)',
+        'The tightness of the specular highlight',
         'The amount of ambient light received',
       ],
+      explanation: 'Higher shininess = smaller, sharper highlight (mirror-like); lower = large, spread highlight (rough).',
       correct: 1,
     },
     {

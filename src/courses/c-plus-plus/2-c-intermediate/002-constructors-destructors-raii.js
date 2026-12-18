@@ -294,13 +294,13 @@ void writeData(const string& path, const string& data) {
         text: "What is RAII?",
         options: [
           "Random Access Iteration Interface",
-          "Resource Acquisition Is Initialization — own resources in constructor, release in destructor",
+          "Resource Acquisition Is Initialization",
           "A design pattern where objects are allocated on the heap",
           "A way to prevent exceptions",
         ],
         answer: 1,
         explanation:
-          "RAII ties resource lifetime to object lifetime. Acquire in the constructor, release in the destructor. Because the destructor always runs when the object goes out of scope, the resource release is guaranteed — even on exceptions.",
+          "Own resources in constructor, release in destructor. RAII ties resource lifetime to object lifetime. Acquire in the constructor, release in the destructor. Because the destructor always runs when the object goes out of scope, the resource release is guaranteed — even on exceptions.",
       },
       {
         id: "cpp1-002-q3",

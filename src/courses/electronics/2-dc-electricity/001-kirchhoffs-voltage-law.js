@@ -97,9 +97,10 @@ export default {
       text: 'Why must the sum of all voltages around a closed loop equal zero?',
       options: [
         'It is an empirical observation that happens to hold for most circuits',
-        'It is conservation of energy — a charge completing a loop returns to its starting potential, so net energy gained equals net energy lost',
+        'It is conservation of energy',
         'KVL is only valid for series circuits; parallel circuits use a different rule',
       ],
+      explanation: 'A charge completing a loop returns to its starting potential, so net energy gained equals net energy lost.',
       correct: 1,
     },
     {

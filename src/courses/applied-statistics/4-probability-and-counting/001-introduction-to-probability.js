@@ -14,14 +14,14 @@
 
   hook: {
     question: `A weather app says 70% chance of rain. A card deck gives P(heart) = 25%. A doctor says "80% chance the treatment works." Are these three statements about probability even the same kind of thing?`,
-    realWorldContext: `Probability appears everywhere â€” in forecasts, games, clinical trials, insurance, and machine learning â€” but it is not always computed the same way. When a casino says the house edge on roulette is 5.26%, they used classical probability: counting equally-likely outcomes. When an epidemiologist says a vaccine is 94% effective, they used empirical probability: counting cases in a clinical trial. When a doctor estimates a patient's survival odds, they use subjective probability: expert judgment calibrated by experience. Understanding which approach applies â€” and what assumptions each requires â€” is the foundation of all statistical reasoning.`,
+    realWorldContext: `Probability appears everywhere — in forecasts, games, clinical trials, insurance, and machine learning — but it is not always computed the same way. When a casino says the house edge on roulette is 5.26%, they used classical probability: counting equally-likely outcomes. When an epidemiologist says a vaccine is 94% effective, they used empirical probability: counting cases in a clinical trial. When a doctor estimates a patient's survival odds, they use subjective probability: expert judgment calibrated by experience. Understanding which approach applies — and what assumptions each requires — is the foundation of all statistical reasoning.`,
   },
 
   intuition: {
     prose: [
-      `**Start with 600 rolls of a die.** A class of 30 students each rolled a standard die 20 times and pooled their 600 results: 97 ones, 103 twos, 98 threes, 104 fours, 102 fives, and 96 sixes. The relative frequency of rolling "1" is 97/600 â‰ˆ 0.162. The classical prediction is 1/6 â‰ˆ 0.167. These two numbers are close but not equal â€” and that gap is the starting point for understanding what probability actually means.`,
+      `**Start with 600 rolls of a die.** A class of 30 students each rolled a standard die 20 times and pooled their 600 results: 97 ones, 103 twos, 98 threes, 104 fours, 102 fives, and 96 sixes. The relative frequency of rolling "1" is 97/600 ≈ 0.162. The classical prediction is 1/6 ≈ 0.167. These two numbers are close but not equal — and that gap is the starting point for understanding what probability actually means.`,
 
-      `**Sample space, outcome, and event â€” the vocabulary.** Before computing any probability, identify what experiment you are running and what can happen. The **sample space** $S$ is the complete list of all possible outcomes. An **outcome** is one specific result. An **event** $A$ is any collection of outcomes â€” any subset of $S$. For the die experiment: $S = \\{1, 2, 3, 4, 5, 6\\}$. The event "roll an even number" is $A = \\{2, 4, 6\\}$. That event contains 3 outcomes out of 6 possible.`,
+      `**Sample space, outcome, and event — the vocabulary.** Before computing any probability, identify what experiment you are running and what can happen. The **sample space** $S$ is the complete list of all possible outcomes. An **outcome** is one specific result. An **event** $A$ is any collection of outcomes — any subset of $S$. For the die experiment: $S = \\{1, 2, 3, 4, 5, 6\\}$. The event "roll an even number" is $A = \\{2, 4, 6\\}$. That event contains 3 outcomes out of 6 possible.`,
 
       `**Classical probability: count the outcomes.** When every outcome in $S$ is equally likely, the probability of event $A$ is simply the fraction of outcomes that belong to $A$: $$P(A) = \\frac{|A|}{|S|}$$ where $|A|$ means "the number of outcomes in $A$." For our die: $P(\\text{even}) = |\\{2,4,6\\}| / |\\{1,2,3,4,5,6\\}| = 3/6 = 0.5$. This formula works for a fair die, a shuffled deck, or any situation with equally-likely outcomes. It breaks down the moment outcomes are not equally likely.`,
 
@@ -31,7 +31,7 @@
 
       `**Before reading on, predict:** A coin is flipped 10 times and lands heads every time. Does the coin "owe" you tails on the 11th flip? Will tails be more likely than heads?`,
 
-      `**The Gambler's Fallacy.** Each coin flip is an independent event. Previous results do not change future probabilities. $P(\\text{heads}) = 0.5$ on every single flip, regardless of history. The coin has no memory. The Law of Large Numbers says that over a very long run, the proportion of heads approaches 0.5 â€” but it says nothing about any individual flip. Believing that tails is "due" after a streak of heads is the **Gambler's Fallacy**, and it causes real financial harm in casinos and investment decisions every day.`,
+      `**The Gambler's Fallacy.** Each coin flip is an independent event. Previous results do not change future probabilities. $P(\\text{heads}) = 0.5$ on every single flip, regardless of history. The coin has no memory. The Law of Large Numbers says that over a very long run, the proportion of heads approaches 0.5 — but it says nothing about any individual flip. Believing that tails is "due" after a streak of heads is the **Gambler's Fallacy**, and it causes real financial harm in casinos and investment decisions every day.`,
 
       `**Probability vs. odds.** Probability is not the only way to express likelihood. **Odds in favour** of $A$ = $P(A) : P(A^c) = P(A) : (1 - P(A))$. If $P(A) = 0.25$, the odds in favour are $0.25 : 0.75 = 1 : 3$. Converting back: $P = \\text{odds for} / (\\text{odds for} + \\text{odds against})$. Sports betting and medical research often report odds; data science and statistics prefer probability.`,
     ],
@@ -39,11 +39,11 @@
       {
         type: 'procedure',
         title: 'Choosing the Right Probability Type',
-        body: `**Step 1.** Are the outcomes equally likely and fully listable? â†’ **Classical:** $P(A) = |A| / |S|$.
+        body: `**Step 1.** Are the outcomes equally likely and fully listable? → **Classical:** $P(A) = |A| / |S|$.
 
-**Step 2.** Can you run (or have recorded) many repeated trials? â†’ **Empirical:** $P(A) \\approx$ (count of $A$) / (total trials).
+**Step 2.** Can you run (or have recorded) many repeated trials? → **Empirical:** $P(A) \\approx$ (count of $A$) / (total trials).
 
-**Step 3.** Neither equally-likely outcomes nor repeated trials available? â†’ **Subjective:** a calibrated expert belief that must still satisfy all probability axioms.`,
+**Step 3.** Neither equally-likely outcomes nor repeated trials available? → **Subjective:** a calibrated expert belief that must still satisfy all probability axioms.`,
       },
       {
         type: 'insight',
@@ -51,15 +51,15 @@
         body: `All three approaches must satisfy the same Kolmogorov axioms:
 
 (1) **Non-negativity:** $P(A) \\geq 0$ for every event $A$.
-(2) **Normalisation:** $P(S) = 1$ â€” something must happen.
+(2) **Normalisation:** $P(S) = 1$ — something must happen.
 (3) **Additivity:** if $A$ and $B$ are mutually exclusive, $P(A \\cup B) = P(A) + P(B)$.
 
-Every rule you will learn in this chapter â€” complement, addition rule, Bayes' Theorem â€” follows from these three axioms alone.`,
+Every rule you will learn in this chapter — complement, addition rule, Bayes' Theorem — follows from these three axioms alone.`,
       },
       {
         type: 'warning',
         title: 'Two Classic Errors',
-        body: `**Error 1: Applying classical probability to non-uniform outcomes.** If you answer "there are 2 outcomes (type A blood, not type A) so P = 1/2," you have applied the classical formula to a non-uniform space. The actual P(blood type A) â‰ˆ 0.41 â€” determined empirically.
+        body: `**Error 1: Applying classical probability to non-uniform outcomes.** If you answer "there are 2 outcomes (type A blood, not type A) so P = 1/2," you have applied the classical formula to a non-uniform space. The actual P(blood type A) ≈ 0.41 — determined empirically.
 
 **Error 2: The Gambler's Fallacy.** The Law of Large Numbers is a long-run convergence result. It says nothing about any individual trial.`,
       },
@@ -68,7 +68,7 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
       {
         id: 'CardDiceLab',
         title: 'Cards and Dice Lab',
-        mathBridge: `**Start here before any formula.** Use Dice mode to find how many of the 36 outcomes give a sum of 7 â€” the green cells are the favorable outcomes; the fraction at the bottom is P(sum=7). Then try Cards mode to compute P(Ace), P(Heart), and P(Ace OR Heart). In every case you are doing the same thing: counting favorable outcomes, counting total outcomes, dividing. That ratio is classical probability.`,
+        mathBridge: `**Start here before any formula.** Use Dice mode to find how many of the 36 outcomes give a sum of 7 — the green cells are the favorable outcomes; the fraction at the bottom is P(sum=7). Then try Cards mode to compute P(Ace), P(Heart), and P(Ace OR Heart). In every case you are doing the same thing: counting favorable outcomes, counting total outcomes, dividing. That ratio is classical probability.`,
         caption: `Count favorable outcomes first, then divide by total outcomes. Change the target sum or card event and watch the probability update instantly.`,
       },
     ],
@@ -89,9 +89,9 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
 
   rigor: {
     prose: [
-      `**Measure theory foundation.** In advanced probability, $S$ is equipped with a $\\sigma$-algebra $\\mathcal{F}$ â€” a collection of subsets closed under complement and countable unions. The probability function $P: \\mathcal{F} \\to [0,1]$ is a measure with $P(S) = 1$. For discrete $S$ this is elementary; for continuous $S$ (e.g., $S = \\mathbb{R}$) it requires the Borel $\\sigma$-algebra. This is why the classical formula $P(A) = |A|/|S|$ only applies to finite $S$ with equally-likely outcomes.`,
+      `**Measure theory foundation.** In advanced probability, $S$ is equipped with a $\\sigma$-algebra $\\mathcal{F}$ — a collection of subsets closed under complement and countable unions. The probability function $P: \\mathcal{F} \\to [0,1]$ is a measure with $P(S) = 1$. For discrete $S$ this is elementary; for continuous $S$ (e.g., $S = \\mathbb{R}$) it requires the Borel $\\sigma$-algebra. This is why the classical formula $P(A) = |A|/|S|$ only applies to finite $S$ with equally-likely outcomes.`,
 
-      `**Frequentist vs. Bayesian interpretations.** The Kolmogorov axioms define the mathematics; they do not prescribe the meaning of $P$. The **frequentist** interpretation: probability is the long-run relative frequency of a repeatable experiment. The **Bayesian** interpretation: probability is a degree of belief about any uncertain proposition, updated via Bayes' Theorem as evidence accumulates. Both are internally consistent. This course uses both â€” classical/empirical probability is frequentist; Bayes' Theorem (stat4-004) is Bayesian.`,
+      `**Frequentist vs. Bayesian interpretations.** The Kolmogorov axioms define the mathematics; they do not prescribe the meaning of $P$. The **frequentist** interpretation: probability is the long-run relative frequency of a repeatable experiment. The **Bayesian** interpretation: probability is a degree of belief about any uncertain proposition, updated via Bayes' Theorem as evidence accumulates. Both are internally consistent. This course uses both — classical/empirical probability is frequentist; Bayes' Theorem (stat4-004) is Bayesian.`,
 
       `**Why the Gambler's Fallacy is a formal error.** Two events $A$ and $B$ are **independent** if $P(A \\cap B) = P(A) \\cdot P(B)$. For a fair coin, successive flips are independent by assumption. The $k$-th flip lives on a different trial from the $(k-1)$-th flip. The intersection of "flip 10 = heads" and "flip 11 = heads" has probability $0.5 \\times 0.5 = 0.25$, regardless of all prior results. There is no mechanism by which past independent outcomes can affect future ones.`,
     ],
@@ -100,7 +100,7 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
   examples: [
     {
       id: 'ex1',
-      title: 'Example 1 â€” Classical Probability: Dice',
+      title: 'Example 1 — Classical Probability: Dice',
       prose: `A fair six-sided die is rolled once. Compute the probability of rolling (a) a 4, (b) an even number, (c) a number greater than 4.`,
       steps: [
         { expression: `S = \\{1, 2, 3, 4, 5, 6\\}, \\quad |S| = 6`, annotation: `The sample space has 6 equally-likely outcomes.` },
@@ -111,7 +111,7 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
     },
     {
       id: 'ex2',
-      title: 'Example 2 â€” Empirical Probability: Quality Control',
+      title: 'Example 2 — Empirical Probability: Quality Control',
       prose: `A factory inspected 500 parts and found 17 defective. What is the empirical probability that a randomly selected part is defective? What is P(not defective)?`,
       steps: [
         { expression: `P(\\text{defective}) \\approx \\frac{17}{500} = 0.034`, annotation: `Empirical probability: count of defective parts divided by total inspected.` },
@@ -121,12 +121,12 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
     },
     {
       id: 'ex3',
-      title: 'Example 3 â€” Odds Conversion',
+      title: 'Example 3 — Odds Conversion',
       prose: `A sports betting line gives odds of 5:2 in favour of Team A winning. What is the implied probability that Team A wins?`,
       steps: [
         { expression: `\\text{Odds in favour} = 5:2 \\Rightarrow \\text{odds} = 5/2 = 2.5`, annotation: `Odds in favour mean: for every 5 wins, there are 2 losses.` },
         { expression: `P(\\text{win}) = \\frac{\\text{odds for}}{\\text{odds for} + \\text{odds against}} = \\frac{5}{5+2} = \\frac{5}{7} \\approx 0.714`, annotation: `Convert odds to probability. Team A is favored at about 71.4%.` },
-        { expression: `P(\\text{loss}) = 1 - \\frac{5}{7} = \\frac{2}{7} \\approx 0.286`, annotation: `Complement. Note: betting lines build in a house margin â€” the implied probabilities sum to more than 1 across all outcomes.` },
+        { expression: `P(\\text{loss}) = 1 - \\frac{5}{7} = \\frac{2}{7} \\approx 0.286`, annotation: `Complement. Note: betting lines build in a house margin — the implied probabilities sum to more than 1 across all outcomes.` },
       ],
     },
   ],
@@ -139,11 +139,11 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
       walkthrough: [
         `(a) Each die has 6 faces; with two dice the sample space has $6 \\times 6 = 36$ equally-likely outcomes.
 
-(b) Outcomes with sum 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) â€” that is 6 outcomes. $P(\\text{sum}=7) = 6/36 = 1/6 \\approx 0.167$.
+(b) Outcomes with sum 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) — that is 6 outcomes. $P(\\text{sum}=7) = 6/36 = 1/6 \\approx 0.167$.
 
 (c) Only (6,6) gives sum 12. $P(\\text{sum}=12) = 1/36 \\approx 0.028$.
 
-(d) Outcomes where at least one die shows 6: P(at least one 6) = 1 âˆ’ P(no 6) = 1 âˆ’ (5/6)Â² = 1 âˆ’ 25/36 = 11/36 â‰ˆ 0.306. (We will formalise this complement technique in stat4-002.)`,
+(d) Outcomes where at least one die shows 6: P(at least one 6) = 1 − P(no 6) = 1 − (5/6)² = 1 − 25/36 = 11/36 ≈ 0.306. (We will formalise this complement technique in stat4-002.)`,
       ],
     },
     {
@@ -151,11 +151,11 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
       difficulty: 'medium',
       problem: `A bag contains 5 red, 3 blue, and 2 green marbles. One marble is drawn at random. (a) List the sample space and state which probability type applies. (b) Compute P(red), P(blue), P(green). (c) Convert P(red) into odds in favour of drawing red. (d) Over 200 draws with replacement, about how many times would you expect to draw blue?`,
       walkthrough: [
-        `(a) $S = \\{\\text{red}_1, \\ldots, \\text{red}_5, \\text{blue}_1, \\text{blue}_2, \\text{blue}_3, \\text{green}_1, \\text{green}_2\\}$, or equivalently $|S| = 10$ with each marble equally likely. This is **classical probability** â€” finite, equally-likely outcomes.
+        `(a) $S = \\{\\text{red}_1, \\ldots, \\text{red}_5, \\text{blue}_1, \\text{blue}_2, \\text{blue}_3, \\text{green}_1, \\text{green}_2\\}$, or equivalently $|S| = 10$ with each marble equally likely. This is **classical probability** — finite, equally-likely outcomes.
 
-(b) $P(\\text{red}) = 5/10 = 0.5$; $P(\\text{blue}) = 3/10 = 0.3$; $P(\\text{green}) = 2/10 = 0.2$. Check: $0.5 + 0.3 + 0.2 = 1$ âœ“.
+(b) $P(\\text{red}) = 5/10 = 0.5$; $P(\\text{blue}) = 3/10 = 0.3$; $P(\\text{green}) = 2/10 = 0.2$. Check: $0.5 + 0.3 + 0.2 = 1$ ✓.
 
-(c) $P(\\text{red}) = 0.5$ â†’ odds in favour $= 0.5/(1-0.5) = 1:1$ (even odds).
+(c) $P(\\text{red}) = 0.5$ → odds in favour $= 0.5/(1-0.5) = 1:1$ (even odds).
 
 (d) Expected blue draws $= 200 \\times 0.3 = 60$ out of 200 draws.`,
       ],
@@ -167,7 +167,7 @@ Every rule you will learn in this chapter â€” complement, addition rule, Ba
       {
         id: 'py1',
         cellTitle: 'Simulating Empirical Probability: Law of Large Numbers',
-        prose: `Roll a fair die many times and watch the empirical probability of rolling a 1 converge toward the true probability 1/6 â‰ˆ 0.167.`,
+        prose: `Roll a fair die many times and watch the empirical probability of rolling a 1 converge toward the true probability 1/6 ≈ 0.167.`,
         code: `import numpy as np
 import matplotlib.pyplot as plt
 
@@ -185,7 +185,7 @@ for n in [10, 50, 100, 500, 1000, 2000]:
 
 fig, ax = plt.subplots(figsize=(9, 4))
 ax.plot(range(1, n_max + 1), running_p, color='steelblue', lw=1.5, label='Empirical P(roll 1)')
-ax.axhline(1/6, color='red', linestyle='--', lw=2, label='True P = 1/6 â‰ˆ 0.167')
+ax.axhline(1/6, color='red', linestyle='--', lw=2, label='True P = 1/6 ≈ 0.167')
 ax.set_xlabel('Number of rolls')
 ax.set_ylabel('Empirical probability')
 ax.set_title('Law of Large Numbers: P(rolling 1) converges to 1/6')
@@ -220,7 +220,7 @@ for name, p in events.items():
 fig, ax = plt.subplots(figsize=(8, 4))
 ax.bar(events.keys(), events.values(), color='steelblue', edgecolor='white')
 ax.set_ylabel('Probability')
-ax.set_title('Classical Probabilities â€” 52-Card Deck')
+ax.set_title('Classical Probabilities — 52-Card Deck')
 ax.set_ylim(0, 0.65)
 for i, (name, p) in enumerate(events.items()):
     ax.text(i, p + 0.01, f'{p:.3f}', ha='center', fontsize=9)
@@ -231,7 +231,7 @@ plt.show()`,
       {
         id: 'py3',
         cellTitle: 'Probability vs. Odds',
-        prose: `Explore how odds and probability relate. Odds grow non-linearly â€” a small increase in P near 1 creates enormous odds.`,
+        prose: `Explore how odds and probability relate. Odds grow non-linearly — a small increase in P near 1 creates enormous odds.`,
         code: `import numpy as np
 import matplotlib.pyplot as plt
 
@@ -294,7 +294,7 @@ plt.show()`,
         `Events are independent`,
       ],
       answer: `All outcomes in S are equally likely`,
-      hints: [`Classical probability counts favorable vs. total outcomes â€” this only gives the right answer when each outcome is equally likely.`],
+      hints: [`Classical probability counts favorable vs. total outcomes — this only gives the right answer when each outcome is equally likely.`],
       reviewSection: 'intuition',
     },
     {
@@ -308,15 +308,15 @@ plt.show()`,
     {
       type: 'choice',
       question: `A coin lands heads 8 times in a row. On the 9th flip, P(heads) for a fair coin is:`,
-      options: [`Less than 0.5 â€” tails is "due"`, `Greater than 0.5 â€” the pattern continues`, `Exactly 0.5 â€” each flip is independent`, `Cannot be determined without more information`],
-      answer: `Exactly 0.5 â€” each flip is independent`,
+      options: [`Less than 0.5 — tails is "due"`, `Greater than 0.5 — the pattern continues`, `Exactly 0.5 — each flip is independent`, `Cannot be determined without more information`],
+      answer: `Exactly 0.5 — each flip is independent`,
       hints: [`Believing a fair coin "owes" you tails is the Gambler's Fallacy. Each flip is an independent event with P(heads) = 0.5.`],
       reviewSection: 'intuition',
     },
     {
       type: 'choice',
       question: `Which Kolmogorov axiom states that the probability of the entire sample space equals 1?`,
-      options: [`Non-negativity: P(A) â‰¥ 0`, `Normalisation: P(S) = 1`, `Additivity for mutually exclusive events`, `Complement rule: P(Aá¶œ) = 1 âˆ’ P(A)`],
+      options: [`Non-negativity: P(A) ≥ 0`, `Normalisation: P(S) = 1`, `Additivity for mutually exclusive events`, `Complement rule: P(Aᶜ) = 1 − P(A)`],
       answer: `Normalisation: P(S) = 1`,
       hints: [`There are three axioms: non-negativity, normalisation, and additivity. The complement rule is a consequence, not an axiom.`],
       reviewSection: 'math',
@@ -326,14 +326,14 @@ plt.show()`,
       question: `P(A) = 0.40. What are the odds in favour of A?`,
       options: [`1 : 2`, `2 : 3`, `2 : 5`, `0.40 : 1`],
       answer: `2 : 3`,
-      hints: [`Odds in favour = P(A) : P(Aá¶œ) = 0.40 : 0.60 = 2 : 3.`],
+      hints: [`Odds in favour = P(A) : P(Aᶜ) = 0.40 : 0.60 = 2 : 3.`],
       reviewSection: 'intuition',
     },
     {
       type: 'choice',
       question: `A doctor says a patient has a "75% chance of responding to the new treatment." This is best described as:`,
-      options: [`Classical probability â€” counting equally-likely outcomes`, `Empirical probability â€” long-run frequency from trials`, `Subjective probability â€” expert judgment calibrated by experience`, `Theoretical probability â€” derived from a mathematical model`],
-      answer: `Subjective probability â€” expert judgment calibrated by experience`,
+      options: [`Classical probability — counting equally-likely outcomes`, `Empirical probability — long-run frequency from trials`, `Subjective probability — expert judgment calibrated by experience`, `Theoretical probability — derived from a mathematical model`],
+      answer: `Subjective probability — expert judgment calibrated by experience`,
       hints: [`The doctor cannot enumerate equally-likely outcomes for this patient nor run repeated experiments. This is a calibrated expert belief.`],
       reviewSection: 'intuition',
     },
@@ -347,7 +347,7 @@ plt.show()`,
         `The empirical probability is always exactly equal to the true probability`,
       ],
       answer: `With enough trials, the empirical probability converges to the true probability`,
-      hints: [`The LLN is a convergence result: the gap between empirical and true probability approaches zero as n â†’ âˆž. It says nothing about any individual trial.`],
+      hints: [`The LLN is a convergence result: the gap between empirical and true probability approaches zero as n → ∞. It says nothing about any individual trial.`],
       reviewSection: 'math',
     },
     {
@@ -363,7 +363,7 @@ plt.show()`,
       question: `A standard deck of 52 cards. What is P(drawing a red face card)?`,
       options: [`3/52`, `6/52`, `12/52`, `26/52`],
       answer: `6/52`,
-      hints: [`Face cards are Jack, Queen, King â€” 3 per suit, 12 total. Red suits (hearts, diamonds) have 3 face cards each â†’ 6 red face cards.`],
+      hints: [`Face cards are Jack, Queen, King — 3 per suit, 12 total. Red suits (hearts, diamonds) have 3 face cards each → 6 red face cards.`],
       reviewSection: 'examples',
     },
   ],
@@ -374,16 +374,16 @@ plt.show()`,
     { id: 'cp3', label: 'Run Python Cell 1: observe LLN convergence', type: 'lab' },
     { id: 'cp4', label: 'Explain the Gambler\'s Fallacy in your own words', type: 'concept' },
     { id: 'cp5', label: 'Convert P(A) = 0.6 to odds in favour', type: 'application' },
-    { id: 'cp6', label: 'Pass the quiz with â‰¥ 80%', type: 'quiz' },
+    { id: 'cp6', label: 'Pass the quiz with ≥ 80%', type: 'quiz' },
   ],
 
   definitions: [
-    { term: 'Sample space', definition: 'The set S of all possible outcomes of an experiment. Denoted S or Î©.', symbol: 'S' },
-    { term: 'Event', definition: 'Any subset A âŠ† S of the sample space. An event occurs if the outcome of the experiment belongs to A.', symbol: 'A' },
+    { term: 'Sample space', definition: 'The set S of all possible outcomes of an experiment. Denoted S or Ω.', symbol: 'S' },
+    { term: 'Event', definition: 'Any subset A ⊆ S of the sample space. An event occurs if the outcome of the experiment belongs to A.', symbol: 'A' },
     { term: 'Classical probability', definition: 'P(A) = |A|/|S|. Valid only when all outcomes in S are equally likely.', symbol: null },
-    { term: 'Empirical probability', definition: 'P(A) â‰ˆ (number of times A occurred) / (total trials). Estimated from observed data.', symbol: null },
-    { term: 'Law of Large Numbers', definition: 'As the number of independent trials n â†’ âˆž, the empirical probability converges to the true probability P(A).', symbol: null },
+    { term: 'Empirical probability', definition: 'P(A) ≈ (number of times A occurred) / (total trials). Estimated from observed data.', symbol: null },
+    { term: 'Law of Large Numbers', definition: 'As the number of independent trials n → ∞, the empirical probability converges to the true probability P(A).', symbol: null },
     { term: "Gambler's Fallacy", definition: 'The false belief that past outcomes of independent events affect future probabilities. Each independent trial has the same probability regardless of history.', symbol: null },
-    { term: 'Odds in favour', definition: 'P(A) : P(Aá¶œ). If P(A) = p, odds = p/(1âˆ’p). Converted back to probability: p = odds/(1 + odds).', symbol: null },
+    { term: 'Odds in favour', definition: 'P(A) : P(Aᶜ). If P(A) = p, odds = p/(1−p). Converted back to probability: p = odds/(1 + odds).', symbol: null },
   ],
 };

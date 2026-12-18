@@ -516,9 +516,10 @@ def longest_path_dag(n, edges):
       text: 'What is the general requirement for a set of subproblems to be solvable by DP (i.e., generalizing both array DP and tree DP)?',
       options: [
         'The subproblems must form an array, since arrays are the only structure with a well-defined "previous" element',
-        'The subproblem dependency structure (an edge from A to B whenever B\'s answer needs A\'s answer) must be a DAG — array DP and tree DP are both special cases where that DAG happens to be a simple path or a tree, respectively',
+        'The subproblem dependency structure (an edge from A to B whenever B\'s answer needs A\'s answer) must be a DAG',
         'DP only works on binary trees; general DAGs require a completely different technique',
       ],
+      explanation: 'Array DP and tree DP are both special cases where that DAG happens to be a simple path or a tree, respectively.',
       correct: 1,
     },
     {
@@ -527,9 +528,10 @@ def longest_path_dag(n, edges):
       text: 'In the Critical Path Method, what does the "critical path" specifically represent?',
       options: [
         'The path with the fewest number of tasks',
-        'The specific chain of tasks achieving the maximum total duration — the one sequence with zero slack, meaning any delay to a task on this path delays the entire project',
+        'The specific chain of tasks achieving the maximum total duration',
         'The path that uses the most resources simultaneously',
       ],
+      explanation: 'The one sequence with zero slack, meaning any delay to a task on this path delays the entire project.',
       correct: 1,
     },
     {
@@ -538,9 +540,10 @@ def longest_path_dag(n, edges):
       text: 'Memoized DFS and explicit topological sort (Kahn\'s algorithm) both correctly solve DAG DP problems. What is a practical reason to prefer explicit topological sort for a scheduling problem specifically?',
       options: [
         'Explicit topological sort is always asymptotically faster',
-        'Scheduling problems often need the order itself (to display a schedule or Gantt chart), not just the final computed values — Kahn\'s algorithm produces that order directly as a byproduct, while memoized DFS only produces the final answers',
+        'Scheduling problems often need the order itself (to display a schedule or Gantt chart), not just the final computed values',
         'Memoized DFS cannot handle weighted edges',
       ],
+      explanation: 'Kahn\'s algorithm produces that order directly as a byproduct, while memoized DFS only produces the final answers.',
       correct: 1,
     },
   ],

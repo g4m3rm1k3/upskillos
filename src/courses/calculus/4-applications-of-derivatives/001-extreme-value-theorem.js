@@ -254,9 +254,10 @@ export default {
       text: 'The Extreme Value Theorem (EVT) guarantees absolute max and min exist under two conditions. What are they?',
       options: [
         'The function must be differentiable and defined on an open interval',
-        'The function must be continuous on a closed bounded interval [a, b] — continuous means no gaps or jumps, and closed+bounded means the endpoints are included and the interval does not extend to infinity',
+        'The function must be continuous on a closed bounded interval [a, b]',
         'The function must have at least one critical point in the interior of the interval',
       ],
+      explanation: 'Continuous means no gaps or jumps, and closed+bounded means the endpoints are included and the interval does not extend to infinity.',
       correct: 1,
     },
     {
@@ -287,9 +288,10 @@ export default {
       text: 'Why does the EVT guarantee matter for optimization problems like "minimize cost subject to constraints"?',
       options: [
         'Without EVT, you would have to check infinitely many candidate points and could never confirm you found the global minimum',
-        'EVT tells you the optimal solution EXISTS before you calculate it — if the cost function is continuous on a closed bounded feasible region, you know a minimum cost is achievable (not just approached asymptotically), so the search for it is not futile',
+        'EVT tells you the optimal solution EXISTS before you calculate it',
         'EVT provides the formula for computing the minimum directly from the endpoints',
       ],
+      explanation: 'If the cost function is continuous on a closed bounded feasible region, you know a minimum cost is achievable (not just approached asymptotically), so the search for it is not futile.',
       correct: 1,
     },
   ],

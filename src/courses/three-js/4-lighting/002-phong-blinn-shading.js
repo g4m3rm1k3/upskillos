@@ -433,9 +433,10 @@ export default {
       text: '"H = normalize(L+V). Blinn-Phong = pow(max(0, dot(N,H)), shininess)." What is the half-vector H representing physically?',
       options: [
         'The midpoint between the light source and the camera positions in world space',
-        'The direction halfway between the light direction and the view direction — a surface whose normal equals H reflects light directly toward the viewer',
+        'The direction halfway between the light direction and the view direction',
         'The average of the surface normal and the light direction',
       ],
+      explanation: 'A surface whose normal equals H reflects light directly toward the viewer.',
       correct: 1,
     },
     {
@@ -444,9 +445,10 @@ export default {
       text: '"No grazing seam." Blinn-Phong fixes a visual artifact that Phong has at grazing angles. What is that artifact?',
       options: [
         'Blinn-Phong prevents z-fighting on reflective surfaces',
-        'In Phong, the reflection vector can swing past the 90° horizon, making the specular highlight cut off sharply at the silhouette edge. Blinn-Phong\'s half-vector avoids this cutoff',
+        'In Phong, the reflection vector can swing past the 90° horizon, making the specular highlight cut off sharply at the silhouette edge.',
         'Phong produces incorrect colours at low shininess values',
       ],
+      explanation: 'Blinn-Phong\'s half-vector avoids this cutoff.',
       correct: 1,
     },
     {

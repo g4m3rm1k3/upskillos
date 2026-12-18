@@ -130,9 +130,10 @@ assert max_abs_residual is not None and np.isclose(max_abs_residual, np.abs(res)
       text: 'In 2D, when does a system of two equations have exactly one solution?',
       options: [
         'When both lines pass through the origin',
-        'When the two lines cross at one point — they are not parallel, so det(A) ≠ 0',
+        'When the two lines cross at one point',
         'When A is symmetric',
       ],
+      explanation: 'They are not parallel, so det(A) ≠ 0.',
       correct: 1,
     },
     {
@@ -140,9 +141,10 @@ assert max_abs_residual is not None and np.isclose(max_abs_residual, np.abs(res)
       text: 'You have 100 equations in 2 unknowns. What should you use?',
       options: [
         'np.linalg.solve(A, b)',
-        'np.linalg.lstsq(A, b) — it finds the x minimising the sum of squared residuals, since no exact solution usually exists',
+        'np.linalg.lstsq(A, b)',
         'Delete 98 equations',
       ],
+      explanation: 'It finds the x minimising the sum of squared residuals, since no exact solution usually exists.',
       correct: 1,
     },
     {

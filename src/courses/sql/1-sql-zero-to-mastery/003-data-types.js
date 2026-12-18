@@ -186,9 +186,10 @@ When deciding a type, ask: 'Will I do arithmetic on this?' If no, TEXT is usuall
           "The number zero",
           "An empty string",
           "The boolean value false",
-          "The absence of a value — unknown or not applicable",
+          "The absence of a value",
         ],
-        answer: "The absence of a value — unknown or not applicable",
+        explanation: "Unknown or not applicable.",
+        answer: "The absence of a value",
       },
       {
         id: "sql0-008-q3",

@@ -349,9 +349,10 @@ prices = [1, 7, 2, 8, 3, 9, 4, 10]
       text: 'How does the k-transaction state machine relate to Lesson 1\'s fixed hold/cash states?',
       options: [
         'It is a completely different algorithm with no connection to Lesson 1',
-        'It is the same hold/cash recipe from Lesson 1, replicated once per allowed transaction count and linked by a transaction-count index — k=1 recovers exactly the single-transaction case',
+        'It is the same hold/cash recipe from Lesson 1, replicated once per allowed transaction count and linked by a transaction-count index',
         'It replaces hold/cash entirely with a brand-new set of unrelated states',
       ],
+      explanation: 'k=1 recovers exactly the single-transaction case.',
       correct: 1,
     },
     {
@@ -360,9 +361,10 @@ prices = [1, 7, 2, 8, 3, 9, 4, 10]
       text: "Within a single day's price update, why must t be processed in ASCENDING order from 1 to k?",
       options: [
         'Order does not matter; any order produces the same result',
-        'hold[t] needs cash[t-1] as it stood before today\'s sweep touched it, and cash[t] then needs the just-updated hold[t] from earlier in the same sweep — processing t in descending order would use values that have already been advanced past where they should be, producing a silently wrong answer',
+        'hold[t] needs cash[t-1] as it stood before today\'s sweep touched it, and cash[t] then needs the just-updated hold[t] from earlier in the same sweep',
         'Descending order is actually required, not ascending',
       ],
+      explanation: 'Processing t in descending order would use values that have already been advanced past where they should be, producing a silently wrong answer.',
       correct: 1,
     },
     {
@@ -370,10 +372,11 @@ prices = [1, 7, 2, 8, 3, 9, 4, 10]
       type: 'choice',
       text: 'Why does k >= n/2 make the k-transaction limit stop mattering?',
       options: [
-        'Because prices arrays of length n can never contain more than n/2 genuinely profitable price increases, so a transaction budget of at least n/2 can never actually bind — the problem degenerates into the simpler unlimited-transactions case',
+        'Because prices arrays of length n can never contain more than n/2 genuinely profitable price increases, so a transaction budget of at least n/2 can never actually bind',
         'Because k >= n/2 is mathematically impossible and never needs to be handled',
         'Because the DP recurrence divides by zero when k is that large, requiring a special case purely to avoid a crash',
       ],
+      explanation: 'The problem degenerates into the simpler unlimited-transactions case.',
       correct: 0,
     },
     {
@@ -382,9 +385,10 @@ prices = [1, 7, 2, 8, 3, 9, 4, 10]
       text: 'What is the general pattern this lesson demonstrates for scaling a state machine beyond a small fixed set of named states?',
       options: [
         'Replacing the state machine with a completely different data structure such as a graph or a tree',
-        'Indexing an array of states by a count (here, transactions used) rather than trying to name a new fixed state for every possible count — the same generalization instinct used when Chapter 3\'s bitmask DP and Chapter 4\'s digit DP added extra dimensions to a base state',
+        'Indexing an array of states by a count (here, transactions used) rather than trying to name a new fixed state for every possible count',
         'Abandoning DP altogether once the number of states depends on an input parameter',
       ],
+      explanation: 'The same generalization instinct used when Chapter 3\'s bitmask DP and Chapter 4\'s digit DP added extra dimensions to a base state.',
       correct: 1,
     },
   ],

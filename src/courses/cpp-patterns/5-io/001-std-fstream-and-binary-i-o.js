@@ -177,10 +177,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Text Mode"?',
       options: [
-        'the default behavior of C++ file streams where newline characters are automatically translated between the program\'s internal representation (\\n) and the operating system\'s expected line endings (like \\r\\n on Windows) during read and write operations. It exists to make plain text files portable across platforms, but it silently corrupts non-text data by altering bytes that happen to match newline ASCII values.',
+        'the default behavior of C++ file streams where newline characters are automatically translated between the program\'s internal representation (\\n) and the operating system\'s expected line endings (like \\r\\n on Windows) during read and write operations.',
         'a file stream mode that disables all automatic character translation. It exists so that exactly the bytes requested for writing are written to the disk, and exactly the bytes on disk are read into memory, which is strictly required when saving raw memory structures, images, or custom data formats.',
         'the act of telling the compiler to treat a pointer to one type of data as if it were a pointer to a different type. In binary I/O, it exists specifically to view structured types (like an int or a struct) as a flat array of raw char bytes so they can be written to disk byte-by-byte.'
       ],
+      explanation: 'It exists to make plain text files portable across platforms, but it silently corrupts non-text data by altering bytes that happen to match newline ASCII values.',
       correct: 0,
     },
   ],

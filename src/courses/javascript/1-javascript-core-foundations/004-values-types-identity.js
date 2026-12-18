@@ -379,10 +379,11 @@ export default {
       type: 'choice',
       text: 'You call .toUpperCase() on a string. The original string variable still holds the lowercase version. Why?',
       options: [
-        'You forgot to reassign the result — the method returns a new string, it does not modify the original',
+        'You forgot to reassign the result',
         'Strings in JavaScript don\'t support mutation, so the method silently fails',
         'toUpperCase only works on strings stored in the heap',
       ],
+      explanation: 'The method returns a new string, it does not modify the original.',
       correct: 0,
     },
   ],

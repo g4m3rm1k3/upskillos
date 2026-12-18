@@ -86,9 +86,10 @@ export default {
       text: 'Why is AC voltage described as a sine wave rather than some other shape?',
       options: [
         'Engineers chose the sine wave because it is the simplest mathematical function',
-        'It is the natural geometric consequence of rotating a coil in a magnetic field — the projected component of circular motion is sinusoidal',
+        'It is the natural geometric consequence of rotating a coil in a magnetic field',
         'Sine waves are used because they are easier to filter than square or triangle waves',
       ],
+      explanation: 'The projected component of circular motion is sinusoidal.',
       correct: 1,
     },
     {
@@ -119,9 +120,10 @@ export default {
       text: 'Why should you use a true-RMS meter (not a standard averaging meter) when measuring VFD output voltage?',
       options: [
         'True-RMS meters can measure higher voltages safely',
-        'VFD output is PWM, not a pure sine wave — averaging meters assume a sine and give errors of 5–40% on non-sinusoidal waveforms',
+        'VFD output is PWM, not a pure sine wave',
         'Standard meters cannot measure AC voltages at VFD operating frequencies',
       ],
+      explanation: 'Averaging meters assume a sine and give errors of 5–40% on non-sinusoidal waveforms.',
       correct: 1,
     },
   ],

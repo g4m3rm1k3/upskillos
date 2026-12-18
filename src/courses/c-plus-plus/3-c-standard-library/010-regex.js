@@ -342,13 +342,13 @@ std::map<std::string, std::string> parseConfig(const std::string& text) {
         text: "Why should you declare `std::regex` outside of a loop?",
         options: [
           "regex is not copyable so it can't be in a loop variable",
-          "std::regex compilation is expensive — constructing it inside a loop recompiles the pattern on every iteration",
+          "std::regex compilation is expensive",
           "regex objects aren't thread-safe inside loops",
           "The compiler will error on regex inside loops",
         ],
         answer: 1,
         explanation:
-          "Constructing a `std::regex` compiles the pattern into a state machine — a non-trivial operation. Creating it inside a loop multiplies this cost by the loop count. Declare it once outside the loop (or as `static` inside a function for a one-time initialization).",
+          "Constructing it inside a loop recompiles the pattern on every iteration. Constructing a `std::regex` compiles the pattern into a state machine — a non-trivial operation. Creating it inside a loop multiplies this cost by the loop count. Declare it once outside the loop (or as `static` inside a function for a one-time initialization).",
       },
       {
         id: "cpp2-010-q4",
@@ -356,13 +356,13 @@ std::map<std::string, std::string> parseConfig(const std::string& text) {
         text: "What does `sregex_token_iterator(s.begin(), s.end(), rx, -1)` do?",
         options: [
           "Iterates over all matches of rx in s",
-          "Splits s on matches of rx — yields the text BETWEEN matches",
+          "Splits s on matches of rx",
           "Finds the last match of rx in s",
           "Counts the number of matches",
         ],
         answer: 1,
         explanation:
-          "With flag `-1`, `sregex_token_iterator` yields the text *between* pattern matches — effectively splitting the string on the pattern. With flag `0` (default), it yields the matches themselves. With an integer N, it yields capture group N from each match.",
+          "Yields the text BETWEEN matches. With flag `-1`, `sregex_token_iterator` yields the text *between* pattern matches — effectively splitting the string on the pattern. With flag `0` (default), it yields the matches themselves. With an integer N, it yields capture group N from each match.",
       },
     ],
   },

@@ -529,11 +529,11 @@ Third Law pair: the action and reaction forces always act on DIFFERENT objects. 
       options: [
         `The horse is stronger than the cart`,
         `The Third Law doesn't apply here`,
-        `The ground pushes the horse forward with a friction force — which is not balanced by an equal backward force on the horse`,
+        `The ground pushes the horse forward with a friction force`,
         `The horse generates more force over time`,
       ],
       answer: 2,
-      explanation: `The Third Law pair is horse-on-cart and cart-on-horse — these cancel as internal forces of the horse-cart system. But the ground pushes the horse forward via friction. That external force on the system is not canceled, so the system accelerates forward.`,
+      explanation: `Which is not balanced by an equal backward force on the horse. The Third Law pair is horse-on-cart and cart-on-horse — these cancel as internal forces of the horse-cart system. But the ground pushes the horse forward via friction. That external force on the system is not canceled, so the system accelerates forward.`,
     },
     {
       id: 'p1-ch4-003-q9',

@@ -1074,9 +1074,10 @@ res
       text: 'A pure Python LCS loop over strings of length 1000 might take seconds. Vectorizing the inner j-loop with np.where can speed it up 10–50×. Why?',
       options: [
         'np.where runs on GPU by default',
-        'The inner loop does element-wise comparisons between s[i-1] and all characters of t simultaneously in C, then np.where selects dp values with a single C-level pass. This replaces 1000 Python interpreter dispatch cycles per row with one vectorized call',
+        'The inner loop does element-wise comparisons between s[i-1] and all characters of t simultaneously in C, then np.where selects dp values with a single C-level pass.',
         'np.zeros avoids Python\'s garbage collector, reducing pause times',
       ],
+      explanation: 'This replaces 1000 Python interpreter dispatch cycles per row with one vectorized call.',
       correct: 1,
     },
     {
@@ -1085,9 +1086,10 @@ res
       text: 'In the LCS dynamic programming table, dp[i][j] = 3 for strings s = "ABCBD" and t = "ABCD" at (i=3, j=3). What does this value represent?',
       options: [
         'The number of characters compared so far',
-        'The length of the longest common subsequence of s[:3] = "ABC" and t[:3] = "ABC" — the best match achievable using only the first i characters of s and first j characters of t',
+        'The length of the longest common subsequence of s[:3] = "ABC" and t[:3] = "ABC"',
         'The position in t where the third match was found',
       ],
+      explanation: 'The best match achievable using only the first i characters of s and first j characters of t.',
       correct: 1,
     },
     {

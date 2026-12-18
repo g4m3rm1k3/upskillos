@@ -344,11 +344,12 @@ export default {
       question:
         "Why does $\\int \\dfrac{1}{x}\\,dx = \\ln|x| + C$ require the absolute value, while $\\int e^x\\,dx = e^x + C$ does not?",
       options: [
-        "Because $\\ln x$ is not defined for $x < 0$, but $\\dfrac{1}{x}$ is — the antiderivative must cover both branches.",
+        "Because $\\ln x$ is not defined for $x < 0$, but $\\dfrac{1}{x}$ is",
         "Because $e^x$ is always positive.",
         "Because $\\dfrac{1}{x}$ is not differentiable at $x = 0$.",
         "The absolute value is optional notation and does not change the answer.",
       ],
+      explanation: "The antiderivative must cover both branches.",
       answer: 0,
     },
   ],

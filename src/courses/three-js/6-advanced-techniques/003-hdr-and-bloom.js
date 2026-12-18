@@ -489,9 +489,10 @@ export default {
       text: '"HDR FBO stores values > 1.0." Why does standard 8-bit rendering limit what bloom can achieve?',
       options: [
         '8-bit rendering is too slow for bloom',
-        '8-bit colours clamp at 1.0 — bright highlights clip to white with no information about how bright they actually are. HDR preserves values above 1.0 so the bloom pass knows where to extract highlights',
+        '8-bit colours clamp at 1.0',
         '8-bit renders cannot use render targets',
       ],
+      explanation: 'Bright highlights clip to white with no information about how bright they actually are. HDR preserves values above 1.0 so the bloom pass knows where to extract highlights.',
       correct: 1,
     },
     {
@@ -499,10 +500,11 @@ export default {
       type: 'choice',
       text: '"Order: bloom before tonemap." Why apply bloom before tone mapping?',
       options: [
-        'Tone mapping compresses HDR values to LDR first — bloom on LDR data would have nothing above 1.0 to work with. Bloom must run while values are still in HDR range',
+        'Tone mapping compresses HDR values to LDR first',
         'Bloom is faster on uncompressed data',
         'Tone mapping breaks the blur kernel calculations',
       ],
+      explanation: 'Bloom on LDR data would have nothing above 1.0 to work with. Bloom must run while values are still in HDR range.',
       correct: 0,
     },
     {
@@ -511,9 +513,10 @@ export default {
       text: '"ACES tone map." What problem does tone mapping solve?',
       options: [
         'It increases the colour gamut of the rendered image',
-        'HDR rendering produces values far exceeding what a display can show. Tone mapping compresses the wide HDR range into 0–1 for display while preserving perceptual contrast and colour relationships',
+        'HDR rendering produces values far exceeding what a display can show.',
         'It converts between colour spaces',
       ],
+      explanation: 'Tone mapping compresses the wide HDR range into 0–1 for display while preserving perceptual contrast and colour relationships.',
       correct: 1,
     },
     {
@@ -522,9 +525,10 @@ export default {
       text: '"Extract brights → blur → add back." The bloom pipeline adds the blurred bright areas back to the original image. What visual effect does this create?',
       options: [
         'It darkens the background to make bright areas stand out',
-        'Bright areas bleed light into surrounding pixels — simulating how a camera lens or the human eye scatters intense light, making very bright objects appear to glow',
+        'Bright areas bleed light into surrounding pixels',
         'It sharpens the edges of bright objects',
       ],
+      explanation: 'Simulating how a camera lens or the human eye scatters intense light, making very bright objects appear to glow.',
       correct: 1,
     },
   ],

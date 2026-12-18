@@ -1091,9 +1091,10 @@ export default {
       text: '"Gray code: always 1-bit transition." Why is Gray code used in rotary encoders?',
       options: [
         'Gray code values are smaller numbers than binary, reducing reading errors',
-        'Between any two adjacent positions, only one bit changes — so a mechanical encoder that reads multiple bits simultaneously can never produce a false in-between value',
+        'Between any two adjacent positions, only one bit changes',
         'Gray code is encoded in analog voltages rather than digital levels',
       ],
+      explanation: 'So a mechanical encoder that reads multiple bits simultaneously can never produce a false in-between value.',
       correct: 1,
     },
     {

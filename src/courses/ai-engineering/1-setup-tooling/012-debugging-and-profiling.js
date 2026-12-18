@@ -438,12 +438,12 @@ res
       question: 'What makes debugging AI/ML code fundamentally different from debugging a typical web application?',
       options: [
         'AI code uses different programming languages',
-        'AI bugs often don\'t crash — they silently produce incorrect results with no error messages',
+        'AI bugs often don\'t crash',
         'AI code cannot be debugged with standard tools like print statements',
         'AI code always requires a GPU to debug',
       ],
       correct: 1,
-      explanation: 'The worst AI bugs produce valid-looking output. A misconfigured training loop might run for hours without errors while the model learns nothing useful, unlike web apps that crash with stack traces.',
+      explanation: 'They silently produce incorrect results with no error messages. The worst AI bugs produce valid-looking output. A misconfigured training loop might run for hours without errors while the model learns nothing useful, unlike web apps that crash with stack traces.',
     },
     {
       id: 'q2',
@@ -462,12 +462,12 @@ res
       question: 'Your model achieves 99% accuracy on the test set. What AI-specific bug should you suspect first?',
       options: [
         'The model has too many parameters',
-        'Data leakage — test samples may have leaked into the training set',
+        'Data leakage',
         'The learning rate is too high',
         'The batch size is too large',
       ],
       correct: 1,
-      explanation: 'Suspiciously high accuracy often indicates data leakage — overlap between training and test data, or features that contain the target label. Always check for train/test overlap.',
+      explanation: 'Test samples may have leaked into the training set. Suspiciously high accuracy often indicates data leakage — overlap between training and test data, or features that contain the target label. Always check for train/test overlap.',
     },
     {
       id: 'q4',

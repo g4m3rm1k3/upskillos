@@ -504,9 +504,10 @@ export default {
       text: '"Groups share valence electron count = shared chemical personality." Sodium and potassium are both in Group 1. What does this predict?',
       options: [
         'They have the same atomic mass',
-        'They both have 1 valence electron and will behave similarly — both react vigorously with water, both form +1 ions',
+        'They both have 1 valence electron and will behave similarly',
         'They are both gases at room temperature',
       ],
+      explanation: 'Both react vigorously with water, both form +1 ions.',
       correct: 1,
     },
     {
@@ -515,9 +516,10 @@ export default {
       text: '"Periods track shell filling." Why does Period 3 have 8 elements?',
       options: [
         'Period 3 was discovered last and only 8 elements fit in the space available',
-        'The third shell fills its chemically active 8 slots before electrons start a new shell — so 8 elements complete period 3',
+        'The third shell fills its chemically active 8 slots before electrons start a new shell',
         'There are always exactly 8 elements per period',
       ],
+      explanation: 'So 8 elements complete period 3.',
       correct: 1,
     },
     {
@@ -526,9 +528,10 @@ export default {
       text: '"Electronegativity increases right and upward." Why is fluorine the most electronegative element?',
       options: [
         'Fluorine has the most electrons of any element',
-        'Fluorine is in the top-right — small atom with a nearly full outer shell and a high nuclear charge that strongly pulls shared electrons toward itself',
+        'Fluorine is in the top-right',
         'Fluorine reacts most violently, and violent reactions indicate high electronegativity',
       ],
+      explanation: 'Small atom with a nearly full outer shell and a high nuclear charge that strongly pulls shared electrons toward itself.',
       correct: 1,
     },
   ],

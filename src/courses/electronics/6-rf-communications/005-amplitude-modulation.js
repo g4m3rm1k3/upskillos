@@ -74,9 +74,10 @@ export default {
       text: 'An AM radio station overmodulates (ma > 1). What problem does this cause beyond the station\'s own channel?',
       options: [
         'Overmodulation reduces the carrier frequency, shifting the station off its assigned frequency',
-        'When ma > 1, the amplitude envelope clips — the clipping generates harmonic distortion products that create interference in adjacent channels (splatter), disrupting neighboring stations',
+        'When ma > 1, the amplitude envelope clips',
         'Overmodulation increases carrier power but decreases sideband power, reducing audio quality without affecting adjacent stations',
       ],
+      explanation: 'The clipping generates harmonic distortion products that create interference in adjacent channels (splatter), disrupting neighboring stations.',
       correct: 1,
     },
     {
@@ -85,9 +86,10 @@ export default {
       text: 'Single sideband (SSB) modulation suppresses the carrier and one sideband. Why does this allow the same communication range with much less transmitter power than conventional AM?',
       options: [
         'SSB uses a more efficient antenna that focuses all power toward the receiver',
-        'In conventional AM, two-thirds of power is in the carrier (no information) and one sideband is a redundant copy of the other. SSB puts all power into one information-carrying sideband — achieving the same intelligence content with one-sixth the power of 100%-modulated AM',
+        'In conventional AM, two-thirds of power is in the carrier (no information) and one sideband is a redundant copy of the other.',
         'SSB signals travel further because they have lower frequency than AM sidebands',
       ],
+      explanation: 'SSB puts all power into one information-carrying sideband — achieving the same intelligence content with one-sixth the power of 100%-modulated AM.',
       correct: 1,
     },
   ],

@@ -313,9 +313,10 @@ res
       text: 'Why did the lesson use print() inside a cell that also demonstrated the "last expression is shown" rule?',
       options: [
         'print() is required for every expression in Python',
-        'Because a cell only automatically displays its last expression — print() lets you display more than one value from a single cell',
+        'Because a cell only automatically displays its last expression',
         'It was a mistake; print() was not actually necessary',
       ],
+      explanation: 'print() lets you display more than one value from a single cell.',
       correct: 1,
     },
   ],

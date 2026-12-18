@@ -848,7 +848,7 @@ A = np.array([[2., 0., 1.],
       {
         lessonId: 'la2-006',
         label: 'LU Decomposition',
-        note: 'LU decomposition is Gaussian elimination tracked as matrix factors. Because all steps are row replacements (det unchanged) plus tracked row swaps (each flips sign), det(A) = Â±(product of diagonal of U) — cofactor expansion is never needed.'
+        note: 'LU decomposition is Gaussian elimination tracked as matrix factors. Because all steps are row replacements (det unchanged) plus tracked row swaps (each flips sign), det(A) = ±(product of diagonal of U) — cofactor expansion is never needed.'
       },
       {
         lessonId: 'la3-001',
@@ -976,12 +976,13 @@ A = np.array([[2., 0., 1.],
       type: 'choice',
       text: "What does $\\det(AB) = \\det(A) \\cdot \\det(B)$ mean geometrically?",
       options: [
-        "Applying transformation $A$ then $B$ scales volume by $\\det(A) \\cdot \\det(B)$ — the area-scaling factors multiply.",
+        "Applying transformation $A$ then $B$ scales volume by $\\det(A) \\cdot \\det(B)$",
         "The entries of $AB$ are products of entries from $A$ and $B$.",
         "The column spaces of $A$ and $B$ multiply.",
         "The trace of $AB$ equals the trace of $A$ times the trace of $B$."
       ],
-      answer: "Applying transformation $A$ then $B$ scales volume by $\\det(A) \\cdot \\det(B)$ — the area-scaling factors multiply.",
+      explanation: "The area-scaling factors multiply.",
+      answer: "Applying transformation $A$ then $B$ scales volume by $\\det(A) \\cdot \\det(B)$",
       hints: ["The determinant measures how a transformation scales area/volume. Composing two transformations multiplies their scaling factors, just as composing a 3× scale with a 2× scale gives a 6× scale."],
       reviewSection: 'Math tab — Multiplicative property'
     },

@@ -73,9 +73,10 @@ export default {
       text: 'An ideal op-amp integrator will eventually saturate even with zero AC input. Why?',
       options: [
         'The feedback capacitor charges to the supply voltage during power-up and cannot discharge',
-        'Any small DC offset voltage or input bias current is continuously integrated over time, causing the output to drift and eventually reach the supply rail — a reset mechanism or leakage resistor across C is needed',
+        'Any small DC offset voltage or input bias current is continuously integrated over time, causing the output to drift and eventually reach the supply rail',
         'Integration requires infinite bandwidth; the op-amp\'s finite GBP causes the output to saturate at high signal frequencies',
       ],
+      explanation: 'A reset mechanism or leakage resistor across C is needed.',
       correct: 1,
     },
     {
@@ -95,9 +96,10 @@ export default {
       text: 'A practical differentiator adds a small resistor Rs in series with the input capacitor. What problem does this solve?',
       options: [
         'Rs prevents the capacitor from charging too quickly, limiting output slew rate',
-        'Without Rs, gain rises at 20 dB/decade indefinitely — Rs creates a gain-limiting pole at high frequencies, preventing the differentiator from amplifying high-frequency noise and oscillation to destructive levels',
+        'Without Rs, gain rises at 20 dB/decade indefinitely',
         'Rs ensures the differentiator works at DC frequencies, where a pure capacitor would block the signal',
       ],
+      explanation: 'Rs creates a gain-limiting pole at high frequencies, preventing the differentiator from amplifying high-frequency noise and oscillation to destructive levels.',
       correct: 1,
     },
   ],

@@ -92,12 +92,13 @@ const lesson = {
         text: "What does `git clone https://github.com/user/repo.git` do?",
         options: [
           "Downloads only the latest commit of the repository",
-          "Copies the entire repository — all history and branches — to your machine",
+          "Copies the entire repository",
           "Creates a new empty repository linked to that URL",
           "Deletes your local repository and replaces it",
         ],
+        explanation: "You get all of its history and branches, not only the latest files.",
         answer:
-          "Copies the entire repository — all history and branches — to your machine",
+          "Copies the entire repository",
       },
       {
         id: "git0-009-q2",

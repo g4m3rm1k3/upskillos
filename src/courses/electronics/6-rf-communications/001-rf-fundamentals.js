@@ -63,9 +63,10 @@ export default {
       text: 'Why do 5G mmWave signals (28 GHz) carry more data than 4G signals (700 MHz)?',
       options: [
         'Higher frequency signals travel faster, allowing more data to be sent in the same time',
-        'Higher carrier frequency provides more available bandwidth — the spectrum around 28 GHz can support wider channels (400–800 MHz wide) carrying gigabits per second, while narrow 700 MHz channels are limited to a few MHz of bandwidth',
+        'Higher carrier frequency provides more available bandwidth',
         'mmWave uses quantum tunneling through walls, giving better indoor penetration and speed',
       ],
+      explanation: 'The spectrum around 28 GHz can support wider channels (400–800 MHz wide) carrying gigabits per second, while narrow 700 MHz channels are limited to a few MHz of bandwidth.',
       correct: 1,
     },
     {
@@ -74,9 +75,10 @@ export default {
       text: 'An FM radio station broadcasts at 100 MHz. Why is a car antenna approximately 75 cm long?',
       options: [
         'Car aerodynamics require antennas shorter than 1 m to reduce drag at highway speeds',
-        'At 100 MHz, λ = 3 m; a quarter-wave antenna (λ/4) is 75 cm — this length resonates at the signal frequency, maximizing reception',
+        'At 100 MHz, λ = 3 m; a quarter-wave antenna (λ/4) is 75 cm',
         'Government regulations restrict FM antennas to 75 cm for interference prevention',
       ],
+      explanation: 'This length resonates at the signal frequency, maximizing reception.',
       correct: 1,
     },
     {

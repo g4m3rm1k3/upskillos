@@ -89,9 +89,10 @@ export default {
       text: '"Black-box logic scales architectures." What does treating a function as a black box mean for how you use it?',
       options: [
         'You must read the function body before calling it',
-        'You only need to know what it takes as input and what it returns — the internal implementation does not matter to the caller',
+        'You only need to know what it takes as input and what it returns',
         'Black-box functions cannot be tested',
       ],
+      explanation: 'The internal implementation does not matter to the caller.',
       correct: 1,
     },
     {
@@ -100,9 +101,10 @@ export default {
       text: 'You write the same calculation in five different places in your code. Why is extracting it into a function better?',
       options: [
         'Functions run faster than inline code',
-        'The logic lives in one place — when it needs to change, you change it once; inline repetition means changing it everywhere',
+        'The logic lives in one place',
         'Functions are required by the browser for multi-step calculations',
       ],
+      explanation: 'When it needs to change, you change it once; inline repetition means changing it everywhere.',
       correct: 1,
     },
   ],

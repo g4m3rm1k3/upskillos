@@ -407,9 +407,10 @@ for doc in result:
       text: 'Denormalization deliberately duplicates data (e.g., storing user name inside every order document) for read performance. What operational burden does this create?',
       options: [
         'Read queries become twice as slow because two copies must be checked',
-        'When data changes (user renames themselves), every document that contains the duplicate must be updated. If a user\'s name appears in 10,000 orders, all 10,000 must be updated atomically — or you accept stale denormalized data. The tradeoff is fast reads at the cost of expensive, multi-document writes',
+        'When data changes (user renames themselves), every document that contains the duplicate must be updated.',
         'Denormalization violates MongoDB\'s consistency guarantees',
       ],
+      explanation: 'If a user\'s name appears in 10,000 orders, all 10,000 must be updated atomically — or you accept stale denormalized data. The tradeoff is fast reads at the cost of expensive, multi-document writes.',
       correct: 1,
     },
     {
@@ -429,9 +430,10 @@ for doc in result:
       text: '$lookup (MongoDB\'s join) is described as expensive. Why is a join expensive in a distributed document database when it is cheap in a single-node relational database?',
       options: [
         'MongoDB does not have query optimization, so joins always scan the full collection',
-        'A SQL database co-locates related tables on one server with optimized B-tree indexes and query planner statistics. MongoDB\'s $lookup must scan (or index-scan) a second collection and may involve a network round-trip if collections are on different shards. The document model is designed around the assumption that you embed what belongs together — $lookup signals a schema that fights the model',
+        'A SQL database co-locates related tables on one server with optimized B-tree indexes and query planner statistics.',
         'JavaScript is slower than SQL for join operations',
       ],
+      explanation: 'MongoDB\'s $lookup must scan (or index-scan) a second collection and may involve a network round-trip if collections are on different shards. The document model is designed around the assumption that you embed what belongs together — $lookup signals a schema that fights the model.',
       correct: 1,
     },
   ],

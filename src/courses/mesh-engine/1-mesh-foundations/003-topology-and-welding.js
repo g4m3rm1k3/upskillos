@@ -1289,13 +1289,13 @@ export default {
     {
       question: 'A model has 643,146 corner indices for 214,382 faces. What does that ratio tell you?',
       options: [
-        'Exactly 3 per face, so no two faces share a corner — the mesh is fully exploded',
+        'Exactly 3 per face, so no two faces share a corner',
         'The mesh is welded efficiently',
         'The file is corrupt',
         'Nothing without knowing the file format',
       ],
       answer: 0,
-      explanation: '643,146 / 214,382 = 3 exactly. Three private corners per face means nothing is shared, so any adjacency-based operation finds no neighbours anywhere.',
+      explanation: 'The mesh is fully exploded. 643,146 / 214,382 = 3 exactly. Three private corners per face means nothing is shared, so any adjacency-based operation finds no neighbours anywhere.',
     },
     {
       question: 'Why must the two ends of an edge be sorted before using them as a key?',
@@ -1311,13 +1311,13 @@ export default {
     {
       question: 'You key edges on coordinates instead of indices and run it on a fully exploded mesh. What does it report?',
       options: [
-        'Zero boundary edges — a perfect solid, which is wrong',
+        'Zero boundary edges',
         'All edges as boundaries, correctly',
         'An error',
         'The same as keying on indices',
       ],
       answer: 0,
-      explanation: 'The duplicate corners are bit-identical, so position keys collide and the mesh looks fully joined. This is the mistake that hides the exact bug you are hunting.',
+      explanation: 'A perfect solid, which is wrong. The duplicate corners are bit-identical, so position keys collide and the mesh looks fully joined. This is the mistake that hides the exact bug you are hunting.',
     },
     {
       question: 'The welded cube has 8 points, 18 edges and 12 faces. What is V - E + F, and what does it mean?',
@@ -1344,13 +1344,13 @@ export default {
     {
       question: 'A mesh reports zero boundary edges. What have you established?',
       options: [
-        'That it is closed — and nothing about whether its faces are wound the right way',
+        'That it is closed',
         'That it is a valid solid in every respect',
         'That its normals are correct',
         'That it has no duplicate points',
       ],
       answer: 0,
-      explanation: 'Closed and correctly-wound are separate properties. The cube here can have faces turned inside out, report zero boundary edges, and still give a volume of 1.0.',
+      explanation: 'Nothing about whether its faces are wound the right way. Closed and correctly-wound are separate properties. The cube here can have faces turned inside out, report zero boundary edges, and still give a volume of 1.0.',
     },
   ],
 };

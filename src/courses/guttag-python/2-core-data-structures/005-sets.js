@@ -244,10 +244,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Hashable"?',
       options: [
-        'an object whose value never changes during its lifetime (like an integer or string) and can be mapped to an integer via a hash function. It exists because sets and dicts require stable memory locations to provide fast lookups.',
+        'an object whose value never changes during its lifetime (like an integer or string) and can be mapped to an integer via a hash function.',
         'the process of removing duplicate elements from a collection. It exists to ensure each element is unique, saving space and preventing double-counting.',
         'time complexity describing how lookup time scales with collection size. It exists to analyze performance; O(1) is constant time regardless of size, O(n) grows linearly.'
       ],
+      explanation: 'It exists because sets and dicts require stable memory locations to provide fast lookups.',
       correct: 0,
     },
   ],

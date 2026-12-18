@@ -458,9 +458,10 @@ export default {
       text: 'What is a key advantage of static ESM imports over CommonJS require()?',
       options: [
         'ESM imports are synchronous, making code easier to reason about',
-        'ESM imports are statically analyzable at build time — bundlers can tree-shake (remove unused exports)',
+        'ESM imports are statically analyzable at build time',
         'ESM allows circular dependencies; CommonJS does not',
       ],
+      explanation: 'Bundlers can tree-shake (remove unused exports).',
       correct: 1,
     },
   ],

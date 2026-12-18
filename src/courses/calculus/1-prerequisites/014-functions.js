@@ -306,9 +306,10 @@ export default {
       text: 'What property makes a relation qualify as a function?',
       options: [
         'Each output value must correspond to exactly one input value (the relation is one-to-one)',
-        'Each input value must correspond to exactly one output value — the vertical line test: any vertical line hits the graph at most once',
+        'Each input value must correspond to exactly one output value',
         'The domain and range must be the same set',
       ],
+      explanation: 'The vertical line test: any vertical line hits the graph at most once.',
       correct: 1,
     },
     {

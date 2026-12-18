@@ -103,9 +103,10 @@ export default {
       text: 'What happens to the energy stored in an inductor\'s magnetic field when its current is suddenly interrupted?',
       options: [
         'The energy dissipates harmlessly as the current falls to zero',
-        'The inductor generates a flyback voltage spike to maintain current flow — this spike can be thousands of volts and destroys unprotected transistor outputs',
+        'The inductor generates a flyback voltage spike to maintain current flow',
         'The energy transfers to the capacitor of the nearest parallel circuit',
       ],
+      explanation: 'This spike can be thousands of volts and destroys unprotected transistor outputs.',
       correct: 1,
     },
     {
@@ -114,9 +115,10 @@ export default {
       text: 'A flyback diode is placed in antiparallel (reverse) across a relay coil driven by a PLC transistor output. During normal relay operation, what does the diode do?',
       options: [
         'The diode conducts and limits the relay current to a safe level',
-        'The diode is reverse-biased and conducts nothing — it only activates during the flyback spike when the transistor switches off',
+        'The diode is reverse-biased and conducts nothing',
         'The diode absorbs the extra voltage that the PLC output produces beyond 24V',
       ],
+      explanation: 'It only activates during the flyback spike when the transistor switches off.',
       correct: 1,
     },
     {
@@ -125,9 +127,10 @@ export default {
       text: 'How does an inductor differ from a capacitor in terms of what quantity it resists changing?',
       options: [
         'An inductor resists changes in voltage; a capacitor resists changes in current',
-        'An inductor resists changes in current (V = L × dI/dt); a capacitor resists changes in voltage (I = C × dV/dt) — they are electrical duals',
+        'An inductor resists changes in current (V = L × dI/dt); a capacitor resists changes in voltage (I = C × dV/dt)',
         'Both resist changes in voltage; the difference is only in how much energy they store',
       ],
+      explanation: 'They are electrical duals.',
       correct: 1,
     },
   ],

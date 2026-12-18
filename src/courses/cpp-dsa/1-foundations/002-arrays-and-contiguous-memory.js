@@ -171,10 +171,11 @@ export default {
       type: 'choice',
       text: 'Which of these best defines "Cache locality (Spatial locality)"?',
       options: [
-        'The hardware behavior where loading one byte from main RAM automatically pulls the adjacent bytes into the ultra-fast CPU cache. It exists Because programs that access one piece of data are highly likely to access the data right next to it immediately afterward, and fetching from main RAM is exceptionally slow.',
+        'The hardware behavior where loading one byte from main RAM automatically pulls the adjacent bytes into the ultra-fast CPU cache.',
         'The mathematical addition or subtraction applied directly to a memory address. It exists To compute the exact location of subsequent elements in a block of memory dynamically, without needing a separate named pointer for each item.',
         'A single, unbroken block of memory addresses. It exists To allow predictable, sequential access to data, which physical hardware is heavily optimized to read quickly.'
       ],
+      explanation: 'It exists Because programs that access one piece of data are highly likely to access the data right next to it immediately afterward, and fetching from main RAM is exceptionally slow.',
       correct: 0,
     },
   ],

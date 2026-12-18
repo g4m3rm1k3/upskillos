@@ -435,9 +435,10 @@ export default {
       text: 'Why does drawing a line through C parallel to AB help prove the triangle angle sum?',
       options: [
         'It creates a right angle at C',
-        'It creates alternate interior angles at C equal to ∠A and ∠B — then all three angles at C lie on a straight line summing to 180°',
+        'It creates alternate interior angles at C equal to ∠A and ∠B',
         'It divides the triangle into two right triangles',
       ],
+      explanation: 'Then all three angles at C lie on a straight line summing to 180°.',
       correct: 1,
     },
     {
@@ -464,9 +465,10 @@ export default {
       text: 'Why does a triangle drawn on a globe have angle sum greater than 180°?',
       options: [
         'Triangles on spheres use larger units of measurement',
-        'The Parallel Postulate fails on a sphere — great circles always intersect, changing the geometry fundamentally',
+        'The Parallel Postulate fails on a sphere',
         'Spheres distort angles making them appear larger',
       ],
+      explanation: 'Great circles always intersect, changing the geometry fundamentally.',
       correct: 1,
     },
     {

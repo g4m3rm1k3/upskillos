@@ -585,9 +585,10 @@ export default {
       text: 'Sodium (1 valence electron) and chlorine (7 valence electrons) form NaCl. What happens to the electrons?',
       options: [
         'Na and Cl share the electron between them equally',
-        'Na\'s single valence electron transfers to Cl — Na becomes Na⁺ (lost an electron), Cl becomes Cl⁻ (gained one)',
+        'Na\'s single valence electron transfers to Cl',
         'Both atoms lose an electron and become positively charged',
       ],
+      explanation: 'Na becomes Na⁺ (lost an electron), Cl becomes Cl⁻ (gained one).',
       correct: 1,
     },
     {
@@ -596,9 +597,10 @@ export default {
       text: '"Cation = lost electrons (positive). Anion = gained electrons (negative)." Why does losing electrons make an atom positive?',
       options: [
         'Losing electrons makes the atom heavier, which gives it a positive charge',
-        'The proton count stays the same — fewer electrons means the existing protons are no longer fully balanced, giving a net positive charge',
+        'The proton count stays the same',
         'Lost electrons become protons inside the nucleus',
       ],
+      explanation: 'Fewer electrons means the existing protons are no longer fully balanced, giving a net positive charge.',
       correct: 1,
     },
     {
@@ -607,9 +609,10 @@ export default {
       text: '"Ions form crystal lattices, not pairs." What does this mean about the structure of table salt (NaCl)?',
       options: [
         'NaCl exists as individual Na⁺Cl⁻ pairs floating in space',
-        'Each Na⁺ is surrounded by 6 Cl⁻ ions, and each Cl⁻ by 6 Na⁺ ions — a regular repeating 3D lattice, not discrete molecule pairs',
+        'Each Na⁺ is surrounded by 6 Cl⁻ ions, and each Cl⁻ by 6 Na⁺ ions',
         'Salt crystals are made of single giant ions',
       ],
+      explanation: 'A regular repeating 3D lattice, not discrete molecule pairs.',
       correct: 1,
     },
     {
@@ -618,9 +621,10 @@ export default {
       text: 'Ionic compounds have very high melting points. Why does it take so much energy to melt table salt (melting point 801°C)?',
       options: [
         'The NaCl molecules are very heavy, requiring more energy to move',
-        'Breaking the lattice means overcoming electrostatic attractions to all 6 surrounding ions simultaneously for every ion — that is an enormous collective energy cost',
+        'Breaking the lattice means overcoming electrostatic attractions to all 6 surrounding ions simultaneously for every ion',
         'Ionic bonds are covalent bonds in disguise, and covalent bonds are strong',
       ],
+      explanation: 'That is an enormous collective energy cost.',
       correct: 1,
     },
   ],

@@ -685,9 +685,10 @@ export default {
       text: '"16-bit short: 65,536. 32-bit int: ~4 billion." Why does each doubling of bit width roughly square the number of representable values?',
       options: [
         'Wider numbers use more transistors, which increases capacity linearly',
-        'Each additional bit doubles the count — going from N to 2N bits squares the range because 2^(2N) = (2^N)²',
+        'Each additional bit doubles the count',
         'The extra bits add 65,536 new values each time, not double',
       ],
+      explanation: 'Going from N to 2N bits squares the range because 2^(2N) = (2^N)².',
       correct: 1,
     },
   ],

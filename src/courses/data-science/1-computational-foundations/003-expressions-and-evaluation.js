@@ -162,9 +162,10 @@ assert p3 == -3, f"p3 should be -3: -7 // 2 = -4 and 7 % 3 = 1. Got {p3}"
       text: 'How do you check whether a number n is even?',
       options: [
         'n / 2 == 0',
-        'n % 2 == 0 — an even number leaves remainder 0 when divided by 2',
+        'n % 2 == 0',
         'n // 2 == 0',
       ],
+      explanation: 'An even number leaves remainder 0 when divided by 2.',
       correct: 1,
     },
     {

@@ -4,7 +4,7 @@
   chapter: "stat2",
   order: 1,
   title: "What Is Data Visualization?",
-  subtitle: "The right chart for the right question â€” and why it matters.",
+  subtitle: "The right chart for the right question — and why it matters.",
   tags: [
     "data visualization",
     "chart types",
@@ -16,7 +16,7 @@
     "EDA chart selection histogram bar chart scatter plot box plot data types visualization principles",
   timeToComplete: 25,
   coreConcept:
-    "Data visualization converts numerical information into geometric shapes the visual cortex can interpret in milliseconds. The choice of chart type is not aesthetic â€” it is determined by the type of variables and the statistical question being asked.",
+    "Data visualization converts numerical information into geometric shapes the visual cortex can interpret in milliseconds. The choice of chart type is not aesthetic — it is determined by the type of variables and the statistical question being asked.",
   prerequisites: ["stat1-001"],
   nextLesson: "stat2-002",
 
@@ -24,28 +24,28 @@
     question:
       "Four datasets have the exact same mean, variance, and correlation. Are they the same?",
     realWorldContext:
-      "In 1973, statistician Frank Anscombe constructed four datasets now known as Anscombe's Quartet. Every dataset has: mean of x â‰ˆ 9.0, mean of y â‰ˆ 7.5, variance of x â‰ˆ 11.0, variance of y â‰ˆ 4.1, correlation â‰ˆ 0.816, regression line y = 3.0 + 0.5x. If you looked only at these summary statistics, you would conclude the four datasets are essentially identical. But when you plot them, they are wildly different: Dataset I is a cloud of points around a linear trend. Dataset II is a perfect curved parabola â€” linear regression is completely wrong. Dataset III is perfectly linear except for one massive outlier that is pulling the regression line. Dataset IV is eight points with identical x-values and one outlier at a completely different x. The lesson Anscombe wanted to teach: always visualize your data before fitting any model. Summary statistics can hide the actual structure of the data.",
+      "In 1973, statistician Frank Anscombe constructed four datasets now known as Anscombe's Quartet. Every dataset has: mean of x ≈ 9.0, mean of y ≈ 7.5, variance of x ≈ 11.0, variance of y ≈ 4.1, correlation ≈ 0.816, regression line y = 3.0 + 0.5x. If you looked only at these summary statistics, you would conclude the four datasets are essentially identical. But when you plot them, they are wildly different: Dataset I is a cloud of points around a linear trend. Dataset II is a perfect curved parabola — linear regression is completely wrong. Dataset III is perfectly linear except for one massive outlier that is pulling the regression line. Dataset IV is eight points with identical x-values and one outlier at a completely different x. The lesson Anscombe wanted to teach: always visualize your data before fitting any model. Summary statistics can hide the actual structure of the data.",
   },
 
   intuition: {
     prose: [
-      "**What visualization does that statistics cannot.** The human visual system can detect patterns in 2D space in under 200 milliseconds â€” clustering, trends, outliers, gaps, and asymmetries that would take several statistical tests to detect numerically. A well-chosen plot is a high-bandwidth diagnostic: it transmits many statistical properties simultaneously. A summary statistic (mean, correlation, variance) is a severe compression: it throws away everything except the single quantity it measures.",
-      "**The variable type determines the chart type.** Before choosing a chart, answer two questions: (1) How many variables? (2) What type is each variable â€” categorical (nominal or ordinal) or quantitative (continuous or discrete)?\n\n**One quantitative variable:** histogram or boxplot (distribution shape, center, spread, outliers).\n**One categorical variable:** bar chart (frequencies, proportions).\n**Two quantitative variables:** scatter plot (association, form, direction, strength).\n**One quantitative + one categorical:** side-by-side boxplots or grouped bar chart (comparison of distributions across groups).\n**Change over time (quantitative):** line chart (trends, seasonality, abrupt shifts).\n**Part-to-whole (proportions of a whole):** pie chart or stacked bar (only use pie charts for â‰¤5 categories with large proportion differences).",
+      "**What visualization does that statistics cannot.** The human visual system can detect patterns in 2D space in under 200 milliseconds — clustering, trends, outliers, gaps, and asymmetries that would take several statistical tests to detect numerically. A well-chosen plot is a high-bandwidth diagnostic: it transmits many statistical properties simultaneously. A summary statistic (mean, correlation, variance) is a severe compression: it throws away everything except the single quantity it measures.",
+      "**The variable type determines the chart type.** Before choosing a chart, answer two questions: (1) How many variables? (2) What type is each variable — categorical (nominal or ordinal) or quantitative (continuous or discrete)?\n\n**One quantitative variable:** histogram or boxplot (distribution shape, center, spread, outliers).\n**One categorical variable:** bar chart (frequencies, proportions).\n**Two quantitative variables:** scatter plot (association, form, direction, strength).\n**One quantitative + one categorical:** side-by-side boxplots or grouped bar chart (comparison of distributions across groups).\n**Change over time (quantitative):** line chart (trends, seasonality, abrupt shifts).\n**Part-to-whole (proportions of a whole):** pie chart or stacked bar (only use pie charts for ≤5 categories with large proportion differences).",
       "**Before reading on, predict:** An analyst wants to compare the distribution of annual salaries across five job titles. Name two chart types that could work and explain which is better and why.",
-      "**Histogram vs. bar chart â€” a common confusion.** Bar charts display frequencies of categorical groups. Each bar is a separate category, and there is no ordering constraint (you can reorder the bars freely). Histograms display the distribution of a single quantitative variable: the x-axis is a continuous number line, bars represent bins (ranges), and bar width encodes bin width. The bars touch because the number line is continuous. You cannot reorder the bars without destroying the meaning. A histogram shows shape (skew, modality, spread); a bar chart shows category comparisons.",
-      "**Scatter plots reveal what correlations hide.** Anscombe's Quartet showed four datasets with correlation â‰ˆ 0.816. Dataset I: a genuinely linear relationship. Dataset II: a curved relationship where linear correlation is misleading. Dataset III: a perfectly linear relationship with one outlier, which dominates the fit. Dataset IV: an artificial construct. The correlation coefficient $r$ measures linear association â€” it says nothing about nonlinearity, outliers, or heteroscedasticity. Plot first; fit second.",
-      "**Principles for honest visualization.** Edward Tufte's guidelines:\n- Maximize data-ink ratio: every pixel of ink should encode data. Remove unnecessary gridlines, borders, background fills.\n- Do not truncate the y-axis at a value other than zero for bar charts â€” this visually inflates differences.\n- Do not use 3D charts â€” they distort perceived areas and depths.\n- Label directly rather than via legend when possible â€” direct labels reduce cognitive load.\n- Choose bin sizes in histograms carefully: too few bins hide structure, too many create noise.",
+      "**Histogram vs. bar chart — a common confusion.** Bar charts display frequencies of categorical groups. Each bar is a separate category, and there is no ordering constraint (you can reorder the bars freely). Histograms display the distribution of a single quantitative variable: the x-axis is a continuous number line, bars represent bins (ranges), and bar width encodes bin width. The bars touch because the number line is continuous. You cannot reorder the bars without destroying the meaning. A histogram shows shape (skew, modality, spread); a bar chart shows category comparisons.",
+      "**Scatter plots reveal what correlations hide.** Anscombe's Quartet showed four datasets with correlation ≈ 0.816. Dataset I: a genuinely linear relationship. Dataset II: a curved relationship where linear correlation is misleading. Dataset III: a perfectly linear relationship with one outlier, which dominates the fit. Dataset IV: an artificial construct. The correlation coefficient $r$ measures linear association — it says nothing about nonlinearity, outliers, or heteroscedasticity. Plot first; fit second.",
+      "**Principles for honest visualization.** Edward Tufte's guidelines:\n- Maximize data-ink ratio: every pixel of ink should encode data. Remove unnecessary gridlines, borders, background fills.\n- Do not truncate the y-axis at a value other than zero for bar charts — this visually inflates differences.\n- Do not use 3D charts — they distort perceived areas and depths.\n- Label directly rather than via legend when possible — direct labels reduce cognitive load.\n- Choose bin sizes in histograms carefully: too few bins hide structure, too many create noise.",
     ],
     callouts: [
       {
         type: "procedure",
         title: "Procedure: Selecting a Chart Type",
-        body: "Step 1. Identify each variable: categorical (nominal/ordinal) or quantitative (discrete/continuous).\n\nStep 2. Determine the primary statistical question: distribution? comparison across groups? relationship between two variables? trend over time? part-to-whole?\n\nStep 3. Map to chart type:\n- 1 quantitative variable â†’ histogram (distribution shape) or boxplot (outlier detection)\n- 1 categorical â†’ bar chart\n- 2 quantitative â†’ scatter plot\n- 1 quantitative + 1 categorical â†’ grouped boxplots or grouped bar chart\n- Sequential over time â†’ line chart\n- Part of a whole (â‰¤5 parts) â†’ pie chart\n\nStep 4. Verify: does the chart honestly represent the data? Check axis scale, bin widths, and whether 3D distortion was added.",
+        body: "Step 1. Identify each variable: categorical (nominal/ordinal) or quantitative (discrete/continuous).\n\nStep 2. Determine the primary statistical question: distribution? comparison across groups? relationship between two variables? trend over time? part-to-whole?\n\nStep 3. Map to chart type:\n- 1 quantitative variable → histogram (distribution shape) or boxplot (outlier detection)\n- 1 categorical → bar chart\n- 2 quantitative → scatter plot\n- 1 quantitative + 1 categorical → grouped boxplots or grouped bar chart\n- Sequential over time → line chart\n- Part of a whole (≤5 parts) → pie chart\n\nStep 4. Verify: does the chart honestly represent the data? Check axis scale, bin widths, and whether 3D distortion was added.",
       },
       {
         type: "insight",
-        title: "Anscombe's Quartet â€” The Core Lesson",
-        body: "Always plot your data before computing summary statistics or fitting models.\n\nAnscombe's four datasets have identical: mean(x), mean(y), var(x), var(y), correlation, and regression line. They are visually and structurally completely different.\n\n- Dataset I: appropriate for linear regression.\n- Dataset II: curved â€” needs polynomial or transformation.\n- Dataset III: linear except one outlier â€” investigate the outlier before fitting.\n- Dataset IV: absurd â€” regression is meaningless, this is not a real dataset structure.\n\nThis failure of summary statistics motivates EDA (Exploratory Data Analysis) as the mandatory first step in any analysis.",
+        title: "Anscombe's Quartet — The Core Lesson",
+        body: "Always plot your data before computing summary statistics or fitting models.\n\nAnscombe's four datasets have identical: mean(x), mean(y), var(x), var(y), correlation, and regression line. They are visually and structurally completely different.\n\n- Dataset I: appropriate for linear regression.\n- Dataset II: curved — needs polynomial or transformation.\n- Dataset III: linear except one outlier — investigate the outlier before fitting.\n- Dataset IV: absurd — regression is meaningless, this is not a real dataset structure.\n\nThis failure of summary statistics motivates EDA (Exploratory Data Analysis) as the mandatory first step in any analysis.",
       },
       {
         type: "warning",
@@ -65,8 +65,8 @@
 
   rigor: {
     prose: [
-      '**R1 â€” Perception and preattentive attributes.** Colin Ware\'s vision science research identifies "preattentive attributes" â€” visual properties processed in parallel before conscious attention: color hue, color intensity, orientation, length, size, shape, motion. Bar chart lengths are processed preattentively â€” you perceive "longer bar = more" without effort. Angles in pie charts are not fully preattentive â€” the brain must work harder to compare two non-adjacent slices. This is why bar charts are more accurate for comparison tasks than pie charts, even when both encode the same data (Cleveland & McGill, 1984).',
-      "**R2 â€” Overplotting in scatter plots.** When thousands of points overlap in a scatter plot, the visual impression is distorted â€” dense regions appear as solid blobs. Solutions: (1) Alpha transparency: set each point to 10â€“20% opacity so overlapping points accumulate to darker colors. (2) Jitter: add small random noise to discrete variables to separate overlapping points. (3) Hex bins or 2D density plots: aggregate points into cells and color by count. (4) Sample: randomly display a representative subset if N is very large (>100,000).",
+      '**R1 — Perception and preattentive attributes.** Colin Ware\'s vision science research identifies "preattentive attributes" — visual properties processed in parallel before conscious attention: color hue, color intensity, orientation, length, size, shape, motion. Bar chart lengths are processed preattentively — you perceive "longer bar = more" without effort. Angles in pie charts are not fully preattentive — the brain must work harder to compare two non-adjacent slices. This is why bar charts are more accurate for comparison tasks than pie charts, even when both encode the same data (Cleveland & McGill, 1984).',
+      "**R2 — Overplotting in scatter plots.** When thousands of points overlap in a scatter plot, the visual impression is distorted — dense regions appear as solid blobs. Solutions: (1) Alpha transparency: set each point to 10–20% opacity so overlapping points accumulate to darker colors. (2) Jitter: add small random noise to discrete variables to separate overlapping points. (3) Hex bins or 2D density plots: aggregate points into cells and color by count. (4) Sample: randomly display a representative subset if N is very large (>100,000).",
     ],
     visualizations: [],
   },
@@ -75,13 +75,13 @@
     cells: [
       {
         id: 'stat2-001-py1',
-        cellTitle: 'Bar Chart vs. Histogram â€” Not the Same Thing',
+        cellTitle: 'Bar Chart vs. Histogram — Not the Same Thing',
         prose: `A bar chart displays counts for categorical groups (x-axis = discrete categories). A histogram displays the distribution of a continuous variable (x-axis = a numeric scale; bars touch because the scale is continuous). Run this cell to see both side by side.`,
         code: `import numpy as np
 import matplotlib.pyplot as plt
 from collections import Counter
 
-# Categorical data â†’ bar chart
+# Categorical data → bar chart
 favorite_colors = ["Blue", "Red", "Blue", "Green", "Blue", "Red",
                    "Green", "Blue", "Yellow", "Red", "Blue", "Green"]
 color_counts = Counter(favorite_colors)
@@ -90,21 +90,21 @@ labels, values = zip(*sorted_items)
 
 print("Favorite colors (categorical):")
 for lbl, val in zip(labels, values):
-    print(f"  {lbl:<8}: {'â–ˆ' * val} ({val})")
+    print(f"  {lbl:<8}: {'█' * val} ({val})")
 
-# Continuous data â†’ histogram
+# Continuous data → histogram
 np.random.seed(42)
 heights = np.random.normal(170, 8, 200)
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 
 axes[0].bar(labels, values, color='steelblue', alpha=0.85, edgecolor='white')
-axes[0].set_title('Bar Chart â€” Categorical Variable\\n(bars separated; order arbitrary)', fontsize=11)
+axes[0].set_title('Bar Chart — Categorical Variable\\n(bars separated; order arbitrary)', fontsize=11)
 axes[0].set_ylabel('Count')
 axes[0].set_ylim(0, max(values) + 1)
 
 axes[1].hist(heights, bins=15, color='tomato', alpha=0.8, edgecolor='white')
-axes[1].set_title('Histogram â€” Continuous Variable\\n(bars touch; order is fixed by number line)', fontsize=11)
+axes[1].set_title('Histogram — Continuous Variable\\n(bars touch; order is fixed by number line)', fontsize=11)
 axes[1].set_xlabel('Height (cm)')
 axes[1].set_ylabel('Frequency')
 
@@ -114,8 +114,8 @@ plt.show()`,
       },
       {
         id: 'stat2-001-py2',
-        cellTitle: "Anscombe's Quartet â€” Same Statistics, Different Structures",
-        prose: `Four datasets that share nearly identical mean, variance, correlation, and regression line â€” yet look completely different when plotted. This is the strongest argument for always plotting your data before modeling.`,
+        cellTitle: "Anscombe's Quartet — Same Statistics, Different Structures",
+        prose: `Four datasets that share nearly identical mean, variance, correlation, and regression line — yet look completely different when plotted. This is the strongest argument for always plotting your data before modeling.`,
         code: `import numpy as np
 import matplotlib.pyplot as plt
 
@@ -140,18 +140,18 @@ for ax, (name, d) in zip(axes, anscombe.items()):
     ax.set_xlim(2, 21); ax.set_ylim(2, 14)
     ax.legend(fontsize=8)
 
-plt.suptitle("Anscombe's Quartet â€” Identical Summary Statistics, Wildly Different Plots",
+plt.suptitle("Anscombe's Quartet — Identical Summary Statistics, Wildly Different Plots",
              fontsize=11, fontweight='bold')
 plt.tight_layout()
 plt.show()
 
 print("All four datasets share nearly the same:")
-print("  mean(x) â‰ˆ 9.0  |  mean(y) â‰ˆ 7.5")
-print("  var(x)  â‰ˆ 11.0 |  var(y)  â‰ˆ 4.1")
-print("  r â‰ˆ 0.816  |  regression: y â‰ˆ 3.0 + 0.5x")
+print("  mean(x) ≈ 9.0  |  mean(y) ≈ 7.5")
+print("  var(x)  ≈ 11.0 |  var(y)  ≈ 4.1")
+print("  r ≈ 0.816  |  regression: y ≈ 3.0 + 0.5x")
 print()
 print("But structurally they are completely different.")
-print("â†’ Always plot before computing or fitting.")`,
+print("→ Always plot before computing or fitting.")`,
       },
       {
         id: 'stat2-001-py3',
@@ -179,12 +179,12 @@ axes[1].set_ylim(0, 130)
 axes[1].set_title('HONEST: y-axis starts at 0\\n(Both growing; B grows faster)', color='green', fontsize=11)
 axes[1].legend(); axes[1].set_ylabel('Sales (units)')
 
-print("Product A: 100 â†’ 104  (+4.0% over 6 months)")
-print("Product B: 100 â†’ 120  (+20.0% over 6 months)")
+print("Product A: 100 → 104  (+4.0% over 6 months)")
+print("Product B: 100 → 120  (+20.0% over 6 months)")
 print()
-print("Misleading chart: the y-axis range is 99â€“121 = 22 units.")
-print("Product A's 4-unit rise occupies 4/22 = 18% of chart height â€” looks dramatic.")
-print("Honest chart: 4-unit rise on a 0â€“130 scale = 3% of chart height â€” its true proportion.")
+print("Misleading chart: the y-axis range is 99–121 = 22 units.")
+print("Product A's 4-unit rise occupies 4/22 = 18% of chart height — looks dramatic.")
+print("Honest chart: 4-unit rise on a 0–130 scale = 3% of chart height — its true proportion.")
 
 plt.tight_layout()
 plt.show()`,
@@ -203,7 +203,7 @@ plt.show()`,
         {
           expression: "\\text{(a) Heights: histogram}",
           annotation:
-            "One continuous quantitative variable. A histogram shows the distribution shape â€” is it symmetric? skewed? bimodal? Are there outliers? A bar chart would be wrong because height is continuous, not categorical.",
+            "One continuous quantitative variable. A histogram shows the distribution shape — is it symmetric? skewed? bimodal? Are there outliers? A bar chart would be wrong because height is continuous, not categorical.",
           strategyTitle: "(a) One continuous variable",
         },
         {
@@ -235,23 +235,23 @@ plt.show()`,
       steps: [
         {
           expression:
-            "\\text{Plot: y increases from x=4 to x=9, then decreases â€” a clear parabola}",
+            "\\text{Plot: y increases from x=4 to x=9, then decreases — a clear parabola}",
           annotation:
-            "The relationship is perfectly curved. y rises, peaks around x=9, then falls. A scatter plot reveals this immediately. The correlation coefficient only measures linear association â€” it can be high even for a perfect curve if the trend is roughly increasing.",
+            "The relationship is perfectly curved. y rises, peaks around x=9, then falls. A scatter plot reveals this immediately. The correlation coefficient only measures linear association — it can be high even for a perfect curve if the trend is roughly increasing.",
           strategyTitle: "Step 1: What the plot shows",
         },
         {
           expression:
             "r = 0.816 \\text{ misleads: it measures linear fit quality, not curve quality}",
           annotation:
-            'r = 0.816 indicates "strong positive linear association." But the relationship is not linear â€” it is quadratic. A linear model will systematically underpredict at the extremes and overpredict in the middle.',
+            'r = 0.816 indicates "strong positive linear association." But the relationship is not linear — it is quadratic. A linear model will systematically underpredict at the extremes and overpredict in the middle.',
           strategyTitle: "Step 2: Why correlation misleads",
         },
         {
           expression:
             "y \\approx \\beta_0 + \\beta_1 x + \\beta_2 x^2 \\text{ (quadratic regression)}",
           annotation:
-            "The appropriate model is a quadratic (second-degree polynomial) regression, not a linear one. This would be discovered only by plotting the data first â€” summary statistics alone gave no indication.",
+            "The appropriate model is a quadratic (second-degree polynomial) regression, not a linear one. This would be discovered only by plotting the data first — summary statistics alone gave no indication.",
           strategyTitle: "Step 3: Appropriate model",
         },
       ],
@@ -272,7 +272,7 @@ plt.show()`,
         {
           expression: "\\text{Error 2: Pie chart with 15 categories}",
           annotation:
-            "A pie chart is unreadable with 15 slices of similar size. The human eye cannot accurately compare angles and arc lengths, especially for adjacent slices. Fix: use a bar chart, sorted by frequency, for more than 5â€“6 categories.",
+            "A pie chart is unreadable with 15 slices of similar size. The human eye cannot accurately compare angles and arc lengths, especially for adjacent slices. Fix: use a bar chart, sorted by frequency, for more than 5–6 categories.",
           strategyTitle: "Error 2: Too many pie slices",
         },
       ],
@@ -291,11 +291,11 @@ plt.show()`,
           expression:
             "\\text{Actual \\% change} = \\frac{101.00 - 99.50}{99.50} \\times 100 = \\frac{1.50}{99.50} \\times 100 \\approx 1.5\\%",
           annotation:
-            "The actual change is about $1.50 on a $99.50 base â€” approximately 1.5%, not 52%. The 52% headline is wrong or refers to a different metric.",
+            "The actual change is about $1.50 on a $99.50 base — approximately 1.5%, not 52%. The 52% headline is wrong or refers to a different metric.",
         },
         {
           expression:
-            "\\text{Visual distortion: y-axis from \\$98 to \\$102 compresses \\$99.50 â†’ \\$101.00 into a large visual jump}",
+            "\\text{Visual distortion: y-axis from \\$98 to \\$102 compresses \\$99.50 → \\$101.00 into a large visual jump}",
           annotation:
             "The chart uses a 4-dollar y-axis range for a stock whose full range is only $1.50. This makes the $1.50 increase occupy ~37% of the chart height, implying a dramatic surge.",
         },
@@ -318,7 +318,7 @@ plt.show()`,
       walkthrough: [
         {
           expression:
-            "\\text{Dataset I: linear trend, random scatter â†’ linear regression appropriate}",
+            "\\text{Dataset I: linear trend, random scatter → linear regression appropriate}",
           annotation:
             "(a) A genuine linear relationship with random noise around the line. (b) Yes, linear regression is appropriate. (c) Proceed with fitting, check residual plot for remaining patterns.",
         },
@@ -331,11 +331,11 @@ plt.show()`,
           expression:
             "\\text{Dataset IV: 9 points at x=8, one isolated point at x=19}",
           annotation:
-            '(a) Not a real bivariate relationship â€” the x variable has almost no variance. Linear regression produces a line through the x=19 point and the mean of the x=8 cluster. (b) No â€” meaningful regression requires variation in x across a range, not two clusters. (c) Question whether regression is the right analysis. The "relationship" is entirely driven by one extreme point.',
+            '(a) Not a real bivariate relationship — the x variable has almost no variance. Linear regression produces a line through the x=19 point and the mean of the x=8 cluster. (b) No — meaningful regression requires variation in x across a range, not two clusters. (c) Question whether regression is the right analysis. The "relationship" is entirely driven by one extreme point.',
         },
       ],
       answer:
-        "Dataset I: linear regression appropriate. Dataset III: investigate the outlier at x=13 before fitting. Dataset IV: regression is inappropriate â€” insufficient x-variation, results driven by a single extreme point.",
+        "Dataset I: linear regression appropriate. Dataset III: investigate the outlier at x=13 before fitting. Dataset IV: regression is inappropriate — insufficient x-variation, results driven by a single extreme point.",
     },
     ,
     {
@@ -360,22 +360,22 @@ plt.show()`,
       {
         symbol: "k",
         meaning:
-          "Number of histogram bins â€” determines resolution; too few hides shape, too many creates noise",
+          "Number of histogram bins — determines resolution; too few hides shape, too many creates noise",
       },
-      { symbol: "h", meaning: "Histogram bin width: h = (x_max âˆ’ x_min) / k" },
+      { symbol: "h", meaning: "Histogram bin width: h = (x_max − x_min) / k" },
       {
         symbol: "r",
         meaning:
-          "Pearson correlation â€” measures only LINEAR association; ignores curve shape, outlier structure, heteroscedasticity",
+          "Pearson correlation — measures only LINEAR association; ignores curve shape, outlier structure, heteroscedasticity",
       },
     ],
     rulesOfThumb: [
       "Always plot the data before computing summary statistics or fitting a model.",
-      "Bar chart â†’ categorical variable. Histogram â†’ continuous variable. They are not interchangeable.",
-      "Scatter plot for two quantitative variables â€” correlation alone is not sufficient.",
-      "Line chart only for sequential (time-ordered) data â€” connecting unordered dots is misleading.",
-      "Pie charts: â‰¤5 categories with clearly different proportions. Otherwise use a bar chart.",
-      "Never truncate a bar chart y-axis below zero â€” it inflates visual differences.",
+      "Bar chart → categorical variable. Histogram → continuous variable. They are not interchangeable.",
+      "Scatter plot for two quantitative variables — correlation alone is not sufficient.",
+      "Line chart only for sequential (time-ordered) data — connecting unordered dots is misleading.",
+      "Pie charts: ≤5 categories with clearly different proportions. Otherwise use a bar chart.",
+      "Never truncate a bar chart y-axis below zero — it inflates visual differences.",
     ],
   },
 
@@ -395,7 +395,7 @@ plt.show()`,
       {
         lessonId: "stat8-001",
         label: "Linear Regression",
-        note: "Scatter plots are the visual diagnostic for regression â€” residual plots (a form of scatter plot) are used throughout stat8.",
+        note: "Scatter plots are the visual diagnostic for regression — residual plots (a form of scatter plot) are used throughout stat8.",
       },
     ],
   },
@@ -488,7 +488,7 @@ plt.show()`,
         "What does the x-axis represent in each chart type?",
         "Can you reorder the bars of a histogram without losing meaning?",
       ],
-      reviewSection: 'Intuition â†’ "Histogram vs. bar chart" paragraph',
+      reviewSection: 'Intuition → "Histogram vs. bar chart" paragraph',
     },
     {
       id: "stat2-001-quiz-2",
@@ -497,16 +497,16 @@ plt.show()`,
       options: [
         "Mean and standard deviation are always sufficient to describe a dataset",
         "Correlation is a better measure than regression",
-        "Summary statistics can be identical for very different datasets â€” always visualize before modeling",
+        "Summary statistics can be identical for very different datasets — always visualize before modeling",
         "Scatter plots are only useful for linear relationships",
       ],
       answer:
-        "Summary statistics can be identical for very different datasets â€” always visualize before modeling",
+        "Summary statistics can be identical for very different datasets — always visualize before modeling",
       hints: [
         "All four datasets have the same mean, variance, correlation, and regression line.",
         "What is different between them?",
       ],
-      reviewSection: "Hook â€” Anscombe's Quartet",
+      reviewSection: "Hook — Anscombe's Quartet",
     },
     {
       id: "stat2-001-quiz-3",
@@ -524,7 +524,7 @@ plt.show()`,
         "Bar length encodes value. If the y-axis starts at 80%, a bar representing 82% appears to be 2 units tall, but visually it could look twice as tall as 80%.",
         "This is one of Tufte's key data honesty violations.",
       ],
-      reviewSection: "Warning callout â€” Five Common Visualization Mistakes",
+      reviewSection: "Warning callout — Five Common Visualization Mistakes",
     },
     {
       id: "stat2-001-quiz-4",
@@ -541,7 +541,7 @@ plt.show()`,
         "You need to compare distributions (not just counts) across a categorical grouping variable.",
         "Boxplots show median, IQR, and outliers simultaneously.",
       ],
-      reviewSection: "Intuition â†’ variable type â†’ chart type table",
+      reviewSection: "Intuition → variable type → chart type table",
     },
     {
       id: "stat2-001-quiz-5",
@@ -559,14 +559,14 @@ plt.show()`,
         "What does drawing a line between points imply about the space between them?",
         "A line chart implies continuity and order.",
       ],
-      reviewSection: "Intuition â†’ chart selection table",
+      reviewSection: "Intuition → chart selection table",
     },
     {
       id: "stat2-001-quiz-6",
       type: "choice",
       text: "Pearson's correlation coefficient r = 0.95 for a dataset. You should conclude:",
       options: [
-        "The two variables have a strong linear relationship â€” no further investigation needed",
+        "The two variables have a strong linear relationship — no further investigation needed",
         "The relationship is causal",
         "The correlation is strong, but you should still plot the data to check for nonlinearity, outliers, or clusters",
         "A regression model will predict perfectly",
@@ -574,11 +574,11 @@ plt.show()`,
       answer:
         "The correlation is strong, but you should still plot the data to check for nonlinearity, outliers, or clusters",
       hints: [
-        "What does Anscombe's Quartet show about datasets with r â‰ˆ 0.816?",
+        "What does Anscombe's Quartet show about datasets with r ≈ 0.816?",
         "r measures only linear association.",
       ],
       reviewSection:
-        'Intuition â†’ "Scatter plots reveal what correlations hide"',
+        'Intuition → "Scatter plots reveal what correlations hide"',
     },
     {
       type: 'choice',
@@ -591,15 +591,15 @@ plt.show()`,
       ],
       answer: `Remove non-data ink (gridlines, borders, backgrounds) that adds no information`,
       hints: [`Data ink = ink that encodes data; non-data ink = decorative ink. Maximize the ratio data-ink/total-ink.`],
-      reviewSection: 'Math section â€” data-ink ratio',
+      reviewSection: 'Math section — data-ink ratio',
     },
     {
       type: 'choice',
       question: `A dataset has 400 observations. Using Sturges' rule, approximately how many histogram bins should you use?`,
       options: [`5`, `9`, `20`, `40`],
       answer: `9`,
-      hints: [`Sturges' rule: k = âŒˆlogâ‚‚(n) + 1âŒ‰. logâ‚‚(400) â‰ˆ 8.64, so k = âŒˆ8.64 + 1âŒ‰ = âŒˆ9.64âŒ‰ = 10. Closest answer is 9.`],
-      reviewSection: 'Math section â€” Sturges rule',
+      hints: [`Sturges' rule: k = ⌈log₂(n) + 1⌉. log₂(400) ≈ 8.64, so k = ⌈8.64 + 1⌉ = ⌈9.64⌉ = 10. Closest answer is 9.`],
+      reviewSection: 'Math section — Sturges rule',
     },
     {
       type: 'choice',
@@ -612,7 +612,7 @@ plt.show()`,
       ],
       answer: `Use alpha transparency or a 2D density / hex-bin plot`,
       hints: [`Overplotting hides structure. Transparency accumulates: overlapping semi-transparent points appear darker. Hex bins count points per cell and color by density.`],
-      reviewSection: 'Rigor â†’ overplotting section',
+      reviewSection: 'Rigor → overplotting section',
     },
     {
       type: 'choice',
@@ -625,7 +625,7 @@ plt.show()`,
       ],
       answer: `Bar chart lengths are processed preattentively, while pie chart angles require more cognitive effort to compare`,
       hints: [`Preattentive attributes are processed in parallel before conscious attention. Length/position is preattentive; angle comparison is not.`],
-      reviewSection: 'Rigor â€” preattentive attributes',
+      reviewSection: 'Rigor — preattentive attributes',
     },
   ],
 
@@ -635,7 +635,7 @@ plt.show()`,
       whyStudentsThinkIt:
         'Pie charts are the most common "proportions" chart in popular media and business presentations.',
       correctionExample:
-        "A pie chart with 10 slices of 8â€“12% each is unreadable â€” the angles are too similar to distinguish. A sorted bar chart with percentage labels is faster to read and allows direct comparison between any two categories.",
+        "A pie chart with 10 slices of 8–12% each is unreadable — the angles are too similar to distinguish. A sorted bar chart with percentage labels is faster to read and allows direct comparison between any two categories.",
       contrastCase:
         "A pie chart with 3 categories (60%, 30%, 10%) works well because the angle differences are large enough to perceive preattentively.",
     },
@@ -654,7 +654,7 @@ plt.show()`,
       whyStudentsThinkIt:
         "Both use rectangular bars. In many visualization tools, they look similar and are even created by the same function with different arguments.",
       correctionExample:
-        'A bar chart of "number of students per major" has separate bars for Chemistry, English, Math â€” you can reorder them freely. A histogram of "exam scores" has contiguous bars for 60â€“70, 70â€“80, 80â€“90 â€” the order is fixed by the number line. Reordering would be meaningless.',
+        'A bar chart of "number of students per major" has separate bars for Chemistry, English, Math — you can reorder them freely. A histogram of "exam scores" has contiguous bars for 60–70, 70–80, 80–90 — the order is fixed by the number line. Reordering would be meaningless.',
       contrastCase:
         "In Python/R, `plt.bar()` and `plt.hist()` look similar but operate differently: `hist()` bins raw continuous data automatically; `bar()` expects pre-computed category counts.",
     },
@@ -663,7 +663,7 @@ plt.show()`,
   transferPrompts: [
     {
       situation:
-        "A public health department has data on: (1) vaccination rate by county (continuous, 0â€“100%), (2) hospitalization rate by county (continuous), and (3) county classification (Urban/Suburban/Rural). They want to show the relationship between vaccination and hospitalization AND how it differs by county type.",
+        "A public health department has data on: (1) vaccination rate by county (continuous, 0–100%), (2) hospitalization rate by county (continuous), and (3) county classification (Urban/Suburban/Rural). They want to show the relationship between vaccination and hospitalization AND how it differs by county type.",
       competingTechniques: [
         "Three separate scatter plots (one per county type)",
         "One scatter plot with three colors for county type",
@@ -681,7 +681,7 @@ plt.show()`,
         "Scatter plot of price vs. return",
       ],
       whyThisTechniqueWins:
-        "(a) Line chart for price trend: the x-axis is time (ordered, sequential), a line chart shows the temporal path of prices including bull runs, crashes, and plateaus. (b) Histogram for daily returns: returns are a continuous distribution â€” does it follow a bell curve? Is it fat-tailed (more extreme days than a normal distribution predicts)? These are two different questions requiring two different chart types. A single chart would obscure at least one question.",
+        "(a) Line chart for price trend: the x-axis is time (ordered, sequential), a line chart shows the temporal path of prices including bull runs, crashes, and plateaus. (b) Histogram for daily returns: returns are a continuous distribution — does it follow a bell curve? Is it fat-tailed (more extreme days than a normal distribution predicts)? These are two different questions requiring two different chart types. A single chart would obscure at least one question.",
     },
   ],
 
@@ -694,7 +694,7 @@ plt.show()`,
       whyItHappened:
         "The analyst manually created score buckets and treated them as categories. Many BI tools (Tableau, Power BI) default to categorical bar charts, requiring explicit selection of histogram mode.",
       repairStrategy:
-        "Use a histogram directly on the raw continuous data. Gaps between bars imply no observations exist in that range â€” which is false for a continuous variable. Histogram bars must touch because the underlying scale is continuous.",
+        "Use a histogram directly on the raw continuous data. Gaps between bars imply no observations exist in that range — which is false for a continuous variable. Histogram bars must touch because the underlying scale is continuous.",
     },
     {
       commonError:
@@ -710,7 +710,7 @@ plt.show()`,
 
   mastery: {
     targetLevel:
-      "Apply (Level 3) â€” given a dataset description with variable types and an analytical question, select the appropriate chart type with justification, and identify at least two ways a given chart could be misleading.",
+      "Apply (Level 3) — given a dataset description with variable types and an analytical question, select the appropriate chart type with justification, and identify at least two ways a given chart could be misleading.",
     solveIndependently:
       "Given a dataset with three variables (types specified), select the most appropriate chart type, draw a rough sketch labeling axes, and justify the choice in terms of variable types and the question being answered.",
     explainVerbally:

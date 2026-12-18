@@ -630,9 +630,10 @@ export default {
       text: '"The energy released when a bond forms equals the energy needed to break it." What does this mean for a chemical reaction?',
       options: [
         'Reactions always release energy overall',
-        'Bond breaking costs energy; bond forming releases it — the net energy of a reaction is the difference between what you put in to break bonds and what you get back forming new ones',
+        'Bond breaking costs energy; bond forming releases it',
         'You can never get energy from breaking bonds',
       ],
+      explanation: 'The net energy of a reaction is the difference between what you put in to break bonds and what you get back forming new ones.',
       correct: 1,
     },
     {
@@ -652,9 +653,10 @@ export default {
       text: '"Covalent bond: small ΔEN → electron sharing." Why does electron sharing give both atoms a more stable configuration?',
       options: [
         'Sharing electrons halves the energy cost for both atoms',
-        'Each atom can count the shared electrons as part of its outer shell — both get closer to a full outer shell without fully transferring electrons',
+        'Each atom can count the shared electrons as part of its outer shell',
         'Sharing makes electrons move faster, releasing kinetic energy',
       ],
+      explanation: 'Both get closer to a full outer shell without fully transferring electrons.',
       correct: 1,
     },
   ],

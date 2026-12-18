@@ -212,9 +212,10 @@ export default {
       text: 'Which of these best defines "Big-O Notation"?',
       options: [
         'The runtime grows proportionally to the square of the input size.',
-        'A mathematical notation that describes the limiting behavior of a function when the argument tends towards a particular value or infinity. Here, it measures how the runtime or space requirements grow as input size grows.',
+        'A mathematical notation that describes the limiting behavior of a function when the argument tends towards a particular value or infinity.',
         'The runtime grows logarithmically as the input size increases (e.g., halving the search space each step).'
       ],
+      explanation: 'Here, it measures how the runtime or space requirements grow as input size grows.',
       correct: 1,
     },
     {

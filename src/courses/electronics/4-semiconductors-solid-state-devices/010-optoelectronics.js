@@ -124,9 +124,10 @@ export default {
       text: 'An optocoupler is used to isolate a 24V PLC digital output from the gate driver of a 480V motor drive. The primary reason for using an optocoupler rather than a direct electrical connection is:',
       options: [
         'The optocoupler amplifies the 24V signal to the 480V level needed by the gate driver',
-        'The optocoupler provides a galvanic isolation barrier — signals cross via light with no electrical connection, blocking ground loops and protecting the PLC from high-voltage transients in the drive circuit',
+        'The optocoupler provides a galvanic isolation barrier',
         'Gate driver ICs require optical input signals; they cannot accept direct electrical inputs from PLC outputs',
       ],
+      explanation: 'Signals cross via light with no electrical connection, blocking ground loops and protecting the PLC from high-voltage transients in the drive circuit.',
       correct: 1,
     },
   ],

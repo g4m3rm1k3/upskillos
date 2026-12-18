@@ -617,7 +617,7 @@ print(kernel_basis.round(10))
     {
       falseBelief: 'The kernel and image of $T: V \\to W$ are both subspaces of $W$.',
       whyStudentsThinkIt: 'Students confuse the two structural sets — both are subspaces, so which lives where?',
-      correctionExample: 'For differentiation $D: P_3 \\to P_3$: $\\ker(D) = \\{$constants$\\} \\subseteq P_3$ (the domain/input space); $\\text{im}(D) = P_2 \\subseteq P_3$ (the codomain/output space). Kernel âŠ† domain; image âŠ† codomain.',
+      correctionExample: 'For differentiation $D: P_3 \\to P_3$: $\\ker(D) = \\{$constants$\\} \\subseteq P_3$ (the domain/input space); $\\text{im}(D) = P_2 \\subseteq P_3$ (the codomain/output space). Kernel ⊆ domain; image ⊆ codomain.',
       contrastCase: 'For $T: \\mathbb{R}^3 \\to \\mathbb{R}^2$ given by a $2\\times3$ matrix: $\\ker(T) \\subseteq \\mathbb{R}^3$, $\\text{im}(T) \\subseteq \\mathbb{R}^2$. They live in different spaces.',
     },
   ],

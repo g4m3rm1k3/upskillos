@@ -64,9 +64,10 @@ export default {
       text: '"Views map visual inputs naturally." What is the responsibility of the View layer in an MVC-style architecture?',
       options: [
         'Fetching data from external APIs',
-        'Rendering the UI and capturing user inputs — it knows what things look like but not how they work',
+        'Rendering the UI and capturing user inputs',
         'Storing application state and business rules',
       ],
+      explanation: 'It knows what things look like but not how they work.',
       correct: 1,
     },
     {
@@ -75,9 +76,10 @@ export default {
       text: '"Logic purely tracks mathematics." What does the Logic (Model/Controller) layer own?',
       options: [
         'The HTML template and CSS styles',
-        'The business rules, data transformations, and state — the calculations that determine what is true in the application',
+        'The business rules, data transformations, and state',
         'Network requests and database connections only',
       ],
+      explanation: 'The calculations that determine what is true in the application.',
       correct: 1,
     },
     {
@@ -86,9 +88,10 @@ export default {
       text: '"Services strictly coordinate externals." What kinds of work belong in a Service layer?',
       options: [
         'Rendering buttons and form elements',
-        'Coordinating communication with external systems — API calls, authentication, database queries, third-party integrations',
+        'Coordinating communication with external systems',
         'Managing CSS transitions and animations',
       ],
+      explanation: 'API calls, authentication, database queries, third-party integrations.',
       correct: 1,
     },
     {

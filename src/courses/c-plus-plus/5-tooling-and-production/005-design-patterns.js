@@ -419,13 +419,13 @@ public:
         text: "In policy-based design, what does `template<typename LogPolicy, typename TimerPolicy> struct Service : LogPolicy, TimerPolicy` achieve?",
         options: [
           "Runtime polymorphism with virtual functions",
-          "Compile-time composition of behavior — the specific log and timer implementations are baked in at compile time with no virtual dispatch overhead, and unused policies are optimized away",
+          "Compile-time composition of behavior",
           "Multiple inheritance for code reuse",
           "A way to mock dependencies in tests",
         ],
         answer: 1,
         explanation:
-          "Policy-based design injects behavior via template parameters. `Service<ConsoleLog, NoTimer>` and `Service<NoLog, PrintTimer>` are different types, each with exactly the behavior they need — no unused virtual functions, no runtime overhead. The compiler inlines policy methods. This is the foundation of the C++ STL (allocators are policies, comparators are policies).",
+          "The specific log and timer implementations are baked in at compile time with no virtual dispatch overhead, and unused policies are optimized away. Policy-based design injects behavior via template parameters. `Service<ConsoleLog, NoTimer>` and `Service<NoLog, PrintTimer>` are different types, each with exactly the behavior they need — no unused virtual functions, no runtime overhead. The compiler inlines policy methods. This is the foundation of the C++ STL (allocators are policies, comparators are policies).",
       },
     ],
   },

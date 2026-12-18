@@ -159,8 +159,9 @@ export default {
       options: [
         'A blueprint for a function or class that leaves one or more data types unspecified until they are used. It exists To eliminate code duplication when the exact same logic applies to many different types of data.',
         'A placeholder name (usually T) in a template definition that stands in for an actual type. It exists To declare exactly where the unknown type will be substituted later.',
-        'The process where the compiler reads a template and generates a concrete, fully-typed version of the function or class based on the types provided. It exists To ensure that the final compiled code is just as fast and type-safe as if you had written out every specific version by hand.'
+        'The process where the compiler reads a template and generates a concrete, fully-typed version of the function or class based on the types provided.'
       ],
+      explanation: 'It exists To ensure that the final compiled code is just as fast and type-safe as if you had written out every specific version by hand.',
       correct: 2,
     },
   ],

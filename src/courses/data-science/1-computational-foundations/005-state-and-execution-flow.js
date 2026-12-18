@@ -140,9 +140,10 @@ assert net == 960.0, f"net should be 1200 - 240 = 960.0, got {net}"
       text: 'A notebook works for you but fails with NameError after Reset variables and Run all. What does that most likely mean?',
       options: [
         'The notebook is broken for everyone except you',
-        'Your session had state the page does not create in order — for example a cell you ran and later deleted or edited, or cells run out of order',
+        'Your session had state the page does not create in order',
         'Run all is unreliable and should not be used',
       ],
+      explanation: 'For example a cell you ran and later deleted or edited, or cells run out of order.',
       correct: 1,
     },
     {

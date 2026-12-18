@@ -73,9 +73,10 @@ export default {
       text: 'Voltage-divider bias uses two resistors (R1, R2) to set the base voltage. Why is this more reliable than a single base resistor from VCC?',
       options: [
         'Two resistors have lower noise than a single resistor, improving signal quality',
-        'The voltage divider sets VB from resistor ratio alone, nearly independent of β — so the Q-point stays stable even when transistors from different batches have different current gain values',
+        'The voltage divider sets VB from resistor ratio alone, nearly independent of β',
         'The two-resistor divider allows the base to swing both above and below the bias voltage, enabling larger output swings',
       ],
+      explanation: 'So the Q-point stays stable even when transistors from different batches have different current gain values.',
       correct: 1,
     },
     {
@@ -84,9 +85,10 @@ export default {
       text: 'A BJT amplifier has an emitter resistor RE with no bypass capacitor. How does RE stabilize the Q-point against thermal drift?',
       options: [
         'RE absorbs heat from the transistor, cooling it and preventing thermal runaway directly',
-        'If IC rises due to heat, VE = IC × RE increases, which reduces VBE = VB − VE (VB is fixed by the divider), reducing base drive and pulling IC back down — negative feedback',
+        'If IC rises due to heat, VE = IC × RE increases, which reduces VBE = VB − VE (VB is fixed by the divider), reducing base drive and pulling IC back down',
         'RE limits the maximum collector current by being in series with the collector path, acting as a fuse',
       ],
+      explanation: 'Negative feedback.',
       correct: 1,
     },
     {

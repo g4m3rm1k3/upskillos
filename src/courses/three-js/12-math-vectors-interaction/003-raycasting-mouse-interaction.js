@@ -584,9 +584,10 @@ export default {
       text: '"Drag along plane: raycast against a THREE.Plane on mousemove." Why use a Plane instead of re-raycasting against the mesh during drag?',
       options: [
         'Plane raycasting is more accurate than mesh raycasting',
-        'During drag, the cursor may move off the mesh — raycasting against a Plane gives stable, continuous hit points even when the cursor is not directly over the object',
+        'During drag, the cursor may move off the mesh',
         'Mesh raycasting is not supported during mouse move events',
       ],
+      explanation: 'Raycasting against a Plane gives stable, continuous hit points even when the cursor is not directly over the object.',
       correct: 1,
     },
     {

@@ -130,9 +130,10 @@ export default {
       text: 'Sum of Products (SOP) form writes a boolean function as ORs of AND terms, one per truth table row where output = 1. What is the key advantage of SOP form?',
       options: [
         'SOP form is always the most simplified version of any boolean expression',
-        'SOP form directly maps each output-1 row to one AND gate — you can immediately read off the gate circuit; it is a canonical form that can be derived mechanically from the truth table and then simplified using boolean algebra or K-maps',
+        'SOP form directly maps each output-1 row to one AND gate',
         'SOP form minimizes the number of logic gates by construction',
       ],
+      explanation: 'You can immediately read off the gate circuit; it is a canonical form that can be derived mechanically from the truth table and then simplified using boolean algebra or K-maps.',
       correct: 1,
     },
     {
@@ -141,9 +142,10 @@ export default {
       text: 'What distinguishes combinational logic from sequential logic?',
       options: [
         'Combinational logic uses transistors; sequential logic uses relays',
-        'Combinational logic output depends only on current inputs — the same inputs always produce the same output. Sequential logic has memory (flip-flops, latches) so the output depends on current inputs AND past state. A full adder is combinational; a counter is sequential',
+        'Combinational logic output depends only on current inputs',
         'Combinational logic processes multiple bits at once; sequential logic processes one bit at a time',
       ],
+      explanation: 'The same inputs always produce the same output. Sequential logic has memory (flip-flops, latches) so the output depends on current inputs AND past state. A full adder is combinational; a counter is sequential.',
       correct: 1,
     },
     {
@@ -152,9 +154,10 @@ export default {
       text: 'D·W·C + A·D·W simplifies to D·W·(C + A). What boolean law enables this?',
       options: [
         'De Morgan\'s theorem: NOT(D·W) = NOT(D) + NOT(W)',
-        'The distributive law: A·B + A·C = A·(B + C) — factoring out D·W from both terms. This reduces 2 three-input AND gates plus an OR to one two-input AND, one OR, and one two-input AND — fewer gates for the same logic',
+        'The distributive law: A·B + A·C = A·(B + C)',
         'The idempotent law: A + A = A',
       ],
+      explanation: 'Factoring out D·W from both terms. This reduces 2 three-input AND gates plus an OR to one two-input AND, one OR, and one two-input AND — fewer gates for the same logic.',
       correct: 1,
     },
     {

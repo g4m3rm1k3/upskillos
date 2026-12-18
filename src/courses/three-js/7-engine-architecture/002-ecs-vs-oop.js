@@ -397,9 +397,10 @@ export default {
       text: '"SoA: Float32Array per attribute → cache-friendly." Why is Structure of Arrays (SoA) faster than Array of Structures (AoS) for processing positions of 1000 entities?',
       options: [
         'SoA uses less memory because floats are smaller than objects',
-        'Positions in SoA are contiguous in memory — the CPU fetches a cache line of positions all at once. In AoS, positions interleave with other fields, causing cache misses when only positions are needed',
+        'Positions in SoA are contiguous in memory',
         'SoA avoids JavaScript object overhead',
       ],
+      explanation: 'The CPU fetches a cache line of positions all at once. In AoS, positions interleave with other fields, causing cache misses when only positions are needed.',
       correct: 1,
     },
     {
@@ -408,9 +409,10 @@ export default {
       text: '"ECS: entity = ID, component = data in SoA, system = query + update." In ECS, what is the role of a system?',
       options: [
         'A system is a JavaScript class that extends Entity',
-        'A system queries all entities that have a specific set of components and processes them — separating logic from data',
+        'A system queries all entities that have a specific set of components and processes them',
         'A system manages GPU resource allocation',
       ],
+      explanation: 'Separating logic from data.',
       correct: 1,
     },
     {
@@ -418,10 +420,11 @@ export default {
       type: 'choice',
       text: '"InstancedMesh + setMatrixAt() = ECS batch render." Why does InstancedMesh fit the ECS philosophy?',
       options: [
-        'InstancedMesh stores matrices in a flat Float32Array (data), and a single draw call processes all instances (system) — matching ECS\'s data/logic separation and batch processing',
+        'InstancedMesh stores matrices in a flat Float32Array (data), and a single draw call processes all instances (system)',
         'InstancedMesh uses an entity ID system internally',
         'InstancedMesh replaces the need for a scene graph',
       ],
+      explanation: 'Matching ECS\'s data/logic separation and batch processing.',
       correct: 0,
     },
     {
