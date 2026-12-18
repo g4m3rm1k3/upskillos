@@ -193,6 +193,18 @@ describe('mergeProgress (whole-dictionary union, used both for migration and sig
     expect(merged!.lesson1.quiz!.attemptedAt).toBe(50)
   })
 
+  it('keeps the challenges solved on either device', () => {
+    const merged = mergeProgress({ a: { solvedChallenges: ['x', 'y'] } }, { a: { solvedChallenges: ['y', 'z'] } })
+    expect(new Set(merged!.a.solvedChallenges)).toEqual(new Set(['x', 'y', 'z']))
+  })
+
+  it('keeps the answers that belong to the later quiz attempt', () => {
+    const mine = { a: { quiz: { attemptedAt: 50 }, quizStates: { q1: 'mine' } } }
+    const other = { a: { quiz: { attemptedAt: 10 }, quizStates: { q1: 'other' } } }
+    expect(mergeProgress(mine, other)!.a.quizStates).toEqual({ q1: 'mine' })
+    expect(mergeProgress(other, mine)!.a.quizStates).toEqual({ q1: 'mine' })
+  })
+
   it('never drops a lesson present only on one side', () => {
     const local = { onlyLocal: { completedCheckpoints: ['a'] } }
     const remote = { onlyRemote: { completedCheckpoints: ['b'] } }

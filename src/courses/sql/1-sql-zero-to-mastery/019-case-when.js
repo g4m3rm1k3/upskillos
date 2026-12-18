@@ -153,14 +153,44 @@ FROM support_tickets;`,
             },
             {
               id: "challenge",
-              label: "Challenge: salary band report",
-              sql: `-- Categorize employees into salary bands:
--- 'Junior' if salary < 90000
--- 'Senior' if salary between 90000 and 115000  
--- 'Principal' if salary > 115000
--- Show: name, department, salary, band
--- Also count how many employees are in each band (separate query)
+              type: "challenge",
+              label: "Salary bands",
+              task: `Show each employee's **name**, **salary** and band:
+
+- \`Junior\` for a salary below 90000
+- \`Senior\` from 90000 up to and including 115000
+- \`Principal\` above 115000`,
+              sql: `-- Write your query here
 `,
+              solution: `SELECT
+  name,
+  salary,
+  CASE
+    WHEN salary < 90000   THEN 'Junior'
+    WHEN salary <= 115000 THEN 'Senior'
+    ELSE                       'Principal'
+  END AS band
+FROM employees;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "How many in each band?",
+              task: `Use the same three bands, and show each band with the number of employees in it. Put the band with the most people first; only one band has that many.
+
+You can group by a calculated column.`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT
+  CASE
+    WHEN salary < 90000   THEN 'Junior'
+    WHEN salary <= 115000 THEN 'Senior'
+    ELSE                       'Principal'
+  END AS band,
+  COUNT(*) AS employees
+FROM employees
+GROUP BY band
+ORDER BY employees DESC;`,
             },
           ],
         },
@@ -236,6 +266,69 @@ FROM employees;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-021-quiz-1",
+      type: "choice",
+      text: "`CASE WHEN score >= 50 THEN 'Pass' WHEN score >= 90 THEN 'Top' ELSE 'Fail' END`. What does a score of 95 give?",
+      options: [
+        "'Pass'",
+        "'Top'",
+        "'Fail'",
+        "Both, in two rows",
+      ],
+      answer: "'Pass'",
+      hints: ["Stop at the first condition that is true."],
+      explanation: "The conditions are tried in order, and 95 already meets the first one. To make 'Top' possible, test `>= 90` first.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-021-quiz-2",
+      type: "choice",
+      text: "What does `CASE WHEN price > 100 THEN 'High' END` give for a price of 40?",
+      options: [
+        "NULL",
+        "'Low'",
+        "An empty text",
+        "An error",
+      ],
+      answer: "NULL",
+      hints: ["What could it return?"],
+      explanation: "No condition is true and there is no `ELSE`, so there is no value to give.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-021-quiz-3",
+      type: "choice",
+      text: "Why does `COUNT(CASE WHEN status = 'open' THEN 1 END)` count only the open tickets?",
+      options: [
+        "For the others the CASE gives NULL, and COUNT skips NULLs",
+        "COUNT adds up the 1s",
+        "CASE removes the other rows from the query",
+        "COUNT looks at the status column itself",
+      ],
+      answer: "For the others the CASE gives NULL, and COUNT skips NULLs",
+      hints: ["What does the CASE give for a closed ticket?"],
+      explanation: "Adding `ELSE 0` would break it: 0 is a value, so `COUNT` would count every row. With `SUM`, `ELSE 0` is fine.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-021-quiz-4",
+      type: "choice",
+      text: "Sizes are stored as 'S', 'M' and 'L'. How do you sort them from small to large?",
+      options: [
+        "`ORDER BY CASE size WHEN 'S' THEN 1 WHEN 'M' THEN 2 ELSE 3 END`",
+        "`ORDER BY size`",
+        "`ORDER BY size DESC`",
+        "`ORDER BY LENGTH(size)`",
+      ],
+      answer: "`ORDER BY CASE size WHEN 'S' THEN 1 WHEN 'M' THEN 2 ELSE 3 END`",
+      hints: ["Which one says what the order is?"],
+      explanation: "`ORDER BY size` is alphabetical: L, M, S. `DESC` gives S, M, L here only by luck, and would break as soon as 'XL' is added. The `CASE` gives each size the place you mean.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

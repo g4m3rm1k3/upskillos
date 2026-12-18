@@ -210,6 +210,16 @@ function useProgressValue() {
     pushNow?.()
   }, [setProgress, pushNow])
 
+  /** Saves that a learner solved one of a lesson's notebook challenges. */
+  const markChallengeSolved = useCallback((lessonId, challengeId) => {
+    setProgress((prev) => {
+      const solved = prev[lessonId]?.solvedChallenges ?? []
+      if (solved.includes(challengeId)) return prev
+      return { ...prev, [lessonId]: { ...prev[lessonId], solvedChallenges: [...solved, challengeId] } }
+    })
+    pushNow?.()
+  }, [setProgress, pushNow])
+
   // Clears every progress entry belonging to one course — matches both the
   // current key scheme ("<courseId>::<lessonId>") and the legacy one
   // ("<courseId>/<slug>", for any entry that predates migrateOldProgressKeys
@@ -253,12 +263,12 @@ function useProgressValue() {
   const value = useMemo(() => ({
     progress, markCheckpoint, markVisited, setActiveTab, getLessonStatus, getLessonProgress,
     getActiveTab, setReadingProgress, getReadingProgress,
-    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal, markSelfCheck,
+    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal, markSelfCheck, markChallengeSolved,
     resetCourseProgress, resetLessonProgress
   }), [
     progress, markCheckpoint, markVisited, setActiveTab, getLessonStatus, getLessonProgress,
     getActiveTab, setReadingProgress, getReadingProgress,
-    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal, markSelfCheck,
+    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal, markSelfCheck, markChallengeSolved,
     resetCourseProgress, resetLessonProgress
   ])
 

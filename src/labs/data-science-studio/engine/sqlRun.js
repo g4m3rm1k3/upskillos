@@ -3,6 +3,7 @@
 // blanks as NULL. The page loads sql.js the first time a query runs; tests pass their own.
 import { HEADER, makeOrders, CATALOGUE_HEADER, makeCatalogue, RETURNS_HEADER, makeReturns, DAYS_HEADER, makeDays, DELIVERIES_HEADER, makeDeliveries, TRIAL_HEADER, makeTrial } from './data.js'
 import { columnType, sqlValue, createSql } from './database.js'
+import { getSqlJs } from '../../../utils/sqlite.js'
 
 export const SHOP_TABLES = () => {
   const orders = makeOrders(), days = makeDays()
@@ -39,27 +40,8 @@ export function runQuery(db, text) {
   } catch (e) { return { error: e.message } }
 }
 
-const close = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)) : a === b)
-const sameRow = (a, b) => a.length === b.length && a.every((v, k) => close(v, b[k]))
-const sortKey = row => JSON.stringify(row.map(v => (typeof v === 'number' ? Number(v.toPrecision(12)) : v)))
-// Whether two results hold the same rows: in the same order when the question asks for an order.
-export function sameRows(got, want, ordered) {
-  if (got.length !== want.length) return false
-  if (ordered) return got.every((row, k) => sameRow(row, want[k]))
-  const a = [...got].sort((x, y) => (sortKey(x) < sortKey(y) ? -1 : 1)), b = [...want].sort((x, y) => (sortKey(x) < sortKey(y) ? -1 : 1))
-  return a.every((row, k) => sameRow(row, b[k]))
-}
-export const isOrdered = sql => /\border\s+by\b/i.test(sql.replace(/over\s*\([^)]*\)/gi, ''))
 export const missingWords = (sql, must = []) => must.filter(word => !new RegExp(`\\b${word.replace(/\s+/g, '\\s+')}\\b`, 'i').test(sql))
 
-// sql.js, loaded once, from the app's own copy (no network).
-let loading = null
-export function getSql() {
-  loading ??= Promise.all([import('sql.js'), import('sql.js/dist/sql-wasm.wasm?url')])
-    .then(([m, wasm]) => (m.default ?? m)({ locateFile: () => wasm.default }))
-    .catch(e => { loading = null; throw e })   // try again next time, after a lost connection say
-  return loading
-}
 // A fresh copy of the shop for every run: a query may CREATE an index, UPDATE a table or DROP one,
 // and the next query still starts from the real tables. Building it takes a few milliseconds.
-export const freshShop = () => getSql().then(SQL => loadShop(SQL))
+export const freshShop = () => getSqlJs().then(SQL => loadShop(SQL))

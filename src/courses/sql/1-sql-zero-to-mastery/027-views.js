@@ -42,7 +42,7 @@ A view is a named, saved query. Use it like a table, update the definition once,
       {
         type: "insight",
         title: "SQLite doesn't support updatable views or CREATE OR REPLACE",
-        body: "In PostgreSQL and MySQL, some views are updatable (you can INSERT/UPDATE through them). SQLite views are read-only. Also, SQLite doesn't have `CREATE OR REPLACE VIEW` — drop and recreate instead. Temp views (`CREATE TEMP VIEW`) exist only for the current session.",
+        body: "In PostgreSQL and MySQL, some views are updatable (you can INSERT/UPDATE through them). SQLite views are read-only, unless you write an `INSTEAD OF` trigger that says what a change should do. Also, SQLite doesn't have `CREATE OR REPLACE VIEW` — drop and recreate instead. Temp views (`CREATE TEMP VIEW`) exist only for the current session.",
       },
     ],
     visualizations: [
@@ -173,6 +173,38 @@ FROM products;
 
 SELECT * FROM public_catalog;`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "A view of premium orders",
+              task: "Create a view called `premium_orders` that shows the **order_id**, the customer's **name** and the order's **status**, for customers whose `tier` is `premium`.",
+              sql: `-- Write your CREATE VIEW here
+`,
+              solution: `CREATE VIEW premium_orders AS
+SELECT o.order_id, c.name, o.status
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE c.tier = 'premium';`,
+              verify: `SELECT p.*, (SELECT type FROM sqlite_master WHERE name = 'premium_orders') AS made_as
+FROM premium_orders AS p ORDER BY 1;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "A view that adds up",
+              task: `Create a view called \`category_sales\` with one row for each product category that has been ordered. Its columns are the **category**, the number of units ordered (the sum of \`qty\`) and the revenue (the sum of \`qty\` times \`unit_price\`).
+
+The check then adds another order and looks at the view again.`,
+              sql: `-- Write your CREATE VIEW here
+`,
+              solution: `CREATE VIEW category_sales AS
+SELECT p.category, SUM(oi.qty) AS units, SUM(oi.qty * oi.unit_price) AS revenue
+FROM order_items oi
+JOIN products p ON p.product_id = oi.product_id
+GROUP BY p.category;`,
+              verify: `INSERT INTO order_items VALUES (8, 5, 3, 4, 200);
+SELECT * FROM category_sales ORDER BY 1;`,
+            },
           ],
         },
       },
@@ -188,7 +220,7 @@ SELECT * FROM public_catalog;`,
       {
         type: "warning",
         title: "Avoid SELECT * in view definitions",
-        body: "If you use `SELECT * FROM table` in a view definition and later add a column to that table, the view won't automatically include the new column (SQLite caches the column names at view creation time). Always list columns explicitly in view definitions.",
+        body: "When a column is added to the table, databases disagree about a view with `SELECT *`. SQLite's view shows the new column at once. PostgreSQL's keeps the columns from the day it was made. List the columns by name, and the view means the same everywhere.",
       },
     ],
   },
@@ -247,6 +279,69 @@ SELECT * FROM high_value_orders;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-027-quiz-1",
+      type: "choice",
+      text: "You create a view over `orders` and then insert a new order. Does the view show it?",
+      options: [
+        "Yes: the view runs its query each time",
+        "No: the view keeps the rows from when it was made",
+        "Only after the view is created again",
+        "Only if the view uses `SELECT *`",
+      ],
+      answer: "Yes: the view runs its query each time",
+      hints: ["What does a view store?"],
+      explanation: "A view stores a query, and no rows.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-027-quiz-2",
+      type: "choice",
+      text: "A query on a view takes 10 seconds. Will putting its query in a view with another name make it faster?",
+      options: [
+        "No: the same query runs underneath",
+        "Yes: a view is stored in memory",
+        "Yes: the second run is free",
+        "No: a view can have only one name",
+      ],
+      answer: "No: the same query runs underneath",
+      hints: ["What runs when you read a view?"],
+      explanation: "A view saves typing, and not work for the database. Look at indexes on the tables underneath.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-027-quiz-3",
+      type: "choice",
+      text: "The `employees` table has names, departments and salaries. How can a view keep the salaries from a reporting tool?",
+      options: [
+        "Let the tool read only a view that lists the name and department columns",
+        "Make the view read-only",
+        "Sort the view by name",
+        "Give the salary column an alias",
+      ],
+      answer: "Let the tool read only a view that lists the name and department columns",
+      hints: ["What can the tool see?"],
+      explanation: "The tool can't see a column that is not in the view. That works as long as it has no access to the table itself. SQLite has no user accounts; PostgreSQL and MySQL have.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-027-quiz-4",
+      type: "choice",
+      text: "What does `DROP VIEW order_summary` delete?",
+      options: [
+        "The stored query; the orders stay",
+        "Every order in the summary",
+        "The tables that the view reads",
+        "Nothing: a view can't be dropped",
+      ],
+      answer: "The stored query; the orders stay",
+      hints: ["Where are the rows stored?"],
+      explanation: "The data was never in the view.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

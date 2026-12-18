@@ -174,13 +174,38 @@ ORDER BY dept, salary DESC;`,
             },
             {
               id: "challenge",
-              label: "Challenge: sales leaderboard",
-              sql: `-- For each sales rep:
--- Show their total sales across all months
--- Rank them overall (1 = highest total)
--- Show the running monthly total for each rep
--- Use a CTE to build this step by step
+              type: "challenge",
+              label: "Rank the reps",
+              task: `Show each rep's **rep_name**, their total sales over all months and their rank, where 1 is the highest total. Sort by rank.
+
+First make the totals in a CTE, and then rank them.`,
+              sql: `-- Write your query here
 `,
+              solution: `WITH totals AS (
+  SELECT rep_name, SUM(amount) AS total
+  FROM monthly_sales
+  GROUP BY rep_name
+)
+SELECT rep_name, total, RANK() OVER (ORDER BY total DESC) AS sales_rank
+FROM totals
+ORDER BY sales_rank;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Each rep's best month",
+              task: "Show each **rep_name** with the **month** and **amount** of their best month. Number each rep's months from the highest amount down, and keep number 1.",
+              sql: `-- Write your query here
+`,
+              solution: `WITH numbered AS (
+  SELECT
+    rep_name, month, amount,
+    ROW_NUMBER() OVER (PARTITION BY rep_name ORDER BY amount DESC) AS place
+  FROM monthly_sales
+)
+SELECT rep_name, month, amount
+FROM numbered
+WHERE place = 1;`,
             },
           ],
         },
@@ -190,21 +215,21 @@ ORDER BY dept, salary DESC;`,
 
   rigor: {
     prose: [
-      "**Window frames control which rows are included.** By default, `ORDER BY` in OVER creates a frame from the first row to the current row ('ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW'). You can change this: `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` computes a 3-row moving average. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` includes all rows in the partition.",
+      "**Window frames control which rows are included.** By default, `ORDER BY` in OVER creates a frame from the first row to the current row, and it includes any rows that tie with the current one ('RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW'). Two sales on the same date therefore show the same running total. With `ROWS` in place of `RANGE`, each row gets its own. You can change this: `ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` computes a 3-row moving average. `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` includes all rows in the partition.",
       "**NTILE(n) divides rows into n buckets.** `NTILE(4) OVER (ORDER BY salary)` assigns each employee to quartile 1, 2, 3, or 4. Useful for percentile calculations. If rows don't divide evenly, some buckets get one extra row.",
     ],
     callouts: [
       {
         type: "definition",
         title: "Frame clause syntax",
-        body: "```sql\nSUM(amount) OVER (\n  ORDER BY date\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n)\n```\nThis is a 7-day moving sum (current row + 6 before it).\n\n**Keywords:** `UNBOUNDED PRECEDING`, `n PRECEDING`, `CURRENT ROW`, `n FOLLOWING`, `UNBOUNDED FOLLOWING`",
+        body: "```sql\nSUM(amount) OVER (\n  ORDER BY date\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n)\n```\nThis is a moving sum over 7 rows (the current row and the 6 before it). It covers 7 days only when there is one row for each day.\n\n**Keywords:** `UNBOUNDED PRECEDING`, `n PRECEDING`, `CURRENT ROW`, `n FOLLOWING`, `UNBOUNDED FOLLOWING`",
       },
     ],
   },
 
   examples: [
     {
-      title: "7-period moving average",
+      title: "3-month moving average",
       body: `SELECT
   month,
   amount,
@@ -260,6 +285,69 @@ ORDER BY month;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-024-quiz-1",
+      type: "choice",
+      text: "A table has 8 employees in 3 departments. How many rows does `SELECT name, AVG(salary) OVER (PARTITION BY dept) FROM employees` show?",
+      options: [
+        "8",
+        "3",
+        "1",
+        "24",
+      ],
+      answer: "8",
+      hints: ["Are rows collapsed?"],
+      explanation: "A window function adds a value to each row and removes none. `GROUP BY dept` is what would give 3 rows.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-024-quiz-2",
+      type: "choice",
+      text: "Four scores are 95, 90, 90 and 85. What are their `RANK()` values, highest first?",
+      options: [
+        "1, 2, 2, 4",
+        "1, 2, 2, 3",
+        "1, 2, 3, 4",
+        "1, 1, 2, 3",
+      ],
+      answer: "1, 2, 2, 4",
+      hints: ["How many scores are better than 85?"],
+      explanation: "The two 90s share place 2, and the next place is 4 because three scores are better than 85. `DENSE_RANK` would give 1, 2, 2, 3.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-024-quiz-3",
+      type: "choice",
+      text: "What does `LAG(amount) OVER (ORDER BY month)` give on the first row?",
+      options: [
+        "NULL",
+        "0",
+        "The amount of the last month",
+        "Its own amount",
+      ],
+      answer: "NULL",
+      hints: ["What comes before the first row?"],
+      explanation: "There is no row before the first one. So the change from the previous month is NULL there too.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-024-quiz-4",
+      type: "choice",
+      text: "Why must you wrap `ROW_NUMBER() OVER (...) AS rn` in a CTE before you can keep `rn = 1`?",
+      options: [
+        "WHERE runs before window functions are worked out",
+        "ROW_NUMBER can be used only in a CTE",
+        "It makes the numbering start at 1",
+        "WHERE can't compare whole numbers",
+      ],
+      answer: "WHERE runs before window functions are worked out",
+      hints: ["Which of the two happens first?"],
+      explanation: "While `WHERE` is choosing rows, they have no numbers yet. The CTE finishes that step, and the outer `WHERE` sees `rn` as an ordinary column.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

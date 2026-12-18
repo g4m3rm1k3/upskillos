@@ -94,6 +94,30 @@ SELECT COUNT(*) AS total_contacts FROM contacts;`,
               sql: `-- DISTINCT removes duplicate values
 SELECT DISTINCT city FROM contacts ORDER BY city;`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Who lives in New York?",
+              task: "Show the **name** and **city** of every contact who lives in New York.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, city
+FROM contacts
+WHERE city = 'New York';`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Count the people in Seattle",
+              task: `Show one number: how many contacts live in Seattle.
+
+A \`WHERE\` can go with \`COUNT(*)\`. It picks the rows first, and the count is of the rows it kept.`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT COUNT(*) AS seattle_contacts
+FROM contacts
+WHERE city = 'Seattle';`,
+            },
           ],
         },
       },
@@ -104,7 +128,7 @@ SELECT DISTINCT city FROM contacts ORDER BY city;`,
     prose: [
       "**SQL is a declarative language.** In most programming languages (Python, JavaScript) you write instructions: *do this, then do that, loop over these rows.* SQL is different — you describe *what* you want, not *how* to compute it. The database engine figures out the how. This is called declarative programming.",
       "**The relational model** was invented by E.F. Codd at IBM in 1970. Its core insight: data should be stored as *relations* (tables), and queries should produce new relations. This mathematical foundation means SQL behavior is predictable and provably correct.",
-      "**SQLite** is a fully-featured SQL database that runs as a single file (or in memory). It powers the data storage in most mobile apps (iOS, Android), all major web browsers, and countless desktop applications. The SQL you learn here transfers directly to PostgreSQL, MySQL, and every other major database — the syntax is ~95% identical.",
+      "**SQLite** is a fully-featured SQL database that runs as a single file (or in memory). It powers the data storage in most mobile apps (iOS, Android), all major web browsers, and countless desktop applications. The SQL you learn here transfers directly to PostgreSQL, MySQL, and every other major database — the statements in this course are written almost the same way in all of them.",
     ],
     callouts: [
       {
@@ -169,6 +193,69 @@ SQL lets you query all of them with the same language.`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-007-quiz-1",
+      type: "choice",
+      text: "A `contacts` table has the columns `id`, `name`, `city` and `email`, and holds 5 people. How many rows and columns is that?",
+      options: [
+        "5 rows and 4 columns",
+        "4 rows and 5 columns",
+        "5 rows and 5 columns",
+        "20 rows and 1 column",
+      ],
+      answer: "5 rows and 4 columns",
+      hints: ["Which one grows when you add a person?"],
+      explanation: "Each person is one row, so there are 5 rows. Each property that every person has is one column, so there are 4 columns.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-007-quiz-2",
+      type: "choice",
+      text: "What does `SELECT name FROM contacts WHERE city = 'Seattle'` show?",
+      options: [
+        "Only the names of the people in Seattle",
+        "Every column for the people in Seattle",
+        "The names and the cities of everybody",
+        "How many people live in Seattle",
+      ],
+      answer: "Only the names of the people in Seattle",
+      hints: ["One part picks the rows and another picks the columns."],
+      explanation: "`WHERE` keeps the rows whose city is Seattle, and the list after `SELECT` says which columns of those rows to show. Only `name` is in the list.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-007-quiz-3",
+      type: "choice",
+      text: "Two contacts live in Seattle, two in New York and one in Chicago. How many rows does `SELECT DISTINCT city FROM contacts` show?",
+      options: [
+        "3",
+        "5",
+        "2",
+        "1",
+      ],
+      answer: "3",
+      hints: ["Think of the cities as a list with no repeats."],
+      explanation: "`DISTINCT` shows each different value once. There are three different cities.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-007-quiz-4",
+      type: "choice",
+      text: "You add 50 rows to a table with one SQL statement in this page, then refresh the page. What is in the table?",
+      options: [
+        "Only what the lesson sets up, because this database lives in the tab",
+        "The 50 rows as well, because a database always keeps its data",
+        "Nothing at all, not even the lesson's own rows",
+        "The 50 rows, until you clear the browser's history",
+      ],
+      answer: "Only what the lesson sets up, because this database lives in the tab",
+      hints: ["Where does this page keep its database?"],
+      explanation: "This course runs SQLite in the memory of the browser tab. A refresh starts a new database and runs the setup again. A database that an app uses is saved in a file or on a server.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

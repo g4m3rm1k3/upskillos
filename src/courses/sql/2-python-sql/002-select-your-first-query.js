@@ -240,23 +240,22 @@ for row in cur.fetchall(): print(" ", row)`,
                 "This is the most common beginner mistake. Understanding *why* it fails makes the execution order concrete.",
               ],
               code: `# The execution order trap
-# WHERE runs BEFORE SELECT — the alias doesn't exist yet
-
-# This will fail:
+# In standard SQL, WHERE runs BEFORE SELECT, so the alias doesn't exist yet.
+# SQLite is more relaxed and accepts it. PostgreSQL, MySQL and SQL Server stop with an error.
 try:
     cur.execute("""
         SELECT amount * 0.9 AS discounted
         FROM   orders
         WHERE  discounted > 500
     """)
-    print(cur.fetchall())
+    print("SQLite accepts the alias:", cur.fetchall())
+    print("PostgreSQL says: column \"discounted\" does not exist")
 except Exception as e:
     print(f"ERROR: {e}")
-    print("Reason: WHERE runs before SELECT. 'discounted' doesn't exist yet.")
 
 print()
 
-# Correct: repeat the expression in WHERE
+# This works in every database: repeat the expression in WHERE
 cur.execute("""
     SELECT amount, amount * 0.9 AS discounted
     FROM   orders
@@ -340,19 +339,19 @@ print("This is not a bug in SQL — it is mathematically correct three-valued lo
         { expression: "FROM customers", annotation: "Load all 5 rows" },
         {
           expression: "WHERE joined > '2022-01-01'",
-          annotation: "Keep rows 2,4,5 (Bob, David, Eve)",
+          annotation: "Keep rows 1,2,4,5 (Alice, Bob, David, Eve)",
         },
         {
           expression: "SELECT DISTINCT state",
-          annotation: "Extract state column, remove duplicates: [NY, NULL, TX]",
+          annotation: "Extract state column, remove duplicates: [CA, NY, NULL, TX]",
         },
         {
           expression: "ORDER BY state",
-          annotation: "Sort: NULL sorts first in SQLite, then NY, TX",
+          annotation: "Sort: NULL sorts first in SQLite, then CA, NY, TX",
         },
         {
           expression: "LIMIT 3",
-          annotation: "Keep first 3 — all of them in this case",
+          annotation: "Keep the first 3: NULL, CA, NY. TX is cut off",
         },
       ],
       conclusion:
@@ -410,6 +409,69 @@ print("This is not a bug in SQL — it is mathematically correct three-valued lo
     "You cannot use SELECT aliases in WHERE — WHERE runs first",
     "LIMIT without ORDER BY returns arbitrary rows — tables are unordered sets",
     "NULL comparisons always produce NULL — use IS NULL / IS NOT NULL",
-    "NOT IN with a NULL in the list silently excludes NULL rows",
+    "NOT IN drops rows whose own value is NULL, and returns nothing at all when the list contains a NULL",
+  ],
+
+  quiz: [
+    {
+      id: 'sql1-002-quiz-1',
+      type: 'choice',
+      text: 'In which order are these worked out: SELECT, WHERE, ORDER BY, FROM?',
+      options: [
+        'FROM, WHERE, SELECT, ORDER BY',
+        'SELECT, FROM, WHERE, ORDER BY',
+        'FROM, SELECT, WHERE, ORDER BY',
+        'WHERE, FROM, ORDER BY, SELECT',
+      ],
+      answer: 'FROM, WHERE, SELECT, ORDER BY',
+      hints: ['You can only filter rows that you already have.'],
+      explanation: 'The table comes first, then its rows are filtered, then the columns are worked out, and the result is sorted last.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-002-quiz-2',
+      type: 'choice',
+      text: 'The states are CA, NY, CA, NULL and TX. How many rows does `WHERE state NOT IN (\'CA\')` keep?',
+      options: [
+        '2',
+        '3',
+        '5',
+        '0',
+      ],
+      answer: '2',
+      hints: ['What is the condition worth for the NULL row?'],
+      explanation: 'NY and TX stay. For the NULL, `NULL <> \'CA\'` is unknown, so that row is dropped. Add `OR state IS NULL` to keep it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-002-quiz-3',
+      type: 'choice',
+      text: 'Why is `cur.execute("... LIMIT ? OFFSET ?", (3, 6))` better than building the text with an f-string?',
+      options: [
+        'The values are never read as SQL, so a user\'s text can\'t change the query',
+        'It is the only way to pass numbers',
+        'f-strings don\'t work with sqlite3',
+        'It sorts the result',
+      ],
+      answer: 'The values are never read as SQL, so a user\'s text can\'t change the query',
+      hints: ['What if the value came from a web form?'],
+      explanation: 'With an f-string, somebody who types SQL into a form could run it. A `?` sends the value separately from the query.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-002-quiz-4',
+      type: 'choice',
+      text: 'A query returns one column. What is each row in `cur.fetchall()`?',
+      options: [
+        'A tuple with one item',
+        'The value itself',
+        'A dictionary',
+        'A list of columns',
+      ],
+      answer: 'A tuple with one item',
+      hints: ['Look at the brackets and the comma in the printed rows.'],
+      explanation: 'That is why the output shows `(\'CA\',)`. Take the value out with `row[0]`, or with `for (state,) in rows`.',
+      reviewSection: 'intuition',
+    },
   ],
 };

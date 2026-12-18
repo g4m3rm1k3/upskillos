@@ -8,7 +8,7 @@ export const meta = {
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { LESSON_MAP, ALL_LESSONS, CURRICULUM } from "../courses/index.js";
-import { loadLesson, getAllChapters } from "../courses/courseLoader.js";
+import { loadLesson, getAllChapters, getCourseMeta } from "../courses/courseLoader.js";
 import { useProgress } from "../hooks/useProgress.js";
 
 const ALL_COURSE_CHAPTERS = getAllChapters()
@@ -214,9 +214,9 @@ export default function LessonPage() {
                 <span>›</span>
                 <Link
                   to={`/course/${chapter.course}`}
-                  className="capitalize hover:text-brand-600 dark:hover:text-brand-400"
+                  className="hover:text-brand-600 dark:hover:text-brand-400"
                 >
-                  {chapter.course.replace(/-\d+$/, "").replace(/-/g, " ")}
+                  {getCourseMeta(chapter.course)?.label ?? chapter.course}
                 </Link>
               </>
             )}

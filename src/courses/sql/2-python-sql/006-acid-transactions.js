@@ -290,6 +290,7 @@ for f in ['/tmp/wal_demo.db', '/tmp/wal_demo.db-wal', '/tmp/wal_demo.db-shm']:
         "Place an order: deduct from inventory, insert the order row, insert order line items — all atomically.",
       code: `def place_order(conn, customer_id, items):
     """items = list of (product_id, quantity, price)"""
+    cur = conn.cursor()
     try:
         conn.execute("BEGIN")
         
@@ -402,5 +403,68 @@ for f in ['/tmp/wal_demo.db', '/tmp/wal_demo.db-wal', '/tmp/wal_demo.db-shm']:
     "Durability: COMMIT = written to disk — survives power failures and crashes",
     "Keep transactions short — long transactions hold locks and block other operations",
     "BEGIN → do work → COMMIT on success, ROLLBACK on failure",
+  ],
+
+  quiz: [
+    {
+      id: 'sql1-006-quiz-1',
+      type: 'choice',
+      text: '`bad_transfer` commits after the debit, and the program crashes before the credit. What is left?',
+      options: [
+        'The sender has less money and nobody has received it',
+        'Nothing has changed',
+        'Both accounts have the money',
+        'The database is deleted',
+      ],
+      answer: 'The sender has less money and nobody has received it',
+      hints: ['What was committed before the crash?'],
+      explanation: 'The debit was committed on its own, so it is permanent. With one transaction around both, the crash would have undone it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-006-quiz-2',
+      type: 'choice',
+      text: 'An `UPDATE` in a transaction raises `sqlite3.IntegrityError`. What should the `except` block do?',
+      options: [
+        'Run `ROLLBACK`, and then report the error',
+        'Run `COMMIT` to keep the good part',
+        'Nothing: the transaction has ended',
+        'Run the same `UPDATE` again',
+      ],
+      answer: 'Run `ROLLBACK`, and then report the error',
+      hints: ['Are the earlier statements undone by themselves?'],
+      explanation: 'SQLite leaves the transaction open with the earlier changes in it. `ROLLBACK` takes them out.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-006-quiz-3',
+      type: 'choice',
+      text: 'Which letter of ACID promises that a confirmed order is still there after a power cut?',
+      options: [
+        'D, durability',
+        'A, atomicity',
+        'C, consistency',
+        'I, isolation',
+      ],
+      answer: 'D, durability',
+      hints: ['Which one is about lasting?'],
+      explanation: 'A commit is answered only once the change is safely on disk.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-006-quiz-4',
+      type: 'choice',
+      text: 'Why should a transaction not wait for a user to click a button?',
+      options: [
+        'It can hold locks, so others wait as long as the user does',
+        'The user could see uncommitted data',
+        'SQL can\'t be run after a pause',
+        'The commit would lose the data',
+      ],
+      answer: 'It can hold locks, so others wait as long as the user does',
+      hints: ['Who else needs the data meanwhile?'],
+      explanation: 'In SQLite nobody else can write while one transaction is writing. Collect the answers first, and then open a short transaction.',
+      reviewSection: 'intuition',
+    },
   ],
 };

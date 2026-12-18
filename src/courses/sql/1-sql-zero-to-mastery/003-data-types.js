@@ -29,7 +29,7 @@ Data types are the first line of defense against bad data entering your system.`
 
   intuition: {
     prose: [
-      "**Every column holds one kind of data.** When you create a table, you declare what type of data goes in each column. The database uses this to store the data efficiently and to catch mistakes — if you try to insert the text `'hello'` into an `INTEGER` column, the database rejects it.",
+      "**Every column holds one kind of data.** When you create a table, you declare what type of data goes in each column. The database uses this to store and sort the data properly. Most databases also refuse a value of the wrong type: PostgreSQL rejects the text `'hello'` in an `INTEGER` column. SQLite, which runs in this page, is an exception. It stores the text as it is unless the table is declared `STRICT`.",
       "**The four main types in SQLite.** `TEXT` holds any string of characters — names, emails, descriptions. `INTEGER` holds whole numbers — counts, IDs, quantities. `REAL` holds numbers with decimal points — prices, measurements, percentages. `BLOB` holds raw binary data — image bytes, compressed data (you'll rarely use this as a beginner).",
       "**NULL deserves its own category.** NULL means *this value is absent or unknown*. It is not the number zero. It is not an empty string. It is genuinely nothing. A customer row might have a NULL in the `phone` column if the customer never provided their phone number. NULL is the most misunderstood concept in SQL, so we give it its own lesson later.",
       "**You can add constraints alongside types.** `NOT NULL` forbids NULL values in a column — every row must have a real value there. `UNIQUE` ensures no two rows have the same value in that column (useful for email addresses, usernames). `DEFAULT` sets a value that is used when you don't provide one.",
@@ -131,6 +131,29 @@ SELECT item, price FROM bad_prices ORDER BY price;
 
 -- With REAL types this would sort numerically (correct)`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "What the stock is worth",
+              task: "For every product with a `stock` above 0, show its **name** and the value of its stock, which is the price times the stock. Put the largest value first.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, price * stock AS stock_value
+FROM products
+WHERE stock > 0
+ORDER BY stock_value DESC;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Products that have a description",
+              task: "Show the **name** and **description** of every product whose description is filled in.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, description
+FROM products
+WHERE description IS NOT NULL;`,
+            },
           ],
         },
       },
@@ -206,6 +229,69 @@ When deciding a type, ask: 'Will I do arithmetic on this?' If no, TEXT is usuall
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-008-quiz-1",
+      type: "choice",
+      text: "The prices '9.99', '12.99' and '100' are stored as TEXT. In which order does `ORDER BY price` put them?",
+      options: [
+        "'100', '12.99', '9.99'",
+        "'9.99', '12.99', '100'",
+        "'12.99', '9.99', '100'",
+        "In the order they were inserted",
+      ],
+      answer: "'100', '12.99', '9.99'",
+      hints: ["Compare the first characters, not the numbers."],
+      explanation: "Text is compared one character at a time. '1' comes before '9', so both prices that start with 1 come first, and then '0' comes before '2' in their second place.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-008-quiz-2",
+      type: "choice",
+      text: "Which of these does SQLite store in a column for a product whose description nobody has written?",
+      options: [
+        "`NULL`",
+        "`''`, an empty text",
+        "`0`",
+        "The text `'NULL'`",
+      ],
+      answer: "`NULL`",
+      hints: ["One of these means \"there is nothing here\"."],
+      explanation: "`NULL` says that there is no value. An empty text is a value: a description that is known and has no characters.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-008-quiz-3",
+      type: "choice",
+      text: "In SQLite you insert the text 'hello' into an INTEGER column of an ordinary table. What happens?",
+      options: [
+        "It is stored as the text 'hello'",
+        "The insert fails with an error",
+        "It is stored as 0",
+        "It is stored as NULL",
+      ],
+      answer: "It is stored as the text 'hello'",
+      hints: ["SQLite is the flexible one."],
+      explanation: "An ordinary SQLite table prefers the declared type and does not insist on it. Text that looks like a number is converted; other text is kept as text. PostgreSQL would refuse it, and so would a SQLite table declared `STRICT`.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-008-quiz-4",
+      type: "choice",
+      text: "Which of these should be an INTEGER?",
+      options: [
+        "How many of an item are in stock",
+        "A postcode such as 02134",
+        "A phone number",
+        "A product code such as 007-B",
+      ],
+      answer: "How many of an item are in stock",
+      hints: ["Which one would you do arithmetic with?"],
+      explanation: "You add to and subtract from a stock count. The others are labels: nobody adds them up, and an INTEGER would drop the zeros at their start.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

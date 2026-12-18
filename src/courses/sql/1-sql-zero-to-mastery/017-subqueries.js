@@ -35,7 +35,7 @@ Subqueries let you embed one query inside another — building up complexity ste
 
   intuition: {
     prose: [
-      "**A subquery is just a query inside another query.** The inner query runs first, and its result is used by the outer query. You can think of it as a question whose answer feeds into a larger question.",
+      "**A subquery is just a query inside another query.** The result of the inner query is used by the outer one. Unless the inner query mentions a column of the outer one, it runs once, before it. You can think of it as a question whose answer feeds into a larger question.",
       "**Scalar subquery: returns exactly one value.** `SELECT name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees)` — the inner query computes the average salary (one number), and the outer query filters using that number. The inner query must return exactly one row and one column here.",
       "**IN with subquery: test membership.** `WHERE customer_id IN (SELECT customer_id FROM orders WHERE total > 500)` finds all customers who have placed at least one large order. The subquery returns a list of IDs, and IN tests each row's customer_id against that list.",
       "**Subquery in FROM: treat a query as a table.** You can wrap a SELECT in the FROM clause and query it like a table. This is called a derived table or inline view: `SELECT dept, avg_salary FROM (SELECT department AS dept, AVG(salary) AS avg_salary FROM employees GROUP BY department) WHERE avg_salary > 90000`. The parenthesized query becomes a temporary named result.",
@@ -165,12 +165,31 @@ ORDER BY e.dept_id, e.salary DESC;`,
             },
             {
               id: "challenge",
-              label: "Challenge: top earner per department",
-              sql: `-- Find the highest-paid employee in each department
--- Using a subquery approach:
--- Hint: for each employee, check if salary = MAX(salary) in their dept
--- Show: name, dept_id, salary
+              type: "challenge",
+              label: "Departments that hired in 2022",
+              task: "Show the **name** of every department that hired somebody in 2022. Use a subquery with `IN`.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT name
+FROM departments
+WHERE dept_id IN (SELECT dept_id FROM employees WHERE hire_year = 2022);`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "The top earner in each department",
+              task: `Show the **name**, **dept_id** and **salary** of the best-paid employee in each department.
+
+For each employee, compare the salary with the highest salary in that employee's own department. The subquery has to mention the outer row to know which department that is.`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, dept_id, salary
+FROM employees AS e
+WHERE salary = (
+  SELECT MAX(salary)
+  FROM employees
+  WHERE dept_id = e.dept_id
+);`,
             },
           ],
         },
@@ -181,13 +200,13 @@ ORDER BY e.dept_id, e.salary DESC;`,
   rigor: {
     prose: [
       "**Correlated subqueries are powerful but potentially slow.** A correlated subquery that runs once per outer row can become O(n²) for large tables. The query planner may be able to optimize it, but CTEs (next lesson) and JOINs often express the same logic more efficiently.",
-      "**NOT IN with NULL is a trap.** `WHERE x NOT IN (SELECT col FROM t)` returns no rows if any value in the subquery result is NULL. This is because `x <> NULL` is NULL (unknown), and NOT IN requires all comparisons to be FALSE. Use `NOT EXISTS` instead when the subquery column might contain NULLs.",
+      "**NOT IN with NULL is a trap.** `WHERE x NOT IN (SELECT col FROM t)` returns no rows if any value in the subquery result is NULL. `x NOT IN (1, NULL)` means `x <> 1 AND x <> NULL`. The second part is NULL (unknown), so the whole condition is never TRUE. Use `NOT EXISTS` instead when the subquery column might contain NULLs.",
     ],
     callouts: [
       {
         type: "warning",
         title: "NOT IN + NULL = no results",
-        body: "`WHERE dept_id NOT IN (1, 2, NULL)` matches nothing — because `dept_id <> NULL` is NULL, which is not FALSE. Safe alternative: `WHERE NOT EXISTS (SELECT 1 FROM t2 WHERE t2.id = t1.id)` — EXISTS handles NULLs correctly.",
+        body: "`WHERE dept_id NOT IN (1, 2, NULL)` matches nothing — because `dept_id <> NULL` is NULL, which is not TRUE. Safe alternative: `WHERE NOT EXISTS (SELECT 1 FROM t2 WHERE t2.id = t1.id)` — EXISTS handles NULLs correctly.",
       },
     ],
   },
@@ -243,6 +262,69 @@ WHERE salary < (SELECT MAX(salary) FROM employees);`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-019-quiz-1",
+      type: "choice",
+      text: "Why does `WHERE salary > AVG(salary)` fail, while `WHERE salary > (SELECT AVG(salary) FROM employees)` works?",
+      options: [
+        "WHERE looks at one row, and an average needs many; the subquery works it out separately",
+        "AVG only works on INTEGER columns",
+        "The first one needs HAVING in front of it",
+        "Parentheses make the query faster",
+      ],
+      answer: "WHERE looks at one row, and an average needs many; the subquery works it out separately",
+      hints: ["How many rows does WHERE see at a time?"],
+      explanation: "The subquery is a whole query of its own that gives one number. `WHERE` can then compare each row with that number.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-019-quiz-2",
+      type: "choice",
+      text: "`WHERE dept_id NOT IN (SELECT dept_id FROM closed)` gives no rows at all, though `closed` holds only 2 and NULL. Why?",
+      options: [
+        "Comparing with the NULL is unknown, so the condition is never true",
+        "NOT IN works only with numbers typed by hand",
+        "The subquery returned too many rows",
+        "Every department is closed",
+      ],
+      answer: "Comparing with the NULL is unknown, so the condition is never true",
+      hints: ["Write NOT IN out as a chain of `<>`."],
+      explanation: "`dept_id <> 2 AND dept_id <> NULL` can be false or unknown, and never true. Add `WHERE dept_id IS NOT NULL` to the subquery, or use `NOT EXISTS`.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-019-quiz-3",
+      type: "choice",
+      text: "Which subquery is correlated?",
+      options: [
+        "`(SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id)`",
+        "`(SELECT MAX(salary) FROM employees)`",
+        "`(SELECT dept_id FROM departments WHERE budget > 800000)`",
+        "`(SELECT AVG(salary) FROM employees WHERE dept_id = 1)`",
+      ],
+      answer: "`(SELECT MAX(salary) FROM employees WHERE dept_id = e.dept_id)`",
+      hints: ["Which one could you not run on its own?"],
+      explanation: "It mentions `e.dept_id`, a column of the outer query, so its answer can be different for every outer row. The others give the same answer each time.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-019-quiz-4",
+      type: "choice",
+      text: "You need each order's date together with the customer's name. Subquery in WHERE, or JOIN?",
+      options: [
+        "JOIN, because the result has columns from both tables",
+        "Subquery in WHERE, because it is shorter",
+        "Either one, they do the same",
+        "Neither: it needs two separate queries",
+      ],
+      answer: "JOIN, because the result has columns from both tables",
+      hints: ["Where would the name come from?"],
+      explanation: "A subquery in `WHERE` can only decide which rows stay. It can't add its columns to the result.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

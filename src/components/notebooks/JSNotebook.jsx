@@ -1,15 +1,15 @@
 // A lesson's HTML, CSS and JavaScript cells, each with an editor, a live preview and a console.
 // What a cell does is in useNotebookCell.js; the page it runs in is in cellDocument.js.
 // The cell's fields: docs/contributing/lesson-visualizations-and-notebooks.md.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Editor from '@monaco-editor/react'
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import { useEditorTheme } from '../../hooks/useEditorTheme.js'
 import { useIsDark } from '../../hooks/useIsDark.js'
 import { solutionOf } from './cellCode.js'
-import PrismInlineCode from './PrismInlineCode'
+import ChallengeBadge from './ChallengeBadge.jsx'
+import CellProse from './CellProse.jsx'
 import { useNotebookCell } from './useNotebookCell.js'
+import { useSolvedChallenges } from './useSolvedChallenges.js'
 
 const PARTS = {
   html: { label: 'HTML', language: 'html' },
@@ -26,36 +26,6 @@ const EDITOR_OPTIONS = {
 
 const LABEL = 'text-[10px] font-semibold uppercase tracking-widest text-app-muted'
 const SMALL_BUTTON = 'rounded-md border border-app-line px-3 py-1 text-[11px] text-app-muted hover:border-app-accent hover:text-app-text'
-
-const markdown = (Tag, className) => function MarkdownElement({ node: _node, ...props }) {
-  return <Tag className={className} {...props} />
-}
-const MARKDOWN = {
-  h1: markdown('h1', 'mb-4 text-2xl font-semibold text-app-accent'),
-  h2: markdown('h2', 'mb-3 text-xl font-semibold text-app-accent'),
-  h3: markdown('h3', 'mb-2 text-lg font-semibold text-app-accent'),
-  h4: markdown('h4', 'mb-2 mt-5 text-base font-semibold text-app-accent'),
-  p: markdown('p', 'mb-4 last:mb-0'),
-  ul: markdown('ul', 'mb-4 list-disc pl-6'),
-  ol: markdown('ol', 'mb-4 list-decimal pl-6'),
-  li: markdown('li', 'mb-1'),
-  strong: markdown('strong', 'font-bold'),
-  blockquote: markdown('blockquote', 'my-3 border-l-[3px] border-app-accent pl-3.5 text-app-muted'),
-  // A fenced code block scrolls sideways, so a long line is never cut off.
-  pre: markdown('pre', 'mb-3 mt-2 overflow-x-auto rounded-lg border border-app-line bg-app-sunk px-3.5 py-2.5 leading-relaxed'),
-  table: markdown('table', 'my-3 w-full border-collapse text-[13px]'),
-  th: markdown('th', 'border-b-2 border-app-accent px-3 py-1.5 text-left font-semibold text-app-accent'),
-  td: markdown('td', 'border-b border-app-line px-3 py-1.5'),
-  code: ({ children }) => <PrismInlineCode>{children}</PrismInlineCode>,
-}
-
-function Prose({ children }) {
-  return (
-    <div className="text-sm leading-7 text-app-text">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN}>{children}</ReactMarkdown>
-    </div>
-  )
-}
 
 const LOG_LEVELS = {
   log: { mark: '>', colour: 'text-app-text' },
@@ -89,7 +59,7 @@ function CheckList({ checks, passed }) {
           <span className={`w-4 flex-shrink-0 font-bold ${!passed ? 'text-app-muted' : passed[i] ? 'text-app-ok' : 'text-app-error'}`}>
             {!passed ? '○' : passed[i] ? '✓' : '✗'}
           </span>
-          <Prose>{label}</Prose>
+          <CellProse>{label}</CellProse>
         </li>
       ))}
     </ul>
@@ -113,7 +83,7 @@ function Explanation({ hasRun, children }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
     <div className="border-t border-app-line px-5 py-3">
-      {isOpen ? <Prose>{children}</Prose> : (
+      {isOpen ? <CellProse>{children}</CellProse> : (
         <div className="flex flex-wrap items-center gap-3 text-[13px] text-app-muted">
           <button type="button" disabled={!hasRun} onClick={() => setIsOpen(true)} className={`${SMALL_BUTTON} disabled:cursor-not-allowed`}>
             Show the explanation
@@ -125,7 +95,7 @@ function Explanation({ hasRun, children }) {
   )
 }
 
-function NotebookCell({ cell, cellIndex }) {
+function NotebookCell({ cell, cellIndex, notebookTitle }) {
   const dark = useIsDark()
   const editorTheme = useEditorTheme()
   const notebook = useNotebookCell(cell, cellIndex, dark)
@@ -139,16 +109,20 @@ function NotebookCell({ cell, cellIndex }) {
   const hasSolution = Object.keys(solutionOf(cell)).length > 0
   const code = shown[openPart]
 
+  const { isSolved, markSolved } = useSolvedChallenges()
+  // Most cells have no id of their own.
+  const challengeId = cell.id ?? `${notebookTitle}#${cellIndex}`
+  const isNewlySolved = isChallenge && Boolean(result?.pass) && !isSolutionShown && !isSolved(challengeId)
+  useEffect(() => {
+    if (isNewlySolved) markSolved(challengeId)
+  }, [isNewlySolved]) // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="mb-6 overflow-hidden rounded-xl border border-app-line bg-app-panel">
       {cell.instruction && (
         <div className="border-b border-app-line px-5 py-4">
-          {isChallenge && (
-            <p className="mb-2.5 inline-block rounded-full border border-app-warn px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-app-warn">
-              Challenge
-            </p>
-          )}
-          <Prose>{cell.instruction}</Prose>
+          {isChallenge && <ChallengeBadge isSolved={isSolved(challengeId)} />}
+          <CellProse>{cell.instruction}</CellProse>
         </div>
       )}
 
@@ -223,9 +197,9 @@ export default function JSNotebook({ lesson: lessonProp, params = {} }) {
       )}
       {cells.map((cell, i) => cell.type === 'markdown' ? (
         <div key={`${title}-${i}`} className="mb-5 rounded-xl border border-app-line bg-app-panel px-5 py-5">
-          <Prose>{cell.instruction ?? ''}</Prose>
+          <CellProse>{cell.instruction ?? ''}</CellProse>
         </div>
-      ) : <NotebookCell key={`${title}-${i}`} cell={cell} cellIndex={i} />)}
+      ) : <NotebookCell key={`${title}-${i}`} cell={cell} cellIndex={i} notebookTitle={title} />)}
     </div>
   )
 }

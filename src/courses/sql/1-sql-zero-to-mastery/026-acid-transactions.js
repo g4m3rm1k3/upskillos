@@ -21,7 +21,7 @@ Transactions exist to make sure that never happens.`,
   intuition: {
     prose: [
       "**A transaction is an atomic unit of work.** Either all statements in the transaction succeed (COMMIT), or none of them do (ROLLBACK). You can't end up with 'Alice debited but Bob not credited' — the database guarantees the operation is all-or-nothing.",
-      "**ACID stands for Atomicity, Consistency, Isolation, Durability.** Atomicity: all-or-nothing. Consistency: all constraints are checked; a violation rolls back the entire transaction. Isolation: concurrent transactions don't see each other's in-progress work. Durability: a committed transaction survives crashes — written to persistent storage via write-ahead logging.",
+      "**ACID stands for Atomicity, Consistency, Isolation, Durability.** Atomicity: all-or-nothing. Consistency: all constraints are checked, and a statement that breaks one is refused. What happens to the statements before it depends on the database. SQLite undoes only the failed one and leaves the transaction open, so your program must run ROLLBACK. PostgreSQL refuses everything else until you do. Isolation: concurrent transactions don't see each other's in-progress work. Durability: a committed transaction survives crashes — written to persistent storage via write-ahead logging.",
       "**Syntax: BEGIN / COMMIT / ROLLBACK.** Every statement you run is automatically in a transaction (autocommit). To group multiple statements: `BEGIN;` ... your statements ... `COMMIT;`. If anything goes wrong: `ROLLBACK;` undoes everything since BEGIN. This is also a major performance technique: 1000 individual INSERTs each flush to disk. One BEGIN+COMMIT flushes once.",
     ],
     visualizations: [
@@ -72,28 +72,34 @@ SELECT * FROM accounts;`,
             },
             {
               id: "q3",
-              label: "Failed transaction — rollback leaves state unchanged",
-              sql: `-- Try to transfer more than Charlie has (would violate CHECK constraint)
+              label: "ROLLBACK: change your mind",
+              sql: `-- Predict both balances before you run this.
 BEGIN;
-  UPDATE accounts SET balance = balance - 300 WHERE account_id = 3;  -- Charlie only has 250
-ROLLBACK;  -- undo the debit; Charlie still has 250
+  UPDATE accounts SET balance = balance - 100 WHERE account_id = 3;
+  SELECT owner, balance AS balance_inside FROM accounts WHERE account_id = 3;
+ROLLBACK;  -- undo everything since BEGIN
 
--- Charlie's balance is unchanged
-SELECT owner, balance FROM accounts WHERE account_id = 3;`,
+SELECT owner, balance AS balance_after FROM accounts WHERE account_id = 3;`,
             },
             {
               id: "q4",
-              label: "Constraint enforcement — Atomicity in action",
-              sql: `-- This will fail: the CHECK(balance >= 0) prevents negative balances
--- SQLite will reject the UPDATE; BEGIN/COMMIT wrap it so nothing partial sticks
+              label: "An error in the middle of a transaction",
+              expectsError: true,
+              sql: `-- Alice is credited first, and then Bob is asked for money he does not have.
 BEGIN;
-  UPDATE accounts
-  SET balance = balance - 5000
-  WHERE account_id = 2;  -- Bob only has 300 now
-COMMIT;
+  UPDATE accounts SET balance = balance + 5000 WHERE account_id = 1;
+  UPDATE accounts SET balance = balance - 5000 WHERE account_id = 2;  -- breaks CHECK(balance >= 0)
+COMMIT;  -- never reached: the error stops the cell here`,
+            },
+            {
+              id: "q4-undo",
+              label: "The transaction is still open: undo it",
+              sql: `-- Run the cell above first. Alice has the 5000 that Bob never paid.
+SELECT owner, balance AS before_rollback FROM accounts;
 
--- Verify Bob's balance is still unchanged (the constraint blocked it)
-SELECT owner, balance FROM accounts WHERE account_id = 2;`,
+ROLLBACK;
+
+SELECT owner, balance AS after_rollback FROM accounts;`,
             },
             {
               id: "q5",
@@ -122,6 +128,52 @@ FROM transfers AS t
 JOIN accounts AS a ON t.from_account = a.account_id
 JOIN accounts AS b ON t.to_account   = b.account_id;`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Move money safely",
+              task: `In one transaction, move $100 from Bob (account 2) to Charlie (account 3), and write the transfer in the \`transfers\` table as well. Leave its \`ts\` out.
+
+The check runs on a new database, in which Bob has 500 and Charlie 250.`,
+              sql: `-- Write your transaction here
+`,
+              solution: `BEGIN;
+  UPDATE accounts SET balance = balance - 100 WHERE account_id = 2;
+  UPDATE accounts SET balance = balance + 100 WHERE account_id = 3;
+  INSERT INTO transfers (from_account, to_account, amount) VALUES (2, 3, 100);
+COMMIT;`,
+              verify: `BEGIN;
+COMMIT;
+SELECT owner AS what, balance AS amount FROM accounts
+UNION ALL SELECT 'transfer from ' || from_account || ' to ' || to_account, amount FROM transfers
+ORDER BY what;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Undo half of it",
+              task: `In one transaction:
+
+1. take $50 from Alice (account 1)
+2. set a savepoint
+3. give the $50 to Bob (account 2)
+4. go back to the savepoint, because it was meant for Charlie
+5. give the $50 to Charlie (account 3)
+
+Then commit.`,
+              sql: `-- Write your transaction here
+`,
+              solution: `BEGIN;
+  UPDATE accounts SET balance = balance - 50 WHERE account_id = 1;
+  SAVEPOINT paid;
+  UPDATE accounts SET balance = balance + 50 WHERE account_id = 2;
+  ROLLBACK TO paid;
+  UPDATE accounts SET balance = balance + 50 WHERE account_id = 3;
+COMMIT;`,
+              verify: `BEGIN;
+COMMIT;
+SELECT owner, balance FROM accounts ORDER BY account_id;`,
+            },
           ],
         },
       },
@@ -130,7 +182,7 @@ JOIN accounts AS b ON t.to_account   = b.account_id;`,
 
   rigor: {
     prose: [
-      "**Atomicity is implemented via write-ahead logging (WAL).** Before modifying data pages, the database writes the old value to the log. If a crash occurs, the log lets the database undo any uncommitted changes on restart.",
+      "**Atomicity needs a second file.** SQLite's default is a rollback journal: it copies the old pages there before it changes the database file, and after a crash it copies them back. With a write-ahead log (WAL), the changes go to the log first and the database file is left alone. After a crash, the parts of the log that were never committed are ignored.",
       "**Isolation levels are a spectrum.** Read Uncommitted (dirty reads allowed) → Read Committed (no dirty reads) → Repeatable Read (same row value if read twice) → Serializable (full isolation, transactions appear serial). Higher isolation = more safety, more locking overhead. SQLite uses serializable isolation by default.",
       "**Deadlock.** Two transactions each hold a lock the other needs. Databases detect this cycle and automatically abort one transaction. The aborted transaction can be retried.",
     ],
@@ -147,9 +199,9 @@ Batching writes in transactions is a standard performance technique.`,
     {
       title: "The double-spend problem",
       body: `Without ACID, two requests arriving simultaneously could both read balance = $100,
-both check "can we debit $80?", both say "yes", and both execute, leaving balance = $20 instead of $20.
-Wait — the first should have brought it to $20, making the second impossible.
-Isolation prevents this: one transaction completes before the other sees the updated balance.`,
+both check "can we debit $80?", both say "yes", and both hand over $80.
+Each then writes the balance it worked out, 100 - 80 = $20. The customer has spent $160 and the account shows $20.
+Isolation prevents this: the result is as if one had finished before the other began, so the second sees $20 and says no.`,
     },
   ],
 
@@ -198,8 +250,71 @@ Isolation prevents this: one transaction completes before the other sees the upd
   mentalModel: [
     "BEGIN groups statements; COMMIT makes them permanent; ROLLBACK undoes them entirely",
     "Atomicity: the whole transaction succeeds or none of it does — no partial state ever persists",
-    "Consistency: all constraints are enforced; a failed constraint rolls back the whole transaction",
+    "Consistency: every constraint is enforced. After an error in a transaction, run ROLLBACK to undo the rest of it",
     "Durability: committed data survives a crash via write-ahead logging (WAL)",
+  ],
+
+  quiz: [
+    {
+      id: "sql-0-006-quiz-1",
+      type: "choice",
+      text: "A program runs `BEGIN`, takes $100 from Alice, and the computer loses power before `COMMIT`. What is Alice's balance after the restart?",
+      options: [
+        "What it was before the transaction",
+        "$100 less",
+        "0",
+        "It can't be known",
+      ],
+      answer: "What it was before the transaction",
+      hints: ["Was it ever committed?"],
+      explanation: "Nothing in the transaction was committed, so the database brings back the state from before `BEGIN`.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-006-quiz-2",
+      type: "choice",
+      text: "In SQLite, the second UPDATE in a transaction breaks a CHECK. What has happened to the first UPDATE?",
+      options: [
+        "It is still there, waiting for a COMMIT or a ROLLBACK",
+        "It was undone with the second one",
+        "It was committed",
+        "It is run again",
+      ],
+      answer: "It is still there, waiting for a COMMIT or a ROLLBACK",
+      hints: ["Cell \"An error in the middle of a transaction\" shows it."],
+      explanation: "SQLite undoes the statement that failed and keeps the transaction open. A program should catch the error and run `ROLLBACK`, or a later `COMMIT` would save half a transfer.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-006-quiz-3",
+      type: "choice",
+      text: "Why is putting 1000 INSERTs in one transaction so much faster than running them one by one?",
+      options: [
+        "The database makes sure the data is safely on disk once, and not 1000 times",
+        "The constraints are skipped",
+        "The rows are stored in memory only",
+        "The INSERTs run at the same time",
+      ],
+      answer: "The database makes sure the data is safely on disk once, and not 1000 times",
+      hints: ["What happens at each COMMIT?"],
+      explanation: "Each `COMMIT` waits for the disk. On its own, every statement is a transaction with its own commit.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-006-quiz-4",
+      type: "choice",
+      text: "Two people buy the last ticket at the same moment. Which ACID property makes sure that only one gets it?",
+      options: [
+        "Isolation",
+        "Durability",
+        "Atomicity",
+        "None of them",
+      ],
+      answer: "Isolation",
+      hints: ["Which one is about two transactions at once?"],
+      explanation: "Both programs read \"1 left\". With full isolation the result is as if one ran after the other, so the second one sees 0.",
+      reviewSection: "rigor",
+    },
   ],
 };
 

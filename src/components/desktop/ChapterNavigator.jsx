@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getAllChapters } from '../../courses/courseLoader.js'
+import { getAllChapters, getCourseMeta } from '../../courses/courseLoader.js'
 
 const ALL_CHAPTERS = getAllChapters()
 
@@ -40,8 +40,8 @@ export default function ChapterNavigator({ onClose }) {
     >
       <div className="flex-shrink-0 px-4 py-3 border-b border-black/[0.08] dark:border-white/[0.07]">
         <p className="text-[10px] font-semibold uppercase tracking-widest text-app-muted mb-0.5">Course</p>
-        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 capitalize">
-          {courseId.replace(/-/g, ' ')}
+        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          {getCourseMeta(courseId)?.label ?? courseId}
         </h2>
       </div>
 

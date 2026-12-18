@@ -197,13 +197,31 @@ ORDER BY month;`,
             },
             {
               id: "challenge",
-              label: "Your turn: keyset pagination",
-              sql: `-- Write a keyset pagination query on the events table.
--- Return the 3 events with event_id > 3, ordered by event_id ascending.
--- (This simulates "give me the next page after event_id=3")
-
--- Write your query here:
+              type: "challenge",
+              label: "The next page",
+              task: "The last event on a page has `event_id` 3. Show the **event_id**, **user_id** and **event_type** of the next 3 events, with no `OFFSET`.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT event_id, user_id, event_type
+FROM events
+WHERE event_id > 3
+ORDER BY event_id
+LIMIT 3;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Update it or insert it",
+              task: `A supplier sends a list with two items: item 2 is now called \`Wireless Mouse\`, and item 3 is a new \`Webcam\`.
+
+Put both in the \`inventory\` table with **one** \`INSERT\` that updates the name when the item is already there. Item 2 exists, and item 3 does not.`,
+              sql: `-- Write your INSERT here
+`,
+              solution: `INSERT INTO inventory (item_id, name) VALUES
+  (2, 'Wireless Mouse'),
+  (3, 'Webcam')
+ON CONFLICT(item_id) DO UPDATE SET name = excluded.name;`,
+              verify: "SELECT item_id, name FROM inventory ORDER BY item_id;",
             },
           ],
         },
@@ -286,6 +304,69 @@ ORDER BY order_date;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-028-quiz-1",
+      type: "choice",
+      text: "A reader is on page 2, made with OFFSET. Somebody adds a row that sorts first. What does page 3 show at the top?",
+      options: [
+        "The last row of page 2 again",
+        "The new row",
+        "The right row, as before",
+        "Nothing",
+      ],
+      answer: "The last row of page 2 again",
+      hints: ["Which rows moved, and by how many?"],
+      explanation: "Every row moved down by one, so the place where page 3 starts now holds a row that was already seen. `WHERE id > last_seen` has no such problem.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-028-quiz-2",
+      type: "choice",
+      text: "Five rows are the same event. You number them with `ROW_NUMBER()` in their group and delete where `rn > 1`. How many are left?",
+      options: [
+        "1",
+        "0",
+        "4",
+        "5",
+      ],
+      answer: "1",
+      hints: ["Which number survives?"],
+      explanation: "They are numbered 1 to 5. The ones with 2 to 5 go, and number 1 stays.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-028-quiz-3",
+      type: "choice",
+      text: "In `ON CONFLICT(id) DO UPDATE SET count = count + excluded.count`, what is `excluded.count`?",
+      options: [
+        "The count in the row that you tried to insert",
+        "The count already in the table",
+        "The number of rows left out",
+        "Always 0",
+      ],
+      answer: "The count in the row that you tried to insert",
+      hints: ["Which row was kept out?"],
+      explanation: "`excluded` is the new row that could not go in. So this line adds the new count to the old one.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-028-quiz-4",
+      type: "choice",
+      text: "Why does `SUM(CASE WHEN category = 'Books' THEN amount ELSE 0 END)` work as one column of a pivot table?",
+      options: [
+        "It adds up the book amounts and counts every other row as 0",
+        "It deletes the rows that are not books",
+        "It makes a column for each category by itself",
+        "It sorts the books to the top",
+      ],
+      answer: "It adds up the book amounts and counts every other row as 0",
+      hints: ["What does one row of another category add?"],
+      explanation: "You write one such line for each category. The query sees all the rows, and each column picks its own.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

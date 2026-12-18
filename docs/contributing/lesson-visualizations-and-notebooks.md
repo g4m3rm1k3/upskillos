@@ -236,6 +236,25 @@ with ✓ or ✗. `scripts/run_js_cells.mjs` fails when the solution misses a che
 or the starting code already meets them all. Worked example:
 `src/courses/css-masterclass/1-the-box-model/001-dimensions.js`.
 
+### SQL notebooks
+
+A `SQLNotebook` cell (`props.initialCells`) has an `id`, a `label` and its `sql`, and these:
+
+| Field | What it does |
+|---|---|
+| `setup: true` | Makes the lesson's tables. It runs when the notebook opens, and on every new database. |
+| `expectsError: true` | The cell is meant to stop with an error, and the notebook says so. |
+| `type: 'challenge'` | Adds a Check button. It needs a `task` (Markdown) and a `solution`. |
+| `verify` | For a challenge that changes the database: SQL that looks at it afterwards. Its last table is compared. |
+
+Check runs the learner's SQL and the `solution` on two new databases and compares the last table of
+each, so every query with the right rows passes. The order of the rows counts when the `solution`
+has an `ORDER BY`. A `verify` can try bad rows with `INSERT OR IGNORE` and show which ones got in.
+Worked example: `src/courses/sql/1-sql-zero-to-mastery/024-constraints.js`.
+
+A solved challenge, in SQL or JavaScript, is saved with the lesson's progress. It is saved under the
+cell's `id`, so don't change the `id` later.
+
 ## What the checkers do not catch
 
 | Checker | Catches | Misses |
@@ -243,6 +262,7 @@ or the starting code already meets them all. Worked example:
 | `validate-lesson-schema.mjs` | the lesson survives the builder's load/save round-trip | anything inside a visualization entry |
 | `check_python_cells.mjs` | every Python cell runs under Pyodide | **where the cells live** |
 | `check_js_cells.mjs` | every `startCode` and `solutionCode` parses, via acorn | whether it works — it is not run |
+| `run_sql_cells.mjs` | every example runs in SQLite, with an error only where it is expected, and every challenge's solution passes its own check | whether the question is clear |
 | `run_js_cells.mjs` | every example runs in a browser without an error, and every challenge's solution passes its own check | whether the picture it draws is right |
 
 ### Run the JS checkers. They catch the escape bug.

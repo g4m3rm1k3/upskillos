@@ -50,7 +50,7 @@ right in your query, without needing a separate processing step.`,
       {
         type: "definition",
         title: "Core SQLite string functions",
-        body: "**UPPER(str)** → uppercase  \n**LOWER(str)** → lowercase  \n**LENGTH(str)** → character count  \n**SUBSTR(str, pos [, len])** → substring (1-indexed)  \n**REPLACE(str, from, to)** → replace all occurrences  \n**TRIM([chars FROM] str)** → remove edge chars  \n**LTRIM(str [, chars])** → trim left  \n**RTRIM(str [, chars])** → trim right  \n**INSTR(str, substr)** → position of substr (0 if not found)  \n**PRINTF(fmt, ...)** → formatted string (like C printf)  \n**||** → concatenation operator",
+        body: "**UPPER(str)** → uppercase  \n**LOWER(str)** → lowercase  \n**LENGTH(str)** → character count  \n**SUBSTR(str, pos [, len])** → substring (1-indexed)  \n**REPLACE(str, from, to)** → replace all occurrences  \n**TRIM(str [, chars])** → remove edge chars  \n**LTRIM(str [, chars])** → trim left  \n**RTRIM(str [, chars])** → trim right  \n**INSTR(str, substr)** → position of substr (0 if not found)  \n**PRINTF(fmt, ...)** → formatted string (like C printf)  \n**||** → concatenation operator",
       },
       {
         type: "insight",
@@ -137,13 +137,32 @@ WHERE INSTR(LOWER(TRIM(email)), 'example.com') > 0;`,
             },
             {
               id: "challenge",
-              label: "Challenge: normalize the contacts table",
-              sql: `-- Return a cleaned version of every contact:
--- name: trimmed and title-cased (just uppercase first letter is fine)
--- email: trimmed and lowercased
--- phone: digits only (no spaces, dashes, dots, parens)
--- Use whatever functions you've learned above
+              type: "challenge",
+              label: "User names from emails",
+              task: "Show each contact's **id** and their user name: the part of the email before the `@`, in lower case and with no spaces around it.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT
+  id,
+  LOWER(TRIM(SUBSTR(email, 1, INSTR(email, '@') - 1))) AS username
+FROM contacts;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Clean the contacts",
+              task: `Show a clean version of every contact, in three columns:
+
+1. the name with no spaces around it, its first letter in upper case and all the others in lower case, such as \`Alice chen\`
+2. the email in lower case, with no spaces around it
+3. the phone number with only its digits`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT
+  UPPER(SUBSTR(TRIM(name), 1, 1)) || LOWER(SUBSTR(TRIM(name), 2)) AS name,
+  LOWER(TRIM(email)) AS email,
+  REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, '(', ''), ')', ''), '-', ''), '.', ''), ' ', '') AS phone
+FROM contacts;`,
             },
           ],
         },
@@ -153,7 +172,7 @@ WHERE INSTR(LOWER(TRIM(email)), 'example.com') > 0;`,
 
   rigor: {
     prose: [
-      "**SQLite's LIKE is case-insensitive only for ASCII letters by default.** `LIKE '%alice%'` matches 'Alice' and 'ALICE' for ASCII characters. However, non-ASCII characters (é, ü, ñ) are not case-folded by SQLite's default LIKE. Use `LOWER(col) LIKE LOWER(pattern)` for reliable case-insensitive matching.",
+      "**SQLite's LIKE is case-insensitive only for ASCII letters by default.** `LIKE '%alice%'` matches 'Alice' and 'ALICE' for ASCII characters. However, non-ASCII characters (é, ü, ñ) are not case-folded by SQLite's default LIKE. `LOWER` and `UPPER` have the same limit in SQLite: `LOWER('É')` gives back 'É'. Databases such as PostgreSQL fold those letters as well.",
       "**String functions can prevent index use.** `WHERE LOWER(email) = 'alice@ex.com'` cannot use a B-tree index on the `email` column because the index stores the original values, not the lowercased ones. Create a functional index (`CREATE INDEX idx ON contacts (LOWER(email))`) or store pre-normalized values to keep indexes effective.",
     ],
     callouts: [
@@ -210,6 +229,69 @@ FROM contacts;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-022-quiz-1",
+      type: "choice",
+      text: "What does `SUBSTR('database', 5, 2)` give?",
+      options: [
+        "'ba'",
+        "'as'",
+        "'da'",
+        "'base'",
+      ],
+      answer: "'ba'",
+      hints: ["Number the letters, starting with 1."],
+      explanation: "Positions start at 1: d1 a2 t3 a4 b5 a6. Two characters from position 5 are 'ba'.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-022-quiz-2",
+      type: "choice",
+      text: "`INSTR(email, '@')` is 0 for a row. What does that tell you?",
+      options: [
+        "There is no @ in that email",
+        "The email starts with @",
+        "The email is NULL",
+        "The email is empty",
+      ],
+      answer: "There is no @ in that email",
+      hints: ["What would an @ in the first place give?"],
+      explanation: "`INSTR` counts from 1, so 0 is free to mean \"not found\". An email that starts with @ gives 1, and a NULL one gives NULL.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-022-quiz-3",
+      type: "choice",
+      text: "What does `REPLACE('1-800-555', '-', '')` give?",
+      options: [
+        "'1800555'",
+        "'1800-555'",
+        "'1 800 555'",
+        "1800555, as a number",
+      ],
+      answer: "'1800555'",
+      hints: ["Does it stop at the first one?"],
+      explanation: "Every occurrence is replaced, and the result is still text.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-022-quiz-4",
+      type: "choice",
+      text: "`WHERE LOWER(email) = 'ada@x.com'` finds the row, but it is slow although `email` has an index. Why?",
+      options: [
+        "The index holds the emails as stored, and not their lower-case versions",
+        "LOWER can't be used in WHERE",
+        "An index only works on numbers",
+        "The comparison should use LIKE",
+      ],
+      answer: "The index holds the emails as stored, and not their lower-case versions",
+      hints: ["What is the index sorted by?"],
+      explanation: "The database has to work out `LOWER` for every row. An index on the expression itself, `CREATE INDEX i ON contacts (LOWER(email))`, fixes that.",
+      reviewSection: "rigor",
+    },
+  ],
 };
 
 export default lesson;

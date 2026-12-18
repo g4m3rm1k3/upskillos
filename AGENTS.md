@@ -47,7 +47,7 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 | When you change | Also |
 |---|---|
 | Add, remove or rename a lesson, course, lab or game | `npm run facts`, and commit the regenerated files |
-| A lesson file | `node scripts/validate-lesson-schema.mjs <file>`; for Python cells `node scripts/check_python_cells.mjs --files <file>`; for JS sandbox cells `node scripts/check_js_cells.mjs --files <file>`, then `node scripts/run_js_cells.mjs --files <file>`, which runs them in a browser; for LaTeX `node scripts/check_latex.mjs --files <file>` |
+| A lesson file | `node scripts/validate-lesson-schema.mjs <file>`; for Python cells `node scripts/check_python_cells.mjs --files <file>`; for JS sandbox cells `node scripts/check_js_cells.mjs --files <file>`, then `node scripts/run_js_cells.mjs --files <file>`, which runs them in a browser; for SQL cells `node scripts/run_sql_cells.mjs --files <file>`; for LaTeX `node scripts/check_latex.mjs --files <file>` |
 | A Dynamic Programming lesson (`src/courses/dynamic-programming/`) | `npx vitest run src/courses/dynamic-programming`: every challenge's solution passes its hidden tests and its starting code fails; method in [docs/plans/dp-course-plan.md](docs/plans/dp-course-plan.md) |
 | A Project Studio lesson (`src/labs/project-studio/tracks/`) | `npx vitest run src/labs/project-studio --exclude "**/*.desktop.test.js"` |
 | A Software Engineering course lesson (`tracks/swe-*`) | Read [docs/status/swe-course-status.md](docs/status/swe-course-status.md) first and follow its workflow; update its status before stopping |

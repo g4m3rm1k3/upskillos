@@ -92,6 +92,30 @@ FROM sqlite_master
 WHERE type = 'table'
 ORDER BY name;`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Products in one category",
+              task: "Show the **name** and **price** of every product in the category `Peripherals`.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, price
+FROM products
+WHERE category = 'Peripherals';`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Follow an ID",
+              task: `Bob Patel is in the \`customers\` table with \`customer_id\` 2. The \`orders\` table stores only that number, never his name.
+
+Show the **order_id**, **product_id** and **order_date** of every order that Bob made.`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT order_id, product_id, order_date
+FROM orders
+WHERE customer_id = 2;`,
+            },
           ],
         },
       },
@@ -170,6 +194,69 @@ Normalization eliminates all three.`,
     "Tables are linked through IDs (foreign keys), not by copying data across rows",
     "The primary key uniquely identifies each row; the foreign key is the reference that joins tables",
     "Normalization = split data into focused tables so each fact has one home",
+  ],
+
+  quiz: [
+    {
+      id: "sql-0-001-quiz-1",
+      type: "choice",
+      text: "`orders` stores `customer_id` instead of the customer's name. Alice has 40 orders and changes her name. How many rows must be updated?",
+      options: [
+        "1",
+        "40",
+        "41",
+        "0",
+      ],
+      answer: "1",
+      hints: ["Where is her name written down?"],
+      explanation: "Her name is in one row of `customers`. The 40 orders hold only her ID, which did not change, so they need no update.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-001-quiz-2",
+      type: "choice",
+      text: "In the `orders` table of this lesson, which column is the primary key and which is a foreign key?",
+      options: [
+        "`order_id` is the primary key; `customer_id` is a foreign key",
+        "`customer_id` is the primary key; `order_id` is a foreign key",
+        "Both are primary keys",
+        "`order_date` is the primary key; `quantity` is a foreign key",
+      ],
+      answer: "`order_id` is the primary key; `customer_id` is a foreign key",
+      hints: ["Which of the two can repeat?"],
+      explanation: "`order_id` is different for every order, so it names one row. `customer_id` holds the key of a row in another table, and the same customer can appear in many orders.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-001-quiz-3",
+      type: "choice",
+      text: "A shop keeps product details only inside its order rows. What can it not do?",
+      options: [
+        "Record a product that nobody has ordered yet",
+        "Sell the same product twice",
+        "Store the price of an order",
+        "Count its orders",
+      ],
+      answer: "Record a product that nobody has ordered yet",
+      hints: ["Where would the details of a brand-new product go?"],
+      explanation: "With no order there is no row to write the product in. This is an insertion anomaly. A separate `products` table removes it.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-001-quiz-4",
+      type: "choice",
+      text: "What is the difference between a table's schema and its rows?",
+      options: [
+        "The schema says which columns exist and their types; the rows are the data in them now",
+        "The schema is a copy of the rows kept as a backup",
+        "The schema is the first row of the table",
+        "They are two names for the same thing",
+      ],
+      answer: "The schema says which columns exist and their types; the rows are the data in them now",
+      hints: ["Which of the two does `INSERT` change?"],
+      explanation: "`CREATE TABLE` sets the schema, and it stays the same while rows are inserted, changed and deleted.",
+      reviewSection: "rigor",
+    },
   ],
 };
 

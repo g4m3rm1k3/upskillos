@@ -21,6 +21,10 @@ import { relative } from 'path'
 import { pathToFileURL } from 'url'
 import { loadPyodide } from 'pyodide'
 import { OPENCALC_LIB_SOURCE } from '../src/components/notebooks/opencalcLibSource.js'
+import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
+
+// Lessons import diagrams the Vite way (`import url from './x.svg?url'`), which Node can't load.
+register('./lib/asset-import-hooks.mjs', import.meta.url)
 
 // Same package list PythonNotebook.jsx preloads — a cell using one of these
 // shouldn't fail here just because the checker didn't load it.
@@ -80,10 +84,6 @@ async function main() {
   // fail with an ImportError that has nothing to do with the lesson itself.
   await pyodide.runPythonAsync(`
 import matplotlib
-import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
-
-// Lessons import diagrams the Vite way (`import url from './x.svg?url'`), which Node can't load.
-register('./lib/asset-import-hooks.mjs', import.meta.url)
 matplotlib.use('Agg')
 `)
   console.log('Pyodide ready.\n')

@@ -47,7 +47,7 @@ CREATE TABLE is the blueprint. Every table starts with one.`,
       {
         type: "warning",
         title: "ALTER TABLE is limited in SQLite",
-        body: "SQLite's ALTER TABLE only supports adding a column or renaming a table/column. You cannot drop a column or change a column's type. In PostgreSQL and MySQL, ALTER TABLE is more powerful. For SQLite schema changes, the workaround is: create a new table, copy data, drop old table, rename new table.",
+        body: "SQLite's ALTER TABLE can add a column, rename a table or a column and, since version 3.35, drop a column. It can't change a column's type or add a constraint. In PostgreSQL and MySQL, ALTER TABLE is more powerful. For any other change in SQLite: create a new table, copy data, drop old table, rename new table.",
       },
     ],
     visualizations: [
@@ -103,6 +103,7 @@ ORDER BY type, name;`,
             {
               id: "q4",
               label: "Constraints in action — try violating NOT NULL",
+              expectsError: true,
               sql: `-- This WILL fail: title is NOT NULL
 INSERT INTO books (title, author, published_year, price)
 VALUES (NULL, 'Anonymous', 2024, 9.99);`,
@@ -117,18 +118,56 @@ DROP TABLE IF EXISTS books;
 SELECT name FROM sqlite_master WHERE type = 'table';`,
             },
             {
-              id: "q6",
-              label: "Your turn: create a movies table",
-              sql: `-- Create a table called 'movies' with these columns:
---   movie_id   INTEGER, primary key, auto-assigned
---   title      TEXT, required
---   director   TEXT, required
---   year       INTEGER, required
---   rating     REAL (e.g. 8.4), optional
---   runtime_min INTEGER (minutes), optional
+              id: "challenge",
+              type: "challenge",
+              label: "A table of films",
+              task: `Create a table called \`movies\` with these columns:
 
--- Write your CREATE TABLE here:
+| Column | Type | Rule |
+|---|---|---|
+| \`movie_id\` | INTEGER | the primary key |
+| \`title\` | TEXT | required |
+| \`director\` | TEXT | required |
+| \`year\` | INTEGER | required |
+| \`rating\` | REAL | optional |
+| \`runtime_min\` | INTEGER | optional |`,
+              sql: `-- Write your CREATE TABLE here
 `,
+              solution: `CREATE TABLE movies (
+  movie_id    INTEGER PRIMARY KEY,
+  title       TEXT    NOT NULL,
+  director    TEXT    NOT NULL,
+  year        INTEGER NOT NULL,
+  rating      REAL,
+  runtime_min INTEGER
+);`,
+              verify: `SELECT name AS "column", upper(type) AS type,
+  CASE WHEN pk THEN 'key' WHEN "notnull" THEN 'required' ELSE 'optional' END AS rule
+FROM pragma_table_info('movies') ORDER BY name;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "A table that refuses bad rows",
+              task: `Create a table called \`reviews\`:
+
+- \`review_id\`: a whole number, the primary key
+- \`movie_id\`: a whole number, required
+- \`stars\`: a whole number, required, and never below 1 or above 5
+- \`body\`: text, which is \`No comment\` when nobody gives one
+
+The check tries to insert good and bad rows, and looks at which ones got in.`,
+              sql: `-- Write your CREATE TABLE here
+`,
+              solution: `CREATE TABLE reviews (
+  review_id INTEGER PRIMARY KEY,
+  movie_id  INTEGER NOT NULL,
+  stars     INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  body      TEXT DEFAULT 'No comment'
+);`,
+              verify: `INSERT OR IGNORE INTO reviews (movie_id, stars) VALUES (1, 1), (1, 5), (1, 0), (1, 6), (NULL, 3), (2, NULL);
+INSERT INTO reviews (movie_id, stars, body) VALUES (3, 4, 'Good');
+SELECT movie_id, stars, body FROM reviews ORDER BY movie_id, stars;`,
             },
           ],
         },
@@ -207,6 +246,69 @@ Each column serves a clear purpose. Constraints prevent bad data at the definiti
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-009-quiz-1",
+      type: "choice",
+      text: "How many rows does a table hold just after `CREATE TABLE books (...)`?",
+      options: [
+        "None",
+        "One, with every column set to its DEFAULT",
+        "One, with every column NULL",
+        "It depends on the columns",
+      ],
+      answer: "None",
+      hints: ["It defines a structure."],
+      explanation: "`CREATE TABLE` only describes the shape of the rows. Rows arrive with `INSERT`.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-009-quiz-2",
+      type: "choice",
+      text: "A column is declared `price REAL NOT NULL DEFAULT 0`. You insert a row without a price. What is stored?",
+      options: [
+        "0",
+        "NULL",
+        "Nothing: the insert fails",
+        "An empty text",
+      ],
+      answer: "0",
+      hints: ["Which of the two rules acts when a value is left out?"],
+      explanation: "The default is used when the insert does not mention the column, so `NOT NULL` is satisfied.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-009-quiz-3",
+      type: "choice",
+      text: "You run the same `CREATE TABLE books (...)` twice. What happens the second time?",
+      options: [
+        "An error, because the table already exists",
+        "The table is emptied and made again",
+        "A second table called `books` is made",
+        "Nothing, and no message",
+      ],
+      answer: "An error, because the table already exists",
+      hints: ["Can two tables share a name?"],
+      explanation: "A database has one table of each name. `CREATE TABLE IF NOT EXISTS` skips the second one quietly, and `DROP TABLE` first would remove the old one with its rows.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-009-quiz-4",
+      type: "choice",
+      text: "Which column definition refuses a rating of 11 and accepts a missing one?",
+      options: [
+        "`rating REAL CHECK (rating BETWEEN 0 AND 10)`",
+        "`rating REAL NOT NULL CHECK (rating BETWEEN 0 AND 10)`",
+        "`rating REAL DEFAULT 10`",
+        "`rating REAL UNIQUE`",
+      ],
+      answer: "`rating REAL CHECK (rating BETWEEN 0 AND 10)`",
+      hints: ["A CHECK refuses a row only when its rule is false."],
+      explanation: "For a missing rating, `NULL BETWEEN 0 AND 10` is NULL, which is not false, so a `CHECK` lets it in. It is `NOT NULL` that refuses a missing value.",
+      reviewSection: "rigor",
+    },
+  ],
 };
 
 export default lesson;

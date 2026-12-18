@@ -141,11 +141,32 @@ ORDER BY a.city;`,
             },
             {
               id: "challenge",
-              label: "Your turn: premium orders",
-              sql: `-- List all orders placed by premium-tier customers
--- Show: customer name, tier, item, amount, status
--- Sort by amount descending
+              type: "challenge",
+              label: "Orders by premium customers",
+              task: "List every order placed by a customer whose `tier` is `premium`. Show the customer's **name**, the **tier**, and the order's **item**, **amount** and **status**. Put the largest amount first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT c.name, c.tier, o.item, o.amount, o.status
+FROM customers AS c
+JOIN orders AS o
+  ON o.customer_id = c.customer_id
+WHERE c.tier = 'premium'
+ORDER BY o.amount DESC;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Keep every customer",
+              task: `Show each customer's **name** beside the **item** of every order they made for more than $100. A customer with no such order must still appear once, with NULL as the item.
+
+Think about where the condition on the amount goes: in \`ON\` or in \`WHERE\`.`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT c.name, o.item
+FROM customers AS c
+LEFT JOIN orders AS o
+  ON o.customer_id = c.customer_id
+ AND o.amount > 100;`,
             },
           ],
         },
@@ -218,6 +239,69 @@ Aggregate first in a subquery, then join — or use DISTINCT carefully.`,
     "LEFT JOIN = every left-table row appears; unmatched right side becomes NULL",
     "LEFT JOIN + WHERE right.pk IS NULL = anti-join: rows in A with no match in B",
     "JOINs multiply rows — one customer with 5 orders produces 5 JOIN rows",
+  ],
+
+  quiz: [
+    {
+      id: "sql-0-004-quiz-1",
+      type: "choice",
+      text: "`customers` has 5 rows. Three of them have 2 orders each, and two have none. How many rows does `customers LEFT JOIN orders` give?",
+      options: [
+        "8",
+        "5",
+        "6",
+        "10",
+      ],
+      answer: "8",
+      hints: ["Count the rows for each customer."],
+      explanation: "The three customers give 3 × 2 = 6 rows, and each of the two without orders gives one row with NULLs: 6 + 2 = 8.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-004-quiz-2",
+      type: "choice",
+      text: "In the same data, how many rows does an INNER JOIN give?",
+      options: [
+        "6",
+        "8",
+        "5",
+        "3",
+      ],
+      answer: "6",
+      hints: ["What happens to the two customers with no orders?"],
+      explanation: "Only matched pairs stay, and there are 6 orders that each match one customer.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-004-quiz-3",
+      type: "choice",
+      text: "After `customers LEFT JOIN orders`, a colleague adds `WHERE o.amount > 100`. What happens to the customers with no orders?",
+      options: [
+        "They disappear",
+        "They stay, with NULL as the amount",
+        "They are shown with the amount 0",
+        "The query stops with an error",
+      ],
+      answer: "They disappear",
+      hints: ["Put their NULL in the condition."],
+      explanation: "Their `o.amount` is NULL, and `NULL > 100` is not true, so `WHERE` drops them. Put the condition in `ON` to keep every customer.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-004-quiz-4",
+      type: "choice",
+      text: "To count each customer's orders with a LEFT JOIN, why is `COUNT(o.order_id)` right and `COUNT(*)` wrong?",
+      options: [
+        "A customer with no orders still has one row, which `COUNT(*)` counts as 1",
+        "`COUNT(*)` is slower",
+        "`COUNT(*)` can't be used with a join",
+        "`COUNT(*)` counts the columns",
+      ],
+      answer: "A customer with no orders still has one row, which `COUNT(*)` counts as 1",
+      hints: ["What does a customer with no orders look like after the join?"],
+      explanation: "That row holds NULL in the order columns. `COUNT(o.order_id)` skips the NULL and gives 0.",
+      reviewSection: "intuition",
+    },
   ],
 };
 

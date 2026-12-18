@@ -87,6 +87,9 @@ jobs:
       - name: Check that every JavaScript cell parses
         run: npm run check-code:js
 
+      - name: Run every SQL cell
+        run: npm run run-code:sql
+
       # Runs each changed Notebook Lab series lesson in Pyodide: demo cells run, and every
       # challenge's starter fails its test while the reference solution passes.
       - name: Check changed Notebook series lessons

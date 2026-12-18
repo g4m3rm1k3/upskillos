@@ -37,7 +37,7 @@ add or subtract intervals, and filter by time ranges — all in pure SQL.`,
       "**SQLite has no native date type.** Dates are stored as TEXT in ISO 8601 format (`'YYYY-MM-DD'`) or as real numbers (Julian day numbers). This is simpler than other databases but means you must use the date functions to interpret and manipulate them correctly.",
       "**date() and datetime() normalize inputs.** `date('now')` returns today's date as `'YYYY-MM-DD'`. `datetime('now')` returns `'YYYY-MM-DD HH:MM:SS'`. You can also pass a date string: `date('2024-01-15')` returns `'2024-01-15'` — validated and normalized.",
       "**strftime() formats dates any way you need.** `strftime('%Y', '2024-01-15')` returns `'2024'`. `strftime('%m', '2024-01-15')` returns `'01'`. Use `%Y-%m-%d` for ISO date, `%d/%m/%Y` for European format, `%H:%M` for just the time. It's SQL's equivalent of Python's `datetime.strftime()`.",
-      "**Date modifiers shift dates in time.** Pass modifiers as additional arguments to `date()` or `datetime()`: `date('now', '+7 days')` → one week from today. `date('2024-01-31', '+1 month')` → 2024-02-29 or 2024-03-02. `date('2024-03-15', 'start of month')` → 2024-03-01. `date('now', 'start of year')` → January 1st this year.",
+      "**Date modifiers shift dates in time.** Pass modifiers as additional arguments to `date()` or `datetime()`: `date('now', '+7 days')` → one week from today. `date('2024-01-31', '+1 month')` → 2024-03-02, because 31 February does not exist and SQLite counts the extra days into March. `date('2024-03-15', 'start of month')` → 2024-03-01. `date('now', 'start of year')` → January 1st this year.",
       "**julianday() enables date difference math.** Julian day numbers are continuous real numbers, so subtraction gives you the difference in days: `julianday('2024-12-31') - julianday('2024-01-01')` = 365. `ROUND(julianday('now') - julianday(hire_date))` = days employed.",
     ],
     callouts: [
@@ -161,11 +161,31 @@ ORDER BY order_date;`,
             },
             {
               id: "challenge",
-              label: "Challenge: monthly order summary",
-              sql: `-- Group orders by year-month and compute:
--- month (as 'YYYY-MM'), order_count, total_revenue
--- Sort by month ascending
+              type: "challenge",
+              label: "Revenue for each month",
+              task: "Show each month as `YYYY-MM`, how many orders it had and the sum of their `total`. Put the earliest month first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT
+  strftime('%Y-%m', order_date) AS month,
+  COUNT(*)                      AS order_count,
+  SUM(total)                    AS total_revenue
+FROM orders
+GROUP BY month
+ORDER BY month;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Slow deliveries",
+              task: "Show the **order_id** of every order that took 3 days or more to ship, and how many days it took. Orders that have not been shipped stay out.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT
+  order_id,
+  julianday(ship_date) - julianday(order_date) AS days
+FROM orders
+WHERE julianday(ship_date) - julianday(order_date) >= 3;`,
             },
           ],
         },
@@ -232,6 +252,69 @@ ORDER BY order_date DESC;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-023-quiz-1",
+      type: "choice",
+      text: "Dates are stored as '5/3/2024' and '12/1/2024'. What goes wrong with `ORDER BY order_date`?",
+      options: [
+        "They sort as text, so 12/1 comes before 5/3",
+        "SQLite refuses the query",
+        "Nothing: SQLite knows that they are dates",
+        "They are sorted by year first",
+      ],
+      answer: "They sort as text, so 12/1 comes before 5/3",
+      hints: ["How is text compared?"],
+      explanation: "The first characters are compared, and '1' comes before '5'. Text in the form '2024-05-03' sorts in the order of the calendar.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-023-quiz-2",
+      type: "choice",
+      text: "What does `julianday('2024-03-01') - julianday('2024-02-28')` give?",
+      options: [
+        "2",
+        "1",
+        "3",
+        "-2",
+      ],
+      answer: "2",
+      hints: ["Which days does February have in 2024?"],
+      explanation: "2024 is a leap year, so 29 February lies between them.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-023-quiz-3",
+      type: "choice",
+      text: "Which expression gives the first day of next month?",
+      options: [
+        "`date('now', 'start of month', '+1 month')`",
+        "`date('now', '+1 month')`",
+        "`date('now', '+30 days')`",
+        "`date('now', 'start of year', '+1 month')`",
+      ],
+      answer: "`date('now', 'start of month', '+1 month')`",
+      hints: ["Do the steps in order."],
+      explanation: "The changes are made from left to right: first go to day 1 of this month, then add a month.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-023-quiz-4",
+      type: "choice",
+      text: "An order has no `ship_date`. What is `julianday(ship_date) - julianday(order_date)` for it?",
+      options: [
+        "NULL",
+        "0",
+        "The days until today",
+        "An error",
+      ],
+      answer: "NULL",
+      hints: ["What does arithmetic do with NULL?"],
+      explanation: "There is no date, so `julianday` gives NULL, and so does the subtraction. `WHERE ... >= 3` then leaves the row out.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

@@ -115,12 +115,28 @@ HAVING sales_count > 1;`,
             },
             {
               id: "challenge",
-              label: "Your turn: top products",
-              sql: `-- Find total revenue per product
--- Only include products with total revenue above 3000
--- Sort by total revenue descending
--- Expected columns: product, total_revenue
+              type: "challenge",
+              label: "The best products",
+              task: "Show each **product** and its total revenue (the sum of `amount`), but only products whose total is above 3000. Put the highest total first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT product, SUM(amount) AS total_revenue
+FROM sales
+GROUP BY product
+HAVING SUM(amount) > 3000
+ORDER BY total_revenue DESC;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "One row for each quarter",
+              task: "For every **quarter**, show how many sales there were and the average `amount`. Sort by quarter.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT quarter, COUNT(*) AS num_sales, AVG(amount) AS avg_sale
+FROM sales
+GROUP BY quarter
+ORDER BY quarter;`,
             },
           ],
         },
@@ -197,6 +213,69 @@ look at Q2/Q3 rows when building groups. This is often dramatically faster.`,
     "Every SELECT column must be in GROUP BY or wrapped in an aggregate function",
     "WHERE filters individual rows *before* grouping; HAVING filters groups *after* aggregation",
     "COUNT(*) counts all rows; SUM/AVG/MIN/MAX skip NULLs automatically",
+  ],
+
+  quiz: [
+    {
+      id: "sql-0-003-quiz-1",
+      type: "choice",
+      text: "A table has 12 sales by 4 reps in 3 quarters. At most how many rows can `GROUP BY rep, quarter` give?",
+      options: [
+        "12",
+        "7",
+        "4",
+        "3",
+      ],
+      answer: "12",
+      hints: ["Count the pairs of a rep and a quarter."],
+      explanation: "There is one row for each combination that occurs: at most 4 × 3 = 12 combinations, and never more than the 12 sales.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-003-quiz-2",
+      type: "choice",
+      text: "You want each region's revenue from quarter 1 only. Where does `quarter = 1` go?",
+      options: [
+        "In `WHERE`",
+        "In `HAVING`",
+        "In `GROUP BY`",
+        "After `LIMIT`",
+      ],
+      answer: "In `WHERE`",
+      hints: ["Is it about one row or about a whole group?"],
+      explanation: "The quarter belongs to each row, so the rows are filtered before they are grouped.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-003-quiz-3",
+      type: "choice",
+      text: "`SELECT region, SUM(amount) FROM sales GROUP BY region` shows 4 rows. What is the sum of its second column?",
+      options: [
+        "The sum of `amount` over the whole table",
+        "Four times the sum of the table",
+        "The average of the table",
+        "It can't be known",
+      ],
+      answer: "The sum of `amount` over the whole table",
+      hints: ["Is any row in two groups, or in none?"],
+      explanation: "Every row of the table is in exactly one group, so the group totals add up to the total of the table. This is a good way to check a report.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-003-quiz-4",
+      type: "choice",
+      text: "Why is `SELECT rep, amount FROM sales GROUP BY rep` a mistake?",
+      options: [
+        "A rep has many amounts, and the query does not say which one to show",
+        "`rep` must not be in SELECT",
+        "`GROUP BY` needs two columns",
+        "`amount` is not a number",
+      ],
+      answer: "A rep has many amounts, and the query does not say which one to show",
+      hints: ["How many amounts must fit in one row?"],
+      explanation: "Each rep becomes one row. `SUM(amount)` or `MAX(amount)` gives one value for it; plain `amount` does not. SQLite picks one for you without a warning.",
+      reviewSection: "rigor",
+    },
   ],
 };
 

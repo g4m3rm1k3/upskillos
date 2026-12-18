@@ -135,12 +135,30 @@ GROUP BY category;`,
             },
             {
               id: "challenge",
-              label: "Challenge: productive customers",
-              sql: `-- Find customers who have placed at least 2 orders
--- AND whose total spending exceeds $500
--- Show: customer, order count, total spent
--- Sort by total spent descending
+              type: "challenge",
+              label: "Customers worth keeping",
+              task: "Find the customers who placed at least 2 orders **and** spent more than $500 in total. Show the **customer**, the number of orders and the total spent. Put the highest total first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT customer, COUNT(*) AS num_orders, SUM(total) AS total_spent
+FROM orders
+GROUP BY customer
+HAVING COUNT(*) >= 2
+   AND SUM(total) > 500
+ORDER BY total_spent DESC;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Filter twice",
+              task: "Look only at orders of $100 or more. Which regions have at least 3 of those? Show the **region** and how many it has.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT region, COUNT(*) AS large_orders
+FROM orders
+WHERE total >= 100
+GROUP BY region
+HAVING COUNT(*) >= 3;`,
             },
           ],
         },
@@ -218,6 +236,69 @@ ORDER BY month;`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-016-quiz-1",
+      type: "choice",
+      text: "Which question needs `HAVING`?",
+      options: [
+        "Which cities have more than 100 customers?",
+        "Which customers live in Paris?",
+        "Which orders are over $100?",
+        "What is the highest salary?",
+      ],
+      answer: "Which cities have more than 100 customers?",
+      hints: ["Which condition is about a group?"],
+      explanation: "The number of customers belongs to a city as a whole, so it is known only once the rows are grouped. The others ask about single rows, or about the whole table.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-016-quiz-2",
+      type: "choice",
+      text: "`WHERE total > 100 GROUP BY customer HAVING COUNT(*) >= 2`. Ana has orders of 50, 150 and 80. Is she in the result?",
+      options: [
+        "No: only one of her orders passes the WHERE",
+        "Yes: she has 3 orders",
+        "Yes: her total is over 100",
+        "No: HAVING looks only at the first order",
+      ],
+      answer: "No: only one of her orders passes the WHERE",
+      hints: ["Cross out the rows that WHERE removes, then count."],
+      explanation: "`WHERE` runs first and leaves one order, the 150. `HAVING` then counts 1 for her, which is less than 2.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-016-quiz-3",
+      type: "choice",
+      text: "Can a query have both `WHERE` and `HAVING`?",
+      options: [
+        "Yes: WHERE filters rows, then HAVING filters the groups made from them",
+        "No: you must choose one",
+        "Yes, and their order in the text does not matter",
+        "Only when both use the same column",
+      ],
+      answer: "Yes: WHERE filters rows, then HAVING filters the groups made from them",
+      hints: ["One runs before the groups exist."],
+      explanation: "They work at different moments. In the text, `WHERE` comes before `GROUP BY`, and `HAVING` after it.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-016-quiz-4",
+      type: "choice",
+      text: "Why put `region = 'West'` in `WHERE` instead of `HAVING`?",
+      options: [
+        "The other rows are dropped before any grouping is done",
+        "`HAVING` can't compare text",
+        "The result is sorted better",
+        "`WHERE` accepts more columns",
+      ],
+      answer: "The other rows are dropped before any grouping is done",
+      hints: ["How many rows must be grouped in each case?"],
+      explanation: "Both can give the same result when the query groups by region. With `WHERE` the database groups fewer rows, and the reader sees that the condition is about rows.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

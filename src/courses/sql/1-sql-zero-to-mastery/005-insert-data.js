@@ -25,7 +25,7 @@ Get this right and your queries will always have something to work with.`,
       "**The basic syntax is straightforward.** `INSERT INTO tablename (col1, col2, col3) VALUES (val1, val2, val3)`. You name the table, list the columns you're providing values for, then provide the matching values. Order matters — the first value goes into the first column you listed.",
       "**You don't have to list every column.** Columns with `DEFAULT` values or that allow `NULL` can be omitted from the INSERT. The database fills them in automatically. Columns with `NOT NULL` and no `DEFAULT` must be provided — inserting without them causes an error.",
       "**Insert multiple rows in one statement.** Adding a comma-separated list of value groups after VALUES is much more efficient than one INSERT per row — the database processes it as a single operation. This matters for large datasets.",
-      "**INSERT fails loudly if you break a rule.** Try to insert a duplicate primary key? Error. Try to insert a string into a NOT NULL column without a value? Error. Try to insert a foreign key that doesn't exist in the parent table? Error. These failures are features — they protect your data from becoming inconsistent.",
+      "**INSERT fails loudly if you break a rule.** Try to insert a duplicate primary key? Error. Leave out a NOT NULL column that has no default? Error. Insert a foreign key that doesn't exist in the parent table? Error, once foreign keys are switched on. These failures are features — they protect your data from becoming inconsistent.",
       "**INSERT ... SELECT copies rows from one table to another.** Instead of providing literal VALUES, you write a SELECT that produces the rows to insert. This is useful for populating a new table from existing data or archiving rows to a history table.",
     ],
     callouts: [
@@ -108,6 +108,7 @@ SELECT * FROM orders;`,
             {
               id: "q5",
               label: "Constraint violation — duplicate email",
+              expectsError: true,
               sql: `-- email has UNIQUE constraint; this will fail
 INSERT INTO customers (name, email, city)
 VALUES ('Alice Double', 'alice@example.com', 'Portland');
@@ -131,6 +132,43 @@ CREATE TABLE seattle_customers AS
   SELECT * FROM customers WHERE city = 'Seattle';
 
 SELECT * FROM seattle_customers;`,
+            },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Two new customers",
+              task: `Add these two customers with **one** \`INSERT\`. Let the database choose their \`customer_id\`.
+
+| name | email | city | joined_date |
+|---|---|---|---|
+| Grace Osei | grace@example.com | Boston | 2024-06-01 |
+| Hugo Lind | hugo@example.com | Denver | 2024-06-02 |`,
+              sql: `-- Write your INSERT here
+`,
+              solution: `INSERT INTO customers (name, email, city, joined_date) VALUES
+  ('Grace Osei', 'grace@example.com', 'Boston', '2024-06-01'),
+  ('Hugo Lind',  'hugo@example.com',  'Denver', '2024-06-02');`,
+              verify: "SELECT name, email, city, joined_date FROM customers ORDER BY name;",
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "An order that uses the default date",
+              task: `The check runs on a database whose tables are empty, so you need two statements:
+
+1. Add the customer Ivy Novak, with \`customer_id\` 10, the email \`ivy@example.com\` and the city Austin.
+2. Add an order by her for a \`Desk Lamp\` that costs 29.99.
+
+Leave both dates out, so that the tables fill in today's.`,
+              sql: `-- Write your INSERT here
+`,
+              solution: `INSERT INTO customers (customer_id, name, email, city)
+VALUES (10, 'Ivy Novak', 'ivy@example.com', 'Austin');
+
+INSERT INTO orders (customer_id, item, amount)
+VALUES (10, 'Desk Lamp', 29.99);`,
+              verify: `SELECT c.customer_id, c.name, c.email, c.city, o.item, o.amount, o.order_date = date('now') AS ordered_today
+FROM customers c JOIN orders o ON o.customer_id = c.customer_id;`,
             },
           ],
         },
@@ -216,6 +254,69 @@ COMMIT;
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-010-quiz-1",
+      type: "choice",
+      text: "What does `INSERT INTO customers (city, name) VALUES ('Boston', 'Grace')` put in the `name` column?",
+      options: [
+        "'Grace'",
+        "'Boston'",
+        "NULL",
+        "Nothing: the columns must be in the table's order",
+      ],
+      answer: "'Grace'",
+      hints: ["Match the two lists by position."],
+      explanation: "Values go to the columns in the order of your own list. `name` is second in the list, so it gets the second value.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-010-quiz-2",
+      type: "choice",
+      text: "One `INSERT` gives 100 rows, and row 47 breaks a UNIQUE rule. How many of them are in the table afterwards?",
+      options: [
+        "None",
+        "46",
+        "99",
+        "100",
+      ],
+      answer: "None",
+      hints: ["Can one statement be half done?"],
+      explanation: "One statement succeeds or fails as a whole, so the 46 rows before the bad one are taken out again.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-010-quiz-3",
+      type: "choice",
+      text: "Alice is already in the table, and `email` is UNIQUE. You run `INSERT OR IGNORE` with her email and a new city. What happens to her row?",
+      options: [
+        "It stays as it was",
+        "Its city is updated",
+        "It is deleted and replaced",
+        "A second row is added",
+      ],
+      answer: "It stays as it was",
+      hints: ["What is ignored: the rule, or the new row?"],
+      explanation: "`OR IGNORE` skips the new row when it breaks the rule. `OR REPLACE` is the one that deletes the old row and puts the new one in.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-010-quiz-4",
+      type: "choice",
+      text: "Why write `INSERT INTO t (id, name) VALUES (...)` when `INSERT INTO t VALUES (...)` is shorter?",
+      options: [
+        "It keeps working when a column is added to the table",
+        "It runs faster",
+        "The short form is not allowed in SQLite",
+        "It skips the NOT NULL checks",
+      ],
+      answer: "It keeps working when a column is added to the table",
+      hints: ["What would a new column do to each form?"],
+      explanation: "The short form must give a value for every column in the table's own order, so a new column breaks it. The long form says where each value goes.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

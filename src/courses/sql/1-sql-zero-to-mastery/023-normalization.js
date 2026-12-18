@@ -111,14 +111,14 @@ CREATE TABLE customers (
   city        TEXT    NOT NULL
 );
 CREATE TABLE products (
-  product_id  INTEGER PRIMARY KEY,
+  product_id  TEXT    PRIMARY KEY,  -- codes such as 'P01'
   name        TEXT    NOT NULL,
   category    TEXT    NOT NULL,
   price       REAL    NOT NULL
 );
 CREATE TABLE order_lines (
   order_id    INTEGER NOT NULL,
-  product_id  INTEGER REFERENCES products(product_id),
+  product_id  TEXT    REFERENCES products(product_id),
   customer_id INTEGER REFERENCES customers(customer_id),
   qty         INTEGER NOT NULL,
   order_date  TEXT    NOT NULL,
@@ -189,6 +189,39 @@ SELECT a.title
 FROM articles a
 JOIN article_tags t ON a.id = t.article_id
 WHERE t.tag = 'databases';`,
+            },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Find the repetition",
+              task: "In `orders_denormalized` every order line repeats the customer. Show each **customer_name** and how many rows their city is written in. Put the highest number first.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT customer_name, COUNT(*) AS copies
+FROM orders_denormalized
+GROUP BY customer_name
+ORDER BY copies DESC;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Give each customer one home",
+              task: `Create a table \`customers\` with \`customer_id\` as its primary key and the required text columns \`name\` and \`city\`. Then fill it from \`orders_denormalized\`, so that each customer is in it once.
+
+\`INSERT INTO ... SELECT\` copies rows from one table to another, and \`DISTINCT\` drops repeated rows.`,
+              sql: `-- Write your SQL here
+`,
+              solution: `CREATE TABLE customers (
+  customer_id INTEGER PRIMARY KEY,
+  name        TEXT NOT NULL,
+  city        TEXT NOT NULL
+);
+
+INSERT INTO customers (customer_id, name, city)
+SELECT DISTINCT customer_id, customer_name, customer_city
+FROM orders_denormalized;`,
+              verify: `SELECT customer_id, name, city, (SELECT pk FROM pragma_table_info('customers') WHERE name = 'customer_id') AS is_key
+FROM customers ORDER BY customer_id;`,
             },
           ],
         },
@@ -262,6 +295,69 @@ WHERE t.tag = 'databases';`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-025-quiz-1",
+      type: "choice",
+      text: "A `students` table has the columns `course1`, `course2` and `course3`. Which rule does it break, and what is the fix?",
+      options: [
+        "First normal form: use a table with one row for each student and course",
+        "Third normal form: add a `course4` column",
+        "Second normal form: join the three into one text",
+        "None: each cell holds one value",
+      ],
+      answer: "First normal form: use a table with one row for each student and course",
+      hints: ["What happens to a student with a fourth course?"],
+      explanation: "The three columns are a repeating group. A student with four courses does not fit, and finding everybody on a course means searching three columns.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-025-quiz-2",
+      type: "choice",
+      text: "`order_items` has the key `(order_id, product_id)` and a column `product_name`. Why does that break second normal form?",
+      options: [
+        "`product_name` depends on `product_id` alone, which is only part of the key",
+        "`product_name` is text",
+        "The key has two columns",
+        "`product_name` can be NULL",
+      ],
+      answer: "`product_name` depends on `product_id` alone, which is only part of the key",
+      hints: ["Which part of the key decides the name?"],
+      explanation: "The name is repeated on every order of that product. It belongs in `products`, where `product_id` is the whole key.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-025-quiz-3",
+      type: "choice",
+      text: "`employees` holds `emp_id`, `dept_id` and `dept_name`. What goes wrong when a department is renamed?",
+      options: [
+        "Every employee of that department has to be updated, and one that is missed disagrees",
+        "Nothing: the name is stored once",
+        "The employees have to be deleted first",
+        "The primary key changes",
+      ],
+      answer: "Every employee of that department has to be updated, and one that is missed disagrees",
+      hints: ["How many rows hold the name?"],
+      explanation: "`dept_name` depends on `dept_id`, which is not the key. In third normal form the name is in a `departments` table, once.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-025-quiz-4",
+      type: "choice",
+      text: "When is it reasonable to store the same fact twice on purpose?",
+      options: [
+        "For reports that are read a lot, built from normalized tables that stay the source",
+        "When the tables are small",
+        "When a JOIN is hard to write",
+        "Never",
+      ],
+      answer: "For reports that are read a lot, built from normalized tables that stay the source",
+      hints: ["What do you gain, and what keeps the copy right?"],
+      explanation: "The copy saves work each time it is read. Changes are still made in one place, and the copy is built again from it.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

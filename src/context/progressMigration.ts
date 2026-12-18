@@ -19,6 +19,7 @@ export interface LessonProgress {
   readingProgress?: number
   quiz?: QuizState
   selfChecks?: SelfCheckMarks
+  solvedChallenges?: string[]
   [key: string]: unknown
 }
 
@@ -56,22 +57,19 @@ export function mergeProgress(local: ProgressMap | null | undefined, remote: Pro
       continue
     }
     const r = merged[id]
-    const quiz = ((localLesson.quiz?.attemptedAt ?? 0) > (r.quiz?.attemptedAt ?? 0))
-      ? localLesson.quiz
-      : r.quiz
-    // Do not materialize `quiz: undefined`. Firestore rejects undefined at
-    // any depth, and entries that only contain reading/checkpoint progress
-    // legitimately have no quiz field at all.
-    const { quiz: _oldQuiz, ...remoteWithoutQuiz } = r
+    // The more recent quiz attempt wins, with the answers saved beside it (quizStates).
+    const latest = (localLesson.quiz?.attemptedAt ?? 0) > (r.quiz?.attemptedAt ?? 0)
+      ? { ...r, ...localLesson }
+      : { ...localLesson, ...r }
+    const solvedChallenges = [...new Set([...(r.solvedChallenges ?? []), ...(localLesson.solvedChallenges ?? [])])]
     merged[id] = {
-      ...remoteWithoutQuiz,
+      ...latest,
       completedCheckpoints: [
         ...new Set([...(r.completedCheckpoints ?? []), ...(localLesson.completedCheckpoints ?? [])]),
       ],
       readingProgress: Math.max(r.readingProgress ?? 0, localLesson.readingProgress ?? 0),
       ...(localLesson.selfChecks || r.selfChecks ? { selfChecks: mergeSelfChecks(localLesson.selfChecks, r.selfChecks) } : {}),
-      // Keep whichever quiz attempt is more recent
-      ...(quiz ? { quiz } : {}),
+      ...(solvedChallenges.length ? { solvedChallenges } : {}),
     }
   }
   return merged

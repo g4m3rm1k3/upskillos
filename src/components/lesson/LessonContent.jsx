@@ -5,6 +5,7 @@ import { useIsMobile } from '../../hooks/useIsMobile.js'
 import MarkdownProse from '../math/MarkdownProse.jsx'
 import VizFrame from '../viz/VizFrame.jsx'
 import CrossRef from './CrossRef.jsx'
+import { LessonKeyContext } from './LessonKeyContext.js'
 import LessonQuizBlock from './LessonQuizBlock.jsx'
 import MicroCycleLesson from './MicroCycleLesson.jsx'
 import MobileLessonContent from './MobileLessonContent.jsx'
@@ -22,7 +23,7 @@ function isEmptyNotebookPreview(hook) {
 export default function LessonContent({ lesson, progressKey }) {
   const isMobile = useIsMobile()
   return (
-    <>
+    <LessonKeyContext.Provider value={progressKey}>
       {Object.keys(lesson.hook ?? {}).length > 0 && (
         <section className="mb-16 max-lg:px-4">
           <div className="flex items-center gap-3 mb-6">
@@ -108,6 +109,6 @@ export default function LessonContent({ lesson, progressKey }) {
           </div>
         </section>
       )}
-    </>
+    </LessonKeyContext.Provider>
   )
 }

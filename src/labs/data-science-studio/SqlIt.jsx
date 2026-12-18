@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Markdown from '../qmaze-lab/Markdown.jsx'
-import { freshShop, runQuery, sameRows, isOrdered, missingWords } from './engine/sqlRun.js'
+import { freshShop, runQuery, missingWords } from './engine/sqlRun.js'
+import { isOrdered, sameRows } from '../../utils/sqlite.js'
 
 // "Query it in SQL": the learner writes a query against the shop's tables in real SQLite (sql.js, in
 // the page) and sees its rows. It is right when it gives the same rows as the lab's query (in the

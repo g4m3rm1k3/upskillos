@@ -135,6 +135,42 @@ WHERE dept_id = 3
 ORDER BY salary DESC;
 -- Should show: USING COVERING INDEX`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Make a query search, not scan",
+              task: "Run the cell first: the plan says `SCAN employees`, which reads all 500 rows. Add an index, **above** the `EXPLAIN`, that lets the query go straight to the right rows. The plan should then say `SEARCH`.",
+              sql: `EXPLAIN QUERY PLAN
+SELECT name FROM employees WHERE hire_date = '2020-01-01';
+`,
+              solution: `CREATE INDEX idx_employees_hire_date ON employees(hire_date);
+
+EXPLAIN QUERY PLAN
+SELECT name FROM employees WHERE hire_date = '2020-01-01';`,
+              verify: `SELECT DISTINCT i.name AS first_column_of_an_index
+FROM pragma_index_list('employees') AS l, pragma_index_info(l.name) AS i
+WHERE i.seqno = 0;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "One index for a filter and a sort",
+              task: "Run the cell: the plan has a `SCAN` and then `USE TEMP B-TREE FOR ORDER BY`, which is a separate sort. Add **one** index on two columns, above the `EXPLAIN`, so that both go away. Think about which column has to come first.",
+              sql: `EXPLAIN QUERY PLAN
+SELECT name, hire_date FROM employees
+WHERE dept_id = 3
+ORDER BY hire_date;
+`,
+              solution: `CREATE INDEX idx_dept_hired ON employees(dept_id, hire_date);
+
+EXPLAIN QUERY PLAN
+SELECT name, hire_date FROM employees
+WHERE dept_id = 3
+ORDER BY hire_date;`,
+              verify: `SELECT group_concat(name) AS columns_of_the_index
+FROM (SELECT l.name AS idx, i.name FROM pragma_index_list('employees') AS l, pragma_index_info(l.name) AS i ORDER BY l.name, i.seqno)
+GROUP BY idx;`,
+            },
           ],
         },
       },
@@ -143,7 +179,7 @@ ORDER BY salary DESC;
 
   rigor: {
     prose: [
-      "**B-tree internals.** A balanced tree where leaf nodes hold (key, row pointer) pairs sorted by key. Internal nodes hold routing keys. Height is O(log n) — a million-row table traverses ~20 tree levels. This is why indexed lookups are fast even on large tables.",
+      "**B-tree internals.** A balanced tree where leaf nodes hold (key, row pointer) pairs sorted by key. Internal nodes hold routing keys. Each node holds hundreds of keys, so the tree is shallow: three or four levels are enough for a million rows. Finding a key takes about 20 comparisons (log₂ of a million), and only those three or four nodes are read. This is why indexed lookups are fast even on large tables.",
       "**Selectivity.** An index is most useful when values are mostly distinct (high selectivity). An index on a boolean column (true/false) is usually useless — half the rows match either value. An index on an email column is highly effective — each value identifies ~1 row.",
       "**Composite index column order.** An index on (dept_id, salary) helps `WHERE dept_id = 1 AND salary > 80000` but does NOT help `WHERE salary > 80000` alone. The leftmost column must be in the filter. Put the most selective (or equality) column first.",
       "**Write overhead.** Every INSERT, UPDATE, or DELETE must update all indexes on that table. Over-indexing slows writes. Index what you query, not everything.",
@@ -212,6 +248,69 @@ That's why lookups by ID are fast even on large tables.`,
     "Composite index (a, b): the leftmost column must be in the filter to use the index",
     "EXPLAIN QUERY PLAN: look for SCAN (bad) vs SEARCH USING INDEX (good)",
     "Indexes slow down writes — every INSERT/UPDATE/DELETE must update the index too",
+  ],
+
+  quiz: [
+    {
+      id: "sql-0-005-quiz-1",
+      type: "choice",
+      text: "An index on `(last_name, first_name)` works like a phone book. Which search can it not speed up?",
+      options: [
+        "Everybody whose first name is Ana",
+        "Everybody whose last name is Silva",
+        "Ana Silva",
+        "Everybody whose last name starts with S",
+      ],
+      answer: "Everybody whose first name is Ana",
+      hints: ["Try each search in a phone book."],
+      explanation: "The book is sorted by last name, so the Anas are spread all over it.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-005-quiz-2",
+      type: "choice",
+      text: "A table receives 5000 new rows a second and is searched once a day. What does adding six indexes do?",
+      options: [
+        "Every insert has to update six more structures, so writing gets slower",
+        "Nothing, until somebody searches",
+        "It makes the inserts faster",
+        "It makes the table smaller",
+      ],
+      answer: "Every insert has to update six more structures, so writing gets slower",
+      hints: ["Who pays for an index, and when?"],
+      explanation: "An index is a sorted copy of a column, and it has to stay right after every change. Here the cost comes all day, and the gain once.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-005-quiz-3",
+      type: "choice",
+      text: "The plan says `SCAN employees`. What does that mean?",
+      options: [
+        "The database reads every row of the table",
+        "The database uses an index on employees",
+        "The table is being checked for errors",
+        "The result is empty",
+      ],
+      answer: "The database reads every row of the table",
+      hints: ["Compare it with SEARCH."],
+      explanation: "`SEARCH ... USING INDEX` is the other case: it goes straight to the matching rows. A scan is fine for a small table, or when most rows are wanted.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-005-quiz-4",
+      type: "choice",
+      text: "Is an index on a column that holds only 0 or 1, half of each, likely to help `WHERE active = 1`?",
+      options: [
+        "No: half the table still has to be read",
+        "Yes: it halves the number of comparisons",
+        "Yes: every index helps",
+        "No: numbers can't be indexed",
+      ],
+      answer: "No: half the table still has to be read",
+      hints: ["How many rows does it lead to?"],
+      explanation: "An index pays off when it leads to a few rows. Jumping to half of them one at a time can be slower than reading the table from start to end.",
+      reviewSection: "rigor",
+    },
   ],
 };
 

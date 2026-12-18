@@ -130,12 +130,28 @@ LIMIT 3;`,
             },
             {
               id: "challenge",
-              label: "Your turn: pending orders",
-              sql: `-- Find all orders that have NOT been shipped (shipped = 0)
--- Show: order_id, customer, order_date
--- Sort by order_date ascending
--- Write your query here:
+              type: "challenge",
+              label: "Orders that have not been shipped",
+              task: "Show the **order_id**, **customer** and **order_date** of every order that has not been shipped yet (`shipped` is 0). Put the oldest order first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT order_id, customer, order_date
+FROM orders
+WHERE shipped = 0
+ORDER BY order_date;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Cheap, and not too cheap",
+              task: "Of the products that cost more than $30, show the **name** and **price** of the three cheapest. Put the cheapest first.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, price
+FROM products
+WHERE price > 30
+ORDER BY price
+LIMIT 3;`,
             },
           ],
         },
@@ -145,7 +161,7 @@ LIMIT 3;`,
 
   rigor: {
     prose: [
-      "**Logical execution order differs from write order.** FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. This is why you can't use a SELECT alias in WHERE (WHERE runs before SELECT), but you can use it in ORDER BY (ORDER BY runs after SELECT).",
+      "**Logical execution order differs from write order.** FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. This is why you can't use a SELECT alias in WHERE (WHERE runs before SELECT), but you can use it in ORDER BY (ORDER BY runs after SELECT). SQLite is more relaxed than the standard and does accept an alias in WHERE. PostgreSQL, SQL Server and most others give an error, so repeat the expression instead.",
       "**DISTINCT removes duplicate rows.** `SELECT DISTINCT category FROM products` — returns each category once. Applied after SELECT expressions, before ORDER BY.",
       "**NULL comparisons require IS NULL / IS NOT NULL.** `WHERE shipped_date = NULL` never matches any row; use `WHERE shipped_date IS NULL` instead. NULL is not equal to anything, including itself.",
     ],
@@ -212,6 +228,69 @@ They cannot be used in WHERE because WHERE runs before SELECT in the logical ord
     "Think in sets: describe *what* you want, not *how* to find it",
     "ORDER BY sorts the result; LIMIT caps the number of rows returned",
     "Column aliases (AS) rename output; they cannot be used in WHERE (applied too early)",
+  ],
+
+  quiz: [
+    {
+      id: "sql-0-002-quiz-1",
+      type: "choice",
+      text: "A table has 10 rows, and 4 of them have `price < 50`. How many rows does `SELECT price FROM products WHERE price < 50 ORDER BY price LIMIT 6` show?",
+      options: [
+        "4",
+        "6",
+        "10",
+        "2",
+      ],
+      answer: "4",
+      hints: ["LIMIT is a maximum."],
+      explanation: "`WHERE` leaves 4 rows. `LIMIT 6` allows at most 6, so all 4 are shown.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-002-quiz-2",
+      type: "choice",
+      text: "What does `SELECT price * 2 AS doubled FROM products` change in the `products` table?",
+      options: [
+        "Nothing",
+        "It adds a column called `doubled`",
+        "It doubles every price",
+        "It renames `price` to `doubled`",
+      ],
+      answer: "Nothing",
+      hints: ["Which statements change data?"],
+      explanation: "`SELECT` only reads. The calculated column exists in the result and nowhere else.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-002-quiz-3",
+      type: "choice",
+      text: "Which condition keeps a product that costs exactly 100?",
+      options: [
+        "`price BETWEEN 40 AND 100`",
+        "`price > 40 AND price < 100`",
+        "`price > 100`",
+        "`price <> 100`",
+      ],
+      answer: "`price BETWEEN 40 AND 100`",
+      hints: ["Put 100 in each condition."],
+      explanation: "`BETWEEN` includes both ends. `<` and `>` leave the end value out.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-002-quiz-4",
+      type: "choice",
+      text: "An app runs `SELECT * FROM customers` to show names. Later somebody adds a `password_hash` column. What happens?",
+      options: [
+        "The app starts receiving the password hashes too",
+        "The query stops with an error",
+        "Nothing changes until the query is edited",
+        "The new column is left out of `*`",
+      ],
+      answer: "The app starts receiving the password hashes too",
+      hints: ["What does `*` stand for?"],
+      explanation: "`*` means every column the table has when the query runs. Naming the columns you need keeps the result the same.",
+      reviewSection: "intuition",
+    },
   ],
 };
 

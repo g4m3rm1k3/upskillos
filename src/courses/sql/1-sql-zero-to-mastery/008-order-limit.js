@@ -21,7 +21,7 @@ LIMIT takes this further: "give me the top 10" or "give me page 2 of results."`,
 
   mentalModel: [
     "ORDER BY sorts the result set. ASC (ascending, default) or DESC (descending).",
-    "You can sort by multiple columns — the first column breaks ties, then the second, and so on.",
+    "You can sort by several columns. The first one decides the order, and each column after it decides only between rows that are equal so far.",
     "LIMIT N returns only the first N rows after sorting. OFFSET M skips the first M rows.",
     "LIMIT + OFFSET enables pagination: page 1 = LIMIT 10 OFFSET 0, page 2 = LIMIT 10 OFFSET 10.",
   ],
@@ -37,13 +37,13 @@ LIMIT takes this further: "give me the top 10" or "give me page 2 of results."`,
     callouts: [
       {
         type: "insight",
-        title: "NULL sorts last in ascending order (SQLite default)",
-        body: "In SQLite, NULLs sort before all other values in ASC order and after all other values in DESC order. This differs from PostgreSQL (NULLs last in ASC by default) and MySQL. Use `ORDER BY col ASC NULLS LAST` or `NULLS FIRST` to be explicit.",
+        title: "SQLite puts NULL first in ascending order",
+        body: "In SQLite, NULLs sort before all other values in ASC order and after all other values in DESC order. MySQL does the same. PostgreSQL does the opposite: NULLs come last in ASC. Use `ORDER BY col ASC NULLS LAST` or `NULLS FIRST` to be explicit.",
       },
       {
         type: "warning",
         title: "OFFSET pagination gets slow on large tables",
-        body: "LIMIT 10 OFFSET 1000000 still reads and discards 1 million rows before returning 10. For large datasets, use 'keyset pagination' instead: `WHERE id > last_seen_id LIMIT 10`. This uses an index and is O(log n) instead of O(n).",
+        body: "LIMIT 10 OFFSET 1000000 still reads and discards 1 million rows before returning 10. For large datasets, use 'keyset pagination' instead: `WHERE id > last_seen_id ORDER BY id LIMIT 10`. This uses an index and is O(log n) instead of O(n).",
       },
     ],
     visualizations: [
@@ -129,11 +129,28 @@ ORDER BY manager_id ASC;
             },
             {
               id: "challenge",
-              label: "Challenge: junior engineers",
-              sql: `-- Find the 3 most recently hired engineers
--- (department = 'Engineering', sorted by hire_date most recent first)
--- Show: name, hire_date, salary
+              type: "challenge",
+              label: "The newest engineers",
+              task: "Show the **name**, **hire_date** and **salary** of the 3 engineers (`department` is `Engineering`) who were hired most recently. Put the newest first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT name, hire_date, salary
+FROM employees
+WHERE department = 'Engineering'
+ORDER BY hire_date DESC
+LIMIT 3;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Page 3 of the staff list",
+              task: "A staff list shows 3 people on each page, sorted by name. Show the **name** and **department** of the people on page 3.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, department
+FROM employees
+ORDER BY name
+LIMIT 3 OFFSET 6;`,
             },
           ],
         },
@@ -143,7 +160,7 @@ ORDER BY manager_id ASC;
 
   rigor: {
     prose: [
-      "**ORDER BY is the last logical step before LIMIT.** In SQL's logical evaluation order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT/OFFSET. ORDER BY runs after SELECT, which means you can ORDER BY an alias defined in SELECT. You cannot ORDER BY in a subquery unless it also has a LIMIT.",
+      "**ORDER BY is the last logical step before LIMIT.** In SQL's logical evaluation order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT/OFFSET. ORDER BY runs after SELECT, which means you can ORDER BY an alias defined in SELECT. An ORDER BY inside a subquery does not set the order of the final result, so put it in the outermost query.",
       "**Sort stability.** SQL does not guarantee a stable sort — rows with equal sort keys may appear in any order, and that order may differ between runs. To get a fully deterministic result, your ORDER BY must uniquely identify the order of every row: `ORDER BY department, salary, emp_id`. Adding the primary key as a final tiebreaker makes sorting fully deterministic.",
     ],
     callouts: [
@@ -215,6 +232,69 @@ LIMIT 5;
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-012-quiz-1",
+      type: "choice",
+      text: "A page shows 20 results. Which OFFSET gives page 4?",
+      options: [
+        "60",
+        "80",
+        "4",
+        "20",
+      ],
+      answer: "60",
+      hints: ["How many pages come before it?"],
+      explanation: "Page 4 comes after 3 full pages, which is 3 × 20 = 60 rows to skip.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-012-quiz-2",
+      type: "choice",
+      text: "You want the five highest scores and write `SELECT name, score FROM results LIMIT 5`. What do you get?",
+      options: [
+        "Five rows, with no promise about which",
+        "The five highest scores",
+        "The five lowest scores",
+        "The five newest rows",
+      ],
+      answer: "Five rows, with no promise about which",
+      hints: ["What decides which rows come first?"],
+      explanation: "Without `ORDER BY` there is no first row, so `LIMIT` takes whichever five the database reaches first. Add `ORDER BY score DESC`.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-012-quiz-3",
+      type: "choice",
+      text: "Two people both earn 98000. What decides their order in `ORDER BY salary DESC`?",
+      options: [
+        "Nothing: either may come first, and it can change",
+        "Their names",
+        "The order they were inserted in",
+        "The smaller id comes first",
+      ],
+      answer: "Nothing: either may come first, and it can change",
+      hints: ["Does the query mention anything besides salary?"],
+      explanation: "The query says nothing about equal salaries. `ORDER BY salary DESC, emp_id` settles it, because no two ids are equal.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-012-quiz-4",
+      type: "choice",
+      text: "In SQLite, where do employees with a NULL `manager_id` appear in `ORDER BY manager_id`?",
+      options: [
+        "First",
+        "Last",
+        "They are left out",
+        "In the place of 0, between -1 and 1",
+      ],
+      answer: "First",
+      hints: ["Cell 7 of the notebook shows it."],
+      explanation: "SQLite treats NULL as smaller than every other value when it sorts. `ORDER BY manager_id NULLS LAST` puts them at the end.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

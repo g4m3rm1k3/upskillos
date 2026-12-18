@@ -53,7 +53,7 @@ export default {
       {
         type: "insight",
         title: "Why Python sqlite3?",
-        body: "Python ships with `sqlite3` in its standard library — no install needed. SQLite runs entirely in-process with no server, making it perfect for learning. The SQL you learn here is ~95% identical to PostgreSQL, MySQL, and every other major database. Differences are called out when they matter.",
+        body: "Python ships with `sqlite3` in its standard library — no install needed. SQLite runs entirely in-process with no server, making it perfect for learning. Most of the SQL here works unchanged in PostgreSQL, MySQL and the other major databases. Differences are called out when they matter.",
       },
       {
         type: "insight",
@@ -367,5 +367,68 @@ CREATE TABLE posts (
     "NULL means unknown — it is not zero, not empty, and never equals anything",
     "SQL is declarative: describe WHAT, let the database figure out HOW",
     "Foreign keys link tables without duplicating data",
+  ],
+
+  quiz: [
+    {
+      id: 'sql1-001-quiz-1',
+      type: 'choice',
+      text: '`state` is NULL for David. What does `cur.execute("SELECT name FROM customers WHERE state = NULL").fetchall()` give?',
+      options: [
+        '`[]`',
+        '`[(\'David Patel\',)]`',
+        'Every customer',
+        'An error',
+      ],
+      answer: '`[]`',
+      hints: ['Is `NULL = NULL` true?'],
+      explanation: 'A comparison with NULL is NULL, which is not true, so `WHERE` keeps no row. `WHERE state IS NULL` finds David.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-001-quiz-2',
+      type: 'choice',
+      text: 'The table says `amount REAL NOT NULL CHECK (amount > 0)`. Python inserts -50. What happens?',
+      options: [
+        'sqlite3 raises an `IntegrityError` and the row is not stored',
+        'The row is stored and Python prints a warning',
+        'The amount is stored as 0',
+        'The amount is stored as NULL',
+      ],
+      answer: 'sqlite3 raises an `IntegrityError` and the row is not stored',
+      hints: ['The cell that tries to break the schema shows it.'],
+      explanation: 'The database enforces the rule whoever is writing. In Python the refusal arrives as an exception, which you can catch.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-001-quiz-3',
+      type: 'choice',
+      text: 'What happens to the data of `sqlite3.connect(":memory:")` when the program ends?',
+      options: [
+        'It is gone',
+        'It is saved in a file called memory',
+        'It is saved at the next commit',
+        'It stays until the computer restarts',
+      ],
+      answer: 'It is gone',
+      hints: ['Where is the database stored?'],
+      explanation: '`:memory:` keeps the whole database in RAM. Give a file name instead, such as `"shop.db"`, to keep it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'sql1-001-quiz-4',
+      type: 'choice',
+      text: 'Why does an `orders` row hold `customer_id` and not the customer\'s name?',
+      options: [
+        'The name is then stored in one place, so a change of name is one update',
+        'Numbers are the only thing a table can link',
+        'Names are not allowed to repeat',
+        'It makes the orders sort faster',
+      ],
+      answer: 'The name is then stored in one place, so a change of name is one update',
+      hints: ['How many rows change when a name changes?'],
+      explanation: 'Every order of that customer leads to the same row in `customers`.',
+      reviewSection: 'intuition',
+    },
   ],
 };

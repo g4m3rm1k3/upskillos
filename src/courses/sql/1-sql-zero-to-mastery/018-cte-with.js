@@ -199,13 +199,48 @@ ORDER BY level, name;`,
             },
             {
               id: "challenge",
-              label: "Challenge: regional leaderboard",
-              sql: `-- Using a CTE:
--- Step 1: calculate total spending per customer
--- Step 2: rank customers within each region by spending
--- (just get top customer per region for now)
--- Show: region, top_customer_name, their_total_spent
+              type: "challenge",
+              label: "Above the average customer",
+              task: `Show the **name** and total spending of every customer who spent more than the average customer. Put the highest first.
+
+Start with a CTE that gives each customer's total. The average you need is the average of those totals, and not of the orders.`,
+              sql: `-- Write your query here
 `,
+              solution: `WITH totals AS (
+  SELECT customer_id, SUM(total) AS spent
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT c.name, t.spent
+FROM totals t
+JOIN customers c ON c.customer_id = t.customer_id
+WHERE t.spent > (SELECT AVG(spent) FROM totals)
+ORDER BY t.spent DESC;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "The best customer in each region",
+              task: `Show each **region**, the **name** of its customer who spent the most, and how much that customer spent. Sort by region.
+
+One way is to chain three CTEs: each customer's total with name and region, then the highest total in each region, and then a query that joins the two.`,
+              sql: `-- Write your query here
+`,
+              solution: `WITH totals AS (
+  SELECT c.region, c.name, SUM(o.total) AS spent
+  FROM customers c
+  JOIN orders o ON o.customer_id = c.customer_id
+  GROUP BY c.customer_id
+),
+best AS (
+  SELECT region, MAX(spent) AS spent
+  FROM totals
+  GROUP BY region
+)
+SELECT t.region, t.name, t.spent
+FROM totals t
+JOIN best b ON b.region = t.region AND b.spent = t.spent
+ORDER BY t.region;`,
             },
           ],
         },
@@ -216,13 +251,13 @@ ORDER BY level, name;`,
   rigor: {
     prose: [
       "**CTEs are not necessarily materialized.** Many databases treat CTEs as syntactic sugar for subqueries and inline them into the query plan. SQLite does this — a CTE is usually not a separate operation; the optimizer treats it like an inline view. PostgreSQL (before v12) always materialized CTEs as optimization fences. Understanding your database's behavior matters for performance-critical queries.",
-      "**Recursive CTEs require a UNION ALL (not UNION).** The recursive step uses UNION ALL to combine base and recursive results. UNION would deduplicate, which breaks most recursive patterns and can cause infinite loops to terminate prematurely. The termination condition in the WHERE clause of the recursive step is what stops the recursion.",
+      "**UNION ALL or UNION in a recursive CTE.** Most recursive CTEs use UNION ALL, which keeps every row, and a condition in the recursive step stops them. UNION drops a row that has been seen before. That helps when the data can go round in a circle, such as A links to B and B links to A: with UNION ALL the query would never end, and with UNION it stops when nothing new turns up.",
     ],
     callouts: [
       {
         type: "definition",
         title: "Recursive CTE structure",
-        body: "```sql\nWITH RECURSIVE cte(col) AS (\n  SELECT ...       -- base case (non-recursive)\n  UNION ALL\n  SELECT ...       -- recursive step references cte\n  FROM cte\n  WHERE ...        -- termination condition\n)\nSELECT * FROM cte;\n```\nThe `RECURSIVE` keyword is required when the CTE references itself.",
+        body: "```sql\nWITH RECURSIVE cte(col) AS (\n  SELECT ...       -- base case (non-recursive)\n  UNION ALL\n  SELECT ...       -- recursive step references cte\n  FROM cte\n  WHERE ...        -- termination condition\n)\nSELECT * FROM cte;\n```\nWrite `RECURSIVE` when the CTE refers to itself. SQLite works without it, but PostgreSQL and MySQL need it.",
       },
     ],
   },
@@ -285,6 +320,69 @@ SELECT * FROM ordered_sales;
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-020-quiz-1",
+      type: "choice",
+      text: "`WITH big AS (SELECT * FROM orders WHERE total > 500) SELECT COUNT(*) FROM big;` runs. Then you run `SELECT * FROM big;` on its own. What happens?",
+      options: [
+        "An error: `big` existed only in the first query",
+        "It shows the big orders",
+        "It shows an empty table",
+        "It shows every order",
+      ],
+      answer: "An error: `big` existed only in the first query",
+      hints: ["Is the name stored anywhere?"],
+      explanation: "A CTE lasts for one query. A view keeps the name for later queries.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-020-quiz-2",
+      type: "choice",
+      text: "`WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x * 2 FROM n WHERE x < 20) SELECT x FROM n`. Which numbers does it give?",
+      options: [
+        "1, 2, 4, 8, 16, 32",
+        "1, 2, 4, 8, 16",
+        "2, 4, 8, 16",
+        "1 to 20",
+      ],
+      answer: "1, 2, 4, 8, 16, 32",
+      hints: ["The condition tests the old value, and not the new one."],
+      explanation: "Each row below 20 makes the next one. 16 is below 20, so it makes 32. 32 is not, so it makes nothing, but it is already in the result.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-020-quiz-3",
+      type: "choice",
+      text: "A query has `WITH a AS (...), b AS (...)`. Which one can use the other?",
+      options: [
+        "`b` can read from `a`",
+        "`a` can read from `b`",
+        "Neither can",
+        "Only the main query can read them",
+      ],
+      answer: "`b` can read from `a`",
+      hints: ["Read it from top to bottom."],
+      explanation: "Each CTE can use the ones written before it, so a long calculation becomes a list of steps.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-020-quiz-4",
+      type: "choice",
+      text: "What is the main reason to write a CTE in place of a subquery inside a subquery?",
+      options: [
+        "Each step has a name and is read in order",
+        "It always runs faster",
+        "It stores the result on disk",
+        "It can change the data",
+      ],
+      answer: "Each step has a name and is read in order",
+      hints: ["Who is it for?"],
+      explanation: "The database often treats both the same way. The gain is for the person who reads the query, and for using a step twice.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

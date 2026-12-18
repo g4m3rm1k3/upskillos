@@ -142,6 +142,28 @@ SELECT
   NULLIF(discount_pct, 0) AS discount_or_null  -- 0 becomes NULL
 FROM customers;`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Fill the gaps",
+              task: "Show every customer's **name** and **city**. Where the city is missing, show `Unknown` instead.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, COALESCE(city, 'Unknown') AS city
+FROM customers;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Not in Seattle",
+              task: "Show the **name** of every customer who is not known to live in Seattle. Somebody whose city is missing belongs in the list too.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name
+FROM customers
+WHERE city <> 'Seattle'
+   OR city IS NULL;`,
+            },
           ],
         },
       },
@@ -150,9 +172,9 @@ FROM customers;`,
 
   rigor: {
     prose: [
-      "**Three-valued logic (3VL) is not a bug — it's a feature.** SQL follows the closed-world assumption variant: a fact is either true, false, or unknown. This is the correct model for incomplete information. The alternative (two-valued logic where NULL = NULL = TRUE) would silently merge distinct unknown values, causing incorrect query results.",
+      "**Three-valued logic (3VL) is deliberate.** A condition in SQL is true, false or unknown, which fits data that has gaps in it. The alternative (two-valued logic where NULL = NULL = TRUE) would silently merge distinct unknown values, causing incorrect query results.",
       "**Aggregate functions ignore NULL.** `SUM(col)`, `AVG(col)`, `MAX(col)`, `MIN(col)` all skip NULL values. `AVG(discount_pct)` computes the average only over customers *who have* a discount. This is intentional — NULL means 'unknown', and including unknowns in an average would produce an unknown result.",
-      "**UNIQUE constraints and NULL.** In SQL standard and most databases, multiple NULL values in a UNIQUE column are allowed — because NULL ≠ NULL (they're both unknown, not equal). SQLite follows this standard. PostgreSQL too. MySQL historically treated NULLs as equal in unique indexes.",
+      "**UNIQUE constraints and NULL.** In SQL standard and most databases, multiple NULL values in a UNIQUE column are allowed — because NULL ≠ NULL (they're both unknown, not equal). SQLite follows this standard. PostgreSQL and MySQL do too. SQL Server is the exception: it allows only one NULL in a UNIQUE column.",
     ],
     callouts: [
       {
@@ -166,7 +188,7 @@ FROM customers;`,
   examples: [
     {
       title: "Safe division avoiding NULL and zero",
-      body: `-- Without protection: salary / years could be NULL (NULL years) or error (0 years)
+      body: `-- Without protection: in SQLite salary / 0 is NULL, but in PostgreSQL it is an error
 SELECT
   name,
   salary / NULLIF(years_at_company, 0) AS salary_per_year
@@ -211,6 +233,69 @@ FROM employees;
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-014-quiz-1",
+      type: "choice",
+      text: "Five customers have the discounts 10, NULL, 5, NULL and NULL. What is `AVG(discount_pct)`?",
+      options: [
+        "7.5",
+        "3",
+        "5",
+        "NULL",
+      ],
+      answer: "7.5",
+      hints: ["How many values does it divide by?"],
+      explanation: "`AVG` skips NULLs: (10 + 5) / 2 = 7.5. To count a missing discount as 0, write `AVG(COALESCE(discount_pct, 0))`, which gives 3.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-014-quiz-2",
+      type: "choice",
+      text: "What is `100 - NULL`?",
+      options: [
+        "`NULL`",
+        "`100`",
+        "`0`",
+        "An error",
+      ],
+      answer: "`NULL`",
+      hints: ["Can you know the answer without knowing the second number?"],
+      explanation: "If you take an unknown amount from 100, the result is unknown as well.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-014-quiz-3",
+      type: "choice",
+      text: "What is `NULL OR TRUE`?",
+      options: [
+        "`TRUE`",
+        "`NULL`",
+        "`FALSE`",
+        "An error",
+      ],
+      answer: "`TRUE`",
+      hints: ["Try both possible values for the unknown side."],
+      explanation: "Whatever the unknown side is, `OR` is true when the other side is true. `NULL AND TRUE` is different: there the unknown side decides, so it stays NULL.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-014-quiz-4",
+      type: "choice",
+      text: "`NULLIF(quantity, 0)` is used as a divisor: `total / NULLIF(quantity, 0)`. What does the row with quantity 0 give?",
+      options: [
+        "`NULL`",
+        "`0`",
+        "An error",
+        "The same as `total`",
+      ],
+      answer: "`NULL`",
+      hints: ["What does `NULLIF(0, 0)` return?"],
+      explanation: "`NULLIF` turns the 0 into NULL, and dividing by NULL gives NULL. That way a database that refuses to divide by zero does not stop the whole query.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

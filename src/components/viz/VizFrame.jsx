@@ -1,5 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, Component } from "react";
-import { createPortal } from "react-dom";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, Component } from "react";
 import { useLocation } from "react-router-dom";
 
 class VizErrorBoundary extends Component {
@@ -44,6 +43,7 @@ Object.assign(VIZ_REGISTRY, {
   NativeRunNotebook:    lazy(() => import("../notebooks/NativeRunNotebook.jsx")),
   FigureRenderer:       lazy(() => import("../notebooks/FigureRenderer.jsx")),
   JSNotebook:           lazy(() => import("../notebooks/JSNotebook.jsx")),
+  SQLNotebook:          lazy(() => import("../notebooks/SQLNotebook.jsx")),
   OpenMatNotebook:      lazy(() => import("../notebooks/OpenMatNotebook.jsx")),
   ScienceNotebook:      lazy(() => import("../../courses/geometry/viz/ScienceNotebook.jsx")),
 
@@ -102,6 +102,7 @@ function VizSkeleton() {
 export default function VizFrame({ id, initialProps = {}, title }) {
   const [params, setParams] = useState(initialProps);
   const [isExpanded, setIsExpanded] = useState(false);
+  const frameRef = useRef(null);
   const [isPhone, setIsPhone] = useState(() => window.innerWidth < 640);
   const VizComponent = VIZ_REGISTRY[id];
   const initialPropsKey = useMemo(
@@ -121,6 +122,15 @@ export default function VizFrame({ id, initialProps = {}, title }) {
     window.addEventListener("resize", h);
     return () => window.removeEventListener("resize", h);
   }, []);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!isExpanded || !frame?.showPopover) return;
+    frame.showPopover();
+    const closed = (event) => { if (event.target === frame && event.newState === "closed") setIsExpanded(false); };
+    frame.addEventListener("toggle", closed);   // Escape closes it without a click on our button
+    return () => frame.removeEventListener("toggle", closed);
+  }, [isExpanded]);
 
   if (!VizComponent) {
     if (import.meta.env.DEV) {
@@ -167,80 +177,57 @@ export default function VizFrame({ id, initialProps = {}, title }) {
     </VizErrorBoundary>
   );
 
-  if (isExpanded) {
-    return createPortal(
-      <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex flex-col">
-        {/* Header */}
-        <div className="flex-shrink-0 flex items-center justify-between px-5 py-3 bg-slate-950 border-b border-slate-800">
-          <h2 className="text-sm font-bold text-slate-100 truncate">
-            {title || "Interactive Visualizer"}
-          </h2>
-          <button
-            onClick={() => setIsExpanded(false)}
-            className="ml-4 flex-shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-semibold transition-colors"
-          >
-            ✕ Close
-          </button>
-        </div>
-        {/* Content — fills remaining height, scrolls if needed */}
-        <div className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-950 p-4 sm:p-6">
-          <div className="w-full max-w-5xl mx-auto">{content}</div>
-        </div>
-      </div>,
-      document.body,
-    );
-  }
+  // Notebooks bring their own panel; the other vizzes get a card.
+  const ownPanel = PHONE_OK.has(id);
+  const frameClass = isExpanded
+    ? "fixed inset-0 z-[100] m-0 flex h-full max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-app-bg p-0 text-app-text"
+    : `relative w-full max-w-full ${ownPanel ? "overflow-hidden" : "overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-900"}`;
 
-  // PHONE_OK components own their own visual presentation — VizFrame is just
-  // a transparent overlay that provides expand chrome without adding a card.
-  if (PHONE_OK.has(id)) {
-    return (
-      <div id={`viz-${id}`} className="viz-frame relative group w-full max-w-full overflow-hidden">
-        <div className="dev-viz-label absolute top-0 left-0 z-[9999] items-center gap-1.5 px-2 py-1 rounded-br-lg bg-amber-400 text-slate-900 pointer-events-none select-none">
-          <span className="text-[10px] font-black uppercase tracking-widest">VIZ</span>
-          <span className="text-xs font-mono font-bold">{id}</span>
-        </div>
-        <div className="absolute top-2 right-2 z-20 hidden lg:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button
-            onClick={() => setIsExpanded(true)}
-            title="Expand to Full Width"
-            className="bg-slate-950 text-slate-200 px-2 py-1 flex items-center gap-1 text-xs font-bold rounded shadow-md border border-slate-700 hover:bg-brand-600 hover:border-brand-500 hover:text-white"
-          >
-            <span>⛶</span> Expand
-          </button>
-        </div>
-        {content}
-      </div>
-    );
-  }
-
+  // Only classes change between the two sizes. The viz stays where it is on the page, so it keeps
+  // what the learner typed. The `popover` attribute lets the browser draw it above everything else.
   return (
     <div
+      ref={frameRef}
       id={`viz-${id}`}
-      className="viz-frame relative group w-full max-w-full overflow-x-auto bg-slate-50 dark:bg-slate-900 rounded-xl"
+      popover={isExpanded ? "auto" : undefined}
+      className={`viz-frame ${frameClass}`}
     >
-      {/* ── Dev Mode Label — hidden until html.dev-mode is toggled via Shift+D ── */}
-      <div className="dev-viz-label absolute top-0 left-0 z-[9999] items-center gap-1.5 px-2 py-1 rounded-br-lg rounded-tl-xl bg-amber-400 text-slate-900 pointer-events-none select-none">
-        <span className="text-[10px] font-black uppercase tracking-widest">
-          VIZ
-        </span>
+      {/* Hidden until dev mode is toggled with Shift+D */}
+      <div className="dev-viz-label absolute top-0 left-0 z-[9999] items-center gap-1.5 px-2 py-1 rounded-br-lg bg-amber-400 text-slate-900 pointer-events-none select-none">
+        <span className="text-[10px] font-black uppercase tracking-widest">VIZ</span>
         <span className="text-xs font-mono font-bold">{id}</span>
       </div>
-      {title && (
-        <p className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-3 px-2 pt-2">
-          {title}
-        </p>
-      )}
-      <div className="absolute top-2 right-2 z-20 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button
-          onClick={() => setIsExpanded(true)}
-          title="Expand to Full Width"
-          className="bg-slate-950 text-slate-200 px-2 py-1 flex items-center gap-1 text-xs font-bold rounded shadow-md border border-slate-700 hover:bg-brand-600 hover:border-brand-500 hover:text-white"
-        >
-          <span>⛶</span> Expand
-        </button>
+      <FrameHeader title={title} isExpanded={isExpanded} isCard={!ownPanel} onToggle={() => setIsExpanded((open) => !open)} />
+      <div className={isExpanded ? "flex-1 overflow-auto p-4 sm:p-6" : ownPanel ? "" : "p-2"}>
+        <div className={isExpanded ? "mx-auto w-full max-w-5xl" : ""}>{content}</div>
       </div>
-      <div className="p-2">{content}</div>
+    </div>
+  );
+}
+
+// A row of its own above the viz, so that the button never covers the viz's own buttons.
+function FrameHeader({ title, isExpanded, isCard, onToggle }) {
+  const button = (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={`ml-auto flex-shrink-0 rounded border border-app-line px-2 py-0.5 text-xs text-app-muted hover:border-app-accent hover:text-app-text ${isExpanded ? "" : "hidden sm:block"}`}
+    >
+      {isExpanded ? "✕ Close" : "⛶ Expand"}
+    </button>
+  );
+  if (isExpanded) {
+    return (
+      <div className="flex flex-shrink-0 items-center gap-4 border-b border-app-line bg-app-panel px-5 py-3">
+        <h2 className="truncate text-sm font-bold text-app-text">{title || "Interactive"}</h2>
+        {button}
+      </div>
+    );
+  }
+  return (
+    <div className={`flex items-center gap-4 ${isCard ? "px-2 pt-2" : "pb-1"}`}>
+      {isCard && title && <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">{title}</p>}
+      {button}
     </div>
   );
 }

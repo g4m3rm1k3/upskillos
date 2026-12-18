@@ -149,12 +149,30 @@ ORDER BY category;`,
             },
             {
               id: "challenge",
-              label: "Challenge: low-stock items from KeyCo",
-              sql: `-- Find products supplied by KeyCo with fewer than 50 units in stock
--- Show: name, supplier, stock
--- Sort by stock ascending (most urgent first)
--- Write your query here:
+              type: "challenge",
+              label: "Low stock from KeyCo",
+              task: "Show the **name**, **supplier** and **stock** of the products that KeyCo supplies and that have fewer than 50 units in stock. Put the lowest stock first.",
+              sql: `-- Write your query here
 `,
+              solution: `SELECT name, supplier, stock
+FROM products
+WHERE supplier = 'KeyCo'
+  AND stock < 50
+ORDER BY stock;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Mix AND with OR",
+              task: `Find the products that cost more than $200 **or** are in the category \`Accessories\`. From all of those, leave out the ones that \`ScreenTech\` supplies.
+
+Show the **name**, **category** and **price**.`,
+              sql: `-- Write your query here
+`,
+              solution: `SELECT name, category, price
+FROM products
+WHERE (price > 200 OR category = 'Accessories')
+  AND supplier <> 'ScreenTech';`,
             },
           ],
         },
@@ -229,6 +247,69 @@ WHERE (price > 200 OR category = 'Furniture')
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-011-quiz-1",
+      type: "choice",
+      text: "`WHERE category = 'Books' OR category = 'Games' AND price < 10`. Which rows does this keep?",
+      options: [
+        "Every book, and the games under 10",
+        "Books and games under 10",
+        "Only games under 10",
+        "Every book and every game",
+      ],
+      answer: "Every book, and the games under 10",
+      hints: ["Which of the two goes first without parentheses?"],
+      explanation: "`AND` is worked out before `OR`, so it reads as `Books OR (Games AND price < 10)`. To limit both, write `(category = 'Books' OR category = 'Games') AND price < 10`.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-011-quiz-2",
+      type: "choice",
+      text: "Which names does `LIKE '_o%'` match?",
+      options: [
+        "Names whose second letter is o",
+        "Names that start with o",
+        "Names that contain o anywhere",
+        "Names that are two letters long",
+      ],
+      answer: "Names whose second letter is o",
+      hints: ["Read the pattern one sign at a time."],
+      explanation: "`_` stands for exactly one character, then comes the `o`, and `%` allows anything after it, including nothing.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-011-quiz-3",
+      type: "choice",
+      text: "A table has 5 products: 2 with supplier 'KeyCo', 2 with 'LightUp' and 1 with a NULL supplier. How many rows does `WHERE supplier <> 'KeyCo'` keep?",
+      options: [
+        "2",
+        "3",
+        "5",
+        "0",
+      ],
+      answer: "2",
+      hints: ["What is the condition worth for the row with no supplier?"],
+      explanation: "`NULL <> 'KeyCo'` is NULL, not true, and `WHERE` keeps a row only when its condition is true. So only the 2 LightUp products stay.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-011-quiz-4",
+      type: "choice",
+      text: "Which condition means the same as `stock NOT BETWEEN 10 AND 20`?",
+      options: [
+        "`stock < 10 OR stock > 20`",
+        "`stock < 10 AND stock > 20`",
+        "`stock <= 10 OR stock >= 20`",
+        "`stock > 10 OR stock < 20`",
+      ],
+      answer: "`stock < 10 OR stock > 20`",
+      hints: ["Try 10, and then try 5."],
+      explanation: "`BETWEEN` includes 10 and 20, so its opposite leaves them out. It needs `OR`: no number is below 10 and above 20 at the same time.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

@@ -1,15 +1,5 @@
-import initSqlJs from "sql.js";
-import wasmUrl from "sql.js/dist/sql-wasm.wasm?url";
+import { getSqlJs } from "../../utils/sqlite.js";
 import { readDatabase, writeDatabase } from "./databaseStorage";
-
-let sqlJsPromise: Promise<any> | null = null;
-function getSqlJs(): Promise<any> {
-  // Both assets ship with the app; failed initialization can be retried.
-  return sqlJsPromise ??= initSqlJs({ locateFile: () => wasmUrl }).catch((error: unknown) => {
-    sqlJsPromise = null;
-    throw error;
-  });
-}
 
 let dbPromise: Promise<any> | null = null;
 let savedRevision: string | null | undefined;

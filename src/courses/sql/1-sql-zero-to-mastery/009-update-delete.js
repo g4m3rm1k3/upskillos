@@ -166,6 +166,30 @@ DELETE FROM temp_demo;  -- deletes ALL rows
 
 SELECT 'After: ' || COUNT(*) || ' rows' AS info FROM temp_demo;`,
             },
+            {
+              id: "challenge",
+              type: "challenge",
+              label: "Raise the cheap prices",
+              task: "Raise the price of every product that costs less than $40 by $5. Leave the other products as they are.",
+              sql: `-- Write your UPDATE here
+`,
+              solution: `UPDATE inventory
+SET price = price + 5
+WHERE price < 40;`,
+              verify: "SELECT product_id, name, price, stock, status FROM inventory ORDER BY product_id;",
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Delete one kind of order",
+              task: "Delete the orders that are Alice's **and** have already been shipped. Every other order must stay.",
+              sql: `-- Write your DELETE here
+`,
+              solution: `DELETE FROM orders
+WHERE customer = 'Alice'
+  AND status = 'shipped';`,
+              verify: "SELECT order_id, customer, status FROM orders ORDER BY order_id;",
+            },
           ],
         },
       },
@@ -182,7 +206,7 @@ SELECT 'After: ' || COUNT(*) || ' rows' AS info FROM temp_demo;`,
       {
         type: "definition",
         title: "UPDATE vs. DELETE vs. TRUNCATE vs. DROP",
-        body: "**UPDATE:** Change values in existing rows. Rows remain.\n**DELETE FROM t WHERE ...:*** Remove specific rows. Other rows remain.\n**DELETE FROM t (no WHERE):** Remove all rows. Table structure remains.\n**TRUNCATE TABLE t:** Faster than DELETE for emptying a table (not available in SQLite).\n**DROP TABLE t:** Remove the table definition and all data permanently.",
+        body: "**UPDATE:** Change values in existing rows. Rows remain.\n**DELETE FROM t WHERE ...:** Remove specific rows. Other rows remain.\n**DELETE FROM t (no WHERE):** Remove all rows. Table structure remains.\n**TRUNCATE TABLE t:** Faster than DELETE for emptying a table (not available in SQLite).\n**DROP TABLE t:** Remove the table definition and all data permanently.",
       },
     ],
   },
@@ -246,6 +270,69 @@ COMMIT;
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-013-quiz-1",
+      type: "choice",
+      text: "A product has `stock` 10. What is its stock after `UPDATE products SET stock = stock - 3 WHERE product_id = 7` has run twice?",
+      options: [
+        "4",
+        "7",
+        "-3",
+        "10",
+      ],
+      answer: "4",
+      hints: ["The second run starts from what the first one left."],
+      explanation: "The right-hand side reads the value stored at that moment: 10 - 3 = 7, and then 7 - 3 = 4.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-013-quiz-2",
+      type: "choice",
+      text: "`UPDATE orders SET status = 'shipped' WHERE order_id = 999` runs, and there is no order 999. What happens?",
+      options: [
+        "It succeeds and changes 0 rows",
+        "An error says that the row does not exist",
+        "It creates order 999",
+        "It changes every row",
+      ],
+      answer: "It succeeds and changes 0 rows",
+      hints: ["How many rows match the condition?"],
+      explanation: "The condition matched nothing, and that is not an error. Check the number of changed rows when you expected one.",
+      reviewSection: "rigor",
+    },
+    {
+      id: "sql-0-013-quiz-3",
+      type: "choice",
+      text: "What is left after `DELETE FROM orders` with no WHERE?",
+      options: [
+        "An empty table with the same columns",
+        "Nothing: the table is gone too",
+        "The table with every value set to NULL",
+        "The table with its newest row",
+      ],
+      answer: "An empty table with the same columns",
+      hints: ["Which statement removes a table?"],
+      explanation: "`DELETE` removes rows. `DROP TABLE` is the statement that removes the table itself.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-013-quiz-4",
+      type: "choice",
+      text: "You are about to run `DELETE FROM users WHERE last_login < '2020-01-01'`. Which query shows exactly what it will remove?",
+      options: [
+        "`SELECT * FROM users WHERE last_login < '2020-01-01'`",
+        "`SELECT * FROM users LIMIT 10`",
+        "`SELECT COUNT(*) FROM users`",
+        "`SELECT * FROM users WHERE last_login > '2020-01-01'`",
+      ],
+      answer: "`SELECT * FROM users WHERE last_login < '2020-01-01'`",
+      hints: ["Keep the condition the same."],
+      explanation: "The same `WHERE` picks the same rows. When the `SELECT` shows the right ones, change its first line to `DELETE`.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

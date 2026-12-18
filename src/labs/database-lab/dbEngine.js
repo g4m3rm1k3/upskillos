@@ -1,27 +1,6 @@
-import initSqlJs from 'sql.js'
-import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
+import { getSqlJs } from '../../utils/sqlite.js'
 
-let _sqlPromise = null
-
-/**
- * Load the local sql.js WASM runtime once and cache it.
- * Uses Vite's bundled asset URL in the browser and falls back cleanly in Vitest/Node.
- */
-export async function getSqlJs() {
-  if (_sqlPromise) return _sqlPromise
-  const isVitest = typeof process !== 'undefined' && Boolean(process.env?.VITEST)
-  _sqlPromise = initSqlJs(
-    isVitest
-      ? {}
-      : {
-          locateFile: () => sqlWasmUrl,
-        },
-  ).catch((err) => {
-    _sqlPromise = null
-    throw err
-  })
-  return _sqlPromise
-}
+export { getSqlJs }
 
 /**
  * Split a SQL script into executable statements, respecting single/double quotes,

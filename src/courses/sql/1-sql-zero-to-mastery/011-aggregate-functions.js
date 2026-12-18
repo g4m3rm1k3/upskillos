@@ -145,11 +145,32 @@ WHERE category = 'Electronics';`,
             },
             {
               id: "challenge",
-              label: "Challenge: rep sales summary",
-              sql: `-- How many sales were made by a sales rep (not online)?
--- What was the total and average sale value for rep-assisted sales?
--- Hint: filter WHERE rep IS NOT NULL first
+              type: "challenge",
+              label: "Sales made by a rep",
+              task: `An online sale has no rep, so its \`rep\` is NULL. For the sales that **do** have a rep, show in one row:
+
+1. how many there are
+2. the sum of their \`total\`
+3. the average of their \`total\`, rounded to 2 decimals`,
+              sql: `-- Write your query here
 `,
+              solution: `SELECT
+  COUNT(*)             AS rep_sales,
+  SUM(total)           AS revenue,
+  ROUND(AVG(total), 2) AS average_sale
+FROM sales
+WHERE rep IS NOT NULL;`,
+            },
+            {
+              id: "challenge-2",
+              type: "challenge",
+              label: "Electronics in one row",
+              task: "For the category `Electronics`, show in one row how many **different** products were sold, and the date of the most recent sale.",
+              sql: `-- Write your query here
+`,
+              solution: `SELECT COUNT(DISTINCT product) AS products, MAX(sale_date) AS last_sale
+FROM sales
+WHERE category = 'Electronics';`,
             },
           ],
         },
@@ -159,7 +180,7 @@ WHERE category = 'Electronics';`,
 
   rigor: {
     prose: [
-      "**Aggregates in the SELECT clause cannot be mixed with non-aggregated columns without GROUP BY.** `SELECT product, SUM(total) FROM sales` is an error — which product name would appear? You must either aggregate all selected columns or use GROUP BY to split the data into groups. The only exception is expressions that are functionally dependent on grouped columns.",
+      "**Aggregates in the SELECT clause cannot be mixed with non-aggregated columns without GROUP BY.** In `SELECT product, SUM(total) FROM sales`, which product name would appear? PostgreSQL and most others refuse the query. SQLite runs it and shows the product of an arbitrary row, which is worse, because it looks like an answer. You must either aggregate all selected columns or use GROUP BY to split the data into groups. The only exception is expressions that are functionally dependent on grouped columns.",
       "**DISTINCT inside an aggregate.** `COUNT(DISTINCT category)` counts unique category values. `SUM(DISTINCT total)` adds each unique total value once. The DISTINCT keyword can be applied inside any aggregate function. It's most commonly useful with COUNT.",
     ],
     callouts: [
@@ -214,6 +235,69 @@ WHERE sale_date >= '2024-01-10';`,
       },
     ],
   },
+
+  quiz: [
+    {
+      id: "sql-0-015-quiz-1",
+      type: "choice",
+      text: "How many rows does `SELECT MIN(price), MAX(price) FROM products` show for a table of 500 products?",
+      options: [
+        "1",
+        "2",
+        "500",
+        "0",
+      ],
+      answer: "1",
+      hints: ["How many groups are there?"],
+      explanation: "Without `GROUP BY` the whole table is one group, and a group gives one row. The two values are two columns of it.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-015-quiz-2",
+      type: "choice",
+      text: "`orders` is empty. What do `COUNT(*)` and `SUM(total)` give?",
+      options: [
+        "0 and NULL",
+        "0 and 0",
+        "NULL and NULL",
+        "No row at all",
+      ],
+      answer: "0 and NULL",
+      hints: ["Only one of them has a sensible answer for no rows."],
+      explanation: "There are no rows to count, so the count is 0. A sum of nothing is NULL. `COALESCE(SUM(total), 0)` gives 0.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-015-quiz-3",
+      type: "choice",
+      text: "What does `MAX(name)` give for the names Ada, Bob and Cy?",
+      options: [
+        "Cy",
+        "Ada",
+        "An error, because names are not numbers",
+        "3",
+      ],
+      answer: "Cy",
+      hints: ["Which would be last in a sorted list?"],
+      explanation: "`MIN` and `MAX` work on anything that can be sorted. Cy is last in alphabetical order.",
+      reviewSection: "intuition",
+    },
+    {
+      id: "sql-0-015-quiz-4",
+      type: "choice",
+      text: "The values of `score` are 10, 20 and NULL. Which of these is 10?",
+      options: [
+        "`AVG(COALESCE(score, 0))`",
+        "`AVG(score)`",
+        "`SUM(score)`",
+        "`MAX(score)`",
+      ],
+      answer: "`AVG(COALESCE(score, 0))`",
+      hints: ["Work each one out by hand."],
+      explanation: "`COALESCE` makes the NULL a 0 that counts, so the average is 30 / 3 = 10. `AVG(score)` skips it: 30 / 2 = 15.",
+      reviewSection: "intuition",
+    },
+  ],
 };
 
 export default lesson;

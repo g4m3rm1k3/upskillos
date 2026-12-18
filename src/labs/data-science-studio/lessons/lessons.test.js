@@ -14,7 +14,8 @@ import { FIGURES } from '../figures/index.js'
 import { checkScript, readResults, forbiddenIn } from '../checks.js'
 import { PROGRAMS } from '../programs.js'
 import { evaluateFormula, plain } from '../engine/sheet.js'
-import { loadShop, runQuery, sameRows, isOrdered, missingWords } from '../engine/sqlRun.js'
+import { loadShop, runQuery, missingWords } from '../engine/sqlRun.js'
+import { isOrdered, sameRows } from '../../../utils/sqlite.js'
 
 // A Python with pandas, which the lab's programs use (the browser loads it into Pyodide).
 const PYTHON = ['python3', 'python'].find(cmd => { try { return spawnSync(cmd, ['-c', 'import pandas']).status === 0 } catch { return false } })

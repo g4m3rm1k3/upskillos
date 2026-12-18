@@ -1,3 +1,4 @@
+import { getSqlJs } from './sqlite.js'
 import { getPyodide } from './pyodideRuntime.js'
 import { executeScript } from '../engines/openmat/openmatEngine.js'
 import { createEnv, evalSchemeSource } from '../engines/scheme/schemeEngine.js'
@@ -812,10 +813,6 @@ export function runShellInline(code) {
 // SQL via sql.js (SQLite WASM)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const _SQL_CDN  = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js'
-const _SQL_WASM = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.wasm'
-let _sqlJsPromise = null
-
 // Shared in-memory database that persists across steps within a lesson session.
 // Call resetSQLDatabase() when opening a new lesson to start fresh.
 let _sharedDb = null
@@ -827,23 +824,6 @@ export function resetSQLDatabase() {
   }
 }
 
-function _loadSqlJs() {
-  if (window.initSqlJs) return Promise.resolve(window.initSqlJs)
-  if (_sqlJsPromise) return _sqlJsPromise
-  _sqlJsPromise = new Promise((resolve, reject) => {
-    if (document.querySelector(`script[src="${_SQL_CDN}"]`)) {
-      let n = 0; const t = setInterval(() => { if (window.initSqlJs) { clearInterval(t); resolve(window.initSqlJs) } else if (++n > 150) { clearInterval(t); reject(new Error('sql.js timed out')) } }, 100); return
-    }
-    const s = document.createElement('script')
-    s.src = _SQL_CDN
-    s.onload = () => window.initSqlJs ? resolve(window.initSqlJs) : reject(new Error('initSqlJs not found'))
-    s.onerror = () => reject(new Error('sql.js CDN unreachable'))
-    document.head.appendChild(s)
-  })
-  _sqlJsPromise.catch(() => { _sqlJsPromise = null })
-  return _sqlJsPromise
-}
-
 /**
  * Run SQL inline via sql.js (SQLite).
  * onLine({ text, type }) called for each output row / status line.
@@ -851,8 +831,7 @@ function _loadSqlJs() {
 export async function runSQLInline(code, onLine) {
   onLine({ type: 'dim', text: '» Loading SQLite engine…' })
   try {
-    const init = await _loadSqlJs()
-    const SQL = await init({ locateFile: () => _SQL_WASM })
+    const SQL = await getSqlJs()
     if (!_sharedDb) _sharedDb = new SQL.Database()
     const db = _sharedDb
     // Split into statements by ; (skipping ; inside strings)
