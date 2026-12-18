@@ -37,7 +37,7 @@ export function UVPanel({ editor }: { editor: Editor }) {
         <svg data-testid="uv-layout" width={S} height={S} viewBox="0 0 1 1" style={{ background: C.bg, border: `1px solid ${C.border}` }}>
           {bg && <image href={bg} x={0} y={0} width={1} height={1} preserveAspectRatio="none" opacity={0.55} />}
           {fits && o.uv!.faces.map((f, fi) => (
-            <polygon key={fi} points={f.map(([u, v]) => `${u},${1 - v}`).join(' ')} fill={selF.has(fi) ? 'rgba(255,159,28,0.45)' : 'rgba(90,169,255,0.08)'} stroke={selF.has(fi) ? C.accent : '#e8eef7'} strokeWidth={selF.has(fi) ? 0.004 : 0.002} />
+            <polygon key={fi} points={f.map(([u, v]) => `${u},${1 - v}`).join(' ')} fill={selF.has(fi) ? 'color-mix(in srgb, var(--app-accent) 45%, transparent)' : 'color-mix(in srgb, var(--app-chart-blue) 10%, transparent)'} stroke={selF.has(fi) ? C.accent : C.dim} strokeWidth={selF.has(fi) ? 0.004 : 0.002} />
           ))}
           {!fits && <text x={0.5} y={0.5} fill={C.faint} fontSize={0.045} textAnchor="middle">{o.uv ? 'the mesh changed: unwrap again' : 'no UVs yet'}</text>}
         </svg>

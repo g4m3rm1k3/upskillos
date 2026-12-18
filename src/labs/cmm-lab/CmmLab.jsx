@@ -5,11 +5,11 @@ import * as THREE from 'three'
 // TOKENS
 // ─────────────────────────────────────────────────────────────────────────────
 const D = {
-  bg: '#080b0f', surface: '#0d1117', raised: '#131920', card: '#1a2230',
-  border: 'rgba(255,255,255,0.07)', border2: 'rgba(255,255,255,0.13)',
-  text: '#e8f0f8', muted: '#7a90a8', faint: '#334455',
-  green: '#00e5a0', cyan: '#38bdf8', amber: '#fbbf24',
-  red: '#f87171', violet: '#a78bfa', blue: '#60a5fa',
+  bg: 'var(--app-bg)', surface: 'var(--app-panel)', raised: 'var(--app-sunk)', card: 'var(--app-panel)',
+  border: 'var(--app-line)', border2: 'var(--app-line-strong)',
+  text: 'var(--app-text)', muted: 'var(--app-muted)', faint: 'var(--app-muted)',
+  green: 'var(--app-chart-green)', cyan: 'var(--app-chart-teal)', amber: 'var(--app-chart-orange)',
+  red: 'var(--app-chart-red)', violet: 'var(--app-chart-purple)', blue: 'var(--app-chart-blue)',
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -412,12 +412,12 @@ function addDot(scene, x, y, z){
 // ATOMS
 // ─────────────────────────────────────────────────────────────────────────────
 function Tag({c=D.green,children}){
-  return <span style={{display:'inline-block',padding:'1px 8px',background:c+'22',
-    border:`1px solid ${c}44`,borderRadius:3,fontSize:9,letterSpacing:2,color:c,
+  return <span style={{display:'inline-block',padding:'1px 8px',background:`color-mix(in srgb, ${c} 13%, transparent)`,
+    border:`1px solid color-mix(in srgb, ${c} 27%, transparent)`,borderRadius:3,fontSize:9,letterSpacing:2,color:c,
     fontFamily:"'DM Mono',monospace",fontWeight:700}}>{children}</span>
 }
 function Def({term,c=D.cyan,children}){
-  return <div style={{padding:'10px 14px',background:D.raised,border:`1px solid ${c}33`,borderRadius:7,marginBottom:10}}>
+  return <div style={{padding:'10px 14px',background:D.raised,border:`1px solid color-mix(in srgb, ${c} 20%, transparent)`,borderRadius:7,marginBottom:10}}>
     <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:5}}>
       <Tag c={c}>DEF</Tag>
       <span style={{fontSize:12,fontWeight:700,color:c,fontFamily:"'DM Mono',monospace"}}>{term}</span>
@@ -426,7 +426,7 @@ function Def({term,c=D.cyan,children}){
   </div>
 }
 function Insight({label,c=D.green,children}){
-  return <div style={{padding:'10px 14px',background:c+'0a',border:`1px solid ${c}2a`,borderRadius:7,marginBottom:10}}>
+  return <div style={{padding:'10px 14px',background:`color-mix(in srgb, ${c} 4%, transparent)`,border:`1px solid color-mix(in srgb, ${c} 16%, transparent)`,borderRadius:7,marginBottom:10}}>
     <div style={{fontSize:9,color:c,letterSpacing:2,fontWeight:700,marginBottom:4,fontFamily:"'DM Mono',monospace"}}>↳ {label}</div>
     <div style={{fontSize:11,color:D.text,lineHeight:1.85}}>{children}</div>
   </div>
@@ -438,7 +438,7 @@ function Eq({children,c=D.violet}){
 }
 function Stat({label,value,pass}){
   const col=pass===true?D.green:pass===false?D.red:D.cyan
-  return <div style={{padding:'7px 10px',background:D.card,borderRadius:6,border:`1px solid ${col}22`,flex:1,minWidth:70}}>
+  return <div style={{padding:'7px 10px',background:D.card,borderRadius:6,border:`1px solid color-mix(in srgb, ${col} 13%, transparent)`,flex:1,minWidth:70}}>
     <div style={{fontSize:15,fontWeight:700,color:col,fontFamily:"'DM Mono',monospace"}}>{value}</div>
     <div style={{fontSize:8,color:D.faint,letterSpacing:1,marginTop:2}}>{label}</div>
     {pass!==undefined&&<div style={{fontSize:8,marginTop:2,color:col,fontWeight:700}}>{pass?'PASS':'FAIL'}</div>}
@@ -768,7 +768,7 @@ export default function CmmLab({ onBack }){
 
   // ─── RENDER ────────────────────────────────────────────────────────────────
   return (
-    <div style={{height:'100vh',display:'flex',flexDirection:'column',
+    <div style={{height:'100%',display:'flex',flexDirection:'column',
       background:D.bg,fontFamily:"'DM Mono','Courier New',monospace",color:D.text,overflow:'hidden'}}>
 
       {/* NAV */}
@@ -903,7 +903,7 @@ Normal n = normalize([−a,−b,1])`}</Eq>
               {fit?<>
                 <div style={{fontSize:9,color:D.faint,letterSpacing:2,marginBottom:6,fontFamily:"'DM Mono',monospace"}}>AᵀA (3×3 LIVE)</div>
                 <div style={{fontFamily:"'DM Mono',monospace",fontSize:10,lineHeight:2,padding:'6px 10px',
-                  background:D.raised,borderRadius:6,border:`1px solid ${D.amber}33`,marginBottom:10}}>
+                  background:D.raised,borderRadius:6,border:`1px solid color-mix(in srgb, ${D.amber} 20%, transparent)`,marginBottom:10}}>
                   {fit.AtA.map((row,ri)=>(
                     <div key={ri} style={{display:'flex',alignItems:'center'}}>
                       <span style={{color:D.faint,fontSize:12,marginRight:2}}>{ri===0?'⎡':ri===2?'⎣':'⎢'}</span>
@@ -914,7 +914,7 @@ Normal n = normalize([−a,−b,1])`}</Eq>
                   ))}
                 </div>
                 <div style={{fontSize:9,color:D.faint,letterSpacing:2,marginBottom:6,fontFamily:"'DM Mono',monospace"}}>SOLUTION x̂</div>
-                <div style={{padding:'8px 10px',background:D.card,borderRadius:6,border:`1px solid ${D.amber}33`,
+                <div style={{padding:'8px 10px',background:D.card,borderRadius:6,border:`1px solid color-mix(in srgb, ${D.amber} 20%, transparent)`,
                   fontFamily:"'DM Mono',monospace",fontSize:10,lineHeight:2,marginBottom:10}}>
                   {fit.sol.map((v,i)=>(
                     <div key={i}><span style={{color:D.faint}}>{'DEF'[i]} = </span>
@@ -988,8 +988,8 @@ Probes:  ${probes.length}`}</Eq>
                 <div style={{display:'flex',gap:3,flexWrap:'wrap'}}>
                   {fit.residuals.map((r,i)=>(
                     <div key={i} style={{padding:'3px 6px',borderRadius:3,
-                      background:Math.abs(r)>0.02?'rgba(248,113,113,0.1)':'rgba(0,229,160,0.08)',
-                      border:`1px solid ${Math.abs(r)>0.02?D.red+'44':D.green+'33'}`,
+                      background:Math.abs(r)>0.02?'color-mix(in srgb, var(--app-chart-red) 10%, transparent)':'color-mix(in srgb, var(--app-chart-green) 10%, transparent)',
+                      border:`1px solid ${Math.abs(r)>0.02?`color-mix(in srgb, ${D.red} 27%, transparent)`:`color-mix(in srgb, ${D.green} 20%, transparent)`}`,
                       fontFamily:"'DM Mono',monospace",fontSize:8,
                       color:Math.abs(r)>0.02?D.red:D.green}}>
                       p{i+1}: {r>=0?'+':''}{f3(r,4)}
@@ -1028,14 +1028,14 @@ Probes: ${probes.length}`}</Eq>
         <div ref={mountRef} onClick={onCanvasClick}
           style={{flex:1,cursor:animating?'wait':'crosshair',overflow:'hidden',position:'relative'}}>
           <div style={{position:'absolute',bottom:10,left:'50%',transform:'translateX(-50%)',
-            padding:'3px 14px',background:'rgba(8,11,15,0.75)',borderRadius:4,
+            padding:'3px 14px',background:D.surface,borderRadius:4,
             border:`1px solid ${D.border}`,fontSize:9,color:D.faint,
             fontFamily:"'DM Mono',monospace",letterSpacing:2,pointerEvents:'none'}}>
             {animating?'PROBING…':'CLICK SURFACE TO PROBE · DRAG TO ORBIT · SCROLL TO ZOOM'}
           </div>
           {/* Visual error legend */}
           <div style={{position:'absolute',top:8,left:8,padding:'4px 10px',
-            background:'rgba(8,11,15,0.7)',borderRadius:4,border:`1px solid ${D.violet}33`,
+            background:D.surface,borderRadius:4,border:`1px solid color-mix(in srgb, ${D.violet} 20%, transparent)`,
             fontSize:8,color:D.violet,fontFamily:"'DM Mono',monospace",letterSpacing:1,pointerEvents:'none'}}>
             ERRORS {VIS_SCALE}× VISUAL SCALE
           </div>
@@ -1050,13 +1050,13 @@ Probes: ${probes.length}`}</Eq>
             <div style={{fontSize:8,color:D.faint,letterSpacing:2,marginBottom:8,fontFamily:"'DM Mono',monospace"}}>TEACH MODE — PROBE PLACEMENT</div>
             <div style={{display:'flex',gap:6,marginBottom:8}}>
               <button onClick={()=>autoProbe(feat==='cylinder'?18:8)}
-                style={{flex:1,padding:'6px 8px',background:D.green+'22',border:`1px solid ${D.green}55`,
+                style={{flex:1,padding:'6px 8px',background:`color-mix(in srgb, ${D.green} 13%, transparent)`,border:`1px solid color-mix(in srgb, ${D.green} 33%, transparent)`,
                   color:D.green,fontSize:9,borderRadius:4,cursor:'pointer',
                   fontFamily:"'DM Mono',monospace",letterSpacing:1}}>
                 AUTO {feat==='cylinder'?'3×6pts':'8pts'}
               </button>
               <button onClick={()=>autoProbe(feat==='cylinder'?24:12)}
-                style={{flex:1,padding:'6px 8px',background:'transparent',border:`1px solid ${D.green}44`,
+                style={{flex:1,padding:'6px 8px',background:'transparent',border:`1px solid color-mix(in srgb, ${D.green} 27%, transparent)`,
                   color:D.green,fontSize:9,borderRadius:4,cursor:'pointer',
                   fontFamily:"'DM Mono',monospace",letterSpacing:1}}>
                 AUTO {feat==='cylinder'?'3×8pts':'12pts'}
@@ -1073,7 +1073,7 @@ Probes: ${probes.length}`}</Eq>
             </div>
             <button onClick={clearAll}
               style={{width:'100%',padding:'5px',background:'transparent',
-                border:`1px solid ${D.red}44`,color:D.red,fontSize:9,
+                border:`1px solid color-mix(in srgb, ${D.red} 27%, transparent)`,color:D.red,fontSize:9,
                 borderRadius:4,cursor:'pointer',fontFamily:"'DM Mono',monospace",letterSpacing:2}}>
               CLEAR ALL PROBES
             </button>
@@ -1147,8 +1147,8 @@ Probes: ${probes.length}`}</Eq>
             <div style={{marginTop:10,fontSize:9,color:D.faint,letterSpacing:2,marginBottom:4,fontFamily:"'DM Mono',monospace"}}>
               HIDDEN TRUTH (real CMM can't see this)
             </div>
-            <div style={{padding:'7px 10px',background:'rgba(167,139,250,0.05)',
-              borderRadius:6,border:`1px solid ${D.violet}22`,
+            <div style={{padding:'7px 10px',background:'color-mix(in srgb, var(--app-chart-purple) 6%, transparent)',
+              borderRadius:6,border:`1px solid color-mix(in srgb, ${D.violet} 13%, transparent)`,
               fontFamily:"'DM Mono',monospace",fontSize:9,color:D.faint,lineHeight:1.9}}>
               {feat==='circle'&&<>
                 True cx = <span style={{color:D.violet}}>+0.047</span> mm<br/>

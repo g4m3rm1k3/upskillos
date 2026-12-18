@@ -35,12 +35,13 @@ export function Outliner({ editor }: { editor: Editor }) {
           onDoubleClick={() => setRenaming(o.id)}
           style={{
             display: 'flex', alignItems: 'center', gap: 5, padding: `3px 8px 3px ${8 + depth * 14}px`, fontSize: 12, cursor: 'pointer',
-            background: dragOver === o.id ? '#3b4a60' : sel ? (active ? '#4a3a22' : '#3a3226') : 'transparent',
+            background: dragOver === o.id ? C.border : active ? C.selected : sel ? C.raised : 'transparent',
             color: o.visible ? C.text : C.faint, borderLeft: `2px solid ${active ? C.accent : 'transparent'}`,
           }}
         >
           <span onClick={(e) => { e.stopPropagation(); const s = new Set(collapsed); s.has(o.id) ? s.delete(o.id) : s.add(o.id); setCollapsed(s); }} style={{ width: 10, color: C.faint }}>{kids.length ? (collapsed.has(o.id) ? '▸' : '▾') : ''}</span>
-          <span style={{ color: o.kind === 'light' ? '#ffe08a' : o.kind === 'empty' ? C.dim : o.material.color, fontSize: 10 }}>{ICON[o.kind]}</span>
+          <span style={{ color: o.kind === 'light' ? C.warn : C.dim, fontSize: 10 }}>{ICON[o.kind]}</span>
+          {o.kind !== 'light' && o.kind !== 'empty' && <span title="Material colour" style={{ width: 8, height: 8, flexShrink: 0, borderRadius: 2, border: `1px solid ${C.faint}`, background: o.material.color }} />}
           {renaming === o.id ? (
             <input
               autoFocus defaultValue={o.name}

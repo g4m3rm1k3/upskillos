@@ -47,17 +47,17 @@ const Cell = ({ value, onCommit, size }) => {
         width: size <= 2 ? 58 : size === 3 ? 52 : 44,
         height: cellH,
         textAlign: "center",
-        background: "#252525",
-        border: "1px solid #3a3a3a",
+        background: "var(--app-sunk)",
+        border: "1px solid var(--app-line-strong)",
         borderRadius: 4,
-        color: "#e8e8e8",
+        color: "var(--app-text)",
         fontSize: fs,
         fontFamily: "'SF Mono',Menlo,monospace",
         outline: "none",
         transition: "border-color .12s",
       }}
-      onMouseEnter={(e) => (e.target.style.borderColor = "#555")}
-      onMouseLeave={(e) => (e.target.style.borderColor = "#3a3a3a")}
+      onMouseEnter={(e) => (e.target.style.borderColor = "var(--app-line-strong)")}
+      onMouseLeave={(e) => (e.target.style.borderColor = "var(--app-line-strong)")}
     />
   );
 };
@@ -90,7 +90,7 @@ export const MatrixInput = ({ matrix, onChange, onReset }) => {
     <div style={{
       display: "flex", flexDirection: "column",
       height: totalH, justifyContent: "space-between",
-      color: "#555",
+      color: "var(--app-muted)",
     }}>
       {chars.map((ch, i) => (
         <span key={i} style={{ fontSize: bracketFs, fontWeight: 200, lineHeight: `${cellH}px`, display: "block" }}>
@@ -107,15 +107,15 @@ export const MatrixInput = ({ matrix, onChange, onReset }) => {
     <div>
       {/* Size controls */}
       <div style={{ display: "flex", gap: 5, marginBottom: 10, alignItems: "center" }}>
-        <span style={{ fontSize: 10, color: "#555", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+        <span style={{ fontSize: 10, color: "var(--app-muted)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
           Size
         </span>
         {[2, 3, 4].map((n) => (
           <button key={n} onClick={() => handleSizeChange(n)} style={{
             width: 30, height: 22, borderRadius: 4,
-            background: size === n ? "#2d2d2d" : "transparent",
-            border: `1px solid ${size === n ? "#555" : "#333"}`,
-            color: size === n ? "#c0c0c0" : "#555",
+            background: size === n ? "var(--app-sunk)" : "transparent",
+            border: `1px solid ${size === n ? "var(--app-line-strong)" : "var(--app-line)"}`,
+            color: size === n ? "var(--app-text)" : "var(--app-muted)",
             fontSize: 10, cursor: "pointer", fontFamily: "inherit",
           }}>
             {n}×{n}
@@ -124,8 +124,8 @@ export const MatrixInput = ({ matrix, onChange, onReset }) => {
         {onReset && (
           <button onClick={onReset} style={{
             marginLeft: "auto", height: 22, padding: "0 8px", borderRadius: 4,
-            background: "transparent", border: "1px solid #333",
-            color: "#555", fontSize: 10, cursor: "pointer", fontFamily: "inherit",
+            background: "transparent", border: "1px solid var(--app-line)",
+            color: "var(--app-muted)", fontSize: 10, cursor: "pointer", fontFamily: "inherit",
           }}>
             ↺ Reset
           </button>

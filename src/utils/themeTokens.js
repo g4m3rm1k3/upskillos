@@ -23,21 +23,20 @@ export function makeNotebookTokens(dark) {
   };
 }
 
-// Used by Electronics/PLC circuit-diagram viz components.
-export function makeCircuitTokens(dark) {
-  return {
-    bg: dark ? "rgb(var(--tw-custom-slate-950))" : "rgb(var(--tw-custom-slate-50))",
-    panel: dark ? "rgb(var(--tw-custom-slate-900))" : "#ffffff",
-    card: dark ? "rgb(var(--tw-custom-slate-800))" : "rgb(var(--tw-custom-slate-100))",
-    // inset is a sunken/recessed surface (e.g. a display readout), so it
-    // matches bg's depth rather than panel's, keeping it visually distinct.
-    inset: dark ? "rgb(var(--tw-custom-slate-950))" : "rgb(var(--tw-custom-slate-50))",
-    border: dark ? "rgb(var(--tw-custom-slate-800))" : "rgb(var(--tw-custom-slate-200))",
-    fence: dark ? "rgb(var(--tw-custom-slate-700))" : "rgb(var(--tw-custom-slate-300))",
-    text: dark ? "rgb(var(--tw-custom-slate-200))" : "rgb(var(--tw-custom-slate-800))",
-    sub: dark ? "rgb(var(--tw-custom-slate-400))" : "rgb(var(--tw-custom-slate-500))",
-    dim: dark ? "rgb(var(--tw-custom-slate-500))" : "rgb(var(--tw-custom-slate-400))",
-    svgBg: dark ? "rgb(var(--tw-custom-slate-900))" : "#ffffff",
-    grid: dark ? "rgb(var(--tw-custom-slate-800))" : "rgb(var(--tw-custom-slate-200))",
-  };
-}
+// The colours of the circuit and PLC diagrams. They are theme names, so they follow light and dark by themselves.
+export const CIRCUIT_COLORS = {
+  bg: "var(--app-bg)",
+  panel: "var(--app-panel)",
+  card: "var(--app-sunk)",
+  inset: "var(--app-bg)", // a recessed display readout
+  border: "var(--app-line)",
+  fence: "var(--app-line-strong)",
+  text: "var(--app-text)",
+  sub: "var(--app-muted)",
+  dim: "var(--app-muted)",
+  svgBg: "var(--app-panel)",
+  grid: "var(--app-line)",
+};
+
+/** For the electronics diagrams, which add colours of their own that still differ between light and dark. */
+export const makeCircuitTokens = () => CIRCUIT_COLORS;

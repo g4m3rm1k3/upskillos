@@ -17,7 +17,7 @@ export function FieldLegend({ editor }: { editor: Editor }) {
   const kind = f.spec.kind;
   const edit = editor.mode === 'edit';
   return (
-    <div data-testid="field-legend" style={{ position: 'absolute', left: 10, bottom: 10, width: 270, maxWidth: 'calc(100% - 20px)', background: '#16181cee', border: `1px solid ${C.border}`, borderRadius: 6, padding: '8px 10px', fontSize: 11, color: C.dim, zIndex: 2, lineHeight: 1.45 }}>
+    <div data-testid="field-legend" style={{ position: 'absolute', left: 10, bottom: 10, width: 270, maxWidth: 'calc(100% - 20px)', background: C.panel, border: `1px solid ${C.border}`, borderRadius: 6, padding: '8px 10px', fontSize: 11, color: C.dim, zIndex: 2, lineHeight: 1.45 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
         <b style={{ color: C.text, flex: 1, fontSize: 12 }}>{label}</b>
         <button onClick={() => setExplain(!explain)} title={explain ? 'Hide the explanation' : 'What do the colours mean?'} style={{ background: 'none', border: 'none', color: explain ? C.accent : C.dim, cursor: 'pointer', fontSize: 12 }}>?</button>

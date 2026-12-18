@@ -24,29 +24,11 @@
  *   Array of { tag, label } shown as indicator lights.
  */
 
-import { useState, useEffect, useRef, useCallback, createContext, useContext } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
-import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { CIRCUIT_COLORS } from '../../../utils/themeTokens';
 
-function makeT(dark) {
-  return {
-    ...makeCircuitTokens(dark),
-    muted:  dark ? '#64748b' : '#9ca3af',
-    wireOff: dark ? '#334155' : '#cbd5e1',
-  };
-}
-
-const ThemeCtx = createContext(null);
+const tk = { ...CIRCUIT_COLORS, muted: 'var(--app-muted)', wireOff: 'var(--app-line-strong)' };
 
 // ─── Tag utilities ─────────────────────────────────────────────────────────
 
@@ -331,15 +313,14 @@ function executeScan(program, tags, deltaMs) {
 // ─── Rendering helpers ─────────────────────────────────────────────────────
 
 const TYPE_COLORS = {
-  XIC: '#6366f1', XIO: '#ef4444',
-  OTE: '#10b981', OTL: '#10b981', OTU: '#ef4444',
-  TON: '#f59e0b', TOF: '#f59e0b', RTO: '#f59e0b',
-  CTU: '#8b5cf6', CTD: '#8b5cf6',
-  EQU: '#06b6d4', NEQ: '#06b6d4', GRT: '#06b6d4', GEQ: '#06b6d4', LES: '#06b6d4', LEQ: '#06b6d4',
-  MOV: '#64748b', ADD: '#64748b', SUB: '#64748b', MUL: '#64748b', DIV: '#64748b',
+  XIC: 'var(--app-chart-blue)', XIO: 'var(--app-chart-red)',
+  OTE: 'var(--app-chart-green)', OTL: 'var(--app-chart-green)', OTU: 'var(--app-chart-red)',
+  TON: 'var(--app-chart-orange)', TOF: 'var(--app-chart-orange)', RTO: 'var(--app-chart-orange)',
+  CTU: 'var(--app-chart-purple)', CTD: 'var(--app-chart-purple)',
+  EQU: 'var(--app-chart-teal)', NEQ: 'var(--app-chart-teal)', GRT: 'var(--app-chart-teal)', GEQ: 'var(--app-chart-teal)', LES: 'var(--app-chart-teal)', LEQ: 'var(--app-chart-teal)',
+  MOV: 'var(--app-muted)', ADD: 'var(--app-muted)', SUB: 'var(--app-muted)', MUL: 'var(--app-muted)', DIV: 'var(--app-muted)',
 };
-const WIRE_ON = '#10b981';
-// WIRE_OFF is now theme-derived inside components via ThemeCtx
+const WIRE_ON = 'var(--app-chart-green)';
 
 function getElementPower(el, tags) {
   switch (el.type) {
@@ -389,11 +370,10 @@ const IS_BOX = new Set(['TON', 'TOF', 'RTO', 'CTU', 'CTD', 'EQU', 'NEQ', 'GRT', 
 const IS_CONTACT = new Set(['XIC', 'XIO']);
 
 function RungElement({ el, tags, powered, compact }) {
-  const tk = useContext(ThemeCtx);
   const isCoil = IS_COIL.has(el.type);
   const isBox = IS_BOX.has(el.type);
   const isContact = IS_CONTACT.has(el.type);
-  const color = TYPE_COLORS[el.type] ?? '#64748b';
+  const color = TYPE_COLORS[el.type] ?? 'var(--app-muted)';
   const active = getElementPower(el, tags);
   const wireColor = powered ? WIRE_ON : tk.wireOff;
   const label = getElementLabel(el, tags);
@@ -424,7 +404,7 @@ function RungElement({ el, tags, powered, compact }) {
             <div style={{ position: 'absolute', right: 10, width: 2, height: 20, background: active ? color : tk.wireOff, borderRadius: 1 }} />
             <div style={{ position: 'absolute', right: 0, width: 10, height: 2, background: wireColor }} />
             {active && (
-              <div style={{ position: 'absolute', inset: 2, borderRadius: 4, background: color + '18' }} />
+              <div style={{ position: 'absolute', inset: 2, borderRadius: 4, background: `color-mix(in srgb, ${color} 9%, transparent)` }} />
             )}
           </div>
           {lines[1] && <div style={{ fontSize: 9, color: active ? color : tk.muted, fontWeight: active ? 700 : 400 }}>{lines[1]}</div>}
@@ -439,12 +419,12 @@ function RungElement({ el, tags, powered, compact }) {
       <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
         <div style={{ width: 16, height: 2, background: wireColor, flex: 1 }} />
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-          <div style={{ fontSize: 9, fontWeight: 600, color: '#94a3b8', maxWidth: W, textAlign: 'center', whiteSpace: 'nowrap' }}>{lines[0]}</div>
+          <div style={{ fontSize: 9, fontWeight: 600, color: 'var(--app-muted)', maxWidth: W, textAlign: 'center', whiteSpace: 'nowrap' }}>{lines[0]}</div>
           <div style={{
             width: 36, height: 28,
             borderRadius: '50%',
             border: `2.5px solid ${powered ? color : tk.wireOff}`,
-            background: powered ? color + '22' : 'transparent',
+            background: powered ? `color-mix(in srgb, ${color} 13%, transparent)` : 'transparent',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             fontSize: 8, color: powered ? color : tk.dim, fontWeight: 700,
           }}>
@@ -468,7 +448,7 @@ function RungElement({ el, tags, powered, compact }) {
         <div style={{
           border: `2px solid ${powered ? color : tk.wireOff}`,
           borderRadius: 6,
-          background: powered ? color + '14' : tk.inset,
+          background: powered ? `color-mix(in srgb, ${color} 8%, transparent)` : tk.inset,
           padding: '3px 8px',
           minWidth: W, minHeight: H,
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
@@ -487,7 +467,6 @@ function RungElement({ el, tags, powered, compact }) {
 }
 
 function LadderRung({ rung, tags, rungNum, compact }) {
-  const tk = useContext(ThemeCtx);
   let runningPower = true;
 
   return (
@@ -498,7 +477,7 @@ function LadderRung({ rung, tags, rungNum, compact }) {
       padding: '6px 0', marginBottom: 4, overflow: 'hidden',
     }}>
       <div style={{ width: 28, textAlign: 'right', paddingRight: 6, fontSize: 9, color: tk.dim, fontWeight: 700, flexShrink: 0 }}>{rungNum}</div>
-      <div style={{ width: 4, height: compact ? 52 : 60, background: '#6366f1', borderRadius: 2, flexShrink: 0 }} />
+      <div style={{ width: 4, height: compact ? 52 : 60, background: 'var(--app-chart-blue)', borderRadius: 2, flexShrink: 0 }} />
 
       {/* Elements */}
       <div style={{ display: 'flex', alignItems: 'center', flex: 1, flexWrap: 'nowrap', overflowX: 'auto', paddingLeft: 4 }}>
@@ -523,7 +502,6 @@ function LadderRung({ rung, tags, rungNum, compact }) {
 }
 
 function BranchElement({ el, tags, powered, compact }) {
-  const tk = useContext(ThemeCtx);
   return (
     <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, borderLeft: `2px solid ${powered ? WIRE_ON : tk.wireOff}`, borderRight: `2px solid ${powered ? WIRE_ON : tk.wireOff}`, padding: '4px 0' }}>
@@ -543,7 +521,6 @@ function BranchElement({ el, tags, powered, compact }) {
 // ─── INT tag editor ────────────────────────────────────────────────────────
 
 function IntTagEditor({ name, value, onChange }) {
-  const tk = useContext(ThemeCtx);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(value));
   if (editing) {
@@ -555,13 +532,13 @@ function IntTagEditor({ name, value, onChange }) {
           if (e.key === 'Enter') { const n = parseInt(draft, 10); if (!isNaN(n)) onChange(n); setEditing(false); }
           if (e.key === 'Escape') setEditing(false);
         }}
-        style={{ width: 70, fontFamily: 'monospace', fontSize: 12, background: tk.card, color: '#6366f1', border: '1px solid #6366f1', borderRadius: 4, padding: '2px 6px', textAlign: 'right' }}
+        style={{ width: 70, fontFamily: 'monospace', fontSize: 12, background: tk.card, color: 'var(--app-chart-blue)', border: '1px solid var(--app-chart-blue)', borderRadius: 4, padding: '2px 6px', textAlign: 'right' }}
       />
     );
   }
   return (
     <span onClick={() => { setDraft(String(value)); setEditing(true); }} title="Click to edit"
-      style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: '#6366f1', cursor: 'text', borderBottom: `1px dashed ${tk.fence}` }}>
+      style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: 'var(--app-chart-blue)', cursor: 'text', borderBottom: `1px dashed ${tk.fence}` }}>
       {value}
     </span>
   );
@@ -570,8 +547,6 @@ function IntTagEditor({ name, value, onChange }) {
 // ─── Main component ────────────────────────────────────────────────────────
 
 export default function PLCLadderSim({ params = {}, initialProps }) {
-  const dark = useDark();
-  const tk = makeT(dark);
   const cfg = (params && Object.keys(params).length > 0 ? params : initialProps) ?? {};
   const {
     program = [],
@@ -637,18 +612,17 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
   const intTags = tagEntries.filter(([, t]) => t.type === 'INT' || t.type === 'DINT');
 
   return (
-    <ThemeCtx.Provider value={tk}>
       <div style={{ fontFamily: 'system-ui, sans-serif', background: tk.bg, color: tk.text, borderRadius: 12, overflow: 'hidden' }}>
         {/* Header */}
         <div style={{ padding: '10px 16px', background: tk.panel, borderBottom: `1px solid ${tk.border}`, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: running ? '#10b981' : '#ef4444', boxShadow: running ? '0 0 8px #10b981' : 'none' }} />
+            <div style={{ width: 8, height: 8, borderRadius: '50%', background: running ? 'var(--app-chart-green)' : 'var(--app-chart-red)', boxShadow: running ? '0 0 8px var(--app-chart-green)' : 'none' }} />
             <span style={{ fontWeight: 700, fontSize: 13 }}>{title}</span>
             <span style={{ fontSize: 10, color: tk.dim }}>scan #{scanCount}</span>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             <button onClick={() => setRunning(r => !r)}
-              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid', borderColor: running ? '#10b981' : '#ef4444', background: 'transparent', color: running ? '#10b981' : '#ef4444' }}>
+              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid', borderColor: running ? 'var(--app-chart-green)' : 'var(--app-chart-red)', background: 'transparent', color: running ? 'var(--app-chart-green)' : 'var(--app-chart-red)' }}>
               {running ? '⏸ Pause' : '▶ Run'}
             </button>
             <button onClick={resetAll}
@@ -662,7 +636,7 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
         <div style={{ display: 'flex', background: tk.panel, borderBottom: `1px solid ${tk.border}` }}>
           {['ladder', 'io', 'tags'].map(tab => (
             <button key={tab} onClick={() => setActiveTab(tab)}
-              style={{ padding: '6px 16px', fontSize: 11, fontWeight: 700, cursor: 'pointer', border: 'none', background: activeTab === tab ? tk.card : 'transparent', color: activeTab === tab ? tk.text : tk.muted, borderBottom: activeTab === tab ? '2px solid #6366f1' : '2px solid transparent', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+              style={{ padding: '6px 16px', fontSize: 11, fontWeight: 700, cursor: 'pointer', border: 'none', background: activeTab === tab ? tk.card : 'transparent', color: activeTab === tab ? tk.text : tk.muted, borderBottom: activeTab === tab ? '2px solid var(--app-chart-blue)' : '2px solid transparent', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               {tab === 'io' ? 'I/O' : tab.charAt(0).toUpperCase() + tab.slice(1)}
             </button>
           ))}
@@ -686,7 +660,7 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
           <div style={{ padding: 12 }}>
             {inputs.length > 0 && (
               <div style={{ marginBottom: 16 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: '#6366f1', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: 8 }}>Digital Inputs</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-chart-blue)', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: 8 }}>Digital Inputs</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {inputs.map(inp => {
                     const tagName = typeof inp === 'string' ? inp : inp.tag;
@@ -696,15 +670,15 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
                       <button key={tagName} onClick={() => toggleInput(tagName)}
                         style={{
                           padding: '10px 16px', borderRadius: 10, cursor: 'pointer',
-                          border: `2px solid ${val ? '#6366f1' : tk.fence}`,
-                          background: val ? (dark ? '#1e1b4b' : '#ede9fe') : tk.inset,
-                          color: val ? '#a5b4fc' : tk.muted,
+                          border: `2px solid ${val ? 'var(--app-chart-blue)' : tk.fence}`,
+                          background: val ? 'var(--app-accent-soft)' : tk.inset,
+                          color: val ? 'var(--app-chart-blue)' : tk.muted,
                           fontSize: 11, fontWeight: 700, textAlign: 'left', minWidth: 100,
                           transition: 'all 0.1s',
                         }}>
                         <div style={{ fontSize: 9, color: tk.muted, marginBottom: 2 }}>{tagName}</div>
                         <div>{label}</div>
-                        <div style={{ fontFamily: 'monospace', fontSize: 14, marginTop: 2, color: val ? '#10b981' : '#ef4444' }}>{val ? '1 (ON)' : '0 (OFF)'}</div>
+                        <div style={{ fontFamily: 'monospace', fontSize: 14, marginTop: 2, color: val ? 'var(--app-chart-green)' : 'var(--app-chart-red)' }}>{val ? '1 (ON)' : '0 (OFF)'}</div>
                       </button>
                     );
                   })}
@@ -714,7 +688,7 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
 
             {outputs.length > 0 && (
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: 8 }}>Digital Outputs</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-chart-green)', textTransform: 'uppercase', letterSpacing: '0.15em', marginBottom: 8 }}>Digital Outputs</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {outputs.map(out => {
                     const tagName = typeof out === 'string' ? out : out.tag;
@@ -723,13 +697,13 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
                     return (
                       <div key={tagName} style={{
                         padding: '10px 16px', borderRadius: 10,
-                        border: `2px solid ${val ? '#10b981' : tk.border}`,
-                        background: val ? (dark ? '#052e16' : '#dcfce7') : tk.inset,
+                        border: `2px solid ${val ? 'var(--app-chart-green)' : tk.border}`,
+                        background: val ? 'color-mix(in srgb, var(--app-ok) 15%, transparent)' : tk.inset,
                         minWidth: 100,
                       }}>
                         <div style={{ fontSize: 9, color: tk.dim, marginBottom: 2 }}>{tagName}</div>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: val ? '#10b981' : tk.muted }}>{label}</div>
-                        <div style={{ fontFamily: 'monospace', fontSize: 14, marginTop: 2, color: val ? '#10b981' : tk.dim }}>{val ? '1 (ON)' : '0 (OFF)'}</div>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: val ? 'var(--app-chart-green)' : tk.muted }}>{label}</div>
+                        <div style={{ fontFamily: 'monospace', fontSize: 14, marginTop: 2, color: val ? 'var(--app-chart-green)' : tk.dim }}>{val ? '1 (ON)' : '0 (OFF)'}</div>
                       </div>
                     );
                   })}
@@ -748,9 +722,9 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
           <div style={{ padding: 12 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 8 }}>
               {boolTags.map(([name, tag]) => (
-                <div key={name} style={{ background: tk.panel, border: `1px solid ${tag.value ? '#22c55e33' : tk.border}`, borderRadius: 8, padding: '6px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={name} style={{ background: tk.panel, border: `1px solid ${tag.value ? 'color-mix(in srgb, var(--app-chart-green) 20%, transparent)' : tk.border}`, borderRadius: 8, padding: '6px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 11, fontFamily: 'monospace', color: tk.sub }}>{name}</span>
-                  <span style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: tag.value ? '#10b981' : tk.dim }}>{tag.value ? '1' : '0'}</span>
+                  <span style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: tag.value ? 'var(--app-chart-green)' : tk.dim }}>{tag.value ? '1' : '0'}</span>
                 </div>
               ))}
               {intTags.map(([name, tag]) => (
@@ -760,31 +734,31 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
                 </div>
               ))}
               {timerTags.map(([name, tag]) => (
-                <div key={name} style={{ background: tk.panel, border: `1px solid ${tag.EN ? '#f59e0b33' : tk.border}`, borderRadius: 8, padding: '6px 10px' }}>
+                <div key={name} style={{ background: tk.panel, border: `1px solid ${tag.EN ? 'color-mix(in srgb, var(--app-chart-orange) 20%, transparent)' : tk.border}`, borderRadius: 8, padding: '6px 10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <span style={{ fontSize: 11, fontFamily: 'monospace', color: '#f59e0b' }}>{name}</span>
+                    <span style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--app-chart-orange)' }}>{name}</span>
                     <span style={{ fontSize: 9, color: tk.dim }}>TIMER</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {[['EN', tag.EN], ['DN', tag.DN], ['TT', tag.TT]].map(([k, v]) => (
-                      <span key={k} style={{ fontSize: 10, fontFamily: 'monospace', color: v ? '#f59e0b' : tk.dim }}>{k}:{v ? '1' : '0'}</span>
+                      <span key={k} style={{ fontSize: 10, fontFamily: 'monospace', color: v ? 'var(--app-chart-orange)' : tk.dim }}>{k}:{v ? '1' : '0'}</span>
                     ))}
                     <span style={{ fontSize: 10, fontFamily: 'monospace', color: tk.text }}>ACC:{Math.round(tag.ACC)}ms</span>
                   </div>
                   <div style={{ marginTop: 4, height: 4, background: tk.card, borderRadius: 2, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', background: '#f59e0b', borderRadius: 2, width: `${Math.min(100, (tag.ACC / tag.PRE) * 100)}%`, transition: 'width 0.1s' }} />
+                    <div style={{ height: '100%', background: 'var(--app-chart-orange)', borderRadius: 2, width: `${Math.min(100, (tag.ACC / tag.PRE) * 100)}%`, transition: 'width 0.1s' }} />
                   </div>
                   <button onClick={() => resetTag(name, 'TIMER')} style={{ marginTop: 4, fontSize: 9, color: tk.dim, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>Reset</button>
                 </div>
               ))}
               {counterTags.map(([name, tag]) => (
-                <div key={name} style={{ background: tk.panel, border: `1px solid ${tag.DN ? '#8b5cf633' : tk.border}`, borderRadius: 8, padding: '6px 10px' }}>
+                <div key={name} style={{ background: tk.panel, border: `1px solid ${tag.DN ? 'color-mix(in srgb, var(--app-chart-purple) 20%, transparent)' : tk.border}`, borderRadius: 8, padding: '6px 10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                    <span style={{ fontSize: 11, fontFamily: 'monospace', color: '#8b5cf6' }}>{name}</span>
+                    <span style={{ fontSize: 11, fontFamily: 'monospace', color: 'var(--app-chart-purple)' }}>{name}</span>
                     <span style={{ fontSize: 9, color: tk.dim }}>COUNTER</span>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: 10, fontFamily: 'monospace', color: tag.DN ? '#8b5cf6' : tk.dim }}>DN:{tag.DN ? '1' : '0'}</span>
+                    <span style={{ fontSize: 10, fontFamily: 'monospace', color: tag.DN ? 'var(--app-chart-purple)' : tk.dim }}>DN:{tag.DN ? '1' : '0'}</span>
                     <span style={{ fontSize: 10, fontFamily: 'monospace', color: tk.text }}>ACC:{tag.ACC}</span>
                     <span style={{ fontSize: 10, fontFamily: 'monospace', color: tk.sub }}>PRE:{tag.PRE}</span>
                   </div>
@@ -795,6 +769,5 @@ export default function PLCLadderSim({ params = {}, initialProps }) {
           </div>
         )}
       </div>
-    </ThemeCtx.Provider>
   );
 }

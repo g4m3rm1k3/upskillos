@@ -422,7 +422,7 @@ export default function MeshLab({ onBack }: MeshLabProps) {
 
       <div style={{ gridColumn: 1, gridRow: 3, borderRight: `1px solid ${C.border}`, minHeight: 0 }}><Outliner editor={editor} /></div>
       <div ref={viewRef} style={{ gridColumn: 2, gridRow: 3, position: 'relative', minHeight: 0, minWidth: 0, overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', left: 10, top: 8, fontSize: 11, color: C.dim, pointerEvents: 'none', zIndex: 1, lineHeight: 1.5, textShadow: '0 1px 2px #000' }}>
+        <div style={{ position: 'absolute', left: 10, top: 8, padding: '4px 8px', borderRadius: 4, background: C.panel, fontSize: 11, color: C.dim, pointerEvents: 'none', zIndex: 1, lineHeight: 1.5 }}>
           <div style={{ color: edit ? C.accent : editor.mode === 'pose' || editor.mode === 'weight' || editor.mode === 'bones' ? C.blue : C.text, fontWeight: 600 }}>{edit ? `Edit mode · ${editor.selectMode === 'vert' ? 'vertices' : editor.selectMode === 'edge' ? 'edges' : 'faces'}` : editor.mode === 'pose' ? `Pose mode · ${editor.activeBone ?? 'click a bone'}` : editor.mode === 'weight' ? `Weight paint · ${editor.activeBone} · drag over the mesh to paint` : editor.mode === 'bones' ? `Edit bones · ${editor.boneSel ? `${editor.boneSel.bone} ${editor.boneSel.part === 'body' ? '(whole bone)' : editor.boneSel.part}` : 'click a joint'} · E extrude` : 'Object mode'}</div>
           <div>Left-drag orbit · right-drag pan · wheel zoom · click select</div>
         </div>

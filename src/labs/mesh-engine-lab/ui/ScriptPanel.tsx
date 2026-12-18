@@ -9,6 +9,7 @@ import type { Recording } from '../../../engines/mesh/core/recorder';
 import { getPyodide } from '../../../utils/pyodideRuntime';
 import { CODE_SPEEDS, usePlaybackTicker } from '../../../utils/playback';
 import { Btn, C, useEditorVersion } from '../../../engines/mesh/ui/kit';
+import { useIsDark } from '../../../hooks/useIsDark.js';
 
 // Type declarations so the editor autocompletes the scene API.
 const API_DTS = `
@@ -85,8 +86,8 @@ const LANG_STORE = 'meshlab.script.lang';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 
-const STEP_CSS = `.ml-step-line { background: rgba(255,159,28,0.22); } .ml-step-glyph { background: #ff9f1c; width: 4px !important; margin-left: 4px; }
-.ml-err-line { background: rgba(248,113,113,0.22); }`;
+const STEP_CSS = `.ml-step-line { background: var(--app-accent-soft); } .ml-step-glyph { background: var(--app-accent); width: 4px !important; margin-left: 4px; }
+.ml-err-line { background: color-mix(in srgb, var(--app-error) 22%, transparent); }`;
 
 type Line = { text: string; error?: boolean; note?: boolean };
 
@@ -94,6 +95,7 @@ type Line = { text: string; error?: boolean; note?: boolean };
 export interface IncomingScript { code: string; lang: 'js' | 'python'; n: number }
 
 export function ScriptPanel({ editor, onRun, incoming }: { editor: Editor; onRun?: () => void; incoming?: IncomingScript | null }) {
+  const isDark = useIsDark();
   useEditorVersion(editor);
   const [lang, setLang] = useState<Lang>(() => (read(LANG_STORE) === 'python' ? 'python' : 'js'));
   const [codes, setCodes] = useState<Record<Lang, string>>(() => ({ js: read(STORE.js) ?? EXAMPLES[0].code, python: read(STORE.python) ?? PY_EXAMPLES[0].code }));
@@ -229,7 +231,7 @@ export function ScriptPanel({ editor, onRun, incoming }: { editor: Editor; onRun
           </div>
         )}
         <div style={{ flex: 1, minHeight: 0 }}>
-          <MonacoEditor language={lang === 'python' ? 'python' : 'javascript'} theme="vs-dark" value={code}
+          <MonacoEditor language={lang === 'python' ? 'python' : 'javascript'} theme={isDark ? 'vs-dark' : 'vs'} value={code}
             onChange={(v) => { if (rec) closePlayer(); setCode(v ?? ''); }} onMount={mount}
             options={{ minimap: { enabled: false }, fontSize: 12.5, scrollBeyondLastLine: false, tabSize: lang === 'python' ? 4 : 2, automaticLayout: true, lineNumbers: 'on', wordWrap: 'on', glyphMargin: true }} />
         </div>
@@ -277,7 +279,7 @@ export function LogPanel({ editor }: { editor: Editor }) {
         {editor.log.map((l, i) => (
           <div key={i} style={{ padding: '3px 0', borderBottom: `1px solid ${C.panel2}` }}>
             <span style={{ color: C.faint }}>// {l.label}</span>
-            <div style={{ color: '#c9d4e3', whiteSpace: 'pre-wrap' }}>{l.code}</div>
+            <div style={{ color: C.text, whiteSpace: 'pre-wrap' }}>{l.code}</div>
           </div>
         ))}
         <div ref={end} />

@@ -107,13 +107,13 @@ function Track({ editor }: { editor: Editor }) {
       {CHANNELS.map((c, row) => (
         <g key={c}>
           <text x={6} y={24 + row * 14} fill={C.faint} fontSize={9}>{c}</text>
-          {anim?.[c]?.map((k) => <rect key={k.frame} x={x(k.frame) - 4} y={17 + row * 14} width={8} height={8} transform={`rotate(45 ${x(k.frame)} ${21 + row * 14})`} fill={k.frame === t.frame ? C.accent : '#e8c07a'} stroke="#1b1b1b" strokeWidth={0.8} />)}
+          {anim?.[c]?.map((k) => <rect key={k.frame} x={x(k.frame) - 4} y={17 + row * 14} width={8} height={8} transform={`rotate(45 ${x(k.frame)} ${21 + row * 14})`} fill={k.frame === t.frame ? C.accent : C.warn} stroke={C.bg} strokeWidth={0.8} />)}
         </g>
       ))}
       {editor.activeObject?.bones && (
         <g>
           <text x={6} y={66} fill={C.blue} fontSize={9}>{(() => { const n = editor.activeBone ?? 'bone'; return n.length > 9 ? `${n.slice(0, 8)}…` : n; })()}<title>{editor.activeBone}</title></text>
-          {bk?.map((k) => <rect key={k.frame} x={x(k.frame) - 4} y={59} width={8} height={8} transform={`rotate(45 ${x(k.frame)} 63)`} fill={k.frame === t.frame ? C.accent : '#9cc9ff'} stroke="#1b1b1b" strokeWidth={0.8} />)}
+          {bk?.map((k) => <rect key={k.frame} x={x(k.frame) - 4} y={59} width={8} height={8} transform={`rotate(45 ${x(k.frame)} 63)`} fill={k.frame === t.frame ? C.accent : C.blue} stroke={C.bg} strokeWidth={0.8} />)}
         </g>
       )}
       <line x1={x(t.frame)} x2={x(t.frame)} y1={0} y2={H} stroke={C.blue} strokeWidth={2} vectorEffect="non-scaling-stroke" />

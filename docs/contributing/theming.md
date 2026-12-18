@@ -34,7 +34,16 @@ The same names work as classes: `bg-app-panel`, `text-app-muted`, `border-app-li
 
 ## In a canvas or a 3D scene
 
-A canvas can't read CSS names. Read the current value when you draw, and draw again when the theme changes. `useThemeColors()` in `src/hooks/useThemeColors.js` does both and gives plain hex colours whose names start with `canvas`.
+A canvas can't read CSS names. `useAppColors()` in `src/hooks/useAppColors.js` gives the same colours as plain hex, and gives new ones when the theme changes. List it in the effect that draws, so the picture is drawn again:
+
+```jsx
+const colors = useAppColors()
+useEffect(() => {
+  const ctx = canvasRef.current.getContext('2d')
+  ctx.fillStyle = colors.panel
+  ctx.strokeStyle = colors.blue + '88'   // plain hex, so an alpha can be added
+}, [colors])
+```
 
 ## When a fixed colour is right
 

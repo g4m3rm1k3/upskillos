@@ -25,7 +25,7 @@ function QuizCard({ quiz, answer, onAnswer }: { quiz: Quiz; answer: Answer | und
     else { setMiss(r.off); onAnswer({ status: 'wrong', given, tries }); }
   };
   return (
-    <div data-testid="quiz" style={{ background: '#1e2a3a', border: `1px solid ${C.blue}`, borderRadius: 6, padding: '8px 10px', marginBottom: 8 }}>
+    <div data-testid="quiz" style={{ background: C.raised, border: `1px solid ${C.blue}`, borderRadius: 6, padding: '8px 10px', marginBottom: 8 }}>
       <div style={{ color: C.blue, fontSize: 11, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 }}>PREDICT</div>
       <div style={{ color: C.text, lineHeight: 1.6, marginBottom: 6 }}>{quiz.prompt}</div>
       {!done && (
@@ -118,7 +118,7 @@ export function TracePanel({ editor, viewport }: { editor: Editor; viewport: Vie
       </div>
       <div style={{ display: 'flex', gap: 4, padding: '5px 8px', flexWrap: 'wrap', borderBottom: `1px solid ${C.border}` }}>
         {phases.map((p, i) => (
-          <button key={i} onClick={() => go(p.start)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 10, border: `1px solid ${p.phase === curPhase ? C.accent : C.border}`, background: p.phase === curPhase ? '#4a3a22' : C.panel2, color: C.text, cursor: 'pointer' }}>
+          <button key={i} onClick={() => go(p.start)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 10, border: `1px solid ${p.phase === curPhase ? C.accent : C.border}`, background: p.phase === curPhase ? C.selected : C.panel2, color: C.text, cursor: 'pointer' }}>
             {i + 1}. {p.phase}
           </button>
         ))}
@@ -148,7 +148,7 @@ export function TracePanel({ editor, viewport }: { editor: Editor; viewport: Vie
           {trace.steps.slice(lo, hi).map((s, k) => {
             const i = lo + k;
             return (
-              <div key={i} data-cur={i === step ? '1' : '0'} onClick={() => go(i)} style={{ padding: '2px 8px', cursor: 'pointer', background: i === step ? '#4a3a22' : 'transparent', color: i === step ? C.text : i < step ? C.dim : C.faint, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div key={i} data-cur={i === step ? '1' : '0'} onClick={() => go(i)} style={{ padding: '2px 8px', cursor: 'pointer', background: i === step ? C.selected : 'transparent', color: i === step ? C.text : i < step ? C.dim : C.faint, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {String(i + 1).padStart(3)}  {pending(i) ? '🎯 predict first' : s.label}
               </div>
             );

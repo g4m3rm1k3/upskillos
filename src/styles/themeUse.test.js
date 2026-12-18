@@ -8,11 +8,11 @@ import { describe, expect, it } from 'vitest'
 const NOT_YET = {
   labs: [
     'book-of-nature',
-    'cad-cnc', 'cad-pro', 'cmm-lab', 'cnc-sim', 'codelens', 'css-mastery',
-    'dsa-linked-lists-lab', 'dsa-patterns', 'game-studio', 'html-lessons',
+    'cad-cnc', 'cad-pro', 'cnc-sim', 'codelens', 'css-mastery',
+    'dsa-patterns', 'game-studio', 'html-lessons',
     'lesson-builder', 'lesson-engine',
-    'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'music-lab',
-    'notebook-lab', 'plc-lab', 'sicp-js', 'sim-lab',
+    'music-lab',
+    'notebook-lab', 'sicp-js', 'sim-lab',
     'viz-builder',
   ],
   tools: ['scratchpad', 'terminal-hub'],

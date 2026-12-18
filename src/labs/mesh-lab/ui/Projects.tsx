@@ -22,7 +22,7 @@ export function ProjectGallery({ onOpen, onClose, busy, onChallenge }: { onOpen:
           <div style={{ color: C.faint, fontSize: 11.5, marginBottom: 8 }}>A goal and a checklist that ticks itself as you work. No steps given: hints if you want them.</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 }}>
             {CHALLENGES.map((c) => (
-              <button key={c.id} type="button" onClick={() => onChallenge(c)} style={{ textAlign: 'left', background: '#1e2a3a', border: `1px solid ${C.border}`, borderRadius: 6, padding: '10px 12px', color: C.text, cursor: 'pointer', display: 'flex', gap: 10 }}
+              <button key={c.id} type="button" onClick={() => onChallenge(c)} style={{ textAlign: 'left', background: C.raised, border: `1px solid ${C.border}`, borderRadius: 6, padding: '10px 12px', color: C.text, cursor: 'pointer', display: 'flex', gap: 10 }}
                 onMouseEnter={(e) => (e.currentTarget.style.borderColor = C.blue)} onMouseLeave={(e) => (e.currentTarget.style.borderColor = C.border)}>
                 <span style={{ fontSize: 22, lineHeight: 1 }}>{c.icon}</span>
                 <span style={{ minWidth: 0 }}><span style={{ display: 'block', fontWeight: 600, fontSize: 13 }}>{c.title}</span><span style={{ display: 'block', color: C.dim, fontSize: 11.5, lineHeight: 1.4, marginTop: 3 }}>{c.brief}</span></span>
@@ -61,7 +61,7 @@ export function ProjectGuide({ editor, project, onClose, onShowScript }: { edito
   const ticks = project.guide.map((g) => { if (typeof g === 'string') return null; try { return g.done(editor, start); } catch { return false; } });
   const tried = ticks.filter((t) => t !== null), done = tried.filter(Boolean).length;
   return (
-    <div data-testid="project-guide" style={{ position: 'absolute', right: 10, top: 8, width: 320, maxWidth: 'calc(100% - 20px)', background: '#16181cee', border: `1px solid ${C.border}`, borderRadius: 6, padding: '8px 10px', fontSize: 12, color: C.dim, zIndex: 2, lineHeight: 1.5 }}>
+    <div data-testid="project-guide" style={{ position: 'absolute', right: 10, top: 8, width: 320, maxWidth: 'calc(100% - 20px)', background: C.panel, border: `1px solid ${C.border}`, borderRadius: 6, padding: '8px 10px', fontSize: 12, color: C.dim, zIndex: 2, lineHeight: 1.5 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span>{project.icon}</span>
         <b style={{ color: C.text, flex: 1 }}>{project.title}</b>
@@ -98,7 +98,7 @@ export function ChallengeCard({ editor, challenge, onClose, onSolution }: { edit
   try { checks = challenge.check(editor); } catch { checks = [{ label: 'The starting objects are missing: start the challenge again', ok: false }]; }
   const done = checks.length > 0 && checks.every((c) => c.ok);
   return (
-    <div data-testid="challenge-card" style={{ position: 'absolute', right: 10, top: 8, width: 330, maxWidth: 'calc(100% - 20px)', background: '#16181cee', border: `1px solid ${done ? C.ok : C.border}`, borderRadius: 6, padding: '8px 10px', fontSize: 12, color: C.dim, zIndex: 2, lineHeight: 1.5 }}>
+    <div data-testid="challenge-card" style={{ position: 'absolute', right: 10, top: 8, width: 330, maxWidth: 'calc(100% - 20px)', background: C.panel, border: `1px solid ${done ? C.ok : C.border}`, borderRadius: 6, padding: '8px 10px', fontSize: 12, color: C.dim, zIndex: 2, lineHeight: 1.5 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <span>{challenge.icon}</span>
         <b style={{ color: C.text, flex: 1 }}>Challenge: {challenge.title}</b>

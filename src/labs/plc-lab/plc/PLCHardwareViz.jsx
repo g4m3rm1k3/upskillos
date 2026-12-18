@@ -1,33 +1,18 @@
 import { useState, useEffect } from 'react';
 
-import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { CIRCUIT_COLORS } from '../../../utils/themeTokens';
 
-function makeT(dark) {
-  return {
-    ...makeCircuitTokens(dark),
-    modBg:  dark ? '#111827' : '#1e293b',
-  };
-}
+const t = { ...CIRCUIT_COLORS, modBg: 'var(--app-panel)' };
 
 const MODULES = [
   {
-    slot: 0, type: 'CPU', label: 'CPU', model: '1769-L33ERM', color: '#6366f1', width: 2,
+    slot: 0, type: 'CPU', label: 'CPU', model: '1769-L33ERM', color: 'var(--app-chart-blue)', width: 2,
     desc: 'CompactLogix Controller',
     details: { 'Memory': '2MB user program + 1MB I/O data', 'Scan time': '0.3ms / 1K Boolean instrs', 'Comm ports': 'EtherNet/IP, USB, Serial', 'Max I/O': '16 local modules', 'Watchdog': '10–500ms configurable' },
     signals: [],
   },
   {
-    slot: 1, type: 'DI', label: '16-pt DI', model: '1769-IQ16', color: '#6366f1', width: 1,
+    slot: 1, type: 'DI', label: '16-pt DI', model: '1769-IQ16', color: 'var(--app-chart-blue)', width: 1,
     desc: '16-Point 24VDC Digital Input',
     details: { 'Points': '16', 'Voltage': '24VDC sourcing', 'Input filter': '1ms (default)', 'Current draw': '0.25A @ 5V backplane', 'Compatible': 'PNP (sourcing) sensors' },
     signals: [
@@ -37,7 +22,7 @@ const MODULES = [
     ],
   },
   {
-    slot: 2, type: 'DO', label: '16-pt DO', model: '1769-OB16', color: '#10b981', width: 1,
+    slot: 2, type: 'DO', label: '16-pt DO', model: '1769-OB16', color: 'var(--app-chart-green)', width: 1,
     desc: '16-Point 24VDC Transistor Output',
     details: { 'Points': '16', 'Output type': 'Transistor (FET), sourcing', 'Rated current': '0.5A per point, 4A per group', 'Current draw': '0.30A @ 5V backplane', 'Max frequency': '1 kHz switching' },
     signals: [
@@ -46,7 +31,7 @@ const MODULES = [
     ],
   },
   {
-    slot: 3, type: 'AI', label: '4-ch AI', model: '1769-IF4', color: '#f59e0b', width: 1,
+    slot: 3, type: 'AI', label: '4-ch AI', model: '1769-IF4', color: 'var(--app-chart-orange)', width: 1,
     desc: '4-Channel Analog Input (4–20mA)',
     details: { 'Channels': '4', 'Input range': '4–20mA (or 0–10V)', 'Resolution': '12-bit (0–4095 counts)', 'Update rate': '2.5ms per channel', 'Current draw': '0.45A @ 5V backplane' },
     signals: [
@@ -56,7 +41,7 @@ const MODULES = [
     ],
   },
   {
-    slot: 4, type: 'AO', label: '2-ch AO', model: '1769-OF2', color: '#f59e0b', width: 1,
+    slot: 4, type: 'AO', label: '2-ch AO', model: '1769-OF2', color: 'var(--app-chart-orange)', width: 1,
     desc: '2-Channel Analog Output (0–10V)',
     details: { 'Channels': '2', 'Output range': '0–10V or 4–20mA', 'Resolution': '12-bit (0–4095 counts)', 'Current draw': '0.35A @ 5V backplane', 'Load drive': '10mA max per channel' },
     signals: [
@@ -65,7 +50,7 @@ const MODULES = [
     ],
   },
   {
-    slot: 5, type: 'PWR', label: 'End Cap', model: '1769-ECR', color: '#475569', width: 0.7,
+    slot: 5, type: 'PWR', label: 'End Cap', model: '1769-ECR', color: 'var(--app-muted)', width: 0.7,
     desc: 'Right End Cap — terminates backplane bus',
     details: { 'Function': 'Bus termination', 'Required': 'Yes — must always be installed' },
     signals: [],
@@ -83,8 +68,6 @@ const POWER_BUDGET = [
 const SUPPLY_RATED = { a5v: 3.0, a24v: 0.8 };
 
 export default function PLCHardwareViz() {
-  const dark = useDark();
-  const t = makeT(dark);
 
   const [selected, setSelected] = useState(null);
   const [view, setView] = useState('rack');
@@ -101,7 +84,7 @@ export default function PLCHardwareViz() {
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
           {['rack', 'power', 'wiring'].map(v => (
             <button key={v} onClick={() => setView(v)}
-              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid', borderColor: view === v ? '#6366f1' : t.fence, background: view === v ? (dark ? '#1e1b4b' : '#ede9fe') : 'transparent', color: view === v ? '#a5b4fc' : t.sub }}>
+              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid', borderColor: view === v ? 'var(--app-chart-blue)' : t.fence, background: view === v ? 'var(--app-accent-soft)' : 'transparent', color: view === v ? 'var(--app-chart-blue)' : t.sub }}>
               {v.charAt(0).toUpperCase() + v.slice(1)}
             </button>
           ))}
@@ -119,8 +102,8 @@ export default function PLCHardwareViz() {
                   style={{
                     flex: mod.width, minWidth: mod.type === 'PWR' ? 28 : 44,
                     height: mod.type === 'CPU' ? 100 : 90,
-                    background: selected === mod.slot ? `${mod.color}30` : t.modBg,
-                    border: `2px solid ${selected === mod.slot ? mod.color : mod.color + '60'}`,
+                    background: selected === mod.slot ? `color-mix(in srgb, ${mod.color} 19%, transparent)` : t.modBg,
+                    border: `2px solid ${selected === mod.slot ? mod.color : `color-mix(in srgb, ${mod.color} 38%, transparent)`}`,
                     borderRadius: 6, cursor: 'pointer',
                     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between',
                     padding: '6px 4px 5px', transition: 'all 0.15s',
@@ -140,12 +123,12 @@ export default function PLCHardwareViz() {
                 </div>
               ))}
             </div>
-            <div style={{ marginTop: 6, height: 3, background: 'linear-gradient(90deg, #6366f1, #10b981, #f59e0b, #f59e0b, #f59e0b, #475569)', borderRadius: 2, opacity: 0.5 }} />
-            <div style={{ fontSize: 8, color: t.fence, marginTop: 2 }}>◄ 5V/24V Backplane Bus</div>
+            <div style={{ marginTop: 6, height: 3, background: 'linear-gradient(90deg, var(--app-chart-blue), var(--app-chart-green), var(--app-chart-orange), var(--app-chart-orange), var(--app-chart-orange), var(--app-muted))', borderRadius: 2, opacity: 0.5 }} />
+            <div style={{ fontSize: 8, color: t.dim, marginTop: 2 }}>◄ 5V/24V Backplane Bus</div>
           </div>
 
           {selMod ? (
-            <div style={{ background: t.panel, borderRadius: 8, padding: 14, border: `1px solid ${selMod.color}40` }}>
+            <div style={{ background: t.panel, borderRadius: 8, padding: 14, border: `1px solid color-mix(in srgb, ${selMod.color} 25%, transparent)` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
                 <div style={{ width: 10, height: 10, borderRadius: '50%', background: selMod.color, boxShadow: `0 0 8px ${selMod.color}` }} />
                 <div>
@@ -184,7 +167,7 @@ export default function PLCHardwareViz() {
           ) : (
             <div style={{ background: t.panel, borderRadius: 8, padding: 14, textAlign: 'center', border: `1px dashed ${t.border}` }}>
               <div style={{ fontSize: 12, color: t.dim }}>Click a module to see its specifications and live I/O values</div>
-              <div style={{ fontSize: 10, color: t.fence, marginTop: 4 }}>5 modules + end cap installed</div>
+              <div style={{ fontSize: 10, color: t.dim, marginTop: 4 }}>5 modules + end cap installed</div>
             </div>
           )}
         </div>
@@ -198,36 +181,36 @@ export default function PLCHardwareViz() {
           <div style={{ background: t.panel, borderRadius: 8, overflow: 'hidden', border: `1px solid ${t.border}` }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 0 }}>
               <div style={{ padding: '6px 12px', fontSize: 10, fontWeight: 700, color: t.dim, borderBottom: `1px solid ${t.border}` }}>Module</div>
-              <div style={{ padding: '6px 12px', fontSize: 10, fontWeight: 700, color: '#6366f1', borderBottom: `1px solid ${t.border}`, textAlign: 'right' }}>5V (A)</div>
-              <div style={{ padding: '6px 12px', fontSize: 10, fontWeight: 700, color: '#f59e0b', borderBottom: `1px solid ${t.border}`, textAlign: 'right' }}>24V (A)</div>
+              <div style={{ padding: '6px 12px', fontSize: 10, fontWeight: 700, color: 'var(--app-chart-blue)', borderBottom: `1px solid ${t.border}`, textAlign: 'right' }}>5V (A)</div>
+              <div style={{ padding: '6px 12px', fontSize: 10, fontWeight: 700, color: 'var(--app-chart-orange)', borderBottom: `1px solid ${t.border}`, textAlign: 'right' }}>24V (A)</div>
               {POWER_BUDGET.map((m, i) => (
                 <>
                   <div key={`l${i}`} style={{ padding: '5px 12px', fontSize: 10, color: t.sub, borderBottom: `1px solid ${t.inset}` }}>{m.label}</div>
-                  <div key={`5v${i}`} style={{ padding: '5px 12px', fontSize: 10, fontFamily: 'monospace', color: '#a5b4fc', textAlign: 'right', borderBottom: `1px solid ${t.inset}` }}>{m.a5v.toFixed(2)}</div>
-                  <div key={`24v${i}`} style={{ padding: '5px 12px', fontSize: 10, fontFamily: 'monospace', color: '#fde68a', textAlign: 'right', borderBottom: `1px solid ${t.inset}` }}>{m.a24v.toFixed(2)}</div>
+                  <div key={`5v${i}`} style={{ padding: '5px 12px', fontSize: 10, fontFamily: 'monospace', color: 'var(--app-chart-blue)', textAlign: 'right', borderBottom: `1px solid ${t.inset}` }}>{m.a5v.toFixed(2)}</div>
+                  <div key={`24v${i}`} style={{ padding: '5px 12px', fontSize: 10, fontFamily: 'monospace', color: 'var(--app-chart-orange)', textAlign: 'right', borderBottom: `1px solid ${t.inset}` }}>{m.a24v.toFixed(2)}</div>
                 </>
               ))}
               <div style={{ padding: '6px 12px', fontSize: 10, fontWeight: 700, color: t.text, background: t.inset }}>TOTAL</div>
-              <div style={{ padding: '6px 12px', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, color: totalA5v / SUPPLY_RATED.a5v > 0.8 ? '#ef4444' : '#10b981', textAlign: 'right', background: t.inset }}>{totalA5v.toFixed(2)}</div>
-              <div style={{ padding: '6px 12px', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, color: '#fde68a', textAlign: 'right', background: t.inset }}>{totalA24v.toFixed(2)}</div>
+              <div style={{ padding: '6px 12px', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, color: totalA5v / SUPPLY_RATED.a5v > 0.8 ? 'var(--app-chart-red)' : 'var(--app-chart-green)', textAlign: 'right', background: t.inset }}>{totalA5v.toFixed(2)}</div>
+              <div style={{ padding: '6px 12px', fontFamily: 'monospace', fontSize: 11, fontWeight: 700, color: 'var(--app-chart-orange)', textAlign: 'right', background: t.inset }}>{totalA24v.toFixed(2)}</div>
             </div>
           </div>
           <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            {[{ label: '5V Backplane', total: totalA5v, rated: SUPPLY_RATED.a5v, color: '#6366f1' },
-              { label: '24V Field',    total: totalA24v, rated: SUPPLY_RATED.a24v, color: '#f59e0b' }].map(ps => {
+            {[{ label: '5V Backplane', total: totalA5v, rated: SUPPLY_RATED.a5v, color: 'var(--app-chart-blue)' },
+              { label: '24V Field',    total: totalA24v, rated: SUPPLY_RATED.a24v, color: 'var(--app-chart-orange)' }].map(ps => {
               const pct = (ps.total / ps.rated) * 100;
               const ok = pct < 80;
               return (
-                <div key={ps.label} style={{ background: t.panel, borderRadius: 8, padding: 12, border: `1px solid ${ok ? t.border : '#ef444440'}` }}>
+                <div key={ps.label} style={{ background: t.panel, borderRadius: 8, padding: 12, border: `1px solid ${ok ? t.border : 'color-mix(in srgb, var(--app-chart-red) 25%, transparent)'}` }}>
                   <div style={{ fontSize: 10, fontWeight: 700, color: t.dim, marginBottom: 6 }}>{ps.label} Supply</div>
                   <div style={{ height: 8, background: t.card, borderRadius: 4, overflow: 'hidden', marginBottom: 6 }}>
-                    <div style={{ height: '100%', width: `${Math.min(100, pct)}%`, background: ok ? ps.color : '#ef4444', borderRadius: 4, transition: 'width 0.3s' }} />
+                    <div style={{ height: '100%', width: `${Math.min(100, pct)}%`, background: ok ? ps.color : 'var(--app-chart-red)', borderRadius: 4, transition: 'width 0.3s' }} />
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10 }}>
-                    <span style={{ color: ok ? '#10b981' : '#ef4444', fontWeight: 700 }}>{ps.total.toFixed(2)}A used</span>
+                    <span style={{ color: ok ? 'var(--app-chart-green)' : 'var(--app-chart-red)', fontWeight: 700 }}>{ps.total.toFixed(2)}A used</span>
                     <span style={{ color: t.sub }}>{ps.rated.toFixed(1)}A rated</span>
                   </div>
-                  <div style={{ fontSize: 9, marginTop: 2, color: ok ? '#22c55e' : '#ef4444' }}>{pct.toFixed(0)}% — {ok ? '✓ Within 80% guideline' : '⚠ Exceeds 80% — add second chassis'}</div>
+                  <div style={{ fontSize: 9, marginTop: 2, color: ok ? 'var(--app-chart-green)' : 'var(--app-chart-red)' }}>{pct.toFixed(0)}% — {ok ? '✓ Within 80% guideline' : '⚠ Exceeds 80% — add second chassis'}</div>
                 </div>
               );
             })}
@@ -241,7 +224,7 @@ export default function PLCHardwareViz() {
           <div style={{ display: 'grid', gap: 10 }}>
             {[
               {
-                color: '#6366f1', title: 'Digital Input Wiring (24VDC PNP/Sourcing)',
+                color: 'var(--app-chart-blue)', title: 'Digital Input Wiring (24VDC PNP/Sourcing)',
                 rows: [
                   ['PNP Sensor (+)', '→ DI Terminal /0', 'I:0/0 = 1 when 24V present'],
                   ['24VDC Common',   '→ Module COM',     'Shared return for all DI points'],
@@ -249,7 +232,7 @@ export default function PLCHardwareViz() {
                 ],
               },
               {
-                color: '#10b981', title: 'Digital Output Wiring (Transistor Sourcing)',
+                color: 'var(--app-chart-green)', title: 'Digital Output Wiring (Transistor Sourcing)',
                 rows: [
                   ['DO Terminal /0', '→ Solenoid +',  'Load receives 24VDC when ON'],
                   ['Module +V',      '← 24VDC Rail',  'Output power supply'],
@@ -257,7 +240,7 @@ export default function PLCHardwareViz() {
                 ],
               },
               {
-                color: '#f59e0b', title: 'Analog Input Wiring (4–20mA Two-Wire)',
+                color: 'var(--app-chart-orange)', title: 'Analog Input Wiring (4–20mA Two-Wire)',
                 rows: [
                   ['AI+ Terminal',   '← Transmitter+', 'Signal wire (carries 4–20mA)'],
                   ['AI− Terminal',   '→ COM',           'Return wire'],
@@ -265,8 +248,8 @@ export default function PLCHardwareViz() {
                 ],
               },
             ].map(section => (
-              <div key={section.title} style={{ background: t.panel, borderRadius: 8, overflow: 'hidden', border: `1px solid ${section.color}30` }}>
-                <div style={{ padding: '6px 12px', background: `${section.color}15`, fontSize: 10, fontWeight: 700, color: section.color }}>{section.title}</div>
+              <div key={section.title} style={{ background: t.panel, borderRadius: 8, overflow: 'hidden', border: `1px solid color-mix(in srgb, ${section.color} 19%, transparent)` }}>
+                <div style={{ padding: '6px 12px', background: `color-mix(in srgb, ${section.color} 8%, transparent)`, fontSize: 10, fontWeight: 700, color: section.color }}>{section.title}</div>
                 {section.rows.map((r, i) => (
                   <div key={i} style={{ padding: '5px 12px', display: 'grid', gridTemplateColumns: '130px 150px 1fr', gap: 8, borderBottom: i < section.rows.length - 1 ? `1px solid ${t.inset}` : 'none' }}>
                     <span style={{ fontSize: 10, fontFamily: 'monospace', color: t.sub }}>{r[0]}</span>

@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react";
 import { getPyodide } from "../../utils/pyodideRuntime.js";
 import { executeScript } from "../../engines/openmat/openmatEngine.js";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
+import { useIsDark } from "../../hooks/useIsDark.js";
 import { MatrixInput } from "./MatrixInputFix";
 import { MatrixVisualizer, EigenExplorer } from "./MatrixVisualizer";
 
@@ -124,7 +125,7 @@ const generateTrace = (lessonId, M) => {
 // ─────────────────────────────────────────────────────────────────────────────
 const LESSONS = [
   {
-    id: 0, title: "Row Swap", shortTitle: "Swap", tag: "Elementary Op I", color: "#4A90D9",
+    id: 0, title: "Row Swap", shortTitle: "Swap", tag: "Elementary Op I", color: "var(--app-chart-blue)",
     concept: [
       { head:"What it is", body:`The first of three elementary row operations.\nExchanges two entire rows. Simple in effect,\npowerful in purpose — it is the only tool\nwe use for partial pivoting during elimination.` },
       { head:"Effect on det(A)", body:`Every row swap multiplies the determinant\nby −1. If you swap k times:\n   det(result) = (−1)^k × det(original)\n\nThis is why we count swaps when computing\nthe determinant — we need to undo that sign.` },
@@ -158,7 +159,7 @@ const LESSONS = [
     },
   },
   {
-    id: 1, title: "Row Scale", shortTitle: "Scale", tag: "Elementary Op II", color: "#5BB974",
+    id: 1, title: "Row Scale", shortTitle: "Scale", tag: "Elementary Op II", color: "var(--app-chart-green)",
     concept: [
       { head:"What it is", body:`Multiply every element of one row by a\nnonzero scalar k. This scales the row\nwithout changing its direction in row space.` },
       { head:"Effect on det(A)", body:`Scaling row i by k multiplies det by k:\n   det(scaled) = k × det(original)\n\nThis is why we do NOT scale during forward\nelimination — we would corrupt the determinant.\nScaling only happens in back-substitution\nwhere we divide each pivot row by its pivot\nvalue to make the pivot exactly 1.` },
@@ -191,7 +192,7 @@ const LESSONS = [
     },
   },
   {
-    id: 2, title: "Row Add", shortTitle: "Add", tag: "Elementary Op III", color: "#E8A838",
+    id: 2, title: "Row Add", shortTitle: "Add", tag: "Elementary Op III", color: "var(--app-chart-orange)",
     concept: [
       { head:"What it is", body:`Add a scalar multiple of one row to another.\nThis is the core operation of Gaussian\nelimination — used in every single\nelimination step.` },
       { head:"Effect on det(A)", body:`None. Row addition does NOT change the\ndeterminant. This is the critical property:\n\n  det(after rowAdd) = det(before rowAdd)\n\nProof: det is multilinear and alternating.\nAdding a multiple of row j to row i is\nequivalent to expanding along a determinant\nwith two equal rows — which is always 0.` },
@@ -226,7 +227,7 @@ const LESSONS = [
     },
   },
   {
-    id: 3, title: "Forward Elimination", shortTitle: "Fwd Elim", tag: "Gaussian Elimination", color: "#B57BEB",
+    id: 3, title: "Forward Elimination", shortTitle: "Fwd Elim", tag: "Gaussian Elimination", color: "var(--app-chart-purple)",
     concept: [
       { head:"Goal", body:`Transform A into an upper triangular matrix U\n— zeros below every pivot. This is the first\nhalf of RREF, identical to what MATLAB's\nrref() does internally.` },
       { head:"The algorithm", body:`Walk left to right across columns.\nFor each column, find the pivot row (partial\npivoting), swap it to the top, then use\nrowAdd to zero out every row below it.\n\nThe factor that zeros row r in column col:\n   factor = −A[r][col] / A[pivotRow][col]` },
@@ -285,7 +286,7 @@ const LESSONS = [
     multi: true,
   },
   {
-    id: 4, title: "Back Substitution", shortTitle: "Back Sub", tag: "RREF Completion", color: "#E8625A",
+    id: 4, title: "Back Substitution", shortTitle: "Back Sub", tag: "RREF Completion", color: "var(--app-chart-red)",
     concept: [
       { head:"Goal", body:`Take the upper triangular matrix from forward\nelimination and complete it to RREF:\n — scale each pivot row so pivot = 1\n — zero out everything above each pivot\n\nResult: Reduced Row Echelon Form (RREF).` },
       { head:"Reading the solution", body:`After RREF on augmented matrix [A | b]:\n — pivot columns → basic variables\n — non-pivot columns → free variables\n — solution reads directly from last column\n\n[1 0 0 | 3]    x₁ = 3\n[0 1 0 | −1] → x₂ = −1\n[0 0 1 | 2]    x₃ = 2` },
@@ -338,7 +339,7 @@ const LESSONS = [
     multi: true,
   },
   {
-    id: 5, title: "Determinant", shortTitle: "det(A)", tag: "Scalar from Matrix", color: "#4A90D9",
+    id: 5, title: "Determinant", shortTitle: "det(A)", tag: "Scalar from Matrix", color: "var(--app-chart-blue)",
     concept: [
       { head:"The key insight", body:`You have almost already computed it.\nAfter forward elimination to upper triangular U:\n\n  det(A) = (−1)^swaps × U[0][0] × U[1][1] × … × U[n−1][n−1]\n\nProduct of the diagonal entries, adjusted for\nhow many row swaps we made.` },
       { head:"Why the diagonal product", body:`Upper triangular → det = product of diagonal.\nProof by induction on cofactor expansion along\nthe first column: each cofactor is itself upper\ntriangular, so the result follows recursively.` },
@@ -399,7 +400,7 @@ const LESSONS = [
     multi: true,
   },
   {
-    id: 6, title: "Matrix Inverse", shortTitle: "inv(A)", tag: "Gauss-Jordan", color: "#5BB974",
+    id: 6, title: "Matrix Inverse", shortTitle: "inv(A)", tag: "Gauss-Jordan", color: "var(--app-chart-green)",
     concept: [
       { head:"The method", body:`Augment A with the identity: [A | I]\nRun full RREF on the combined matrix.\nIf A is invertible, the result is [I | A⁻¹].\n\nThe inverse appears on the right side.` },
       { head:"Why it works", body:`Each row operation is multiplication by an\nelementary matrix E on the left. After all ops:\n\n  E_k ··· E_1 × [A | I] = [I | E_k ··· E_1]\n\nSince E_k ··· E_1 × A = I, we have:\n  E_k ··· E_1 = A⁻¹` },
@@ -471,7 +472,7 @@ const LESSONS = [
     multi: true,
   },
   {
-    id: 7, title: "Normalize", shortTitle: "Normalize", tag: "Unit Vectors", color: "#E8A838",
+    id: 7, title: "Normalize", shortTitle: "Normalize", tag: "Unit Vectors", color: "var(--app-chart-orange)",
     concept: [
       { head:"What it is", body:`Scale a vector so its length (norm) is exactly 1.\nThe result points in the same direction\nbut has magnitude = 1. Called a unit vector.` },
       { head:"Euclidean norm", body:`||v|| = sqrt( v[0]² + v[1]² + ··· + v[n−1]² )\n\nThis is the straight-line distance from the\norigin to the point v. Also written as:\n||v|| = sqrt(v · v)` },
@@ -511,7 +512,7 @@ const LESSONS = [
     multi: true,
   },
   {
-    id: 8, title: "Gram-Schmidt", shortTitle: "QR", tag: "Orthogonalization", color: "#B57BEB",
+    id: 8, title: "Gram-Schmidt", shortTitle: "QR", tag: "Orthogonalization", color: "var(--app-chart-purple)",
     concept: [
       { head:"Goal", body:`Given a set of linearly independent vectors,\nproduce an orthonormal set that spans the\nsame space. This is QR decomposition.\n\nOrthogonal: every pair has dot product = 0\nOrthonormal: orthogonal AND each has length 1` },
       { head:"The projection", body:`The projection of vector v onto unit vector e:\n   proj = (v · e) × e\n\nThis is the component of v in the direction of e.\nSubtracting it removes that direction from v.` },
@@ -1267,7 +1268,7 @@ function runMatlabMatrix(lesson, code) {
 //  MATRIX DISPLAY
 // ─────────────────────────────────────────────────────────────────────────────
 const MatDisplay = ({ M, small, augAt }) => {
-  if (!M || !M[0]) return <span style={{ color:"#666", fontSize:11, fontFamily:"monospace" }}>—</span>;
+  if (!M || !M[0]) return <span style={{ color:"var(--app-muted)", fontSize:11, fontFamily:"monospace" }}>—</span>;
   const fs = small ? 11 : 13;
   const px = small ? "3px 8px" : "5px 12px";
   return (
@@ -1275,15 +1276,15 @@ const MatDisplay = ({ M, small, augAt }) => {
       <tbody>
         {M.map((row, r) => (
           <tr key={r}>
-            <td style={{ fontSize:fs+5, color:"#555", padding:"0 3px", lineHeight:1, fontWeight:200 }}>
+            <td style={{ fontSize:fs+5, color:"var(--app-muted)", padding:"0 3px", lineHeight:1, fontWeight:200 }}>
               {r===0 ? "⎡" : r===M.length-1 ? "⎣" : "⎢"}
             </td>
             {row.map((v, c) => (
-              <td key={c} style={{ padding:px, fontSize:fs, textAlign:"right", fontFamily:"'SF Mono',Menlo,monospace", minWidth:small?30:42, color:Math.abs(v)<1e-10?"#444":"#e8e8e8", borderLeft:augAt&&c===augAt?"1px solid #444":undefined }}>
+              <td key={c} style={{ padding:px, fontSize:fs, textAlign:"right", fontFamily:"'SF Mono',Menlo,monospace", minWidth:small?30:42, color:Math.abs(v)<1e-10?"var(--app-muted)":"var(--app-text)", borderLeft:augAt&&c===augAt?"1px solid var(--app-line-strong)":undefined }}>
                 {fmtN(v)}
               </td>
             ))}
-            <td style={{ fontSize:fs+5, color:"#555", padding:"0 3px", lineHeight:1, fontWeight:200 }}>
+            <td style={{ fontSize:fs+5, color:"var(--app-muted)", padding:"0 3px", lineHeight:1, fontWeight:200 }}>
               {r===0 ? "⎤" : r===M.length-1 ? "⎦" : "⎥"}
             </td>
           </tr>
@@ -1299,6 +1300,7 @@ const MatDisplay = ({ M, small, augAt }) => {
 //  MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 export default function MatrixLab({ onBack }) {
+  const isDark = useIsDark();
   const [lessonIdx, setLessonIdx] = useState(0);
   const [tab, setTab] = useState("concept");
   const [lang, setLang] = useState("js");
@@ -1379,47 +1381,47 @@ export default function MatrixLab({ onBack }) {
 
   const cur = traceSteps[traceIdx];
 
-  const LANG_COLORS = { js: "#f7df1e", python: "#7dd3fc", matlab: "#818cf8" };
+  const LANG_COLORS = { js: "var(--app-chart-orange)", python: "var(--app-chart-blue)", matlab: "var(--app-chart-purple)" };
   const langColor = LANG_COLORS[lang] || lc;
 
   return (
-    <div style={{ height:"100vh", display:"flex", flexDirection:"column", background:"#1a1a1a", fontFamily:"-apple-system,'SF Pro Text','Helvetica Neue',sans-serif", color:"#e8e8e8", overflow:"hidden" }}>
+    <div style={{ height:"100%", display:"flex", flexDirection:"column", background:"var(--app-panel)", fontFamily:"-apple-system,'SF Pro Text','Helvetica Neue',sans-serif", color:"var(--app-text)", overflow:"hidden" }}>
 
       {/* ═══ HEADER ═══ */}
-      <div style={{ height:44, background:"#252525", borderBottom:"1px solid #333", display:"flex", alignItems:"center", padding:"0 16px", flexShrink:0, gap:12 }}>
+      <div style={{ height:44, background:"var(--app-sunk)", borderBottom:"1px solid var(--app-line)", display:"flex", alignItems:"center", padding:"0 16px", flexShrink:0, gap:12 }}>
         {onBack && (
-          <button onClick={onBack} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid #333", color:"#888", fontSize:11, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
+          <button onClick={onBack} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid var(--app-line)", color:"var(--app-muted)", fontSize:11, cursor:"pointer", fontFamily:"inherit", display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
             ✕ Close
           </button>
         )}
-        <div style={{ fontSize:13, fontWeight:600, color:"#b0b0b0", letterSpacing:0.2 }}>
+        <div style={{ fontSize:13, fontWeight:600, color:"var(--app-text)", letterSpacing:0.2 }}>
           Matrix Lab — Linear Algebra
         </div>
         <div style={{ marginLeft:"auto", display:"flex", gap:6, alignItems:"center" }}>
           {LESSONS.map((_, i) => (
-            <div key={i} style={{ width:8, height:8, borderRadius:"50%", background:completed.has(i)?LESSONS[i].color:"#3a3a3a", border:`1px solid ${completed.has(i)?LESSONS[i].color:"#555"}`, transition:"background .3s" }} />
+            <div key={i} style={{ width:8, height:8, borderRadius:"50%", background:completed.has(i)?LESSONS[i].color:"transparent", border:`1px solid ${completed.has(i)?LESSONS[i].color:"var(--app-line-strong)"}`, transition:"background .3s" }} />
           ))}
-          <span style={{ fontSize:11, color:"#666", marginLeft:6 }}>{completed.size}/{LESSONS.length}</span>
+          <span style={{ fontSize:11, color:"var(--app-muted)", marginLeft:6 }}>{completed.size}/{LESSONS.length}</span>
         </div>
       </div>
 
       <div style={{ display:"flex", flex:1, overflow:"hidden" }}>
 
         {/* ═══ SIDEBAR ═══ */}
-        <div style={{ width:192, background:"#1e1e1e", borderRight:"1px solid #2d2d2d", display:"flex", flexDirection:"column", flexShrink:0, overflow:"hidden" }}>
-          <div style={{ padding:"12px 14px 8px", fontSize:10, fontWeight:600, color:"#555", letterSpacing:"0.1em", textTransform:"uppercase" }}>Lessons</div>
+        <div style={{ width:"17%", maxWidth:192, background:"var(--app-sunk)", borderRight:"1px solid var(--app-line)", display:"flex", flexDirection:"column", flexShrink:0, overflow:"hidden" }}>
+          <div style={{ padding:"12px 14px 8px", fontSize:10, fontWeight:600, color:"var(--app-muted)", letterSpacing:"0.1em", textTransform:"uppercase" }}>Lessons</div>
           <div style={{ overflowY:"auto", flex:1 }}>
             {LESSONS.map((l, i) => {
               const active = i === lessonIdx;
               const done = completed.has(i);
               return (
-                <div key={i} onClick={() => switchLesson(i)} style={{ padding:"9px 14px", cursor:"pointer", background:active?"#2a2a2a":"transparent", borderLeft:`2px solid ${active?l.color:"transparent"}`, display:"flex", alignItems:"center", gap:10, transition:"background .12s" }}>
-                  <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, background:done?l.color:"#2d2d2d", border:`1px solid ${done?l.color:active?l.color+"66":"#3a3a3a"}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontWeight:700, color:done?"#000":active?l.color:"#555", transition:"all .2s" }}>
+                <div key={i} onClick={() => switchLesson(i)} style={{ padding:"9px 14px", cursor:"pointer", background:active?"var(--app-accent-soft)":"transparent", borderLeft:`2px solid ${active?l.color:"transparent"}`, display:"flex", alignItems:"center", gap:10, transition:"background .12s" }}>
+                  <div style={{ width:20, height:20, borderRadius:5, flexShrink:0, background:done?l.color:"transparent", border:`1px solid ${done?l.color:active?`color-mix(in srgb, ${l.color} 40%, transparent)`:"var(--app-muted)"}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontWeight:700, color:done?"var(--app-on-accent)":active?l.color:"var(--app-muted)", transition:"all .2s" }}>
                     {done ? "✓" : i+1}
                   </div>
                   <div>
-                    <div style={{ fontSize:12, fontWeight:active?600:400, color:active?"#f0f0f0":"#888", lineHeight:1.2 }}>{l.shortTitle}</div>
-                    <div style={{ fontSize:10, color:"#555", marginTop:1 }}>{l.tag}</div>
+                    <div style={{ fontSize:12, fontWeight:active?600:400, color:active?"var(--app-text)":"var(--app-muted)", lineHeight:1.2 }}>{l.shortTitle}</div>
+                    <div style={{ fontSize:10, color:"var(--app-muted)", marginTop:1 }}>{l.tag}</div>
                   </div>
                 </div>
               );
@@ -1431,17 +1433,17 @@ export default function MatrixLab({ onBack }) {
         <div style={{ flex:1, display:"flex", overflow:"hidden" }}>
 
           {/* ── LEFT: Lesson panel ── */}
-          <div style={{ width:340, background:"#1e1e1e", borderRight:"1px solid #2d2d2d", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-            <div style={{ padding:"16px 18px 14px", borderBottom:"1px solid #2d2d2d", flexShrink:0 }}>
-              <div style={{ display:"inline-block", fontSize:10, fontWeight:600, letterSpacing:"0.08em", color:lc, background:lc+"18", border:`1px solid ${lc}30`, borderRadius:4, padding:"2px 8px", marginBottom:8 }}>
+          <div style={{ width:"28%", maxWidth:340, flexShrink:0, background:"var(--app-sunk)", borderRight:"1px solid var(--app-line)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
+            <div style={{ padding:"16px 18px 14px", borderBottom:"1px solid var(--app-line)", flexShrink:0 }}>
+              <div style={{ display:"inline-block", fontSize:10, fontWeight:600, letterSpacing:"0.08em", color:lc, background:`color-mix(in srgb, ${lc} 9%, transparent)`, border:`1px solid color-mix(in srgb, ${lc} 19%, transparent)`, borderRadius:4, padding:"2px 8px", marginBottom:8 }}>
                 {lesson.tag.toUpperCase()}
               </div>
-              <div style={{ fontSize:18, fontWeight:700, color:"#f0f0f0", letterSpacing:-0.3, lineHeight:1.2 }}>{lesson.title}</div>
+              <div style={{ fontSize:18, fontWeight:700, color:"var(--app-text)", letterSpacing:-0.3, lineHeight:1.2 }}>{lesson.title}</div>
             </div>
 
-            <div style={{ display:"flex", borderBottom:"1px solid #2d2d2d", flexShrink:0, background:"#1a1a1a" }}>
+            <div style={{ display:"flex", borderBottom:"1px solid var(--app-line)", flexShrink:0, background:"var(--app-panel)" }}>
               {[["concept","Concept"],["pseudo","Pseudocode"],["code","Your Code"]].map(([id,label]) => (
-                <button key={id} onClick={() => setTab(id)} style={{ flex:1, padding:"9px 0", fontSize:11, fontWeight:tab===id?600:400, color:tab===id?lc:"#555", background:"transparent", border:"none", borderBottom:`2px solid ${tab===id?lc:"transparent"}`, cursor:"pointer", fontFamily:"inherit", letterSpacing:0.2, transition:"color .12s" }}>
+                <button key={id} onClick={() => setTab(id)} style={{ flex:1, padding:"9px 0", fontSize:11, fontWeight:tab===id?600:400, color:tab===id?lc:"var(--app-muted)", background:"transparent", border:"none", borderBottom:`2px solid ${tab===id?lc:"transparent"}`, cursor:"pointer", fontFamily:"inherit", letterSpacing:0.2, transition:"color .12s" }}>
                   {label}
                 </button>
               ))}
@@ -1451,15 +1453,15 @@ export default function MatrixLab({ onBack }) {
               {tab === "concept" && lesson.concept.map((block, i) => (
                 <div key={i} style={{ marginBottom:22 }}>
                   <div style={{ fontSize:11, fontWeight:700, color:lc, letterSpacing:"0.06em", marginBottom:6, textTransform:"uppercase" }}>{block.head}</div>
-                  <pre style={{ fontSize:12, color:"#b0b0b0", lineHeight:1.8, whiteSpace:"pre-wrap", margin:0, fontFamily:"-apple-system,'SF Pro Text',sans-serif" }}>{block.body}</pre>
+                  <pre style={{ fontSize:12, color:"var(--app-text)", lineHeight:1.8, whiteSpace:"pre-wrap", margin:0, fontFamily:"-apple-system,'SF Pro Text',sans-serif" }}>{block.body}</pre>
                 </div>
               ))}
 
               {tab === "pseudo" && (
                 <div>
-                  <div style={{ fontSize:11, fontWeight:600, color:"#555", letterSpacing:"0.08em", marginBottom:12, textTransform:"uppercase" }}>Algorithm — read this, then write the code</div>
-                  <pre style={{ fontSize:12, color:"#c8c8c8", lineHeight:2, whiteSpace:"pre-wrap", margin:0, fontFamily:"'SF Mono',Menlo,monospace", background:"#161616", border:"1px solid #2d2d2d", borderRadius:8, padding:"16px" }}>{lesson.pseudo}</pre>
-                  <div style={{ marginTop:14, padding:"10px 14px", background:lc+"0d", border:`1px solid ${lc}25`, borderRadius:6, fontSize:11, color:"#888", lineHeight:1.6 }}>
+                  <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", letterSpacing:"0.08em", marginBottom:12, textTransform:"uppercase" }}>Algorithm — read this, then write the code</div>
+                  <pre style={{ fontSize:12, color:"var(--app-text)", lineHeight:2, whiteSpace:"pre-wrap", margin:0, fontFamily:"'SF Mono',Menlo,monospace", background:"var(--app-panel)", border:"1px solid var(--app-line)", borderRadius:8, padding:"16px" }}>{lesson.pseudo}</pre>
+                  <div style={{ marginTop:14, padding:"10px 14px", background:`color-mix(in srgb, ${lc} 5%, transparent)`, border:`1px solid color-mix(in srgb, ${lc} 15%, transparent)`, borderRadius:6, fontSize:11, color:"var(--app-muted)", lineHeight:1.6 }}>
                     Each <span style={{ color:lc, fontFamily:"monospace" }}>___</span> in the code tab corresponds to a line or expression in this pseudocode. Match them up.
                   </div>
                 </div>
@@ -1467,11 +1469,11 @@ export default function MatrixLab({ onBack }) {
 
               {tab === "code" && (
                 <div>
-                  <div style={{ fontSize:11, fontWeight:600, color:"#555", letterSpacing:"0.08em", marginBottom:12, textTransform:"uppercase" }}>
+                  <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", letterSpacing:"0.08em", marginBottom:12, textTransform:"uppercase" }}>
                     {lesson.isVector ? "Test vectors" : "Input matrix"}
                   </div>
                   {lesson.isVector ? (
-                    <div style={{ fontSize:12, color:"#b0b0b0", fontFamily:"'SF Mono',Menlo,monospace", lineHeight:2 }}>
+                    <div style={{ fontSize:12, color:"var(--app-text)", fontFamily:"'SF Mono',Menlo,monospace", lineHeight:2 }}>
                       <div>v = [3, 4]</div>
                       <div>v = [1, 2, 2]</div>
                       <div>v = [0, 0] ← should return null</div>
@@ -1488,11 +1490,11 @@ export default function MatrixLab({ onBack }) {
                       }}
                     />
                   )}
-                  <div style={{ marginTop:14, fontSize:11, color:"#555", lineHeight:1.6 }}>
+                  <div style={{ marginTop:14, fontSize:11, color:"var(--app-muted)", lineHeight:1.6 }}>
                     {lesson.isVector
                       ? "Your function is tested against all three vectors above."
                       : [3,4,5,6].includes(lessonIdx)
-                        ? <>Edit the matrix, then <span style={{ color:"#818cf8" }}>Step Through</span> to see the algorithm or <span style={{ color:"#4dcd6e" }}>Run</span> to check your code.</>
+                        ? <>Edit the matrix, then <span style={{ color:"var(--app-chart-purple)" }}>Step Through</span> to see the algorithm or <span style={{ color:"var(--app-chart-green)" }}>Run</span> to check your code.</>
                         : "Your function will be tested with this matrix when you click Run."
                     }
                   </div>
@@ -1502,34 +1504,34 @@ export default function MatrixLab({ onBack }) {
           </div>
 
           {/* ── CENTER: Editor ── */}
-          <div style={{ flex:1, display:"flex", flexDirection:"column", background:"#1a1a1a", overflow:"hidden" }}>
+          <div style={{ flex:1, display:"flex", flexDirection:"column", background:"var(--app-panel)", overflow:"hidden" }}>
             {/* Toolbar */}
-            <div style={{ height:42, background:"#252525", borderBottom:"1px solid #333", display:"flex", alignItems:"center", padding:"0 14px", gap:8, flexShrink:0 }}>
-              <button onClick={handleRun} disabled={running} style={{ height:26, padding:"0 16px", borderRadius:5, background:isComplete?"#1f4a2a":"#1a3a5c", border:`1px solid ${isComplete?"#2d7a3e":"#2356a0"}`, color:isComplete?"#4dcd6e":langColor, fontSize:11, fontWeight:600, cursor:running?"default":"pointer", fontFamily:"inherit", letterSpacing:0.3, display:"flex", alignItems:"center", gap:6, opacity:running?0.6:1 }}>
+            <div style={{ height:42, background:"var(--app-sunk)", borderBottom:"1px solid var(--app-line)", display:"flex", alignItems:"center", padding:"0 14px", gap:8, flexShrink:0 }}>
+              <button onClick={handleRun} disabled={running} style={{ height:26, padding:"0 16px", borderRadius:5, background:isComplete?"color-mix(in srgb, var(--app-chart-green) 14%, transparent)":"color-mix(in srgb, var(--app-chart-blue) 14%, transparent)", border:`1px solid ${isComplete?"color-mix(in srgb, var(--app-chart-green) 45%, transparent)":"var(--app-chart-blue)"}`, color:isComplete?"var(--app-chart-green)":langColor, fontSize:11, fontWeight:600, cursor:running?"default":"pointer", fontFamily:"inherit", letterSpacing:0.3, display:"flex", alignItems:"center", gap:6, opacity:running?0.6:1 }}>
                 {running ? <span style={{ fontSize:10 }}>⟳</span> : <span style={{ fontSize:9 }}>▶</span>}
                 {running ? "Running…" : "Run"}
               </button>
 
-              <button onClick={() => setShowHint(h => !h)} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid #333", color:showHint?lc:"#666", fontSize:11, cursor:"pointer", fontFamily:"inherit" }}>
+              <button onClick={() => setShowHint(h => !h)} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid var(--app-line)", color:showHint?lc:"var(--app-muted)", fontSize:11, cursor:"pointer", fontFamily:"inherit" }}>
                 {showHint ? "Hide Hint" : "Hint"}
               </button>
 
-              <button onClick={handleReveal} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid #333", color:"#666", fontSize:11, cursor:"pointer", fontFamily:"inherit" }}>
+              <button onClick={handleReveal} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid var(--app-line)", color:"var(--app-muted)", fontSize:11, cursor:"pointer", fontFamily:"inherit" }}>
                 Reveal
               </button>
 
-              <button onClick={handleTrace} disabled={lessonIdx < 3} title={lessonIdx < 3 ? "Available from Lesson 4 onwards" : ""} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid #3a3270", color:"#818cf8", fontSize:11, cursor:lessonIdx < 3 ? "default" : "pointer", fontFamily:"inherit", letterSpacing:0.2, opacity:lessonIdx < 3 ? 0.3 : 1 }}>
+              <button onClick={handleTrace} disabled={lessonIdx < 3} title={lessonIdx < 3 ? "Available from Lesson 4 onwards" : ""} style={{ height:26, padding:"0 12px", borderRadius:5, background:"transparent", border:"1px solid color-mix(in srgb, var(--app-chart-purple) 45%, transparent)", color:"var(--app-chart-purple)", fontSize:11, cursor:lessonIdx < 3 ? "default" : "pointer", fontFamily:"inherit", letterSpacing:0.2, opacity:lessonIdx < 3 ? 0.3 : 1 }}>
                 Step Through
               </button>
 
               {isComplete && lang === "js" && (
-                <span style={{ marginLeft:4, fontSize:11, color:"#4dcd6e", background:"#1f4a2a", border:"1px solid #2d7a3e", borderRadius:4, padding:"3px 10px" }}>All tests pass</span>
+                <span style={{ marginLeft:4, fontSize:11, color:"var(--app-chart-green)", background:"color-mix(in srgb, var(--app-chart-green) 14%, transparent)", border:"1px solid color-mix(in srgb, var(--app-chart-green) 45%, transparent)", borderRadius:4, padding:"3px 10px" }}>All tests pass</span>
               )}
 
               {/* Language selector */}
               <div style={{ marginLeft:"auto", display:"flex", gap:4 }}>
                 {[["js","JS"],["python","Python"],["matlab","MATLAB"]].map(([id,label]) => (
-                  <button key={id} onClick={() => { setLang(id); setRunResult(null); }} style={{ height:22, padding:"0 8px", borderRadius:4, background:lang===id?"#2a2a2a":"transparent", border:`1px solid ${lang===id?LANG_COLORS[id]:"#333"}`, color:lang===id?LANG_COLORS[id]:"#555", fontSize:10, fontWeight:lang===id?700:400, cursor:"pointer", fontFamily:"inherit", letterSpacing:0.3 }}>
+                  <button key={id} onClick={() => { setLang(id); setRunResult(null); }} style={{ height:22, padding:"0 8px", borderRadius:4, background:lang===id?"var(--app-sunk)":"transparent", border:`1px solid ${lang===id?LANG_COLORS[id]:"var(--app-line)"}`, color:lang===id?LANG_COLORS[id]:"var(--app-muted)", fontSize:10, fontWeight:lang===id?700:400, cursor:"pointer", fontFamily:"inherit", letterSpacing:0.3 }}>
                     {label}
                   </button>
                 ))}
@@ -1537,10 +1539,10 @@ export default function MatrixLab({ onBack }) {
             </div>
 
             {showHint && (
-              <div style={{ padding:"10px 16px", background:"#1f1a0a", borderBottom:"1px solid #3a2f00", fontSize:11, color:"#b8921a", lineHeight:1.6, flexShrink:0 }}>
-                <span style={{ color:"#7a5c00", marginRight:6, fontWeight:600 }}>Hint</span>
+              <div style={{ padding:"10px 16px", background:"color-mix(in srgb, var(--app-chart-orange) 14%, transparent)", borderBottom:"1px solid color-mix(in srgb, var(--app-chart-orange) 45%, transparent)", fontSize:11, color:"var(--app-chart-orange)", lineHeight:1.6, flexShrink:0 }}>
+                <span style={{ color:"var(--app-chart-orange)", marginRight:6, fontWeight:600 }}>Hint</span>
                 {currentBlanks.map((b, i) => (
-                  <div key={i} style={{ fontFamily:"'SF Mono',Menlo,monospace", marginTop:3, color:"#c8a840" }}>
+                  <div key={i} style={{ fontFamily:"'SF Mono',Menlo,monospace", marginTop:3, color:"var(--app-chart-orange)" }}>
                     {b}: {currentSolutions[i]}
                   </div>
                 ))}
@@ -1553,7 +1555,7 @@ export default function MatrixLab({ onBack }) {
                 language={lang === "js" ? "javascript" : lang === "python" ? "python" : "openmat"}
                 value={currentCode}
                 onChange={(v) => setCurrentCode(v ?? "")}
-                theme="open-calc-dark"
+                theme={isDark ? "open-calc-dark" : "open-calc-light"}
                 beforeMount={setupOpenCalcMonaco}
                 onMount={(editor) => { editorRef.current = editor }}
                 options={{
@@ -1574,27 +1576,27 @@ export default function MatrixLab({ onBack }) {
           </div>
 
           {/* ── RIGHT: Results + Trace ── */}
-          <div style={{ width:300, background:"#1e1e1e", borderLeft:"1px solid #2d2d2d", display:"flex", flexDirection:"column", overflow:"hidden", flexShrink:0 }}>
-            <div style={{ padding:"14px 16px", borderBottom:"1px solid #2d2d2d", flexShrink:0 }}>
-              <div style={{ fontSize:10, fontWeight:600, color:"#555", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10 }}>Test Results</div>
+          <div style={{ width:"24%", maxWidth:300, background:"var(--app-sunk)", borderLeft:"1px solid var(--app-line)", display:"flex", flexDirection:"column", overflow:"hidden", flexShrink:0 }}>
+            <div style={{ padding:"14px 16px", borderBottom:"1px solid var(--app-line)", flexShrink:0 }}>
+              <div style={{ fontSize:10, fontWeight:600, color:"var(--app-muted)", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10 }}>Test Results</div>
 
               {!runResult && !running && (
-                <div style={{ fontSize:11, color:"#444", lineHeight:1.7 }}>
-                  Fill in the <code style={{ color:lc, background:lc+"15", padding:"1px 5px", borderRadius:3 }}>___</code> blanks,
+                <div style={{ fontSize:11, color:"var(--app-muted)", lineHeight:1.7 }}>
+                  Fill in the <code style={{ color:lc, background:`color-mix(in srgb, ${lc} 8%, transparent)`, padding:"1px 5px", borderRadius:3 }}>___</code> blanks,
                   <br />then click Run.
                 </div>
               )}
 
               {running && (
-                <div style={{ fontSize:11, color:"#888", lineHeight:1.7 }}>
+                <div style={{ fontSize:11, color:"var(--app-muted)", lineHeight:1.7 }}>
                   {lang === "python" ? "Loading Python runtime…" : "Running…"}
                 </div>
               )}
 
               {runResult?.error && (
-                <div style={{ background:"#2a1010", border:"1px solid #5a2020", borderRadius:6, padding:"10px 12px" }}>
-                  <div style={{ color:"#e05050", fontSize:11, fontWeight:600, marginBottom:4 }}>Error</div>
-                  <div style={{ color:"#c06060", fontSize:10, fontFamily:"'SF Mono',Menlo,monospace", lineHeight:1.6, whiteSpace:"pre-wrap", wordBreak:"break-all" }}>{runResult.error}</div>
+                <div style={{ background:"color-mix(in srgb, var(--app-chart-red) 14%, transparent)", border:"1px solid color-mix(in srgb, var(--app-chart-red) 45%, transparent)", borderRadius:6, padding:"10px 12px" }}>
+                  <div style={{ color:"var(--app-chart-red)", fontSize:11, fontWeight:600, marginBottom:4 }}>Error</div>
+                  <div style={{ color:"var(--app-chart-red)", fontSize:10, fontFamily:"'SF Mono',Menlo,monospace", lineHeight:1.6, whiteSpace:"pre-wrap", wordBreak:"break-all" }}>{runResult.error}</div>
                 </div>
               )}
 
@@ -1602,22 +1604,22 @@ export default function MatrixLab({ onBack }) {
                 <div>
                   {runResult.testResult.checks.map((c, i) => (
                     <div key={i} style={{ display:"flex", gap:8, alignItems:"flex-start", marginBottom:8, fontSize:11 }}>
-                      <div style={{ width:16, height:16, borderRadius:"50%", flexShrink:0, background:c.pass?"#1f4a2a":"#2a1010", border:`1px solid ${c.pass?"#2d7a3e":"#5a2020"}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:9, color:c.pass?"#4dcd6e":"#e05050", marginTop:1 }}>
+                      <div style={{ width:16, height:16, borderRadius:"50%", flexShrink:0, background:c.pass?"color-mix(in srgb, var(--app-chart-green) 14%, transparent)":"color-mix(in srgb, var(--app-chart-red) 14%, transparent)", border:`1px solid ${c.pass?"color-mix(in srgb, var(--app-chart-green) 45%, transparent)":"color-mix(in srgb, var(--app-chart-red) 45%, transparent)"}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:9, color:c.pass?"var(--app-chart-green)":"var(--app-chart-red)", marginTop:1 }}>
                         {c.pass ? "✓" : "✗"}
                       </div>
-                      <span style={{ color:c.pass?"#b0b0b0":"#666", lineHeight:1.5 }}>{c.label}</span>
+                      <span style={{ color:c.pass?"var(--app-text)":"var(--app-muted)", lineHeight:1.5 }}>{c.label}</span>
                     </div>
                   ))}
 
-                  <div style={{ marginTop:10, padding:"10px 12px", borderRadius:6, background:runResult.testResult.ok?"#1a3a28":"#2a1010", border:`1px solid ${runResult.testResult.ok?"#2d5a3e":"#5a2020"}` }}>
-                    <div style={{ fontSize:12, fontWeight:600, marginBottom:6, color:runResult.testResult.ok?"#4dcd6e":"#e05050" }}>
+                  <div style={{ marginTop:10, padding:"10px 12px", borderRadius:6, background:runResult.testResult.ok?"color-mix(in srgb, var(--app-chart-green) 14%, transparent)":"color-mix(in srgb, var(--app-chart-red) 14%, transparent)", border:`1px solid ${runResult.testResult.ok?"color-mix(in srgb, var(--app-chart-green) 45%, transparent)":"color-mix(in srgb, var(--app-chart-red) 45%, transparent)"}` }}>
+                    <div style={{ fontSize:12, fontWeight:600, marginBottom:6, color:runResult.testResult.ok?"var(--app-chart-green)":"var(--app-chart-red)" }}>
                       {runResult.testResult.ok ? "✓ All tests pass" : "✗ Tests failing"}
                     </div>
                     {runResult.testResult.result && !lesson.isVector && Array.isArray(runResult.testResult.result) && Array.isArray(runResult.testResult.result[0]) && (
                       <MatDisplay M={runResult.testResult.result} small />
                     )}
                     {runResult.testResult.result && lesson.isVector && Array.isArray(runResult.testResult.result) && (
-                      <div style={{ fontSize:11, fontFamily:"'SF Mono',Menlo,monospace", color:"#a0a0a0" }}>
+                      <div style={{ fontSize:11, fontFamily:"'SF Mono',Menlo,monospace", color:"var(--app-muted)" }}>
                         [{(runResult.testResult.result || []).map(v => typeof v === "number" ? fmtN(v) : v).join(", ")}]
                       </div>
                     )}
@@ -1634,37 +1636,37 @@ export default function MatrixLab({ onBack }) {
             {/* Execution trace */}
             {traceSteps.length > 0 ? (
               <div style={{ flex:1, overflow:"hidden", display:"flex", flexDirection:"column" }}>
-                <div style={{ padding:"10px 16px", borderBottom:"1px solid #2d2d2d", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
-                  <div style={{ fontSize:10, fontWeight:600, color:"#555", letterSpacing:"0.1em", textTransform:"uppercase" }}>Execution Trace</div>
-                  <span style={{ fontSize:11, color:"#555" }}>{traceIdx+1} / {traceSteps.length}</span>
+                <div style={{ padding:"10px 16px", borderBottom:"1px solid var(--app-line)", display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
+                  <div style={{ fontSize:10, fontWeight:600, color:"var(--app-muted)", letterSpacing:"0.1em", textTransform:"uppercase" }}>Execution Trace</div>
+                  <span style={{ fontSize:11, color:"var(--app-muted)" }}>{traceIdx+1} / {traceSteps.length}</span>
                 </div>
 
-                <div style={{ padding:"10px 16px", borderBottom:"1px solid #2d2d2d", display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
+                <div style={{ padding:"10px 16px", borderBottom:"1px solid var(--app-line)", display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
                   {[["«",()=>setTraceIdx(0)],["‹",()=>setTraceIdx(i=>Math.max(0,i-1))],["›",()=>setTraceIdx(i=>Math.min(traceSteps.length-1,i+1))],["»",()=>setTraceIdx(traceSteps.length-1)]].map(([label,action],i) => (
-                    <button key={i} onClick={action} style={{ width:28, height:26, borderRadius:5, background:"#252525", border:"1px solid #333", color:"#888", fontSize:13, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>{label}</button>
+                    <button key={i} onClick={action} style={{ width:28, height:26, borderRadius:5, background:"var(--app-sunk)", border:"1px solid var(--app-line)", color:"var(--app-muted)", fontSize:13, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>{label}</button>
                   ))}
                   <input type="range" min={0} max={traceSteps.length-1} value={traceIdx} onChange={(e)=>setTraceIdx(+e.target.value)} style={{ flex:1, accentColor:lc }} />
                 </div>
 
                 {cur && (
                   <div style={{ flex:1, overflowY:"auto", padding:"12px 16px" }}>
-                    <div style={{ background:"#161616", border:`1px solid ${lc}22`, borderLeft:`3px solid ${lc}`, borderRadius:"0 6px 6px 0", padding:"10px 12px", marginBottom:12 }}>
-                      <div style={{ fontSize:11, color:"#888", lineHeight:1.6, marginBottom:6 }}>{cur.note}</div>
+                    <div style={{ background:"var(--app-panel)", border:`1px solid color-mix(in srgb, ${lc} 13%, transparent)`, borderLeft:`3px solid ${lc}`, borderRadius:"0 6px 6px 0", padding:"10px 12px", marginBottom:12 }}>
+                      <div style={{ fontSize:11, color:"var(--app-muted)", lineHeight:1.6, marginBottom:6 }}>{cur.note}</div>
                       {cur.code && <div style={{ fontFamily:"'SF Mono',Menlo,monospace", fontSize:11, color:lc }}>{cur.code}</div>}
                     </div>
-                    <div style={{ fontSize:10, color:"#555", marginBottom:8, letterSpacing:"0.06em", textTransform:"uppercase" }}>Matrix after this step</div>
+                    <div style={{ fontSize:10, color:"var(--app-muted)", marginBottom:8, letterSpacing:"0.06em", textTransform:"uppercase" }}>Matrix after this step</div>
                     <MatDisplay M={cur.matrix} small augAt={lessonIdx === 6 ? customMatrix.length : cur.augAt} />
                   </div>
                 )}
               </div>
             ) : isComplete ? (
               <div style={{ padding:"16px", flex:1, overflowY:"auto" }}>
-                <div style={{ fontSize:10, fontWeight:600, color:"#555", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10 }}>Reference Answer</div>
+                <div style={{ fontSize:10, fontWeight:600, color:"var(--app-muted)", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:10 }}>Reference Answer</div>
                 {runResult?.testResult?.expected && (
                   Array.isArray(runResult.testResult.expected) && Array.isArray(runResult.testResult.expected[0]) ? (
                     <MatDisplay M={runResult.testResult.expected} small />
                   ) : Array.isArray(runResult.testResult.expected) ? (
-                    <div style={{ fontSize:11, fontFamily:"'SF Mono',Menlo,monospace", color:"#a0a0a0" }}>
+                    <div style={{ fontSize:11, fontFamily:"'SF Mono',Menlo,monospace", color:"var(--app-muted)" }}>
                       [{runResult.testResult.expected.map(v => fmtN(v)).join(", ")}]
                     </div>
                   ) : typeof runResult.testResult.expected === "number" ? (
@@ -1678,23 +1680,23 @@ export default function MatrixLab({ onBack }) {
               <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
                 <div style={{ textAlign:"center" }}>
                   <div style={{ fontSize:28, marginBottom:10, opacity:0.2 }}>⌥</div>
-                  <div style={{ fontSize:11, color:"#444", lineHeight:1.7 }}>Complete the exercise<br />to see the execution trace</div>
+                  <div style={{ fontSize:11, color:"var(--app-muted)", lineHeight:1.7 }}>Complete the exercise<br />to see the execution trace</div>
                 </div>
               </div>
             )}
 
             {/* ── Visualizer ── */}
-            <div style={{ borderTop:"1px solid #2d2d2d", flexShrink:0 }}>
-              <button onClick={() => setShowViz(v => !v)} style={{ width:"100%", padding:"9px 16px", background:"transparent", border:"none", borderBottom:showViz?"1px solid #2d2d2d":"none", color:"#555", fontSize:10, fontWeight:600, cursor:"pointer", fontFamily:"inherit", letterSpacing:"0.08em", textTransform:"uppercase", textAlign:"left", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+            <div style={{ borderTop:"1px solid var(--app-line)", flexShrink:0 }}>
+              <button onClick={() => setShowViz(v => !v)} style={{ width:"100%", padding:"9px 16px", background:"transparent", border:"none", borderBottom:showViz?"1px solid var(--app-line)":"none", color:"var(--app-muted)", fontSize:10, fontWeight:600, cursor:"pointer", fontFamily:"inherit", letterSpacing:"0.08em", textTransform:"uppercase", textAlign:"left", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
                 Visualize Matrix
-                <span style={{ fontSize:12, color:"#444" }}>{showViz ? "▲" : "▼"}</span>
+                <span style={{ fontSize:12, color:"var(--app-muted)" }}>{showViz ? "▲" : "▼"}</span>
               </button>
               {showViz && !lesson.isVector && (
                 <div style={{ padding:"12px", overflowY:"auto", maxHeight:420 }}>
                   <MatrixVisualizer matrix={customMatrix} color={lc} lessonId={lessonIdx} />
                   {customMatrix.length === 2 && (
                     <div style={{ marginTop:12 }}>
-                      <EigenExplorer matrix={customMatrix} color={lc} />
+                      <EigenExplorer matrix={customMatrix} />
                     </div>
                   )}
                 </div>

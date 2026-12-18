@@ -4,9 +4,10 @@ import type { Editor } from '../core/Editor';
 import { evalExpr } from '../core/expr';
 
 export const C = {
-  bg: '#16181c', panel: '#1f2227', panel2: '#262a30', raised: '#2d323a', border: '#343942',
-  text: '#dfe3ea', dim: '#98a1ae', faint: '#6b7482', accent: '#ff9f1c', blue: '#5aa9ff',
-  x: '#ff5c6c', y: '#8bd450', z: '#5aa9ff', ok: '#6ee7b7', warn: '#fbbf24', bad: '#f87171',
+  bg: 'var(--app-bg)', panel: 'var(--app-panel)', panel2: 'var(--app-sunk)', raised: 'var(--app-sunk)', border: 'var(--app-line-strong)',
+  text: 'var(--app-text)', dim: 'var(--app-muted)', faint: 'var(--app-muted)', accent: 'var(--app-accent)', onAccent: 'var(--app-on-accent)', selected: 'var(--app-accent-soft)',
+  blue: 'var(--app-chart-blue)', x: 'var(--app-chart-red)', y: 'var(--app-chart-green)', z: 'var(--app-chart-blue)',
+  ok: 'var(--app-ok)', warn: 'var(--app-warn)', bad: 'var(--app-error)',
   mono: "ui-monospace, SFMono-Regular, Menlo, 'JetBrains Mono', monospace",
 };
 
@@ -28,7 +29,7 @@ export function useEditorVersion(editor: Editor): number {
 export function Btn({ children, onClick, active, title, disabled, small, style }: { children: React.ReactNode; onClick?: () => void; active?: boolean; title?: string; disabled?: boolean; small?: boolean; style?: React.CSSProperties }) {
   return (
     <button type="button" title={title} disabled={disabled} onClick={onClick} style={{
-      background: active ? C.accent : C.raised, color: active ? '#1b1b1b' : disabled ? C.faint : C.text,
+      background: active ? C.accent : C.raised, color: active ? C.onAccent : disabled ? C.faint : C.text,
       border: `1px solid ${active ? C.accent : C.border}`, borderRadius: 4, padding: small ? '2px 6px' : '4px 9px',
       fontSize: small ? 11 : 12, cursor: disabled ? 'default' : 'pointer', whiteSpace: 'nowrap', fontWeight: active ? 600 : 400, ...style,
     }}>{children}</button>

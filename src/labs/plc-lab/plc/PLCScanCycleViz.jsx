@@ -1,27 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 
-import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { CIRCUIT_COLORS } from '../../../utils/themeTokens';
 
-function makeT(dark) {
-  return {
-    ...makeCircuitTokens(dark),
-    faint:  dark ? '#334155' : '#e2e8f0',
-  };
-}
+const t = { ...CIRCUIT_COLORS, faint: 'var(--app-line)' };
 
 const PHASES = [
   {
-    id: 'input', name: 'Input Scan', color: '#6366f1', icon: '⬇', duration: 800,
+    id: 'input', name: 'Input Scan', color: 'var(--app-chart-blue)', icon: '⬇', duration: 800,
     desc: 'CPU reads all physical input terminals and copies their states into the Input Image Table (IIT) in RAM.',
     detail: 'Sensors → Input Module → Input Image Table',
     steps: [
@@ -33,7 +18,7 @@ const PHASES = [
     ],
   },
   {
-    id: 'program', name: 'Program Scan', color: '#10b981', icon: '⚙', duration: 1200,
+    id: 'program', name: 'Program Scan', color: 'var(--app-chart-green)', icon: '⚙', duration: 1200,
     desc: 'CPU executes every rung sequentially, top to bottom. Reads from IIT, writes to Output Image Table (OIT).',
     detail: 'Input Image Table → Program Logic → Output Image Table',
     steps: [
@@ -45,7 +30,7 @@ const PHASES = [
     ],
   },
   {
-    id: 'output', name: 'Output Scan', color: '#f59e0b', icon: '⬆', duration: 800,
+    id: 'output', name: 'Output Scan', color: 'var(--app-chart-orange)', icon: '⬆', duration: 800,
     desc: 'CPU copies the entire Output Image Table to the physical output modules simultaneously.',
     detail: 'Output Image Table → Output Module → Actuators',
     steps: [
@@ -57,7 +42,7 @@ const PHASES = [
     ],
   },
   {
-    id: 'housekeeping', name: 'Housekeeping', color: '#8b5cf6', icon: '↺', duration: 400,
+    id: 'housekeeping', name: 'Housekeeping', color: 'var(--app-chart-purple)', icon: '↺', duration: 400,
     desc: 'CPU handles communication requests (HMI, SCADA), resets watchdog timer, runs diagnostics.',
     detail: 'Communication • Watchdog reset • Diagnostics',
     steps: [
@@ -83,8 +68,6 @@ const OUTPUT_ACTUATORS = [
 ];
 
 export default function PLCScanCycleViz() {
-  const dark = useDark();
-  const t = makeT(dark);
 
   const [mode, setMode] = useState('auto');
   const [phaseIdx, setPhaseIdx] = useState(0);
@@ -136,7 +119,7 @@ export default function PLCScanCycleViz() {
       {/* Header */}
       <div style={{ padding: '10px 16px', background: t.panel, borderBottom: `1px solid ${t.border}`, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1 }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: running ? '#10b981' : '#ef4444', boxShadow: running ? '0 0 8px #10b981' : 'none' }} />
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: running ? 'var(--app-chart-green)' : 'var(--app-chart-red)', boxShadow: running ? '0 0 8px var(--app-chart-green)' : 'none' }} />
           <span style={{ fontWeight: 700, fontSize: 13 }}>PLC Scan Cycle</span>
           <span style={{ fontSize: 10, color: t.dim }}>scan #{scanCount} · {scanTimeMs}ms/scan</span>
         </div>
@@ -147,13 +130,13 @@ export default function PLCScanCycleViz() {
           </button>
           {mode === 'auto' && (
             <button onClick={() => setRunning(r => !r)}
-              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid', borderColor: running ? '#10b981' : '#ef4444', background: 'transparent', color: running ? '#10b981' : '#ef4444' }}>
+              style={{ padding: '4px 12px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid', borderColor: running ? 'var(--app-chart-green)' : 'var(--app-chart-red)', background: 'transparent', color: running ? 'var(--app-chart-green)' : 'var(--app-chart-red)' }}>
               {running ? '⏸ Pause' : '▶ Run'}
             </button>
           )}
           {mode === 'step' && (
             <button onClick={stepForward}
-              style={{ padding: '4px 16px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid #6366f1', background: dark ? '#1e1b4b' : '#ede9fe', color: '#a5b4fc' }}>
+              style={{ padding: '4px 16px', borderRadius: 16, fontSize: 11, fontWeight: 700, cursor: 'pointer', border: '1px solid var(--app-chart-blue)', background: 'var(--app-accent-soft)', color: 'var(--app-chart-blue)' }}>
               Next Step →
             </button>
           )}
@@ -187,7 +170,7 @@ export default function PLCScanCycleViz() {
               <div key={i} style={{
                 fontSize: 10, fontFamily: 'monospace', padding: '3px 6px', borderRadius: 4, marginBottom: 3,
                 color: mode === 'step' ? (i <= stepIdx ? phase.color : t.fence) : phase.color,
-                background: mode === 'step' && i === stepIdx ? `${phase.color}15` : 'transparent',
+                background: mode === 'step' && i === stepIdx ? `color-mix(in srgb, ${phase.color} 8%, transparent)` : 'transparent',
                 transition: 'color 0.2s',
               }}>
                 {mode === 'step' && i === stepIdx ? '▶ ' : '  '}{s}
@@ -199,28 +182,28 @@ export default function PLCScanCycleViz() {
         {/* Right: I/O state */}
         <div style={{ padding: 16 }}>
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#6366f1', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>Physical Inputs (click to toggle)</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-chart-blue)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>Physical Inputs (click to toggle)</div>
             {INPUT_SENSORS.map(s => (
               <button key={s.name} onClick={() => setInputs(prev => ({ ...prev, [s.name]: !prev[s.name] }))}
                 style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5, width: '100%', background: 'transparent', border: 'none', cursor: 'pointer', padding: '4px 0', textAlign: 'left' }}>
-                <div style={{ width: 14, height: 14, borderRadius: 3, border: `2px solid ${inputs[s.name] ? '#6366f1' : t.fence}`, background: inputs[s.name] ? '#6366f1' : 'transparent', flexShrink: 0 }} />
+                <div style={{ width: 14, height: 14, borderRadius: 3, border: `2px solid ${inputs[s.name] ? 'var(--app-chart-blue)' : t.fence}`, background: inputs[s.name] ? 'var(--app-chart-blue)' : 'transparent', flexShrink: 0 }} />
                 <span style={{ fontSize: 10, fontFamily: 'monospace', color: t.sub, minWidth: 60 }}>{s.addr}</span>
-                <span style={{ fontSize: 11, color: inputs[s.name] ? '#a5b4fc' : t.dim }}>{s.label}</span>
-                <span style={{ marginLeft: 'auto', fontSize: 10, fontFamily: 'monospace', color: inputs[s.name] ? '#10b981' : '#ef4444' }}>{inputs[s.name] ? '1' : '0'}</span>
+                <span style={{ fontSize: 11, color: inputs[s.name] ? 'var(--app-chart-blue)' : t.dim }}>{s.label}</span>
+                <span style={{ marginLeft: 'auto', fontSize: 10, fontFamily: 'monospace', color: inputs[s.name] ? 'var(--app-chart-green)' : 'var(--app-chart-red)' }}>{inputs[s.name] ? '1' : '0'}</span>
               </button>
             ))}
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#6366f1', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 6 }}>Input Image Table (IIT)</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-chart-blue)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 6 }}>Input Image Table (IIT)</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {INPUT_SENSORS.map(s => {
                 const frozen = phaseIdx >= 1;
                 const val = frozen ? !!iit[s.name] : !!inputs[s.name];
                 return (
-                  <div key={s.name} style={{ background: t.panel, borderRadius: 6, padding: '4px 8px', border: `1px solid ${val ? '#6366f133' : t.border}` }}>
+                  <div key={s.name} style={{ background: t.panel, borderRadius: 6, padding: '4px 8px', border: `1px solid ${val ? 'color-mix(in srgb, var(--app-chart-blue) 20%, transparent)' : t.border}` }}>
                     <div style={{ fontSize: 9, fontFamily: 'monospace', color: t.dim }}>{s.addr}</div>
-                    <div style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: val ? '#6366f1' : t.fence }}>{val ? '1' : '0'}</div>
+                    <div style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: val ? 'var(--app-chart-blue)' : t.dim }}>{val ? '1' : '0'}</div>
                   </div>
                 );
               })}
@@ -229,20 +212,20 @@ export default function PLCScanCycleViz() {
           </div>
 
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 6 }}>Output Image Table → Physical Outputs</div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--app-chart-orange)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 6 }}>Output Image Table → Physical Outputs</div>
             {OUTPUT_ACTUATORS.map(a => {
               const oitVal = !!oit[a.name];
               const physVal = phaseIdx >= 2 && oitVal;
               return (
                 <div key={a.name} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 5 }}>
-                  <div style={{ width: 14, height: 14, borderRadius: 3, background: oitVal ? '#f59e0b40' : t.card, border: `1px solid ${oitVal ? '#f59e0b' : t.fence}`, flexShrink: 0 }} />
+                  <div style={{ width: 14, height: 14, borderRadius: 3, background: oitVal ? 'color-mix(in srgb, var(--app-chart-orange) 25%, transparent)' : t.card, border: `1px solid ${oitVal ? 'var(--app-chart-orange)' : t.fence}`, flexShrink: 0 }} />
                   <span style={{ fontSize: 10, fontFamily: 'monospace', color: t.sub, minWidth: 60 }}>{a.addr}</span>
-                  <span style={{ fontSize: 11, color: oitVal ? '#fde68a' : t.dim }}>{a.label}</span>
+                  <span style={{ fontSize: 11, color: oitVal ? 'var(--app-chart-orange)' : t.dim }}>{a.label}</span>
                   <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center' }}>
                     <span style={{ fontSize: 9, color: t.dim }}>OIT</span>
-                    <span style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: oitVal ? '#f59e0b' : t.fence }}>{oitVal ? '1' : '0'}</span>
+                    <span style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: oitVal ? 'var(--app-chart-orange)' : t.dim }}>{oitVal ? '1' : '0'}</span>
                     <span style={{ fontSize: 9, color: t.dim }}>→ HW</span>
-                    <span style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: physVal ? '#10b981' : t.fence }}>{physVal ? '1' : '0'}</span>
+                    <span style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: physVal ? 'var(--app-chart-green)' : t.dim }}>{physVal ? '1' : '0'}</span>
                   </div>
                 </div>
               );

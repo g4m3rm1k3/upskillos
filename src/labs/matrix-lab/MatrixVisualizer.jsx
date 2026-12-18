@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState, useCallback } from "react";
+import { useAppColors } from "../../hooks/useAppColors.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  MATRIX VISUALIZER  —  three self-contained panels
@@ -27,17 +28,18 @@ const lerpColor = (a, b, t) => {
   return `rgb(${r},${g},${bl})`;
 };
 
+/** A value's heat-map colour: green above zero, red below, stronger the further from zero. */
 const valToColor = (v, max) => {
-  const t = Math.min(Math.abs(v) / (max || 1), 1);
-  const neg = v < 0;
-  if (neg) return lerpColor("#1a1a2e", "#e05050", t);
-  return lerpColor("#1a1a2e", "#4dcd6e", t);
+  const strength = max === 0 ? 0 : Math.min(1, Math.abs(v) / max);
+  const hue = v < 0 ? "var(--app-chart-red)" : "var(--app-chart-green)";
+  return `color-mix(in srgb, ${hue} ${Math.round(strength * 55)}%, var(--app-sunk))`;
 };
 
 // ─── 1. GEOMETRIC PANEL ───────────────────────────────────────────────────────
 // Shows the unit grid BEFORE and AFTER applying the matrix as a linear map.
 // Uses the matrix's top-left 2×2 block for the 2D transformation.
-const GeometricPanel = ({ matrix, color, animated }) => {
+const GeometricPanel = ({ matrix, animated }) => {
+  const colors = useAppColors();
   const canvasRef = useRef(null);
   const animRef   = useRef(null);
   const tRef      = useRef(animated ? 0 : 1);
@@ -52,7 +54,7 @@ const GeometricPanel = ({ matrix, color, animated }) => {
     ctx.clearRect(0, 0, W, H);
 
     // Background
-    ctx.fillStyle = "#0d1117";
+    ctx.fillStyle = colors.sunk;
     ctx.fillRect(0, 0, W, H);
 
     // Extract 2×2 transform from top-left of matrix
@@ -72,7 +74,8 @@ const GeometricPanel = ({ matrix, color, animated }) => {
     for (let i = -GRID; i <= GRID; i++) {
       // horizontal-ish lines  (y = i, x varies)
       const alpha = Math.max(0.06, 0.18 - Math.abs(i) * 0.02);
-      ctx.strokeStyle = `rgba(100,120,160,${alpha})`;
+      ctx.globalAlpha = alpha * 3;
+      ctx.strokeStyle = colors.muted;
       ctx.beginPath();
       ctx.moveTo(wx(-GRID, i), wy(-GRID, i));
       ctx.lineTo(wx( GRID, i), wy( GRID, i));
@@ -83,6 +86,8 @@ const GeometricPanel = ({ matrix, color, animated }) => {
       ctx.lineTo(wx(i,  GRID), wy(i,  GRID));
       ctx.stroke();
     }
+
+    ctx.globalAlpha = 1;
 
     // Transformed basis vectors
     const drawArrow = (ex, ey, col, label) => {
@@ -101,11 +106,11 @@ const GeometricPanel = ({ matrix, color, animated }) => {
       ctx.fillText(label, ex + 6, ey - 4);
     };
 
-    drawArrow(wx(1, 0), wy(1, 0), "#4dcd6e",   "e\u2081");
-    drawArrow(wx(0, 1), wy(0, 1), "#60a5fa",   "e\u2082");
+    drawArrow(wx(1, 0), wy(1, 0), colors.green,   "e\u2081");
+    drawArrow(wx(0, 1), wy(0, 1), colors.blue,   "e\u2082");
 
     // Unit square → parallelogram
-    ctx.strokeStyle = color + "aa"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = colors.purple + "aa"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
     ctx.beginPath();
     ctx.moveTo(wx(0,0), wy(0,0));
     ctx.lineTo(wx(1,0), wy(1,0));
@@ -113,18 +118,18 @@ const GeometricPanel = ({ matrix, color, animated }) => {
     ctx.lineTo(wx(0,1), wy(0,1));
     ctx.closePath(); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = color + "18";
+    ctx.fillStyle = colors.purple + "18";
     ctx.fill();
 
     // Origin dot
     ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2);
-    ctx.fillStyle = "#888"; ctx.fill();
+    ctx.fillStyle = colors.muted; ctx.fill();
 
     // Legend
     ctx.font = "10px 'SF Mono',monospace";
-    ctx.fillStyle = "#666";
+    ctx.fillStyle = colors.muted;
     ctx.fillText(`M = [[${fmtN(a)}, ${fmtN(b)}], [${fmtN(c)}, ${fmtN(d)}]]`, 8, H - 10);
-  }, [matrix, color]);
+  }, [matrix, colors]);
 
   useEffect(() => {
     if (!animated) { draw(1); return; }
@@ -152,16 +157,16 @@ const GeometricPanel = ({ matrix, color, animated }) => {
   return (
     <div style={{ position: "relative" }}>
       <canvas ref={canvasRef} width={320} height={240}
-        style={{ width: "100%", borderRadius: 8, border: "1px solid #2d2d2d", display: "block" }} />
+        style={{ width: "100%", borderRadius: 8, border: "1px solid var(--app-line)", display: "block" }} />
       <button onClick={replay} style={{
         position: "absolute", top: 8, right: 8,
-        background: "#252525", border: "1px solid #333", borderRadius: 4,
-        color: "#888", fontSize: 10, padding: "3px 8px", cursor: "pointer",
+        background: "var(--app-sunk)", border: "1px solid var(--app-line)", borderRadius: 4,
+        color: "var(--app-muted)", fontSize: 10, padding: "3px 8px", cursor: "pointer",
         fontFamily: "inherit",
       }}>Replay</button>
-      <div style={{ marginTop: 8, fontSize: 10, color: "#555", lineHeight: 1.6 }}>
-        <span style={{ color: "#4dcd6e" }}>e₁</span> = column 1 &nbsp;
-        <span style={{ color: "#60a5fa" }}>e₂</span> = column 2 &nbsp;&nbsp;
+      <div style={{ marginTop: 8, fontSize: 10, color: "var(--app-muted)", lineHeight: 1.6 }}>
+        <span style={{ color: "var(--app-chart-green)" }}>e₁</span> = column 1 &nbsp;
+        <span style={{ color: "var(--app-chart-blue)" }}>e₂</span> = column 2 &nbsp;&nbsp;
         Grid shows where every point in space moves.
       </div>
     </div>
@@ -175,7 +180,7 @@ const HeatmapPanel = ({ matrix, color }) => {
 
   return (
     <div>
-      <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${matrix[0].length}, 1fr)`, gap: 2, borderRadius: 6, overflow: "hidden", border: "1px solid #2d2d2d" }}>
+      <div style={{ display: "inline-grid", gridTemplateColumns: `repeat(${matrix[0].length}, 1fr)`, gap: 2, borderRadius: 6, overflow: "hidden", border: "1px solid var(--app-line)" }}>
         {matrix.map((row, r) =>
           row.map((v, c) => {
             const bg = valToColor(v, maxAbs);
@@ -191,11 +196,11 @@ const HeatmapPanel = ({ matrix, color }) => {
                 <span style={{
                   fontSize: 13, fontWeight: 700,
                   fontFamily: "'SF Mono',Menlo,monospace",
-                  color: intensity > 0.45 ? "#fff" : "#666",
+                  color: "var(--app-text)",
                 }}>
                   {fmtN(v)}
                 </span>
-                <span style={{ fontSize: 8, color: intensity > 0.45 ? "rgba(255,255,255,0.5)" : "#444", marginTop: 1 }}>
+                <span style={{ fontSize: 8, color: "var(--app-text)", opacity: 0.75, marginTop: 1 }}>
                   [{r},{c}]
                 </span>
               </div>
@@ -203,10 +208,10 @@ const HeatmapPanel = ({ matrix, color }) => {
           })
         )}
       </div>
-      <div style={{ marginTop: 8, display: "flex", gap: 12, fontSize: 10, color: "#555" }}>
-        <span><span style={{ color: "#e05050" }}>■</span> negative</span>
-        <span><span style={{ color: "#1a1a2e" }}>■</span> zero</span>
-        <span><span style={{ color: "#4dcd6e" }}>■</span> positive</span>
+      <div style={{ marginTop: 8, display: "flex", gap: 12, fontSize: 10, color: "var(--app-muted)" }}>
+        <span><span style={{ color: "var(--app-chart-red)" }}>■</span> negative</span>
+        <span><span style={{ color: "var(--app-line-strong)" }}>■</span> zero</span>
+        <span><span style={{ color: "var(--app-chart-green)" }}>■</span> positive</span>
         <span style={{ marginLeft: "auto" }}>max |v| = {fmtN(maxAbs)}</span>
       </div>
     </div>
@@ -216,7 +221,8 @@ const HeatmapPanel = ({ matrix, color }) => {
 // ─── 3. ISOMETRIC 3D BAR CHART ────────────────────────────────────────────────
 // Proper isometric projection — no WebGL needed.
 // Drag to rotate (changes azimuth only, elevation fixed at 30°).
-const IsometricPanel = ({ matrix, color }) => {
+const IsometricPanel = ({ matrix }) => {
+  const colors = useAppColors();
   const canvasRef = useRef(null);
   const dragRef   = useRef({ active: false, lastX: 0, az: -30 });
   const azRef     = useRef(-30);
@@ -227,7 +233,7 @@ const IsometricPanel = ({ matrix, color }) => {
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = colors.sunk; ctx.fillRect(0, 0, W, H);
 
     const rows = matrix.length, cols = matrix[0].length;
     const allVals = matrix.flat();
@@ -284,14 +290,14 @@ const IsometricPanel = ({ matrix, color }) => {
       const tfl= iso(x0,       h, z0 + bw);
 
       const intensity = Math.abs(v) / maxAbs;
-      const baseCol = v >= 0 ? "#4dcd6e" : "#e05050";
-      const dark  = lerpColor("#0d1117", baseCol, intensity * 0.7);
-      const mid   = lerpColor("#0d1117", baseCol, intensity * 0.9);
-      const light = lerpColor("#0d1117", baseCol, intensity);
+      const baseCol = v >= 0 ? colors.green : colors.red;
+      const dark  = lerpColor(colors.sunk, baseCol, intensity * 0.7);
+      const mid   = lerpColor(colors.sunk, baseCol, intensity * 0.9);
+      const light = lerpColor(colors.sunk, baseCol, intensity);
 
       if (intensity < 0.01) {
         // near-zero: just draw a thin floor square
-        ctx.strokeStyle = "#333"; ctx.lineWidth = 0.5;
+        ctx.strokeStyle = colors.lineStrong; ctx.lineWidth = 0.5;
         ctx.beginPath(); ctx.moveTo(bl.x,bl.y); ctx.lineTo(br.x,br.y);
         ctx.lineTo(fr.x,fr.y); ctx.lineTo(fl.x,fl.y); ctx.closePath(); ctx.stroke();
         return;
@@ -303,7 +309,7 @@ const IsometricPanel = ({ matrix, color }) => {
         pts.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
         ctx.closePath();
         ctx.fillStyle = col; ctx.fill();
-        ctx.strokeStyle = "#1a1a1a"; ctx.lineWidth = 0.6; ctx.stroke();
+        ctx.strokeStyle = colors.sunk; ctx.lineWidth = 0.6; ctx.stroke();
       };
 
       // Left face
@@ -315,14 +321,14 @@ const IsometricPanel = ({ matrix, color }) => {
 
       // Value label on top
       const topC = iso(x0 + bw/2, h + 0.15, z0 + bw/2);
-      ctx.fillStyle = "#e8e8e8"; ctx.font = `bold ${Math.max(8, sc*0.22)}px 'SF Mono',monospace`;
+      ctx.fillStyle = colors.text; ctx.font = `bold ${Math.max(8, sc*0.22)}px 'SF Mono',monospace`;
       ctx.textAlign = "center"; ctx.textBaseline = "bottom";
       ctx.fillText(fmtN(v), topC.x, topC.y);
 
       // Row/col label on base
       if (h > 0.3) {
         const baseC = iso(x0 + bw/2, -0.2, z0 + bw/2);
-        ctx.fillStyle = "#444"; ctx.font = `${Math.max(7, sc*0.18)}px 'SF Mono',monospace`;
+        ctx.fillStyle = colors.muted; ctx.font = `${Math.max(7, sc*0.18)}px 'SF Mono',monospace`;
         ctx.fillText(`[${r},${c}]`, baseC.x, baseC.y);
       }
     };
@@ -334,13 +340,13 @@ const IsometricPanel = ({ matrix, color }) => {
     const axO = iso(-(cols)/2 - 0.2, 0, -(rows)/2 - 0.2);
     const axC = iso( (cols)/2 + 0.6, 0, -(rows)/2 - 0.2);
     const axR = iso(-(cols)/2 - 0.2, 0,  (rows)/2 + 0.6);
-    ctx.strokeStyle = "#333"; ctx.lineWidth = 1;
+    ctx.strokeStyle = colors.lineStrong; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(axO.x, axO.y); ctx.lineTo(axC.x, axC.y); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(axO.x, axO.y); ctx.lineTo(axR.x, axR.y); ctx.stroke();
-    ctx.fillStyle = "#555"; ctx.font = "10px 'SF Mono',monospace";
+    ctx.fillStyle = colors.muted; ctx.font = "10px 'SF Mono',monospace";
     ctx.fillText("col →", axC.x + 3, axC.y + 3);
     ctx.fillText("row →", axR.x + 3, axR.y + 3);
-  }, [matrix, color]);
+  }, [matrix, colors]);
 
   useEffect(() => { draw(azRef.current); }, [draw]);
 
@@ -366,14 +372,14 @@ const IsometricPanel = ({ matrix, color }) => {
   return (
     <div>
       <canvas ref={canvasRef} width={320} height={260}
-        style={{ width: "100%", borderRadius: 8, border: "1px solid #2d2d2d", display: "block", cursor: "ew-resize" }}
+        style={{ width: "100%", borderRadius: 8, border: "1px solid var(--app-line)", display: "block", cursor: "ew-resize" }}
         onMouseDown={onMouseDown} onMouseMove={onMouseMove} onMouseUp={onMouseUp} onMouseLeave={onMouseUp}
         onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
       />
-      <div style={{ marginTop: 6, fontSize: 10, color: "#555" }}>
+      <div style={{ marginTop: 6, fontSize: 10, color: "var(--app-muted)" }}>
         Drag to rotate &nbsp;·&nbsp;
-        <span style={{ color: "#4dcd6e" }}>■</span> positive &nbsp;
-        <span style={{ color: "#e05050" }}>■</span> negative &nbsp;
+        <span style={{ color: "var(--app-chart-green)" }}>■</span> positive &nbsp;
+        <span style={{ color: "var(--app-chart-red)" }}>■</span> negative &nbsp;
         Height = |value|
       </div>
     </div>
@@ -383,7 +389,8 @@ const IsometricPanel = ({ matrix, color }) => {
 // ─── 4. DETERMINANT GEOMETRY ─────────────────────────────────────────────────
 // Shows the parallelogram formed by the two column vectors.
 // Area = |det|. Sign shown by orientation (CW vs CCW).
-const DetGeomPanel = ({ matrix, color }) => {
+const DetGeomPanel = ({ matrix }) => {
+  const colors = useAppColors();
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -394,7 +401,7 @@ const DetGeomPanel = ({ matrix, color }) => {
     const cx = W / 2, cy = H / 2;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = colors.sunk; ctx.fillRect(0, 0, W, H);
 
     const a = matrix[0]?.[0] ?? 1, b = matrix[0]?.[1] ?? 0;
     const c = matrix[1]?.[0] ?? 0, d = matrix[1]?.[1] ?? 1;
@@ -404,13 +411,13 @@ const DetGeomPanel = ({ matrix, color }) => {
     const sc = Math.min(W, H) / (maxV * 2.8);
 
     // Grid
-    ctx.strokeStyle = "#1a1e2a"; ctx.lineWidth = 0.5;
+    ctx.strokeStyle = colors.line; ctx.lineWidth = 0.5;
     for (let i = -8; i <= 8; i++) {
       ctx.beginPath(); ctx.moveTo(cx + i*sc, 0); ctx.lineTo(cx + i*sc, H); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, cy + i*sc); ctx.lineTo(W, cy + i*sc); ctx.stroke();
     }
     // Axes
-    ctx.strokeStyle = "#333"; ctx.lineWidth = 1;
+    ctx.strokeStyle = colors.lineStrong; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
 
@@ -420,7 +427,7 @@ const DetGeomPanel = ({ matrix, color }) => {
     const p2 = { x: cx + (a+b)*sc,    y: cy - (c+d)*sc }; // col1 + col2
     const p3 = { x: cx + b*sc,        y: cy - d*sc };      // col 2
 
-    const fillCol = det >= 0 ? "#4dcd6e" : "#e05050";
+    const fillCol = det >= 0 ? colors.green : colors.red;
     ctx.beginPath();
     ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
     ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
@@ -441,8 +448,8 @@ const DetGeomPanel = ({ matrix, color }) => {
       ctx.font = "bold 11px 'SF Mono',monospace";
       ctx.fillText(lbl, ex + 5, ey - 4);
     };
-    arrow(p1.x, p1.y, "#60a5fa", `c\u2081=[${fmtN(a)},${fmtN(c)}]`);
-    arrow(p3.x, p3.y, "#f59e0b", `c\u2082=[${fmtN(b)},${fmtN(d)}]`);
+    arrow(p1.x, p1.y, colors.blue, `c\u2081=[${fmtN(a)},${fmtN(c)}]`);
+    arrow(p3.x, p3.y, colors.orange, `c\u2082=[${fmtN(b)},${fmtN(d)}]`);
 
     // Det label in center of parallelogram
     const mx = (p0.x + p1.x + p2.x + p3.x) / 4;
@@ -454,27 +461,27 @@ const DetGeomPanel = ({ matrix, color }) => {
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
     // Orientation indicator
-    ctx.fillStyle = "#555"; ctx.font = "10px 'SF Mono',monospace";
+    ctx.fillStyle = colors.muted; ctx.font = "10px 'SF Mono',monospace";
     ctx.fillText(det > 0 ? "CCW — positive det" : det < 0 ? "CW — negative det" : "Degenerate — det = 0", 8, H - 8);
 
-  }, [matrix, color]);
+  }, [matrix, colors]);
 
   return (
     <div>
       <canvas ref={canvasRef} width={320} height={230}
-        style={{ width: "100%", borderRadius: 8, border: "1px solid #2d2d2d", display: "block" }} />
-      <div style={{ marginTop: 6, fontSize: 10, color: "#555", lineHeight: 1.6 }}>
+        style={{ width: "100%", borderRadius: 8, border: "1px solid var(--app-line)", display: "block" }} />
+      <div style={{ marginTop: 6, fontSize: 10, color: "var(--app-muted)", lineHeight: 1.6 }}>
         Area of the parallelogram = |det(A)|.&nbsp;
-        <span style={{ color: "#4dcd6e" }}>CCW = positive</span>,&nbsp;
-        <span style={{ color: "#e05050" }}>CW = negative</span>.
+        <span style={{ color: "var(--app-chart-green)" }}>CCW = positive</span>,&nbsp;
+        <span style={{ color: "var(--app-chart-red)" }}>CW = negative</span>.
       </div>
     </div>
   );
 };
 
 // ─── MAIN EXPORT ─────────────────────────────────────────────────────────────
-// Usage: <MatrixVisualizer matrix={M} color="#4A90D9" lessonId={lessonIdx} />
-export const MatrixVisualizer = ({ matrix, color = "#4A90D9", lessonId = -1 }) => {
+// Usage: <MatrixVisualizer matrix={M} color="var(--app-chart-blue)" lessonId={lessonIdx} />
+export const MatrixVisualizer = ({ matrix, color = "var(--app-chart-blue)", lessonId = -1 }) => {
   const [view, setView] = useState("geo");
   const [animated, setAnimated] = useState(true);
 
@@ -492,8 +499,8 @@ export const MatrixVisualizer = ({ matrix, color = "#4A90D9", lessonId = -1 }) =
 
   return (
     <div style={{
-      background: "#161b22",
-      border: "1px solid #2d2d2d",
+      background: "var(--app-sunk)",
+      border: "1px solid var(--app-line)",
       borderRadius: 10,
       overflow: "hidden",
     }}>
@@ -501,19 +508,19 @@ export const MatrixVisualizer = ({ matrix, color = "#4A90D9", lessonId = -1 }) =
       <div style={{
         display: "flex", alignItems: "center",
         padding: "10px 14px",
-        borderBottom: "1px solid #2d2d2d",
-        background: "#1a1a1a",
+        borderBottom: "1px solid var(--app-line)",
+        background: "var(--app-panel)",
         gap: 6,
       }}>
-        <span style={{ fontSize: 10, color: "#555", letterSpacing: "0.08em", textTransform: "uppercase", marginRight: 4 }}>
+        <span style={{ fontSize: 10, color: "var(--app-muted)", letterSpacing: "0.08em", textTransform: "uppercase", marginRight: 4 }}>
           Visualize
         </span>
         {views.map(v => (
           <button key={v.id} onClick={() => setView(v.id)} style={{
             height: 22, padding: "0 10px", borderRadius: 4,
-            background: view === v.id ? color + "22" : "transparent",
-            border: `1px solid ${view === v.id ? color + "66" : "#333"}`,
-            color: view === v.id ? color : "#555",
+            background: view === v.id ? `color-mix(in srgb, ${color} 13%, transparent)` : "transparent",
+            border: `1px solid ${view === v.id ? `color-mix(in srgb, ${color} 40%, transparent)` : "var(--app-line)"}`,
+            color: view === v.id ? color : "var(--app-muted)",
             fontSize: 10, cursor: "pointer", fontFamily: "inherit",
             transition: "all .12s",
           }}>{v.label}</button>
@@ -521,26 +528,26 @@ export const MatrixVisualizer = ({ matrix, color = "#4A90D9", lessonId = -1 }) =
         {view === "geo" && (
           <button onClick={() => setAnimated(a => !a)} style={{
             marginLeft: "auto", height: 22, padding: "0 8px", borderRadius: 4,
-            background: "transparent", border: "1px solid #333",
-            color: "#555", fontSize: 10, cursor: "pointer", fontFamily: "inherit",
+            background: "transparent", border: "1px solid var(--app-line)",
+            color: "var(--app-muted)", fontSize: 10, cursor: "pointer", fontFamily: "inherit",
           }}>{animated ? "Static" : "Animate"}</button>
         )}
       </div>
 
       {/* Panel */}
       <div style={{ padding: "14px" }}>
-        {view === "geo"  && <GeometricPanel  matrix={matrix} color={color} animated={animated} />}
+        {view === "geo"  && <GeometricPanel  matrix={matrix} animated={animated} />}
         {view === "heat" && <HeatmapPanel    matrix={matrix} color={color} />}
-        {view === "iso"  && <IsometricPanel  matrix={matrix} color={color} />}
-        {view === "det"  && <DetGeomPanel    matrix={matrix} color={color} />}
+        {view === "iso"  && <IsometricPanel  matrix={matrix} />}
+        {view === "det"  && <DetGeomPanel    matrix={matrix} />}
       </div>
 
       {/* Context caption */}
       <div style={{
         padding: "8px 14px",
-        borderTop: "1px solid #1e1e1e",
-        fontSize: 10, color: "#444",
-        background: "#111",
+        borderTop: "1px solid var(--app-line)",
+        fontSize: 10, color: "var(--app-muted)",
+        background: "var(--app-panel)",
       }}>
         {view === "geo"  && "Columns of M = where the basis vectors e₁, e₂ land. Every point in space is mapped linearly."}
         {view === "heat" && "Color intensity = magnitude. Green = positive, red = negative. Zeros are dark."}
@@ -556,7 +563,8 @@ export const MatrixVisualizer = ({ matrix, color = "#4A90D9", lessonId = -1 }) =
 //  Shows eigenvectors as arrows: Mv = λv  means M just scales the arrow.
 //  Works for real 2×2 matrices only (complex eigenvalues skipped).
 // ─────────────────────────────────────────────────────────────────────────────
-export const EigenExplorer = ({ matrix, color = "#B57BEB" }) => {
+export const EigenExplorer = ({ matrix }) => {
+  const colors = useAppColors();
   const canvasRef = useRef(null);
   const [info, setInfo] = useState("");
 
@@ -568,7 +576,7 @@ export const EigenExplorer = ({ matrix, color = "#B57BEB" }) => {
     const W = canvas.width, H = canvas.height;
     const cx = W/2, cy = H/2;
     ctx.clearRect(0,0,W,H);
-    ctx.fillStyle = "#0d1117"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = colors.sunk; ctx.fillRect(0,0,W,H);
 
     const a = matrix[0][0], b = matrix[0][1], c = matrix[1][0], d = matrix[1][1];
     // Eigenvalues of 2x2: λ = (tr ± sqrt(tr² - 4det)) / 2
@@ -578,12 +586,12 @@ export const EigenExplorer = ({ matrix, color = "#B57BEB" }) => {
 
     // Grid
     const sc = 52;
-    ctx.strokeStyle = "#1a1e2a"; ctx.lineWidth = 0.5;
+    ctx.strokeStyle = colors.line; ctx.lineWidth = 0.5;
     for (let i=-4;i<=4;i++){
       ctx.beginPath();ctx.moveTo(cx+i*sc,0);ctx.lineTo(cx+i*sc,H);ctx.stroke();
       ctx.beginPath();ctx.moveTo(0,cy+i*sc);ctx.lineTo(W,cy+i*sc);ctx.stroke();
     }
-    ctx.strokeStyle="#333";ctx.lineWidth=1;
+    ctx.strokeStyle = colors.lineStrong;ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(W,cy);ctx.stroke();
     ctx.beginPath();ctx.moveTo(cx,0);ctx.lineTo(cx,H);ctx.stroke();
 
@@ -601,7 +609,7 @@ export const EigenExplorer = ({ matrix, color = "#B57BEB" }) => {
     };
 
     if (disc < 0) {
-      ctx.fillStyle = "#666"; ctx.font = "12px 'SF Mono',monospace";
+      ctx.fillStyle = colors.muted; ctx.font = "12px 'SF Mono',monospace";
       ctx.textAlign = "center";
       ctx.fillText("Complex eigenvalues", cx, cy);
       ctx.fillText("(rotation matrix)", cx, cy + 18);
@@ -632,44 +640,44 @@ export const EigenExplorer = ({ matrix, color = "#B57BEB" }) => {
     const EL = sc * 2.2;
 
     // Draw eigenvectors and their images under M
-    arrow(cx,cy, cx+v1[0]*EL, cy-v1[1]*EL, "#60a5fa", `v\u2081`);
+    arrow(cx,cy, cx+v1[0]*EL, cy-v1[1]*EL, colors.blue, `v\u2081`);
     // M*v1 = λ1*v1
     const Mv1 = [a*v1[0]+b*v1[1], c*v1[0]+d*v1[1]];
-    arrow(cx,cy, cx+Mv1[0]*sc, cy-Mv1[1]*sc, "#60a5fa88", `\u03bb\u2081v\u2081`);
+    arrow(cx,cy, cx+Mv1[0]*sc, cy-Mv1[1]*sc, colors.blue + "88", `\u03bb\u2081v\u2081`);
 
     if (Math.abs(lam1 - lam2) > 1e-8) {
-      arrow(cx,cy, cx+v2[0]*EL, cy-v2[1]*EL, "#f59e0b", `v\u2082`);
+      arrow(cx,cy, cx+v2[0]*EL, cy-v2[1]*EL, colors.orange, `v\u2082`);
       const Mv2 = [a*v2[0]+b*v2[1], c*v2[0]+d*v2[1]];
-      arrow(cx,cy, cx+Mv2[0]*sc, cy-Mv2[1]*sc, "#f59e0b88", `\u03bb\u2082v\u2082`);
+      arrow(cx,cy, cx+Mv2[0]*sc, cy-Mv2[1]*sc, colors.orange + "88", `\u03bb\u2082v\u2082`);
     }
 
     ctx.textAlign="left";
     setInfo(`λ₁ = ${fmtN(lam1)},  λ₂ = ${fmtN(lam2)}   |   tr = ${fmtN(tr)},  det = ${fmtN(det)}`);
-  }, [matrix]);
+  }, [matrix, colors]);
 
   if (!matrix || matrix.length !== 2 || matrix[0].length !== 2) {
     return (
-      <div style={{ padding: 14, fontSize: 11, color: "#555", textAlign: "center" }}>
+      <div style={{ padding: 14, fontSize: 11, color: "var(--app-muted)", textAlign: "center" }}>
         Eigenvalue explorer requires a 2×2 matrix.
       </div>
     );
   }
 
   return (
-    <div style={{ background: "#161b22", border: "1px solid #2d2d2d", borderRadius: 10, overflow: "hidden" }}>
-      <div style={{ padding: "10px 14px", borderBottom: "1px solid #2d2d2d", background: "#1a1a1a" }}>
-        <span style={{ fontSize: 10, color: "#555", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+    <div style={{ background: "var(--app-sunk)", border: "1px solid var(--app-line)", borderRadius: 10, overflow: "hidden" }}>
+      <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--app-line)", background: "var(--app-panel)" }}>
+        <span style={{ fontSize: 10, color: "var(--app-muted)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
           Eigenvalue Explorer &nbsp;·&nbsp;
         </span>
-        <span style={{ fontSize: 10, color: "#888" }}>Mv = λv — eigenvectors only change scale, not direction</span>
+        <span style={{ fontSize: 10, color: "var(--app-muted)" }}>Mv = λv — eigenvectors only change scale, not direction</span>
       </div>
       <div style={{ padding: 14 }}>
         <canvas ref={canvasRef} width={320} height={230}
-          style={{ width: "100%", borderRadius: 8, border: "1px solid #2d2d2d", display: "block" }} />
-        <div style={{ marginTop: 8, fontSize: 10, color: "#888", fontFamily: "'SF Mono',Menlo,monospace" }}>
+          style={{ width: "100%", borderRadius: 8, border: "1px solid var(--app-line)", display: "block" }} />
+        <div style={{ marginTop: 8, fontSize: 10, color: "var(--app-muted)", fontFamily: "'SF Mono',Menlo,monospace" }}>
           {info}
         </div>
-        <div style={{ marginTop: 6, fontSize: 10, color: "#555", lineHeight: 1.6 }}>
+        <div style={{ marginTop: 6, fontSize: 10, color: "var(--app-muted)", lineHeight: 1.6 }}>
           Solid arrow = eigenvector v. Faded arrow = Mv = λv (same direction, scaled by λ).
           If λ &gt; 1 the arrow grows. If 0 &lt; λ &lt; 1 it shrinks. If λ &lt; 0 it flips.
         </div>

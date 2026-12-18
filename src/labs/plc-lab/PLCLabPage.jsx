@@ -9,7 +9,7 @@ const EXERCISES = [
     id: 'start-stop',
     title: 'Motor Start/Stop',
     level: 'Beginner',
-    color: '#10b981',
+    color: 'var(--app-chart-green)',
     objective: 'Classic 3-wire motor start circuit: momentary Start latches the motor run coil; momentary Stop breaks the seal. The motor keeps running after Start is released.',
     concepts: ['XIC', 'XIO', 'OTE', 'Seal-in circuit', 'Parallel branch'],
     challenge: 'Press START_PB to start the motor. Release — motor stays running (seal-in). Press STOP_PB to stop. Notice the parallel MOTOR_RUN branch keeps the rung energized.',
@@ -52,7 +52,7 @@ const EXERCISES = [
     id: 'alarm-latch',
     title: 'Alarm with Acknowledge',
     level: 'Beginner',
-    color: '#ef4444',
+    color: 'var(--app-chart-red)',
     objective: 'An alarm latches when a fault occurs and stays active until the operator presses Acknowledge — even if the fault clears on its own. OTL/OTU retentive outputs.',
     concepts: ['OTL', 'OTU', 'Latched alarm', 'SR latch', 'Retentive memory'],
     challenge: 'Trigger FAULT briefly then release it. The alarm stays on (OTL is retentive). Press ACK to clear. Compare ALARM_ACTIVE (latched) vs FAULT_LIVE (OTE — no memory).',
@@ -100,7 +100,7 @@ const EXERCISES = [
     id: 'timer-sequence',
     title: 'Timed Sequence',
     level: 'Intermediate',
-    color: '#f59e0b',
+    color: 'var(--app-chart-orange)',
     objective: 'Three-step timed sequence: Step 1 for 3s → Step 2 for 2s → Step 3 for 1.5s → back to idle. Classic machine sequence using cascaded TON timers.',
     concepts: ['TON', 'Timer.DN', 'Timer.TT', 'Step sequencing', 'Cascaded timers'],
     challenge: 'Press CYCLE_START and watch Steps 1, 2, 3 activate in sequence. Each timer\'s .DN bit drives the next step. Check the Tags tab to see timer .ACC and .DN updating in real time.',
@@ -172,7 +172,7 @@ const EXERCISES = [
     id: 'batch-counter',
     title: 'Batch Counter',
     level: 'Intermediate',
-    color: '#8b5cf6',
+    color: 'var(--app-chart-purple)',
     objective: 'Count 10 parts into a batch, then stop the conveyor and set BATCH_DONE. NEXT_BATCH resets for the next batch. Separate shift total never resets mid-shift.',
     concepts: ['CTU', 'Counter.DN', 'Counter.ACC', 'RES', 'Production counting'],
     challenge: 'Toggle PART_SENSOR on and off 10 times. PART_CTR counts to 10 and sets BATCH_COMPLETE. CONVEYOR stops. Toggle NEXT_BATCH to reset the batch counter. SHIFT_CTR keeps the running total.',
@@ -220,7 +220,7 @@ const EXERCISES = [
     id: 'analog-threshold',
     title: 'Analog Level Control',
     level: 'Intermediate',
-    color: '#06b6d4',
+    color: 'var(--app-chart-teal)',
     objective: 'Tank level control with hysteresis. Fill valve opens below 40%, closes above 80%. Alarm at 90%+. Go to the Tags tab and click LEVEL to type values 0–100.',
     concepts: ['GEQ', 'LEQ', 'LES', 'OTL/OTU hysteresis', 'Analog thresholds', 'INT editing'],
     challenge: 'Open the Tags tab. Click the LEVEL value to edit it. Set to 25 — fill valve opens. Set to 85 — fill valve closes. Set to 95 — high alarm triggers. Set to 84 — alarm clears (5% hysteresis).',
@@ -270,7 +270,7 @@ const EXERCISES = [
     id: 'analog-scaling',
     title: 'Sensor Scaling & Math',
     level: 'Advanced',
-    color: '#f97316',
+    color: 'var(--app-chart-orange)',
     objective: '4–20mA pressure transmitter (0–200 PSI) on a 0–32767 count analog input. MUL/DIV scales raw counts to PSI. Three alarm thresholds with hysteresis. Edit RAW_COUNT in Tags tab.',
     concepts: ['MUL', 'DIV', 'Analog scaling', 'Engineering units', 'Fixed-point math'],
     challenge: 'Open Tags tab, click RAW_COUNT to edit. Set to 16384 → ~100 PSI (normal). Set to 26214 → ~160 PSI (warning). Set to 29491 → ~180 PSI (alarm). Set to 32113 → ~196 PSI (shutdown).',
@@ -326,7 +326,7 @@ const EXERCISES = [
     id: 'conveyor-interlock',
     title: 'Zone Interlock System',
     level: 'Advanced',
-    color: '#ec4899',
+    color: 'var(--app-chart-red)',
     objective: 'Three conveyor zones with downstream interlocks: Zone 3 only runs if Zone 2 is running; Zone 2 only runs if Zone 1 is running. E-stop drops all zones simultaneously.',
     concepts: ['Permissive logic', 'Series interlocks', 'E-stop', 'Multi-zone', 'Safety design'],
     challenge: 'Try starting Zone 3 without Zone 1 running — blocked. Start them in order: Z1 → Z2 → Z3. Press E-STOP (turn it off) to kill all zones. Note Zone 3 cannot "back-feed" to keep Zone 2 alive.',
@@ -383,7 +383,7 @@ const EXERCISES = [
     id: 'pick-place',
     title: 'Pick & Place FSM',
     level: 'Advanced',
-    color: '#a78bfa',
+    color: 'var(--app-chart-purple)',
     objective: 'A pick-and-place robot arm implemented as an FSM using an INT step counter. IDLE → EXTEND → CLAMP → RETRACT → PLACE → UNCLAMP → HOME → IDLE. EQU comparisons drive each state\'s outputs.',
     concepts: ['EQU', 'MOV', 'INT step counter', 'FSM in ladder', 'State machine', 'Sequence control'],
     challenge: 'Press CYCLE_START. The step counter advances each time the ADVANCE button is pressed (simulating sensor feedback). Watch the Tags tab — STEP changes value and outputs update based on which step is active.',
@@ -459,7 +459,7 @@ const EXERCISES = [
   },
 ];
 
-const LEVEL_COLORS = { Beginner: '#10b981', Intermediate: '#f59e0b', Advanced: '#ef4444' };
+const LEVEL_COLORS = { Beginner: 'var(--app-chart-green)', Intermediate: 'var(--app-chart-orange)', Advanced: 'var(--app-chart-red)' };
 
 // ─── Page ───────────────────────────────────────────────────────────────────
 
@@ -477,20 +477,20 @@ export default function PLCLabPage() {
     <div style={{
       position: 'fixed', inset: 0, zIndex: 1700,
       display: 'flex', flexDirection: 'column',
-      background: '#0a0f1e', color: '#e2e8f0',
+      background: 'var(--app-panel)', color: 'var(--app-text)',
       fontFamily: 'system-ui, sans-serif',
     }}>
       {/* Top bar */}
-      <div style={{ height: 48, background: '#111827', borderBottom: '1px solid #1e293b', display: 'flex', alignItems: 'center', padding: '0 16px', gap: 16, flexShrink: 0 }}>
+      <div style={{ height: 48, background: 'var(--app-sunk)', borderBottom: '1px solid var(--app-line)', display: 'flex', alignItems: 'center', padding: '0 16px', gap: 16, flexShrink: 0 }}>
         <button onClick={() => navigate('/')}
-          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'transparent', border: '1px solid #334155', color: '#94a3b8', fontSize: 12, cursor: 'pointer' }}>
+          style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 8, background: 'transparent', border: '1px solid var(--app-line-strong)', color: 'var(--app-muted)', fontSize: 12, cursor: 'pointer' }}>
           ← Back
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 16 }}>🏭</span>
           <span style={{ fontWeight: 700, fontSize: 14 }}>PLC Ladder Logic Lab</span>
         </div>
-        <span style={{ marginLeft: 'auto', fontSize: 10, color: '#475569' }}>
+        <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--app-muted)' }}>
           {EXERCISES.length} exercises · Allen-Bradley naming
         </span>
       </div>
@@ -498,25 +498,25 @@ export default function PLCLabPage() {
       {/* Body */}
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
         {/* Sidebar */}
-        <div style={{ width: 230, flexShrink: 0, background: '#111827', borderRight: '1px solid #1e293b', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ padding: '10px 14px 6px', fontSize: 9, fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+        <div style={{ width: 230, flexShrink: 0, background: 'var(--app-sunk)', borderRight: '1px solid var(--app-line)', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: '10px 14px 6px', fontSize: 9, fontWeight: 700, color: 'var(--app-muted)', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
             Exercises
           </div>
           {EXERCISES.map(ex => (
             <button key={ex.id} onClick={() => setActiveId(ex.id)}
               style={{
                 display: 'flex', flexDirection: 'column', gap: 4, padding: '10px 14px', cursor: 'pointer', border: 'none', textAlign: 'left',
-                background: activeId === ex.id ? '#1e293b' : 'transparent',
+                background: activeId === ex.id ? 'var(--app-accent-soft)' : 'transparent',
                 borderLeft: `3px solid ${activeId === ex.id ? ex.color : 'transparent'}`,
                 transition: 'all 0.12s',
               }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: 8, fontWeight: 700, padding: '1px 6px', borderRadius: 10, background: `${LEVEL_COLORS[ex.level]}20`, color: LEVEL_COLORS[ex.level] }}>{ex.level}</span>
+                <span style={{ fontSize: 8, fontWeight: 700, padding: '1px 6px', borderRadius: 10, background: 'var(--app-panel)', color: LEVEL_COLORS[ex.level] }}>{ex.level}</span>
               </div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: activeId === ex.id ? '#e2e8f0' : '#94a3b8', lineHeight: 1.3 }}>{ex.title}</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: activeId === ex.id ? 'var(--app-text)' : 'var(--app-muted)', lineHeight: 1.3 }}>{ex.title}</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
                 {ex.concepts.slice(0, 3).map(c => (
-                  <span key={c} style={{ fontSize: 8, color: '#475569', background: '#0f172a', padding: '1px 5px', borderRadius: 4 }}>{c}</span>
+                  <span key={c} style={{ fontSize: 8, color: 'var(--app-muted)', background: 'var(--app-panel)', padding: '1px 5px', borderRadius: 4 }}>{c}</span>
                 ))}
               </div>
             </button>
@@ -528,23 +528,23 @@ export default function PLCLabPage() {
           {active && (
             <>
               {/* Exercise header */}
-              <div style={{ padding: '10px 20px', background: '#111827', borderBottom: '1px solid #1e293b', flexShrink: 0 }}>
+              <div style={{ padding: '10px 20px', background: 'var(--app-sunk)', borderBottom: '1px solid var(--app-line)', flexShrink: 0 }}>
                 <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                       <span style={{ fontSize: 14, fontWeight: 700, color: active.color }}>{active.title}</span>
-                      <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 12, background: `${LEVEL_COLORS[active.level]}20`, color: LEVEL_COLORS[active.level] }}>{active.level}</span>
+                      <span style={{ fontSize: 9, fontWeight: 700, padding: '2px 8px', borderRadius: 12, background: `color-mix(in srgb, ${LEVEL_COLORS[active.level]} 13%, transparent)`, color: LEVEL_COLORS[active.level] }}>{active.level}</span>
                     </div>
-                    <p style={{ fontSize: 11, color: '#94a3b8', lineHeight: 1.5, maxWidth: 620, marginBottom: 6 }}>{active.objective}</p>
+                    <p style={{ fontSize: 11, color: 'var(--app-muted)', lineHeight: 1.5, maxWidth: 620, marginBottom: 6 }}>{active.objective}</p>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {active.concepts.map(c => (
-                        <span key={c} style={{ fontSize: 9, fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: '#1e293b', color: '#64748b', border: '1px solid #334155' }}>{c}</span>
+                        <span key={c} style={{ fontSize: 9, fontWeight: 600, padding: '2px 8px', borderRadius: 10, background: 'var(--app-sunk)', color: 'var(--app-muted)', border: '1px solid var(--app-line-strong)' }}>{c}</span>
                       ))}
                     </div>
                   </div>
-                  <div style={{ flexShrink: 0, background: `${active.color}0d`, border: `1px solid ${active.color}30`, borderRadius: 8, padding: '8px 12px', maxWidth: 280 }}>
+                  <div style={{ flexShrink: 0, background: `color-mix(in srgb, ${active.color} 5%, transparent)`, border: `1px solid color-mix(in srgb, ${active.color} 19%, transparent)`, borderRadius: 8, padding: '8px 12px', maxWidth: 280 }}>
                     <div style={{ fontSize: 9, fontWeight: 700, color: active.color, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: 4 }}>Challenge</div>
-                    <p style={{ fontSize: 10, color: '#94a3b8', lineHeight: 1.5, margin: 0 }}>{active.challenge}</p>
+                    <p style={{ fontSize: 10, color: 'var(--app-muted)', lineHeight: 1.5, margin: 0 }}>{active.challenge}</p>
                   </div>
                 </div>
               </div>

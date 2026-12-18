@@ -1,31 +1,30 @@
+import { useIsDark } from "../../hooks/useIsDark.js";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Editor from "@monaco-editor/react";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DSA SERIES — APP 02: LINKED LISTS
-//  Same aesthetic as App 01 — phosphor on near-black, mono everything.
+//  Same aesthetic as App 01: mono everything, in the theme's colours.
 //  New visual: animated node boxes with pointer arrows, not memory grid.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const T = {
-  bg: "#080c0f",
-  surface: "#0d1117",
-  panel: "#0f1923",
-  border: "#1a2530",
-  border2: "#243040",
-  green: "#00ff88",
-  green2: "#00cc66",
-  blue: "#4fc3f7",
-  amber: "#ffb347",
-  red: "#ff4d6d",
-  purple: "#c084fc",
-  cyan: "#22d3ee",
-  muted: "#3a5060",
-  dim: "#111c26",
-  text: "#c0d8e8",
-  textDim: "#507080",
-  textBright: "#e0f0ff",
+  panel: "var(--app-panel)",
+  border: "var(--app-line)",
+  border2: "var(--app-line-strong)",
+  green: "var(--app-chart-green)",
+  green2: "var(--app-chart-green)",
+  blue: "var(--app-chart-blue)",
+  amber: "var(--app-chart-orange)",
+  red: "var(--app-chart-red)",
+  purple: "var(--app-chart-purple)",
+  cyan: "var(--app-chart-teal)",
+  muted: "var(--app-muted)",
+  dim: "var(--app-sunk)",
+  text: "var(--app-text)",
+  textDim: "var(--app-muted)",
+  textBright: "var(--app-text)",
   mono: "'JetBrains Mono','Fira Code','Cascadia Code',monospace",
   sans: "'IBM Plex Sans','SF Pro Text',system-ui,sans-serif",
 };
@@ -1391,11 +1390,11 @@ const NodeBox = ({
         ? T.blue
         : T.border2;
   const bg = isHighlight
-    ? `${color}15`
+    ? `color-mix(in srgb, ${color} 8%, transparent)`
     : isNew
-      ? `${T.green}10`
+      ? `color-mix(in srgb, ${T.green} 6%, transparent)`
       : isHead
-        ? `${T.blue}08`
+        ? `color-mix(in srgb, ${T.blue} 3%, transparent)`
         : T.dim;
 
   return (
@@ -1474,9 +1473,9 @@ const NodeBox = ({
           background: bg,
           overflow: "hidden",
           boxShadow: isHighlight
-            ? `0 0 10px ${color}44`
+            ? `0 0 10px color-mix(in srgb, ${color} 27%, transparent)`
             : isNew
-              ? `0 0 8px ${T.green}33`
+              ? `0 0 8px color-mix(in srgb, ${T.green} 20%, transparent)`
               : "none",
           transition: "all .25s",
         }}
@@ -1662,8 +1661,8 @@ const LinkedListViz = ({ steps, stepIdx, color }) => {
             fontFamily: T.mono,
             letterSpacing: "0.08em",
             color: color,
-            background: `${color}15`,
-            border: `1px solid ${color}30`,
+            background: `color-mix(in srgb, ${color} 8%, transparent)`,
+            border: `1px solid color-mix(in srgb, ${color} 19%, transparent)`,
             borderRadius: 3,
             padding: "2px 7px",
           }}
@@ -1747,8 +1746,8 @@ const OSCallout = ({ lessonIdx }) => {
       <div
         style={{
           padding: "5px 10px",
-          background: "#050e08",
-          border: `1px solid ${T.green}30`,
+          background: "var(--app-sunk)",
+          border: `1px solid color-mix(in srgb, ${T.green} 19%, transparent)`,
           borderRadius: 4,
           fontFamily: T.mono,
           fontSize: 10,
@@ -1817,7 +1816,7 @@ const ComplexityTable = ({ activeLesson }) => {
           {rows.map((r, i) => (
             <tr
               key={i}
-              style={{ background: i % 2 === 0 ? "transparent" : T.dim + "44" }}
+              style={{ background: i % 2 === 0 ? "transparent" : `color-mix(in srgb, ${T.dim} 27%, transparent)` }}
             >
               <td style={{ padding: "4px 6px", color: T.textDim }}>{r.op}</td>
               <td
@@ -1868,6 +1867,7 @@ const ComplexityTable = ({ activeLesson }) => {
 
 // ── MAIN ──────────────────────────────────────────────────────────────────────
 export default function DSA02LinkedLists({ onBack }) {
+  const isDark = useIsDark();
   const [lessonIdx, setLessonIdx] = useState(0);
   const [tab, setTab] = useState("concept");
   const [lang, setLang] = useState("js");
@@ -1976,44 +1976,36 @@ export default function DSA02LinkedLists({ onBack }) {
   };
 
   const cur = traceSteps[traceIdx];
-  const scanlineStyle = {
-    position: "fixed",
-    inset: 0,
-    pointerEvents: "none",
-    zIndex: 9999,
-    backgroundImage:
-      "repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px)",
-  };
 
   return (
-    <div className="h-screen flex flex-col bg-slate-900/80 backdrop-blur-3xl text-slate-200 font-sans overflow-hidden relative">
+    <div className="h-full flex flex-col bg-app-bg text-app-text font-sans overflow-hidden relative">
       {/* ═══ HEADER ═══ */}
-      <div className="h-12 bg-black/20 border-b border-white/5 flex items-center px-5 gap-4 shrink-0 shadow-sm relative z-10 backdrop-blur-md">
+      <div className="h-12 bg-app-sunk border-b border-app-line flex items-center px-5 gap-4 shrink-0 shadow-sm relative z-10">
         {onBack && (
           <button
             onClick={onBack}
-            className="h-7 px-3 rounded-md bg-white/5 hover:bg-white/10 border border-transparent hover:border-white/10 text-slate-400 hover:text-slate-200 text-[11px] cursor-pointer font-mono flex items-center gap-2 shrink-0 transition-colors"
+            className="h-7 px-3 rounded-md bg-app-panel hover:bg-app-accent-soft border border-transparent hover:border-app-line-strong text-app-muted hover:text-app-text text-[11px] cursor-pointer font-mono flex items-center gap-2 shrink-0 transition-colors"
           >
             ‹ Back
           </button>
         )}
-        <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 shadow-inner">
-          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] animate-pulse" />
-          <span className="text-[10px] font-mono text-emerald-400 tracking-widest font-bold uppercase">
+        <div className="flex items-center gap-2 px-3 py-1 rounded-md bg-app-sunk border border-app-ok shadow-inner">
+          <div className="w-1.5 h-1.5 rounded-full bg-app-ok animate-pulse" />
+          <span className="text-[10px] font-mono text-app-ok tracking-widest font-bold uppercase">
             DSA SERIES
           </span>
         </div>
-        <div className="text-sm font-bold text-white tracking-tight">
+        <div className="text-sm font-bold text-app-text tracking-tight">
           02 — Linked Lists
         </div>
-        <div className="text-[11px] text-slate-500 font-mono flex items-center gap-2 opacity-80">
+        <div className="text-[11px] text-app-muted font-mono flex items-center gap-2">
           <span>node → node → node → null</span>
-          <span className="text-white/10">|</span>
-          <span className="text-emerald-400/80">O(1) insert</span>
-          <span className="text-white/10">|</span>
-          <span className="text-amber-400/80">O(n) access</span>
+          <span className="text-app-muted">|</span>
+          <span className="text-app-ok">O(1) insert</span>
+          <span className="text-app-muted">|</span>
+          <span className="text-app-warn">O(n) access</span>
         </div>
-        <div className="ml-auto flex gap-1.5 items-center bg-black/20 p-1.5 rounded-full border border-white/5 shadow-inner">
+        <div className="ml-auto flex gap-1.5 items-center bg-app-sunk p-1.5 rounded-full border border-app-line shadow-inner">
           {LESSONS.map((_, i) => (
             <div
               key={i}
@@ -2023,8 +2015,8 @@ export default function DSA02LinkedLists({ onBack }) {
                 background: completed.has(i)
                   ? LESSONS[i].color
                   : i === lessonIdx
-                    ? LESSONS[i].color + "88"
-                    : "rgba(255,255,255,0.1)",
+                    ? `color-mix(in srgb, ${LESSONS[i].color} 53%, transparent)`
+                    : T.border2,
                 boxShadow: completed.has(i)
                   ? `0 0 8px ${LESSONS[i].color}`
                   : "none",
@@ -2032,7 +2024,7 @@ export default function DSA02LinkedLists({ onBack }) {
               }}
             />
           ))}
-          <span className="text-[10px] text-slate-500 font-mono ml-2 mr-1 font-semibold">
+          <span className="text-[10px] text-app-muted font-mono ml-2 mr-1 font-semibold">
             {completed.size}/{LESSONS.length}
           </span>
         </div>
@@ -2040,8 +2032,8 @@ export default function DSA02LinkedLists({ onBack }) {
 
       <div className="flex flex-1 overflow-hidden relative z-0">
         {/* ═══ SIDEBAR ═══ */}
-        <div className="w-60 bg-black/20 border-r border-white/5 flex flex-col shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.2)] z-10">
-          <div className="px-4 pt-4 pb-2 text-[10px] font-bold text-slate-500 tracking-widest uppercase font-mono">
+        <div className="w-[21%] max-w-60 bg-app-sunk border-r border-app-line flex flex-col shrink-0 z-10">
+          <div className="px-4 pt-4 pb-2 text-[10px] font-bold text-app-muted tracking-widest uppercase font-mono">
             Lessons
           </div>
           <div className="overflow-y-auto flex-1 px-2 pb-4 space-y-1">
@@ -2054,31 +2046,31 @@ export default function DSA02LinkedLists({ onBack }) {
                   onClick={() => switchLesson(i)}
                   className={`px-3 py-2.5 rounded-xl cursor-pointer flex items-start gap-3 transition-all duration-200 border group ${
                     active 
-                      ? 'bg-white/10 border-white/10 shadow-inner' 
-                      : 'bg-transparent border-transparent hover:bg-white/5'
+                      ? 'bg-app-accent-soft border-app-line' 
+                      : 'bg-transparent border-transparent hover:bg-app-accent-soft'
                   }`}
                 >
                   <div
                     className={`w-5 h-5 rounded-md shrink-0 flex items-center justify-center text-[10px] font-bold font-mono transition-colors shadow-sm ${
                       done 
-                        ? 'text-black' 
+                        ? 'text-app-on-accent' 
                         : active 
-                          ? 'text-white' 
-                          : 'text-slate-500 bg-white/5 border border-white/10 group-hover:bg-white/10'
+                          ? 'text-app-on-accent' 
+                          : 'text-app-muted bg-app-panel border border-app-line group-hover:bg-app-accent-soft'
                     }`}
                     style={{
                       background: done ? l.color : active ? l.color : undefined,
                       border: done ? `1px solid ${l.color}` : active ? `1px solid ${l.color}` : undefined,
-                      boxShadow: (done || active) ? `0 2px 8px ${l.color}40` : undefined,
+                      boxShadow: (done || active) ? `0 2px 8px color-mix(in srgb, ${l.color} 25%, transparent)` : undefined,
                     }}
                   >
                     {done ? "✓" : i + 1}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className={`text-xs leading-snug truncate transition-colors ${active ? 'font-bold text-white' : 'font-medium text-slate-400 group-hover:text-slate-200'}`}>
+                    <div className={`text-xs leading-snug truncate transition-colors ${active ? 'font-bold text-app-text' : 'font-medium text-app-muted group-hover:text-app-text'}`}>
                       {l.shortTitle}
                     </div>
-                    <div className="text-[9px] text-slate-500 mt-0.5 font-mono truncate uppercase tracking-wide opacity-80">
+                    <div className="text-[9px] text-app-muted mt-0.5 font-mono truncate uppercase tracking-wide">
                       {l.osHook}
                     </div>
                   </div>
@@ -2092,24 +2084,24 @@ export default function DSA02LinkedLists({ onBack }) {
         {/* ═══ MAIN ═══ */}
         <div className="flex-1 flex overflow-hidden">
           {/* ── LEFT: Lesson ── */}
-          <div className="w-[380px] bg-black/40 border-r border-white/5 flex flex-col overflow-hidden shrink-0 shadow-lg relative z-0">
-            <div className="px-5 pt-5 pb-4 border-b border-white/5 shrink-0 bg-gradient-to-b from-white/[0.02] to-transparent">
+          <div className="w-[32%] max-w-[380px] bg-app-sunk border-r border-app-line flex flex-col overflow-hidden shrink-0 shadow-lg relative z-0">
+            <div className="px-5 pt-5 pb-4 border-b border-app-line shrink-0">
               <div
                 className="text-[9px] font-bold tracking-widest px-2.5 py-1 rounded-md inline-block mb-3 font-mono shadow-sm"
                 style={{
                   color: lc,
-                  background: `${lc}15`,
-                  border: `1px solid ${lc}30`,
+                  background: `color-mix(in srgb, ${lc} 8%, transparent)`,
+                  border: `1px solid color-mix(in srgb, ${lc} 19%, transparent)`,
                 }}
               >
                 {lesson.osHook.toUpperCase()}
               </div>
-              <div className="text-xl font-bold text-white tracking-tight leading-tight">
+              <div className="text-xl font-bold text-app-text tracking-tight leading-tight">
                 {lesson.title}
               </div>
             </div>
 
-            <div className="flex px-4 py-2 bg-black/20 border-b border-white/5 shrink-0 gap-1 overflow-x-auto no-scrollbar">
+            <div className="flex px-4 py-2 bg-app-sunk border-b border-app-line shrink-0 gap-1 overflow-x-auto no-scrollbar">
               {[
                 ["concept", "Concept"],
                 ["pseudo", "Pseudocode"],
@@ -2120,12 +2112,12 @@ export default function DSA02LinkedLists({ onBack }) {
                   onClick={() => setTab(id)}
                   className={`flex-1 py-1.5 px-3 rounded-full text-[11px] font-mono transition-all duration-200 ${
                     tab === id 
-                      ? 'font-bold bg-white/10 shadow-sm' 
-                      : 'font-medium text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                      ? 'font-bold bg-app-panel shadow-sm' 
+                      : 'font-medium text-app-muted hover:text-app-text hover:bg-app-accent-soft'
                   }`}
                   style={{
                     color: tab === id ? lc : undefined,
-                    border: `1px solid ${tab === id ? lc + '40' : 'transparent'}`,
+                    border: `1px solid ${tab === id ? `color-mix(in srgb, ${lc} 25%, transparent)` : 'transparent'}`,
                   }}
                 >
                   {label}
@@ -2143,7 +2135,7 @@ export default function DSA02LinkedLists({ onBack }) {
                     >
                       {b.head}
                     </div>
-                    <pre className="text-[11.5px] text-slate-400 leading-[1.85] whitespace-pre-wrap m-0 font-mono group-hover:text-slate-300 transition-colors">
+                    <pre className="text-[11.5px] text-app-muted leading-[1.85] whitespace-pre-wrap m-0 font-mono group-hover:text-app-text transition-colors">
                       {b.body}
                     </pre>
                   </div>
@@ -2151,20 +2143,20 @@ export default function DSA02LinkedLists({ onBack }) {
 
               {tab === "pseudo" && (
                 <div>
-                  <div className="text-[9px] font-bold text-slate-500 tracking-widest mb-3 uppercase font-mono">
+                  <div className="text-[9px] font-bold text-app-muted tracking-widest mb-3 uppercase font-mono">
                     Algorithm
                   </div>
-                  <div className="p-4 bg-black/40 border border-emerald-900/30 rounded-xl shadow-inner relative overflow-hidden group">
+                  <div className="p-4 bg-app-sunk border border-app-ok rounded-xl shadow-inner relative overflow-hidden group">
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <pre className="text-[11.5px] text-emerald-200/70 leading-loose whitespace-pre-wrap m-0 font-mono relative z-10">
+                    <pre className="text-[11.5px] text-app-text leading-loose whitespace-pre-wrap m-0 font-mono relative z-10">
                       {lesson.pseudo}
                     </pre>
                   </div>
                   <div
-                    className="mt-4 p-3 rounded-lg text-[10.5px] text-slate-400 leading-relaxed font-mono shadow-sm"
+                    className="mt-4 p-3 rounded-lg text-[10.5px] text-app-muted leading-relaxed font-mono shadow-sm"
                     style={{
-                      background: `${lc}0a`,
-                      border: `1px solid ${lc}20`,
+                      background: `color-mix(in srgb, ${lc} 4%, transparent)`,
+                      border: `1px solid color-mix(in srgb, ${lc} 13%, transparent)`,
                     }}
                   >
                     Each <span style={{ color: lc }}>___</span> blank maps to
@@ -2175,22 +2167,22 @@ export default function DSA02LinkedLists({ onBack }) {
 
               {tab === "inputs" && (
                 <div>
-                  <div className="text-[9px] text-slate-500 tracking-widest mb-3 font-mono uppercase font-bold">
+                  <div className="text-[9px] text-app-muted tracking-widest mb-3 font-mono uppercase font-bold">
                     Demo List
                   </div>
-                  <div className="flex gap-1.5 flex-wrap mb-5 bg-black/20 p-3 rounded-xl border border-white/5 shadow-inner">
+                  <div className="flex gap-1.5 flex-wrap mb-5 bg-app-sunk p-3 rounded-xl border border-app-line shadow-inner">
                     {demoArr.map((v, i) => (
                       <div key={i} className="flex items-center">
-                        <div className="w-10 h-9 bg-white/5 border border-white/10 rounded-md flex flex-col items-center justify-center font-mono shadow-sm hover:bg-white/10 transition-colors cursor-default">
-                          <span className="text-xs text-white font-bold">{v}</span>
-                          <span className="text-[7px] text-slate-500 uppercase tracking-wider">node</span>
+                        <div className="w-10 h-9 bg-app-panel border border-app-line rounded-md flex flex-col items-center justify-center font-mono shadow-sm hover:bg-app-accent-soft transition-colors cursor-default">
+                          <span className="text-xs text-app-text font-bold">{v}</span>
+                          <span className="text-[7px] text-app-muted uppercase tracking-wider">node</span>
                         </div>
                         {i < demoArr.length - 1 && (
-                          <div className="w-3 h-[1px] bg-white/10" />
+                          <div className="w-3 h-[1px] bg-app-line-strong" />
                         )}
                       </div>
                     ))}
-                    <div className="ml-2 text-[11px] text-slate-500 font-mono self-center">
+                    <div className="ml-2 text-[11px] text-app-muted font-mono self-center">
                       → null
                     </div>
                   </div>
@@ -2199,13 +2191,13 @@ export default function DSA02LinkedLists({ onBack }) {
                   {(lessonIdx === 1 || lessonIdx === 2) && (
                     <div className="flex flex-col gap-3">
                       {lessonIdx === 1 && (
-                        <div className="flex gap-2 items-center bg-black/20 p-2 rounded-lg border border-white/5 shadow-inner">
-                          <span className="text-[10px] text-slate-500 font-mono w-10 uppercase tracking-wider">value</span>
+                        <div className="flex gap-2 items-center bg-app-sunk p-2 rounded-lg border border-app-line shadow-inner">
+                          <span className="text-[10px] text-app-muted font-mono w-10 uppercase tracking-wider">value</span>
                           <input
                             type="number"
                             value={demoVal}
                             onChange={(e) => setDemoVal(+e.target.value)}
-                            className="w-14 px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white font-mono text-[11px] focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all text-center"
+                            className="w-14 px-2 py-1 bg-app-panel border border-app-line rounded-md text-app-text font-mono text-[11px] focus:outline-none focus:border-app-accent focus:bg-app-panel transition-all text-center"
                           />
                           <button
                             onClick={() => {
@@ -2214,8 +2206,8 @@ export default function DSA02LinkedLists({ onBack }) {
                             }}
                             className="px-3 py-1.5 rounded-md text-[10px] cursor-pointer font-mono font-bold transition-all hover:brightness-110 active:scale-95 shadow-sm ml-auto"
                             style={{
-                              background: `${lc}18`,
-                              border: `1px solid ${lc}44`,
+                              background: `color-mix(in srgb, ${lc} 9%, transparent)`,
+                              border: `1px solid color-mix(in srgb, ${lc} 27%, transparent)`,
                               color: lc,
                             }}
                           >
@@ -2224,13 +2216,13 @@ export default function DSA02LinkedLists({ onBack }) {
                         </div>
                       )}
                       {lessonIdx === 2 && (
-                        <div className="flex gap-2 items-center bg-black/20 p-2 rounded-lg border border-white/5 shadow-inner">
-                          <span className="text-[10px] text-slate-500 font-mono w-12 uppercase tracking-wider">delete</span>
+                        <div className="flex gap-2 items-center bg-app-sunk p-2 rounded-lg border border-app-line shadow-inner">
+                          <span className="text-[10px] text-app-muted font-mono w-12 uppercase tracking-wider">delete</span>
                           <input
                             type="number"
                             value={demoTarget}
                             onChange={(e) => setDemoTarget(+e.target.value)}
-                            className="w-14 px-2 py-1 bg-white/5 border border-white/10 rounded-md text-white font-mono text-[11px] focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all text-center"
+                            className="w-14 px-2 py-1 bg-app-panel border border-app-line rounded-md text-app-text font-mono text-[11px] focus:outline-none focus:border-app-accent focus:bg-app-panel transition-all text-center"
                           />
                           <button
                             onClick={() => {
@@ -2239,8 +2231,8 @@ export default function DSA02LinkedLists({ onBack }) {
                             }}
                             className="px-3 py-1.5 rounded-md text-[10px] cursor-pointer font-mono font-bold transition-all hover:brightness-110 active:scale-95 shadow-sm ml-auto"
                             style={{
-                              background: `${lc}18`,
-                              border: `1px solid ${lc}44`,
+                              background: `color-mix(in srgb, ${lc} 9%, transparent)`,
+                              border: `1px solid color-mix(in srgb, ${lc} 27%, transparent)`,
                               color: lc,
                             }}
                           >
@@ -2259,8 +2251,8 @@ export default function DSA02LinkedLists({ onBack }) {
                       }}
                       className="px-4 py-2 rounded-lg text-[10px] cursor-pointer font-mono font-bold transition-all hover:brightness-110 active:scale-95 shadow-sm w-full tracking-wider"
                       style={{
-                        background: `${lc}18`,
-                        border: `1px solid ${lc}44`,
+                        background: `color-mix(in srgb, ${lc} 9%, transparent)`,
+                        border: `1px solid color-mix(in srgb, ${lc} 27%, transparent)`,
                         color: lc,
                       }}
                     >
@@ -2268,13 +2260,13 @@ export default function DSA02LinkedLists({ onBack }) {
                     </button>
                   )}
                   {lessonIdx === 4 && (
-                    <div className="flex gap-2 bg-black/20 p-2 rounded-lg border border-white/5 shadow-inner">
+                    <div className="flex gap-2 bg-app-sunk p-2 rounded-lg border border-app-line shadow-inner">
                       <button
                         onClick={() => {
                           setTraceSteps(traceCycle([1, 2, 3, 4, 5], 1));
                           setTraceIdx(0);
                         }}
-                        className="flex-1 px-3 py-2 bg-red-500/10 border border-red-500/30 rounded-md text-red-400 text-[10px] cursor-pointer font-mono font-bold hover:bg-red-500/20 active:scale-95 transition-all uppercase tracking-wider"
+                        className="flex-1 px-3 py-2 bg-app-sunk border border-app-error rounded-md text-app-error text-[10px] cursor-pointer font-mono font-bold hover:bg-app-accent-soft active:scale-95 transition-all uppercase tracking-wider"
                       >
                         With Cycle
                       </button>
@@ -2283,7 +2275,7 @@ export default function DSA02LinkedLists({ onBack }) {
                           setTraceSteps(traceCycle([1, 2, 3, 4, 5], -1));
                           setTraceIdx(0);
                         }}
-                        className="flex-1 px-3 py-2 bg-emerald-500/10 border border-emerald-500/30 rounded-md text-emerald-400 text-[10px] cursor-pointer font-mono font-bold hover:bg-emerald-500/20 active:scale-95 transition-all uppercase tracking-wider"
+                        className="flex-1 px-3 py-2 bg-app-sunk border border-app-ok rounded-md text-app-ok text-[10px] cursor-pointer font-mono font-bold hover:bg-app-accent-soft active:scale-95 transition-all uppercase tracking-wider"
                       >
                         No Cycle
                       </button>
@@ -2295,8 +2287,8 @@ export default function DSA02LinkedLists({ onBack }) {
           </div>
 
           {/* ── CENTER: Editor ── */}
-          <div className="flex-1 flex flex-col bg-black/60 overflow-hidden shadow-inner relative">
-            <div className="h-10 bg-black/40 border-b border-white/5 flex items-center px-4 gap-2 shrink-0 z-10 backdrop-blur-sm shadow-sm">
+          <div className="flex-1 min-w-0 flex flex-col bg-app-panel overflow-hidden shadow-inner relative">
+            <div className="h-10 bg-app-sunk border-b border-app-line flex items-center px-4 gap-2 shrink-0 z-10 shadow-sm">
               <button
                 onClick={handleRun}
                 disabled={running}
@@ -2306,10 +2298,10 @@ export default function DSA02LinkedLists({ onBack }) {
                     : 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0 active:scale-95 hover:shadow-lg'
                 }`}
                 style={{
-                  background: isComplete ? `${T.green}18` : `${lc}15`,
-                  border: `1px solid ${isComplete ? T.green2 : lc + "55"}`,
+                  background: isComplete ? `color-mix(in srgb, ${T.green} 9%, transparent)` : `color-mix(in srgb, ${lc} 8%, transparent)`,
+                  border: `1px solid ${isComplete ? T.green2 : `color-mix(in srgb, ${lc} 33%, transparent)`}`,
                   color: isComplete ? T.green : lc,
-                  boxShadow: isComplete ? `0 0 12px ${T.green}30` : `0 0 12px ${lc}20`,
+                  boxShadow: isComplete ? `0 0 12px color-mix(in srgb, ${T.green} 19%, transparent)` : `0 0 12px color-mix(in srgb, ${lc} 13%, transparent)`,
                 }}
               >
                 <span className="text-[9px]">{running ? "⟳" : "▶"}</span>
@@ -2317,24 +2309,24 @@ export default function DSA02LinkedLists({ onBack }) {
               </button>
               <button
                 onClick={() => setShowHint((h) => !h)}
-                className="h-7 px-3 rounded-md bg-transparent hover:bg-white/5 border border-white/10 hover:border-white/20 text-[11px] cursor-pointer font-mono transition-colors ml-2"
+                className="h-7 px-3 rounded-md bg-transparent hover:bg-app-accent-soft border border-app-line hover:border-app-line-strong text-[11px] cursor-pointer font-mono transition-colors ml-2"
                 style={{ color: showHint ? lc : T.muted }}
               >
                 {showHint ? "Hide Hint" : "Hint"}
               </button>
               <button
                 onClick={handleReveal}
-                className="h-7 px-3 rounded-md bg-transparent hover:bg-white/5 border border-white/10 hover:border-white/20 text-[11px] text-slate-500 hover:text-slate-300 cursor-pointer font-mono transition-colors"
+                className="h-7 px-3 rounded-md bg-transparent hover:bg-app-accent-soft border border-app-line hover:border-app-line-strong text-[11px] text-app-muted hover:text-app-text cursor-pointer font-mono transition-colors"
               >
                 Reveal
               </button>
               {lesson.hasTrace && (
                 <button
                   onClick={buildTrace}
-                  className="h-7 px-3 rounded-md text-[11px] cursor-pointer font-mono font-bold transition-all hover:bg-purple-500/20 active:scale-95 shadow-sm"
+                  className="h-7 px-3 rounded-md text-[11px] cursor-pointer font-mono font-bold transition-all hover:bg-app-accent-soft active:scale-95 shadow-sm"
                   style={{
-                    background: `${T.purple}15`,
-                    border: `1px solid ${T.purple}44`,
+                    background: `color-mix(in srgb, ${T.purple} 8%, transparent)`,
+                    border: `1px solid color-mix(in srgb, ${T.purple} 27%, transparent)`,
                     color: T.purple,
                   }}
                 >
@@ -2342,11 +2334,11 @@ export default function DSA02LinkedLists({ onBack }) {
                 </button>
               )}
               {isComplete && (
-                <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.2)] ml-2 animate-pulse">
+                <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-app-sunk border border-app-ok text-app-ok ml-2 animate-pulse">
                   ✓ passing
                 </span>
               )}
-              <div className="ml-auto flex gap-1 p-0.5 bg-black/40 rounded-lg border border-white/5 shadow-inner">
+              <div className="ml-auto flex gap-1 p-0.5 bg-app-sunk rounded-lg border border-app-line shadow-inner">
                 {[
                   ["js", "JS"],
                   ["python", "Python"],
@@ -2360,12 +2352,12 @@ export default function DSA02LinkedLists({ onBack }) {
                     className={`h-6 px-2.5 rounded-md text-[10px] font-bold cursor-pointer font-mono transition-all duration-200 ${
                       lang === id 
                         ? 'shadow-sm' 
-                        : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border-transparent'
+                        : 'text-app-muted hover:text-app-text hover:bg-app-accent-soft border-transparent'
                     }`}
                     style={{
-                      background: lang === id ? `${id === "js" ? "#f7df1e" : "#7dd3fc"}18` : undefined,
-                      border: lang === id ? `1px solid ${id === "js" ? "#f7df1e" : "#7dd3fc"}` : '1px solid transparent',
-                      color: lang === id ? (id === "js" ? "#f7df1e" : "#7dd3fc") : undefined,
+                      background: lang === id ? `color-mix(in srgb, ${id === "js" ? T.amber : T.blue} 9%, transparent)` : undefined,
+                      border: lang === id ? `1px solid ${id === "js" ? T.amber : T.blue}` : '1px solid transparent',
+                      color: lang === id ? (id === "js" ? T.amber : T.blue) : undefined,
                     }}
                   >
                     {label}
@@ -2375,25 +2367,24 @@ export default function DSA02LinkedLists({ onBack }) {
             </div>
 
             {showHint && (
-              <div className="px-5 py-3 bg-amber-950/40 border-b border-amber-900/50 text-[11px] font-mono leading-relaxed shrink-0 shadow-inner">
-                <span className="text-amber-600/80 font-bold uppercase tracking-widest mr-2 text-[9px]">hint</span>
+              <div className="px-5 py-3 bg-app-sunk border-b border-app-warn text-[11px] font-mono leading-relaxed shrink-0 shadow-inner">
+                <span className="text-app-warn font-bold uppercase tracking-widest mr-2 text-[9px]">hint</span>
                 {currentBlanks.map((b, i) => (
-                  <div key={i} className="text-amber-400/90 mt-1">
-                    {b}: <span className="text-amber-200 font-bold">{currentSols[i]}</span>
+                  <div key={i} className="text-app-warn mt-1">
+                    {b}: <span className="text-app-warn font-bold">{currentSols[i]}</span>
                   </div>
                 ))}
               </div>
             )}
 
             <div className="flex-1 relative">
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-transparent pointer-events-none z-10 h-4" />
               <Editor
                 height="100%"
                 language={lang === "python" ? "python" : "javascript"}
                 value={currentCode}
                 onChange={(val) => setCurrentCode(val || "")}
                 beforeMount={setupOpenCalcMonaco}
-                theme="open-calc-dark"
+                theme={isDark ? "open-calc-dark" : "open-calc-light"}
                 options={{
                   fontSize: 13,
                   lineHeight: 22,
@@ -2415,7 +2406,8 @@ export default function DSA02LinkedLists({ onBack }) {
           {/* ── RIGHT: Results + Trace ── */}
           <div
             style={{
-              width: 360,
+              width: "28%",
+              maxWidth: 360,
               background: T.panel,
               borderLeft: `1px solid ${T.border}`,
               display: "flex",
@@ -2469,8 +2461,8 @@ export default function DSA02LinkedLists({ onBack }) {
               {runResult?.error && (
                 <div
                   style={{
-                    background: "#200808",
-                    border: `1px solid ${T.red}44`,
+                    background: "color-mix(in srgb, var(--app-chart-red) 10%, transparent)",
+                    border: `1px solid color-mix(in srgb, ${T.red} 27%, transparent)`,
                     borderRadius: 5,
                     padding: "10px 12px",
                   }}
@@ -2488,7 +2480,7 @@ export default function DSA02LinkedLists({ onBack }) {
                   </div>
                   <div
                     style={{
-                      color: "#c06060",
+                      color: T.red,
                       fontSize: 10,
                       fontFamily: T.mono,
                       lineHeight: 1.6,
@@ -2520,7 +2512,7 @@ export default function DSA02LinkedLists({ onBack }) {
                           borderRadius: 3,
                           flexShrink: 0,
                           marginTop: 1,
-                          background: c.pass ? `${T.green}20` : "#300",
+                          background: c.pass ? `color-mix(in srgb, ${T.green} 13%, transparent)` : "color-mix(in srgb, var(--app-chart-red) 15%, transparent)",
                           border: `1px solid ${c.pass ? T.green2 : T.red}`,
                           display: "flex",
                           alignItems: "center",
@@ -2550,9 +2542,9 @@ export default function DSA02LinkedLists({ onBack }) {
                       padding: "8px 10px",
                       borderRadius: 5,
                       background: runResult.testResult.ok
-                        ? `${T.green}0d`
-                        : "#200808",
-                      border: `1px solid ${runResult.testResult.ok ? T.green2 + "44" : T.red + "33"}`,
+                        ? `color-mix(in srgb, ${T.green} 5%, transparent)`
+                        : "color-mix(in srgb, var(--app-chart-red) 10%, transparent)",
+                      border: `1px solid ${runResult.testResult.ok ? `color-mix(in srgb, ${T.green2} 27%, transparent)` : `color-mix(in srgb, ${T.red} 20%, transparent)`}`,
                     }}
                   >
                     <div
