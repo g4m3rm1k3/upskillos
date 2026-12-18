@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -9,6 +9,9 @@ import {
   Flame,
   GitBranch,
   LifeBuoy,
+  Maximize2,
+  Minimize2,
+  PhoneCall,
   Play,
   RotateCcw,
   Shield,
@@ -22,13 +25,22 @@ import {
 import { useThemeColors } from '../../hooks/useThemeColors.js'
 import { Spreadsheet } from '../spreadsheet-lab/SpreadsheetLab.jsx'
 import { SPRINTS, getSprintById } from './curriculum/sprints.js'
+import { LESSONS } from './curriculum/lessons.js'
 import { createDatabase, introspectSchema, runSqlScript } from './dbEngine.js'
 import { sqlFromWorkbookSheet, workbookFromSprintSheet } from './sheetBridge.js'
 import { SKILLS, clearProgress, loadProgress, saveProgress } from './storage.js'
+import LessonView from './LessonView.jsx'
 import StakeholderDesk from './StakeholderDesk.jsx'
 import ErdCanvas from './ErdCanvas.jsx'
 import AcidSecuritySim from './AcidSecuritySim.jsx'
 import './lab.css'
+
+const STEPS = [
+  { id: 'learn', num: 1, label: 'Learn', icon: BookOpen },
+  { id: 'investigate', num: 2, label: 'Investigate', icon: PhoneCall },
+  { id: 'build', num: 3, label: 'Design & Build', icon: GitBranch },
+  { id: 'test', num: 4, label: 'Test & Defend', icon: Sparkles },
+]
 
 export default function DatabaseDesignLab() {
   const colors = useThemeColors()
@@ -36,6 +48,7 @@ export default function DatabaseDesignLab() {
 
   const [store, setStore] = useState(loadProgress)
   const sprint = useMemo(() => getSprintById(store.currentSprintId), [store.currentSprintId])
+  const lesson = LESSONS[sprint.id]
   const sprintIndex = SPRINTS.findIndex((s) => s.id === sprint.id)
   const nextSprint = SPRINTS[sprintIndex + 1] || null
 
@@ -45,14 +58,19 @@ export default function DatabaseDesignLab() {
   const sqlCode = typeof sprintState.sqlDraft === 'string' ? sprintState.sqlDraft : sprint.starterSql
 
   const dbRef = useRef(null)
+  const mainRef = useRef(null)
   const [dbReady, setDbReady] = useState(false)
   const [dbError, setDbError] = useState(null)
   const [schema, setSchema] = useState({ tables: [], relationships: [] })
   const [runOutput, setRunOutput] = useState(null)
   const [checkResults, setCheckResults] = useState(null)
-  const [workTab, setWorkTab] = useState('sql') // 'sql' | 'erd' | 'data' | 'sheet' | 'sim'
+
+  // 4-step guided flow: 'learn' | 'investigate' | 'build' | 'test'
+  const [step, setStep] = useState('learn')
+  // Inside Step 3 ('build'): 'erd' | 'sql' | 'data' | 'sim'
+  const [workTab, setWorkTab] = useState(lesson?.defaultBuildMode === 'sql' ? 'sql' : 'erd')
   const [selectedTable, setSelectedTable] = useState(null)
-  const [showPrimer, setShowPrimer] = useState(true)
+  const [sheetExpanded, setSheetExpanded] = useState(false)
   const [rescueNote, setRescueNote] = useState(null)
   const [defenseChoice, setDefenseChoice] = useState(null)
 
@@ -104,10 +122,23 @@ export default function DatabaseDesignLab() {
     }
   }, [sprint, initSprintDb])
 
+  function goStep(nextStep) {
+    setStep(nextStep)
+    setSheetExpanded(false)
+    mainRef.current?.scrollTo?.({ top: 0 })
+    if (nextStep === 'test') {
+      handleRunBusinessTests()
+    }
+  }
+
   function handleSelectSprint(id) {
+    const nextLesson = LESSONS[id]
     setStore((prev) => ({ ...prev, currentSprintId: id }))
-    setWorkTab('sql')
+    setStep('learn')
+    setWorkTab(nextLesson?.defaultBuildMode === 'sql' ? 'sql' : 'erd')
     setSelectedTable(null)
+    setSheetExpanded(false)
+    mainRef.current?.scrollTo?.({ top: 0 })
   }
 
   function handleSqlChange(val) {
@@ -132,9 +163,8 @@ export default function DatabaseDesignLab() {
   }
 
   function executeSql(codeToRun, { resetBefore = false } = {}) {
-    if (!dbRef.current) return null
+    if (!dbRef.current) return Promise.resolve(null)
     if (resetBefore) {
-      // Rebuild cleanly from seedSql before running full script so CREATE TABLE doesn't collide
       const runFresh = async () => {
         const db = await createDatabase(sprint.seedSql || '')
         if (dbRef.current) {
@@ -160,7 +190,6 @@ export default function DatabaseDesignLab() {
 
   async function handleRunBusinessTests() {
     if (!dbRef.current) return
-    // First execute the current SQL cleanly on a fresh seeded DB
     const execRes = await executeSql(sqlCode, { resetBefore: true })
     if (!dbRef.current) return
     const checks = await sprint.checks(dbRef.current, { askedIds, simFlags })
@@ -192,7 +221,6 @@ export default function DatabaseDesignLab() {
         }
       })
     } else if (execRes && !execRes.ok) {
-      // Log mistake softly
       setStore((prev) => ({
         ...prev,
         mistakes: [
@@ -213,6 +241,7 @@ export default function DatabaseDesignLab() {
       }
       return { ...prev, mastery: nextMastery }
     })
+    setWorkTab('sql')
     await executeSql(sprint.rescueSql, { resetBefore: true })
   }
 
@@ -226,6 +255,7 @@ export default function DatabaseDesignLab() {
   function handleDelegateBoilerplate() {
     if (!sprint.delegateBoilerplate) return
     patchSprint(sprint.id, { sqlDraft: sprint.delegateBoilerplate.sql })
+    setWorkTab('sql')
   }
 
   async function handleRunGeneratedSql(generatedSql) {
@@ -240,7 +270,9 @@ export default function DatabaseDesignLab() {
     const importSql = sqlFromWorkbookSheet(sprintWorkbook, sprintWorkbook.sheets[0]?.id, stagingName)
     const merged = `${sqlCode.trim()}\n\n${importSql}\n`
     patchSprint(sprint.id, { sqlDraft: merged })
+    setStep('build')
     setWorkTab('sql')
+    setSheetExpanded(false)
     await executeSql(importSql, { resetBefore: false })
   }
 
@@ -249,7 +281,6 @@ export default function DatabaseDesignLab() {
     const res = runSqlScript(dbRef.current, demo.sql)
     setRunOutput(res)
     setSchema(introspectSchema(dbRef.current))
-    setWorkTab('sql')
   }
 
   function handleUpdateSimFlags(patch) {
@@ -273,7 +304,7 @@ export default function DatabaseDesignLab() {
           <div className="db-brand-badge" aria-hidden="true">🗄️</div>
           <div>
             <strong>Database Design Lab</strong>
-            <small>Requirements → 3NF → Live SQL</small>
+            <small>Zero Experience → 3NF → Live SQL</small>
           </div>
         </div>
 
@@ -299,7 +330,7 @@ export default function DatabaseDesignLab() {
         </div>
 
         <nav className="db-sprint-nav">
-          <div className="db-nav-label">Iterative Sprints (Non-linear)</div>
+          <div className="db-nav-label">Iterative Sprints (Jump Anywhere)</div>
           {SPRINTS.map((s) => {
             const st = store.sprints[s.id] || {}
             const active = s.id === sprint.id
@@ -337,6 +368,7 @@ export default function DatabaseDesignLab() {
             style={{ width: '100%', justifyContent: 'center' }}
             onClick={() => {
               setStore(clearProgress())
+              setStep('learn')
             }}
           >
             <RotateCcw size={13} /> Reset All Progress
@@ -345,22 +377,37 @@ export default function DatabaseDesignLab() {
       </aside>
 
       {/* MAIN WORKSPACE */}
-      <main className="db-main">
+      <main className="db-main" ref={mainRef}>
+        {/* STICKY TOPBAR + 4-STEP GUIDED STEPPER */}
         <header className="db-topbar">
           <div className="db-crumb">
             <span className="db-crumb-dot" />
-            <span>{sprint.company}</span>
+            <span>Sprint {sprint.number}</span>
             <span>/</span>
-            <strong>Sprint {sprint.number}: {sprint.title}</strong>
+            <strong>{sprint.title}</strong>
           </div>
+
+          <nav className="db-stepper" aria-label="Sprint workflow steps">
+            {STEPS.map((st) => {
+              const Icon = st.icon
+              const isActive = step === st.id
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  className={`db-step-pill ${isActive ? 'active' : ''}`}
+                  aria-current={isActive ? 'step' : undefined}
+                  onClick={() => goStep(st.id)}
+                >
+                  <span className="db-step-num">{st.num}</span>
+                  <Icon size={13} />
+                  <span>{st.label}</span>
+                </button>
+              )
+            })}
+          </nav>
+
           <div className="db-topbar-actions">
-            <button
-              type="button"
-              className="db-btn-ghost"
-              onClick={() => setShowPrimer((v) => !v)}
-            >
-              <BookOpen size={14} /> {showPrimer ? 'Hide Lesson' : 'Show Lesson'}
-            </button>
             <button
               type="button"
               className="db-btn-ghost"
@@ -369,62 +416,10 @@ export default function DatabaseDesignLab() {
             >
               <RotateCcw size={14} /> Reset DB
             </button>
-            <button
-              type="button"
-              className="db-btn-primary"
-              disabled={!dbReady}
-              onClick={handleRunBusinessTests}
-            >
-              <Sparkles size={14} /> Test Against Business Rules
-            </button>
           </div>
         </header>
 
         <div className="db-body">
-          {/* SPRINT HERO + BRIEFING + COLLAPSIBLE LESSON */}
-          <section className="db-hero">
-            <div className="db-hero-top">
-              <div>
-                <div className="db-eyebrow">Sprint {sprint.number} · {sprint.company}</div>
-                <h1>{sprint.title}</h1>
-              </div>
-              {sprintState.completed && (
-                <span className="db-badge-pass">
-                  <CheckCircle2 size={14} />
-                  {sprintState.rescued ? 'Completed (Assisted)' : 'Mastered Solo'}
-                </span>
-              )}
-            </div>
-            <p className="db-briefing">{sprint.briefing}</p>
-
-            {showPrimer && sprint.lesson && (
-              <div className="db-primer">
-                <p className="db-primer-why">
-                  <strong>Why this matters: </strong>
-                  {sprint.lesson.why}
-                </p>
-                <div className="db-concept-grid">
-                  {sprint.lesson.concepts.map((c) => (
-                    <div key={c.term} className="db-concept-card">
-                      <strong>{c.term}</strong>
-                      <p>{c.definition}</p>
-                      <code>{c.example}</code>
-                    </div>
-                  ))}
-                </div>
-                {sprint.lesson.antiPattern && (
-                  <div className="db-antipattern">
-                    <AlertTriangle size={15} className="db-ico-warn" style={{ flexShrink: 0, marginTop: 2 }} />
-                    <span>
-                      <strong>Watch out: </strong>
-                      {sprint.lesson.antiPattern}
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-
           {dbError && (
             <div className="db-error-card" role="alert">
               <strong>SQLite Engine Error</strong>
@@ -432,383 +427,515 @@ export default function DatabaseDesignLab() {
             </div>
           )}
 
-          {/* TWO-COLUMN INTERACTIVE WORKBENCH */}
-          <div className="db-grid">
-            {/* LEFT: STAKEHOLDER DESK + OPTIONAL ANOMALY DEMOS */}
-            <section className="db-panel" aria-label="Stakeholder Desk">
-              <StakeholderDesk
-                sprint={sprint}
-                askedIds={askedIds}
-                onAskQuestion={handleAskQuestion}
-                onOpenLiveSheet={() => setWorkTab('sheet')}
-              />
+          {/* =============================================================== */}
+          {/* STEP 1: LEARN (Zero-prerequisite lesson, diagrams & warm-ups)   */}
+          {/* =============================================================== */}
+          {step === 'learn' && (
+            <LessonView
+              key={sprint.id}
+              sprint={sprint}
+              lesson={lesson}
+              onContinue={() => goStep('investigate')}
+            />
+          )}
 
-              {sprint.anomalyDemos && (
-                <div className="db-anomaly-bar">
-                  <strong><Flame size={13} style={{ verticalAlign: -2 }} /> Live Anomaly Lab (Break `legacy_products`!)</strong>
-                  <span className="db-muted">
-                    Click to run a real update/delete on the unnormalized table and watch why 3NF exists:
-                  </span>
-                  <div className="db-anomaly-btns">
-                    {sprint.anomalyDemos.map((demo) => (
-                      <button
-                        key={demo.id}
-                        type="button"
-                        className="db-btn-warn"
-                        disabled={!dbReady}
-                        onClick={() => handleAnomalyDemo(demo)}
-                        title={demo.description}
-                      >
-                        <Flame size={13} /> {demo.label}
-                      </button>
-                    ))}
+          {/* =============================================================== */}
+          {/* STEP 2: INVESTIGATE (Full-width Stakeholder + Full-size Sheet)  */}
+          {/* =============================================================== */}
+          {step === 'investigate' && (
+            <div className="db-stage-stack">
+              <section className="db-hero">
+                <div className="db-eyebrow">Step 2 · Investigate {sprint.company}</div>
+                <h1>Gather Requirements Before Designing</h1>
+                <p className="db-briefing">{sprint.briefing}</p>
+              </section>
+
+              {/* Stakeholder Call & Requirements Board */}
+              <section className="db-panel" aria-label="Stakeholder Desk">
+                <StakeholderDesk
+                  sprint={sprint}
+                  askedIds={askedIds}
+                  onAskQuestion={handleAskQuestion}
+                />
+
+                {sprint.anomalyDemos && (
+                  <div className="db-anomaly-bar">
+                    <strong>
+                      <Flame size={13} style={{ verticalAlign: -2 }} /> Live Anomaly Lab — Watch `legacy_products` Break!
+                    </strong>
+                    <span className="db-muted">
+                      Click a button below to run a real update/delete on the unnormalized table and see the corruption right here:
+                    </span>
+                    <div className="db-anomaly-btns">
+                      {sprint.anomalyDemos.map((demo) => (
+                        <button
+                          key={demo.id}
+                          type="button"
+                          className="db-btn-warn"
+                          disabled={!dbReady}
+                          onClick={() => handleAnomalyDemo(demo)}
+                          title={demo.description}
+                        >
+                          <Flame size={13} /> {demo.label}
+                        </button>
+                      ))}
+                    </div>
+                    {runOutput && runOutput.results?.length > 0 && (
+                      <div className="db-results-stack" style={{ marginTop: 8 }}>
+                        {runOutput.results
+                          .filter((r) => !r.isCommand && r.columns.length > 0)
+                          .map((r, idx) => (
+                            <div key={idx} className="db-result-block">
+                              <div className="db-result-meta">
+                                <span>Live Result ({r.rowCount} rows)</span>
+                              </div>
+                              <div className="db-table-scroll">
+                                <table className="db-result-table">
+                                  <thead>
+                                    <tr>{r.columns.map((c) => <th key={c}>{c}</th>)}</tr>
+                                  </thead>
+                                  <tbody>
+                                    {r.values.map((row, ri) => (
+                                      <tr key={ri}>
+                                        {row.map((val, ci) => (
+                                          <td key={ci}>{val === null ? 'NULL' : String(val)}</td>
+                                        ))}
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
-            </section>
-
-            {/* RIGHT: LIVE SQL + SYNCED ERD + DATA INSPECTOR + SIMULATORS */}
-            <section className="db-panel" aria-label="Live Database Workbench">
-              <div className="db-subtabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workTab === 'sql'}
-                  className={workTab === 'sql' ? 'active' : ''}
-                  onClick={() => setWorkTab('sql')}
-                >
-                  <Terminal size={14} /> SQL Console
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workTab === 'erd'}
-                  className={workTab === 'erd' ? 'active' : ''}
-                  onClick={() => setWorkTab('erd')}
-                >
-                  <GitBranch size={14} /> Live ERD
-                  <span className="db-count-pill">{schema.tables.length}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workTab === 'data'}
-                  className={workTab === 'data' ? 'active' : ''}
-                  onClick={() => setWorkTab('data')}
-                >
-                  <Table2 size={14} /> Data Inspector
-                </button>
-                {sprintWorkbook && (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={workTab === 'sheet'}
-                    className={workTab === 'sheet' ? 'active' : ''}
-                    onClick={() => setWorkTab('sheet')}
-                  >
-                    <FileSpreadsheet size={14} /> Messy Workbook
-                  </button>
                 )}
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workTab === 'sim'}
-                  className={workTab === 'sim' ? 'active' : ''}
-                  onClick={() => setWorkTab('sim')}
-                >
-                  <Shield size={14} /> ACID & Security Sim
-                </button>
-              </div>
+              </section>
 
-              {workTab === 'sql' && (
-                <div className="db-sql-pane">
-                  <div className="db-sql-toolbar">
+              {/* Full-Width Interactive Spreadsheet Lab Workbook */}
+              {sprintWorkbook && (
+                <section
+                  className={`db-panel ${sheetExpanded ? 'db-sheet-fullscreen' : ''}`}
+                  aria-label="Messy Spreadsheet Workbook"
+                >
+                  <div className="db-live-sheet-bar">
+                    <div>
+                      <strong>
+                        <FileSpreadsheet size={15} style={{ verticalAlign: -3 }} /> {sprint.spreadsheet.filename}
+                      </strong>
+                      <span className="db-muted">
+                        {' '}Full interactive Spreadsheet Lab — inspect the highlighted amber defects, test formulas or filters, or import straight into SQLite!
+                      </span>
+                    </div>
                     <div className="db-btn-row">
                       <button
                         type="button"
-                        className="db-btn-primary"
-                        disabled={!dbReady}
-                        onClick={handleRunSql}
+                        className="db-btn-ghost"
+                        onClick={() => setSheetExpanded((v) => !v)}
                       >
-                        <Play size={13} /> Run SQL (Ctrl+Enter)
+                        {sheetExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                        {sheetExpanded ? 'Exit Fullscreen' : 'Fullscreen Sheet'}
                       </button>
-                      {sprint.delegateBoilerplate && (
+                      <button
+                        type="button"
+                        className="db-btn-accent"
+                        disabled={!dbReady}
+                        onClick={handleImportSheetToSql}
+                      >
+                        <Upload size={13} /> Import Sheet → SQLite Staging Table
+                      </button>
+                    </div>
+                  </div>
+                  <div className={`db-live-sheet-host ${sheetExpanded ? 'expanded' : ''}`}>
+                    <Spreadsheet key={sprint.id} book={sprintWorkbook} lesson />
+                  </div>
+                </section>
+              )}
+
+              <footer className="db-lesson-footer">
+                <button type="button" className="db-btn-ghost" onClick={() => goStep('learn')}>
+                  <ArrowLeft size={14} /> Back to Lesson
+                </button>
+                <button type="button" className="db-btn-primary db-btn-lg" onClick={() => goStep('build')}>
+                  Continue to Step 3: Design & Build <ArrowRight size={15} />
+                </button>
+              </footer>
+            </div>
+          )}
+
+          {/* =============================================================== */}
+          {/* STEP 3: DESIGN & BUILD (Visual ERD Builder First + SQL Console) */}
+          {/* =============================================================== */}
+          {step === 'build' && (
+            <div className="db-stage-stack">
+              {lesson?.buildGuide && (
+                <section className="db-guide-banner">
+                  <strong>Step 3 · Your Build Checklist</strong>
+                  <ol>
+                    {lesson.buildGuide.map((item, i) => (
+                      <li key={i}>{item}</li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              <section className="db-panel" aria-label="Live Database Workbench">
+                <div className="db-subtabs" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workTab === 'erd'}
+                    className={workTab === 'erd' ? 'active' : ''}
+                    onClick={() => setWorkTab('erd')}
+                  >
+                    <GitBranch size={14} /> Visual ERD & Table Builder
+                    <span className="db-count-pill">{schema.tables.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workTab === 'sql'}
+                    className={workTab === 'sql' ? 'active' : ''}
+                    onClick={() => setWorkTab('sql')}
+                  >
+                    <Terminal size={14} /> SQL Console
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workTab === 'data'}
+                    className={workTab === 'data' ? 'active' : ''}
+                    onClick={() => setWorkTab('data')}
+                  >
+                    <Table2 size={14} /> Data Inspector
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workTab === 'sim'}
+                    className={workTab === 'sim' ? 'active' : ''}
+                    onClick={() => setWorkTab('sim')}
+                  >
+                    <Shield size={14} /> ACID & Security Sim
+                  </button>
+                </div>
+
+                {workTab === 'erd' && (
+                  <ErdCanvas
+                    key={sprint.id}
+                    schema={schema}
+                    defaultBuilderOpen={schema.tables.length === 0}
+                    savedPositions={store.erdPositions?.[sprint.id]}
+                    onSavePositions={(nextPos) =>
+                      setStore((prev) => ({
+                        ...prev,
+                        erdPositions: { ...prev.erdPositions, [sprint.id]: nextPos },
+                      }))
+                    }
+                    onRunGeneratedSql={handleRunGeneratedSql}
+                    selectedTable={selectedTable}
+                    onSelectTable={(name) => setSelectedTable(name)}
+                  />
+                )}
+
+                {workTab === 'sql' && (
+                  <div className="db-sql-pane">
+                    <div className="db-sql-toolbar">
+                      <div className="db-btn-row">
                         <button
                           type="button"
-                          className="db-btn-accent"
-                          disabled={!canDelegate}
-                          onClick={handleDelegateBoilerplate}
-                          title={
-                            canDelegate
-                              ? sprint.delegateBoilerplate.description
-                              : 'Prove PK & FK skills solo in Sprints 1–2 to unlock Boilerplate Delegation!'
-                          }
+                          className="db-btn-primary"
+                          disabled={!dbReady}
+                          onClick={handleRunSql}
                         >
-                          <Wand2 size={13} /> {sprint.delegateBoilerplate.label}
+                          <Play size={13} /> Run SQL (Ctrl+Enter)
                         </button>
-                      )}
+                        {sprint.delegateBoilerplate && (
+                          <button
+                            type="button"
+                            className="db-btn-accent"
+                            disabled={!canDelegate}
+                            onClick={handleDelegateBoilerplate}
+                            title={
+                              canDelegate
+                                ? sprint.delegateBoilerplate.description
+                                : 'Prove PK & FK skills solo in Sprints 1–2 to unlock Boilerplate Delegation!'
+                            }
+                          >
+                            <Wand2 size={13} /> {sprint.delegateBoilerplate.label}
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        className="db-btn-warn"
+                        onClick={handleRescue}
+                        title="Fill in this sprint's working SQL with an explanation — marks this skill for a solo retry later"
+                      >
+                        <LifeBuoy size={13} /> Stuck? Fill This Piece
+                      </button>
                     </div>
+
+                    <textarea
+                      className="db-sql-editor"
+                      value={sqlCode}
+                      onChange={(e) => handleSqlChange(e.target.value)}
+                      onKeyDown={(e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                          e.preventDefault()
+                          handleRunSql()
+                        }
+                      }}
+                      spellCheck={false}
+                      aria-label="SQL Editor"
+                    />
+
+                    {rescueNote && (
+                      <div className="db-rescue-banner">
+                        <strong><LifeBuoy size={14} style={{ verticalAlign: -2 }} /> Pair-Program Rescue applied: </strong>
+                        {rescueNote}{' '}
+                        <em>(Marked as skill debt — you’ll get a chance to prove it solo in a later sprint!)</em>
+                      </div>
+                    )}
+
+                    {runOutput && !runOutput.ok && runOutput.error && (
+                      <div className="db-error-card" role="alert">
+                        <strong>{runOutput.error.title}</strong>
+                        <span>{runOutput.error.hint}</span>
+                        <code>{runOutput.error.raw}</code>
+                      </div>
+                    )}
+
+                    {runOutput && runOutput.results?.length > 0 && (
+                      <div className="db-results-stack">
+                        {runOutput.results.map((r, idx) => (
+                          <div key={idx} className="db-result-block">
+                            <div className="db-result-meta">
+                              <span>{r.sql.split('\n')[0].slice(0, 72)}</span>
+                              <span>
+                                {r.isCommand
+                                  ? `OK (${r.rowCount} row${r.rowCount === 1 ? '' : 's'} affected)`
+                                  : `${r.rowCount} row${r.rowCount === 1 ? '' : 's'}`}
+                              </span>
+                            </div>
+                            {!r.isCommand && r.columns.length > 0 && (
+                              <div className="db-table-scroll">
+                                <table className="db-result-table">
+                                  <thead>
+                                    <tr>
+                                      {r.columns.map((c) => <th key={c}>{c}</th>)}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {r.values.length === 0 ? (
+                                      <tr>
+                                        <td colSpan={r.columns.length} className="db-muted">
+                                          (0 rows returned)
+                                        </td>
+                                      </tr>
+                                    ) : (
+                                      r.values.map((row, ri) => (
+                                        <tr key={ri}>
+                                          {row.map((val, ci) => (
+                                            <td key={ci}>
+                                              {val === null ? <em className="db-null-cell">NULL</em> : String(val)}
+                                            </td>
+                                          ))}
+                                        </tr>
+                                      ))
+                                    )}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {workTab === 'data' && (
+                  <div className="db-inspector">
+                    {schema.tables.length === 0 ? (
+                      <p className="db-muted">No tables created yet. Use the Visual Table Builder or SQL Console.</p>
+                    ) : (
+                      schema.tables.map((t) => (
+                        <div key={t.name} className="db-inspector-card">
+                          <div className="db-inspector-head">
+                            <strong><Database size={13} style={{ verticalAlign: -2 }} /> {t.name}</strong>
+                            <span>{t.rowCount} row{t.rowCount === 1 ? '' : 's'}</span>
+                          </div>
+                          <div className="db-table-scroll">
+                            <table className="db-result-table">
+                              <thead>
+                                <tr>
+                                  {t.previewCols.map((c) => <th key={c}>{c}</th>)}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {t.previewRows.length === 0 ? (
+                                  <tr>
+                                    <td colSpan={Math.max(1, t.previewCols.length)} className="db-muted">
+                                      (empty table)
+                                    </td>
+                                  </tr>
+                                ) : (
+                                  t.previewRows.map((row, ri) => (
+                                    <tr key={ri}>
+                                      {row.map((val, ci) => (
+                                        <td key={ci}>
+                                          {val === null ? <em className="db-null-cell">NULL</em> : String(val)}
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  ))
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+
+                {workTab === 'sim' && (
+                  <AcidSecuritySim simFlags={simFlags} onUpdateFlags={handleUpdateSimFlags} />
+                )}
+              </section>
+
+              <footer className="db-lesson-footer">
+                <button type="button" className="db-btn-ghost" onClick={() => goStep('investigate')}>
+                  <ArrowLeft size={14} /> Back to Investigate
+                </button>
+                <button type="button" className="db-btn-primary db-btn-lg" onClick={() => goStep('test')}>
+                  Step 4: Test Against Business Rules <ArrowRight size={15} />
+                </button>
+              </footer>
+            </div>
+          )}
+
+          {/* =============================================================== */}
+          {/* STEP 4: TEST & DEFEND (Business Consequence Audit + Sign-Off)   */}
+          {/* =============================================================== */}
+          {step === 'test' && (
+            <div className="db-stage-stack">
+              <section className="db-tests-panel" aria-label="Business Consequence Tests">
+                <div className="db-tests-head">
+                  <div>
+                    <div className="db-eyebrow">Step 4 · Business Consequence Audit</div>
+                    <h3 style={{ marginTop: 4 }}>
+                      <Sparkles size={16} /> Does Your Database Protect {sprint.company}?
+                    </h3>
+                  </div>
+                  <div className="db-btn-row">
                     <button
                       type="button"
-                      className="db-btn-warn"
-                      onClick={handleRescue}
-                      title="Fill in this sprint's working SQL with an explanation — marks this skill for a solo retry later"
+                      className="db-btn-ghost"
+                      onClick={() => goStep('build')}
                     >
-                      <LifeBuoy size={13} /> Stuck? Fill This Piece
+                      <ArrowLeft size={14} /> Back to Design & Build
                     </button>
-                  </div>
-
-                  <textarea
-                    className="db-sql-editor"
-                    value={sqlCode}
-                    onChange={(e) => handleSqlChange(e.target.value)}
-                    onKeyDown={(e) => {
-                      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                        e.preventDefault()
-                        handleRunSql()
-                      }
-                    }}
-                    spellCheck={false}
-                    aria-label="SQL Editor"
-                  />
-
-                  {rescueNote && (
-                    <div className="db-rescue-banner">
-                      <strong><LifeBuoy size={14} style={{ verticalAlign: -2 }} /> Pair-Program Rescue applied: </strong>
-                      {rescueNote}{' '}
-                      <em>(Marked as skill debt — you’ll get a chance to prove it solo in a later sprint!)</em>
-                    </div>
-                  )}
-
-                  {runOutput && !runOutput.ok && runOutput.error && (
-                    <div className="db-error-card" role="alert">
-                      <strong>{runOutput.error.title}</strong>
-                      <span>{runOutput.error.hint}</span>
-                      <code>{runOutput.error.raw}</code>
-                    </div>
-                  )}
-
-                  {runOutput && runOutput.results?.length > 0 && (
-                    <div className="db-results-stack">
-                      {runOutput.results.map((r, idx) => (
-                        <div key={idx} className="db-result-block">
-                          <div className="db-result-meta">
-                            <span>{r.sql.split('\n')[0].slice(0, 72)}</span>
-                            <span>
-                              {r.isCommand
-                                ? `OK (${r.rowCount} row${r.rowCount === 1 ? '' : 's'} affected)`
-                                : `${r.rowCount} row${r.rowCount === 1 ? '' : 's'}`}
-                            </span>
-                          </div>
-                          {!r.isCommand && r.columns.length > 0 && (
-                            <div className="db-table-scroll">
-                              <table className="db-result-table">
-                                <thead>
-                                  <tr>
-                                    {r.columns.map((c) => <th key={c}>{c}</th>)}
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {r.values.length === 0 ? (
-                                    <tr>
-                                      <td colSpan={r.columns.length} className="db-muted">
-                                        (0 rows returned)
-                                      </td>
-                                    </tr>
-                                  ) : (
-                                    r.values.map((row, ri) => (
-                                      <tr key={ri}>
-                                        {row.map((val, ci) => (
-                                          <td key={ci}>
-                                            {val === null ? <em className="db-null-cell">NULL</em> : String(val)}
-                                          </td>
-                                        ))}
-                                      </tr>
-                                    ))
-                                  )}
-                                </tbody>
-                              </table>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {workTab === 'erd' && (
-                <ErdCanvas
-                  schema={schema}
-                  savedPositions={store.erdPositions?.[sprint.id]}
-                  onSavePositions={(nextPos) =>
-                    setStore((prev) => ({
-                      ...prev,
-                      erdPositions: { ...prev.erdPositions, [sprint.id]: nextPos },
-                    }))
-                  }
-                  onRunGeneratedSql={handleRunGeneratedSql}
-                  selectedTable={selectedTable}
-                  onSelectTable={(name) => setSelectedTable(name)}
-                />
-              )}
-
-              {workTab === 'data' && (
-                <div className="db-inspector">
-                  {schema.tables.length === 0 ? (
-                    <p className="db-muted">No tables created yet. Run a CREATE TABLE statement in the SQL Console.</p>
-                  ) : (
-                    schema.tables.map((t) => (
-                      <div key={t.name} className="db-inspector-card">
-                        <div className="db-inspector-head">
-                          <strong><Database size={13} style={{ verticalAlign: -2 }} /> {t.name}</strong>
-                          <span>{t.rowCount} row{t.rowCount === 1 ? '' : 's'}</span>
-                        </div>
-                        <div className="db-table-scroll">
-                          <table className="db-result-table">
-                            <thead>
-                              <tr>
-                                {t.previewCols.map((c) => <th key={c}>{c}</th>)}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {t.previewRows.length === 0 ? (
-                                <tr>
-                                  <td colSpan={Math.max(1, t.previewCols.length)} className="db-muted">
-                                    (empty table)
-                                  </td>
-                                </tr>
-                              ) : (
-                                t.previewRows.map((row, ri) => (
-                                  <tr key={ri}>
-                                    {row.map((val, ci) => (
-                                      <td key={ci}>
-                                        {val === null ? <em className="db-null-cell">NULL</em> : String(val)}
-                                      </td>
-                                    ))}
-                                  </tr>
-                                ))
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              )}
-
-              {workTab === 'sheet' && sprintWorkbook && (
-                <div className="db-live-sheet-pane">
-                  <div className="db-live-sheet-bar">
-                    <div>
-                      <strong><FileSpreadsheet size={14} style={{ verticalAlign: -2 }} /> {sprint.spreadsheet.filename}</strong>
-                      <span className="db-muted"> Real Spreadsheet Lab engine — try formulas, sorting, or filters, then import into SQLite!</span>
-                    </div>
                     <button
                       type="button"
                       className="db-btn-primary"
                       disabled={!dbReady}
-                      onClick={handleImportSheetToSql}
+                      onClick={handleRunBusinessTests}
                     >
-                      <Upload size={13} /> Import Sheet → SQLite Staging Table
+                      Re-run All Tests
                     </button>
                   </div>
-                  <div className="db-live-sheet-host">
-                    <Spreadsheet key={sprint.id} book={sprintWorkbook} lesson />
-                  </div>
                 </div>
-              )}
 
-              {workTab === 'sim' && (
-                <AcidSecuritySim simFlags={simFlags} onUpdateFlags={handleUpdateSimFlags} />
-              )}
-            </section>
-          </div>
-
-          {/* BUSINESS CONSEQUENCE TESTS & DESIGN DEFENSE */}
-          <section className="db-tests-panel" aria-label="Business Consequence Tests">
-            <div className="db-tests-head">
-              <h3>
-                <Sparkles size={16} /> Business Consequence Tests
-              </h3>
-              <div className="db-btn-row">
-                <button
-                  type="button"
-                  className="db-btn-primary"
-                  disabled={!dbReady}
-                  onClick={handleRunBusinessTests}
-                >
-                  Run All Tests
-                </button>
-                {allChecksPass && nextSprint && (
-                  <button
-                    type="button"
-                    className="db-btn-accent"
-                    onClick={() => handleSelectSprint(nextSprint.id)}
-                  >
-                    Next: Sprint {nextSprint.number} ({nextSprint.title}) <ArrowRight size={14} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {!checkResults ? (
-              <p className="db-muted" style={{ margin: 0 }}>
-                Click <strong>Run All Tests</strong> to verify your schema against real business operations (duplicate prevention, referential integrity, normalization anomalies, and report accuracy).
-              </p>
-            ) : (
-              <div className="db-checks-list">
-                {checkResults.map((c) => (
-                  <div key={c.id} className={`db-check-row ${c.pass ? 'pass' : 'fail'}`}>
-                    {c.pass ? (
-                      <CheckCircle2 size={16} className="db-ico-ok" style={{ flexShrink: 0, marginTop: 2 }} />
-                    ) : (
-                      <XCircle size={16} style={{ color: 'var(--err)', flexShrink: 0, marginTop: 2 }} />
-                    )}
-                    <div>
-                      <strong>{c.label}</strong>
-                      <span>{c.businessImpact}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {allChecksPass && sprint.defenseQuestion && (
-              <div className="db-defense-card">
-                <h4>Stakeholder Sign-Off · Defend Your Design</h4>
-                <p style={{ margin: 0, fontSize: 13.2 }}>{sprint.defenseQuestion.prompt}</p>
-                <div className="db-defense-options">
-                  {sprint.defenseQuestion.options.map((opt, idx) => {
-                    const picked = defenseChoice === idx
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`db-defense-opt ${picked ? (opt.correct ? 'correct' : 'wrong') : ''}`}
-                        onClick={() => setDefenseChoice(idx)}
-                      >
-                        {opt.text}
-                      </button>
-                    )
-                  })}
-                </div>
-                {defenseChoice !== null && (
-                  <p
-                    className={
-                      sprint.defenseQuestion.options[defenseChoice].correct
-                        ? 'db-text-ok'
-                        : 'db-text-err'
-                    }
-                    style={{ margin: 0 }}
-                  >
-                    {sprint.defenseQuestion.options[defenseChoice].feedback}
+                {!checkResults ? (
+                  <p className="db-muted" style={{ margin: 0 }}>
+                    Running real business operations against your database…
                   </p>
+                ) : (
+                  <div className="db-checks-list">
+                    {checkResults.map((c) => (
+                      <div key={c.id} className={`db-check-row ${c.pass ? 'pass' : 'fail'}`}>
+                        {c.pass ? (
+                          <CheckCircle2 size={16} className="db-ico-ok" style={{ flexShrink: 0, marginTop: 2 }} />
+                        ) : (
+                          <XCircle size={16} style={{ color: 'var(--err)', flexShrink: 0, marginTop: 2 }} />
+                        )}
+                        <div>
+                          <strong>{c.label}</strong>
+                          <span>{c.businessImpact}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
-              </div>
-            )}
-          </section>
+
+                {!allChecksPass && checkResults && (
+                  <div className="db-btn-row" style={{ marginTop: 4 }}>
+                    <button type="button" className="db-btn-accent" onClick={() => goStep('build')}>
+                      Fix in Step 3: Design & Build
+                    </button>
+                    <button type="button" className="db-btn-warn" onClick={() => { handleRescue(); goStep('build') }}>
+                      <LifeBuoy size={13} /> Stuck? Fill This Piece & Explain
+                    </button>
+                  </div>
+                )}
+
+                {allChecksPass && sprint.defenseQuestion && (
+                  <div className="db-defense-card">
+                    <h4>Stakeholder Sign-Off · Defend Your Design</h4>
+                    <p style={{ margin: 0, fontSize: 13.5 }}>{sprint.defenseQuestion.prompt}</p>
+                    <div className="db-defense-options">
+                      {sprint.defenseQuestion.options.map((opt, idx) => {
+                        const picked = defenseChoice === idx
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            className={`db-defense-opt ${picked ? (opt.correct ? 'correct' : 'wrong') : ''}`}
+                            onClick={() => setDefenseChoice(idx)}
+                          >
+                            {opt.text}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    {defenseChoice !== null && (
+                      <p
+                        className={
+                          sprint.defenseQuestion.options[defenseChoice].correct
+                            ? 'db-text-ok'
+                            : 'db-text-err'
+                        }
+                        style={{ margin: 0 }}
+                      >
+                        {sprint.defenseQuestion.options[defenseChoice].feedback}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {allChecksPass && nextSprint && (
+                  <footer className="db-lesson-footer" style={{ marginTop: 6 }}>
+                    <div>
+                      <strong>Sprint {sprint.number} Complete!</strong>
+                      <span className="db-muted" style={{ display: 'block' }}>
+                        Up next: {nextSprint.title} — {nextSprint.subtitle}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="db-btn-primary db-btn-lg"
+                      onClick={() => handleSelectSprint(nextSprint.id)}
+                    >
+                      Start Sprint {nextSprint.number} <ArrowRight size={15} />
+                    </button>
+                  </footer>
+                )}
+              </section>
+            </div>
+          )}
         </div>
       </main>
     </div>

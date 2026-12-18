@@ -46,11 +46,12 @@ export default function ErdCanvas({
   onRunGeneratedSql,
   onSelectTable,
   selectedTable,
+  defaultBuilderOpen = false,
 }) {
   const { tables = [], relationships = [] } = schema || {}
   const canvasRef = useRef(null)
   const [drag, setDrag] = useState(null)
-  const [builderOpen, setBuilderOpen] = useState(false)
+  const [builderOpen, setBuilderOpen] = useState(defaultBuilderOpen)
   const [newTableName, setNewTableName] = useState('')
   const [newCols, setNewCols] = useState([
     { name: 'id', type: 'INTEGER', pk: true, notNull: true, unique: false, fkTable: '', fkCol: 'id' },

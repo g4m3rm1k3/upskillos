@@ -118,10 +118,12 @@ describe('Database Design Lab — Spreadsheet Bridge & SQL Connection', () => {
 })
 
 describe('Database Design Lab — Component Render', () => {
-  it('renders the main workspace and sprint sidebar', () => {
+  it('opens on Step 1: Learn with zero-prerequisite teaching and 4-step workflow stepper', () => {
     render(<DatabaseDesignLab />)
     expect(screen.getByText('Database Design Lab')).toBeTruthy()
     expect(screen.getAllByText('The Messy Customer Sheet').length).toBeGreaterThan(0)
-    expect(screen.getByText(/Test Against Business Rules/i)).toBeTruthy()
+    expect(screen.getByText(/Step 1 · Learn the Concept/i)).toBeTruthy()
+    expect(screen.getByText(/SQL Decoded — Line by Line/i)).toBeTruthy()
+    expect(screen.getByText(/Start Step 2: Investigate/i)).toBeTruthy()
   })
 })
