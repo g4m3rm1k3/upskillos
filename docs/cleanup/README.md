@@ -67,6 +67,7 @@ The pattern is not MVC folders. In this React app it is:
 
 ## Fixed along the way
 
+- 2026-12-18: controls in nine lesson cells did nothing but raise an error: the search box of six key-term lists, the test inputs of the sum-of-products builder, both sliders of the gate-delay drawing, the number-base buttons, and the buttons of two design challenges. Their HTML called functions it could not reach. They work, and `check_js_cells.mjs` now reports any name in a cell that nothing defines.
 - 2026-12-18: 25 pictures in 16 lessons were missing on the site but not in development: the build turned small SVG files into `data:` addresses, which the Markdown renderer drops. SVGs now stay files. Four more diagrams were invalid XML (an attribute written twice), so no browser drew them; `src/courses/diagrams.test.js` checks for that.
 - 2026-12-18: highlighted code had four global stylesheets that overrode each other, so its colours depended on which page was opened first, and some were too faint to read. There is one now, `src/styles/code-colors.css`, in the theme's colours, loaded by `src/utils/prism.js`.
 - 2026-12-18: the Git and shell terminals, the GitKraken view, the notebooks' Run buttons, the Abstraction Visualizer and 38 shared components used fixed colours that were hard to read in light mode. They follow the theme. An older copy of the Abstraction Visualizer, at an address nothing linked to, is gone; that address opens the lab.

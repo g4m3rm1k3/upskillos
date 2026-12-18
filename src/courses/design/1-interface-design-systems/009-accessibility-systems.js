@@ -1218,8 +1218,7 @@ The test checks: search button is a semantic element, input has an accessible la
     </li>
   </ul>
   <!-- AC-3: focus not managed correctly -->
-  <button class="su-load-more" id="su-load-more"
-    onclick="loadMore()">Load more results</button>
+  <button class="su-load-more" id="su-load-more">Load more results</button>
 </div>`,
       css: `body { background:#0f172a; padding:20px; margin:0; font-family:system-ui,sans-serif; }
 .search-ui { max-width:460px; display:flex; flex-direction:column; gap:12px; }
@@ -1301,7 +1300,6 @@ document.head.appendChild(srOnly);
 // The load more button should retain focus after loading
 // (the broken behaviour would be to move focus away)
 const loadMoreButton = document.getElementById('su-load-more');
-loadMoreButton.onclick = null; // remove old handler
 loadMoreButton.addEventListener('click', () => {
   // Keep focus on the button after action completes
   // Announce the new results via the live region
@@ -1316,6 +1314,8 @@ loadMoreButton.addEventListener('click', () => {
 });
 
 // ── SEARCH STUB ───────────────────────────────────────────────────────────────
+// onclick="…" in the HTML looks a function up on window.
+window.doSearch = doSearch;
 function doSearch() {
   const region = document.getElementById('su-live');
   if (region) {
@@ -1361,10 +1361,10 @@ document.querySelectorAll('.su-save').forEach((span,i)=>{
 });
 const lr=document.createElement('div'); lr.setAttribute('role','status'); lr.setAttribute('aria-live','polite'); lr.setAttribute('aria-atomic','true'); lr.id='su-live'; lr.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)';
 document.getElementById('search-ui').prepend(lr);
-document.getElementById('su-load-more').onclick=null;
 document.getElementById('su-load-more').addEventListener('click',()=>{lr.textContent='';requestAnimationFrame(()=>{lr.textContent='6 more results loaded. 18 total.';});document.getElementById('su-count').textContent='18 results';});
-function doSearch(){lr.textContent='';requestAnimationFrame(()=>lr.textContent='Search complete. 12 results found.');}
-function loadMore(){}`,
+// onclick="…" in the HTML looks a function up on window.
+window.doSearch=doSearch;
+function doSearch(){lr.textContent='';requestAnimationFrame(()=>lr.textContent='Search complete. 12 results found.');}`,
       check: (code) => {
         const fixesLabel  = /aria-label.*Search|setAttribute.*aria-label/i.test(code);
         const fixesBtn    = /createElement.*button[\s\S]*?su-search|search.*createElement.*button/i.test(code);

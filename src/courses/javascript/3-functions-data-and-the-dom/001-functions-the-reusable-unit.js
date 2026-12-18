@@ -368,6 +368,7 @@ function example() {
     // ─── Part 6 Cell: scope chain ─────────────────────────────────────────────
     {
       type: 'js',
+      undefinedOnPurpose: ['inner'],
       instruction: `### Scope in Action
 
 The function reads \`prefix\` from the outer scope automatically. But \`inner\` is gone the moment the function returns — the catch block proves it does not exist outside.`,
@@ -392,7 +393,7 @@ let leaked;
 try {
   leaked = inner;       // inner does not exist here
 } catch (e) {
-  leaked = "ReferenceError: inner is not defined";
+  leaked = e.name + ": " + e.message;
 }
 
 document.getElementById('r1').textContent = 'annotate sees prefix: ' + annotate("visible");

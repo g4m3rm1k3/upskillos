@@ -669,7 +669,7 @@ render();`,
       type: 'js',
       instruction: `### Key Terms: Transistors & Switches`,
       html: `<div style="padding:12px;font-family:sans-serif">
-  <input id="q" placeholder="Filter terms…" oninput="filter()" style="width:100%;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:0.5px solid var(--color-border-secondary,#e2e8f0);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1e293b);font-size:13px;box-sizing:border-box">
+  <input id="q" placeholder="Filter terms…" style="width:100%;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:0.5px solid var(--color-border-secondary,#e2e8f0);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1e293b);font-size:13px;box-sizing:border-box">
   <div id="list"></div>
 </div>`,
       css: `body{margin:0}.card{background:var(--color-background-secondary,#f8fafc);border-radius:8px;padding:10px 14px;border:0.5px solid var(--color-border-tertiary,#e2e8f0);margin-bottom:6px}`,
@@ -701,6 +701,7 @@ function filter(){
            '<div style="font-size:13px;color:var(--color-text-secondary,#64748b);line-height:1.6">'+x.d+'</div></div>';
   }).join('');
 }
+document.getElementById('q').addEventListener('input',filter);
 filter();`,
       outputHeight: 420,
     },

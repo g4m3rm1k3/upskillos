@@ -508,6 +508,7 @@ var BASES=[[2,'Binary'],[8,'Octal'],[10,'Decimal'],[16,'Hex']];
 
 function clamp(d){return Math.max(0,Math.min(base-1,d));}
 function value(){return digits.reduce(function(a,d,i){return a+d*Math.pow(base,digits.length-1-i);},0);}
+window.setBase=setBase;  // the buttons find it by this name
 function setBase(b){
   base=b;
   digits=base===2?[1,0,1,1]:base===8?[1,3,5,2]:base===10?[1,7,4,2]:[1,10,3,14];
@@ -558,7 +559,7 @@ render();`,
 
 Filter the glossary by typing any part of a term or its definition.`,
       html: `<div style="padding:12px;font-family:sans-serif">
-  <input id="q" placeholder="Filter terms…" oninput="filter()" style="width:100%;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:0.5px solid var(--color-border-secondary,#e2e8f0);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1e293b);font-size:13px;box-sizing:border-box">
+  <input id="q" placeholder="Filter terms…" style="width:100%;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:0.5px solid var(--color-border-secondary,#e2e8f0);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1e293b);font-size:13px;box-sizing:border-box">
   <div id="list"></div>
 </div>`,
       css: `body{margin:0}.card{background:var(--color-background-secondary,#f8fafc);border-radius:8px;padding:10px 14px;border:0.5px solid var(--color-border-tertiary,#e2e8f0);margin-bottom:6px}`,
@@ -588,6 +589,7 @@ function filter(){
            '<div style="font-size:13px;color:var(--color-text-secondary,#64748b);line-height:1.6">'+x.d+'</div></div>';
   }).join('');
 }
+document.getElementById('q').addEventListener('input',filter);
 filter();`,
       outputHeight: 420,
     },

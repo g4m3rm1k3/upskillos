@@ -2,9 +2,9 @@
 // Syntax-checks every embedded JS sandbox cell (the canvas/DOM "startCode"
 // blocks used by geometry/CNC/etc visualizations) using acorn (already a
 // dependency). This is a lighter check than scripts/check_python_cells.mjs —
-// it parses the code but doesn't execute it, since these cells need a real
-// DOM/canvas to run meaningfully (scripts/run_js_cells.mjs does that, in a browser). It still catches real syntax errors
-// (unbalanced braces, stray tokens) before a student hits them.
+// it doesn't run the code, since these cells need a real DOM or canvas
+// (scripts/run_js_cells.mjs does that, in a browser). It finds syntax errors, and names that
+// nothing defines: those in a click handler stay hidden until a learner clicks.
 //
 // Usage:
 //   node scripts/check_js_cells.mjs                  # every lesson
@@ -15,6 +15,7 @@ import { register } from 'module'
 import { relative } from 'path'
 import { pathToFileURL } from 'url'
 import * as acorn from 'acorn'
+import { findUndefinedNames } from './lib/cell-names.mjs'
 import { cellName, extractJsCells } from './lib/js-cells.mjs'
 import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
 
@@ -45,12 +46,31 @@ function cellProblems(cell) {
   return problems
 }
 
+// Code that should work as it stands. A challenge's start, or an exercise with a blank, may
+// leave names for the learner to define.
+function finishedCode(cell) {
+  const isUnfinished = cell.type === 'challenge' || cell.startsBroken || /\bTODO\b|YOUR CODE|\?\?\?/.test(cell.startCode)
+  return [...(isUnfinished ? [] : ['startCode']), 'solutionCode'].filter((field) => typeof cell[field] === 'string' && !syntaxError(cell[field]))
+}
+
+/** Reports names that nothing defines, unless the cell lists them in `undefinedOnPurpose`. */
+function reportUndefinedNames(cells) {
+  const snippets = cells.flatMap(({ label, cell }) =>
+    finishedCode(cell).map((field) => ({ label, cell, field, html: cell.html, code: cell[field] })))
+  const found = findUndefinedNames(snippets)
+  return snippets.filter(({ label, cell, field }, i) => {
+    const names = found[i].filter((name) => !cell.undefinedOnPurpose?.includes(name))
+    if (names.length) console.error(`✗ ${label} — ${field} of the cell "${cellName(cell)}"\n    Not defined where it is used: ${names.join(', ')}`)
+    return names.length > 0
+  }).length
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const files = lessonFilesFromArgs(args)
 
   let failed = false
-  let cellCount = 0
+  const allCells = []
   let lessonsWithCells = 0
 
   for (const file of files) {
@@ -73,7 +93,7 @@ async function main() {
     let lessonFailed = false
 
     for (const cell of cells) {
-      cellCount++
+      allCells.push({ label, cell })
       for (const { field, problem } of cellProblems(cell)) {
         failed = true
         lessonFailed = true
@@ -84,7 +104,9 @@ async function main() {
     if (!lessonFailed) console.log(`✓ ${label}`)
   }
 
-  console.log(`\n${lessonsWithCells} lesson(s) with JS cells, ${cellCount} cell(s) checked.`)
+  if (reportUndefinedNames(allCells)) failed = true
+
+  console.log(`\n${lessonsWithCells} lesson(s) with JS cells, ${allCells.length} cell(s) checked.`)
   process.exit(failed ? 1 : 0)
 }
 

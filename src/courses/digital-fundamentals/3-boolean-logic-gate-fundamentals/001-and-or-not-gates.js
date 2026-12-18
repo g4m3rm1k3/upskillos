@@ -145,7 +145,7 @@ Toggle which rows of the 3-input truth table should output 1. The tool generates
     <div style="font-size:11px;color:#94a3b8;margin-bottom:4px">SOP expression:</div>
     <div id="sop" style="font-size:13px;font-weight:500;color:#0891b2;line-height:1.8;word-break:break-all"></div>
   </div>
-  <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Test: A=<button id="ta" onclick="tA=tA?0:1;refreshTest()" style="padding:2px 8px;border-radius:6px;border:0.5px solid #0891b2;background:transparent;cursor:pointer;color:#0891b2;font-size:11px">0</button> B=<button id="tb" onclick="tB=tB?0:1;refreshTest()" style="padding:2px 8px;border-radius:6px;border:0.5px solid #0891b2;background:transparent;cursor:pointer;color:#0891b2;font-size:11px">0</button> C=<button id="tc" onclick="tC=tC?0:1;refreshTest()" style="padding:2px 8px;border-radius:6px;border:0.5px solid #0891b2;background:transparent;cursor:pointer;color:#0891b2;font-size:11px">0</button></div>
+  <div style="font-size:11px;color:#94a3b8;margin-bottom:6px">Test: A=<button id="ta" style="padding:2px 8px;border-radius:6px;border:0.5px solid #0891b2;background:transparent;cursor:pointer;color:#0891b2;font-size:11px">0</button> B=<button id="tb" style="padding:2px 8px;border-radius:6px;border:0.5px solid #0891b2;background:transparent;cursor:pointer;color:#0891b2;font-size:11px">0</button> C=<button id="tc" style="padding:2px 8px;border-radius:6px;border:0.5px solid #0891b2;background:transparent;cursor:pointer;color:#0891b2;font-size:11px">0</button></div>
   <div id="testOut" style="font-size:14px;font-weight:600"></div>
 </div>`,
       css: `body{margin:0}.row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;margin-bottom:3px;border:0.5px solid transparent}.row:hover{border-color:var(--color-border-secondary,#e2e8f0)}.row.sel{background:rgba(8,145,178,0.08);border-color:#0891b2}`,
@@ -191,7 +191,9 @@ function refreshTest(){
   d.innerHTML='F('+tA+','+tB+','+tC+') = <span style="font-size:20px;color:'+(out?'#059669':'#ef4444')+'">'+out+'</span>'+
     (sel.length>0&&sel.length<8?'<span style="font-size:11px;color:#94a3b8;margin-left:8px">('+(out?'matches minterm':'no minterm matches')+')</span>':'');
 }
-window.refreshTest=refreshTest;
+document.getElementById('ta').onclick=function(){tA=1-tA;refreshTest();};
+document.getElementById('tb').onclick=function(){tB=1-tB;refreshTest();};
+document.getElementById('tc').onclick=function(){tC=1-tC;refreshTest();};
 renderTT(); refreshSOP();`,
       outputHeight: 480,
     },
@@ -245,11 +247,11 @@ Adjust the number of AND gates and the per-gate delay. Watch the signal ripple t
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
     <div>
       <div style="font-size:11px;color:#94a3b8;margin-bottom:4px">Gates in chain: <span id="gVal">4</span></div>
-      <input type="range" min="1" max="8" value="4" oninput="gates=+this.value;document.getElementById('gVal').textContent=gates;render()" style="width:100%;accent-color:#0891b2">
+      <input type="range" min="1" max="8" value="4" id="gates" style="width:100%;accent-color:#0891b2">
     </div>
     <div>
       <div style="font-size:11px;color:#94a3b8;margin-bottom:4px">Per-gate delay: <span id="dVal">7</span> ns</div>
-      <input type="range" min="1" max="20" value="7" oninput="delay=+this.value;document.getElementById('dVal').textContent=delay;render()" style="width:100%;accent-color:#7c3aed">
+      <input type="range" min="1" max="20" value="7" id="delay" style="width:100%;accent-color:#7c3aed">
     </div>
   </div>
   <canvas id="cv" height="180" style="width:100%;border-radius:8px"></canvas>
@@ -336,6 +338,8 @@ function render(){
     '<div class="stat"><div style="font-size:11px;color:#94a3b8">Max frequency</div><div style="font-size:20px;font-weight:700;color:#7c3aed">'+maxClock+' MHz</div></div>'+
     '<div class="stat"><div style="font-size:11px;color:#94a3b8">Gate count</div><div style="font-size:20px;font-weight:700;color:#d97706">'+gates+' AND</div></div>';
 }
+document.getElementById('gates').oninput=function(){gates=+this.value;document.getElementById('gVal').textContent=gates;render();};
+document.getElementById('delay').oninput=function(){delay=+this.value;document.getElementById('dVal').textContent=delay;render();};
 render();
 window.addEventListener('resize',render);`,
       outputHeight: 360,
@@ -363,7 +367,7 @@ window.addEventListener('resize',render);`,
       type: 'js',
       instruction: `### Key Terms: AND, OR, NOT Gates`,
       html: `<div style="padding:12px;font-family:sans-serif">
-  <input id="q" placeholder="Filter terms…" oninput="filter()" style="width:100%;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:0.5px solid var(--color-border-secondary,#e2e8f0);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1e293b);font-size:13px;box-sizing:border-box">
+  <input id="q" placeholder="Filter terms…" style="width:100%;margin-bottom:10px;padding:8px 12px;border-radius:8px;border:0.5px solid var(--color-border-secondary,#e2e8f0);background:var(--color-background-primary,#fff);color:var(--color-text-primary,#1e293b);font-size:13px;box-sizing:border-box">
   <div id="list"></div>
 </div>`,
       css: `body{margin:0}.card{background:var(--color-background-secondary,#f8fafc);border-radius:8px;padding:10px 14px;border:0.5px solid var(--color-border-tertiary,#e2e8f0);margin-bottom:6px}`,
@@ -393,6 +397,7 @@ function filter(){
            '<div style="font-size:13px;color:var(--color-text-secondary,#64748b);line-height:1.6">'+x.d+'</div></div>';
   }).join('');
 }
+document.getElementById('q').addEventListener('input',filter);
 filter();`,
       outputHeight: 420,
     },

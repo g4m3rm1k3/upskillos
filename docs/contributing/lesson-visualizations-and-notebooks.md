@@ -249,7 +249,10 @@ node scripts/run_js_cells.mjs --files <file>
 ```
 
 Write `???` where the learner fills in a blank. If a challenge is to fix a
-syntax error, give the cell `startsBroken: true`, or the checker reports it.
+syntax error, give the cell `startsBroken: true`, or the checker reports it. It also reports a name that
+nothing defines, such as a function called by `onclick="draw()"`: the cell's code runs inside a
+function, so write `button.onclick = draw` in the code, or `window.draw = draw`. A cell that uses a
+missing name to show the error lists it: `undefinedOnPurpose: ['inner']`.
 
 `check_python_cells.mjs` finds cells by walking for any array named `cells`
 **or** `initialCells`, anywhere in the object. So a notebook with its cells in

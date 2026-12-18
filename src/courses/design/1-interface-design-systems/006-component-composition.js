@@ -1270,6 +1270,9 @@ const TYPES = {
   error:   { icon:'✕', label:'Error' },
 };
 
+// onclick="…" in the HTML looks a function up on window.
+window.addAlert = addAlert;
+window.clearAlerts = clearAlerts;
 function addAlert(type) {
   const container = document.getElementById('alerts-container');
   // Remove empty state if present
@@ -1358,6 +1361,9 @@ fixedStyles.textContent = \`
 \`;
 document.head.appendChild(fixedStyles);
 const TYPES = { info:{icon:'i',label:'Info'}, success:{icon:'✓',label:'Success'}, warning:{icon:'!',label:'Warning'}, error:{icon:'✕',label:'Error'} };
+// onclick="…" in the HTML looks a function up on window.
+window.addAlert = addAlert;
+window.clearAlerts = clearAlerts;
 function addAlert(type) {
   const c = document.getElementById('alerts-container');
   c.querySelector('.alerts-empty')?.remove();
