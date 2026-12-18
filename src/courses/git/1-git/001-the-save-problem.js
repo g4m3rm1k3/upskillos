@@ -8,64 +8,42 @@ const lesson = {
   tags: ["git", "version-control", "fundamentals"],
   aliases: ["why git", "version control", "what is git"],
 
-  hook: `You spent three hours getting a feature working. You tried one more change, broke everything, and hit Ctrl+Z for ten minutes. Then you closed the editor. The undo history is gone. The only version of your code that exists now is the broken one. Git exists to make sure this never happens to you again.`,
+  hook: "You spent three hours getting a feature to work. You tried one more change, broke everything, and pressed Ctrl+Z for ten minutes. Then you closed the editor, and the undo history went with it. The only version of your code that is left is the broken one. Git keeps the earlier ones.",
 
   mentalModel: [
-    "Commit when something works — not when it's 'done'. Every commit is a restore point. The question is how much work you're willing to lose.",
-    "The panel in this lesson simulates VS Code's Source Control sidebar (Cmd+Shift+G on Mac, Ctrl+Shift+G on Windows). Every button runs a git terminal command behind the scenes.",
-    "Git never destroys committed work. If it was in a commit, it still exists — no matter what you do to the files afterward.",
+    "Commit when something works, not when it is done. Every commit is a point you can return to, so ask how much work you are willing to lose.",
+    "A commit is a labelled copy of your tracked files, linked to the commit before it. Together the commits are the project's history.",
+    "Changing or deleting a file does not change the commits you have made. You can always get the committed version back.",
   ],
 
   intuition: {
     prose: [
       "Here's a scenario every developer lives through. You spend a morning building something that works. Then you try one more change — just a small one — and now nothing compiles. You hit Ctrl+Z over and over. You close the file, reopen it. The undo history only goes back to when you opened the editor. The working version simply doesn't exist anymore.",
       "Before Git, developers solved this by copying folders. You'd end up with `project/`, `project-backup/`, `project-old/`, `project-v2/`, `project-WORKING/`, `project-FINAL/`, `project-FINAL-real/`. Each folder was a manual snapshot of 'a moment when things worked.' It barely holds together for one person. For a team of two, it collapses instantly — two people save different versions of the same file and there's no way to combine them.",
-      "Git replaces the folder graveyard with a proper timeline. Every time you reach a state worth preserving, you take a **commit** — a labeled snapshot of every tracked file, timestamped and linked to the previous one. That chain of commits is your project's history. You can jump to any point in it instantly, compare any two points, or restore any file to exactly how it was at any commit. Nothing in the chain can be overwritten or lost.",
-      "You work with Git in three places: the **terminal** (raw commands like `git commit`, `git add`, `git log`), a **dedicated GUI** like GitKraken or Fork (visual branch lanes, drag-and-drop staging), or your **editor's built-in integration** — in VS Code that's the Source Control sidebar, which most developers use daily. The panel below simulates that VS Code sidebar. Try it: edit `game-design.txt`, click **Save**, type a message like `Add boss room idea`, and click **✓ Commit**. A dot appears in the git graph — your first permanent checkpoint.",
+      "Git replaces the folders with a timeline. Each time you reach a state worth keeping, you make a **commit**: a labelled snapshot of every tracked file, with the time, your name, and a link to the commit before it. That chain of commits is the history of your project. You can visit any commit, compare any two, or get one file back as it was. Later edits do not touch earlier commits.",
+      "You can use Git in three places: the **terminal**, where you type commands such as `git add` and `git commit`; a **separate program** such as GitKraken or Fork, which draws the history; or your **editor**, which in VS Code has a Source Control sidebar. All three do the same things to the same repository. Below you have one of each. Start with the terminal and its goals, then look at what your commits did to the other two.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Your first two commits",
         mathBridge:
-          "**This panel simulates VS Code's Source Control sidebar** — press Cmd+Shift+G (Mac) or Ctrl+Shift+G (Windows) to open the real one in any project. Every action here runs a git command:\n\n- Click **Save** in the editor → writes the file to disk (git doesn't know yet)\n- Type a message and click **✓ Commit** → `git commit -m 'your message'`\n- The dot that appears in the graph → what you'd see in `git log --oneline`\n\nGitKraken, Fork, and GitHub Desktop show the same history with different UIs — but every button runs one of these same terminal commands.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          showStaging: false,
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nIdeas so far:\n- Puzzle room: move blocks to reveal exit\n- Combat room: turn-based with simple stats\n- Treasure room: risk/reward with traps\n\nTODO: decide on win condition",
-          },
-        },
+          "**This repository is empty: it has one file that Git does not know yet.** Work through the goals. These are the commands you need:\n\n```\ngit status              # what Git sees\ngit add game-design.txt # include this file in the next commit\ngit commit -m 'Add game concept'\ngit log --oneline       # one line per commit\n```\n\nThe commands run against a small copy of Git inside this page. It answers as Git does, and \"Start again\" puts everything back.",
+        props: { practice: "first-commits", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**The terminal below runs real Git commands.** The VS Code panel above is just a GUI wrapper around these same commands:\n\n```\ngit status              # see what files git knows about\ngit add game-design.txt # tell git to track this file\ngit commit -m 'Initial game concept'\ngit log --oneline       # one line per commit\n```\n\nYou don't need to pick one tool — professionals switch between the terminal and the panel constantly depending on what's faster. They're running identical operations.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nIdeas so far:\n- Puzzle room: move blocks to reveal exit\n- Combat room: turn-based with simple stats\n- Treasure room: risk/reward with traps\n\nTODO: decide on win condition",
-          },
-        },
+          "**This panel works like VS Code's Source Control sidebar** (Ctrl+Shift+G on Windows, Cmd+Shift+G on a Mac). It is the same repository as in the terminal, so a change made in one shows in the other.\n\n- **Save** writes the file to disk. Git has recorded nothing yet.\n- A message and **✓ Commit** do what `git add` and `git commit -m 'message'` do.\n- Each dot in the graph is one line of `git log --oneline`.",
+        props: { practice: "first-commits", label: "dungeon-explorer" },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**This is how Git history looks in a visual client like GitKraken, Fork, or Sourcetree.** Once you make commits (in the panel or terminal above), each one appears here as a dot on a timeline.\n\n- Click any commit dot to see exactly which files changed\n- The left sidebar shows all your branches\n- `HEAD` (the blue badge) marks where you currently are\n\nThis graph is the visual form of `git log --oneline --graph`. Make a commit above and watch it appear here instantly — all three views share the same repository.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nIdeas so far:\n- Puzzle room: move blocks to reveal exit\n- Combat room: turn-based with simple stats\n- Treasure room: risk/reward with traps\n\nTODO: decide on win condition",
-          },
-        },
+          "**The same commits as a drawing.** Programs such as GitKraken, Fork and Sourcetree show history this way. Click a dot to see which files that commit changed. `HEAD` marks the commit you are on.",
+        props: { practice: "first-commits", label: "dungeon-explorer" },
       },
     ],
   },
@@ -73,8 +51,8 @@ const lesson = {
   rigor: {
     prose: [
       "**What a save actually does at the OS level.** When you save a file, the kernel overwrites the bytes at the file's inode on disk. No copy of the previous bytes is kept by the filesystem. Your editor's undo buffer lives in process memory — close the application and it disappears. There is no OS-level mechanism to recover a file after a write. The previous content is simply gone.",
-      "**The three problems Git solves.** (1) **Loss**: you need to undo work that spans multiple saves and file closes. (2) **History**: you need to know exactly when a bug was introduced and what the code looked like beforehand. (3) **Collaboration**: two people are working on the same files simultaneously. Git handles all three with one mechanism: an append-only graph of immutable snapshots.",
-      "**Why immutability matters.** A commit's identity is a SHA-1 hash of its entire content — the files, the message, the timestamp, the parent hash. If you changed anything about a commit, you'd get a different hash, which means a different commit. You can't secretly alter history. This guarantee is what makes commands like `git checkout` and `git bisect` trustworthy: the state you restore is the exact state that was committed.",
+      "**The three problems Git solves.** (1) **Loss**: you want to undo work that spans many saves. (2) **History**: you want to know when a bug came in and what the code was before it. (3) **Collaboration**: two people change the same files at the same time. Git answers all three with one structure: snapshots that each point to the one before.",
+      "**Why a commit cannot be changed quietly.** The name of a commit is a SHA-1 hash, a 40-character number calculated from its content: the files, the message, the author, the time and the hash of its parent. Change any of these and the hash is different, so it is another commit. Commands that seem to edit a commit, such as `git commit --amend`, really make a new one and point your branch at it.",
     ],
     callouts: [
       {
@@ -88,11 +66,11 @@ const lesson = {
   examples: [
     {
       title: "The folder graveyard",
-      body: "Most developers have lived through this:\n`project/` → `project-backup/` → `project-old/` → `project-v2/` → `project-WORKING/` → `project-FINAL/` → `project-FINAL-real/`\n\nThis is what Git replaces. Instead of manual copies, Git maintains a clean timeline. Every saved state is labeled, searchable, and restorable with a single command.",
+      body: "`project/` → `project-backup/` → `project-old/` → `project-v2/` → `project-WORKING/` → `project-FINAL/` → `project-FINAL-real/`\n\nNobody can say what differs between two of these folders, or why they were made. A Git history answers both: every commit has a message, and `git diff` compares any two.",
     },
     {
       title: "What you get when a project uses Git",
-      body: "A developer broke something that was working fine two weeks ago. With Git:\n- View the full history of every file\n- Find the exact commit where the bug appeared\n- Restore any file to its state at any commit\n- Understand *why* a change was made (from the commit message)\n\nNone of this is possible with plain files — the history simply doesn't exist.",
+      body: "Something that worked two weeks ago is broken. With a Git history you can:\n- list every change to a file\n- find the commit in which the bug appeared\n- get any file back as it was in any commit\n- read why a change was made, if the commit message says so\n\nA plain folder of files can answer none of these, because it holds only the latest version.",
     },
   ],
 
@@ -130,13 +108,76 @@ const lesson = {
         options: [
           "Every operation can overwrite previous history",
           "Only source code files can be tracked",
-          "Once committed, a snapshot is permanent and always recoverable",
+          "Later edits to the files do not change the commits you already made",
           "Files are automatically synced to a server on every save",
         ],
-        answer: "Once committed, a snapshot is permanent and always recoverable",
+        answer: "Later edits to the files do not change the commits you already made",
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-001-quiz-1',
+      type: 'choice',
+      text: 'You committed a file an hour ago. Since then you saved it ten times and did not commit. Which versions can Git give you?',
+      options: [
+        'Only the one you committed',
+        'All eleven',
+        'Only the latest save',
+        'None, because the file was changed since',
+      ],
+      answer: 'Only the one you committed',
+      hints: ['Which of the two actions, saving or committing, does Git take part in?'],
+      explanation: 'Git records a file when you commit it. Saving replaces the content on disk and tells Git nothing, so the ten saves between are not in the history.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-001-quiz-2',
+      type: 'choice',
+      text: 'A folder has project-v2 and project-final side by side. What does a Git history tell you that these two folders do not?',
+      options: [
+        'When and why each change was made',
+        'What the files contain now',
+        'How large the files are',
+        'Which editor was used',
+      ],
+      answer: 'When and why each change was made',
+      hints: ['Think of what is attached to a commit besides the files.'],
+      explanation: 'Each commit has a time, an author and a message. Folder copies hold only the content, so the reason for a difference is lost.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-001-quiz-3',
+      type: 'choice',
+      text: 'Two commits have the same files and the same message, but different parents. Do they have the same hash?',
+      options: [
+        'No, because the hash is calculated from the parent too',
+        'Yes, because the files are the same',
+        'Yes, because the message is the same',
+        'Only if they were made by the same person',
+      ],
+      answer: 'No, because the hash is calculated from the parent too',
+      hints: ['What goes into the calculation of the hash?'],
+      explanation: 'The hash covers everything in the commit: files, message, author, time and parent. If one of them differs, the hash differs.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-001-quiz-4',
+      type: 'choice',
+      text: 'You are about to replace a library, which may break everything. The project works now. What do you do first?',
+      options: [
+        'Commit the working state',
+        'Copy the folder and rename it',
+        'Replace the library, then commit if it works',
+        'Close the editor to clear the undo history',
+      ],
+      answer: 'Commit the working state',
+      hints: ['If the change fails, which state will you want back?'],
+      explanation: 'A commit made now is a point you can return to. If you commit only after the change, there is no record of the version that worked, unless your last commit already was that version.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

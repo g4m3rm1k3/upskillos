@@ -8,7 +8,7 @@ const lesson = {
   tags: ["git", "fetch", "pull", "push", "sync"],
   aliases: ["git push", "git pull", "git fetch", "sync remote"],
 
-  hook: `Fetch, pull, and push are the three ways your local repo talks to the remote. They're similar but not the same — and confusing them can lead to accidental overwrites.`,
+  hook: "Three commands move commits between your computer and the server. `push` sends yours. `fetch` downloads other people's and leaves your work alone. `pull` downloads them and merges them into your branch as well.",
 
   mentalModel: [
     "`git fetch` downloads updates from the remote but doesn't touch your working files or branches — it's always safe.",
@@ -18,9 +18,9 @@ const lesson = {
 
   intuition: {
     prose: [
-      "**`git fetch`: download without changing anything.** `git fetch origin` downloads all new commits, branches, and tags from the remote and updates your remote-tracking branches (`origin/main`, etc.). Your local branches and working files are completely untouched. It's read-only — never harmful. Run it anytime to see what's new on the remote.",
+      "**`git fetch`: download without changing your work.** `git fetch origin` downloads the new commits and moves your remote-tracking branches (`origin/main` and so on) to them. Your own branches and your files stay as they are, so you can run it at any time to see what is new.",
       "**`git pull`: fetch + merge.** `git pull` is shorthand for `git fetch` followed by `git merge origin/main` (or the tracked branch). It downloads updates AND integrates them into your current branch. If there are conflicts, they appear exactly as in a normal merge. `git pull --rebase` uses rebase instead of merge for a cleaner linear history.",
-      "**`git push`: send your commits.** `git push` sends commits from your local branch to the remote. It only succeeds if the remote doesn't have any commits your local branch doesn't have. If the remote is ahead (someone else pushed), Git rejects it: 'rejected — non-fast-forward'. The fix: pull first, then push.",
+      "**`git push`: send your commits.** The server accepts them only if your branch contains every commit that its branch already has. If someone pushed first, it refuses (\"rejected\"), because accepting would lose their commit. Pull, then push again.",
     ],
     callouts: [
       {
@@ -31,52 +31,25 @@ const lesson = {
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "A refused push",
         mathBridge:
-          "**The Source Control panel shows the sync state between your local branch and the remote.** After a `git fetch`, incoming commits appear as a notification in the panel's sync indicator. After `git pull`, the working tree updates to match. Make a commit here, then use GitTerminal to push it — watch the panel's ahead/behind indicator change as your local branch gets ahead of the remote, then sync back to zero after the push.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**You committed, and so did a teammate, who pushed first.** Find out why the server refuses your push, and what to do about it.\n\n- `git fetch`: download, change nothing of yours\n- `git log origin/main`: look at what came in\n- `git merge origin/main`: add it to your branch\n- `git pull`: the last two steps after a fetch, in one command\n- `teammate`: someone else pushes another commit",
+        props: { practice: "fetch-pull-push", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice fetch, pull, and push in the terminal.** First commit something and run `git push`. Then type `teammate`: someone else pushes a commit to the server, so there is something to fetch.\n\n- `git fetch origin` — download remote updates (nothing changes locally)\n- `git log --oneline origin/main` — see what commits are on the remote\n- `git merge origin/main` — integrate remote commits into your branch\n- `git push` — send your local commits to the remote\n- `git push -u origin feature/nav` — push and set upstream tracking\n\n**See a push rejected:** type `teammate`, commit a change of your own, then `git push`. The server has a commit you lack, so it refuses. Run `git pull`, then `git push` again.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Use the panel to make the change for the last goal, if you like.** It is the same repository as in the terminal, so a change made in one shows in the other. To send and download, use the terminal or the buttons above the graph.",
+        props: { practice: "fetch-pull-push", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph shows the ahead/behind state between local and remote branches.** When your branch has commits the remote doesn't, it shows ahead. When the remote has commits you don't, it shows behind. After `git pull` you'll see the branches converge; after `git push` you'll see `origin/main` move to match your local `main`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Compare the two ways of joining work.** The buttons run the same commands as the terminal. The first time you get a merge commit. After `git pull --rebase` your commit sits directly on top of your teammate's, in one line.",
+        props: { practice: "fetch-pull-push", label: "dungeon-explorer" },
       },
     ],
   },
@@ -148,6 +121,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-011-quiz-1',
+      type: 'choice',
+      text: 'You want to look at what teammates did before you take it into your branch. Which commands do that?',
+      options: [
+        'git fetch, then git log origin/main',
+        'git pull, then git log',
+        'git push, then git log origin/main',
+        'git log origin/main alone',
+      ],
+      answer: 'git fetch, then git log origin/main',
+      hints: ['You need the newest data, and you don\'t want a merge yet.'],
+      explanation: 'git fetch downloads and updates origin/main without changing your branch. Without the fetch, origin/main shows what it was the last time you asked the server.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-011-quiz-2',
+      type: 'choice',
+      text: 'Your push was rejected. You run git fetch and push again. It is rejected again. Why?',
+      options: [
+        'Your branch still lacks the new commits; fetch does not merge them',
+        'The server needs a few minutes',
+        'Fetch deleted your commit',
+        'You must fetch twice',
+      ],
+      answer: 'Your branch still lacks the new commits; fetch does not merge them',
+      hints: ['Which branch did git fetch change?'],
+      explanation: 'The server accepts a push only if your branch contains everything it has. git fetch puts the new commits into origin/main, not into your branch. Merge or rebase first.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-011-quiz-3',
+      type: 'choice',
+      text: 'You have one unpushed commit, and the server has one new commit. After git pull --rebase, what is the order?',
+      options: [
+        'The teammate\'s commit, then yours',
+        'Yours, then the teammate\'s',
+        'Both, then a merge commit',
+        'Only yours',
+      ],
+      answer: 'The teammate\'s commit, then yours',
+      hints: ['A rebase moves your commits on top of something. Of what?'],
+      explanation: 'A rebase puts your commit on top of what came from the server, with a new hash. A plain git pull would join the two with a merge commit.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-011-quiz-4',
+      type: 'choice',
+      text: 'Which of these may you run at any moment without changing your files or branches?',
+      options: [
+        'git fetch',
+        'git pull',
+        'git merge origin/main',
+        'git reset --hard origin/main',
+      ],
+      answer: 'git fetch',
+      hints: ['One of them only downloads.'],
+      explanation: 'git fetch only updates the remote-tracking branches such as origin/main. The other three change your branch, and the last one also throws away uncommitted edits.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

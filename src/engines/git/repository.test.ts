@@ -159,6 +159,22 @@ describe('commands', () => {
     expect(git.workingDir.has('team-notes.txt')).toBe(true)
   })
 
+  it('merges with and without a merge commit, as asked', () => {
+    const branch = [...commits('base'), 'git switch -c side', ...commits('s'), 'git switch main']
+    const plain = script(...branch, 'git merge --ff-only side').git, kept = script(...branch, 'git merge --no-ff side').git
+    expect(plain.tip).toBe(plain.branches.side)
+    expect(kept.getCommit(kept.tip)).toMatchObject({ parent: kept.resolve('main~1'), mergeParent: kept.branches.side })
+    expect(kept.isClean && kept.workingDir.has('s.txt')).toBe(true)
+    const { git, output } = script(...branch, ...commits('m'), 'git merge --ff-only side')
+    expect(output.at(-1)).toContain('Not possible to fast-forward')
+    expect(git.getHistory()[0].message).toBe('m')
+  })
+
+  it('makes a paragraph of each -m', () => {
+    const { git } = script('echo a > a.txt', 'git add .', 'git commit -m "Subject" -m "Reason"')
+    expect(git.getHistory()[0].message).toBe('Subject\n\nReason')
+  })
+
   it('bisects to the first bad commit', () => {
     const { git } = script(...commits('a', 'b', 'c', 'd', 'e', 'f', 'g'))
     const first = git.getHistory().at(-1)!.hash, culprit = git.getHistory().find(commit => commit.message === 'd')!.hash

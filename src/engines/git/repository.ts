@@ -34,6 +34,8 @@ type Operation = {
   todo?: RebaseStep[]
   amend?: boolean
 }
+/** What to do when the branch could simply move forward: by default it does. */
+export type MergeOptions = { fastForward?: 'never' | 'only' }
 export type MergeResult = {
   status: 'already-up-to-date' | 'fast-forward' | 'merged' | 'conflict'
   hash: string
@@ -426,7 +428,7 @@ export class GitRepository {
     return [...conflicts.keys()]
   }
 
-  merge(name: string): MergeResult {
+  merge(name: string, { fastForward }: MergeOptions = {}): MergeResult {
     this.refuseDuringOperation()
     let theirs: string
     try {
@@ -436,7 +438,9 @@ export class GitRepository {
     }
     const from = this.tip
     if (from && this.isAncestor(theirs, from)) return { status: 'already-up-to-date', hash: from, from, conflicts: [] }
-    if (!from || this.isAncestor(from, theirs)) {
+    const canMoveForward = !from || this.isAncestor(from, theirs)
+    if (!canMoveForward && fastForward === 'only') throw new GitError('fatal: Not possible to fast-forward, aborting.')
+    if (!from || (canMoveForward && fastForward !== 'never')) {
       this.replaceFiles(this.tree(from), this.tree(theirs), 'merge')
       this.moveTip(theirs, `merge ${name}: Fast-forward`)
       return { status: 'fast-forward', hash: theirs, from, conflicts: [] }

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { runCommandLine } from '../../engines/git/commands'
 import { GitRepository } from '../../engines/git/repository'
-import { PRACTICES } from './practices.js'
+import { PRACTICES } from './practices/index.js'
 import GitKrakenView from './viz/GitKrakenView.jsx'
 import GitTerminal from './viz/GitTerminal.jsx'
 import GitWorkspace from './viz/GitWorkspace.jsx'
@@ -50,6 +50,19 @@ describe('the Git views', () => {
     expect(screen.getByText('Files changed').parentElement.textContent).toBe('Files changedc.txt')
   })
 
+  it('graph: its buttons push and fetch, and it draws remote branches and tags', () => {
+    const params = { practice: 'remotes' }
+    render(<><GitTerminal params={params} /><GitKrakenView params={params} /></>)
+    fireEvent.click(screen.getByText('Push'))
+    expect(screen.getByText(/new branch.*main -> main/s)).toBeTruthy()
+    expect(screen.getByText('origin/main')).toBeTruthy()
+    type('teammate', 'git tag v1')
+    expect(screen.queryByText('Add team note 1')).toBeNull()
+    fireEvent.click(screen.getByText('Fetch'))
+    expect(screen.getByText('Add team note 1')).toBeTruthy()
+    expect(screen.getByText('tag: v1')).toBeTruthy()
+  })
+
   it('editor: commits every change, and keeps the files it did not touch', () => {
     render(<GitWorkspace params={{ initialFiles: files, instanceId: 'editor-test' }} />)
     render(<GitTerminal params={{ initialFiles: files, instanceId: 'editor-test' }} />)
@@ -62,6 +75,23 @@ describe('the Git views', () => {
     commit('changed', 'second')
     type('git ls-tree HEAD', 'git show HEAD:a.txt')
     expect(screen.getByRole('log').textContent).toMatch(/a\.txt[\s\S]*b\.txt[\s\S]*changed/)
+  })
+})
+
+describe('the editor during a conflict', () => {
+  it('marks the file with !, and can finish the merge', () => {
+    const params = { practice: 'conflicts', showStaging: true, showBranching: true }
+    render(<><GitTerminal params={params} /><GitWorkspace params={params} /></>)
+    type('git merge boss-fight')
+    expect(screen.getAllByText('!').length).toBeGreaterThan(0)
+    fireEvent.change(document.querySelector('textarea'), { target: { value: 'Dungeon Explorer\nWin: all keys, then the dragon.' } })
+    fireEvent.click(screen.getAllByTitle(/^Save/)[0])
+    fireEvent.click(screen.getByTitle('Stage this file'))
+    expect(screen.queryByText('!')).toBeNull()
+    fireEvent.change(screen.getByPlaceholderText(/Message/), { target: { value: 'Both' } })
+    fireEvent.click(screen.getByText('✓ Commit'))
+    type('git log --oneline')
+    expect(screen.getByRole('log').textContent).toContain('Both')
   })
 })
 

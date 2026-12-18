@@ -8,7 +8,7 @@ const lesson = {
   tags: ["git", "merge", "fast-forward", "merge commit", "fundamentals"],
   aliases: ["git merge", "merge branches", "combine branches", "merge commit"],
 
-  hook: `Your feature branch has four commits. A teammate's bug fix landed on main while you were working. Now you need to bring everything together. Merging is a two-minute operation — but knowing whether Git will fast-forward or create a merge commit tells you exactly what the history will look like before you run the command.`,
+  hook: "Your feature branch has four commits, and a teammate's fix reached `main` while you worked. Now the two have to come together. Git does that in one of two ways, and you can tell beforehand which one it will be.",
 
   mentalModel: [
     "Fast-forward: if main hasn't moved since you branched, Git slides main forward to your tip. No new commit, no branching in the graph.",
@@ -20,60 +20,30 @@ const lesson = {
     prose: [
       "When you merge two branches, Git finds their common ancestor — the last commit they both share. Then it asks: what changed from that ancestor to the tip of each branch? If the two sets of changes don't overlap, Git applies both automatically and succeeds. If they do overlap, you get a conflict (that's the next lesson).",
       "A fast-forward merge happens when one branch is directly ahead of the other — main has no commits your branch doesn't. Git doesn't need to 'combine' anything; it just moves main's pointer forward along the chain your branch already built. No merge commit appears. The history looks like you just kept committing on main the whole time.",
-      "A merge commit happens when both branches have unique commits. Git creates a new commit that has two parents — one pointing backward to your branch's last commit, one pointing backward to main's last commit. In the graph, two lanes converge into a single point. VS Code's Source Control panel shows both incoming lines meeting at the merge commit. GitKraken's visual graph makes this especially clear as two colored lanes flowing together.",
-      "Try both in order. First: branch from main, make two commits on `feature`, merge — you'll get a fast-forward. Then: branch again, make a commit on `feature`, switch to `main` and make a different commit, merge — you'll get a merge commit. Look at the graph after each merge and see the structural difference.",
+      "A merge commit happens when both branches have unique commits. Git creates a new commit that has two parents — one pointing backward to your branch's last commit, one pointing backward to main's last commit. In the graph, two lanes converge into a single point. A graph shows it as two lines that meet in one dot.",
+      "In the practice below, two branches are waiting. Merging the first is a fast-forward, because `main` has not moved. After that, `main` has commits the second branch lacks, so the second merge makes a merge commit. Look at the graph after each.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Two kinds of merge",
         mathBridge:
-          "**VS Code's Source Control sidebar shows merges the same way.** After a fast-forward, the graph continues in a straight line. After a merge commit, you see two lines converging.\n\nTerminal workflow:\n```\ngit checkout main       # switch to branch being merged INTO\ngit merge feature       # bring feature's commits into main\n```\n- Fast-forward output: `Fast-forward`\n- Merge commit output: opens editor for merge message (or auto-generates `Merge branch 'feature'`)\n- After merging: `git branch -d feature` to delete the branch\n\nIn GitKraken: right-click a branch in the left panel → 'Merge into current branch'. In VS Code: use the Source Control panel's branch menu → Merge Branch.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          showStaging: false,
-          showBranching: true,
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the exit room.\nLose condition: health drops to zero.\n\nRooms: 10 per level\nLevels: 3",
-            "controls.txt":
-              "CONTROLS\n\nMove: arrow keys\nInteract: space\nPause: escape",
-          },
-        },
+          "**Two branches are ready to merge.** The first merge only moves main forward. The second one needs a merge commit. After each, look at `git log --oneline --graph`.\n\nYou always merge into the branch you are on. `git branch` shows which one that is.",
+        props: { practice: "merging", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Merging is two commands: switch then merge.** Create and populate branches in the VS Code panel tab, then execute the merge here:\n\n```\ngit checkout main        # switch to the branch being merged INTO\ngit merge feature-name   # bring that branch's commits into main\n```\n\nAfterwards, `git log --oneline --graph` shows whether it was a fast-forward (straight line) or a merge commit (two lines converging).",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          showBranching: true,
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the exit room.\nLose condition: health drops to zero.\n\nRooms: 10 per level\nLevels: 3",
-            "controls.txt":
-              "CONTROLS\n\nMove: arrow keys\nInteract: space\nPause: escape",
-          },
-        },
+          "**The panel lists the other branches, each with a merge button.** It merges that branch into the one you are on, like `git merge <name>`. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "merging", label: "dungeon-explorer", showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph makes merge types instantly visual.** A fast-forward merge continues the line without a new dot. A true merge commit shows two lanes converging at a single point with two parent lines leading into it.\n\nDo both merge types in the VS Code panel or terminal tabs, then come here: you'll see exactly why teams use `--no-ff` to force a merge commit even when a fast-forward is possible — it preserves a clear record of when each branch landed.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the exit room.\nLose condition: health drops to zero.\n\nRooms: 10 per level\nLevels: 3",
-            "controls.txt":
-              "CONTROLS\n\nMove: arrow keys\nInteract: space\nPause: escape",
-          },
-        },
+          "**A fast-forward adds no dot.** A merge commit is a new dot with two lines going down from it, one to each parent.",
+        props: { practice: "merging", label: "dungeon-explorer" },
       },
     ],
   },
@@ -144,6 +114,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-007-quiz-1',
+      type: 'choice',
+      text: 'main has not changed since you started feature. You run git merge feature on main. What does the history look like?',
+      options: [
+        'One straight line, with no extra commit',
+        'Two lines that meet in a merge commit',
+        'The commits of feature become one commit',
+        'The commits of feature are listed twice',
+      ],
+      answer: 'One straight line, with no extra commit',
+      hints: ['Is there anything on main that feature lacks?'],
+      explanation: 'main is an ancestor of feature, so Git only moves the name main forward to the last commit of feature. That is a fast-forward.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-007-quiz-2',
+      type: 'choice',
+      text: 'You want the changes of main in your branch feature. Which commands do that?',
+      options: [
+        'git switch feature, then git merge main',
+        'git switch main, then git merge feature',
+        'git switch main, then git merge main',
+        'git branch feature main',
+      ],
+      answer: 'git switch feature, then git merge main',
+      hints: ['Which branch should receive the commits? Be on that one.'],
+      explanation: 'A merge goes into the branch you are on. So you switch to the branch that should receive the changes, and name the other one.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-007-quiz-3',
+      type: 'choice',
+      text: 'Before a merge, main has 5 commits and feature has those 5 and 2 more, but main then gets 1 more commit. How many commits does main have after merging feature?',
+      options: [
+        '9',
+        '8',
+        '7',
+        '13',
+      ],
+      answer: '9',
+      hints: ['Count main, add what is new from feature, and ask whether a merge commit is made.'],
+      explanation: 'main has 5 + 1 = 6, feature brings 2, and since both sides have commits the other lacks, Git adds a merge commit: 6 + 2 + 1 = 9.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-007-quiz-4',
+      type: 'choice',
+      text: 'Your team wants to see later when each feature was merged, even if a fast-forward was possible. Which option do you use?',
+      options: [
+        'git merge --no-ff feature',
+        'git merge --ff-only feature',
+        'git merge --abort',
+        'git branch -d feature',
+      ],
+      answer: 'git merge --no-ff feature',
+      hints: ['ff stands for fast-forward.'],
+      explanation: '--no-ff makes a merge commit every time. --ff-only does the opposite: it refuses if a fast-forward is not possible.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

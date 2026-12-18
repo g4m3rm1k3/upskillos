@@ -8,85 +8,48 @@ const lesson = {
   tags: ["git", "gitignore", "config", "ignore", "security"],
   aliases: ["gitignore", ".gitignore", "ignore files", "git config"],
 
-  hook: `Node modules, build folders, API keys, editor files. None of these belong in your repo — they're either too large, generated automatically, or dangerously private. \`.gitignore\` is your gatekeeper.`,
+  hook: "Installed packages, build folders, passwords, settings of your editor. They are too large, or made again by every build, or private. A file called `.gitignore` lists what Git should leave alone.",
 
   mentalModel: [
-    "`.gitignore` tells Git to completely ignore matching files — they won't appear as untracked and will never be committed.",
+    "Git does not list a file that matches a pattern in `.gitignore`, and `git add .` skips it. (`git add -f <file>` still adds it.)",
     "Files already tracked by Git are NOT affected by `.gitignore` — you must untrack them first with `git rm --cached`.",
-    "Sensitive data (API keys, passwords) should never be committed — not even once. Git history is forever and public.",
+    "Don't commit passwords or keys, not even once. Deleting the file in a later commit leaves it in the earlier one.",
   ],
 
   intuition: {
     prose: [
       "**`.gitignore` pattern syntax.** Each line is a pattern. `node_modules/` — ignores the entire directory. `*.log` — ignores all `.log` files anywhere. `build/` — ignores the build directory. `!important.log` — un-ignores something a previous rule would ignore (negation). `**/.env` — ignores `.env` in any subdirectory. `#` starts a comment line.",
       "**What to ignore.** Almost every project needs these in `.gitignore`: `node_modules/` (JS), `.env` (environment variables/secrets), `build/` or `dist/` (generated output), `*.log` (log files), `.DS_Store` (macOS metadata), `.idea/` or `.vscode/` (editor config, optional). GitHub provides ready-made templates at github.com/github/gitignore.",
-      "**Already tracked files.** `.gitignore` only affects files that Git has never seen. If you already committed `node_modules/` and now add it to `.gitignore`, Git still tracks it. To fix: `git rm -r --cached node_modules/` removes it from tracking without deleting the files, then commit the deletion. Now `.gitignore` kicks in.",
+      "**Already tracked files.** `.gitignore` only affects files that Git does not track. If you already committed `node_modules/` and now add it to `.gitignore`, Git still tracks it. To fix: `git rm -r --cached node_modules/` removes it from tracking without deleting the files, then commit the deletion. Now `.gitignore` kicks in.",
     ],
     callouts: [
       {
         type: "warning",
-        title: "Secrets in Git are permanent",
-        body: "If you commit an API key, password, or private key — even for one second — assume it's compromised. It exists in the repository history forever. Anyone who clones the repo, now or in the future, can recover it from the history. Revoke and rotate any key that was ever committed. Use tools like `git-secrets` or GitHub's secret scanning to prevent this.",
+        title: "A committed secret stays in the history",
+        body: "A later commit that deletes the file does not help: the key is still in the earlier commit, and everyone who has a copy of the repository can read it. If you pushed a key, treat it as known to others. Make a new key and switch the old one off first. Removing it from the history afterwards is possible, but copies that others made keep it. GitHub's secret scanning can warn you before it happens.",
       },
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Keep files out of the repository",
         mathBridge:
-          "**See .gitignore in action.** Create a `.gitignore` file in the panel and add patterns like `*.log`, `build/`, `.env`. Then create those files (`app.log`, `build/output.js`, `.env`) — notice that gitignored files appear grayed out or absent from the Source Control panel. Only the `.gitignore` itself shows as a change to stage and commit.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-            ".gitignore":
-              "# Build outputs\nbuild/\ndist/\n\n# Environment secrets\n.env\n.env.local\n\n# Logs\n*.log\n\n# OS files\n.DS_Store\nThumbs.db",
-            "debug.log":
-              "[2026-01-15 09:00] Game started\n[2026-01-15 09:01] Player moved to room 2",
-            ".env": "API_KEY=abc123\nDB_PASSWORD=secret",
-          },
-        },
+          "**This folder has files that do not belong in Git, and one of them is already in it.** Write the patterns, then check with `git status` after each one.\n\n`git config` is worth a try here too: `git config alias.st status` makes `git st` a command.",
+        props: { practice: "gitignore", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice git config in the terminal.**\n\n- `git config --list` — see all current config\n- `git config user.name` — see your name\n- `git config --global user.email 'you@example.com'` — set globally\n- `git config --global alias.st status` — create `git st` shortcut\n- `git config --global alias.lg 'log --oneline --graph --decorate'` — pretty log\n- `git config --global core.editor 'code --wait'` — use VS Code as editor\n\nAfter setting the aliases, try `git st` and `git lg`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Ignored files disappear from the Changes list.** They are still in your folder, on the left. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "gitignore", label: "dungeon-explorer", showStaging: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**Gitignored files never appear in the commit graph** because they're never committed. After adding `.gitignore` patterns for `*.log` and `.env`, try creating those files and staging — they won't show up. The graph stays clean: only intentional tracked changes produce commit nodes. The graph is a record of what Git was explicitly told to save — `.gitignore` is how you keep noise, secrets, and build artifacts out of that permanent record.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-            ".gitignore":
-              "# Build outputs\nbuild/\ndist/\n\n# Environment secrets\n.env\n.env.local\n\n# Logs\n*.log\n\n# OS files\n.DS_Store\nThumbs.db",
-            "debug.log":
-              "[2026-01-15 09:00] Game started\n[2026-01-15 09:01] Player moved to room 2",
-            ".env": "API_KEY=abc123\nDB_PASSWORD=secret",
-          },
-        },
+          "**Click the last commit.** It contains .gitignore and changes.log, and it removes .env. The commit before it still has .env, with the key in it.",
+        props: { practice: "gitignore", label: "dungeon-explorer" },
       },
     ],
   },
@@ -161,6 +124,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-017-quiz-1',
+      type: 'choice',
+      text: 'config.json is tracked. You add it to .gitignore and change the file. Does git status list it?',
+      options: [
+        'Yes, because .gitignore has no effect on tracked files',
+        'No, it is ignored from now on',
+        'Only until the next commit',
+        'Only if the file is empty',
+      ],
+      answer: 'Yes, because .gitignore has no effect on tracked files',
+      hints: ['Which files do the patterns apply to?'],
+      explanation: 'Patterns decide which untracked files Git leaves alone. To stop tracking a file and keep it on disk: git rm --cached config.json, then commit.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-017-quiz-2',
+      type: 'choice',
+      text: '.gitignore has the lines *.log and !release.log, in this order. What happens to release.log?',
+      options: [
+        'Git lists it like any other file',
+        'It is ignored',
+        'It is deleted',
+        'Git reports an error in .gitignore',
+      ],
+      answer: 'Git lists it like any other file',
+      hints: ['Two lines match. Which one counts?'],
+      explanation: 'The last matching pattern decides. *.log ignores it, and the line with ! takes that back.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-017-quiz-3',
+      type: 'choice',
+      text: 'You pushed a file with a database password, noticed it, and pushed a commit that deletes the file. Is the password safe?',
+      options: [
+        'No, it is still in the earlier commit, so change it',
+        'Yes, the file is gone',
+        'Yes, if nobody has opened the file',
+        'Yes, as soon as you add it to .gitignore',
+      ],
+      answer: 'No, it is still in the earlier commit, so change it',
+      hints: ['What does the commit before the deletion contain?'],
+      explanation: 'Every commit keeps its own snapshot, so git show on the earlier one prints the password. Only a new password makes the old one useless.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-017-quiz-4',
+      type: 'choice',
+      text: 'Your program needs an API key, and new team members must know that. What do you commit?',
+      options: [
+        'A file .env.example with the name of the variable and a made-up value',
+        'The real .env',
+        'Nothing, and you hope somebody asks',
+        'A .gitignore that contains the key',
+      ],
+      answer: 'A file .env.example with the name of the variable and a made-up value',
+      hints: ['They need the name of the setting, not your value.'],
+      explanation: 'The example shows what is needed without giving the value away. Each person copies it to .env, which is ignored, and fills in their own key.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

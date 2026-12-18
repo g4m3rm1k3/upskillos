@@ -22,7 +22,7 @@ const lesson = {
     "contribute",
   ],
 
-  hook: `Your teammate opened a pull request. Three files changed, two commits, a description of what they built and why. You read the diff, leave a comment about one edge case, they push a fix, you approve, and the code merges to main. Nothing broke. Nobody stepped on each other's work. That's the feature branch workflow — the collaboration pattern used by virtually every software team on the planet.`,
+  hook: "A teammate opens a pull request: three changed files, two commits, and a description of what they built and why. You read it and ask about one case they missed. They push a fix, you approve, and the branch is merged into `main`. Most teams work in this way, and this lesson shows the Git behind it.",
 
   mentalModel: [
     "`main` is always deployable. Nobody pushes directly to it. All work happens on branches; finished, reviewed work merges in via pull request.",
@@ -35,28 +35,29 @@ const lesson = {
       "The feature branch workflow has one rule everything else depends on: `main` is always in a working state. If broken code lands on `main`, every teammate's next `git pull` brings the problem home. The pull request gate — review, CI tests, approval before merge — is what makes this rule actually hold up under real team conditions.",
       "The lifecycle of a feature in practice: branch from main (`git checkout -b add-save-system`), work and commit freely, push the branch to share it (`git push -u origin add-save-system`), open a pull request on GitHub pointing that branch at main. Teammates read the diff, leave code review comments. You push new commits to address feedback — the PR updates automatically. Once approved, merge on GitHub. Delete the feature branch. Pull main locally to get the merged result. Start the next branch.",
       "While your feature branch is open, main keeps moving — other PRs merge, other fixes land. After a few days your branch can be a dozen commits behind. The fix before opening your PR: `git checkout main && git pull && git checkout add-save-system && git merge main`. You bring main's latest into your branch, resolve any conflicts there, and push. Now your PR merges cleanly.",
-      "Simulate the workflow here. Create a `feature` branch, make two or three commits representing distinct steps of a feature. Then switch back to `main` and make a commit there (simulating a teammate's work landing while you were building). Merge `feature` into `main`. Read the resulting graph — two parallel histories converging at the merge commit. That V shape in the graph is what a PR merge looks like in the commit history.",
+      "In the practice below you have a finished branch, and a teammate's work has reached `main` since you started. You push your branch, update your `main`, bring it into your branch, and push again.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Keep your branch up to date",
         mathBridge:
-          "**This multi-branch graph is what GitHub's commit history and GitKraken's central panel both show** — branches as parallel lanes, merges as convergence points.\n\nThe full terminal workflow for a feature branch:\n```\ngit checkout main && git pull          # start from latest main\ngit checkout -b my-feature             # create branch\n# ... commit your work ...\ngit push -u origin my-feature          # push and set upstream\n# (open PR on GitHub, get reviewed and approved)\ngit checkout main && git pull          # get the merged result\ngit branch -d my-feature               # delete local branch\n```\n\nIn VS Code: use the Source Control panel's branch picker in the bottom status bar. The GitHub Pull Requests extension (by GitHub) adds a PR panel directly in VS Code — you can create, review, and merge PRs without leaving the editor.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          showStaging: false,
-          showBranching: true,
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the exit room.\nLose condition: health drops to zero.\n\nRooms: 10 per level\nLevels: 3",
-            "controls.txt":
-              "CONTROLS\n\nMove: arrow keys\nInteract: space\nPause: escape",
-            "README.md":
-              "# Dungeon Explorer\n\nA text-based dungeon game.\n\n## Setup\n\nClone the repo and run `npm start`.",
-          },
-        },
+          "**You have a finished branch, and main has moved on without you.** Share your branch, then bring the new main into it, as you would before a teammate reviews it.\n\nReviewing and approving happen on a website such as GitHub, so those steps are not in the terminal.",
+        props: { practice: "teamwork", label: "dungeon-explorer" },
+      },
+      {
+        id: "GitWorkspace",
+        title: "VS Code panel",
+        mathBridge:
+          "**Your branches, and the files on the one you are in.** It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "teamwork", label: "dungeon-explorer", showStaging: true, showBranching: true },
+      },
+      {
+        id: "GitKrakenView",
+        title: "Graph",
+        mathBridge:
+          "**The last merge shows as a dot with two parents.** One line goes to your own work, the other to the work that reached main in the meantime.",
+        props: { practice: "teamwork", label: "dungeon-explorer" },
       },
     ],
   },
@@ -79,7 +80,7 @@ const lesson = {
   examples: [
     {
       title: "Complete feature branch workflow",
-      body: "# Start from fresh main\ngit checkout main\ngit pull\n\n# Create your feature branch\ngit checkout -b add-inventory-system\n\n# Work and commit\ngit add inventory.js\ngit commit -m 'Add inventory data structure'\ngit commit -m 'Add item pickup logic'\n\n# Push branch to remote for backup and PR\ngit push -u origin add-inventory-system\n\n# (Open PR on GitHub, get reviewed, approved)\n\n# After PR is merged on GitHub:\ngit checkout main\ngit pull               # picks up the merged commits\ngit branch -d add-inventory-system   # clean up local branch",
+      body: "# Start from the latest main\ngit switch main\ngit pull\n\n# Make a branch\ngit switch -c add-inventory-system\n\n# Work and commit\ngit add inventory.js\ngit commit -m 'Add inventory'\n# ... change inventory.js ...\ngit commit -am 'Pick up items'\n\n# Push the branch, as a backup and for the pull request\ngit push -u origin add-inventory-system\n\n# (Open the pull request on GitHub; it is reviewed and approved)\n\n# After it was merged on GitHub:\ngit switch main\ngit pull                             # download the merged commits\ngit branch -d add-inventory-system   # delete the local branch",
     },
     {
       title: "Keep your branch up to date with main",
@@ -133,6 +134,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-010-quiz-1',
+      type: 'choice',
+      text: 'Your pull request is open, and a reviewer asks for a change. What do you do in Git?',
+      options: [
+        'Commit the change on the same branch and push',
+        'Open a second pull request',
+        'Commit the change on main',
+        'Close the request and start again',
+      ],
+      answer: 'Commit the change on the same branch and push',
+      hints: ['What does a pull request point at: a commit or a branch?'],
+      explanation: 'A pull request compares two branches, not two fixed commits. New commits that you push to the branch appear in it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-010-quiz-2',
+      type: 'choice',
+      text: 'Your branch is ten commits behind main. Why merge main into your branch before asking for review?',
+      options: [
+        'So that conflicts are solved and tested on your branch, not on main',
+        'Because a branch may not be older than a week',
+        'So that your commits get new hashes',
+        'Because Git refuses to push an older branch',
+      ],
+      answer: 'So that conflicts are solved and tested on your branch, not on main',
+      hints: ['Where would you rather find out that the two do not fit together?'],
+      explanation: 'If both changed the same lines, somebody has to settle it. On your branch you can do that and run the tests before anyone else is affected.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-010-quiz-3',
+      type: 'choice',
+      text: 'You want to fix a typo in an open-source project where you have no write access. What is the usual way?',
+      options: [
+        'Fork it, push a branch to your fork, open a pull request from there',
+        'Clone it and push to its main',
+        'Send the maintainers a zip file',
+        'Ask for the maintainer\'s password',
+      ],
+      answer: 'Fork it, push a branch to your fork, open a pull request from there',
+      hints: ['You need a copy on the server to which you are allowed to push.'],
+      explanation: 'A fork is a copy under your own account, where you may push. The pull request then asks the original project to take the branch over.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-010-quiz-4',
+      type: 'choice',
+      text: 'Your pull request was merged on GitHub. You switch to main on your computer, and the change is not there. Why?',
+      options: [
+        'Your local main has not been updated; run git pull',
+        'The merge failed',
+        'You have to merge your branch again',
+        'GitHub keeps merged changes to itself',
+      ],
+      answer: 'Your local main has not been updated; run git pull',
+      hints: ['On which computer did the merge take place?'],
+      explanation: 'The merge happened on the server. Your own main is a separate branch that moves only when you pull.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

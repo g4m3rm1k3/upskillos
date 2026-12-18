@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { layoutGraph } from "../graphLayout.js";
 import { useGitRepository } from "../useGitRepository.js";
 import { chartColor } from "../../../utils/themeTokens.js";
 
@@ -44,7 +45,7 @@ export default function GitWorkspace({ params = {} }) {
   const fullHistory = git.reachable([git.tip, ...Object.values(git.branches)]);
   const isDetached = git.isDetached;
   const staged = status.staged;
-  const modified = [...status.modified, ...status.unmerged];
+  const { modified, unmerged } = status;
   const untracked = status.untracked;
   const deleted = status.deleted;
 
@@ -59,6 +60,10 @@ export default function GitWorkspace({ params = {} }) {
       : (git.workingDir.get(activeFile) ?? "")
     : "";
   const isModified = (f) => modified.includes(f);
+  // The letters VS Code uses: A for a new file that is staged, M for a change, D for a deletion
+  const stagedLetters = new Map(
+    status.stagedChanges.map(({ path, change }) => [path, { "new file": "A", modified: "M", deleted: "D" }[change]]),
+  );
   const isUntracked = (f) => untracked.includes(f);
   const isStaged = (f) => staged.includes(f);
   const isDeleted = (f) => deleted.includes(f);
@@ -258,8 +263,9 @@ export default function GitWorkspace({ params = {} }) {
   };
 
   const canCommit = showStaging
-    ? staged.length > 0
+    ? staged.length > 0 || (git.operation?.kind === "merge" && !unmerged.length)
     : modified.length > 0 ||
+      unmerged.length > 0 ||
       deleted.length > 0 ||
       unsaved.size > 0 ||
       untracked.length > 0;
@@ -369,16 +375,19 @@ export default function GitWorkspace({ params = {} }) {
             const stg = isStaged(name);
             const unsv = unsaved.has(name);
             const active = name === activeFile;
+            const conflict = unmerged.includes(name);
             const statusLetter = del
               ? "D"
-              : stg
-                ? "A"
-                : unt
-                  ? "U"
-                  : mod
-                    ? "M"
-                    : null;
-            const statusColor = del
+              : conflict
+                ? "!"
+                : stg
+                  ? stagedLetters.get(name)
+                  : unt
+                    ? "U"
+                    : mod
+                      ? "M"
+                      : null;
+            const statusColor = del || conflict
               ? "var(--app-error)"
               : stg || unt
                 ? "var(--app-ok)"
@@ -618,6 +627,7 @@ export default function GitWorkspace({ params = {} }) {
 
         {/* Changed files panel — always visible when there are changes */}
         {(modified.length > 0 ||
+          unmerged.length > 0 ||
           untracked.length > 0 ||
           deleted.length > 0 ||
           recentlyDeletedUntracked.length > 0 ||
@@ -660,6 +670,7 @@ export default function GitWorkspace({ params = {} }) {
             )}
             {/* Git-tracked changes */}
             {(modified.length > 0 ||
+              unmerged.length > 0 ||
               deleted.length > 0 ||
               untracked.length > 0 ||
               recentlyDeletedUntracked.length > 0) && (
@@ -668,6 +679,7 @@ export default function GitWorkspace({ params = {} }) {
                   Changes
                 </div>
                 {[
+                  ...unmerged.map((f) => ({ f, type: "!" })),
                   ...modified.map((f) => ({ f, type: "M" })),
                   ...deleted.map((f) => ({ f, type: "D" })),
                   ...untracked.map((f) => ({ f, type: "U" })),
@@ -685,7 +697,7 @@ export default function GitWorkspace({ params = {} }) {
                       className="text-[11px] truncate"
                       style={{
                         color:
-                          type === "D"
+                          type === "D" || type === "!"
                             ? "var(--app-error)"
                             : type === "U"
                               ? "var(--app-ok)"
@@ -700,7 +712,7 @@ export default function GitWorkspace({ params = {} }) {
                         className="text-[9px] font-bold"
                         style={{
                           color:
-                            type === "D"
+                            type === "D" || type === "!"
                               ? "var(--app-error)"
                               : type === "U"
                                 ? "var(--app-ok)"
@@ -770,7 +782,7 @@ export default function GitWorkspace({ params = {} }) {
                       className="text-[9px] font-bold ml-1"
                       style={{ color: "var(--app-ok)" }}
                     >
-                      A
+                      {stagedLetters.get(f)}
                     </span>
                   </div>
                 ))}
@@ -893,57 +905,6 @@ export default function GitWorkspace({ params = {} }) {
 
 const LANE_COLORS = ["blue", "orange", "red", "green", "purple"].map(chartColor);
 
-function buildGraphLayout(git, fullHistory) {
-  if (!fullHistory || fullHistory.length === 0)
-    return {
-      sorted: [],
-      commitLane: new Map(),
-      commitBranches: new Map(),
-      maxLane: 0,
-    };
-
-  const commitLane = new Map();
-  let nextLane = 1;
-
-  // main branch = lane 0
-  let cur = git.branches["main"];
-  while (cur && !commitLane.has(cur)) {
-    commitLane.set(cur, 0);
-    const obj = git.objects.get(cur);
-    if (!obj) break;
-    cur = obj.data.parent;
-  }
-
-  // each other branch gets the next lane
-  Object.entries(git.branches).forEach(([name, tip]) => {
-    if (name === "main" || !tip) return;
-    let c = tip;
-    while (c && !commitLane.has(c)) {
-      commitLane.set(c, nextLane);
-      const obj = git.objects.get(c);
-      if (!obj) break;
-      c = obj.data.parent;
-    }
-    nextLane++;
-  });
-
-  // anything unassigned (detached commits, etc.) → lane 0
-  fullHistory.forEach((c) => {
-    if (!commitLane.has(c.hash)) commitLane.set(c.hash, 0);
-  });
-
-  // which branch labels point to each commit
-  const commitBranches = new Map();
-  Object.entries(git.branches).forEach(([name, tip]) => {
-    if (!tip) return;
-    if (!commitBranches.has(tip)) commitBranches.set(tip, []);
-    commitBranches.get(tip).push(name);
-  });
-
-  const maxLane = Math.max(0, ...Array.from(commitLane.values()));
-  return { sorted: fullHistory, commitLane, commitBranches, maxLane };
-}
-
 function GitGraphPane({
   git,
   fullHistory,
@@ -952,10 +913,8 @@ function GitGraphPane({
   flashHash,
   onCheckout,
 }) {
-  const { sorted, commitLane, commitBranches, maxLane } = buildGraphLayout(
-    git,
-    fullHistory,
-  );
+  const sorted = fullHistory;
+  const { laneOf: commitLane, labelsOn: commitBranches, maxLane } = layoutGraph(git, sorted, Object.entries(git.branches));
 
   const ROW_H = 44;
   const LW = 14; // lane width

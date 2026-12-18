@@ -1,61 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { runCommandLine } from "../../../engines/git/commands";
+import { layoutGraph } from "../graphLayout.js";
 import { useGitRepository } from "../useGitRepository.js";
 import { chartColor, tint } from "../../../utils/themeTokens.js";
 
-// ── Graph layout ──────────────────────────────────────────────────────────────
-
 const LANE_COLORS = ["blue", "green", "orange", "purple", "red", "teal"].map(chartColor);
-
-function buildGraphLayout(git, fullHistory) {
-  if (!fullHistory || fullHistory.length === 0) {
-    return {
-      sorted: [],
-      commitLane: new Map(),
-      commitBranches: new Map(),
-      maxLane: 0,
-    };
-  }
-
-  const commitLane = new Map();
-  let nextLane = 1;
-
-  // main branch → lane 0
-  let cur = git.branches["main"];
-  while (cur && !commitLane.has(cur)) {
-    commitLane.set(cur, 0);
-    const obj = git.objects.get(cur);
-    if (!obj) break;
-    cur = obj.data.parent;
-  }
-
-  // other branches → next lane each
-  Object.entries(git.branches).forEach(([name, tip]) => {
-    if (name === "main" || !tip) return;
-    let c = tip;
-    while (c && !commitLane.has(c)) {
-      commitLane.set(c, nextLane);
-      const obj = git.objects.get(c);
-      if (!obj) break;
-      c = obj.data.parent;
-    }
-    nextLane++;
-  });
-
-  // unassigned → lane 0
-  fullHistory.forEach((c) => {
-    if (!commitLane.has(c.hash)) commitLane.set(c.hash, 0);
-  });
-
-  const commitBranches = new Map();
-  Object.entries(git.branches).forEach(([name, tip]) => {
-    if (!tip) return;
-    if (!commitBranches.has(tip)) commitBranches.set(tip, []);
-    commitBranches.get(tip).push(name);
-  });
-
-  const maxLane = Math.max(0, ...Array.from(commitLane.values()));
-  return { sorted: fullHistory, commitLane, commitBranches, maxLane };
-}
 
 function laneColor(lane) {
   return LANE_COLORS[lane % LANE_COLORS.length];
@@ -71,25 +20,38 @@ export default function GitKrakenView({ params = {} }) {
 
   const [selectedCommit, setSelectedCommit] = useState(null);
   const [toast, setToast] = useState(null);
+  const toastTimer = useRef(0);
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2200);
+  const showToast = (message) => {
+    setToast(message);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 6000);
   };
+  // Runs what the terminal would run, and shows the answer for a while.
+  const run = (command) => {
+    let answer = "";
+    attempt(() => {
+      const { lines } = runCommandLine(git, command);
+      answer = lines.map((line) => line.map((part) => part.text).join("")).join("\n");
+    });
+    showToast(answer || `${command}: nothing new`);
+  };
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  // Every commit reachable from a branch or from HEAD, newest first
-  const fullHistory = git.reachable([git.tip, ...Object.values(git.branches)]);
-
-  const { sorted, commitLane, commitBranches, maxLane } = buildGraphLayout(
-    git,
-    fullHistory,
-  );
+  const tips = [
+    ...Object.entries(git.branches),
+    ...Object.entries(git.remoteBranches),
+    ...[...git.tags].map(([name, tag]) => [`tag: ${name}`, tag.target]),
+  ];
+  // Every commit that a name or HEAD leads to, newest first
+  const sorted = git.reachable([git.tip, ...tips.map(([, hash]) => hash)]);
+  const { laneOf: commitLane, labelsOn: commitBranches, maxLane } = layoutGraph(git, sorted, tips);
 
   const currentBranch = git.head;
   const currentCommitHash = git.tip;
 
   // Layout constants
-  const ROW_H = 48;
+  const ROW_H = 60;
   const LANE_W = 20;
   const SVG_PADDING = 16;
   const SVG_W = (maxLane + 1) * LANE_W + SVG_PADDING * 2;
@@ -165,7 +127,7 @@ export default function GitKrakenView({ params = {} }) {
 
   return (
     <div
-      className="flex flex-col h-full min-h-[460px] max-h-[640px] rounded-lg overflow-hidden border"
+      className="relative flex flex-col h-full min-h-[460px] max-h-[640px] rounded-lg overflow-hidden border"
       style={{
         background: "var(--app-panel)",
         borderColor: "var(--app-line)",
@@ -208,9 +170,7 @@ export default function GitKrakenView({ params = {} }) {
           ].map(({ icon, label: lbl }) => (
             <button
               key={lbl}
-              onClick={() =>
-                showToast(`${lbl} simulated — no real remote in this sandbox`)
-              }
+              onClick={() => run(`git ${lbl.toLowerCase()}`)}
               className="flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors"
               style={{
                 background: "var(--app-panel)",
@@ -622,7 +582,8 @@ export default function GitKrakenView({ params = {} }) {
       {/* ── Toast ────────────────────────────────────────────────────────────── */}
       {toast && (
         <div
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-xs shadow-lg"
+          role="status"
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-xs shadow-lg whitespace-pre-wrap font-mono"
           style={{
             background: "var(--app-panel)",
             color: "var(--app-text)",

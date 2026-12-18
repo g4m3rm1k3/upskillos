@@ -8,7 +8,7 @@ const lesson = {
   tags: ["git", "github", "pull-request", "fork", "code-review"],
   aliases: ["pull request", "PR", "fork", "github workflow", "open source"],
 
-  hook: `Every major open-source project and most professional teams use the same pattern: you never push directly to the main branch. You propose changes through a pull request — and that process is the backbone of collaborative software development.`,
+  hook: "In most projects nobody pushes to `main` directly. You push a branch and ask for it to be merged, others read your changes first, and tests run on them. That request is called a pull request.",
 
   mentalModel: [
     "A pull request (PR) is not a Git concept — it's a GitHub/GitLab feature. It's a proposal to merge one branch into another, plus a conversation thread for review.",
@@ -31,52 +31,25 @@ const lesson = {
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "A pull request from start to end",
         mathBridge:
-          "**Practice the feature branch workflow** — the foundation of every GitHub Pull Request.\n\n1. Create a branch: click the branch name in the panel → New Branch → name it `feature/score-system`\n2. Edit `game-design.txt` to add a scoring section\n3. Stage and commit: click **+** next to the file, write a message, click **✓ Commit**\n4. Push: click **Publish Branch** (or the sync icon)\n\nIn a real GitHub project, you'd then open a PR to merge this branch back to `main`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Do the Git half of a pull request.** The other half, opening it, reviewing it and pressing the merge button, happens on GitHub. The goals say where those steps would be.",
+        props: { practice: "pull-request", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Run the full feature branch workflow in the terminal:**\n\n- `git switch -c feature/score-system` — create and switch to a new branch\n- `# edit a file`\n- `git add game-design.txt`\n- `git commit -m 'Add scoring system design'`\n- `git push -u origin feature/score-system` — push the branch to remote\n\nAt this point you'd open GitHub in your browser and click 'Compare & pull request'.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Make the branch and the commits here, if you like.** It is the same repository as in the terminal, so a change made in one shows in the other. To push, use the terminal or the button above the graph.",
+        props: { practice: "pull-request", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph shows the complete lifecycle of a feature branch.** After running the GitHub Flow in the panel — branch, commit, push, merge — switch here to see the shape it produced. A PR merged without rebasing creates a fork-and-rejoin: two lanes that split at the branch point and converge at the merge commit. A PR merged with a fast-forward produces a straight single line. Both are valid; the graph makes the difference visible at a glance.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**See where main is, compared with the feature branch.** Before the merge, main is behind it. After the merge, both names are on the same commit.",
+        props: { practice: "pull-request", label: "dungeon-explorer" },
       },
     ],
   },
@@ -148,6 +121,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-012-quiz-1',
+      type: 'choice',
+      text: 'You open a pull request from feature/score to main. What does GitHub show the reviewers?',
+      options: [
+        'What merging the branch would change in main',
+        'Every file of the project',
+        'Only the last commit of the branch',
+        'The difference between your folder and main',
+      ],
+      answer: 'What merging the branch would change in main',
+      hints: ['What would be different in main after accepting?'],
+      explanation: 'The request is a proposal to merge, so it shows the changes the branch has made since it left main. Uncommitted work in your folder is not on the server at all.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-012-quiz-2',
+      type: 'choice',
+      text: 'A branch has the commits "Add search", "wip" and "fix typo". The team uses squash and merge. What arrives on main?',
+      options: [
+        'One commit with all three changes',
+        'Three commits',
+        'Three commits and a merge commit',
+        'Only "Add search"',
+      ],
+      answer: 'One commit with all three changes',
+      hints: ['To squash is to press together.'],
+      explanation: 'Squashing joins the changes of the branch into one new commit. The three messages can go into its body.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-012-quiz-3',
+      type: 'choice',
+      text: 'Why do teams ask for small pull requests?',
+      options: [
+        'A person can check 100 changed lines carefully, but not 3000',
+        'GitHub charges by the line',
+        'Git cannot merge large branches',
+        'Large requests have no history',
+      ],
+      answer: 'A person can check 100 changed lines carefully, but not 3000',
+      hints: ['Who has to read it?'],
+      explanation: 'Review depends on someone understanding the change. A large request takes long to read, waits longer, and mistakes are missed.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-012-quiz-4',
+      type: 'choice',
+      text: 'After your branch was merged with squash and merge, git branch -d feature refuses on your up-to-date main. Why?',
+      options: [
+        'main has the changes in a new commit, not your original commits',
+        'The merge did not work',
+        'The branch is protected',
+        'You are on the wrong computer',
+      ],
+      answer: 'main has the changes in a new commit, not your original commits',
+      hints: ['Are the commits on main the same ones as on your branch?'],
+      explanation: 'git branch -d checks whether your commits are in main. Squashing made a different commit with the same changes, so Git does not recognise them. If you have checked that the change is there, -D is right.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

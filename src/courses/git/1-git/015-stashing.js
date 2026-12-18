@@ -8,7 +8,7 @@ const lesson = {
   tags: ["git", "stash", "wip", "context-switch"],
   aliases: ["git stash", "save work", "stash changes", "set aside"],
 
-  hook: `You're in the middle of a feature when a critical bug comes in. Your changes aren't ready to commit. You can't switch branches with uncommitted work that conflicts. Enter the stash — a temporary shelf for work in progress.`,
+  hook: "You are in the middle of a feature when an urgent bug comes in. Your changes are not ready to commit, and Git refuses to switch branches if that would overwrite them. `git stash` puts them away until you come back.",
 
   mentalModel: [
     "`git stash` saves your current dirty working directory and staging area onto a stack, then gives you a clean working tree.",
@@ -31,52 +31,25 @@ const lesson = {
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Interrupted in the middle",
         mathBridge:
-          "**Experience the stash workflow visually.** Edit `game-design.txt` — add a half-finished feature. Notice it appears as a modified file in the Source Control panel. Now imagine you need to switch tasks. Stash your work, switch branches (your file goes back to its last committed state), fix the urgent thing, then pop the stash to get your WIP back.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**You were typing a sentence when an urgent fix came in.** Put the half-finished change away, make the fix on main, and pick up where you left off.\n\n- `git stash push -m \"message\"`: put changes away\n- `git stash list`: what you have put away\n- `git stash pop`: take the newest out again",
+        props: { practice: "stashing", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice stashing in the terminal.**\n\n1. Edit a file without committing\n2. `git stash push -m 'WIP: dungeon room redesign'` — stash it\n3. `git stash list` — see your saved stash\n4. `git status` — working tree is clean\n5. Make an unrelated commit (e.g., fix a typo in `controls.txt`)\n6. `git stash pop` — restore your WIP on top of the new commit\n\nTo apply without removing from the stash list: `git stash apply stash@{0}`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Watch the Changes list.** It is empty after a stash, and the change is back after a pop. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "stashing", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**Stashes are invisible in the commit graph** — they're stored in `refs/stash`, not on any branch. Notice: no matter how many times you `git stash push` and `git stash pop`, the graph doesn't change. Only committed work appears as nodes. This is the contract: the graph shows your permanent history; the stash is a temporary side pocket. If you want stashed work to appear in the graph, you have to commit it or create a branch from the stash with `git stash branch`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**A stash is not drawn here.** The graph shows what branches lead to, and no branch leads to a stash.",
+        props: { practice: "stashing", label: "dungeon-explorer" },
       },
     ],
   },
@@ -84,7 +57,7 @@ const lesson = {
   rigor: {
     prose: [
       "**What stash doesn't include by default.** By default, `git stash` saves modified tracked files and staged changes, but NOT untracked files and NOT ignored files. Add `-u` (or `--include-untracked`) to also stash untracked files. Add `-a` (or `--all`) to include ignored files too.",
-      "**Stash is a stack of commits.** Internally, `git stash push` creates two commit objects (one for staged changes, one for unstaged) and stores them in `refs/stash`. `git stash list` shows these. Since they're commits, `git show stash@{0}` shows a diff of the stashed changes.",
+      "**A stash is made of commits.** `git stash push` makes a commit of your folder, with a second one for the staging area as one of its parents (and a third for untracked files, with `-u`). `refs/stash` points to the newest. That is why `git show stash@{0}` can print what you put away.",
       "**Stash apply on a different branch.** You can stash on one branch and `git stash apply` on a different branch. Git tries to apply the changes — conflicts may arise if the branches have diverged significantly. This is a lightweight way to move work-in-progress to a new branch.",
     ],
     callouts: [
@@ -149,6 +122,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-015-quiz-1',
+      type: 'choice',
+      text: 'You stash on feature, switch to main, and run git stash pop there by mistake. What happens?',
+      options: [
+        'Git applies the changes to your files on main',
+        'Git refuses, because the stash belongs to feature',
+        'Git switches back to feature',
+        'The stash is deleted without being applied',
+      ],
+      answer: 'Git applies the changes to your files on main',
+      hints: ['Does a stash remember a branch as anything more than a label?'],
+      explanation: 'A stash is not tied to a branch. It is a set of changes that can be applied anywhere, with a conflict if the lines differ. If it goes in cleanly, stash again and switch.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-015-quiz-2',
+      type: 'choice',
+      text: 'git stash list shows stash@{0}, stash@{1} and stash@{2}. Which did you make first?',
+      options: [
+        'stash@{2}',
+        'stash@{0}',
+        'stash@{1}',
+        'The list does not say',
+      ],
+      answer: 'stash@{2}',
+      hints: ['Where does a new stash go in the list?'],
+      explanation: 'A new stash goes on top and gets number 0, and the others move down by one. So the highest number is the oldest.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-015-quiz-3',
+      type: 'choice',
+      text: 'You made a new file shop.js, never added it, and run git stash. Where is shop.js?',
+      options: [
+        'Still in your folder',
+        'In the stash',
+        'Deleted',
+        'In the last commit',
+      ],
+      answer: 'Still in your folder',
+      hints: ['Does Git track a file that was never added?'],
+      explanation: 'By default a stash takes changes to tracked files only. With git stash -u it takes untracked files too.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-015-quiz-4',
+      type: 'choice',
+      text: 'You will not get back to this work for two weeks. What is better than a stash?',
+      options: [
+        'A commit on a branch',
+        'Two stashes',
+        'Leaving the files as they are',
+        'git restore .',
+      ],
+      answer: 'A commit on a branch',
+      hints: ['Which one can be pushed and found again in the history?'],
+      explanation: 'A commit has a message, can be pushed as a backup, and shows up in the log. A stash is on your computer only and easily forgotten.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

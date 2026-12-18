@@ -15,11 +15,11 @@ const lesson = {
     "github",
   ],
 
-  hook: `Your teammate is 2,000 miles away. You need to share your code. Emailing zip files is not a workflow. Remotes are. A remote is a copy of your repository living on a server somewhere — GitHub, GitLab, your company's infrastructure. Push your commits there; your teammate pulls them down. Hard drive dies: clone from the remote and you lose nothing.`,
+  hook: "A commit is on your computer only. If the disk breaks, it is gone, and your teammates cannot see it. A remote is a copy of the repository on a server, such as GitHub. You push your commits there, and others pull them.",
 
   mentalModel: [
-    "Push your commits at least once a day. A commit only on your local machine is one power failure away from gone.",
-    "In VS Code, the circular arrows icon in the bottom status bar shows unsynced commits. Click it to pull and push. That button runs `git pull` then `git push`.",
+    "Push at least once a day. Until you push, your commits exist in one place.",
+    "`origin` is the usual name of the server you cloned from. `origin/main` is your computer's last view of `main` on that server.",
     "`git pull` before you start work. `git push` after you finish. Your teammates can't see your commits until you push.",
   ],
 
@@ -28,28 +28,29 @@ const lesson = {
       "GitHub is not Git. Git is the version control program running on your computer. GitHub is a website that hosts Git repositories and adds a browser UI, pull requests, issues, and CI/CD integrations on top. When you push to GitHub, you're sending your commit objects to GitHub's servers. They store them and make them accessible to your teammates. GitLab and Bitbucket do the same thing — different hosting services, same underlying Git protocol.",
       "`origin` is just a name. When you clone a repository, Git automatically creates a remote called `origin` pointing to the URL you cloned from. The name `origin` is convention — you could call it `github` or `upstream` — but virtually every team uses `origin` and you should too. When someone says 'push to origin', they mean 'push to that URL'.",
       "In VS Code, the bottom status bar shows your current branch name with small icons: an arrow pointing down (commits available to pull) and an arrow pointing up (commits waiting to push). The number next to each arrow is how many commits. Click the whole sync button (circular arrows) to pull then push in one action. That's running `git pull` followed by `git push`. If the pull encounters conflicts, VS Code will let you know before pushing.",
-      "Start building the daily habit: pull in the morning, commit throughout the day, push when you stop. You don't need to push every commit — just push before you close your laptop. The local workspace panel here can't reach a real server, but the commit → push pattern is the same: build history locally, then sync it outward.",
+      "A simple habit: pull before you start, commit while you work, push before you stop. The practice below has a small server of its own, so you can push, let a teammate push, and fetch what came in.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Send your work, get theirs",
         mathBridge:
-          "**This panel shows your local commit history.** In a real project, the sync step sends those commits to GitHub/GitLab. VS Code shows the sync status in the bottom-left status bar (↓ to pull, ↑ to push).\n\nCore terminal commands:\n```\ngit remote -v                    # show configured remotes and URLs\ngit push                         # send commits to remote\ngit push -u origin main          # first push; -u sets default upstream\ngit pull                         # fetch + merge remote commits\ngit fetch origin                 # download remote commits (no merge yet)\ngit clone https://...            # copy a full remote repo to your machine\n```\n\nIn GitKraken: the Push and Pull buttons are in the top toolbar. Remote branches appear as labeled nodes in the graph next to your local branches.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          showStaging: false,
-          showBranching: false,
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the exit room.\nLose condition: health drops to zero.\n\nRooms: 10 per level\nLevels: 3",
-            "controls.txt":
-              "CONTROLS\n\nMove: arrow keys\nInteract: space\nPause: escape",
-            "README.md":
-              "# Dungeon Explorer\n\nA text-based dungeon game.\n\n## Setup\n\n1. Clone the repo\n2. Run `npm install`\n3. Run `npm start`",
-          },
-        },
+          "**This practice has its own server, called origin.** Nothing leaves this page. The command `teammate` is not a Git command: it makes someone else push a commit, so that you have something to download.\n\nAfter `git fetch`, `git status` tells you how many commits you are behind.",
+        props: { practice: "remotes", label: "dungeon-explorer" },
+      },
+      {
+        id: "GitWorkspace",
+        title: "VS Code panel",
+        mathBridge:
+          "**The panel shows your own repository: your files and your local branches.** It is the same repository as in the terminal, so a change made in one shows in the other. In VS Code the status bar also shows how many commits are waiting to be sent (↑) and to be downloaded (↓).",
+        props: { practice: "remotes", label: "dungeon-explorer", showStaging: true, showBranching: true },
+      },
+      {
+        id: "GitKrakenView",
+        title: "Graph",
+        mathBridge:
+          "**main and origin/main are two names here.** After the fetch, origin/main is one commit ahead of main. After the merge, both are on the same commit. The Push, Pull and Fetch buttons run the same commands as the terminal.",
+        props: { practice: "remotes", label: "dungeon-explorer" },
       },
     ],
   },
@@ -126,6 +127,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-009-quiz-1',
+      type: 'choice',
+      text: 'git status says "Your branch is ahead of origin/main by 2 commits". What does that mean?',
+      options: [
+        'You have 2 commits that you have not pushed',
+        'A teammate has 2 commits for you',
+        'You have 2 files to commit',
+        'The server is 2 commits ahead of you',
+      ],
+      answer: 'You have 2 commits that you have not pushed',
+      hints: ['Who has the extra commits, you or the server?'],
+      explanation: 'origin/main is your last view of the server. "Ahead" means that your branch has commits which that view does not have.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-009-quiz-2',
+      type: 'choice',
+      text: 'You run git fetch, and a teammate\'s commit comes in. You open the file they changed. What do you see?',
+      options: [
+        'Your old version of the file',
+        'Their version',
+        'Both versions with markers',
+        'An empty file',
+      ],
+      answer: 'Your old version of the file',
+      hints: ['Which of your things does git fetch change?'],
+      explanation: 'git fetch moves origin/main and leaves your branch and your files alone. Their version reaches your files when you merge, or when you pull.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-009-quiz-3',
+      type: 'choice',
+      text: 'What is origin?',
+      options: [
+        'A short name for the address of the server repository',
+        'The first commit of the project',
+        'A GitHub command',
+        'The main branch on your computer',
+      ],
+      answer: 'A short name for the address of the server repository',
+      hints: ['git remote -v lists names. What stands beside each name?'],
+      explanation: 'git clone gives the name origin to the address you cloned from, so you do not have to type the address each time. git remote -v prints it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-009-quiz-4',
+      type: 'choice',
+      text: 'The push is refused because the server has commits you do not have. A colleague suggests git push --force. What would happen?',
+      options: [
+        'The teammates\' new commits would be taken off the server branch',
+        'Both sets of commits would be merged',
+        'Nothing, the push would be refused again',
+        'Your commits would be deleted',
+      ],
+      answer: 'The teammates\' new commits would be taken off the server branch',
+      hints: ['After a forced push, the server has exactly your branch. What is not in your branch?'],
+      explanation: '--force makes the branch on the server equal to yours, so commits that you lack are no longer on it. Pull first, then push normally.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

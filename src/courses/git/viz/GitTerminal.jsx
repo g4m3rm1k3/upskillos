@@ -2,7 +2,7 @@ import { useState } from 'react'
 import PracticeGoals from '../../../components/terminal/PracticeGoals.jsx'
 import TerminalWindow from '../../../components/terminal/TerminalWindow.jsx'
 import { runCommandLine } from '../../../engines/git/commands'
-import { PRACTICES } from '../practices.js'
+import { PRACTICES } from '../practices/index.js'
 import { useGitRepository } from '../useGitRepository.js'
 
 /**

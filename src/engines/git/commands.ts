@@ -1,7 +1,7 @@
 // The practice terminal's commands. `runCommandLine` takes what the learner typed and returns
 // the lines to show. It knows nothing about the page: a line is a list of texts, each with a
 // colour name that the terminal component turns into a colour.
-import { firstLine, GitError, shortHash, type Commit, type GitRepository, type LoggedCommit, type RebaseStep, type StagedChange } from './repository'
+import { firstLine, GitError, shortHash, type Commit, type GitRepository, type LoggedCommit, type MergeOptions, type RebaseStep, type StagedChange } from './repository'
 import type { ColorName, Line, Part } from '../terminalText'
 import { diffLines } from './textDiff'
 
@@ -47,7 +47,11 @@ function readOptions(args: string[], takesValue: string[] = []) {
     if (!arg.startsWith('-')) { rest.push(arg); continue }
     const equals = arg.startsWith('--') ? arg.indexOf('=') : -1
     if (equals > 0) options.set(arg.slice(0, equals), arg.slice(equals + 1))
-    else if (takesValue.includes(arg)) options.set(arg, args[++i] ?? fail(`error: option '${arg}' needs a value`))
+    else if (takesValue.includes(arg)) {
+      const value = args[++i] ?? fail(`error: option '${arg}' needs a value`)
+      // A second -m is the next paragraph of the message.
+      options.set(arg, arg === '-m' && options.has(arg) ? `${options.get(arg)}\n\n${value}` : value)
+    }
     else options.set(arg, '')
   }
   return { options, rest, paths, has: (...names: string[]) => names.some(name => options.has(name)) }
@@ -389,12 +393,12 @@ const COMMANDS: Record<string, GitCommand> = {
   },
 
   merge: {
-    help: 'Join another branch into this one (--abort: give up on a conflict)',
+    help: 'Join another branch into this one (--no-ff, --ff-only; --abort: give up on a conflict)',
     run: (git, args) => {
       const { rest, has } = readOptions(args, ['-m'])
       if (has('--abort')) { git.abortOperation('merge'); return [] }
       if (has('--continue')) { git.continueOperation('merge'); return [line('Merge finished.', 'green')] }
-      return showMerge(git, oneOf(rest, 'branch name'))
+      return showMerge(git, oneOf(rest, 'branch name'), { fastForward: has('--no-ff') ? 'never' : has('--ff-only') ? 'only' : undefined })
     },
   },
 
@@ -645,8 +649,8 @@ function changeBranch(git: GitRepository, name: string, create: boolean, from?: 
   return [line(`Note: switching to '${name}'.`), [], line("You are in 'detached HEAD' state: you are looking at an old commit, not at a branch. Go back with 'git switch main', or start a branch here with 'git switch -c <name>'.", 'gray'), [], line(`HEAD is now at ${shortHash(git.tip!)} ${firstLine(git.getCommit(git.tip)!.message)}`)]
 }
 
-function showMerge(git: GitRepository, name: string): Line[] {
-  const { status, hash, from, conflicts } = git.merge(name)
+function showMerge(git: GitRepository, name: string, options?: MergeOptions): Line[] {
+  const { status, hash, from, conflicts } = git.merge(name, options)
   if (status === 'already-up-to-date') return [line('Already up to date.')]
   if (status === 'fast-forward') return [line(`Updating ${from ? shortHash(from) : '0000000'}..${shortHash(hash)}`), line('Fast-forward')]
   if (status === 'merged') return [line("Merge made by the 'ort' strategy.")]

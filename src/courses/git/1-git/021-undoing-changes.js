@@ -131,6 +131,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-021-quiz-1',
+      type: 'choice',
+      text: 'You want to take back your last commit and divide it into two. It was not pushed. Which command leaves the changes as ordinary, unstaged edits?',
+      options: [
+        'git reset HEAD~1',
+        'git reset --hard HEAD~1',
+        'git revert HEAD',
+        'git restore .',
+      ],
+      answer: 'git reset HEAD~1',
+      hints: ['You want to keep the edits, and stage them again yourself.'],
+      explanation: 'Without an option, reset moves the branch and empties the staging area, and leaves your files alone. Then you stage and commit in two parts. --hard would delete the changes.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-021-quiz-2',
+      type: 'choice',
+      text: 'The history is A, B, C, and all are pushed. You run git revert on B. What is the history now?',
+      options: [
+        'A, B, C and a new commit that undoes B',
+        'A, C',
+        'A',
+        'A, C and a new commit',
+      ],
+      answer: 'A, B, C and a new commit that undoes B',
+      hints: ['Does revert remove anything from the history?'],
+      explanation: 'revert adds a commit with the opposite change. Nothing is removed, so teammates who have A, B and C can simply pull.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-021-quiz-3',
+      type: 'choice',
+      text: 'You ran git restore game.txt and lost an hour of edits that you had never staged or committed. Can git reflog bring them back?',
+      options: [
+        'No, the reflog lists commits, and these edits were never in one',
+        'Yes, with HEAD@{1}',
+        'Yes, if you are quick',
+        'Yes, but only from another branch',
+      ],
+      answer: 'No, the reflog lists commits, and these edits were never in one',
+      hints: ['What does the reflog make a list of?'],
+      explanation: 'The reflog records where HEAD has been. Edits that were never added or committed were never stored by Git, so it has nothing to return.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-021-quiz-4',
+      type: 'choice',
+      text: 'Which pair belongs together?',
+      options: [
+        'A pushed mistake: git revert. A local mistake: git reset',
+        'A pushed mistake: git reset. A local mistake: git revert',
+        'Both: git push --force',
+        'Both: git restore',
+      ],
+      answer: 'A pushed mistake: git revert. A local mistake: git reset',
+      hints: ['In which case would other people still have the commit you removed?'],
+      explanation: 'reset removes commits from a branch, which is fine while only you have them. Once others have them, add a commit that undoes the change.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

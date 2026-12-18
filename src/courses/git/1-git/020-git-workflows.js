@@ -21,7 +21,7 @@ const lesson = {
     "github flow",
   ],
 
-  hook: `Everyone on your team knows the same git commands. The difference between a smooth team and a chaotic one is how they've agreed to use those commands. A workflow is that agreement.`,
+  hook: "Everyone in a team can know the same Git commands and still get in each other's way. A workflow is what they agree on: where branches start, where they are merged, and when the result is released.",
 
   mentalModel: [
     "GitHub Flow: branch off main → open PR → merge. Simple, works for continuous deployment. Best for most teams.",
@@ -33,7 +33,7 @@ const lesson = {
     prose: [
       "**GitHub Flow.** The simplest team workflow: (1) branch off main for each feature or fix, (2) commit and push the branch, (3) open a Pull Request, (4) get review and CI approval, (5) merge to main, (6) deploy. Main is always deployable. No long-lived branches except main. This is what most small to medium teams should use.",
       "**Gitflow.** Designed by Vincent Driessen in 2010 for software with versioned releases. Two permanent branches: `main` (production-ready) and `develop` (integration). Feature branches merge into `develop`. When develop is stable, a `release` branch is cut, tested, then merged into both `main` and `develop`. Hotfixes branch off `main` and merge back into both. Complex but gives precise control over what goes into each release.",
-      "**Trunk-based development.** All developers commit to `main` (the 'trunk') directly or via very short-lived feature branches (< 1 day). Features that aren't ready are hidden behind feature flags, not isolated in branches. Requires strong automated testing and CI/CD. This is how Google and Meta operate at scale.",
+      "**Trunk-based development.** All developers commit to `main` (the 'trunk') directly or via very short-lived feature branches (< 1 day). Features that aren't ready are hidden behind feature flags, not isolated in branches. Requires strong automated testing and CI/CD. Google works this way.",
     ],
     callouts: [
       {
@@ -44,52 +44,25 @@ const lesson = {
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "A hotfix, the Gitflow way",
         mathBridge:
-          "**Practice the GitHub Flow entirely from the panel.** This is the workflow your team actually uses day-to-day: (1) click the branch name at the bottom → New Branch → `feature/inventory` (2) edit `game-design.txt` to add the feature (3) stage and commit (4) click the branch name → switch to `main` (5) from `main`, merge the feature branch in. The Source Control panel is how most developers run this workflow without touching the terminal. Use GitTerminal to inspect the final `git log --graph` after to see the shape it produced.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**The released version has a bug, and develop is full of unfinished work.** Fix the release without shipping the rest. The fix starts at main, and goes back into both branches.",
+        props: { practice: "hotfix", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Simulate the GitHub Flow in the terminal** — the workflow used by most modern teams.\n\n1. `git switch main && git pull` — start from the latest main\n2. `git switch -c feature/inventory-system` — branch for your feature\n3. Make 2-3 focused commits (edit files, `git add`, `git commit -m '...'`)\n4. `git switch main` — go back to main\n5. `git merge feature/inventory-system` — merge your feature (fast-forward)\n6. `git branch -d feature/inventory-system` — delete the feature branch\n7. `git log --oneline --graph` — see the clean linear history\n\nThat's it. No special commands, no ceremony — just short-lived branches that merge back to main frequently.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Compare game-design.txt on main and on develop.** The line about multiplayer is only on develop, and it has to stay that way. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "hotfix", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph shows workflow shape.** GitHub Flow creates short branches that merge back quickly — the graph stays close to a single lane. Gitflow creates parallel long-lived branches (`develop`, `release/1.x`, `hotfix/`) that diverge and converge with structure. Trunk-based development barely has branches — almost everything commits directly to main. Create commits and branches here to see how the graph shape reflects the workflow philosophy.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**The fix reaches two branches.** The hotfix commit has a line to the merge on main and another to the merge on develop.",
+        props: { practice: "hotfix", label: "dungeon-explorer" },
       },
     ],
   },
@@ -161,6 +134,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-020-quiz-1',
+      type: 'choice',
+      text: 'A web shop puts every merged change online within minutes. Which workflow suits it?',
+      options: [
+        'GitHub Flow',
+        'Gitflow',
+        'One long branch per developer',
+        'No branches and no review',
+      ],
+      answer: 'GitHub Flow',
+      hints: ['How many versions does this shop have to look after?'],
+      explanation: 'There is only one version, the one online, so main and short branches are enough. Gitflow is made for software that supports several released versions.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-020-quiz-2',
+      type: 'choice',
+      text: 'In Gitflow, a bug is found in the released version. Why does the hotfix start at main and not at develop?',
+      options: [
+        'develop has unfinished work that must not be released',
+        'develop is always older than main',
+        'Git does not allow branches from develop',
+        'main is faster to copy',
+      ],
+      answer: 'develop has unfinished work that must not be released',
+      hints: ['What else would reach the users if you released develop?'],
+      explanation: 'main is what users have. A fix made from develop would bring everything else on develop with it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-020-quiz-3',
+      type: 'choice',
+      text: 'The hotfix was merged into main and released, but nobody merged it into develop. What happens?',
+      options: [
+        'The bug comes back with the next release',
+        'Git merges it into develop by itself',
+        'develop can no longer be merged',
+        'Nothing, the two are independent',
+      ],
+      answer: 'The bug comes back with the next release',
+      hints: ['Which branch is the next release made from?'],
+      explanation: 'The next release is made from develop, where the bug still is. That is why a hotfix goes into both branches.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-020-quiz-4',
+      type: 'choice',
+      text: 'In trunk-based development, half-finished work is merged into main every day. How is it kept away from users?',
+      options: [
+        'It is switched off by a feature flag',
+        'It is in a comment',
+        'Users are told not to use it',
+        'main is never released',
+      ],
+      answer: 'It is switched off by a feature flag',
+      hints: ['The code can be in the program without being active.'],
+      explanation: 'The code is there, but a setting decides whether it runs. The team avoids large merges, because nobody\'s work is far from main.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

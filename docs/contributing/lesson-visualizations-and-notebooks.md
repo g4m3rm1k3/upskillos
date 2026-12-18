@@ -351,3 +351,19 @@ Python, and shifting them two spaces is an `IndentationError`.
 
 That last one is not ceremony. It is the only check that catches the failure
 this document exists for.
+
+## A terminal practice with goals
+
+In the Git and command-line courses a lesson can open a small project that has a problem in it, with goals that are ticked when the project is in the right state. The lesson only names the practice:
+
+```js
+{ id: 'GitTerminal', title: 'Settle a conflict', props: { practice: 'conflicts' } }
+```
+
+The practices are in `src/courses/git/practices/` and `src/courses/command-line-interface/practices.js`. Each one has:
+
+- `files`, and for Git a `setup`: commands that run when it opens.
+- `goals`: each has a `text`, a `hint`, and `done(git)` or `done(shell)`, which looks at the state and not at what was typed, so any way of getting there counts.
+- `solution`: commands that reach each goal in turn. The tests beside the practices run it and check that each goal is unreached before its commands and reached after them.
+
+After adding one, run `npx vitest run src/courses/git src/courses/command-line-interface`. `GitWorkspace` (the editor) and `GitKrakenView` (the graph) show the same repository when they name the same practice.

@@ -8,70 +8,42 @@ const lesson = {
   tags: ["git", "staging", "working-directory", "repository"],
   aliases: ["working directory", "staging area", "git add", "three areas"],
 
-  hook: `It's end of day. You fixed a crash in the combat system, added a new treasure room, and updated the README. Three separate things. Committing them all together with a message like "stuff" makes your history useless. Committing them separately, with clear messages, makes your history a story you can actually navigate. Staging is how you do it.`,
+  hook: "It is the end of the day. You fixed a crash, added a treasure room and updated the README. As one commit called \"stuff\", nobody can undo the treasure room without losing the fix. As three commits, each can be read, undone or copied by itself. Staging is how you divide them.",
 
   mentalModel: [
-    "In VS Code's Source Control sidebar, 'Changes' is the working directory and 'Staged Changes' is the staging area. Clicking **+** runs `git add`. Clicking **–** unstages.",
-    "Stage commits should be logically atomic — one idea per commit. Use staging to separate 'fixed a bug' from 'added a feature' even if you wrote both at the same time.",
-    "The staging area gives you control over the story your history tells. Use it deliberately, not as a checkbox to get past.",
+    "`git add` copies a file into the staging area. `git commit` makes a commit from what is in the staging area, and from nothing else.",
+    "Put one idea in each commit. If you fixed a bug and added a feature in the same hour, stage and commit them one after the other.",
+    "`git status` shows which area each change is in. `git diff --staged` shows exactly what the next commit will contain.",
   ],
 
   intuition: {
     prose: [
       "Every change you make starts in the **working directory** — the actual files on your disk. Git watches those files but doesn't record anything yet. Changes in the working directory are unsaved as far as git history is concerned, even after you've clicked Save in your editor. They're just edits that exist on disk.",
       "The **staging area** (also called the index) is your preparation zone. You choose which changes to include in the next commit by staging them. In VS Code's Source Control sidebar, staged files appear under a separate **Staged Changes** section. In GitKraken, you drag files from the 'Unstaged Files' panel to 'Staged Files'. In the terminal, you run `git add filename`. All three UIs do the same thing: they tell Git 'include this in the next commit.'",
-      "Once you click **✓ Commit** (or run `git commit -m 'message'` in the terminal), Git takes everything in the staging area and creates a permanent commit from it. The working directory files you didn't stage stay right where they are — just not in this commit. You can stage and commit them separately, in a different commit with a different message.",
-      "Try it here. Both files are already populated. Edit `game-design.txt` — add a room idea or change the win condition. In the panel, it appears under **Changes** with a yellow M (modified). Click the **+** button next to it only — not `controls.txt`. It moves to **Staged Changes**. Now write a message about just that one thing and click **✓ Commit**. Then edit `controls.txt`, stage it, and commit it separately. You've just written two clean, focused commits instead of one messy mixed one.",
+      "Once you click **✓ Commit** (or run `git commit -m 'message'` in the terminal), Git takes everything in the staging area and makes a commit from it. The working directory files you didn't stage stay right where they are — just not in this commit. You can stage and commit them separately, in a different commit with a different message.",
+      "In the practice below, both files have changes already. Stage one, commit it, then do the same with the other. The last goal shows something that surprises many people: a file can be staged and changed at the same time.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Two changes, two commits",
         mathBridge:
-          "**The panel above is VS Code's Source Control staging UI.** The two sections map directly:\n\n- **Changes** (yellow M) = working directory — modified but not staged\n- **Staged Changes** (green S) = staging area — ready to commit\n\nTerminal equivalents for each action:\n- Click **+** next to a file → `git add filename`\n- Click **–** next to a staged file → `git restore --staged filename`\n- Click **✓ Commit** with a message → `git commit -m 'message'`\n- `git status` in the terminal shows both sections at once\n\nIn GitKraken: drag files between 'Unstaged Files' and 'Staged Files'. In Fork: click the checkboxes. Same operation, different UI.",
-        props: {
-          showStaging: true,
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.",
-            "controls.txt":
-              "CONTROLS (draft)\n\nArrow keys: move\nSpace: interact\nEsc: pause\n\n// TODO: add inventory key",
-          },
-        },
+          "**Both files have changes, and they are about different things.** Make two commits of them. Run `git status` after every step: it lists what is staged under \"Changes to be committed\" and the rest under \"Changes not staged for commit\".\n\n`git diff` shows what is not staged yet. `git diff --staged` shows what the next commit will contain.",
+        props: { practice: "three-zones", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**The terminal above runs real Git commands against the same repository.** Try these now:\n\n```\ngit status          # see both zones at once\ngit add game-design.txt   # stage one file\ngit status          # note: it moved to Staged Changes above\ngit commit -m 'Initial game concept'\ngit log --oneline   # see the commit in history\n```\n\nEvery button click in the VS Code panel has a terminal equivalent. The terminal is not an alternative — it's the same operation, just typed. Professionals switch between both depending on what's faster.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.",
-            "controls.txt":
-              "CONTROLS (draft)\n\nArrow keys: move\nSpace: interact\nEsc: pause\n\n// TODO: add inventory key",
-          },
-        },
+          "**The two lists in the panel are the two areas.** Changes is your folder, Staged is the staging area. **+** beside a file is `git add <file>`. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "three-zones", label: "dungeon-explorer", showStaging: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph above is a GitKraken-style visual history.** Once you make commits (in the terminal or VS Code panel), each one appears here as a circle on a timeline.\n\n- Click any commit circle to see its files in the right panel\n- Click a branch name on the left to switch branches\n- The blue `HEAD` badge shows where you are right now\n\nGUI clients like GitKraken, Fork, and Sourcetree all show this same graph. They're visualizing the exact same data as `git log --oneline --graph`. Make a commit in the terminal above and watch it appear here.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.",
-            "controls.txt":
-              "CONTROLS (draft)\n\nArrow keys: move\nSpace: interact\nEsc: pause\n\n// TODO: add inventory key",
-          },
-        },
+          "**Click each commit and look at its list of files.** If every commit has one file, you separated the two changes.",
+        props: { practice: "three-zones", label: "dungeon-explorer" },
       },
     ],
   },
@@ -98,7 +70,7 @@ const lesson = {
     },
     {
       title: "What 'M' means in the file tree",
-      body: "In the workspace, files with a yellow M are modified in your working directory but not yet staged.\nFiles with a green S are staged — they're ready to be committed.\nOnce committed, they show no indicator — the working copy matches the last commit.",
+      body: "The letter beside a file says what is different about it:\n**M** (modified): the file was changed since the last commit\n**U** (untracked): Git has never recorded this file\n**A** (added): a new file that is staged\n**D** (deleted): the file is gone from your folder\n\nA file with no letter is the same as in the last commit.",
     },
   ],
 
@@ -143,6 +115,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-003-quiz-1',
+      type: 'choice',
+      text: 'You changed a.txt and b.txt, ran git add a.txt, then git commit -m "Fix a". Where is the change to b.txt?',
+      options: [
+        'Still in your folder, not committed',
+        'In the commit "Fix a"',
+        'In the staging area',
+        'Lost',
+      ],
+      answer: 'Still in your folder, not committed',
+      hints: ['What does git commit read: your folder, or the staging area?'],
+      explanation: 'git commit takes what is staged, and only a.txt was. The change to b.txt stays in your folder, and git status lists it under "Changes not staged for commit".',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-003-quiz-2',
+      type: 'choice',
+      text: 'git status lists controls.txt both under "Changes to be committed" and under "Changes not staged for commit". How did that happen?',
+      options: [
+        'The file was staged and then changed again',
+        'The file was committed twice',
+        'There are two files with that name',
+        'The file was staged twice',
+      ],
+      answer: 'The file was staged and then changed again',
+      hints: ['What exactly does git add copy, and when?'],
+      explanation: 'git add copies the content at that moment. An edit you make afterwards is only in your folder, so the two versions differ and both are listed.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-003-quiz-3',
+      type: 'choice',
+      text: 'Which command shows exactly what the next commit will change?',
+      options: [
+        'git diff --staged',
+        'git diff',
+        'git log',
+        'git show',
+      ],
+      answer: 'git diff --staged',
+      hints: ['The next commit is made from the staging area.'],
+      explanation: 'git diff --staged compares the staging area with the last commit, and the next commit is made from the staging area. Plain git diff shows the opposite: what you have not staged.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-003-quiz-4',
+      type: 'choice',
+      text: 'You staged debug.log by accident. You want to keep the file, but not commit it. What do you run?',
+      options: [
+        'git restore --staged debug.log',
+        'rm debug.log',
+        'git commit debug.log',
+        'git restore debug.log',
+      ],
+      answer: 'git restore --staged debug.log',
+      hints: ['Which of these leaves the file alone and changes only the staging area?'],
+      explanation: 'With --staged, git restore changes only the staging area, so the file stays in your folder. rm would delete the file itself.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { runCommandLine } from '../../engines/git/commands'
 import { GitError, GitRepository } from '../../engines/git/repository'
-import { PRACTICES } from './practices.js'
+import { PRACTICES } from './practices/index.js'
 
 const DEFAULT_FILES = { 'game-design.txt': 'Dungeon Explorer\n\nA top-down adventure game.' }
 

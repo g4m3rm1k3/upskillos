@@ -1,13 +1,7 @@
-// Hands-on practices for the Git lessons. A lesson names one in its GitTerminal block:
-//   props: { practice: 'undoing-changes' }
-// `setup` runs when the practice opens. Each goal is checked against the real state of the
-// repository after every command, so any way of getting there counts. `solution` is one way;
-// practices.test.js runs it to prove that every goal can be reached, and in order.
+// The practice for lesson 21: undoing changes.
+import { committed, titles } from './helpers.js'
 
-const committed = (git, path) => git.filesAt(git.tip).get(path)
-const titles = git => git.getHistory().map(commit => commit.message.split('\n')[0])
-
-export const PRACTICES = {
+export default {
   'undoing-changes': {
     files: {
       'game-design.txt': 'Dungeon Explorer\nFind the key, then the exit.',

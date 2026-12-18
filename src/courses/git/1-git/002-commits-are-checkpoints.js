@@ -8,79 +8,57 @@ const lesson = {
   tags: ["git", "commits", "snapshots", "fundamentals"],
   aliases: ["what is a commit", "git snapshot", "git checkpoint"],
 
-  hook: `Your laptop dies. Hard drive failure. Everything gone. If the last thing you did was push a commit to GitHub, a teammate can clone the repo right now and nothing is lost. If the last thing you did was save a file without committing, that work is gone forever. The difference is the commit.`,
+  hook: "You cut a long document down to two lines, saved it, and an hour later you need the long version. If you committed before you cut, one command brings it back. If you only saved, it is gone, because saving replaces the old content.",
 
   mentalModel: [
-    "A commit isn't just a save — it's a restore point with a label, a timestamp, and a parent. Every commit knows what came before it.",
-    "Once a commit exists, it's permanent. You can restore any file to any previous commit with a single command: `git restore --source=<hash> filename`.",
-    "The git graph in the panel below is the same history VS Code shows in the Timeline view and GitKraken shows as its central diagram — one dot per commit, connected in a chain.",
+    "A commit is a snapshot of your tracked files with a message, a time, an author and a parent: the commit before it.",
+    "You can get any file back from any commit: `git restore --source=<hash> filename`.",
+    "A commit is on your own computer until you push it to a server. It protects you from your own mistakes, not from a broken disk.",
   ],
 
   intuition: {
     prose: [
-      "When you save a file in your editor, you're writing bytes to disk. That's it. The previous version is overwritten and gone. Git's commit does something completely different: it creates a permanent record of the current state of all your tracked files, attaches your message and name, timestamps it, and links it to the previous record. From that point on, nothing can change it.",
-      "The commit chain is what makes recovery possible. Every commit knows its parent. Git can walk that chain backward from the latest commit all the way to the first one. When you need to undo a week's worth of failed experiments, you're not hoping your editor still has the undo buffer open — you find the commit where things worked and restore it directly. That commit is always there, unchanged, waiting.",
-      "In VS Code, you commit from the Source Control sidebar. Write your message in the field at the top, then click the checkmark. VS Code is running `git commit -m 'your message'` for you. In the terminal you'd type that command directly. In GitKraken, there's a commit button in the staging panel on the right side of the screen. All three paths create the same commit object in `.git/` — they're just different interfaces to the same operation.",
-      "Try it here: `game-design.txt` is already open. Add a line or change something, click **Save**, write a message, and click **✓ Commit**. Do it twice so you have two commits in the graph. Then right-click `game-design.txt` and choose **Delete** — the file shows a red **D** in the file tree. Click **↩ Restore** next to it. Git pulls the exact content from your last commit in an instant. That's `git restore game-design.txt` in the terminal — the same command, same result.",
+      "When you save a file, your editor replaces the old content on disk. A commit does something else: it stores a copy of all your tracked files as they are now, adds your message, your name and the time, and links this copy to the previous commit. Saving again, or deleting the file, does not touch that copy.",
+      "Every commit knows its parent, so Git can walk from the latest commit back to the first. To undo a week of failed experiments, you find the commit where things worked (`git log --oneline` lists them) and take the files from there.",
+      "In VS Code you write the message at the top of the Source Control sidebar and click the checkmark. In a terminal you type `git commit -m 'your message'`. In GitKraken there is a commit button beside the list of files. All of them create the same kind of commit in the hidden `.git` folder.",
+      "In the practice below, two things have gone wrong: a file was deleted, and the last commit cut too much out of another one. `git restore <file>` gets a file from the last commit. With `--source` you say which commit to take it from.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Get lost work back",
         mathBridge:
-          "**This panel simulates VS Code's Source Control sidebar.** The commit message field at the top and the ✓ Commit button work exactly as they do in VS Code. Terminal equivalents:\n\n- Click **Save** in editor → writes file to disk, no git involvement\n- Click **✓ Commit** with a message → `git commit -m 'message'`\n- Click **↩ Restore** on a file → `git restore filename`\n- Each dot in the graph → one commit in `git log --oneline`\n\nGitKraken shows the same graph as a visual branching diagram. GitHub Desktop has a summary/description field instead of a one-line message. Same underlying commit.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          showStaging: false,
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nIdeas so far:\n- Puzzle room: move blocks to reveal exit\n- Combat room: turn-based with simple stats\n- Treasure room: risk/reward with traps\n\nTODO: decide on win condition",
-          },
-        },
+          "**Two things went wrong in this project.** A file was deleted, and the design was cut too far in the last commit. Both old versions are in the history. `git log --oneline` and `git status` show you where you are.",
+        props: { practice: "restore-points", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Run `git log --oneline` to see the commit chain as a numbered list.** Each entry is a short hash + your commit message — the same dots as in the VS Code panel above, but as text.\n\nTry:\n- Make a few commits in the VS Code panel tab\n- Come back here and run `git log --oneline`\n- Run `git show <hash>` to inspect any commit's diff",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nIdeas so far:\n- Puzzle room: move blocks to reveal exit\n- Combat room: turn-based with simple stats\n- Treasure room: risk/reward with traps\n\nTODO: decide on win condition",
-          },
-        },
+          "**The deleted file is listed here with a red D.** It is the same repository as in the terminal, so a change made in one shows in the other. The ↩ button beside a file does what `git restore <file>` does: it copies the version from the last commit back into your folder.",
+        props: { practice: "restore-points", label: "dungeon-explorer" },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**This is the same history drawn as a visual graph.** Every commit you make in the VS Code panel or terminal appears here as a dot. The connecting lines show parent→child order — newest at top, oldest at bottom.\n\nThis is the central diagram in GitKraken, Fork, and Sourcetree. All three tools are just different ways to display the same commit chain.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nPlayer starts in a room with three doors.\nEach door leads to a different challenge.\n\nIdeas so far:\n- Puzzle room: move blocks to reveal exit\n- Combat room: turn-based with simple stats\n- Treasure room: risk/reward with traps\n\nTODO: decide on win condition",
-          },
-        },
+          "**Three dots when you are done.** Getting an old version back does not remove the commits after it. It adds a new commit with the old content.",
+        props: { practice: "restore-points", label: "dungeon-explorer" },
       },
     ],
   },
 
   rigor: {
     prose: [
-      "**What Git actually stores in a commit.** Every commit object contains four things: a **tree** (a pointer to a snapshot of all tracked files at this moment), a **parent** hash (the previous commit's ID — the chain link), an **author** block (name, email, timestamp), and a **message**. The commit itself is stored under a SHA-1 hash of all this content. That hash is the commit's permanent, unique address.",
-      "**Immutability by design.** The commit's ID is derived from its content. Change anything about the commit — the message, a file, the parent — and you get a different hash, which is a different commit. The original still sits in the object store untouched. When you `git commit --amend`, Git creates a new commit with a new hash. The amended commit replaces the branch pointer, but the original remains in `.git/objects/` until garbage collection.",
-      "**The chain is the history.** Start at the latest commit. Follow its parent pointer to the previous. Follow that one's parent. Keep going and you reach the first commit — the one with no parent. This chain is what `git log` walks. `git checkout <hash>` moves HEAD to a specific point in the chain. `git restore --source=<hash> filename` grabs one file from a specific point. Every navigation operation is just traversing this linked list.",
+      "**What a commit contains.** A **tree**, which is the list of all tracked files and their content at this moment; the hash of its **parent**, the commit before it (the first commit has none, a merge has two); the **author** and the **committer**, each with a time; and the **message**. Git calculates a SHA-1 hash of all this, and that hash is the commit's name.",
+      "**You replace a commit, you do not edit it.** The hash is calculated from the content, so another message or another parent gives another hash. `git commit --amend` makes a new commit and moves the branch to it. The old one stays in `.git/objects` with no branch leading to it, and Git removes it after some weeks.",
+      "**The chain is the history.** `git log` starts at the commit you are on and follows the parents. `git checkout <hash>` takes you to one commit. `git restore --source=<hash> filename` takes one file out of it.",
     ],
     callouts: [
       {
         type: "tip",
         title: "Commit early, commit often",
-        body: "A restore point you never created can't save you. You don't need the code to be perfect before committing — you need it to be a state worth having in history. Frequent small commits give you more points to return to and make the history easier to read.",
+        body: "You can only go back to a state you committed. The code does not have to be perfect, only worth returning to. Small commits give you more points to choose from, and each is easier to understand.",
       },
     ],
   },
@@ -92,7 +70,7 @@ const lesson = {
     },
     {
       title: "The checkpoint that saved a week of work",
-      body: "A developer refactors a large module. Four days in, the new approach has a fundamental flaw. Without Git: four days of work gone, start over.\n\nWith Git: `git checkout` to the commit before the refactor started. All four days of failed work are still in history — accessible if any part of it turns out to be useful after all.",
+      body: "You spend four days rewriting a module and then see that the new approach cannot work. Without commits, the old version is gone. With them, you check out the commit from before the rewrite, and the four days of work are still in the history in case a part of it is useful.",
     },
   ],
 
@@ -105,11 +83,11 @@ const lesson = {
         options: [
           "Commits are stored in the cloud automatically",
           "Commits replace the previous version, just like a save",
-          "Commits are permanent and add to a history chain instead of overwriting",
+          "A commit adds a snapshot to the history instead of replacing the old content",
           "Commits only store files that changed since the last save",
         ],
         answer:
-          "Commits are permanent and add to a history chain instead of overwriting",
+          "A commit adds a snapshot to the history instead of replacing the old content",
       },
       {
         id: "git0-002-q2",
@@ -138,6 +116,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-002-quiz-1',
+      type: 'choice',
+      text: 'The history is A, then B, then C. File notes.txt was correct in B and damaged in C. Which command brings the correct file back?',
+      options: [
+        'git restore --source=HEAD~1 notes.txt',
+        'git restore notes.txt',
+        'git commit notes.txt',
+        'git log notes.txt',
+      ],
+      answer: 'git restore --source=HEAD~1 notes.txt',
+      hints: ['Count back from HEAD, which is C.'],
+      explanation: 'HEAD is C, so HEAD~1 is B. Without --source, git restore uses the version that was staged or last committed, which is the damaged one from C.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-002-quiz-2',
+      type: 'choice',
+      text: 'You bring back an old version of a file and commit it. How many commits does a history of three now have?',
+      options: [
+        'Four',
+        'Three',
+        'Two',
+        'One',
+      ],
+      answer: 'Four',
+      hints: ['Does getting a file out of an old commit remove any commit?'],
+      explanation: 'Committing always adds. The old content comes back as a new commit at the end, and the three earlier commits stay.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-002-quiz-3',
+      type: 'choice',
+      text: 'You commit all day and never push. At night the disk of your laptop fails. What is left?',
+      options: [
+        'Nothing of that day, because the commits were on that disk',
+        'Everything, because it was committed',
+        'The commit messages only',
+        'The last commit only',
+      ],
+      answer: 'Nothing of that day, because the commits were on that disk',
+      hints: ['Where is the .git folder?'],
+      explanation: 'A commit is stored in the .git folder on your own computer. It is on another machine only after you push it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-002-quiz-4',
+      type: 'choice',
+      text: 'You run git commit --amend. What happens to the commit you amended?',
+      options: [
+        'A new commit takes its place on the branch; the old one stays in .git for some weeks',
+        'It is edited in place and keeps its hash',
+        'It is deleted at once',
+        'It becomes the parent of the new commit',
+      ],
+      answer: 'A new commit takes its place on the branch; the old one stays in .git for some weeks',
+      hints: ['Can a commit change and still have the same hash?'],
+      explanation: 'A commit cannot be edited, because its hash is calculated from its content. Git makes a new one with the same parent and moves the branch to it. Nothing leads to the old one any more, so Git removes it later.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

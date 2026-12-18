@@ -23,19 +23,19 @@ const lesson = {
     "reflog",
   ],
 
-  hook: `Everything you do in Git ultimately creates a small file in \`.git/objects/\`. Understanding those four file types explains why Git is so fast, why history is immutable, and how to recover from things that seem unrecoverable.`,
+  hook: "Git stores a project as four kinds of small objects, each named by a hash of its content. Once you have seen them, it makes sense that branches cost nothing, that a commit cannot be edited, and that a \"lost\" commit can usually be found again.",
 
   mentalModel: [
     "Git stores four object types: blob (file content), tree (directory), commit (snapshot + metadata), tag (annotated tag). Every object is identified by its SHA-1 hash.",
-    "Objects are content-addressed — the hash IS the content. The same content always produces the same hash. Identical files share one blob.",
+    "The name of an object is the hash of its content. The same content always gets the same name, so two equal files are stored once.",
     "The reflog is a local-only log of every position HEAD has been — your safety net for recovering 'lost' commits.",
   ],
 
   intuition: {
     prose: [
       "**The four object types.** A **blob** is the raw content of a file — no filename, no permissions. A **tree** is a directory: it lists filenames, permissions, and the hash of each file's blob (or subtree). A **commit** points to a tree (the project snapshot), has a parent commit hash, and stores author, committer, timestamp, and message. An **annotated tag** object stores a reference to a commit plus tagger info and a message.",
-      "**Content addressing.** Every object's name IS its content, hashed with SHA-1. If you store the same file twice, there's one blob — both entries point to the same hash. Change one byte in a file, you get a completely different hash. This is why Git can detect corruption and why identical files don't waste space.",
-      "**What a commit really is.** When you run `git commit`, Git: (1) creates a blob for each changed file, (2) creates a tree object representing the full directory structure, (3) creates a commit object pointing to that tree + the previous HEAD commit. The branch pointer is simply updated to the new commit hash. Branches are just files containing a 40-character hash.",
+      "**Named by content.** Git calculates the SHA-1 hash of an object's type, size and content, and that is the object's name. Store the same file twice and there is one blob, listed twice. Change one byte and the hash is a different one. For the same reason Git notices a damaged object: its content no longer gives its name.",
+      "**What `git commit` does.** `git add` already made a blob for each file you staged. `git commit` makes a tree object for each folder that changed, up to the top one, then a commit object with the top tree, the parent, your name, the time and the message. Last, it writes the hash of the new commit into the file of your branch.",
     ],
     callouts: [
       {
@@ -46,52 +46,25 @@ const lesson = {
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Look inside",
         mathBridge:
-          "**Every commit you make here creates three Git objects in `.git/objects/`.** Stage and commit a file change in this panel. Under the hood Git: (1) hashes the file content into a **blob** object, (2) hashes the directory snapshot into a **tree** object, (3) creates a **commit** object pointing to that tree plus author metadata. The panel shows you the surface; switch to GitTerminal and run `git cat-file -p HEAD` to read the raw commit object that this single button click produced.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Read the objects that Git stores.** Every command below takes the first seven characters of a hash as well as the whole of it.\n\n- `git cat-file -t <hash>`: the type of an object\n- `git cat-file -p <hash>`: its content\n- `git ls-tree HEAD`: the tree of the latest commit\n- `git hash-object <file>`: the hash Git gives this content",
+        props: { practice: "internals", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Explore Git's object store.** Make a commit first, then peel back the layers:\n\n- `git cat-file -p HEAD` — see the raw commit object: tree hash, parent hash, author, message\n- Copy the tree hash and run `git cat-file -p <tree-hash>` — see the directory listing as Git sees it\n- Copy a blob hash and run `git cat-file -p <blob-hash>` — see the raw file content\n- `git ls-tree HEAD` — shortcut to list the tree\n- `git rev-parse HEAD` — get the full SHA of HEAD\n- `git hash-object controls.txt` — compute the SHA of a file without storing it\n\nEvery file version, every directory snapshot, every commit — they're all just objects in `.git/objects/`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**One commit here makes new objects.** A blob for each file that changed, a tree for the folder, and the commit itself. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "internals", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**Every node in this graph IS a commit object in `.git/objects/`.** Click any commit dot — the hash shown is exactly what `git cat-file -p <hash>` reads. The connecting lines represent the `parent:` field inside each commit object: a pointer to the previous commit's hash. The graph isn't a separate data structure; it's a rendering of the linked list of commit objects that Git has always maintained. The visual graph and the raw object store are the same thing, seen two different ways.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Each dot is a commit object, and each line is the `parent` written inside it.** After the last goal, the lost commit is drawn again, because a branch leads to it.",
+        props: { practice: "internals", label: "dungeon-explorer" },
       },
     ],
   },
@@ -100,7 +73,7 @@ const lesson = {
     prose: [
       "**Pack files.** Git's object store starts as loose objects (one file per object in `.git/objects/`). Over time Git packs them into a `.pack` file with delta compression — storing only the differences between similar objects. This is why `.git/` is much smaller than the full history would suggest. `git gc` triggers packing manually, but Git does it automatically.",
       "**The reflog.** `git reflog` shows a local-only history of every position HEAD has pointed to: commits, merges, rebases, branch switches, resets. Each entry has a short notation: `HEAD@{0}` (current), `HEAD@{1}` (previous), `HEAD@{5}` (five moves ago). If you reset or rebased and 'lost' commits, they're still in the object store (until GC). Find them with `git reflog`, then `git checkout <hash>` or `git branch recovery <hash>` to bring them back.",
-      "**Refs and branches.** `.git/refs/heads/main` is a file containing the hash of the latest commit on main. `.git/refs/tags/v1.0.0` contains the commit (or tag object) hash. `.git/HEAD` contains either a ref (`ref: refs/heads/main`) or a raw hash (detached HEAD). This entire branch system is just text files. Branches are cheap because creating one just writes a 40-byte file.",
+      "**Branches are text files.** `.git/refs/heads/main` contains the hash of the latest commit on main. `.git/refs/tags/v1.0.0` contains the hash of a commit, or of a tag object. `.git/HEAD` contains the name of your branch (`ref: refs/heads/main`), or a hash when HEAD is detached. Making a branch is writing 41 bytes.",
     ],
     callouts: [
       {
@@ -118,7 +91,7 @@ const lesson = {
     },
     {
       title: "Recover a 'lost' commit with reflog",
-      body: "`git reset --hard HEAD~3` — you just threw away 3 commits\n`git reflog` — find the hash before the reset (e.g. `abc1234 HEAD@{1}: commit: your lost commit`)\n`git branch recovery abc1234` — create a branch pointing to the lost commit\nThe commits were never deleted — just unreferenced.",
+      body: "`git reset --hard HEAD~3` — you just threw away 3 commits\n`git reflog` — find the hash before the reset (e.g. `abc1234 HEAD@{1}: commit: your lost commit`)\n`git branch recovery abc1234` — create a branch pointing to the lost commit\nThe commits were not deleted. No branch led to them, and Git keeps such commits for some weeks.",
     },
   ],
 
@@ -164,6 +137,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-019-quiz-1',
+      type: 'choice',
+      text: 'Your project has 500 files. You change one and commit. How many new blobs does Git store?',
+      options: [
+        '1',
+        '500',
+        '501',
+        '0',
+      ],
+      answer: '1',
+      hints: ['The same content gives the same hash.'],
+      explanation: 'The other 499 files have the same content as before, so they have the same hash, and the new tree refers to the blobs that exist already. A new tree and a new commit are stored as well.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-019-quiz-2',
+      type: 'choice',
+      text: 'You rename a file without changing it. Which object has to be new?',
+      options: [
+        'The tree, because it holds the file names',
+        'The blob, because the name is part of it',
+        'None',
+        'All blobs in the folder',
+      ],
+      answer: 'The tree, because it holds the file names',
+      hints: ['Which kind of object knows the names of files?'],
+      explanation: 'A blob is only content. Names are in the tree, so the new tree lists the same blob under another name, and the commit points to that tree.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-019-quiz-3',
+      type: 'choice',
+      text: 'Why can nobody change an old commit without it being noticed?',
+      options: [
+        'Its hash would change, and so would the hash of every commit after it',
+        'Git encrypts old commits',
+        'The files in .git are read-only',
+        'GitHub checks every commit',
+      ],
+      answer: 'Its hash would change, and so would the hash of every commit after it',
+      hints: ['What does each commit say about the one before it?'],
+      explanation: 'A commit contains the hash of its parent. Change one, and its child no longer names it correctly, so the child would need a new hash too, and so on to the latest.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-019-quiz-4',
+      type: 'choice',
+      text: 'git cat-file -p HEAD prints a line that begins with tree. What does the hash after it stand for?',
+      options: [
+        'The list of files and folders in this commit',
+        'The content of the first file',
+        'The branch',
+        'The previous commit',
+      ],
+      answer: 'The list of files and folders in this commit',
+      hints: ['A commit points to a snapshot of the folder. Which object describes a folder?'],
+      explanation: 'The tree lists names, each with the hash of a blob or of another tree. git cat-file -p with that hash prints the list. The previous commit is on the line that begins with parent.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

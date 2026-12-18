@@ -25,56 +25,29 @@ const lesson = {
       "There are two kinds of commit history. The first is a graveyard of 'fix', 'wip', 'update stuff' — technically it's history, but it's useless. You can't search it, you can't read it, and when something breaks you're reading the full diff of every commit looking for the culprit. The second kind is a readable narrative: 'Add difficulty scaling to combat rooms', 'Fix divide-by-zero crash when player has no health potions', 'Remove deprecated map generation algorithm'. Each entry tells you what changed and why, without reading a single line of code.",
       "In VS Code, the Source Control sidebar has a message input field at the top of the panel — it's where you write the commit subject line before clicking ✓. If you're in the terminal, it's `git commit -m 'your message here'`. For multi-line messages with a subject and body, use `git commit` without the `-m` flag to open your editor, or `git commit -m 'Subject' -m 'Body paragraph here.'`",
       "The format professionals use: start with a verb in imperative mood. Not 'Fixed the thing' (past tense), not 'Fixing the thing' (present participle), but 'Fix the thing' (imperative, as if issuing an instruction). This matches how Git itself writes generated messages ('Merge branch feature', 'Revert commit abc1234') and makes every message read consistently.",
-      "Try it here intentionally. Make three commits — one with a completely vague message ('stuff'), one with a decent but vague one ('update game'), and one with a properly formatted message like `Add difficulty levels to combat rooms`. Then open the git graph and compare how the three entries read. The difference is immediately obvious. You're building your own empirical case for why this matters.",
+      "In the practice below, the last commit is called \"stuff\". You look up what it did, give it a subject line that says so, and then write a message with a body.",
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Write two messages worth reading",
         mathBridge:
-          "**The message input field above the ✓ Commit button** is VS Code's commit message box. In the terminal: `git commit -m 'message'`. For multiline messages: `git commit` opens your default editor (usually nano or vim — set with `git config --global core.editor 'code --wait'` to use VS Code).\n\nAfter committing, run `git log --oneline` in the terminal to see your messages as a list. You'll immediately see which ones are readable and which ones are noise.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**The last commit is called \"stuff\".** Find out what it changed, then say so in its message. Nobody else has this commit yet, so it may still be replaced.\n\nThe second goal needs a message with two parts: a subject line, and a body that gives the reason.",
+        props: { practice: "commit-messages", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**In the terminal, commit message quality is obvious at a glance.** `git log --oneline` prints one line per commit — your message is the entire entry. A message like `stuff` tells you nothing. A message like `Add difficulty levels to combat rooms` tells you exactly what changed.\n\nTry: make commits in the VS Code panel tab with both vague and precise messages, then run `git log --oneline` here to see the difference immediately.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**The message field is above the ✓ Commit button.** It is the same repository as in the terminal, so a change made in one shows in the other. In VS Code the same field takes several lines: the first is the subject.",
+        props: { practice: "commit-messages", label: "dungeon-explorer", showStaging: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The commit message is the only label on each dot in the graph.** In GitKraken, the central lane shows your message next to each commit. A vague message like `fix` leaves you scanning diffs to figure out what happened. A precise message lets you navigate history by reading the graph alone.\n\nMake commits in the VS Code panel or terminal tabs and watch the messages appear here.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**The graph shows only the subject line of each commit.** That line has to make sense without the rest.",
+        props: { practice: "commit-messages", label: "dungeon-explorer" },
       },
     ],
   },
@@ -145,6 +118,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-004-quiz-1',
+      type: 'choice',
+      text: 'Which subject line tells a reader the most?',
+      options: [
+        'Fix crash when the inventory is empty',
+        'Fixed a bug',
+        'Changes to inventory.js',
+        'Fix crash (finally!!)',
+      ],
+      answer: 'Fix crash when the inventory is empty',
+      hints: ['Which one would you recognise if you were looking for this bug?'],
+      explanation: 'It names the action and the situation. "Fixed a bug" does not say which, and the name of the file can be seen in the commit anyway.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-004-quiz-2',
+      type: 'choice',
+      text: 'What belongs in the body of the message, below the subject?',
+      options: [
+        'Why the change was needed, and why this solution',
+        'A list of the changed lines',
+        'The names of the changed files',
+        'The date and the author',
+      ],
+      answer: 'Why the change was needed, and why this solution',
+      hints: ['Which of these is not recorded anywhere else?'],
+      explanation: 'Git already stores the changed lines, the files, the author and the date. The reason is the one thing nobody can work out from them.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-004-quiz-3',
+      type: 'choice',
+      text: 'You have just committed with a typo in the message, and have not pushed. What is the simplest way to correct it?',
+      options: [
+        'git commit --amend -m "the correct message"',
+        'Make a second commit that explains the typo',
+        'git revert HEAD',
+        'Delete the repository and start again',
+      ],
+      answer: 'git commit --amend -m "the correct message"',
+      hints: ['You want to replace the last commit, and nobody else has it yet.'],
+      explanation: '--amend replaces the last commit with one that has the new message. Nobody else has the old one yet, so nothing can go wrong. After a push, you would leave it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-004-quiz-4',
+      type: 'choice',
+      text: 'How does a message begin, if it follows the convention in this lesson?',
+      options: [
+        'Add sound to the boss fight',
+        'Added sound to the boss fight',
+        'Adding sound to the boss fight',
+        'Sound was added to the boss fight',
+      ],
+      answer: 'Add sound to the boss fight',
+      hints: ['Try each after "If applied, this commit will".'],
+      explanation: 'The subject completes the sentence "If applied, this commit will …". Git writes its own messages the same way: Merge branch, Revert.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

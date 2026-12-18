@@ -4,15 +4,15 @@ const lesson = {
   chapter: "git-0",
   order: 16,
   title: "Tags & Releases",
-  subtitle: "Marking milestones permanently",
+  subtitle: "Naming the commits you released",
   tags: ["git", "tag", "release", "versioning", "semver"],
   aliases: ["git tag", "release", "version", "semver", "annotated tag"],
 
-  hook: `Branches move — every commit advances them. Tags don't. A tag is a permanent, immovable marker on a specific commit. Tags are how software versions exist in Git.`,
+  hook: "A branch moves with every commit. A tag stays on the commit you put it on. That is how a project remembers which commit was version 1.0.",
 
   mentalModel: [
-    "A lightweight tag is a simple pointer to a commit (like a branch that never moves). An annotated tag is a full Git object with a message, author, and GPG signature.",
-    "Use annotated tags for releases — they carry metadata. Use lightweight tags for personal temporary markers.",
+    "A lightweight tag is a name for a commit. An annotated tag is an object of its own, with a message, the tagger and a date, and it can be signed.",
+    "Use annotated tags for releases — they carry metadata. Use lightweight tags for markers of your own.",
     "`git push` does NOT push tags automatically — use `git push origin --tags` or `git push origin v1.2.0`.",
   ],
 
@@ -26,64 +26,37 @@ const lesson = {
       {
         type: "warning",
         title: "Push tags explicitly",
-        body: "By default, `git push` does NOT push tags. You must explicitly push them. Push one: `git push origin v1.0.0`. Push all new tags: `git push origin --tags`. Push all tags including updates: `git push origin --follow-tags`.",
+        body: "`git push` does not send tags. Send one: `git push origin v1.0.0`. Send all of them: `git push origin --tags`. With `git push --follow-tags`, Git sends your commits and the annotated tags that are on them, but leaves lightweight tags at home.",
       },
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Name the releases",
         mathBridge:
-          "**Use this panel to build a commit history to tag.** Make 3 commits representing milestones — perhaps adding a scoring system, then enemy AI, then a save system. Give them clear messages. Tags in Git don't show up as changes in the Source Control panel (they're metadata, not file changes), but the commits you tag here become your release history. Switch to GitTerminal to create lightweight and annotated tags on the commits you've just made.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**This project has had two releases, and neither is marked properly.** Tag the right commits. `git log --oneline` shows the commits and their tags, and `git show v1.0.0` prints a tag's message and its commit.\n\nAfterwards you would send the tags to the server: `git push origin v1.0.0`.",
+        props: { practice: "tags", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice creating and pushing tags.**\n\n- `git tag` — list existing tags\n- `git tag v0.1.0` — create a lightweight tag at HEAD\n- `git tag -a v1.0.0 -m 'First stable release'` — annotated tag with message\n- `git show v1.0.0` — see the tag details\n- `git push origin v1.0.0` — push a specific tag\n- `git tag -d v0.1.0` — delete a local tag\n\nMake a couple of commits first, then tag specific commits to simulate a real release history.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**The panel has no tags.** It shows the files of the commit you are on. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "tags", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**Tags appear as labeled diamonds on commits in the graph.** Create commits and tag them (`git tag v0.1.0`, `git tag v1.0.0`) — in the visual graph each tag shows up as a permanent marker pinned to that exact commit. Releases become navigation points in your history you can always return to with `git checkout v1.0.0`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Compare the branch and the tag in the last goal.** Commit something on the new branch: the branch name moves to the new commit.",
+        props: { practice: "tags", label: "dungeon-explorer" },
       },
     ],
   },
 
   rigor: {
     prose: [
-      "**Annotated vs lightweight tags.** A lightweight tag is just a `.git/refs/tags/v1.0.0` file containing a commit hash — exactly like a branch file. An annotated tag creates a tag object in `.git/objects/` with: the tagger name/email/date, the message, the tagged object hash, and optionally a GPG signature. `git show` on an annotated tag shows all this metadata.",
+      "**Annotated and lightweight tags.** A lightweight tag is a file `.git/refs/tags/v1.0.0` with the hash of a commit, like a branch file, except that committing does not move it. An annotated tag adds an object with the tagger's name, the date, the message and the hash of the commit. `git show v1.0.0` prints all of it. Either kind can be moved with `git tag -f`. Don't do that to a tag you have pushed: others would keep the old one.",
       "**Semantic versioning (SemVer).** Most projects use SemVer: `MAJOR.MINOR.PATCH`. Increment MAJOR for breaking API changes, MINOR for new backward-compatible features, PATCH for bug fixes. Pre-releases: `v1.0.0-alpha.1`, `v1.0.0-rc.2`. Build metadata: `v1.0.0+build.456`. SemVer communicates change scope to users.",
       '**GitHub Releases.** On GitHub, you create a Release by associating a tag with release notes, binaries, and changelogs. `git tag -a v2.0.0 -m "..."` then `git push origin v2.0.0` creates the tag on GitHub. Then on GitHub UI (or CLI): create a Release from that tag with a title and description.',
     ],
@@ -143,6 +116,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-016-quiz-1',
+      type: 'choice',
+      text: 'You tag a commit v1.0 and then make three more commits. Where is the tag?',
+      options: [
+        'On the commit you tagged',
+        'On the latest commit',
+        'Three commits before the one you tagged',
+        'It was removed by the new commits',
+      ],
+      answer: 'On the commit you tagged',
+      hints: ['What moves when you commit?'],
+      explanation: 'Committing moves the branch you are on. It does not move tags.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-016-quiz-2',
+      type: 'choice',
+      text: 'You pushed main after tagging, but your teammate does not see the tag. What do you run?',
+      options: [
+        'git push origin v1.0.0',
+        'git push again',
+        'git tag v1.0.0 again',
+        'git commit --amend',
+      ],
+      answer: 'git push origin v1.0.0',
+      hints: ['Does git push send tags by itself?'],
+      explanation: 'git push sends commits of the branch, not tags. You name the tag, or send all of them with --tags.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-016-quiz-3',
+      type: 'choice',
+      text: 'Version 2.4.1 is out. The next release renames a function that other programs call, so they have to change their code. Which version is it?',
+      options: [
+        '3.0.0',
+        '2.4.2',
+        '2.5.0',
+        '2.4.1-new',
+      ],
+      answer: '3.0.0',
+      hints: ['Do existing programs still work with the new release?'],
+      explanation: 'A change that breaks programs using yours raises the first number, and the others go back to zero. 2.5.0 would promise that everything still works.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-016-quiz-4',
+      type: 'choice',
+      text: 'A customer runs v1.5.0 and needs a fix, but main has moved on to 2.0. Where do you start the fix?',
+      options: [
+        'On a new branch made from the tag: git switch -c fix/1.5 v1.5.0',
+        'On main',
+        'On the tag itself, without a branch',
+        'On a branch made from main',
+      ],
+      answer: 'On a new branch made from the tag: git switch -c fix/1.5 v1.5.0',
+      hints: ['Which commit has the code the customer is running?'],
+      explanation: 'The tag leads to exactly the code the customer has. You need a branch there, because commits made on a detached HEAD are not on any branch.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

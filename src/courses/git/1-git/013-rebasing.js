@@ -8,75 +8,48 @@ const lesson = {
   tags: ["git", "rebase", "linear-history", "base"],
   aliases: ["git rebase", "rebase branch", "linear history"],
 
-  hook: `Rebasing takes your commits and replays them on top of a different base. The result is the same code as a merge — but with a perfectly linear, clean history. It's controversial because it rewrites commit hashes.`,
+  hook: "Two branches have gone different ways. A merge joins them with an extra commit. A rebase instead takes your commits and makes them again on top of the other branch, as if you had started there. The files come out the same, and the history is one straight line.",
 
   mentalModel: [
     "`git rebase main` moves your branch's commits to start from the current tip of main — as if you'd branched off today instead of a week ago.",
     "Rebase rewrites commit history: every rebased commit gets a new SHA. This is why you must never rebase public/shared branches.",
-    "After rebasing a feature branch onto main, a merge becomes a fast-forward — no merge commit, perfectly clean linear history.",
+    "After you rebase a feature branch onto `main`, merging it is a fast-forward: no merge commit.",
   ],
 
   intuition: {
     prose: [
-      "**What rebase does.** You branched off `main` a week ago. Since then, main has had 5 new commits. Your feature branch has 3 commits. `git rebase main` detaches your 3 commits, advances your branch's starting point to the current tip of main, then replays your 3 commits on top — one by one. Each replayed commit gets a new hash (it's now based on different parent commits).",
-      "**Rebase vs merge: the end result is the same code.** Both integrate your feature into main. The difference is purely in the history graph. Merge creates a fork-and-rejoin. Rebase creates a clean straight line. Neither approach is universally 'better' — it's a team convention.",
+      "**What rebase does.** You branched off `main` a week ago. Since then, main has had 5 new commits. Your feature branch has 3 commits. `git rebase main` starts at the latest commit of main and makes your 3 commits again on top of it, one by one. Each is a new commit with a new hash, because its parent is another one.",
+      "**Rebase or merge.** Both bring the same changes together. They differ in the history they leave. A merge shows that two lines of work ran side by side and where they met. A rebase shows one line, which is easier to read but not how the work happened. Teams choose one and keep to it.",
       "**The golden rule of rebasing.** Never rebase commits that have been pushed to a public/shared branch. If you rebase and force-push, anyone who pulled those original commits now has a diverged history and must do complicated reconciliation. Rebase only commits that are local-only or on a feature branch only you use.",
     ],
     callouts: [
       {
         type: "warning",
         title: "Rebase rewrites hashes",
-        body: "Every commit that gets rebased gets a new SHA-1 hash, even if the content is identical. The commit message, timestamp, author, and code changes are preserved — but the hash changes because the parent changed. This is why pushing a rebased branch requires `git push --force-with-lease`, which can cause problems for collaborators.",
+        body: "A commit's hash is calculated from its content, and the parent's hash is part of that. A commit with a new parent is therefore a new commit, with the same change, message, author and author date. The server still has the old ones, so it refuses a normal push after a rebase. `git push --force-with-lease` replaces them.",
       },
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Move a branch onto main",
         mathBridge:
-          "**Use this panel to set up the rebase scenario.** Create a feature branch (click the branch name → New Branch → `feature/rooms`), make 2 commits, then switch back to `main` and make 1 more commit. Now both branches have diverged. Switch to GitTerminal and run `git rebase main` from your feature branch. Come back here after — the Source Control panel shows your working tree is clean and the feature branch now sits ahead of main with no merge commit.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Two branches were started from an old main.** Move the first one on top of the new main. The second one conflicts on the way.\n\nWhen a rebase stops: edit the file, `git add <file>`, then `git rebase --continue`. `git rebase --abort` puts the branch back.",
+        props: { practice: "rebasing", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice rebasing in the terminal.**\n\n1. Create a feature branch: `git switch -c feature/rooms`\n2. Make 2 commits on it (edit a file, commit twice)\n3. Switch back to main: `git switch main`\n4. Make 1 commit on main\n5. Switch back: `git switch feature/rooms`\n6. Rebase: `git rebase main` — your feature commits move on top of main\n7. Inspect: `git log --oneline` — see the clean linear history\n\nIf a conflict occurs: edit the file, `git add <file>`, `git rebase --continue`.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Switch branches here to compare their files.** It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "rebasing", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**Compare rebase vs merge in the graph.** After a merge, the graph shows a fork-and-rejoin — two parallel lanes meeting at a merge commit. After a rebase + fast-forward, the graph is a single straight line with no merge commit. Make commits on two branches, merge one way, compare visually. The code result is identical; only the history shape differs.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Look at the graph before and after the first rebase.** Before: feature/rooms leaves main at an old commit. After: it starts where main ends. The moved commits have new hashes, because their parent is different.",
+        props: { practice: "rebasing", label: "dungeon-explorer" },
       },
     ],
   },
@@ -149,6 +122,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-013-quiz-1',
+      type: 'choice',
+      text: 'Your branch has commits D and E on top of an old main. You rebase onto a main that ends in C. What does the branch contain now?',
+      options: [
+        'C, then new versions of D and E',
+        'D and E, then C',
+        'C, D, E and a merge commit',
+        'Only C',
+      ],
+      answer: 'C, then new versions of D and E',
+      hints: ['Where do the repeated commits start from?'],
+      explanation: 'Git starts at C and makes D and E again, one by one. They are new commits with new hashes, because their parents are others.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-013-quiz-2',
+      type: 'choice',
+      text: 'Which of these branches may you rebase without asking anyone?',
+      options: [
+        'A branch that exists only on your computer',
+        'main',
+        'A branch two teammates have pulled',
+        'The develop branch of the team',
+      ],
+      answer: 'A branch that exists only on your computer',
+      hints: ['Who else has the commits that will be replaced?'],
+      explanation: 'A rebase replaces commits. Whoever has the old ones ends up with two versions of the same work. If nobody has them, nobody is affected.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-013-quiz-3',
+      type: 'choice',
+      text: 'You rebased a branch that you had pushed earlier. Now git push is refused. Why?',
+      options: [
+        'The server has the old commits, which your branch no longer contains',
+        'A rebase locks the branch',
+        'You forgot to commit',
+        'The server does not allow rebased commits',
+      ],
+      answer: 'The server has the old commits, which your branch no longer contains',
+      hints: ['Compare the commits on the server with those on your branch.'],
+      explanation: 'The server takes a push only if nothing would be lost. Your branch has new commits in place of the old ones. On a branch of your own, git push --force-with-lease replaces them.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-013-quiz-4',
+      type: 'choice',
+      text: 'A rebase of four commits stops at the second with a conflict. You fix the file and stage it. What is next?',
+      options: [
+        'git rebase --continue',
+        'git commit, then git merge',
+        'git rebase main again',
+        'git push',
+      ],
+      answer: 'git rebase --continue',
+      hints: ['Git is waiting in the middle of its list.'],
+      explanation: 'Git finishes the second commit and goes on with the third, which may stop again. git rebase --abort would put the branch back as it was.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

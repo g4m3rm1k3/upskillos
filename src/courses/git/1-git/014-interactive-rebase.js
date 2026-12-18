@@ -13,7 +13,7 @@ const lesson = {
     "interactive rebase",
   ],
 
-  hook: `Your feature branch has 12 commits: "WIP", "fix bug", "actually fix it", "fix typo", "trying something". Before merging into main, clean it up into 3 meaningful commits. Interactive rebase is the editing tool for history.`,
+  hook: "Your feature branch has 12 commits: \"WIP\", \"fix bug\", \"really fix it\", \"fix typo\". They helped while you worked, but a reviewer has to read them all. An interactive rebase lets you join, rename, reorder or leave out commits before you share them.",
 
   mentalModel: [
     "`git rebase -i HEAD~N` opens an editor listing the last N commits — you reorder, squash, edit, or drop them.",
@@ -36,52 +36,25 @@ const lesson = {
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Tidy up a branch",
         mathBridge:
-          "**Use this panel to generate messy commits to clean up.** Edit `game-design.txt` three times, committing after each with rough messages: `'wip'`, `'fix typo'`, `'more changes'`. These are the kind of in-progress commits you'd squash before opening a PR. Then switch to GitTerminal and run `git rebase -i HEAD~3` to collapse them into one polished commit. The panel's commit history is the before; after the rebase it shows only the single clean commit.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**This branch works, but its history is a mess.** There are two \"wip\" commits, a cheat that must not be shared, and a typo in a message.\n\n`git rebase -i main` lists the commits of this branch, oldest first. Real Git opens that list in your text editor, where you change the word at the start of a line. Here you type the change:\n\n- `fixup 2`: join commit 2 to the one above it, and drop its message\n- `squash 2`: the same, but keep both messages\n- `drop 4`: leave commit 4 out\n- `reword 1 \"New message\"`: change a message\n- `done`: run the list; `cancel`: change nothing",
+        props: { practice: "interactive-rebase", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice interactive rebase in the terminal.**\n\n1. Make 3 small commits on a feature branch (edit a file 3 times, commit after each)\n2. Run `git rebase -i HEAD~3` to list the 3 commits, oldest first\n3. Type `squash 2`, then `squash 3`, to join commits 2 and 3 with the one above\n4. Type `reword 1 \"Add difficulty levels\"` to give the joined commit one clean message\n5. Type `done` to save the list and run it (`cancel` changes nothing)\n6. Run `git log --oneline`: 3 commits are now 1\n\nReal Git opens the same list in your text editor. There you change the word `pick` at the start of a line, then save and close the file.\n\n**Common actions:** `pick` (keep), `squash` (combine with previous), `fixup` (squash, discard message), `reword` (edit message), `drop` (delete).",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Look at score.txt after the first goal.** All three lines are there, although two of the commits are gone. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "interactive-rebase", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph shows the before and after of squashing.** Before `git rebase -i HEAD~3`, you'll see 3 separate commit nodes on the branch. After squashing them to 1, those 3 nodes are replaced by a single commit with a new SHA. The branch becomes shorter and cleaner — exactly the kind of history you want before merging a feature branch. The old commit hashes are gone; only the new squashed commit's hash remains in the graph.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Six dots become three.** Each commit you kept is a new one with a new hash, because its parent changed.",
+        props: { practice: "interactive-rebase", label: "dungeon-explorer" },
       },
     ],
   },
@@ -148,6 +121,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-014-quiz-1',
+      type: 'choice',
+      text: 'The list shows: pick Add login, pick wip, pick Add logout. You want the wip changes inside "Add login", without the word wip. What do you change?',
+      options: [
+        'pick wip becomes fixup wip',
+        'pick wip becomes drop wip',
+        'pick Add login becomes fixup Add login',
+        'pick Add logout becomes squash Add logout',
+      ],
+      answer: 'pick wip becomes fixup wip',
+      hints: ['The changes should stay and the message should go.'],
+      explanation: 'fixup joins a commit to the one above it and drops its message. drop would throw the changes away as well.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-014-quiz-2',
+      type: 'choice',
+      text: 'Which part of the history does git rebase -i HEAD~3 list?',
+      options: [
+        'The last three commits, the oldest at the top',
+        'The last three commits, the newest at the top',
+        'Everything except the last three commits',
+        'The three oldest commits',
+      ],
+      answer: 'The last three commits, the oldest at the top',
+      hints: ['Git works through the list from top to bottom.'],
+      explanation: 'The list is in the order in which Git will make the commits, so the oldest comes first. git log prints them the other way round.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-014-quiz-3',
+      type: 'choice',
+      text: 'You drop a commit that added a function. A later commit in the list uses that function. What can happen?',
+      options: [
+        'A conflict, or code that no longer runs',
+        'Git restores the function by itself',
+        'Git refuses to drop it',
+        'The later commit is dropped too',
+      ],
+      answer: 'A conflict, or code that no longer runs',
+      hints: ['Does Git know that one commit needs the other?'],
+      explanation: 'Git repeats the changes as text. If a later change touches the missing lines, there is a conflict. If it does not, the rebase succeeds and the program is broken. Run the tests after a rebase.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-014-quiz-4',
+      type: 'choice',
+      text: 'After a wrong interactive rebase on your own branch you want the old commits back. Is that possible?',
+      options: [
+        'Yes: git reflog shows the old position, and git reset --hard goes there',
+        'No, the old commits were overwritten',
+        'Only if you pushed them',
+        'Only with git rebase --abort',
+      ],
+      answer: 'Yes: git reflog shows the old position, and git reset --hard goes there',
+      hints: ['A rebase does not edit commits. What does it do with the old ones?'],
+      explanation: 'A rebase makes new commits and moves the branch. The old ones stay for some weeks, and the reflog has their hashes. --abort works only while the rebase is still running.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

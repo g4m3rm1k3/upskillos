@@ -14,7 +14,7 @@ const lesson = {
     "search commits",
   ],
 
-  hook: `The bug showed up sometime in the last 200 commits. Customer data is wrong but no one knows when the calculation changed. Git has three forensic tools for exactly this situation — grep, blame, and bisect.`,
+  hook: "A price is calculated wrongly, and it came in somewhere in the last 200 commits. Git has three tools for this: search the history, ask who changed a line, or find the first bad commit by halving.",
 
   mentalModel: [
     "`git log --grep` searches commit messages. `git log -S` (pickaxe) searches for commits that added or removed a specific string in file contents.",
@@ -25,64 +25,37 @@ const lesson = {
   intuition: {
     prose: [
       '**Searching commit messages.** `git log --grep="auth"` shows all commits whose message contains \'auth\'. Case-insensitive: `git log -i --grep="auth"`. Combine with author filter: `git log --grep="fix" --author="Alice"`. Useful when commits are well-named — less useful when they\'re all \'WIP\'.',
-      '**Pickaxe search.** `git log -S "calculateTax"` finds all commits where the string `calculateTax` was added or removed. This is what you want to find when a function was introduced or deleted. `git log -G "regex"` is similar but uses a regex pattern and includes commits where the count of matches changed (even if the string still exists).',
+      "**Searching for code.** `git log -S \"calculateTax\"` lists the commits that changed how many times `calculateTax` occurs, so you see where it was added or removed. `git log -G \"regex\"` lists the commits in which an added or removed line matches the pattern. The difference: if a line that contains the word is only moved within a file, `-G` lists the commit and `-S` does not.",
       "**`git blame`.** `git blame src/math/tax.js` shows each line of the file annotated with: commit hash, author, date, and line content. Every line — you can see exactly who last changed line 47 and when. Click the hash to see the full commit. `git blame -L 40,60 src/math/tax.js` limits to lines 40-60.",
     ],
     callouts: [
       {
         type: "definition",
         title: "git bisect — Binary Search for Bugs",
-        body: "Imagine 200 commits, each potentially introducing the bug. Checking them one by one = 200 checks. Binary search = at most 8 checks (log₂ 200 ≈ 7.6). `git bisect start` → mark HEAD as `bad` → mark a known-good old commit as `good` → Git checks out the midpoint. You test: is this version good or bad? Tell Git: `git bisect good` or `git bisect bad`. Git halves the range and checks out the next midpoint. Repeat until Git identifies the exact first-bad commit. Run `git bisect reset` to return to HEAD.",
+        body: "Checking 200 commits one by one can take 200 tests. Halving takes at most 8, because 2⁸ = 256. `git bisect start`, then `git bisect bad` for the commit you are on and `git bisect good <hash>` for an old one that worked. Git checks out the commit in the middle. You test it and answer `git bisect good` or `git bisect bad`, and Git goes to the middle of what is left. At the end it names the first bad commit, and `git bisect reset` takes you back to your branch.",
       },
     ],
     visualizations: [
       {
-        id: "GitWorkspace",
-        title: "VS Code Panel",
+        id: "GitTerminal",
+        title: "Three searches",
         mathBridge:
-          "**Build a varied commit history to search through.** Make 5–6 commits with different messages — some mentioning 'controls', some mentioning 'rooms', some mentioning 'bugfix'. Edit different files each time. This gives you a realistic history to explore. Then switch to GitTerminal and use `git log --grep`, `git log -S`, and `git blame` to find specific commits and changes. The richer the history you create here, the more meaningful the search results.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Eight commits, and some of the messages hide what they did.** Each goal needs another tool. You mark what you find with a tag, so that the check can see it.\n\n- `git log -S \"text\"`: commits that added or removed a text\n- `git log --grep=\"word\"`: commits whose message has a word\n- `git blame <file>`: who last changed each line\n- `git bisect start`, then `bad` and `good`: find the first bad commit by halving",
+        props: { practice: "searching", label: "dungeon-explorer" },
       },
       {
-        id: "GitTerminal",
-        title: "Terminal",
+        id: "GitWorkspace",
+        title: "VS Code panel",
         mathBridge:
-          "**Practice searching git history in the terminal.**\n\nFirst make several commits with varied messages, then try:\n\n- `git log --oneline` — compact history\n- `git log --grep='controls'` — find commits mentioning 'controls'\n- `git log --all --oneline --graph` — full graph with all branches\n- `git log -S 'health potions' --oneline` — find when 'health potions' was added/removed\n- `git log --since='1 week ago'` — recent commits\n- `git blame controls.txt` — see who last changed each line\n- `git show HEAD~2` — inspect a specific past commit\n\nAfter a few commits, try `git bisect start` to practice the binary search workflow.",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**During the bisect, this panel shows the files of the commit you are testing.** Open map.txt and look for the exit. It is the same repository as in the terminal, so a change made in one shows in the other.",
+        props: { practice: "searching", label: "dungeon-explorer", showStaging: true, showBranching: true },
       },
       {
         id: "GitKrakenView",
-        title: "GitKraken",
+        title: "Graph",
         mathBridge:
-          "**The graph is the visual form of `git log --graph`.** After building a history of varied commits in the panel, compare what you see here against `git log --oneline --graph` in the terminal — they render the same data. Click any commit node to see its full message and diff. When you find a commit with `git log --grep` in the terminal, locate it visually here by matching the message. Both views answer the same question: 'what changed, and when?'",
-        props: {
-          label: "dungeon-explorer",
-          instanceId: "git-0-project",
-          initialFiles: {
-            "game-design.txt":
-              "GAME CONCEPT: Dungeon Explorer\n\nWin condition: reach the key room and exit.\nLose condition: health drops to zero.\n\nDifficulty levels:\n- Easy: 3 traps, 2 health potions\n- Normal: 5 traps, 1 health potion\n- Hard: 8 traps, no potions",
-            "controls.txt":
-              "CONTROLS\n\nArrow keys: move\nSpace: interact\nEsc: pause\nI: inventory",
-          },
-        },
+          "**Follow HEAD during the bisect.** It jumps to the middle of the commits that are left, each time you answer.",
+        props: { practice: "searching", label: "dungeon-explorer" },
       },
     ],
   },
@@ -109,7 +82,7 @@ const lesson = {
     },
     {
       title: "Run a bisect to find a regression",
-      body: "`git bisect start`\n`git bisect bad` — current HEAD is broken\n`git bisect good v2.0.0` — v2.0.0 was working\n`# Git checks out midpoint commit`\n`# Test manually, then:`\n`git bisect good` — or `git bisect bad`\n`# Repeat until Git says: 'abc1234 is the first bad commit'`\n`git bisect reset` — return to HEAD",
+      body: "`git bisect start`\n`git bisect bad` — current HEAD is broken\n`git bisect good v2.0.0` — v2.0.0 was working\n`# Git checks out midpoint commit`\n`# Test manually, then:`\n`git bisect good` — or `git bisect bad`\n`# Repeat until Git says: 'abc1234 is the first bad commit'`\n`git bisect reset` — return to your branch",
     },
   ],
 
@@ -154,6 +127,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'git-0-018-quiz-1',
+      type: 'choice',
+      text: 'A function parseDate used to exist and is gone. Nobody mentioned it in a message. How do you find the commit that removed it?',
+      options: [
+        'git log -S "parseDate"',
+        'git log --grep="parseDate"',
+        'git blame parseDate',
+        'git status',
+      ],
+      answer: 'git log -S "parseDate"',
+      hints: ['Are you searching the messages or the code?'],
+      explanation: '-S looks at the content: it lists commits in which the number of occurrences changed. --grep reads only the messages, and git blame shows only lines that still exist.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-018-quiz-2',
+      type: 'choice',
+      text: 'git blame shows that a commit called "Format all files" last changed a line. You want to know who wrote the logic. What helps?',
+      options: [
+        'git blame -w, or a look at the version before that commit',
+        'Asking the person who formatted the files',
+        'git bisect',
+        'Nothing, the information is lost',
+      ],
+      answer: 'git blame -w, or a look at the version before that commit',
+      hints: ['Blame tells you who changed the line last, not who had the idea.'],
+      explanation: 'Blame names the last commit that touched the line, whatever the reason. -w skips changes in spacing. For others, blame the parent: git blame <hash>~1 -- <file>.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'git-0-018-quiz-3',
+      type: 'choice',
+      text: '64 commits lie between the last good version and the broken one. How many tests does git bisect need?',
+      options: [
+        'About 6',
+        'About 32',
+        '64',
+        '1',
+      ],
+      answer: 'About 6',
+      hints: ['How often can you halve 64 until one is left?'],
+      explanation: 'Each test halves what is left: 64, 32, 16, 8, 4, 2, 1. That is six halvings.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'git-0-018-quiz-4',
+      type: 'choice',
+      text: 'You are in a bisect, and the commit that Git picked does not even start, for a reason that has nothing to do with the bug. What do you answer?',
+      options: [
+        'git bisect skip',
+        'git bisect bad',
+        'git bisect good',
+        'git bisect reset, and give up',
+      ],
+      answer: 'git bisect skip',
+      hints: ['Do you know whether this commit has the bug?'],
+      explanation: 'You cannot say whether the bug is there. good or bad would be a guess, and a wrong answer sends the search to the wrong half. With skip, Git picks a neighbour.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;
