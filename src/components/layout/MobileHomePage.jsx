@@ -3,6 +3,7 @@ import { COURSES, ALL_LESSONS } from "../../courses/index.js";
 import { useProgress } from "../../hooks/useProgress.js";
 import TopicTable from '../ui/TopicTable.jsx';
 import SpotlightGrid from '../ui/SpotlightGrid.jsx';
+import ChooseAPath from '../../paths/ChooseAPath.jsx';
 import { LABS } from '../../labs/labRegistryLoader.js';
 import { buildProgressKey } from '../../context/progressMigration.ts';
 
@@ -129,6 +130,8 @@ export default function MobileHomePage() {
           </div>
         </section>
       )}
+
+      <ChooseAPath />
 
       <div className="mb-12">
         <SpotlightGrid intro="The apps that give you the most for your time. Start here." />

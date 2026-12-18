@@ -9,6 +9,7 @@ import UniverseBackground from '../components/backgrounds/UniverseBackground.jsx
 import TopicFilterHeader from '../components/ui/TopicFilterHeader.jsx'
 import TopicTable from '../components/ui/TopicTable.jsx'
 import SpotlightGrid from '../components/ui/SpotlightGrid.jsx'
+import ChooseAPath from '../paths/ChooseAPath.jsx'
 import { TOPICS, TOPIC_ORDER, getSubtopicGroup, firstSubtopicId, ALL_ITEMS } from '../data/topicGroups.js'
 
 // Real course/chapter data, used only to compute which courses have partial
@@ -85,6 +86,7 @@ export default function HomePage() {
         <section className="px-4 pb-10">
           {!isSearching && activeTopicId === 'spotlight' ? (
             <div className="w-[90vw] max-w-none mx-auto">
+              <ChooseAPath />
               <SpotlightGrid />
             </div>
           ) : group ? (

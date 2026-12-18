@@ -17,6 +17,7 @@ import OpenInGrapher from "../components/lesson/OpenInGrapher.jsx";
 import { useVideoPlayer } from "../hooks/useVideoPlayer.js";
 import { useOptionalLesson } from "../hooks/useOptionalLesson.js";
 import LessonContent from "../components/lesson/LessonContent.jsx";
+import PathBar from "../paths/PathBar.jsx";
 
 export default function LessonPage() {
   const { chapterId, lessonSlug, "*": rest } = useParams();
@@ -240,6 +241,8 @@ export default function LessonPage() {
         );
       })()}
 
+      <PathBar stepId={progressKey} />
+
       <header className="sm:mx-0 sm:rounded-3xl mb-12 overflow-hidden shadow-2xl bg-white dark:bg-slate-900 border-y sm:border border-slate-200 dark:border-slate-800 relative">
         <div className="oc-header-gradient px-4 py-10 sm:px-12 sm:py-14 max-lg:bg-gradient-to-br max-lg:from-brand-100 max-lg:to-sky-50 max-lg:dark:from-brand-900/40 max-lg:dark:to-sky-900/20">
           <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -290,6 +293,8 @@ export default function LessonPage() {
       </header>
 
       <LessonContent key={key} lesson={lesson} progressKey={progressKey} />
+
+      <PathBar stepId={progressKey} />
 
       <nav className="flex items-center justify-between border-t border-slate-200 pt-8 dark:border-slate-700">
         {prevLesson ? (

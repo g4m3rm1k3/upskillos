@@ -446,6 +446,18 @@ export function mergeVideosByLesson(
   return Object.fromEntries([...lessons].map(key => [key, mergeArrayUnionById(local?.[key], remote?.[key])]))
 }
 
+/** Entries that carry the time they were made (`at`): the newer one wins. */
+export function mergeNewest<T extends { at: number }>(
+  local: Record<string, T> | null | undefined,
+  remote: Record<string, T> | null | undefined,
+): Record<string, T> {
+  const merged = { ...remote }
+  for (const [key, entry] of Object.entries(local ?? {})) {
+    if (!merged[key] || entry.at >= merged[key].at) merged[key] = entry
+  }
+  return merged
+}
+
 // Callers (AuthContext.jsx) are untyped JS, so `unknown` params here buy no
 // real safety — `any` matches the actual gradual-migration boundary.
 export type MergeStrategy = (local: any, remote: any) => unknown
@@ -455,6 +467,7 @@ export type MergeStrategy = (local: any, remote: any) => unknown
 // (mergeProgress, lesson-keyed with checkpoint-union semantics) since it
 // needs different per-entry logic than a plain key/array union.
 export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {
+  'oc-paths': mergeNewest,
   'open-calc-pinned-videos': mergeArrayUnion,
   'open-calc-video-progress': mergeMaxNumericObject,
   'open-calc-custom-videos': mergeVideosByLesson,

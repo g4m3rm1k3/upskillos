@@ -28,6 +28,8 @@ const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
 const AboutPage = lazy(() => import("./pages/AboutPage.jsx"));
 const ReferencePage = lazy(() => import("./pages/ReferencePage.jsx"));
 const CoursePage = lazy(() => import("./pages/CoursePage.jsx"));
+const PathsPage = lazy(() => import("./pages/PathsPage.jsx"));
+const PathPage = lazy(() => import("./pages/PathPage.jsx"));
 const MarkdownHub = lazy(() => import("./components/docs/MarkdownHub.jsx"));
 const HealthTrackerPage = lazy(() => import("./games/HealthTrackerPage.jsx"));
 const ConceptPreviewPage = lazy(() => import("./pages/ConceptPreviewPage.jsx"));
@@ -132,6 +134,8 @@ export default function App() {
                               path="chapter/:chapterId/:lessonSlug/*"
                               element={<LessonPage />}
                             />
+                            <Route path="paths" element={<PathsPage />} />
+                            <Route path="paths/:pathId" element={<PathPage />} />
                             <Route path="profile" element={<ProfilePage />} />
                             <Route path="about" element={<AboutPage />} />
                             <Route

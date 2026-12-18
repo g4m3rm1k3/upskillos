@@ -55,6 +55,7 @@ const GRID_TEXTURE = 'repeating-linear-gradient(0deg,transparent,transparent 11p
 // navigating away, since these are meant to be visited mid-lesson/mid-lab
 // and dismissed back to exactly where the user was.
 const NAV_LINKS = [
+  { id: 'paths',          label: 'Learning Paths',             emoji: '🛤️', path: '/paths', color: 'emerald' },
   { id: 'reference',      label: 'Reference Library',          emoji: '📐', refKey: 'reference', color: 'slate' },
   { id: 'linear-algebra', label: 'Linear Algebra',             emoji: '∑',  refKey: 'linear-algebra', color: 'cyan' },
   { id: 'la-explorer',    label: 'LA Concept Explorer',        emoji: '🔍', refKey: 'la-explorer', color: 'violet' },

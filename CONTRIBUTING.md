@@ -34,6 +34,7 @@ Open the address it prints (http://localhost:5173). Edit a file under `src/` and
 | Create a course from a guided template | Copy the [commented YAML course template](docs/templates/course-template.yaml), then follow [Create a course from YAML](docs/contributing/course-from-yaml.md) |
 | Write a Project Studio series (build-a-real-project lessons) | Copy the [series template](docs/templates/project-studio-series/README.md), then follow [Write a Project Studio series](docs/contributing/project-studio-series.md) |
 | Add a lab or a game | [docs/contributing/catalog-discovery.md](docs/contributing/catalog-discovery.md) |
+| Add or change a learning path (an order through existing lessons) | [docs/contributing/learning-paths.md](docs/contributing/learning-paths.md) |
 | Make a lab, tool or game follow the learner's theme | [docs/contributing/theming.md](docs/contributing/theming.md) |
 | Add a standalone intuition experience | [docs/contributing/intuition-lessons.md](docs/contributing/intuition-lessons.md) |
 | Report a bug or a content error | [Open an issue](https://github.com/g4m3rm1k3/upskillos/issues/new/choose) |

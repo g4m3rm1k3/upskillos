@@ -24,6 +24,7 @@ export const IS_LOCAL_ENV =
 // Workspace files, scratch pads, and caches stay local only.
 export const SYNC_KEYS = [
   'oc-progress',    // course lesson progress (checkpoints, quiz scores, reading %)
+  'oc-paths',       // learning paths: the steps a learner marked as known
   'oc-calendar',    // calendar events + notification config
   'oc-health-v1',   // health tracker logs and profile
   'oc-rpg-data',    // RPG fitness progression, workout history

@@ -263,9 +263,10 @@ Each was confirmed against the renderer; none is fixed yet.
 
 ### P3 — Add learning paths and converge the LMS model
 
-- [ ] Define versioned `LearningPath` and `PathStep` contracts using stable resource ids, prerequisites, outcomes, optional/review steps, and completion evidence.
-- [ ] Add a validated path registry plus `/paths` and `/paths/:pathId` routes.
-- [ ] Ship the contributor path first, with Continue, path progress, recovery links, and skip behavior.
+- [x] Define `LearningPath` and `Step` contracts using stable ids, where a path starts, its goal, optional stages, and completion evidence (2026-12-18, `src/paths/`). No version field: progress is saved per lesson, so a path can change without a migration.
+- [x] Add a validated path registry plus `/paths` and `/paths/:pathId` routes.
+- [x] Ship the contributor path, with Continue, path progress and skip behavior ("I know this"). Five more paths shipped with it.
+- [ ] Add recovery links: where to go back to when a step in a path is too hard.
 - [ ] Reshape Home into clear Continue, Start Here, Explore, Practice/Projects, and Create/Contribute areas while preserving useful topic filters.
 - [ ] Inventory every lesson shape and renderer capability, then define one executable, versioned lesson contract.
 - [ ] Add adapters for current lesson formats and migrate course by course with semantic and visual regression coverage.
