@@ -2,6 +2,14 @@
 
 **Start every cleanup session here.** Do the next `todo` part, commit it, update the status board, and stop or continue.
 
+## Waiting on the owner
+
+- **Ticket Close button (built 2026-12-18, not live yet).** Two steps, both the owner's:
+  1. Replace `REPLACE_WITH_OWNER_UID` with the owner's Firebase user ID in `src/hooks/ticketOwner.js` and in `firestore.rules` (the same value in both; `src/hooks/ticketOwner.test.js` fails if they differ). The ID is the "User UID" next to the owner's email in the Firebase console, under Authentication → Users.
+  2. Run `firebase deploy --only firestore:rules`. Until then the database refuses every close.
+
+  When both are done, sign in, close the already fixed C++ quiz ticket from Help → Feedback & Bugs, and delete this entry.
+
 ## Goal (owner, 2026-12-16)
 
 Developers have said the codebase is not clean, and new contributors cannot tell where things go. The owner wants to show the repository to employers. A visitor reads the README, looks at the top-level folders, opens two or three files and looks for tests. That path must look deliberate, and one area of the code must show the pattern every other area should follow.
@@ -49,5 +57,6 @@ The pattern is not MVC folders. In this React app it is:
 ## Fixed along the way
 
 - 2026-12-16: `scripts/verify-rubiks-browser.mjs` was broken: it imported React from files in Vite's internal dependency cache, whose layout changed. It now imports `react` and `react-dom/client` by name and writes its screenshots to the system temp folder instead of the repository root. Proof: `node scripts/verify-rubiks-browser.mjs` prints PASS.
+- 2026-12-18: tickets on the Feedback & Bugs board could only be closed by editing the database by hand in the Firebase console, so they stayed open forever. The owner now gets a Close button (`src/hooks/useCloseTicket.js`); a close records who closed it and when, and the board shows "Opened by" and "Closed by". `firestore.rules` lets only the owner's account (`OWNER_UID` in `src/hooks/ticketOwner.js`) close an open ticket and change nothing but the four closing fields. Tested by `src/hooks/ticketOwner.test.js` (also checks the rules and the client agree) and `src/components/help/sections/Feedback.test.jsx`. The rules take effect only after `firebase deploy --only firestore:rules`.
 - 2026-12-16: a learner reported (bug ticket, C++ › C Foundations › Hello World) that every answer in a lesson's end check was marked wrong. `src/components/lesson/AssessmentBlock.jsx` compared the chosen option's text with the answer's index (`"1"`), so any lesson whose `assessment` stores answers as indexes could never be answered correctly. Grading now lives in `src/components/lesson/quizGrading.ts` (used by both question blocks, which each had a copy), tested by `quizGrading.test.ts` and by `AssessmentBlock.test.jsx`, which replays the ticket on that lesson.
 - 2026-12-17: src/tools/math-os/OLDMathOS.jsx (2,267 lines) removed: nothing imported it since MathOS moved to `MathOSWorkspace.tsx` (2026-07-08). A scan for source files whose name appears nowhere else found no other dead file (the Book of Nature moments it also lists load through a glob).

@@ -1,10 +1,11 @@
 // The Help modal's "Feedback" section. Split out of src/components/ui/HelpModal.jsx.
 
 import { useState } from "react";
-import { Bot, Bug, Check, Download, Lightbulb, X } from "lucide-react";
+import { Bot, Bug, Check, CheckCircle, Download, Lightbulb, X } from "lucide-react";
 import ReportBugButton from "../../ui/ReportBugButton.jsx";
 import SuggestionBoxButton from "../../ui/SuggestionBoxButton.jsx";
 import { useFeedbackBoard } from "../../../hooks/useFeedbackBoard.js";
+import { useCloseTicket } from "../../../hooks/useCloseTicket.js";
 import { BUG_LESSON_CONTRACT, buildLessonPrompt } from "../../../utils/lessonPrompt.js";
 import { useDesktop } from "../../desktop/DesktopProvider.jsx";
 import { getLabEntry } from "../../../labs/labLoader.js";
@@ -25,8 +26,22 @@ function feedbackTimeAgo(ts) {
   return ts.toDate().toLocaleDateString()
 }
 
-function FeedbackRow({ item, onOpenPrompt }) {
+function FeedbackRow({ item, onOpenPrompt, onClose }) {
   const isBug = item.kind === 'bug'
+  const isClosed = item.status === 'closed'
+  const [closing, setClosing] = useState(false)
+  const [error, setError] = useState('')
+
+  const handleClose = async () => {
+    setClosing(true)
+    setError('')
+    try {
+      await onClose(item)
+    } catch (e) {
+      setError(e?.message || 'Could not close this ticket.')
+      setClosing(false)
+    }
+  }
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3.5 mb-2.5">
@@ -49,17 +64,34 @@ function FeedbackRow({ item, onOpenPrompt }) {
         {item.description}
       </p>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] text-slate-400 dark:text-slate-500">
-          {item.displayName || 'Anonymous'} · {feedbackTimeAgo(item.createdAt)}
-        </p>
-        <button
-          onClick={() => onOpenPrompt(item)}
-          className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
-          title="Get a prompt for an AI coding agent to turn this into a lesson"
-        >
-          <Bot className="w-3 h-3" />
-          Lesson Prompt
-        </button>
+        <div className="text-[11px] text-slate-400 dark:text-slate-500">
+          <p>Opened by {item.displayName || 'Anonymous'} · {feedbackTimeAgo(item.createdAt)}</p>
+          {isClosed && item.closedByName && (
+            <p>Closed by {item.closedByName} · {feedbackTimeAgo(item.closedAt)}</p>
+          )}
+          {error && <p className="text-rose-500">{error}</p>}
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onClose && !isClosed && (
+            <button
+              onClick={handleClose}
+              disabled={closing}
+              className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 disabled:opacity-50 transition-colors"
+              title="Mark this ticket as dealt with (only you see this button)"
+            >
+              <CheckCircle className="w-3 h-3" />
+              {closing ? 'Closing…' : 'Close'}
+            </button>
+          )}
+          <button
+            onClick={() => onOpenPrompt(item)}
+            className="flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            title="Get a prompt for an AI coding agent to turn this into a lesson"
+          >
+            <Bot className="w-3 h-3" />
+            Lesson Prompt
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -155,6 +187,7 @@ export function SectionFeedback() {
   const { open, closed } = useFeedbackBoard()
   const [tab, setTab] = useState('open')
   const [promptItem, setPromptItem] = useState(null)
+  const { close, canClose } = useCloseTicket()
   const items = tab === 'open' ? open : closed
   const { openWindow } = useDesktop()
 
@@ -240,7 +273,12 @@ export function SectionFeedback() {
         </p>
       )}
       {items?.map(item => (
-        <FeedbackRow key={`${item.kind}-${item.id}`} item={item} onOpenPrompt={setPromptItem} />
+        <FeedbackRow
+          key={`${item.kind}-${item.id}`}
+          item={item}
+          onOpenPrompt={setPromptItem}
+          onClose={canClose ? close : undefined}
+        />
       ))}
 
       <LessonPromptModal item={promptItem} onClose={() => setPromptItem(null)} />
