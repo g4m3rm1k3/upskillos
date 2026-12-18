@@ -15,18 +15,13 @@ import { useThemeColors } from "../../../hooks/useThemeColors";
  * Props (passed via `params`):
  *   mainFile      — filename shown in the editor header, default "main.cpp"
  *   initialFiles  — virtual filesystem seed (same format as ShellTerminal)
- *   programs      — predefined program outputs (same as ShellTerminal)
- *   welcomeMessage, prompt, hostname, initialCwd — forwarded to ShellTerminal
+ *   welcomeMessage, initialCwd — forwarded to ShellTerminal
  */
 export default function CppLab({ params = {} }) {
   const {
     mainFile = "main.cpp",
     initialFiles = {},
-    instanceId,
     welcomeMessage,
-    prompt: promptLabel,
-    hostname,
-    programs = {},
     initialCwd,
   } = params;
 
@@ -103,22 +98,15 @@ export default function CppLab({ params = {} }) {
     }
   };
 
-  // liveFiles updates when savedCode or initialFiles changes (lesson navigation resets both)
-  const liveFiles = useMemo(
-    () => ({ ...initialFiles, [mainPath]: savedCode }),
-    [initialFiles, mainPath, savedCode],
-  );
+  // What the terminal finds on its disk: the lesson's files, and the main file as last saved.
+  const liveFiles = useMemo(() => ({ [mainPath]: savedCode }), [mainPath, savedCode]);
 
   const shellParams = {
-    instanceId,
-    initialFiles: liveFiles,
+    initialFiles,
     liveFiles,
     welcomeMessage:
       welcomeMessage ??
       `C++ Lab ready.\nEdit ${mainFile} in the editor, save with ⌘S, then run:\n  g++ ${mainFile} -o app && ./app`,
-    prompt: promptLabel,
-    hostname,
-    programs,
     initialCwd,
   };
 

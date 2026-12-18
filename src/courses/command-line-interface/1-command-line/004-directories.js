@@ -8,7 +8,8 @@ const lesson = {
   tags: ["cli", "mkdir", "rmdir", "directories", "folders"],
   aliases: ["create directory", "mkdir", "make folder", "delete directory"],
 
-  hook: `Setting up a project's folder structure from the terminal takes ten seconds. Understanding the tree you're building — and how to safely remove parts of it — is a core developer skill.`,
+  hook:
+    "A project starts with its directories. One line in the terminal can make all of them, and this lesson shows how, and how to take an empty one away again without risk.",
 
   mentalModel: [
     "`mkdir name` creates a single directory. The parent must already exist — it won't create `/home/user/projects/new-project` if `projects` doesn't exist yet.",
@@ -18,21 +19,17 @@ const lesson = {
 
   intuition: {
     prose: [
-      "When you start a new project, you usually create a set of directories to organize your work. A typical web project might need `src/`, `src/components/`, `src/styles/`, `public/`, and `tests/`. In a file browser, that's six separate folder-creation operations. In the terminal: `mkdir -p src/components src/styles public tests` — done in one line.",
+      "When you start a new project, you usually create a set of directories to organize your work. A typical web project might need `src/`, `src/components/`, `src/styles/`, `public/`, and `tests/`. In a file browser you make these five one by one. In the terminal, `mkdir -p src/components src/styles public tests` makes them all.",
       "`mkdir -p` is the workhorse version. The `-p` flag means 'parents' — create every directory in the path, even if intermediate directories don't exist yet. `mkdir -p a/b/c/d` creates `a/`, `a/b/`, `a/b/c/`, and `a/b/c/d/` all at once. Without `-p`, `mkdir a/b/c/d` would fail if `a/` doesn't exist.",
       "`rmdir` is intentionally limited. It only removes empty directories. This is a safety net — you can't accidentally delete a directory full of work with a typo. If you try `rmdir projects` and `projects` contains files, you'll get 'Directory not empty'. To remove a directory and everything inside it, you use `rm -r` (covered in the Deleting lesson) which you must type deliberately.",
-      "Good directory naming practice: lowercase, no spaces (use hyphens or underscores instead), descriptive names. Spaces in directory names require quoting or escaping everywhere: `cd 'My Projects'` or `cd My\ Projects`. Most developers avoid spaces in paths entirely.",
+      "Good directory naming practice: lowercase, no spaces (use hyphens or underscores instead), descriptive names. Spaces in directory names require quoting or escaping everywhere: `cd 'My Projects'` or `cd My\\ Projects`. Without one of these, the shell sees two words, `My` and `Projects`. Most developers avoid spaces in paths for this reason.",
     ],
     visualizations: [
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Build a project structure from scratch:**\n\nYour starting point is an empty `/home/user/`. Try:\n```\nmkdir projects\ncd projects\nmkdir -p dungeon-game/src dungeon-game/assets dungeon-game/tests\nls dungeon-game\ncd dungeon-game\nls\n```\n\nThen try removing a directory:\n```\nrmdir tests           # works (empty)\nrmdir src             # works (empty)\ncd ..\nrmdir dungeon-game    # fails — still has assets/\n```",
-        props: {
-          welcomeMessage:
-            "Build a project structure. Start with: mkdir projects",
-          initialFiles: {},
-        },
+          "**Your home directory is empty. Build a project in it:**\n\n```bash\nmkdir game\ncd game\nmkdir -p src/levels assets   # two names; src/levels needs -p\nls\ntree                         # draws what you made\nrmdir assets                 # works: it is empty\nrmdir src                    # fails: it has levels in it\ncd ..\n```\n\nThen reach the goals above the terminal. Each one needs a command from this lesson, and there is often more than one way.",
+        props: { practice: "directories" },
       },
     ],
   },
@@ -64,7 +61,7 @@ const lesson = {
     },
     {
       title: "Safe directory removal",
-      body: "# Remove an empty directory\nrmdir old-tests\n\n# This fails — directory has content:\nrmdir src\n# Error: src: Directory not empty\n\n# To remove with contents, you need:\n# rm -r src\n# (covered in the Deleting lesson — requires deliberate choice)",
+      body: "# Remove an empty directory\nrmdir old-tests\n\n# This fails, because src has files in it:\nrmdir src\n# rmdir: failed to remove 'src': Directory not empty\n\n# To remove with contents, you need:\n# rm -r src\n# (covered in the Deleting lesson — requires deliberate choice)",
     },
   ],
 
@@ -100,6 +97,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-004-quiz-1',
+      type: 'choice',
+      text: 'Your home directory is empty. What does `mkdir a/b` do?',
+      options: [
+        'It fails, because a does not exist',
+        'It makes a, with b in it',
+        'It makes one directory called a/b',
+        'It makes a and b beside each other',
+      ],
+      answer: 'It fails, because a does not exist',
+      hints: ['What does -p stand for, and is it there?'],
+      explanation: 'Without -p, mkdir makes only the last directory of the path, and its parent has to be there already. mkdir -p a/b makes both.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-004-quiz-2',
+      type: 'choice',
+      text: 'How many directories does `mkdir new photos` make?',
+      options: [
+        '2',
+        '1',
+        '0: it is an error',
+        '3',
+      ],
+      answer: '2',
+      hints: ['Count the arguments that mkdir gets.'],
+      explanation: 'The space ends a word, so mkdir gets two names: new and photos. mkdir \'new photos\' makes one.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-004-quiz-3',
+      type: 'choice',
+      text: 'You run `mkdir -p logs` in a script every night. From the second night on, logs exists already. What happens?',
+      options: [
+        'Nothing: it stays as it is, without an error',
+        'An error: File exists',
+        'It is emptied',
+        'A second one is made, called logs-2',
+      ],
+      answer: 'Nothing: it stays as it is, without an error',
+      hints: ['Think of -p as "make sure this path exists".'],
+      explanation: 'With -p, mkdir only makes sure that the directory is there. What is in it is not touched. Without -p you would get the error.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-004-quiz-4',
+      type: 'choice',
+      text: '`rmdir photos` says "Directory not empty", but `ls photos` shows nothing. What can be the reason?',
+      options: [
+        'There is a hidden file in it',
+        'rmdir needs the -p flag',
+        'photos is a file',
+        'You have to leave the terminal first',
+      ],
+      answer: 'There is a hidden file in it',
+      hints: ['What does ls not show you?'],
+      explanation: 'ls leaves out names that start with a dot, and rmdir counts them. ls -a photos shows what is there.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

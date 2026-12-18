@@ -33,28 +33,8 @@ const lesson = {
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Navigate the directory structure below:**\n\n```\n/home/user/\n├── projects/\n│   ├── website/\n│   │   ├── index.html\n│   │   └── style.css\n│   └── api/\n│       └── server.js\n└── documents/\n    └── notes.txt\n```\n\n- `ls` — see what's here\n- `cd projects` — go into projects (relative)\n- `ls -la` — see all files including hidden\n- `cd ..` — go back up\n- `cd ~/documents` — go to documents using ~\n- `cd /` — go to root (absolute)\n- `pwd` — confirm where you are",
-        props: {
-          welcomeMessage:
-            "Explore the filesystem. Start with: pwd, ls, then try cd.",
-          initialCwd: "/home/user",
-          initialFiles: {
-            "/home/user/projects/": null,
-            "/home/user/projects/website/": null,
-            "/home/user/projects/website/index.html":
-              "<!DOCTYPE html>\n<html>\n<head><title>My Site</title></head>\n<body>\n  <h1>Hello World</h1>\n</body>\n</html>",
-            "/home/user/projects/website/style.css":
-              "body {\n  margin: 0;\n  font-family: sans-serif;\n  background: #0d1117;\n  color: white;\n}",
-            "/home/user/projects/api/": null,
-            "/home/user/projects/api/server.js":
-              "const express = require('express');\nconst app = express();\n\napp.get('/', (req, res) => {\n  res.send('API running');\n});\n\napp.listen(3000);",
-            "/home/user/documents/": null,
-            "/home/user/documents/notes.txt":
-              "Meeting notes\n- Ship by Friday\n- Fix the login bug\n- Write integration tests\n- Review PR from Sarah",
-            "/home/user/.bashrc":
-              "# Shell configuration file\nexport PATH=$PATH:/usr/local/bin\nalias ll='ls -la'\nalias gs='git status'",
-          },
-        },
+          "**These are the directories of the terminal below:**\n\n```\n/home/user/\n├── projects/\n│   ├── website/\n│   │   ├── index.html\n│   │   └── style.css\n│   └── api/\n│       └── server.js\n└── documents/\n    └── notes.txt\n```\n\nAfter each `cd`, look at the prompt: it shows where you are.\n\n```bash\npwd             # /home/user\nls              # documents and projects\ncd projects     # a relative path: from here\ncd ..           # one level up\ncd ~/documents  # ~ is your home directory\ncd /            # an absolute path: the root\nls\ncd              # home again\n```\n\nThen reach the goals above the terminal. Press Tab after the first letters of a name, and the terminal writes the rest.",
+        props: { practice: "navigating-files" },
       },
     ],
   },
@@ -86,7 +66,7 @@ const lesson = {
     },
     {
       title: "Navigating with ..",
-      body: "# You are in /home/user/projects/website\npwd\n# /home/user/projects/website\n\ncd ..\npwd\n# /home/user/projects\n\ncd ../..\npwd\n# /home/user\n\ncd ../documents\npwd\n# /home/user/documents",
+      body: "# You are in /home/user/projects/website\npwd\n# /home/user/projects/website\n\ncd ..\npwd\n# /home/user/projects\n\ncd ../documents\npwd\n# /home/user/documents\n\n# Two levels up in one go:\ncd ../..\npwd\n# /home",
     },
   ],
 
@@ -100,11 +80,11 @@ const lesson = {
           "`cd documents`",
           "`cd /documents`",
           "`cd ../documents`",
-          "`cd ~/projects/../documents`",
+          "`cd ../projects/documents`",
         ],
         answer: 2,
         explanation:
-          "`..` goes up one level to `/home/user`, then `documents` goes into that directory. `cd documents` would look for `/home/user/projects/documents` (doesn't exist). `cd /documents` would look for a top-level `/documents` (wrong). Option 4 works too but is unnecessarily long.",
+          "`..` goes up one level to `/home/user`, then `documents` goes into that directory. `cd documents` would look for `/home/user/projects/documents` (doesn't exist). `cd /documents` would look for a top-level `/documents` (wrong). `cd ../projects/documents` goes up and straight back into `projects`, so it looks in the same wrong place as the first.",
       },
       {
         id: "cli0-003-q2",
@@ -122,6 +102,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-003-quiz-1',
+      type: 'choice',
+      text: 'You are in `/home/user/projects/api`. Where does `cd ../website` take you?',
+      options: [
+        '/home/user/projects/website',
+        '/home/user/website',
+        '/website',
+        '/home/user/projects/api/website',
+      ],
+      answer: '/home/user/projects/website',
+      hints: ['Take the path one step at a time: first .. and then website.'],
+      explanation: 'The .. goes up from api to projects. From there, website is one level down.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-003-quiz-2',
+      type: 'choice',
+      text: 'Which of these paths means the same place, whatever directory you are in?',
+      options: [
+        '~/documents',
+        'documents',
+        './documents',
+        '../documents',
+      ],
+      answer: '~/documents',
+      hints: ['Which one does not depend on where you stand?'],
+      explanation: 'The shell replaces ~ by the path of your home directory, which starts with /. The other three start from where you are, so they mean something else after each cd.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-003-quiz-3',
+      type: 'choice',
+      text: 'You run `cd /etc` and then `cd -`. What does the second one do?',
+      options: [
+        'Takes you back to where you were before /etc',
+        'Takes you home',
+        'Takes you one level up',
+        'Prints where you are and stays there',
+      ],
+      answer: 'Takes you back to where you were before /etc',
+      hints: ['It works like the Back button of a browser.'],
+      explanation: 'The shell remembers the directory before this one, and - stands for it. Home would be cd alone, and one level up is cd ..',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-003-quiz-4',
+      type: 'choice',
+      text: '`ls` shows nothing, but you are sure that `.gitignore` is in this directory. Why is it missing from the list?',
+      options: [
+        'ls leaves out names that start with a dot',
+        'The file is empty',
+        'You have no right to see it',
+        'It has no file extension',
+      ],
+      answer: 'ls leaves out names that start with a dot',
+      hints: ['Look at the first character of the name.'],
+      explanation: 'A dot at the start means "leave me out of the normal list", which keeps configuration files out of your way. ls -a shows them. An empty file is listed like any other.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

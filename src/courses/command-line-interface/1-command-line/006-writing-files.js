@@ -14,7 +14,8 @@ const lesson = {
     "output redirection",
   ],
 
-  hook: `Every program that prints output is actually writing to a stream called stdout. The \`>\` operator redirects that stream into a file instead of the screen. Understanding this unlocks one of the most powerful ideas in Unix.`,
+  hook:
+    "What a program prints doesn't go to the screen directly. It goes into a stream, and the screen is only where that stream ends. The `>` operator lets it end in a file instead, so every command that prints can also write a file.",
 
   mentalModel: [
     "`command > file` redirects the command's output into a file, **overwriting** it completely. If the file doesn't exist, it's created.",
@@ -33,17 +34,8 @@ const lesson = {
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Practice redirection:**\n\n```bash\n# Create a file by redirecting echo\necho '# Shopping List' > list.txt\ncat list.txt\n\n# Append more items\necho 'Apples' >> list.txt\necho 'Bananas' >> list.txt\necho 'Oat milk' >> list.txt\ncat list.txt\n\n# Overwrite — replaces everything\necho 'Replaced!' > list.txt\ncat list.txt\n\n# Capture ls output\nls -la > filelist.txt\ncat filelist.txt\n```",
-        props: {
-          welcomeMessage:
-            "Practice > and >>. Try: echo 'hello' > greet.txt, then cat greet.txt",
-          initialFiles: {
-            "/home/user/notes.txt":
-              "# Project Notes\n\nRemember to:\n- Write tests\n- Update README",
-            "/home/user/app.log":
-              "[ERROR] Database timeout\n[INFO] Server started\n[ERROR] Auth failed\n[INFO] Request complete",
-          },
-        },
+          "**Write a file, add to it, and lose it again:**\n\n```bash\necho 'first' > diary.txt\ncat diary.txt\necho 'second' >> diary.txt   # adds a line\ncat diary.txt\necho 'new' > diary.txt       # both lines are gone\ncat diary.txt\nls -l > files.txt            # any command that prints\ncat files.txt\n```\n\nThen reach the goals above the terminal. Each one needs a command from this lesson, and there is often more than one way.",
+        props: { practice: "writing-files" },
       },
     ],
   },
@@ -52,7 +44,7 @@ const lesson = {
     prose: [
       "**stdin, stdout, stderr — the three standard streams.** Every Unix process has three file descriptors open by default: 0 (stdin — reads input), 1 (stdout — writes normal output), 2 (stderr — writes error output). The `>` operator is shorthand for `1>` — redirect file descriptor 1 (stdout). To redirect errors: `command 2> errors.txt`. To redirect both: `command > output.txt 2>&1`. This is why error messages still appear on screen even when you use `>` — they're on stderr, which isn't being redirected.",
       "**Null device.** `/dev/null` is a special file that discards everything written to it. `command > /dev/null` runs the command silently. `command 2>/dev/null` suppresses error messages. `command > /dev/null 2>&1` runs completely silently. This is a common pattern in scripts where you want to check the exit code of a command but don't care about its output.",
-      "**Process substitution and here-docs.** Beyond `>` and `>>`, shells support `<<EOF ... EOF` (here-document) to write multi-line content: `cat > file.txt << 'EOF'\nline 1\nline 2\nEOF`. Single-quoted `'EOF'` prevents variable expansion inside. This is a common pattern for writing configuration files in deploy scripts.",
+      "**Here-documents.** With `<<EOF ... EOF`, a shell writes several lines at once: `cat > file.txt << 'EOF'\nline 1\nline 2\nEOF`. Single-quoted `'EOF'` prevents variable expansion inside. This is a common pattern for writing configuration files in deploy scripts.",
     ],
     callouts: [
       {
@@ -102,15 +94,78 @@ const lesson = {
         options: [
           "`cat ERROR app.log > errors.txt`",
           "`grep 'ERROR' app.log > errors.txt`",
-          "`grep 'ERROR' app.log >> errors.txt`",
+          "`grep 'ERROR' errors.txt > app.log`",
           "`echo ERROR app.log > errors.txt`",
         ],
         answer: 1,
         explanation:
-          "`grep 'ERROR' app.log` prints all matching lines to stdout. `> errors.txt` redirects that output into the file. Using `>>` (option C) would also work but would append rather than start fresh — for a one-time extraction, either works.",
+          "`grep 'ERROR' app.log` prints all matching lines to stdout. `> errors.txt` redirects that output into the file. With the two names the other way round, the log would be emptied before `grep` even starts, because the shell opens the file after `>` first.",
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-006-quiz-1',
+      type: 'choice',
+      text: 'You run `echo a > x.txt`, then `echo b >> x.txt`, then `echo c > x.txt`. What is in x.txt?',
+      options: [
+        'c',
+        'a, b and c',
+        'a and c',
+        'b and c',
+      ],
+      answer: 'c',
+      hints: ['Which of the three lines empties the file?'],
+      explanation: 'The last > starts the file again from nothing, so a and b are gone. With >> there, all three would be in it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-006-quiz-2',
+      type: 'choice',
+      text: '`names.txt` has 50 names. You run `sort names.txt > names.txt`. What is in it afterwards?',
+      options: [
+        'Nothing',
+        'The 50 names, sorted',
+        'The 50 names, as they were',
+        'The 50 names twice',
+      ],
+      answer: 'Nothing',
+      hints: ['Which happens first: sort reading the file, or > opening it?'],
+      explanation: 'The shell prepares the file for > before it starts sort, and that empties it. sort then reads an empty file. Write to another name first, and rename it with mv.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-006-quiz-3',
+      type: 'choice',
+      text: 'You run `ls here.txt missing.txt > list.txt`, and an error about missing.txt appears on the screen. Why is it not in the file?',
+      options: [
+        'Errors go to stderr, and > only redirects stdout',
+        'list.txt is full',
+        'Errors are printed before the file is made',
+        'ls stops at the first error',
+      ],
+      answer: 'Errors go to stderr, and > only redirects stdout',
+      hints: ['How many output streams does a program have?'],
+      explanation: 'A program has two streams for output. > takes the normal one (1). To catch the errors (2), write 2> errors.txt.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-006-quiz-4',
+      type: 'choice',
+      text: 'Which line runs `build` and throws away only its error messages?',
+      options: [
+        'build 2> /dev/null',
+        'build > /dev/null',
+        'build >> /dev/null',
+        'build < /dev/null',
+      ],
+      answer: 'build 2> /dev/null',
+      hints: ['Which number belongs to the errors?'],
+      explanation: 'The 2 is the stream for errors, and whatever is written to /dev/null is gone. Without the 2, you lose the normal output and still see the errors.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

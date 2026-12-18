@@ -2,11 +2,9 @@
 // the lines to show. It knows nothing about the page: a line is a list of texts, each with a
 // colour name that the terminal component turns into a colour.
 import { firstLine, GitError, shortHash, type Commit, type GitRepository, type LoggedCommit, type RebaseStep, type StagedChange } from './repository'
+import type { ColorName, Line, Part } from '../terminalText'
 import { diffLines } from './textDiff'
 
-export type ColorName = 'white' | 'gray' | 'green' | 'red' | 'yellow' | 'cyan' | 'blue'
-export type Part = { text: string; color?: ColorName }
-export type Line = Part[]
 export type CommandResult = { clear: true } | { clear?: false; lines: Line[] }
 
 const line = (text: string, color?: ColorName): Line => [{ text, color }]

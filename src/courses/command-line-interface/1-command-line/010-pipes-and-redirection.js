@@ -23,7 +23,8 @@ const lesson = {
     "alias terminal",
   ],
 
-  hook: `The pipe operator \`|\` is Unix's most powerful idea: small tools that do one thing well, chained together to do anything. This lesson teaches you how to compose commands and understand the shell environment they run in.`,
+  hook:
+    "Each command you know does one small job. The pipe `|` joins them: what one prints, the next one reads. With a few of them in a row you can answer questions that no single command was made for. This lesson also shows the values that the shell passes on to every program.",
 
   mentalModel: [
     "`cmd1 | cmd2` connects the stdout of cmd1 to the stdin of cmd2. The output of the first command becomes the input of the second. Chains can be arbitrarily long: `cmd1 | cmd2 | cmd3 | cmd4`.",
@@ -33,41 +34,26 @@ const lesson = {
 
   intuition: {
     prose: [
-      "Every Unix command reads from stdin and writes to stdout. `cat file.txt` writes the file to stdout. `grep 'ERROR'` reads lines from stdin and writes matching lines to stdout. Piping connects them: `cat app.log | grep 'ERROR'` feeds the log through grep, and only error lines appear. The pipe `|` is a connector between any two programs — it doesn't matter what they're written in, as long as they use stdin/stdout.",
-      "Chains emerge naturally. `cat app.log | grep 'ERROR' | wc -l` counts the number of error lines in a log. `ls -la | grep '.js'` lists only JavaScript files in the directory. `cat data.csv | head -n 5` shows the first 5 lines. Each command adds one transformation. The last command's stdout goes to the terminal (unless you add `> file` at the end to redirect it to a file).",
-      "Environment variables are global key-value pairs available to any process. `$HOME` is your home directory. `$USER` is your username. `$PATH` is a colon-separated list of directories the shell searches for executables: `/usr/local/bin:/usr/bin:/bin`. When you type `node`, the shell looks for `node` in each directory listed in `$PATH` in order. `echo $PATH` shows the current value. `export PATH=$PATH:/new/dir` adds a new directory to the end.",
+      "Most commands write to stdout, and those that work on text also read from stdin if you name no file. `cat file.txt` writes the file to stdout. `grep 'ERROR'` reads lines from stdin and writes matching lines to stdout. Piping connects them: `cat app.log | grep 'ERROR'` feeds the log through grep, and only error lines appear. The two programs know nothing about each other. The shell starts both, and connects the output of the first to the input of the second. (`ls` and `echo` don't read stdin, so nothing useful can be piped *into* them.)",
+      "A chain can have more steps. `cat app.log | grep 'ERROR' | wc -l` counts the error lines of a log. Three more commands are made for this. `cut -d , -f 2` keeps column 2 of each line, where `-d` says which character ends a column. `sort` puts the lines in order. `uniq -c` replaces equal lines by one, with a count in front, but it only compares neighbours, so it comes after `sort`. Build a chain one step at a time: run the first command, look at what it prints, then press ↑ and add the next.",
+      "Environment variables are named values. Each program gets a copy of them from the program that started it, which is usually your shell. `$HOME` is your home directory. `$USER` is your username. `$PATH` is a colon-separated list of directories the shell searches for executables: `/usr/local/bin:/usr/bin:/bin`. When you type `node`, the shell looks for `node` in each directory listed in `$PATH` in order. `echo $PATH` shows the current value. `export PATH=$PATH:/new/dir` adds a new directory to the end.",
       "`export VARNAME=value` sets an environment variable and marks it for export to child processes. Without `export`, the variable exists only in the current shell and isn't visible to programs you launch. `export API_KEY=abc123` sets an API key that Node.js can read via `process.env.API_KEY`. This is the standard pattern for injecting config into applications without hardcoding it.",
     ],
     visualizations: [
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Compose commands with pipes:**\n\n```bash\n# Basic pipe: filter log file\ncat app.log | grep 'ERROR'\n\n# Count errors\ncat app.log | grep 'ERROR' | wc -l\n\n# List only .js files\nls -la | grep '.js'\n\n# Environment variables\necho $HOME\necho $USER\necho $PATH\n\n# Set and use a variable\nexport PROJECT_NAME=my-app\necho $PROJECT_NAME\n\n# Create and use an alias\nalias ll='ls -la'\nll\n```",
-        props: {
-          welcomeMessage: "Try piping: cat app.log | grep 'ERROR' | wc -l",
-          initialCwd: "/home/user/project",
-          initialFiles: {
-            "/home/user/project/": null,
-            "/home/user/project/app.log":
-              "[ERROR] 2026-05-20 09:00:01 DB connection timeout\n[INFO]  2026-05-20 09:00:02 Server started on port 3000\n[INFO]  2026-05-20 09:01:15 GET /api/users 200 12ms\n[WARN]  2026-05-20 09:15:30 Auth token expiring in 5min\n[ERROR] 2026-05-20 09:15:55 JWT validation failed: expired token\n[INFO]  2026-05-20 09:16:00 Token refreshed for user:42\n[ERROR] 2026-05-20 10:00:00 Unhandled promise rejection: Cannot read property 'id' of undefined\n[INFO]  2026-05-20 10:00:01 Process crashed, restarting...\n[INFO]  2026-05-20 10:00:03 Server started on port 3000\n",
-            "/home/user/project/data.csv":
-              "name,age,city\nAlice,30,New York\nBob,25,London\nCarol,35,Tokyo\nDave,28,Berlin\nEve,32,Sydney\n",
-            "/home/user/project/src/": null,
-            "/home/user/project/src/app.js":
-              "const express = require('express');\nconst app = express();\n\napp.get('/api/users', (req, res) => {\n  res.json([{ id: 1, name: 'Alice' }]);\n});\n\napp.listen(process.env.PORT || 3000);\n",
-            "/home/user/project/src/config.js":
-              "module.exports = {\n  port: process.env.PORT || 3000,\n  dbUrl: process.env.DATABASE_URL,\n  apiKey: process.env.API_KEY,\n};\n",
-          },
-        },
+          "**Build two chains, then look at the environment:**\n\n```bash\ncat data.csv\ncut -d , -f 2 data.csv                # the ages\ncut -d , -f 2 data.csv | sort -n      # in order, as numbers\ncat data.csv | grep 'on' | wc -l      # how many lines have on in them?\nls -l | grep 'csv'\necho $HOME\necho $PATH\nexport GREETING='good morning'\necho $GREETING\nalias ll='ls -la'\nll\n```\n\nThen reach the goals above the terminal. Each one needs a command from this lesson, and there is often more than one way.",
+        props: { practice: "pipes-and-redirection" },
       },
     ],
   },
 
   rigor: {
     prose: [
-      "**Pipelines and exit codes.** Each command in a pipeline has its own exit code (0 = success, non-zero = failure). By default, a pipeline's exit code is the exit code of the last command. In bash/zsh, set `set -o pipefail` to make the pipeline fail if any command in it fails. This matters in scripts: `cat missing-file.txt | grep 'error'` would exit 0 (grep succeeded) even though cat failed.",
-      "**stdin vs file arguments.** Many commands accept either a filename or stdin via pipe. `grep 'ERROR' app.log` reads from a file. `cat app.log | grep 'ERROR'` reads from stdin. For most commands, both work. Some only accept stdin (designed for use in pipelines). When a command accepts both, using a filename directly is slightly more efficient (no extra process for `cat`) but the pipe form is clearer in complex chains.",
-      "**~/.bashrc vs ~/.zshrc vs ~/.profile.** Permanent aliases and environment variable exports go in shell config files. `.bashrc` is read by bash interactive shells. `.zshrc` by zsh (default on modern macOS). `.profile` is read by login shells regardless of shell type. A common pattern: put environment variables in `.profile` (shared across shells) and aliases in `.bashrc`/`.zshrc` (shell-specific).",
+      "**Pipelines and exit codes.** Each command in a pipeline has its own exit code (0 = success, non-zero = failure). By default, a pipeline's exit code is the exit code of the last command. In bash/zsh, set `set -o pipefail` to make the pipeline fail if any command in it fails. This matters in scripts: `cat missing-file.txt | wc -l` prints an error and then 0, and exits with 0, because `wc` had no trouble counting nothing.",
+      "**stdin vs file arguments.** Many commands accept either a filename or stdin via pipe. `grep 'ERROR' app.log` reads from a file. `cat app.log | grep 'ERROR'` reads from stdin. For most commands, both work. Some only accept stdin, such as `tr`, which replaces characters. When a command accepts both, using a filename directly is slightly more efficient (no extra process for `cat`) but the pipe form is clearer in complex chains.",
+      "**~/.bashrc vs ~/.zshrc vs ~/.profile.** Permanent aliases and environment variable exports go in shell config files. `.bashrc` is read by bash interactive shells. `.zshrc` by zsh (default on modern macOS). `.profile` is read by login shells of the sh family, such as bash; zsh reads `.zprofile` instead. If you are not sure, use `.zshrc` on a Mac and `.bashrc` on Linux.",
     ],
     callouts: [
       {
@@ -86,7 +72,7 @@ const lesson = {
   examples: [
     {
       title: "Log analysis with pipes",
-      body: "# Count error lines\ncat app.log | grep 'ERROR' | wc -l\n# 3\n\n# Show only the error messages (column 4 onwards)\ncat app.log | grep 'ERROR'\n# [ERROR] DB connection timeout\n# [ERROR] JWT validation failed: expired token\n# [ERROR] Unhandled promise rejection...\n\n# Redirect filtered output to a file\ncat app.log | grep 'ERROR' > errors.txt\ncat errors.txt",
+      body: "# Count error lines\ncat app.log | grep 'ERROR' | wc -l\n# 3\n\n# Show only the messages: column 3 and everything after it\ncat app.log | grep 'ERROR' | cut -d ' ' -f 3-\n# DB connection timeout\n# JWT validation failed\n# Unhandled promise rejection\n\n# Redirect filtered output to a file\ncat app.log | grep 'ERROR' > errors.txt\ncat errors.txt",
     },
     {
       title: "Configure the environment",
@@ -126,6 +112,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-010-quiz-1',
+      type: 'choice',
+      text: '`sort` comes before `uniq -c` in a chain that counts equal lines. What goes wrong without it?',
+      options: [
+        'Equal lines that are apart are counted separately',
+        'uniq refuses lines that are not sorted',
+        'The counts are all 1 too high',
+        'The lines are printed backwards',
+      ],
+      answer: 'Equal lines that are apart are counted separately',
+      hints: ['Which lines does uniq compare?'],
+      explanation: 'uniq compares each line only with the one before. Lines b, a, b give three groups, each with a count of 1. After sort they are a, b, b.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-010-quiz-2',
+      type: 'choice',
+      text: 'What is the difference between `ls | wc` and `ls > wc`?',
+      options: [
+        'The first runs the program wc; the second writes a file called wc',
+        'There is none',
+        'The first writes a file; the second runs wc',
+        'The second counts faster',
+      ],
+      answer: 'The first runs the program wc; the second writes a file called wc',
+      hints: ['What has to stand after |, and what after >?'],
+      explanation: 'After a pipe comes a program, which reads the output. After > comes the name of a file.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-010-quiz-3',
+      type: 'choice',
+      text: 'You type `PORT=4000` and then start a program. It does not see PORT. Why?',
+      options: [
+        'Without export, only the shell itself knows it',
+        'Variables need a $ when you set them',
+        'PORT is a reserved name',
+        'The shell has to be restarted',
+      ],
+      answer: 'Without export, only the shell itself knows it',
+      hints: ['Which variables does a program get a copy of?'],
+      explanation: 'A program gets a copy of the exported variables only. export PORT=4000 puts it among them. The $ is for reading a variable, not for setting one.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-010-quiz-4',
+      type: 'choice',
+      text: 'You make an alias with `alias gs=\'git status\'`. The next day it is gone. How do you keep it?',
+      options: [
+        'Write the line in ~/.bashrc or ~/.zshrc',
+        'Use export in front of it',
+        'Write it in capitals',
+        'Type it twice',
+      ],
+      answer: 'Write the line in ~/.bashrc or ~/.zshrc',
+      hints: ['Which file does the shell read when it starts?'],
+      explanation: 'An alias lives in the shell that is open. These files hold lines that the shell runs each time it starts, so the alias is made again every time.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

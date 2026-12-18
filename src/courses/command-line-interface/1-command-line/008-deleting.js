@@ -13,48 +13,28 @@ const lesson = {
     "rm -rf explained",
   ],
 
-  hook: `The terminal has no trash can. When you delete with rm, it's gone. Not in Trash. Not recoverable with Ctrl+Z. Gone. This lesson is about using that power correctly.`,
+  hook:
+    "The terminal has no trash can. What you delete with `rm` is gone at once, and Ctrl+Z does not bring it back. This lesson shows how to delete what you mean to, and only that.",
 
   mentalModel: [
     "`rm filename` deletes a file permanently and immediately. There is no undo, no Trash, no confirmation by default.",
     "`rm -r directory/` deletes a directory and everything inside it recursively. The `-r` flag makes the destructive intent explicit.",
-    "`rm -rf path` combines recursive (`-r`) and force (`-f`, suppress errors on missing files). This is the 'scorched earth' command. It is used legitimately in scripts (e.g., `rm -rf node_modules/`) but also causes legendary data-loss incidents when typed carelessly.",
+    "`rm -rf path` combines recursive (`-r`) and force (`-f`, suppress errors on missing files). Scripts use it to clear what can be made again, such as `rm -rf node_modules/`. With a wrong path it deletes your own work just as quietly.",
   ],
 
   intuition: {
     prose: [
       "In a GUI, deleting a file moves it to Trash. You can undo it. The file sits there until you 'Empty Trash'. The terminal does not work this way. `rm file.txt` removes the file from the filesystem immediately. The data isn't really gone from the disk until that space is reused — but from the perspective of your user account and any file manager, it is unrecoverable.",
-      "This sounds alarming, but in practice it means: **think before you run rm**. Before `rm` on anything important, use `ls` to confirm you're looking at what you think you're looking at. Use `rm -i` (interactive) in automated scripts to be prompted. Keep version control (git) for code. Keep backups for critical data.",
+      "So **look before you delete**. Run `ls` with the same path or pattern first: what it lists is what `rm` will take. With `rm -i` (interactive), `rm` asks before each file. Keep version control (git) for code. Keep backups for critical data.",
       "`rm -r directory/` is for directories. Without `-r`, `rm` refuses to delete directories: 'is a directory'. You must explicitly opt in with `-r`. The force flag `-f` suppresses errors — `rm -f nonexistent.txt` exits silently instead of printing an error. Combined: `rm -rf path` deletes everything under path with no error messages and no confirmation.",
-      "`rm -rf` has a legitimate use: clearing build artifacts. `rm -rf dist/` before a rebuild, `rm -rf node_modules/` before a fresh `npm install`, `rm -rf .git/` to de-initialize a repository. These are safe because you're removing generated or reinstallable content. The danger is: `rm -rf ~/` (home directory), `rm -rf /` (entire system), or a typo that hits the wrong path.",
+      "`rm -rf` has a legitimate use: clearing build artifacts. `rm -rf dist/` before a rebuild, or `rm -rf node_modules/` before a fresh `npm install`. These are safe because a command makes the same files again. (`rm -rf .git/` is not one of these: it deletes the whole history of the project.) The danger is: `rm -rf ~/` (home directory), `rm -rf /` (entire system), or a typo that hits the wrong path.",
     ],
     visualizations: [
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Practice safe deletion:**\n\n```bash\n# Inspect before deleting\nls\n\n# Delete a single file\nrm temp.txt\nls   # confirm it's gone\n\n# Delete a directory (requires -r)\nrm -r old-build/\n\n# Try to delete a non-empty directory without -r\nrm src/\n# Error: src is a directory\n\n# Delete with confirmation prompt (-i flag)\nrm -i important.txt\n# respond 'y' to confirm\n```\n\n⚠️ There is no undo. Verify paths before deleting.",
-        props: {
-          welcomeMessage:
-            "Practice rm carefully. Use ls before and after to verify.",
-          initialCwd: "/home/user/project",
-          initialFiles: {
-            "/home/user/project/": null,
-            "/home/user/project/temp.txt":
-              "This is a temporary file. Safe to delete.",
-            "/home/user/project/important.txt":
-              "This file has important data. Be careful!",
-            "/home/user/project/notes.txt":
-              "Meeting notes\n- Ship by Friday\n- Review PRs",
-            "/home/user/project/old-build/": null,
-            "/home/user/project/old-build/app.min.js":
-              "// minified build output\n(function(){var a=1;})();",
-            "/home/user/project/old-build/style.min.css": "body{margin:0}",
-            "/home/user/project/src/": null,
-            "/home/user/project/src/game.js": "// game logic — do not delete!",
-            "/home/user/project/src/player.js":
-              "// player state — do not delete!",
-          },
-        },
+          "**Look, delete, look again:**\n\n```bash\nls\nls *.txt             # what would rm *.txt take?\nls old-build         # what is in the directory?\nrm old-build         # fails: it is a directory\nrm nothing.txt       # fails: there is no such file\nrm -f nothing.txt    # -f: no file, no complaint\n```\n\nThen reach the goals above the terminal. If you delete something you needed, **Start again** brings the files back. A real terminal has no such button.",
+        props: { practice: "deleting" },
       },
     ],
   },
@@ -62,8 +42,8 @@ const lesson = {
   rigor: {
     prose: [
       "**Why rm is fast.** When you delete a file, the OS removes the directory entry and marks the disk blocks as free. The data isn't erased — it's just no longer addressable through the filesystem. This is why: (1) `rm` is nearly instantaneous even for large files; (2) data recovery tools can sometimes recover recently deleted files by scanning disk blocks directly; (3) truly secure deletion requires overwriting the blocks, which `shred` or `srm` do.",
-      "**rm -rf / — the legendary disaster.** Running `rm -rf /` attempts to delete the entire filesystem — the OS, your files, everything. Modern systems protect against this with a `--no-preserve-root` flag that must be explicitly added. But typos like `rm -rf ~/projects /` (note the space before `/`) have caused real data loss. The extra space separates two arguments: `~/projects` and `/`. The second `/` deletes the root filesystem.",
-      "**Safe alternatives for scripts.** In automated scripts, consider: (1) `rm -i` prompts before each deletion; (2) move to a temp directory first, verify, then delete; (3) use a 'trash' CLI tool that moves to trash instead of deleting. For build scripts, `rm -rf dist/` is standard and safe — it's reproducible output that `npm run build` will recreate.",
+      "**rm -rf / — the legendary disaster.** Running `rm -rf /` attempts to delete the entire filesystem — the OS, your files, everything. Modern systems protect against this with a `--no-preserve-root` flag that must be explicitly added. That check only knows `/` itself. A typing mistake such as `rm -rf ~ /projects` (with a space after `~`) is two arguments, `~` and `/projects`, and the first one is your whole home directory.",
+      "**Safer ways.** When you type the command yourself: (1) `rm -i` asks before each file; (2) move the files to a temporary directory first, and delete that one later; (3) a tool such as `trash` moves files to the trash instead. A script has nobody to answer questions, so there the path itself must be right. For build scripts, `rm -rf dist/` is standard and safe — it's reproducible output that `npm run build` will recreate.",
     ],
     callouts: [
       {
@@ -111,17 +91,80 @@ const lesson = {
         type: "choice",
         text: "What does the `-f` flag add to `rm -r`?",
         options: [
-          "Forces deletion of read-only files",
+          "Deletes the files of other users too",
           "Suppresses error messages for missing files",
           "Makes the deletion permanent (without -f it's reversible)",
           "Deletes files immediately without moving to any buffer",
         ],
         answer: 1,
         explanation:
-          "`-f` (force) suppresses error messages when files don't exist. Without `-f`, `rm nonexistent.txt` prints an error. With `-f`, it exits silently. Combined with `-r`, `rm -rf` deletes recursively and silently ignores missing files — commonly used in build scripts where some targets may not exist.",
+          "`-f` (force) asks nothing, and suppresses error messages when files don't exist. It gives you no extra rights, so the files of other users stay protected. Without `-f`, `rm nonexistent.txt` prints an error. With `-f`, it exits silently. Combined with `-r`, `rm -rf` deletes recursively and silently ignores missing files — commonly used in build scripts where some targets may not exist.",
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-008-quiz-1',
+      type: 'choice',
+      text: 'You want to delete all .tmp files. What do you run first?',
+      options: [
+        'ls *.tmp',
+        'rm -f *.tmp',
+        'rm -r .',
+        'touch *.tmp',
+      ],
+      answer: 'ls *.tmp',
+      hints: ['Which command shows what the pattern fits, without changing anything?'],
+      explanation: 'ls shows exactly the names that the pattern stands for, and changes nothing. If the list is right, run rm with the same pattern.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-008-quiz-2',
+      type: 'choice',
+      text: 'You mean to type `rm *.log`, but a space slips in: `rm * .log`. What does it delete?',
+      options: [
+        'Every file in the directory',
+        'Only the .log files',
+        'Nothing: it is an error',
+        'Only a file called .log',
+      ],
+      answer: 'Every file in the directory',
+      hints: ['Read the arguments one by one. What does * fit?'],
+      explanation: 'The space makes two arguments. The first is *, which fits every name. Only then does rm complain that there is no .log.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-008-quiz-3',
+      type: 'choice',
+      text: '`rm build` answers "Is a directory". What does this tell you?',
+      options: [
+        'You need -r, after you have looked at what is in it',
+        'build is empty',
+        'You need -f',
+        'rm cannot delete directories',
+      ],
+      answer: 'You need -r, after you have looked at what is in it',
+      hints: ['Which flag goes into a directory?'],
+      explanation: 'rm makes you say that you want everything in it gone too, and -r says so. -f only stops questions and some error messages.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-008-quiz-4',
+      type: 'choice',
+      text: 'Which of these can you safely remove with `rm -rf`, because a command makes it again?',
+      options: [
+        'node_modules/',
+        '.git/',
+        'src/',
+        '~/',
+      ],
+      answer: 'node_modules/',
+      hints: ['Which of these did you not write yourself?'],
+      explanation: 'npm install downloads node_modules again. .git/ is the history of the project, src/ is your own work and ~/ is your home directory: nothing makes these again.',
+      reviewSection: 'intuition',
+    },
+  ],
 };
 
 export default lesson;

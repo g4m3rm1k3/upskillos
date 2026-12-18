@@ -18,7 +18,7 @@ const lesson = {
 
   intuition: {
     prose: [
-      "Commands look cryptic at first, but they all follow the same grammar: `name [flags] [arguments]`. `ls -la /etc` means: run `ls` (list files), with flags `-l` (long format) and `-a` (show hidden), on the argument `/etc` (that directory). Every command you will ever use fits this pattern.",
+      "Commands look cryptic at first, but they all follow the same grammar: `name [flags] [arguments]`. `ls -la /etc` means: run `ls` (list files), with flags `-l` (long format) and `-a` (show hidden), on the argument `/etc` (that directory). Nearly every command fits this pattern.",
       "Flags modify behavior. `ls` alone lists filenames. `ls -l` adds permissions, size, and dates. `ls -a` shows hidden files (those starting with `.`). `ls -la` does both. Most programs follow the convention that `-h` or `--help` prints a usage summary, and `man programname` opens the full manual.",
       "Arguments are what the command operates on. `echo hello world` prints `hello world`. `cat README.md` prints the contents of `README.md`. `mkdir projects/website` creates that directory. The argument is the subject — the command is the verb.",
       "Exit codes matter. Every command exits with a number: `0` means success, anything else means failure. This is how scripts detect errors — `if git push` works because shell scripts can test the exit code of any command. You don't need to worry about exit codes now, but knowing they exist explains a lot about shell scripting later.",
@@ -27,20 +27,8 @@ const lesson = {
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Practice the command anatomy pattern:**\n\n- `echo hello` — print text (argument: `hello`)\n- `echo -n hello` — print without newline (flag: `-n`)\n- `ls` — list current directory (no flags, no arguments)\n- `ls -l` — long format (flag: `-l`)\n- `ls -la` — long format + hidden files (flags: `-l` `-a`)\n- `man ls` — read the full manual for `ls`\n\nPay attention to how adding a flag changes the output.",
-        props: {
-          welcomeMessage:
-            "Practice command anatomy. Try: echo, ls, pwd, man ls",
-          initialFiles: {
-            "/home/user/README.md":
-              "# My Terminal Notes\n\nCommands I've learned:\n- pwd\n- echo\n- ls",
-            "/home/user/.hidden-config":
-              "# This file is hidden (starts with .)\n# Use ls -a to see it",
-            "/home/user/notes.txt":
-              "Meeting notes\nShip by Friday\nFix login bug\nWrite tests",
-            "/home/user/projects/": null,
-          },
-        },
+          "**Watch what each flag changes.** Leave out the `#` and the words after it.\n\n```bash\necho hello      # one argument: hello\necho -n hello   # the flag -n: no line break at the end\nls              # no flags, no arguments\nls -l           # the long form: rights, owner, size, date\nls -l -t        # two flags\nls -lt          # the same two, written together\nls projects     # an argument: look in there, not here\nman ls          # every flag of ls\n```\n\nThen reach the goals above the terminal. Each one needs a command from this lesson, and there is often more than one way.",
+        props: { practice: "first-commands" },
       },
     ],
   },
@@ -108,6 +96,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-002-quiz-1',
+      type: 'choice',
+      text: 'In `head -n 5 notes.txt`, what is the 5?',
+      options: [
+        'The value of the flag -n',
+        'The file to read',
+        'A flag of its own',
+        'The exit code',
+      ],
+      answer: 'The value of the flag -n',
+      hints: ['What would -n mean without a number after it?'],
+      explanation: 'Some flags need a value, which comes right after them. -n means "number of lines" and 5 is that number. notes.txt is the argument: what head works on.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-002-quiz-2',
+      type: 'choice',
+      text: 'Which line does the same as `ls -t -l -a`?',
+      options: [
+        'ls -lat',
+        'ls lat',
+        'ls --lat',
+        'ls -l at',
+      ],
+      answer: 'ls -lat',
+      hints: ['What does one dash mean, and what do two mean?'],
+      explanation: 'Short flags can share one dash, in any order. Without the dash, lat would be the name of a directory to list. With two dashes, it would be one long flag called lat.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-002-quiz-3',
+      type: 'choice',
+      text: 'A directory has a file called my notes.txt, with a space. Which line prints it?',
+      options: [
+        'cat \'my notes.txt\'',
+        'cat my notes.txt',
+        'cat my-notes.txt',
+        'cat (my notes.txt)',
+      ],
+      answer: 'cat \'my notes.txt\'',
+      hints: ['How many arguments does cat get in each line?'],
+      explanation: 'Without quotes, the shell cuts the line at the space, and cat looks for two files: my and notes.txt. The quotes keep it one argument.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-002-quiz-4',
+      type: 'choice',
+      text: 'You run `cat nothing.txt` and get an error. Then `echo $?` prints 1. What does the 1 tell you?',
+      options: [
+        'The command before it failed',
+        'One file was printed',
+        'One command has run',
+        'echo failed',
+      ],
+      answer: 'The command before it failed',
+      hints: ['Which number means success?'],
+      explanation: 'Every command ends with an exit code: 0 means it worked, anything else means it did not. $? is the code of the command that just ended, here cat.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

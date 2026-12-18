@@ -14,7 +14,8 @@ const lesson = {
     "mv command",
   ],
 
-  hook: `Every file management task — copy, move, rename, reorganize — comes down to two commands: cp and mv. Rename is just mv with a new name in the same directory.`,
+  hook:
+    "Copying, moving, renaming and tidying up all take two commands: `cp` and `mv`. There is no third one for renaming, because to the computer a new name is a move.",
 
   mentalModel: [
     "`cp source destination` copies a file. The original remains. For directories, use `cp -r` (recursive) to copy the entire tree.",
@@ -33,23 +34,8 @@ const lesson = {
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Practice copy and move operations:**\n\n```bash\n# List what's here\nls\n\n# Copy a file\ncp game-design.txt game-design-backup.txt\nls\n\n# Rename a file (mv in same directory)\nmv game-design-backup.txt design-v1.txt\nls\n\n# Move a file into a directory\nmkdir archive\nmv design-v1.txt archive/\nls archive/\n\n# Copy a whole directory\ncp -r src/ src-backup/\nls\n```",
-        props: {
-          welcomeMessage: "Practice cp and mv. Both commands are available.",
-          initialCwd: "/home/user/project",
-          initialFiles: {
-            "/home/user/project/": null,
-            "/home/user/project/game-design.txt":
-              "# Dungeon Game Design\n\n## Concept\nTop-down dungeon crawler with procedural generation.\n\n## Win condition\nReach level 10 and defeat the boss.\n\n## Mechanics\n- Turn-based movement\n- Item collection\n- Random enemy spawns",
-            "/home/user/project/controls.txt":
-              "# Controls\n\nWASD — move\nE    — interact\nI    — inventory\nEsc  — pause\nQ    — quit to menu",
-            "/home/user/project/src/": null,
-            "/home/user/project/src/game.js":
-              "// Main game loop\nfunction tick() {\n  processInput();\n  updateWorld();\n  render();\n}\n\nsetInterval(tick, 100);",
-            "/home/user/project/src/player.js":
-              "// Player state\nconst player = {\n  x: 0, y: 0,\n  hp: 100,\n  inventory: [],\n};",
-          },
-        },
+          "**Copy, rename and move:**\n\n```bash\nls\ncp controls.txt copy.txt     # now there are two\nmv copy.txt old-controls.txt   # the same file, a new name\nmkdir archive\nmv old-controls.txt archive/   # archive exists, so it goes inside\nls archive\nrm -r archive                # tidy up for the goals\n```\n\nThen reach the goals above the terminal. Each one needs a command from this lesson, and there is often more than one way.",
+        props: { practice: "copy-and-move" },
       },
     ],
   },
@@ -117,6 +103,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-007-quiz-1',
+      type: 'choice',
+      text: '`docs` is a directory. What does `mv plan.txt docs` do?',
+      options: [
+        'Puts plan.txt into docs',
+        'Renames plan.txt to docs',
+        'Replaces docs by plan.txt',
+        'Fails: docs already exists',
+      ],
+      answer: 'Puts plan.txt into docs',
+      hints: ['It depends on what docs is.'],
+      explanation: 'If the target is a directory, the file goes into it and keeps its name. Had there been no docs, plan.txt would have been renamed to docs. That is why a missing directory is a surprise here.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-007-quiz-2',
+      type: 'choice',
+      text: 'A directory has a.txt, b.txt and old (a directory). What does mv get when you type `mv *.txt old/`?',
+      options: [
+        'Three arguments: a.txt, b.txt and old/',
+        'Two arguments: *.txt and old/',
+        'One argument: *.txt old/',
+        'Two arguments: a.txt and b.txt',
+      ],
+      answer: 'Three arguments: a.txt, b.txt and old/',
+      hints: ['Who replaces the star: the shell or mv?'],
+      explanation: 'The shell replaces *.txt by the names that fit it, before mv starts. mv never sees a star. With more than two arguments, the last has to be a directory.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-007-quiz-3',
+      type: 'choice',
+      text: '`report.txt` and `final.txt` both exist. You run `cp report.txt final.txt`. What happens to the old text of final.txt?',
+      options: [
+        'It is gone, without a question',
+        'It is kept below the new text',
+        'It is saved as final.txt.bak',
+        'cp refuses, because the file exists',
+      ],
+      answer: 'It is gone, without a question',
+      hints: ['What does -i add, and is it there?'],
+      explanation: 'cp and mv overwrite without asking. With cp -i you would be asked first.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cli-0-007-quiz-4',
+      type: 'choice',
+      text: 'You move a 40 GB video to another directory of the same disk, and it takes no time at all. Why?',
+      options: [
+        'Only the entry that says where the file is was changed',
+        'mv compresses the file',
+        'The copying goes on in the background',
+        'mv only makes a link',
+      ],
+      answer: 'Only the entry that says where the file is was changed',
+      hints: ['Does the data have to move for the path to change?'],
+      explanation: 'On the same disk, the data stays where it is and only its path is written anew. To another disk, all 40 GB have to be copied.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

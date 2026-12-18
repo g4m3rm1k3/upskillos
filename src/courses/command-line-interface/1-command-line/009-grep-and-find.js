@@ -33,27 +33,8 @@ const lesson = {
       {
         id: "ShellTerminal",
         mathBridge:
-          "**Search the codebase:**\n\n```bash\n# Search for text in a specific file\ngrep 'TODO' app.js\n\n# Search recursively across all files\ngrep -r 'TODO' .\n\n# Add line numbers\ngrep -rn 'function' src/\n\n# List only filenames that match\ngrep -rl 'import' .\n\n# Case-insensitive search\ngrep -i 'error' app.log\n\n# Find files by name\nfind . -name '*.js'\nfind . -name '*.md'\nfind . -type d\n\n# Find a specific file\nfind . -name 'config.json'\n```",
-        props: {
-          welcomeMessage: "Search the project files. Try: grep -r 'TODO' src/",
-          initialCwd: "/home/user/project",
-          initialFiles: {
-            "/home/user/project/": null,
-            "/home/user/project/app.js":
-              "const express = require('express');\nconst db = require('./db');\n\n// TODO: add authentication middleware\n\nconst app = express();\n\napp.get('/', (req, res) => {\n  res.send('Hello world');\n});\n\napp.get('/users', async (req, res) => {\n  // TODO: add pagination\n  const users = await db.getAll();\n  res.json(users);\n});\n\napp.listen(3000);\n",
-            "/home/user/project/db.js":
-              "const { Pool } = require('pg');\n\n// TODO: use environment variable for connection string\nconst pool = new Pool({\n  connectionString: 'postgres://localhost/myapp',\n});\n\nasync function getAll() {\n  const result = await pool.query('SELECT * FROM users');\n  return result.rows;\n}\n\nmodule.exports = { getAll };\n",
-            "/home/user/project/app.log":
-              "[ERROR] 2026-05-20 DB connection timeout\n[INFO]  2026-05-20 Server started on port 3000\n[WARN]  2026-05-20 Auth token expiring soon\n[ERROR] 2026-05-20 User not found: id=42\n[INFO]  2026-05-20 Request completed in 3ms\n",
-            "/home/user/project/config.json":
-              '{\n  "port": 3000,\n  "dbUrl": "postgres://localhost/myapp",\n  "debug": true\n}\n',
-            "/home/user/project/src/": null,
-            "/home/user/project/src/utils.js":
-              "// Utility functions\n\nfunction formatDate(d) {\n  // TODO: support timezone parameter\n  return new Date(d).toISOString();\n}\n\nfunction slugify(str) {\n  return str.toLowerCase().replace(/\\s+/g, '-');\n}\n\nmodule.exports = { formatDate, slugify };\n",
-            "/home/user/project/src/auth.js":
-              "// Authentication helpers\n\nfunction validateToken(token) {\n  if (!token) return false;\n  // TODO: verify JWT signature\n  return token.length > 10;\n}\n\nmodule.exports = { validateToken };\n",
-          },
-        },
+          "**Search a project you have never seen:**\n\n```bash\ngrep 'port' config.json          # lines of one file\ngrep 'require' app.js db.js      # two files: each line says which\ngrep -n 'function' src/utils.js  # with line numbers\ngrep -r 'exports' .              # every file from here down\ngrep -i 'ERROR' app.log          # error and ERROR\nfind . -name '*.json'            # by name\nfind . -type d                   # directories only\nwhich grep                       # where is the program itself?\n```\n\nThen reach the goals above the terminal. Each one needs a command from this lesson, and there is often more than one way.",
+        props: { practice: "grep-and-find" },
       },
     ],
   },
@@ -81,7 +62,7 @@ const lesson = {
   examples: [
     {
       title: "Audit a codebase for TODOs",
-      body: "# Find all TODO comments with file and line\ngrep -rn 'TODO' src/\n# src/app.js:4:// TODO: add authentication middleware\n# src/utils.js:5:  // TODO: support timezone parameter\n# src/auth.js:6:  // TODO: verify JWT signature\n\n# Count TODOs per file\ngrep -rc 'TODO' src/\n# src/app.js:2\n# src/utils.js:1\n# src/auth.js:1",
+      body: "# Find all TODO comments with file and line\ngrep -rn 'TODO' src/\n# src/auth.js:2:  // TODO: verify the signature\n# src/utils.js:2:  // TODO: time zones\n\n# Each line is: file name, line number, text\n\n# Count the lines with TODO in each file\ngrep -c 'TODO' app.js db.js\n# app.js:2\n# db.js:1",
     },
     {
       title: "Find and clean node_modules",
@@ -121,6 +102,69 @@ const lesson = {
       },
     ],
   },
+
+  quiz: [
+    {
+      id: 'cli-0-009-quiz-1',
+      type: 'choice',
+      text: 'You remember a file called something like invoice-2024.pdf, but not where it is. What helps?',
+      options: [
+        'find . -name \'invoice*\'',
+        'grep -r \'invoice\' .',
+        'grep \'invoice*\'',
+        'which invoice',
+      ],
+      answer: 'find . -name \'invoice*\'',
+      hints: ['Do you know its name, or something that is written in it?'],
+      explanation: 'You know part of the name, so ask for names: find. grep looks at the text inside files. which only finds programs.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-009-quiz-2',
+      type: 'choice',
+      text: 'Why are there quotes in `find . -name \'*.js\'`?',
+      options: [
+        'So that find gets the pattern, and not the names the shell puts in its place',
+        'find only takes text in quotes',
+        'They make the search ignore capitals',
+        'The dot has a special meaning',
+      ],
+      answer: 'So that find gets the pattern, and not the names the shell puts in its place',
+      hints: ['What does the shell do with a star that is not in quotes?'],
+      explanation: 'Without quotes, the shell replaces *.js by the .js files of this directory. find would then look for these names only, or stop with an error if there are several.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-009-quiz-3',
+      type: 'choice',
+      text: 'What does `grep -rl \'apiKey\' .` print?',
+      options: [
+        'The names of the files that contain apiKey',
+        'Every line with apiKey',
+        'How many lines contain apiKey',
+        'The files whose names contain apiKey',
+      ],
+      answer: 'The names of the files that contain apiKey',
+      hints: ['What does the l stand for?'],
+      explanation: '-r goes through all directories, and -l lists only the files. Without -l you would see each line.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cli-0-009-quiz-4',
+      type: 'choice',
+      text: '`grep \'a.c\' file` also prints a line with abc. Why?',
+      options: [
+        'In a pattern, the dot stands for any character',
+        'grep ignores dots',
+        'grep corrects small mistakes',
+        'abc comes first in the alphabet',
+      ],
+      answer: 'In a pattern, the dot stands for any character',
+      hints: ['The pattern is a regular expression, not plain text.'],
+      explanation: 'The text after grep is a regular expression, in which . fits one character of any kind. grep -F \'a.c\' looks for exactly these three characters.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;
