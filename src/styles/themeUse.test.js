@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // (docs/contributing/theming.md). These older ones don't yet, or only wrap a page that
 // lives elsewhere. Remove a name when you move it to the theme. Never add one.
 const NOT_YET = {
-  labs: ['cad-pro', 'cnc-sim', 'codelens', 'game-studio'],
+  labs: ['codelens', 'game-studio'],
   tools: ['scratchpad'],
   games: [
     'arkanoid', 'asteroids-la', 'basketball', 'card-academy', 'card-quest', 'circuit-clash', 'football', 'golf',
@@ -15,7 +15,7 @@ const NOT_YET = {
 }
 
 // The shared colours, the palette behind them, a theme hook, or the Tailwind names the theme controls.
-const FOLLOWS_THEME = /--app-[a-z]|--tw-custom-|\buseThemeColors\b|\buseTheme\b|\b(bg|text|border)-app-[a-z]|\bdark:[a-z:]*-(slate|brand|sky)-/
+const FOLLOWS_THEME = /--app-[a-z]|--tw-custom-|\buseThemeColors\b|\buseTheme\b|\buseAppColors\b|\buseCncTheme\b|\b(bg|text|border)-app-[a-z]|\bdark:[a-z:]*-(slate|brand|sky)-/
 // Lesson content and bundled examples, not the app's own drawing code.
 const CONTENT = /^(tracks|lessons|starter|examples|scrap|series|python|node_modules)$/
 

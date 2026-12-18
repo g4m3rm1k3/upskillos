@@ -1,17 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useCncTheme } from "./theme/useCncTheme.js";
 
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(isDark)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
-
 function Track({ label, commandedPct, actualPct, C }) {
   return (
     <div style={{ marginBottom: 12 }}>
@@ -30,7 +19,7 @@ function Track({ label, commandedPct, actualPct, C }) {
         <div style={{
           position: 'absolute', top: 4, width: 28, height: 28, borderRadius: '50%',
           background: C.actual, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 11, fontWeight: 700, color: '#fff',
+          fontSize: 11, fontWeight: 700, color: C.onColor,
           left: `calc(${actualPct}% - 14px)`,
           transition: 'left .04s linear',
         }}>
@@ -73,7 +62,6 @@ function StatChip({ label, value, C, highlight }) {
 const TABS = ['Servo (closed-loop)', 'Stepper (open-loop)', 'Side by side']
 
 export default function CNCClosedLoopSim({ params = {} }) {
-  const dark = useIsDark()
   const [tab, setTab] = useState(0)
 
   // Servo state
@@ -119,7 +107,8 @@ export default function CNCClosedLoopSim({ params = {} }) {
     warn: _C.amber,
     alarm: _C.red,
     btnBlue: _C.blue,
-    btnGray: _C.bd2,
+    btnGray: _C.p2,
+    onColor: _C.onColor,
   };
 
   const addSrvLog = (text, type) => setSrvLogs(l => [...l, { text, type }])
@@ -249,7 +238,7 @@ export default function CNCClosedLoopSim({ params = {} }) {
     <button onClick={onClick} style={{
       padding: '6px 14px', borderRadius: 6, border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 500,
       background: variant === 'blue' ? C.btnBlue : variant === 'red' ? C.alarm : C.btnGray,
-      color: variant === 'gray' ? C.text : '#fff',
+      color: variant === 'gray' ? C.text : C.onColor,
     }}>{label}</button>
   )
 
@@ -261,7 +250,7 @@ export default function CNCClosedLoopSim({ params = {} }) {
           <button key={t} onClick={() => setTab(i)} style={{
             padding: '6px 14px', borderRadius: 20, border: `1px solid ${tab === i ? C.tabActive : C.border}`,
             background: tab === i ? C.tabActive : C.tabBg,
-            color: tab === i ? '#fff' : C.muted,
+            color: tab === i ? C.onColor : C.muted,
             fontSize: 12, fontWeight: tab === i ? 600 : 400, cursor: 'pointer',
           }}>{t}</button>
         ))}

@@ -1,16 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useCncTheme } from "./theme/useCncTheme.js";
-
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(isDark)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
 
 const EVENTS = [
   {
@@ -78,16 +67,10 @@ const EVENTS = [
   },
 ]
 
-const TAG_COLORS = {
-  mil: { bg: ['#E6F1FB', '#042C53'], text: ['#185FA5', '#85B7EB'] },
-  mit: { bg: ['#EEEDFE', '#26215C'], text: ['#534AB7', '#AFA9EC'] },
-  std: { bg: ['#FAEEDA', '#412402'], text: ['#854F0B', '#EF9F27'] },
-  ind: { bg: ['#EAF3DE', '#173404'], text: ['#3B6D11', '#97C459'] },
-  pc:  { bg: ['#FAECE7', '#4A1B0C'], text: ['#993C1D', '#F0997B'] },
-}
+// Each kind of event's hue in the theme palette.
+const TAG_HUES = { mil: 'blue', mit: 'purple', std: 'amber', ind: 'green', pc: 'red' }
 
 export default function CNCHistoryTimeline({ params = {} }) {
-  const dark = useIsDark()
   const [openIdx, setOpenIdx] = useState(0)
 
   const _C = useCncTheme();
@@ -110,9 +93,7 @@ export default function CNCHistoryTimeline({ params = {} }) {
       </p>
       {EVENTS.map((e, i) => {
         const isOpen = openIdx === i
-        const tc = TAG_COLORS[e.tagKey]
-        const tagBg   = dark ? tc.bg[1]   : tc.bg[0]
-        const tagText = dark ? tc.text[1] : tc.text[0]
+        const hue = TAG_HUES[e.tagKey]
         return (
           <div key={i} style={{ display: 'flex', gap: 0 }}>
             {/* Spine */}
@@ -123,7 +104,7 @@ export default function CNCHistoryTimeline({ params = {} }) {
                   width: 14, height: 14, borderRadius: '50%', marginTop: 3, flexShrink: 0, cursor: 'pointer',
                   background: isOpen ? C.accent : C.bg,
                   border: `2px solid ${isOpen ? C.accent : C.dotIdle}`,
-                  boxShadow: isOpen ? `0 0 0 3px ${dark ? '#26215C' : '#EEEDFE'}` : 'none',
+                  boxShadow: isOpen ? `0 0 0 3px ${_C.purpleBg}` : 'none',
                   transition: 'all .18s',
                 }}
               />
@@ -144,7 +125,7 @@ export default function CNCHistoryTimeline({ params = {} }) {
               </div>
               {isOpen && (
                 <div style={{ marginTop: 8 }}>
-                  <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 8px', borderRadius: 4, background: tagBg, color: tagText, fontWeight: 600, marginBottom: 6 }}>
+                  <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 8px', borderRadius: 4, background: _C[hue + 'Bg'], color: _C[hue], fontWeight: 600, marginBottom: 6 }}>
                     {e.tag}
                   </span>
                   <p style={{ fontSize: 13, color: C.muted, margin: 0, lineHeight: 1.65 }}>{e.body}</p>

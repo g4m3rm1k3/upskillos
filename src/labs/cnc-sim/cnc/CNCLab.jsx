@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { CNCInterpreter } from "../../../scripts/cnc/CNCInterpreter.js";
 import CNCBackplot from "./CNCBackplot.jsx";
+import { useCncTheme } from "./theme/useCncTheme.js";
 
 // ─── Preset program library ────────────────────────────────────────────────────
 const PROGRAM_LIBRARY = {
@@ -317,11 +318,8 @@ const DIALECT_LABELS = {
   okuma: "OKUMA OSP",
   siemens: "SIEMENS 840D",
 };
-const DIALECT_COLORS = {
-  fanuc: "#3b82f6",
-  okuma: "#f59e0b",
-  siemens: "#10b981",
-};
+// Each controller's hue in the theme palette.
+const DIALECT_HUES = { fanuc: "blue", okuma: "amber", siemens: "green" };
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function CNCLab({
@@ -335,46 +333,15 @@ export default function CNCLab({
   const _initialCode = params.initialCode ?? initialCode;
   const _initialDialect = params.dialect ?? initialDialect;
   const _lessonProgram = params.lessonProgram ?? lessonProgram;
-  // Theme awareness: follow the app's dark class, as CNCAxesExplorer does.
-  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains("dark"));
-  useEffect(() => {
-    const obs = new MutationObserver(() => setIsDark(document.documentElement.classList.contains("dark")));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
-  }, []);
-
+  const theme = useCncTheme();
   const C = useMemo(
-    () =>
-      isDark
-        ? {
-            bg: "#0f172a",
-            surface: "#1e293b",
-            border: "#334155",
-            text: "#f1f5f9",
-            muted: "#94a3b8",
-            hint: "#475569",
-            green: "#4ade80",
-            amber: "#fbbf24",
-            red: "#f87171",
-            blue: "#38bdf8",
-            teal: "#2dd4bf",
-            purple: "#a78bfa",
-          }
-        : {
-            bg: "#f1f5f9",
-            surface: "#ffffff",
-            border: "#cbd5e1",
-            text: "#0f172a",
-            muted: "#475569",
-            hint: "#94a3b8",
-            green: "#16a34a",
-            amber: "#d97706",
-            red: "#dc2626",
-            blue: "#2563eb",
-            teal: "#0d9488",
-            purple: "#7c3aed",
-          },
-    [isDark],
+    () => ({
+      bg: theme.bg, surface: theme.p1, sunk: theme.p2, border: theme.bd,
+      text: theme.txt, muted: theme.txt2, hint: theme.txt3, onColor: theme.onColor,
+      green: theme.green, amber: theme.amber, red: theme.red,
+      blue: theme.blue, teal: theme.teal, purple: theme.purple,
+    }),
+    [theme],
   );
   // ── Dialect & machine ──────────────────────────────────────────────────────
   const [dialect, setDialect] = useState(_initialDialect);
@@ -666,9 +633,9 @@ export default function CNCLab({
               className="px-2 py-1 rounded text-[9px] font-bold transition"
               style={{
                 background:
-                  dialect === d ? DIALECT_COLORS[d] + "30" : "transparent",
-                color: dialect === d ? DIALECT_COLORS[d] : C.hint,
-                border: `1px solid ${dialect === d ? DIALECT_COLORS[d] + "60" : C.border}`,
+                  dialect === d ? C[DIALECT_HUES[d]] + "30" : "transparent",
+                color: dialect === d ? C[DIALECT_HUES[d]] : C.hint,
+                border: `1px solid ${dialect === d ? C[DIALECT_HUES[d]] + "60" : C.border}`,
               }}
             >
               {DIALECT_LABELS[d]}
@@ -680,7 +647,7 @@ export default function CNCLab({
       {/* ── CONTROL PANEL ROW ──────────────────────────────────────────── */}
       <div
         className="flex items-center gap-2 px-4 py-2"
-        style={{ background: "#0d1b2a", borderBottom: `1px solid ${C.border}` }}
+        style={{ background: C.sunk, borderBottom: `1px solid ${C.border}` }}
       >
         {/* CYCLE START */}
         <button
@@ -1089,7 +1056,7 @@ export default function CNCLab({
                             style={{
                               fontSize: 7,
                               background: C.blue,
-                              color: "#fff",
+                              color: C.onColor,
                               borderRadius: 3,
                               padding: "1px 4px",
                             }}
@@ -1373,7 +1340,7 @@ export default function CNCLab({
                             style={{
                               fontSize: 7,
                               background: C.amber,
-                              color: "#000",
+                              color: C.onColor,
                               borderRadius: 3,
                               padding: "1px 4px",
                             }}
@@ -1490,7 +1457,7 @@ export default function CNCLab({
                   spellCheck={false}
                   className="flex-1 p-3 rounded resize-none"
                   style={{
-                    background: "#000",
+                    background: C.sunk,
                     color: C.green,
                     fontFamily: "monospace",
                     fontSize: 11,
@@ -1702,7 +1669,6 @@ export default function CNCLab({
               currentStep={currentStep}
               width="100%"
               height="100%"
-              isDark={isDark}
               toolDiameter={
                 ((toolTable[ms?.activeT ?? 1] ?? toolTable[1])?.dia ?? 10) /
                 (ms?.units === "inch" ? 25.4 : 1)

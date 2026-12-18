@@ -16,7 +16,8 @@
   --code-text: rgb(var(--tw-custom-slate-800));
   --empty-border: rgba(var(--tw-custom-slate-400) / 0.4);
 
-  min-height: 100vh;
+  height: 100%;
+  container-type: inline-size; /* the layout follows the window this is in, not the screen */
   display: grid;
   grid-template-rows: auto auto auto 1fr;
   
@@ -1000,21 +1001,7 @@
   }
 }
 
-@media (max-width: 1280px) {
-  .topbar {
-    align-items: start;
-  }
-  .titleGroup {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
-  .topActions {
-    justify-content: flex-end;
-  }
-}
-
-@media (max-width: 1100px) {
+@container (max-width: 1100px) {
   .main {
     grid-template-columns: 260px 1fr;
   }
@@ -1024,7 +1011,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@container (max-width: 760px) {
   .topbar,
   .topActions,
   .main {

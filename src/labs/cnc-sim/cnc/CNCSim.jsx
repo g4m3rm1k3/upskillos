@@ -11,36 +11,18 @@ import {
 } from "../../../engines/cnc/core/coordinateSystems.js";
 import { useCncTheme } from "./theme/useCncTheme.js";
 import { channelStateToMs, formatEngineDiagnostics, engineDefToMachCfg, formatControlLabel, getControlBehavior } from "./sim/engineBridge.js";
-import { CHANNEL_COLORS, inferProgramId, bucketLabel, createProjectFile, exampleToProject, buildProjectSources, validateProjectFiles, computeChannelDiagnostics } from "./sim/projectFiles.js";
+import { inferProgramId, bucketLabel, createProjectFile, exampleToProject, buildProjectSources, validateProjectFiles, computeChannelDiagnostics } from "./sim/projectFiles.js";
 import { BED_TYPES, TURRET_TYPES, buildMachCfg, initMS } from "./sim/machinePresets.js";
 import { MILL_TOOLS, LATHE_TOOLS, LIVE_TOOLS, TOOL_SCHEMA_VERSION, inferUnits, normalizeToolDefinition, normalizeToolTable, normalizeImportedToolPayload, initTools } from "./sim/toolTable.js";
 import { geomToGCode } from "./sim/geomToGCode.js";
 import { getProgLib } from "./sim/programLibrary.js";
 import { getCSS } from "./sim/cncSimCss.js";
-import { C } from "./sim/palette.js";
+import { C, channelColor } from "./sim/palette.js";
 
 export default function CNCSimPro({ importedGCode = null } = {}) {
-  const isDarkFn = useCallback(
-    () =>
-      typeof document !== "undefined" &&
-      document.documentElement.classList.contains("dark"),
-    [],
-  );
-  const [dark, setDark] = useState(isDarkFn);
-
-  useEffect(() => {
-    const ob = new MutationObserver(() => setDark(isDarkFn()));
-    ob.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => ob.disconnect();
-  }, [isDarkFn]);
-
-  const themeC = useCncTheme();
-    Object.assign(C, themeC);
-
-  const CSS = useMemo(() => getCSS(), [dark]);
+  const theme = useCncTheme();
+  Object.assign(C, theme);
+  const CSS = useMemo(() => getCSS(), [theme]);
 
   const [machDefId, setMachDefId] = useState("fanuc_mill");
   const [mach, setMach] = useState(
@@ -863,7 +845,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
           });
           ctx.stroke();
           // Mirror
-          ctx.strokeStyle = "rgba(255,110,46,0.3)";
+          ctx.strokeStyle = C.amber + "4d";
           ctx.lineWidth = 1;
           ctx.setLineDash([3, 2]);
           ctx.beginPath();
@@ -927,7 +909,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
           const pa = toS(prev.z, xrA),
             pb = toS(p.z || 0, xrB);
           const channelColor =
-            CHANNEL_COLORS[p.channelId % CHANNEL_COLORS.length] || C.blue;
+            channelColor(p.channelId);
           ctx.strokeStyle =
             p.m === "G00"
               ? C.rapid + "55"
@@ -955,7 +937,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
         // Executed
         if (curPt > 0) {
           const hi =
-            CHANNEL_COLORS[activeChannel % CHANNEL_COLORS.length] || C.blue2;
+            channelColor(activeChannel);
           ctx.strokeStyle = hi;
           ctx.lineWidth = 2.5;
           ctx.shadowColor = hi;
@@ -977,9 +959,9 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
       // Geometry
       geoms.forEach((g, gi) => {
         const sel = gi === selGeom;
-        ctx.strokeStyle = sel ? C.blue : "#4a9eff90";
+        ctx.strokeStyle = sel ? C.blue : C.blue + "90";
         ctx.lineWidth = sel ? 2 : 1.2;
-        ctx.fillStyle = sel ? "#58a6ff15" : "transparent";
+        ctx.fillStyle = sel ? C.blue + "15" : "transparent";
         if (g.type === "line" && g.pts?.length >= 2) {
           const a = toS(g.pts[0].x, g.pts[0].y),
             b = toS(g.pts[1].x, g.pts[1].y);
@@ -1279,7 +1261,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
           const pa = proj(prev.x, prev.y, prev.z),
             pb = proj(p.x, p.y, p.z);
           const channelColor =
-            CHANNEL_COLORS[p.channelId % CHANNEL_COLORS.length] || C.feed;
+            channelColor(p.channelId);
 
           // Classify: retract = G00 where Z increases and XY doesn't change
           const isRetract =
@@ -1348,7 +1330,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
         // ── Pass 3: step-through highlight ────────────────────────────────
         if (curPt > 0) {
           const hi =
-            CHANNEL_COLORS[activeChannel % CHANNEL_COLORS.length] || C.blue2;
+            channelColor(activeChannel);
           ctx.strokeStyle = hi;
           ctx.lineWidth = 2.5;
           ctx.shadowColor = hi;
@@ -1369,9 +1351,9 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
       // Geometry in XY plane
       geoms.forEach((g, gi) => {
         const sel = gi === selGeom;
-        ctx.strokeStyle = sel ? C.blue : "#4a9eff90";
+        ctx.strokeStyle = sel ? C.blue : C.blue + "90";
         ctx.lineWidth = sel ? 2 : 1.2;
-        ctx.fillStyle = sel ? "#58a6ff15" : "transparent";
+        ctx.fillStyle = sel ? C.blue + "15" : "transparent";
         if (g.type === "line" && g.pts?.length >= 2) {
           const a = proj(g.pts[0].x, g.pts[0].y, 0),
             b = proj(g.pts[1].x, g.pts[1].y, 0);
@@ -1519,6 +1501,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
     matRemoval,
     curPt,
     tools,
+    theme,
   ]);
 
   // ─── Resize observer ───────────────────────────────────────────
@@ -2027,7 +2010,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
       ctx.font = "8px system-ui";
       ctx.fillText(`Ø${t.dia} TLO:${t.tlo} LC:${t.lc}`, 4, 10);
     }
-  }, [editTool]);
+  }, [editTool, theme]);
 
   // ─── Stock mini canvas ─────────────────────────────────────────
   const stockCvsRef = useRef(null);
@@ -2120,7 +2103,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
       ctx.font = "bold 8px system-ui";
       ctx.fillText(`${W}×${H2}×${D}mm`, 4, 10);
     }
-  }, [stock]);
+  }, [stock, theme]);
 
   // ─── Wheel: must be non-passive to call preventDefault ─────────
   useEffect(() => {
@@ -2709,13 +2692,13 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                   style={{
                     background:
                       idx === activeChannel
-                        ? `${CHANNEL_COLORS[idx % CHANNEL_COLORS.length]}22`
+                        ? `${channelColor(idx)}22`
                         : "transparent",
                     color:
                       idx === activeChannel
-                        ? CHANNEL_COLORS[idx % CHANNEL_COLORS.length]
+                        ? channelColor(idx)
                         : C.txt3,
-                    border: `1px solid ${idx === activeChannel ? CHANNEL_COLORS[idx % CHANNEL_COLORS.length] : C.bd}`,
+                    border: `1px solid ${idx === activeChannel ? channelColor(idx) : C.bd}`,
                     borderRadius: 4,
                     padding: "2px 7px",
                     fontSize: 9,
@@ -2792,7 +2775,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                           ? Math.round((ch.pointer / chBlocks.length) * 100)
                           : 0;
                         const chColor =
-                          CHANNEL_COLORS[idx % CHANNEL_COLORS.length] || C.blue;
+                          channelColor(idx);
                         return (
                           <div
                             key={ch.id ?? idx}
@@ -3659,7 +3642,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                               style={{
                                 fontSize: 7,
                                 background: C.blue,
-                                color: "#000",
+                                color: C.onColor,
                                 padding: "1px 3px",
                                 borderRadius: 1,
                               }}
@@ -4282,7 +4265,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                   </button>
                   <button
                     className="vp-btn"
-                    style={{ color: "#f87171" }}
+                    style={{ color: C.red }}
                     onClick={() => {
                       setSelectedFixtureId(null);
                       setFacePickMode(false);
@@ -4310,7 +4293,6 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                   activeChannel={activeChannel}
                   width="100%"
                   height="100%"
-                  isDark={dark}
                   toolDiameter={backplotToolDiameter}
                   toolLength={backplotToolLength}
                   toolLenCut={backplotToolLenCut}
@@ -4362,9 +4344,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                     <span
                       style={{
                         color:
-                          CHANNEL_COLORS[
-                            activeChannel % CHANNEL_COLORS.length
-                          ] || C.blue2,
+                          channelColor(activeChannel),
                       }}
                     >
                       {currentChannel?.label || `CH${activeChannel + 1}`}
@@ -4404,9 +4384,9 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                 <span
                   className="leg"
                   style={{
-                    background: "#ff6e2e15",
+                    background: C.rapid + "15",
                     color: C.rapid,
-                    borderColor: "#ff6e2e30",
+                    borderColor: C.rapid + "30",
                   }}
                 >
                   Rapid
@@ -4414,9 +4394,9 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                 <span
                   className="leg"
                   style={{
-                    background: "#3fb95015",
+                    background: C.feed + "15",
                     color: C.feed,
-                    borderColor: "#3fb95030",
+                    borderColor: C.feed + "30",
                   }}
                 >
                   Feed
@@ -4424,9 +4404,9 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                 <span
                   className="leg"
                   style={{
-                    background: "#bc8cff15",
+                    background: C.arc + "15",
                     color: C.arc,
-                    borderColor: "#bc8cff30",
+                    borderColor: C.arc + "30",
                   }}
                 >
                   Arc
@@ -4435,9 +4415,9 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                   <span
                     className="leg"
                     style={{
-                      background: "#ff6e2e10",
+                      background: C.rapid + "10",
                       color: C.rapid,
-                      borderColor: "#ff6e2e20",
+                      borderColor: C.rapid + "20",
                     }}
                   >
                     Material Removed
@@ -4510,7 +4490,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                     const chBlocks = channelBlocks[ci] || blocks;
                     const chPointer = ch?.pointer ?? pointer;
                     const chColor =
-                      CHANNEL_COLORS[ci % CHANNEL_COLORS.length] || C.blue;
+                      channelColor(ci);
                     return (
                       <div
                         key={ch?.id ?? ci}
@@ -4594,7 +4574,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                     : [currentChannel].filter(Boolean)
                   ).map((ch, idx) => {
                     const chColor =
-                      CHANNEL_COLORS[idx % CHANNEL_COLORS.length] || C.blue;
+                      channelColor(idx);
                     const diag = computeChannelDiagnostics(
                       ch,
                       channelBlocks[idx] || blocks,
@@ -4733,7 +4713,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                           style={{
                             fontSize: 7,
                             background: C.amber,
-                            color: "#000",
+                            color: C.onColor,
                             borderRadius: 2,
                             padding: "1px 4px",
                             fontWeight: 700,
@@ -4747,7 +4727,7 @@ export default function CNCSimPro({ importedGCode = null } = {}) {
                           style={{
                             fontSize: 7,
                             background: C.teal,
-                            color: "#000",
+                            color: C.onColor,
                             borderRadius: 2,
                             padding: "1px 4px",
                             fontWeight: 700,

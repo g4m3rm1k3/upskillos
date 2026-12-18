@@ -85,20 +85,6 @@ const CSS = `
   overflow: hidden;
   position: relative;
 }
-.panel-label {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  z-index: 10;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  padding: 2px 8px;
-  border-radius: 3px;
-  pointer-events: none;
-}
-.panel-label-cad { background: color-mix(in srgb, var(--app-chart-blue) 20%, transparent); color: var(--app-chart-blue); border: 1px solid color-mix(in srgb, var(--app-chart-blue) 30%, transparent); }
-.panel-label-cnc { background: color-mix(in srgb, var(--app-chart-green) 15%, transparent); color: var(--app-chart-green); border: 1px solid color-mix(in srgb, var(--app-chart-green) 25%, transparent); }
 .import-flash {
   position: absolute;
   top: 8px;
@@ -164,14 +150,12 @@ export default function CadCncPage() {
 
         <div className="cad-cnc-panels">
           <div className="cad-panel">
-            <div className="panel-label panel-label-cad">CAD</div>
             <Suspense fallback={<div className="loading-pane">Loading CAD…</div>}>
               <CADPro onSendToCnc={handleSendToCnc} />
             </Suspense>
           </div>
 
           <div className="cnc-panel">
-            <div className="panel-label panel-label-cnc">CNC SIM</div>
             {importedGCode && (
               <div key={flashKey} className="import-flash">
                 ✓ G-code received from CAD

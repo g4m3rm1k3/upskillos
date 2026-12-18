@@ -1,13 +1,12 @@
+import { chartColor } from '../../utils/themeTokens.js'
 import type { Block, BlockCategory, BlockConcept, BlockDefinition, BlockType, FieldSpec } from './types.ts'
 
-export const BLOCK_COLORS: Record<BlockCategory, string> = {
-  oop:   '#2563eb',
-  state: '#7c3aed',
-  flow:  '#0891b2',
-  output:'#dc2626',
-  html:  '#ea580c',
-  types: '#059669',
+const CATEGORY_HUES: Record<BlockCategory, string> = {
+  oop: 'blue', state: 'purple', flow: 'teal', output: 'red', html: 'orange', types: 'green',
 }
+
+/** The theme colour of a kind of block, the same wherever that kind appears. */
+export const blockColor = (category: BlockCategory): string => chartColor(CATEGORY_HUES[category])
 
 export const BLOCK_GROUPS: { id: BlockCategory; label: string }[] = [
   { id: 'oop',   label: 'OOP'    },

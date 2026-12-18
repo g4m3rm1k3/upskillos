@@ -14,7 +14,6 @@ export default function CNCBackplot({
   pathPoints = [],
   currentStep = 0,
   activeChannel = 0,
-  isDark = true,
   width = "100%",
   height = "400px",
   toolDiameter = 10,
@@ -356,7 +355,7 @@ export default function CNCBackplot({
       scene.add(newGrid);
       gridRef.current = newGrid;
     }
-  }, [isDark, showGrid]);
+  }, [C, showGrid]);
 
   useEffect(() => {
     if (!mountedRef.current) return;
@@ -382,7 +381,7 @@ export default function CNCBackplot({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.font = "700 24px JetBrains Mono, monospace";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillStyle = C.p1 + "d9";
       ctx.fillRect(0, 8, canvas.width, 48);
       ctx.strokeStyle = color;
       ctx.lineWidth = 2;
@@ -445,7 +444,7 @@ export default function CNCBackplot({
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(size * 0.16, size * 0.012, 8, 32),
         new THREE.MeshBasicMaterial({
-          color: frame.active ? 0xfacc15 : 0x94a3b8,
+          color: frame.active ? C.amber : C.txt2,
           transparent: true,
           opacity: frame.active ? 0.95 : 0.55,
         }),
@@ -453,14 +452,14 @@ export default function CNCBackplot({
       ring.rotation.x = Math.PI / 2;
       root.add(ring);
 
-      const labelColor = frame.active ? "#facc15" : "#cbd5e1";
+      const labelColor = frame.active ? C.amber : C.txt2;
       const label = makeLabel(frame.name || frame.id || "CS", labelColor);
       label.position.set(size * 0.42, size * 0.42, size * 0.42);
       root.add(label);
 
       group.add(root);
     });
-  }, [coordinateFrames]);
+  }, [coordinateFrames, C]);
 
   // ── Rebuild stock block ──────────────────────────────────────────────────
   useEffect(() => {
@@ -476,7 +475,7 @@ export default function CNCBackplot({
       color: colors.stockFill,
       transparent: true,
       // Ghost the stock when cut surface is active so the solid surface shows through
-      opacity: showCuts ? 0.06 : isDark ? 0.22 : 0.18,
+      opacity: showCuts ? 0.06 : 0.2,
       shininess: 40,
     });
 
@@ -563,7 +562,7 @@ export default function CNCBackplot({
     showStock,
     showCuts,
     stockSTLBuffer,
-    isDark,
+    C,
     pathPoints.length,
   ]);
 
@@ -614,9 +613,9 @@ export default function CNCBackplot({
     geo.computeVertexNormals();
 
     const mat = new THREE.MeshPhongMaterial({
-      color: isDark ? 0xa8b8c4 : 0xd0c4a8, // machined aluminum / warm steel
+      color: 0xa8b8c4, // machined aluminium
       shininess: 140,
-      specular: isDark ? 0x4a7a9b : 0x887860,
+      specular: 0x4a7a9b,
       side: THREE.FrontSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -639,7 +638,7 @@ export default function CNCBackplot({
       hmapStep: -1,
       hmapPathLen: -1,
     };
-  }, [stockShape, stockDimensions, stockOrigin, showCuts, isDark]);
+  }, [stockShape, stockDimensions, stockOrigin, showCuts]);
 
   // Effect 2: Update vertex Z heights for every feed point up to currentStep.
   // Interpolates along each segment so long G01 moves are fully carved, not just
@@ -747,7 +746,7 @@ export default function CNCBackplot({
 
     const mkMat = () =>
       new THREE.MeshPhongMaterial({
-        color: isDark ? 0x4a5568 : 0x718096,
+        color: 0x718096,
         transparent: true,
         opacity: 0.88,
         shininess: 80,
@@ -755,7 +754,7 @@ export default function CNCBackplot({
       });
     const mkEdgeMat = () =>
       new THREE.LineBasicMaterial({
-        color: isDark ? 0x94a3b8 : 0x475569,
+        color: C.txt2,
       });
 
     const finalize = (obj3d, fx) => {
@@ -874,7 +873,7 @@ export default function CNCBackplot({
     return () => {
       cancelled = true;
     };
-  }, [fixtures, isDark]); // selectedFixtureId attachment handled in next effect
+  }, [fixtures, C]); // selectedFixtureId attachment handled in next effect
 
   // ── Attach / detach TransformControls when selection changes ───────────────
   useEffect(() => {
@@ -987,7 +986,7 @@ export default function CNCBackplot({
       controlsRef.current.update();
       pathFittedRef.current = true;
     }
-  }, [pathPoints, isDark]);
+  }, [pathPoints, C]);
 
   // Rebuild tool when dimensions change
   useEffect(() => {
@@ -1056,8 +1055,8 @@ export default function CNCBackplot({
             position: "absolute",
             top: 8,
             left: 8,
-            background: "rgba(15,23,42,0.92)",
-            border: "1px solid #334155",
+            background: C.p1,
+            border: `1px solid ${C.bd}`,
             borderRadius: 8,
             padding: "10px 12px",
             zIndex: 20,
@@ -1067,7 +1066,7 @@ export default function CNCBackplot({
           <div
             style={{
               fontSize: 10,
-              color: "#94a3b8",
+              color: C.txt2,
               marginBottom: 6,
               fontWeight: 600,
             }}
@@ -1089,9 +1088,9 @@ export default function CNCBackplot({
                 display: "block",
                 width: "100%",
                 marginBottom: 4,
-                background: "#1e293b",
-                border: "1px solid #334155",
-                color: "#e2e8f0",
+                background: C.p2,
+                border: `1px solid ${C.bd}`,
+                color: C.txt,
                 borderRadius: 4,
                 padding: "4px 8px",
                 fontSize: 10,
@@ -1129,9 +1128,9 @@ export default function CNCBackplot({
             style={{
               display: "block",
               width: "100%",
-              background: "#7f1d1d",
-              border: "1px solid #991b1b",
-              color: "#fca5a5",
+              background: C.redBg,
+              border: `1px solid ${C.red}`,
+              color: C.red,
               borderRadius: 4,
               padding: "4px 8px",
               fontSize: 10,
@@ -1146,7 +1145,7 @@ export default function CNCBackplot({
 
       {pathPoints.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <span className="text-[10px] uppercase tracking-widest font-bold text-slate-500 bg-slate-800/80 px-4 py-2 rounded-lg backdrop-blur-sm">
+          <span className="text-[10px] uppercase tracking-widest font-bold text-app-muted bg-app-panel px-4 py-2 rounded-lg backdrop-blur-sm">
             Ready for Program Input
           </span>
         </div>

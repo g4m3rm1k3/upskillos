@@ -3,7 +3,8 @@
 // This is the "how code goes together" layer.
 
 import { useMemo } from 'react'
-import { blockDefinition, BLOCK_COLORS, summarizeBlock } from './blocks.ts'
+import { blockDefinition, blockColor, summarizeBlock } from './blocks.ts'
+import { tint } from '../../utils/themeTokens.js'
 import { findBlock } from './transpiler.ts'
 import type { Block, GeneratedOutput, Project } from './types.ts'
 
@@ -60,7 +61,7 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
 
   const def = block ? blockDefinition(block.type) : null
   const concept = def?.concept
-  const color = def ? BLOCK_COLORS[def.category] : '#475569'
+  const color = def ? blockColor(def.category) : 'var(--app-muted)'
 
   // Source map lines for this block
   const lines = block?.id ? generated.sourceMap[block.id] : undefined
@@ -90,8 +91,8 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
   if (!block || !def || !concept) {
     return (
       <div className="p-6 text-center">
-        <div className="text-sm text-slate-400 mb-2 font-semibold">How Code Goes Together</div>
-        <div className="text-xs text-slate-500 leading-relaxed">
+        <div className="text-sm text-app-muted mb-2 font-semibold">How Code Goes Together</div>
+        <div className="text-xs text-app-muted leading-relaxed">
           Select any block in the Program panel to see its concept, why it exists, and how it connects to the rest of your code.
         </div>
         <div className="mt-6 grid grid-cols-2 gap-2">
@@ -99,9 +100,9 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
             const d = blockDefinition(type)
             if (!d) return null
             return (
-              <div key={type} className="text-left p-2.5 rounded-lg border border-slate-700/50 bg-slate-800/30">
-                <div className="text-[11px] font-bold mb-1" style={{ color: BLOCK_COLORS[d.category] }}>{d.label}</div>
-                <div className="text-[10px] text-slate-500 leading-relaxed">{d.concept.summary}</div>
+              <div key={type} className="text-left p-2.5 rounded-lg border border-app-line bg-app-panel">
+                <div className="text-[11px] font-bold mb-1" style={{ color: blockColor(d.category) }}>{d.label}</div>
+                <div className="text-[10px] text-app-muted leading-relaxed">{d.concept.summary}</div>
               </div>
             )
           })}
@@ -114,39 +115,39 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
     <div className="flex flex-col gap-0 overflow-y-auto">
 
       {/* Block header */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-700/50">
+      <div className="px-4 pt-4 pb-3 border-b border-app-line">
         <div className="flex items-center gap-2 mb-1">
           <span
             className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
-            style={{ background: `${color}22`, color }}
+            style={{ background: tint(color, 13), color }}
           >
             {def.label}
           </span>
           {def.tsOnly && (
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-app-sunk text-app-ok">
               TS only
             </span>
           )}
         </div>
-        <code className="text-xs text-slate-300 font-mono">{summarizeBlock(block)}</code>
+        <code className="text-xs text-app-text font-mono">{summarizeBlock(block)}</code>
       </div>
 
       {/* Concept explanation */}
-      <div className="px-4 py-3 border-b border-slate-700/50">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">What it is</div>
-        <p className="text-xs text-slate-300 leading-relaxed">{concept.summary}</p>
+      <div className="px-4 py-3 border-b border-app-line">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-2">What it is</div>
+        <p className="text-xs text-app-text leading-relaxed">{concept.summary}</p>
       </div>
 
-      <div className="px-4 py-3 border-b border-slate-700/50">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Why it exists</div>
-        <p className="text-xs text-slate-400 leading-relaxed">{concept.why}</p>
+      <div className="px-4 py-3 border-b border-app-line">
+        <div className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-2">Why it exists</div>
+        <p className="text-xs text-app-muted leading-relaxed">{concept.why}</p>
       </div>
 
       {/* Code example */}
       {concept.example && (
-        <div className="px-4 py-3 border-b border-slate-700/50">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Example</div>
-          <pre className="text-[11px] font-mono text-sky-300 bg-slate-900/60 rounded-lg p-3 whitespace-pre-wrap leading-relaxed">
+        <div className="px-4 py-3 border-b border-app-line">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-2">Example</div>
+          <pre className="text-[11px] font-mono text-app-text bg-app-sunk rounded-lg p-3 whitespace-pre-wrap leading-relaxed">
             {concept.example}
           </pre>
         </div>
@@ -154,12 +155,12 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
 
       {/* Generated code location */}
       {lines && (
-        <div className="px-4 py-3 border-b border-slate-700/50">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Generated code</div>
-          <div className="text-[11px] font-mono text-slate-400">
+        <div className="px-4 py-3 border-b border-app-line">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-2">Generated code</div>
+          <div className="text-[11px] font-mono text-app-muted">
             Lines {lines[0] + 1}–{lines[1] + 1} in the output
           </div>
-          <pre className="mt-2 text-[11px] font-mono text-emerald-400 bg-slate-900/60 rounded-lg p-3 whitespace-pre-wrap leading-relaxed overflow-x-auto">
+          <pre className="mt-2 text-[11px] font-mono text-app-text bg-app-sunk rounded-lg p-3 whitespace-pre-wrap leading-relaxed overflow-x-auto">
             {generated.code.split('\n').slice(lines[0], lines[1] + 1).join('\n')}
           </pre>
         </div>
@@ -167,17 +168,17 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
 
       {/* Blocks in this project that connect to it */}
       {(related.length > 0 || callers.length > 0) && (
-        <div className="px-4 py-3 border-b border-slate-700/50">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Connections in your project</div>
+        <div className="px-4 py-3 border-b border-app-line">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-2">Connections in your project</div>
           <div className="flex flex-wrap gap-1.5">
             {[...related, ...callers].filter((b, i, arr) => arr.findIndex(x => x.id === b.id) === i).map(b => {
               const bd = blockDefinition(b.type)
-              const bc = bd ? BLOCK_COLORS[bd.category] : '#475569'
+              const bc = bd ? blockColor(bd.category) : 'var(--app-muted)'
               return (
                 <span
                   key={b.id}
                   className="text-[10px] font-mono px-2 py-1 rounded-lg border"
-                  style={{ background: `${bc}15`, color: bc, borderColor: `${bc}30` }}
+                  style={{ background: tint(bc, 8), color: bc, borderColor: tint(bc, 19) }}
                 >
                   {summarizeBlock(b)}
                 </span>
@@ -190,21 +191,21 @@ export default function ConceptPanel({ project, selectedBlockId, generated }: Pr
       {/* Suggestions — concept types not yet in project */}
       {missingTypes.length > 0 && (
         <div className="px-4 py-3">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">You could also add</div>
+          <div className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-2">You could also add</div>
           <div className="space-y-1.5">
             {missingTypes.map(type => {
               const bd = blockDefinition(type)
               if (!bd) return null
-              const bc = BLOCK_COLORS[bd.category]
+              const bc = blockColor(bd.category)
               return (
                 <div key={type} className="flex items-start gap-2">
                   <span
                     className="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5"
-                    style={{ background: `${bc}20`, color: bc }}
+                    style={{ background: tint(bc, 13), color: bc }}
                   >
                     {bd.label}
                   </span>
-                  <span className="text-[11px] text-slate-500 leading-relaxed">{bd.concept.summary}</span>
+                  <span className="text-[11px] text-app-muted leading-relaxed">{bd.concept.summary}</span>
                 </div>
               )
             })}

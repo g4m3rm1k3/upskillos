@@ -78,6 +78,11 @@ export default {
         caption: 'Both sections draw the same L-shape. Notice how G91 uses relative distances (30, 20, -30) while G90 uses absolute positions (30, 20, 0). Also notice: G91 needs a NEGATIVE number to go back left; G90 just says X0. Absolute mode is more readable and less error-prone.',
       },
       {
+        id: 'ErrorAccumulationLab',
+        title: 'One Typing Mistake, Two Programs',
+        caption: 'The same mistake moves one hole in G90 and every hole after it in G91. Predict how many before you run it.',
+      },
+      {
         id: 'GcodeNotebook',
         type: 'GcodeNotebook',
         initialProps: {

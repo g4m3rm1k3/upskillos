@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { mix, useCncTheme } from "../../cnc-sim/cnc/theme/useCncTheme.js";
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 
@@ -95,44 +96,14 @@ interface CADProProps {
   onSendToCnc?: ((gcode: string) => void) | null;
 }
 
-// ─── PALETTE (matches CNC Sim) ─────────────────────────────────────────────
-const PALETTE_DARK = {
-  bg:"#07111e", p1:"#0f172a", p2:"#132033", p3:"#1e293b", p4:"#334155",
-  bd:"#2b3a55", bd2:"#475569",
-  blue:"#63b8ff", blue2:"#94b8ff", blueBg:"rgba(33,102,255,0.10)",
-  green:"#46d89f", green2:"#6ee7b7", greenBg:"rgba(70,216,159,0.1)",
-  amber:"#f0b44c", amber2:"#fcd34d", amberBg:"rgba(240,180,76,0.1)",
-  red:"#ff8b8b", red2:"#fca5a5", redBg:"rgba(255,139,139,0.1)",
-  purple:"#b89cff", teal:"#31d0c4",
-  txt:"#e6eefb", txt2:"#90a4c2", txt3:"#61738e",
-  grad:"linear-gradient(135deg,#091324 0%,#0a314e 52%,#0f5f64 100%)",
-  gradBorder:"rgba(148,184,255,0.18)",
-  vpBg:"#0B1424", codeBg:"#0f172a", brandTxt:"#ffffff",
-  grid:"#131c28", axBd:"#1e3040",
-  face:"rgba(99,184,255,0.12)", faceHov:"rgba(99,184,255,0.25)", faceEdge:"#2a5080",
-  sketchLine:"#63b8ff", sketchArc:"#b89cff", sketchDim:"#f0b44c",
-  selEdge:"#46d89f", selFace:"rgba(70,216,159,0.18)",
-  construction:"rgba(99,184,255,0.4)",
-};
-const PALETTE_LIGHT = {
-  bg:"#f4f7fb", p1:"#ffffff", p2:"#edf4ff", p3:"#e2e8f0", p4:"#cbd5e1",
-  bd:"#d5dfef", bd2:"#94a3b8",
-  blue:"#1769d1", blue2:"#10243e", blueBg:"rgba(23,105,209,0.10)",
-  green:"#198754", green2:"#059669", greenBg:"rgba(25,135,84,0.1)",
-  amber:"#b36d05", amber2:"#d97706", amberBg:"rgba(179,109,5,0.1)",
-  red:"#c03535", red2:"#dc2626", redBg:"rgba(192,53,53,0.1)",
-  purple:"#6f42c1", teal:"#0f8d85",
-  txt:"#15253a", txt2:"#607188", txt3:"#8a99ae",
-  grad:"linear-gradient(135deg,#eef6ff 0%,#daeefe 48%,#ddfbf3 100%)",
-  gradBorder:"rgba(23,105,209,0.16)",
-  vpBg:"#f0f4fa", codeBg:"#f8fbff", brandTxt:"#10243e",
-  grid:"#d5dfef", axBd:"#cbd5e1",
-  face:"rgba(23,105,209,0.08)", faceHov:"rgba(23,105,209,0.18)", faceEdge:"#93b8e0",
-  sketchLine:"#1769d1", sketchArc:"#6f42c1", sketchDim:"#b36d05",
-  selEdge:"#198754", selFace:"rgba(25,135,84,0.15)",
-  construction:"rgba(23,105,209,0.35)",
-};
-let C = { ...PALETTE_DARK };
+// ─── PALETTE ─────────────────────────────────────────────────────────────────
+// The CNC simulator's palette plus the sketcher's own names. The component refills it
+// from the app theme on each render, and getCSS() and the drawing code read it.
+const cadPalette = (cnc) => ({
+  ...cnc,
+  sketchLine: cnc.blue, sketchArc: cnc.purple, sketchDim: cnc.amber, selEdge: cnc.green,
+});
+const C = {};
 
 // ─── 3D MATH ──────────────────────────────────────────────────────────────────
 const v3 = (x,y,z) => ({x,y,z});
@@ -441,12 +412,14 @@ function buildSolid(feature, features) {
 
 // ─── CSS ──────────────────────────────────────────────────────────────────────
 const getCSS = () => `
+/* Class names here are short (.btn, .tab), and inputs are styled by tag: @scope keeps both off the rest of the app. */
+@scope (.cad) {
 .cad *{box-sizing:border-box;margin:0;padding:0}
-.cad{font-family:'Inter',sans-serif;font-size:12px;background:${C.bg};color:${C.txt};display:grid;grid-template-rows:42px 1fr;height:100vh;width:100vw;overflow:hidden}
+.cad{font-family:'Inter',sans-serif;font-size:12px;background:${C.bg};color:${C.txt};display:grid;grid-template-rows:42px 1fr;height:100%;width:100%;overflow:hidden}
 .topbar{background:${C.grad};border-bottom:1px solid ${C.gradBorder};color:${C.brandTxt};display:flex;align-items:center;padding:0;z-index:20;overflow:hidden}
 .brand{color:inherit;font-weight:700;font-size:13px;padding:0 14px;border-right:1px solid ${C.gradBorder};height:100%;display:flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:.5px}
 .tseg{display:flex;align-items:center;gap:5px;padding:0 10px;border-right:1px solid ${C.gradBorder};height:100%;white-space:nowrap}
-.tlbl{font-size:9px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase}
+.tlbl{font-size:9px;color:${C.txt3};letter-spacing:1px;text-transform:uppercase}
 .tval{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
 .bdg{border-radius:3px;padding:2px 7px;font-size:9px;font-weight:700;border:1px solid}
 .bdg-bl{background:${C.blueBg};color:${C.blue2};border-color:${C.blue}30}
@@ -454,7 +427,7 @@ const getCSS = () => `
 .bdg-am{background:${C.amberBg};color:${C.amber2};border-color:${C.amber}30}
 .bdg-rd{background:${C.redBg};color:${C.red2};border-color:${C.red}30}
 .bdg-mt{background:${C.p2};color:${C.txt3};border-color:${C.bd}}
-.main{display:grid;grid-template-columns:236px minmax(0,1fr) 260px;overflow:hidden;height:100%;min-height:0}
+.main{display:grid;grid-template-columns:236px minmax(280px,1fr) 260px;overflow:auto hidden;height:100%;min-height:0}
 .panel{background:${C.p1};border-right:1px solid ${C.bd};display:flex;flex-direction:column;overflow:hidden}
 .panel-r{border-right:none;border-left:1px solid ${C.bd}}
 .tabrow{display:flex;background:${C.bg};border-bottom:1px solid ${C.bd};flex-shrink:0}
@@ -515,28 +488,27 @@ select option{background:${C.p2}}
 .ctrl-div{width:1px;height:22px;background:${C.bd};margin:0 2px;flex-shrink:0}
 .plane-indicator{position:absolute;bottom:10px;left:10px;display:flex;gap:8px;pointer-events:none;z-index:5}
 .axis-label{font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:2px 6px;border-radius:3px;border:1px solid}
+}
 `;
 
 // ─── FEATURE ICONS ────────────────────────────────────────────────────────────
 const FEATURE_COLORS = {
-  sketch:   { bg:"rgba(99,184,255,0.15)", col:"#63b8ff", icon:"✏" },
-  extrude:  { bg:"rgba(70,216,159,0.12)", col:"#46d89f", icon:"⬆" },
-  revolve:  { bg:"rgba(184,156,255,0.12)", col:"#b89cff", icon:"↻" },
-  fillet:   { bg:"rgba(240,180,76,0.12)", col:"#f0b44c", icon:"⌒" },
-  chamfer:  { bg:"rgba(255,139,139,0.12)", col:"#ff8b8b", icon:"∠" },
-  shell:    { bg:"rgba(49,208,196,0.12)", col:"#31d0c4", icon:"⬜" },
-  pattern:  { bg:"rgba(240,180,76,0.12)", col:"#f0b44c", icon:"⊞" },
-  mirror:   { bg:"rgba(184,156,255,0.12)", col:"#b89cff", icon:"⇌" },
-  hole:     { bg:"rgba(255,139,139,0.12)", col:"#ff8b8b", icon:"○" },
+  sketch:   { hue:"blue", icon:"✏" },
+  extrude:  { hue:"green", icon:"⬆" },
+  revolve:  { hue:"purple", icon:"↻" },
+  fillet:   { hue:"amber", icon:"⌒" },
+  chamfer:  { hue:"red", icon:"∠" },
+  shell:    { hue:"teal", icon:"⬜" },
+  pattern:  { hue:"amber", icon:"⊞" },
+  mirror:   { hue:"purple", icon:"⇌" },
+  hole:     { hue:"red", icon:"○" },
 };
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
-  const isDarkFn = useCallback(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"), []);
-  const [dark, setDark] = useState(isDarkFn);
-  useEffect(()=>{ const ob=new MutationObserver(()=>setDark(isDarkFn())); ob.observe(document.documentElement,{attributes:true,attributeFilter:["class"]}); return()=>ob.disconnect(); },[isDarkFn]);
-  useEffect(()=>{ Object.assign(C, dark?PALETTE_DARK:PALETTE_LIGHT); },[dark]);
-  const CSS = useMemo(()=>getCSS(),[dark]);
+  const theme = useCncTheme();
+  Object.assign(C, cadPalette(theme));
+  const CSS = useMemo(()=>getCSS(),[theme]);
 
   const [state, setState] = useState<CADState>(initCADState);
   const [leftTab, setLeftTab] = useState<string>("tree");
@@ -685,13 +657,13 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
         pts2d.slice(1).forEach(p=>ctx.lineTo(p.sx,p.sy));
         ctx.closePath();
 
-        if(isSelected) ctx.fillStyle=`rgba(70,216,159,${0.2+fillAlpha*0.3})`;
-        else if(isHovered) ctx.fillStyle=`rgba(99,184,255,${0.15+fillAlpha*0.2})`;
-        else ctx.fillStyle=`rgba(${dark?`${Math.round(30+fillAlpha*50)},${Math.round(60+fillAlpha*80)},${Math.round(90+fillAlpha*110)}`:`${Math.round(180+fillAlpha*60)},${Math.round(200+fillAlpha*40)},${Math.round(220+fillAlpha*30)}`},${0.85+fillAlpha*0.1})`;
+        if(isSelected) ctx.fillStyle=mix(C.green,C.p1,0.3+fillAlpha*0.3);
+        else if(isHovered) ctx.fillStyle=mix(C.blue,C.p1,0.3+fillAlpha*0.3);
+        else ctx.fillStyle=mix(C.txt2,C.p1,0.15+fillAlpha*0.4);
         ctx.fill();
 
         // Edge stroke
-        ctx.strokeStyle = isSelected ? C.selEdge : `rgba(${dark?"99,184,255":"23,105,209"},0.4)`;
+        ctx.strokeStyle = isSelected ? C.selEdge : C.blue+"66";
         ctx.lineWidth = isSelected ? 1.5 : 0.7;
         ctx.stroke();
       });
@@ -924,7 +896,7 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
       ctx.fillText(`X:${mousePos.wx?.toFixed(2)||"0.00"} Y:${mousePos.wy?.toFixed(2)||"0.00"}`, 10, H-10);
     }
 
-  },[dark,state,solids,mousePos,snapPt]);
+  },[theme,state,solids,mousePos,snapPt]);
 
   // ─── RESIZE ──────────────────────────────────────────────────────────────────
   useEffect(()=>{
@@ -1355,7 +1327,7 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
       <div className="topbar">
         <div className="brand">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke={C.blue2} strokeWidth="1.5"/><rect x="5" y="5" width="6" height="6" rx="1" fill={C.blue2}/></svg>
-          CAD·PRO <span style={{fontSize:8,color:"rgba(255,255,255,0.5)",letterSpacing:2}}>v1</span>
+          CAD·PRO <span style={{fontSize:8,color:C.txt3,letterSpacing:2}}>v1</span>
         </div>
         {sketchInProgress&&<div className="tseg">
           <span style={{background:C.greenBg,border:`1px solid ${C.green}30`,color:C.green2,padding:"2px 9px",borderRadius:3,fontSize:9,fontWeight:700}}>SKETCH MODE — {sk?.name||""}</span>
@@ -1395,7 +1367,7 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
                     <div className={`ftree-item${isActive?" active":""}`}
                       onClick={()=>setState(p=>({...p,activeFeatureId:f.id}))}
                       onDoubleClick={()=>f.type==="sketch"?enterSketch(f.id):setEditingFeature(f.id)}>
-                      <div className="ftree-icon" style={{background:meta.bg,color:meta.col}}>{meta.icon}</div>
+                      <div className="ftree-icon" style={{background:C[meta.hue+"Bg"],color:C[meta.hue]}}>{meta.icon}</div>
                       <span className="ftree-name" style={{color:isActive?C.blue2:C.txt}}>{f.name}</span>
                       {f.type==="sketch"&&<button style={{background:"none",border:"none",color:C.txt3,cursor:"pointer",fontSize:9,padding:0}} onClick={e=>{e.stopPropagation();enterSketch(f.id);}}>Edit</button>}
                       <button style={{background:"none",border:"none",color:C.txt3,cursor:"pointer",fontSize:10,padding:0,marginLeft:4}} onClick={e=>{e.stopPropagation();deleteFeature(f.id);}}>✕</button>
@@ -1441,7 +1413,7 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
                   return(
                     <button key={type} className="btn" style={{padding:"5px 4px",textAlign:"center",display:"flex",alignItems:"center",gap:5,fontSize:9}}
                       onClick={()=>addFeature(type)}>
-                      <span style={{color:meta.col}}>{icon}</span>{label}
+                      <span style={{color:C[meta.hue]}}>{icon}</span>{label}
                     </button>
                   );
                 })}
@@ -1654,7 +1626,7 @@ export default function CADPro({ onSendToCnc = null }: CADProProps = {}) {
               <div className="sec">Active Feature</div>
               {activeFeature?(<>
                 <div style={{display:"flex",alignItems:"center",gap:8,background:C.bg,border:`1px solid ${C.bd}`,borderRadius:4,padding:"8px 10px",marginBottom:8}}>
-                  <div style={{width:28,height:28,borderRadius:4,background:(FEATURE_COLORS[activeFeature.type]||FEATURE_COLORS.sketch).bg,color:(FEATURE_COLORS[activeFeature.type]||FEATURE_COLORS.sketch).col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,flexShrink:0}}>
+                  <div style={{width:28,height:28,borderRadius:4,background:C[(FEATURE_COLORS[activeFeature.type]||FEATURE_COLORS.sketch).hue+"Bg"],color:C[(FEATURE_COLORS[activeFeature.type]||FEATURE_COLORS.sketch).hue],display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,flexShrink:0}}>
                     {(FEATURE_COLORS[activeFeature.type]||FEATURE_COLORS.sketch).icon}
                   </div>
                   <div>

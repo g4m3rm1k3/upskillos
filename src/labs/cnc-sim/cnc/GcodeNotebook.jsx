@@ -18,22 +18,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useId } from 'react'
 import Editor from '@monaco-editor/react'
 import { CNCInterpreter } from '../../../scripts/cnc/CNCInterpreter.js'
-import { setupOpenCalcMonaco } from '../../../utils/monacoThemes.js'
+import { useEditorTheme } from '../../../hooks/useEditorTheme.js'
 import { useCncTheme } from "./theme/useCncTheme.js";
-
-// ── Theme ─────────────────────────────────────────────────────────────────────
-function useIsDark() {
-  const q = () =>
-    typeof document !== 'undefined' &&
-    document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(q)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(q()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
 
 
 // ── Known system variable descriptions ───────────────────────────────────────
@@ -45,7 +31,7 @@ const SYS_VAR_DESC = {
 }
 
 // ── 2-D Toolpath Canvas ───────────────────────────────────────────────────────
-function ToolpathCanvas({ snaps, isDark, C }) {
+function ToolpathCanvas({ snaps, C }) {
   const wrapRef  = useRef(null)
   const canvasRef = useRef(null)
   const [size, setSize] = useState({ w: 400, h: 260 })
@@ -106,7 +92,7 @@ function ToolpathCanvas({ snaps, isDark, C }) {
 
     // Grid
     const gs = Math.pow(10, Math.floor(Math.log10(rx / 4)))
-    ctx.strokeStyle = isDark ? '#0e1e30' : '#e9f0f8'
+    ctx.strokeStyle = C.border
     ctx.lineWidth = 1
     for (let gx = Math.ceil(xMin / gs) * gs; gx <= xMax; gx += gs) {
       const { x } = toC(gx, 0)
@@ -119,7 +105,7 @@ function ToolpathCanvas({ snaps, isDark, C }) {
 
     // Axis lines
     ctx.lineWidth = 1
-    ctx.strokeStyle = isDark ? '#1e3a5f' : '#bfdbfe'
+    ctx.strokeStyle = C.border2
     const o0 = toC(0, 0)
     if (o0.x >= 0 && o0.x <= W) {
       ctx.beginPath(); ctx.moveTo(o0.x, 0); ctx.lineTo(o0.x, H); ctx.stroke()
@@ -129,7 +115,7 @@ function ToolpathCanvas({ snaps, isDark, C }) {
     }
 
     // Origin crosshair
-    ctx.strokeStyle = isDark ? '#374151' : '#94a3b8'
+    ctx.strokeStyle = C.hint
     ctx.lineWidth = 1.5 * dpr
     const cs = 5 * dpr
     ctx.beginPath(); ctx.moveTo(o0.x - cs, o0.y); ctx.lineTo(o0.x + cs, o0.y); ctx.stroke()
@@ -164,7 +150,7 @@ function ToolpathCanvas({ snaps, isDark, C }) {
 
     // Axis labels
     ctx.font = `${8 * dpr}px monospace`
-    ctx.fillStyle = isDark ? '#475569' : '#94a3b8'
+    ctx.fillStyle = C.hint
     ctx.textAlign = 'center'
     for (let gx = Math.ceil(xMin / gs) * gs; gx <= xMax; gx += gs) {
       const { x } = toC(gx, 0)
@@ -194,7 +180,7 @@ function ToolpathCanvas({ snaps, isDark, C }) {
       ctx.setLineDash([])
       ctx.fillStyle = c; ctx.fillText(label, lx + 20 * dpr, ly + 3 * dpr)
     })
-  }, [snaps, size, isDark, C])
+  }, [snaps, size, C])
 
   return (
     <div ref={wrapRef} style={{ width: '100%', background: C.traceBg, borderRadius: 6 }}>
@@ -365,7 +351,6 @@ export default function GcodeNotebook({
   const initialCells = params.initialCells ?? initialCellsProp
   const dialect = params.dialect ?? dialectProp
   const height = params.height ?? heightProp
-  const isDark = useIsDark()
   const _C = useCncTheme();
   const C = useMemo(() => ({
     bg: _C.vpBg,
@@ -388,6 +373,8 @@ export default function GcodeNotebook({
     traceBg: _C.bg,
     editorBg: _C.bg,
     cellBar: _C.p2,
+    ranBg: _C.greenBg,
+    errorBg: _C.redBg,
     runBtn: _C.blue,
     addBtn: _C.bd2,
   }), [_C]);
@@ -523,7 +510,7 @@ export default function GcodeNotebook({
                 key={cell.id}
                 cell={cell}
                 idx={idx}
-                isDark={isDark}
+               
                 C={C}
                 running={running}
                 ranUpto={runUpto}
@@ -551,7 +538,7 @@ export default function GcodeNotebook({
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {/* Canvas */}
           <div style={{ padding: '10px 10px 6px' }}>
-            <ToolpathCanvas snaps={snaps} isDark={isDark} C={C} />
+            <ToolpathCanvas snaps={snaps} C={C} />
           </div>
 
           {/* Tabs */}
@@ -601,7 +588,7 @@ export default function GcodeNotebook({
           {errors.length > 0 && (
             <div style={{
               borderTop: `1px solid ${C.border}`, padding: '6px 12px',
-              background: isDark ? '#1a0a0a' : '#fff5f5',
+              background: C.errorBg,
             }}>
               {errors.map((e, i) => (
                 <p key={i} style={{ color: C.red, fontSize: 10, margin: '2px 0' }}>
@@ -617,7 +604,8 @@ export default function GcodeNotebook({
 }
 
 // ── Individual cell editor ────────────────────────────────────────────────────
-function CellEditor({ cell, idx, isDark, C, running, ranUpto, onCodeChange, onLabelChange, onRunUpto, onDelete }) {
+function CellEditor({ cell, idx, C, running, ranUpto, onCodeChange, onLabelChange, onRunUpto, onDelete }) {
+  const editorTheme = useEditorTheme()
   const [editingLabel, setEditingLabel] = useState(false)
   const [labelDraft, setLabelDraft] = useState(cell.label)
   const lineCount = (cell.code.match(/\n/g) ?? []).length + 1
@@ -633,10 +621,10 @@ function CellEditor({ cell, idx, isDark, C, running, ranUpto, onCodeChange, onLa
       <div style={{
         display: 'flex', alignItems: 'center', gap: 6,
         padding: '4px 10px',
-        background: hasRun ? (isDark ? '#0d1f12' : '#f0fdf4') : C.cellBar,
+        background: hasRun ? C.ranBg : C.cellBar,
         borderBottom: `1px solid ${C.border}`,
       }}>
-        <span style={{ color: isDark ? '#374151' : '#9ca3af', fontSize: 9, minWidth: 16 }}>
+        <span style={{ color: C.hint, fontSize: 9, minWidth: 16 }}>
           {String(idx + 1).padStart(2, '0')}
         </span>
         {editingLabel ? (
@@ -677,8 +665,7 @@ function CellEditor({ cell, idx, isDark, C, running, ranUpto, onCodeChange, onLa
         language="plaintext"
         value={cell.code}
         onChange={v => onCodeChange(cell.id, v ?? '')}
-        beforeMount={setupOpenCalcMonaco}
-        theme={isDark ? 'open-calc-dark' : 'open-calc-light'}
+        {...editorTheme}
         options={{
           minimap: { enabled: false },
           fontSize: 12,

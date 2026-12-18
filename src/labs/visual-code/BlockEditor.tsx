@@ -288,10 +288,12 @@ export function BlockProgram({
 }: BlockProgramProps) {
   return (
     <>
-      <div className={cls.programHeader}>
-        Program
-        {headerActions}
-      </div>
+      {cls.programHeader && (
+        <div className={cls.programHeader}>
+          Program
+          {headerActions}
+        </div>
+      )}
       <div className={cls.programScroll}>
         {blocks.length === 0 ? (
           <div className={cls.emptyState}>{emptyMessage ?? 'Click a block on the left to add it here'}</div>

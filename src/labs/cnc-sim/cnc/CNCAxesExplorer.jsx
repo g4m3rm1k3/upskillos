@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { useCncTheme } from "./theme/useCncTheme.js";
+import { mix, useCncTheme } from "./theme/useCncTheme.js";
 
 // ─── Axis definitions ─────────────────────────────────────────────────────────
 // curlPath(t, r) → [x, y, z]  —  right-hand rule orbit, t ∈ [0, 2π]
@@ -22,8 +22,7 @@ import { useCncTheme } from "./theme/useCncTheme.js";
 // the positive rotation sense (standard rotation matrix derivation).
 const AXES = {
   X: {
-    color: '#f87171',        // red
-    dimColor: '#7f1d1d',
+    hue: 'red',
     dir: new THREE.Vector3(1, 0, 0),
     type: 'linear',
     rotaryPair: 'A',
@@ -40,8 +39,7 @@ const AXES = {
     dro: 'X axis on DRO — first coordinate in the position register.',
   },
   Y: {
-    color: '#4ade80',        // green
-    dimColor: '#14532d',
+    hue: 'green',
     dir: new THREE.Vector3(0, 1, 0),
     type: 'linear',
     rotaryPair: 'B',
@@ -58,8 +56,7 @@ const AXES = {
     dro: 'Y axis — second coordinate.',
   },
   Z: {
-    color: '#38bdf8',        // sky blue
-    dimColor: '#0c4a6e',
+    hue: 'blue',
     dir: new THREE.Vector3(0, 0, 1),
     type: 'linear',
     rotaryPair: 'C',
@@ -76,8 +73,7 @@ const AXES = {
     dro: 'Z axis — third coordinate. Always watch Z before pressing cycle start.',
   },
   A: {
-    color: '#fb923c',        // orange
-    dimColor: '#7c2d12',
+    hue: 'amber',
     dir: new THREE.Vector3(1, 0, 0),  // same as X — it ROTATES AROUND X
     type: 'rotary',
     linearPair: 'X',
@@ -99,8 +95,7 @@ const AXES = {
     dro: 'A axis displayed in degrees. A180 = part flipped 180° around X.',
   },
   B: {
-    color: '#a3e635',        // lime
-    dimColor: '#365314',
+    hue: 'teal',
     dir: new THREE.Vector3(0, 1, 0),  // rotates around Y
     type: 'rotary',
     linearPair: 'Y',
@@ -122,8 +117,7 @@ const AXES = {
     dro: 'B axis in degrees. Less common on standard 3-axis VMCs.',
   },
   C: {
-    color: '#c084fc',        // purple
-    dimColor: '#4c1d95',
+    hue: 'purple',
     dir: new THREE.Vector3(0, 0, 1),  // rotates around Z
     type: 'rotary',
     linearPair: 'Z',
@@ -149,6 +143,14 @@ const AXES = {
 const AXIS_KEYS = ['X', 'Y', 'Z', 'A', 'B', 'C']
 const LINEAR_KEYS = ['X', 'Y', 'Z']
 const ROTARY_KEYS = ['A', 'B', 'C']
+
+/** The axes with the theme's colours: full strength when selected, half mixed into the background when not. */
+function colorAxes(theme) {
+  return Object.fromEntries(Object.entries(AXES).map(([key, axis]) => {
+    const color = theme[axis.hue]
+    return [key, { ...axis, color, dimColor: mix(color, theme.vpBg, 0.5) }]
+  }))
+}
 
 // ─── Arrow geometry helpers ───────────────────────────────────────────────────
 function makeAxisArrow(dir, color, length = 1.8) {
@@ -234,19 +236,13 @@ export default function CNCAxesExplorer({
   const rotaryRef    = useRef(null)   // { group, sphere } — rebuilt on axis change
 
   // React state
-  const [isDark, setIsDark]         = useState(() => document.documentElement.classList.contains('dark'))
+  const _C = useCncTheme()
+  const axes = useMemo(() => colorAxes(_C), [_C])
   const [selectedAxis, setSelectedAxis] = useState(initialAxis)
   const [mounted, setMounted]       = useState(false)
 
   const selectedAxisRef = useRef(selectedAxis)
   useEffect(() => { selectedAxisRef.current = selectedAxis }, [selectedAxis])
-
-  // Dark/light theme tracking
-  useEffect(() => {
-    const obs = new MutationObserver(() => setIsDark(document.documentElement.classList.contains('dark')))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
 
   // ── Bootstrap Three.js ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -259,7 +255,7 @@ export default function CNCAxesExplorer({
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
     renderer.setSize(W, H)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setClearColor(isDark ? 0x0f172a : 0xf1f5f9)
+    renderer.setClearColor(_C.vpBg)
     el.appendChild(renderer.domElement)
     rendererRef.current = renderer
 
@@ -292,11 +288,11 @@ export default function CNCAxesExplorer({
 
     // ── Machine geometry ──────────────────────────────────────────────────────
     const machineMat = new THREE.MeshPhongMaterial({
-      color: isDark ? 0x1e293b : 0xdde1e9,
+      color: 0xb6c0cc,
       shininess: 30,
     })
     const partMat = new THREE.MeshPhongMaterial({
-      color: isDark ? 0x475569 : 0xb0bec5,
+      color: 0x64748b,
       shininess: 60,
     })
 
@@ -312,7 +308,7 @@ export default function CNCAxesExplorer({
     ;[[-0.8, 0], [0, 0], [0.8, 0]].forEach(([x]) => {
       const slot = new THREE.Mesh(
         new THREE.BoxGeometry(0.04, 3.0, 0.01),
-        new THREE.MeshBasicMaterial({ color: isDark ? 0x334155 : 0x90a4ae })
+        new THREE.MeshBasicMaterial({ color: 0x7b8a9a })
       )
       slot.position.set(x, 0, 0.001)
       scene.add(slot)
@@ -349,7 +345,7 @@ export default function CNCAxesExplorer({
     // ── Axis arrows + click targets ───────────────────────────────────────────
     const allKeys = showRotary ? AXIS_KEYS : LINEAR_KEYS
     allKeys.forEach(key => {
-      const ax = AXES[key]
+      const ax = axes[key]
       const arrow = makeAxisArrow(ax.dir, ax.dimColor, 1.85)
       scene.add(arrow)
       arrowsRef.current[key] = arrow
@@ -393,9 +389,9 @@ export default function CNCAxesExplorer({
       // Animate rotary-arc sphere
       if (rotaryRef.current?.sphere) {
         const sel = selectedAxisRef.current
-        if (sel && AXES[sel]?.type === 'rotary') {
+        if (sel && axes[sel]?.type === 'rotary') {
           const t = (Date.now() * 0.0008) % (Math.PI * 2)
-          const [x, y, z] = AXES[sel].curlPath(t, 1.55)
+          const [x, y, z] = axes[sel].curlPath(t, 1.55)
           rotaryRef.current.sphere.position.set(x, y, z)
         }
       }
@@ -450,11 +446,11 @@ export default function CNCAxesExplorer({
     allKeys.forEach(key => {
       const group = arrowsRef.current[key]
       if (!group) return
-      const ax = AXES[key]
+      const ax = axes[key]
       const isSelected = key === selectedAxis
       const isPair = selectedAxis && (
-        (AXES[selectedAxis]?.rotaryPair === key) ||
-        (AXES[selectedAxis]?.linearPair === key)
+        (axes[selectedAxis]?.rotaryPair === key) ||
+        (axes[selectedAxis]?.linearPair === key)
       )
       const color = isSelected ? ax.color : isPair ? ax.color : ax.dimColor
       const emissive = isSelected ? 0.18 : isPair ? 0.08 : 0
@@ -473,8 +469,8 @@ export default function CNCAxesExplorer({
     }
 
     // Build new rotary arc for selected rotary axis
-    if (selectedAxis && AXES[selectedAxis]?.type === 'rotary') {
-      const ax = AXES[selectedAxis]
+    if (selectedAxis && axes[selectedAxis]?.type === 'rotary') {
+      const ax = axes[selectedAxis]
       const arcGroup = makeRotaryArc(ax.curlPath, 1.55, ax.color)
 
       // Animated sphere
@@ -489,24 +485,23 @@ export default function CNCAxesExplorer({
       scene.add(arcGroup)
       rotaryRef.current = { group: arcGroup, sphere }
     }
-  }, [selectedAxis, mounted, showRotary])
+  }, [selectedAxis, mounted, showRotary, axes])
 
   // ── Renderer background color on theme change ──────────────────────────────
   useEffect(() => {
     if (rendererRef.current) {
-      rendererRef.current.setClearColor(isDark ? 0x0f172a : 0xf1f5f9)
+      rendererRef.current.setClearColor(_C.vpBg)
     }
-  }, [isDark])
+  }, [_C])
 
   // ── Theme colors ───────────────────────────────────────────────────────────
-  const _C = useCncTheme();
   const C = useMemo(() => ({
     bg: _C.vpBg, surface: _C.p1, border: _C.bd,
     text: _C.txt, muted: _C.txt2, hint: _C.txt3,
-    panel: _C.bg, panelBorder: _C.bd2,
+    panel: _C.bg, panelBorder: _C.bd2, onColor: _C.onColor,
   }), [_C])
 
-  const sel = selectedAxis ? AXES[selectedAxis] : null
+  const sel = selectedAxis ? axes[selectedAxis] : null
 
   return (
     <div style={{ fontFamily: 'monospace', position: 'relative', borderRadius: 12, overflow: 'hidden', border: `1px solid ${C.border}`, background: C.bg }}>
@@ -517,11 +512,11 @@ export default function CNCAxesExplorer({
         {/* HTML labels — positioned via DOM in the animation loop */}
         {mounted && (AXIS_KEYS).map(key => {
           if (!showRotary && ROTARY_KEYS.includes(key)) return null
-          const ax = AXES[key]
+          const ax = axes[key]
           const isSel = selectedAxis === key
           const isPair = selectedAxis && (
-            AXES[selectedAxis]?.rotaryPair === key ||
-            AXES[selectedAxis]?.linearPair === key
+            axes[selectedAxis]?.rotaryPair === key ||
+            axes[selectedAxis]?.linearPair === key
           )
           return (
             <div
@@ -539,7 +534,7 @@ export default function CNCAxesExplorer({
                   : isPair
                     ? ax.color + '55'
                     : C.surface + 'cc',
-                color: isSel ? '#000' : isPair ? ax.color : C.muted,
+                color: isSel ? C.onColor : isPair ? ax.color : C.muted,
                 border: `1px solid ${isSel ? ax.color : isPair ? ax.color + '80' : C.border}`,
                 borderRadius: 4, padding: '2px 7px',
                 fontSize: 11, fontWeight: 700, letterSpacing: 1,
@@ -568,7 +563,7 @@ export default function CNCAxesExplorer({
       }}>
         {AXIS_KEYS.map(key => {
           if (!showRotary && ROTARY_KEYS.includes(key)) return null
-          const ax = AXES[key]
+          const ax = axes[key]
           const isSel = selectedAxis === key
           return (
             <button
@@ -576,7 +571,7 @@ export default function CNCAxesExplorer({
               onClick={() => setSelectedAxis(prev => prev === key ? null : key)}
               style={{
                 background: isSel ? ax.color : C.bg,
-                color: isSel ? (isDark ? '#000' : '#000') : ax.color,
+                color: isSel ? C.onColor : ax.color,
                 border: `1px solid ${isSel ? ax.color : ax.color + '60'}`,
                 borderRadius: 5, padding: '4px 14px',
                 fontSize: 11, fontWeight: 700, letterSpacing: 1,
@@ -586,7 +581,7 @@ export default function CNCAxesExplorer({
             >
               {key}
               <span style={{
-                fontSize: 8, marginLeft: 5, opacity: 0.7, fontWeight: 400,
+                fontSize: 8, marginLeft: 5, fontWeight: 400,
               }}>
                 {ax.type === 'rotary' ? 'ROT' : 'LIN'}
               </span>
@@ -623,7 +618,7 @@ export default function CNCAxesExplorer({
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
               <div style={{
                 background: sel.color,
-                color: '#000', borderRadius: 3,
+                color: C.onColor, borderRadius: 3,
                 padding: '1px 7px', fontSize: 8, fontWeight: 800, letterSpacing: 2,
               }}>{sel.badge}</div>
               <span style={{ color: sel.color, fontWeight: 800, fontSize: 14 }}>
@@ -653,12 +648,12 @@ export default function CNCAxesExplorer({
               </div>
 
               {/* Visual diagram */}
-              <RightHandDiagram axis={selectedAxis} ax={sel} />
+              <RightHandDiagram axis={selectedAxis} ax={sel} axes={axes} C={C} />
 
               <div style={{ marginTop: 10, fontSize: 10, lineHeight: 1.7, color: C.text }}>
                 <Step n={1} color={sel.color}>
                   Point your <strong>right thumb</strong> in the{' '}
-                  <span style={{ color: AXES[sel.linearPair].color, fontWeight: 700 }}>
+                  <span style={{ color: axes[sel.linearPair].color, fontWeight: 700 }}>
                     +{sel.linearPair}
                   </span> direction.
                 </Step>
@@ -731,7 +726,7 @@ function Step({ n, color, children }) {
   return (
     <div style={{ display: 'flex', gap: 6, marginBottom: 5, alignItems: 'flex-start' }}>
       <span style={{
-        background: color, color: '#000',
+        background: color, color: 'var(--app-on-accent)',
         borderRadius: '50%', width: 16, height: 16,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         fontSize: 9, fontWeight: 800, flexShrink: 0, marginTop: 1,
@@ -742,7 +737,7 @@ function Step({ n, color, children }) {
 }
 
 // SVG diagram of the right-hand rule for each rotary axis
-function RightHandDiagram({ axis, ax }) {
+function RightHandDiagram({ axis, ax, axes, C }) {
   const cfg = {
     A: {
       thumbDir: '→', thumbLabel: '+X (thumb)', planePts: 'Y–Z plane',
@@ -823,24 +818,24 @@ function RightHandDiagram({ axis, ax }) {
       {/* Thumb line */}
       {axis === 'A' && (
         <line x1={cx - r - 8} y1={cy} x2={cx + r + 8} y2={cy}
-          stroke={AXES['X'].color} strokeWidth={2} />
+          stroke={axes['X'].color} strokeWidth={2} />
       )}
       {axis === 'A' && (
         <polygon
           points={`${cx+r+8},${cy} ${cx+r+2},${cy-4} ${cx+r+2},${cy+4}`}
-          fill={AXES['X'].color}
+          fill={axes['X'].color}
         />
       )}
       {axis === 'B' && (
         <>
-          <line x1={cx} y1={cy + r + 8} x2={cx} y2={cy - r - 8} stroke={AXES['Y'].color} strokeWidth={2} />
-          <polygon points={`${cx},${cy-r-8} ${cx-4},${cy-r-2} ${cx+4},${cy-r-2}`} fill={AXES['Y'].color} />
+          <line x1={cx} y1={cy + r + 8} x2={cx} y2={cy - r - 8} stroke={axes['Y'].color} strokeWidth={2} />
+          <polygon points={`${cx},${cy-r-8} ${cx-4},${cy-r-2} ${cx+4},${cy-r-2}`} fill={axes['Y'].color} />
         </>
       )}
       {axis === 'C' && (
         <>
-          <circle cx={cx} cy={cy} r={4} fill={AXES['Z'].color} />
-          <circle cx={cx} cy={cy} r={1.5} fill="white" />
+          <circle cx={cx} cy={cy} r={4} fill={axes['Z'].color} />
+          <circle cx={cx} cy={cy} r={1.5} fill={C.onColor} />
         </>
       )}
 
@@ -848,7 +843,7 @@ function RightHandDiagram({ axis, ax }) {
       <text
         x={axis === 'A' ? cx + r + 10 : axis === 'B' ? cx + 5 : cx + 7}
         y={axis === 'A' ? cy - 5    : axis === 'B' ? cy - r - 10 : cy - 9}
-        fontSize={7} fill={AXES[ax.linearPair]?.color} fontFamily="monospace"
+        fontSize={7} fill={axes[ax.linearPair]?.color} fontFamily="monospace"
       >
         {cfg.thumbLabel}
       </text>

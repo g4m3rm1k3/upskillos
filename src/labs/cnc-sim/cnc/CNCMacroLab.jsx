@@ -52,17 +52,6 @@ export default function CNCMacroLab({
   height = 480,
 }) {
   // ── Theme ──────────────────────────────────────────────────────────────────
-  const [isDark, setIsDark] = useState(
-    () => document.documentElement.classList.contains('dark')
-  )
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setIsDark(document.documentElement.classList.contains('dark'))
-    )
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-
   const _C = useCncTheme();
   const C = useMemo(() => ({
     bg: _C.vpBg, surface: _C.p1, border: _C.bd,
@@ -71,7 +60,7 @@ export default function CNCMacroLab({
     blue: _C.blue, teal: _C.teal, purple: _C.purple,
     rapid: _C.rapid, feed: _C.feed,
     curLine: _C.blueBg,
-    execRapid: _C.amberBg, execFeed: _C.greenBg,
+    axis: _C.bd2, changed: _C.amberBg,
   }), [_C]);
 
   // ── Core state ─────────────────────────────────────────────────────────────
@@ -193,7 +182,7 @@ export default function CNCMacroLab({
     const dpr = window.devicePixelRatio || 1
 
     ctx.clearRect(0, 0, W, H)
-    ctx.fillStyle = isDark ? '#0f172a' : '#f8fafc'
+    ctx.fillStyle = C.bg
     ctx.fillRect(0, 0, W, H)
 
     if (pathPoints.length < 2) {
@@ -221,7 +210,7 @@ export default function CNCMacroLab({
 
     // Grid
     const gridSpacing = Math.pow(10, Math.ceil(Math.log10(Math.max(rangeX, rangeY) / 5)))
-    ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0'
+    ctx.strokeStyle = C.border
     ctx.lineWidth = 0.5 * dpr
     ctx.beginPath()
     for (let gx = Math.floor(minX / gridSpacing) * gridSpacing; gx <= maxX + gridSpacing; gx += gridSpacing) {
@@ -233,7 +222,7 @@ export default function CNCMacroLab({
     ctx.stroke()
 
     // Axes
-    ctx.strokeStyle = isDark ? '#334155' : '#cbd5e1'
+    ctx.strokeStyle = C.axis
     ctx.lineWidth = dpr
     if (minX <= 0 && maxX >= 0) { ctx.beginPath(); ctx.moveTo(sx(0), 0); ctx.lineTo(sx(0), H); ctx.stroke() }
     if (minY <= 0 && maxY >= 0) { ctx.beginPath(); ctx.moveTo(0, sy(0)); ctx.lineTo(W, sy(0)); ctx.stroke() }
@@ -244,8 +233,8 @@ export default function CNCMacroLab({
     for (let i = 1; i < pathPoints.length; i++) {
       const p0 = pathPoints[i - 1], p1 = pathPoints[i]
       ctx.strokeStyle = p1.mode === 'G00'
-        ? (isDark ? '#78350f' : '#fde68a')
-        : (isDark ? '#1e3a5f' : '#bfdbfe')
+        ? C.rapid + '55'
+        : C.feed + '55'
       ctx.lineWidth = p1.mode === 'G00' ? 0.7 * dpr : dpr
       ctx.setLineDash(p1.mode === 'G00' ? [3 * dpr, 3 * dpr] : [])
       ctx.beginPath()
@@ -291,7 +280,7 @@ export default function CNCMacroLab({
 
     // DRO overlay
     if (machineState) {
-      ctx.fillStyle = isDark ? 'rgba(15,23,42,0.85)' : 'rgba(248,250,252,0.85)'
+      ctx.fillStyle = C.surface + 'd9'
       ctx.fillRect(3 * dpr, 3 * dpr, 88 * dpr, 28 * dpr)
       ctx.fillStyle = C.text
       ctx.font = `${9 * dpr}px monospace`
@@ -300,7 +289,7 @@ export default function CNCMacroLab({
       ctx.fillText(`Y ${(machineState.Y ?? 0).toFixed(3)}`, 7 * dpr, 26 * dpr)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathPoints, currentStep, isDark, C, machineState, renderKey])
+  }, [pathPoints, currentStep, C, machineState, renderKey])
 
   // ── Render ─────────────────────────────────────────────────────────────────
   const ms = machineState
@@ -363,7 +352,7 @@ export default function CNCMacroLab({
               onChange={e => setEditBuffer(e.target.value)}
               spellCheck={false}
               style={{
-                width: '100%', height: '100%', background: '#000', color: C.green,
+                width: '100%', height: '100%', background: C.bg, color: C.text,
                 fontFamily: 'monospace', fontSize: 11, padding: 8,
                 border: 'none', outline: 'none', resize: 'none', lineHeight: 1.6,
                 boxSizing: 'border-box',
@@ -380,7 +369,7 @@ export default function CNCMacroLab({
                     style={{
                       display: 'flex', alignItems: 'baseline', lineHeight: '20px',
                       background: isActive
-                        ? (isDark ? '#1e3a8a30' : '#dbeafe')
+                        ? C.curLine
                         : 'transparent',
                     }}
                   >
@@ -413,7 +402,7 @@ export default function CNCMacroLab({
             {/* Legend */}
             <div style={{
               position: 'absolute', bottom: 5, right: 6, display: 'flex', gap: 10, alignItems: 'center',
-              background: isDark ? 'rgba(15,23,42,0.82)' : 'rgba(248,250,252,0.82)',
+              background: C.surface + 'd9',
               padding: '2px 8px', borderRadius: 4, fontSize: 8,
             }}>
               <span style={{ color: C.rapid }}>- - G00 rapid</span>
@@ -454,7 +443,7 @@ export default function CNCMacroLab({
                     key={n}
                     style={{
                       background: changed
-                        ? (isDark ? '#78350f40' : '#fef3c7')
+                        ? C.changed
                         : C.surface,
                       border: `1px solid ${changed ? C.amber : C.border}`,
                       borderRadius: 4, padding: '3px 6px',

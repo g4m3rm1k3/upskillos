@@ -1,16 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { useCncTheme } from "./theme/useCncTheme.js";
-
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(isDark)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
 
 const MARKET = [
   { name: 'Fanuc',        badge: 'fanuc',   share: '~50–60%', note: 'Worldwide — this course' },
@@ -86,15 +75,10 @@ const ROWS = [
   },
 ]
 
-const BADGE_COLORS = {
-  fanuc:   { light: ['#E6F1FB', '#185FA5'], dark: ['#042C53', '#85B7EB'] },
-  haas:    { light: ['#FAEEDA', '#854F0B'], dark: ['#412402', '#EF9F27'] },
-  siemens: { light: ['#EAF3DE', '#3B6D11'], dark: ['#173404', '#97C459'] },
-  okuma:   { light: ['#FAECE7', '#993C1D'], dark: ['#4A1B0C', '#F0997B'] },
-}
+// Each controller's hue in the theme palette.
+const BADGE_HUES = { fanuc: 'blue', haas: 'amber', siemens: 'green', okuma: 'red' }
 
 export default function CNCDialectTable({ params = {} }) {
-  const dark = useIsDark()
   const [activeRow, setActiveRow] = useState(null)
 
   const _C = useCncTheme();
@@ -114,8 +98,8 @@ export default function CNCDialectTable({ params = {} }) {
   }
 
   const badge = (key) => {
-    const col = dark ? BADGE_COLORS[key].dark : BADGE_COLORS[key].light
-    return { background: col[0], color: col[1] }
+    const hue = BADGE_HUES[key]
+    return { background: _C[hue + 'Bg'], color: _C[hue] }
   }
 
   return (

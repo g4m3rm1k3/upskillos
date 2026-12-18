@@ -3,12 +3,15 @@ import { C } from "./palette.js";
 
 // ─── CSS ─────────────────────────────────────────────────────────────────────
 export const getCSS = () => `
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+/* Class names here are short (.btn, .tab), and inputs are styled by tag: @scope keeps both off the rest of the app. */
+@scope (.sim) {
 .sim *{box-sizing:border-box;margin:0;padding:0}
-.sim{font-family:'Inter',sans-serif;font-size:12px;background:${C.bg};color:${C.txt};display:grid;grid-template-rows:42px 1fr;height:100vh;width:100vw;overflow:hidden}
+.sim{font-family:'Inter',sans-serif;font-size:12px;background:${C.bg};color:${C.txt};display:grid;grid-template-rows:42px 1fr;height:100%;width:100%;overflow:hidden}
 .topbar{background:${C.grad};border-bottom:1px solid ${C.gradBorder};color:${C.brandTxt};display:flex;align-items:center;padding:0;z-index:20;overflow:hidden}
 .brand{color:inherit;font-weight:700;font-size:13px;padding:0 14px;border-right:1px solid ${C.gradBorder};height:100%;display:flex;align-items:center;gap:8px;white-space:nowrap;letter-spacing:.5px}
 .tseg{display:flex;align-items:center;gap:5px;padding:0 10px;border-right:1px solid ${C.gradBorder};height:100%;white-space:nowrap}
-.tlbl{font-size:9px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase}
+.tlbl{font-size:9px;color:${C.txt3};letter-spacing:1px;text-transform:uppercase}
 .tval{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
 .bdg{border-radius:3px;padding:2px 7px;font-size:9px;font-weight:700;border:1px solid}
 .bdg-bl{background:${C.blueBg};color:${C.blue2};border-color:${C.blue}30}
@@ -20,8 +23,7 @@ export const getCSS = () => `
 .run-dot.run{background:${C.green};box-shadow:0 0 0 3px ${C.green}25;animation:blink .9s infinite}
 .run-dot.done{background:${C.amber}}
 .run-dot.err{background:${C.red}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.main{display:grid;grid-template-columns:260px minmax(320px,1fr) 6px 420px;overflow:hidden;height:100%}
+.main{display:grid;grid-template-columns:260px minmax(320px,1fr) 6px 420px;overflow:auto hidden;height:100%}
 .panel{background:${C.p1};border-right:1px solid ${C.bd};display:flex;flex-direction:column;overflow:hidden}
 .panel-r{border-right:none;border-left:1px solid ${C.bd}}
 .splitter{background:${C.bg};border-left:1px solid ${C.bd};border-right:1px solid ${C.bd};cursor:col-resize}
@@ -125,6 +127,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;heigh
 .mcfg-lbl{font-size:10px;color:${C.txt2}}
 .toggle{display:flex;align-items:center;gap:6px}
 .toggle input[type=checkbox]{width:auto;accent-color:${C.blue}}
+}
 `;
 
 // ─── MAIN COMPONENT ──────────────────────────────────────────────────────────

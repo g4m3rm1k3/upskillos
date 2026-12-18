@@ -1,56 +1,40 @@
 import { useState, useEffect, useRef } from 'react'
 import { useCncTheme } from "./theme/useCncTheme.js";
 
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(isDark)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
-
 const NODES = [
   {
     id: 'cad',
     label: 'CAD',
     sub: 'Geometry',
-    colorLight: { bg: '#EEEDFE', border: '#AFA9EC', text: '#3C3489', sub: '#534AB7' },
-    colorDark:  { bg: '#26215C', border: '#534AB7', text: '#EEEDFE', sub: '#AFA9EC' },
-    arrow: { label: '.STEP', labelLight: '#534AB7', labelDark: '#AFA9EC' },
+    hue: 'purple',
+    arrow: '.STEP',
   },
   {
     id: 'cam',
     label: 'CAM',
     sub: 'Toolpaths',
-    colorLight: { bg: '#E1F5EE', border: '#5DCAA5', text: '#04342C', sub: '#0F6E56' },
-    colorDark:  { bg: '#04342C', border: '#1D9E75', text: '#E1F5EE', sub: '#9FE1CB' },
-    arrow: { label: 'Post', labelLight: '#0F6E56', labelDark: '#9FE1CB' },
+    hue: 'green',
+    arrow: 'Post',
   },
   {
     id: 'gcode',
     label: 'G-code',
     sub: 'Instructions',
-    colorLight: { bg: '#FAEEDA', border: '#EF9F27', text: '#412402', sub: '#854F0B' },
-    colorDark:  { bg: '#412402', border: '#BA7517', text: '#FAEEDA', sub: '#FAC775' },
-    arrow: { label: '.nc file', labelLight: '#854F0B', labelDark: '#FAC775' },
+    hue: 'amber',
+    arrow: '.nc file',
   },
   {
     id: 'ctrl',
     label: 'Controller',
     sub: 'Reads & executes',
-    colorLight: { bg: '#E6F1FB', border: '#85B7EB', text: '#042C53', sub: '#185FA5' },
-    colorDark:  { bg: '#042C53', border: '#378ADD', text: '#E6F1FB', sub: '#B5D4F4' },
-    arrow: { label: 'Signals', labelLight: '#185FA5', labelDark: '#B5D4F4' },
+    hue: 'blue',
+    arrow: 'Signals',
   },
   {
     id: 'mach',
     label: 'Machine',
     sub: 'Motion',
-    colorLight: { bg: '#FAECE7', border: '#F0997B', text: '#4A1B0C', sub: '#993C1D' },
-    colorDark:  { bg: '#4A1B0C', border: '#D85A30', text: '#FAECE7', sub: '#F5C4B3' },
+    hue: 'red',
     arrow: null,
   },
 ]
@@ -99,7 +83,6 @@ const DETAILS = {
 }
 
 export default function CNCChainDiagram({ params = {} }) {
-  const dark = useIsDark()
   const [active, setActive] = useState(null)
   const containerRef = useRef(null)
   const [narrow, setNarrow] = useState(false)
@@ -139,7 +122,7 @@ export default function CNCChainDiagram({ params = {} }) {
         marginBottom: 16,
       }}>
         {NODES.map((node, i) => {
-          const col = dark ? node.colorDark : node.colorLight
+          const color = _C[node.hue]
           const isActive = active === node.id
           return (
             <div key={node.id} style={{ display: 'flex', flexDirection: narrow ? 'column' : 'row', alignItems: 'center', flex: node.arrow ? 'none' : 1, minWidth: 0 }}>
@@ -147,21 +130,21 @@ export default function CNCChainDiagram({ params = {} }) {
               <div
                 onClick={() => setActive(isActive ? null : node.id)}
                 style={{
-                  background: col.bg,
-                  border: `${isActive ? 2 : 1}px solid ${isActive ? col.border : col.border}`,
+                  background: _C[node.hue + 'Bg'],
+                  border: `${isActive ? 2 : 1}px solid ${color}`,
                   borderRadius: 8,
                   padding: '10px 14px',
                   cursor: 'pointer',
                   minWidth: narrow ? '100%' : 84,
                   textAlign: 'center',
                   transition: 'box-shadow .15s',
-                  boxShadow: isActive ? `0 0 0 3px ${col.border}40` : 'none',
+                  boxShadow: isActive ? `0 0 0 3px ${color}40` : 'none',
                   flex: narrow ? 1 : 'none',
                   boxSizing: 'border-box',
                 }}
               >
-                <div style={{ fontSize: 13, fontWeight: 600, color: col.text, lineHeight: 1.2 }}>{node.label}</div>
-                <div style={{ fontSize: 11, color: col.sub, marginTop: 2 }}>{node.sub}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: C.text, lineHeight: 1.2 }}>{node.label}</div>
+                <div style={{ fontSize: 11, color, marginTop: 2 }}>{node.sub}</div>
               </div>
               {/* Arrow */}
               {node.arrow && (
@@ -173,8 +156,8 @@ export default function CNCChainDiagram({ params = {} }) {
                   gap: 2,
                   minWidth: narrow ? 'auto' : 52,
                 }}>
-                  <div style={{ fontSize: 10, color: dark ? node.colorDark.sub : node.colorLight.sub, fontWeight: 500, whiteSpace: 'nowrap' }}>
-                    {node.arrow.label}
+                  <div style={{ fontSize: 10, color, fontWeight: 500, whiteSpace: 'nowrap' }}>
+                    {node.arrow}
                   </div>
                   <div style={{ fontSize: narrow ? 14 : 16, color: C.arrowColor, lineHeight: 1 }}>
                     {narrow ? '↓' : '→'}

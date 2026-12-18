@@ -1,360 +1,133 @@
-import { useRef, useEffect, useState, useCallback } from 'react';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-import { useCncTheme } from "./theme/useCncTheme.js";
+import { useState } from 'react'
+import { INTENDED, holePositions, programWords, wrongHoles } from './errorAccumulation.js'
 
-const getCSS = (_C) => `
-.error-viz-wrap {
-  --amber: ; --blue: ; --red: ;
-  background: #080c0f; color: #e8f4f8; font-family: 'DM Sans', sans-serif;
-  overflow: hidden; display: flex; flex-direction: column; height: 100%;
+const MODES = {
+  G90: { name: 'G90, absolute', reads: 'X is a position, measured from work zero', hue: 'blue' },
+  G91: { name: 'G91, incremental', reads: 'X is a distance, measured from where the tool is now', hue: 'orange' },
 }
-.error-viz-wrap * { box-sizing: border-box; }
+const toSvgX = mm => 20 + mm * 10
 
-.error-viz-wrap .topbar {
-  padding: 12px 20px;
-  background: rgba(8,12,15,0.95);
-  border-bottom: 1px solid #1e2d3d;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.error-viz-wrap .logo { font-weight: 800; font-size: 18px; color: var(--amber); }
-
-.error-viz-wrap .main {
-  display: flex;
-  flex: 1;
-  overflow: hidden;
-}
-.error-viz-wrap .panel {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid #1e2d3d;
-  background: #0f1923;
-}
-.error-viz-wrap .panel:last-child { border-right: none; }
-
-.error-viz-wrap .panel-header {
-  padding: 10px 16px;
-  background: #151f2b;
-  font-family: monospace;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.error-viz-wrap .canvas-container {
-  flex: 1;
-  position: relative;
-  min-height: 0;
+function HoleRow({ mode, words, step }) {
+  const color = `var(--app-chart-${MODES[mode].hue})`
+  const holes = holePositions(mode, words)
+  const toolX = step === 0 ? 0 : holes[step - 1]
+  return (
+    <svg viewBox="0 0 380 74" className="block w-full" role="img"
+      aria-label={`${mode}: holes drilled at ${holes.slice(0, step).join(', ') || 'none yet'}; wanted at ${INTENDED.join(', ')}`}>
+      <line x1={toSvgX(0)} x2={toSvgX(35)} y1="36" y2="36" stroke="var(--app-line-strong)" />
+      {[0, ...INTENDED].map(mm => (
+        <text key={mm} x={toSvgX(mm)} y="66" textAnchor="middle" fontSize="11" fill="var(--app-muted)">{mm}</text>
+      ))}
+      {INTENDED.map(mm => (
+        <circle key={mm} cx={toSvgX(mm)} cy="36" r="10" fill="none" stroke="var(--app-muted)" strokeDasharray="3 3" />
+      ))}
+      {holes.slice(0, step).map((mm, i) => (
+        <circle key={i} cx={toSvgX(mm)} cy="36" r="7" fill={mm === INTENDED[i] ? color : 'var(--app-error)'} />
+      ))}
+      <path d="M -6 -12 H 6 V -4 L 0 4 L -6 -4 Z" fill="var(--app-text)"
+        style={{ transform: `translate(${toSvgX(toolX)}px, 16px)`, transition: 'transform .35s' }} />
+    </svg>
+  )
 }
 
-.error-viz-wrap .info {
-  padding: 14px;
-  background: #151f2b;
-  border-top: 1px solid #1e2d3d;
-  font-size: 13px;
-  line-height: 1.5;
+function Program({ mode, words, step, mistakeLine }) {
+  return (
+    <pre className="m-0 rounded-md bg-app-sunk p-2 font-mono text-xs leading-6 text-app-text">
+      {mode}{'\n'}
+      {words.map((word, i) => (
+        <span key={i} className={i === step - 1 ? 'block rounded bg-app-accent-soft' : 'block'}>
+          G01 X{word.toFixed(1)}{i === mistakeLine ? <span className="text-app-error">{'  '}← mistyped</span> : null}
+        </span>
+      ))}
+    </pre>
+  )
 }
 
-.error-viz-wrap .controls {
-  padding: 12px;
-  background: #151f2b;
-  border-top: 1px solid #1e2d3d;
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-.error-viz-wrap button {
-  padding: 9px 16px;
-  border-radius: 6px;
-  border: 1px solid #1e2d3d;
-  background: #0f1923;
-  color: #e8f4f8;
-  cursor: pointer;
-  font-weight: 600;
-}
-.error-viz-wrap button:hover { border-color: var(--amber); color: var(--amber); }
-.error-viz-wrap button.active { background: var(--amber); color: #080c0f; }
+/** One typing mistake, made in an absolute and in an incremental program. The learner predicts the damage, then runs both. */
+export default function ErrorAccumulationLab() {
+  const [line, setLine] = useState(1)
+  const [error, setError] = useState(-2)
+  const [guess, setGuess] = useState(null)
+  const [step, setStep] = useState(0)
 
-.error-viz-wrap .math-overlay {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  background: rgba(15,25,35,0.96);
-  padding: 12px 16px;
-  border-radius: 8px;
-  border: 1px solid #1e2d3d;
-  font-family: monospace;
-  font-size: 12.5px;
-  pointer-events: none;
-}
-`;
-
-export default function ErrorAccumulationViz({ height = 680 }) {
-  const _C = useCncTheme();
-  const containerRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [speed, setSpeed] = useState(1);
-
-  const moves = [
-    { cmd: "X10.0", abs: 10.0, inc: 10.0 },
-    { cmd: "X19.9", abs: 19.9, inc: 9.9 },   // the typo
-    { cmd: "X30.0", abs: 30.0, inc: 10.0 },
-  ];
-
-  // Refs for Three.js objects
-  const sceneRef = useRef(null);
-  const rendererRef = useRef(null);
-  const toolAbsRef = useRef(null);
-  const toolIncRef = useRef(null);
-  const pathAbsRef = useRef(null);
-  const pathIncRef = useRef(null);
-  const positionsAbsRef = useRef([{ x: 0, y: 0.4 }]);
-  const positionsIncRef = useRef([{ x: 0, y: 0.4 }]);
-  const currentFrameRef = useRef(0);
-  const animationFrameRef = useRef(null);
-  const isRunningRef = useRef(false);
-
-  const updateVisuals = useCallback(() => {
-    const frame = currentFrameRef.current;
-
-    // Update paths
-    if (pathAbsRef.current) {
-      const points = positionsAbsRef.current.map(p => new THREE.Vector3(p.x, p.y, 0));
-      pathAbsRef.current.geometry.dispose();
-      pathAbsRef.current.geometry = new THREE.BufferGeometry().setFromPoints(points);
-    }
-    if (pathIncRef.current) {
-      const points = positionsIncRef.current.map(p => new THREE.Vector3(p.x, p.y, 0));
-      pathIncRef.current.geometry.dispose();
-      pathIncRef.current.geometry = new THREE.BufferGeometry().setFromPoints(points);
-    }
-
-    // Update tool positions
-    if (toolAbsRef.current && frame < positionsAbsRef.current.length) {
-      toolAbsRef.current.group.position.x = positionsAbsRef.current[frame].x;
-    }
-    if (toolIncRef.current && frame < positionsIncRef.current.length) {
-      toolIncRef.current.group.position.x = positionsIncRef.current[frame].x;
-    }
-
-    setCurrentStep(frame);
-  }, []);
-
-  const runNextStep = useCallback(() => {
-    if (currentFrameRef.current >= moves.length) {
-      setIsPlaying(false);
-      isRunningRef.current = false;
-      return;
-    }
-
-    const move = moves[currentFrameRef.current];
-
-    positionsAbsRef.current.push({ x: move.abs, y: 0.4 });
-    const lastInc = positionsIncRef.current[positionsIncRef.current.length - 1];
-    positionsIncRef.current.push({ x: lastInc.x + move.inc, y: 0.4 });
-
-    currentFrameRef.current++;
-    updateVisuals();
-  }, [moves, updateVisuals]);
-
-  const startPlayback = useCallback(() => {
-    if (currentFrameRef.current >= moves.length) resetSimulation();
-    setIsPlaying(true);
-    isRunningRef.current = true;
-  }, []);
-
-  const pausePlayback = useCallback(() => {
-    setIsPlaying(false);
-    isRunningRef.current = false;
-  }, []);
-
-  const stepForward = useCallback(() => {
-    pausePlayback();
-    runNextStep();
-  }, [pausePlayback, runNextStep]);
-
-  const resetSimulation = useCallback(() => {
-    pausePlayback();
-    currentFrameRef.current = 0;
-    positionsAbsRef.current = [{ x: 0, y: 0.4 }];
-    positionsIncRef.current = [{ x: 0, y: 0.4 }];
-    updateVisuals();
-  }, [pausePlayback, updateVisuals]);
-
-  // Initialize Three.js
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080c0f);
-    sceneRef.current = scene;
-
-    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200); // aspect will be updated
-    camera.position.set(18, 28, 35);
-    camera.lookAt(15, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(400, 300); // temporary
-    rendererRef.current = renderer;
-
-    // Add renderer to both canvas containers
-    const canvases = container.querySelectorAll('.canvas-container');
-    canvases.forEach((c, i) => {
-      c.innerHTML = '';
-      c.appendChild(renderer.domElement);
-    });
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.1;
-    controls.target.set(15, 0, 0);
-
-    // Lights
-    scene.add(new THREE.AmbientLight(0xaaaaaa, 0.7));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
-    dirLight.position.set(25, 40, 30);
-    scene.add(dirLight);
-
-    // Grid + Zero
-    const grid = new THREE.GridHelper(60, 30, 0x223344, 0x223344);
-    grid.position.y = 0.01;
-    scene.add(grid);
-
-    const zero = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.25, 0.25, 0.06, 32),
-      new THREE.MeshLambertMaterial({ color: 0x00c875 })
-    );
-    zero.position.set(0, 0.03, 0);
-    scene.add(zero);
-
-    // Create tools
-    const createTool = (color) => {
-      const group = new THREE.Group();
-      const shank = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.35, 0.35, 9, 16),
-        new THREE.MeshLambertMaterial({ color: 0x555555 })
-      );
-      shank.rotation.x = Math.PI / 2;
-      shank.position.y = 4.5;
-
-      const tip = new THREE.Mesh(
-        new THREE.SphereGeometry(0.75, 32, 32),
-        new THREE.MeshPhongMaterial({ color, shininess: 90 })
-      );
-
-      group.add(shank, tip);
-      return { group, tip };
-    };
-
-    toolAbsRef.current = createTool(0x38b6ff);
-    toolIncRef.current = createTool(0xffb800);
-
-    scene.add(toolAbsRef.current.group);
-    scene.add(toolIncRef.current.group);
-
-    // Paths
-    const createPath = (color) => {
-      const mat = new THREE.LineBasicMaterial({ color, linewidth: 6, transparent: true, opacity: 0.85 });
-      return new THREE.Line(new THREE.BufferGeometry(), mat);
-    };
-
-    pathAbsRef.current = createPath(0x38b6ff);
-    pathIncRef.current = createPath(0xffb800);
-
-    scene.add(pathAbsRef.current);
-    scene.add(pathIncRef.current);
-
-    // Animation loop
-    const animate = () => {
-      animationFrameRef.current = requestAnimationFrame(animate);
-      controls.update();
-
-      if (isRunningRef.current && isPlaying) {
-        if (Math.random() < 0.15 * speed) runNextStep();
-      }
-
-      renderer.render(scene, camera);
-    };
-    animate();
-
-    // Resize handler
-    const resize = () => {
-      const w = container.clientWidth / 2 - 2; // roughly half for each panel
-      const h = container.clientHeight - 140; // leave space for headers/controls
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', resize);
-    setTimeout(resize, 100);
-
-    return () => {
-      cancelAnimationFrame(animationFrameRef.current);
-      window.removeEventListener('resize', resize);
-      if (renderer) renderer.dispose();
-    };
-  }, [speed, runNextStep, isPlaying]);
+  const change = setter => event => {
+    setter(Number(event.target.value))
+    setGuess(null)
+    setStep(0)
+  }
+  const answer = wrongHoles('G91', line, error)
+  const finished = step === INTENDED.length
 
   return (
-    <div ref={containerRef} className="error-viz-wrap" style={{ height: `${height}px` }}>
-      <style>{getCSS(_C)}</style>
+    <div className="space-y-4 rounded-xl border border-app-line bg-app-panel p-4 text-sm text-app-text">
+      <p className="m-0">
+        Both programs drill holes at 10, 20 and 30 mm. Choose a typing mistake, and it is made on the same line of both.
+        The dashed rings show where the holes should go.
+      </p>
 
-      <div className="topbar">
-        <div className="logo">G90 vs G91 — Error Accumulation</div>
-        <div style={{ color: '#ff4545', fontFamily: 'monospace' }}>0.1 mm typo in move 2</div>
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        <label className="flex items-center gap-2">
+          Mistake on line
+          <select value={line} onChange={change(setLine)} className="rounded border border-app-line bg-app-sunk px-2 py-1 text-app-text">
+            {INTENDED.map((_, i) => <option key={i} value={i}>{i + 1}</option>)}
+          </select>
+        </label>
+        <label className="flex items-center gap-2">
+          Wrong by
+          <select value={error} onChange={change(setError)} className="rounded border border-app-line bg-app-sunk px-2 py-1 text-app-text">
+            {[-3, -2, -1, 1, 2, 3].map(mm => <option key={mm} value={mm}>{mm > 0 ? `+${mm}` : mm} mm</option>)}
+          </select>
+        </label>
       </div>
 
-      <div className="main">
-        {/* Absolute */}
-        <div className="panel">
-          <div className="panel-header" style={{ color: '#38b6ff' }}>G90 — ABSOLUTE MODE</div>
-          <div className="canvas-container" />
-          <div className="info">
-            Coordinates = destination from Work Zero (0,0)<br />
-            Typo affects only that line.
-          </div>
-        </div>
-
-        {/* Incremental */}
-        <div className="panel">
-          <div className="panel-header" style={{ color: '#ffb800' }}>G91 — INCREMENTAL MODE</div>
-          <div className="canvas-container" />
-          <div className="info">
-            Coordinates = distance from current position<br />
-            <span style={{ color: '#ff4545' }}>Error compounds</span> to all later moves.
-          </div>
-        </div>
-      </div>
-
-      <div className="controls">
-        <button onClick={isPlaying ? pausePlayback : startPlayback}>
-          {isPlaying ? '⏸ Pause' : '▶ Play Animation'}
-        </button>
-        <button onClick={stepForward}>Step →</button>
-        <button onClick={resetSimulation}>Reset</button>
-
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-          Speed:
-          {[0.5, 1, 2].map(s => (
-            <button key={s} onClick={() => setSpeed(s)} className={speed === s ? 'active' : ''}>
-              {s}×
+      <fieldset className="m-0 border-0 p-0">
+        <legend className="mb-2 font-semibold">Predict: how many of the three holes will be wrong in the G91 program?</legend>
+        <div className="flex gap-2">
+          {[0, 1, 2, 3].map(count => (
+            <button key={count} type="button" aria-pressed={guess === count} disabled={step > 0} onClick={() => setGuess(count)}
+              className={`rounded border px-4 py-1 font-semibold ${guess === count ? 'border-app-accent bg-app-accent text-app-on-accent' : 'border-app-line bg-app-sunk text-app-text'}`}>
+              {count}
             </button>
           ))}
         </div>
+      </fieldset>
+
+      <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))' }}>
+        {Object.entries(MODES).map(([mode, { name, reads }]) => {
+          const words = programWords(mode, line, error)
+          return (
+            <section key={mode} className="space-y-2">
+              <h4 className="m-0 text-sm font-semibold">{name}</h4>
+              <p className="m-0 text-xs text-app-muted">{reads}</p>
+              <Program mode={mode} words={words} step={step} mistakeLine={line} />
+              <HoleRow mode={mode} words={words} step={step} />
+            </section>
+          )
+        })}
       </div>
 
-      <div className="math-overlay">
-        Step <strong>{currentStep}</strong>/3<br />
-        Command: <span style={{ color: '#ffb800' }}>{currentStep > 0 ? moves[currentStep-1].cmd : '—'}</span><br />
-        G90: X{(currentStep > 0 ? moves[currentStep-1].abs : 0).toFixed(1)} 
-        G91: X{(positionsIncRef.current[currentStep] || {x:0}).x.toFixed(1)}
-        {currentStep === 3 && <div style={{ color: '#ff4545', marginTop: 6 }}>← 0.1 mm error has propagated</div>}
+      <div className="flex gap-2">
+        <button type="button" disabled={guess === null || finished} onClick={() => setStep(step + 1)}
+          className="rounded bg-app-accent px-4 py-1.5 font-semibold text-app-on-accent disabled:cursor-not-allowed disabled:opacity-50">
+          Run line {Math.min(step + 1, INTENDED.length)}
+        </button>
+        <button type="button" onClick={() => { setStep(0); setGuess(null) }}
+          className="rounded border border-app-line bg-app-sunk px-4 py-1.5 text-app-text">Start again</button>
       </div>
+
+      <p role="status" className="m-0 min-h-[3lh]">
+        {guess === null && 'Make a prediction to run the programs.'}
+        {finished && (
+          <>
+            <strong className={guess === answer ? 'text-app-ok' : 'text-app-error'}>
+              {guess === answer ? 'Correct. ' : `You said ${guess}; it was ${answer}. `}
+            </strong>
+            In G90 only hole {line + 1} moved, because each line names its own position and never looks at the one before.
+            In G91 each line starts from where the last one stopped, so the mistake on line {line + 1} is carried
+            {line === 2 ? ' by every later line. Here there are none, so only the last hole moved.' : ' into every hole after it.'}
+          </>
+        )}
+      </p>
     </div>
-  );
+  )
 }

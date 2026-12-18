@@ -1,23 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useCncTheme } from "./theme/useCncTheme.js";
 
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(isDark)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
-
 // ─── Tabs ────────────────────────────────────────────────────────────────────
 const TABS = ['G00 vs G01', 'Velocity decomp', 'Modal state', 'Exact stop vs lookahead']
 
 // ─── Main component ───────────────────────────────────────────────────────────
 export default function LinearInterpolationViz({ params = {} }) {
-  const dark = useIsDark()
   const [tab, setTab] = useState(0)
 
   const _C = useCncTheme();
@@ -29,18 +17,20 @@ export default function LinearInterpolationViz({ params = {} }) {
     muted: _C.txt2,
     hint: _C.txt3,
     rapid: _C.rapid,
-    rapidBg: _C.amberBg,
+    rapidBg: _C.redBg,
     feed: _C.feed,
-    feedBg: _C.blueBg,
+    feedBg: _C.greenBg,
     green: _C.green,
     red: _C.red,
     grid: _C.axGrid,
     axis: _C.bd2,
     btnBlue: _C.blue,
-    btnGray: _C.bd2,
+    btnGray: _C.p2,
     modal: _C.purple,
-    modalBg: _C.blueBg,
-    lookahead: _C.green,
+    modalBg: _C.purpleBg,
+    lookahead: _C.teal,
+    lookaheadBg: _C.tealBg,
+    onColor: _C.onColor,
   };
 
   return (
@@ -51,23 +41,23 @@ export default function LinearInterpolationViz({ params = {} }) {
           <button key={t} onClick={() => setTab(i)} style={{
             padding: '5px 12px', borderRadius: 20,
             border: `1px solid ${tab === i ? (i === 0 ? C.rapid : i === 1 ? C.feed : i === 2 ? C.modal : C.lookahead) : C.border}`,
-            background: tab === i ? (i === 0 ? C.rapidBg : i === 1 ? C.feedBg : i === 2 ? C.modalBg : dark ? '#064e3b' : '#d1fae5') : C.surface,
+            background: tab === i ? (i === 0 ? C.rapidBg : i === 1 ? C.feedBg : i === 2 ? C.modalBg : C.lookaheadBg) : C.surface,
             color: tab === i ? (i === 0 ? C.rapid : i === 1 ? C.feed : i === 2 ? C.modal : C.lookahead) : C.muted,
             fontSize: 12, fontWeight: tab === i ? 600 : 400, cursor: 'pointer',
           }}>{t}</button>
         ))}
       </div>
 
-      {tab === 0 && <G00vsG01Tab C={C} dark={dark} />}
-      {tab === 1 && <VelocityDecompTab C={C} dark={dark} />}
-      {tab === 2 && <ModalStateTab C={C} dark={dark} />}
-      {tab === 3 && <LookaheadTab C={C} dark={dark} />}
+      {tab === 0 && <G00vsG01Tab C={C} />}
+      {tab === 1 && <VelocityDecompTab C={C} />}
+      {tab === 2 && <ModalStateTab C={C} />}
+      {tab === 3 && <LookaheadTab C={C} />}
     </div>
   )
 }
 
 // ─── Tab 1: G00 vs G01 — dog-leg animation ───────────────────────────────────
-function G00vsG01Tab({ C, dark }) {
+function G00vsG01Tab({ C }) {
   const svgRef = useRef(null)
   const containerRef = useRef(null)
   const [running, setRunning] = useState(false)
@@ -219,7 +209,7 @@ function G00vsG01Tab({ C, dark }) {
 
           {/* Tool */}
           <circle cx={sx(toolPos.x)} cy={sy(toolPos.y)} r={8} fill={mode === 'g01' ? C.feed : C.rapid} opacity={0.9} />
-          <circle cx={sx(toolPos.x)} cy={sy(toolPos.y)} r={3} fill="#fff" />
+          <circle cx={sx(toolPos.x)} cy={sy(toolPos.y)} r={3} fill={C.onColor} />
         </svg>
       </div>
 
@@ -230,7 +220,7 @@ function G00vsG01Tab({ C, dark }) {
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-        <button onClick={run} disabled={running} style={{ padding: '6px 16px', borderRadius: 6, border: 'none', cursor: running ? 'not-allowed' : 'pointer', background: C.btnBlue, color: '#fff', fontSize: 12, opacity: running ? 0.5 : 1 }}>▶ Run</button>
+        <button onClick={run} disabled={running} style={{ padding: '6px 16px', borderRadius: 6, border: 'none', cursor: running ? 'not-allowed' : 'pointer', background: C.btnBlue, color: C.onColor, fontSize: 12, opacity: running ? 0.5 : 1 }}>▶ Run</button>
         <button onClick={reset} style={{ padding: '6px 14px', borderRadius: 6, border: `1px solid ${C.border}`, cursor: 'pointer', background: C.surface, color: C.text, fontSize: 12 }}>↺ Reset</button>
       </div>
 
@@ -249,7 +239,7 @@ function G00vsG01Tab({ C, dark }) {
 }
 
 // ─── Tab 2: Velocity decomposition ───────────────────────────────────────────
-function VelocityDecompTab({ C, dark }) {
+function VelocityDecompTab({ C }) {
   const svgRef = useRef(null)
   const containerRef = useRef(null)
   const [angle, setAngle] = useState(36.87)  // default gives 3-4-5 triangle
@@ -371,7 +361,7 @@ const MODAL_PROGRAM = [
   { n: 60, raw: 'N60 G01 Y0 (F still active)', mode: 'G01', x: 0, y: 0, f: 20, note: 'G01 is commanded again. F20 is still modal from N20 — you don\'t need to restate it, though best practice is to include it for clarity.' },
 ]
 
-function ModalStateTab({ C, dark }) {
+function ModalStateTab({ C }) {
   const [step, setStep] = useState(0)
   const current = MODAL_PROGRAM[step]
 
@@ -406,7 +396,7 @@ function ModalStateTab({ C, dark }) {
               <span style={{ fontFamily: 'monospace', fontSize: 12, color: i === step ? (line.mode === 'G00' ? C.rapid : C.feed) : i < step ? C.muted : C.hint, flex: 1, fontWeight: i === step ? 700 : 400 }}>
                 {line.raw}
               </span>
-              {i === step && <span style={{ fontSize: 10, background: line.mode === 'G00' ? C.rapid : C.feed, color: '#fff', padding: '1px 6px', borderRadius: 3, fontWeight: 700, flexShrink: 0 }}>◀ active</span>}
+              {i === step && <span style={{ fontSize: 10, background: line.mode === 'G00' ? C.rapid : C.feed, color: C.onColor, padding: '1px 6px', borderRadius: 3, fontWeight: 700, flexShrink: 0 }}>◀ active</span>}
             </div>
           ))}
         </div>
@@ -430,7 +420,7 @@ function ModalStateTab({ C, dark }) {
           })}
           {/* Tool position */}
           <circle cx={sx(current.x)} cy={sy(current.y)} r={7} fill={current.mode === 'G00' ? C.rapid : C.feed} />
-          <circle cx={sx(current.x)} cy={sy(current.y)} r={3} fill="#fff" />
+          <circle cx={sx(current.x)} cy={sy(current.y)} r={3} fill={C.onColor} />
           {/* Axis labels */}
           <text x={W / 2} y={svgH - 4} textAnchor="middle" fontSize={9} fill={C.hint} fontFamily="system-ui">X</text>
           <text x={10} y={svgH / 2} textAnchor="middle" fontSize={9} fill={C.hint} fontFamily="system-ui" transform={`rotate(-90,10,${svgH / 2})`}>Y</text>
@@ -455,14 +445,14 @@ function ModalStateTab({ C, dark }) {
       </p>
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
         <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ padding: '6px 14px', borderRadius: 6, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 12, cursor: step === 0 ? 'not-allowed' : 'pointer', opacity: step === 0 ? 0.4 : 1 }}>← Back</button>
-        <button onClick={() => setStep(s => Math.min(MODAL_PROGRAM.length - 1, s + 1))} disabled={step === MODAL_PROGRAM.length - 1} style={{ padding: '6px 14px', borderRadius: 6, border: 'none', background: C.btnBlue, color: '#fff', fontSize: 12, cursor: step === MODAL_PROGRAM.length - 1 ? 'not-allowed' : 'pointer', opacity: step === MODAL_PROGRAM.length - 1 ? 0.4 : 1 }}>Next →</button>
+        <button onClick={() => setStep(s => Math.min(MODAL_PROGRAM.length - 1, s + 1))} disabled={step === MODAL_PROGRAM.length - 1} style={{ padding: '6px 14px', borderRadius: 6, border: 'none', background: C.btnBlue, color: C.onColor, fontSize: 12, cursor: step === MODAL_PROGRAM.length - 1 ? 'not-allowed' : 'pointer', opacity: step === MODAL_PROGRAM.length - 1 ? 0.4 : 1 }}>Next →</button>
       </div>
     </div>
   )
 }
 
 // ─── Tab 4: Exact stop vs lookahead ──────────────────────────────────────────
-function LookaheadTab({ C, dark }) {
+function LookaheadTab({ C }) {
   const [mode, setMode] = useState('g64')
   const svgRef = useRef(null)
   const containerRef = useRef(null)
@@ -606,7 +596,7 @@ function LookaheadTab({ C, dark }) {
           {toolPos && (
             <>
               <circle cx={toolPos.x} cy={toolPos.y} r={8} fill={mode === 'g61' ? C.rapid : C.lookahead} opacity={0.9} />
-              <circle cx={toolPos.x} cy={toolPos.y} r={3} fill="#fff" />
+              <circle cx={toolPos.x} cy={toolPos.y} r={3} fill={C.onColor} />
             </>
           )}
 
@@ -618,7 +608,7 @@ function LookaheadTab({ C, dark }) {
       </div>
 
       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-        <button onClick={run} disabled={running} style={{ padding: '6px 16px', borderRadius: 6, border: 'none', cursor: running ? 'not-allowed' : 'pointer', background: C.btnBlue, color: '#fff', fontSize: 12, opacity: running ? 0.5 : 1 }}>▶ Run</button>
+        <button onClick={run} disabled={running} style={{ padding: '6px 16px', borderRadius: 6, border: 'none', cursor: running ? 'not-allowed' : 'pointer', background: C.btnBlue, color: C.onColor, fontSize: 12, opacity: running ? 0.5 : 1 }}>▶ Run</button>
         <button onClick={reset} style={{ padding: '6px 14px', borderRadius: 6, border: `1px solid ${C.border}`, cursor: 'pointer', background: C.surface, color: C.text, fontSize: 12 }}>↺ Reset</button>
       </div>
 
@@ -628,7 +618,7 @@ function LookaheadTab({ C, dark }) {
             <strong>G61 Exact Stop:</strong> The controller decelerates to zero at the end of each move before starting the next. You get a crisp corner but the machine stutters — bad for smooth contour milling. Useful when corner accuracy matters more than surface finish.
           </div>
         ) : (
-          <div style={{ padding: '8px 12px', background: dark ? '#064e3b' : '#d1fae5', border: `1px solid ${C.lookahead}50`, borderRadius: 6, color: C.lookahead }}>
+          <div style={{ padding: '8px 12px', background: C.lookaheadBg, border: `1px solid ${C.lookahead}50`, borderRadius: 6, color: C.lookahead }}>
             <strong>G64 Lookahead (default):</strong> The controller reads several blocks ahead and blends the end of one move into the start of the next — the tool never fully decelerates at the corner. Faster cycle time, smoother surface finish. The tradeoff: corners are slightly rounded. Most milling uses G64.
           </div>
         )}

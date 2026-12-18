@@ -132,10 +132,10 @@ export function ProgramPanel({
         classNames={BLOCK_EDITOR_CLASSNAMES}
         filterField={filterField}
         emptyMessage={
-          <div className={styles.emptyProgram}>
+          <>
             <strong>Your program is empty</strong>
             <span>Click any block in the palette to add it here, then select it to learn how it works.</span>
-          </div>
+          </>
         }
       />
     </>

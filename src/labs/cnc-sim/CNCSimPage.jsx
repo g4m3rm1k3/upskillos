@@ -1,5 +1,9 @@
 import CNCSimPro from "./cnc/CNCSim";
 
 export default function CNCSimPage() {
-  return <CNCSimPro />;
+  return (
+    <div className="h-dvh">
+      <CNCSimPro />
+    </div>
+  );
 }

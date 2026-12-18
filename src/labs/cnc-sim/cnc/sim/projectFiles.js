@@ -1,8 +1,6 @@
 // A CNC project's files: one program per channel, created from examples or
 // tagged multi-channel text, validated before running.
 
-export const CHANNEL_COLORS = ["#63b8ff", "#46d89f", "#f0b44c", "#b89cff"];
-
 export function makeFileId(prefix = "pf") {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
