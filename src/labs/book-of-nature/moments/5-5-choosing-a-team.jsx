@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, ROSE, SKY, VIOLET } from '../colours'
 
 const NAMES = ['A', 'B', 'C', 'D', 'E']
-const COLOURS = { A: '#fbbf24', B: '#38bdf8', C: '#34d399', D: '#fb7185', E: '#a78bfa' }
+const COLOURS = { A: AMBER, B: SKY, C: GREEN, D: ROSE, E: VIOLET }
 
 function Chip({ id, small }) {
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full font-bold text-slate-950 ${small ? 'h-6 w-6 text-xs' : 'h-9 w-9'}`}
+      className={`inline-flex items-center justify-center rounded-full font-bold text-app-on-accent ${small ? 'h-6 w-6 text-xs' : 'h-9 w-9'}`}
       style={{ background: COLOURS[id] }}
     >
       {id}
@@ -27,30 +28,30 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Five names go into a hat, and two are drawn, one after the other, to row the boat. Tap the first name drawn,
         then the second. Find every pair that could end up in the boat.
       </p>
-      <div className="flex gap-2 rounded-lg bg-slate-950 p-4" role="group" aria-label="Names in the hat">
+      <div className="flex gap-2 rounded-lg bg-app-bg p-4" role="group" aria-label="Names in the hat">
         {NAMES.map(id => (
           <button
             key={id}
             type="button"
             aria-label={`name ${id}`}
             onClick={() => pick(id)}
-            className={`rounded-full ${first === id ? 'ring-4 ring-amber-200' : ''}`}
+            className={`rounded-full ${first === id ? 'ring-4 ring-app-warn' : ''}`}
           >
             <Chip id={id} />
           </button>
         ))}
-        {first && <span className="ml-3 self-center text-slate-400">drawn first: {first}. Now the second.</span>}
+        {first && <span className="ml-3 self-center text-app-muted">drawn first: {first}. Now the second.</span>}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div>
-          <p className="text-slate-400">Draws (first, then second)</p>
+          <p className="text-app-muted">Draws (first, then second)</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {draws.map(d => (
-              <span key={d} className="rounded bg-slate-800 px-2 font-mono text-slate-200">
+              <span key={d} className="rounded bg-app-sunk px-2 font-mono text-app-text">
                 {d[0]} then {d[1]}
               </span>
             ))}
@@ -58,10 +59,10 @@ function Play({ state, setState }) {
           <p className="mt-1 text-lg" data-testid="draw-count">Draws: {draws.length}</p>
         </div>
         <div>
-          <p className="text-slate-400">Pairs in the boat</p>
+          <p className="text-app-muted">Pairs in the boat</p>
           <div className="mt-1 flex flex-wrap gap-2">
             {pairs.map(p => (
-              <span key={p} className="flex gap-1 rounded-lg bg-slate-900 p-1">
+              <span key={p} className="flex gap-1 rounded-lg bg-app-panel p-1">
                 <Chip id={p[0]} small />
                 <Chip id={p[1]} small />
               </span>
@@ -83,7 +84,7 @@ function Reveal() {
         Lay out every draw in a grid: the first name drawn picks the row, the second picks the column. Nobody is
         drawn twice, so the diagonal is empty. That leaves 5 × 4 = 20 draws.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <svg viewBox={`0 0 ${6 * U} ${6 * U}`} style={{ width: 6 * U, maxWidth: '100%' }} role="img" aria-label="Every draw of two names">
           {NAMES.map((n, i) => (
             <g key={n}>
@@ -98,8 +99,8 @@ function Reveal() {
               const hidden = folded && mirror
               return (
                 <g key={a + b} style={{ opacity: hidden ? 0.12 : 1, transition: 'opacity 0.4s' }}>
-                  <rect x={(j + 1) * U + 2} y={(i + 1) * U + 2} width={U - 4} height={U - 4} rx="5" fill="#1e293b" stroke={mirror ? '#475569' : '#fbbf24'} />
-                  <text x={(j + 1) * U + U / 2} y={(i + 1) * U + U / 2 + 5} textAnchor="middle" fontSize="13" fill="#e2e8f0">
+                  <rect x={(j + 1) * U + 2} y={(i + 1) * U + 2} width={U - 4} height={U - 4} rx="5" fill="var(--app-sunk)" stroke={mirror ? 'var(--app-line-strong)' : AMBER} />
+                  <text x={(j + 1) * U + U / 2} y={(i + 1) * U + U / 2 + 5} textAnchor="middle" fontSize="13" fill="var(--app-text)">
                     {a}{b}
                   </text>
                 </g>
@@ -109,7 +110,7 @@ function Reveal() {
         </svg>
       </div>
       {!folded && (
-        <button type="button" onClick={() => setFolded(true)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setFolded(true)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Fold the grid along the diagonal
         </button>
       )}
@@ -117,15 +118,15 @@ function Reveal() {
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p data-testid="fold">
             Every pair sits in the grid twice, once each way round: AB and BA, mirror images across the diagonal.
-            Fold them together and 20 draws become <strong className="text-amber-300">10 pairs</strong>. The triangle
+            Fold them together and 20 draws become <strong className="text-app-warn">10 pairs</strong>. The triangle
             that is left is the handshake triangle of 1.4: a handshake is a pair chosen from the room.
           </p>
           <p>
             Choosing 3 from 5 works the same way. Draw 3 in order: 5 × 4 × 3 = 60 draws. But every team of 3 was
-            drawn in 3 × 2 × 1 = 6 orders (5.4), so there are 60 ÷ 6 = <strong className="text-amber-300">10 teams</strong>.
+            drawn in 3 × 2 × 1 = 6 orders (5.4), so there are 60 ÷ 6 = <strong className="text-app-warn">10 teams</strong>.
             Count in order, then divide out the orders.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Check it another way: choosing 3 to row is the same as choosing the 2 who stay on the bank. So 3 from 5
             has to match 2 from 5: 10.
           </p>

@@ -1,11 +1,8 @@
 import React, { useState } from 'react'
 import { Field, Label, Shape } from '../field'
 import { Stepper } from '../parts'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
-const ROSE = '#fb7185'
 
 const avg = list => [list.reduce((s, p) => s + p[0], 0) / list.length, list.reduce((s, p) => s + p[1], 0) / list.length]
 
@@ -36,7 +33,7 @@ function Play({ state, setState }) {
   const record = () => !rows.some(r => r[0] === a && r[1] === b) && setState({ ...state, rows: [...rows, [a, b]] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         This triangle has a square corner, like the corner of a page. A square corner is called a{' '}
         <strong>right angle</strong>. A square is built on each of its three sides, and each square shows how many
         squares of land it holds. Change the two short sides and record a few triangles.
@@ -44,17 +41,17 @@ function Play({ state, setState }) {
       <div className="flex flex-wrap gap-4">
         <Stepper label="across" value={a} min={1} max={6} onChange={v => setState({ ...state, a: v })} />
         <Stepper label="up" value={b} min={1} max={6} onChange={v => setState({ ...state, b: v })} />
-        <button type="button" onClick={record} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={record} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Record this triangle
         </button>
       </div>
-      <div className="mt-3 rounded-lg bg-slate-950 p-3">
+      <div className="mt-3 rounded-lg bg-app-bg p-3">
         <Triangle a={a} b={b} />
       </div>
       {rows.length > 0 && (
         <table className="mt-3 font-mono text-lg">
           <thead>
-            <tr className="text-sm text-slate-400">
+            <tr className="text-sm text-app-muted">
               <th className="pr-4 text-left">square across</th>
               <th className="pr-4 text-left">square up</th>
               <th className="text-left">square on the long side</th>
@@ -102,14 +99,14 @@ function Reveal() {
         triangles out and look at what is left.
       </p>
       <div className="flex flex-wrap gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Field w={N} h={N} unit={30} label="Four triangles leaving a tilted square">
             <Shape points={[[A3, 0], [N, A3], [B4, N], [0, B4]]} fill={GREEN} />
             <g style={fade}>{WAY_ONE.map((t, k) => <Shape key={k} points={t} fill={ROSE} opacity={0.85} />)}</g>
             {out && <Label x={N / 2} y={N / 2} size={0.45}>long-side square</Label>}
           </Field>
         </div>
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Field w={N} h={N} unit={30} label="Four triangles leaving two squares">
             <Shape points={[[0, 0], [A3, 0], [A3, A3], [0, A3]]} fill={AMBER} />
             <Shape points={[[A3, A3], [N, A3], [N, N], [A3, N]]} fill={SKY} />
@@ -117,7 +114,7 @@ function Reveal() {
           </Field>
         </div>
       </div>
-      <button type="button" onClick={() => setOut(!out)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+      <button type="button" onClick={() => setOut(!out)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
         {out ? 'Put the triangles back' : 'Take the triangles out'}
       </button>
       {out && (
@@ -126,7 +123,7 @@ function Reveal() {
             Same big square, same four triangles, so what is left must be the same amount of land. On the left, the
             square on the long side. On the right, the two squares on the short sides.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Nothing here depends on the sides being 3 and 4. Any triangle with a right angle fits into this picture,
             so for every one of them the two small squares together hold exactly as much as the big one.
           </p>

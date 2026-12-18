@@ -1,8 +1,6 @@
 import React from 'react'
+import { AMBER, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 const W = 23
 const H = 14
 const S = 12
@@ -27,8 +25,8 @@ function Grid({ across, down, colour = () => AMBER, labels }) {
       {labels &&
         pieces.map(([x, y, w, h]) => (
           <g key={`${x}${y}`}>
-            <rect x={gx(x) + (w * S) / 2 - 17} y={gy(y) + (h * S) / 2 - 11} width="34" height="22" rx="5" fill="#020617" fillOpacity="0.85" />
-            <text x={gx(x) + (w * S) / 2} y={gy(y) + (h * S) / 2 + 5} textAnchor="middle" fontSize="14" fontWeight="bold" fill="#f8fafc">
+            <rect x={gx(x) + (w * S) / 2 - 17} y={gy(y) + (h * S) / 2 - 11} width="34" height="22" rx="5" fill="var(--app-bg)" fillOpacity="0.85" />
+            <text x={gx(x) + (w * S) / 2} y={gy(y) + (h * S) / 2 + 5} textAnchor="middle" fontSize="14" fontWeight="bold" fill="var(--app-text)">
               {w * h}
             </text>
           </g>
@@ -45,19 +43,19 @@ function Play({ state, setState }) {
   ]
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         23 × 14 is the number of squares in a rectangle 23 across and 14 down (2.1). Counting 23 rows of 14 is slow.
         Cut the rectangle where the tens end, both ways, and look at the pieces.
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
-        <button type="button" disabled={across} onClick={() => setState({ ...state, across: true })} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600 disabled:opacity-40">
+        <button type="button" disabled={across} onClick={() => setState({ ...state, across: true })} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
           Cut 23 into 20 and 3
         </button>
-        <button type="button" disabled={down} onClick={() => setState({ ...state, down: true })} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600 disabled:opacity-40">
+        <button type="button" disabled={down} onClick={() => setState({ ...state, down: true })} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
           Cut 14 into 10 and 4
         </button>
       </div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Grid across={across} down={down} />
       </div>
       <p className="mt-2 text-lg" data-testid="cut-sizes">
@@ -72,11 +70,11 @@ const piece = (right, bottom) => (right === bottom ? (right ? ROSE : AMBER) : SK
 function Reveal() {
   return (
     <div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Grid across down colour={piece} labels />
         <p className="mt-2 text-lg" data-testid="pieces-sum">
-          <span className="text-amber-300">20 × 10 = 200</span> · <span style={{ color: SKY }}>3 × 10 = 30</span> ·{' '}
-          <span style={{ color: SKY }}>20 × 4 = 80</span> · <span className="text-rose-300">3 × 4 = 12</span> · total{' '}
+          <span className="text-app-warn">20 × 10 = 200</span> · <span style={{ color: SKY }}>3 × 10 = 30</span> ·{' '}
+          <span style={{ color: SKY }}>20 × 4 = 80</span> · <span className="text-app-error">3 × 4 = 12</span> · total{' '}
           <strong>322</strong>
         </p>
       </div>
@@ -86,7 +84,7 @@ function Reveal() {
           corners. The two blue pieces, tens × ones and ones × tens, are just as much part of the rectangle. Multiply
           every part by every part, then add: 200 + 30 + 80 + 12 = 322.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           Every piece is a small product: one digit times another, with zeros for the columns. That is what place value
           buys you. However big the numbers, multiplying them comes down to the times table and adding. With Roman
           numerals, XXIII × XIV has no columns to cut along.

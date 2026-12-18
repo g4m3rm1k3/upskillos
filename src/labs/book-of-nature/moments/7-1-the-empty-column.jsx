@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER } from '../colours'
 
-const AMBER = '#fbbf24'
 const NAMES = ['hundreds', 'tens', 'ones']
 
 // How a scribe with no mark for an empty column writes a board: just the counts that aren't empty.
@@ -13,12 +13,12 @@ function Column({ count, name, small }) {
   const S = small ? 8 : 16
   return (
     <div className="flex flex-col items-center gap-1">
-      <svg viewBox={`0 0 ${3 * S + 8} ${3 * S + 8}`} style={{ width: 3 * S + 8 }} className="rounded border border-slate-700" role="img" aria-label={`${count} in the ${name} column`}>
+      <svg viewBox={`0 0 ${3 * S + 8} ${3 * S + 8}`} style={{ width: 3 * S + 8 }} className="rounded border border-app-line-strong" role="img" aria-label={`${count} in the ${name} column`}>
         {Array.from({ length: count }, (_, i) => (
           <circle key={i} cx={4 + S / 2 + (i % 3) * S} cy={4 + S / 2 + Math.floor(i / 3) * S} r={S * 0.36} fill={AMBER} />
         ))}
       </svg>
-      {!small && <span className="text-xs text-slate-400">{name}</span>}
+      {!small && <span className="text-xs text-app-muted">{name}</span>}
     </div>
   )
 }
@@ -32,7 +32,7 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A counting board has a column for each size of bundle, as in 1.2. The board shows 34. A scribe copying a
         board writes down each column&apos;s count, but has no mark for an empty column. Find other boards the scribe
         would write as &quot;3 4&quot;.
@@ -42,18 +42,18 @@ function Play({ state, setState }) {
           <Stepper key={name} label={name} value={cols[k]} min={0} max={9} onChange={v => set(k, v)} />
         ))}
       </div>
-      <div className="mt-3 flex items-end gap-3 rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 flex items-end gap-3 rounded-lg bg-app-bg p-4">
         {NAMES.map((name, k) => (
           <Column key={name} count={cols[k]} name={name} />
         ))}
         <div className="ml-4 text-lg">
-          <p className="text-slate-400">This board is {value(cols)}.</p>
+          <p className="text-app-muted">This board is {value(cols)}.</p>
           <p data-testid="scribe">
-            The scribe writes: <strong className="font-mono text-2xl text-amber-300">{bare(cols) || '(nothing)'}</strong>
+            The scribe writes: <strong className="font-mono text-2xl text-app-warn">{bare(cols) || '(nothing)'}</strong>
           </p>
         </div>
       </div>
-      <p className="mt-2 text-slate-400" data-testid="found">
+      <p className="mt-2 text-app-muted" data-testid="found">
         Boards written &quot;3 4&quot;: {found.join(', ')}
       </p>
     </div>
@@ -72,7 +72,7 @@ function Reveal() {
         With four columns, the 3 and the 4 can sit in any two of them, in that order. Choosing 2 of 4 columns can be
         done 6 ways, as choosing a team did in 5.5. All six boards, and what the scribe writes:
       </p>
-      <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-950 p-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 rounded-lg bg-app-bg p-4 sm:grid-cols-3">
         {FOUR.map(cols => (
           <div key={cols.join('')} className="flex flex-col items-center gap-1">
             <div className="flex gap-1">
@@ -80,14 +80,14 @@ function Reveal() {
                 <Column key={k} count={c} name={['thousands', ...NAMES][k]} small />
               ))}
             </div>
-            <span className="font-mono text-xl text-amber-300" data-testid="written">
+            <span className="font-mono text-xl text-app-warn" data-testid="written">
               {zeros ? String(value(cols)) : bare(cols)}
             </span>
           </div>
         ))}
       </div>
       {!zeros && (
-        <button type="button" onClick={() => setZeros(true)} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setZeros(true)} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Give each empty column a mark
         </button>
       )}
@@ -98,7 +98,7 @@ function Reveal() {
             <strong>zero</strong>. It doesn&apos;t count anything. It holds the place, so every digit stays in its own
             column and keeps its worth.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             A zero at the front is never needed: 0034 is just 34. The zeros that matter sit between digits or after
             them.
           </p>

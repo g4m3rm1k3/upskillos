@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 const TOP = 70
 const X = 200
 const r = 26
@@ -39,7 +37,7 @@ function Lines({ deg, bottom, children }) {
     <svg viewBox="0 0 400 230" className="w-full" style={{ maxWidth: 480 }} role="img" aria-label={`A line crossing two parallel lines at ${deg} degrees`}>
       <line x1="0" y1={TOP} x2="400" y2={TOP} stroke={AMBER} strokeWidth="2.5" />
       <line x1="0" y1={bottom} x2="400" y2={bottom} stroke={AMBER} strokeWidth="2.5" />
-      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#cbd5e1" strokeWidth="2" />
+      <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--app-text)" strokeWidth="2" />
       {children}
     </svg>
   )
@@ -53,7 +51,7 @@ function Play({ state, setState }) {
   const set = d => setState({ ...state, deg: d, tried: tried.includes(d) ? tried : [...tried, d] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Lines that run side by side and never meet are called <strong>parallel</strong>, like two sun rays. A
         straight line crosses two parallel lines. Change its angle, and the gap between the parallels, and compare
         the two marked angles.
@@ -64,7 +62,7 @@ function Play({ state, setState }) {
             key={d}
             type="button"
             onClick={() => set(d)}
-            className={`w-14 rounded-lg border py-1 font-semibold ${d === deg ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-14 rounded-lg border py-1 font-semibold ${d === deg ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {d}°
           </button>
@@ -75,18 +73,18 @@ function Play({ state, setState }) {
           ['narrow gap', 140],
           ['wide gap', 200],
         ].map(([name, y]) => (
-          <button key={name} type="button" onClick={() => setState({ ...state, bottom: y })} className={`rounded-lg border px-3 py-1 ${y === bottom ? 'border-amber-400 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}>
+          <button key={name} type="button" onClick={() => setState({ ...state, bottom: y })} className={`rounded-lg border px-3 py-1 ${y === bottom ? 'border-app-warn text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}>
             {name}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Lines deg={deg} bottom={bottom}>
           <Arc x={X} y={TOP} from={0} deg={deg} colour={SKY} label={`${deg}°`} />
           <Arc x={bx} y={by} from={0} deg={deg} colour={SKY} label={`${deg}°`} />
         </Lines>
       </div>
-      {tried.length > 0 && <p className="mt-2 text-slate-400">Angles tried: {tried.map(d => `${d}°`).join(', ')}</p>}
+      {tried.length > 0 && <p className="mt-2 text-app-muted">Angles tried: {tried.map(d => `${d}°`).join(', ')}</p>}
     </div>
   )
 }
@@ -106,7 +104,7 @@ function Reveal() {
         Here the crossing line meets the parallels at {DEG}°. Slide the lower parallel up along the crossing line,
         keeping it parallel.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Lines deg={DEG} bottom={BOTTOM}>
           <Arc x={X} y={TOP} from={0} deg={DEG} colour={SKY} label="A" />
           <g style={move}>
@@ -120,10 +118,10 @@ function Reveal() {
         </Lines>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setSlid(!slid)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setSlid(!slid)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           {slid ? 'Slide it back' : 'Slide the lower line up'}
         </button>
-        <button type="button" onClick={() => setTurned(!turned)} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setTurned(!turned)} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           {turned ? 'Turn it back' : 'Turn angle A half a turn'}
         </button>
       </div>

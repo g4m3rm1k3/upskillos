@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { AMBER, SKY } from '../colours'
 
 const NAMES = 'ABCDEFGHIJ'
 const ROOM = 10
@@ -25,14 +26,14 @@ function Room({ seats, present = seats, lines, picked = null, onPick }) {
             y1={y1}
             x2={x2}
             y2={y2}
-            stroke={hot ? '#fbbf24' : '#64748b'}
+            stroke={hot ? AMBER : 'var(--app-muted)'}
             strokeWidth={hot ? 3 : 1.5}
           />
         )
       })}
       {Array.from({ length: seats }, (_, i) => {
         const [x, y] = seat(i, seats)
-        if (i >= present) return <circle key={i} cx={x} cy={y} r="14" fill="none" stroke="#334155" strokeDasharray="3 3" />
+        if (i >= present) return <circle key={i} cx={x} cy={y} r="14" fill="none" stroke="var(--app-line-strong)" strokeDasharray="3 3" />
         const tap = onPick && {
           role: 'button',
           tabIndex: 0,
@@ -48,8 +49,8 @@ function Room({ seats, present = seats, lines, picked = null, onPick }) {
         }
         return (
           <g key={i} {...tap}>
-            <circle cx={x} cy={y} r="16" fill={picked === i ? '#fbbf24' : '#38bdf8'} stroke="#0f172a" strokeWidth="2" />
-            <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="700" fill="#0f172a">
+            <circle cx={x} cy={y} r="16" fill={picked === i ? AMBER : SKY} stroke="var(--app-panel)" strokeWidth="2" />
+            <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="700" fill="var(--app-on-accent)">
               {NAMES[i]}
             </text>
           </g>
@@ -84,12 +85,12 @@ function Play({ state, setState }) {
 
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Everyone shakes hands with everyone else, once. Ten people is a lot to keep track of, so start with a tiny
         room. Tap one person, then another, to make them shake hands.
       </p>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Number of people">
-        <span className="text-slate-400">People in the room:</span>
+        <span className="text-app-muted">People in the room:</span>
         {SIZES.map(k => (
           <button
             key={k}
@@ -97,7 +98,7 @@ function Play({ state, setState }) {
             aria-label={`${k} people`}
             onClick={() => setState({ ...state, n: k, shakes: [], picked: null, note: '' })}
             className={`w-10 rounded-lg border px-2 py-1 font-semibold ${
-              n === k ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'
+              n === k ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'
             }`}
           >
             {k}
@@ -108,14 +109,14 @@ function Play({ state, setState }) {
         <Room seats={n} lines={shakes.map(([a, b]) => [a, b, false])} picked={picked} onPick={pick} />
         <div>
           <p className="text-lg">
-            <strong className="text-amber-300">{shakes.length}</strong> {shakes.length === 1 ? 'handshake' : 'handshakes'} so far.
+            <strong className="text-app-warn">{shakes.length}</strong> {shakes.length === 1 ? 'handshake' : 'handshakes'} so far.
           </p>
-          {note && <p className="mt-2 text-rose-300">{note}</p>}
-          {complete && <p className="mt-2 font-semibold text-emerald-400">Everyone has shaken hands with everyone else.</p>}
+          {note && <p className="mt-2 text-app-error">{note}</p>}
+          {complete && <p className="mt-2 font-semibold text-app-ok">Everyone has shaken hands with everyone else.</p>}
           {Object.keys(done).length > 0 && (
             <table className="mt-4 font-mono text-lg">
               <thead>
-                <tr className="text-sm text-slate-400">
+                <tr className="text-sm text-app-muted">
                   <th className="pr-4 text-left font-normal">People</th>
                   <th className="text-left font-normal">Handshakes</th>
                 </tr>
@@ -124,7 +125,7 @@ function Play({ state, setState }) {
                 {Object.entries(done).map(([people, count]) => (
                   <tr key={people}>
                     <td className="pr-4">{people}</td>
-                    <td className="font-bold text-amber-300" data-testid="handshake-count">{count}</td>
+                    <td className="font-bold text-app-warn" data-testid="handshake-count">{count}</td>
                   </tr>
                 ))}
               </tbody>
@@ -143,7 +144,7 @@ function Staircase({ rows }) {
   const pebbles = []
   for (let r = 1; r <= rows; r++)
     for (let c = 0; c < r; c++)
-      pebbles.push(<circle key={`${r}-${c}`} cx={c * U + U / 2} cy={(r - 1) * U + U / 2} r={U * 0.4} fill={r === rows ? '#fbbf24' : '#38bdf8'} />)
+      pebbles.push(<circle key={`${r}-${c}`} cx={c * U + U / 2} cy={(r - 1) * U + U / 2} r={U * 0.4} fill={r === rows ? AMBER : SKY} />)
   return (
     <svg viewBox={`0 0 ${(ROOM - 1) * U} ${(ROOM - 1) * U}`} className="w-full" style={{ maxHeight: 260 }} role="img" aria-label={`${handshakes(rows + 1)} pebbles in a triangle`}>
       {pebbles}
@@ -165,28 +166,28 @@ function Reveal() {
       <div className="grid items-start gap-4 sm:grid-cols-2">
         <Room seats={ROOM} present={k} lines={lines} />
         <div>
-          <p className="mb-2 text-sm text-slate-400">One row of pebbles per newcomer, one pebble per new handshake</p>
+          <p className="mb-2 text-sm text-app-muted">One row of pebbles per newcomer, one pebble per new handshake</p>
           <Staircase rows={k - 1} />
         </div>
       </div>
       <p className="mt-3 text-lg">
         {k === 1 ? (
-          <>A arrives. Nobody to greet yet: <strong className="text-amber-300">0</strong> handshakes.</>
+          <>A arrives. Nobody to greet yet: <strong className="text-app-warn">0</strong> handshakes.</>
         ) : (
           <>
-            {NAMES[k - 1]} arrives and shakes <strong className="text-amber-300">{k - 1}</strong> new{' '}
+            {NAMES[k - 1]} arrives and shakes <strong className="text-app-warn">{k - 1}</strong> new{' '}
             {k - 1 === 1 ? 'hand' : 'hands'}.
           </>
         )}
       </p>
-      <p className="mt-1 font-mono text-amber-300" data-testid="arrivals-sum">
+      <p className="mt-1 font-mono text-app-warn" data-testid="arrivals-sum">
         {terms.join(' + ')} = {handshakes(k)}
       </p>
       {k < ROOM ? (
         <button
           type="button"
           onClick={() => setK(k + 1)}
-          className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400"
+          className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110"
         >
           Next person arrives
         </button>
@@ -196,9 +197,9 @@ function Reveal() {
             Every handshake gets counted exactly once: at the moment the second of the two people walks in. Nothing
             is missed and nothing is counted twice.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             And the pebbles stack into a triangle. That is why 1, 3, 6, 10, 15, … are called{' '}
-            <strong className="text-amber-300">triangular numbers</strong>.
+            <strong className="text-app-warn">triangular numbers</strong>.
           </p>
         </div>
       )}

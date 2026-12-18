@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 
 const rad = d => (d * Math.PI) / 180
 
@@ -43,7 +41,7 @@ function Triangle({ a, b, children, labels = true }) {
   const dirCA = (Math.atan2(-(A[1] - C[1]), A[0] - C[0]) * 180) / Math.PI
   return (
     <svg viewBox="0 0 360 180" className="w-full" style={{ maxWidth: 420 }} role="img" aria-label={`A triangle with angles ${a}, ${b} and ${c}`}>
-      <polygon points={[A, B, C].map(p => p.join(',')).join(' ')} fill="#0f2a44" stroke="#cbd5e1" strokeWidth="2" />
+      <polygon points={[A, B, C].map(p => p.join(',')).join(' ')} fill={pale(SKY)} stroke="var(--app-text)" strokeWidth="2" />
       <Mark P={A} from={toB} deg={a} colour={SKY} label={labels ? `${a}°` : ''} />
       <Mark P={B} from={toA - b} deg={b} colour={AMBER} label={labels ? `${b}°` : ''} />
       <Mark P={C} from={(dirCA + 360) % 360} deg={c} colour={ROSE} label={labels ? `${c}°` : ''} />
@@ -68,7 +66,7 @@ function Play({ state, setState }) {
   const pick = i => setState({ k: i, seen: seen.includes(i) ? seen : [...seen, i] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">Here are triangles of very different shapes, with their three angles measured. Add up the angles of each.</p>
+      <p className="mb-3 text-app-text">Here are triangles of very different shapes, with their three angles measured. Add up the angles of each.</p>
       <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Triangle">
         {SHAPES.map((_, i) => (
           <button
@@ -76,13 +74,13 @@ function Play({ state, setState }) {
             type="button"
             aria-label={`triangle ${i + 1}`}
             onClick={() => pick(i)}
-            className={`w-10 rounded-lg border py-1 font-semibold ${i === k ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-10 rounded-lg border py-1 font-semibold ${i === k ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {i + 1}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Triangle a={a} b={b} />
       </div>
       <p className="mt-2 font-mono text-lg" data-testid="angle-sum">
@@ -102,11 +100,11 @@ function Reveal() {
         Measuring more triangles can never cover them all. So use two facts you already have: angles in a Z between
         parallel lines are equal (3.4), and a straight line is half a turn, 180° (3.2).
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Triangle a={a} b={b}>
           {({ C }) => (
             <>
-              {step >= 1 && <line x1={C[0] - 170} y1={C[1]} x2={C[0] + 170} y2={C[1]} stroke="#94a3b8" strokeWidth="2" strokeDasharray="6 4" />}
+              {step >= 1 && <line x1={C[0] - 170} y1={C[1]} x2={C[0] + 170} y2={C[1]} stroke="var(--app-muted)" strokeWidth="2" strokeDasharray="6 4" />}
               {step >= 2 && (
                 <>
                   <Mark P={C} from={180} deg={a} colour={SKY} label={`${a}°`} r={30} />
@@ -119,12 +117,12 @@ function Reveal() {
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {step === 0 && (
-          <button type="button" onClick={() => setStep(1)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+          <button type="button" onClick={() => setStep(1)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
             Draw a line through the top, parallel to the bottom
           </button>
         )}
         {step === 1 && (
-          <button type="button" onClick={() => setStep(2)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+          <button type="button" onClick={() => setStep(2)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
             Copy the bottom angles up
           </button>
         )}
@@ -136,7 +134,7 @@ function Reveal() {
             Now the top holds all three angles side by side, and together they fill the straight line: 180°. That
             works for every triangle, because the argument never used the sizes of the angles.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             That is how a proof is built: start from facts already agreed, and chain them, each step forced by the one
             before. Euclid built his whole geometry this way from a handful of starting facts.
           </p>

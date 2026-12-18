@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { ROSE, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const ROSE = '#fb7185'
 const TRUE = 250000
 
 const fmt = n => n.toLocaleString('en-US')
@@ -17,7 +16,7 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Measuring 5,000 stadia by pacing it out, and an angle by a shadow, both leave room for error. Nudge each
         measurement and watch what happens to the size of the Earth.
       </p>
@@ -25,14 +24,14 @@ function Play({ state, setState }) {
         <Stepper label="stadia to Syene" value={dist} min={4500} max={5500} step={250} onChange={v => set({ dist: v })} />
         <Stepper label="slices in a turn" value={slices} min={45} max={55} onChange={v => set({ slices: v })} />
       </div>
-      <div className="mt-4 rounded-lg bg-slate-950 p-4">
+      <div className="mt-4 rounded-lg bg-app-bg p-4">
         <p className="text-lg">
-          {slices} × {fmt(dist)} = <strong className="text-amber-300" data-testid="earth-size">{fmt(total)}</strong> stadia
+          {slices} × {fmt(dist)} = <strong className="text-app-warn" data-testid="earth-size">{fmt(total)}</strong> stadia
         </p>
-        <div className="mt-3 h-4 rounded bg-slate-800">
-          <div className="h-4 rounded bg-amber-400" style={{ width: `${(total / 310000) * 100}%`, transition: 'width 300ms' }} />
+        <div className="mt-3 h-4 rounded bg-app-sunk">
+          <div className="h-4 rounded bg-app-warn" style={{ width: `${(total / 310000) * 100}%`, transition: 'width 300ms' }} />
         </div>
-        <p className="mt-2 text-slate-400">
+        <p className="mt-2 text-app-muted">
           {total === TRUE ? "That's Eratosthenes' answer." : `${fmt(Math.abs(total - TRUE))} stadia ${total > TRUE ? 'more' : 'less'} than Eratosthenes' answer.`}
         </p>
       </div>
@@ -52,9 +51,9 @@ function Reveal() {
       </p>
       <Stepper label="extra stadia per slice" value={extra} min={0} max={500} step={50} onChange={setExtra} />
       <div className="mt-3 flex flex-wrap items-center gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <svg viewBox="0 0 240 240" style={{ width: 240 }} role="img" aria-label="The extra distance in all 50 slices">
-            <circle cx={C} cy={C} r={R} fill="#0f2a44" stroke="#475569" strokeWidth="2" />
+            <circle cx={C} cy={C} r={R} fill={pale(SKY)} stroke="var(--app-line-strong)" strokeWidth="2" />
             {Array.from({ length: 50 }, (_, i) => {
               const a = (i / 50) * 2 * Math.PI
               const b = a + (extra / 5250) * (2 * Math.PI) / 50 * 4
@@ -71,7 +70,7 @@ function Reveal() {
           </svg>
         </div>
         <p className="text-xl" data-testid="error-total">
-          50 × {fmt(extra)} = <strong className="text-amber-300">{fmt(50 * extra)}</strong> stadia off
+          50 × {fmt(extra)} = <strong className="text-app-warn">{fmt(50 * extra)}</strong> stadia off
         </p>
       </div>
       <div className="mt-4 space-y-3 text-lg leading-relaxed">
@@ -79,7 +78,7 @@ function Reveal() {
           The answer is 50 copies of the distance, so it holds 50 copies of any error in the distance too. A small
           slip in a measurement you multiply comes out as a big slip in the answer.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           That tells you where to spend your care: on the measurement that gets multiplied. And it tells you how
           far to trust the answer: never more closely than the errors you put in.
         </p>

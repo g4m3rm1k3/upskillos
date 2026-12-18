@@ -1,10 +1,7 @@
 import React, { useState } from 'react'
 import { Field, Label, Shape } from '../field'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
-const ROSE = '#fb7185'
 
 // Four-sided fields 12 tall. Slants of 5 make sides of 13 (5, 12, 13 is a right triangle).
 // Each field: corners, the four sides (top, bottom, left, right), and the true area.
@@ -35,7 +32,7 @@ function Play({ state, setState }) {
   const pick = k => setState({ field: k, seen: seen.includes(k) ? seen : [...seen, k] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The temple scribes&apos; rule for a four-sided field: average the top and bottom sides (add them and
         halve), average the left and right sides the same way, and multiply. Pick a field and compare the rule with the land that is really there.
       </p>
@@ -45,22 +42,22 @@ function Play({ state, setState }) {
             key={k}
             type="button"
             onClick={() => pick(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === field ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === field ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {v.name}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <FieldPicture f={f} />
       </div>
       <div className="mt-3 space-y-1 text-lg">
         <p data-testid="rule-area">
           The rule: ({f.top} + {f.bottom}) ÷ 2 × ({f.left} + {f.right}) ÷ 2 ={' '}
-          <strong className="text-amber-300">{rule(f)}</strong>
+          <strong className="text-app-warn">{rule(f)}</strong>
         </p>
         <p data-testid="true-area">
-          The real land: <strong className="text-emerald-400">{f.area}</strong>. {f.how}
+          The real land: <strong className="text-app-ok">{f.area}</strong>. {f.how}
         </p>
       </div>
     </div>
@@ -93,13 +90,13 @@ function Reveal() {
             type="button"
             aria-label={`lean ${l.lean}`}
             onClick={() => setI(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === i ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === i ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             lean {l.lean}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Field w={26} h={12} unit={14} label={`A field leaning ${lean}`}>
           <Shape points={corners} fill={GREEN} />
           <line x1={lean} y1={0} x2={lean} y2={12} stroke={ROSE} strokeWidth="2" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
@@ -109,13 +106,13 @@ function Reveal() {
       </div>
       <div className="mt-3 space-y-2 text-lg">
         <div className="flex items-center gap-3">
-          <span className="w-28 text-slate-400">real land</span>
-          <span className="h-5 rounded bg-emerald-400" style={{ width: `${(120 / 200) * 60}%` }} />
+          <span className="w-28 text-app-muted">real land</span>
+          <span className="h-5 rounded bg-app-ok" style={{ width: `${(120 / 200) * 60}%` }} />
           <strong>120</strong>
         </div>
         <div className="flex items-center gap-3">
-          <span className="w-28 text-slate-400">the rule</span>
-          <span className="h-5 rounded bg-amber-400" style={{ width: `${(ruled / 200) * 60}%`, transition: 'width 500ms' }} />
+          <span className="w-28 text-app-muted">the rule</span>
+          <span className="h-5 rounded bg-app-warn" style={{ width: `${(ruled / 200) * 60}%`, transition: 'width 500ms' }} />
           <strong data-testid="lean-rule">{ruled}</strong>
         </div>
       </div>
@@ -125,7 +122,7 @@ function Reveal() {
           longer, and the rule uses them as if they were the height. The rule multiplies by {side} where the field
           is only 12 tall.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           A slanted side is the long side of a triangle with a right angle, with the height as one short side. Its
           square is the height&apos;s square plus another square, so it is always longer than the height unless the
           field doesn&apos;t lean at all. So the rule is never too small, and it is exactly right only for

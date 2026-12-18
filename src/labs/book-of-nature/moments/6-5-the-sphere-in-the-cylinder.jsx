@@ -1,9 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 const R = 10
 const S = 9
 
@@ -18,13 +16,13 @@ function Side({ h }) {
       <rect x={cx - R * S} y={cy - R * S} width={2 * R * S} height={2 * R * S} fill="none" stroke={SKY} strokeWidth="2" />
       <circle cx={cx} cy={cy} r={R * S} fill={AMBER} fillOpacity="0.12" stroke={AMBER} strokeWidth="2" />
       <polygon points={`${cx - R * S},${cy - R * S} ${cx + R * S},${cy - R * S} ${cx},${cy} ${cx - R * S},${cy + R * S} ${cx + R * S},${cy + R * S} ${cx},${cy}`} fill={ROSE} fillOpacity="0.12" stroke={ROSE} strokeWidth="1.5" />
-      <line x1={cx - R * S - 6} x2={cx + R * S + 6} y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="4 3" />
-      <line x1={cx} y1={cy} x2={cx + ball * S} y2={y} stroke="#e2e8f0" strokeWidth="1.5" />
-      <line x1={cx} y1={cy} x2={cx} y2={y} stroke="#e2e8f0" strokeWidth="1.5" />
+      <line x1={cx - R * S - 6} x2={cx + R * S + 6} y1={y} y2={y} stroke="var(--app-text)" strokeDasharray="4 3" />
+      <line x1={cx} y1={cy} x2={cx + ball * S} y2={y} stroke="var(--app-text)" strokeWidth="1.5" />
+      <line x1={cx} y1={cy} x2={cx} y2={y} stroke="var(--app-text)" strokeWidth="1.5" />
       <line x1={cx} y1={y} x2={cx + ball * S} y2={y} stroke={AMBER} strokeWidth="3" />
       <line x1={cx - h * S} y1={y} x2={cx} y2={y} stroke={ROSE} strokeWidth="3" />
-      <text x={cx - 4} y={(cy + y) / 2 + 4} textAnchor="end" fontSize="10" fill="#cbd5e1">{h > 1 ? `height ${h}` : ''}</text>
-      <text x={cx + (ball * S) / 2 + 8} y={(cy + y) / 2 + 12} fontSize="10" fill="#cbd5e1">10</text>
+      <text x={cx - 4} y={(cy + y) / 2 + 4} textAnchor="end" fontSize="10" fill="var(--app-text)">{h > 1 ? `height ${h}` : ''}</text>
+      <text x={cx + (ball * S) / 2 + 8} y={(cy + y) / 2 + 12} fontSize="10" fill="var(--app-text)">10</text>
     </svg>
   )
 }
@@ -42,8 +40,8 @@ function Discs({ h }) {
           <svg viewBox="0 0 64 64" style={{ width: 64 }} role="img" aria-label={`${d.name} slice`}>
             <circle cx="32" cy="32" r={Math.max(0.5, Math.sqrt(d.sq) * 3)} fill={d.colour} fillOpacity="0.8" />
           </svg>
-          <span className="text-sm text-slate-300">{d.name} slice</span>
-          <span className="font-mono text-amber-200">{d.sq}</span>
+          <span className="text-sm text-app-text">{d.name} slice</span>
+          <span className="font-mono text-app-warn">{d.sq}</span>
         </div>
       ))}
     </div>
@@ -55,20 +53,20 @@ function Play({ state, setState }) {
   const pick = v => setState({ h: v, tried: tried.includes(v) ? tried : [...tried, v] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A ball fits exactly inside a <strong>cylinder</strong> (a can). Inside the same can, two <strong>cones</strong>{' '}
         meet tip to tip at the centre. The ball&apos;s radius is 10. Slice all three across at the same height and
         compare the round slices. Each slice&apos;s area is π × radius × radius (6.3), so compare radius × radius.
       </p>
       <Stepper label="height" value={h} min={0} max={10} onChange={pick} />
-      <div className="mt-3 flex flex-wrap items-center gap-6 rounded-lg bg-slate-950 p-3">
+      <div className="mt-3 flex flex-wrap items-center gap-6 rounded-lg bg-app-bg p-3">
         <Side h={h} />
         <Discs h={h} />
       </div>
       <p className="mt-2 text-lg" data-testid="slice-sum">
         Radius × radius: ball {R * R - h * h} + cone {h * h} = {R * R}, the cylinder&apos;s.
       </p>
-      <p className="text-slate-400">
+      <p className="text-app-muted">
         The ball&apos;s slice comes from the right triangle (2.7): its sides are the height, the slice&apos;s radius, and
         the ball&apos;s radius, 10. So slice × slice = 100 − height × height.
       </p>
@@ -86,17 +84,17 @@ function Reveal() {
         the cylinder exactly.
       </p>
       {!stacked && (
-        <button type="button" onClick={() => setStacked(true)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setStacked(true)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Stack the slices
         </button>
       )}
       {stacked && (
         <>
-          <div className="rounded-lg bg-slate-950 p-4">
-            <p className="mb-2 text-slate-400">The top half of the cylinder, in 3 equal parts:</p>
-            <div className="flex h-10 overflow-hidden rounded-lg text-sm font-semibold text-slate-950">
+          <div className="rounded-lg bg-app-bg p-4">
+            <p className="mb-2 text-app-muted">The top half of the cylinder, in 3 equal parts:</p>
+            <div className="flex h-10 overflow-hidden rounded-lg text-sm font-semibold text-app-on-accent">
               <div className="flex flex-1 items-center justify-center" style={{ background: ROSE }}>cone</div>
-              <div className="flex flex-[2] items-center justify-center border-l-2 border-slate-950" style={{ background: AMBER }}>
+              <div className="flex flex-[2] items-center justify-center border-l-2 border-app-line" style={{ background: AMBER }}>
                 half the ball
               </div>
             </div>
@@ -104,9 +102,9 @@ function Reveal() {
           <div className="mt-4 space-y-3 text-lg leading-relaxed">
             <p>
               The cone takes 1 of the 3 parts, so half the ball takes the other 2. The same goes for the bottom half.
-              So <strong className="text-amber-300" data-testid="sphere-result">the ball fills 2/3 of its cylinder</strong>.
+              So <strong className="text-app-warn" data-testid="sphere-result">the ball fills 2/3 of its cylinder</strong>.
             </p>
-            <p className="text-slate-300">
+            <p className="text-app-text">
               You never had to measure a curved surface. Slicing turned a hard solid into flat circles, and the right
               triangle of 2.7 did the rest.
             </p>

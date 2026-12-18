@@ -59,11 +59,11 @@ export default function IntervalRoom() {
           <Piano low={48} high={84} onPress={onKey}
             color={(m) => (m === low ? '#f59e0b' : m === low + semis ? '#8b5cf6' : null)}
             label={(m) => (m === low || m === low + semis ? name(m) : mod12(m) === 0 ? name(m) : '')} />
-          <p className="mt-1 text-xs text-zinc-500">Click a key above the orange note to set the upper note; click below it to move the lower note.</p>
+          <p className="mt-1 text-xs text-app-muted">Click a key above the orange note to set the upper note; click below it to move the lower note.</p>
           {system === 'free' && (
             <div className="mt-3">
               <Slider label="Drag the upper note (cents from equal temperament)" value={detune} min={-50} max={50} step={0.5} onChange={setDetune} format={fmtCents} />
-              <div className="mt-1 text-xs text-zinc-500">Hold both notes and drag slowly. Listen for the wobble to slow down and stop — that is the just ratio, {fmtCents(info.justCents - semis * 100)} from equal.</div>
+              <div className="mt-1 text-xs text-app-muted">Hold both notes and drag slowly. Listen for the wobble to slow down and stop — that is the just ratio, {fmtCents(info.justCents - semis * 100)} from equal.</div>
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -77,22 +77,22 @@ export default function IntervalRoom() {
 
         <Panel title={info.name}>
           <div className="grid grid-cols-2 gap-2">
-            <Stat label="Semitones" value={semis} accent="text-amber-300" />
+            <Stat label="Semitones" value={semis} accent="text-app-warn" />
             <Stat label="Upper note" value={name(low + semis)} sub={fmtHz(f2)} />
             <MathOnly>
               <Stat label="Ratio f₂/f₁" value={ratio.toFixed(4)} sub={`≈ ${approx.ratio.join(':')}`} />
               <Stat label="Size" value={`${cents.toFixed(2)}¢`} sub={`just ${info.justCents.toFixed(2)}¢`} />
             </MathOnly>
-            <Stat label="Beats" value={`${beats.toFixed(2)} /s`} sub={beats < 0.05 ? 'pure — no beating' : 'wobble rate'} accent={beats < 0.05 ? 'text-emerald-400' : 'text-rose-300'} />
+            <Stat label="Beats" value={`${beats.toFixed(2)} /s`} sub={beats < 0.05 ? 'pure — no beating' : 'wobble rate'} accent={beats < 0.05 ? 'text-app-ok' : 'text-app-error'} />
             <Stat label="Just ratio" value={info.just.join(':')} sub={Object.entries(monzo).map(([p, e]) => `${p}^${e}`).join(' · ')} />
           </div>
           <MathOnly>
-            <div className="mt-3 space-y-1 text-sm text-zinc-300">
-              <div className="text-xs uppercase tracking-wider text-zinc-500">Equal temperament</div>
+            <div className="mt-3 space-y-1 text-sm text-app-text">
+              <div className="text-xs uppercase tracking-wider text-app-muted">Equal temperament</div>
               <Tex display>{`f_2 = f_1\\cdot 2^{${semis}/12} = ${f1.toFixed(2)}\\times ${info.etRatio.toFixed(4)} = ${(f1 * info.etRatio).toFixed(2)}`}</Tex>
-              <div className="text-xs uppercase tracking-wider text-zinc-500">Just intonation</div>
+              <div className="text-xs uppercase tracking-wider text-app-muted">Just intonation</div>
               <Tex display>{`f_2 = f_1\\cdot \\tfrac{${info.just[0]}}{${info.just[1]}} = ${(f1 * info.justRatio).toFixed(2)}`}</Tex>
-              <div className="text-xs uppercase tracking-wider text-zinc-500">Beating</div>
+              <div className="text-xs uppercase tracking-wider text-app-muted">Beating</div>
               <Tex display>{`|${info.just[1]}f_2 - ${info.just[0]}f_1| = ${beats.toFixed(2)}\\ \\text{Hz}`}</Tex>
             </div>
           </MathOnly>
@@ -100,8 +100,8 @@ export default function IntervalRoom() {
       </div>
 
       <Panel title="Beating envelope · 3 seconds">
-        <WavePlot ys={envelope} height={90} color={beats < 0.05 ? '#34d399' : '#fb7185'} markers={[1 / 3, 2 / 3]} />
-        <div className="mt-1 text-xs text-zinc-500">
+        <WavePlot ys={envelope} height={90} color={beats < 0.05 ? 'var(--app-ok)' : 'var(--app-error)'} markers={[1 / 3, 2 / 3]} />
+        <div className="mt-1 text-xs text-app-muted">
           Harmonic {info.just[0]} of the lower note ({(f1 * info.just[0]).toFixed(1)} Hz) and harmonic {info.just[1]} of the upper note ({(f2 * info.just[1]).toFixed(1)} Hz) nearly coincide. Their difference, {beats.toFixed(2)} Hz, is heard as a pulsing in loudness.
         </div>
       </Panel>

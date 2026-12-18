@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { random } from '../chance'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const TARGET = 3
 
 // Play one game on from 2 to 1 until someone has 3 wins. Each round is a coin toss.
@@ -22,7 +21,7 @@ function playOut(i) {
 function Chip({ who, faded }) {
   return (
     <span
-      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold text-slate-950"
+      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold text-app-on-accent"
       style={{ background: who === 'A' ? AMBER : SKY, opacity: faded ? 0.35 : 1 }}
     >
       {who}
@@ -34,7 +33,7 @@ function Tally({ games }) {
   const amber = games.filter(g => g.amber).length
   return (
     <div>
-      <div className="flex h-6 overflow-hidden rounded-full bg-slate-800">
+      <div className="flex h-6 overflow-hidden rounded-full bg-app-sunk">
         <div style={{ width: `${(100 * amber) / games.length}%`, background: AMBER }} />
         <div style={{ width: `${(100 * (games.length - amber)) / games.length}%`, background: SKY }} />
       </div>
@@ -50,24 +49,24 @@ function Play({ state, setState }) {
   const more = n => setState({ played: state.played + n })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Each round is won by tossing a fair coin: heads, Amber wins the round; tails, Sky does. Play the game on from
         2 to 1 and see who takes the pot. Then do it again, many times.
       </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => more(1)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => more(1)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Play it out
         </button>
-        <button type="button" onClick={() => more(10)} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => more(10)} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Play it out 10 times
         </button>
       </div>
       {games.length > 0 && (
-        <div className="mt-4 rounded-lg bg-slate-950 p-4">
+        <div className="mt-4 rounded-lg bg-app-bg p-4">
           <ul className="mb-3 space-y-1">
             {games.slice(-5).map((g, k) => (
               <li key={games.length - 5 + k} className="flex items-center gap-2" data-testid="game">
-                <span className="shrink-0 whitespace-nowrap text-slate-400">2 to 1, then</span>
+                <span className="shrink-0 whitespace-nowrap text-app-muted">2 to 1, then</span>
                 {g.rounds.map((r, j) => (
                   <Chip key={j} who={r} />
                 ))}
@@ -101,24 +100,24 @@ function Reveal({ state }) {
         Pierre de Fermat had a trick. The game is over in at most two more rounds, so pretend two more rounds are
         always played, even when the first one settles it. Two coin tosses can come out four ways.
       </p>
-      <ul className="space-y-2 rounded-lg bg-slate-950 p-4">
+      <ul className="space-y-2 rounded-lg bg-app-bg p-4">
         {ENDINGS.slice(0, shown).map((e, k) => {
           const amberWins = e[0] === 'A' || e[1] === 'A'
           return (
             <li key={k} className="flex items-center gap-2" data-testid="ending">
-              <span className="shrink-0 whitespace-nowrap text-slate-400">2 to 1, then</span>
+              <span className="shrink-0 whitespace-nowrap text-app-muted">2 to 1, then</span>
               <Chip who={e[0]} />
               <Chip who={e[1]} faded={e[0] === 'A'} />
               <span className="ml-2 font-semibold" style={{ color: amberWins ? AMBER : SKY }}>
                 {amberWins ? 'Amber' : 'Sky'} wins
-                {e[0] === 'A' && <span className="font-normal text-slate-400"> (the second toss changes nothing)</span>}
+                {e[0] === 'A' && <span className="font-normal text-app-muted"> (the second toss changes nothing)</span>}
               </span>
             </li>
           )
         })}
         {shown < 4 && (
           <li>
-            <button type="button" onClick={() => setShown(shown + 1)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+            <button type="button" onClick={() => setShown(shown + 1)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
               Show the next ending
             </button>
           </li>
@@ -133,16 +132,16 @@ function Reveal({ state }) {
           </p>
           <p>
             So the fair split gives Amber 3 of every 4 coins: 64 shared into 4 is 16, and Amber takes three 16s,{' '}
-            <strong className="text-amber-300">48 coins</strong>. Sky takes 16.
+            <strong className="text-app-warn">48 coins</strong>. Sky takes 16.
           </p>
           {games.length > 0 && (
-            <p className="text-slate-300" data-testid="compare">
+            <p className="text-app-text" data-testid="compare">
               Your games: Amber won {amberGames} of {games.length}. Exactly 3 of every 4 would be about{' '}
               {Math.round((3 * games.length) / 4)}. Chance wobbles, but over more and more games, Amber&apos;s wins
               settle closer to 3 in every 4.
             </p>
           )}
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Splitting by points won, 2 to 1, would give Amber twice Sky&apos;s share. That counts the past. A fair split
             counts the future: what could still happen, and how often it goes each way.
           </p>

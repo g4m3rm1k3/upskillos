@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const PLAIN = '#64748b'
+const PLAIN = 'var(--app-muted)'
 const DARK = '#7c2d12'
 const LIGHT = '#fed7aa'
 
@@ -40,7 +39,7 @@ function Board({ n, cut, dominoes = [], painted, selected, onSquare, unit = 44, 
         const c = i % n
         const k = key(r, c)
         if (cut.includes(k))
-          return <rect key={k} x={c * unit + 2} y={r * unit + 2} width={unit - 4} height={unit - 4} fill="none" stroke="#475569" strokeDasharray="4 4" />
+          return <rect key={k} x={c * unit + 2} y={r * unit + 2} width={unit - 4} height={unit - 4} fill="none" stroke="var(--app-line-strong)" strokeDasharray="4 4" />
         const tap = onSquare && {
           role: 'button',
           tabIndex: 0,
@@ -62,7 +61,7 @@ function Board({ n, cut, dominoes = [], painted, selected, onSquare, unit = 44, 
             width={unit}
             height={unit}
             fill={painted ? (isDark(k) ? DARK : LIGHT) : PLAIN}
-            stroke={selected === k ? AMBER : '#0f172a'}
+            stroke={selected === k ? AMBER : 'var(--app-panel)'}
             strokeWidth={selected === k ? 4 : 1}
             style={{ transition: 'fill 600ms' }}
             {...tap}
@@ -113,27 +112,27 @@ function Play({ state, setState }) {
 
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The full board is too big to try by hand, so start small: a 4 × 4 board with two opposite corners cut off.
         That leaves 14 squares, enough for exactly 7 dominoes. Tap two squares that share a side to lay a domino.
         Tap a domino to pick it up again.
       </p>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Board n={N} cut={CUT} dominoes={dominoes} selected={selected} onSquare={pick} unit={56} label="A 4 by 4 board with two opposite corners cut off" />
       </div>
       <p className="mt-3 text-lg">
-        Dominoes laid: <strong className="text-amber-300" data-testid="domino-count">{dominoes.length}</strong> of 7
+        Dominoes laid: <strong className="text-app-warn" data-testid="domino-count">{dominoes.length}</strong> of 7
       </p>
-      {note && <p className="mt-2 text-rose-300">{note}</p>}
+      {note && <p className="mt-2 text-app-error">{note}</p>}
       {left > 0 && (
-        <p className="mt-2 text-rose-300" data-testid="stuck">
+        <p className="mt-2 text-app-error" data-testid="stuck">
           Stuck. {left} squares are left, and no two of them share a side.
         </p>
       )}
-      <button type="button" onClick={startAgain} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+      <button type="button" onClick={startAgain} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
         Start again
       </button>
-      {attempts > 0 && <p className="mt-2 text-sm text-slate-400">Tries that got stuck: {attempts + (left ? 1 : 0)}</p>}
+      {attempts > 0 && <p className="mt-2 text-sm text-app-muted">Tries that got stuck: {attempts + (left ? 1 : 0)}</p>}
     </div>
   )
 }
@@ -149,11 +148,11 @@ function Reveal({ state }) {
   return (
     <div>
       <p className="mb-3 text-lg leading-relaxed">Here is your board, just as you left it. Now paint it like a chessboard.</p>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Board n={N} cut={CUT} dominoes={state.dominoes} painted={painted} unit={56} label="Your 4 by 4 board" />
       </div>
       {!painted && (
-        <button type="button" onClick={() => setPainted(true)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setPainted(true)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Paint it like a chessboard
         </button>
       )}
@@ -168,7 +167,7 @@ function Reveal({ state }) {
             squares as light ones. That never changes, however you place them.
           </p>
           {state.dominoes.length > 0 && (
-            <p className="text-slate-300">
+            <p className="text-app-text">
               On your board, the squares still uncovered: {open.dark} dark, {open.light} light.
             </p>
           )}
@@ -177,7 +176,7 @@ function Reveal({ state }) {
             arrangement can work, and it was never your fault.
           </p>
           {!big && (
-            <button type="button" onClick={() => setBig(true)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+            <button type="button" onClick={() => setBig(true)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
               Now the full chessboard
             </button>
           )}
@@ -185,7 +184,7 @@ function Reveal({ state }) {
       )}
       {big && (
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
-          <div className="rounded-lg bg-slate-950 p-4">
+          <div className="rounded-lg bg-app-bg p-4">
             <Board n={8} cut={BIG_CUT} painted unit={32} label="An 8 by 8 chessboard with two opposite corners cut off" />
           </div>
           <p data-testid="big-count">
@@ -247,7 +246,7 @@ export default {
           Four dark squares are cut out of this chessboard, leaving 60. Lay dominoes as cleverly as you like. What is
           the fewest squares you could leave uncovered?
         </p>
-        <div className="mt-3 rounded-lg bg-slate-950 p-3">
+        <div className="mt-3 rounded-lg bg-app-bg p-3">
           <Board n={8} cut={TRY_CUT} painted unit={26} label="A chessboard with four dark squares cut out" />
         </div>
       </div>

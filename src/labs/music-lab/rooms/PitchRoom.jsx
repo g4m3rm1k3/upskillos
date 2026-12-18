@@ -51,7 +51,7 @@ export default function PitchRoom() {
               <Btn onClick={() => setFreq((f) => f * Math.pow(2, 1 / 1200) ** 10)}>+10¢</Btn>
               <Btn onClick={() => setFreq((f) => f / Math.pow(2, 1 / 12))}>−1 semitone</Btn>
               <form onSubmit={(e) => { e.preventDefault(); goNote(text) }} className="flex gap-1">
-                <input value={text} onChange={(e) => setText(e.target.value)} className="w-20 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-sm" aria-label="Note name" />
+                <input value={text} onChange={(e) => setText(e.target.value)} className="w-20 rounded-lg border border-app-line-strong bg-app-bg px-2 py-1 font-mono text-sm" aria-label="Note name" />
                 <Btn tone="ghost" type="submit">Go</Btn>
               </form>
             </div>
@@ -59,7 +59,7 @@ export default function PitchRoom() {
         </Panel>
         <Panel title="Readout">
           <div className="grid grid-cols-2 gap-2">
-            <Stat label="Nearest note" value={near.name} sub={fmtCents(near.cents)} accent="text-amber-300" />
+            <Stat label="Nearest note" value={near.name} sub={fmtCents(near.cents)} accent="text-app-warn" />
             <Stat label="Frequency" value={freq.toFixed(2)} sub="Hz" />
             <MathOnly>
               <Stat label="MIDI (exact)" value={exactMidi.toFixed(2)} sub="69 = A4" />
@@ -69,7 +69,7 @@ export default function PitchRoom() {
             </MathOnly>
           </div>
           <MathOnly>
-            <div className="mt-3 space-y-1 text-zinc-300">
+            <div className="mt-3 space-y-1 text-app-text">
               <Tex display>{`f = ${model.a4}\\cdot 2^{(m-69)/12}`}</Tex>
               <Tex display>{`m = 69 + 12\\log_2\\!\\left(\\tfrac{${freq.toFixed(1)}}{${model.a4}}\\right) = ${exactMidi.toFixed(2)}`}</Tex>
             </div>
@@ -84,7 +84,7 @@ export default function PitchRoom() {
         title={`Tuning systems · scale on ${pcName(model.tonic)}`}
         right={<Seg size="xs" value={model.tuning} onChange={(v) => set({ tuning: v })} options={TUNINGS.map((t) => ({ value: t.id, label: t.short }))} />}
       >
-        <p className="mb-3 text-sm text-zinc-400">{tuning.blurb}</p>
+        <p className="mb-3 text-sm text-app-muted">{tuning.blurb}</p>
         <div className="mb-3 flex flex-wrap gap-2">
           <Btn tone="play" onClick={() => audio.play(triad.map((m) => midiToFreq(m, model.a4)), { dur: 2.2 })}>▶ Major chord · 12-TET</Btn>
           <Btn tone="play" onClick={() => audio.play(triad.map(tuned), { dur: 2.2 })}>▶ Major chord · {tuning.short}</Btn>
@@ -92,19 +92,19 @@ export default function PitchRoom() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase tracking-wider text-zinc-500">
+            <thead className="text-left text-xs uppercase tracking-wider text-app-muted">
               <tr><th className="py-1">Note</th><th>Interval</th><MathOnly><th>Just ratio</th></MathOnly><th className="text-right">12-TET Hz</th><th className="text-right">{tuning.short} Hz</th><th className="text-right">Δ cents</th><th /></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.i} className="border-t border-zinc-800">
-                  <td className="py-1 font-mono text-zinc-100">{name(r.m)}</td>
-                  <td className="text-zinc-300">{r.info.name}</td>
-                  <MathOnly><td className="font-mono text-zinc-400">{r.info.just.join(':')}</td></MathOnly>
-                  <td className="text-right font-mono text-zinc-400">{r.et.toFixed(2)}</td>
-                  <td className="text-right font-mono text-zinc-100">{r.t.toFixed(2)}</td>
-                  <td className={`text-right font-mono ${Math.abs(r.dev) < 0.05 ? 'text-zinc-500' : r.dev > 0 ? 'text-sky-400' : 'text-rose-400'}`}>{fmtCents(r.dev)}</td>
-                  <td className="text-right"><button type="button" className="px-2 text-emerald-400" onClick={() => audio.play([r.t])} aria-label={`Play ${name(r.m)}`}>▶</button></td>
+                <tr key={r.i} className="border-t border-app-line">
+                  <td className="py-1 font-mono text-app-text">{name(r.m)}</td>
+                  <td className="text-app-text">{r.info.name}</td>
+                  <MathOnly><td className="font-mono text-app-muted">{r.info.just.join(':')}</td></MathOnly>
+                  <td className="text-right font-mono text-app-muted">{r.et.toFixed(2)}</td>
+                  <td className="text-right font-mono text-app-text">{r.t.toFixed(2)}</td>
+                  <td className={`text-right font-mono ${Math.abs(r.dev) < 0.05 ? 'text-app-muted' : r.dev > 0 ? 'text-app-chart-blue' : 'text-app-error'}`}>{fmtCents(r.dev)}</td>
+                  <td className="text-right"><button type="button" className="px-2 text-app-ok" onClick={() => audio.play([r.t])} aria-label={`Play ${name(r.m)}`}>▶</button></td>
                 </tr>
               ))}
             </tbody>
@@ -131,12 +131,12 @@ function CentsRuler({ near }) {
   const pct = 50 + near.cents / 2 // ±100¢ across the bar
   return (
     <div>
-      <div className="relative h-8 rounded-lg bg-zinc-950">
-        <div className="absolute inset-y-0 left-1/2 w-px bg-emerald-500" />
-        {[-50, 50].map((c) => <div key={c} className="absolute inset-y-2 w-px bg-zinc-700" style={{ left: `${50 + c / 2}%` }} />)}
-        <div className="absolute top-1 h-6 w-1.5 -translate-x-1/2 rounded bg-amber-400 transition-all" style={{ left: `${pct}%` }} />
+      <div className="relative h-8 rounded-lg bg-app-bg">
+        <div className="absolute inset-y-0 left-1/2 w-px bg-app-ok" />
+        {[-50, 50].map((c) => <div key={c} className="absolute inset-y-2 w-px bg-app-line-strong" style={{ left: `${50 + c / 2}%` }} />)}
+        <div className="absolute top-1 h-6 w-1.5 -translate-x-1/2 rounded bg-app-warn transition-all" style={{ left: `${pct}%` }} />
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-zinc-500"><span>−100¢</span><span>{near.name} {Math.abs(near.cents) < 5 ? '✓ in tune' : fmtCents(near.cents)}</span><span>+100¢</span></div>
+      <div className="mt-1 flex justify-between text-[11px] text-app-muted"><span>−100¢</span><span>{near.name} {Math.abs(near.cents) < 5 ? '✓ in tune' : fmtCents(near.cents)}</span><span>+100¢</span></div>
     </div>
   )
 }

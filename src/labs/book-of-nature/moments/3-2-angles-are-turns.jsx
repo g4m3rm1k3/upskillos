@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const SLICES = [2, 3, 4, 6, 8, 12]
 const C = 110
 const R = 90
@@ -21,14 +20,14 @@ function Dial({ k, steps, ticks }) {
   const [x, y] = at(turn % 1)
   return (
     <svg viewBox="0 0 220 220" style={{ width: 240, maxWidth: '100%' }} role="img" aria-label={`${steps} of ${k} slices turned`}>
-      <circle cx={C} cy={C} r={R} fill="#0f172a" stroke="#475569" strokeWidth="2" />
+      <circle cx={C} cy={C} r={R} fill="var(--app-sunk)" stroke="var(--app-line-strong)" strokeWidth="2" />
       <path d={wedge(Math.min(turn, 1))} fill={AMBER} fillOpacity="0.3" />
       {Array.from({ length: ticks ?? k }, (_, i) => {
         const [x1, y1] = at(i / (ticks ?? k), R - 6)
         const [x2, y2] = at(i / (ticks ?? k), R)
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth={ticks ? 0.6 : 2} />
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--app-muted)" strokeWidth={ticks ? 0.6 : 2} />
       })}
-      <line x1={C} y1={C} x2={C} y2={C - R} stroke="#475569" strokeWidth="2" strokeDasharray="4 3" />
+      <line x1={C} y1={C} x2={C} y2={C - R} stroke="var(--app-line-strong)" strokeWidth="2" strokeDasharray="4 3" />
       <line x1={C} y1={C} x2={x} y2={y} stroke={SKY} strokeWidth="4" strokeLinecap="round" style={{ transition: 'all 400ms' }} />
       <circle cx={C} cy={C} r="5" fill={SKY} />
     </svg>
@@ -46,37 +45,37 @@ function Play({ state, setState }) {
   const part = steps % k
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         An <strong>angle</strong> is an amount of turning. Split a full turn into equal slices, then turn the arrow
         one slice at a time. How many slices bring it back to where it started?
       </p>
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Slices">
-        <span className="text-slate-400">Slices in a full turn:</span>
+        <span className="text-app-muted">Slices in a full turn:</span>
         {SLICES.map(s => (
           <button
             key={s}
             type="button"
             aria-label={`${s} slices`}
             onClick={() => setState({ ...state, k: s, steps: 0 })}
-            className={`w-10 rounded-lg border py-1 font-semibold ${s === k ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-10 rounded-lg border py-1 font-semibold ${s === k ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {s}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Dial k={k} steps={steps} />
         </div>
         <div className="text-lg">
-          <button type="button" onClick={turnOne} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+          <button type="button" onClick={turnOne} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
             Turn one slice
           </button>
           <p className="mt-3" data-testid="turned">
             Turned: {steps} {steps === 1 ? 'slice' : 'slices'} of 1/{k}
             {whole > 0 ? `: ${whole} full ${whole === 1 ? 'turn' : 'turns'}${part ? ` and ${part}/${k}` : ''}` : ''}
           </p>
-          {full.length > 0 && <p className="mt-1 text-slate-400">Back to the start with: {full.map(s => `${s} slices`).join(', ')}</p>}
+          {full.length > 0 && <p className="mt-1 text-app-muted">Back to the start with: {full.map(s => `${s} slices`).join(', ')}</p>}
         </div>
       </div>
     </div>
@@ -107,18 +106,18 @@ function Reveal() {
             key={m.parts}
             type="button"
             onClick={() => setI(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === i ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === i ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {m.name}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Dial k={parts} steps={1} ticks={360} />
         </div>
         <p className="text-2xl" data-testid="degrees">
-          1/{parts} of a turn = <strong className="text-amber-300">{360 / parts}°</strong>
+          1/{parts} of a turn = <strong className="text-app-warn">{360 / parts}°</strong>
         </p>
       </div>
       <div className="mt-4 space-y-3 text-lg leading-relaxed">
@@ -126,7 +125,7 @@ function Reveal() {
           A right angle, the square corner, is a quarter turn: 90°. A half turn, which makes a straight line, is
           180°. Every slice here comes out as a whole number of degrees.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           That is no accident. Like sixty, 360 shares evenly in a great many ways: into 2, 3, 4, 5, 6, 8, 9, 10, 12
           and more. It is sixty times six, and it came from the same Babylonian scribes.
         </p>

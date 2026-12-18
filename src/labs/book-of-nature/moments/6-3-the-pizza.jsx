@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const COUNTS = [4, 8, 16, 32]
 const R = 60
 
@@ -26,7 +25,7 @@ function Circle({ n }) {
           const a = Math.PI + k * angle + (angle * i) / 12
           pts.push([70 + R * Math.cos(a), 70 + R * Math.sin(a)])
         }
-        return <polygon key={k} points={pts.map(p => p.join(',')).join(' ')} fill={k < n / 2 ? AMBER : SKY} fillOpacity="0.85" stroke="#0f172a" strokeWidth="1" />
+        return <polygon key={k} points={pts.map(p => p.join(',')).join(' ')} fill={k < n / 2 ? AMBER : SKY} fillOpacity="0.85" stroke="var(--app-panel)" strokeWidth="1" />
       })}
     </svg>
   )
@@ -45,11 +44,11 @@ function Strip({ n, outline, zoom = 1 }) {
     <svg viewBox={`0 0 ${width} ${R + 2 * sag + 20}`} style={{ width: width * zoom, maxWidth: '100%' }} role="img" aria-label="The wedges laid side by side">
       {Array.from({ length: half }, (_, k) => (
         <g key={k}>
-          <polygon points={wedge(10 + chord * (k + 0.5), top + R, angle, false)} fill={AMBER} fillOpacity="0.85" stroke="#0f172a" strokeWidth="1" />
-          <polygon points={wedge(10 + chord * (k + 1), top, angle, true)} fill={SKY} fillOpacity="0.85" stroke="#0f172a" strokeWidth="1" />
+          <polygon points={wedge(10 + chord * (k + 0.5), top + R, angle, false)} fill={AMBER} fillOpacity="0.85" stroke="var(--app-panel)" strokeWidth="1" />
+          <polygon points={wedge(10 + chord * (k + 1), top, angle, true)} fill={SKY} fillOpacity="0.85" stroke="var(--app-panel)" strokeWidth="1" />
         </g>
       ))}
-      {outline && <rect x="10" y={top} width={len} height={R} fill="none" stroke="#e2e8f0" strokeDasharray="5 4" strokeWidth="1.5" />}
+      {outline && <rect x="10" y={top} width={len} height={R} fill="none" stroke="var(--app-text)" strokeDasharray="5 4" strokeWidth="1.5" />}
     </svg>
   )
 }
@@ -59,7 +58,7 @@ function Play({ state, setState }) {
   const pick = k => setState({ n: k, tried: tried.includes(k) ? tried : [...tried, k] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Cut the circle into wedges, like a pizza. Lay the top half&apos;s wedges (amber) pointing down and the bottom
         half&apos;s (blue) pointing up, fitted in between. Cut thinner and thinner wedges and watch the shape.
       </p>
@@ -69,17 +68,17 @@ function Play({ state, setState }) {
             key={k}
             type="button"
             onClick={() => pick(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === n ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === n ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {k} wedges
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-4 rounded-lg bg-slate-950 p-3">
+      <div className="flex flex-wrap items-center gap-4 rounded-lg bg-app-bg p-3">
         <Circle n={n} />
         <Strip n={n} />
       </div>
-      <p className="mt-2 text-slate-400" data-testid="wedges-tried">Tried: {COUNTS.filter(k => tried.includes(k)).join(', ')} wedges</p>
+      <p className="mt-2 text-app-muted" data-testid="wedges-tried">Tried: {COUNTS.filter(k => tried.includes(k)).join(', ')} wedges</p>
     </div>
   )
 }
@@ -88,7 +87,7 @@ function Reveal() {
   const [step, setStep] = useState(0)
   return (
     <div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Strip n={32} outline zoom={2.2} />
       </div>
       <div className="mt-4 space-y-3 text-lg leading-relaxed">
@@ -98,15 +97,15 @@ function Reveal() {
           rim. The bottom edge is the other half.
         </p>
         <p data-testid="pizza-area">
-          So the circle&apos;s area is a rectangle <strong className="text-amber-300">half the rim long and one radius tall</strong>:
+          So the circle&apos;s area is a rectangle <strong className="text-app-warn">half the rim long and one radius tall</strong>:
           area = half the rim × the radius.
         </p>
       </div>
       {step >= 1 && (
-        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg bg-slate-950 p-3">
+        <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg bg-app-bg p-3">
           <svg viewBox="0 0 140 140" style={{ width: 140 }} role="img" aria-label="A circle and four squares on its radius">
             {[0, 1].map(i =>
-              [0, 1].map(j => <rect key={`${i}${j}`} x={10 + i * R} y={10 + j * R} width={R} height={R} fill="#1e293b" stroke="#64748b" />),
+              [0, 1].map(j => <rect key={`${i}${j}`} x={10 + i * R} y={10 + j * R} width={R} height={R} fill="var(--app-sunk)" stroke="var(--app-muted)" />),
             )}
             <circle cx="70" cy="70" r={R} fill={AMBER} fillOpacity="0.55" stroke={AMBER} strokeWidth="2" />
           </svg>
@@ -118,7 +117,7 @@ function Reveal() {
         </div>
       )}
       {step < 1 && (
-        <button type="button" onClick={() => setStep(1)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setStep(1)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Compare with squares on the radius
         </button>
       )}

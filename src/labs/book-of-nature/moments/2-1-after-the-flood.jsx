@@ -1,11 +1,8 @@
 import React, { useState } from 'react'
 import { Field, Label, Shape } from '../field'
 import { Stepper } from '../parts'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
-const ROSE = '#fb7185'
 
 const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
 const key = (r, c) => `${Math.min(r, c)}x${Math.max(r, c)}`
@@ -20,7 +17,7 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Fields were measured in squares of land. Stretch this field with the buttons and watch how many squares it
         holds. Can you make three differently shaped fields that each hold exactly 24 squares?
       </p>
@@ -28,7 +25,7 @@ function Play({ state, setState }) {
         <Stepper label="rows" value={rows} onChange={r => record(r, cols)} />
         <Stepper label="columns" value={cols} onChange={c => record(rows, c)} />
       </div>
-      <div className="mt-3 rounded-lg bg-slate-950 p-3">
+      <div className="mt-3 rounded-lg bg-app-bg p-3">
         <Field w={13} h={12} unit={26} label={`A field of ${rows} rows and ${cols} columns`}>
           <Shape points={rect(0, 0, cols, rows)} fill={GREEN} />
           {Array.from({ length: rows }, (_, r) => (
@@ -39,10 +36,10 @@ function Play({ state, setState }) {
         </Field>
       </div>
       <p className="mt-2 text-lg">
-        Squares of land: <strong className="text-amber-300" data-testid="field-area">{area}</strong>
+        Squares of land: <strong className="text-app-warn" data-testid="field-area">{area}</strong>
       </p>
       {found.length > 0 && (
-        <p className="mt-1 text-slate-300" data-testid="found-24">
+        <p className="mt-1 text-app-text" data-testid="found-24">
           Fields of 24 found: {found.map(k => k.replace('x', ' × ')).join(', ')}
         </p>
       )}
@@ -60,7 +57,7 @@ function Reveal() {
       <p className="mb-3 text-lg leading-relaxed">
         The field isn&apos;t a rectangle any more, but it is made of rectangles. There are two ways to see them.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Field w={10} h={7} unit={34} label="The field after the flood">
           {way === null && <Shape points={FIELD} fill={GREEN} />}
           {way === 'split' && (
@@ -82,10 +79,10 @@ function Reveal() {
         </Field>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setWay('split')} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setWay('split')} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Split it into two rectangles
         </button>
-        <button type="button" onClick={() => setWay('whole')} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setWay('whole')} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Whole field minus the bite
         </button>
       </div>
@@ -96,7 +93,7 @@ function Reveal() {
               ? '42 + 16 = 58 squares. Each rectangle is rows of equal length, so it is rows × columns.'
               : '70 − 12 = 58 squares. The whole field was 10 × 7, and the flood took a 4 × 3 corner.'}
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Both ways give 58, because area is just a count of squares. A rectangle is rows of equal length, so
             you count one row and multiply by the number of rows. Any field with square corners can be split into
             rectangles, or seen as a big rectangle with pieces missing.
@@ -134,10 +131,10 @@ export default {
           This field was 10 squares wide and 7 tall. The flood washed away a corner 4 wide and 3 tall. How many
           squares of land are left?
         </p>
-        <div className="mt-3 rounded-lg bg-slate-950 p-3">
+        <div className="mt-3 rounded-lg bg-app-bg p-3">
           <Field w={10} h={7} unit={26} label="A field with a corner washed away">
             <Shape points={FIELD} fill={GREEN} />
-            <Shape points={rect(6, 0, 4, 3)} fill="none" stroke="#475569" dash="0.2 0.15" />
+            <Shape points={rect(6, 0, 4, 3)} fill="none" stroke="var(--app-line-strong)" dash="0.2 0.15" />
           </Field>
         </div>
       </div>

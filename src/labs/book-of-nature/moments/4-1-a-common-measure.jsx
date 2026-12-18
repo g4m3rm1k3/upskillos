@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
 
 const PAIRS = [
   [12, 8],
@@ -41,7 +39,7 @@ function Play({ state, setState }) {
   const pick = k => setState({ ...state, pair: k, rods: PAIRS[k], history: [PAIRS[k]] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Two rods. Is there a small unit length that fits a whole number of times into both? Here is an old way to
         find the biggest one: lay the shorter rod along the longer one and cut that much off. Repeat until the two
         rods are equal.
@@ -52,24 +50,24 @@ function Play({ state, setState }) {
             key={k}
             type="button"
             onClick={() => pick(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === pair ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === pair ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {x} and {y}
             {done.includes(k) ? ' ✓' : ''}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Rods a={a} b={b} scale={14} unit={finished ? a : null} />
       </div>
-      <button type="button" onClick={cut} disabled={finished} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600 disabled:opacity-40">
+      <button type="button" onClick={cut} disabled={finished} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
         Cut the shorter from the longer
       </button>
       <p className="mt-2 font-mono text-lg" data-testid="cut-history">
         {history.map(([x, y]) => `${x} and ${y}`).join(' → ')}
       </p>
       {finished && (
-        <p className="mt-1 text-lg text-emerald-400" data-testid="measure">
+        <p className="mt-1 text-lg text-app-ok" data-testid="measure">
           Both rods are {a}: a unit of {a} fits {PAIRS[pair][0] / a} times into {PAIRS[pair][0]} and {PAIRS[pair][1] / a} times into{' '}
           {PAIRS[pair][1]}.
         </p>
@@ -88,11 +86,11 @@ function Reveal() {
       <p className="mb-3 text-lg leading-relaxed">
         Here are 91 and 35, marked in units of 7. Keep cutting and watch the marks.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Rods a={a} b={b} scale={4.4} unit={7} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => setRods(step(rods))} disabled={a === b} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40">
+        <button type="button" onClick={() => setRods(step(rods))} disabled={a === b} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110 disabled:opacity-40">
           Cut the shorter from the longer
         </button>
         <span className="font-mono text-lg" data-testid="big-rods">
@@ -105,7 +103,7 @@ function Reveal() {
           measures both rods always measures what is left after a cut. Cutting never changes which units fit both.
           So when the rods end up equal, that length is the biggest unit that fits both of the starting rods.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           91 is 13 sevens and 35 is 5 sevens, so 91 and 35 compare as 13 to 5. A comparison of two whole numbers
           like this is called a <strong>ratio</strong>, written 13 : 5.
         </p>

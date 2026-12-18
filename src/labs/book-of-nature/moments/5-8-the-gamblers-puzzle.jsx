@@ -1,10 +1,7 @@
 import React, { useState } from 'react'
 import { PAIRS } from '../chance'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
-const EMERALD = '#34d399'
 const U = 40
 
 // All 36 throws of a die thrown twice. `paint(a, b)` gives each square its colour.
@@ -13,16 +10,16 @@ function Grid({ paint, label }) {
     <svg viewBox={`0 0 ${7 * U} ${7 * U}`} style={{ width: 7 * U, maxWidth: '100%' }} role="img" aria-label={label}>
       {[1, 2, 3, 4, 5, 6].map(n => (
         <g key={n}>
-          <text x={n * U + U / 2} y={U / 2 + 12} textAnchor="middle" fill="#cbd5e1" fontSize="15" fontWeight="700">{n}</text>
-          <text x={U / 2} y={n * U + U / 2 + 5} textAnchor="middle" fill="#cbd5e1" fontSize="15" fontWeight="700">{n}</text>
+          <text x={n * U + U / 2} y={U / 2 + 12} textAnchor="middle" fill="var(--app-text)" fontSize="15" fontWeight="700">{n}</text>
+          <text x={U / 2} y={n * U + U / 2 + 5} textAnchor="middle" fill="var(--app-text)" fontSize="15" fontWeight="700">{n}</text>
         </g>
       ))}
-      <text x={4 * U} y={10} textAnchor="middle" fill="#64748b" fontSize="10">second throw</text>
-      <text x={9} y={4 * U} textAnchor="middle" fill="#64748b" fontSize="10" transform={`rotate(-90 9 ${4 * U})`}>first throw</text>
+      <text x={4 * U} y={10} textAnchor="middle" fill="var(--app-muted)" fontSize="10">second throw</text>
+      <text x={9} y={4 * U} textAnchor="middle" fill="var(--app-muted)" fontSize="10" transform={`rotate(-90 9 ${4 * U})`}>first throw</text>
       {PAIRS.map(([a, b]) => (
-        <rect key={`${a}-${b}`} x={b * U + 2} y={a * U + 2} width={U - 4} height={U - 4} rx="5" fill={paint(a, b) || '#1e293b'} />
+        <rect key={`${a}-${b}`} x={b * U + 2} y={a * U + 2} width={U - 4} height={U - 4} rx="5" fill={paint(a, b) || 'var(--app-sunk)'} />
       ))}
-      <text x={6 * U + U / 2} y={6 * U + U / 2 + 5} textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">6,6</text>
+      <text x={6 * U + U / 2} y={6 * U + U / 2 + 5} textAnchor="middle" fontSize="12" fontWeight="700" fill={paint(6, 6) ? 'var(--app-on-accent)' : 'var(--app-text)'}>6,6</text>
     </svg>
   )
 }
@@ -40,26 +37,26 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Start with a smaller bet: a six in <strong>two</strong> throws. De Méré&apos;s way says 1 chance in 6 for each
         throw, so 2 chances in 6: that would be 12 of the 36 equally likely pairs of throws. Shade them and see.
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setState({ ...state, first: true })} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setState({ ...state, first: true })} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Shade: first throw is a six
         </button>
-        <button type="button" onClick={() => setState({ ...state, second: true })} className="rounded-lg px-4 py-2 font-semibold text-slate-950 hover:opacity-90" style={{ background: SKY }}>
+        <button type="button" onClick={() => setState({ ...state, second: true })} className="rounded-lg px-4 py-2 font-semibold text-app-on-accent hover:opacity-90" style={{ background: SKY }}>
           Shade: second throw is a six
         </button>
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Grid paint={paint} label="Every pair of throws, first throw down the side" />
       </div>
       <p className="mt-2 text-lg" data-testid="six-count">
         Counted as sixes: {counted}. Squares shaded: {squares}.
       </p>
       {first && second && (
-        <p className="mt-1 text-rose-300">The double six got shaded twice, once for each throw.</p>
+        <p className="mt-1 text-app-error">The double six got shaded twice, once for each throw.</p>
       )}
     </div>
   )
@@ -74,8 +71,8 @@ function Reveal() {
         with <em>no</em> six. Those are easy, because each throw has 5 ways to miss, and the ways multiply, just as the
         choices for each place did in 5.4.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
-        <Grid paint={(a, b) => (step >= 1 && !hasSix(a, b) ? EMERALD : hasSix(a, b) ? AMBER : null)} label="Pairs of throws with and without a six" />
+      <div className="rounded-lg bg-app-bg p-3">
+        <Grid paint={(a, b) => (step >= 1 && !hasSix(a, b) ? GREEN : hasSix(a, b) ? AMBER : null)} label="Pairs of throws with and without a six" />
       </div>
       {step >= 1 && (
         <p className="mt-2 text-lg" data-testid="no-six">
@@ -83,15 +80,15 @@ function Reveal() {
         </p>
       )}
       {step >= 2 && (
-        <div className="mt-3 rounded-lg bg-slate-950 p-4 font-mono text-lg" data-testid="four-throws">
+        <div className="mt-3 rounded-lg bg-app-bg p-4 font-mono text-lg" data-testid="four-throws">
           <p>Four throws: 6 × 6 × 6 × 6 = 1,296 equally likely sets</p>
           <p>No six: 5 × 5 × 5 × 5 = 625</p>
-          <p className="text-amber-300">At least one six: 1,296 − 625 = 671</p>
-          <p className="text-slate-400">Half of 1,296 is 648.</p>
+          <p className="text-app-warn">At least one six: 1,296 − 625 = 671</p>
+          <p className="text-app-muted">Half of 1,296 is 648.</p>
         </div>
       )}
       {step < 2 && (
-        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           {step === 0 ? 'Count the pairs with no six' : 'Now count four throws'}
         </button>
       )}

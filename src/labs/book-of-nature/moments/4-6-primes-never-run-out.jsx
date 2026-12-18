@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE } from '../colours'
 
-const AMBER = '#fbbf24'
-const ROSE = '#fb7185'
 const PRIMES = [2, 3, 5, 7, 11, 13]
 
 function split(n) {
@@ -31,7 +30,7 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Make a list of primes. Multiply them all together and add 1. Then split the answer into primes, and look
         for primes that were not on your list.
       </p>
@@ -43,26 +42,26 @@ function Play({ state, setState }) {
             aria-label={`prime ${p}`}
             aria-pressed={list.includes(p)}
             onClick={() => toggle(p)}
-            className={`w-12 rounded-lg border py-1 font-semibold ${list.includes(p) ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-12 rounded-lg border py-1 font-semibold ${list.includes(p) ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {p}
           </button>
         ))}
       </div>
       {list.length > 0 ? (
-        <div className="rounded-lg bg-slate-950 p-4 font-mono text-lg">
+        <div className="rounded-lg bg-app-bg p-4 font-mono text-lg">
           <p>
-            {list.join(' × ')} + 1 = <span className="text-amber-300">{fmt(n)}</span>
+            {list.join(' × ')} + 1 = <span className="text-app-warn">{fmt(n)}</span>
           </p>
           <p>
             {fmt(n)} = {parts.map(fmt).join(' × ')}
           </p>
-          <p className="font-sans text-emerald-400" data-testid="fresh">
+          <p className="font-sans text-app-ok" data-testid="fresh">
             New primes, not on your list: {fresh.map(fmt).join(', ')}
           </p>
         </div>
       ) : (
-        <p className="text-slate-400">Pick some primes for your list.</p>
+        <p className="text-app-muted">Pick some primes for your list.</p>
       )}
     </div>
   )
@@ -87,13 +86,13 @@ function Reveal() {
             type="button"
             aria-label={`rows of ${q}`}
             onClick={() => setP(q)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${q === p ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${q === p ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             rows of {q}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <svg viewBox={`0 0 ${p * U} ${(rows + 1) * U}`} style={{ width: p * U, maxWidth: '100%' }} role="img" aria-label={`31 pebbles in rows of ${p}`}>
           {Array.from({ length: BIG }, (_, i) => {
             const lonely = i === BIG - 1
@@ -115,7 +114,7 @@ function Reveal() {
         <p>
           That works for any list of primes, however long. Multiply them all and add 1: the result leaves 1 over
           for every prime on the list, so its primes are new. No list of primes is ever complete.{' '}
-          <strong className="text-amber-300">There is no biggest prime.</strong>
+          <strong className="text-app-warn">There is no biggest prime.</strong>
         </p>
       </div>
     </div>

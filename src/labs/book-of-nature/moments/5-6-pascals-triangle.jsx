@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 
 // The number of paths from the top peg to peg k of row n.
 const paths = (n, k) => (k < 0 || k > n ? 0 : k === 0 || k === n ? 1 : paths(n - 1, k - 1) + paths(n - 1, k))
@@ -26,7 +25,7 @@ function Triangle({ rows, shown, onTap, mark }) {
           const [x1, y1] = at(n, k)
           return [k, k + 1].map(j => {
             const [x2, y2] = at(n + 1, j)
-            return <line key={`${n}-${k}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#334155" strokeWidth="2" />
+            return <line key={`${n}-${k}-${j}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--app-line-strong)" strokeWidth="2" />
           })
         }),
       )}
@@ -37,8 +36,8 @@ function Triangle({ rows, shown, onTap, mark }) {
           const colour = mark?.(n, k)
           return (
             <g key={`${n}-${k}`} aria-label={`peg ${n}-${k}`} role="button" onClick={() => onTap?.(n, k)} style={{ cursor: onTap ? 'pointer' : 'default' }}>
-              <circle cx={x} cy={y} r="19" fill={colour || (isShown ? '#1e293b' : '#0f172a')} stroke={isShown ? AMBER : '#475569'} strokeWidth="2" />
-              <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={colour ? '#0f172a' : isShown ? AMBER : '#475569'}>
+              <circle cx={x} cy={y} r="19" fill={colour || (isShown ? 'var(--app-sunk)' : 'var(--app-bg)')} stroke={isShown ? AMBER : 'var(--app-line-strong)'} strokeWidth="2" />
+              <text x={x} y={y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fill={colour ? 'var(--app-on-accent)' : isShown ? AMBER : 'var(--app-muted)'}>
                 {isShown ? paths(n, k) : ''}
               </text>
             </g>
@@ -58,12 +57,12 @@ function Play({ state, setState }) {
   const list = last ? routes(...last) : []
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A ball starts at the top peg and drops down, going left (L) or right (R) at each peg. Tap any peg to see
         every path that ends there, and how many there are. Call the top peg row 0; the row below it is row 1, and
         so on.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Triangle rows={4} shown={(n, k) => tapped.includes(`${n}-${k}`)} onTap={tap} mark={(n, k) => (last && last[0] === n && last[1] === k ? AMBER : null)} />
       </div>
       {last && (
@@ -90,22 +89,22 @@ function Reveal() {
         the peg above-left plus the paths to the peg above-right. Each number is the sum of the two above it.
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setShow('rule')} className="rounded-lg border border-slate-700 px-3 py-1 font-semibold hover:bg-slate-800">
+        <button type="button" onClick={() => setShow('rule')} className="rounded-lg border border-app-line-strong px-3 py-1 font-semibold hover:bg-app-accent-soft">
           3 + 3 = 6
         </button>
-        <button type="button" onClick={() => setShow('handshakes')} className="rounded-lg border border-slate-700 px-3 py-1 font-semibold hover:bg-slate-800">
+        <button type="button" onClick={() => setShow('handshakes')} className="rounded-lg border border-app-line-strong px-3 py-1 font-semibold hover:bg-app-accent-soft">
           Find the handshakes
         </button>
-        <button type="button" onClick={() => setShow('choose')} className="rounded-lg border border-slate-700 px-3 py-1 font-semibold hover:bg-slate-800">
+        <button type="button" onClick={() => setShow('choose')} className="rounded-lg border border-app-line-strong px-3 py-1 font-semibold hover:bg-app-accent-soft">
           Find 2 from 5
         </button>
         {rows < 6 && (
-          <button type="button" onClick={() => setRows(rows + 1)} className="rounded-lg bg-amber-500 px-4 py-1 font-semibold text-slate-950 hover:bg-amber-400">
+          <button type="button" onClick={() => setRows(rows + 1)} className="rounded-lg bg-app-warn px-4 py-1 font-semibold text-app-on-accent hover:brightness-110">
             Add a row
           </button>
         )}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Triangle rows={rows} shown={() => true} mark={show ? marks[show] : null} />
       </div>
       <p className="mt-2 text-lg" data-testid="triangle-row">
@@ -114,7 +113,7 @@ function Reveal() {
       {rows === 6 && (
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p>
-            The middle of the bottom row is 10 + 10 = <strong className="text-amber-300">20</strong>, built from the row
+            The middle of the bottom row is 10 + 10 = <strong className="text-app-warn">20</strong>, built from the row
             above without listing a single path.
           </p>
           <p>
@@ -122,7 +121,7 @@ function Reveal() {
             1.4. A path down 5 rows chooses which 2 of its 5 steps go right, so the 10 in row 5 is the 10 ways to
             choose 2 from 5 in 5.5. Every count of choices is in here.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             That is what generalizing does: instead of answering one question, find the rule that answers all of
             them.
           </p>

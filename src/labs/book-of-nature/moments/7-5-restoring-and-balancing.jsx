@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 
 const weigh = (side, bag) => side.bags * bag + side.stones - side.short
 
@@ -21,7 +19,7 @@ function Load({ side, cx }) {
       return (
         <g key={i}>
           <rect x={x - 11} y={y - 22} width="22" height="22" rx="7" fill={SKY} />
-          <text x={x} y={y - 6} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#020617">?</text>
+          <text x={x} y={y - 6} textAnchor="middle" fontSize="13" fontWeight="bold" fill="var(--app-on-accent)">?</text>
         </g>
       )
     }
@@ -40,11 +38,11 @@ function Scale({ left, right, bag }) {
   return (
     <svg viewBox="0 0 440 160" style={{ width: 440, maxWidth: '100%' }} role="img" aria-label={diff === 0 ? 'The balance is level' : 'The balance tips'}>
       <g style={{ transform: `rotate(${tilt}deg)`, transformOrigin: '220px 100px', transition: 'transform 0.5s' }}>
-        <rect x="20" y="98" width="400" height="7" rx="3" fill="#94a3b8" />
+        <rect x="20" y="98" width="400" height="7" rx="3" fill="var(--app-muted)" />
         <Load side={left} cx={110} />
         <Load side={right} cx={330} />
       </g>
-      <polygon points="220,105 204,150 236,150" fill="#475569" />
+      <polygon points="220,105 204,150 236,150" fill="var(--app-muted)" />
     </svg>
   )
 }
@@ -62,7 +60,7 @@ const START = { left: { bags: 3, stones: 2, short: 0 }, right: { bags: 1, stones
 const BAG = 4
 
 const Button = ({ onClick, disabled, children }) => (
-  <button type="button" onClick={onClick} disabled={disabled} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600 disabled:opacity-40">
+  <button type="button" onClick={onClick} disabled={disabled} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
     {children}
   </button>
 )
@@ -79,7 +77,7 @@ function Play({ state, setState }) {
   const ready = level && left.stones === 0 && right.bags === 0 && left.bags > 0
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Every bag weighs the same, but nobody knows how much. 3 bags and 2 stones balance 1 bag and 10 stones. Take
         things off until you can see what one bag weighs. Try taking something off one side only, too.
       </p>
@@ -89,7 +87,7 @@ function Play({ state, setState }) {
         <Button onClick={() => take('stones', ['left'])} disabled={!left.stones}>Take a stone from the left only</Button>
         <Button onClick={() => setState({ ...START, shared: false })}>Start again</Button>
       </div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Scale left={left} right={right} bag={BAG} />
         <p className="text-lg" data-testid="scale-state">
           {describe(left)} | {describe(right)}: {level ? 'level' : 'it tips'}
@@ -99,7 +97,7 @@ function Play({ state, setState }) {
         <Button onClick={() => setState({ ...state, shared: true })}>Share out the stones</Button>
       )}
       {shared && (
-        <p className="mt-2 text-lg font-semibold text-emerald-400" data-testid="bag-weight">
+        <p className="mt-2 text-lg font-semibold text-app-ok" data-testid="bag-weight">
           {left.bags} bags balance {right.stones} stones, so each bag weighs {right.stones / left.bags} stones.
         </p>
       )}
@@ -118,7 +116,7 @@ function Reveal() {
   const { left, right, say } = STEPS[step]
   return (
     <div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Scale left={left} right={right} bag={7} />
         <p className="text-lg" data-testid="restore-step">{say}</p>
       </div>
@@ -132,7 +130,7 @@ function Reveal() {
             puts back what a side is short of, on both sides. <strong>Balancing</strong> takes the same thing away from
             both sides. Taking from one side only tips it, as you saw.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Restore first, then balance, then share out: that solves every problem of this kind. The bag is an unknown
             number. You found it without guessing.
           </p>

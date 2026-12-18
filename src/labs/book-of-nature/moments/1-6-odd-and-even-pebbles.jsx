@@ -1,10 +1,7 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
 const U = 26
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
-const GREEN = '#34d399'
 
 const parity = n => (n % 2 === 0 ? 'even' : 'odd')
 
@@ -24,10 +21,10 @@ function Pile({ n, fill }) {
 function Stepper({ label, n, onChange }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="w-14 text-slate-400">{label}</span>
-      <button type="button" aria-label={`fewer in ${label}`} disabled={n <= 1} onClick={() => onChange(n - 1)} className="h-8 w-8 rounded-lg border border-slate-700 font-bold hover:bg-slate-800 disabled:opacity-40">−</button>
-      <strong className="w-6 text-center text-xl text-amber-300">{n}</strong>
-      <button type="button" aria-label={`more in ${label}`} disabled={n >= 15} onClick={() => onChange(n + 1)} className="h-8 w-8 rounded-lg border border-slate-700 font-bold hover:bg-slate-800 disabled:opacity-40">+</button>
+      <span className="w-14 text-app-muted">{label}</span>
+      <button type="button" aria-label={`fewer in ${label}`} disabled={n <= 1} onClick={() => onChange(n - 1)} className="h-8 w-8 rounded-lg border border-app-line-strong font-bold hover:bg-app-accent-soft disabled:opacity-40">−</button>
+      <strong className="w-6 text-center text-xl text-app-warn">{n}</strong>
+      <button type="button" aria-label={`more in ${label}`} disabled={n >= 15} onClick={() => onChange(n + 1)} className="h-8 w-8 rounded-lg border border-app-line-strong font-bold hover:bg-app-accent-soft disabled:opacity-40">+</button>
     </div>
   )
 }
@@ -41,12 +38,12 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Lay a pile out in pairs. If every pebble has a partner, the number is <strong>even</strong>. If one pebble is
         left on its own, the number is <strong>odd</strong>. Make two odd piles, put them together, and see what you
         get. Do it a few times.
       </p>
-      <div className="space-y-3 rounded-lg bg-slate-950 p-4">
+      <div className="space-y-3 rounded-lg bg-app-bg p-4">
         <div className="flex flex-wrap items-center gap-4">
           <Stepper label="Pile 1" n={a} onChange={v => setState({ ...state, a: v })} />
           <Pile n={a} fill={AMBER} />
@@ -56,7 +53,7 @@ function Play({ state, setState }) {
           <Pile n={b} fill={SKY} />
         </div>
       </div>
-      <button type="button" onClick={record} className="mt-4 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+      <button type="button" onClick={record} className="mt-4 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
         Put them together
       </button>
       {tried.length > 0 && (
@@ -65,9 +62,9 @@ function Play({ state, setState }) {
             {tried.map(([x, y]) => (
               <tr key={`${x}-${y}`}>
                 <td className="pr-2 text-right">{x} + {y}</td>
-                <td className="px-2 text-slate-500">=</td>
-                <td className="pr-3 font-bold text-amber-300">{x + y}</td>
-                <td className="text-slate-400" data-testid="together-parity">
+                <td className="px-2 text-app-muted">=</td>
+                <td className="pr-3 font-bold text-app-warn">{x + y}</td>
+                <td className="text-app-muted" data-testid="together-parity">
                   {parity(x)} + {parity(y)} = {parity(x + y)}
                 </td>
               </tr>
@@ -108,7 +105,7 @@ function Reveal() {
         Here are two odd piles, laid out in pairs. Each has one lonely pebble. Push them together and watch the
         lonely ones.
       </p>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <svg viewBox={`0 0 ${17 * U} ${2 * U}`} className="w-full" role="img" aria-label={`${a} and ${b} pebbles`}>
           {layout(a, b, together).map(p => (
             <circle
@@ -127,7 +124,7 @@ function Reveal() {
         <button
           type="button"
           onClick={() => setTogether(!together)}
-          className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400"
+          className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110"
         >
           {together ? 'Pull them apart' : 'Push the piles together'}
         </button>
@@ -141,7 +138,7 @@ function Reveal() {
               ? `The two lonely pebbles pair up with each other. Nothing is left over, so ${a} + ${b} = ${a + b} is even.`
               : `${a} is ${parity(a)} and ${b} is ${parity(b)}, so ${a} + ${b} = ${a + b} is ${parity(a + b)}. Make both piles odd to see the lonely pebbles meet.`}
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Every odd pile looks like this: some pairs, plus one lonely pebble. How many pairs doesn't matter. Push
             any two odd piles together and the two lonely pebbles always pair up. So odd + odd is even for every pair
             of odd numbers, including the ones nobody will ever write down.
@@ -149,7 +146,7 @@ function Reveal() {
           <p>
             Notice what settled it. Not more examples: a reason, and a reason covers every case at once. The odd
             squares and the staircase worked the same way. A hunch says it has always happened so far. A reason lets
-            you <strong className="text-amber-300">know</strong> it must happen, every time.
+            you <strong className="text-app-warn">know</strong> it must happen, every time.
           </p>
         </div>
       )}
@@ -193,7 +190,7 @@ export default {
     question: (
       <div>
         <p>How many of these totals are odd? You shouldn't need to add anything up.</p>
-        <ul className="mt-2 space-y-1 font-mono text-amber-300">
+        <ul className="mt-2 space-y-1 font-mono text-app-warn">
           <li>3,517 + 2,249</li>
           <li>4,000 + 1,001</li>
           <li>777 + 777 + 777</li>
@@ -235,7 +232,7 @@ export default {
     question: (
       <div>
         <p>Now multiply. How many of these products are even?</p>
-        <p className="mt-2 font-mono text-amber-300">3 × 5, 4 × 7, 9 × 9, 11 × 6, 13 × 15</p>
+        <p className="mt-2 font-mono text-app-warn">3 × 5, 4 × 7, 9 × 9, 11 × 6, 13 × 15</p>
       </div>
     ),
     answer: 2,

@@ -1,10 +1,8 @@
 import React, { useState } from 'react'
 import { Field, Label, Shape } from '../field'
 import { Stepper } from '../parts'
+import { AMBER, GREEN, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
 
 const square = (x, y, s) => [[x, y], [x + s, y], [x + s, y + s], [x, y + s]]
 const TARGET = 32
@@ -23,12 +21,12 @@ function Play({ state, setState }) {
           : `${area} squares: too big.`
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The old field is a square 4 on each side: 16 squares of land. The owner wants a square field of exactly{' '}
         {TARGET}. Change the side of the new square and look for it.
       </p>
       <Stepper label="side" value={side} min={1} max={8} onChange={set} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-3">
+      <div className="mt-3 rounded-lg bg-app-bg p-3">
         <Field w={8} h={8} unit={30} label={`A square field with side ${side}`}>
           <Shape points={square(0, 0, side)} fill={GREEN} />
           <Shape points={square(0, 0, 4)} fill="none" stroke={AMBER} dash="0.2 0.15" />
@@ -62,9 +60,9 @@ function Reveal() {
         Here is the old field, top left, with three copies of it. Now draw a line from corner to corner across the
         old field: its <strong>diagonal</strong>.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Field w={8} h={8} unit={36} label="Four squares and a tilted square">
-          {[0, 4].map(x => [0, 4].map(y => <Shape key={`${x}${y}`} points={square(x, y, 4)} fill="none" stroke="#475569" />))}
+          {[0, 4].map(x => [0, 4].map(y => <Shape key={`${x}${y}`} points={square(x, y, 4)} fill="none" stroke="var(--app-line-strong)" />))}
           {step === 0 && <Shape points={square(0, 0, 4)} fill={AMBER} />}
           {step >= 1 && HALVES.map((t, k) => <Shape key={k} points={t} fill={AMBER} opacity={k === 0 ? 0.25 : 0.55} />)}
           {step >= 2 && INNER.map((t, k) => <Shape key={`i${k}`} points={t} fill={SKY} opacity={0.35} />)}
@@ -75,12 +73,12 @@ function Reveal() {
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {step === 0 && (
-          <button type="button" onClick={() => setStep(1)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+          <button type="button" onClick={() => setStep(1)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
             Draw the diagonal
           </button>
         )}
         {step === 1 && (
-          <button type="button" onClick={() => setStep(2)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+          <button type="button" onClick={() => setStep(2)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
             Build a square on the diagonal
           </button>
         )}
@@ -93,7 +91,7 @@ function Reveal() {
         </p>
       )}
       {step >= 2 && (
-        <p className="mt-3 text-lg leading-relaxed text-slate-300">
+        <p className="mt-3 text-lg leading-relaxed text-app-text">
           No upright square on the grid has 32 squares, because no whole number times itself makes 32. But the
           square built on the diagonal does it exactly, for a square field of any size.
         </p>

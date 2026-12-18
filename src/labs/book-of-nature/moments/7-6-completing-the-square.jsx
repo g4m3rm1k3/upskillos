@@ -1,9 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 const U = 18
 
 // A square of side s with two strips 5 × s on its right and below: "a square and ten roots".
@@ -19,7 +17,7 @@ function Shape({ s, corner }) {
       {cells(0, 0, s, s, AMBER)}
       {cells(s, 0, 5, s, SKY)}
       {cells(0, s, s, 5, SKY)}
-      {corner ? cells(s, s, 5, 5, ROSE) : <rect x={2 + s * U} y={2 + s * U} width={5 * U} height={5 * U} fill="none" stroke="#64748b" strokeDasharray="4 4" />}
+      {corner ? cells(s, s, 5, 5, ROSE) : <rect x={2 + s * U} y={2 + s * U} width={5 * U} height={5 * U} fill="none" stroke="var(--app-muted)" strokeDasharray="4 4" />}
     </svg>
   )
 }
@@ -31,16 +29,16 @@ function Play({ state, setState }) {
   const set = v => setState({ s: v, tried: tried.includes(v) ? tried : [...tried, v] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The <em>root</em> is the side of the square. Ten roots are two strips, each 5 wide and a root long. Change the
         root until the square and the two strips make 39 small squares.
       </p>
       <Stepper label="root" value={s} min={1} max={6} onChange={set} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 rounded-lg bg-app-bg p-4">
         <Shape s={s} />
         <p className="mt-2 text-lg" data-testid="shape-total">
-          <span className="text-amber-300">{s} × {s} = {s * s}</span> and <span style={{ color: SKY }}>ten roots, 10 × {s} = {10 * s}</span>: together{' '}
-          <strong className={make(s) === 39 ? 'text-emerald-400' : ''}>{make(s)}</strong>
+          <span className="text-app-warn">{s} × {s} = {s * s}</span> and <span style={{ color: SKY }}>ten roots, 10 × {s} = {10 * s}</span>: together{' '}
+          <strong className={make(s) === 39 ? 'text-app-ok' : ''}>{make(s)}</strong>
         </p>
       </div>
     </div>
@@ -55,16 +53,16 @@ function Reveal() {
         Al-Khwarizmi didn&apos;t search. He looked at the empty corner. The square and the two strips are an L shape,
         and the corner that would finish it is 5 by 5.
       </p>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Shape s={3} corner={filled} />
         {filled && (
           <p className="mt-2 text-lg" data-testid="completed">
-            39 + <span className="text-rose-300">25</span> = 64 = 8 × 8. The big square&apos;s side is 8, so the root is 8 − 5 = 3.
+            39 + <span className="text-app-error">25</span> = 64 = 8 × 8. The big square&apos;s side is 8, so the root is 8 − 5 = 3.
           </p>
         )}
       </div>
       {!filled && (
-        <button type="button" onClick={() => setFilled(true)} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setFilled(true)} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Fill the corner
         </button>
       )}
@@ -77,7 +75,7 @@ function Reveal() {
           <p>
             The side of a square of area 64 is called the <strong>square root</strong> of 64, written √64 = 8.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Al-Khwarizmi gave the method as a recipe in words: halve the number of roots, multiply the half by itself,
             add it to the number, take the square root, and take away the half. Steps that always work, followed one by
             one, are now called an <strong>algorithm</strong>, after his name.

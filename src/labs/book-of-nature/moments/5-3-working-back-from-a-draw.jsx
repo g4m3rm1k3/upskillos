@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const POT = 64
 
 // Amber's fair share at a score, for a game won by the first to `target` rounds.
@@ -53,14 +52,14 @@ function Tree({ target, known, onTap, focus }) {
               width="54"
               height="44"
               rx="10"
-              fill={focus === key(n) ? '#78350f' : end ? '#0f172a' : '#1e293b'}
-              stroke={isKnown ? AMBER : '#475569'}
+              fill={focus === key(n) ? pale(AMBER) : end ? 'var(--app-bg)' : 'var(--app-sunk)'}
+              stroke={isKnown ? AMBER : 'var(--app-line-strong)'}
               strokeWidth="2"
             />
-            <text x={x} y={y - 6} textAnchor="middle" fontSize="12" fill="#cbd5e1">
+            <text x={x} y={y - 6} textAnchor="middle" fontSize="12" fill="var(--app-text)">
               {n[0]} to {n[1]}
             </text>
-            <text x={x} y={y + 13} textAnchor="middle" fontSize="15" fontWeight="700" fill={isKnown ? AMBER : '#64748b'}>
+            <text x={x} y={y + 13} textAnchor="middle" fontSize="15" fontWeight="700" fill={isKnown ? AMBER : 'var(--app-muted)'}>
               {isKnown ? share(n[0], n[1], target) : '?'}
             </text>
           </g>
@@ -91,16 +90,16 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Start smaller: a game won by the first to <strong>2</strong> rounds, with 64 coins in the pot. The finished
         games are filled in: Amber gets all 64 or nothing. Tap a score to work out Amber&apos;s fair share there. Amber
         winning the round goes down to the left, Sky winning goes down to the right.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Tree target={target} known={state.known} onTap={tap} />
       </div>
       {note && (
-        <p className={`mt-2 text-lg ${note.ok ? 'text-emerald-400' : 'text-rose-300'}`} data-testid="tree-note">
+        <p className={`mt-2 text-lg ${note.ok ? 'text-app-ok' : 'text-app-error'}`} data-testid="tree-note">
           {note.text}
         </p>
       )}
@@ -127,17 +126,17 @@ function Reveal() {
         worked backwards. At 2 to 2 the next round decides everything, and either player is as likely to win it: 32
         each.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Tree target={target} known={known} focus={step >= 2 ? '2-1' : null} />
       </div>
       {step < rows.length && (
-        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Work back one round
         </button>
       )}
       {step >= 2 && (
         <p className="mt-3 text-lg" data-testid="pascal-21">
-          2 to 1 becomes 3 to 1 (64) or 2 to 2 (32): halfway is <strong className="text-amber-300">48</strong>, the same as
+          2 to 1 becomes 3 to 1 (64) or 2 to 2 (32): halfway is <strong className="text-app-warn">48</strong>, the same as
           Fermat&apos;s count of endings.
         </p>
       )}
@@ -149,7 +148,7 @@ function Reveal() {
             before it is known, and the one before that, all the way back to the start.
           </p>
           <p>
-            1 to 0 is halfway between 56 and 32: <strong className="text-amber-300">44</strong>. Fermat needed 16 endings
+            1 to 0 is halfway between 56 and 32: <strong className="text-app-warn">44</strong>. Fermat needed 16 endings
             to get that. Pascal needed two halvings.
           </p>
         </div>

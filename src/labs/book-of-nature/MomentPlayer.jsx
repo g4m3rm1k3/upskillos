@@ -29,16 +29,16 @@ export default function MomentPlayer({ moment, done, onDone }) {
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-4">
       <header>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-app-muted">
           Episode {moment.episodeNumber}: {moment.episode} · Moment {moment.order}
         </p>
-        <h2 className="mt-1 text-3xl font-bold text-slate-50">{moment.title}</h2>
+        <h2 className="mt-1 text-3xl font-bold text-app-text">{moment.title}</h2>
         <div className="mt-2 flex flex-wrap gap-2 text-xs">
           {moment.threads.map(t => (
-            <span key={t} className="rounded-full bg-slate-800 px-2 py-1 text-slate-300">{t}</span>
+            <span key={t} className="rounded-full bg-app-sunk px-2 py-1 text-app-text">{t}</span>
           ))}
-          <span className="rounded-full bg-slate-800 px-2 py-1 text-slate-300">Rigor: {RIGOR[moment.rigor]}</span>
-          {done && <span className="rounded-full bg-emerald-900 px-2 py-1 text-emerald-300">Done</span>}
+          <span className="rounded-full bg-app-sunk px-2 py-1 text-app-text">Rigor: {RIGOR[moment.rigor]}</span>
+          {done && <span className="rounded-full bg-app-sunk px-2 py-1 text-app-ok">Done</span>}
         </div>
       </header>
 
@@ -71,8 +71,8 @@ export default function MomentPlayer({ moment, done, onDone }) {
               <NumberAnswer label="Your prediction" buttonText="Lock it in" onSubmit={lockIn} />
             )}
             {guess !== null && (
-              <p className="mt-3 text-slate-300">
-                You predicted <strong className="text-amber-300">{guess}</strong>. Let's see why the answer has to be what it is.
+              <p className="mt-3 text-app-text">
+                You predicted <strong className="text-app-warn">{guess}</strong>. Let's see why the answer has to be what it is.
               </p>
             )}
           </Beat>
@@ -83,7 +83,7 @@ export default function MomentPlayer({ moment, done, onDone }) {
         <div ref={anchor('reveal')}>
           <Beat label="Why it works">
             <Reveal state={state} setState={setState} guess={guess} />
-            <div className="mt-4 rounded-lg bg-slate-950 p-3 text-slate-300">{moment.predict.response(guess)}</div>
+            <div className="mt-4 rounded-lg bg-app-bg p-3 text-app-text">{moment.predict.response(guess)}</div>
             {stage === 3 && <NextButton onClick={() => advanceFrom('reveal')}>Now you try</NextButton>}
           </Beat>
         </div>
@@ -100,8 +100,8 @@ export default function MomentPlayer({ moment, done, onDone }) {
       {at('keep') && (
         <div ref={anchor('keep')} className="flex flex-col gap-4">
           <Beat label="Keep this">
-            <p className="text-xl font-semibold leading-relaxed text-slate-50">{moment.keep}</p>
-            {moment.symbols && <div className="mt-3 text-slate-300">{moment.symbols}</div>}
+            <p className="text-xl font-semibold leading-relaxed text-app-text">{moment.keep}</p>
+            {moment.symbols && <div className="mt-3 text-app-text">{moment.symbols}</div>}
             <div className="mt-4">
               <MoveCard moveId={moment.move} />
             </div>
@@ -109,7 +109,7 @@ export default function MomentPlayer({ moment, done, onDone }) {
           </Beat>
           {moment.story && (
             <Beat label="The story">
-              <div className="leading-relaxed text-slate-300">{moment.story}</div>
+              <div className="leading-relaxed text-app-text">{moment.story}</div>
             </Beat>
           )}
           {moment.deeper && (

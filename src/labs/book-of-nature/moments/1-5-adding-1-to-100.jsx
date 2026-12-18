@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, SKY, TEAL, VIOLET } from '../colours'
 
 const TILES = 10
-const PAIR_COLORS = ['#fbbf24', '#38bdf8', '#34d399', '#f472b6', '#a78bfa']
+const PAIR_COLORS = [AMBER, SKY, GREEN, TEAL, VIOLET]
 
 function Play({ state, setState }) {
   const { pairs, picked } = state
@@ -19,7 +20,7 @@ function Play({ state, setState }) {
 
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Start smaller: 1 to 10. Tap two numbers to pair them up. Can you pair all ten so that every pair adds up to
         the same total?
       </p>
@@ -34,7 +35,7 @@ function Play({ state, setState }) {
               aria-label={`number ${t}`}
               onClick={() => tap(t)}
               className={`h-12 w-12 rounded-lg border-2 text-xl font-bold ${
-                picked === t ? 'border-amber-400 bg-amber-500/30' : 'border-slate-700 hover:bg-slate-800'
+                picked === t ? 'border-app-warn bg-app-sunk' : 'border-app-line-strong hover:bg-app-accent-soft'
               }`}
               style={color ? { borderColor: color, color } : undefined}
             >
@@ -53,10 +54,10 @@ function Play({ state, setState }) {
         </ul>
       )}
       {allPaired && !allSame && (
-        <p className="mt-3 text-rose-300">All paired, but the totals aren't all the same. Try again.</p>
+        <p className="mt-3 text-app-error">All paired, but the totals aren't all the same. Try again.</p>
       )}
       {allSame && (
-        <p className="mt-3 text-lg font-semibold text-emerald-400">
+        <p className="mt-3 text-lg font-semibold text-app-ok">
           Five pairs, each making {sums[0]}. So 1 + 2 + … + 10 = 5 × {sums[0]} = {5 * sums[0]}, with no long adding.
         </p>
       )}
@@ -64,7 +65,7 @@ function Play({ state, setState }) {
         <button
           type="button"
           onClick={() => setState({ pairs: [], picked: null })}
-          className="mt-3 rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800"
+          className="mt-3 rounded-lg border border-app-line-strong px-3 py-2 hover:bg-app-accent-soft"
         >
           Unpair them all
         </button>
@@ -82,9 +83,9 @@ function Staircase({ n, doubled }) {
   for (let c = 0; c < n; c++) {
     const h = c + 1
     for (let r = 0; r < h; r++)
-      pebbles.push({ key: `a-${c}-${r}`, x: c, y: n - r, fill: '#fbbf24', shown: true })
+      pebbles.push({ key: `a-${c}-${r}`, x: c, y: n - r, fill: AMBER, shown: true })
     for (let r = 0; r < n - c; r++)
-      pebbles.push({ key: `b-${c}-${r}`, x: c, y: doubled ? r : r - n - 1, fill: '#38bdf8', shown: doubled })
+      pebbles.push({ key: `b-${c}-${r}`, x: c, y: doubled ? r : r - n - 1, fill: SKY, shown: doubled })
   }
   return (
     <svg
@@ -123,12 +124,12 @@ function Reveal() {
         <button
           type="button"
           onClick={() => setDoubled(!doubled)}
-          className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400"
+          className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110"
         >
           {doubled ? 'Take the copy away' : 'Add a flipped copy'}
         </button>
-        <label className="flex items-center gap-2 text-slate-300">
-          Columns: <strong className="w-6 text-amber-300">{n}</strong>
+        <label className="flex items-center gap-2 text-app-text">
+          Columns: <strong className="w-6 text-app-warn">{n}</strong>
           <input
             type="range"
             min="3"
@@ -136,7 +137,7 @@ function Reveal() {
             value={n}
             aria-label="Number of columns"
             onChange={e => setN(Number(e.target.value))}
-            className="accent-amber-400"
+            className="accent-app-warn"
           />
         </label>
       </div>
@@ -144,13 +145,13 @@ function Reveal() {
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p>
             Every column is now a pair: the first and the last, the second and the second-to-last. Each one holds{' '}
-            <strong className="text-amber-300">{n + 1}</strong> pebbles. Together they make a {n} × {n + 1}{' '}
+            <strong className="text-app-warn">{n + 1}</strong> pebbles. Together they make a {n} × {n + 1}{' '}
             rectangle, and the staircase is exactly half of it.
           </p>
-          <p className="font-mono text-amber-300" data-testid="staircase-sum">
+          <p className="font-mono text-app-warn" data-testid="staircase-sum">
             1 + 2 + … + {n} = {n} × {n + 1} ÷ 2 = {(n * (n + 1)) / 2}
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             A staircase of 100 columns works the same way: 100 × 101 ÷ 2 = 5,050. And look at the shape. It's the
             triangle of handshakes from the last moment, so this shortcut counts handshakes too.
           </p>
@@ -183,7 +184,7 @@ export default {
     question: (
       <p>
         Now the teacher's job. Without adding them one by one:
-        <span className="mt-2 block font-mono text-amber-300">1 + 2 + 3 + … + 100 = ?</span>
+        <span className="mt-2 block font-mono text-app-warn">1 + 2 + 3 + … + 100 = ?</span>
       </p>
     ),
     response: guess => {

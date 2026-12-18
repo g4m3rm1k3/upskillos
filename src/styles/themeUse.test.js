@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // (docs/contributing/theming.md). These older ones don't yet, or only wrap a page that
 // lives elsewhere. Remove a name when you move it to the theme. Never add one.
 const NOT_YET = {
-  labs: ['book-of-nature', 'cad-pro', 'cnc-sim', 'codelens', 'game-studio', 'html-lessons', 'music-lab'],
+  labs: ['cad-pro', 'cnc-sim', 'codelens', 'game-studio'],
   tools: ['scratchpad'],
   games: [
     'arkanoid', 'asteroids-la', 'basketball', 'card-academy', 'card-quest', 'circuit-clash', 'football', 'golf',

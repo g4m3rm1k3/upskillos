@@ -71,19 +71,19 @@ export default function ChordRoom() {
       <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
         <Panel title="Chord builder">
           <div className="mb-3 flex flex-wrap items-center gap-1">
-            <span className="mr-1 text-xs uppercase tracking-wider text-zinc-500">Root</span>
+            <span className="mr-1 text-xs uppercase tracking-wider text-app-muted">Root</span>
             {SHARP_NAMES.map((_, pc) => (
               <Btn key={pc} active={pc === model.tonic} className="w-10 px-0 py-1 text-xs" onClick={() => set({ tonic: pc })}>{pcName(pc)}</Btn>
             ))}
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-1">
-            <span className="mr-1 text-xs uppercase tracking-wider text-zinc-500">Add above root</span>
+            <span className="mr-1 text-xs uppercase tracking-wider text-app-muted">Add above root</span>
             {ADDABLE.map((a) => (
               <Btn key={a.s} active={chord.includes(a.s)} className="px-2 py-1 text-xs" onClick={() => toggle(a.s)}>+{a.label}</Btn>
             ))}
           </div>
           <div className="mb-3 flex flex-wrap items-center gap-1">
-            <span className="mr-1 text-xs uppercase tracking-wider text-zinc-500">Presets</span>
+            <span className="mr-1 text-xs uppercase tracking-wider text-app-muted">Presets</span>
             {CHORDS.slice(0, 11).map((c) => (
               <Btn key={c.id} className="px-2 py-1 text-xs" onClick={() => { set({ chord: c.intervals }); setInversion(0) }}>{pcName(model.tonic)}{c.symbol || 'maj'}</Btn>
             ))}
@@ -103,9 +103,9 @@ export default function ChordRoom() {
         <div className="space-y-4">
           <Panel title="What you built">
             <div className="text-center">
-              <div className="font-mono text-3xl text-amber-300">{id?.symbol ?? '?'}</div>
-              <div className="text-sm text-zinc-300">{id ? `${id.name} · ${id.inversionName}` : 'Not a chord in the lab dictionary'}</div>
-              <div className="mt-1 font-mono text-xs text-zinc-500">{voicing.map(name).join(' ')}</div>
+              <div className="font-mono text-3xl text-app-warn">{id?.symbol ?? '?'}</div>
+              <div className="text-sm text-app-text">{id ? `${id.name} · ${id.inversionName}` : 'Not a chord in the lab dictionary'}</div>
+              <div className="mt-1 font-mono text-xs text-app-muted">{voicing.map(name).join(' ')}</div>
             </div>
             <PitchCircle active={voicing} root={id?.root ?? model.tonic} size={200} flats={model.flats} />
           </Panel>
@@ -113,7 +113,7 @@ export default function ChordRoom() {
             <Panel title="Numbers">
               <Tex display>{`\\{${chord.join(', ')}\\}`}</Tex>
               {ratio && <Tex display>{`\\text{just: } ${ratio.join(' : ')}`}</Tex>}
-              <div className="mt-1 text-xs text-zinc-400">
+              <div className="mt-1 text-xs text-app-muted">
                 {chord.slice(1).map((s) => `${INTERVALS[s % 12]?.short ?? s} = ${s} semitones`).join(' · ')}
               </div>
             </Panel>
@@ -122,7 +122,7 @@ export default function ChordRoom() {
       </div>
 
       <Panel title={`Progression in ${pcName(model.tonic)} major`} right={
-        <label className="flex items-center gap-2 text-xs text-zinc-400"><input type="checkbox" checked={smooth} onChange={(e) => setSmooth(e.target.checked)} className="accent-violet-500" />Smooth voice leading</label>
+        <label className="flex items-center gap-2 text-xs text-app-muted"><input type="checkbox" checked={smooth} onChange={(e) => setSmooth(e.target.checked)} className="accent-app-accent" />Smooth voice leading</label>
       }>
         <div className="mb-3 flex flex-wrap gap-1">
           {PRESET_PROGS.map((p) => <Btn key={p.name} className="px-2 py-1 text-xs" onClick={() => setProg(p.degs)}>{p.name}</Btn>)}
@@ -133,16 +133,16 @@ export default function ChordRoom() {
             const prev = voicings[i - 1]
             const ch = identifyChord(v.map(mod12), null, { flats: model.flats })
             return (
-              <div key={i} className={`rounded-lg border p-2 ${step === i ? 'border-amber-400 bg-amber-400/10' : 'border-zinc-700 bg-zinc-950'}`}>
+              <div key={i} className={`rounded-lg border p-2 ${step === i ? 'border-app-warn bg-app-sunk' : 'border-app-line-strong bg-app-bg'}`}>
                 <select value={d} onChange={(e) => setProg((p) => p.map((x, j) => (j === i ? Number(e.target.value) : x)))}
-                  className="w-full rounded border border-zinc-700 bg-zinc-900 px-1 font-serif text-lg text-amber-300" aria-label={`Chord ${i + 1}`}>
+                  className="w-full rounded border border-app-line-strong bg-app-panel px-1 font-serif text-lg text-app-warn" aria-label={`Chord ${i + 1}`}>
                   {MAJOR.map((_, k) => <option key={k} value={k}>{romanNumeral(MAJOR, k)}</option>)}
                 </select>
-                <div className="mt-1 text-center font-mono text-sm text-zinc-200">{ch?.symbol}</div>
+                <div className="mt-1 text-center font-mono text-sm text-app-text">{ch?.symbol}</div>
                 <div className="mt-1 flex flex-col-reverse items-center font-mono text-xs">
                   {v.map((m) => {
                     const common = prev?.includes(m)
-                    return <span key={m} className={common ? 'text-emerald-400' : 'text-zinc-400'}>{name(m)}{common ? ' =' : ''}</span>
+                    return <span key={m} className={common ? 'text-app-ok' : 'text-app-muted'}>{name(m)}{common ? ' =' : ''}</span>
                   })}
                 </div>
               </div>
@@ -151,7 +151,7 @@ export default function ChordRoom() {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Btn tone="play" onClick={playProg}>▶ Play progression</Btn>
-          <span className="text-sm text-zinc-400">Total voice movement: <b className="font-mono text-zinc-100">{totalMove}</b> semitones <span className="text-emerald-400">(= held common tone)</span></span>
+          <span className="text-sm text-app-muted">Total voice movement: <b className="font-mono text-app-text">{totalMove}</b> semitones <span className="text-app-ok">(= held common tone)</span></span>
         </div>
       </Panel>
 

@@ -53,7 +53,7 @@ function Loaves({ cuts, people, onCut, plates = true }) {
                 aria-label={`loaf ${loaf + 1} cut`}
                 value={n}
                 onChange={e => onCut(loaf, Number(e.target.value))}
-                className="rounded border border-slate-700 bg-slate-900 px-1 text-sm"
+                className="rounded border border-app-line-strong bg-app-panel px-1 text-sm"
               >
                 {CUTS.map(c => (
                   <option key={c} value={c}>
@@ -70,13 +70,13 @@ function Loaves({ cuts, people, onCut, plates = true }) {
           {dealt.map((pl, k) => (
             <li key={k} className="flex items-center gap-2">
               <span className="inline-block h-3 w-3 rounded-full" style={{ background: COLOURS[k] }} />
-              <span className="text-slate-400">Person {k + 1}:</span>
-              <span className="font-mono text-slate-100" data-testid="plate">{shareText(pl.pieces)}</span>
+              <span className="text-app-muted">Person {k + 1}:</span>
+              <span className="font-mono text-app-text" data-testid="plate">{shareText(pl.pieces)}</span>
             </li>
           ))}
         </ul>
       )}
-      <p className={`mt-2 font-semibold ${fair ? 'text-emerald-400' : 'text-rose-300'}`} data-testid="fairness">
+      <p className={`mt-2 font-semibold ${fair ? 'text-app-ok' : 'text-app-error'}`} data-testid="fairness">
         {fair ? 'Fair: everyone gets the same amount.' : 'Not fair yet: some plates hold more than others.'}
       </p>
     </div>
@@ -94,7 +94,7 @@ function Play({ state, setState }) {
   const setCut = (loaf, n) => setState({ ...state, cuts: cuts.map((c, j) => (j === job ? c.map((m, i) => (i === loaf ? n : m)) : c)) })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Cut each loaf into equal pieces, and the pieces are dealt out, biggest first. A loaf cut into 4 equal pieces
         gives quarters, written <strong>1/4</strong>: one of 4 equal parts. Numbers like this are called{' '}
         <strong>fractions</strong>. Make both shares fair.
@@ -105,14 +105,14 @@ function Play({ state, setState }) {
             key={k}
             type="button"
             onClick={() => setState({ ...state, job: k })}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === job ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === job ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {j.loaves} loaves, {j.people} people{deal(cuts[k], j.people).fair ? ' ✓' : ''}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-4">
-        <p className="mb-2 text-slate-400">
+      <div className="rounded-lg bg-app-bg p-4">
+        <p className="mb-2 text-app-muted">
           {loaves} loaves for {people} people
         </p>
         <Loaves cuts={cuts[job]} people={people} onCut={setCut} />
@@ -131,15 +131,15 @@ function Reveal() {
     <div>
       <p className="mb-3 text-lg leading-relaxed">Here are the 6 loaves and 10 workers. Try two ways to cut them.</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setCuts(TENTHS)} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setCuts(TENTHS)} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Cut every loaf into tenths
         </button>
-        <button type="button" onClick={() => setCuts(AHMES)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setCuts(AHMES)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Ahmes&apos;s way
         </button>
       </div>
       {cuts && (
-        <div className="mt-4 rounded-lg bg-slate-950 p-4">
+        <div className="mt-4 rounded-lg bg-app-bg p-4">
           <Loaves cuts={cuts} people={10} plates={false} />
           <p className="mt-2 text-lg" data-testid="share-readout">
             Each worker gets {shareText(deal(cuts, 10).plates[0].pieces)}: {pieces} pieces cut in all.
@@ -152,7 +152,7 @@ function Reveal() {
             Both ways are fair, and both give each worker the same amount: 6 loaves shared by 10 is six tenths of a
             loaf each, written <strong>6/10</strong>. Sharing is what a fraction means: 6/10 is 6 shared into 10.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Ahmes&apos;s way uses big pieces first. Five loaves cut in half give every worker a half. The one loaf
             left is cut into tenths, one each. The share is 1/2 + 1/10, made of 20 pieces instead of 60, and every
             worker can see they got the same.

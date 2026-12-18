@@ -10,19 +10,19 @@ export default function BookOfNature() {
   const current = moments.find(m => m.id === currentId)
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto bg-slate-950 px-4 py-6 text-slate-100">
-      <div className="mx-auto mb-6 flex max-w-3xl flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-4">
+    <div className="h-full min-h-0 overflow-y-auto bg-app-bg px-4 py-6 text-app-text">
+      <div className="mx-auto mb-6 flex max-w-3xl flex-wrap items-end justify-between gap-3 border-b border-app-line pb-4">
         <div>
-          <h1 className="text-xl font-bold text-amber-300">Book of Nature</h1>
-          <p className="text-sm text-slate-400">Mathematics, one five-minute moment at a time.</p>
+          <h1 className="text-xl font-bold text-app-warn">Book of Nature</h1>
+          <p className="text-sm text-app-muted">Mathematics, one five-minute moment at a time.</p>
         </div>
-        <label className="text-sm text-slate-400">
+        <label className="text-sm text-app-muted">
           Moment{' '}
           <select
             aria-label="Moment"
             value={currentId}
             onChange={e => setCurrentId(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+            className="rounded-lg border border-app-line-strong bg-app-panel px-2 py-1 text-app-text"
           >
             {episodes.map(ep => (
               <optgroup key={ep.number} label={`Episode ${ep.number}: ${ep.title}`}>

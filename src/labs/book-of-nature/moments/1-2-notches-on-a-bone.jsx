@@ -6,7 +6,7 @@ const MARKS = 37
 function Mark({ tilt = 0, tall = 28 }) {
   return (
     <span
-      className="inline-block w-[3px] rounded bg-amber-200"
+      className="inline-block w-[3px] rounded bg-app-warn"
       style={{ height: tall, transform: `rotate(${tilt}deg)` }}
       aria-hidden="true"
     />
@@ -29,7 +29,7 @@ function Bundled({ n, size }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       {Array.from({ length: bundles }, (_, b) => (
-        <div key={b} className="flex gap-[4px] rounded-md border border-amber-500/70 bg-amber-500/10 px-2 py-1">
+        <div key={b} className="flex gap-[4px] rounded-md border border-app-warn bg-app-sunk px-2 py-1">
           {Array.from({ length: size }, (_, i) => <Mark key={i} />)}
         </div>
       ))}
@@ -49,21 +49,21 @@ function Play({ state, setState }) {
   const choose = s => setState({ size: s, tried: tried.includes(s) || s === null ? tried : [...tried, s] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Here are {MARKS} marks cut into a bone. Tie them into bundles of the same size and see what you can read.
       </p>
-      <div className="min-h-[96px] rounded-lg bg-slate-950 p-4">
+      <div className="min-h-[96px] rounded-lg bg-app-bg p-4">
         {size ? <Bundled n={MARKS} size={size} /> : <Jumble n={MARKS} />}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Bundle size">
-        <span className="text-slate-400">Bundles of</span>
+        <span className="text-app-muted">Bundles of</span>
         {SIZES.map(s => (
           <button
             key={s}
             type="button"
             onClick={() => choose(s)}
             className={`w-10 rounded-lg border px-2 py-1 font-semibold ${
-              size === s ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'
+              size === s ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'
             }`}
           >
             {s}
@@ -72,15 +72,15 @@ function Play({ state, setState }) {
         <button
           type="button"
           onClick={() => choose(null)}
-          className="rounded-lg border border-slate-700 px-3 py-1 hover:bg-slate-800"
+          className="rounded-lg border border-app-line-strong px-3 py-1 hover:bg-app-accent-soft"
         >
           Untie
         </button>
       </div>
       {size && (
         <p className="mt-3 text-lg" data-testid="bundle-readout">
-          <strong className="text-amber-300">{Math.floor(MARKS / size)}</strong> bundles of {size}, and{' '}
-          <strong className="text-amber-300">{MARKS % size}</strong> loose.
+          <strong className="text-app-warn">{Math.floor(MARKS / size)}</strong> bundles of {size}, and{' '}
+          <strong className="text-app-warn">{MARKS % size}</strong> loose.
         </p>
       )}
     </div>
@@ -91,12 +91,12 @@ function Play({ state, setState }) {
 const BASES = { 10: 'ten', 5: 'five', 2: 'two' }
 
 function Cell({ px }) {
-  return <span className="inline-block rounded-[1px] bg-amber-300" style={{ width: px, height: px }} />
+  return <span className="inline-block rounded-[1px] bg-app-warn" style={{ width: px, height: px }} />
 }
 
 function BigBundle({ base, px }) {
   return (
-    <div className="grid gap-[1px] rounded border border-amber-500/70 p-[2px]" style={{ gridTemplateColumns: `repeat(${base}, ${px}px)` }}>
+    <div className="grid gap-[1px] rounded border border-app-warn p-[2px]" style={{ gridTemplateColumns: `repeat(${base}, ${px}px)` }}>
       {Array.from({ length: base * base }, (_, i) => <Cell key={i} px={px} />)}
     </div>
   )
@@ -104,7 +104,7 @@ function BigBundle({ base, px }) {
 
 function Bar({ base, px }) {
   return (
-    <div className="flex flex-col gap-[1px] rounded border border-sky-500/70 p-[2px]">
+    <div className="flex flex-col gap-[1px] rounded border border-app-chart-blue p-[2px]">
       {Array.from({ length: base }, (_, i) => <Cell key={i} px={px} />)}
     </div>
   )
@@ -114,8 +114,8 @@ function Column({ label, digit, children }) {
   return (
     <div className="flex min-w-[90px] flex-col items-center gap-2">
       <div className="flex min-h-[60px] flex-wrap items-end justify-center gap-1">{children}</div>
-      <span className="text-4xl font-bold text-amber-300">{digit}</span>
-      <span className="text-center text-xs text-slate-400">{label}</span>
+      <span className="text-4xl font-bold text-app-warn">{digit}</span>
+      <span className="text-center text-xs text-app-muted">{label}</span>
     </div>
   )
 }
@@ -135,7 +135,7 @@ function Reveal({ state, setState }) {
         Look at how you write the number 246. The <strong>2</strong>, the <strong>4</strong> and the{' '}
         <strong>6</strong> are bundle counts.
       </p>
-      <div className="flex flex-wrap justify-center gap-6 rounded-lg bg-slate-950 p-4">
+      <div className="flex flex-wrap justify-center gap-6 rounded-lg bg-app-bg p-4">
         <Column label={`big bundles (${base * base} each)`} digit={big}>
           {Array.from({ length: big }, (_, i) => <BigBundle key={i} base={base} px={px} />)}
         </Column>
@@ -147,8 +147,8 @@ function Reveal({ state, setState }) {
         </Column>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-slate-300">
-          Marks: <strong className="w-10 text-amber-300">{n}</strong>
+        <label className="flex items-center gap-2 text-app-text">
+          Marks: <strong className="w-10 text-app-warn">{n}</strong>
           <input
             type="range"
             min="1"
@@ -156,17 +156,17 @@ function Reveal({ state, setState }) {
             value={n}
             aria-label="Number of marks"
             onChange={e => set({ n: Number(e.target.value) })}
-            className="accent-amber-400"
+            className="accent-app-warn"
           />
         </label>
-        <span className="text-slate-400">Bundle in</span>
+        <span className="text-app-muted">Bundle in</span>
         {Object.entries(BASES).map(([b, word]) => (
           <button
             key={b}
             type="button"
             onClick={() => set({ base: Number(b) })}
             className={`rounded-lg border px-3 py-1 font-semibold ${
-              base === Number(b) ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'
+              base === Number(b) ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'
             }`}
           >
             {word}s
@@ -179,7 +179,7 @@ function Reveal({ state, setState }) {
           each you have. That is why each place is worth ten of the place to its right: ten of anything gets tied
           into the next bundle up.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           Ten is not special. Switch to fives and the same pile gets different digits. We bundle in tens because we
           have ten fingers.
         </p>
@@ -200,7 +200,7 @@ export default {
   hook: (
     <div>
       <p>Both rows hold the same number of marks. Which one can you read at a glance? Why?</p>
-      <div className="mt-4 space-y-4 rounded-lg bg-slate-950 p-4">
+      <div className="mt-4 space-y-4 rounded-lg bg-app-bg p-4">
         <Jumble n={23} />
         <Bundled n={23} size={5} />
       </div>

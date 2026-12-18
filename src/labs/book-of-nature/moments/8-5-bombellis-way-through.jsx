@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { SKY } from '../colours'
 
-const SKY = '#38bdf8'
 
 function Play({ state, setState }) {
   const { n, tried } = state
@@ -10,14 +10,14 @@ function Play({ state, setState }) {
   const other = 15 * n + 4
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The <em>cube</em> of a number is three copies of it multiplied together: the cube of 2 is 2 × 2 × 2 = 8, the
         number of small blocks in a 2 × 2 × 2 cube. Bombelli&apos;s problem: a cube equals fifteen of its sides and
         four. Search for the side.
       </p>
       <Stepper label="side" value={n} min={1} max={6} onChange={set} />
-      <p className="mt-3 rounded-lg bg-slate-950 p-3 text-lg" data-testid="cubic-search">
-        Cube: {n} × {n} × {n} = <strong className="text-amber-300">{cube}</strong>. Fifteen sides and four: 15 × {n} + 4 ={' '}
+      <p className="mt-3 rounded-lg bg-app-bg p-3 text-lg" data-testid="cubic-search">
+        Cube: {n} × {n} × {n} = <strong className="text-app-warn">{cube}</strong>. Fifteen sides and four: 15 × {n} + 4 ={' '}
         <strong style={{ color: SKY }}>{other}</strong>. {cube === other ? 'They match!' : cube < other ? 'The cube is smaller.' : 'The cube is bigger.'}
       </p>
     </div>
@@ -49,15 +49,15 @@ function Reveal() {
   const [step, setStep] = useState(0)
   return (
     <div>
-      <div className="space-y-2 rounded-lg bg-slate-950 p-4 text-lg" data-testid="bombelli-steps">
+      <div className="space-y-2 rounded-lg bg-app-bg p-4 text-lg" data-testid="bombelli-steps">
         {STEPS.slice(0, step + 1).flatMap(s => s.lines).map(line => (
-          <p key={line} className={/^[(]/.test(line) ? 'font-mono text-amber-300' : ''}>
+          <p key={line} className={/^[(]/.test(line) ? 'font-mono text-app-warn' : ''}>
             {line}
           </p>
         ))}
       </div>
       {STEPS[step].button && (
-        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           {STEPS[step].button}
         </button>
       )}
@@ -67,7 +67,7 @@ function Reveal() {
             The rule&apos;s answer was 4 all along, in disguise. To see it, Bombelli had to treat √−1 as a number,
             add and multiply it by the usual rules, and let the impossible parts cancel at the end.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Cardano had set √−15 aside as useless. Here there was no way round: a plain answer, 4, could only be
             reached by going through the impossible numbers.
           </p>

@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE } from '../colours'
 
-const AMBER = '#fbbf24'
-const ROSE = '#fb7185'
 const MAX = 9
 
 const worth = n => (n > 0 ? `a fortune of ${n}` : n < 0 ? `a debt of ${-n}` : 'nothing')
@@ -14,7 +13,7 @@ function Purse({ f, d }) {
   return (
     <svg viewBox={`0 0 ${cols * S + 4} ${2 * S + 4}`} style={{ width: cols * S + 4, maxWidth: '100%' }} role="img" aria-label={`${f} fortunes and ${d} debts`}>
       {Array.from({ length: pairs }, (_, i) => (
-        <rect key={`p${i}`} x={2 + i * S + 3} y="1" width={S - 6} height={2 * S + 2} rx="6" fill="none" stroke="#64748b" strokeDasharray="3 3" />
+        <rect key={`p${i}`} x={2 + i * S + 3} y="1" width={S - 6} height={2 * S + 2} rx="6" fill="none" stroke="var(--app-muted)" strokeDasharray="3 3" />
       ))}
       {Array.from({ length: f }, (_, i) => (
         <circle key={`f${i}`} cx={2 + i * S + S / 2} cy={2 + S / 2} r={S * 0.34} fill={AMBER} />
@@ -27,7 +26,7 @@ function Purse({ f, d }) {
 }
 
 const Button = ({ onClick, disabled, children }) => (
-  <button type="button" onClick={onClick} disabled={disabled} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600 disabled:opacity-40">
+  <button type="button" onClick={onClick} disabled={disabled} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
     {children}
   </button>
 )
@@ -37,7 +36,7 @@ function Play({ state, setState }) {
   const set = change => setState({ ...state, ...change })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A purse holds fortunes (amber, a coin you own) and debts (rose, a coin you owe). Add and take away coins
         and watch what the purse is worth. Try adding a pair, a fortune and a debt together. Then take away a debt.
       </p>
@@ -48,11 +47,11 @@ function Play({ state, setState }) {
         <Button onClick={() => set({ f: f - 1 })} disabled={f === 0}>Take away a fortune</Button>
         <Button onClick={() => set({ d: d - 1, tookDebt: true })} disabled={d === 0}>Take away a debt</Button>
       </div>
-      <div className="mt-3 rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 rounded-lg bg-app-bg p-4">
         <Purse f={f} d={d} />
       </div>
       <p className="mt-2 text-lg" data-testid="purse-worth">
-        {f} fortunes and {d} debts: the purse is worth <strong className="text-amber-300">{worth(f - d)}</strong>.
+        {f} fortunes and {d} debts: the purse is worth <strong className="text-app-warn">{worth(f - d)}</strong>.
       </p>
     </div>
   )
@@ -69,12 +68,12 @@ function Reveal() {
   const { f, d, say } = STEPS[step]
   return (
     <div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Purse f={f} d={d} />
         <p className="mt-2 text-lg" data-testid="reveal-step">{say}</p>
       </div>
       {step < 2 && (
-        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           {step === 0 ? 'Add 3 pairs' : 'Take away 3 debts'}
         </button>
       )}

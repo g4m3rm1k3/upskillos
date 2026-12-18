@@ -1,10 +1,8 @@
 import React, { useState } from 'react'
 import { Field, Label, Shape } from '../field'
 import { Stepper } from '../parts'
+import { AMBER, GREEN, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
 
 const W = 6
 const H = 4
@@ -17,12 +15,12 @@ function Play({ state, setState }) {
   const doCut = () => setState({ ...state, cut: true, tried: tried.includes(slant) ? tried : [...tried, slant] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         This field leans over: its ends slant, so you can&apos;t count it in rows. Cut off the slanted end and move
         it to the other side. Then change the slant and do it again.
       </p>
       <Stepper label="slant" value={slant} min={1} max={5} onChange={s => setState({ ...state, slant: s, cut: false })} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-3">
+      <div className="mt-3 rounded-lg bg-app-bg p-3">
         <Field w={W + 5} h={H} unit={36} label={`A slanted field, slant ${slant}`}>
           <Shape points={rest} fill={GREEN} />
           <g style={{ transform: `translateX(${cut ? W : 0}px)`, transition: 'transform 900ms ease-in-out' }}>
@@ -30,7 +28,7 @@ function Play({ state, setState }) {
           </g>
         </Field>
       </div>
-      <button type="button" onClick={doCut} disabled={cut} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600 disabled:opacity-40">
+      <button type="button" onClick={doCut} disabled={cut} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
         Cut and move
       </button>
       {cut && (
@@ -38,7 +36,7 @@ function Play({ state, setState }) {
           Now it&apos;s a rectangle: {H} rows of {W}, so {W * H} squares.
         </p>
       )}
-      {tried.length > 0 && <p className="mt-1 text-slate-400">Slants you have cut: {tried.join(', ')}</p>}
+      {tried.length > 0 && <p className="mt-1 text-app-muted">Slants you have cut: {tried.join(', ')}</p>}
     </div>
   )
 }
@@ -55,7 +53,7 @@ function Reveal() {
         A triangle won&apos;t cut into a rectangle so easily. So use the trick from the staircase of pebbles: add a
         flipped copy.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Field w={8} h={4} unit={40} label="A triangle field">
           <Shape points={TRI} fill={AMBER} />
           {copy && <Shape points={COPY} fill={SKY} />}
@@ -63,7 +61,7 @@ function Reveal() {
         </Field>
       </div>
       {!copy && (
-        <button type="button" onClick={() => setCopy(true)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setCopy(true)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Add a flipped copy
         </button>
       )}
@@ -73,7 +71,7 @@ function Reveal() {
             The two triangles make a slanted field 6 wide and 4 tall. Cut and move it, and it&apos;s a 6 × 4
             rectangle: 24 squares. The triangle is half of that: 12.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Cutting a field up and moving the pieces never changes how much land there is. That one fact turns
             slanted fields into rectangles, and two copies of any triangle make a slanted field. So a triangle is
             half of a rectangle as wide as its base and as tall as its height.
@@ -116,7 +114,7 @@ export default {
     question: (
       <div>
         <p>This triangle field is 6 squares along the bottom and 4 squares tall. How many squares of land is it?</p>
-        <div className="mt-3 rounded-lg bg-slate-950 p-3">
+        <div className="mt-3 rounded-lg bg-app-bg p-3">
           <Field w={6} h={4} unit={30} label="A triangle field 6 wide and 4 tall">
             <Shape points={TRI} fill={AMBER} />
           </Field>
@@ -138,7 +136,7 @@ export default {
           A field is shaped like a house: a rectangle 6 wide and 4 tall, with a triangle roof 6 wide and 3 tall on
           top. How many squares of land?
         </p>
-        <div className="mt-3 rounded-lg bg-slate-950 p-3">
+        <div className="mt-3 rounded-lg bg-app-bg p-3">
           <House />
         </div>
       </div>

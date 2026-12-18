@@ -50,7 +50,7 @@ export default function ArrangerPanel({
             <button
               key={p.id}
               className={`${styles.arrangerBrushBtn} ${brushPatternId === p.id ? styles.arrangerBrushActive : ""}`}
-              style={brushPatternId === p.id ? { borderColor: "#a78bfa", color: "#a78bfa" } : {}}
+              style={brushPatternId === p.id ? { borderColor: "var(--app-accent)", color: "var(--app-accent)" } : {}}
               onClick={() => setBrushPatternId(p.id)}
               title={`Paint with ${p.name}`}
             >
@@ -105,7 +105,7 @@ export default function ArrangerPanel({
                     bar % 4 === 0 ? styles.arrangerCellGroup : "",
                     isCurrentBar ? styles.arrangerCellCurrent : "",
                   ].join(" ")}
-                  style={filled ? { "--arr-color": "#a78bfa" } : undefined}
+                  style={filled ? { "--arr-color": "var(--app-accent)" } : undefined}
                   onMouseDown={(e) => handleCellDown(bar, e)}
                   onMouseEnter={() => handleCellEnter(bar)}
                   title={`${pattern.name} — Bar ${bar + 1}`}

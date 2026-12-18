@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 
 const PAIRS = [
   [3, 2],
@@ -16,7 +14,7 @@ function Corners({ d, s, size = 220, label }) {
   const o = d - s
   return (
     <svg viewBox={`-0.5 -0.5 ${d + 1} ${d + 1}`} style={{ width: size, maxWidth: '100%' }} role="img" aria-label={label}>
-      <rect x="0" y="0" width={d} height={d} fill="#0f172a" stroke="#94a3b8" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+      <rect x="0" y="0" width={d} height={d} fill="var(--app-sunk)" stroke="var(--app-muted)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
       <rect x="0" y="0" width={s} height={s} fill={SKY} fillOpacity="0.45" stroke={SKY} strokeWidth="2" vectorEffect="non-scaling-stroke" />
       <rect x={o} y={o} width={s} height={s} fill={AMBER} fillOpacity="0.45" stroke={AMBER} strokeWidth="2" vectorEffect="non-scaling-stroke" />
       <rect x={s} y="0" width={o} height={o} fill={ROSE} fillOpacity="0.55" stroke={ROSE} strokeWidth="2" vectorEffect="non-scaling-stroke" />
@@ -33,7 +31,7 @@ function Play({ state, setState }) {
   const pick = i => setState({ k: i, seen: seen.includes(i) ? seen : [...seen, i] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Take a near miss: a big square of side {d} (the diagonal) and two squares of side {s} (the side). Put the two
         small squares in opposite corners of the big one. They overlap in the middle (counted twice) and leave
         two corners uncovered (red).
@@ -44,14 +42,14 @@ function Play({ state, setState }) {
             key={x}
             type="button"
             onClick={() => pick(i)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${i === k ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${i === k ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {x} and {y}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-start gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Corners d={d} s={s} label={`A square of ${d} with two squares of ${s} in its corners`} />
         </div>
         <div className="space-y-1 font-mono text-lg">
@@ -61,13 +59,13 @@ function Play({ state, setState }) {
           <p>
             two small: 2 × {s} × {s} = {2 * s * s}
           </p>
-          <p className="text-emerald-400">
+          <p className="text-app-ok">
             overlap: {over} × {over} = {over * over}
           </p>
-          <p className="text-rose-300">
+          <p className="text-app-error">
             corners: 2 × {gap} × {gap} = {2 * gap * gap}
           </p>
-          <p className="pt-2 font-sans text-slate-300" data-testid="corner-pair">
+          <p className="pt-2 font-sans text-app-text" data-testid="corner-pair">
             Overlap side {over}, corner side {gap}: another near miss, smaller.
           </p>
         </div>
@@ -86,17 +84,17 @@ function Reveal() {
         that the middle is covered twice and the corners not at all. So the overlap must exactly equal the two
         corners together: a smaller perfect pair, also whole numbers.
       </p>
-      <div className="flex flex-wrap items-end gap-4 rounded-lg bg-slate-950 p-3">
+      <div className="flex flex-wrap items-end gap-4 rounded-lg bg-app-bg p-3">
         {Array.from({ length: depth }, (_, i) => (
           <div key={i} className="flex flex-col items-center gap-1">
             <Corners d={17} s={12} size={200 * 0.62 ** i} label={`Perfect pair, step ${i + 1}`} />
-            <span className="text-sm text-slate-400">{i === 0 ? 'a perfect pair' : 'a smaller one'}</span>
+            <span className="text-sm text-app-muted">{i === 0 ? 'a perfect pair' : 'a smaller one'}</span>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-sm text-slate-400">A sketch: no perfect pair can really be drawn, but one would look almost exactly like this.</p>
+      <p className="mt-2 text-sm text-app-muted">A sketch: no perfect pair can really be drawn, but one would look almost exactly like this.</p>
       {depth < 4 ? (
-        <button type="button" onClick={() => setDepth(depth + 1)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setDepth(depth + 1)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Do it again
         </button>
       ) : (
@@ -111,7 +109,7 @@ function Reveal() {
             fits a whole number of times into both. Their comparison is not a ratio of whole numbers. The belief that
             everything is number was false, and the near misses could never have shown it. Only the argument could.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             An argument like this, which settles every case at once, even the ones nobody can try, is called a{' '}
             <strong>proof</strong>. After this, Greek mathematicians stopped trusting what looked obvious and began
             proving things.

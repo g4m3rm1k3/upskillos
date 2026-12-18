@@ -1,17 +1,18 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
 const PEOPLE = [
-  { id: 'A', colour: '#fbbf24' },
-  { id: 'B', colour: '#38bdf8' },
-  { id: 'C', colour: '#34d399' },
-  { id: 'D', colour: '#fb7185' },
+  { id: 'A', colour: AMBER },
+  { id: 'B', colour: SKY },
+  { id: 'C', colour: GREEN },
+  { id: 'D', colour: ROSE },
 ]
 const colourOf = id => PEOPLE.find(p => p.id === id).colour
 
 function Chip({ id, small }) {
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full font-bold text-slate-950 ${small ? 'h-6 w-6 text-xs' : 'h-9 w-9'}`}
+      className={`inline-flex items-center justify-center rounded-full font-bold text-app-on-accent ${small ? 'h-6 w-6 text-xs' : 'h-9 w-9'}`}
       style={{ background: colourOf(id) }}
     >
       {id}
@@ -38,11 +39,11 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Three friends, A, B and C, line up for a picture. Tap them in the order they stand, left to right. Find
         every different order.
       </p>
-      <div className="flex flex-wrap items-center gap-6 rounded-lg bg-slate-950 p-4">
+      <div className="flex flex-wrap items-center gap-6 rounded-lg bg-app-bg p-4">
         <div className="flex gap-2" role="group" aria-label="Friends">
           {THREE.map(id => (
             <button
@@ -59,16 +60,16 @@ function Play({ state, setState }) {
         </div>
         <div className="flex gap-2" aria-label="The line">
           {THREE.map((_, k) => (
-            <span key={k} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-dashed border-slate-600">
+            <span key={k} className="flex h-11 w-11 items-center justify-center rounded-lg border-2 border-dashed border-app-line-strong">
               {row[k] && <Chip id={row[k]} />}
             </span>
           ))}
         </div>
       </div>
-      {note && <p className="mt-2 text-slate-300">{note}</p>}
+      {note && <p className="mt-2 text-app-text">{note}</p>}
       <div className="mt-3 flex flex-wrap gap-3">
         {found.map(w => (
-          <span key={w} className="flex gap-1 rounded-lg bg-slate-900 p-1">
+          <span key={w} className="flex gap-1 rounded-lg bg-app-panel p-1">
             {[...w].map((id, k) => (
               <Chip key={k} id={id} small />
             ))}
@@ -107,7 +108,7 @@ function Reveal() {
       </p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {FOUR.map(first => (
-          <div key={first} className="rounded-lg bg-slate-950 p-2" data-testid="order-group">
+          <div key={first} className="rounded-lg bg-app-bg p-2" data-testid="order-group">
             {all
               .filter(o => o[0] === first)
               .map(o => (
@@ -122,18 +123,18 @@ function Reveal() {
           </div>
         ))}
       </div>
-      <p className="mt-2 text-lg">4 groups of 6: <strong className="text-amber-300">24 orders</strong>.</p>
-      <div className="mt-4 rounded-lg bg-slate-950 p-4">
+      <p className="mt-2 text-lg">4 groups of 6: <strong className="text-app-warn">24 orders</strong>.</p>
+      <div className="mt-4 rounded-lg bg-app-bg p-4">
         <ul className="space-y-2 text-lg">
           {STEPS.slice(0, step).map(s => (
             <li key={s.count} className="flex flex-wrap justify-between gap-2">
               <span>{s.text}</span>
-              <span className="font-mono text-amber-300" data-testid="order-count">{s.count}</span>
+              <span className="font-mono text-app-warn" data-testid="order-count">{s.count}</span>
             </li>
           ))}
         </ul>
         {step < STEPS.length && (
-          <button type="button" onClick={() => setStep(step + 1)} className="mt-2 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+          <button type="button" onClick={() => setStep(step + 1)} className="mt-2 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
             Fill the next place
           </button>
         )}

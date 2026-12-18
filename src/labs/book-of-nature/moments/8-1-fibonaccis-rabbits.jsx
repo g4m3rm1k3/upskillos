@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 
 // Grown pairs and baby pairs in each month, starting from one baby pair in month 1.
 const months = n => {
@@ -37,18 +36,18 @@ function Play({ state, setState }) {
   const now = all[month - 1]
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A baby pair of rabbits takes a month to grow up. From then on, every grown pair has one new baby pair each
         month. No rabbit dies. Start with one baby pair and step through the months.
       </p>
       <Stepper label="month" value={month} min={1} max={7} onChange={m => setState({ month: m, reached: Math.max(state.reached, m) })} />
-      <div className="mt-3 min-h-[70px] rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 min-h-[70px] rounded-lg bg-app-bg p-4">
         <Hutch {...now} />
       </div>
       <p className="mt-2 text-lg" data-testid="month-readout">
-        Month {month}: <span className="text-amber-300">{pairs(now.grown)} grown</span> and <span style={{ color: SKY }}>{pairs(now.babies)} of babies</span>: {pairs(total(now))} in all
+        Month {month}: <span className="text-app-warn">{pairs(now.grown)} grown</span> and <span style={{ color: SKY }}>{pairs(now.babies)} of babies</span>: {pairs(total(now))} in all
       </p>
-      <p className="font-mono text-lg text-slate-400" data-testid="month-list">
+      <p className="font-mono text-lg text-app-muted" data-testid="month-list">
         {months(state.reached).map(total).join(', ')}
       </p>
     </div>
@@ -61,7 +60,7 @@ function Reveal() {
   return (
     <div>
       <p className="mb-3 text-lg leading-relaxed">
-        This month&apos;s pairs come in two kinds. The <span className="text-amber-300">grown</span> pairs are all the
+        This month&apos;s pairs come in two kinds. The <span className="text-app-warn">grown</span> pairs are all the
         pairs alive last month, babies included. The <span style={{ color: SKY }}>babies</span> were born to last
         month&apos;s grown pairs, and those were all the pairs alive the month before that.
       </p>
@@ -69,18 +68,18 @@ function Reveal() {
         <tbody>
           {all.map((m, i) => (
             <tr key={i}>
-              <td className="pr-3 text-slate-500">month {i + 1}</td>
+              <td className="pr-3 text-app-muted">month {i + 1}</td>
               <td className="pr-2 text-right">{i >= 2 ? total(all[i - 1]) : ''}</td>
-              <td className="px-1 text-slate-500">{i >= 2 ? '+' : ''}</td>
+              <td className="px-1 text-app-muted">{i >= 2 ? '+' : ''}</td>
               <td className="pr-2 text-right">{i >= 2 ? total(all[i - 2]) : ''}</td>
-              <td className="px-1 text-slate-500">{i >= 2 ? '=' : ''}</td>
-              <td className="font-bold text-amber-300" data-testid="pairs">{total(m)}</td>
+              <td className="px-1 text-app-muted">{i >= 2 ? '=' : ''}</td>
+              <td className="font-bold text-app-warn" data-testid="pairs">{total(m)}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {shown < 12 && (
-        <button type="button" onClick={() => setShown(shown + 1)} className="mt-3 rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setShown(shown + 1)} className="mt-3 rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Next month
         </button>
       )}

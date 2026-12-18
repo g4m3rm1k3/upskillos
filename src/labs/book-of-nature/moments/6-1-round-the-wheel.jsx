@@ -1,8 +1,7 @@
 import React from 'react'
 import { Stepper } from '../parts'
+import { AMBER, ROSE, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const U = 34
 const PAD = 14
 
@@ -21,12 +20,12 @@ function Roll({ d, rolled }) {
   }
   return (
     <svg viewBox={`0 0 ${width} ${ground + 40}`} style={{ width, maxWidth: '100%' }} role="img" aria-label={`A wheel ${d} across rolling once`}>
-      <line x1="0" x2={width} y1={ground} y2={ground} stroke="#475569" strokeWidth="2" />
+      <line x1="0" x2={width} y1={ground} y2={ground} stroke="var(--app-line-strong)" strokeWidth="2" />
       {Array.from({ length: marks + 1 }, (_, k) => (
         <g key={k}>
-          <rect x={PAD + k * d * U} y={ground + 4} width={d * U} height="8" fill={k % 2 ? SKY : '#1e3a5f'} opacity={k < marks ? 0.9 : 0} />
+          <rect x={PAD + k * d * U} y={ground + 4} width={d * U} height="8" fill={k % 2 ? SKY : pale(SKY)} opacity={k < marks ? 0.9 : 0} />
           {k > 0 && k <= marks && (
-            <text x={PAD + k * d * U} y={ground + 28} textAnchor="middle" fill="#94a3b8" fontSize="11">
+            <text x={PAD + k * d * U} y={ground + 28} textAnchor="middle" fill="var(--app-muted)" fontSize="11">
               {k}
             </text>
           )}
@@ -35,9 +34,9 @@ function Roll({ d, rolled }) {
       <rect x={PAD} y={ground - 3} height="6" fill={AMBER} style={{ width: rolled ? dist : 0, transition: 'width 1.6s ease-in-out' }} />
       <g style={move}>
         <g style={spin}>
-          <circle cx={PAD + r} cy={ground - r} r={r} fill="#0f172a" stroke={AMBER} strokeWidth="3" />
+          <circle cx={PAD + r} cy={ground - r} r={r} fill="var(--app-sunk)" stroke={AMBER} strokeWidth="3" />
           <line x1={PAD} x2={PAD + 2 * r} y1={ground - r} y2={ground - r} stroke={SKY} strokeWidth="2" />
-          <circle cx={PAD + r} cy={ground} r="4" fill="#fb7185" />
+          <circle cx={PAD + r} cy={ground} r="4" fill={ROSE} />
         </g>
       </g>
     </svg>
@@ -51,7 +50,7 @@ function Play({ state, setState }) {
   const isRolled = rolled.includes(d)
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The blue line across the wheel, through its centre, is its <strong>diameter</strong>. The blue marks on the
         ground are each one diameter long. Roll the wheel exactly once round (the red dot comes back to the ground)
         and see how many diameters it covers. Try every size.
@@ -62,12 +61,12 @@ function Play({ state, setState }) {
           type="button"
           disabled={isRolled}
           onClick={() => setState({ ...state, rolled: [...rolled, d] })}
-          className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-40"
+          className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110 disabled:opacity-40"
         >
           Roll once
         </button>
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Roll key={d} d={d} rolled={isRolled} />
       </div>
       <p className="mt-2 text-lg" data-testid="roll-readout">
@@ -75,7 +74,7 @@ function Play({ state, setState }) {
           ? `A wheel ${d} across rolls ${(3 * d).toLocaleString()} units and a bit more: 3 of its diameters, and about a seventh of a diameter more.`
           : `A wheel ${d} across. Roll it once.`}
       </p>
-      <p className="mt-1 text-slate-400">Sizes rolled: {SIZES.filter(s => rolled.includes(s)).join(', ') || 'none yet'}</p>
+      <p className="mt-1 text-app-muted">Sizes rolled: {SIZES.filter(s => rolled.includes(s)).join(', ') || 'none yet'}</p>
     </div>
   )
 }
@@ -83,7 +82,7 @@ function Play({ state, setState }) {
 function Reveal() {
   return (
     <div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <svg viewBox="0 0 330 120" className="w-full max-w-md" role="img" aria-label="Three circles, each a scaled copy of the others">
           {SIZES.map((d, i) => {
             const r = d * 16
@@ -107,7 +106,7 @@ function Reveal() {
           That number is a little more than 3. It is so important that it has its own name: <strong>π</strong>, the
           Greek letter pi. The rim of any circle is π diameters long.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           How much is &quot;a little more&quot;? Scribes in Babylon used 3 1/8. A list of measurements in the Bible
           describes a round bowl 10 cubits across with a line of 30 cubits round it, which makes π just 3. Pinning it
           down took Archimedes, next.

@@ -1,9 +1,7 @@
 import React, { useState } from 'react'
 import { die, random } from '../chance'
+import { AMBER, GREEN, ROSE, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 const PRICE = 8
 const FACES = [1, 2, 3, 4, 5, 6]
 const prize = face => 2 * face
@@ -20,34 +18,34 @@ function Play({ state, setState }) {
   const diff = won - paid
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Each go costs 8 coins. Throw the die and win double what it shows. Play many goes and keep an eye on your
         coins.
       </p>
       <div className="mb-3 flex flex-wrap gap-2 text-sm">
         {FACES.map(f => (
-          <span key={f} className="rounded-lg bg-slate-800 px-2 py-1">
+          <span key={f} className="rounded-lg bg-app-sunk px-2 py-1">
             throw {f}: win {prize(f)}
           </span>
         ))}
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setState({ played: state.played + 10 })} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setState({ played: state.played + 10 })} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Play 10 goes
         </button>
-        <button type="button" onClick={() => setState({ played: state.played + 50 })} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setState({ played: state.played + 50 })} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Play 50 goes
         </button>
       </div>
       {state.played > 0 && (
-        <div className="mt-4 rounded-lg bg-slate-950 p-4 text-lg" data-testid="purse">
+        <div className="mt-4 rounded-lg bg-app-bg p-4 text-lg" data-testid="purse">
           <p>
             {state.played} goes: paid {paid} coins, won {won} coins.
           </p>
-          <p className="font-semibold" style={{ color: diff >= 0 ? '#34d399' : ROSE }}>
+          <p className="font-semibold" style={{ color: diff >= 0 ? GREEN : ROSE }}>
             {diff === 0 ? 'You are exactly even.' : diff > 0 ? `You are ${diff} coins up.` : `You are ${-diff} coins down.`}
           </p>
-          <p className="text-slate-400">You win about {Math.round(won / state.played)} coins a go.</p>
+          <p className="text-app-muted">You win about {Math.round(won / state.played)} coins a go.</p>
         </div>
       )}
     </div>
@@ -65,31 +63,31 @@ function Reveal() {
         Christiaan Huygens&apos;s idea: the six faces are equally likely, so imagine six goes, one landing on each face.
         Those six goes win 2 + 4 + 6 + 8 + 10 + 12 = 42 coins. Now share the winnings out evenly over the six goes.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <svg viewBox={`0 0 ${6 * W} ${14 * S + 30}`} className="w-full max-w-sm" role="img" aria-label="The winnings of six goes">
           {FACES.map((f, i) => {
             const h = (level ? fair : prize(f)) * S
             return (
               <g key={f}>
                 <rect x={i * W + 6} y={14 * S - h} width={W - 12} height={h} rx="4" fill={level ? SKY : AMBER} style={{ transition: 'all 0.6s' }} />
-                <text x={i * W + W / 2} y={14 * S + 18} textAnchor="middle" fill="#cbd5e1" fontSize="12">throw {f}</text>
-                <text x={i * W + W / 2} y={14 * S - h + 16} textAnchor="middle" fill="#0f172a" fontSize="13" fontWeight="700">{level ? fair : prize(f)}</text>
+                <text x={i * W + W / 2} y={14 * S + 18} textAnchor="middle" fill="var(--app-text)" fontSize="12">throw {f}</text>
+                <text x={i * W + W / 2} y={14 * S - h + 16} textAnchor="middle" fill="var(--app-on-accent)" fontSize="13" fontWeight="700">{level ? fair : prize(f)}</text>
               </g>
             )
           })}
           <line x1="0" x2={6 * W} y1={14 * S - PRICE * S} y2={14 * S - PRICE * S} stroke={ROSE} strokeDasharray="5 4" strokeWidth="2" />
-          <text x={6 * W - 4} y={14 * S - PRICE * S - 6} textAnchor="end" fill={ROSE} fontSize="12">price 8</text>
+          <text x={6 * W - 4} y={14 * S - PRICE * S - 6} textAnchor="end" fill={ROSE} fontSize="12" fontWeight="700" stroke="var(--app-panel)" strokeWidth="3" paintOrder="stroke">price 8</text>
         </svg>
       </div>
       {!level && (
-        <button type="button" onClick={() => setLevel(true)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setLevel(true)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Level the winnings
         </button>
       )}
       {level && (
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p data-testid="fair-price">
-            Levelled out, 42 coins over 6 goes is <strong className="text-amber-300">7 coins a go</strong>. Levelling
+            Levelled out, 42 coins over 6 goes is <strong className="text-app-warn">7 coins a go</strong>. Levelling
             doesn&apos;t change the total, so 7 is what a go pays out on average. That is its fair price.
           </p>
           <p>
@@ -97,7 +95,7 @@ function Reveal() {
             should expect to be about 100 coins down, as your play showed. A small edge, repeated, is how every
             casino pays its rent.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             This is the same idea as Pascal&apos;s halving in 5.3: two equally likely futures worth 64 and 32 make a
             position worth their average, 48.
           </p>

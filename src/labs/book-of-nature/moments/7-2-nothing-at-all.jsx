@@ -1,15 +1,15 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER } from '../colours'
 
-const AMBER = '#fbbf24'
 
 // k groups of n pebbles, each group in its own box. An empty box is still drawn, so 3 groups of 0 shows three empty boxes.
 function Groups({ k, n }) {
-  if (k === 0) return <p className="py-6 text-center text-slate-500">No groups at all</p>
+  if (k === 0) return <p className="py-6 text-center text-app-muted">No groups at all</p>
   return (
     <div className="flex flex-wrap gap-3">
       {Array.from({ length: k }, (_, g) => (
-        <svg key={g} viewBox="0 0 60 44" style={{ width: 60 }} className="rounded border border-amber-500/60" role="img" aria-label={`a group of ${n}`}>
+        <svg key={g} viewBox="0 0 60 44" style={{ width: 60 }} className="rounded border border-app-warn" role="img" aria-label={`a group of ${n}`}>
           {Array.from({ length: n }, (_, i) => (
             <circle key={i} cx={10 + (i % 3) * 20} cy={12 + Math.floor(i / 3) * 20} r="7" fill={AMBER} />
           ))}
@@ -27,7 +27,7 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         3 × 4 means 3 groups of 4. What does × do when one of the numbers is 0? Try no groups at all, and try groups
         with nothing in them.
       </p>
@@ -35,11 +35,11 @@ function Play({ state, setState }) {
         <Stepper label="groups" value={k} min={0} max={4} onChange={v => set({ k: v })} />
         <Stepper label="in each" value={n} min={0} max={6} onChange={v => set({ n: v })} />
       </div>
-      <div className="mt-3 min-h-[80px] rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 min-h-[80px] rounded-lg bg-app-bg p-4">
         <Groups k={k} n={n} />
       </div>
       <p className="mt-2 text-lg" data-testid="groups-readout">
-        {k} groups of {n}: {k} × {n} = <strong className="text-amber-300">{k * n}</strong>
+        {k} groups of {n}: {k} × {n} = <strong className="text-app-warn">{k * n}</strong>
       </p>
     </div>
   )
@@ -54,15 +54,15 @@ function Reveal() {
         size make 6? Search for it.
       </p>
       <Stepper label="size" value={size} min={0} max={9} onChange={setSize} />
-      <p className="mt-3 rounded-lg bg-slate-950 p-3 text-lg" data-testid="search">
-        0 groups of {size} make <strong className="text-rose-300">0</strong>, not 6.
+      <p className="mt-3 rounded-lg bg-app-bg p-3 text-lg" data-testid="search">
+        0 groups of {size} make <strong className="text-app-error">0</strong>, not 6.
       </p>
       <div className="mt-4 space-y-3 text-lg leading-relaxed">
         <p>
           With no groups there is nothing, whatever size the groups would have been, so no number works. 6 ÷ 0 isn&apos;t 0 and it isn&apos;t 6: it
           has <strong>no answer</strong>. The same goes for any number other than 0, divided by 0.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           0 ÷ 0 fails the other way: 0 groups of any size make 0, so every number would do, and a division must give
           one answer. So 0 ÷ 0 has no answer either.
         </p>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { AMBER } from '../colours'
 
 const POTS = [10, 12, 60, 100]
 const GROUPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -11,26 +12,26 @@ function Play({ state, setState }) {
   const choose = p => setState({ pot: p, tried: tried.includes(p) ? tried : [...tried, p] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A pot of grain is shared among a group of people, in whole measures. Pick a pot size and see which groups
         get a share with nothing left over.
       </p>
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Pot size">
-        <span className="text-slate-400">Pot of</span>
+        <span className="text-app-muted">Pot of</span>
         {POTS.map(p => (
           <button
             key={p}
             type="button"
             onClick={() => choose(p)}
-            className={`w-14 rounded-lg border px-2 py-1 font-semibold ${p === pot ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-14 rounded-lg border px-2 py-1 font-semibold ${p === pot ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {p}
           </button>
         ))}
       </div>
-      <div className="grid gap-1 rounded-lg bg-slate-950 p-3 font-mono sm:grid-cols-2">
+      <div className="grid gap-1 rounded-lg bg-app-bg p-3 font-mono sm:grid-cols-2">
         {GROUPS.map(g => (
-          <p key={g} className={evenly(pot, g) ? 'text-emerald-400' : 'text-slate-500'}>
+          <p key={g} className={evenly(pot, g) ? 'text-app-ok' : 'text-app-muted'}>
             {pot} among {g}: {Math.floor(pot / g)} each{evenly(pot, g) ? ' ✓' : `, ${pot % g} left over`}
           </p>
         ))}
@@ -55,10 +56,10 @@ function Reveal() {
         Sharing 60 among a group evenly is the same as laying 60 pebbles out in full rows, one row per person. So
         count the rectangles 60 pebbles can make.
       </p>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <svg viewBox={`0 0 ${cols * U} ${rows * U}`} style={{ width: cols * U, maxWidth: '100%' }} role="img" aria-label={`${rows} rows of ${cols}`}>
           {Array.from({ length: 60 }, (_, k) => (
-            <circle key={k} cx={(k % cols) * U + U / 2} cy={Math.floor(k / cols) * U + U / 2} r={U * 0.4} fill="#fbbf24" />
+            <circle key={k} cx={(k % cols) * U + U / 2} cy={Math.floor(k / cols) * U + U / 2} r={U * 0.4} fill={AMBER} />
           ))}
         </svg>
         <p className="mt-2 text-lg" data-testid="rect-readout">
@@ -72,7 +73,7 @@ function Reveal() {
             type="button"
             aria-label={`${r} rows`}
             onClick={() => setI(k)}
-            className={`w-10 rounded-lg border py-1 font-semibold ${k === i ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-10 rounded-lg border py-1 font-semibold ${k === i ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {r}
           </button>
@@ -80,10 +81,10 @@ function Reveal() {
       </div>
       <div className="mt-4 space-y-3 text-lg leading-relaxed">
         <p>
-          <strong className="text-amber-300">12 rectangles.</strong> 60 pebbles fit into 1, 2, 3, 4, 5, 6, 10, 12,
+          <strong className="text-app-warn">12 rectangles.</strong> 60 pebbles fit into 1, 2, 3, 4, 5, 6, 10, 12,
           15, 20, 30 or 60 full rows. Ten pebbles manage only 4: 1, 2, 5 or 10 rows.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           So with 60 as the bundle, a half, a third, a quarter, a fifth and a sixth are all whole numbers: 30, 20,
           15, 12 and 10. For people who shared grain, land and silver every day, that made the arithmetic easy.
         </p>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { SKY } from '../colours'
 
 const fmt = n => n.toLocaleString('en-US')
 
@@ -19,24 +20,24 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The square on a diagonal is twice the square (2.6). So a whole-number diagonal <em>d</em> for a whole-number
         side <em>s</em> would need d × d to equal 2 × s × s exactly. Try sides and see how close the best diagonal
         comes.
       </p>
       <Stepper label="side" value={s} min={1} max={30} onChange={set} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-4 font-mono text-lg">
+      <div className="mt-3 rounded-lg bg-app-bg p-4 font-mono text-lg">
         <p>
-          2 × {s} × {s} = <span style={{ color: '#38bdf8' }}>{fmt(target)}</span>
+          2 × {s} × {s} = <span style={{ color: SKY }}>{fmt(target)}</span>
         </p>
         <p>
-          best diagonal {d}: {d} × {d} = <span className="text-amber-300">{fmt(d * d)}</span>
+          best diagonal {d}: {d} × {d} = <span className="text-app-warn">{fmt(d * d)}</span>
         </p>
-        <p data-testid="miss" className={Math.abs(miss) === 1 ? 'text-emerald-400' : 'text-slate-400'}>
+        <p data-testid="miss" className={Math.abs(miss) === 1 ? 'text-app-ok' : 'text-app-muted'}>
           misses by {Math.abs(miss)}
         </p>
       </div>
-      {found.length > 0 && <p className="mt-2 text-slate-300" data-testid="near-misses">Sides that miss by just 1: {found.join(', ')}</p>}
+      {found.length > 0 && <p className="mt-2 text-app-text" data-testid="near-misses">Sides that miss by just 1: {found.join(', ')}</p>}
     </div>
   )
 }
@@ -57,7 +58,7 @@ function Reveal() {
       </p>
       <table className="font-mono text-lg">
         <thead>
-          <tr className="text-sm text-slate-400">
+          <tr className="text-sm text-app-muted">
             <th className="pr-4 text-left">side</th>
             <th className="pr-4 text-left">diagonal</th>
             <th className="pr-4 text-left">2 × s × s</th>
@@ -70,15 +71,15 @@ function Reveal() {
             <tr key={s} data-testid="pair-row">
               <td className="pr-4">{s}</td>
               <td className="pr-4">{d}</td>
-              <td className="pr-4" style={{ color: '#38bdf8' }}>{fmt(2 * s * s)}</td>
-              <td className="pr-4 text-amber-300">{fmt(d * d)}</td>
-              <td className="text-emerald-400">{d * d > 2 * s * s ? '+1' : '−1'}</td>
+              <td className="pr-4" style={{ color: SKY }}>{fmt(2 * s * s)}</td>
+              <td className="pr-4 text-app-warn">{fmt(d * d)}</td>
+              <td className="text-app-ok">{d * d > 2 * s * s ? '+1' : '−1'}</td>
             </tr>
           ))}
         </tbody>
       </table>
       {n < PAIRS.length && (
-        <button type="button" onClick={() => setN(n + 1)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setN(n + 1)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Next pair
         </button>
       )}
@@ -88,7 +89,7 @@ function Reveal() {
           less and less: 9,801 against 9,800 is closer than a hair. These pairs make better and better measurements
           of a square&apos;s diagonal.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           But not one of them is exact. The miss never shrinks to 0. Is that just because nobody has gone far
           enough, or can the miss never reach 0? That is the next moment.
         </p>

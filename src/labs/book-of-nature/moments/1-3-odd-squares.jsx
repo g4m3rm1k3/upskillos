@@ -1,7 +1,8 @@
 import React from 'react'
+import { AMBER, SKY } from '../colours'
 
 const U = 28 // spacing between pebble centres
-const COLORS = ['#fbbf24', '#38bdf8'] // layers alternate amber / sky
+const COLORS = [AMBER, SKY] // layers alternate amber / sky
 
 // Where pebble j of layer k (the k-th odd number, 2k+1 pebbles) sits.
 // Rows: layer k is row k. Square: layer k is an L wrapping the k-by-k square,
@@ -51,7 +52,7 @@ function Stepper({ n, max, onChange, addLabel }) {
         type="button"
         disabled={n >= max}
         onClick={() => onChange(n + 1)}
-        className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600 disabled:opacity-40"
+        className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft disabled:opacity-40"
       >
         {addLabel(n)}
       </button>
@@ -59,7 +60,7 @@ function Stepper({ n, max, onChange, addLabel }) {
         type="button"
         disabled={n <= 1}
         onClick={() => onChange(n - 1)}
-        className="rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800 disabled:opacity-40"
+        className="rounded-lg border border-app-line-strong px-3 py-2 hover:bg-app-accent-soft disabled:opacity-40"
       >
         Take one away
       </button>
@@ -73,7 +74,7 @@ function Play({ state, setState }) {
   const { n } = state
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Each row is the next odd number of pebbles. Add rows and watch the running total.
       </p>
       <Pebbles n={n} layout="rows" cols={2 * PLAY_MAX - 1} />
@@ -87,9 +88,9 @@ function Play({ state, setState }) {
         <tbody>
           {odds(n).map((_, i) => (
             <tr key={i}>
-              <td className="pr-3 text-right text-slate-400">{odds(i + 1).join(' + ')}</td>
-              <td className="px-2 text-slate-500">=</td>
-              <td className="font-bold text-amber-300" data-testid="total">{(i + 1) * (i + 1)}</td>
+              <td className="pr-3 text-right text-app-muted">{odds(i + 1).join(' + ')}</td>
+              <td className="px-2 text-app-muted">=</td>
+              <td className="font-bold text-app-warn" data-testid="total">{(i + 1) * (i + 1)}</td>
             </tr>
           ))}
         </tbody>
@@ -103,34 +104,34 @@ function Reveal({ state, setState }) {
   const square = layout === 'square'
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Here are the same pebbles. Don't add any or take any away. Just move them.
       </p>
       <Pebbles n={n} layout={layout} cols={2 * n - 1} />
       <button
         type="button"
         onClick={() => setState({ ...state, layout: square ? 'rows' : 'square' })}
-        className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400"
+        className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110"
       >
         {square ? 'Back to rows' : 'Rearrange the pebbles'}
       </button>
       {square && (
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p>
-            Each odd number bends into an <strong className="text-amber-300">L</strong> that wraps around the square before it.
+            Each odd number bends into an <strong className="text-app-warn">L</strong> that wraps around the square before it.
           </p>
           {n >= 2 && (
-            <p className="text-slate-300">
+            <p className="text-app-text">
               The last one, <strong>{2 * n - 1}</strong>, is {n - 1} along the bottom, {n - 1} down the side and 1 in
               the corner. That turns the {n - 1} × {n - 1} square into a {n} × {n} square.
             </p>
           )}
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Every odd number is two equal legs plus a corner, so it always fits exactly. The pattern can never break,
             however far you go. Grow it and check:
           </p>
           <Stepper n={n} max={10} onChange={v => setState({ ...state, n: v })} addLabel={k => `Wrap on ${2 * k + 1}`} />
-          <p className="font-mono text-amber-300">
+          <p className="font-mono text-app-warn">
             {odds(n).join(' + ')} = {n} × {n} = {n * n}
           </p>
         </div>
@@ -162,7 +163,7 @@ export default {
     question: (
       <p>
         Now, without adding them up one by one: what do the first ten odd numbers make?
-        <span className="mt-2 block font-mono text-amber-300">1 + 3 + 5 + 7 + 9 + 11 + 13 + 15 + 17 + 19 = ?</span>
+        <span className="mt-2 block font-mono text-app-warn">1 + 3 + 5 + 7 + 9 + 11 + 13 + 15 + 17 + 19 = ?</span>
       </p>
     ),
     response: guess => {
@@ -177,7 +178,7 @@ export default {
   tryIt: {
     question: (
       <p>
-        What is <span className="font-mono text-amber-300">1 + 3 + 5 + … + 99</span>? That's every odd number from 1
+        What is <span className="font-mono text-app-warn">1 + 3 + 5 + … + 99</span>? That's every odd number from 1
         up to 99.
       </p>
     ),

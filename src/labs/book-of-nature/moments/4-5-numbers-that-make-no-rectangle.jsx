@@ -10,12 +10,12 @@ function Play({ state, setState }) {
   const tap = n => !crossed.has(n) && !used.includes(n) && setState({ used: [...used, n].sort((a, b) => a - b) })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         12 pebbles make a rectangle of 3 rows of 4. 7 pebbles make no rectangle at all, except one long row. Numbers
         like 7, bigger than 1 and making only one row, are called <strong>primes</strong>. To find them: tap a
         number, and every bigger number made of rows of that size is crossed out. Start with 2.
       </p>
-      <div className="grid grid-cols-10 gap-1 rounded-lg bg-slate-950 p-3 font-mono" style={{ maxWidth: 440 }}>
+      <div className="grid grid-cols-10 gap-1 rounded-lg bg-app-bg p-3 font-mono" style={{ maxWidth: 440 }}>
         {Array.from({ length: N }, (_, i) => i + 1).map(n => {
           const out = n === 1 || crossed.has(n)
           const picked = used.includes(n)
@@ -25,14 +25,14 @@ function Play({ state, setState }) {
               type="button"
               aria-label={`number ${n}`}
               onClick={() => n > 1 && tap(n)}
-              className={`rounded py-1 text-center ${picked ? 'bg-amber-500 font-bold text-slate-950' : out ? 'text-slate-600 line-through' : 'bg-slate-800 text-slate-100 hover:bg-slate-700'}`}
+              className={`rounded py-1 text-center ${picked ? 'bg-app-warn font-bold text-app-on-accent' : out ? 'text-app-muted line-through' : 'bg-app-sunk text-app-text hover:bg-app-accent-soft'}`}
             >
               {n}
             </button>
           )
         })}
       </div>
-      <p className="mt-2 text-slate-300" data-testid="sieve-left">
+      <p className="mt-2 text-app-text" data-testid="sieve-left">
         Not crossed out: {Array.from({ length: N - 1 }, (_, i) => i + 2).filter(n => !crossed.has(n)).length} numbers
       </p>
     </div>
@@ -76,26 +76,26 @@ function Reveal() {
               setN(v)
               setShown(1)
             }}
-            className={`w-12 rounded-lg border py-1 font-semibold ${v === n ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-12 rounded-lg border py-1 font-semibold ${v === n ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {v}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-4 font-mono text-xl">
-        <p className="text-slate-500">{n}</p>
+      <div className="rounded-lg bg-app-bg p-4 font-mono text-xl">
+        <p className="text-app-muted">{n}</p>
         {Array.from({ length: Math.min(shown, steps) }, (_, j) => {
           const i = j + 1
           const rest = parts.slice(i).reduce((s, p) => s * p, 1)
           return (
-            <p key={i} className={j === shown - 1 ? 'text-amber-200' : 'text-slate-500'}>
+            <p key={i} className={j === shown - 1 ? 'text-app-warn' : 'text-app-muted'}>
               = {[...parts.slice(0, i), rest].join(' × ')}
             </p>
           )
         })}
       </div>
       {shown < steps ? (
-        <button type="button" onClick={() => setShown(shown + 1)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setShown(shown + 1)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Split again
         </button>
       ) : (
@@ -108,7 +108,7 @@ function Reveal() {
           Every whole number bigger than 1 is either prime or splits into primes. Primes are the building blocks
           that all the other numbers are made from, the way molecules are made of atoms.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           91 fools almost everyone: it looks prime, but it is 7 × 13.
         </p>
       </div>

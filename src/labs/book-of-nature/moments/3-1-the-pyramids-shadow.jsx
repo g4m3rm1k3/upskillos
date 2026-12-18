@@ -1,9 +1,7 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
-const GREY = '#94a3b8'
+const GREY = 'var(--app-muted)'
 
 // Times of day, and how long a shadow is for each unit of height at that time.
 const TIMES = [
@@ -22,7 +20,7 @@ function Upright({ x, h, per, colour, label, hidden }) {
   return (
     <g>
       <line x1={x * U} y1={(ground - h) * U} x2={(x + h * per) * U} y2={ground * U} stroke={AMBER} strokeWidth="1.5" strokeDasharray="4 3" />
-      <line x1={x * U} y1={ground * U} x2={(x + h * per) * U} y2={ground * U} stroke="#0f172a" strokeWidth="6" strokeLinecap="round" />
+      <line x1={x * U} y1={ground * U} x2={(x + h * per) * U} y2={ground * U} stroke="var(--app-muted)" strokeWidth="6" strokeLinecap="round" />
       <line x1={x * U} y1={ground * U} x2={x * U} y2={(ground - h) * U} stroke={colour} strokeWidth={label === 'tree' ? 6 : 3} strokeLinecap="round" />
       <text x={x * U} y={(ground - h) * U - 6} fill={GREY} fontSize="11" textAnchor="middle">
         {hidden ? '?' : `${label} ${h}`}
@@ -34,7 +32,7 @@ function Upright({ x, h, per, colour, label, hidden }) {
 function Scene({ per, hideTree }) {
   return (
     <svg viewBox={`0 0 ${46 * U} ${11 * U}`} className="w-full" role="img" aria-label="A tree and a stick with their shadows">
-      <line x1="0" y1={10 * U} x2={46 * U} y2={10 * U} stroke="#475569" strokeWidth="2" />
+      <line x1="0" y1={10 * U} x2={46 * U} y2={10 * U} stroke="var(--app-line-strong)" strokeWidth="2" />
       <Upright x={2} h={TREE} per={per} colour={GREEN} label="tree" hidden={hideTree} />
       <Upright x={36} h={STICK} per={per} colour={SKY} label="stick" />
     </svg>
@@ -47,7 +45,7 @@ function Play({ state, setState }) {
   const set = k => setState({ t: k, seen: seen.includes(k) ? seen : [...seen, k] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Nobody can climb this tree to measure it. But you can measure shadows on the ground, and you have a stick 2
         cubits tall. Watch both shadows through the morning.
       </p>
@@ -57,18 +55,18 @@ function Play({ state, setState }) {
             key={tm.name}
             type="button"
             onClick={() => set(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === t ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === t ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {tm.name}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Scene per={per} hideTree />
       </div>
       <table className="mt-3 font-mono text-lg">
         <thead>
-          <tr className="text-sm text-slate-400">
+          <tr className="text-sm text-app-muted">
             <th className="pr-4 text-left">time</th>
             <th className="pr-4 text-left">stick&apos;s shadow</th>
             <th className="text-left">tree&apos;s shadow</th>
@@ -76,7 +74,7 @@ function Play({ state, setState }) {
         </thead>
         <tbody>
           {seen.map(k => (
-            <tr key={k} data-testid="shadow-row" className={k === t ? 'text-amber-200' : ''}>
+            <tr key={k} data-testid="shadow-row" className={k === t ? 'text-app-warn' : ''}>
               <td className="pr-4">{TIMES[k].name}</td>
               <td className="pr-4">{STICK * TIMES[k].per}</td>
               <td>{TREE * TIMES[k].per}</td>
@@ -84,7 +82,7 @@ function Play({ state, setState }) {
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-slate-400">Now: {name}.</p>
+      <p className="mt-2 text-app-muted">Now: {name}.</p>
     </div>
   )
 }
@@ -101,9 +99,9 @@ function Reveal() {
         At mid-morning the stick&apos;s shadow is 4 and the tree&apos;s is 16. Each one, with its shadow and the
         sun&apos;s ray, makes a triangle. Copy the stick&apos;s triangle to the foot of the tree, then blow it up.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <svg viewBox={`0 0 ${46 * U} ${11 * U}`} className="w-full" role="img" aria-label="The stick's triangle blown up over the tree's">
-          <line x1="0" y1={10 * U} x2={46 * U} y2={10 * U} stroke="#475569" strokeWidth="2" />
+          <line x1="0" y1={10 * U} x2={46 * U} y2={10 * U} stroke="var(--app-line-strong)" strokeWidth="2" />
           <Upright x={2} h={TREE} per={per} colour={GREEN} label="tree" />
           <Upright x={36} h={STICK} per={per} colour={SKY} label="stick" />
           <g style={{ transform: `translate(${2 * U}px, ${10 * U}px) scale(${k})`, transition: 'transform 1000ms ease-in-out' }}>
@@ -111,7 +109,7 @@ function Reveal() {
           </g>
         </svg>
       </div>
-      <button type="button" onClick={() => setGrown(!grown)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+      <button type="button" onClick={() => setGrown(!grown)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
         {grown ? 'Shrink it back' : 'Blow it up 4 times'}
       </button>
       {grown && (
@@ -120,7 +118,7 @@ function Reveal() {
             Blown up 4 times, the stick&apos;s triangle fits the tree&apos;s exactly: its shadow becomes 16 and its
             height becomes 8. The tree is 8 cubits tall.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             The sun&apos;s rays come in at the same slant on everything at the same moment, so every upright thing
             makes a triangle of the same shape. Bigger things just make bigger copies. Whatever the shadow is
             compared with the stick&apos;s, the height is too.

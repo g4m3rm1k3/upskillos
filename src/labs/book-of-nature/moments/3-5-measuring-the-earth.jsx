@@ -1,10 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, GREEN, ROSE, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
-const ROSE = '#fb7185'
 const C = [190, 210]
 const R = 150
 
@@ -23,11 +20,11 @@ function Earth({ deg, slices, label = `${deg}°` }) {
         <line key={dx} x1={C[0] + dx} y1="0" x2={C[0] + dx} y2="380" stroke={AMBER} strokeOpacity="0.35" strokeWidth="1.5" />
       ))}
       <line x1={tip[0]} y1="0" x2={tip[0]} y2={tip[1]} stroke={AMBER} strokeWidth="2.5" />
-      <circle cx={C[0]} cy={C[1]} r={R} fill="#0f2a44" stroke="#475569" strokeWidth="2" />
+      <circle cx={C[0]} cy={C[1]} r={R} fill={pale(SKY)} stroke="var(--app-line-strong)" strokeWidth="2" />
       {slices &&
         Array.from({ length: 50 }, (_, i) => {
           const p = on(i * 7.2)
-          return <line key={i} x1={C[0]} y1={C[1]} x2={p[0]} y2={p[1]} stroke="#94a3b8" strokeOpacity="0.35" strokeWidth="1" />
+          return <line key={i} x1={C[0]} y1={C[1]} x2={p[0]} y2={p[1]} stroke="var(--app-muted)" strokeOpacity="0.35" strokeWidth="1" />
         })}
       <line x1={C[0]} y1={C[1]} x2={syene[0]} y2={syene[1]} stroke={SKY} strokeWidth="2" />
       <line x1={C[0]} y1={C[1]} x2={tip[0]} y2={tip[1]} stroke={SKY} strokeWidth="2" strokeDasharray="5 4" />
@@ -40,8 +37,8 @@ function Earth({ deg, slices, label = `${deg}°` }) {
         strokeWidth="3"
       />
       <path d={`M${syene[0]},${syene[1]}A${R},${R} 0 0,0 ${alex[0]},${alex[1]}`} fill="none" stroke={AMBER} strokeWidth="5" />
-      <text x={syene[0] + 6} y={syene[1] - 6} fill="#e2e8f0" fontSize="12">Syene</text>
-      <text x={alex[0] - 8} y={alex[1] + 14} fill="#e2e8f0" fontSize="12" textAnchor="end">Alexandria</text>
+      <text x={syene[0] + 6} y={syene[1] - 6} fill="var(--app-text)" fontSize="12">Syene</text>
+      <text x={alex[0] - 8} y={alex[1] + 14} fill="var(--app-text)" fontSize="12" textAnchor="end">Alexandria</text>
       <text x={C[0] - 4} y={C[1] - arcR - 8} fill={ROSE} fontSize="13" textAnchor="end">{label}</text>
       <text x={tip[0] - 8} y={tip[1] + 30} fill={ROSE} fontSize="13" textAnchor="end">{label}</text>
     </svg>
@@ -53,14 +50,14 @@ function Play({ state, setState }) {
   const set = d => setState({ deg: d, tried: tried.includes(d) ? tried : [...tried, d] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         At noon on midsummer&apos;s day, the Sun is straight over Syene, in the south of Egypt: an upright stick
         there casts no shadow. Alexandria lies to the north. Move it round the Earth and compare the angle of the
         stick&apos;s shadow there (the angle between the stick and the sun&apos;s ray) with the angle at the
         Earth&apos;s centre.
       </p>
       <Stepper label="degrees round" value={deg} min={5} max={40} step={5} onChange={set} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-3">
+      <div className="mt-3 rounded-lg bg-app-bg p-3">
         <Earth deg={deg} />
       </div>
       <p className="mt-2 text-lg" data-testid="earth-angles">
@@ -79,11 +76,11 @@ function Reveal() {
         straight out from the centre, so it is a line crossing both: the two marked angles are the Z from parallel
         rays, and they are equal.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Earth deg={7.2} slices={slices} label="1/50 turn" />
       </div>
       {!slices && (
-        <button type="button" onClick={() => setSlices(true)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setSlices(true)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Slice the whole Earth the same way
         </button>
       )}
@@ -94,7 +91,7 @@ function Reveal() {
             Fifty slices like that go all the way round, and each one is as long as Alexandria to Syene: 5,000
             stadia. 50 × 5,000 = 250,000 stadia.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             The distance all the way round a circle is its <strong>circumference</strong>. Eratosthenes found the
             Earth&apos;s with one shadow, one distance and the Z between parallel lines, without leaving Egypt.
           </p>

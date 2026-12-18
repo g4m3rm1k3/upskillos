@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const ROSE = '#fb7185'
 const SIDES = [6, 12, 24, 48, 96]
 const C = 130
 const R = 110
@@ -26,7 +24,7 @@ function Drawing({ n, viewBox, label, triangles, turn = 0, stretch }) {
       <g transform={`rotate(${turn} ${C} ${C})`}>
         <polygon points={corners(n, R / Math.cos(Math.PI / n), Math.PI / n)} fill="none" stroke={ROSE} strokeWidth="2" style={thin} />
         <circle cx={C} cy={C} r={R} fill="none" stroke={AMBER} strokeWidth="2.5" style={thin} />
-        <polygon points={corners(n, R, 0)} fill={triangles ? '#0c4a6e' : 'none'} stroke={SKY} strokeWidth="2" style={thin} />
+        <polygon points={corners(n, R, 0)} fill={triangles ? pale(SKY) : 'none'} stroke={SKY} strokeWidth="2" style={thin} />
         {triangles &&
           Array.from({ length: 6 }, (_, i) => {
             const a = -Math.PI / 2 + (2 * Math.PI * i) / 6
@@ -47,10 +45,10 @@ function CloseUp({ n }) {
   const box = `${C - w / 2} ${C - outer - 0.3 * span} ${w} ${1.6 * span}`
   return (
     <div style={{ width: 160 }}>
-      <div className="h-28 rounded-lg border border-slate-700">
+      <div className="h-28 rounded-lg border border-app-line-strong">
         <Drawing n={n} viewBox={box} label="Close-up of one side, stretched tall" turn={(-half * 180) / Math.PI} stretch />
       </div>
-      <p className="mt-1 text-center text-xs text-slate-400">close-up of one side, stretched tall</p>
+      <p className="mt-1 text-center text-xs text-app-muted">close-up of one side, stretched tall</p>
     </div>
   )
 }
@@ -71,7 +69,7 @@ function Play({ state, setState }) {
   const pick = k => setState({ n: k, tried: tried.includes(k) ? tried : [...tried, k] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A shape with straight sides is a <strong>polygon</strong>; one with 6 sides is a <strong>hexagon</strong>. The
         distance round a polygon is its <strong>perimeter</strong>, and that you <em>can</em> measure with a ruler.
         Draw a polygon inside the circle (blue) and one outside it (red), and give them more and more sides. The
@@ -83,20 +81,20 @@ function Play({ state, setState }) {
             key={k}
             type="button"
             onClick={() => pick(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === n ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === n ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {k} sides
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Squeeze n={n} />
       </div>
       <p className="mt-2 text-lg" data-testid="squeeze-readout">
         Inside perimeter: more than <span style={{ color: SKY }}>{inside(n)}</span>. Outside perimeter: less than{' '}
         <span style={{ color: ROSE }}>{outside(n)}</span>.
       </p>
-      <p className="text-slate-400">The rim of the circle is somewhere in between.</p>
+      <p className="text-app-muted">The rim of the circle is somewhere in between.</p>
     </div>
   )
 }
@@ -112,7 +110,7 @@ function Reveal() {
         and they never meet.
       </p>
       {step >= 1 && (
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Squeeze n={6} triangles />
           <p className="mt-2 text-lg" data-testid="hexagon">
             The hexagon is 6 triangles. Each has a 60° corner at the centre (360 ÷ 6) between two radii of the same
@@ -129,17 +127,17 @@ function Reveal() {
             new sides from the old ones, using the squares on a right triangle (2.7), and the gap shrank. At 96 sides
             he had trapped π:
           </p>
-          <p className="text-center text-2xl font-bold text-amber-300" data-testid="archimedes-bounds">
+          <p className="text-center text-2xl font-bold text-app-warn" data-testid="archimedes-bounds">
             3 10/71 &lt; π &lt; 3 1/7
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             (The sign &lt; means &quot;is less than&quot;.) The two ends differ by just 1/497. And the squeeze can
             go on: more sides, a tighter trap, for as long as anyone has the patience.
           </p>
         </div>
       )}
       {step < 2 && (
-        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setStep(step + 1)} className="mt-3 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           {step === 0 ? 'Look closely at the hexagon' : 'Keep doubling'}
         </button>
       )}

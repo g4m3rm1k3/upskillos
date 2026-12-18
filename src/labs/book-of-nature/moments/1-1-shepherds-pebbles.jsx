@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { AMBER, ROSE, pale } from '../colours'
 
 const SHEEP = 9
 const PEBBLES = 10 // one sheep did not come home
@@ -41,14 +42,14 @@ function Play({ state, setState }) {
 
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Evening. The sheep that came home are on the left. On the right are the pebbles the shepherd put in a bag
         this morning, one for each sheep that went out. Tap a sheep, then a pebble, to tie them together.
       </p>
       <svg viewBox="0 0 600 340" className="w-full select-none" style={{ maxHeight: 380 }}>
-        <text x="140" y="22" textAnchor="middle" fill="#94a3b8" fontSize="15">Sheep that came home</text>
-        <text x="460" y="22" textAnchor="middle" fill="#94a3b8" fontSize="15">Pebbles in the bag</text>
-        <line x1="300" y1="35" x2="300" y2="330" stroke="#334155" strokeDasharray="4 6" />
+        <text x="140" y="22" textAnchor="middle" fill="var(--app-muted)" fontSize="15">Sheep that came home</text>
+        <text x="460" y="22" textAnchor="middle" fill="var(--app-muted)" fontSize="15">Pebbles in the bag</text>
+        <line x1="300" y1="35" x2="300" y2="330" stroke="var(--app-line-strong)" strokeDasharray="4 6" />
         {pairs.map(([s, p]) => (
           <line
             key={`${s}-${p}`}
@@ -56,7 +57,7 @@ function Play({ state, setState }) {
             y1={SHEEP_AT[s][1]}
             x2={PEBBLES_AT[p][0]}
             y2={PEBBLES_AT[p][1]}
-            stroke="#fbbf24"
+            stroke={AMBER}
             strokeOpacity="0.6"
             strokeWidth="2"
           />
@@ -73,7 +74,7 @@ function Play({ state, setState }) {
               onKeyDown={done ? undefined : keyPick('sheep', i)}
               style={{ cursor: done ? 'default' : 'pointer', opacity: done ? 0.45 : 1 }}
             >
-              <circle cx={x} cy={y} r="24" fill={sheep === i ? '#fbbf2455' : 'transparent'} stroke={sheep === i ? '#fbbf24' : 'none'} />
+              <circle cx={x} cy={y} r="24" fill={sheep === i ? pale(AMBER) : 'transparent'} stroke={sheep === i ? AMBER : 'none'} />
               <text x={x} y={y + 2} textAnchor="middle" dominantBaseline="central" fontSize="32">🐑</text>
             </g>
           )
@@ -96,8 +97,8 @@ function Play({ state, setState }) {
                 cy={y}
                 rx="15"
                 ry="11"
-                fill={leftover ? '#fb7185' : '#a8a29e'}
-                stroke={pebble === i ? '#fbbf24' : leftover ? '#fecdd3' : '#57534e'}
+                fill={leftover ? ROSE : '#a8a29e'}
+                stroke={pebble === i ? AMBER : leftover ? 'var(--app-text)' : '#57534e'}
                 strokeWidth={pebble === i || leftover ? 3 : 1.5}
               />
             </g>
@@ -105,14 +106,14 @@ function Play({ state, setState }) {
         })}
       </svg>
       {allPaired ? (
-        <p className="mt-3 text-lg font-semibold text-rose-300">
+        <p className="mt-3 text-lg font-semibold text-app-error">
           Every sheep is tied to a pebble, and one pebble is left with no sheep.
         </p>
       ) : (
         <button
           type="button"
           onClick={() => setState({ pairs: [], sheep: null, pebble: null })}
-          className="mt-3 rounded-lg border border-slate-700 px-3 py-2 hover:bg-slate-800"
+          className="mt-3 rounded-lg border border-app-line-strong px-3 py-2 hover:bg-app-accent-soft"
         >
           Untie them all
         </button>
@@ -135,7 +136,7 @@ function Reveal() {
         {WORDS.map((w, i) => (
           <div key={w} className="flex w-14 flex-col items-center">
             <span className="text-3xl">🐑</span>
-            <span className={`mt-1 h-6 font-semibold ${i < said ? 'text-amber-300' : 'text-transparent'}`}>{w}</span>
+            <span className={`mt-1 h-6 font-semibold ${i < said ? 'text-app-warn' : 'text-transparent'}`}>{w}</span>
           </div>
         ))}
       </div>
@@ -143,18 +144,18 @@ function Reveal() {
         <button
           type="button"
           onClick={() => setSaid(said + 1)}
-          className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400"
+          className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110"
         >
           Say the next word
         </button>
       ) : (
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p>
-            Counting <strong className="text-amber-300">is</strong> pairing. You tied each sheep to a word, the same
+            Counting <strong className="text-app-warn">is</strong> pairing. You tied each sheep to a word, the same
             way the shepherd tied each sheep to a pebble. The words just come in a fixed order, so the last one you
             need, <em>nine</em>, tells you the size of the whole flock.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             "How many" existed before any number words did. Two groups are the same size exactly when they can be
             paired off with nothing left over. Numbers are names for those sizes.
           </p>

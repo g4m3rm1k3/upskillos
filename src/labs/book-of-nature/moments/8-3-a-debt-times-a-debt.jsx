@@ -1,8 +1,6 @@
 import React from 'react'
+import { AMBER, GREEN, ROSE } from '../colours'
 
-const AMBER = '#fbbf24'
-const ROSE = '#fb7185'
-const EMERALD = '#34d399'
 const S = 20
 
 // A 10 × 10 square. Taken-away rows (bottom 3) and columns (right 3) turn rose; the corner taken twice is darker.
@@ -14,9 +12,9 @@ function Square({ rows, cols, putBack }) {
         const c = i % 10
         const r = Math.floor(i / 10)
         const times = (rows && r >= 7 ? 1 : 0) + (cols && c >= 7 ? 1 : 0)
-        const fill = times === 0 ? AMBER : times === 2 && putBack ? EMERALD : ROSE
+        const fill = times === 0 ? AMBER : times === 2 && putBack ? GREEN : ROSE
         return (
-          <rect key={i} x={2 + c * S + 1} y={2 + r * S + 1} width={S - 2} height={S - 2} rx="2" fill={fill} fillOpacity={times === 1 ? 0.35 : 0.9} stroke={times === 2 ? '#f8fafc' : 'none'} strokeWidth="1.5" />
+          <rect key={i} x={2 + c * S + 1} y={2 + r * S + 1} width={S - 2} height={S - 2} rx="2" fill={fill} fillOpacity={times === 1 ? 0.35 : 0.9} stroke={times === 2 ? 'var(--app-text)' : 'none'} strokeWidth="1.5" />
         )
       })}
     </svg>
@@ -28,23 +26,23 @@ function Play({ state, setState }) {
   const taken = (rows ? 30 : 0) + (cols ? 30 : 0)
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         7 × 7 is 10 × 10 with some taken away. Start from the 10 × 10 square and take away 3 rows and 3 columns, 30
         squares each time. Then count what is left.
       </p>
       <div className="mb-3 flex flex-wrap gap-2">
-        <button type="button" disabled={rows} onClick={() => setState({ ...state, rows: true })} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600 disabled:opacity-40">
+        <button type="button" disabled={rows} onClick={() => setState({ ...state, rows: true })} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
           Take away 3 rows
         </button>
-        <button type="button" disabled={cols} onClick={() => setState({ ...state, cols: true })} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600 disabled:opacity-40">
+        <button type="button" disabled={cols} onClick={() => setState({ ...state, cols: true })} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft disabled:opacity-40">
           Take away 3 columns
         </button>
       </div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Square rows={rows} cols={cols} />
         <p className="mt-2 text-lg" data-testid="debt-count">
           100 − {taken} = {100 - taken}
-          {rows && cols && <> by the sum, but count the amber squares: <strong className="text-amber-300">49</strong>.</>}
+          {rows && cols && <> by the sum, but count the amber squares: <strong className="text-app-warn">49</strong>.</>}
         </p>
       </div>
     </div>
@@ -54,10 +52,10 @@ function Play({ state, setState }) {
 function Reveal() {
   return (
     <div>
-      <div className="rounded-lg bg-slate-950 p-4">
+      <div className="rounded-lg bg-app-bg p-4">
         <Square rows cols putBack />
         <p className="mt-2 text-lg" data-testid="put-back">
-          100 − 30 − 30 + <span style={{ color: EMERALD }}>9</span> = 49
+          100 − 30 − 30 + <span style={{ color: GREEN }}>9</span> = 49
         </p>
       </div>
       <div className="mt-4 space-y-3 text-lg leading-relaxed">
@@ -70,7 +68,7 @@ function Reveal() {
           must be +9. <strong>A debt times a debt is a fortune.</strong> A fortune times a debt, like 10 × (−3), is a
           debt: the −30 strips.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           So any number times itself is never below zero: 3 × 3 = 9, (−3) × (−3) = 9, and 0 × 0 = 0. No number at
           all, fortune or debt, has a square that is a debt.
         </p>

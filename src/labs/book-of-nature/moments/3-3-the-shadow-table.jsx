@@ -1,8 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
 
 const ANGLES = [10, 20, 30, 40, 45, 50, 60, 70, 80]
 // Shadow of a stick 100 tall, for the sun at each height in the sky (to the nearest whole number).
@@ -20,8 +18,8 @@ function Sun({ deg, h = 100, label }) {
   const ax = x0 + Math.min(s, W / k) * k
   return (
     <svg viewBox={`0 0 ${W * k + 40} ${H}`} className="w-full" role="img" aria-label={label}>
-      <line x1="0" y1={y0} x2={W * k + 40} y2={y0} stroke="#475569" strokeWidth="2" />
-      <line x1={x0} y1={y0} x2={x0 + s * k} y2={y0} stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
+      <line x1="0" y1={y0} x2={W * k + 40} y2={y0} stroke="var(--app-line-strong)" strokeWidth="2" />
+      <line x1={x0} y1={y0} x2={x0 + s * k} y2={y0} stroke="var(--app-muted)" strokeWidth="7" strokeLinecap="round" />
       <line x1={x0} y1={y0 - h * k} x2={x0 + s * k} y2={y0} stroke={AMBER} strokeWidth="1.5" strokeDasharray="4 3" />
       <line x1={x0} y1={y0} x2={x0} y2={y0 - h * k} stroke={GREEN} strokeWidth="4" strokeLinecap="round" />
       <path
@@ -40,7 +38,7 @@ function Play({ state, setState }) {
   const record = () => !table.includes(deg) && setState({ ...state, table: [...table, deg].sort((a, b) => a - b) })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         A stick 100 fingers tall stands in the sun. As the sun climbs, its angle above the ground grows and the
         shadow shrinks. Record the shadow for a few sun angles to make a table.
       </p>
@@ -50,27 +48,27 @@ function Play({ state, setState }) {
             key={a}
             type="button"
             onClick={() => setState({ ...state, deg: a })}
-            className={`w-12 rounded-lg border py-1 font-semibold ${a === deg ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`w-12 rounded-lg border py-1 font-semibold ${a === deg ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {a}°
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Sun deg={deg} label={`The sun at ${deg} degrees`} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-4">
         <p className="text-lg">
-          Shadow: <strong className="text-amber-300">{shadow(deg)}</strong> fingers
+          Shadow: <strong className="text-app-warn">{shadow(deg)}</strong> fingers
         </p>
-        <button type="button" onClick={record} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={record} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Add to the table
         </button>
       </div>
       {table.length > 0 && (
         <table className="mt-3 font-mono text-lg">
           <thead>
-            <tr className="text-sm text-slate-400">
+            <tr className="text-sm text-app-muted">
               <th className="pr-6 text-left">sun angle</th>
               <th className="text-left">shadow of 100</th>
             </tr>
@@ -79,7 +77,7 @@ function Play({ state, setState }) {
             {table.map(a => (
               <tr key={a} data-testid="table-row">
                 <td className="pr-6">{a}°</td>
-                <td className="text-amber-300">{shadow(a)}</td>
+                <td className="text-app-warn">{shadow(a)}</td>
               </tr>
             ))}
           </tbody>
@@ -104,13 +102,13 @@ function Reveal() {
             type="button"
             aria-label={`height ${v}`}
             onClick={() => setH(v)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${v === h ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${v === h ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {v} tall
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Sun deg={30} h={h} label={`Something ${h} tall with the sun at 30 degrees`} />
       </div>
       <p className="mt-3 text-lg" data-testid="table-scale">
@@ -122,7 +120,7 @@ function Reveal() {
           of height throws 173 of shadow, for a stick, a tree or a pyramid. So the table works for everything. Read
           off the sun&apos;s angle, measure a shadow, and the table gives you the height. No stick needed.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           A table that turns angles into comparisons of sides is the beginning of <em>trigonometry</em>, which means
           &quot;triangle measuring&quot;.
         </p>

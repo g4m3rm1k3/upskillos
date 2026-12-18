@@ -5,10 +5,10 @@ import { useMusic } from './model.jsx'
 
 export function Panel({ title, right, children, className = '' }) {
   return (
-    <section className={`rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 ${className}`}>
+    <section className={`rounded-xl border border-app-line bg-app-panel p-4 ${className}`}>
       {(title || right) && (
         <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{title}</h3>}
+          {title && <h3 className="text-xs font-semibold uppercase tracking-wider text-app-muted">{title}</h3>}
           {right}
         </div>
       )}
@@ -19,10 +19,10 @@ export function Panel({ title, right, children, className = '' }) {
 
 export function Btn({ children, onClick, active = false, tone = 'default', className = '', ...rest }) {
   const tones = {
-    default: active ? 'bg-violet-500 text-white border-violet-400' : 'bg-zinc-800 text-zinc-200 border-zinc-700 hover:bg-zinc-700',
-    play: 'bg-emerald-600 text-white border-emerald-500 hover:bg-emerald-500',
-    stop: 'bg-rose-600 text-white border-rose-500 hover:bg-rose-500',
-    ghost: 'bg-transparent text-zinc-300 border-zinc-700 hover:bg-zinc-800',
+    default: active ? 'bg-app-accent text-app-on-accent border-app-accent' : 'bg-app-sunk text-app-text border-app-line-strong hover:bg-app-accent-soft',
+    play: 'bg-app-ok text-app-on-accent border-app-ok hover:brightness-110',
+    stop: 'bg-app-error text-app-on-accent border-app-error hover:brightness-110',
+    ghost: 'bg-transparent text-app-text border-app-line-strong hover:bg-app-accent-soft',
   }
   return (
     <button
@@ -38,7 +38,7 @@ export function Btn({ children, onClick, active = false, tone = 'default', class
 
 export function Seg({ options, value, onChange, size = 'sm' }) {
   return (
-    <div className="inline-flex flex-wrap overflow-hidden rounded-lg border border-zinc-700">
+    <div className="inline-flex flex-wrap overflow-hidden rounded-lg border border-app-line-strong">
       {options.map((o) => {
         const v = typeof o === 'object' ? o.value : o
         const label = typeof o === 'object' ? o.label : o
@@ -47,7 +47,7 @@ export function Seg({ options, value, onChange, size = 'sm' }) {
             key={String(v)}
             type="button"
             onClick={() => onChange(v)}
-            className={`px-2.5 ${size === 'xs' ? 'py-0.5 text-xs' : 'py-1 text-sm'} ${v === value ? 'bg-violet-500 text-white' : 'bg-zinc-900 text-zinc-300 hover:bg-zinc-800'}`}
+            className={`px-2.5 ${size === 'xs' ? 'py-0.5 text-xs' : 'py-1 text-sm'} ${v === value ? 'bg-app-accent text-app-on-accent' : 'bg-app-panel text-app-text hover:bg-app-accent-soft'}`}
           >
             {label}
           </button>
@@ -63,13 +63,13 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = (v
   const fromPos = (p) => (log ? min * Math.pow(max / min, p) : min + p * (max - min))
   return (
     <label className="block text-sm">
-      <div className="mb-1 flex justify-between text-zinc-400">
+      <div className="mb-1 flex justify-between text-app-muted">
         <span>{label}</span>
-        <span className="font-mono text-zinc-100">{format(value)}</span>
+        <span className="font-mono text-app-text">{format(value)}</span>
       </div>
       <input
         type="range"
-        className="w-full accent-violet-500"
+        className="w-full accent-app-accent"
         min={0}
         max={1000}
         value={Math.round(toPos(value) * 1000)}
@@ -83,12 +83,12 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = (v
   )
 }
 
-export function Stat({ label, value, sub, accent = 'text-zinc-100' }) {
+export function Stat({ label, value, sub, accent = 'text-app-text' }) {
   return (
-    <div className="rounded-lg bg-zinc-950/60 px-3 py-2">
-      <div className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</div>
+    <div className="rounded-lg bg-app-bg px-3 py-2">
+      <div className="text-[11px] uppercase tracking-wider text-app-muted">{label}</div>
       <div className={`font-mono text-lg ${accent}`}>{value}</div>
-      {sub && <div className="text-xs text-zinc-500">{sub}</div>}
+      {sub && <div className="text-xs text-app-muted">{sub}</div>}
     </div>
   )
 }
@@ -107,12 +107,12 @@ export function Tex({ children, display = false }) {
 export function Explain({ children, title = 'Explain this' }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="rounded-xl border border-amber-500/30 bg-amber-500/5">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-4 py-2 text-left text-sm font-semibold text-amber-300">
+    <div className="rounded-xl border border-app-warn bg-app-sunk">
+      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between px-4 py-2 text-left text-sm font-semibold text-app-warn">
         <span>💡 {title}</span>
         <span>{open ? '−' : '+'}</span>
       </button>
-      {open && <div className="space-y-2 px-4 pb-4 text-sm leading-relaxed text-zinc-300">{children}</div>}
+      {open && <div className="space-y-2 px-4 pb-4 text-sm leading-relaxed text-app-text">{children}</div>}
     </div>
   )
 }
@@ -128,16 +128,16 @@ export function Challenge({ id, prompt, placeholder = 'Your answer', check, hint
     if (ok) onSolved?.(id)
   }
   return (
-    <form onSubmit={submit} className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3 text-sm">
-      <div className="mb-2 font-semibold text-sky-300">🎯 Challenge</div>
-      <div className="mb-2 text-zinc-300">{prompt}</div>
+    <form onSubmit={submit} className="rounded-xl border border-app-chart-blue bg-app-sunk p-3 text-sm">
+      <div className="mb-2 font-semibold text-app-chart-blue">🎯 Challenge</div>
+      <div className="mb-2 text-app-text">{prompt}</div>
       <div className="flex gap-2">
         <input value={value} onChange={(e) => { setValue(e.target.value); setState(null) }} placeholder={placeholder}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-zinc-100" />
+          className="min-w-0 flex-1 rounded-lg border border-app-line-strong bg-app-bg px-2 py-1 font-mono text-app-text" />
         <Btn tone="ghost" type="submit">Check</Btn>
       </div>
-      {state === 'right' && <div className="mt-2 text-emerald-400">✓ Correct.</div>}
-      {state === 'wrong' && <div className="mt-2 text-rose-400">Not quite.{hint ? ` Hint: ${hint}` : ''}</div>}
+      {state === 'right' && <div className="mt-2 text-app-ok">✓ Correct.</div>}
+      {state === 'wrong' && <div className="mt-2 text-app-error">Not quite.{hint ? ` Hint: ${hint}` : ''}</div>}
     </form>
   )
 }

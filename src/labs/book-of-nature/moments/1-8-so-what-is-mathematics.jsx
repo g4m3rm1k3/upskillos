@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { ANGLES, EVEN_SIX, centroid, chords, cross, pieces, points } from '../circle'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 
 const PIECES = Object.fromEntries([2, 3, 4, 5, 6].map(n => [n, pieces(ANGLES[n])]))
 const path = poly => `M${poly.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}Z`
@@ -14,7 +13,7 @@ function Circle({ angles, drawn, hot, regions, marked = [], onPiece, tint, label
   const shown = drawn === undefined ? all : all.slice(0, drawn)
   return (
     <svg viewBox="0 0 260 260" className="w-full" style={{ maxWidth: 300 }} role="img" aria-label={label}>
-      <circle cx="130" cy="130" r="120" fill="#0f172a" stroke="#94a3b8" strokeWidth="2" />
+      <circle cx="130" cy="130" r="120" fill="var(--app-sunk)" stroke="var(--app-muted)" strokeWidth="2" />
       {regions?.map((poly, i) => {
         const on = marked.includes(i)
         const tap = onPiece && {
@@ -40,7 +39,7 @@ function Circle({ angles, drawn, hot, regions, marked = [], onPiece, tint, label
           y1={pts[a][1]}
           x2={pts[b][0]}
           y2={pts[b][1]}
-          stroke={i === hot ? AMBER : '#cbd5e1'}
+          stroke={i === hot ? AMBER : 'var(--app-text)'}
           strokeWidth={i === hot ? 3.5 : 1.5}
           pointerEvents="none"
         />
@@ -50,7 +49,7 @@ function Circle({ angles, drawn, hot, regions, marked = [], onPiece, tint, label
         return <circle key={`m${i}`} cx={x} cy={y} r="6" fill={AMBER} pointerEvents="none" />
       })}
       {pts.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="7" fill={SKY} stroke="#0f172a" strokeWidth="2" pointerEvents="none" />
+        <circle key={i} cx={x} cy={y} r="7" fill={SKY} stroke="var(--app-panel)" strokeWidth="2" pointerEvents="none" />
       ))}
     </svg>
   )
@@ -66,7 +65,7 @@ function Play({ state, setState }) {
     setState({ ...state, marks: { ...marks, [n]: marked.includes(i) ? marked.filter(j => j !== i) : [...marked, i] } })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Put some points on a circle and join every pair with a straight line. A straight line across a circle is
         called a <strong>chord</strong>. The chords cut the circle into pieces.
         Tap each piece to drop a pebble in it, and count the pieces for 2, 3, 4 and 5 points.
@@ -78,27 +77,27 @@ function Play({ state, setState }) {
             type="button"
             aria-label={`${k} points`}
             onClick={() => setState({ ...state, n: k })}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === n ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === n ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {k} points{complete(state, k) ? ' ✓' : ''}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-start gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Circle angles={ANGLES[n]} regions={PIECES[n]} marked={marked} onPiece={toggle} label={`${n} points joined by chords`} />
         </div>
         <div className="text-lg">
           <p>
-            Pebbles: <strong className="text-amber-300">{marked.length}</strong>
+            Pebbles: <strong className="text-app-warn">{marked.length}</strong>
           </p>
-          {complete(state, n) && <p className="mt-1 text-emerald-400">Every piece has a pebble.</p>}
+          {complete(state, n) && <p className="mt-1 text-app-ok">Every piece has a pebble.</p>}
           <table className="mt-4 font-mono">
             <tbody>
               {SIZES.filter(k => complete(state, k)).map(k => (
                 <tr key={k} data-testid="pieces-row">
                   <td className="pr-3">{k} points</td>
-                  <td className="font-bold text-amber-300">{PIECES[k].length} pieces</td>
+                  <td className="font-bold text-app-warn">{PIECES[k].length} pieces</td>
                 </tr>
               ))}
             </tbody>
@@ -123,25 +122,25 @@ function Reveal() {
         some pieces, and every piece it passes through becomes two. Watch how many it crosses.
       </p>
       <div className="flex flex-wrap items-start gap-6">
-        <div className="rounded-lg bg-slate-950 p-3">
+        <div className="rounded-lg bg-app-bg p-3">
           <Circle angles={ANGLES[6]} drawn={k} hot={done ? -1 : k - 1} regions={done ? PIECES[6] : null} tint={done} label="6 points, chords drawn one at a time" />
         </div>
         <div className="min-w-[14rem] flex-1 text-lg">
           <p className="text-2xl">
-            Pieces: <strong className="text-amber-300" data-testid="pieces-total">{total}</strong>
+            Pieces: <strong className="text-app-warn" data-testid="pieces-total">{total}</strong>
           </p>
           {k > 0 && !done && (
-            <p className="mt-2 text-slate-300" data-testid="chord-step">
+            <p className="mt-2 text-app-text" data-testid="chord-step">
               Chord {k} crosses {added[k - 1] - 1} earlier {added[k - 1] === 2 ? 'chord' : 'chords'}, so it passes
               through {added[k - 1]} {added[k - 1] === 1 ? 'piece' : 'pieces'}: +{added[k - 1]}
             </p>
           )}
           {!done && (
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setK(k + 1)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+              <button type="button" onClick={() => setK(k + 1)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
                 Draw the next chord
               </button>
-              <button type="button" onClick={() => setK(SIX.length)} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+              <button type="button" onClick={() => setK(SIX.length)} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
                 Draw them all
               </button>
             </div>
@@ -151,11 +150,11 @@ function Reveal() {
       {done && (
         <div className="mt-4 space-y-3 text-lg leading-relaxed">
           <p>
-            <strong className="text-amber-300">31, not 32.</strong> Each chord adds 1 piece, plus 1 more for every
+            <strong className="text-app-warn">31, not 32.</strong> Each chord adds 1 piece, plus 1 more for every
             chord it crosses. So the count is 1 to start, plus 1 for each of the 15 chords (they are the handshakes
             between 6 points), plus 1 for each of the 15 crossings: 1 + 15 + 15 = 31.
           </p>
-          <p className="text-slate-300">
+          <p className="text-app-text">
             Check 5 points the same way: 1 + 10 chords + 5 crossings = 16. The doubling was never the reason. It was a
             coincidence, and it ran out.
           </p>
@@ -163,7 +162,7 @@ function Reveal() {
             So what is mathematics? It starts with seeing a pattern, but a pattern can fool you for as long as it
             likes. Odd numbers make squares, the handshakes stack into a triangle, odd + odd is even, the broken board
             is short of dark squares: each of those came with a reason, a picture that shows it must be so.{' '}
-            <strong className="text-amber-300">Mathematics is patterns that must hold, and the reasons why.</strong>
+            <strong className="text-app-warn">Mathematics is patterns that must hold, and the reasons why.</strong>
           </p>
         </div>
       )}
@@ -251,7 +250,7 @@ export default {
           Space 6 points evenly around the circle, and the three longest chords all meet at the centre. How many
           pieces now?
         </p>
-        <div className="mt-3 rounded-lg bg-slate-950 p-3">
+        <div className="mt-3 rounded-lg bg-app-bg p-3">
           <Circle angles={EVEN_SIX} label="6 evenly spaced points joined by chords" />
         </div>
       </div>

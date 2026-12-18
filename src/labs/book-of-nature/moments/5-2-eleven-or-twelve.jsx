@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { PAIRS, die, random } from '../chance'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const TOTALS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 // The totals of the first n throws of two dice, always the same for the same n.
@@ -18,16 +17,16 @@ function Play({ state, setState }) {
   const more = n => setState({ thrown: state.thrown + n })
   return (
     <div>
-      <p className="mb-3 text-slate-300">Throw two dice and add them. Do it many times and watch how often each total comes up.</p>
+      <p className="mb-3 text-app-text">Throw two dice and add them. Do it many times and watch how often each total comes up.</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => more(10)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => more(10)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Throw 10 times
         </button>
-        <button type="button" onClick={() => more(100)} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => more(100)} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Throw 100 times
         </button>
       </div>
-      <div className="mt-4 rounded-lg bg-slate-950 p-4">
+      <div className="mt-4 rounded-lg bg-app-bg p-4">
         <svg viewBox="0 0 330 170" className="w-full max-w-md" role="img" aria-label="How often each total came up">
           {TOTALS.map((t, i) => {
             const h = (120 * count(t)) / top
@@ -35,12 +34,12 @@ function Play({ state, setState }) {
             return (
               <g key={t}>
                 <rect x={i * 30 + 3} y={135 - h} width="24" height={h} rx="3" fill={focus ? AMBER : SKY} fillOpacity={focus ? 1 : 0.6} />
-                <text x={i * 30 + 15} y="152" textAnchor="middle" fill="#cbd5e1" fontSize="12">{t}</text>
-                <text x={i * 30 + 15} y={130 - h} textAnchor="middle" fill="#94a3b8" fontSize="10">{count(t) || ''}</text>
+                <text x={i * 30 + 15} y="152" textAnchor="middle" fill="var(--app-text)" fontSize="12">{t}</text>
+                <text x={i * 30 + 15} y={130 - h} textAnchor="middle" fill="var(--app-muted)" fontSize="10">{count(t) || ''}</text>
               </g>
             )
           })}
-          <text x="165" y="167" textAnchor="middle" fill="#64748b" fontSize="10">total of the two dice</text>
+          <text x="165" y="167" textAnchor="middle" fill="var(--app-muted)" fontSize="10">total of the two dice</text>
         </svg>
         <p className="mt-2 text-lg" data-testid="dice-tally">
           {state.thrown} throws: 11 came up {count(11)} times, 12 came up {count(12)} times.
@@ -70,13 +69,13 @@ function Reveal() {
             key={t}
             type="button"
             onClick={() => setMark(t)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${mark === t ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${mark === t ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             Show {MARKS[t]}
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <svg viewBox={`0 0 ${7 * U} ${7 * U}`} style={{ width: 7 * U, maxWidth: '100%' }} role="img" aria-label="All 36 throws of two dice">
           {[1, 2, 3, 4, 5, 6].map(n => (
             <g key={n}>
@@ -86,8 +85,8 @@ function Reveal() {
           ))}
           {PAIRS.map(([a, b]) => (
             <g key={`${a}-${b}`}>
-              <rect x={b * U + 2} y={a * U + 2} width={U - 4} height={U - 4} rx="5" fill={hit([a, b]) ? AMBER : '#1e293b'} />
-              <text x={b * U + U / 2} y={a * U + U / 2 + 5} textAnchor="middle" fontSize="13" fill={hit([a, b]) ? '#0f172a' : '#94a3b8'}>
+              <rect x={b * U + 2} y={a * U + 2} width={U - 4} height={U - 4} rx="5" fill={hit([a, b]) ? AMBER : 'var(--app-sunk)'} />
+              <text x={b * U + U / 2} y={a * U + U / 2 + 5} textAnchor="middle" fontSize="13" fill={hit([a, b]) ? 'var(--app-on-accent)' : 'var(--app-muted)'}>
                 {a}+{b}
               </text>
             </g>

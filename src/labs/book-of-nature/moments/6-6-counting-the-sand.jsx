@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { AMBER, SKY } from '../colours'
 
 const NAMES = [
   { name: 'ten', zeros: 1 },
@@ -12,14 +13,14 @@ const write = zeros => (10n ** BigInt(zeros)).toLocaleString('en-US')
 function Pick({ label, value, onPick }) {
   return (
     <div>
-      <p className="mb-1 text-sm text-slate-400">{label}</p>
+      <p className="mb-1 text-sm text-app-muted">{label}</p>
       <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
         {NAMES.map((n, k) => (
           <button
             key={n.name}
             type="button"
             onClick={() => onPick(k)}
-            className={`rounded-lg border px-3 py-1 text-sm font-semibold ${k === value ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 text-sm font-semibold ${k === value ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {n.name}
           </button>
@@ -40,7 +41,7 @@ function Play({ state, setState }) {
   const y = NAMES[b]
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Greek had names for numbers up to ten thousand, called a <strong>myriad</strong>, and no further. Multiply two
         of these numbers and count the zeros in the answer. (A myriad times a myriad was as far as the Greek names
         went: &quot;a myriad myriads&quot;.)
@@ -49,12 +50,12 @@ function Play({ state, setState }) {
         <Pick label="First number" value={a} onPick={k => set({ a: k })} />
         <Pick label="Second number" value={b} onPick={k => set({ b: k })} />
       </div>
-      <div className="mt-4 rounded-lg bg-slate-950 p-4 font-mono text-lg">
+      <div className="mt-4 rounded-lg bg-app-bg p-4 font-mono text-lg">
         <p>
           {write(x.zeros)} × {write(y.zeros)}
         </p>
-        <p className="text-amber-300" data-testid="product">= {write(x.zeros + y.zeros)}</p>
-        <p className="font-sans text-slate-400" data-testid="zero-count">
+        <p className="text-app-warn" data-testid="product">= {write(x.zeros + y.zeros)}</p>
+        <p className="font-sans text-app-muted" data-testid="zero-count">
           zeros: {x.zeros} and {y.zeros} make {x.zeros + y.zeros}
         </p>
       </div>
@@ -66,7 +67,7 @@ function Tens({ n, colour }) {
   return (
     <span className="inline-flex gap-1">
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} className="rounded px-1.5 py-0.5 font-mono text-sm font-semibold text-slate-950" style={{ background: colour }}>
+        <span key={i} className="rounded px-1.5 py-0.5 font-mono text-sm font-semibold text-app-on-accent" style={{ background: colour }}>
           ×10
         </span>
       ))}
@@ -83,22 +84,22 @@ function Reveal() {
         number as its tens.
       </p>
       {!shown && (
-        <button type="button" onClick={() => setShown(true)} className="rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setShown(true)} className="rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Write them as tens
         </button>
       )}
       {shown && (
         <>
-          <div className="space-y-2 rounded-lg bg-slate-950 p-4 text-lg">
+          <div className="space-y-2 rounded-lg bg-app-bg p-4 text-lg">
             <p className="flex flex-wrap items-center gap-2">
-              <span className="w-28 whitespace-nowrap">100</span> = 1 <Tens n={2} colour="#38bdf8" />
+              <span className="w-28 whitespace-nowrap">100</span> = 1 <Tens n={2} colour={SKY} />
             </p>
             <p className="flex flex-wrap items-center gap-2">
-              <span className="w-28 whitespace-nowrap">1,000</span> = 1 <Tens n={3} colour="#fbbf24" />
+              <span className="w-28 whitespace-nowrap">1,000</span> = 1 <Tens n={3} colour={AMBER} />
             </p>
             <p className="flex flex-wrap items-center gap-2" data-testid="tens-product">
-              <span className="w-28 whitespace-nowrap">100 × 1,000</span> = 1 <Tens n={2} colour="#38bdf8" />
-              <Tens n={3} colour="#fbbf24" /> = 100,000
+              <span className="w-28 whitespace-nowrap">100 × 1,000</span> = 1 <Tens n={2} colour={SKY} />
+              <Tens n={3} colour={AMBER} /> = 100,000
             </p>
           </div>
           <div className="mt-4 space-y-3 text-lg leading-relaxed">

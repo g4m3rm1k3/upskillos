@@ -17,7 +17,7 @@ export default function HtmlLabLessonsEntry({ onBack }) {
   const activeLesson = LESSONS.find((l) => l.id === activeLessonId) ?? null
 
   return (
-    <div style={{ width: '100%', height: '100vh', overflow: 'hidden' }}>
+    <div className="h-full w-full overflow-hidden bg-app-bg text-app-text">
       {activeLesson ? (
         <HtmlLabLesson lesson={activeLesson} onBack={() => setActiveLessonId(null)} />
       ) : (

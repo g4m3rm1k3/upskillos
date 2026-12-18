@@ -1,8 +1,7 @@
 import React from 'react'
 import { Stepper } from '../parts'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 
 const sign = n => (n < 0 ? `(${n})`.replace('-', '−') : String(n))
 
@@ -11,21 +10,21 @@ function Play({ state, setState }) {
   const set = v => setState({ d: v, tried: tried.includes(v) ? tried : [...tried, v] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Cardano&apos;s problem: split 10 into two parts that multiply to 40. As in 8.2, call the parts 5 + something
         and 5 − something. Their product is 25 − something × something. Search for a something that makes 40. Try
         debts too.
       </p>
       <Stepper label="something" value={d} min={-5} max={5} onChange={set} />
-      <p className="mt-3 rounded-lg bg-slate-950 p-3 text-lg" data-testid="cardano-search">
-        {sign(d)} × {sign(d)} = {d * d}, so the product is 25 − {d * d} = <strong className="text-amber-300">{25 - d * d}</strong>
+      <p className="mt-3 rounded-lg bg-app-bg p-3 text-lg" data-testid="cardano-search">
+        {sign(d)} × {sign(d)} = {d * d}, so the product is 25 − {d * d} = <strong className="text-app-warn">{25 - d * d}</strong>
       </p>
     </div>
   )
 }
 
 const Piece = ({ children, colour }) => (
-  <td className="border border-slate-700 px-3 py-2 text-center" style={{ color: colour }}>
+  <td className="border border-app-line-strong px-3 py-2 text-center" style={{ color: colour }}>
     {children}
   </td>
 )
@@ -37,11 +36,11 @@ function Reveal() {
         For 40, something × something would have to be −15, and 8.3 says no number does that. Cardano wrote the
         parts down anyway. Call the impossible something √−15, &quot;the number whose square is −15&quot;:
       </p>
-      <p className="mb-3 text-center text-xl font-semibold text-amber-300">5 + √−15 and 5 − √−15</p>
+      <p className="mb-3 text-center text-xl font-semibold text-app-warn">5 + √−15 and 5 − √−15</p>
       <p className="mb-2 text-lg">They add to 10: the √−15 and the −√−15 cancel. Now multiply them by parts.</p>
       <table className="mx-auto font-mono text-lg" data-testid="cardano-parts">
         <thead>
-          <tr className="text-slate-400">
+          <tr className="text-app-muted">
             <th className="px-3">×</th>
             <th className="px-3">5</th>
             <th className="px-3">−√−15</th>
@@ -49,12 +48,12 @@ function Reveal() {
         </thead>
         <tbody>
           <tr>
-            <th className="px-3 text-slate-400">5</th>
+            <th className="px-3 text-app-muted">5</th>
             <Piece colour={AMBER}>25</Piece>
             <Piece colour={SKY}>−5√−15</Piece>
           </tr>
           <tr>
-            <th className="px-3 text-slate-400">√−15</th>
+            <th className="px-3 text-app-muted">√−15</th>
             <Piece colour={SKY}>+5√−15</Piece>
             <Piece colour={AMBER}>−(−15) = +15</Piece>
           </tr>
@@ -65,7 +64,7 @@ function Reveal() {
           The two blue pieces cancel. What is left is 25 + 15 = <strong>40</strong>. The impossible parts add to 10
           and multiply to 40, just as the problem asked.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           Cardano called this &quot;mental torture&quot;, and said the result was &quot;as subtle as it is
           useless&quot;. He set it aside. But he had followed the rules, and the rules had worked.
         </p>

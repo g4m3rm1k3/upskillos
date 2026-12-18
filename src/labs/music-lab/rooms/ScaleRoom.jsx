@@ -45,7 +45,7 @@ export default function ScaleRoom({ goRoom }) {
             ))}
           </div>
           <select value={id.exact?.id ?? ''} onChange={(e) => { const s = SCALES.find((x) => x.id === e.target.value); if (s) set({ scale: s.intervals }) }}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-sm text-zinc-100" aria-label="Scale preset">
+            className="rounded-lg border border-app-line-strong bg-app-bg px-2 py-1.5 text-sm text-app-text" aria-label="Scale preset">
             <option value="">Custom…</option>
             {SCALES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
@@ -55,9 +55,9 @@ export default function ScaleRoom({ goRoom }) {
       </Panel>
 
       <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
-        <Panel title="Circle · click to toggle" right={<select value={order} onChange={(e) => setOrder(e.target.value)} className="rounded border border-zinc-700 bg-zinc-950 px-1 text-xs" aria-label="Circle order"><option value="chromatic">Semitones</option><option value="fifths">Fifths</option></select>}>
+        <Panel title="Circle · click to toggle" right={<select value={order} onChange={(e) => setOrder(e.target.value)} className="rounded border border-app-line-strong bg-app-bg px-1 text-xs" aria-label="Circle order"><option value="chromatic">Semitones</option><option value="fifths">Fifths</option></select>}>
           <PitchCircle active={scale.map((i) => i + model.tonic)} root={model.tonic} order={order} onToggle={toggle} flats={model.flats} />
-          <p className="mt-1 text-center text-xs text-zinc-500">Change the root: the shape rotates but never changes. That shape <i>is</i> the scale.</p>
+          <p className="mt-1 text-center text-xs text-app-muted">Change the root: the shape rotates but never changes. That shape <i>is</i> the scale.</p>
         </Panel>
         <div className="space-y-4">
           <Panel title={id.exact ? `${pcName(model.tonic)} ${id.exact.name}` : `${pcName(model.tonic)} · unnamed scale (${scale.length} notes)`}>
@@ -66,13 +66,13 @@ export default function ScaleRoom({ goRoom }) {
               color={(m) => { const o = mod12(m - model.tonic); return o === 0 ? '#f59e0b' : scale.includes(o) ? '#8b5cf6' : null }}
               label={(m) => (scale.includes(mod12(m - model.tonic)) ? pcName(m) : '')} />
             <div className="mt-3 flex flex-wrap items-center gap-1 font-mono text-sm">
-              <span className="mr-2 text-xs uppercase tracking-wider text-zinc-500">Steps</span>
+              <span className="mr-2 text-xs uppercase tracking-wider text-app-muted">Steps</span>
               {steps.map((s, i) => (
-                <span key={i} className={`rounded px-2 py-0.5 ${s === 1 ? 'bg-rose-500/20 text-rose-300' : s === 2 ? 'bg-sky-500/20 text-sky-300' : 'bg-amber-500/20 text-amber-300'}`}>{stepLabel(s)}</span>
+                <span key={i} className={`rounded px-2 py-0.5 ${s === 1 ? 'bg-app-sunk text-app-error' : s === 2 ? 'bg-app-sunk text-app-chart-blue' : 'bg-app-sunk text-app-warn'}`}>{stepLabel(s)}</span>
               ))}
             </div>
             {id.rotations.length > 0 && (
-              <div className="mt-2 text-sm text-zinc-400">
+              <div className="mt-2 text-sm text-app-muted">
                 Same notes, different home:{' '}
                 {id.rotations.slice(0, 4).map((r) => `${pcName(model.tonic + r.offset)} ${r.scale.name}`).join(' · ')}
               </div>
@@ -83,16 +83,16 @@ export default function ScaleRoom({ goRoom }) {
               <Tex display>{`S = \\{${scale.join(', ')}\\} \\subset \\mathbb{Z}_{12}`}</Tex>
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="text-left text-xs uppercase text-zinc-500"><tr><th>Degree</th><th>Note</th><th>Semis</th><th>Just ratio</th><th className="text-right">Hz ({model.tuning})</th><th className="text-right">¢ from root</th></tr></thead>
+                  <thead className="text-left text-xs uppercase text-app-muted"><tr><th>Degree</th><th>Note</th><th>Semis</th><th>Just ratio</th><th className="text-right">Hz ({model.tuning})</th><th className="text-right">¢ from root</th></tr></thead>
                   <tbody>
                     {scale.map((s, i) => (
-                      <tr key={s} className="border-t border-zinc-800">
-                        <td className="py-0.5 text-zinc-400">{i + 1}</td>
-                        <td className="font-mono text-zinc-100">{name(tonicMidi + s)}</td>
+                      <tr key={s} className="border-t border-app-line">
+                        <td className="py-0.5 text-app-muted">{i + 1}</td>
+                        <td className="font-mono text-app-text">{name(tonicMidi + s)}</td>
                         <td className="font-mono">{s}</td>
-                        <td className="font-mono text-zinc-400">{intervalInfo(s).just.join(':')}</td>
+                        <td className="font-mono text-app-muted">{intervalInfo(s).just.join(':')}</td>
                         <td className="text-right font-mono">{freq(tonicMidi + s).toFixed(2)}</td>
-                        <td className="text-right font-mono text-zinc-400">{centsBetween(freq(tonicMidi), freq(tonicMidi + s)).toFixed(1)}</td>
+                        <td className="text-right font-mono text-app-muted">{centsBetween(freq(tonicMidi), freq(tonicMidi + s)).toFixed(1)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -109,13 +109,13 @@ export default function ScaleRoom({ goRoom }) {
             {degrees.map((g) => (
               <button key={g.d} type="button" onClick={() => audio.play(g.tri.map(freq), { dur: 1.2 })}
                 onDoubleClick={() => { set({ chord: g.tri.map((m) => m - g.tri[0]), tonic: mod12(g.tri[0]) }); goRoom?.('chords') }}
-                className="rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-center hover:border-violet-400">
-                <div className="font-serif text-lg text-amber-300">{g.roman}</div>
-                <div className="font-mono text-xs text-zinc-300">{g.symbol}</div>
+                className="rounded-lg border border-app-line-strong bg-app-bg p-2 text-center hover:border-app-accent">
+                <div className="font-serif text-lg text-app-warn">{g.roman}</div>
+                <div className="font-mono text-xs text-app-text">{g.symbol}</div>
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-zinc-500">Click to hear. Double-click to open the chord in the Chord Builder.</p>
+          <p className="mt-2 text-xs text-app-muted">Click to hear. Double-click to open the chord in the Chord Builder.</p>
         </Panel>
       )}
 

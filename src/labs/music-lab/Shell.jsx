@@ -23,14 +23,14 @@ const ROOMS = [
 function LabNavigation({ activeId, onSelect, onBack }) {
   const { model, set } = useMusic()
   return (
-    <div className="flex h-full flex-col border-r border-zinc-800 bg-zinc-950">
-      <div className="flex items-center gap-2 border-b border-zinc-800 p-4">
+    <div className="flex h-full flex-col border-r border-app-line bg-app-bg">
+      <div className="flex items-center gap-2 border-b border-app-line p-4">
         {onBack && (
-          <button type="button" onClick={onBack} className="rounded px-2 py-1 text-sm text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">
+          <button type="button" onClick={onBack} className="rounded px-2 py-1 text-sm text-app-muted hover:bg-app-accent-soft hover:text-app-text">
             ← Back
           </button>
         )}
-        <h1 className="font-semibold text-zinc-100">Music Lab</h1>
+        <h1 className="font-semibold text-app-text">Music Lab</h1>
       </div>
       
       <nav className="flex-1 overflow-y-auto p-2 space-y-1">
@@ -40,8 +40,8 @@ function LabNavigation({ activeId, onSelect, onBack }) {
             onClick={() => onSelect(r.id)}
             className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
               activeId === r.id 
-                ? 'bg-violet-500/20 text-violet-300' 
-                : 'text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200'
+                ? 'bg-app-accent-soft text-app-accent' 
+                : 'text-app-muted hover:bg-app-accent-soft hover:text-app-text'
             }`}
           >
             {r.label}
@@ -49,11 +49,11 @@ function LabNavigation({ activeId, onSelect, onBack }) {
         ))}
       </nav>
 
-      <div className="border-t border-zinc-800 p-4">
-        <label className="flex items-center justify-between text-sm text-zinc-300 cursor-pointer">
+      <div className="border-t border-app-line p-4">
+        <label className="flex items-center justify-between text-sm text-app-text cursor-pointer">
           <span>Show Math</span>
-          <div className={`relative h-5 w-9 rounded-full transition-colors ${model.mathMode ? 'bg-violet-500' : 'bg-zinc-700'}`}>
-            <div className={`absolute top-1 h-3 w-3 rounded-full bg-white transition-transform ${model.mathMode ? 'left-5' : 'left-1'}`} />
+          <div className={`relative h-5 w-9 rounded-full transition-colors ${model.mathMode ? 'bg-app-accent' : 'bg-app-line-strong'}`}>
+            <div className={`absolute top-1 h-3 w-3 rounded-full bg-app-text transition-transform ${model.mathMode ? 'left-5' : 'left-1'}`} />
           </div>
           <input type="checkbox" className="sr-only" checked={model.mathMode} onChange={(e) => set({ mathMode: e.target.checked })} />
         </label>
@@ -68,9 +68,9 @@ function LabContent({ activeId, setRoom }) {
   
   const Comp = room.comp
   return (
-    <div className="h-full overflow-y-auto bg-slate-950 p-6 text-zinc-100">
+    <div className="h-full overflow-y-auto bg-app-bg p-6 text-app-text">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-6 border-b border-zinc-800 pb-4">
+        <div className="mb-6 border-b border-app-line pb-4">
           <h2 className="text-2xl font-bold">{room.label}</h2>
         </div>
         <Comp goRoom={setRoom} />
@@ -85,7 +85,7 @@ export default function MusicLabShell({ onBack }) {
 
   return (
     <MusicModelProvider>
-      <div className="flex h-screen w-full bg-slate-950 overflow-hidden font-sans text-zinc-100">
+      <div className="flex h-screen w-full bg-app-bg overflow-hidden font-sans text-app-text">
         {room === 'creative' ? (
           <CreativeDaw onBack={() => setRoom('sound')} />
         ) : (

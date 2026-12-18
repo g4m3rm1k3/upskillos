@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, ROSE } from '../colours'
 
-const AMBER = '#fbbf24'
-const ROSE = '#fb7185'
 const S = 22
 
 const cells = (x0, y0, w, h, fill, key) =>
@@ -16,20 +15,20 @@ function Play({ state, setState }) {
   const set = v => setState({ a: v, tried: tried.includes(v * (10 - v)) ? tried : [...tried, v * (10 - v)].sort((x, y) => x - y) })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Split 10 into two parts and multiply them. The product is a rectangle, one part across and the other down.
         Which split makes the biggest rectangle?
       </p>
       <Stepper label="first part" value={a} min={1} max={9} onChange={set} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 rounded-lg bg-app-bg p-4">
         <svg viewBox={`0 0 ${9 * S + 4} ${9 * S + 4}`} style={{ width: 9 * S + 4, maxWidth: '100%' }} role="img" aria-label={`a ${a} by ${b} rectangle`}>
           {cells(0, 0, a, b, AMBER, 'r')}
         </svg>
         <p className="mt-2 text-lg" data-testid="split-product">
-          {a} + {b} = 10, and {a} × {b} = <strong className="text-amber-300">{a * b}</strong>
+          {a} + {b} = 10, and {a} × {b} = <strong className="text-app-warn">{a * b}</strong>
         </p>
       </div>
-      <p className="mt-2 text-slate-400" data-testid="products">
+      <p className="mt-2 text-app-muted" data-testid="products">
         Products found: {tried.join(', ')}
       </p>
     </div>
@@ -49,15 +48,15 @@ function Reveal() {
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Stepper label="something" value={d} min={1} max={4} onChange={v => { setD(v); setMoved(false) }} />
-        <button type="button" onClick={() => setMoved(!moved)} className="rounded-lg bg-slate-700 px-3 py-1 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={() => setMoved(!moved)} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-1 font-semibold hover:bg-app-accent-soft">
           {moved ? 'Put the strip back' : 'Move the strip'}
         </button>
       </div>
-      <div className="mt-3 rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 rounded-lg bg-app-bg p-4">
         <svg viewBox={`0 0 ${9 * S + 4} ${5 * S + 8}`} style={{ width: 9 * S + 4, maxWidth: '100%' }} role="img" aria-label={moved ? 'a square with a corner missing' : `a ${5 + d} by ${h} rectangle`}>
           {cells(0, 0, 5, h, AMBER, 'a')}
           {moved ? cells(0, h, h, d, ROSE, 's') : cells(5, 0, d, h, ROSE, 's')}
-          {moved && <rect x={2 + h * S} y={2 + h * S} width={d * S} height={d * S} fill="none" stroke="#e2e8f0" strokeDasharray="4 4" />}
+          {moved && <rect x={2 + h * S} y={2 + h * S} width={d * S} height={d * S} fill="none" stroke="var(--app-text)" strokeDasharray="4 4" />}
         </svg>
         <p className="mt-2 text-lg" data-testid="split-picture">
           {5 + d} × {h} = {(5 + d) * h}

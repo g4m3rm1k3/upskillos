@@ -267,7 +267,7 @@ export function PianoRoll({ track, stepCount, onClose, onChange }) {
 
           {/* Velocity lane */}
           <div className={styles.prVelocityLane}>
-            <div className={styles.prKey} style={{ background: "#161b22", color: "#7d8590", fontSize: 9 }}>VEL</div>
+            <div className={styles.prKey} style={{ background: "var(--app-sunk)", color: "var(--app-muted)", fontSize: 9 }}>VEL</div>
             {stepVelocities.map((vel, step) => (
               <div key={step} className={`${styles.prVelCell} ${step % 4 === 0 ? styles.prGroupStart : ""}`}>
                 {vel > 0 && (

@@ -23,7 +23,7 @@ export function Piano({ low = 48, high = 72, color, label, onPress, height = 120
           <g key={m} onPointerDown={() => onPress?.(m)} className="cursor-pointer">
             <rect x={x + 0.5} y={0.5} width={W - 1} height={height} rx={3} fill={c ?? '#f4f4f5'} stroke="#3f3f46" />
             {label?.(m) && (
-              <text x={x + W / 2} y={height - 8} textAnchor="middle" fontSize={9} fill={c ? '#fff' : '#52525b'} fontWeight="600">{label(m)}</text>
+              <text x={x + W / 2} y={height - 8} textAnchor="middle" fontSize={9} fill={c ? '#18181b' : '#52525b'} fontWeight="600">{label(m)}</text>
             )}
           </g>
         )
@@ -34,7 +34,7 @@ export function Piano({ low = 48, high = 72, color, label, onPress, height = 120
           <g key={m} onPointerDown={() => onPress?.(m)} className="cursor-pointer">
             <rect x={x} y={0.5} width={BW} height={BH} rx={2} fill={c ?? '#18181b'} stroke="#000" />
             {label?.(m) && (
-              <text x={x + BW / 2} y={BH - 6} textAnchor="middle" fontSize={8} fill="#fff">{label(m)}</text>
+              <text x={x + BW / 2} y={BH - 6} textAnchor="middle" fontSize={8} fill={c ? '#18181b' : '#fff'}>{label(m)}</text>
             )}
           </g>
         )
@@ -62,16 +62,16 @@ export function PitchCircle({ active = [], root = null, order = 'chromatic', onT
   const poly = sorted.map((pc) => pos(pc).join(',')).join(' ')
   return (
     <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full" style={{ maxWidth: size }}>
-      <circle cx={c} cy={c} r={r} fill="none" stroke="#3f3f46" strokeDasharray="2 4" />
-      {showPolygon && sorted.length > 1 && <polygon points={poly} fill="rgba(139,92,246,0.18)" stroke="#a78bfa" strokeWidth={2} />}
+      <circle cx={c} cy={c} r={r} fill="none" stroke="var(--app-line-strong)" strokeDasharray="2 4" />
+      {showPolygon && sorted.length > 1 && <polygon points={poly} fill="var(--app-accent-soft)" stroke="var(--app-accent)" strokeWidth={2} />}
       {arrows.map(([a, b], i) => {
         const [x1, y1] = pos(a)
         const [x2, y2] = pos(b)
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fbbf24" strokeWidth={2.5} markerEnd="url(#mlArrow)" />
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--app-warn)" strokeWidth={2.5} markerEnd="url(#mlArrow)" />
       })}
       <defs>
         <marker id="mlArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24" />
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--app-warn)" />
         </marker>
       </defs>
       {Array.from({ length: 12 }, (_, pc) => {
@@ -81,8 +81,8 @@ export function PitchCircle({ active = [], root = null, order = 'chromatic', onT
         const hl = highlight?.(pc)
         return (
           <g key={pc} onClick={() => onToggle?.(pc)} className={onToggle ? 'cursor-pointer' : ''}>
-            <circle cx={x} cy={y} r={17} fill={hl ?? (isRoot ? '#f59e0b' : on ? '#8b5cf6' : '#27272a')} stroke={on || isRoot ? '#ede9fe' : '#52525b'} strokeWidth={1.5} />
-            <text x={x} y={y + 4} textAnchor="middle" fontSize={11} fontWeight="700" fill={on || isRoot || hl ? '#fff' : '#a1a1aa'}>{labels ? labels(pc) : names[pc]}</text>
+            <circle cx={x} cy={y} r={17} fill={hl ?? (isRoot ? 'var(--app-warn)' : on ? 'var(--app-accent)' : 'var(--app-sunk)')} stroke={on || isRoot ? 'var(--app-text)' : 'var(--app-line-strong)'} strokeWidth={1.5} />
+            <text x={x} y={y + 4} textAnchor="middle" fontSize={11} fontWeight="700" fill={on || isRoot || hl ? 'var(--app-on-accent)' : 'var(--app-muted)'}>{labels ? labels(pc) : names[pc]}</text>
           </g>
         )
       })}
@@ -116,9 +116,9 @@ export function Staff({ midis = [], stacked = false, flats = false, height = 130
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ maxHeight: height + 20 }}>
       {[0, 1, 2, 3, 4].map((l) => (
-        <line key={l} x1={10} x2={width - 10} y1={yOf(E4 + 2 * l)} y2={yOf(E4 + 2 * l)} stroke="#71717a" />
+        <line key={l} x1={10} x2={width - 10} y1={yOf(E4 + 2 * l)} y2={yOf(E4 + 2 * l)} stroke="var(--app-muted)" />
       ))}
-      <text x={14} y={yOf(E4) + 6} fontSize={46} fill="#a1a1aa" fontFamily="serif">𝄞</text>
+      <text x={14} y={yOf(E4) + 6} fontSize={46} fill="var(--app-muted)" fontFamily="serif">𝄞</text>
       {midis.map((m, i) => {
         const { step, acc } = spell(m, flats)
         const x = noteX(i) + (stacked && i > 0 && step - spell(midis[i - 1], flats).step === 1 ? 12 : 0)
@@ -126,10 +126,10 @@ export function Staff({ midis = [], stacked = false, flats = false, height = 130
         const ledgers = []
         for (let s = E4 - 2; s >= step; s -= 2) ledgers.push(s)
         for (let s = E4 + 10; s <= step; s += 2) ledgers.push(s)
-        const fill = i === highlight ? '#fbbf24' : '#e4e4e7'
+        const fill = i === highlight ? 'var(--app-warn)' : 'var(--app-text)'
         return (
           <g key={i}>
-            {ledgers.map((s) => <line key={s} x1={x - 10} x2={x + 10} y1={yOf(s)} y2={yOf(s)} stroke="#71717a" />)}
+            {ledgers.map((s) => <line key={s} x1={x - 10} x2={x + 10} y1={yOf(s)} y2={yOf(s)} stroke="var(--app-muted)" />)}
             <ellipse cx={x} cy={y} rx={6} ry={4.5} fill={fill} transform={`rotate(-20 ${x} ${y})`} />
             {acc && <text x={x - 16} y={y + 4} fontSize={13} fill={fill}>{acc}</text>}
           </g>
@@ -141,14 +141,14 @@ export function Staff({ midis = [], stacked = false, flats = false, height = 130
 
 // ── Plots ────────────────────────────────────────────────────────────────────
 /** Line plot of y-values in [-yMax, yMax]. */
-export function WavePlot({ ys, height = 120, color = '#a78bfa', yMax = 1, grid = true, markers = [] }) {
+export function WavePlot({ ys, height = 120, color = 'var(--app-accent)', yMax = 1, grid = true, markers = [] }) {
   const w = 600
   const h = height
   const pts = ys.map((y, i) => `${(i / (ys.length - 1)) * w},${h / 2 - (y / yMax) * (h / 2 - 6)}`).join(' ')
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full rounded-lg bg-zinc-950" style={{ height }}>
-      {grid && <line x1={0} x2={w} y1={h / 2} y2={h / 2} stroke="#27272a" />}
-      {markers.map((x, i) => <line key={i} x1={x * w} x2={x * w} y1={0} y2={h} stroke="#3f3f46" strokeDasharray="3 3" />)}
+    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full rounded-lg bg-app-bg" style={{ height }}>
+      {grid && <line x1={0} x2={w} y1={h / 2} y2={h / 2} stroke="var(--app-line)" />}
+      {markers.map((x, i) => <line key={i} x1={x * w} x2={x * w} y1={0} y2={h} stroke="var(--app-line-strong)" strokeDasharray="3 3" />)}
       <polyline points={pts} fill="none" stroke={color} strokeWidth={2} vectorEffect="non-scaling-stroke" />
     </svg>
   )
@@ -157,12 +157,12 @@ export function WavePlot({ ys, height = 120, color = '#a78bfa', yMax = 1, grid =
 /** Bar chart of amplitudes (a spectrum). bars: [{ label, value, color? }] */
 export function Bars({ bars, height = 120, onSet, max = 1 }) {
   return (
-    <div className="flex items-end gap-1 rounded-lg bg-zinc-950 p-2" style={{ height }}>
+    <div className="flex items-end gap-1 rounded-lg bg-app-bg p-2" style={{ height }}>
       {bars.map((b, i) => (
         <div key={i} className="flex flex-1 flex-col items-center justify-end gap-1" style={{ height: '100%' }}>
           <div
             className={`w-full rounded-t ${onSet ? 'cursor-ns-resize' : ''}`}
-            style={{ height: `${Math.min(1, Math.abs(b.value) / max) * 80}%`, background: b.color ?? '#8b5cf6', minHeight: b.value ? 2 : 0 }}
+            style={{ height: `${Math.min(1, Math.abs(b.value) / max) * 80}%`, background: b.color ?? 'var(--app-accent)', minHeight: b.value ? 2 : 0 }}
             onPointerDown={onSet ? (e) => {
               const col = e.currentTarget.parentElement
               const setFrom = (ev) => {
@@ -177,7 +177,7 @@ export function Bars({ bars, height = 120, onSet, max = 1 }) {
               window.addEventListener('pointerup', up)
             } : undefined}
           />
-          <div className="text-[10px] text-zinc-500">{b.label}</div>
+          <div className="text-[10px] text-app-muted">{b.label}</div>
         </div>
       ))}
     </div>

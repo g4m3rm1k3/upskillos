@@ -58,7 +58,7 @@ export default function SoundRoom() {
           ) : (
             <Bars height={170} bars={partials.map((a, i) => ({ label: `${Math.round(freq * (i + 1))}`, value: Math.abs(a) * gain }))} />
           )}
-          <div className="mt-2 text-xs text-zinc-500">
+          <div className="mt-2 text-xs text-app-muted">
             {view === 'time'
               ? `${(freq * WINDOW_MS / 1000).toFixed(1)} cycles fit in ${WINDOW_MS} ms. Height is amplitude (loudness); crowding is frequency (pitch).`
               : 'Each bar is one sine wave at a whole-number multiple of the fundamental (Hz shown below).'}
@@ -66,14 +66,14 @@ export default function SoundRoom() {
         </Panel>
 
         <Panel title="Harmonics · drag bars to shape the timbre" right={<Seg size="xs" value={preset} onChange={choosePreset} options={WAVE_TYPES} />}>
-          <Bars height={140} max={1} onSet={setPartial} bars={partials.map((a, i) => ({ label: `${i + 1}×`, value: Math.abs(a), color: i === 0 ? '#f59e0b' : '#8b5cf6' }))} />
+          <Bars height={140} max={1} onSet={setPartial} bars={partials.map((a, i) => ({ label: `${i + 1}×`, value: Math.abs(a), color: i === 0 ? 'var(--app-warn)' : 'var(--app-accent)' }))} />
           <div className="mt-2 flex flex-wrap gap-2">
             <Btn tone="ghost" onClick={() => { setPreset('custom'); setPartials((p) => p.map((x, i) => (i === 0 ? x : 0))) }}>Fundamental only</Btn>
             <Btn tone="ghost" onClick={() => { setPreset('custom'); setPartials((p) => p.map((x, i) => (i % 2 === 1 ? 0 : x))) }}>Remove even harmonics</Btn>
             <Btn tone="ghost" onClick={() => { setPreset('custom'); setPartials((p) => p.map((x, i) => (i === 0 ? 0 : x))) }}>Remove fundamental</Btn>
           </div>
           <MathOnly>
-            <div className="mt-3 overflow-x-auto text-zinc-200">
+            <div className="mt-3 overflow-x-auto text-app-text">
               <Tex display>{`y(t) = ${series || '0'}${activeTerms.length > 4 ? ' + \\cdots' : ''}`}</Tex>
             </div>
           </MathOnly>
@@ -101,7 +101,7 @@ export default function SoundRoom() {
         </Panel>
         <Panel title="Measurements">
           <div className="grid grid-cols-2 gap-2">
-            <Stat label="Nearest note" value={near.name} sub={fmtCents(near.cents)} accent="text-amber-300" />
+            <Stat label="Nearest note" value={near.name} sub={fmtCents(near.cents)} accent="text-app-warn" />
             <Stat label="Frequency" value={freq.toFixed(1)} sub="Hz" />
             <MathOnly>
               <Stat label="Period T" value={periodMs(freq).toFixed(2)} sub="ms  (T = 1/f)" />
@@ -109,7 +109,7 @@ export default function SoundRoom() {
             </MathOnly>
           </div>
           <MathOnly>
-            <div className="mt-3 text-zinc-300"><Tex display>{`f_{\\text{octave up}} = 2f = ${(2 * freq).toFixed(1)}\\ \\text{Hz}`}</Tex></div>
+            <div className="mt-3 text-app-text"><Tex display>{`f_{\\text{octave up}} = 2f = ${(2 * freq).toFixed(1)}\\ \\text{Hz}`}</Tex></div>
           </MathOnly>
         </Panel>
         <Challenge

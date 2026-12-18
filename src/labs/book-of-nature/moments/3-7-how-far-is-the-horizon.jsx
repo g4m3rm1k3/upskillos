@@ -1,9 +1,6 @@
 import React, { useState } from 'react'
+import { AMBER, GREEN, ROSE, SKY, pale } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
-const GREEN = '#34d399'
-const ROSE = '#fb7185'
 
 const RADIUS_KM = 6400
 // Distance to the horizon in km from a height in metres, to the nearest kilometre.
@@ -25,7 +22,7 @@ function Curve({ px, triangle }) {
   const touch = [C[0] + R * Math.sin(phi), C[1] - R * Math.cos(phi)]
   return (
     <svg viewBox="0 0 420 230" className="w-full" style={{ maxWidth: 480 }} role="img" aria-label="The line of sight touching the curve of the Earth">
-      <circle cx={C[0]} cy={C[1]} r={R} fill="#0f2a44" stroke="#475569" strokeWidth="2" />
+      <circle cx={C[0]} cy={C[1]} r={R} fill={pale(SKY)} stroke="var(--app-line-strong)" strokeWidth="2" />
       <line x1={eye[0]} y1={eye[1]} x2={eye[0]} y2={C[1] - R} stroke={GREEN} strokeWidth="4" />
       <line x1={eye[0]} y1={eye[1]} x2={touch[0] + (touch[0] - eye[0]) * 0.3} y2={touch[1] + (touch[1] - eye[1]) * 0.3} stroke={AMBER} strokeWidth="2" strokeDasharray="5 4" />
       <line x1={eye[0]} y1={eye[1]} x2={touch[0]} y2={touch[1]} stroke={AMBER} strokeWidth="3" />
@@ -51,7 +48,7 @@ function Play({ state, setState }) {
   const set = k => setState({ i: k, seen: seen.includes(k) ? seen : [...seen, k] })
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Because the Earth curves, you can only see so far: the horizon is where your line of sight just touches the
         curve. Climb higher and see how far the horizon moves.
       </p>
@@ -61,19 +58,19 @@ function Play({ state, setState }) {
             key={h.m}
             type="button"
             onClick={() => set(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === i ? 'border-amber-400 bg-amber-500/20 text-amber-200' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === i ? 'border-app-warn bg-app-sunk text-app-warn' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {h.m} m
           </button>
         ))}
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Curve px={px} />
       </div>
-      <p className="mt-2 text-slate-400">The curve is drawn far more bent than it really is.</p>
+      <p className="mt-2 text-app-muted">The curve is drawn far more bent than it really is.</p>
       <table className="mt-3 font-mono text-lg">
         <thead>
-          <tr className="text-sm text-slate-400">
+          <tr className="text-sm text-app-muted">
             <th className="pr-6 text-left">eyes this high</th>
             <th className="text-left">horizon about</th>
           </tr>
@@ -85,12 +82,12 @@ function Play({ state, setState }) {
             .map(k => (
               <tr key={k} data-testid="horizon-row">
                 <td className="pr-6">{HEIGHTS[k].m} m</td>
-                <td className="text-amber-300">{horizon(HEIGHTS[k].m)} km</td>
+                <td className="text-app-warn">{horizon(HEIGHTS[k].m)} km</td>
               </tr>
             ))}
         </tbody>
       </table>
-      <p className="mt-2 text-slate-400">Now: {name}.</p>
+      <p className="mt-2 text-app-muted">Now: {name}.</p>
     </div>
   )
 }
@@ -103,22 +100,22 @@ function Reveal() {
         Draw the radius to the horizon. A line that just touches a circle meets the radius there at a right angle,
         so the radius, the line of sight and the radius plus your height make a right triangle.
       </p>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Curve px={70} triangle />
       </div>
       {!squares && (
-        <button type="button" onClick={() => setSquares(true)} className="mt-4 rounded-lg bg-amber-500 px-4 py-2 font-semibold text-slate-950 hover:bg-amber-400">
+        <button type="button" onClick={() => setSquares(true)} className="mt-4 rounded-lg bg-app-warn px-4 py-2 font-semibold text-app-on-accent hover:brightness-110">
           Compare the squares
         </button>
       )}
       {squares && (
         <div className="mt-4 flex flex-wrap items-start gap-6">
-          <div className="rounded-lg bg-slate-950 p-3">
+          <div className="rounded-lg bg-app-bg p-3">
             <svg viewBox="0 0 200 200" style={{ width: 200 }} role="img" aria-label="The big square minus the small square leaves an L">
               <rect x="10" y="10" width="180" height="180" fill={ROSE} fillOpacity="0.5" stroke={ROSE} strokeWidth="2" />
               <rect x="10" y="30" width="160" height="160" fill={SKY} fillOpacity="0.5" stroke={SKY} strokeWidth="2" />
-              <text x="90" y="115" fill="#e2e8f0" fontSize="13" textAnchor="middle">radius square</text>
-              <text x="182" y="110" fill="#e2e8f0" fontSize="11" textAnchor="middle" transform="rotate(90 182 110)">height</text>
+              <text x="90" y="115" fill="var(--app-text)" fontSize="13" textAnchor="middle">radius square</text>
+              <text x="182" y="110" fill="var(--app-text)" fontSize="11" textAnchor="middle" transform="rotate(90 182 110)">height</text>
             </svg>
           </div>
           <div className="min-w-[16rem] flex-1 space-y-3 text-lg leading-relaxed">
@@ -127,7 +124,7 @@ function Reveal() {
               difference is an L-shaped layer, a gnomon, as in the odd squares: two long strips as wide as your height,
               plus a tiny corner.
             </p>
-            <p className="text-slate-300">
+            <p className="text-app-text">
               Each strip is 6,400 km long and as wide as your height. Climb 4 times as high and the strips get 4 times
               wider, so the line of sight&apos;s square gets 4 times bigger. A square 4 times bigger has a side only
               twice as long: you see twice as far, not 4 times.

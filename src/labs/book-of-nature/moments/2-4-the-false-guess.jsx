@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const TARGET = 48
 
 function Play({ state, setState }) {
@@ -11,14 +10,14 @@ function Play({ state, setState }) {
   const found = tried.some(g => g + g / 7 === TARGET)
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         Ahmes&apos;s puzzle: &quot;A quantity and its seventh, added together, make {TARGET}. What is the
         quantity?&quot; Don&apos;t solve it. Guess, and see what your guess makes. Guesses that 7 goes into exactly
         keep the seventh whole.
       </p>
       <div className="flex flex-wrap items-center gap-4">
         <Stepper label="guess" value={guess} min={7} max={70} step={7} onChange={g => setState({ ...state, guess: g })} />
-        <button type="button" onClick={add} className="rounded-lg bg-slate-700 px-3 py-2 font-semibold hover:bg-slate-600">
+        <button type="button" onClick={add} className="rounded-lg border border-app-line-strong bg-app-sunk px-3 py-2 font-semibold hover:bg-app-accent-soft">
           Try this guess
         </button>
       </div>
@@ -28,16 +27,16 @@ function Play({ state, setState }) {
             {tried.map(g => (
               <tr key={g} data-testid="guess-row">
                 <td className="pr-2 text-right">{g}</td>
-                <td className="px-2 text-slate-500">+ its seventh</td>
+                <td className="px-2 text-app-muted">+ its seventh</td>
                 <td className="pr-2">{g / 7}</td>
-                <td className="px-2 text-slate-500">=</td>
-                <td className={`font-bold ${g + g / 7 === TARGET ? 'text-emerald-400' : 'text-amber-300'}`}>{g + g / 7}</td>
+                <td className="px-2 text-app-muted">=</td>
+                <td className={`font-bold ${g + g / 7 === TARGET ? 'text-app-ok' : 'text-app-warn'}`}>{g + g / 7}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {found && <p className="mt-2 font-semibold text-emerald-400">That&apos;s the one: the quantity is 42.</p>}
+      {found && <p className="mt-2 font-semibold text-app-ok">That&apos;s the one: the quantity is 42.</p>}
     </div>
   )
 }
@@ -64,7 +63,7 @@ function Reveal() {
         A guess of 7 is the easy one: 7 and its seventh, 1, make 8. Stack up more copies of that guess.
       </p>
       <Stepper label="copies of 7" value={k} min={1} max={10} onChange={setK} />
-      <div className="mt-3 rounded-lg bg-slate-950 p-4">
+      <div className="mt-3 rounded-lg bg-app-bg p-4">
         <Blocks k={k} />
         <p className="mt-2 text-lg" data-testid="blocks-readout">
           {k} × 7 = {7 * k}, and with its seventh it makes {k} × 8 = {8 * k}.
@@ -75,7 +74,7 @@ function Reveal() {
           Every 7 in the quantity brings one more with it, so every 7 becomes an 8. The answer grows in step with
           the guess: twice the guess makes twice the total, ten times the guess makes ten times the total.
         </p>
-        <p className="text-slate-300">
+        <p className="text-app-text">
           So start from where you want to end up. 400 is 50 eights, so the quantity must be 50 sevens: 350. That is
           false position: make an easy guess, see what it gives, and scale it to what you wanted.
         </p>

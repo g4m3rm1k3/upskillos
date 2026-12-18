@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { Stepper } from '../parts'
+import { AMBER, SKY } from '../colours'
 
-const AMBER = '#fbbf24'
-const SKY = '#38bdf8'
 const U = 30
 const LEFT = { blocks: 3, at: 4 }
 
@@ -19,12 +18,12 @@ function Beam({ left, right }) {
   return (
     <svg viewBox={`0 0 ${14 * U} 170`} style={{ width: 14 * U, maxWidth: '100%' }} role="img" aria-label={turnL === turnR ? 'The beam balances' : 'The beam tips'}>
       <g style={{ transform: `rotate(${tilt}deg)`, transformOrigin: `${mid}px 100px`, transition: 'transform 0.5s' }}>
-        <rect x={U * 0.5} y="98" width={13 * U} height="8" rx="3" fill="#94a3b8" />
+        <rect x={U * 0.5} y="98" width={13 * U} height="8" rx="3" fill="var(--app-muted)" />
         {Array.from({ length: 13 }, (_, k) => k - 6).map(d => (
           <g key={d}>
-            <line x1={mid + d * U} x2={mid + d * U} y1="106" y2="112" stroke="#64748b" />
+            <line x1={mid + d * U} x2={mid + d * U} y1="106" y2="112" stroke="var(--app-muted)" />
             {d !== 0 && (
-              <text x={mid + d * U} y="124" textAnchor="middle" fontSize="10" fill="#64748b">
+              <text x={mid + d * U} y="124" textAnchor="middle" fontSize="10" fill="var(--app-muted)">
                 {Math.abs(d)}
               </text>
             )}
@@ -33,7 +32,7 @@ function Beam({ left, right }) {
         {stack(-1, left, SKY)}
         {stack(1, right, AMBER)}
       </g>
-      <polygon points={`${mid},106 ${mid - 14},150 ${mid + 14},150`} fill="#475569" />
+      <polygon points={`${mid},106 ${mid - 14},150 ${mid + 14},150`} fill="var(--app-muted)" />
     </svg>
   )
 }
@@ -49,7 +48,7 @@ function Play({ state, setState }) {
   }
   return (
     <div>
-      <p className="mb-3 text-slate-300">
+      <p className="mb-3 text-app-text">
         The blue side has 3 blocks, 4 steps from the middle. Choose how many amber blocks to use and how far out to
         put them. Find every way to make the beam balance.
       </p>
@@ -57,13 +56,13 @@ function Play({ state, setState }) {
         <Stepper label="blocks" value={right.blocks} min={1} max={6} onChange={v => set({ blocks: v })} />
         <Stepper label="distance" value={right.at} min={1} max={6} onChange={v => set({ at: v })} />
       </div>
-      <div className="rounded-lg bg-slate-950 p-3">
+      <div className="rounded-lg bg-app-bg p-3">
         <Beam left={LEFT} right={right} />
       </div>
-      <p className={`mt-2 text-lg ${balanced(right) ? 'text-emerald-400' : 'text-slate-300'}`} data-testid="beam-state">
+      <p className={`mt-2 text-lg ${balanced(right) ? 'text-app-ok' : 'text-app-text'}`} data-testid="beam-state">
         {balanced(right) ? 'It balances!' : right.blocks * right.at > 12 ? 'The amber side goes down.' : 'The blue side goes down.'}
       </p>
-      <p className="text-slate-400" data-testid="balances">
+      <p className="text-app-muted" data-testid="balances">
         Balances found: {found.map(k => k.replace('@', ' blocks at ')).join('; ') || 'none yet'}
       </p>
     </div>
@@ -86,7 +85,7 @@ function Rect({ blocks, at, colour, label }) {
           <rect key={i} x={1 + (i % at) * S} y={1 + Math.floor(i / at) * S} width={S - 2} height={S - 2} rx="2" fill={colour} fillOpacity="0.85" />
         ))}
       </svg>
-      <span className="text-sm text-slate-400">{label}</span>
+      <span className="text-sm text-app-muted">{label}</span>
     </div>
   )
 }
@@ -105,13 +104,13 @@ function Reveal() {
             key={k}
             type="button"
             onClick={() => setShape(k)}
-            className={`rounded-lg border px-3 py-1 font-semibold ${k === shape ? 'border-amber-400 bg-amber-500 text-slate-950' : 'border-slate-700 hover:bg-slate-800'}`}
+            className={`rounded-lg border px-3 py-1 font-semibold ${k === shape ? 'border-app-warn bg-app-warn text-app-on-accent' : 'border-app-line-strong hover:bg-app-accent-soft'}`}
           >
             {bl} at {d}
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-end gap-8 rounded-lg bg-slate-950 p-4">
+      <div className="flex flex-wrap items-end gap-8 rounded-lg bg-app-bg p-4">
         <Rect blocks={3} at={4} colour={SKY} label="3 blocks × 4 steps = 12" />
         <Rect blocks={b} at={a} colour={AMBER} label={`${b} ${b === 1 ? 'block' : 'blocks'} × ${a} steps = ${b * a}`} />
       </div>
