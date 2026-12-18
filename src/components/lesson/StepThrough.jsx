@@ -34,7 +34,7 @@ export default function StepThrough({ steps = [], title, initialStep = 0 }) {
 
         {/* Scrub Bar Control */}
         <div className="w-full flex flex-col items-center gap-2">
-            <div className="flex justify-between w-full text-xs font-bold text-slate-400 uppercase tracking-widest px-2">
+            <div className="flex justify-between w-full text-xs font-bold text-app-muted uppercase tracking-widest px-2">
                 <span>Start</span>
                 <span>Step {currentStep + 1} of {steps.length}</span>
                 <span>Finish</span>

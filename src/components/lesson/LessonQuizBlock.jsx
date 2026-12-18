@@ -249,7 +249,7 @@ export default function LessonQuizBlock({ lessonId, questions }) {
               <span className="text-2xl font-black tabular-nums text-slate-900 dark:text-slate-100">
                 {correct}
               </span>
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 pt-1">
+              <span className="text-[10px] font-black uppercase tracking-widest text-app-muted pt-1">
                 / {total} Correct
               </span>
             </div>
@@ -258,7 +258,7 @@ export default function LessonQuizBlock({ lessonId, questions }) {
             <div className="w-24 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div className="h-full bg-brand-500 transition-all duration-500" style={{ width: `${(attempted / total) * 100}%` }} />
             </div>
-            <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+            <span className="text-[10px] font-bold text-app-muted uppercase tracking-widest">
               {attempted}/{total} Answered
             </span>
           </div>
@@ -295,7 +295,7 @@ export default function LessonQuizBlock({ lessonId, questions }) {
 
       {/* Encouragement while quiz is in progress */}
       {!allAttempted && attempted > 0 && attempted < total && (
-        <p className="mt-4 text-xs text-slate-400 dark:text-slate-500 text-center">
+        <p className="mt-4 text-xs text-app-muted text-center">
           {total - attempted} question{total - attempted !== 1 ? 's' : ''} remaining — answer all {total} to see your result
         </p>
       )}

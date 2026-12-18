@@ -151,7 +151,7 @@ function PhaseProgress({ phaseOrder, currentPhase, reachedPhases }) {
             >
               <span
                 className={`flex-shrink-0 text-[9px] font-black uppercase tracking-[0.15em] leading-tight
-                ${isActive || isReached ? meta.text : "text-slate-400 dark:text-slate-600"}
+                ${isActive || isReached ? meta.text : "text-app-muted"}
               `}
               >
                 {meta.label}
@@ -249,7 +249,7 @@ function Step({
         {/* Phase badge */}
         <span
           className={`flex-shrink-0 text-[9px] font-black uppercase tracking-[0.15em] px-1.5 py-0.5 rounded
-          ${isCurrent || isCompleted ? meta.badge : "bg-slate-100 dark:bg-slate-800 text-slate-400"}
+          ${isCurrent || isCompleted ? meta.badge : "bg-slate-100 dark:bg-slate-800 text-app-muted"}
         `}
         >
           {meta.label}
@@ -266,7 +266,7 @@ function Step({
         </span>
 
         {isCompleted && (
-          <span className="flex-shrink-0 text-xs text-slate-400 dark:text-slate-600 ml-auto">
+          <span className="flex-shrink-0 text-xs text-app-muted ml-auto">
             {isExpanded ? "▲" : "▼"}
           </span>
         )}
@@ -293,7 +293,7 @@ function Step({
               {stepNumber > 1 && (
                 <button
                   onClick={onToggle}
-                  className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-semibold transition-colors"
+                  className="text-xs text-app-muted hover:text-app-text font-semibold transition-colors"
                 >
                   ← Review previous
                 </button>

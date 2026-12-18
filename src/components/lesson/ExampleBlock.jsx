@@ -54,7 +54,7 @@ export default function ExampleBlock({ example, number }) {
           </span>
           <span className="font-semibold text-slate-800 dark:text-slate-200">{example.title}</span>
         </div>
-        <span className="text-slate-400 text-lg">{expanded ? '▲' : '▼'}</span>
+        <span className="text-app-muted text-lg">{expanded ? '▲' : '▼'}</span>
       </button>
 
       {expanded && (

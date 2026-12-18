@@ -92,7 +92,7 @@ const PHONE_OK = new Set([
 function VizSkeleton() {
   return (
     <div className="animate-pulse bg-slate-200 dark:bg-slate-800 rounded-lg h-64 flex items-center justify-center">
-      <span className="text-slate-400 dark:text-slate-500 text-sm">
+      <span className="text-app-muted text-sm">
         Loading visualization…
       </span>
     </div>
@@ -151,7 +151,7 @@ export default function VizFrame({ id, initialProps = {}, title }) {
           <p className="font-semibold text-slate-700 dark:text-slate-300 text-sm">
             Desktop &amp; tablet only
           </p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+          <p className="text-xs text-app-muted mt-1">
             This interactive works best on a larger screen
           </p>
         </div>

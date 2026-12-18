@@ -69,7 +69,7 @@ export default function NarrativeStory({ story }) {
               >
                 <span className={`flex-shrink-0 text-[10px] font-bold uppercase tracking-widest
                   ${isCurrent ? 'text-amber-600 dark:text-amber-400'
-                    : isCompleted ? 'text-slate-400 dark:text-slate-500'
+                    : isCompleted ? 'text-app-muted'
                     : 'text-slate-300 dark:text-slate-600'}`}
                 >
                   {act.label ?? `Act ${idx + 1}`}
@@ -86,7 +86,7 @@ export default function NarrativeStory({ story }) {
                 {isCompleted && (
                   <span className="ml-auto flex items-center gap-1.5 text-emerald-500 dark:text-emerald-400 text-xs font-semibold flex-shrink-0">
                     <span>✓</span>
-                    <span className="text-slate-400 dark:text-slate-600 font-normal">
+                    <span className="text-app-muted font-normal">
                       {isExpandedCompleted ? '▲' : '▼'}
                     </span>
                   </span>
@@ -117,7 +117,7 @@ export default function NarrativeStory({ story }) {
                               return next
                             })
                           }}
-                          className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 font-semibold transition-colors"
+                          className="text-xs text-app-muted hover:text-app-text font-semibold transition-colors"
                         >
                           ← Review {acts[idx - 1]?.label ?? `Act ${idx}`}
                         </button>

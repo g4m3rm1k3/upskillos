@@ -10,8 +10,7 @@
  * iframes don't break the mobile layout.
  */
 import { useRef, useState, useEffect, useCallback } from "react";
-import { Volume2, Square } from "lucide-react";
-import { useSpeech, cleanForSpeech } from "../../utils/useSpeech.js";
+import ProseParagraph from "./ProseParagraph.jsx";
 import VizFrame from "../viz/VizFrame.jsx";
 import Callout from "../ui/Callout.jsx";
 import InlineCheck from "./InlineCheck.jsx";
@@ -31,73 +30,11 @@ import { parseProse } from "../math/parseProse.jsx";
 
 // ─── Prose utilities ───────────────────────────────────────────────────────
 
-const HEADING_PREFIX = /^\*\*([^*\n]+)\*\*\s*/;
 const BULLET_RE = /^[•\-*]\s+/;
 // A paragraph holding a whole multi-line markdown list is rendered as markdown,
 // not collapsed into a single list item.
 const isListItem = (re, p) => re.test(p) && !p.includes("\n");
 const ORDERED_RE = /^\d+\.\s+/;
-
-function ProseParagraph({ text }) {
-  const { speak, stop } = useSpeech();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const playingRef = useRef(false);
-
-  const handleRead = useCallback(async () => {
-    if (playingRef.current) {
-      stop();
-      playingRef.current = false;
-      setIsPlaying(false);
-      return;
-    }
-    stop();
-    playingRef.current = true;
-    setIsPlaying(true);
-    await speak(cleanForSpeech(text));
-    if (playingRef.current) {
-      playingRef.current = false;
-      setIsPlaying(false);
-    }
-  }, [speak, stop, text]);
-
-  const match = text.match(HEADING_PREFIX);
-  if (match) {
-    const heading = match[1];
-    const body = text.slice(match[0].length).trim();
-    return (
-      <div className="relative group mt-8 mb-4">
-        <ReadBtn isPlaying={isPlaying} onClick={handleRead} />
-        <p className="text-[11px] font-black uppercase tracking-[0.14em] text-brand-600 dark:text-sky-400 mb-2">{heading}</p>
-        {body && <MarkdownProse text={body} />}
-      </div>
-    );
-  }
-  return (
-    <div className="relative group mb-6 last:mb-0">
-      <ReadBtn isPlaying={isPlaying} onClick={handleRead} />
-      <MarkdownProse text={text} />
-    </div>
-  );
-}
-
-function ReadBtn({ isPlaying, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      title={isPlaying ? 'Stop reading' : 'Read aloud'}
-      className={`absolute top-0 right-0 z-10 flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium rounded border transition-all ${
-        isPlaying
-          ? 'opacity-100 text-cyan-600 border-cyan-300 bg-cyan-50 dark:text-cyan-300 dark:border-cyan-700/60 dark:bg-cyan-900/20'
-          : 'opacity-0 group-hover:opacity-100 text-slate-400 border-slate-200 bg-white/90 dark:bg-slate-800/90 dark:border-slate-700 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
-      }`}
-    >
-      {isPlaying
-        ? <><Square className="w-2.5 h-2.5 fill-current" />&nbsp;Stop</>
-        : <><Volume2 className="w-2.5 h-2.5" />&nbsp;Read</>
-      }
-    </button>
-  );
-}
 
 function normalizeProse(paragraphs = []) {
   const merged = [];
@@ -138,7 +75,7 @@ function renderMixedProse(prose) {
         </ol>,
       );
     } else {
-      out.push(<ProseParagraph key={`p-${i}`} text={p} isFirst={out.length === 0} />);
+      out.push(<ProseParagraph compact key={`p-${i}`} text={p} isFirst={out.length === 0} />);
       i++;
     }
   }
@@ -248,7 +185,7 @@ function MobileVizCard({ viz, borderColor = "border-slate-200 dark:border-slate-
         )}
         <VizFrame id={viz.id} initialProps={viz.initialProps ?? viz.props ?? {}} title={viz.title} />
         {viz.caption && (
-          <p className="text-xs text-slate-400 dark:text-slate-500 px-1 pt-2 italic text-center leading-relaxed">
+          <p className="text-xs text-app-muted px-1 pt-2 italic text-center leading-relaxed">
             {parseProse(viz.caption)}
           </p>
         )}
@@ -278,7 +215,7 @@ function MobileVizCard({ viz, borderColor = "border-slate-200 dark:border-slate-
           )}
           <VizFrame id={viz.id} initialProps={viz.initialProps ?? viz.props ?? {}} title={viz.title} />
           {viz.caption && (
-            <p className="text-xs text-slate-400 dark:text-slate-500 px-4 py-2.5 italic text-center leading-relaxed border-t border-slate-100 dark:border-slate-800">
+            <p className="text-xs text-app-muted px-4 py-2.5 italic text-center leading-relaxed border-t border-slate-100 dark:border-slate-800">
               {parseProse(viz.caption)}
             </p>
           )}
@@ -318,7 +255,7 @@ function MobileCard({ id, icon, kicker, label, noteId, children }) {
 
 function MobileCollapsible({ id, icon, kicker, label, defaultOpen = false, noteId, children }) {
   const [open, setOpen] = useState(defaultOpen);
-  const toggle = <span className={`text-[10px] font-bold uppercase tracking-wide text-slate-400`}>{open ? "▲" : "▼"}</span>;
+  const toggle = <span className={`text-[10px] font-bold uppercase tracking-wide text-app-muted`}>{open ? "▲" : "▼"}</span>;
   const anchorId = id ?? (noteId ? noteId.replace(/:/g, "-") : undefined);
   return (
     <div id={anchorId} className={`rounded-none border-y border-slate-100 dark:border-slate-800/50 bg-white dark:bg-slate-950 scroll-mt-24 my-2 shadow-sm`}>
@@ -377,7 +314,7 @@ function MobileTabBar({ tabs, activeTab, onTabClick }) {
               className={`flex-1 flex flex-col items-center gap-1 px-3 py-3 transition-colors border-b-2 -mb-px active:bg-slate-100 dark:active:bg-slate-800 ${
                 isActive
                   ? "border-brand-500 text-brand-600 dark:text-brand-400"
-                  : "border-transparent text-slate-400 dark:text-slate-500"
+                  : "border-transparent text-app-muted"
               }`}
             >
               <span className="text-lg leading-none">{tab.icon}</span>
@@ -466,7 +403,7 @@ export default function MobileLessonContent({ lesson }) {
             )}
             {(intuition?.alternate?.prose?.length > 0 || intuition?.alternate?.blocks?.length > 0) && (
               <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
-                <p className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400 dark:text-slate-500 mb-4 text-center">Another Perspective</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.25em] text-app-muted mb-4 text-center">Another Perspective</p>
                 <SectionContent data={intuition.alternate} />
                 {getSectionVizzes(intuition.alternate).map((viz, i) => <MobileVizCard key={i} viz={viz} />)}
               </div>

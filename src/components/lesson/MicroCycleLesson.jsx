@@ -7,9 +7,7 @@
  * Visualizations are embedded full-width inside their section, not in a sidebar.
  * Mathematics starts open; Formal Proof starts collapsed ("prove it when ready").
  */
-import { useState, useEffect, useCallback, useRef } from "react";
-import { Volume2, Square } from "lucide-react";
-import { useSpeech, cleanForSpeech } from "../../utils/useSpeech.js";
+import ProseParagraph from "./ProseParagraph.jsx";
 import { Link } from "react-router-dom";
 import VizFrame from "../viz/VizFrame.jsx";
 import Callout from "../ui/Callout.jsx";
@@ -34,72 +32,6 @@ import SVGImage from "./SVGImage.jsx";
 export { parseProse } from "../math/parseProse.jsx";
 
 // ─── Shared prose utilities ────────────────────────────────────────────────
-
-const HEADING_PREFIX = /^\*\*([^*\n]+)\*\*\s*/;
-
-function ProseParagraph({ text, isFirst }) {
-  const { speak, stop } = useSpeech();
-  const [isPlaying, setIsPlaying] = useState(false);
-  const playingRef = useRef(false);
-
-  const handleRead = useCallback(async () => {
-    if (playingRef.current) {
-      stop();
-      playingRef.current = false;
-      setIsPlaying(false);
-      return;
-    }
-    stop();
-    playingRef.current = true;
-    setIsPlaying(true);
-    await speak(cleanForSpeech(text));
-    if (playingRef.current) {
-      playingRef.current = false;
-      setIsPlaying(false);
-    }
-  }, [speak, stop, text]);
-
-  const match = text.match(HEADING_PREFIX);
-  if (match) {
-    const heading = match[1];
-    const body = text.slice(match[0].length).trim();
-    return (
-      <div className={`relative group mt-8 mb-4 ${isFirst ? "" : "pt-8 border-t border-slate-200 dark:border-slate-800"}`}>
-        <ReadBtn isPlaying={isPlaying} onClick={handleRead} />
-        <h3 className="text-xl font-bold text-slate-900 dark:text-sky-400 mb-4 flex items-center gap-3">
-          <span className="w-2 h-6 bg-brand-500 dark:bg-brand-400 rounded-full inline-block"></span>
-          {parseProse(heading)}
-        </h3>
-        {body && <MarkdownProse text={body} />}
-      </div>
-    );
-  }
-  return (
-    <div className="relative group mb-6 last:mb-0">
-      <ReadBtn isPlaying={isPlaying} onClick={handleRead} />
-      <MarkdownProse text={text} />
-    </div>
-  );
-}
-
-function ReadBtn({ isPlaying, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      title={isPlaying ? 'Stop reading' : 'Read aloud'}
-      className={`absolute top-0 right-0 z-10 flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium rounded border transition-all ${
-        isPlaying
-          ? 'opacity-100 text-cyan-600 border-cyan-300 bg-cyan-50 dark:text-cyan-300 dark:border-cyan-700/60 dark:bg-cyan-900/20'
-          : 'opacity-0 group-hover:opacity-100 text-slate-400 border-slate-200 bg-white/90 dark:bg-slate-800/90 dark:border-slate-700 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
-      }`}
-    >
-      {isPlaying
-        ? <><Square className="w-2.5 h-2.5 fill-current" />&nbsp;Stop</>
-        : <><Volume2 className="w-2.5 h-2.5" />&nbsp;Read</>
-      }
-    </button>
-  );
-}
 
 const BULLET_RE = /^[•\-*]\s+/;
 // A paragraph holding a whole multi-line markdown list is rendered as markdown,
@@ -409,7 +341,7 @@ function VizCard({
         title={viz.title}
       />
       {viz.caption && (
-        <p className="text-xs text-slate-400 dark:text-slate-500 px-4 py-2.5 italic text-center leading-relaxed border-t border-slate-200 dark:border-slate-800">
+        <p className="text-xs text-app-muted px-4 py-2.5 italic text-center leading-relaxed border-t border-slate-200 dark:border-slate-800">
           {parseProse(viz.caption)}
         </p>
       )}
@@ -473,7 +405,7 @@ function SemanticsBlock({ semantics }) {
                   key={i}
                   className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300"
                 >
-                  <span className="text-slate-400 mt-0.5">→</span>
+                  <span className="text-app-muted mt-0.5">→</span>
                   <span className="flex-1">{parseProse(rule)}</span>
                 </li>
               ))}
@@ -681,7 +613,7 @@ function IntuitionBlock({ data, lesson }) {
           <>
             <div className="my-10 flex items-center gap-4">
               <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-app-muted">
                 Another Perspective
               </span>
               <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
@@ -917,7 +849,7 @@ export default function MicroCycleLesson({ lesson }) {
                 key={i}
                 className={`px-5 py-4 ${i > 0 ? "sm:border-t-0" : ""}`}
               >
-                <span className="text-[10px] font-black uppercase tracking-widest text-brand-400 dark:text-brand-500 block mb-1.5">
+                <span className="text-[10px] font-black uppercase tracking-widest text-brand-600 dark:text-brand-400 block mb-1.5">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <MarkdownProse

@@ -216,8 +216,8 @@ function Step({ step, number }) {
 
       {/* Visual note — what the graph shows here */}
       {step.visualNote && (
-        <p className="mb-2 text-xs italic text-slate-400 dark:text-slate-500 leading-snug">
-          <span className="not-italic font-semibold text-slate-400 dark:text-slate-500">Visual: </span>
+        <p className="mb-2 text-xs italic text-app-muted leading-snug">
+          <span className="not-italic font-semibold text-app-muted">Visual: </span>
           {parseProse(step.visualNote)}
         </p>
       )}
@@ -283,7 +283,7 @@ function WalkthroughBody({ wt }) {
       {/* Problem statement */}
       {wt.problem && (
         <div className="mb-5 pb-4 border-b border-slate-200 dark:border-slate-700">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1">Problem</p>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-app-muted mb-1">Problem</p>
           <p className="font-semibold text-slate-800 dark:text-slate-100 leading-relaxed text-[15px]">
             {parseProse(wt.problem)}
           </p>

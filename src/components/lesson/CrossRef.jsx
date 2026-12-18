@@ -28,7 +28,7 @@ export default function CrossRef({ lessonSlug, slug, label, reason, context }) {
         <ArrowRight className="w-4 h-4" />
       </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1 group-hover:text-brand-500">Related Concept</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-1 group-hover:text-brand-500">Related Concept</p>
         <p className="text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 leading-tight">
           {resolvedLabel}
         </p>
