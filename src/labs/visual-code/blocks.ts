@@ -1,4 +1,4 @@
-import type { Block, BlockCategory, BlockConcept, BlockDefinition, BlockType, FieldSpec } from './types'
+import type { Block, BlockCategory, BlockConcept, BlockDefinition, BlockType, FieldSpec } from './types.ts'
 
 export const BLOCK_COLORS: Record<BlockCategory, string> = {
   oop:   '#2563eb',

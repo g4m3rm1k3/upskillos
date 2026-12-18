@@ -3,6 +3,11 @@ interface RunnableHtmlOptions {
   code?: string
 }
 
+/** A plain <script> has no modules, so `export` is a syntax error there, and `</script` would end it early. */
+function asInlineScript(code: string): string {
+  return code.replace(/^export (default )?(?=(async|class|const|enum|function|let|var)\b)/gm, '').replace(/<\/script/gi, '<\\/script')
+}
+
 export function buildRunnableHtml({ html, code }: RunnableHtmlOptions): string {
   const safeHtml = html?.trim() || '<main id="app"></main>'
   return `<!doctype html>
@@ -43,7 +48,7 @@ export function buildRunnableHtml({ html, code }: RunnableHtmlOptions): string {
       });
       window.addEventListener("error", (event) => send("error", event.message));
       try {
-${String(code || '').split('\n').map(line => `        ${line}`).join('\n')}
+${asInlineScript(code ?? '')}
       } catch (error) {
         console.error(error?.stack || error?.message || String(error));
       }

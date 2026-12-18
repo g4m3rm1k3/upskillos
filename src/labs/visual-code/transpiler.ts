@@ -1,6 +1,7 @@
-import { blockDefinition } from './blocks'
-import type { Block, Diagnostic, GeneratedOutput, Project, ProjectFile, TargetDefinition } from './types'
-import { transpilePython } from './pythonTranspiler'
+import { blockDefinition } from './blocks.ts'
+import type { Block, Diagnostic, GeneratedOutput, Project, ProjectFile, TargetDefinition } from './types.ts'
+import { removeTypes } from './removeTypes.ts'
+import { transpilePython } from './pythonTranspiler.ts'
 
 const INDENT = '  '
 
@@ -154,7 +155,9 @@ function transpileBlocks(project: Project, fileId: string, lang: 'javascript' | 
 
   const parts = file.blocks.map(block => {
     const startLine = lineCounter
-    const code = renderBlock(block, 0, diagnostics, lang)
+    const source = renderBlock(block, 0, diagnostics)
+    const { code, error } = lang === 'typescript' ? { code: source, error: null } : removeTypes(source)
+    if (error) diagnostics.push(diag('error', error, block.id))
     const lines = code.split('\n').length
     lineCounter += lines + 1  // +1 for the blank line between blocks
     if (block.id) sourceMap[block.id] = [startLine, startLine + lines - 1]
@@ -166,28 +169,27 @@ function transpileBlocks(project: Project, fileId: string, lang: 'javascript' | 
 
 // ─── Block renderers ─────────────────────────────────────────────────────────
 
-function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'javascript' | 'typescript'): string {
+function renderBlock(item: Block, depth: number, diags: Diagnostic[]): string {
   const pad = INDENT.repeat(depth)
   const f = item.fields ?? {}
-  const ts = lang === 'typescript'
 
   switch (item.type) {
     case 'class': {
       const name = safeId(f.name, 'UnnamedClass', diags, item)
       const heritage = f.extendsName?.trim() ? ` extends ${f.extendsName.trim()}` : ''
       const exportKw = f.accessModifier && f.accessModifier !== 'none' ? `${f.accessModifier} ` : ''
-      const members = renderChildren(item, depth + 1, diags, lang, renderClassMember)
+      const members = renderChildren(item, depth + 1, diags, renderClassMember)
       return `${pad}${exportKw}class ${name}${heritage} {\n${members || `${INDENT.repeat(depth + 1)}// Add constructor, fields, and methods here.`}\n${pad}}`
     }
     case 'function': {
       const kw = f.async === 'true' ? 'async function' : 'function'
-      const returnSig = ts && f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
-      const body = renderChildren(item, depth + 1, diags, lang) || indent('', depth + 1)
+      const returnSig = f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
+      const body = renderChildren(item, depth + 1, diags) || indent('', depth + 1)
       return `${pad}${kw} ${safeId(f.name, 'fn', diags, item)}(${f.params || ''})${returnSig} {\n${body}\n${pad}}`
     }
     case 'variable': {
       const kind = ['const', 'let', 'var'].includes(f.kind) ? f.kind : 'const'
-      const typeSig = ts && f.type?.trim() ? `: ${f.type.trim()}` : ''
+      const typeSig = f.type?.trim() ? `: ${f.type.trim()}` : ''
       return `${pad}${kind} ${safeId(f.name, 'value', diags, item)}${typeSig} = ${val(f.value, 'undefined')};`
     }
     case 'assign':
@@ -199,16 +201,16 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'jav
     case 'log':
       return `${pad}console.log(${val(f.expression, '""')});`
     case 'if': {
-      const body = renderChildren(item, depth + 1, diags, lang) || indent(f.body || '', depth + 1)
+      const body = renderChildren(item, depth + 1, diags) || indent(f.body || '', depth + 1)
       return `${pad}if (${val(f.condition, 'true')}) {\n${body}\n${pad}}`
     }
     case 'loop': {
       const it = safeId(f.iterator, 'i', diags, item)
-      const body = renderChildren(item, depth + 1, diags, lang) || indent(f.body || '', depth + 1)
+      const body = renderChildren(item, depth + 1, diags) || indent(f.body || '', depth + 1)
       return `${pad}for (let ${it} = 0; ${it} < ${val(f.count, '0')}; ${it}++) {\n${body}\n${pad}}`
     }
     case 'event': {
-      const body = renderChildren(item, depth + 1, diags, lang)
+      const body = renderChildren(item, depth + 1, diags)
       const target = targetExpr(f, diags, item, '#app')
       return `${pad}${target}?.addEventListener(${JSON.stringify(f.event || 'click')}, (event) => {\n${body || `${INDENT.repeat(depth + 1)}// Add event handler blocks here.`}\n${pad}});`
     }
@@ -216,7 +218,7 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'jav
       return `${pad}${targetExpr(f, diags, item, '#app')}.textContent = String(${val(f.text, '""')});`
     case 'readValue': {
       const isVar = f.targetKind === 'variable'
-      const cast = !isVar && lang === 'typescript' ? ' as HTMLInputElement' : ''
+      const cast = !isVar ? ' as HTMLInputElement' : ''
       const target = targetExpr(f, diags, item, '#input')
       const wrapped = isVar ? target : `(${target}${cast})`
       return `${pad}const ${safeId(f.name, 'inputVal', diags, item)} = ${wrapped}.value;`
@@ -230,7 +232,7 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'jav
     case 'setStyle': {
       const prop = (f.property || 'display').replace(/-([a-z])/g, (_: string, c: string) => c.toUpperCase())
       const isVar = f.targetKind === 'variable'
-      const cast = !isVar && lang === 'typescript' ? ' as HTMLElement' : ''
+      const cast = !isVar ? ' as HTMLElement' : ''
       const target = targetExpr(f, diags, item, '#app')
       const wrapped = isVar ? target : `(${target}${cast})`
       return `${pad}${wrapped}.style.${prop} = ${JSON.stringify(f.value || '')};`
@@ -240,21 +242,21 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'jav
     case 'forEachItem': {
       const list = safeId(f.list, 'list', diags, item)
       const itemParam = safeId(f.itemParam, 'item', diags, item)
-      const body = renderChildren(item, depth + 1, diags, lang) || indent('', depth + 1)
+      const body = renderChildren(item, depth + 1, diags) || indent('', depth + 1)
       return `${pad}${list}.forEach((${itemParam}) => {\n${body}\n${pad}});`
     }
     case 'transformList': {
       const list = safeId(f.list, 'list', diags, item)
       const itemParam = safeId(f.itemParam, 'item', diags, item)
       const outputName = safeId(f.outputName, 'result', diags, item)
-      const body = renderChildren(item, depth + 1, diags, lang) || indent(`return ${itemParam};`, depth + 1)
+      const body = renderChildren(item, depth + 1, diags) || indent(`return ${itemParam};`, depth + 1)
       return `${pad}const ${outputName} = ${list}.map((${itemParam}) => {\n${body}\n${pad}});`
     }
     case 'filterList': {
       const list = safeId(f.list, 'list', diags, item)
       const itemParam = safeId(f.itemParam, 'item', diags, item)
       const outputName = safeId(f.outputName, 'filtered', diags, item)
-      const body = renderChildren(item, depth + 1, diags, lang) || indent('return true;', depth + 1)
+      const body = renderChildren(item, depth + 1, diags) || indent('return true;', depth + 1)
       return `${pad}const ${outputName} = ${list}.filter((${itemParam}) => {\n${body}\n${pad}});`
     }
     case 'whenReady': {
@@ -269,7 +271,7 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'jav
         const sf = step.fields ?? {}
         const kind = sf.kind === 'catch' ? 'catch' : 'then'
         const paramName = safeId(sf.paramName, kind === 'catch' ? 'error' : 'data', diags, step)
-        const body = renderChildren(step, depth + 2, diags, lang) || indent('', depth + 2)
+        const body = renderChildren(step, depth + 2, diags) || indent('', depth + 2)
         return `\n${chainPad}.${kind}((${paramName}) => {\n${body}\n${chainPad}})`
       }).join('')
       return `${pad}${source}${chain};`
@@ -277,76 +279,72 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[], lang: 'jav
     case 'callWithCallback': {
       const fn = val(f.fn, 'fn')
       const paramName = safeId(f.paramName, 'value', diags, item)
-      const body = renderChildren(item, depth + 1, diags, lang) || indent('', depth + 1)
+      const body = renderChildren(item, depth + 1, diags) || indent('', depth + 1)
       return `${pad}${fn}((${paramName}) => {\n${body}\n${pad}});`
     }
 
-    // TypeScript-only blocks
+    // Types. removeTypes() drops them for the JavaScript target.
     case 'interface': {
-      if (!ts) return ''
       const name = safeId(f.name, 'Unnamed', diags, item)
       const exportKw = f.accessModifier && f.accessModifier !== 'none' ? `${f.accessModifier} ` : ''
       const heritage = f.extendsName?.trim() ? ` extends ${f.extendsName.trim()}` : ''
-      const members = renderChildren(item, depth + 1, diags, lang, renderInterfaceMember)
+      const members = renderChildren(item, depth + 1, diags, renderInterfaceMember)
       return `${pad}${exportKw}interface ${name}${heritage} {\n${members || `${INDENT.repeat(depth + 1)}// Add interface fields here.`}\n${pad}}`
     }
     case 'typeAlias': {
-      if (!ts) return ''
       const exportKw = f.accessModifier && f.accessModifier !== 'none' ? `${f.accessModifier} ` : ''
       return `${pad}${exportKw}type ${safeId(f.name, 'T', diags, item)} = ${val(f.value, 'unknown')};`
     }
     case 'enum': {
-      if (!ts) return ''
       const exportKw = f.accessModifier && f.accessModifier !== 'none' ? `${f.accessModifier} ` : ''
-      const members = renderChildren(item, depth + 1, diags, lang, renderEnumMember)
+      const members = renderChildren(item, depth + 1, diags, renderEnumMember)
       return `${pad}${exportKw}enum ${safeId(f.name, 'Enum', diags, item)} {\n${members || `${INDENT.repeat(depth + 1)}// Add enum members here.`}\n${pad}}`
     }
 
     default: {
       const def = blockDefinition(item.type)
-      diags.push(diag('warning', def ? `No ${lang} renderer for ${def.label}.` : `Unknown block type: ${item.type}.`, item.id))
+      diags.push(diag('warning', def ? `No renderer for ${def.label}.` : `Unknown block type: ${item.type}.`, item.id))
       return ''
     }
   }
 }
 
-function renderClassMember(item: Block, depth: number, diags: Diagnostic[], lang: 'javascript' | 'typescript'): string {
+function renderClassMember(item: Block, depth: number, diags: Diagnostic[]): string {
   const pad = INDENT.repeat(depth)
   const f = item.fields ?? {}
-  const ts = lang === 'typescript'
 
   switch (item.type) {
     case 'constructor':
       return `${pad}constructor(${f.params || ''}) {\n${indent(f.body || '', depth + 1)}\n${pad}}`
     case 'method': {
-      const access = ts && f.access && f.access !== 'public' ? `${f.access} ` : ''
+      const access = f.access && f.access !== 'public' ? `${f.access} ` : ''
       const asyncKw = f.async === 'true' ? 'async ' : ''
-      const ret = ts && f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
+      const ret = f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
       return `${pad}${access}${asyncKw}${safeId(f.name, 'method', diags, item)}(${f.params || ''})${ret} {\n${indent(f.body || '', depth + 1)}\n${pad}}`
     }
     case 'staticMethod': {
       const asyncKw = f.async === 'true' ? 'async ' : ''
-      const ret = ts && f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
+      const ret = f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
       return `${pad}static ${asyncKw}${safeId(f.name, 'method', diags, item)}(${f.params || ''})${ret} {\n${indent(f.body || '', depth + 1)}\n${pad}}`
     }
     case 'getter': {
-      const ret = ts && f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
+      const ret = f.returnType?.trim() ? `: ${f.returnType.trim()}` : ''
       return `${pad}get ${safeId(f.name, 'property', diags, item)}()${ret} {\n${indent(f.body || '', depth + 1)}\n${pad}}`
     }
     case 'setter':
       return `${pad}set ${safeId(f.name, 'property', diags, item)}(${safeId(f.param, 'value', diags, item)}) {\n${indent(f.body || '', depth + 1)}\n${pad}}`
     case 'field': {
-      const access = ts && f.access && f.access !== 'public' ? `${f.access} ` : ''
+      const access = f.access && f.access !== 'public' ? `${f.access} ` : ''
       const staticKw = f.static === 'true' ? 'static ' : ''
-      const typeSig = ts && f.type?.trim() ? `: ${f.type.trim()}` : ''
+      const typeSig = f.type?.trim() ? `: ${f.type.trim()}` : ''
       return `${pad}${access}${staticKw}${safeId(f.name, 'field', diags, item)}${typeSig} = ${val(f.value, 'undefined')};`
     }
     default:
-      return renderBlock(item, depth, diags, lang)
+      return renderBlock(item, depth, diags)
   }
 }
 
-function renderInterfaceMember(item: Block, depth: number, _diags: Diagnostic[], _lang: 'javascript' | 'typescript'): string {
+function renderInterfaceMember(item: Block, depth: number, _diags: Diagnostic[]): string {
   const pad = INDENT.repeat(depth)
   const f = item.fields ?? {}
   if (item.type !== 'interfaceField') return ''
@@ -355,7 +353,7 @@ function renderInterfaceMember(item: Block, depth: number, _diags: Diagnostic[],
   return `${pad}${ro}${f.name || 'field'}${opt}: ${f.type || 'unknown'};`
 }
 
-function renderEnumMember(item: Block, depth: number, _diags: Diagnostic[], _lang: 'javascript' | 'typescript'): string {
+function renderEnumMember(item: Block, depth: number, _diags: Diagnostic[]): string {
   const pad = INDENT.repeat(depth)
   const f = item.fields ?? {}
   if (item.type !== 'enumMember') return ''
@@ -366,11 +364,10 @@ function renderChildren(
   item: Block,
   depth: number,
   diags: Diagnostic[],
-  lang: 'javascript' | 'typescript',
   renderer = renderBlock,
 ): string {
   return (item.children ?? [])
-    .map(child => renderer(child, depth, diags, lang))
+    .map(child => renderer(child, depth, diags))
     .filter(Boolean)
     .join('\n')
 }

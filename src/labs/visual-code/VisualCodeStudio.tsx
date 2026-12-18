@@ -24,7 +24,7 @@ import { computeDomHints, computeClassHints, computeVariableHints } from './Bloc
 import ConceptPanel from './ConceptPanel.tsx'
 import { parseJsToBlocks } from './jsToBlocks.ts'
 import styles from './VisualCodeStudio.module.css'
-import type { Block, BlockType, Project, ProjectFile } from './types'
+import type { Block, BlockType, Project, ProjectFile } from './types.ts'
 
 const CodeLensLazy = lazy(() => import('../codelens/codelens/CodeLens.tsx'))
 
@@ -82,8 +82,11 @@ export default function VisualCodeStudio({ initialProject = EMPTY_PROJECT, onPro
   const previewHtml = useMemo(
     () => project.target === 'python'
       ? buildRunnablePythonHtml(generated.code)
-      : buildRunnableHtml({ html: project.html, code: generated.code }),
-    [project.target, project.html, generated.code],
+      : buildRunnableHtml({
+        html: project.html,
+        code: transpileProject({ ...project, target: 'javascript' }, project.activeFileId).code,
+      }),
+    [project, generated.code],
   )
   const selectedBlock = useMemo(() => findBlock(file?.blocks ?? [], selectedBlockId), [file, selectedBlockId])
   const targetList = Object.values(TARGETS)

@@ -1,10 +1,5 @@
 // Tests for the callback/chaining/element-property additions to the
-// TypeScript engine (blocks.ts / transpiler.ts / types.ts). Deliberately a
-// separate file, explicit .ts extensions on every import: this directory
-// also has a parallel legacy JS engine (transpiler.js etc.) with the same
-// bare module names — transpiler.test.js's `from "./transpiler"` actually
-// resolves to that legacy file, not this one, so a bare-specifier import
-// here would silently test the wrong engine.
+// TypeScript engine (blocks.ts / transpiler.ts / types.ts).
 
 import { describe, expect, it } from "vitest";
 import { createBlock, blockDefinition, canContainChildren, childOptionsFor } from "./blocks.ts";

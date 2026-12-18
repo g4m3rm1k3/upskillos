@@ -1,5 +1,5 @@
-import { blockDefinition } from './blocks'
-import type { Block, Diagnostic, GeneratedOutput, Project } from './types'
+import { blockDefinition } from './blocks.ts'
+import type { Block, Diagnostic, GeneratedOutput, Project } from './types.ts'
 
 const INDENT = '    '  // 4 spaces — PEP 8
 
