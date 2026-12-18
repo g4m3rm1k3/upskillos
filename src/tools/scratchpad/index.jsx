@@ -1,10 +1,10 @@
 import { Stage, Layer, Line, Circle as KonvaCircle } from 'react-konva'
 import Editor from '@monaco-editor/react'
+import { useEditorTheme } from '../../hooks/useEditorTheme.js'
 import {
-  X, Trash2, Undo2, Pencil, Eraser, Sun, Moon, Minus, Plus,
-  Check, MousePointer2, Triangle, Square, Circle, Hexagon,
-  Grid3x3, Magnet, Crosshair, Ruler, PenLine, FolderOpen, Save, Download, FileCode2,
-  Maximize2, Minimize2,
+  X, Trash2, Undo2, Pencil, Eraser, Sun, Moon, Minus, Plus, Check, MousePointer2,
+  Triangle, Square, Circle, Hexagon, Grid3x3, Magnet, Crosshair, Ruler, FolderOpen,
+  Save, Download, FileCode2, Maximize2, Minimize2,
 } from 'lucide-react'
 import { parseSvgToShapes } from './shapesToSvg.js'
 import { getSnapPoints, getHandles } from './geometry'
@@ -14,15 +14,6 @@ import { ResizeHandle, Div, TBtn, IBtn, Swatch, ShapePanel } from './PadControls
 import { usePadWindow } from './usePadWindow.js'
 import { useCanvasView } from './useCanvasView.js'
 import { usePadState } from './usePadState.js'
-
-export const meta = {
-  label: 'Scratchpad',
-  group: 'engine',
-  order: 10,
-  icon: PenLine,
-  colorClass: 'text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/30',
-  eventTool: 'scratchpad',
-}
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
@@ -66,23 +57,25 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
     canClear, isDraggable, showFinish, activeFormType, passthroughShapes, codeText,
   } = usePadState({ isOpen, onClose, openFile, fitToViewBox })
 
+  const editorTheme=useEditorTheme()
+  // The paper has its own light and dark, chosen in the toolbar. Everything around it follows the theme.
   const bg=darkCanvas?'#0f172a':'#f8fafc'
-  const tbBg=darkCanvas?'#1e293b':'#f1f5f9'
-  const bdr=darkCanvas?'#334155':'#e2e8f0'
-  const ic=darkCanvas?'#94a3b8':'#64748b'
+  const tbBg='var(--app-sunk)'
+  const bdr='var(--app-line)'
+  const ic='var(--app-muted)'
 
   // Shared step input style
   const stepInputStyle={
     width:44,padding:'3px 5px',borderRadius:6,
     border:`1px solid ${bdr}`,
-    background:darkCanvas?'#0f172a':'#fff',
-    color:darkCanvas?'#e2e8f0':'#1e293b',
+    background:'var(--app-panel)',
+    color:'var(--app-text)',
     fontSize:11,fontFamily:'monospace',outline:'none',
   }
 
   // Grid controls — reused in both mobile and desktop toolbars
   const gridControls = <>
-    <IBtn onClick={()=>setShowGrid(v=>!v)} color={showGrid?'#6366f1':ic} title="Toggle grid">
+    <IBtn onClick={()=>setShowGrid(v=>!v)} color={showGrid?'var(--app-accent)':ic} title="Toggle grid">
       <Grid3x3 size={15}/>
     </IBtn>
     {showGrid&&<>
@@ -92,15 +85,15 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
         onKeyDown={e=>e.stopPropagation()}
         style={stepInputStyle}
       />
-      <IBtn onClick={()=>setSnapToGrid(v=>!v)} color={snapToGrid?'#22c55e':ic} title="Snap to grid">
+      <IBtn onClick={()=>setSnapToGrid(v=>!v)} color={snapToGrid?'var(--app-ok)':ic} title="Snap to grid">
         <Magnet size={15}/>
       </IBtn>
     </>}
     {mode==='geo'&&<>
-      <IBtn onClick={()=>setOsnapOn(v=>!v)} color={osnapOn?'#06b6d4':ic} title="Object snap (EP/MID/CTR/QD/TAN)">
+      <IBtn onClick={()=>setOsnapOn(v=>!v)} color={osnapOn?'var(--app-chart-teal)':ic} title="Object snap (EP/MID/CTR/QD/TAN)">
         <Crosshair size={15}/>
       </IBtn>
-      <IBtn onClick={()=>setShowAllDims(v=>!v)} color={showAllDims?'#f97316':ic} title="Show all dimensions">
+      <IBtn onClick={()=>setShowAllDims(v=>!v)} color={showAllDims?'var(--app-chart-orange)':ic} title="Show all dimensions">
         <Ruler size={15}/>
       </IBtn>
     </>}
@@ -117,11 +110,10 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
     <IBtn onClick={()=>zoomBy(1.25)} color={ic} title="Zoom in"><Plus size={13}/></IBtn>
   </>
 
-
   if(!isOpen) return null
 
-  const mobileStyle={position:'fixed',bottom:0,left:0,right:0,height:Math.max(MIN_H,Math.min(panelH,window.innerHeight-60)),zIndex:120,display:'flex',flexDirection:'column',borderRadius:'16px 16px 0 0',overflow:'hidden',boxShadow:'0 -8px 40px rgba(0,0,0,0.3)',borderTop:`1px solid ${bdr}`,background:darkCanvas?'#1e293b':'#fff'}
-  const _shared={zIndex:120,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 8px 40px rgba(0,0,0,0.22)',border:`1px solid ${bdr}`,background:darkCanvas?'#1e293b':'#fff'}
+  const mobileStyle={position:'fixed',bottom:0,left:0,right:0,height:Math.max(MIN_H,Math.min(panelH,window.innerHeight-60)),zIndex:120,display:'flex',flexDirection:'column',borderRadius:'16px 16px 0 0',overflow:'hidden',boxShadow:'0 -8px 40px rgba(0,0,0,0.3)',borderTop:`1px solid ${bdr}`,background:'var(--app-panel)'}
+  const _shared={zIndex:120,display:'flex',flexDirection:'column',overflow:'hidden',boxShadow:'0 8px 40px rgba(0,0,0,0.22)',border:`1px solid ${bdr}`,background:'var(--app-panel)'}
   const desktopStyle=maximized
     ?{..._shared,position:'fixed',top:12,left:12,right:12,bottom:12,width:'auto',height:'auto',borderRadius:16}
     :snapSide
@@ -141,12 +133,12 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
 
       {/* Resize handles — not shown while maximized, since size is fixed to the viewport then */}
       {!isMobile&&!maximized&&<>
-        <ResizeHandle direction="top" onResize={handleResize} darkCanvas={darkCanvas}/>
-        {(!snapSide||snapSide==='right')&&<ResizeHandle direction="left" onResize={handleResize} darkCanvas={darkCanvas}/>}
-        {snapSide==='left'&&<ResizeHandle direction="right" onResize={handleResize} darkCanvas={darkCanvas}/>}
-        {!snapSide&&<ResizeHandle direction="corner" onResize={handleResize} darkCanvas={darkCanvas}/>}
+        <ResizeHandle direction="top" onResize={handleResize}/>
+        {(!snapSide||snapSide==='right')&&<ResizeHandle direction="left" onResize={handleResize}/>}
+        {snapSide==='left'&&<ResizeHandle direction="right" onResize={handleResize}/>}
+        {!snapSide&&<ResizeHandle direction="corner" onResize={handleResize}/>}
       </>}
-      {isMobile&&<ResizeHandle direction="top" onResize={handleResize} darkCanvas={darkCanvas}/>}
+      {isMobile&&<ResizeHandle direction="top" onResize={handleResize}/>}
 
       {/* ══ MOBILE TOOLBAR ══ */}
       {isMobile ? <>
@@ -154,12 +146,12 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
         <div style={{...rowStyle,paddingTop:14,borderBottom:`1px solid ${bdr}`,gap:5}}>
           <span style={{fontSize:11,fontWeight:700,letterSpacing:'0.1em',textTransform:'uppercase',color:ic,flexShrink:0}}>Scratch</span>
           <Div c={bdr}/>
-          <TBtn active={mode==='draw'} onClick={()=>setMode('draw')} dark={darkCanvas}>Draw</TBtn>
-          <TBtn active={mode==='geo'}  onClick={()=>setMode('geo')}  dark={darkCanvas}>Geo</TBtn>
+          <TBtn active={mode==='draw'} onClick={()=>setMode('draw')}>Draw</TBtn>
+          <TBtn active={mode==='geo'}  onClick={()=>setMode('geo')} >Geo</TBtn>
           <div style={{flex:1}}/>
           {mode==='draw'&&<>
             <IBtn onClick={()=>setSw(w=>Math.max(1,w-2))} color={ic}><Minus size={13}/></IBtn>
-            <div style={{width:Math.max(6,sw)+4,height:Math.max(6,sw)+4,borderRadius:'50%',background:tool==='eraser'?(darkCanvas?'#475569':'#cbd5e1'):color,border:`1.5px solid ${bdr}`,flexShrink:0}}/>
+            <div style={{width:Math.max(6,sw)+4,height:Math.max(6,sw)+4,borderRadius:'50%',background:tool==='eraser'?'var(--app-line-strong)':color,border:`1.5px solid ${bdr}`,flexShrink:0}}/>
             <IBtn onClick={()=>setSw(w=>Math.min(32,w+2))} color={ic}><Plus size={13}/></IBtn>
             <Div c={bdr}/>
           </>}
@@ -170,20 +162,20 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
           {zoomControls}
           <Div c={bdr}/>
           <IBtn onClick={undo}  color={ic}      disabled={!canUndo}><Undo2 size={15}/></IBtn>
-          <IBtn onClick={clear} color="#ef4444" disabled={!canClear}><Trash2 size={15}/></IBtn>
-          {mode==='geo'&&lines.length>0&&<IBtn onClick={clearLines} color="#f97316" title="Clear leftover scribbles (keeps the diagram)"><Eraser size={15}/></IBtn>}
-          {mode==='geo'&&selectedId&&<><Div c={bdr}/><TBtn active={false} onClick={exportSelectionToOpenMat} dark={darkCanvas}>Send</TBtn></>}
+          <IBtn onClick={clear} color="var(--app-error)" disabled={!canClear}><Trash2 size={15}/></IBtn>
+          {mode==='geo'&&lines.length>0&&<IBtn onClick={clearLines} color="var(--app-chart-orange)" title="Clear leftover scribbles (keeps the diagram)"><Eraser size={15}/></IBtn>}
+          {mode==='geo'&&selectedId&&<><Div c={bdr}/><TBtn active={false} onClick={exportSelectionToOpenMat}>Send</TBtn></>}
           <Div c={bdr}/>
           <IBtn onClick={handleClose} color={ic}><X size={16}/></IBtn>
         </div>
         {/* Row 2: tools */}
         <div style={{...rowStyle,borderBottom:`1px solid ${bdr}`}}>
           {mode==='draw'?<>
-            <TBtn active={tool==='brush'}  onClick={()=>setTool('brush')}  dark={darkCanvas}><Pencil size={14}/> Brush</TBtn>
-            <TBtn active={tool==='eraser'} onClick={()=>setTool('eraser')} dark={darkCanvas}><Eraser size={14}/> Erase</TBtn>
+            <TBtn active={tool==='brush'}  onClick={()=>setTool('brush')} ><Pencil size={14}/> Brush</TBtn>
+            <TBtn active={tool==='eraser'} onClick={()=>setTool('eraser')}><Eraser size={14}/> Erase</TBtn>
           </>:<>
-            {GEO_TOOLS.map(({id,label,Icon})=><TBtn key={id} active={geoTool===id} onClick={()=>{setGeoTool(id);setInProg(null);setSelectedId(null)}} dark={darkCanvas}><Icon size={13}/> {label}</TBtn>)}
-            {showFinish&&<TBtn active={false} onClick={finishPolygon} dark={darkCanvas}><Check size={13}/> Finish</TBtn>}
+            {GEO_TOOLS.map(({id,label,Icon})=><TBtn key={id} active={geoTool===id} onClick={()=>{setGeoTool(id);setInProg(null);setSelectedId(null)}}><Icon size={13}/> {label}</TBtn>)}
+            {showFinish&&<TBtn active={false} onClick={finishPolygon}><Check size={13}/> Finish</TBtn>}
           </>}
         </div>
         {/* Row 3: color grid (4 cols) */}
@@ -199,19 +191,19 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
       >
         <span style={{fontSize:11,fontWeight:700,letterSpacing:'0.1em',textTransform:'uppercase',color:ic,flexShrink:0,marginRight:2}}>Scratch</span>
         <Div c={bdr}/>
-        <TBtn active={mode==='draw'} onClick={()=>setMode('draw')} dark={darkCanvas}><Pencil size={13}/> Draw</TBtn>
-        <TBtn active={mode==='geo'}  onClick={()=>setMode('geo')}  dark={darkCanvas}><Triangle size={13}/> Geo</TBtn>
+        <TBtn active={mode==='draw'} onClick={()=>setMode('draw')}><Pencil size={13}/> Draw</TBtn>
+        <TBtn active={mode==='geo'}  onClick={()=>setMode('geo')} ><Triangle size={13}/> Geo</TBtn>
         <Div c={bdr}/>
         {mode==='draw'?<>
-          <TBtn active={tool==='brush'}  onClick={()=>setTool('brush')}  dark={darkCanvas}><Pencil size={13}/></TBtn>
-          <TBtn active={tool==='eraser'} onClick={()=>setTool('eraser')} dark={darkCanvas}><Eraser size={13}/></TBtn>
+          <TBtn active={tool==='brush'}  onClick={()=>setTool('brush')} ><Pencil size={13}/></TBtn>
+          <TBtn active={tool==='eraser'} onClick={()=>setTool('eraser')}><Eraser size={13}/></TBtn>
           <Div c={bdr}/>
           <IBtn onClick={()=>setSw(w=>Math.max(1,w-2))} color={ic}><Minus size={12}/></IBtn>
-          <div style={{width:Math.max(6,sw)+6,height:Math.max(6,sw)+6,borderRadius:'50%',background:tool==='eraser'?(darkCanvas?'#475569':'#cbd5e1'):color,border:`1.5px solid ${bdr}`,flexShrink:0}}/>
+          <div style={{width:Math.max(6,sw)+6,height:Math.max(6,sw)+6,borderRadius:'50%',background:tool==='eraser'?'var(--app-line-strong)':color,border:`1.5px solid ${bdr}`,flexShrink:0}}/>
           <IBtn onClick={()=>setSw(w=>Math.min(32,w+2))} color={ic}><Plus size={12}/></IBtn>
         </>:<>
-          {GEO_TOOLS.map(({id,label,Icon})=><TBtn key={id} active={geoTool===id} onClick={()=>{setGeoTool(id);setInProg(null);setSelectedId(null)}} dark={darkCanvas}><Icon size={13}/> <span style={{fontSize:10}}>{label}</span></TBtn>)}
-          {showFinish&&<TBtn active={false} onClick={finishPolygon} dark={darkCanvas}><Check size={13}/> <span style={{fontSize:10}}>Finish</span></TBtn>}
+          {GEO_TOOLS.map(({id,label,Icon})=><TBtn key={id} active={geoTool===id} onClick={()=>{setGeoTool(id);setInProg(null);setSelectedId(null)}}><Icon size={13}/> <span style={{fontSize:10}}>{label}</span></TBtn>)}
+          {showFinish&&<TBtn active={false} onClick={finishPolygon}><Check size={13}/> <span style={{fontSize:10}}>Finish</span></TBtn>}
         </>}
         <Div c={bdr}/>
         {PALETTE.map(c=><Swatch key={c} c={c} active={brushActive&&color===c} onClick={()=>pickColor(c)}/>)}
@@ -223,10 +215,10 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
         <IBtn onClick={()=>setDarkCanvas(d=>!d)} color={ic}>{darkCanvas?<Sun size={15}/>:<Moon size={15}/>}</IBtn>
         <Div c={bdr}/>
         <IBtn onClick={undo}  color={ic}      disabled={!canUndo}><Undo2 size={15}/></IBtn>
-        <IBtn onClick={clear} color="#ef4444" disabled={!canClear}><Trash2 size={15}/></IBtn>
-        {mode==='geo'&&selectedId&&<><Div c={bdr}/><TBtn active={false} onClick={exportSelectionToOpenMat} dark={darkCanvas}>Send to OpenMAT</TBtn></>}
+        <IBtn onClick={clear} color="var(--app-error)" disabled={!canClear}><Trash2 size={15}/></IBtn>
+        {mode==='geo'&&selectedId&&<><Div c={bdr}/><TBtn active={false} onClick={exportSelectionToOpenMat}>Send to OpenMAT</TBtn></>}
         <Div c={bdr}/>
-        <IBtn onClick={()=>setMaximized(m=>!m)} color={maximized?'#6366f1':ic} title={maximized?'Restore':'Maximize'}>
+        <IBtn onClick={()=>setMaximized(m=>!m)} color={maximized?'var(--app-accent)':ic} title={maximized?'Restore':'Maximize'}>
           {maximized?<Minimize2 size={14}/>:<Maximize2 size={14}/>}
         </IBtn>
         <Div c={bdr}/>
@@ -235,7 +227,7 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
 
       {/* ══ FILE BAR — open/save real diagram files, always available ══ */}
       <div style={{display:'flex',alignItems:'center',gap:6,padding:'5px 10px',background:tbBg,borderBottom:`1px solid ${bdr}`,flexWrap:'wrap'}}>
-        <IBtn onClick={()=>setShowFileList(v=>!v)} color={showFileList?'#6366f1':ic} title="Browse diagram files">
+        <IBtn onClick={()=>setShowFileList(v=>!v)} color={showFileList?'var(--app-accent)':ic} title="Browse diagram files">
           <FolderOpen size={14}/>
         </IBtn>
         <span style={{fontSize:11,fontFamily:'monospace',color:ic,flexShrink:0,maxWidth:160,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>
@@ -247,18 +239,18 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
           onChange={e=>setVbEdit(e.target.value)}
           onKeyDown={e=>{ e.stopPropagation(); if(e.key==='Enter') applyViewBox() }}
           title="x y width height — the SVG canvas's own size, not the panel window"
-          style={{fontSize:10,fontFamily:'monospace',borderRadius:6,padding:'2px 5px',border:`1px solid ${bdr}`,background:darkCanvas?'#0f172a':'#fff',color:darkCanvas?'#e2e8f0':'#1e293b',width:90,flexShrink:0}}
+          style={{fontSize:10,fontFamily:'monospace',borderRadius:6,padding:'2px 5px',border:`1px solid ${bdr}`,background:'var(--app-panel)',color:'var(--app-text)',width:90,flexShrink:0}}
         />
         <button onClick={applyViewBox} style={{fontSize:10,padding:'2px 6px',borderRadius:6,border:`1px solid ${bdr}`,background:'transparent',color:ic,cursor:'pointer',flexShrink:0}}>Apply</button>
         <div style={{flex:'1 1 auto',minWidth:0}}/>
-        {fileSaveMsg && <span style={{fontSize:10,color:/error/i.test(fileSaveMsg)?'#f87171':'#4ade80',flexShrink:0}}>{fileSaveMsg}</span>}
-        <IBtn onClick={saveToProject} color={currentFilePath?'#22c55e':ic} title="Save to project (overwrites the open file)" disabled={!currentFilePath}>
+        {fileSaveMsg && <span style={{fontSize:10,color:/error/i.test(fileSaveMsg)?'var(--app-error)':'var(--app-ok)',flexShrink:0}}>{fileSaveMsg}</span>}
+        <IBtn onClick={saveToProject} color={currentFilePath?'var(--app-ok)':ic} title="Save to project (overwrites the open file)" disabled={!currentFilePath}>
           <Save size={14}/>
         </IBtn>
         <IBtn onClick={downloadSvg} color={ic} title="Download SVG to your machine">
           <Download size={14}/>
         </IBtn>
-        <IBtn onClick={()=>setShowCodePane(v=>!v)} color={showCodePane?'#6366f1':ic} title="Toggle SVG source code pane">
+        <IBtn onClick={()=>setShowCodePane(v=>!v)} color={showCodePane?'var(--app-accent)':ic} title="Toggle SVG source code pane">
           <FileCode2 size={14}/>
         </IBtn>
       </div>
@@ -267,9 +259,9 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
           <input value={newFileName} onChange={e=>setNewFileName(e.target.value)}
             onKeyDown={e=>{e.stopPropagation(); if(e.key==='Enter') createNewFile()}}
             placeholder="new-diagram.svg"
-            style={{fontSize:11,fontFamily:'monospace',borderRadius:6,padding:'3px 6px',border:`1px solid ${bdr}`,background:darkCanvas?'#0f172a':'#fff',color:darkCanvas?'#e2e8f0':'#1e293b',width:130}}
+            style={{fontSize:11,fontFamily:'monospace',borderRadius:6,padding:'3px 6px',border:`1px solid ${bdr}`,background:'var(--app-panel)',color:'var(--app-text)',width:130}}
           />
-          <button onClick={createNewFile} disabled={!newFileName.trim()} style={{fontSize:11,padding:'3px 8px',borderRadius:6,border:'none',background:'#238636',color:'#fff',cursor:'pointer',opacity:newFileName.trim()?1:0.5}}>+ New</button>
+          <button onClick={createNewFile} disabled={!newFileName.trim()} style={{fontSize:11,padding:'3px 8px',borderRadius:6,border:'none',background:'var(--app-accent)',color:'var(--app-on-accent)',cursor:'pointer',opacity:newFileName.trim()?1:0.5}}>+ New</button>
           <div style={{width:1,height:16,background:bdr}}/>
           {!filesLoaded && fileList.length===0 && <span style={{fontSize:11,color:ic,fontStyle:'italic'}}>Loading…</span>}
           {filesLoaded && fileList.length===0 && <span style={{fontSize:11,color:ic,fontStyle:'italic'}}>No diagrams yet in this course</span>}
@@ -277,7 +269,7 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
             <select
               value={currentFilePath||''}
               onChange={e=>{ if(e.target.value) openFileByPath(e.target.value) }}
-              style={{fontSize:11,fontFamily:'monospace',borderRadius:6,padding:'3px 6px',border:`1px solid ${bdr}`,background:darkCanvas?'#0f172a':'#fff',color:darkCanvas?'#e2e8f0':'#1e293b',maxWidth:180}}
+              style={{fontSize:11,fontFamily:'monospace',borderRadius:6,padding:'3px 6px',border:`1px solid ${bdr}`,background:'var(--app-panel)',color:'var(--app-text)',maxWidth:180}}
             >
               <option value="">Open existing…</option>
               {fileList.map(f=><option key={f.path} value={f.path}>{f.name}</option>)}
@@ -296,7 +288,6 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
           onUpdate={selectedId?handleUpdate:null}
           selectedId={selectedId}
           onClearSelection={()=>{setSelectedId(null);setEditingTextId(null)}}
-          darkCanvas={darkCanvas}
         />
       )}
 
@@ -481,7 +472,7 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
             <Editor
               value={codeText}
               language="xml"
-              theme="vs-dark"
+              {...editorTheme}
               options={{fontSize:11,minimap:{enabled:false},wordWrap:'on',scrollBeyondLastLine:false,automaticLayout:true}}
               onChange={v=>{ pendingCodeRef.current=v }}
               onMount={editor=>{
@@ -506,7 +497,7 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
         const hasHandles=selShape&&getHandles(selShape).length>0
         return (
         <div data-scratchpad-ui style={{padding:'4px 12px',background:tbBg,borderTop:`1px solid ${bdr}`,display:'flex',alignItems:'center',gap:8,flexShrink:0}}>
-          <span style={{fontSize:11,color:'#f97316',fontWeight:600}}>
+          <span style={{fontSize:11,color:'var(--app-chart-orange)',fontWeight:600}}>
             {selShape?.type}
           </span>
           <span style={{fontSize:11,color:ic,opacity:0.7}}>
@@ -514,13 +505,13 @@ export default function ScratchPad({isOpen,onClose,onSnap,openFile}) {
           </span>
           {hasHandles&&(
             <div style={{display:'flex',borderRadius:8,overflow:'hidden',border:`1px solid ${bdr}`}}>
-              <button onClick={()=>setEditMode('move')} style={{padding:'4px 10px',border:'none',cursor:'pointer',fontSize:11,fontWeight:600,background:editMode==='move'?'#6366f1':'transparent',color:editMode==='move'?'#fff':ic}}>✥ Move</button>
-              <button onClick={()=>setEditMode('points')} style={{padding:'4px 10px',border:'none',cursor:'pointer',fontSize:11,fontWeight:600,background:editMode==='points'?'#6366f1':'transparent',color:editMode==='points'?'#fff':ic}}>⌖ Edit points</button>
+              <button onClick={()=>setEditMode('move')} style={{padding:'4px 10px',border:'none',cursor:'pointer',fontSize:11,fontWeight:600,background:editMode==='move'?'var(--app-accent)':'transparent',color:editMode==='move'?'var(--app-on-accent)':ic}}>✥ Move</button>
+              <button onClick={()=>setEditMode('points')} style={{padding:'4px 10px',border:'none',cursor:'pointer',fontSize:11,fontWeight:600,background:editMode==='points'?'var(--app-accent)':'transparent',color:editMode==='points'?'var(--app-on-accent)':ic}}>⌖ Edit points</button>
             </div>
           )}
           <div style={{flex:1}}/>
-          <button onClick={exportSelectionToOpenMat} style={{padding:'4px 10px',borderRadius:8,border:'none',background:'#2563eb',color:'#fff',fontSize:11,fontWeight:600,cursor:'pointer'}}>Send to OpenMAT</button>
-          <IBtn onClick={()=>{pushHistory();setShapes(prev=>prev.filter(s=>s.id!==selectedId));setSelectedId(null)}} color="#ef4444"><Trash2 size={13}/></IBtn>
+          <button onClick={exportSelectionToOpenMat} style={{padding:'4px 10px',borderRadius:8,border:'none',background:'var(--app-accent)',color:'var(--app-on-accent)',fontSize:11,fontWeight:600,cursor:'pointer'}}>Send to OpenMAT</button>
+          <IBtn onClick={()=>{pushHistory();setShapes(prev=>prev.filter(s=>s.id!==selectedId));setSelectedId(null)}} color="var(--app-error)"><Trash2 size={13}/></IBtn>
         </div>
         )
       })()}

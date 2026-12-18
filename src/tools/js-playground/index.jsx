@@ -6,14 +6,6 @@ import FullPageIDE from "./FullPageIDE.jsx";
 import { zipSync, strToU8 } from "fflate";
 
 import { useThemeColors } from '../../hooks/useThemeColors';
-export const meta = {
-  label: 'JS Playground',
-  group: 'hidden',
-  order: 30,
-  icon: Code2,
-  colorClass: 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/30',
-  eventTool: 'javascript',
-}
 
 function slugify(str) {
   return (
@@ -69,7 +61,6 @@ ${cell.html || ""}
 }
 
 // ── Reactive colour tokens ────────────────────────────────────────────────────
-
 
 const TABS = ["html", "css", "js"];
 const TAB_LABEL = { html: "HTML", css: "CSS", js: "JavaScript" };

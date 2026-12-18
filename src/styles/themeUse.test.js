@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 // lives elsewhere. Remove a name when you move it to the theme. Never add one.
 const NOT_YET = {
   labs: ['codelens', 'game-studio'],
-  tools: ['scratchpad'],
+  tools: [],
   games: [
     'arkanoid', 'asteroids-la', 'basketball', 'card-academy', 'card-quest', 'circuit-clash', 'football', 'golf',
     'matrix-game', 'open-craft', 'pool', 'reality-runner', 'rubiks-cube', 'stem-quest', 'stem-tetris', 'vector-command',

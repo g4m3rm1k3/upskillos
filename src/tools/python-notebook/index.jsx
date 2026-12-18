@@ -1,16 +1,7 @@
 import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, Terminal } from 'lucide-react'
+import { X } from 'lucide-react'
 import PythonNotebook from '../../components/notebooks/PythonNotebook.jsx'
-
-export const meta = {
-  label: 'Python Notebook',
-  group: 'hidden',
-  order: 20,
-  icon: Terminal,
-  colorClass: 'text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/30',
-  eventTool: 'python',
-}
 
 /**
  * GlobalPythonNotebook Wrapper

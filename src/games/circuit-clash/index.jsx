@@ -5,7 +5,6 @@ import { createRace, stepRace, drive, rank, STEP, LAPS, UPGRADES, readGarage, pu
 import initialPolicy from './policy.json';
 import './style.css';
 
-export const meta = { key: 'circuit-clash', label: 'Circuit Clash', emoji: '🏎️', width: 1240, height: 820 };
 const keysUsed = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyE', 'KeyR', 'Digit1', 'Digit2', 'Escape'];
 const seconds = n => n == null ? '—' : `${Math.floor(n / 60)}:${(n % 60).toFixed(2).padStart(5, '0')}`;
 const freshGarage = () => { try { return readGarage(window.localStorage); } catch { return readGarage({ getItem: () => null }); } };

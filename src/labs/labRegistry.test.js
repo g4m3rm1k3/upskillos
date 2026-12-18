@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // A lab with neither shows "Lab not found" and nothing else says so.
 const METAS = import.meta.glob('./*/meta.js', { eager: true })
 const ENTRIES = import.meta.glob('./*/index.{jsx,tsx}')
-const ENTRY_SOURCE = import.meta.glob('./*/index.{jsx,tsx}', { eager: true, query: '?raw', import: 'default' })
+const ENTRY_SOURCE = import.meta.glob('../{labs,tools,games}/*/index.{jsx,tsx}', { eager: true, query: '?raw', import: 'default' })
 
 const labKey = (path) => path.split('/')[1]
 const hasEntry = new Set(Object.keys(ENTRIES).map(labKey))
@@ -23,7 +23,7 @@ describe('lab registry', () => {
     expect(hasEntry.has(key) || hasRoutes, `${key}: add index.jsx/index.tsx, or routes and component in meta.js`).toBe(true)
   })
 
-  it('describes each lab once, in its meta.js', () => {
+  it('describes each lab, tool and game once, in its meta.js or the games registry', () => {
     const second = Object.keys(ENTRY_SOURCE).filter((path) => /export const meta\b/.test(ENTRY_SOURCE[path]))
     expect(second, 'nothing reads a meta exported from index').toEqual([])
   })
