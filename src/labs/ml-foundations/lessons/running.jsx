@@ -18,9 +18,9 @@ export function RunningChart({ xs, guesses, upto = xs.length - 1, truth, lines =
   const path = ys => ys.map((v, i) => `${x(i)},${y(v)}`).join(' ')
   return (
     <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Samples as dots, the guess as a line">
-      {truth && <polyline points={path(truth)} fill="none" stroke="#fbbf24" strokeDasharray="4 3" />}
-      {xs.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === upto ? 4.5 : 3} fill={i <= upto ? '#7dd3fc' : '#35505e'} />)}
-      {guesses.length > 0 && <polyline points={path(guesses)} fill="none" stroke="#34d399" strokeWidth="2" />}
+      {truth && <polyline points={path(truth)} fill="none" stroke="var(--mlf-amber)" strokeDasharray="4 3" />}
+      {xs.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === upto ? 4.5 : 3} fill={i <= upto ? 'var(--mlf-blue)' : 'var(--mlf-line-bright)'} />)}
+      {guesses.length > 0 && <polyline points={path(guesses)} fill="none" stroke="var(--mlf-good)" strokeWidth="2" />}
       {lines.map((l, k) => <polyline key={k} points={path(l.ys)} fill="none" stroke={l.color} strokeWidth="2" />)}
       <text x={4} y={y(hi) + 4} className="mlf-chart-label">{r4(hi)}</text><text x={4} y={y(lo)} className="mlf-chart-label">{r4(lo)}</text>
       <text x={W - 4} y={H - 4} textAnchor="end" className="mlf-chart-label">blue: samples · green: the guess{truth ? ' · amber: the truth' : ''}</text>
@@ -43,7 +43,7 @@ export function ChangingWorld({ onDone }) {
   return (
     <div className="mlf-explorer">
       <label className="mlf-knob"><span>fixed <code>alpha</code> = <strong>{alpha}</strong></span><input type="range" min={0.01} max={0.5} step={0.01} value={alpha} onChange={e => { setAlpha(Number(e.target.value)); onDone?.() }} aria-label="alpha" /><small>purple: alpha = 1/n (the exact average) · green: this fixed alpha</small></label>
-      <RunningChart xs={data.xs} guesses={[]} truth={data.truth} lines={[{ ys: exact, color: '#a78bfa' }, { ys: fixed, color: '#34d399' }]} />
+      <RunningChart xs={data.xs} guesses={[]} truth={data.truth} lines={[{ ys: exact, color: 'var(--mlf-violet)' }, { ys: fixed, color: 'var(--mlf-good)' }]} />
       <p className="mlf-total">after 200 samples (truth now 3): 1/n says <strong>{r4(exact.at(-1))}</strong> · alpha {alpha} says <strong>{r4(fixed.at(-1))}</strong></p>
     </div>
   )
@@ -59,8 +59,8 @@ export function WeightsChart() {
     <div className="mlf-explorer">
       <label className="mlf-knob"><span><code>alpha</code> = <strong>{alpha}</strong></span><input type="range" min={0.05} max={0.9} step={0.05} value={alpha} onChange={e => setAlpha(Number(e.target.value))} aria-label="alpha for the weights" /><small>how much each of the last 20 samples counts in the final guess</small></label>
       <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The weight of each sample in the final guess">
-        {fixed.map((w, i) => <rect key={i} x={20 + i * bw} y={y(w)} width={bw * 0.45} height={H - 24 - y(w)} fill="#34d399" />)}
-        {exact.map((w, i) => <rect key={`e${i}`} x={20 + i * bw + bw * 0.5} y={y(w)} width={bw * 0.35} height={H - 24 - y(w)} fill="#a78bfa" />)}
+        {fixed.map((w, i) => <rect key={i} x={20 + i * bw} y={y(w)} width={bw * 0.45} height={H - 24 - y(w)} fill="var(--mlf-good)" />)}
+        {exact.map((w, i) => <rect key={`e${i}`} x={20 + i * bw + bw * 0.5} y={y(w)} width={bw * 0.35} height={H - 24 - y(w)} fill="var(--mlf-violet)" />)}
         <text x={20} y={H - 8} className="mlf-chart-label">oldest</text><text x={W - 10} y={H - 8} textAnchor="end" className="mlf-chart-label">newest</text>
       </svg>
       <p className="mlf-muted">Green: fixed alpha, each older sample counts (1 − alpha) times as much as the next. Purple: 1/n, every sample counts 1/20. Green weights add up to {r4(fixed.reduce((a, b) => a + b, 0))}; the rest ({r4(1 - fixed.reduce((a, b) => a + b, 0))}) is still on the starting guess of 0.</p>

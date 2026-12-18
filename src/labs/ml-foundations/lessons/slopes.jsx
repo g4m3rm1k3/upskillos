@@ -19,12 +19,12 @@ export function Parabola({ xs, tangent, lo = -2, hi = 8 }) {
   const shown = xs.filter(v => v >= lo && v <= hi)
   return (
     <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The curve f(x) = (x − 3)², with each step of the descent">
-      <polyline points={curve} fill="none" stroke="#35505e" strokeWidth="2" />
-      <polyline points={shown.map(v => `${X(v)},${Y(f3(v))}`).join(' ')} fill="none" stroke="#fbbf24" strokeDasharray="3 3" />
-      {shown.map((v, i) => <circle key={i} cx={X(v)} cy={Y(f3(v))} r={i === shown.length - 1 ? 5 : 3} fill={i === shown.length - 1 ? '#34d399' : '#7dd3fc'} />)}
-      {tangent && <line x1={X(tangent.x - 1)} y1={Y(f3(tangent.x) - tangent.s)} x2={X(tangent.x + 1)} y2={Y(f3(tangent.x) + tangent.s)} stroke="#f87171" strokeWidth="2" />}
+      <polyline points={curve} fill="none" stroke="var(--mlf-line-bright)" strokeWidth="2" />
+      <polyline points={shown.map(v => `${X(v)},${Y(f3(v))}`).join(' ')} fill="none" stroke="var(--mlf-amber)" strokeDasharray="3 3" />
+      {shown.map((v, i) => <circle key={i} cx={X(v)} cy={Y(f3(v))} r={i === shown.length - 1 ? 5 : 3} fill={i === shown.length - 1 ? 'var(--mlf-good)' : 'var(--mlf-blue)'} />)}
+      {tangent && <line x1={X(tangent.x - 1)} y1={Y(f3(tangent.x) - tangent.s)} x2={X(tangent.x + 1)} y2={Y(f3(tangent.x) + tangent.s)} stroke="var(--mlf-bad)" strokeWidth="2" />}
       <text x={X(3)} y={H - 4} textAnchor="middle" className="mlf-chart-label">x = 3 (the bottom)</text>
-      {xs.some(v => v < lo || v > hi) && <text x={W - 6} y={14} textAnchor="end" className="mlf-chart-label" fill="#f87171">some steps went off the chart</text>}
+      {xs.some(v => v < lo || v > hi) && <text x={W - 6} y={14} textAnchor="end" className="mlf-chart-label" fill="var(--mlf-bad)">some steps went off the chart</text>}
     </svg>
   )
 }
@@ -56,8 +56,8 @@ export function LineFit() {
         <label className="mlf-scrub"><span>steps</span><input type="range" min={0} max={300} value={steps} onChange={e => setSteps(Number(e.target.value))} aria-label="steps" /><strong>{steps}</strong></label>
       </div>
       <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The data and the fitted line">
-        {DATA.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={4} fill="#7dd3fc" />)}
-        <line x1={X(0)} y1={Y(b)} x2={X(4.2)} y2={Y(w * 4.2 + b)} stroke="#34d399" strokeWidth="2" />
+        {DATA.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={4} fill="var(--mlf-blue)" />)}
+        <line x1={X(0)} y1={Y(b)} x2={X(4.2)} y2={Y(w * 4.2 + b)} stroke="var(--mlf-good)" strokeWidth="2" />
       </svg>
       <p className="mlf-total">w = <strong>{r4(w)}</strong>, b = <strong>{r4(b)}</strong> · mean squared error <strong>{Number.isFinite(meanSquaredError(w, b, DATA)) ? r4(meanSquaredError(w, b, DATA)) : '∞'}</strong></p>
     </div>

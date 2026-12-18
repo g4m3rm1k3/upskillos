@@ -23,13 +23,13 @@ export function DiscountBars({ rewards, g, upto = rewards.length - 1 }) {
   const bar = v => (Math.abs(v) / max) * 60
   return (
     <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each reward, and what it counts for after discounting">
-      <line x1={0} x2={W} y1={mid} y2={mid} stroke="#4e6670" />
+      <line x1={0} x2={W} y1={mid} y2={mid} stroke="var(--mlf-muted)" />
       {rewards.map((r, t) => {
         const x = 20 + t * 52, w = g ** t, on = t <= upto
         return (
           <g key={t} opacity={on ? 1 : 0.35}>
-            <rect x={x} y={r >= 0 ? mid - bar(r) : mid} width={18} height={bar(r)} fill="#35505e" />
-            <rect x={x + 20} y={r >= 0 ? mid - bar(r * w) : mid} width={18} height={bar(r * w)} fill={on ? '#34d399' : '#35505e'} />
+            <rect x={x} y={r >= 0 ? mid - bar(r) : mid} width={18} height={bar(r)} fill="var(--mlf-line-bright)" />
+            <rect x={x + 20} y={r >= 0 ? mid - bar(r * w) : mid} width={18} height={bar(r * w)} fill={on ? 'var(--mlf-good)' : 'var(--mlf-line-bright)'} />
             <text x={x + 19} y={H - 22} textAnchor="middle" className="mlf-chart-label">t={t}</text>
             <text x={x + 19} y={H - 8} textAnchor="middle" className="mlf-chart-label">×{r4(w)}</text>
           </g>
@@ -68,10 +68,10 @@ export function FlipChart() {
     <div className="mlf-explorer">
       <label className="mlf-knob"><span><code>g</code> = <strong>{g}</strong></span><input type="range" min={0} max={1} step={0.01} value={g} onChange={e => setG(Number(e.target.value))} aria-label="g for the two routes" /><small>route A: a crumb worth 0.5 on the first move · route B: the cheese worth 1 on the fourth move</small></label>
       <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Worth of each route as g changes">
-        <polyline points={pts(() => 0.5)} fill="none" stroke="#fbbf24" strokeWidth="2" />
-        <polyline points={pts(v => v ** 3)} fill="none" stroke="#34d399" strokeWidth="2" />
-        <line x1={x(g)} x2={x(g)} y1={5} y2={H - 30} stroke="#7dd3fc" strokeDasharray="3 3" />
-        <line x1={x(FLIP)} x2={x(FLIP)} y1={y(0.5) - 6} y2={y(0.5) + 6} stroke="#fff" />
+        <polyline points={pts(() => 0.5)} fill="none" stroke="var(--mlf-amber)" strokeWidth="2" />
+        <polyline points={pts(v => v ** 3)} fill="none" stroke="var(--mlf-good)" strokeWidth="2" />
+        <line x1={x(g)} x2={x(g)} y1={5} y2={H - 30} stroke="var(--mlf-blue)" strokeDasharray="3 3" />
+        <line x1={x(FLIP)} x2={x(FLIP)} y1={y(0.5) - 6} y2={y(0.5) + 6} stroke="var(--mlf-text)" />
         <text x={x(0)} y={H - 14} className="mlf-chart-label">g = 0</text><text x={x(1)} y={H - 14} textAnchor="end" className="mlf-chart-label">g = 1</text>
         <text x={x(0.02)} y={y(0.5) - 6} className="mlf-chart-label">A: 0.5</text><text x={x(0.98)} y={y(1) + 12} textAnchor="end" className="mlf-chart-label">B: g³</text>
       </svg>

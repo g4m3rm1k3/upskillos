@@ -50,5 +50,10 @@ Most older labs already name their colours at the top of their stylesheet. Point
 }
 ```
 
-Then look at the lab in one light theme and one dark theme.
+Then look at it in a light and a dark theme. This saves a picture of each and prints where they are:
+
+```bash
+node scripts/screenshot-themes.mjs lab/my-lab
+```
+
 Finally, remove its name from the `NOT_YET` list in `src/styles/themeUse.test.js`. That test fails when a new lab, tool or game ignores the theme, so the list only gets shorter.

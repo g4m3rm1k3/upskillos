@@ -11,7 +11,7 @@ const NOT_YET = {
     'cad-cnc', 'cad-pro', 'cartpole-lab', 'cmm-lab', 'cnc-sim', 'codelens', 'css-mastery', 'data-science-studio',
     'discrete-math-lab', 'dsa-linked-lists-lab', 'dsa-patterns', 'dynamic-programming', 'game-studio', 'html-lessons',
     'kart-lab', 'lesson-builder', 'lesson-engine', 'little-schemer', 'live-machine', 'llm-lab', 'math-for-ml',
-    'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'ml-foundations', 'music-lab', 'neural-net-lab', 'nlp-studio',
+    'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'music-lab', 'neural-net-lab', 'nlp-studio',
     'notebook-lab', 'physics', 'plc-lab', 'pycade', 'qmaze-lab', 'sicp-js', 'sim-lab', 'svg-studio',
     'tabletop-rl-lab', 'ts-lab', 'viz-builder',
   ],

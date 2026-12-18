@@ -54,9 +54,9 @@ export function ForgettingDemo() {
         <div className="mlf-chips">{[1, 2, 3].map(v => <button key={v} type="button" className={`mlf-chip${v === seed ? ' on' : ''}`} aria-pressed={v === seed} onClick={() => setSeed(v)}>seed {v}</button>)}</div>
       </div>
       <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The network after learning the left half, and after learning the right half">
-        {HILL.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={4} fill={x < 0.5 ? '#7dd3fc' : '#fbbf24'} />)}
-        <polyline points={curve(run.afterLeft)} fill="none" stroke="#a78bfa" strokeWidth="2" strokeDasharray="4 3" />
-        <polyline points={curve(run.end)} fill="none" stroke="#34d399" strokeWidth="2" />
+        {HILL.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={4} fill={x < 0.5 ? 'var(--mlf-blue)' : 'var(--mlf-amber)'} />)}
+        <polyline points={curve(run.afterLeft)} fill="none" stroke="var(--mlf-violet)" strokeWidth="2" strokeDasharray="4 3" />
+        <polyline points={curve(run.end)} fill="none" stroke="var(--mlf-good)" strokeWidth="2" />
         <text x={W - 6} y={H - 4} textAnchor="end" className="mlf-chart-label">blue: left half · amber: right half · purple: after the left · green: after the right</text>
       </svg>
       <p className="mlf-total">error on the left half: <strong>{r4(run.leftAfterLeft)}</strong> after learning it → <strong>{r4(run.left)}</strong> after learning the right half · error on the right half: <strong>{r4(run.right)}</strong></p>

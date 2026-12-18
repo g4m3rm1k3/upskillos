@@ -21,11 +21,11 @@ export function NetPicture({ frame }) {
   const show = s => ['hidden', 'output', 'dy', 'w2', 'dz', 'w1'].indexOf(stage) >= ['hidden', 'output', 'dy', 'w2', 'dz', 'w1'].indexOf(s)
   return (
     <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The network: input, two hidden units, output">
-      {pos.h.map(([hx, hy], i) => <g key={`a${i}`}><line x1={pos.x[0]} y1={pos.x[1]} x2={hx} y2={hy} stroke={show('w1') ? '#f87171' : '#35505e'} strokeWidth="2" /><text x={(pos.x[0] + hx) / 2} y={(pos.x[1] + hy) / 2 - 4} className="mlf-chart-label" textAnchor="middle">w1={r4(params.w1[i])}{show('w1') ? ` ∂=${r4(g.w1[i])}` : ''}</text></g>)}
-      {pos.h.map(([hx, hy], i) => <g key={`b${i}`}><line x1={hx} y1={hy} x2={pos.y[0]} y2={pos.y[1]} stroke={show('w2') ? '#f87171' : '#35505e'} strokeWidth="2" /><text x={(hx + pos.y[0]) / 2} y={(hy + pos.y[1]) / 2 - 4} className="mlf-chart-label" textAnchor="middle">w2={r4(params.w2[i])}{show('w2') ? ` ∂=${r4(g.w2[i])}` : ''}</text></g>)}
-      <circle cx={pos.x[0]} cy={pos.x[1]} r={20} fill="#15222a" stroke="#7dd3fc" /><text x={pos.x[0]} y={pos.x[1] + 4} textAnchor="middle" className="mlf-chart-label">x={x}</text>
-      {pos.h.map(([hx, hy], i) => <g key={`h${i}`}><circle cx={hx} cy={hy} r={24} fill="#15222a" stroke={show('dz') ? '#f87171' : '#34d399'} /><text x={hx} y={hy - 2} textAnchor="middle" className="mlf-chart-label">tanh</text><text x={hx} y={hy + 11} textAnchor="middle" className="mlf-chart-label">{hidden ? r4(hidden[i]) : '?'}</text></g>)}
-      <circle cx={pos.y[0]} cy={pos.y[1]} r={24} fill="#15222a" stroke={show('dy') ? '#f87171' : '#fbbf24'} /><text x={pos.y[0]} y={pos.y[1] - 2} textAnchor="middle" className="mlf-chart-label">y</text><text x={pos.y[0]} y={pos.y[1] + 11} textAnchor="middle" className="mlf-chart-label">{show('output') ? r4(y) : '?'}</text>
+      {pos.h.map(([hx, hy], i) => <g key={`a${i}`}><line x1={pos.x[0]} y1={pos.x[1]} x2={hx} y2={hy} stroke={show('w1') ? 'var(--mlf-bad)' : 'var(--mlf-line-bright)'} strokeWidth="2" /><text x={(pos.x[0] + hx) / 2} y={(pos.x[1] + hy) / 2 - 4} className="mlf-chart-label" textAnchor="middle">w1={r4(params.w1[i])}{show('w1') ? ` ∂=${r4(g.w1[i])}` : ''}</text></g>)}
+      {pos.h.map(([hx, hy], i) => <g key={`b${i}`}><line x1={hx} y1={hy} x2={pos.y[0]} y2={pos.y[1]} stroke={show('w2') ? 'var(--mlf-bad)' : 'var(--mlf-line-bright)'} strokeWidth="2" /><text x={(hx + pos.y[0]) / 2} y={(hy + pos.y[1]) / 2 - 4} className="mlf-chart-label" textAnchor="middle">w2={r4(params.w2[i])}{show('w2') ? ` ∂=${r4(g.w2[i])}` : ''}</text></g>)}
+      <circle cx={pos.x[0]} cy={pos.x[1]} r={20} fill="var(--mlf-card)" stroke="var(--mlf-blue)" /><text x={pos.x[0]} y={pos.x[1] + 4} textAnchor="middle" className="mlf-chart-label">x={x}</text>
+      {pos.h.map(([hx, hy], i) => <g key={`h${i}`}><circle cx={hx} cy={hy} r={24} fill="var(--mlf-card)" stroke={show('dz') ? 'var(--mlf-bad)' : 'var(--mlf-good)'} /><text x={hx} y={hy - 2} textAnchor="middle" className="mlf-chart-label">tanh</text><text x={hx} y={hy + 11} textAnchor="middle" className="mlf-chart-label">{hidden ? r4(hidden[i]) : '?'}</text></g>)}
+      <circle cx={pos.y[0]} cy={pos.y[1]} r={24} fill="var(--mlf-card)" stroke={show('dy') ? 'var(--mlf-bad)' : 'var(--mlf-amber)'} /><text x={pos.y[0]} y={pos.y[1] - 2} textAnchor="middle" className="mlf-chart-label">y</text><text x={pos.y[0]} y={pos.y[1] + 11} textAnchor="middle" className="mlf-chart-label">{show('output') ? r4(y) : '?'}</text>
       <text x={pos.y[0]} y={pos.y[1] + 42} textAnchor="middle" className="mlf-chart-label">target {target}{show('dy') ? ` · dy=${r4(g.b2)}` : ''}</text>
     </svg>
   )
@@ -44,9 +44,9 @@ export function NetFit() {
         <div><span className="mlf-eyebrow">training steps</span><div className="mlf-chips">{[100, 1000, 3000].map(v => <button key={v} type="button" className={`mlf-chip${v === steps ? ' on' : ''}`} aria-pressed={v === steps} onClick={() => setSteps(v)}>{v}</button>)}</div></div>
       </div>
       <svg className="mlf-chart" viewBox={`0 0 ${W} ${Hh}`} role="img" aria-label="The hill, the best straight line, and the network">
-        {HILL.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={4} fill="#7dd3fc" />)}
-        <line x1={X(0)} y1={Y(LINE[1])} x2={X(1)} y2={Y(LINE[0] + LINE[1])} stroke="#a78bfa" strokeWidth="2" strokeDasharray="4 3" />
-        <polyline points={xs.map(x => `${X(x)},${Y(forward(p, x)[1])}`).join(' ')} fill="none" stroke="#34d399" strokeWidth="2" />
+        {HILL.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r={4} fill="var(--mlf-blue)" />)}
+        <line x1={X(0)} y1={Y(LINE[1])} x2={X(1)} y2={Y(LINE[0] + LINE[1])} stroke="var(--mlf-violet)" strokeWidth="2" strokeDasharray="4 3" />
+        <polyline points={xs.map(x => `${X(x)},${Y(forward(p, x)[1])}`).join(' ')} fill="none" stroke="var(--mlf-good)" strokeWidth="2" />
         <text x={W - 6} y={Hh - 4} textAnchor="end" className="mlf-chart-label">blue: data · purple: best line · green: network</text>
       </svg>
       <p className="mlf-total">mean squared error: best line <strong>{r4(meanSquaredError(LINE[0], LINE[1], HILL))}</strong> · network with {H} hidden unit{H > 1 ? 's' : ''} <strong>{r4(netMse(p, HILL))}</strong></p>

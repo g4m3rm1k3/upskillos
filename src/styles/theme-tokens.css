@@ -23,8 +23,8 @@
   --app-bg: rgb(var(--tw-custom-slate-950));
   --app-panel: rgb(var(--tw-custom-slate-900));
   --app-sunk: rgb(var(--tw-custom-slate-800));
-  --app-line: rgb(var(--tw-custom-slate-800));
-  --app-line-strong: rgb(var(--tw-custom-slate-700));
+  --app-line: rgb(var(--tw-custom-slate-700));      /* one step lighter than --app-sunk, so it shows there */
+  --app-line-strong: rgb(var(--tw-custom-slate-600));
   --app-text: rgb(var(--tw-custom-slate-100));
   --app-muted: rgb(var(--tw-custom-slate-400));
   --app-accent: rgb(var(--tw-custom-brand-400));

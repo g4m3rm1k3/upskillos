@@ -31,8 +31,8 @@ export function EstimateSpread({ draw = spin, truth = 0, sigma = SIGMA, label = 
         <button type="button" className="mlf-primary" onClick={run}>Make 30 estimates</button>
       </div>
       <svg className="mlf-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`30 estimates, each from ${n} ${label}`}>
-        <line x1={x(truth)} x2={x(truth)} y1={4} y2={H - 16} stroke="#fbbf24" strokeDasharray="3 3" />
-        {ests.map((e, i) => <circle key={i} cx={x(e)} cy={18 + (i % 6) * 7} r={3.5} fill="#34d399" opacity={0.85} />)}
+        <line x1={x(truth)} x2={x(truth)} y1={4} y2={H - 16} stroke="var(--mlf-amber)" strokeDasharray="3 3" />
+        {ests.map((e, i) => <circle key={i} cx={x(e)} cy={18 + (i % 6) * 7} r={3.5} fill="var(--mlf-good)" opacity={0.85} />)}
         <text x={x(lo)} y={H - 3} className="mlf-chart-label">{lo}</text><text x={x(truth)} y={H - 3} textAnchor="middle" className="mlf-chart-label">truth {truth}</text><text x={x(hi)} y={H - 3} textAnchor="end" className="mlf-chart-label">{hi}</text>
       </svg>
       {ests.length > 0 && <p className="mlf-total">30 estimates from {n} {label} each: they spread by about <strong>{r4(spread(ests))}</strong> (the rule σ/√n says <strong>{r4(sigma / Math.sqrt(n))}</strong>)</p>}
