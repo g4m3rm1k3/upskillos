@@ -9,6 +9,7 @@ import { explainTraceEvent } from '../explainTrace'
 import type { ExecutionResult } from '../types'
 
 const python = ['python', 'python3'].find(cmd => spawnSync(cmd, ['--version']).status === 0)
+const hasNumpy = Boolean(python) && spawnSync(python!, ['-c', 'import numpy']).status === 0
 // A Python with pygame-ce for the stand-in's tests: CODELENS_PYGAME_PYTHON, or the default one if it has it.
 const pygamePython = [process.env.CODELENS_PYGAME_PYTHON, python].find(cmd => cmd && spawnSync(cmd, ['-c', 'import pygame']).status === 0)
 
@@ -130,7 +131,7 @@ describe.skipIf(!python)('CodeLens Python tracer on CPython', () => {
     expect(explainTraceEvent(returned).summary).toMatch(/returns \(1, 0\) \(tuple #\d+\)/)
   })
 
-  it('records a 2-D numpy array as rows of numbers, and numpy numbers as plain numbers', () => {
+  it.skipIf(!hasNumpy)('records a 2-D numpy array as rows of numbers, and numpy numbers as plain numbers', () => {
     const result = trace('import numpy as np\nQ = np.zeros((2, 3))\nQ[1, 2] = -0.5\nbest = Q[1].argmin()\n')
     const deltas = result.events.flatMap(e => e.heapDelta ?? [])
     expect(deltas.find(d => d.op === 'create')).toMatchObject({ objectType: 'ndarray', properties: { 0: [0, 0, 0], 1: [0, 0, 0] } })
@@ -139,7 +140,7 @@ describe.skipIf(!python)('CodeLens Python tracer on CPython', () => {
     expect(globals.best).toBe(2)   // np.int64(2) arrives as 2
   })
 
-  it('explains an item assignment, and that a numpy row is a view of the array, not a copy', () => {
+  it.skipIf(!hasNumpy)('explains an item assignment, and that a numpy row is a view of the array, not a copy', () => {
     const result = trace('import numpy as np\nQ = np.zeros((2, 2))\nQ[1, 0] = -0.5\nrow = Q[1]\nrow[1] = 5\n')
     const at = (line: number) => explainTraceEvent(result.events.find(e => e.type === 'statement_enter' && e.line === line)!)
     expect(at(3).summary).toBe('Assigns `Q[1, 0]`: 0 → -0.5')

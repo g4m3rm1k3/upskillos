@@ -35,7 +35,8 @@ describe.skipIf(!python)('object previews, Python', () => {
     'empty = set()',
     'done = True',
   ].join('\n') + '\n'
-  const runPy = spawnSync(python!, ['-'], { input: desktopScript(source), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } })
+  if (!python) return   // skipIf skips the tests, but this function still runs
+  const runPy = spawnSync(python, ['-'], { input: desktopScript(source), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } })
   const { snapshot, locals } = lastLocals(parseDesktopResult(runPy.stdout.replace(/\r\n/g, '\n'))!)
   const show = (name: string) => objectPreview((locals[name] as { $ref: number }).$ref, snapshot, 70, 'py')
 

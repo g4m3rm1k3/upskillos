@@ -17,10 +17,11 @@ import type { ExecutionResult } from './types'
 
 const require = createRequire(import.meta.url)
 const python = ['python', 'python3', 'py'].find(cmd => spawnSync(cmd, ['--version']).status === 0)
-const hasDotnet = (spawnSync('dotnet', ['--list-sdks']).stdout?.toString().trim().length ?? 0) > 0
 const hasGdb = spawnSync('gdb', ['-batch', '-nx', '-ex', 'python print(1)']).status === 0 && spawnSync('g++', ['--version']).status === 0
-const desktop = hasDotnet || hasGdb ? require('../../../../desktop/app/runtimes/codelens.cjs') : null
+const desktop = require('../../../../desktop/app/runtimes/codelens.cjs')
 const app = { getPath: () => path.join(os.tmpdir(), 'opencalc-codelens-test') }
+// The app's own answer: a computer can have .NET without the parts the C# tracer is built from.
+const hasDotnet = Boolean((await desktop.getStatus(app)).languages?.csharp)
 
 // A Python with pygame-ce, for the pygame examples: CODELENS_PYGAME_PYTHON, or the default one if it has it.
 const pygamePython = [process.env.CODELENS_PYGAME_PYTHON, python].find(cmd => cmd && spawnSync(cmd, ['-c', 'import pygame']).status === 0)

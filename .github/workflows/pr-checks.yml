@@ -44,9 +44,6 @@ jobs:
       - name: Contributor docs point at things that exist
         run: npm run docs:check
 
-      - name: Types
-        run: npm run typecheck
-
       - name: Build
         run: npm run build
 
@@ -115,7 +112,7 @@ jobs:
           npx wait-on http://localhost:4173 --timeout 60000
           node scripts/smoke-test.mjs http://localhost:4173
 
-  # Every test that needs only Node. The desktop tests need each track's native toolchain,
+  # The types, and every test that needs only Node. The desktop tests need each track's native toolchain,
   # so they stay out of PR checks (the groups are in vite.config.js).
   unit-tests:
     runs-on: ubuntu-latest
@@ -132,9 +129,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline
 
-      # codebaseGraph.js and the manifests, which Git ignores.
+      # codebaseGraph.js and the manifests: the types and tests need them, and Git ignores them.
       - name: Generate build inputs
         run: npm run build:inputs
+
+      - name: Types
+        run: npm run typecheck
 
       - name: Unit tests
         run: npx vitest run --project unit

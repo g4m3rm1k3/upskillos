@@ -17,7 +17,8 @@ const PROGRAM = [
 ].join('\n') + '\n'
 
 describe.skipIf(!python)('Data dock tables', () => {
-  const run = spawnSync(python!, ['-'], { input: desktopScript(PROGRAM), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } })
+  if (!python) return   // skipIf skips the tests, but this function still runs
+  const run = spawnSync(python, ['-'], { input: desktopScript(PROGRAM), encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' } })
   const result = parseDesktopResult(run.stdout.replace(/\r\n/g, '\n'))!
   const tablesAt = (index: number) => buildTables(buildHeapSnapshot(result.events, index), result.events[index])
   const last = result.events.length - 1
