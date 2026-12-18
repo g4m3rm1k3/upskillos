@@ -68,10 +68,10 @@ export function LossLandscape() {
       }}>
         <g transform="translate(30,0)">
           {grid.map(([i, j, v]) => { const k = (v - lo) / (hi - lo); return <rect key={`${i}-${j}`} x={i * S / N} y={j * S / N} width={S / N + 0.5} height={S / N + 0.5} fill={`hsl(${30 + 170 * k}, 55%, ${88 - 50 * k}%)`} /> })}
-          <polyline points={path.map(([w, b]) => `${X(w)},${Y(b)}`).join(' ')} fill="none" stroke="#2c241b" strokeWidth="1.6" />
-          {path.slice(0, 40).map(([w, b], i) => <circle key={i} cx={X(w)} cy={Y(b)} r="2" fill="#2c241b" />)}
-          <circle cx={X(start[0])} cy={Y(start[1])} r="5" fill="#a8402f" />
-          {!blew && <circle cx={X(end[0])} cy={Y(end[1])} r="5" fill="#1f6f68" />}
+          <polyline points={path.map(([w, b]) => `${X(w)},${Y(b)}`).join(' ')} fill="none" stroke="var(--app-text)" strokeWidth="1.6" />
+          {path.slice(0, 40).map(([w, b], i) => <circle key={i} cx={X(w)} cy={Y(b)} r="2" fill="var(--app-text)" />)}
+          <circle cx={X(start[0])} cy={Y(start[1])} r="5" fill="var(--app-chart-red)" />
+          {!blew && <circle cx={X(end[0])} cy={Y(end[1])} r="5" fill="var(--app-chart-teal)" />}
           <text x={S / 2} y={S + 24} textAnchor="middle" className="qm-tick">w (slope) →</text>
         </g>
         <text x="4" y="14" className="qm-tick">b ↑</text>
@@ -81,7 +81,7 @@ export function LossLandscape() {
         <p className="mono">at the start: ∂L/∂w = {fmt(gw, 3)}, ∂L/∂b = {fmt(gb, 3)}</p>
         {blew ? <p><b>It blew up.</b> The steps are too big: each overshoots the valley further than the last. Lower the learning rate.</p>
           : <p>After {steps} steps: w = <b>{fmt(end[0], 3)}</b>, b = <b>{fmt(end[1], 3)}</b>, error {fmt(run.history.at(-1), 4)}.</p>}
-        <Plot series={[{ values: run.history.map(h => Math.min(h, 60)), color: '#1f6f68' }]} window={1} x="step" label="error after each step" height={120} />
+        <Plot series={[{ values: run.history.map(h => Math.min(h, 60)), color: 'var(--app-chart-teal)' }]} window={1} x="step" label="error after each step" height={120} />
         <p className="qm-hint">Notice the path: it drops quickly across the steep direction, then crawls along the valley's floor. The valley is long and narrow because w and b affect the error very differently (x goes up to 5, the bias's "input" is always 1). Part 5 meets optimisers that cope with that.</p>
       </div>
     </div>
@@ -94,7 +94,7 @@ export function LayerFig() {
   const [neurons, setNeurons] = useState([[1.5, 0], [-0.5, 1], [0.8, -2]])
   const [act, setAct] = useState('relu')
   const set = (k, i, v) => setNeurons(ns => ns.map((n, j) => j === k ? n.map((q, m) => m === i ? v : q) : n))
-  const colors = ['#b5650d', '#1f6f68', '#7a3fb0']
+  const colors = ['var(--app-chart-orange)', 'var(--app-chart-teal)', 'var(--app-chart-purple)']
   const A = ACTIVATIONS[act]
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="input x" value={x} min={-3} max={3} step={0.05} onChange={setX} />
@@ -118,7 +118,7 @@ export function ActivationFig() {
   return <div className="qm-fig">
     <div className="qm-fig-controls">{Object.entries(ACTIVATIONS).filter(([k]) => k !== 'none').map(([k, a]) => <button key={k} className={act === k ? 'active' : ''} onClick={() => setAct(k)}>{a.label}</button>)}<Slider label="z" value={z} min={-5} max={5} step={0.05} onChange={setZ} /></div>
     <div className="nn-row">
-      <XYPlot x={[-5, 5]} y={[-1.5, 3]} curves={[{ f: A.f }, { f: A.d, color: '#a8402f', width: 1.4, dash: '5 4' }]} marks={[[z, A.f(z)]]} xLabel="z" yLabel="" />
+      <XYPlot x={[-5, 5]} y={[-1.5, 3]} curves={[{ f: A.f }, { f: A.d, color: 'var(--app-chart-red)', width: 1.4, dash: '5 4' }]} marks={[[z, A.f(z)]]} xLabel="z" yLabel="" />
       <div>
         <div className="qm-md"><Markdown>{`$$${A.label === 'ReLU' ? '\\text{ReLU}' : A.label === 'sigmoid' ? '\\sigma' : '\\tanh'}(z) = ${A.formula}$$`}</Markdown></div>
         <p className="mono">{A.label}({fmt(z, 2)}) = <b>{fmt(A.f(z), 4)}</b></p>
@@ -137,7 +137,7 @@ export function HingeBuilder() {
   const [act, setAct] = useState('relu')
   const A = ACTIVATIONS[act]
   const f = x => units.reduce((s, [w1, b1, w2]) => s + w2 * A.f(w1 * x + b1), b2)
-  const colors = ['#b5650d', '#1f6f68', '#7a3fb0']
+  const colors = ['var(--app-chart-orange)', 'var(--app-chart-teal)', 'var(--app-chart-purple)']
   const set = (k, i, v) => setUnits(us => us.map((u, j) => j === k ? u.map((q, m) => m === i ? v : q) : u))
   const [xs, ys] = CURVE
   const loss = xs.reduce((s, x, i) => s + (f(x) - ys[i]) ** 2, 0) / xs.length
@@ -147,7 +147,7 @@ export function HingeBuilder() {
       <button onClick={() => { setUnits(trained.w1.map((w, j) => [w, trained.b1[j], trained.w2[j]])); setB2(trained.b2); setAct('relu') }}>Use weights learned by gradient descent</button>
     </div>
     <div className="nn-row">
-      <XYPlot points={pts(CURVE)} x={[-3, 3]} y={[-2, 2]} curves={[...units.map(([w1, b1, w2], k) => ({ f: x => w2 * A.f(w1 * x + b1), color: colors[k], width: 1.2, dash: '4 3' })), { f, color: '#2c241b', width: 2.6 }]} />
+      <XYPlot points={pts(CURVE)} x={[-3, 3]} y={[-2, 2]} curves={[...units.map(([w1, b1, w2], k) => ({ f: x => w2 * A.f(w1 * x + b1), color: colors[k], width: 1.2, dash: '4 3' })), { f, color: 'var(--app-text)', width: 2.6 }]} />
       <div>
         {units.map(([w1, b1, w2], k) => <div key={k} className="nn-unit" style={{ borderColor: colors[k] }}>
           <b style={{ color: colors[k] }}>hidden neuron {k}</b>
@@ -174,7 +174,7 @@ export function BackpropFig() {
   // A finite-difference check on one weight: nudge w1[0] and see the loss change.
   const h = 1e-6, nudged = { ...net, w1: net.w1.map((w, j) => j === 0 ? w + h : w) }
   const numeric = ((forward(nudged, x).yHat - y) ** 2 - (f.yHat - y) ** 2) / h
-  const colors = ['#b5650d', '#1f6f68', '#7a3fb0']
+  const colors = ['var(--app-chart-orange)', 'var(--app-chart-teal)', 'var(--app-chart-purple)']
   const back = phase === 'backward'
   return <div className="qm-fig">
     <div className="qm-fig-controls">
@@ -183,17 +183,17 @@ export function BackpropFig() {
       <button className={back ? 'active' : ''} onClick={() => setPhase('backward')}>2. Backward</button>
     </div>
     <svg viewBox="0 0 560 200" className="qm-plot" role="img" aria-label="the network, one point through it">
-      <circle cx="60" cy="100" r="26" fill="#f1eadc" stroke="#8a7a66" /><text x="60" y="96" textAnchor="middle" className="qm-tick">x</text><text x="60" y="110" textAnchor="middle" className="mono" fontSize="11">{fmt(x, 3)}</text>
+      <circle cx="60" cy="100" r="26" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" /><text x="60" y="96" textAnchor="middle" className="qm-tick">x</text><text x="60" y="110" textAnchor="middle" className="mono" fontSize="11">{fmt(x, 3)}</text>
       {[0, 1, 2].map(j => { const cy = 40 + j * 60; return <g key={j}>
         <line x1="86" y1="100" x2="244" y2={cy} stroke={colors[j]} strokeWidth="2" />
         <text x="150" y={(100 + cy) / 2 - 4} className="mono" fontSize="10" fill={colors[j]}>{back ? `∂w1 = ${fmt(g.w1[j], 3)}` : `w1 = ${fmt(net.w1[j], 3)}`}</text>
-        <rect x="244" y={cy - 22} width="92" height="44" rx="8" fill={f.z[j] > 0 ? '#fff7ea' : '#eee'} stroke={colors[j]} />
+        <rect x="244" y={cy - 22} width="92" height="44" rx="8" fill={f.z[j] > 0 ? 'var(--app-sunk)' : 'var(--app-sunk)'} stroke={colors[j]} />
         <text x="290" y={cy - 6} textAnchor="middle" className="mono" fontSize="10">{back ? `∂z = ${fmt(g.dZ[j], 3)}` : `z = ${fmt(f.z[j], 3)}`}</text>
         <text x="290" y={cy + 10} textAnchor="middle" className="mono" fontSize="10">{back ? `∂h = ${fmt(g.dH[j], 3)}` : `h = ${fmt(f.h[j], 3)}`}</text>
         <line x1="336" y1={cy} x2="454" y2="100" stroke={colors[j]} strokeWidth="2" />
         <text x="372" y={(100 + cy) / 2 - 4} className="mono" fontSize="10" fill={colors[j]}>{back ? `∂w2 = ${fmt(g.w2[j], 3)}` : `w2 = ${fmt(net.w2[j], 3)}`}</text>
       </g> })}
-      <circle cx="480" cy="100" r="26" fill="#f1eadc" stroke="#8a7a66" /><text x="480" y="96" textAnchor="middle" className="qm-tick">ŷ</text><text x="480" y="110" textAnchor="middle" className="mono" fontSize="11">{fmt(f.yHat, 3)}</text>
+      <circle cx="480" cy="100" r="26" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" /><text x="480" y="96" textAnchor="middle" className="qm-tick">ŷ</text><text x="480" y="110" textAnchor="middle" className="mono" fontSize="11">{fmt(f.yHat, 3)}</text>
       <text x="480" y="150" textAnchor="middle" className="mono" fontSize="10">{back ? `∂L/∂ŷ = ${fmt(g.b2, 3)}` : `y = ${fmt(y, 3)}`}</text>
       <text x="480" y="166" textAnchor="middle" className="mono" fontSize="10">L = (ŷ − y)² = {fmt((f.yHat - y) ** 2, 4)}</text>
     </svg>
@@ -227,8 +227,8 @@ export function CurveTrainer({ initialHidden = 8 }) {
     </div>
     <div className="qm-buttons"><button onClick={() => steps(1)}>One step</button><button onClick={() => steps(100)}>100 steps</button><button onClick={() => setPlaying(p => !p)}>{playing ? '⏸ Pause' : '▶ Train'}</button><button onClick={() => { run.current = null; setPlaying(false); redraw() }}>↺ New network</button><span className="qm-hint">{history.length} steps · error {history.length ? fmt(history.at(-1), 4) : '—'}</span></div>
     <div className="nn-row">
-      <XYPlot points={pts(CURVE)} x={[-3, 3]} y={[-2, 2]} curves={[...net.w1.map((w, j) => ({ f: x => net.w2[j] * Math.max(0, w * x + net.b1[j]), color: '#7a3fb0', width: 1, opacity: 0.35 })), { f: Math.sin, color: '#b5650d', width: 1, dash: '3 3' }, { f: predict, color: '#1f6f68', width: 2.6 }]} />
-      <Plot series={[{ values: history.map(h => Math.min(h, 2)), color: '#1f6f68' }]} window={1} x="step" label="error" height={150} />
+      <XYPlot points={pts(CURVE)} x={[-3, 3]} y={[-2, 2]} curves={[...net.w1.map((w, j) => ({ f: x => net.w2[j] * Math.max(0, w * x + net.b1[j]), color: 'var(--app-chart-purple)', width: 1, opacity: 0.35 })), { f: Math.sin, color: 'var(--app-chart-orange)', width: 1, dash: '3 3' }, { f: predict, color: 'var(--app-chart-teal)', width: 2.6 }]} />
+      <Plot series={[{ values: history.map(h => Math.min(h, 2)), color: 'var(--app-chart-teal)' }]} window={1} x="step" label="error" height={150} />
     </div>
     <p className="qm-hint">Green: the network. Purple: each hidden neuron's hinge. Dashed: the true sin(x) the points came from. The points are off it by up to 0.1, so an error near 0.003 is as good as it gets.</p>
   </div>

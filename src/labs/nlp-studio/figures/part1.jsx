@@ -139,8 +139,8 @@ export function WordRanks({ useCorpus = true, text: initial = '' }) {
         <line className="qm-axis" x1={P} y1={H - P} x2={W - 5} y2={H - P} /><line className="qm-axis" x1={P} y1={10} x2={P} y2={H - P} />
         <text className="qm-tick" x={W / 2} y={H - 8}>rank r (log scale)</text>
         <text className="qm-tick" x={4} y={14}>count</text>
-        <line x1={x(1)} y1={y(C)} x2={x(maxR)} y2={y(Math.max(1e-9, C / maxR))} stroke="#7a3fb0" strokeDasharray="5 4" strokeWidth="1.5" />
-        {table.map(([r, w, n]) => <circle key={w} cx={x(r)} cy={y(n)} r="2.6" fill="#1f6f68" opacity=".75"><title>{`${r}. ${w}: ${n}`}</title></circle>)}
+        <line x1={x(1)} y1={y(C)} x2={x(maxR)} y2={y(Math.max(1e-9, C / maxR))} stroke="var(--app-chart-purple)" strokeDasharray="5 4" strokeWidth="1.5" />
+        {table.map(([r, w, n]) => <circle key={w} cx={x(r)} cy={y(n)} r="2.6" fill="var(--app-chart-teal)" opacity=".75"><title>{`${r}. ${w}: ${n}`}</title></circle>)}
       </svg>}
     </div>
     <p className="qm-hint">Dots: the real counts. Dashed line: Zipf’s law, count = C / r with C = {C} (the top word’s count). On log axes it is a straight line falling one step for every step right: slope −1.</p>

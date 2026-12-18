@@ -13,7 +13,7 @@ export { show }
 function Picture({ program, view }) {
   if (!view) return <p className="qm-hint">Press Load to start. The picture is drawn from the paused program's own values.</p>
   const losses = plain(view?.watch?.losses?.value)
-  if (program.picture === 'losses' && Array.isArray(losses) && losses.length > 1) return <><h4>Loss after each step</h4><Plot series={[{ values: losses, color: '#1f6f68' }]} window={20} x="step" label="loss" height={150} /></>
+  if (program.picture === 'losses' && Array.isArray(losses) && losses.length > 1) return <><h4>Loss after each step</h4><Plot series={[{ values: losses, color: 'var(--app-chart-teal)' }]} window={20} x="step" label="loss" height={150} /></>
   return <p className="qm-hint">This program prints its result: see the output below.</p>
 }
 

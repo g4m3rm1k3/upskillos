@@ -1,6 +1,6 @@
 /* CartPole Lab: QMaze Lab's styles (qm-…), plus what is new here (cp-…). */
 .cp-cart{width:100%;max-width:640px;display:block}
-.cp-cart-label{font-size:12px;fill:#6f665a}
+.cp-cart-label{font-size:12px;fill:var(--app-muted)}
 .cp-carts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 
 .cp-qtable{margin:6px 0}
@@ -9,30 +9,30 @@
 .cp-qgrid{display:grid;gap:1px;font-size:10px;font-variant-numeric:tabular-nums}
 .cp-qcorner{font-size:9px;color:var(--muted);padding-right:4px;white-space:nowrap}
 .cp-qhead{font-size:9px;color:var(--muted);text-align:center;white-space:nowrap;padding:0 3px}
-.cp-qcell{min-width:22px;height:20px;display:flex;align-items:center;justify-content:center;border:1px solid #efe7d8;border-radius:3px;background:#fffdf8;color:#2b2620}
+.cp-qcell{min-width:22px;height:20px;display:flex;align-items:center;justify-content:center;border:1px solid var(--app-line);border-radius:3px;background:var(--app-panel);color:var(--app-text)}
 .cp-qcell.best{font-size:13px;color:var(--teal)}
-.cp-qcell.here{outline:2px solid #2c241b;outline-offset:-1px}
-.cp-qcell.writing{border:2px solid #a8402f}
-.cp-qcell.changed{box-shadow:inset 0 0 0 2px #f2d24a}
+.cp-qcell.here{outline:2px solid var(--app-line-strong);outline-offset:-1px}
+.cp-qcell.writing{border:2px solid var(--app-error)}
+.cp-qcell.changed{box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--app-accent) 20%, transparent)}
 .cp-qlist{display:flex;flex-wrap:wrap;gap:4px 10px;font:11px 'JetBrains Mono',monospace}.cp-qlist .here{font-weight:700}
 
-.cp-weights table td{text-align:center!important}.cp-changed{box-shadow:inset 0 0 0 2px #f2d24a}
+.cp-weights table td{text-align:center!important}.cp-changed{box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--app-accent) 20%, transparent)}
 .cp-net .cp-layer{margin:6px 0}.cp-net .cp-layer>span{font-size:11px;color:var(--muted)}
 .cp-strip{display:grid;gap:1px;margin-top:2px}.cp-strip span{width:8px;height:8px;border-radius:1px}
 
 /* Lesson code notes: maths and logic lines */
-.cp-tag{display:inline-block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;background:#f1eadc;color:var(--accent-ink);border-radius:3px;padding:0 4px;margin-right:2px}
+.cp-tag{display:inline-block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;background:var(--app-sunk);color:var(--accent-ink);border-radius:3px;padding:0 4px;margin-right:2px}
 .cp-note-logic{list-style:none;margin-left:-14px}.cp-note-tex{list-style:none;margin-left:-14px}
 
 /* Figures */
 .cp-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.cp-row>*{flex:1 1 300px;min-width:0}
 .cp-kv{font-size:13px}.cp-kv td{padding:2px 8px 2px 0;vertical-align:top}
-.cp-work{font:12.5px/1.7 'JetBrains Mono',ui-monospace,monospace;background:#fffdf8;border:1px solid var(--line);border-radius:7px;padding:8px 10px;white-space:pre-wrap;overflow-x:auto}
+.cp-work{font:12.5px/1.7 'JetBrains Mono',ui-monospace,monospace;background:var(--app-panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px;white-space:pre-wrap;overflow-x:auto}
 .cp-work b{color:var(--accent-ink)}
 .cp-keys{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .cp-big{font-size:22px;font-weight:700;color:var(--accent-ink)}
-.cp-bar{height:10px;background:#b5650d;border-radius:2px}
+.cp-bar{height:10px;background:var(--app-accent);border-radius:2px}
 .cp-bars{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px}
 .cp-slider-row{display:grid;grid-template-columns:110px 1fr 80px 60px;gap:6px;align-items:center;font-size:13px}
-.cp-slots{display:flex;gap:2px;margin:4px 0}.cp-slots span{flex:1;height:22px;border-radius:3px;background:#f1eadc;font-size:10px;display:flex;align-items:center;justify-content:center}
-.cp-slots span.on{background:#b5650d;color:#fff;font-weight:700}
+.cp-slots{display:flex;gap:2px;margin:4px 0}.cp-slots span{flex:1;height:22px;border-radius:3px;background:var(--app-sunk);font-size:10px;display:flex;align-items:center;justify-content:center}
+.cp-slots span.on{background:var(--app-accent);color:var(--app-on-accent);font-weight:700}

@@ -82,7 +82,7 @@ export function SoftmaxGrad() {
         <td><input type="range" aria-label={`logit ${i}`} min={-3} max={3} step={0.1} value={x} onChange={e => setLogits(l => l.map((y, k) => (k === i ? Number(e.target.value) : y)))} /> <span className="mono">{f(x, 1)}</span></td>
         <td className="mono">{f(probs[i])}</td>
         <td><input type="radio" name="target" aria-label={`target ${i}`} checked={i === target} onChange={() => setTarget(i)} /></td>
-        <td className="mono" style={{ color: grad[i] < 0 ? '#2f7d4f' : '#b5452f' }}>{f(grad[i])}</td>
+        <td className="mono" style={{ color: grad[i] < 0 ? 'var(--app-chart-green)' : 'var(--app-chart-red)' }}>{f(grad[i])}</td>
       </tr>)}</tbody></table>
     <p className="qm-small">Loss −log p<sub>right</sub> = <b>{f(-Math.log(probs[target]))}</b>. Gradient descent subtracts the gradient: the right token’s logit goes <b>up</b> (its gradient is negative), every other goes <b>down</b>, each in proportion to the probability it wrongly took. The gradients always add up to 0.</p>
   </div>
@@ -97,7 +97,7 @@ export function AttentionCalc() {
   const weights = scores.map(row => { const vis = row.filter(x => x !== null); const p = L.softmax(vis); return row.map((x, j) => (x === null ? null : p[j])) })
   const out = L.attention(q, k, v)
   const Vecs = ({ name, value, onChange }) => <div className="nlp-vecs"><b>{name}</b>{value.map((row, i) => <span key={i} className="nlp-vec">{name.toLowerCase()}<sub>{i}</sub> [{row.map((x, c) => <input key={c} type="number" step="0.5" aria-label={`${name}${i}${c}`} value={x} onChange={e => onChange(value.map((r, a) => (a === i ? r.map((y, b) => (b === c ? Number(e.target.value) : y)) : r)))} />)}]</span>)}</div>
-  const Grid = ({ title, m, digits = 2 }) => <table className="nlp-att"><caption>{title}</caption><tbody>{m.map((row, i) => <tr key={i}><th>{i}</th>{row.map((x, j) => <td key={j} className={x === null ? 'masked' : ''} style={x !== null && title.startsWith('Weights') ? { background: `rgba(63,91,181,${(0.1 + 0.8 * x).toFixed(2)})`, color: x > 0.5 ? '#fff' : undefined } : undefined}>{x === null ? '—' : f(x, digits)}</td>)}</tr>)}</tbody></table>
+  const Grid = ({ title, m, digits = 2 }) => <table className="nlp-att"><caption>{title}</caption><tbody>{m.map((row, i) => <tr key={i}><th>{i}</th>{row.map((x, j) => <td key={j} className={x === null ? 'masked' : ''} style={x !== null && title.startsWith('Weights') ? { background: `color-mix(in srgb, var(--app-chart-blue) ${Math.round(10 + 80 * x)}%, transparent)`, color: x > 0.5 ? 'var(--app-on-accent)' : undefined } : undefined}>{x === null ? '—' : f(x, digits)}</td>)}</tr>)}</tbody></table>
   return <div className="qm-fig">
     <div className="qm-fig-row"><Vecs name="Q" value={q} onChange={setQ} /><Vecs name="K" value={k} onChange={setK} /><div className="nlp-vecs"><b>V</b>{v.map((row, i) => <span key={i} className="mono">v<sub>{i}</sub> [{row.join(', ')}]</span>)}</div></div>
     <div className="qm-fig-row">
@@ -185,18 +185,18 @@ export function GptTrainer({ useAttention = true, defaultSteps = 8000 }) {
       <div className="qm-fig-row">
         <div className="qm-fig-side">
           {curve.length > 1 && <svg className="qm-plot" viewBox="0 0 300 110" role="img" aria-label="Training loss and held-out loss as it trains">
-            <polyline fill="none" stroke="#3f5bb5" strokeWidth="1.5" points={curve.map((l, i) => `${X((i + 1) * 50)},${Y(l)}`).join(' ')} />
-            {held.length > 1 && <polyline fill="none" stroke="#b5452f" strokeWidth="2" points={held.map(([n, l]) => `${X(n)},${Y(l)}`).join(' ')} />}
-            {best && <circle cx={X(best[0])} cy={Y(best[1])} r="3.5" fill="#b5452f" />}
+            <polyline fill="none" stroke="var(--app-chart-blue)" strokeWidth="1.5" points={curve.map((l, i) => `${X((i + 1) * 50)},${Y(l)}`).join(' ')} />
+            {held.length > 1 && <polyline fill="none" stroke="var(--app-chart-red)" strokeWidth="2" points={held.map(([n, l]) => `${X(n)},${Y(l)}`).join(' ')} />}
+            {best && <circle cx={X(best[0])} cy={Y(best[1])} r="3.5" fill="var(--app-chart-red)" />}
           </svg>}
-          {held.length > 0 && <p className="qm-hint"><span style={{ color: '#3f5bb5', fontWeight: 700 }}>— loss on the training text</span> · <span style={{ color: '#b5452f', fontWeight: 700 }}>— loss on the last 20%, never trained on</span>. Held-out loss now <b>{f(held.at(-1)[1], 2)}</b>; lowest <b>{f(best[1], 2)}</b> at step {best[0]}.{held.at(-1)[1] > best[1] + 0.2 ? ' Since then it has been memorising its training text: overfitting.' : ''}</p>}
+          {held.length > 0 && <p className="qm-hint"><span style={{ color: 'var(--app-chart-blue)', fontWeight: 700 }}>— loss on the training text</span> · <span style={{ color: 'var(--app-chart-red)', fontWeight: 700 }}>— loss on the last 20%, never trained on</span>. Held-out loss now <b>{f(held.at(-1)[1], 2)}</b>; lowest <b>{f(best[1], 2)}</b> at step {best[0]}.{held.at(-1)[1] > best[1] + 0.2 ? ' Since then it has been memorising its training text: overfitting.' : ''}</p>}
           <p className="nlp-sampled"><b>{prompt}</b>{run.sample.slice([...prompt].filter(c => run.vocab.includes(c)).length)}</p>
         </div>
         <div className="qm-fig-side"><h4 className="qm-small-h">Samples as it learned</h4>
           <ol className="nlp-samples">{(run.samples ?? []).map(([n, s]) => <li key={n}><span className="qm-dim">{n}</span> {s}</li>)}</ol></div>
       </div>
       {att && <div className="nlp-attmap"><label className="nlp-input"><span>Where does each character look? (the last 24 characters)</span><input value={lookAt} onChange={e => setLookAt(e.target.value)} /></label>
-        <table className="nlp-att"><tbody>{att.weights.map((row, i) => <tr key={i}><th>{att.chars[i] === ' ' ? '␣' : att.chars[i]}</th>{row.map((w, j) => <td key={j} title={`${att.chars[i]} → ${att.chars[j]}: ${f(w)}`} className={j > i ? 'masked' : ''} style={j <= i ? { background: `rgba(63,91,181,${Math.min(0.95, 0.05 + w).toFixed(2)})` } : undefined} />)}</tr>)}
+        <table className="nlp-att"><tbody>{att.weights.map((row, i) => <tr key={i}><th>{att.chars[i] === ' ' ? '␣' : att.chars[i]}</th>{row.map((w, j) => <td key={j} title={`${att.chars[i]} → ${att.chars[j]}: ${f(w)}`} className={j > i ? 'masked' : ''} style={j <= i ? { background: `color-mix(in srgb, var(--app-chart-blue) ${Math.min(95, Math.round(5 + 100 * w))}%, transparent)` } : undefined} />)}</tr>)}
           <tr><th />{att.chars.map((c, j) => <th key={j}>{c === ' ' ? '␣' : c}</th>)}</tr></tbody></table></div>}
       {useAttention && <div className="qm-buttons"><button onClick={download}>Download .safetensors</button><button onClick={() => file.current?.click()}>Upload…</button></div>}
     </>}

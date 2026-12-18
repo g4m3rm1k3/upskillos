@@ -109,7 +109,7 @@ export default function Trainer({ fixed = {}, show = ['map', 'algorithm', 'alpha
         <h4 className="qm-small-h">The last update</h4>
         <UpdateCard u={r.last} algorithm={algorithm} alpha={alpha} gamma={gamma} />
         <h4 className="qm-small-h">Learning curve</h4>
-        <Curve series={[{ values: r.totals, color: '#b5650d' }]} refs={optimalGreedy ? [{ value: optimalGreedy.mean, label: 'best possible (greedy optimal policy)' }] : []} />
+        <Curve series={[{ values: r.totals, color: 'var(--app-chart-orange)' }]} refs={optimalGreedy ? [{ value: optimalGreedy.mean, label: 'best possible (greedy optimal policy)' }] : []} />
         {result && <div className="qm-result">
           <p><b>Trained.</b> Played greedily (no exploring) for 100 episodes, the learned table averages a return of <b>{num(result.greedy.mean)}</b>; the optimal policy averages <b>{num(optimalGreedy.mean)}</b>. Endings: {Object.entries(result.greedy.ends).map(([k, v]) => `${v} × ${k === 'time limit' ? 'time limit' : k}`).join(', ')}.</p>
           <p>Its best move is an optimal move in <b>{result.optimal.agree} of {result.optimal.of}</b> states; its largest difference from Q* is {num(result.optimal.maxDiff)}.</p>

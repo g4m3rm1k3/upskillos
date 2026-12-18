@@ -120,10 +120,10 @@ export function HelpDeskTest() {
         <svg className="qm-plot" viewBox={`0 0 ${W} ${Ht}`} role="img" aria-label="Cost of the test results at each threshold">
           <line className="qm-axis" x1={Pd} y1={Ht - Pd} x2={W - 5} y2={Ht - Pd} /><line className="qm-axis" x1={Pd} y1={10} x2={Pd} y2={Ht - Pd} />
           <text className="qm-tick" x={W / 2 - 30} y={Ht - 8}>threshold 0 → 0.9</text><text className="qm-tick" x={4} y={14}>cost</text>
-          <polyline fill="none" stroke="#b0413e" strokeWidth="2" points={curve.map(c => `${x(c.t)},${y(c.cost)}`).join(' ')} />
-          <polyline fill="none" stroke="#3f5bb5" strokeDasharray="4 3" points={curve.map(c => `${x(c.t)},${y(c.wrong * desk.wrongCost)}`).join(' ')} />
-          <polyline fill="none" stroke="#1f6f68" strokeDasharray="1 3" strokeWidth="2" points={curve.map(c => `${x(c.t)},${y(c.missed)}`).join(' ')} />
-          <line x1={x(desk.threshold)} y1={10} x2={x(desk.threshold)} y2={Ht - Pd} stroke="#7a3fb0" />
+          <polyline fill="none" stroke="var(--app-chart-red)" strokeWidth="2" points={curve.map(c => `${x(c.t)},${y(c.cost)}`).join(' ')} />
+          <polyline fill="none" stroke="var(--app-chart-blue)" strokeDasharray="4 3" points={curve.map(c => `${x(c.t)},${y(c.wrong * desk.wrongCost)}`).join(' ')} />
+          <polyline fill="none" stroke="var(--app-chart-teal)" strokeDasharray="1 3" strokeWidth="2" points={curve.map(c => `${x(c.t)},${y(c.missed)}`).join(' ')} />
+          <line x1={x(desk.threshold)} y1={10} x2={x(desk.threshold)} y2={Ht - Pd} stroke="var(--app-chart-purple)" />
         </svg>
       </div>
       <p className="qm-hint">Red: the total cost. Blue dashes: the cost of wrong answers, which falls as the threshold rises. Green dots: missed answers, which rise. The purple line is the threshold you chose.</p>

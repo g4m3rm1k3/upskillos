@@ -113,7 +113,7 @@ export default function ModelStudio() {
       <div className="nn-row">
         {D.view === 'curve' && <div><XYPlot points={data.X.map((x, i) => [x[0], data.Y[i][0]])} x={data.x} y={data.y} curves={[{ f: x => predictOne(r.net, [x])[0], width: 2.6 }]} marks={[[tryX, predictOne(r.net, [tryX])[0], 'yours']]} />
           <Slider label="your x" value={tryX} min={data.x[0]} max={data.x[1]} step={0.01} onChange={setTryX} /><p>The network says <b>{fmt(predictOne(r.net, [tryX])[0], 3)}</b> for x = {fmt(tryX, 2)}.</p></div>}
-        {D.view === 'cars' && <div><XYPlot points={data.Xtest.map((x, i) => [data.Ytest[i][0], predictOne(r.net, x)[0]])} curves={[{ f: x => x, color: '#a8402f', dash: '4 4', width: 1 }]} x={[5, 48]} y={[5, 48]} xLabel="true mpg (test cars)" yLabel="predicted mpg" />
+        {D.view === 'cars' && <div><XYPlot points={data.Xtest.map((x, i) => [data.Ytest[i][0], predictOne(r.net, x)[0]])} curves={[{ f: x => x, color: 'var(--app-chart-red)', dash: '4 4', width: 1 }]} x={[5, 48]} y={[5, 48]} xLabel="true mpg (test cars)" yLabel="predicted mpg" />
           <p className="qm-hint">Each dot is a test car the network never trained on; on the dashed line its prediction would be exact.</p>
           <Slider label="your car's weight (lb)" value={car[0]} min={1600} max={5000} step={10} onChange={w => setCar(c => [w, c[1]])} />
           <Slider label="its horsepower" value={car[1]} min={45} max={230} step={1} onChange={h => setCar(c => [c[0], h])} />
@@ -141,7 +141,7 @@ export default function ModelStudio() {
             <p className="mono">accuracy {fmt(sc[0], 3)} · precision {fmt(sc[1], 3)} · recall {fmt(sc[2], 3)}</p></> : <p className="qm-hint">Train, then judge on the 113 test tumours.</p>}</div>
         })()}
         <div>
-          <Plot series={[{ values: r.train.map(v => Math.min(v, 1e3)), color: '#1f6f68', label: 'training' }, ...(data.Xtest ? [{ values: r.test.map(v => Math.min(v, 1e3)), color: '#b5650d', label: 'test' }] : [])]} window={1} x="record" label="loss while training" height={150} />
+          <Plot series={[{ values: r.train.map(v => Math.min(v, 1e3)), color: 'var(--app-chart-teal)', label: 'training' }, ...(data.Xtest ? [{ values: r.test.map(v => Math.min(v, 1e3)), color: 'var(--app-chart-orange)', label: 'test' }] : [])]} window={1} x="record" label="loss while training" height={150} />
           <div className="qm-buttons qm-small">{[['torch', 'PyTorch'], ['keras', 'Keras']].map(([k, l]) => <button key={k} className={lang === k ? 'active' : ''} onClick={() => setLang(k)}>{l}</button>)}</div>
           <pre className="nn-code mono">{code[lang]}</pre>
         </div>

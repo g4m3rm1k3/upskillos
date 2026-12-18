@@ -22,7 +22,7 @@ function NumberLine({ values, marks = [], lo, hi }) {
   const span = hi - lo || 1, x = v => P + (W - 2 * P) * (v - lo) / span
   return <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The values on a number line">
     <line className="qm-axis" x1={P} y1={40} x2={W - P} y2={40} />
-    {values.map((v, i) => <circle key={i} cx={x(v)} cy={40 - 8 * (values.slice(0, i).filter(u => Math.abs(x(u) - x(v)) < 4).length)} r="4" fill="#3f5bb5" opacity=".75"><title>{String(v)}</title></circle>)}
+    {values.map((v, i) => <circle key={i} cx={x(v)} cy={40 - 8 * (values.slice(0, i).filter(u => Math.abs(x(u) - x(v)) < 4).length)} r="4" fill="var(--app-chart-blue)" opacity=".75"><title>{String(v)}</title></circle>)}
     {marks.map(({ v, label, color }) => <g key={label}><line x1={x(v)} y1={14} x2={x(v)} y2={52} stroke={color} strokeWidth="2" /><text className="qm-tick" x={x(v) + 3} y={64} fill={color}>{label}</text></g>)}
     <text className="qm-tick" x={P} y={12}>{f(lo)}</text><text className="qm-tick" x={W - P - 30} y={12}>{f(hi)}</text>
   </svg>
@@ -44,13 +44,13 @@ export function BalancePoint() {
     <ListInput value={text} onChange={setText} />
     {ok && <>
       <Slider label="Centre c" value={Math.min(hi, Math.max(lo, c))} min={lo} max={hi} step={(hi - lo) / 200 || 0.01} onChange={setC} format={v => f(v)} />
-      <NumberLine values={values} marks={[{ v: S.mean(values), label: 'mean', color: '#b0413e' }, { v: S.median(values), label: 'median', color: '#1f6f68' }, { v: c, label: 'c', color: '#7a3fb0' }]} />
+      <NumberLine values={values} marks={[{ v: S.mean(values), label: 'mean', color: 'var(--app-chart-red)' }, { v: S.median(values), label: 'median', color: 'var(--app-chart-teal)' }, { v: c, label: 'c', color: 'var(--app-chart-purple)' }]} />
       <p className="qm-small">Squared error Σ(xᵢ − c)² = <b>{f(S.squaredError(values, c))}</b> (smallest at the mean, <b>{f(S.mean(values))}</b>) · absolute error Σ|xᵢ − c| = <b>{f(S.absoluteError(values, c))}</b> (smallest at the median, <b>{f(S.median(values))}</b>)</p>
       <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Both errors against c">
         <line className="qm-axis" x1={P} y1={H - P} x2={W - P} y2={H - P} />
-        <polyline fill="none" stroke="#b0413e" strokeWidth="2" points={cs.map((x, k) => `${X(x)},${Y(sq[k], top(sq))}`).join(' ')} />
-        <polyline fill="none" stroke="#1f6f68" strokeWidth="2" points={cs.map((x, k) => `${X(x)},${Y(ab[k], top(ab))}`).join(' ')} />
-        <line x1={X(c)} y1={10} x2={X(c)} y2={H - P} stroke="#7a3fb0" />
+        <polyline fill="none" stroke="var(--app-chart-red)" strokeWidth="2" points={cs.map((x, k) => `${X(x)},${Y(sq[k], top(sq))}`).join(' ')} />
+        <polyline fill="none" stroke="var(--app-chart-teal)" strokeWidth="2" points={cs.map((x, k) => `${X(x)},${Y(ab[k], top(ab))}`).join(' ')} />
+        <line x1={X(c)} y1={10} x2={X(c)} y2={H - P} stroke="var(--app-chart-purple)" />
         <text className="qm-tick" x={P} y={H - 10}>c from {f(lo)} to {f(hi)}</text>
       </svg>
       <p className="qm-hint">Red: squared error (each curve scaled to its own height). Green: absolute error, made of straight pieces with corners at the values. Move the 20 further away: the mean follows it, the median doesn’t move.</p>
@@ -162,7 +162,7 @@ export function OutlierFinder() {
   return <div className="qm-fig">
     <label className="ds-select">Prices of <select value={item} onChange={e => setItem(e.target.value)}><option value="">every item together</option>{ITEMS().map(i => <option key={i}>{i}</option>)}</select></label>
     <Slider label="k" value={k} min={0.5} max={3} step={0.5} onChange={setK} />
-    <NumberLine values={values} marks={[{ v: q1, label: 'Q1', color: '#1f6f68' }, { v: q3, label: 'Q3', color: '#1f6f68' }, { v: Math.max(low, Math.min(...values)), label: 'low fence', color: '#b0413e' }, { v: Math.min(high, Math.max(...values)), label: 'high fence', color: '#b0413e' }]} />
+    <NumberLine values={values} marks={[{ v: q1, label: 'Q1', color: 'var(--app-chart-teal)' }, { v: q3, label: 'Q3', color: 'var(--app-chart-teal)' }, { v: Math.max(low, Math.min(...values)), label: 'low fence', color: 'var(--app-chart-red)' }, { v: Math.min(high, Math.max(...values)), label: 'high fence', color: 'var(--app-chart-red)' }]} />
     <p className="qm-small">{values.length} prices · Q1 {f(q1)} · Q3 {f(q3)} · fences {f(low)} and {f(high)} · median {f(S.median(values))} · MAD {f(S.mad(values))}</p>
     <p className="qm-small">IQR rule flags <b>{iqr.length}</b>: {iqr.slice(0, 12).map(v => f(v)).join(', ')}{iqr.length > 12 ? ', …' : ''} · |z| &gt; 3 flags <b>{zFlag.length}</b>: {zFlag.slice(0, 12).map(v => f(v)).join(', ')}</p>
   </div>

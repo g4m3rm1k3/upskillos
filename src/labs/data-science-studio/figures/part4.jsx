@@ -11,7 +11,7 @@ const Slider = ({ label, value, min, max, step = 1, onChange, format = v => v })
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
 const Toggle = ({ options, value, onChange }) => <div className="qm-fig-controls">{options.map(([id, label]) => <button key={id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>{label}</button>)}</div>
 const parseList = text => text.split(/[\s,]+/).map(Number).filter(Number.isFinite)
-const BLUE = '#3f5bb5', RED = '#b0413e', GREEN = '#1f6f68'
+const BLUE = 'var(--app-chart-blue)', RED = 'var(--app-chart-red)', GREEN = 'var(--app-chart-teal)'
 
 // 4.1: a value is the same fraction of the way along the domain and the range.
 export function ScaleExplorer() {
@@ -74,7 +74,7 @@ export function TickExplorer() {
     <Slider label="About this many ticks" value={count} min={2} max={15} onChange={setCount} />
     <p className="qm-small">Ideal step ({f(top, 0)} − {f(lo, 0)}) / {count} = <b>{f(raw, 3)}</b> = {f(raw / 10 ** p, 3)} × 10<sup>{p}</sup> → D3’s step <b>{factor} × 10<sup>{p}</sup> = {f(factor * 10 ** p, 4)}</b>.</p>
     <svg className="qm-plot" viewBox={`0 0 ${W} 110`} role="img" aria-label="Both rules' ticks on one line">
-      <rect x={x(lo)} y="38" width={Math.max(1, x(top) - x(lo))} height="8" fill="#d5dbe5" />
+      <rect x={x(lo)} y="38" width={Math.max(1, x(top) - x(lo))} height="8" fill="var(--app-sunk)" />
       <text className="qm-tick" x="4" y="22">D3</text>
       {d3Ticks.map(t => <g key={`d${t}`}><line x1={x(t)} y1="26" x2={x(t)} y2="38" stroke={BLUE} strokeWidth="2" /><text className="qm-tick" x={x(t) - 8} y="20" fill={BLUE}>{f(t, 2)}</text></g>)}
       <text className="qm-tick" x="4" y="92">sheet</text>

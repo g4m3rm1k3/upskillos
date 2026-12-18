@@ -37,7 +37,7 @@ export function NStepFig() {
 export function BatchShapes() {
   const [hover, setHover] = useState(null)
   const cells = []
-  for (let t = 0; t < 5; t++) for (let i = 0; i < 8; i++) cells.push(<rect key={`${t}-${i}`} x={60 + i * 34} y={20 + t * 28} width="30" height="24" rx="3" fill={hover && (hover.t === t || hover.i === i) ? '#f2b45a' : '#f1eadc'} stroke="#d9ceb9" onMouseEnter={() => setHover({ t, i })} onMouseLeave={() => setHover(null)} />)
+  for (let t = 0; t < 5; t++) for (let i = 0; i < 8; i++) cells.push(<rect key={`${t}-${i}`} x={60 + i * 34} y={20 + t * 28} width="30" height="24" rx="3" fill={hover && (hover.t === t || hover.i === i) ? 'var(--app-chart-orange)' : 'var(--app-sunk)'} stroke="var(--app-line-strong)" onMouseEnter={() => setHover({ t, i })} onMouseLeave={() => setHover(null)} />)
   return <div className="qm-fig">
     <svg viewBox="0 0 420 175" className="qm-plot" role="img" aria-label="A batch of 5 steps by 8 worlds">
       {Array.from({ length: 8 }, (_, i) => <text key={i} x={75 + i * 34} y="14" textAnchor="middle" className="qm-tick">world {i}</text>)}

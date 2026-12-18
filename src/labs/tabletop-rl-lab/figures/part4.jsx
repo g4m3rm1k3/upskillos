@@ -60,7 +60,7 @@ export function GameReplay({ player: p0 = 'chaser' }) {
   </div>
 }
 
-const COLORS = { chaser: '#9a8f7a', planner: '#c26a12', boxes: '#1f6f68', bonus: '#5b4bb5' }
+const COLORS = { chaser: 'var(--app-muted)', planner: 'var(--app-chart-orange)', boxes: 'var(--app-chart-teal)', bonus: 'var(--app-chart-purple)' }
 // 4.3: average points per box, per player.
 export function WherePoints() {
   return <div className="qm-fig">
@@ -152,7 +152,7 @@ export function LearnedWeights({ which = 'boxes' }) {
 
 // 4.9, 5.1: every player on one scale.
 export function Ladder() {
-  const rows = [...SUPPLIED.map(p => ({ name: p.name, mean: P[p.id].mean, se: P[p.id].se, color: COLORS[p.id] })), { name: 'Optimal (published)', mean: 254.59, se: 0, color: '#222' }]
+  const rows = [...SUPPLIED.map(p => ({ name: p.name, mean: P[p.id].mean, se: P[p.id].se, color: COLORS[p.id] })), { name: 'Optimal (published)', mean: 254.59, se: 0, color: 'var(--app-text)' }]
   const lo = 140, hi = 260, W = 460, X = v => 130 + (v - lo) / (hi - lo) * (W - 150)
   return <div className="qm-fig">
     <svg viewBox={`0 0 ${W} ${rows.length * 28 + 24}`} className="qm-plot" role="img" aria-label="Players on one scale">

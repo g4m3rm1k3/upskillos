@@ -68,8 +68,8 @@ export function ContactFig() {
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="gap along" value={gap} min={-4} max={4} step={0.5} onChange={setGap} /><Slider label="change along" value={u} min={-4} max={4} step={0.5} onChange={setU} /><Slider label="gap across" value={laneGap} min={-2} max={2} step={0.25} onChange={setLaneGap} /><Slider label="change across" value={laneU} min={-1} max={1} step={0.25} onChange={setLaneU} /></div>
     <svg viewBox={`0 0 ${W} 70`} className="qm-plot" role="img" aria-label="Overlap intervals during one tick">
-      {band(along, 6, '#1f6f68', 'along')}{band(across, 26, '#5b4bb5', 'across')}
-      <line x1={X(0)} x2={X(1)} y1="54" y2="54" stroke="#999" /><text x={X(0)} y="66" className="qm-tick">τ = 0</text><text x={X(1)} y="66" className="qm-tick" textAnchor="end">τ = 1</text>
+      {band(along, 6, 'var(--app-chart-teal)', 'along')}{band(across, 26, 'var(--app-chart-purple)', 'across')}
+      <line x1={X(0)} x2={X(1)} y1="54" y2="54" stroke="var(--app-muted)" /><text x={X(0)} y="66" className="qm-tick">τ = 0</text><text x={X(1)} y="66" className="qm-tick" textAnchor="end">τ = 1</text>
     </svg>
     <p>Along: {along ? `${fmt(along[0], 3)} to ${fmt(along[1], 3)}` : 'never'} · across: {across ? `${fmt(across[0], 3)} to ${fmt(across[1], 3)}` : 'never'} → <b>{touch ? 'contact' : 'no contact'}</b></p>
   </div>

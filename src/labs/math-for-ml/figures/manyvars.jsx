@@ -8,8 +8,7 @@ import { Graph, Slider, Working, C, fmt } from './ui.jsx'
 // signed: teal above zero, orange below.
 // Colours are mixed with the page's background rather than drawn translucent, so neighbouring cells
 // can overlap by a hair (hiding seams) without darkening where they overlap.
-const PAPER = [255, 253, 247]
-const mix = (hex, t) => { const c = [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16)); return `rgb(${c.map((v, k) => Math.round(PAPER[k] + (v - PAPER[k]) * t)).join(',')})` }
+const mix = (color, t) => `color-mix(in srgb, ${color} ${Math.round(100 * t)}%, var(--app-panel))`
 function Heat({ X, Y, f, x, y, n = 44, band = 1, signed = false }) {
   const cells = [], dx = (x[1] - x[0]) / n, dy = (y[1] - y[0]) / n
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
@@ -76,7 +75,7 @@ export function DoubleIntegralFig() {
   return <div className="qm-fig">
     <div className="qm-fig-controls"><label>Surface <select value={which} onChange={e => setWhich(e.target.value)}>{Object.entries(SURFACES).map(([k, [nm]]) => <option key={k} value={k}>{nm}</option>)}</select></label><Slider label="grid n" value={n} min={1} max={40} step={1} onChange={setN} show={v => `${v} × ${v}`} /></div>
     <Graph x={[xr[0] - 0.2, xr[1] + 0.2]} y={[yr[0] - 0.2, yr[1] + 0.2]} equal height={260}>
-      {({ X, Y }) => <g>{Array.from({ length: n * n }, (_, k) => { const i = k % n, j = Math.floor(k / n), cx = xr[0] + (i + 0.5) * dx, cy = yr[0] + (j + 0.5) * dy; return <rect key={k} x={X(xr[0] + i * dx)} y={Y(yr[0] + (j + 1) * dy)} width={X(xr[0] + dx) - X(xr[0])} height={Y(yr[0]) - Y(yr[0] + dy)} fill={C.teal} opacity={0.1 + 0.8 * fn(cx, cy) / top} stroke="#fff" strokeWidth={n > 20 ? 0 : 0.6} /> })}</g>}
+      {({ X, Y }) => <g>{Array.from({ length: n * n }, (_, k) => { const i = k % n, j = Math.floor(k / n), cx = xr[0] + (i + 0.5) * dx, cy = yr[0] + (j + 0.5) * dy; return <rect key={k} x={X(xr[0] + i * dx)} y={Y(yr[0] + (j + 1) * dy)} width={X(xr[0] + dx) - X(xr[0])} height={Y(yr[0]) - Y(yr[0] + dy)} fill={C.teal} opacity={0.1 + 0.8 * fn(cx, cy) / top} stroke="var(--app-panel)" strokeWidth={n > 20 ? 0 : 0.6} /> })}</g>}
     </Graph>
     <Working rows={[['columns', `${n * n} columns, height at each centre`, fmt(value, 5)], ['exact', which === 'tilt' ? '∫₀¹ (2x + 2) dx' : '2π (out to the edge: nearly all of it)', fmt(exact, 5)],
       ...(rings !== null ? [['in rings instead', `${n} rings of area 2πr dr`, fmt(rings, 5)]] : [])]} />

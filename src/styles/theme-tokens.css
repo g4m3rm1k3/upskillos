@@ -2,6 +2,7 @@
    They follow the theme the learner picked, in light and dark, with no extra code.
    Guide: docs/contributing/theming.md */
 :root {
+  color-scheme: light;                                 /* inputs and scrollbars follow the theme too */
   --app-bg: rgb(var(--tw-custom-slate-50));            /* the page behind everything */
   --app-panel: #ffffff;                                /* cards and panels on the page */
   --app-sunk: rgb(var(--tw-custom-slate-100));         /* toolbars, wells, code */
@@ -17,9 +18,18 @@
   --app-ok: #15803d;
   --app-warn: #b45309;
   --app-error: #b91c1c;
+
+  /* Series in a chart or diagram, told apart by hue. Readable on --app-panel and --app-sunk. */
+  --app-chart-teal: #1f6f68;
+  --app-chart-orange: #b5560d;
+  --app-chart-purple: #7a3fb0;
+  --app-chart-red: #b0413e;
+  --app-chart-blue: #3f5bb5;
+  --app-chart-green: #2f7d4f;
 }
 
 .dark {
+  color-scheme: dark;
   --app-bg: rgb(var(--tw-custom-slate-950));
   --app-panel: rgb(var(--tw-custom-slate-900));
   --app-sunk: rgb(var(--tw-custom-slate-800));
@@ -34,4 +44,11 @@
   --app-ok: #4ade80;
   --app-warn: #fbbf24;
   --app-error: #f87171;
+
+  --app-chart-teal: #5eead4;
+  --app-chart-orange: #fdba74;
+  --app-chart-purple: #c4a1f5;
+  --app-chart-red: #fca5a5;
+  --app-chart-blue: #93b4fd;
+  --app-chart-green: #86efac;
 }

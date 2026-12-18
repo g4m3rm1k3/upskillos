@@ -13,7 +13,7 @@ const GROUPS = {
   order: ['order', 'parcel', 'delivery', 'delivered', 'shipped', 'ships', 'arrived', 'arrives', 'track', 'tracking', 'link', 'email', 'number', 'late', 'days'],
   chat: ['hello', 'hi', 'welcome', 'good', 'thanks', 'thank', 'goodbye', 'bye', 'see', 'soon', 'nice', 'help'],
 }
-const COLOUR = { repair: '#b5452f', hours: '#1f6f68', order: '#3f5bb5', chat: '#7a3fb0' }
+const COLOUR = { repair: 'var(--app-chart-red)', hours: 'var(--app-chart-teal)', order: 'var(--app-chart-blue)', chat: 'var(--app-chart-purple)' }
 const groupOf = w => Object.keys(GROUPS).find(g => GROUPS[g].includes(w))
 const Slider = ({ label, value, min, max, step, onChange }) =>
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{value}</b></label>
@@ -52,8 +52,8 @@ export function MapPlot({ vocab, points, focus, onFocus, neighbours = [], height
   return <svg className="nlp-map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A map of the words">
     {k >= 0 && neighbours.map(w => { const j = vocab.indexOf(w); return j >= 0 && <line key={w} x1={X(points[k][0])} y1={Y(points[k][1])} x2={X(points[j][0])} y2={Y(points[j][1])} className="nlp-map-link" /> })}
     {vocab.map((w, i) => { const g = groupOf(w); return <g key={w} className={`nlp-map-word${w === focus ? ' focus' : ''}${near.has(w) ? ' near' : ''}${g ? '' : ' plain'}`} onClick={() => onFocus?.(w)}>
-      <circle cx={X(points[i][0])} cy={Y(points[i][1])} r={w === focus ? 4.5 : 2.6} fill={COLOUR[g] ?? '#9aa0b3'} />
-      {(g || w === focus) && <text x={X(points[i][0]) + 4} y={Y(points[i][1]) - 3} fill={COLOUR[g] ?? '#646a7c'}>{w}</text>}
+      <circle cx={X(points[i][0])} cy={Y(points[i][1])} r={w === focus ? 4.5 : 2.6} fill={COLOUR[g] ?? 'var(--app-muted)'} />
+      {(g || w === focus) && <text x={X(points[i][0]) + 4} y={Y(points[i][1]) - 3} fill={COLOUR[g] ?? 'var(--app-muted)'}>{w}</text>}
     </g> })}
   </svg>
 }
@@ -140,7 +140,7 @@ export function Word2vecTrainer() {
         <div style={{ flex: 2, minWidth: 320 }}><MapPlot vocab={state.vocab} points={points} focus={focus} onFocus={setFocus} neighbours={near.map(([, w]) => w)} height={340} /><Legend /></div>
         <div className="qm-fig-side">
           <h4 className="qm-small-h">Loss after each pass</h4>
-          <svg className="qm-plot" viewBox="0 0 220 90" role="img" aria-label="Loss falling">{losses.length > 1 && <polyline fill="none" stroke="#3f5bb5" strokeWidth="2" points={losses.map((l, i) => `${5 + 210 * i / Math.max(1, settings.epochs - 1)},${85 - 80 * l / maxLoss}`).join(' ')} />}</svg>
+          <svg className="qm-plot" viewBox="0 0 220 90" role="img" aria-label="Loss falling">{losses.length > 1 && <polyline fill="none" stroke="var(--app-chart-blue)" strokeWidth="2" points={losses.map((l, i) => `${5 + 210 * i / Math.max(1, settings.epochs - 1)},${85 - 80 * l / maxLoss}`).join(' ')} />}</svg>
           <h4 className="qm-small-h">Nearest to “{focus}” now</h4>
           <ol className="nlp-near">{near.map(([s, w]) => <li key={w}><span className="mono">{w}</span> <span className="qm-dim">{f(s, 2)}</span></li>)}</ol>
           <p className="qm-hint">Click any word on the map to follow it.</p>

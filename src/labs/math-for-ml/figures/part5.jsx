@@ -71,7 +71,7 @@ export function NetworkFig({ backward = false }) {
   const [yhat, h] = tinyNet(NET, x), [gW1, gb1, gw2, gb2] = backprop(NET, x, y)
   const loss = p => (tinyNet(p, x)[0] - y) ** 2, eps = 1e-6
   const numeric = (() => { const q = JSON.parse(JSON.stringify(NET)); q[0][0][1] += eps; return (loss(q) - loss(NET)) / eps })()
-  const W = 460, H = 230, node = (cx, cy, label, val, color) => <g key={label}><circle cx={cx} cy={cy} r="24" fill="#fff" stroke={color} strokeWidth="2" /><text x={cx} y={cy - 2} textAnchor="middle" className="mm-node">{label}</text><text x={cx} y={cy + 12} textAnchor="middle" className="mm-nodeval">{fmt(val, 3)}</text></g>
+  const W = 460, H = 230, node = (cx, cy, label, val, color) => <g key={label}><circle cx={cx} cy={cy} r="24" fill="var(--app-panel)" stroke={color} strokeWidth="2" /><text x={cx} y={cy - 2} textAnchor="middle" className="mm-node">{label}</text><text x={cx} y={cy + 12} textAnchor="middle" className="mm-nodeval">{fmt(val, 3)}</text></g>
   const edge = (x1, y1, x2, y2, w, g, k) => <g key={k}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={w >= 0 ? C.teal : C.red} strokeWidth={1 + 2 * Math.abs(w)} opacity="0.7" /><text x={x1 + (x2 - x1) * (y1 === y2 ? 0.5 : 0.28)} y={y1 + (y2 - y1) * (y1 === y2 ? 0.5 : 0.28) - 5} textAnchor="middle" className="mm-edge">{backward ? `∂ ${fmt(g, 3)}` : `w ${fmt(w, 2)}`}</text></g>
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="x₁" value={x[0]} min={-2} max={3} step={0.25} onChange={v => setX([v, x[1]])} /><Slider label="x₂" value={x[1]} min={-2} max={3} step={0.25} onChange={v => setX([x[0], v])} /></div>
@@ -94,7 +94,7 @@ export function OptimiserFig() {
   for (let i = 0; i < steps; i++) { const [x, y] = gd.at(-1), [gx, gy] = valley(x, y); gd.push([x - eta * gx, y - eta * gy]) }
   const ad = [[-8, 1.5]]
   adam(valley, -8, 1.5, alpha, steps, 0.9, 0.999, 1e-8, (t, th) => ad.push(th))
-  const contours = ({ X, Y }) => [0.5, 2, 4, 8].map(c => <ellipse key={c} cx={X(0)} cy={Y(0)} rx={X(Math.sqrt(c / 0.05)) - X(0)} ry={Y(0) - Y(Math.sqrt(c / 2))} fill="none" stroke="#c9b28a" />)
+  const contours = ({ X, Y }) => [0.5, 2, 4, 8].map(c => <ellipse key={c} cx={X(0)} cy={Y(0)} rx={X(Math.sqrt(c / 0.05)) - X(0)} ry={Y(0) - Y(Math.sqrt(c / 2))} fill="none" stroke="var(--app-chart-orange)" />)
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="gradient descent η" value={eta} min={0.05} max={0.52} step={0.01} onChange={setEta} /><Slider label="Adam α" value={alpha} min={0.05} max={1} step={0.05} onChange={setAlpha} /><Slider label="steps" value={steps} min={5} max={80} step={1} onChange={setSteps} /></div>
     <Graph x={[-10, 3]} y={[-2.5, 2.5]} equal segments={[...gd.slice(1).map((p, i) => ({ x1: gd[i][0], y1: gd[i][1], x2: p[0], y2: p[1], color: C.orange })), ...ad.slice(1).map((p, i) => ({ x1: ad[i][0], y1: ad[i][1], x2: p[0], y2: p[1], color: C.violet }))]} points={[{ x: 0, y: 0, color: C.grey, label: 'bottom' }]}>{contours}</Graph>

@@ -21,7 +21,7 @@ function Picture({ program, view }) {
   const road = kart && typeof kart === 'object' && Number.isFinite(kart.p) ? <RoadView track={SUNLIT} state={{ ...kart, ticks: kart.ticks ?? 0 }} /> : null
   if (program.picture === 'totals') {
     const totals = watched('totals')
-    return <>{road}{Array.isArray(totals) && totals.length > 1 ? <><h4>Practice reward per lap</h4><Plot series={[{ values: totals, color: '#1f6f68' }]} window={20} x="lap" label="practice reward" height={130} /></> : <p className="qm-hint">The curve appears after the first laps.</p>}</>
+    return <>{road}{Array.isArray(totals) && totals.length > 1 ? <><h4>Practice reward per lap</h4><Plot series={[{ values: totals, color: 'var(--app-chart-teal)' }]} window={20} x="lap" label="practice reward" height={130} /></> : <p className="qm-hint">The curve appears after the first laps.</p>}</>
   }
   if (program.picture === 'weights') {
     const weights = watched('weights')

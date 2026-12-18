@@ -55,7 +55,7 @@ export function EpsilonFig({ episodes = 500 }) {
   const eps = values[at]
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="ε start" value={start} min={0} max={1} step={0.01} onChange={setStart} /><Slider label="ε end" value={end} min={0} max={1} step={0.01} onChange={setEnd} /><Slider label="game" value={at} min={0} max={episodes - 1} step={1} onChange={setAt} /></div>
-    <Plot series={[{ values, color: '#1f6f68' }]} window={1} x="game" label="epsilon over training" />
+    <Plot series={[{ values, color: 'var(--app-chart-teal)' }]} window={1} x="game" label="epsilon over training" />
     <p>In game {at + 1}, ε = <b className="mono">{fmt(eps, 4)}</b>. On a move, with probability ε the agent explores (a random push: each with ε/2 = {fmt(eps / 2, 4)}); otherwise it takes its best push. So the best push is taken with probability <span className="mono">1 − ε + ε/2 = {fmt(1 - eps / 2, 4)}</span>.</p>
   </div>
 }
@@ -155,7 +155,7 @@ export function Trainer({ fixed = {}, show = ['algorithm', 'alpha', 'gamma', 'ep
         <h4 className="qm-small-h">The last update</h4>
         <UpdateCard u={r.last} algorithm={algorithm} alpha={alpha} gamma={gamma} />
         <h4 className="qm-small-h">Game lengths while training</h4>
-        <Plot series={[{ values: r.totals, color: '#b5650d' }]} x="game" label="game lengths" />
+        <Plot series={[{ values: r.totals, color: 'var(--app-chart-orange)' }]} x="game" label="game lengths" />
         {result && <GreedyResult games={result} />}
       </div>
     </div>
@@ -206,7 +206,7 @@ export function TableVsRule() {
     const rule = th + 0.25 * sp > 0 ? 1 : 0
     const table = Q[s][0] === Q[s][1] ? null : Q[s][0] > Q[s][1] ? 0 : 1
     if (table !== null) { decided++; if (table === rule) agree++ }
-    cells.push(<span key={s} className="cp-qcell best" title={`θ ≈ ${fmt(th, 3)}, θ̇ ≈ ${fmt(sp, 2)}`} style={{ background: table === null ? '#f8f3ea' : table === rule ? '#dcefe4' : '#f6d5c8' }}>{table === null ? '·' : ARROWS[table]}</span>)
+    cells.push(<span key={s} className="cp-qcell best" title={`θ ≈ ${fmt(th, 3)}, θ̇ ≈ ${fmt(sp, 2)}`} style={{ background: table === null ? 'var(--app-sunk)' : table === rule ? 'var(--app-sunk)' : 'var(--app-sunk)' }}>{table === null ? '·' : ARROWS[table]}</span>)
   }
   return <div className="qm-fig">
     <div className="qm-fig-controls"><label>Seed <input type="number" value={seed} onChange={e => setSeed(Number(e.target.value) || 0)} style={{ width: 56 }} /></label></div>

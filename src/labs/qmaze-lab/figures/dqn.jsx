@@ -88,9 +88,9 @@ export function DQNTrainer({ map: map0 = 'cheese_and_cat' }) {
       </div>
       <div className="qm-fig-side">
         <h4 className="qm-small-h">Return of each training game</h4>
-        <Curve series={[{ values: shown?.totals ?? [], color: '#b5650d' }]} />
+        <Curve series={[{ values: shown?.totals ?? [], color: 'var(--app-chart-orange)' }]} />
         <h4 className="qm-small-h">Loss, every 50 moves</h4>
-        <Curve series={[{ values: (shown?.losses ?? []).map(v => Math.min(v, 1)), color: '#7a3fb0' }]} window={5} height={110} label="loss" />
+        <Curve series={[{ values: (shown?.losses ?? []).map(v => Math.min(v, 1)), color: 'var(--app-chart-purple)' }]} window={5} height={110} label="loss" />
       </div>
     </div>
   </div>

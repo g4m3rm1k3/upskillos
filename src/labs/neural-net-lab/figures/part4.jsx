@@ -58,7 +58,7 @@ export function BatchFig() {
     setBusy(true)
     setTimeout(() => {
       const out = []
-      for (const [label, size, color] of [['all 3,000 at once', 3000, '#7a3fb0'], ['batches of 256', 256, '#1f6f68'], ['batches of 32', 32, '#b5650d']]) {
+      for (const [label, size, color] of [['all 3,000 at once', 3000, 'var(--app-chart-purple)'], ['batches of 256', 256, 'var(--app-chart-teal)'], ['batches of 32', 32, 'var(--app-chart-orange)']]) {
         const net = makeMLP(784, [{ units: 32, activation: 'relu' }, { units: 10 }], 0), opt = makeOptimizer(net, { kind: 'sgd', rate: 0.1 }), rng = new PyRandom(0)
         const points = [], budget = 3 * 3000
         let seen = 0
@@ -116,7 +116,7 @@ export function MnistTrainer() {
     {r?.table && <>
       <p>After {r.epochs} passes over the 3,000 training digits: <b>{pct(r.accs.at(-1))}</b> of the 1,000 test digits right (after each pass: {r.accs.map(pct).join(', ')}).</p>
       <div className="nn-row">
-        <div><Plot series={[{ values: r.history, color: '#1f6f68' }]} window={20} x="batch" label="loss per batch" height={140} />
+        <div><Plot series={[{ values: r.history, color: 'var(--app-chart-teal)' }]} window={20} x="batch" label="loss per batch" height={140} />
           <table className="qm-log nn-cm"><thead><tr><th>true ↓ guessed →</th>{DIGITS.map(d => <th key={d}>{d}</th>)}</tr></thead>
             <tbody>{r.table.map((row, t) => <tr key={t}><th>{t}</th>{row.map((n, g) => <td key={g} className={n ? (g === t ? 'good' : 'bad') : ''}>{n || ''}</td>)}</tr>)}</tbody></table></div>
         <div><h4 className="qm-small-h">Some it got wrong</h4><div className="nn-gallery">{r.wrong.map((w, i) => <span key={i} className="nn-wrong"><Img28 pixels={w.pixels} size={42} /><small>{w.truth} → <b>{w.guess}</b></small></span>)}</div></div>

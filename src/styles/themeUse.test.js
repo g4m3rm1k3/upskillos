@@ -8,12 +8,12 @@ import { describe, expect, it } from 'vitest'
 const NOT_YET = {
   labs: [
     'a-arcade', 'a-arcade-breakdown', 'a-arcade-guided', 'a-arcade-python', 'a-arcade-trace', 'book-of-nature',
-    'cad-cnc', 'cad-pro', 'cartpole-lab', 'cmm-lab', 'cnc-sim', 'codelens', 'css-mastery', 'data-science-studio',
-    'discrete-math-lab', 'dsa-linked-lists-lab', 'dsa-patterns', 'dynamic-programming', 'game-studio', 'html-lessons',
-    'kart-lab', 'lesson-builder', 'lesson-engine', 'little-schemer', 'live-machine', 'llm-lab', 'math-for-ml',
-    'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'music-lab', 'neural-net-lab', 'nlp-studio',
-    'notebook-lab', 'physics', 'plc-lab', 'pycade', 'qmaze-lab', 'sicp-js', 'sim-lab', 'svg-studio',
-    'tabletop-rl-lab', 'ts-lab', 'viz-builder',
+    'cad-cnc', 'cad-pro', 'cmm-lab', 'cnc-sim', 'codelens', 'css-mastery',
+    'dsa-linked-lists-lab', 'dsa-patterns', 'game-studio', 'html-lessons',
+    'lesson-builder', 'lesson-engine', 'little-schemer',
+    'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'music-lab',
+    'notebook-lab', 'physics', 'plc-lab', 'pycade', 'sicp-js', 'sim-lab', 'svg-studio',
+    'ts-lab', 'viz-builder',
   ],
   tools: ['scratchpad', 'terminal-hub'],
   games: [

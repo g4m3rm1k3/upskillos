@@ -2,7 +2,7 @@
 // and a lap stepper.
 import { SUNLIT, barriers, sweepers, ACTIONS } from '../engine/kart.js'
 
-export const COLORS = { you: '#1f6f68', kart: '#5b4bb5', barrier: '#d9822b', sweeper: '#e3b505', race: ['#159a87', '#e86e55', '#9675d0'] }
+export const COLORS = { you: 'var(--app-chart-teal)', kart: 'var(--app-chart-purple)', barrier: 'var(--app-chart-orange)', sweeper: 'var(--app-chart-orange)', race: ['var(--app-chart-teal)', 'var(--app-chart-red)', 'var(--app-chart-purple)'] }
 
 // The road from sector `from` for `span` sectors: lanes top (0) to bottom (2). `karts` are extra
 // karts to draw ({ p, lane, color, label }); `planned` an arrow for the planned move.
@@ -14,12 +14,12 @@ export function RoadView({ track = SUNLIT, state, cars = [], karts = [], tick = 
     {[0, 1, 2].map(l => <rect key={l} x="0" y={9 + l * lane} width={width} height={lane} className={`kl-lane-${l % 2}`} />)}
     {Array.from({ length: span + 1 }, (_, i) => <g key={i}><line x1={i * cell} x2={i * cell} y1="9" y2={9 + 3 * lane} className="kl-tickline" />{(start + i) % 4 === 0 && <text x={i * cell + 2} y="7" className="qm-tick">{(start + i) % track.length}</text>}</g>)}
     {barriers(track).filter(b => visible(b.p)).map((b, i) => <rect key={`b${i}`} x={X(b.p) + 1} y={Y(b.lane) - 8} width={cell - 2} height="16" rx="3" fill={COLORS.barrier}><title>barrier at sector {b.p}, lane {b.lane}</title></rect>)}
-    {sweepers(tick, track).filter(s => visible(s.p)).map((s, i) => <g key={`s${i}`}><rect x={X(s.p) + 1} y={Y(s.lane) - 9} width={cell - 2} height="18" rx="3" fill={COLORS.sweeper} stroke="#7a5d00" strokeDasharray="3 2" /><title>sweeper at sector {s.p}, lane {s.lane.toFixed(2)}</title></g>)}
+    {sweepers(tick, track).filter(s => visible(s.p)).map((s, i) => <g key={`s${i}`}><rect x={X(s.p) + 1} y={Y(s.lane) - 9} width={cell - 2} height="18" rx="3" fill={COLORS.sweeper} stroke="var(--app-chart-orange)" strokeDasharray="3 2" /><title>sweeper at sector {s.p}, lane {s.lane.toFixed(2)}</title></g>)}
     {cars.filter(c => visible(c.p)).map((c, i) => <rect key={`c${i}`} x={X(c.p) + 2} y={Y(c.lane) - 6} width={cell - 4} height="12" rx="4" fill={COLORS.kart} opacity="0.85"><title>kart at sector {c.p}</title></rect>)}
     {karts.filter(k => visible(k.p)).map((k, i) => <g key={`k${i}`}><rect x={X(k.p) + 2} y={Y(k.lane) - 7} width={cell - 4} height="14" rx="4" fill={k.color} /><text x={X(k.p) + cell / 2} y={Y(k.lane) + 4} textAnchor="middle" className="kl-kart-label">{k.label}</text></g>)}
-    {planned && <line x1={X(planned.p) + cell / 2} y1={Y(planned.lane)} x2={X(planned.nextP) + cell / 2} y2={Y(planned.nextLane)} stroke="#222" strokeWidth="2" markerEnd="url(#kl-arrow)" />}
+    {planned && <line x1={X(planned.p) + cell / 2} y1={Y(planned.lane)} x2={X(planned.nextP) + cell / 2} y2={Y(planned.nextLane)} stroke="var(--app-text)" strokeWidth="2" markerEnd="url(#kl-arrow)" />}
     {state && visible(state.p) && <g><rect x={X(state.p) + 2} y={Y(state.lane) - 7} width={cell - 4} height="14" rx="4" fill={COLORS.you} /><text x={X(state.p) + cell / 2} y={Y(state.lane) + 4} textAnchor="middle" className="kl-kart-label">▶</text></g>}
-    <defs><marker id="kl-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#222" /></marker></defs>
+    <defs><marker id="kl-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="var(--app-text)" /></marker></defs>
   </svg>
 }
 

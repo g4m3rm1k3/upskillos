@@ -35,9 +35,9 @@ export function ReplayFig() {
   return <div className="qm-fig">
     <div className="qm-fig-controls"><label>memory size <select value={size} onChange={e => setSize(Number(e.target.value))}>{[64, 500, 5000, 10000].map(n => <option key={n}>{n}</option>)}</select></label></div>
     <div className="cp-row">
-      {[['the last 64 moves', recent, '#a8402f'], [`64 drawn at random from the last ${size.toLocaleString()}`, sample, '#1f6f68']].map(([title, pts, color]) => <div key={title}>
+      {[['the last 64 moves', recent, 'var(--app-chart-red)'], [`64 drawn at random from the last ${size.toLocaleString()}`, sample, 'var(--app-chart-teal)']].map(([title, pts, color]) => <div key={title}>
         <b className="qm-small">{title}</b>
-        <svg viewBox="0 0 300 120" className="qm-plot" role="img" aria-label={title}><line x1={X(0)} x2={X(0)} y1="5" y2="115" stroke="#e2dacb" /><line x1="15" x2="290" y1={Y(0)} y2={Y(0)} stroke="#e2dacb" />{dots(pts, color)}<text x="290" y="115" textAnchor="end" className="qm-tick">θ →</text><text x="22" y="12" className="qm-tick">θ̇ ↑</text></svg>
+        <svg viewBox="0 0 300 120" className="qm-plot" role="img" aria-label={title}><line x1={X(0)} x2={X(0)} y1="5" y2="115" stroke="var(--app-line)" /><line x1="15" x2="290" y1={Y(0)} y2={Y(0)} stroke="var(--app-line)" />{dots(pts, color)}<text x="290" y="115" textAnchor="end" className="qm-tick">θ →</text><text x="22" y="12" className="qm-tick">θ̇ ↑</text></svg>
         <p className="qm-hint">spread of θ: {fmt(spread(pts), 4)} rad</p>
       </div>)}
     </div>
@@ -75,7 +75,7 @@ export function CompareAll() {
           <td>{runs?.length ? fmt(mean(runs.map(r => r.lengths.reduce((a, b) => a + b, 0))), 0) : '—'}</td>
           <td className="mono">{runs?.length ? runs.map(r => fmt(mean(r.greedy), 0)).join(', ') : 'press the button'}</td></tr>
       })}</tbody></table>
-    {data.a2c?.length > 0 && <Plot series={[['reinforce', '#7a3fb0'], ['a2c', '#1f6f68'], ['dqn', '#b5650d']].filter(([k]) => data[k]?.length).map(([k, color]) => ({ values: data[k][0].lengths.slice(0, 600), color, label: k }))} window={30} x="game" label="first 600 games of each, seed 0" />}
+    {data.a2c?.length > 0 && <Plot series={[['reinforce', 'var(--app-chart-purple)'], ['a2c', 'var(--app-chart-teal)'], ['dqn', 'var(--app-chart-orange)']].filter(([k]) => data[k]?.length).map(([k, color]) => ({ values: data[k][0].lengths.slice(0, 600), color, label: k }))} window={30} x="game" label="first 600 games of each, seed 0" />}
   </div>
 }
 
@@ -102,7 +102,7 @@ export function WorldChanger() {
     <Cart state={[0, 0, 0.05, 0]} halfLength={physics.halfLength} height={Math.max(190, 80 + physics.halfLength * 200)} label={`CartPole(force=${physics.force}, pole_mass=${physics.poleMass}, half_length=${physics.halfLength})`} />
     <p>"Lean ahead" (θ + 0.25 θ̇ &gt; 0), unchanged, averages <b>{fmt(rule, 1)}</b> steps over 50 games in this world.</p>
     <div className="qm-buttons"><button className="qm-primary" onClick={train}>Train linear REINFORCE here (300 games)</button></div>
-    {result && <><Plot series={[{ values: result.lengths, color: '#b5650d' }]} x="game" label="learning curve in the changed world" />
+    {result && <><Plot series={[{ values: result.lengths, color: 'var(--app-chart-orange)' }]} x="game" label="learning curve in the changed world" />
       <p>Last 50 games average <b>{fmt(mean(result.lengths.slice(-50)), 1)}</b>. Learned rule: push right when <span className="mono">{result.weights[1].map((w, i) => `${fmt(w - result.weights[0][i], 2)}·${['x', 'ẋ', 'θ', 'θ̇'][i]}`).join(' + ')} &gt; 0</span>.</p></>}
   </div>
 }

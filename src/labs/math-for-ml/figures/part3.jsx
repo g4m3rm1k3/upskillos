@@ -18,7 +18,7 @@ export function VectorFig({ mode = 'one' }) {
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="a" value={a} min={-2} max={2} step={0.25} onChange={setA} /><Slider label="b" value={b} min={-2} max={2} step={0.25} onChange={setB} /></div>
     <Graph x={[-6, 6]} y={[-6, 6]} equal onDrag={(i, x, y) => (i === 0 ? setU : setW)([snap(x), snap(y)])}
-      arrows={[{ x1: 0, y1: 0, x2: u[0], y2: u[1], label: 'u', color: C.teal }, { x1: 0, y1: 0, x2: w[0], y2: w[1], label: 'v', color: C.orange }, { x1: 0, y1: 0, x2: a * u[0], y2: a * u[1], color: '#7fb3ad', width: 1.6 }, { x1: a * u[0], y1: a * u[1], x2: combo[0], y2: combo[1], color: '#e3a35e', width: 1.6 }, { x1: 0, y1: 0, x2: combo[0], y2: combo[1], label: 'au + bv', color: C.violet }]}
+      arrows={[{ x1: 0, y1: 0, x2: u[0], y2: u[1], label: 'u', color: C.teal }, { x1: 0, y1: 0, x2: w[0], y2: w[1], label: 'v', color: C.orange }, { x1: 0, y1: 0, x2: a * u[0], y2: a * u[1], color: 'var(--app-chart-teal)', width: 1.6 }, { x1: a * u[0], y1: a * u[1], x2: combo[0], y2: combo[1], color: 'var(--app-chart-orange)', width: 1.6 }, { x1: 0, y1: 0, x2: combo[0], y2: combo[1], label: 'au + bv', color: C.violet }]}
       points={[{ x: u[0], y: u[1], drag: true, color: C.teal }, { x: w[0], y: w[1], drag: true, color: C.orange }]} />
     <Working rows={[['a u', `${fmt(a)} × ${vec(u)}`, vec(scale(a, u))], ['b v', `${fmt(b)} × ${vec(w)}`, vec(scale(b, w))], ['a u + b v', 'tip to tail', vec(combo)]]} />
   </div>
@@ -71,7 +71,7 @@ export function TransformFig({ showInverse = false }) {
   return <div className="qm-fig">
     <div className="qm-fig-controls"><label>Preset <select onChange={e => { if (PRESETS[e.target.value]) setM(PRESETS[e.target.value]) }} defaultValue=""><option value="" disabled>choose…</option>{Object.keys(PRESETS).map(k => <option key={k} value={k}>{k}</option>)}</select></label>
       {[[0, 0], [0, 1], [1, 0], [1, 1]].map(([i, j]) => <Slider key={`${i}${j}`} label={`A${i + 1}${j + 1}`} value={M[i][j]} min={-3} max={3} step={0.25} onChange={set(i, j)} />)}</div>
-    <Graph x={[-6, 6]} y={[-6, 6]} equal segments={lines.map(([p, q]) => { const a = T(p), b = T(q); return { x1: a[0], y1: a[1], x2: b[0], y2: b[1], color: '#c6d7d4', width: 1 } })}
+    <Graph x={[-6, 6]} y={[-6, 6]} equal segments={lines.map(([p, q]) => { const a = T(p), b = T(q); return { x1: a[0], y1: a[1], x2: b[0], y2: b[1], color: 'var(--app-text)', width: 1 } })}
       arrows={[{ x1: 0, y1: 0, x2: M[0][0], y2: M[1][0], label: 'column 1', color: C.teal }, { x1: 0, y1: 0, x2: M[0][1], y2: M[1][1], label: 'column 2', color: C.orange }]}>
       {({ X, Y }) => <polygon points={square.map(p => `${X(p[0])},${Y(p[1])}`).join(' ')} fill={C.violet} opacity="0.25" />}
     </Graph>
@@ -127,7 +127,7 @@ export function EigenFig() {
   const aligned = Math.abs(cosine(v, Av)) > 0.999
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="direction of v (degrees)" value={ang} min={0} max={180} step={1} onChange={setAng} /></div>
-    <Graph x={[-4, 4]} y={[-4, 4]} equal fns={[{ f: x => x * e1[1] / e1[0], color: '#d9cfe9', dash: true }, { f: x => x * e2[1] / e2[0], color: '#d9cfe9', dash: true }]}
+    <Graph x={[-4, 4]} y={[-4, 4]} equal fns={[{ f: x => x * e1[1] / e1[0], color: 'var(--app-text)', dash: true }, { f: x => x * e2[1] / e2[0], color: 'var(--app-text)', dash: true }]}
       arrows={[{ x1: 0, y1: 0, x2: v[0], y2: v[1], label: 'v', color: C.teal }, { x1: 0, y1: 0, x2: Av[0], y2: Av[1], label: 'Av', color: C.violet }]} />
     <Working rows={[['angle between v and Av', '', `${fmt(Math.acos(Math.min(1, cosine(v, Av))) * 180 / Math.PI, 1)}°`], ['eigenvalues', 'det(A − λI) = 0', `${fmt(l1, 3)} and ${fmt(l2, 3)}`], ['eigen-directions (dashed)', '', `${fmt(Math.atan2(e1[1], e1[0]) * 180 / Math.PI, 1)}° and ${fmt((Math.atan2(e2[1], e2[0]) * 180 / Math.PI + 180) % 180, 1)}°`]]} />
     <p>{aligned ? <b>v is (very nearly) an eigenvector: Av lies on the same line, stretched by {fmt(norm(Av), 3)}.</b> : 'Rotate v until Av lines up with it.'}</p>

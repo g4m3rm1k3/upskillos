@@ -56,7 +56,7 @@ export function BceFig() {
     <div className="qm-fig-controls"><Slider label="probability given to orange, p" value={p} min={0.001} max={0.999} step={0.001} onChange={setP} />
       <label>true answer <select value={label} onChange={e => setLabel(Number(e.target.value))}><option value={1}>orange (1)</option><option value={0}>teal (0)</option></select></label></div>
     <div className="nn-row">
-      <XYPlot x={[0, 1]} y={[0, 5]} curves={[{ f: q => bce(q, target), color: '#a8402f' }, { f: q => (q - target) ** 2, color: '#6f665a', dash: '5 4', width: 1.5 }]} marks={[[p, Math.min(bce(p, target), 5)]]} xLabel="p" yLabel="loss" />
+      <XYPlot x={[0, 1]} y={[0, 5]} curves={[{ f: q => bce(q, target), color: 'var(--app-chart-red)' }, { f: q => (q - target) ** 2, color: 'var(--app-muted)', dash: '5 4', width: 1.5 }]} marks={[[p, Math.min(bce(p, target), 5)]]} xLabel="p" yLabel="loss" />
       <div>
         <p className="mono">cross-entropy = −log({label ? 'p' : '1 − p'}) = −log({fmt(label ? p : 1 - p, 3)}) = <b>{fmt(bce(p, target), 3)}</b></p>
         <p className="mono">squared error = (p − y)² = <b>{fmt((p - target) ** 2, 3)}</b> <span className="qm-hint">(dashed)</span></p>
@@ -88,7 +88,7 @@ gradient:  ∂L/∂w₁ = mean((p − y)·x₁) = ${fmt(u.grad[0], 4)}
            ∂L/∂b  = mean(p − y)      = ${fmt(u.grad[2], 4)}
 now:       w = (${fmt(w[0], 3)}, ${fmt(w[1], 3)}), b = ${fmt(b, 3)}
 loss ${fmt(u.history.at(-1), 4)} · accuracy ${pct(accuracy(w, b, points, labels))}`}</div> : <p className="qm-hint">w = (0, 0), b = 0: every point gets 50%. Press <b>One step</b>.</p>}
-        {u && <Plot series={[{ values: u.history.slice(-400), color: '#1f6f68' }]} window={1} x="step" label="cross-entropy" height={120} />}
+        {u && <Plot series={[{ values: u.history.slice(-400), color: 'var(--app-chart-teal)' }]} window={1} x="step" label="cross-entropy" height={120} />}
       </div>
     </div>
   </div>
@@ -165,8 +165,8 @@ export function ThresholdFig() {
     {probs && <>
       <Slider label="threshold: call it malignant when p ≥" value={threshold} min={0.01} max={0.99} step={0.01} onChange={setThreshold} />
       <svg viewBox="0 0 460 70" className="qm-plot" role="img" aria-label="each test tumour placed by its probability">
-        <line x1="10" x2="450" y1="35" y2="35" stroke="#d9ceb9" />
-        <line x1={10 + threshold * 440} x2={10 + threshold * 440} y1="5" y2="65" stroke="#2c241b" strokeWidth="2" />
+        <line x1="10" x2="450" y1="35" y2="35" stroke="var(--app-line-strong)" />
+        <line x1={10 + threshold * 440} x2={10 + threshold * 440} y1="5" y2="65" stroke="var(--app-text)" strokeWidth="2" />
         {probs.map((p, i) => <circle key={i} cx={10 + p * 440} cy={data.testLabels[i] ? 22 : 48} r="3.5" fill={COLORS[data.testLabels[i]]} opacity=".8" />)}
         <text x="10" y="66" className="qm-tick">p = 0</text><text x="450" y="66" textAnchor="end" className="qm-tick">p = 1</text>
       </svg>

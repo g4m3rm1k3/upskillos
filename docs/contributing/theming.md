@@ -16,6 +16,7 @@ They are defined once, in `src/styles/theme-tokens.css`.
 | `--app-accent`, `--app-on-accent` | Links, focus and the main button; text on top of it |
 | `--app-accent-soft` | Selected or highlighted background |
 | `--app-ok`, `--app-warn`, `--app-error` | Success, warning, error. The same in every theme |
+| `--app-chart-teal`, `-orange`, `-purple`, `-red`, `-blue`, `-green` | The series in a chart, the parts of a diagram |
 
 ## In CSS
 
@@ -37,7 +38,7 @@ A canvas can't read CSS names. Read the current value when you draw, and draw ag
 
 ## When a fixed colour is right
 
-Keep a fixed colour when it carries a meaning of its own: the red axis in a 3D view, the suits on playing cards, the series in a chart. Check that it can be read on both a light and a dark background.
+Keep a fixed colour when it carries a meaning of its own: the red axis in a 3D view, the suits on playing cards. Check that it can be read on both a light and a dark background.
 
 ## Moving an older lab to the theme
 

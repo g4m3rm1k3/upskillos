@@ -108,7 +108,7 @@ function KnightsStudio({ solved, onSolve }) {
             <td><Markdown inline>{c.text}</Markdown></td>
             <td><b>{c.speakerTruth ? 'T (Knight)' : 'F (Knave)'}</b></td>
             <td><b>{c.claimTruth ? 'T' : 'F'}</b></td>
-            <td style={{ color: c.consistent ? '#1f6f68' : '#c0533a' }}>
+            <td style={{ color: c.consistent ? 'var(--app-chart-teal)' : 'var(--app-chart-red)' }}>
               <b>{c.consistent ? '✓ Consistent' : '✗ Contradiction'}</b>
             </td>
           </tr>
@@ -146,7 +146,7 @@ const TROMINO_SOLUTIONS = {
   ],
 }
 
-const TILE_COLORS = ['#1f6f68', '#c26a12', '#5b4bb5', '#2f6db5', '#c9a227']
+const TILE_COLORS = ['var(--app-chart-teal)', 'var(--app-chart-orange)', 'var(--app-chart-purple)', 'var(--app-chart-blue)', 'var(--app-chart-orange)']
 
 function TilingStudio({ solved, onSolve }) {
   const [missingKey, setMissingKey] = useState('0,0')
@@ -184,8 +184,8 @@ function TilingStudio({ solved, onSolve }) {
       {Array.from({ length: 4 }, (_, r) =>
         Array.from({ length: 4 }, (__, c) => {
           const owner = cellOwner(r, c)
-          const bg = owner === -1 ? '#222' : owner >= 0 ? TILE_COLORS[owner] : '#f3f1ea'
-          const fg = owner === -1 || owner >= 0 ? '#fff' : '#555'
+          const bg = owner === -1 ? 'var(--app-text)' : owner >= 0 ? TILE_COLORS[owner] : 'var(--app-text)'
+          const fg = owner === -1 || owner >= 0 ? 'var(--app-on-accent)' : 'var(--app-muted)'
           return <div key={`${r}-${c}`} className="dm-tromino-cell" style={{ background: bg, color: fg }}>
             {owner === -1 ? '✕' : owner >= 0 ? `T${owner + 1}` : `(${r},${c})`}
           </div>
@@ -460,7 +460,7 @@ function ModularStudio({ solved, onSolve }) {
 }
 
 // ─── 6. Graph Coloring & Spanning Tree Arena ───────────────────────────────
-const COLOR_PALETTE = ['#1f6f68', '#c26a12', '#5b4bb5', '#c0533a']
+const COLOR_PALETTE = ['var(--app-chart-teal)', 'var(--app-chart-orange)', 'var(--app-chart-purple)', 'var(--app-chart-red)']
 const COLOR_NAMES = ['Teal (1)', 'Orange (2)', 'Violet (3)', 'Red (4)']
 
 const GRAPH_LEVELS = [
@@ -626,7 +626,7 @@ function AutomataStudio({ solved, onSolve }) {
             <td className="mono">{r.trace.join(' → ')}</td>
             <td>{r.expected ? 'Accept' : 'Reject'}</td>
             <td>{r.actual ? 'Accept' : 'Reject'}</td>
-            <td style={{ color: r.pass ? '#1f6f68' : '#c0533a' }}><b>{r.pass ? '✓ Pass' : '✗ Fail'}</b></td>
+            <td style={{ color: r.pass ? 'var(--app-chart-teal)' : 'var(--app-chart-red)' }}><b>{r.pass ? '✓ Pass' : '✗ Fail'}</b></td>
           </tr>
         ))}
       </tbody>

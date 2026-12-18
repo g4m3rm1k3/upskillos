@@ -66,6 +66,12 @@ export default {
           ok: 'var(--app-ok)',
           warn: 'var(--app-warn)',
           error: 'var(--app-error)',
+          'chart-teal': 'var(--app-chart-teal)',
+          'chart-orange': 'var(--app-chart-orange)',
+          'chart-purple': 'var(--app-chart-purple)',
+          'chart-red': 'var(--app-chart-red)',
+          'chart-blue': 'var(--app-chart-blue)',
+          'chart-green': 'var(--app-chart-green)',
         },
         // Semantic tokens backed by CSS variables — auto dark-mode aware
         surface:    'var(--color-surface)',

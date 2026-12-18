@@ -92,8 +92,8 @@ export function ReuseFig({ text = '3+5=', next = '8' }) {
 export function CostFig({ cached = false }) {
   const [length, setLength] = useState(16)
   const positions = Array.from({ length: length - 1 }, (_, i) => i + 1)
-  const series = [{ values: positions.map(n => forwardCost(n) / 1000), color: '#b4532a', label: 'without the cache' }]
-  if (cached) series.push({ values: positions.map(n => cachedCost(n - 1) / 1000), color: '#1f6f68', label: 'with the cache' })
+  const series = [{ values: positions.map(n => forwardCost(n) / 1000), color: 'var(--app-chart-red)', label: 'without the cache' }]
+  if (cached) series.push({ values: positions.map(n => cachedCost(n - 1) / 1000), color: 'var(--app-chart-teal)', label: 'with the cache' })
   const [without, withCache] = generationCost(1, length - 1)
   return <div>
     <label className="qm-hint">Write {length - 1} tokens after 1 (text of {length} tokens) <input type="range" min={4} max={64} value={length} onChange={e => setLength(Number(e.target.value))} aria-label="length" /></label>

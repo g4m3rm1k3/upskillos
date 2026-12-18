@@ -11,15 +11,15 @@ export default function ShipFrame({ children }) {
           <stop offset="100%" stopColor="#b45309" stopOpacity="0.35" />
         </radialGradient>
         <linearGradient id="lm-hull" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stopColor="#1e293b" />
-          <stop offset="100%" stopColor="#0b1220" />
+          <stop offset="0%" stopColor="var(--app-line)" />
+          <stop offset="100%" stopColor="var(--app-sunk)" />
         </linearGradient>
         <filter id="lm-glow" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="9" result="b" />
           <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
         <pattern id="lm-grid" width="16" height="16" patternUnits="userSpaceOnUse">
-          <path d="M16 0H0V16" fill="none" stroke="#334155" strokeOpacity="0.35" strokeWidth="0.6" />
+          <path d="M16 0H0V16" fill="none" stroke="var(--app-line-strong)" strokeOpacity="0.35" strokeWidth="0.6" />
         </pattern>
       </defs>
 
@@ -31,11 +31,11 @@ export default function ShipFrame({ children }) {
 
       {/* hull */}
       <path d="M58 132 L120 80 L230 66 L640 66 L760 110 L852 200 L852 230 L760 320 L640 364 L230 364 L120 350 L58 298 Z"
-        fill="url(#lm-hull)" stroke="#475569" strokeWidth="2" />
+        fill="url(#lm-hull)" stroke="var(--app-line-strong)" strokeWidth="2" />
       <path d="M58 132 L120 80 L230 66 L640 66 L760 110 L852 200 L852 230 L760 320 L640 364 L230 364 L120 350 L58 298 Z"
         fill="url(#lm-grid)" />
       {/* spine corridor */}
-      <rect x="228" y="207" width="404" height="16" rx="3" fill="#0f172a" stroke="#334155" />
+      <rect x="228" y="207" width="404" height="16" rx="3" fill="var(--app-sunk)" stroke="var(--app-line-strong)" />
 
       {children}
     </svg>

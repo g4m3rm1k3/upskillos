@@ -83,7 +83,7 @@ export function EmbeddingExplorer() {
       <h4 className="qm-small-h">Cosine similarity of {vectors[0].length}-number sentence vectors</h4>
       <div className="qm-scroll"><table className="nlp-att nlp-sim"><thead><tr><th />{sentences.map((_, j) => <th key={j}>{j + 1}</th>)}</tr></thead>
         <tbody>{sentences.map((s, i) => <tr key={i}><th className="nlp-sim-label"><input aria-label={`Sentence ${i + 1}`} value={s} onChange={e => setSentences(ss => ss.map((x, k) => (k === i ? e.target.value : x)))} /> {i + 1}</th>
-          {vectors.map((_, j) => { const c = vectors[i].reduce((t, a, d) => t + a * vectors[j][d], 0); return <td key={j} style={{ background: `rgba(63,91,181,${Math.max(0, c).toFixed(2)})`, color: c > 0.55 ? '#fff' : undefined }}>{f(c)}</td> })}</tr>)}</tbody></table></div>
+          {vectors.map((_, j) => { const c = vectors[i].reduce((t, a, d) => t + a * vectors[j][d], 0); return <td key={j} style={{ background: `color-mix(in srgb, var(--app-chart-blue) ${Math.round(100 * Math.max(0, c))}%, transparent)`, color: c > 0.55 ? 'var(--app-on-accent)' : undefined }}>{f(c)}</td> })}</tr>)}</tbody></table></div>
     </>}
     <h4 className="qm-small-h">Bot 2, with MiniLM’s meanings</h4>
     <label className="nlp-input"><span>Message</span><input value={message} onChange={e => setMessage(e.target.value)} /></label>

@@ -7,7 +7,7 @@ const f = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x) ? 
 const Slider = ({ label, value, min, max, step = 1, onChange, format = v => v }) =>
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
 const Toggle = ({ options, value, onChange }) => <div className="qm-fig-controls">{options.map(([id, label]) => <button key={id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>{label}</button>)}</div>
-const BLUE = '#3f5bb5', RED = '#b0413e', GREY = '#9aa3b2', GOLD = '#b7791f', PURPLE = '#6a4fb3'
+const BLUE = 'var(--app-chart-blue)', RED = 'var(--app-chart-red)', GREY = 'var(--app-muted)', GOLD = 'var(--app-chart-orange)', PURPLE = 'var(--app-chart-purple)'
 
 let shopCache = null
 const shop = () => (shopCache ??= (() => { const t = SHOP_TABLES(); return { orders: typedRows(t.orders), returns: typedRows(t.returns), days: typedRows(t.days) } })())
@@ -52,7 +52,7 @@ export function JoinCross() {
   return <div className="qm-fig">
     <Slider label="Orders shown" value={shown.length} min={1} max={10} onChange={setN} />
     <table className="qm-log mono"><thead><tr><th>returns ↓ · orders →</th>{shown.map(o => <th key={o.order_id + o.date}>{o.order_id}</th>)}</tr></thead>
-      <tbody>{returns.map(r => <tr key={r.return_id}><td>{r.return_id} ({r.order_id})</td>{shown.map((o, k) => { const hit = o.order_id === r.order_id; return <td key={k} style={{ textAlign: 'center', background: hit ? 'rgba(63,91,181,.18)' : undefined, color: hit ? BLUE : GREY }}>{hit ? '✓' : '·'}</td> })}</tr>)}</tbody></table>
+      <tbody>{returns.map(r => <tr key={r.return_id}><td>{r.return_id} ({r.order_id})</td>{shown.map((o, k) => { const hit = o.order_id === r.order_id; return <td key={k} style={{ textAlign: 'center', background: hit ? 'color-mix(in srgb, var(--app-chart-blue) 18%, transparent)' : undefined, color: hit ? BLUE : GREY }}>{hit ? '✓' : '·'}</td> })}</tr>)}</tbody></table>
     <p className="qm-small">{returns.length} × {shown.length} = <b>{returns.length * shown.length}</b> pairs in the cross product; ON r.order_id = o.order_id keeps <b>{hits.length}</b>. On the full tables: 25 × 402 = 10,050 pairs. A database never builds them all: it reads a hash table or an index (lessons 3.6 and 10.5) and goes straight to the matches.</p>
   </div>
 }

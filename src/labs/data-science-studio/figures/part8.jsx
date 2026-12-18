@@ -11,7 +11,7 @@ const f = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x) ? 
 const Slider = ({ label, value, min, max, step = 1, onChange, format = v => v }) =>
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
 const Toggle = ({ options, value, onChange }) => <div className="qm-fig-controls">{options.map(([id, label]) => <button key={id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>{label}</button>)}</div>
-const BLUE = '#3f5bb5', RED = '#b0413e', GREEN = '#1f6f68', GREY = '#9aa3b2'
+const BLUE = 'var(--app-chart-blue)', RED = 'var(--app-chart-red)', GREEN = 'var(--app-chart-teal)', GREY = 'var(--app-muted)'
 const ALL = [...Array(365).keys()]
 
 let daysCache = null
@@ -49,7 +49,7 @@ export function EliminationSteps() {
   return <div className="qm-fig">
     <Slider label="Step" value={k} min={0} max={steps.out.length} onChange={setK} format={v => `${v} of ${steps.out.length}`} />
     <table className="qm-log mono"><thead><tr><th></th>{names.map(n => <th key={n}>{n}</th>)}</tr></thead>
-      <tbody>{M2.map((row, r) => <tr key={r} style={step && r === step.row ? { background: 'rgba(176,65,62,.12)' } : step && r === step.column ? { background: 'rgba(63,91,181,.12)' } : null}>
+      <tbody>{M2.map((row, r) => <tr key={r} style={step && r === step.row ? { background: 'color-mix(in srgb, var(--app-chart-red) 12%, transparent)' } : step && r === step.column ? { background: 'color-mix(in srgb, var(--app-chart-blue) 12%, transparent)' } : null}>
         <td>eq {r + 1}</td>{row.map((v, c) => <td key={c} style={{ textAlign: 'right', color: Math.abs(v) < 1e-9 && c < 4 ? GREY : undefined }}>{Math.abs(v) < 1e-9 ? '0' : Math.abs(v) >= 1000 ? v.toFixed(0) : v.toFixed(3)}</td>)}
       </tr>)}</tbody></table>
     <p className="qm-small">{!step ? 'The normal equations XᵀX w = Xᵀy, as they start.'

@@ -71,7 +71,7 @@ export function LearnCurves({ learner: l0 = 'q', box: b0 = 5, avg: a0 = false, e
       <Slider label="ε" value={epsilon} min={0} max={0.5} step={0.05} onChange={setEpsilon} show={v => v.toFixed(2)} />
       <label>Seed <input type="number" min="0" value={seed} onChange={e => setSeed(Math.max(0, Math.floor(Number(e.target.value) || 0)))} /></label>
     </div>
-    <Plot series={[{ label: LEARNERS[learner], color: '#1f6f68', values: curve }]} refs={[{ value: optimum, label: `optimum ${fmt(optimum, 3)}` }]} window={1} x="grade" label="Exact expected score of the greedy policy" />
+    <Plot series={[{ label: LEARNERS[learner], color: 'var(--app-chart-teal)', values: curve }]} refs={[{ value: optimum, label: `optimum ${fmt(optimum, 3)}` }]} window={1} x="grade" label="Exact expected score of the greedy policy" />
     <p>One grade every {(episodes / 10).toLocaleString()} turns. After {episodes.toLocaleString()}: <b>{fmt(curve[curve.length - 1], 3)}</b>, {(100 * curve[curve.length - 1] / optimum).toFixed(1)}% of the optimum for {BOXES[box]}.</p>
   </div>
 }
@@ -90,7 +90,7 @@ export function StepSizeFig() {
   }, [alpha])
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="constant α" value={alpha} min={0.02} max={0.5} step={0.02} onChange={setAlpha} show={v => v.toFixed(2)} /></div>
-    <Plot series={[{ label: 'targets', color: '#bbb', values: targets }, { label: '1/n', color: '#1f6f68', values: avg }, { label: `α = ${alpha.toFixed(2)}`, color: '#c26a12', values: fixed }]} refs={[{ value: 21.5, label: 'true mean 21.5' }]} window={1} x="update" label="Two running estimates of one keep's value" />
+    <Plot series={[{ label: 'targets', color: 'var(--app-line-strong)', values: targets }, { label: '1/n', color: 'var(--app-chart-teal)', values: avg }, { label: `α = ${alpha.toFixed(2)}`, color: 'var(--app-chart-orange)', values: fixed }]} refs={[{ value: 21.5, label: 'true mean 21.5' }]} window={1} x="update" label="Two running estimates of one keep's value" />
     <p className="qm-hint">Chance, one roll left, keeping (5, 6): each target is 11 plus three fresh dice. After 5 updates: 1/n = {fmt(avg[4], 2)}, α = {fmt(fixed[4], 2)}. After 150: {fmt(avg[149], 2)} and {fmt(fixed[149], 2)}.</p>
   </div>
 }

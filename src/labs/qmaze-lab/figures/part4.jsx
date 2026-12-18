@@ -116,7 +116,7 @@ export function A2CTrainer({ map: map0 = 'cheese_and_cat', maps, updates = 1500 
             <tr><td>entropy (mean)</td><td>{num(u.parts.entropy)}</td></tr><tr><td>total loss</td><td>{num(u.parts.loss)}</td></tr>
           </tbody></table>
           <h4 className="qm-small-h">Return per finished episode</h4>
-          <Curve series={[{ values: u.totals, color: '#7a3fb0' }]} refs={[{ value: optimal, label: 'optimal greedy policy' }]} window={50} />
+          <Curve series={[{ values: u.totals, color: 'var(--app-chart-purple)' }]} refs={[{ value: optimal, label: 'optimal greedy policy' }]} window={50} />
           {greedy && <p className="qm-result">Playing the most likely action in every state, 100 episodes average <b>{num(greedy.mean)}</b> (optimal {num(optimal)}).</p>}
         </> : <p className="qm-hint">Press One update: 8 copies each make 5 moves with the current policy, then one gradient step.</p>}
       </div>

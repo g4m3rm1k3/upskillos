@@ -11,12 +11,10 @@ import { AGENT, CELL, isIce } from './engine/look.js'
 //   labels   'state' (the state number) or 'cell' ((row, col))
 //   marks    { [state]: 'text' } small badges; highlight: [states] outlined
 const fmt = x => Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(2)
-const rgb = (r, g, b) => `rgb(${r},${g},${b})`
 export function tint(value, scale) {
-  if (!Number.isFinite(value) || scale === 0) return rgb(244, 241, 232)
+  if (!Number.isFinite(value) || scale === 0) return 'var(--app-sunk)'
   const t = Math.max(-1, Math.min(1, value / scale))
-  if (t >= 0) return rgb(Math.round(244 - 120 * t), Math.round(241 - 40 * t), Math.round(232 - 110 * t))
-  return rgb(Math.round(244 - 14 * -t), Math.round(241 - 140 * -t), Math.round(232 - 130 * -t))
+  return `color-mix(in srgb, var(--app-${t >= 0 ? 'ok' : 'error'}) ${Math.round(45 * Math.abs(t))}%, var(--app-sunk))`
 }
 const scaleOf = values => Math.max(1e-9, ...values.filter(Number.isFinite).map(Math.abs))
 
@@ -35,25 +33,25 @@ export default function GridMap({ env, values, q, policy, probs, agent, agents, 
   for (let s = 0; s < env.nStates; s++) {
     const [r, c] = env.toCell(s), x = c * size, y = r * size, letter = env.letter(s), look = CELL[letter] ?? CELL['.']
     const end = env.isEnd(s), wall = letter === '#', cliff = letter === 'K', hole = letter === 'H'
-    let fill = ice ? '#e4f2fa' : '#f4f1e8'
-    if (wall) fill = '#33404a'
+    let fill = ice ? 'color-mix(in srgb, var(--app-chart-blue) 15%, var(--app-sunk))' : 'var(--app-sunk)'
+    if (wall) fill = 'var(--app-muted)'
     else if (cliff) fill = `url(#cliff-${uid})`
-    else if (hole) fill = '#24557a'
+    else if (hole) fill = 'var(--app-chart-blue)'
     else if (values && !end) fill = tint(values[s], vScale)
     cells.push(<g key={s} className={onCell && !wall ? 'qm-cell-click' : undefined} onClick={onCell && !wall ? () => onCell(s) : undefined}>
-      <rect x={x} y={y} width={size} height={size} fill={fill} stroke={wall ? '#33404a' : '#c9c3b2'} strokeWidth={0.6} />
+      <rect x={x} y={y} width={size} height={size} fill={fill} stroke={wall ? 'var(--app-muted)' : 'var(--app-line-strong)'} strokeWidth={0.6} />
       {q && !wall && !end && !cliff && [0, 1, 2, 3].map(a => {
         const cx = x + size / 2, cy = y + size / 2, h = size / 2
         const corners = [[[x, y], [x, y + size]], [[x, y], [x + size, y]], [[x + size, y], [x + size, y + size]], [[x, y + size], [x + size, y + size]]][a]
         const tx = cx + MOVES[a][1] * h * 0.58, ty = cy + MOVES[a][0] * h * 0.58
         return <g key={a}>
-          <polygon points={`${cx},${cy} ${corners[0].join(',')} ${corners[1].join(',')}`} fill={tint(q[s][a], qScale)} stroke="#fff" strokeWidth={0.8} />
+          <polygon points={`${cx},${cy} ${corners[0].join(',')} ${corners[1].join(',')}`} fill={tint(q[s][a], qScale)} stroke="var(--app-panel)" strokeWidth={0.8} />
           {showNumbers && size >= 48 && <text x={tx} y={ty} className="qm-qnum" fontSize={Math.max(8, size * 0.135)} textAnchor="middle" dominantBaseline="central">{fmt(q[s][a])}</text>}
         </g>
       })}
       {values && !wall && !end && !cliff && !q && showNumbers && <text x={x + size / 2} y={y + size - 7} className="qm-vnum" textAnchor="middle">{fmt(values[s])}</text>}
       {look.icon && <text x={x + size / 2} y={y + size / 2 + 1} fontSize={look.small ? size * 0.32 : size * 0.5} textAnchor="middle" dominantBaseline="central">{look.icon}</text>}
-      {hole && <ellipse cx={x + size / 2} cy={y + size / 2} rx={size * 0.32} ry={size * 0.22} fill="#0f2c44" />}
+      {hole && <ellipse cx={x + size / 2} cy={y + size / 2} rx={size * 0.32} ry={size * 0.22} fill="var(--app-text)" />}
       {letter === 'S' && !q && <text x={x + 4} y={y + 12} className="qm-start">start</text>}
       {labels === 'state' && !wall && <text x={x + size - 4} y={y + 11} className="qm-label" textAnchor="end">{s}</text>}
       {labels === 'cell' && !wall && <text x={x + size - 4} y={y + 11} className="qm-label" textAnchor="end">{r},{c}</text>}
@@ -99,9 +97,9 @@ export default function GridMap({ env, values, q, policy, probs, agent, agents, 
   return <figure className="qm-map">
     <svg viewBox={`-2 -2 ${W + 4} ${H + 4}`} style={{ maxWidth: Math.max(W, 220) }} role="img" aria-label={`${env.title} map`}>
       <defs>
-        <pattern id={`cliff-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#c0503f" /><rect width="4" height="8" fill="#a33e30" /></pattern>
-        <marker id={`tip-${uid}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d3b4a" /></marker>
-        <marker id={`otip-${uid}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a3fb0" /></marker>
+        <pattern id={`cliff-${uid}`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--app-chart-red)" /><rect width="4" height="8" fill="var(--app-chart-red)" /></pattern>
+        <marker id={`tip-${uid}`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--app-text)" /></marker>
+        <marker id={`otip-${uid}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--app-chart-purple)" /></marker>
       </defs>
       {cells}
       {highlight?.map(s => { const [r, c] = env.toCell(s); return <rect key={`h${s}`} x={c * size + 2} y={r * size + 2} width={size - 4} height={size - 4} className="qm-highlight" /> })}

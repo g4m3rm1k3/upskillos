@@ -5,7 +5,7 @@ import { fmt } from '../../python-steps/format.js'
 import { softmax, crossEntropy, oneHot, SPECIES, loadIris, trainSoftmax, predictSpecies, confusionMatrix, digitData, loadDigits, padToPixels } from '../engine/part3.js'
 import { makeMLP, makeOptimizer, trainSteps, predictOne } from '../engine/mlp.js'
 
-export const CLASS_COLORS = ['#1f6f68', '#c26a12', '#7a3fb0', '#a8402f', '#2f6db5', '#6b8e23', '#b03a7a', '#4a4a4a', '#c79a00', '#0f8f8f']
+export const CLASS_COLORS = ['var(--app-chart-teal)', 'var(--app-chart-orange)', 'var(--app-chart-purple)', 'var(--app-chart-red)', 'var(--app-chart-blue)', 'var(--app-chart-green)', 'var(--app-chart-red)', 'var(--app-text)', 'var(--app-chart-orange)', 'var(--app-chart-teal)']
 const pct = x => `${fmt(100 * x, 1)}%`
 
 // Probability bars, one per class.
@@ -72,16 +72,16 @@ export function IrisFig() {
         const r = e.currentTarget.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * (S + 2 * pad), py = (e.clientY - r.top) / r.height * (S + 2 * pad)
         setMine([0.5 + (px - pad) / S * 7, 2.8 - (py - pad) / S * 2.8])
       }}>
-        <rect x={pad} y={pad} width={S} height={S} fill="#fffdf8" stroke="#d9ceb9" />{cells}
-        {rows.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r="3.6" fill={CLASS_COLORS[labels[i]]} stroke="#fff" />)}
-        <circle cx={X(mine[0])} cy={Y(mine[1])} r="7" fill="none" stroke="#2c241b" strokeWidth="2" />
+        <rect x={pad} y={pad} width={S} height={S} fill="var(--app-panel)" stroke="var(--app-line-strong)" />{cells}
+        {rows.map(([x, y], i) => <circle key={i} cx={X(x)} cy={Y(y)} r="3.6" fill={CLASS_COLORS[labels[i]]} stroke="var(--app-panel)" />)}
+        <circle cx={X(mine[0])} cy={Y(mine[1])} r="7" fill="none" stroke="var(--app-text)" strokeWidth="2" />
         <text x={pad + S} y={S + 2 * pad - 6} textAnchor="end" className="qm-tick">petal length (cm) →</text><text x={pad} y={pad - 8} className="qm-tick">↑ petal width (cm)</text>
       </svg>
       <div>
         <p className="qm-hint">{SPECIES.map((s, i) => <b key={s} style={{ color: CLASS_COLORS[i], marginRight: 8 }}>● {s}</b>)} Click anywhere to describe your own flower (the ringed dot).</p>
         <p>Your flower: petals {fmt(mine[0], 2)} cm long, {fmt(mine[1], 2)} cm wide.{u ? <> The model says <b style={{ color: CLASS_COLORS[best] }}>{SPECIES[best]}</b>:</> : ''}</p>
         <ProbBars probs={probs} names={SPECIES} highlight={best} />
-        {u && <Plot series={[{ values: u.history.slice(-500), color: '#1f6f68' }]} window={1} x="step" label="loss" height={110} />}
+        {u && <Plot series={[{ values: u.history.slice(-500), color: 'var(--app-chart-teal)' }]} window={1} x="step" label="loss" height={110} />}
       </div>
     </div>
   </div>
@@ -91,7 +91,7 @@ export function IrisFig() {
 export function DigitImage({ pixels, size = 48, label, scale = 1 }) {
   const c = size / 8
   return <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} className="nn-digit" role="img" aria-label={label ?? 'a digit'}>
-    {pixels.map((v, i) => <rect key={i} x={(i % 8) * c} y={Math.floor(i / 8) * c} width={c} height={c} fill={`rgba(44, 36, 27, ${Math.min(1, v * scale)})`} />)}
+    {pixels.map((v, i) => <rect key={i} x={(i % 8) * c} y={Math.floor(i / 8) * c} width={c} height={c} fill={`color-mix(in srgb, var(--app-text) ${Math.round(100 * Math.min(1, v * scale))}%, transparent)`} />)}
   </svg>
 }
 
@@ -173,9 +173,9 @@ export function DrawDigit() {
         <svg viewBox="0 0 32 32" className="nn-pad" role="img" aria-label="drawing pad: draw a digit"
           onPointerDown={e => { drawing.current = true; e.currentTarget.setPointerCapture?.(e.pointerId); paint(e, e.currentTarget) }}
           onPointerMove={e => drawing.current && paint(e, e.currentTarget)} onPointerUp={() => { drawing.current = false }}>
-          <rect width="32" height="32" fill="#fffdf8" />
-          {grid.flatMap((row, y) => row.map((v, x) => v ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#2c241b" /> : null))}
-          {Array.from({ length: 7 }, (_, i) => <g key={i}><line x1={(i + 1) * 4} x2={(i + 1) * 4} y1="0" y2="32" stroke="#efe7d8" strokeWidth="0.08" /><line y1={(i + 1) * 4} y2={(i + 1) * 4} x1="0" x2="32" stroke="#efe7d8" strokeWidth="0.08" /></g>)}
+          <rect width="32" height="32" fill="var(--app-panel)" />
+          {grid.flatMap((row, y) => row.map((v, x) => v ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="var(--app-text)" /> : null))}
+          {Array.from({ length: 7 }, (_, i) => <g key={i}><line x1={(i + 1) * 4} x2={(i + 1) * 4} y1="0" y2="32" stroke="var(--app-line)" strokeWidth="0.08" /><line y1={(i + 1) * 4} y2={(i + 1) * 4} x1="0" x2="32" stroke="var(--app-line)" strokeWidth="0.08" /></g>)}
         </svg>
         <div className="qm-buttons"><button onClick={() => setGrid(Array.from({ length: 32 }, () => new Array(32).fill(0)))}>Clear</button>
           <label>pen <select value={pen} onChange={e => setPen(Number(e.target.value))}><option value={1.5}>thin</option><option value={2}>medium</option><option value={2.8}>thick</option></select></label>
@@ -199,7 +199,7 @@ export function DigitWeights() {
     <div className="qm-buttons"><button className="qm-primary" onClick={train} disabled={!!net}>Train a one-layer model (64 → 10, about 1 s)</button></div>
     {net && <div className="nn-gallery">{net.layers[0].W.map((row, d) => {
       const max = Math.max(...row.map(Math.abs))
-      return <span key={d} className="nn-wimg"><svg viewBox="0 0 8 8" width="72" height="72" role="img" aria-label={`weights for ${d}`}>{row.map((w, i) => <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={w >= 0 ? `rgba(194, 106, 18, ${w / max})` : `rgba(31, 111, 104, ${-w / max})`} />)}</svg><b>{d}</b></span>
+      return <span key={d} className="nn-wimg"><svg viewBox="0 0 8 8" width="72" height="72" role="img" aria-label={`weights for ${d}`}>{row.map((w, i) => <rect key={i} x={i % 8} y={Math.floor(i / 8)} width="1" height="1" fill={`color-mix(in srgb, var(--app-chart-${w >= 0 ? 'orange' : 'teal'}) ${Math.round(100 * Math.abs(w) / max)}%, transparent)`} />)}</svg><b>{d}</b></span>
     })}</div>}
     <p className="qm-hint">Each square is one weight of that digit's neuron. Orange: ink there is evidence <i>for</i> the digit; teal: evidence <i>against</i>. The 0 wants a ring and no ink in the middle; the 1 wants a stroke down the centre.</p>
   </div>

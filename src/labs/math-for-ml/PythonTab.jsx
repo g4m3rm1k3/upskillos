@@ -14,7 +14,7 @@ export { show }
 function Picture({ program, view }) {
   if (!view) return <p className="qm-hint">Press Load to start. Values come from the paused program itself.</p>
   const path = plain(view?.watch?.path?.value)
-  if (program.picture === 'path' && Array.isArray(path) && path.length > 1 && typeof path[0] === 'number') return <><h4>Gradient descent so far</h4><Plot series={[{ values: path, color: '#1f6f68' }]} window={1} x="step" label="position" height={130} /></>
+  if (program.picture === 'path' && Array.isArray(path) && path.length > 1 && typeof path[0] === 'number') return <><h4>Gradient descent so far</h4><Plot series={[{ values: path, color: 'var(--app-chart-teal)' }]} window={1} x="step" label="position" height={130} /></>
   return <p className="qm-hint">This program prints its results: see the output below.</p>
 }
 

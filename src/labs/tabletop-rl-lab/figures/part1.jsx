@@ -96,8 +96,8 @@ export function SimulateFig() {
     <div className="qm-fig-controls"><label>Turns per estimate <select value={turns} onChange={e => setTurns(Number(e.target.value))}>{[100, 500, 2000, 10000, 40000].map(n => <option key={n} value={n}>{n.toLocaleString()}</option>)}</select></label></div>
     <svg viewBox={`0 0 ${W} 110`} className="qm-plot" role="img" aria-label="Estimates">
       <rect x={X(Math.max(lo, p - 2 * se))} width={X(Math.min(hi, p + 2 * se)) - X(Math.max(lo, p - 2 * se))} y="20" height="60" fill="#1f6f6822" />
-      <line x1={X(p)} x2={X(p)} y1="12" y2="88" stroke="#1f6f68" strokeWidth="2" />
-      {estimates.map((e, i) => <circle key={i} cx={X(Math.min(hi, Math.max(lo, e)))} cy={28 + (i % 5) * 11} r="4.5" fill="#c26a12" opacity="0.85" />)}
+      <line x1={X(p)} x2={X(p)} y1="12" y2="88" stroke="var(--app-chart-teal)" strokeWidth="2" />
+      {estimates.map((e, i) => <circle key={i} cx={X(Math.min(hi, Math.max(lo, e)))} cy={28 + (i % 5) * 11} r="4.5" fill="var(--app-chart-orange)" opacity="0.85" />)}
       {[0.02, 0.03, 0.04, 0.05, 0.06, 0.07].map(t => <text key={t} x={X(t)} y="104" className="qm-tick" textAnchor="middle">{(100 * t).toFixed(0)}%</text>)}
     </svg>
     <p>Exact: <b>{(100 * p).toFixed(3)}%</b>. Standard error for {turns.toLocaleString()} turns: <b>{(100 * se).toFixed(3)}</b> percentage points. Estimates: {(100 * Math.min(...estimates)).toFixed(2)}% to {(100 * Math.max(...estimates)).toFixed(2)}%.</p>
@@ -111,7 +111,7 @@ export function ChaseChain() {
     <table className="qm-mathcode tt-matrix"><thead><tr><th>from k \ to j</th>{[1, 2, 3, 4, 5].map(j => <th key={j}>{j}</th>)}<th>row sum</th></tr></thead>
       <tbody>{[1, 2, 3, 4, 5].map(k => <tr key={k}><th>{k}</th>{[1, 2, 3, 4, 5].map(j => <td key={j} className={P[k][j] ? '' : 'qm-dim'}>{P[k][j] ? fmt(P[k][j], 4) : '0'}</td>)}<td>{fmt(P[k].reduce((a, b) => a + b, 0), 4)}</td></tr>)}</tbody></table>
     <div className="tt-chain">{steps.map((dist, r) => <div key={r}><h4>After roll {r + 1}</h4><Bars max={0.6} rows={[1, 2, 3, 4, 5].map(k => ({ label: `k = ${k}`, value: dist[k], mark: k === 5 }))} digits={4} /></div>)}</div>
-    <Plot series={[{ label: 'P(Yahtzee)', color: '#c26a12', values: steps.map(d => d[5]) }]} window={1} x="roll" label="Chance of a Yahtzee after each roll" height={120} />
+    <Plot series={[{ label: 'P(Yahtzee)', color: 'var(--app-chart-orange)', values: steps.map(d => d[5]) }]} window={1} x="roll" label="Chance of a Yahtzee after each roll" height={120} />
   </div>
 }
 

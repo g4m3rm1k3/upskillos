@@ -4,6 +4,7 @@
 // the ship running if the new one doesn't compile.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
+import { useThemeColors } from '../../hooks/useThemeColors.js'
 import { LEVELS, LEVEL_PROBLEMS } from './levels.js'
 import { WORLDS } from './worlds/index.js'
 import { VIEWS } from './worlds/views.js'
@@ -91,6 +92,7 @@ export default function LiveMachine({ onBack }) {
   const [live, setLive] = useState({ state: 'starting', version: 0, errors: [], message: '' })
   const liveOk = useRef(false)
   const hung = useRef(false)
+  const { isDark } = useThemeColors()
   const editorRef = useRef(null)
   const monacoRef = useRef(null)
   const codeRef = useRef(ls.code ?? level.starter)
@@ -486,7 +488,7 @@ export default function LiveMachine({ onBack }) {
               key={`${level.id}-${editorKey}`}
               defaultLanguage={level.language}
               defaultValue={codeRef.current}
-              theme="vs-dark"
+              theme={isDark ? 'vs-dark' : 'vs'}
               onChange={onCode}
               onMount={(editor, monaco) => { editorRef.current = editor; monacoRef.current = monaco }}
               options={{ fontSize: 15, wordWrap: 'on', wrappingIndent: 'indent', minimap: { enabled: false }, scrollBeyondLastLine: false, lineNumbersMinChars: 3, padding: { top: 14 }, fontLigatures: true, renderLineHighlight: 'gutter', tabSize: 2 }}

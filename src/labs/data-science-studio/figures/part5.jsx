@@ -10,7 +10,7 @@ const Slider = ({ label, value, min, max, step = 1, onChange, format = v => v })
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
 const Toggle = ({ options, value, onChange }) => <div className="qm-fig-controls">{options.map(([id, label]) => <button key={id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>{label}</button>)}</div>
 const parseList = text => text.split(/[\s,]+/).map(Number).filter(Number.isFinite)
-const BLUE = '#3f5bb5', RED = '#b0413e', GREEN = '#1f6f68', GREY = '#9aa3b2'
+const BLUE = 'var(--app-chart-blue)', RED = 'var(--app-chart-red)', GREEN = 'var(--app-chart-teal)', GREY = 'var(--app-muted)'
 
 let daysCache = null
 const days = () => (daysCache ??= P.numberDays(T.readCsv(DAYS_CSV())))

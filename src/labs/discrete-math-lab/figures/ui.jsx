@@ -2,14 +2,14 @@
 import { useId, useRef } from 'react'
 
 export const C = {
-  teal: '#1f6f68',
-  orange: '#c26a12',
-  violet: '#5b4bb5',
-  red: '#c0533a',
-  grey: '#8a8577',
-  gold: '#c9a227',
-  blue: '#2f6db5',
-  green: '#2f7d4f',
+  teal: 'var(--app-chart-teal)',
+  orange: 'var(--app-chart-orange)',
+  violet: 'var(--app-chart-purple)',
+  red: 'var(--app-chart-red)',
+  grey: 'var(--app-muted)',
+  gold: 'var(--app-chart-orange)',
+  blue: 'var(--app-chart-blue)',
+  green: 'var(--app-chart-green)',
 }
 
 export const fmt = (x, d = 3) => (!Number.isFinite(x) ? '—' : Number.isInteger(x) ? String(x) : String(Number(x.toFixed(d))))
@@ -80,7 +80,7 @@ export function Graph({
     {arrows.map((a, i) => <g key={`a${i}`}><line x1={X(a.x1)} y1={Y(a.y1)} x2={X(a.x2)} y2={Y(a.y2)} stroke={a.color ?? C.violet} strokeWidth={a.width ?? 2.6} />{arrowHead(a, a.color ?? C.violet)}{a.label && <text x={X(a.x2) + 6} y={Y(a.y2) - 6} className="mm-curvelabel" fill={a.color ?? C.violet}>{a.label}</text>}</g>)}
     {points.map((p, i) => <g key={`p${i}`} onPointerDown={p.drag ? e => { dragging.current = i; e.currentTarget.ownerSVGElement?.setPointerCapture?.(e.pointerId) } : undefined} style={p.drag ? { cursor: 'grab' } : undefined}>
       {p.drag && <circle cx={X(p.x)} cy={Y(p.y)} r="13" fill={p.color ?? C.orange} opacity="0.15" />}
-      <circle cx={X(p.x)} cy={Y(p.y)} r={p.r ?? 5} fill={p.color ?? C.orange} stroke="#fff" strokeWidth="1.5" />
+      <circle cx={X(p.x)} cy={Y(p.y)} r={p.r ?? 5} fill={p.color ?? C.orange} stroke="var(--app-panel)" strokeWidth="1.5" />
       {p.label && <text x={X(p.x) + 8} y={Y(p.y) - 8} className="mm-curvelabel" fill={p.color ?? C.orange}>{p.label}</text>}
     </g>)}
     {children?.({ X, Y })}

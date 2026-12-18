@@ -41,7 +41,7 @@ export function LinearFig() {
     {result ? <>
       <p>Test, 50 held-out laps: Sunlit <b>{pct(result.sunlit[0])}</b> · Harbour <b>{pct(result.harbour[0])}</b></p>
       <div className="kl-weights"><table><thead><tr><th>feature</th>{ACTIONS.map(a => <th key={a}>{a}</th>)}</tr></thead>
-        <tbody>{FEATURE_NAMES.map((name, i) => <tr key={name}><td>{name}</td>{ACTIONS.map((a, k) => { const v = result.w[k][i]; return <td key={a} style={{ background: v >= 0 ? `rgba(31,111,104,${Math.abs(v) / top})` : `rgba(192,83,58,${Math.abs(v) / top})` }}>{fmt(v, 2)}</td> })}</tr>)}</tbody></table></div>
+        <tbody>{FEATURE_NAMES.map((name, i) => <tr key={name}><td>{name}</td>{ACTIONS.map((a, k) => { const v = result.w[k][i]; return <td key={a} style={{ background: `color-mix(in srgb, var(--app-chart-${v >= 0 ? 'teal' : 'red'}) ${Math.round(60 * Math.abs(v) / top)}%, transparent)` }}>{fmt(v, 2)}</td> })}</tr>)}</tbody></table></div>
     </> : <p className="qm-hint">Press Train and test. Green weights raise an action's value when their feature is on; red ones lower it.</p>}
   </div>
 }

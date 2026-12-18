@@ -19,7 +19,7 @@ function Picture({ program, view }) {
   const watched = k => plain(view?.watch?.[k]?.value)
   const xs = watched('xs'), ys = watched('ys'), history = watched('history')
   const points = Array.isArray(xs) && Array.isArray(ys) ? xs.map((x, i) => [x, ys[i]]) : []
-  const curve = Array.isArray(history) && history.length > 1 && <><h4>Error after each step</h4><Plot series={[{ values: history.map(h => Math.min(h, 60)), color: '#1f6f68' }]} window={1} x="step" label="error" height={130} /></>
+  const curve = Array.isArray(history) && history.length > 1 && <><h4>Error after each step</h4><Plot series={[{ values: history.map(h => Math.min(h, 60)), color: 'var(--app-chart-teal)' }]} window={1} x="step" label="error" height={130} /></>
   if (!view) return <p className="qm-hint">Press Load to start. The picture is drawn from the paused program's own values.</p>
   if (program.picture === 'line') {
     const w = watched('w'), b = watched('b')
@@ -38,7 +38,7 @@ function Picture({ program, view }) {
   if (program.picture === 'overfit') {
     const train = watched('train'), test = watched('test')
     if (!Array.isArray(train) || train.length < 2) return <p className="qm-hint">The two error curves appear after the first steps.</p>
-    return <><h4>Error on the training points (teal) and on the true curve (orange)</h4><Plot series={[{ values: train.map(v => Math.min(v, 1)), color: '#1f6f68' }, { values: test.map(v => Math.min(v, 1)), color: '#c26a12' }]} window={1} x="step" label="training and true-curve error" height={150} /></>
+    return <><h4>Error on the training points (teal) and on the true curve (orange)</h4><Plot series={[{ values: train.map(v => Math.min(v, 1)), color: 'var(--app-chart-teal)' }, { values: test.map(v => Math.min(v, 1)), color: 'var(--app-chart-orange)' }]} window={1} x="step" label="training and true-curve error" height={150} /></>
   }
   return <>{curve || <p className="qm-hint">This program prints its result: see the output below.</p>}</>
 }

@@ -10,7 +10,7 @@ const f = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x) ? 
 const Slider = ({ label, value, min, max, step = 1, onChange, format = v => v }) =>
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
 const Toggle = ({ options, value, onChange }) => <div className="qm-fig-controls">{options.map(([id, label]) => <button key={id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>{label}</button>)}</div>
-const BLUE = '#3f5bb5', RED = '#b0413e', GREEN = '#1f6f68', GREY = '#9aa3b2', GOLD = '#b7791f'
+const BLUE = 'var(--app-chart-blue)', RED = 'var(--app-chart-red)', GREEN = 'var(--app-chart-teal)', GREY = 'var(--app-muted)', GOLD = 'var(--app-chart-orange)'
 const MONTH_STARTS = [[0, 'Jan'], [59, 'Mar'], [120, 'May'], [181, 'Jul'], [243, 'Sep'], [304, 'Nov']]
 
 let daysCache = null
@@ -171,7 +171,7 @@ export function ForecastRace({ methods = FIRST_METHODS, from = 7 }) {
       <text className="qm-tick" x={26} y={H - 4}>day {s}</text><text className="qm-tick" x={Wd - 6} y={H - 4} textAnchor="end">day {s + 59}</text>
     </svg>
     <table className="qm-log mono"><thead><tr><th>Forecast (days {from} on)</th><th>MAE</th><th>RMSE</th><th>MAPE</th></tr></thead>
-      <tbody>{methods.map(m => { const p = W.scored(ys.slice(from), all[m].slice(from)); return <tr key={m} style={m === method ? { background: 'rgba(63,91,181,.10)' } : null}><td>{METHODS[m][0]}</td><td>{f(W.mae(p), 1)}</td><td>{f(W.rmseOf(p), 1)}</td><td>{f(W.mape(p), 1)}%</td></tr> })}</tbody></table>
+      <tbody>{methods.map(m => { const p = W.scored(ys.slice(from), all[m].slice(from)); return <tr key={m} style={m === method ? { background: 'color-mix(in srgb, var(--app-chart-blue) 10%, transparent)' } : null}><td>{METHODS[m][0]}</td><td>{f(W.mae(p), 1)}</td><td>{f(W.rmseOf(p), 1)}</td><td>{f(W.mape(p), 1)}%</td></tr> })}</tbody></table>
   </div>
 }
 

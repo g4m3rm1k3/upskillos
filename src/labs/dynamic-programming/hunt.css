@@ -69,7 +69,7 @@
 }
 
 .dp-lab .dp-hunt-lines button.is-picked {
-  background: rgba(239, 68, 68, 0.12);
+  background: color-mix(in srgb, var(--app-error) 12%, transparent);
   border-left-color: var(--dp-red);
 }
 

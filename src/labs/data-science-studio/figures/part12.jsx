@@ -10,7 +10,7 @@ const f = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x) ? 
 const pct = x => `${(100 * x).toFixed(1)}%`
 const Slider = ({ label, value, min, max, step = 1, onChange, format = v => v }) =>
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
-const BLUE = '#3f5bb5', RED = '#b0413e', GREY = '#9aa3b2'
+const BLUE = 'var(--app-chart-blue)', RED = 'var(--app-chart-red)', GREY = 'var(--app-muted)'
 
 let ridersCache = null
 const riders = () => (ridersCache ??= P.numberDays(T.readCsv(DAYS_CSV())).map(r => r.riders))
@@ -36,7 +36,7 @@ export function FanChart() {
       <path d={area(band[0], band[1])} fill={RED} fillOpacity=".15" />
       <path d={area(narrow[0], narrow[1])} fill={RED} fillOpacity=".15" />
       <path d={`M${t.map(q => `${X(q).toFixed(1)},${Yv(fc[q]).toFixed(1)}`).join('L')}`} fill="none" stroke={RED} strokeWidth="1.5" />
-      {t.map(q => { const inside = ys[q] >= fc[q] + band[0] && ys[q] <= fc[q] + band[1]; return <circle key={q} cx={X(q)} cy={Yv(ys[q])} r="2.2" fill={inside ? BLUE : '#111'} /> })}
+      {t.map(q => { const inside = ys[q] >= fc[q] + band[0] && ys[q] <= fc[q] + band[1]; return <circle key={q} cx={X(q)} cy={Yv(ys[q])} r="2.2" fill={inside ? BLUE : 'var(--app-text)'} /> })}
       <text className="qm-tick" x={20} y={H - 2}>1 Oct</text><text className="qm-tick" x={Wd - 10} y={H - 2} textAnchor="end">31 Dec</text>
     </svg>
     <p className="qm-small">The band is the forecast plus the middle {Math.round(lev * 100)}% of its errors from April to September ({f(band[0], 0)} to +{f(band[1], 0)} riders); the darker inner band holds half that share. It held on <b>{pct(held)}</b> of October to December’s days (black dots fell outside).</p>

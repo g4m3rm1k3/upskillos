@@ -68,9 +68,9 @@ function Histogram({ values, lo, hi, bins = 30, color, mean, width = 420, height
   const top = Math.max(...counts), X = v => 10 + (v - lo) / (hi - lo) * (width - 20)
   return <svg viewBox={`0 0 ${width} ${height + 18}`} className="qm-plot">
     {counts.map((c, i) => <rect key={i} x={X(lo + i * (hi - lo) / bins)} width={(width - 20) / bins - 1} y={height - c / top * (height - 6)} height={c / top * (height - 6)} fill={color} opacity={0.8} />)}
-    <line x1={X(mean)} x2={X(mean)} y1={0} y2={height} stroke="#7a3fb0" strokeDasharray="4 3" />
+    <line x1={X(mean)} x2={X(mean)} y1={0} y2={height} stroke="var(--app-chart-purple)" strokeDasharray="4 3" />
     <text x={10} y={height + 14} className="qm-tick">{num(lo)}</text><text x={width - 10} y={height + 14} className="qm-tick" textAnchor="end">{num(hi)}</text>
-    <text x={X(mean) + 4} y={10} className="qm-tick" fill="#7a3fb0">true V = {num(mean)}</text>
+    <text x={X(mean) + 4} y={10} className="qm-tick" fill="var(--app-chart-purple)">true V = {num(mean)}</text>
   </svg>
 }
 
@@ -100,10 +100,10 @@ export function SampleSpread({ map: map0 = 'cheese_and_cat' }) {
     <div className="qm-fig-controls"><MapPicker value={map} onChange={setMap} maps={['corridor', 'cheese_and_cat', 'frozen_lake']} /><span className="qm-hint">2,000 samples of each, all from the start, random policy</span></div>
     <div className="qm-fig-row">
       <div style={{ flex: 1, minWidth: 300 }}>
-        <p className="qm-small" style={{ color: '#b5650d' }}><b>Monte Carlo's sample</b>, the whole return G: average {num(mean(G))}, spread (standard deviation) <b>{num(spread(G))}</b></p>
-        <Histogram values={G} lo={lo} hi={hi} color="#b5650d" mean={v} />
-        <p className="qm-small" style={{ color: '#2f7d6b' }}><b>TD's sample</b>, r + γ·V(s′) with the exact V: average {num(mean(T))}, spread <b>{num(spread(T))}</b></p>
-        <Histogram values={T} lo={lo} hi={hi} color="#2f7d6b" mean={v} />
+        <p className="qm-small" style={{ color: 'var(--app-chart-orange)' }}><b>Monte Carlo's sample</b>, the whole return G: average {num(mean(G))}, spread (standard deviation) <b>{num(spread(G))}</b></p>
+        <Histogram values={G} lo={lo} hi={hi} color="var(--app-chart-orange)" mean={v} />
+        <p className="qm-small" style={{ color: 'var(--app-chart-teal)' }}><b>TD's sample</b>, r + γ·V(s′) with the exact V: average {num(mean(T))}, spread <b>{num(spread(T))}</b></p>
+        <Histogram values={T} lo={lo} hi={hi} color="var(--app-chart-teal)" mean={v} />
       </div>
       <div className="qm-fig-side">
         <p className="qm-small">Both averages land on the true value {num(v)}: both are honest samples of it. But G carries the luck of every move to the end of the episode, while TD's sample carries the luck of <b>one</b> move. Here its spread is {num(spread(G) / spread(T))} times smaller.</p>
@@ -115,9 +115,9 @@ export function SampleSpread({ map: map0 = 'cheese_and_cat' }) {
 
 // 3.4, second half: estimation error against episodes, averaged over seeds, for both methods.
 const METHODS = [
-  { key: 'mc', label: 'Monte Carlo, step 1/n', color: '#b5650d', run: (map, n, seed) => mcEvaluate(new GridWorld(map), { episodes: n, seed }) },
-  { key: 'mca', label: 'Monte Carlo, step α', color: '#e0a35a', run: (map, n, seed, alpha) => mcEvaluate(new GridWorld(map), { episodes: n, seed, alpha }) },
-  { key: 'td', label: 'TD(0), step α', color: '#2f7d6b', run: (map, n, seed, alpha) => td0Evaluate(new GridWorld(map), { episodes: n, seed, alpha }) },
+  { key: 'mc', label: 'Monte Carlo, step 1/n', color: 'var(--app-chart-orange)', run: (map, n, seed) => mcEvaluate(new GridWorld(map), { episodes: n, seed }) },
+  { key: 'mca', label: 'Monte Carlo, step α', color: 'var(--app-chart-orange)', run: (map, n, seed, alpha) => mcEvaluate(new GridWorld(map), { episodes: n, seed, alpha }) },
+  { key: 'td', label: 'TD(0), step α', color: 'var(--app-chart-teal)', run: (map, n, seed, alpha) => td0Evaluate(new GridWorld(map), { episodes: n, seed, alpha }) },
 ]
 export function MCvsTD({ map: map0 = 'cheese_and_cat' }) {
   const [map, setMap] = useState(map0), [alpha, setAlpha] = useState(0.05), [episodes, setEpisodes] = useState(300)
@@ -199,7 +199,7 @@ export function MCControlTrainer({ map: map0 = 'cheese_and_cat', episodes: n0 = 
       <div className="qm-fig-side">
         {u ? <><p className="qm-small">Episode {u.e + 1}: {u.episode.length} moves, {u.terminated ? 'ended' : <b>stopped by the time limit</b>}, return {num(u.totals.at(-1))}. The backward pass:</p><BackwardTable rows={u.rows} label="s, a" limit={10} /></> : <p className="qm-hint">Press One episode: the agent plays a whole game ε-greedily, then the table changes, all at once.</p>}
         <h4 className="qm-small-h">Learning curve</h4>
-        <Curve series={[{ values: r.totals, color: '#b5650d' }]} />
+        <Curve series={[{ values: r.totals, color: 'var(--app-chart-orange)' }]} />
         {result && <div className="qm-result"><p><b>Trained.</b> Played greedily for 100 episodes, the table averages <b>{num(result.greedy.mean)}</b>. Endings: {Object.entries(result.greedy.ends).map(([k, v]) => `${v} × ${k}`).join(', ')}. Its best move is an optimal move in <b>{result.optimal.agree} of {result.optimal.of}</b> states.</p></div>}
       </div>
     </div>

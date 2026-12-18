@@ -48,7 +48,7 @@ export default function Training({ drivers, onSave }) {
     <p className="qm-hint">Exploration falls from the starting value to the final value over the first 80% of laps (lesson 3.2). The linear method always uses sensors and traffic.</p></section>
     <section className="qm-fig"><h2>Learning, measured</h2><p role="status">{busy ? 'Training' : status === 'complete' ? 'Training complete' : status === 'cancelled' ? 'Cancelled' : 'Ready'} · {history.length.toLocaleString()} / {(runConfig?.episodes ?? config.episodes).toLocaleString()} laps</p><progress max={runConfig?.episodes ?? config.episodes} value={history.length} />
       <p className="qm-hint">{runConfig ? `${ALGORITHMS[runConfig.method]} · ${VIEWS[runConfig.view]} · seed ${runConfig.seed} · penalty ${runConfig.penalty}` : 'Choose a recipe, then train.'}</p>
-      <Plot series={[{ label: 'practice reward', color: '#1f6f68', values: history }]} window={50} x="lap" label="Practice reward per lap" />
+      <Plot series={[{ label: 'practice reward', color: 'var(--app-chart-teal)', values: history }]} window={50} x="lap" label="Practice reward per lap" />
       {result && <><h3>Frozen test</h3><Evaluation result={result.evaluation} /><label>Driver name<input maxLength={40} value={name} onChange={e => setName(e.target.value)} /></label><button className="qm-primary" disabled={!name.trim() || result.saved} onClick={() => { const error = onSave({ name: name.trim(), checkpoint: result.checkpoint, evaluation: result.evaluation }); if (error) setMessage(error); else { setResult(r => ({ ...r, saved: true })); setMessage('Saved. Choose it in any race seat.') } }}>Save driver</button></>}
     </section></div>
     {message && <p className="qm-feedback" role="status">{message}</p>}

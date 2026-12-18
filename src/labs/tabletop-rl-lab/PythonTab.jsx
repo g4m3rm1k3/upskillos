@@ -20,7 +20,7 @@ function Picture({ program, view }) {
   const dice = Array.isArray(hand) && hand.length && hand.every(d => d >= 1 && d <= 6) ? <DiceRow dice={hand} /> : null
   if (program.picture === 'curve') {
     const curve = watched('curve')
-    return <>{dice}{Array.isArray(curve) && curve.length > 0 ? <><h4>Exact expected score of the greedy policy</h4><Plot series={[{ values: curve, color: '#1f6f68' }]} window={1} x="grade" label="exact grade" height={130} /></> : <p className="qm-hint">The exact grade appears after the first {program.kwargs().every} turns.</p>}</>
+    return <>{dice}{Array.isArray(curve) && curve.length > 0 ? <><h4>Exact expected score of the greedy policy</h4><Plot series={[{ values: curve, color: 'var(--app-chart-teal)' }]} window={1} x="grade" label="exact grade" height={130} /></> : <p className="qm-hint">The exact grade appears after the first {program.kwargs().every} turns.</p>}</>
   }
   if (program.picture === 'dist') {
     const dist = watched('dist')

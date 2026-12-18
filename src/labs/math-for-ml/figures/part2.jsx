@@ -94,7 +94,7 @@ export function Descent1D() {
 }
 
 // Contour ellipses of the bowl (x − 3)² + 2(y + 1)² = c.
-const contours = ({ X, Y }) => [0.5, 2, 5, 10, 18, 30, 45].map(c => { const pts = Array.from({ length: 73 }, (_, i) => { const t = i / 72 * 2 * Math.PI; return `${i ? 'L' : 'M'}${X(3 + Math.sqrt(c) * Math.cos(t)).toFixed(1)},${Y(-1 + Math.sqrt(c / 2) * Math.sin(t)).toFixed(1)}` }); return <path key={c} d={pts.join(' ')} fill="none" stroke="#c9b28a" strokeWidth="1" /> })
+const contours = ({ X, Y }) => [0.5, 2, 5, 10, 18, 30, 45].map(c => { const pts = Array.from({ length: 73 }, (_, i) => { const t = i / 72 * 2 * Math.PI; return `${i ? 'L' : 'M'}${X(3 + Math.sqrt(c) * Math.cos(t)).toFixed(1)},${Y(-1 + Math.sqrt(c / 2) * Math.sin(t)).toFixed(1)}` }); return <path key={c} d={pts.join(' ')} fill="none" stroke="var(--app-chart-orange)" strokeWidth="1" /> })
 export function SurfaceFig() {
   const [p, setP] = useState([1, 0.5])
   const [x, y] = p, [gx, gy] = bowlGradient(x, y)
@@ -112,7 +112,7 @@ export function GradientFig() {
   const [p, setP] = useState([0, 0])
   const [x, y] = p, [gx, gy] = bowlGradient(x, y), s = 0.12
   const field = []
-  for (let a = -1; a <= 7; a += 1.5) for (let b = -3.5; b <= 2.5; b += 1.2) { const [u, v] = bowlGradient(a, b); field.push({ x1: a, y1: b, x2: a + 0.06 * u, y2: b + 0.06 * v, color: '#9db8b4', width: 1.4 }) }
+  for (let a = -1; a <= 7; a += 1.5) for (let b = -3.5; b <= 2.5; b += 1.2) { const [u, v] = bowlGradient(a, b); field.push({ x1: a, y1: b, x2: a + 0.06 * u, y2: b + 0.06 * v, color: 'var(--app-line-strong)', width: 1.4 }) }
   return <div className="qm-fig">
     <Graph x={[-2, 8]} y={[-4, 3]} equal onDrag={(i, a, b) => setP([a, b])} arrows={[...field, { x1: x, y1: y, x2: x + s * gx, y2: y + s * gy, label: '∇f', color: C.violet }, { x1: x, y1: y, x2: x - s * gx, y2: y - s * gy, label: '−∇f', color: C.orange }]} points={[{ x, y, drag: true }]}>{contours}</Graph>
     <Working rows={[['∇f', `(2(x − 3), 4(y + 1))`, `(${fmt(gx, 2)}, ${fmt(gy, 2)})`], ['steepness ‖∇f‖', '√(gₓ² + g_y²)', fmt(Math.hypot(gx, gy), 3)]]} />
@@ -132,7 +132,7 @@ export function Descent2D() {
 
 export function AreaFig() {
   const [n, setN] = useState(4)
-  const width = 1 / n, rects = Array.from({ length: n }, (_, i) => ({ x: i * width, y: 0, w: width, h: ((i + 0.5) * width) ** 2, color: C.orange, opacity: 0.35, stroke: '#a85a0e' }))
+  const width = 1 / n, rects = Array.from({ length: n }, (_, i) => ({ x: i * width, y: 0, w: width, h: ((i + 0.5) * width) ** 2, color: C.orange, opacity: 0.35, stroke: 'var(--app-chart-orange)' }))
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="strips n" value={n} min={1} max={60} step={1} onChange={setN} /></div>
     <Graph x={[-0.05, 1.1]} y={[-0.05, 1.1]} rects={rects} fns={[{ f: x => x * x, label: 'x²' }]} />

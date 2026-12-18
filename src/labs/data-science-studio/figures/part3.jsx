@@ -57,8 +57,8 @@ export function RuleChecker() {
     <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each price over its list price, on a log scale">
       <line className="qm-axis" x1={P} y1={70} x2={W - P} y2={70} />
       {[0, 1, 2].map(t => <g key={t}><line x1={x(t)} y1={64} x2={x(t)} y2={76} stroke="currentColor" /><text className="qm-tick" x={x(t) - 10} y={92}>×{10 ** t}</text></g>)}
-      <line x1={x(1)} y1={20} x2={x(1)} y2={80} stroke="#b0413e" strokeDasharray="4 3" /><text className="qm-tick" x={x(1) + 4} y={28} fill="#b0413e">the line: ×10</text>
-      {priced.map((p, k) => <circle key={k} cx={x(Math.log10(p.ratio))} cy={60 - (k % 7) * 5} r="3" fill={p.ratio > 10 ? '#b0413e' : '#3f5bb5'} opacity=".7"><title>{`${p.id} ${p.item}: ×${p.ratio.toFixed(3)}`}</title></circle>)}
+      <line x1={x(1)} y1={20} x2={x(1)} y2={80} stroke="var(--app-chart-red)" strokeDasharray="4 3" /><text className="qm-tick" x={x(1) + 4} y={28} fill="var(--app-chart-red)">the line: ×10</text>
+      {priced.map((p, k) => <circle key={k} cx={x(Math.log10(p.ratio))} cy={60 - (k % 7) * 5} r="3" fill={p.ratio > 10 ? 'var(--app-chart-red)' : 'var(--app-chart-blue)'} opacity=".7"><title>{`${p.id} ${p.item}: ×${p.ratio.toFixed(3)}`}</title></circle>)}
       <text className="qm-tick" x={P} y={H - 6}>log₁₀(price ÷ list price): real prices sit at 0, prices typed in pence near 2</text>
     </svg>
   </div>
@@ -81,9 +81,9 @@ export function DuplicateFinder() {
     </tbody></table>
     <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Work against the number of rows">
       <line className="qm-axis" x1={P} y1={H - P} x2={W - 5} y2={H - P} /><line className="qm-axis" x1={P} y1={10} x2={P} y2={H - P} />
-      <polyline fill="none" stroke="#b0413e" strokeWidth="2" points={curve(m => m * (m - 1) / 2)} />
-      <polyline fill="none" stroke="#1f6f68" strokeWidth="2" points={curve(m => m)} />
-      <circle cx={x(size)} cy={y(pairs)} r="4" fill="#b0413e" />
+      <polyline fill="none" stroke="var(--app-chart-red)" strokeWidth="2" points={curve(m => m * (m - 1) / 2)} />
+      <polyline fill="none" stroke="var(--app-chart-teal)" strokeWidth="2" points={curve(m => m)} />
+      <circle cx={x(size)} cy={y(pairs)} r="4" fill="var(--app-chart-red)" />
       <text className="qm-tick" x={W / 2 - 30} y={H - 8}>rows, up to {n(maxN)}</text>
     </svg>
     <p className="qm-hint">Red: every pair, which grows with the square of the rows. Green: the set, one step per row; on this scale it hugs the axis.</p>
@@ -159,7 +159,7 @@ export function MissingnessLab() {
       <tbody>{methods.map(([k, label]) => <tr key={k}><td>{label}</td><td className="mono">{r[k].error >= 0 ? '+' : '−'}£{f(Math.abs(r[k].error))}</td><td className="mono">{Math.round(r[k].varianceShare * 100)}%</td></tr>)}</tbody></table>
     <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Each method's error in the mean">
       <line x1={x(0)} y1={10} x2={x(0)} y2={H - 20} stroke="currentColor" />
-      {methods.map(([k, label], i) => <g key={k}><text className="qm-tick" x={4} y={32 + i * 32}>{label}</text><rect x={Math.min(x(0), x(r[k].error))} y={20 + i * 32} width={Math.abs(x(r[k].error) - x(0))} height="16" fill={Math.abs(r[k].error) < 0.5 ? '#1f6f68' : '#b0413e'} /></g>)}
+      {methods.map(([k, label], i) => <g key={k}><text className="qm-tick" x={4} y={32 + i * 32}>{label}</text><rect x={Math.min(x(0), x(r[k].error))} y={20 + i * 32} width={Math.abs(x(r[k].error) - x(0))} height="16" fill={Math.abs(r[k].error) < 0.5 ? 'var(--app-chart-teal)' : 'var(--app-chart-red)'} /></g>)}
       <text className="qm-tick" x={x(0) - 30} y={H - 4}>0 = the truth</text>
     </svg>
     <p className="qm-hint">{mechanism === 'mcar' ? 'MCAR: the remaining prices are a fair sample, so leaving them out gives the right mean. Filling with the mean keeps the mean but shrinks the variance.' : mechanism === 'mar' ? 'MAR: bikes go missing more, so the mean is too low, and filling with it changes nothing. The item explains the gaps, so filling within each item recovers the truth.' : 'MNAR: prices above list go missing. Within each item the remaining prices are the cheaper ones, and nothing in the data shows it: every method stays too low.'}</p>
@@ -175,7 +175,7 @@ export function JoinRace() {
   const leftRows = Array.from({ length: left }, (_, k) => orders[k % orders.length])
   const c = C.joinCosts(leftRows, rightRows, 'item')
   const out = C.joinSize(leftRows, rightRows, 'item')
-  const bars = [['Nested loops', c.nested, '#b0413e', 'n × m'], ['Hash join', c.hash, '#1f6f68', 'n + m'], ['Sort-merge join', c.sortMerge, '#7a3fb0', `sort ${n(c.sortLeft)} + ${n(c.sortRight)}, walk ${n(c.walk)}`]]
+  const bars = [['Nested loops', c.nested, 'var(--app-chart-red)', 'n × m'], ['Hash join', c.hash, 'var(--app-chart-teal)', 'n + m'], ['Sort-merge join', c.sortMerge, 'var(--app-chart-purple)', `sort ${n(c.sortLeft)} + ${n(c.sortRight)}, walk ${n(c.walk)}`]]
   const max = Math.max(...bars.map(b => b[1]))
   return <div className="qm-fig">
     <Slider label="Orders (n)" value={left} min={10} max={4000} step={10} onChange={setLeft} />

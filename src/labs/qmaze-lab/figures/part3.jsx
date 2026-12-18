@@ -25,10 +25,10 @@ export function RunningAverage({ n: n0 = 60 }) {
     </div>
     <div className="qm-fig-row">
       <div style={{ flex: 1, minWidth: 300 }}>
-        <Curve series={[{ values: mean, color: '#2f7d6b' }, { values: step, color: '#b5650d' }]} window={1} refs={[{ value: 1 / 3, label: 'true average 1/3' }]} label="estimates" />
+        <Curve series={[{ values: mean, color: 'var(--app-chart-teal)' }, { values: step, color: 'var(--app-chart-orange)' }]} window={1} refs={[{ value: 1 / 3, label: 'true average 1/3' }]} label="estimates" />
       </div>
       <div className="qm-fig-side">
-        <ul className="qm-legend"><li style={{ color: '#2f7d6b' }}><b>running mean</b> (step 1/n): {num(mean.at(-1))}</li><li style={{ color: '#b5650d' }}><b>constant step α = {alpha}</b>: {num(step.at(-1))}</li></ul>
+        <ul className="qm-legend"><li style={{ color: 'var(--app-chart-teal)' }}><b>running mean</b> (step 1/n): {num(mean.at(-1))}</li><li style={{ color: 'var(--app-chart-orange)' }}><b>constant step α = {alpha}</b>: {num(step.at(-1))}</li></ul>
         <p className="qm-small">First samples: {shown.slice(0, 12).join(', ')}{n > 12 ? ', …' : ''}</p>
         <p className="qm-small">The running mean settles down and stays; the constant step keeps reacting to every new sample, more the larger α is. α = 1 just copies the last sample.</p>
       </div>
@@ -100,7 +100,7 @@ export function EpsilonSchedule({ episodes = 300 }) {
   const values = Array.from({ length: episodes }, (_, e) => linear(start, end, e / (0.8 * episodes)))
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="epsilon_start" value={start} min={0} max={1} step={0.01} onChange={setStart} /><Slider label="epsilon_end" value={end} min={0} max={1} step={0.01} onChange={setEnd} /></div>
-    <Curve series={[{ values, color: '#7a3fb0' }]} window={1} height={150} label="epsilon per episode" />
+    <Curve series={[{ values, color: 'var(--app-chart-purple)' }]} window={1} height={150} label="epsilon per episode" />
     <p className="qm-small">Episode 0: ε = {num(values[0])}. Episode {Math.round(0.4 * episodes)}: ε = {num(values[Math.round(0.4 * episodes)])}. From episode {Math.round(0.8 * episodes)} on: ε = {num(end)}.</p>
   </div>
 }
@@ -110,7 +110,7 @@ export function CliffCompare({ seed: s0 = 0 }) {
   const [seed, setSeed] = useState(s0)
   const env = useMemo(() => new GridWorld('cliff'), [])
   const opts = { episodes: 500, alpha: 0.5, gamma: 1.0, epsilonStart: 0.1, epsilonEnd: 0.1, seed }
-  const runs = useMemo(() => [['Q-learning', qLearning, '#b5650d'], ['SARSA', sarsa, '#2f7d6b']].map(([name, make, color]) => {
+  const runs = useMemo(() => [['Q-learning', qLearning, 'var(--app-chart-orange)'], ['SARSA', sarsa, 'var(--app-chart-teal)']].map(([name, make, color]) => {
     const { Q, totals } = finish(make(new GridWorld('cliff'), opts))
     const path = [env.start]
     let s = env.start

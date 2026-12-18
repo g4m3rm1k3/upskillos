@@ -137,7 +137,7 @@ export function ChatTrainer() {
     {progress && <div className="qm-fig-row">
       <div className="qm-fig-side">
         <p className="qm-small">Step <b>{progress.done}</b> of {progress.total} · loss <b>{f(progress.avg, 3)}</b>{running ? ' · training…' : ''}</p>
-        {curve.length > 1 && <svg className="qm-plot" viewBox="0 0 300 100" role="img" aria-label="Loss falling"><polyline fill="none" stroke="#3f5bb5" strokeWidth="1.5" points={curve.map((l, i) => `${5 + 290 * (i + 1) * 100 / progress.total},${95 - 90 * l / max}`).join(' ')} /></svg>}
+        {curve.length > 1 && <svg className="qm-plot" viewBox="0 0 300 100" role="img" aria-label="Loss falling"><polyline fill="none" stroke="var(--app-chart-blue)" strokeWidth="1.5" points={curve.map((l, i) => `${5 + 290 * (i + 1) * 100 / progress.total},${95 - 90 * l / max}`).join(' ')} /></svg>}
       </div>
       {progress.exact && <div className="qm-fig-side"><h4 className="qm-small-h">Replies exactly right</h4>
         <table className="qm-log nlp-left"><tbody>

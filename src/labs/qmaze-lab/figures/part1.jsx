@@ -157,7 +157,7 @@ export function GammaCurve({ map = 'cats_and_cheese', paths }) {
   const X = g => pad + g * (W - pad - 10), Y = v => H - pad - (v - lo) / (hi - lo) * (H - pad - 12)
   let cross = null
   for (let i = 1; i < gs.length; i++) if (Math.sign(curves[0][i] - curves[1][i]) !== Math.sign(curves[0][i - 1] - curves[1][i - 1])) { cross = gs[i]; break }
-  const colors = ['#c27c0e', '#2f7d6b']
+  const colors = ['var(--app-chart-orange)', 'var(--app-chart-teal)']
   const best = discounted(runs[0].rewards, gamma) >= discounted(runs[1].rewards, gamma) ? 0 : 1
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="γ (gamma)" value={gamma} min={0} max={1} step={0.01} onChange={setGamma} /></div>
@@ -170,7 +170,7 @@ export function GammaCurve({ map = 'cats_and_cheese', paths }) {
           {[0, 0.25, 0.5, 0.75, 1].map(g => <text key={g} x={X(g)} y={H - pad + 14} className="qm-tick" textAnchor="middle">{g}</text>)}
           <text x={W / 2} y={H - 4} className="qm-tick" textAnchor="middle">γ</text>
           {curves.map((cv, i) => <polyline key={i} points={cv.map((v, k) => `${X(gs[k])},${Y(v)}`).join(' ')} fill="none" stroke={colors[i]} strokeWidth={2.5} />)}
-          <line x1={X(gamma)} y1={12} x2={X(gamma)} y2={H - pad} stroke="#555" strokeDasharray="3 3" />
+          <line x1={X(gamma)} y1={12} x2={X(gamma)} y2={H - pad} stroke="var(--app-muted)" strokeDasharray="3 3" />
           {cross != null && <text x={X(cross)} y={20} className="qm-tick" textAnchor="middle">they cross near γ ≈ {cross.toFixed(2)}</text>}
         </svg>
         <ul className="qm-legend">{runs.map((p, i) => <li key={i} style={{ color: colors[i] }}><b>{p.name}</b> ({p.rewards.length} moves): G₀ = {num(discounted(p.rewards, gamma))}{i === best ? ' ← larger' : ''}</li>)}</ul>

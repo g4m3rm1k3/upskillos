@@ -31,7 +31,7 @@ grad_w  = mean(2·error·x)   = ${fmt(gw, 4)}
 grad_b  = mean(2·error)     = ${fmt(gb, 4)}
 next w  = ${fmt(w, 4)} − ${fmt(rate)} × ${fmt(gw, 4)} = ${fmt(w - rate * gw, 4)}
 next b  = ${fmt(b, 4)} − ${fmt(rate)} × ${fmt(gb, 4)} = ${fmt(b - rate * gb, 4)}`}</div>
-        <Plot series={[{ values: history, color: '#1f6f68' }]} window={1} x="step" from={0} label="loss" height={120} />
+        <Plot series={[{ values: history, color: 'var(--app-chart-teal)' }]} window={1} x="step" from={0} label="loss" height={120} />
       </div>
     </div>
     <p className="qm-hint">{rate > 0.14 ? 'With a rate this big the steps overshoot: watch the loss grow instead of shrink.' : 'Each step moves w and b against their slopes; the loss falls fast at first, then slowly.'}</p>
@@ -112,7 +112,7 @@ export function LinearTrainer() {
       <div>
         <p>Game {u.episode + 1} lasted <b>{u.length}</b> steps. Baseline (its average return) {fmt(u.baseline, 2)}. The update moved the weights:</p>
         <WeightsView weights={u.weights} before={u.before} />
-        <Plot series={[{ values: u.lengths, color: '#b5650d' }]} x="game" label="game lengths" />
+        <Plot series={[{ values: u.lengths, color: 'var(--app-chart-orange)' }]} x="game" label="game lengths" />
       </div>
       <div>
         {game && <><Cart state={game[t]} height={150} label={`greedy policy now, a new game: step ${t} of ${game.length - 1}`} fallen={t === game.length - 1 && game.length < 501} />
@@ -123,7 +123,7 @@ export function LinearTrainer() {
 }
 
 // Learning curves measured in Python (tools/measure.py): one line per seed.
-const COLORS = ['#b5650d', '#1f6f68', '#7a3fb0']
+const COLORS = ['var(--app-chart-orange)', 'var(--app-chart-teal)', 'var(--app-chart-purple)']
 export function Measured({ method = 'reinforce', window = 20 }) {
   const runs = measured[method] ?? []
   if (!runs.length) return <p className="qm-hint">No measurements recorded for {method}.</p>

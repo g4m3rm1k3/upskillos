@@ -35,7 +35,7 @@ export function ContrastiveFig() {
   const N = 6, S = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => { const base = 0.3 + 0.2 * Math.sin(i * 1.7 + j * 2.3); return i === j ? Math.min(1, base + 0.06 * step) : Math.max(-1, base - 0.04 * step) }))
   return <div className="qm-fig">
     <div className="qm-fig-controls"><div className="qm-buttons"><button disabled={step >= 15} onClick={() => setStep(step + 1)}>Train a step →</button><button onClick={() => setStep(0)}>Reset</button></div><Slider label="temperature τ" value={tau} min={0.05} max={1} step={0.05} onChange={setTau} /></div>
-    <table className="mm-dice mm-truth"><tbody>{S.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j} style={{ background: `rgba(31,111,104,${Math.max(0, v)})`, color: v > 0.6 ? '#fff' : undefined }}>{fmt(v, 2)}</td>)}</tr>)}</tbody></table>
+    <table className="mm-dice mm-truth"><tbody>{S.map((row, i) => <tr key={i}>{row.map((v, j) => <td key={j} style={{ background: `color-mix(in srgb, var(--app-chart-teal) ${Math.round(100 * Math.max(0, v))}%, transparent)`, color: v > 0.6 ? 'var(--app-on-accent)' : undefined }}>{fmt(v, 2)}</td>)}</tr>)}</tbody></table>
     <Working rows={[['InfoNCE', `τ = ${fmt(tau, 2)}`, fmt(infoNce(S, tau), 4)], ['chance level', 'log N', fmt(Math.log(N), 4)]]} />
   </div>
 }
@@ -87,7 +87,7 @@ export function ValueIterationFig() {
   const best = (r, c) => { let bi = 0, bv = -Infinity; moves.forEach((m, i) => { const [nr, nc] = next(r, c, m), v = V[key(nr, nc)]; if (v > bv) { bv = v; bi = i } }); return arrows[bi] }
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="sweeps" value={sweeps} min={1} max={15} step={1} onChange={setSweeps} show={v => String(v)} /></div>
-    <table className="mm-dice mm-truth"><tbody>{Array.from({ length: GRID }, (_, r) => <tr key={r}>{Array.from({ length: GRID }, (_, c) => { const k = key(r, c); if (WALLS.has(k)) return <td key={c} style={{ background: '#444' }} />; const v = V[k], goal = r === GOAL[0] && c === GOAL[1]; return <td key={c} style={{ background: `rgba(31,111,104,${1 + v / 10})`, color: '#fff', minWidth: 46 }}>{goal ? 'goal' : `${best(r, c)} ${fmt(v, 1)}`}</td> })}</tr>)}</tbody></table>
+    <table className="mm-dice mm-truth"><tbody>{Array.from({ length: GRID }, (_, r) => <tr key={r}>{Array.from({ length: GRID }, (_, c) => { const k = key(r, c); if (WALLS.has(k)) return <td key={c} style={{ background: 'var(--app-text)' }} />; const v = V[k], goal = r === GOAL[0] && c === GOAL[1]; return <td key={c} style={{ background: `color-mix(in srgb, var(--app-chart-teal) ${Math.round(100 + 10 * v)}%, transparent)`, color: 'var(--app-on-accent)', minWidth: 46 }}>{goal ? 'goal' : `${best(r, c)} ${fmt(v, 1)}`}</td> })}</tr>)}</tbody></table>
     <p className="qm-hint">Reward −1 per step until the goal; γ = 0.9. Each sweep applies V(s) ← maxₐ [R + γ V(s′)] everywhere.</p>
   </div>
 }

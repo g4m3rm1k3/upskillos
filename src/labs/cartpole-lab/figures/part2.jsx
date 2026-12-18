@@ -19,10 +19,10 @@ export function SlotsFig({ which = 2 }) {
       <label>limit <input type="number" step={0.01} value={limit} onChange={e => setLimit(Math.max(0.01, Number(e.target.value) || 0.01))} style={{ width: 64 }} /></label>
     </div>
     <svg viewBox="0 0 600 90" className="qm-plot" role="img" aria-label={`${NAMES[q]} = ${fmt(value)} is in slot ${n}`}>
-      {Array.from({ length: count }, (_, i) => { const a = i === 0 ? -span : edges[i - 1], b = i === count - 1 ? span : edges[i]; return <g key={i}><rect x={X(a)} y="20" width={X(b) - X(a)} height="34" fill={i === n ? '#f2b45a' : i % 2 ? '#f1eadc' : '#f8f3ea'} /><text x={(X(a) + X(b)) / 2} y="42" textAnchor="middle" className="qm-tick">{i}</text></g> })}
-      {edges.map((e, i) => <g key={i}><line x1={X(e)} x2={X(e)} y1="14" y2="60" stroke="#6f665a" /><text x={X(e)} y="74" textAnchor="middle" className="qm-tick">{fmt(e, 3)}</text></g>)}
-      {[-limit, limit].map(l => <text key={l} x={X(l)} y="10" textAnchor="middle" className="qm-tick" fill="#a8402f">{l > 0 ? '+' : '−'}limit</text>)}
-      <line x1={X(value)} x2={X(value)} y1="16" y2="58" stroke="#a8402f" strokeWidth="3" />
+      {Array.from({ length: count }, (_, i) => { const a = i === 0 ? -span : edges[i - 1], b = i === count - 1 ? span : edges[i]; return <g key={i}><rect x={X(a)} y="20" width={X(b) - X(a)} height="34" fill={i === n ? 'var(--app-chart-orange)' : i % 2 ? 'var(--app-sunk)' : 'var(--app-sunk)'} /><text x={(X(a) + X(b)) / 2} y="42" textAnchor="middle" className="qm-tick">{i}</text></g> })}
+      {edges.map((e, i) => <g key={i}><line x1={X(e)} x2={X(e)} y1="14" y2="60" stroke="var(--app-muted)" /><text x={X(e)} y="74" textAnchor="middle" className="qm-tick">{fmt(e, 3)}</text></g>)}
+      {[-limit, limit].map(l => <text key={l} x={X(l)} y="10" textAnchor="middle" className="qm-tick" fill="var(--app-chart-red)">{l > 0 ? '+' : '−'}limit</text>)}
+      <line x1={X(value)} x2={X(value)} y1="16" y2="58" stroke="var(--app-chart-red)" strokeWidth="3" />
     </svg>
     <input type="range" min={-span} max={span} step={span / 500} value={value} onChange={e => setValue(Number(e.target.value))} aria-label="value" style={{ width: '100%' }} />
     <p className="mono">{NAMES[q]} = {fmt(value, 4)} {UNITS[q]} · edges = [{edges.map(e => fmt(e, 4)).join(', ')}]</p>
@@ -53,7 +53,7 @@ export function StateNumberFig({ seed = 0 }) {
         <p className="cp-big">state {n}</p>
         <div className="cp-qgrid" style={{ gridTemplateColumns: 'auto repeat(12, 1fr)' }}>
           <span className="cp-qcorner">θ ↓ θ̇ →</span>{Array.from({ length: 12 }, (_, j) => <span key={j} className="cp-qhead">{j}</span>)}
-          {Array.from({ length: 6 }, (_, i) => [<span key={`h${i}`} className="cp-qhead">{i}</span>, ...Array.from({ length: 12 }, (_, j) => <span key={`${i}-${j}`} className={`cp-qcell${i * 12 + j === n ? ' here' : ''}`} style={{ background: i * 12 + j === n ? '#f2b45a' : undefined }}>{i * 12 + j}</span>)])}
+          {Array.from({ length: 6 }, (_, i) => [<span key={`h${i}`} className="cp-qhead">{i}</span>, ...Array.from({ length: 12 }, (_, j) => <span key={`${i}-${j}`} className={`cp-qcell${i * 12 + j === n ? ' here' : ''}`} style={{ background: i * 12 + j === n ? 'var(--app-chart-orange)' : undefined }}>{i * 12 + j}</span>)])}
         </div>
         <p className="qm-hint">All 72 state numbers: angle slot × 12 + spin slot. Drag through the game and watch the agent move around this grid.</p>
       </div>

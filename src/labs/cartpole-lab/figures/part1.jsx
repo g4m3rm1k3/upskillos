@@ -135,7 +135,7 @@ export function ReturnCurve() {
   const [T, setT] = useState(100)
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="γ" value={gamma} min={0.5} max={1} step={0.005} onChange={setGamma} /><Slider label="game length T" value={T} min={1} max={500} step={1} onChange={setT} /></div>
-    <Plot series={[{ values: values.slice(1), color: '#b5650d' }]} window={1} x="game length" refs={gamma < 1 ? [{ value: 1 / (1 - gamma), label: `1 / (1 − γ) = ${fmt(1 / (1 - gamma), 1)}` }] : []} label="return against game length" />
+    <Plot series={[{ values: values.slice(1), color: 'var(--app-chart-orange)' }]} window={1} x="game length" refs={gamma < 1 ? [{ value: 1 / (1 - gamma), label: `1 / (1 − γ) = ${fmt(1 / (1 - gamma), 1)}` }] : []} label="return against game length" />
     <p>A game of <b>{T}</b> steps returns <span className="mono">G = 1 + γ + γ² + … + γ^{T - 1} = (1 − γ^T) / (1 − γ) = </span><b className="mono">{fmt(values[T], 3)}</b>. {gamma < 1 ? `However long the game, G never passes ${fmt(1 / (1 - gamma), 1)}: rewards more than about ${Math.round(1 / (1 - gamma))} steps away hardly count.` : 'With γ = 1 the return is just the length.'}</p>
   </div>
 }

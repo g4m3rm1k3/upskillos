@@ -62,7 +62,7 @@ export function EpsilonSchedule() {
   const values = Array.from({ length: 101 }, (_, i) => { const e = i * E / 100; return floor + (start - floor) * Math.max(0, 1 - e / Math.max(1, E * 0.8)) })
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="starting ε" value={start} min={0} max={1} step={0.05} onChange={setStart} show={v => v.toFixed(2)} /><Slider label="floor" value={floor} min={0} max={0.5} step={0.01} onChange={setFloor} show={v => v.toFixed(2)} /></div>
-    <Plot series={[{ label: 'ε', color: '#1f6f68', values }]} window={1} x="% of 2,500 laps:" from={0} label="Exploration schedule" height={130} />
+    <Plot series={[{ label: 'ε', color: 'var(--app-chart-teal)', values }]} window={1} x="% of 2,500 laps:" from={0} label="Exploration schedule" height={130} />
   </div>
 }
 
@@ -85,7 +85,7 @@ export function UpdateFig() {
 }
 
 const CURVE_NAMES = { sector: 'Q-learning, sector', sensors: 'Q-learning, sensors', sarsa: 'SARSA, sector', double: 'Double Q, sector' }
-const CURVE_COLORS = { sector: '#1f6f68', sensors: '#c26a12', sarsa: '#5b4bb5', double: '#b33f62' }
+const CURVE_COLORS = { sector: 'var(--app-chart-teal)', sensors: 'var(--app-chart-orange)', sarsa: 'var(--app-chart-purple)', double: 'var(--app-chart-red)' }
 // 3.4, 3.5: recorded practice curves.
 export function CurvesFig({ which = ['sector'] }) {
   return <div className="qm-fig"><Plot series={which.map(id => ({ label: CURVE_NAMES[id], color: CURVE_COLORS[id], values: M.curves[id] }))} window={1} x="× 100 laps" label="Average practice reward per lap" /></div>
@@ -105,7 +105,7 @@ export function TrainerFig() {
       <button className="qm-primary" onClick={run}>Train and test</button>
     </div>
     {result ? <>
-      <Plot series={[{ label: 'practice reward', color: '#1f6f68', values: result.totals }]} window={50} x="lap" label="Practice reward per lap" />
+      <Plot series={[{ label: 'practice reward', color: 'var(--app-chart-teal)', values: result.totals }]} window={50} x="lap" label="Practice reward per lap" />
       <p>Test, 50 held-out laps: Sunlit <b>{pct(result.sunlit[0])}</b> finished ({fmt(result.sunlit[1], 2)} hits per lap) · Harbour <b>{pct(result.harbour[0])}</b> ({fmt(result.harbour[1], 2)}). Table rows filled: {result.keys.toLocaleString()}.</p>
     </> : <p className="qm-hint">Press Train and test: a few hundred milliseconds per thousand laps.</p>}
   </div>
@@ -113,8 +113,8 @@ export function TrainerFig() {
 
 // 3.6, 3.7: the fraction of runs going Left from A.
 export function MaxBiasFig({ both = false }) {
-  const series = [{ label: 'Q-learning', color: '#c26a12', values: M.maxbias.q }]
-  if (both) series.push({ label: 'Double Q', color: '#1f6f68', values: M.maxbias.double })
+  const series = [{ label: 'Q-learning', color: 'var(--app-chart-orange)', values: M.maxbias.q }]
+  if (both) series.push({ label: 'Double Q', color: 'var(--app-chart-teal)', values: M.maxbias.double })
   return <div className="qm-fig"><Plot series={series} refs={[{ value: 0.05, label: '5%' }]} window={1} x="episode" label="Fraction of 2,000 runs going Left" /></div>
 }
 
@@ -123,7 +123,7 @@ export function SeedsFig() {
   const ids = ['q-sector', 'sarsa-sector', 'double-sector', 'q-sector-penalty0', 'q-sector-penalty20', 'q-sector-500', 'q-sector-8000']
   const W = 460, X = v => 150 + v * (W - 170)
   return <div className="qm-fig"><svg viewBox={`0 0 ${W} ${ids.length * 24 + 24}`} className="qm-plot" role="img" aria-label="Finish rate per training seed">
-    {ids.map((id, i) => <g key={id}><text x="4" y={i * 24 + 18} className="qm-tick">{id}</text>{M.tables[id].runs.map((r, k) => <circle key={k} cx={X(r.sunlit[0])} cy={i * 24 + 14} r="5" fill="#1f6f68" opacity="0.7"><title>seed {r.seed}: {pct(r.sunlit[0])}</title></circle>)}<line x1={X(M.tables[id].sunlit)} x2={X(M.tables[id].sunlit)} y1={i * 24 + 6} y2={i * 24 + 22} stroke="#c26a12" strokeWidth="2" /></g>)}
+    {ids.map((id, i) => <g key={id}><text x="4" y={i * 24 + 18} className="qm-tick">{id}</text>{M.tables[id].runs.map((r, k) => <circle key={k} cx={X(r.sunlit[0])} cy={i * 24 + 14} r="5" fill="var(--app-chart-teal)" opacity="0.7"><title>seed {r.seed}: {pct(r.sunlit[0])}</title></circle>)}<line x1={X(M.tables[id].sunlit)} x2={X(M.tables[id].sunlit)} y1={i * 24 + 6} y2={i * 24 + 22} stroke="var(--app-chart-orange)" strokeWidth="2" /></g>)}
     {[0, 0.25, 0.5, 0.75, 1].map(t => <text key={t} x={X(t)} y={ids.length * 24 + 18} className="qm-tick" textAnchor="middle">{pct(t)}</text>)}
   </svg><p className="qm-hint">Dots: Sunlit test finish rate for each of the five training seeds. Orange: their mean.</p></div>
 }

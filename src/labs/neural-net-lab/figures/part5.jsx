@@ -8,7 +8,7 @@ import { makeCurve } from '../engine/part1.js'
 import { makeMLP, makeOptimizer, trainSteps, predictOne, lossAndGradients } from '../engine/mlp.js'
 import { PyRandom } from '../../qmaze-lab/engine/mt.js'
 
-const COLORS = { sgd: '#7a3fb0', momentum: '#1f6f68', adam: '#c26a12' }
+const COLORS = { sgd: 'var(--app-chart-purple)', momentum: 'var(--app-chart-teal)', adam: 'var(--app-chart-orange)' }
 const LABELS = { sgd: 'plain gradient descent', momentum: 'momentum', adam: 'Adam' }
 
 // Three optimisers down the same narrow valley, and each one's arithmetic at any step.
@@ -20,12 +20,12 @@ export function ValleyRace() {
   const r = runs[focus], w = r.path[Math.max(0, t - 1)], g = valleyGradient(w), st = r.states[t] ?? {}, next = r.path[t]
   return <div className="qm-fig">
     <svg viewBox={`0 0 ${W} ${H}`} className="qm-plot" role="img" aria-label="three optimisers down a narrow valley">
-      <rect width={W} height={H} fill="#fffdf8" />
-      {levels.map(L => <ellipse key={L} cx={X(0)} cy={Y(0)} rx={Math.sqrt(2 * L) / 13 * (W - 40)} ry={Math.sqrt(2 * L / 100) * 60} fill="none" stroke="#e2dacb" />)}
-      <circle cx={X(0)} cy={Y(0)} r="4" fill="#2c241b" /><text x={X(0) + 6} y={Y(0) - 6} className="qm-tick">lowest point</text>
+      <rect width={W} height={H} fill="var(--app-panel)" />
+      {levels.map(L => <ellipse key={L} cx={X(0)} cy={Y(0)} rx={Math.sqrt(2 * L) / 13 * (W - 40)} ry={Math.sqrt(2 * L / 100) * 60} fill="none" stroke="var(--app-line)" />)}
+      <circle cx={X(0)} cy={Y(0)} r="4" fill="var(--app-text)" /><text x={X(0) + 6} y={Y(0) - 6} className="qm-tick">lowest point</text>
       {Object.entries(runs).map(([k, run]) => <g key={k}><polyline points={run.path.slice(0, t + 1).map(([a, b]) => `${X(a)},${Y(Math.max(-1.7, Math.min(1.7, b)))}`).join(' ')} fill="none" stroke={COLORS[k]} strokeWidth={k === focus ? 2.2 : 1.3} />
         <circle cx={X(run.path[t][0])} cy={Y(Math.max(-1.7, Math.min(1.7, run.path[t][1])))} r="4.5" fill={COLORS[k]} /></g>)}
-      <circle cx={X(-9)} cy={Y(1.5)} r="5" fill="none" stroke="#2c241b" /><text x={X(-9)} y={Y(1.5) - 9} className="qm-tick">start</text>
+      <circle cx={X(-9)} cy={Y(1.5)} r="5" fill="none" stroke="var(--app-text)" /><text x={X(-9)} y={Y(1.5) - 9} className="qm-tick">start</text>
       <text x={W - 6} y={H - 6} textAnchor="end" className="qm-tick">w₁ (the flat direction) →</text><text x="6" y="14" className="qm-tick">↑ w₂ (100× steeper)</text>
     </svg>
     <div className="qm-fig-controls"><Slider label="step" value={t} min={1} max={60} step={1} onChange={setT} />
@@ -50,7 +50,7 @@ export function LearningRateFig() {
   const [curves, setCurves] = useState(null)
   useEffect(() => {
     const [xs, ys] = makeCurve(40, 0), X = xs.map(x => [x]), Y = ys.map(y => [y])
-    setCurves([[0.003, '#9aa7b0'], [0.03, '#1f6f68'], [0.3, '#c26a12'], [1.5, '#a8402f']].map(([rate, color]) => {
+    setCurves([[0.003, 'var(--app-muted)'], [0.03, 'var(--app-chart-teal)'], [0.3, 'var(--app-chart-orange)'], [1.5, 'var(--app-chart-red)']].map(([rate, color]) => {
       const net = makeMLP(1, [{ units: 16, activation: 'relu' }, { units: 1 }], 0), opt = makeOptimizer(net, { kind: 'sgd', rate }), values = []
       for (let s = 0; s < 300; s++) { const l = trainSteps(net, opt, X, Y, 1); values.push(Number.isFinite(l) ? Math.min(l, 2) : 2) }
       return { values, color, label: `rate ${rate}` }
@@ -90,7 +90,7 @@ export function InitFig() {
     <p className="qm-hint">All four hidden neurons start the same, so they get the same gradient, so they stay the same: four neurons doing the work of one. Random starting weights break the tie.</p>
     <h4 className="qm-small-h">2. How big should random weights be?</h4>
     <Slider label="weight size (× 1/√64)" value={scale} min={0.25} max={4} step={0.25} onChange={setScale} />
-    <div className="cp-bars">{spreads.map((s, i) => [<span key={`l${i}`}>after layer {i + 1}</span>, <span key={`b${i}`}><span className="cp-bar" style={{ display: 'block', width: `${Math.min(1, s) * 100}%`, background: s < 0.1 ? '#9aa7b0' : s > 0.8 ? '#a8402f' : '#1f6f68' }} /></span>, <b key={`v${i}`} className="mono">{fmt(s, 3)}</b>])}</div>
+    <div className="cp-bars">{spreads.map((s, i) => [<span key={`l${i}`}>after layer {i + 1}</span>, <span key={`b${i}`}><span className="cp-bar" style={{ display: 'block', width: `${Math.min(1, s) * 100}%`, background: s < 0.1 ? 'var(--app-muted)' : s > 0.8 ? 'var(--app-chart-red)' : 'var(--app-chart-teal)' }} /></span>, <b key={`v${i}`} className="mono">{fmt(s, 3)}</b>])}</div>
     <p className="qm-hint">The typical size of the numbers after each of 8 tanh layers. Too small and they shrink towards 0 layer after layer (grey: the signal dies); too big and every tanh is pushed to ±1 (red: saturated, its slope near 0, so gradients die). Around 1/√(inputs) keeps it alive: that is why PyTorch draws starting weights in ±1/√(inputs).</p>
   </div>
 }
@@ -128,8 +128,8 @@ export function OverfitFig() {
       <button className="qm-primary" onClick={train} disabled={busy}>{busy ? `Training… step ${run?.done ?? 0} of 3,000` : 'Train 1 → 64 → 64 → 1 for 3,000 steps'}</button>
     </div>
     <div className="nn-row">
-      <XYPlot points={data.xs.map((x, i) => [x, data.ys[i]])} x={[-3, 3]} y={[-2, 2]} curves={[{ f: Math.sin, color: '#9aa7b0', dash: '4 4', width: 1.2 }, ...(run ? [{ f: x => predictOne(run.net, [x])[0], width: 2.4 }, { f: x => predictOne(run.best.snapshot, [x])[0], color: '#c26a12', width: 1.4, dash: '6 3' }] : [])]} />
-      <div>{run ? <><Plot series={[{ values: run.tr, color: '#1f6f68', label: 'training points' }, { values: run.te, color: '#c26a12', label: 'the true curve' }]} window={1} x="10 steps" label="error on the training points and on the true curve" height={160} />
+      <XYPlot points={data.xs.map((x, i) => [x, data.ys[i]])} x={[-3, 3]} y={[-2, 2]} curves={[{ f: Math.sin, color: 'var(--app-muted)', dash: '4 4', width: 1.2 }, ...(run ? [{ f: x => predictOne(run.net, [x])[0], width: 2.4 }, { f: x => predictOne(run.best.snapshot, [x])[0], color: 'var(--app-chart-orange)', width: 1.4, dash: '6 3' }] : [])]} />
+      <div>{run ? <><Plot series={[{ values: run.tr, color: 'var(--app-chart-teal)', label: 'training points' }, { values: run.te, color: 'var(--app-chart-orange)', label: 'the true curve' }]} window={1} x="10 steps" label="error on the training points and on the true curve" height={160} />
         <p className="mono">now (step {run.done}): training {fmt(run.tr.at(-1), 4)}, true curve {fmt(run.te.at(-1), 4)} · best on the true curve {fmt(run.best.error, 4)} at step {run.best.step}</p></> : <p className="qm-hint">Train it, then try weight decay and dropout.</p>}</div>
     </div>
     <p className="qm-hint">Teal line: the network now. Dashed orange: the network at its best moment (early stopping would keep that one). Grey dashes: the true sin(x) the noisy points came from. A network with 4,353 weights and 30 points can bend through every point, noise and all.</p>

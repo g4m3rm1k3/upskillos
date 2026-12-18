@@ -2,8 +2,8 @@
 
 .dp-tt,
 .dp-ct {
-  --dp-sky: #38bdf8;
-  --dp-sky-glow: rgba(56, 189, 248, 0.22);
+  --dp-sky: var(--app-accent);
+  --dp-sky-glow: color-mix(in srgb, var(--app-accent) 22%, transparent);
   background: var(--dp-card);
   border: 1px solid var(--dp-line);
   border-radius: 14px;
@@ -43,7 +43,7 @@
 .dp-lab .dp-tt-tabs button.is-active {
   background: var(--dp-primary);
   border-color: var(--dp-primary);
-  color: #fff;
+  color: var(--app-on-accent);
 }
 
 .dp-tt-mode {
@@ -130,9 +130,9 @@
 }
 
 .dp-tt-cell.is-unused > span {
-  background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(148, 163, 184, 0.06) 5px 10px);
+  background: repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in srgb, var(--app-text) 6%, transparent) 5px 10px);
   border-style: dashed;
-  border-color: rgba(58, 71, 102, 0.5);
+  border-color: color-mix(in srgb, var(--app-line-strong) 50%, transparent);
 }
 
 .dp-tt-cell.is-filled > span {
@@ -150,9 +150,9 @@
 }
 
 .dp-tt-cell.is-current > span {
-  background: rgba(245, 158, 11, 0.22);
+  background: color-mix(in srgb, var(--app-warn) 22%, transparent);
   border: 2px solid var(--dp-amber);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--app-warn) 45%, transparent);
   animation: dp-tt-pop 0.35s ease-out;
 }
 
@@ -163,12 +163,12 @@
 .dp-tt-cell.is-answer > span {
   border: 2px solid var(--dp-primary);
   box-shadow: 0 0 16px var(--dp-primary-glow);
-  background: rgba(139, 92, 246, 0.25);
+  background: color-mix(in srgb, var(--app-accent) 25%, transparent);
 }
 
 .dp-tt-cell.is-missing > span {
   border: 2px solid var(--dp-red);
-  background: rgba(239, 68, 68, 0.18);
+  background: color-mix(in srgb, var(--app-error) 18%, transparent);
   animation: dp-tt-shake 0.4s;
 }
 
@@ -178,7 +178,7 @@
 
 .dp-tt-cell.is-path > span {
   border: 2px solid var(--dp-primary);
-  background: rgba(139, 92, 246, 0.16);
+  background: color-mix(in srgb, var(--app-accent) 16%, transparent);
 }
 
 /* A piece a split left to explain, waiting its turn in a tree walk. */
@@ -260,7 +260,7 @@
 .dp-lab .dp-tt-controls button.dp-tt-play {
   background: var(--dp-primary);
   border-color: var(--dp-primary);
-  color: #fff;
+  color: var(--app-on-accent);
   min-width: 96px;
   text-align: center;
 }
@@ -269,7 +269,7 @@
 .dp-lab .dp-tt-input-actions button.dp-primary {
   background: var(--dp-primary);
   border-color: var(--dp-primary);
-  color: #fff;
+  color: var(--app-on-accent);
 }
 
 .dp-tt-controls input[type="range"] {
@@ -318,11 +318,11 @@
 }
 
 .dp-tt-answer strong {
-  color: #c4b5fd;
+  color: var(--app-accent);
 }
 
 .dp-tt-bad strong {
-  color: #fca5a5;
+  color: var(--app-error);
 }
 
 .dp-tt-toggle {
@@ -412,17 +412,17 @@
 
 .dp-tt-feedback.is-good {
   background: var(--dp-green-glow);
-  color: #a7f3d0;
+  color: var(--app-ok);
 }
 
 .dp-tt-feedback.is-bad {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fecaca;
+  background: color-mix(in srgb, var(--app-error) 12%, transparent);
+  color: var(--app-error);
 }
 
 .dp-tt-details summary {
   cursor: pointer;
-  color: #c4b5fd;
+  color: var(--app-accent);
   font-weight: 600;
 }
 
@@ -490,7 +490,7 @@
 
 .dp-ct-ghost {
   fill: none;
-  stroke: rgba(58, 71, 102, 0.35);
+  stroke: color-mix(in srgb, var(--app-line-strong) 35%, transparent);
   stroke-dasharray: 3 4;
 }
 
@@ -532,7 +532,7 @@
 }
 
 .dp-ct-node.is-current rect {
-  filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--app-warn) 80%, transparent));
 }
 
 .dp-ct-node.is-cached rect {
@@ -689,7 +689,7 @@
   border: 1px solid var(--dp-line-bright);
   border-radius: 8px;
   font-size: 12px;
-  color: #cbd5e1;
+  color: var(--app-text);
 }
 
 .dp-lab .dp-run-this {
@@ -703,7 +703,7 @@
   border: 1px solid var(--dp-line-bright);
   border-radius: 8px;
   background: var(--dp-panel);
-  color: #cbd5e1;
+  color: var(--app-text);
   font-size: 13px;
 }
 
@@ -714,21 +714,21 @@
   font-size: 13px;
   font-weight: 600;
   border: 1px solid var(--dp-green);
-  color: #a7f3d0;
-  background: rgba(16, 185, 129, 0.12);
+  color: var(--app-ok);
+  background: color-mix(in srgb, var(--app-ok) 12%, transparent);
 }
 
 .dp-lab .dp-btn-codelens {
-  border-color: #38bdf8;
-  color: #bae6fd;
-  background: rgba(56, 189, 248, 0.1);
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+  background: color-mix(in srgb, var(--app-accent) 10%, transparent);
 }
 
 .dp-run-output {
   margin: 12px 0;
   border: 1px solid var(--dp-line-bright);
   border-radius: 10px;
-  background: #070a12;
+  background: var(--app-bg);
   padding: 10px 14px;
 }
 
@@ -745,7 +745,7 @@
   word-break: break-word;
   max-height: 320px;
   overflow: auto;
-  color: #e2e8f0;
+  color: var(--app-text);
 }
 
 .dp-console-empty {
@@ -765,7 +765,7 @@
 }
 
 .dp-lab .dp-link-btn {
-  color: #c4b5fd;
+  color: var(--app-accent);
   text-decoration: underline;
   padding: 0;
 }
@@ -811,7 +811,7 @@
 
 .dp-di-pills li.is-done {
   border-color: var(--dp-green);
-  color: #a7f3d0;
+  color: var(--app-ok);
 }
 
 .dp-di-pills li.is-done::before {
@@ -898,7 +898,7 @@
   border-color: var(--dp-red);
   color: var(--dp-muted);
   text-decoration: line-through;
-  text-decoration-color: rgba(239, 68, 68, 0.6);
+  text-decoration-color: color-mix(in srgb, var(--app-error) 60%, transparent);
 }
 
 .dp-di-mark {
@@ -995,9 +995,9 @@
 .dp-lab .dp-map-totals strong { display: block; font-size: 24px; }
 .dp-lab .dp-map-totals small { font-size: 13px; color: var(--dp-muted); }
 .dp-lab .dp-map-totals span { font-size: 12px; color: var(--dp-muted); }
-.dp-lab .dp-mark-0 { --mark: #a78bfa; } .dp-lab .dp-mark-1 { --mark: #10b981; } .dp-lab .dp-mark-2 { --mark: #f59e0b; }
-.dp-lab .dp-mark-3 { --mark: #38bdf8; } .dp-lab .dp-mark-4 { --mark: #f472b6; }
-.dp-lab .dp-map-group h4 { margin: 6px 0 8px; font-size: 14px; color: var(--level-color, var(--dp-text)); }
+.dp-lab .dp-mark-0 { --mark: var(--app-accent); } .dp-lab .dp-mark-1 { --mark: var(--app-ok); } .dp-lab .dp-mark-2 { --mark: var(--app-warn); }
+.dp-lab .dp-mark-3 { --mark: var(--app-accent); } .dp-lab .dp-mark-4 { --mark: #f472b6; }
+.dp-lab .dp-map-group h4 { margin: 6px 0 8px; font-size: 14px; color: color-mix(in srgb, var(--level-color) 45%, var(--app-text)); }
 .dp-lab .dp-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .dp-lab .dp-map-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; text-align: left; min-height: 72px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--dp-line); border-left: 4px solid var(--level-color, var(--dp-primary)); background: var(--dp-card); color: var(--dp-text); font-size: 13px; font-weight: 600; cursor: pointer; }
 .dp-lab .dp-map-tile:hover { background: var(--dp-card-hover); }
@@ -1007,4 +1007,4 @@
 .dp-lab .dp-pips i.na { background: transparent; border: 1px dashed var(--dp-line-bright); }
 .dp-lab .dp-map-key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12px; color: var(--dp-muted); }
 .dp-lab .dp-map-key i { margin-right: 6px; vertical-align: middle; }
-.dp-lab .dp-due { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--dp-primary); color: #fff; font-size: 11px; font-weight: 700; }
+.dp-lab .dp-due { margin-left: auto; padding: 1px 8px; border-radius: 999px; background: var(--dp-primary); color: var(--app-on-accent); font-size: 11px; font-weight: 700; }

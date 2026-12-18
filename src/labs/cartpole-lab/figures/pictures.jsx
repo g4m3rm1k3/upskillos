@@ -9,7 +9,7 @@ import { fmt } from './Cart.jsx'
 const heat = (v, max) => {
   if (!v) return undefined
   const k = Math.min(1, Math.abs(v) / max)
-  return v > 0 ? `rgba(181, 101, 13, ${0.1 + 0.85 * k})` : `rgba(31, 111, 104, ${0.1 + 0.85 * k})`
+  return `color-mix(in srgb, var(--app-chart-${v > 0 ? 'orange' : 'teal'}) ${Math.round(10 + 85 * k)}%, transparent)`
 }
 const range = (edges, i) => i === 0 ? `< ${fmt(edges[0], 2)}` : i === edges.length ? `≥ ${fmt(edges.at(-1), 2)}` : `${fmt(edges[i - 1], 2)} … ${fmt(edges[i], 2)}`
 
@@ -69,7 +69,7 @@ export function NetView({ net, start }) {
       const max = Math.max(1e-12, ...shown.map(Math.abs))
       const cols = p.shape.length === 2 ? p.shape[1] : p.shape[0]
       return <div key={name} className="cp-layer"><span className="mono">{name} · {p.shape.join(' × ')}{p.grad ? ' · has a gradient' : ''}</span>
-        <div className="cp-strip" style={{ gridTemplateColumns: `repeat(${Math.min(cols, 64)}, 8px)` }}>{shown.slice(0, 64 * 8).map((x, i) => <span key={i} title={`${fmt(v[i])}`} style={{ background: heat(x, max) ?? '#f1eadc' }} />)}</div></div>
+        <div className="cp-strip" style={{ gridTemplateColumns: `repeat(${Math.min(cols, 64)}, 8px)` }}>{shown.slice(0, 64 * 8).map((x, i) => <span key={i} title={`${fmt(v[i])}`} style={{ background: heat(x, max) ?? 'var(--app-sunk)' }} />)}</div></div>
     })}
     <p className="qm-hint">{total.toLocaleString()} numbers. {start ? 'Shown: how far each has moved since training began.' : 'Shown: the values.'}</p>
   </div>
@@ -78,9 +78,9 @@ export function NetView({ net, start }) {
 export function LineView({ w, b }) {
   const X = x => 30 + x * 100, Y = y => 190 - y * 22
   return <svg viewBox="0 0 420 200" className="qm-plot" role="img" aria-label={`the line y = ${fmt(w ?? 0)}x + ${fmt(b ?? 0)}`}>
-    <line x1="30" y1="190" x2="410" y2="190" stroke="#d9ceb9" /><line x1="30" y1="10" x2="30" y2="190" stroke="#d9ceb9" />
-    {XS.map((x, i) => <circle key={i} cx={X(x)} cy={Y(YS[i])} r="5" fill="#b5650d"><title>{`(${x}, ${YS[i]})`}</title></circle>)}
-    {typeof w === 'number' && <line x1={X(-0.2)} y1={Y(w * -0.2 + b)} x2={X(3.7)} y2={Y(w * 3.7 + b)} stroke="#1f6f68" strokeWidth="2.5" />}
+    <line x1="30" y1="190" x2="410" y2="190" stroke="var(--app-line-strong)" /><line x1="30" y1="10" x2="30" y2="190" stroke="var(--app-line-strong)" />
+    {XS.map((x, i) => <circle key={i} cx={X(x)} cy={Y(YS[i])} r="5" fill="var(--app-chart-orange)"><title>{`(${x}, ${YS[i]})`}</title></circle>)}
+    {typeof w === 'number' && <line x1={X(-0.2)} y1={Y(w * -0.2 + b)} x2={X(3.7)} y2={Y(w * 3.7 + b)} stroke="var(--app-chart-teal)" strokeWidth="2.5" />}
     <text x="40" y="20" className="qm-tick">w = {fmt(w ?? 0)}, b = {fmt(b ?? 0)} (the truth: w = 2, b = 1)</text>
   </svg>
 }
@@ -90,7 +90,7 @@ export function ReturnsView({ returns, gamma }) {
   const max = Math.max(...returns)
   return <div className="cp-returns">
     <svg viewBox={`0 0 ${Math.max(returns.length * 6, 120)} 60`} preserveAspectRatio="none" className="qm-plot" role="img" aria-label="the return of every step">
-      {returns.map((g, t) => <rect key={t} x={t * 6} y={60 - g / max * 58} width="5" height={g / max * 58} fill="#b5650d" />)}
+      {returns.map((g, t) => <rect key={t} x={t * 6} y={60 - g / max * 58} width="5" height={g / max * 58} fill="var(--app-chart-orange)" />)}
     </svg>
     <p className="qm-hint">G at step 0 is {fmt(returns[0])}; the last step's is {fmt(returns.at(-1))}{gamma ? ` (γ = ${gamma})` : ''}. Steps near the end have little future left.</p>
   </div>

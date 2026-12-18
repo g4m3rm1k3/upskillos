@@ -5,7 +5,7 @@ import { LESSONS } from '../lessons/index.js'
 import { TextInput } from './part1.jsx'
 
 const f = (x, d = 3) => (x === -Infinity ? '−∞' : Number.isInteger(x) ? String(x) : x.toFixed(d))
-const shade = (x, max) => `rgba(63, 91, 181, ${max ? (0.08 + 0.6 * x / max).toFixed(3) : 0})`
+const shade = (x, max) => `color-mix(in srgb, var(--app-chart-blue) ${max ? Math.round(8 + 60 * x / max) : 0}%, transparent)`
 const Slider = ({ label, value, min, max, step, onChange, format = v => v }) =>
   <label className="qm-slider">{label} <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(Number(e.target.value))} /> <b className="mono">{format(value)}</b></label>
 
@@ -128,8 +128,8 @@ export function LearningCurve() {
       <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Accuracy on the test set against training size">
         <line className="qm-axis" x1={P} y1={H - P} x2={W - 5} y2={H - P} /><line className="qm-axis" x1={P} y1={10} x2={P} y2={H - P} />
         <text className="qm-tick" x={W / 2 - 40} y={H - 8}>training messages</text><text className="qm-tick" x={2} y={14}>1.0</text><text className="qm-tick" x={2} y={H - P}>0</text>
-        <polyline fill="none" stroke="#3f5bb5" strokeWidth="2" points={curve.map(([m, a]) => `${x(m)},${y(a)}`).join(' ')} />
-        <circle cx={x(n)} cy={y(detail.accuracy)} r="5" fill="#b5452f" />
+        <polyline fill="none" stroke="var(--app-chart-blue)" strokeWidth="2" points={curve.map(([m, a]) => `${x(m)},${y(a)}`).join(' ')} />
+        <circle cx={x(n)} cy={y(detail.accuracy)} r="5" fill="var(--app-chart-red)" />
       </svg>
       <div className="qm-fig-side">
         <table className="nlp-confusion"><thead><tr><th></th><th>guessed spam</th><th>guessed ham</th></tr></thead>

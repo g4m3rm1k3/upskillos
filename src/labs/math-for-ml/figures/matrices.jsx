@@ -15,7 +15,7 @@ export function SpanFig() {
   const b1 = polar(a1, 1.6), b2 = polar(a2, l2), target = [2.5, 2]
   const parallel = Math.abs(b1[0] * b2[1] - b1[1] * b2[0]) < 1e-6
   const lines = []
-  if (!parallel) for (let k = -6; k <= 6; k++) { lines.push({ x1: k * b1[0] - 8 * b2[0], y1: k * b1[1] - 8 * b2[1], x2: k * b1[0] + 8 * b2[0], y2: k * b1[1] + 8 * b2[1], color: '#d9cfbd' }); lines.push({ x1: k * b2[0] - 8 * b1[0], y1: k * b2[1] - 8 * b1[1], x2: k * b2[0] + 8 * b1[0], y2: k * b2[1] + 8 * b1[1], color: '#d9cfbd' }) }
+  if (!parallel) for (let k = -6; k <= 6; k++) { lines.push({ x1: k * b1[0] - 8 * b2[0], y1: k * b1[1] - 8 * b2[1], x2: k * b1[0] + 8 * b2[0], y2: k * b1[1] + 8 * b2[1], color: 'var(--app-line-strong)' }); lines.push({ x1: k * b2[0] - 8 * b1[0], y1: k * b2[1] - 8 * b1[1], x2: k * b2[0] + 8 * b1[0], y2: k * b2[1] + 8 * b1[1], color: 'var(--app-line-strong)' }) }
   else lines.push({ x1: -8 * b1[0], y1: -8 * b1[1], x2: 8 * b1[0], y2: 8 * b1[1], color: C.orange })
   const c = parallel ? null : coordinates([b1, b2], target)
   return <div className="qm-fig">
@@ -76,7 +76,7 @@ export function ProjectionFig() {
   const v = polar(va, vl), u = polar(ua, 1.2), p = project(v, u), r = [v[0] - p[0], v[1] - p[1]]
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="angle of v" value={va} min={0} max={180} step={5} onChange={setVa} show={x => `${x}°`} /><Slider label="length of v" value={vl} min={0.5} max={3} step={0.1} onChange={setVl} /><Slider label="angle of u" value={ua} min={-30} max={90} step={5} onChange={setUa} show={x => `${x}°`} /></div>
-    <Graph x={[-3, 3.5]} y={[-1.5, 3.2]} equal height={260} segments={[{ x1: -5 * u[0], y1: -5 * u[1], x2: 5 * u[0], y2: 5 * u[1], color: '#d9cfbd' }, { x1: p[0], y1: p[1], x2: v[0], y2: v[1], color: C.orange, dash: true }]}
+    <Graph x={[-3, 3.5]} y={[-1.5, 3.2]} equal height={260} segments={[{ x1: -5 * u[0], y1: -5 * u[1], x2: 5 * u[0], y2: 5 * u[1], color: 'var(--app-line-strong)' }, { x1: p[0], y1: p[1], x2: v[0], y2: v[1], color: C.orange, dash: true }]}
       arrows={[{ x1: 0, y1: 0, x2: v[0], y2: v[1], color: C.violet, label: 'v' }, { x1: 0, y1: 0, x2: u[0], y2: u[1], color: C.grey, label: 'u' }, { x1: 0, y1: 0, x2: p[0], y2: p[1], color: C.teal, label: 'shadow' }]} />
     <Working rows={[['k = v·u / u·u', `${fmt(v[0] * u[0] + v[1] * u[1], 3)} / ${fmt(u[0] ** 2 + u[1] ** 2, 3)}`, fmt((v[0] * u[0] + v[1] * u[1]) / (u[0] ** 2 + u[1] ** 2), 3)], ['leftover · u', 'perpendicular', fmt(r[0] * u[0] + r[1] * u[1], 6)],
       ['Pythagoras', `${fmt(p[0] ** 2 + p[1] ** 2, 3)} + ${fmt(r[0] ** 2 + r[1] ** 2, 3)}`, `${fmt(v[0] ** 2 + v[1] ** 2, 3)} = ‖v‖²`]]} />
@@ -91,7 +91,7 @@ export function OrthogonalFig() {
   const moved = LETTER_F.map(p => matvec(Q, p))
   return <div className="qm-fig">
     <div className="qm-fig-controls"><label>Matrix <select value={kind} onChange={e => setKind(e.target.value)}><option value="rotation">rotation by θ</option><option value="reflection">reflection, mirror normal at θ</option></select></label><Slider label="θ" value={angle} min={0} max={180} step={5} onChange={setAngle} show={x => `${x}°`} /></div>
-    <Graph x={[-3, 3]} y={[-2.5, 2.5]} equal height={260} segments={[...polyline(LETTER_F, C.grey), ...polyline(moved, kind === 'rotation' ? C.teal : C.orange), ...(kind === 'reflection' ? [{ x1: -3 * Math.sin(t), y1: 3 * Math.cos(t), x2: 3 * Math.sin(t), y2: -3 * Math.cos(t), color: '#d9cfbd', dash: true }] : [])]} />
+    <Graph x={[-3, 3]} y={[-2.5, 2.5]} equal height={260} segments={[...polyline(LETTER_F, C.grey), ...polyline(moved, kind === 'rotation' ? C.teal : C.orange), ...(kind === 'reflection' ? [{ x1: -3 * Math.sin(t), y1: 3 * Math.cos(t), x2: 3 * Math.sin(t), y2: -3 * Math.cos(t), color: 'var(--app-line-strong)', dash: true }] : [])]} />
     <Working rows={[['Q', `[[${fmt(Q[0][0], 3)}, ${fmt(Q[0][1], 3)}], [${fmt(Q[1][0], 3)}, ${fmt(Q[1][1], 3)}]]`, ''], ['QᵀQ', 'the identity', JSON.stringify(matmul(transpose(Q), Q).map(r => r.map(v => Number(v.toFixed(6)))))], ['det Q', kind === 'rotation' ? 'a rotation' : 'a reflection', fmt(determinant(Q), 4)], ['length of the top edge', 'before → after', `${fmt(1.2, 3)} → ${fmt(Math.hypot(moved[2][0] - moved[1][0], moved[2][1] - moved[1][1]), 3)}`]]} />
   </div>
 }
@@ -103,7 +103,7 @@ export function SpectralFig() {
   const [vals, vecs] = sym ? symmetricEigen(S) : [[], []]
   return <div className="qm-fig">
     <div className="qm-fig-controls"><Slider label="a" value={a} min={-2} max={3} step={0.1} onChange={setA} /><Slider label="b" value={b} min={-2} max={2} step={0.1} onChange={setB} /><Slider label="c" value={c} min={-2} max={3} step={0.1} onChange={setC} /><label><input type="checkbox" checked={sym} onChange={e => setSym(e.target.checked)} /> symmetric</label></div>
-    <Graph x={[-3.5, 3.5]} y={[-3.5, 3.5]} equal height={280} segments={[...polyline(circle(p => p), '#d9cfbd'), ...polyline(ellipse, C.teal)]} arrows={vecs.map((v, i) => ({ x1: 0, y1: 0, x2: vals[i] * v[0], y2: vals[i] * v[1], color: i ? C.violet : C.orange, label: `λ${i + 1}q${i + 1}` }))} />
+    <Graph x={[-3.5, 3.5]} y={[-3.5, 3.5]} equal height={280} segments={[...polyline(circle(p => p), 'var(--app-line-strong)'), ...polyline(ellipse, C.teal)]} arrows={vecs.map((v, i) => ({ x1: 0, y1: 0, x2: vals[i] * v[0], y2: vals[i] * v[1], color: i ? C.violet : C.orange, label: `λ${i + 1}q${i + 1}` }))} />
     <Working rows={sym ? [['eigenvalues', 'from Jacobi rotations', vals.map(v => fmt(v, 3)).join(', ')], ['q₁ · q₂', 'perpendicular', fmt(vecs[0][0] * vecs[1][0] + vecs[0][1] * vecs[1][1], 6)]] : [['not symmetric', `S = [[${fmt(a)}, ${fmt(b)}], [${fmt(-b)}, ${fmt(c)}]]`, 'its eigenvectors need not be perpendicular, or even exist']]} />
   </div>
 }
@@ -130,7 +130,7 @@ export function SVDFig() {
   return <div className="qm-fig">
     <div className="qm-fig-controls">{[[0, 0], [0, 1], [1, 0], [1, 1]].map(([i, j]) => <Slider key={`${i}${j}`} label={`a${i + 1}${j + 1}`} value={m[i][j]} min={-5} max={5} step={0.5} onChange={set(i, j)} />)}</div>
     <div className="qm-buttons">{['1: rotate by Vᵀ', '2: stretch by Σ', '3: rotate by U'].map((t, i) => <button key={t} className={stage === i + 1 ? 'qm-primary' : ''} onClick={() => setStage(i + 1)}>{t}</button>)}</div>
-    <Graph x={[-R, R]} y={[-R, R]} equal height={280} segments={[...polyline(circle(p => p), '#d9cfbd'), ...polyline(circle(stepMap), C.teal)]}
+    <Graph x={[-R, R]} y={[-R, R]} equal height={280} segments={[...polyline(circle(p => p), 'var(--app-line-strong)'), ...polyline(circle(stepMap), C.teal)]}
       arrows={stage === 3 ? us.map((u, i) => ({ x1: 0, y1: 0, x2: sig[i] * u[0], y2: sig[i] * u[1], color: i ? C.violet : C.orange, label: `σ${i + 1}u${i + 1}` })) : []} />
     <Working rows={[['singular values', '√ eigenvalues of AᵀA', sig.map(s => fmt(s, 4)).join(', ')], ['σ₁ σ₂', '= |det A|', `${fmt(sig[0] * s2, 4)} = ${fmt(Math.abs(determinant(m)), 4)}`]]} />
   </div>

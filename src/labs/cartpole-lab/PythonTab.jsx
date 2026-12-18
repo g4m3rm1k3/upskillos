@@ -18,7 +18,7 @@ function Picture({ program, view, start }) {
   const cartOf = v => { const p = plain(v); return Array.isArray(p) && p.length === 4 && p.every(x => typeof x === 'number') ? p : null }
   const cart = cartOf(watched('cart'))
   const lengths = plain(watched('lengths'))
-  const curve = Array.isArray(lengths) && lengths.length > 1 && <><h4>Game lengths so far</h4><Plot series={[{ values: lengths, color: '#b5650d' }]} label="game lengths" /></>
+  const curve = Array.isArray(lengths) && lengths.length > 1 && <><h4>Game lengths so far</h4><Plot series={[{ values: lengths, color: 'var(--app-chart-orange)' }]} label="game lengths" /></>
   if (!view) return <Cart state={null} label="Press Load to start" />
   switch (program.picture) {
     case 'cart': return <Cart state={cart} label="the world, from the paused program" />

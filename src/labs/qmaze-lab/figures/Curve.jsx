@@ -10,9 +10,9 @@ export default function Curve({ series, window = 20, refs = [], height = 170, la
   const avg = v => v.map((_, i) => { const a = v.slice(Math.max(0, i - window + 1), i + 1); return a.reduce((x, y) => x + y, 0) / a.length })
   const ticks = [lo, (lo + hi) / 2, hi]
   return <svg viewBox={`0 0 ${W} ${H}`} className="qm-plot" role="img" aria-label={label}>
-    {ticks.map((t, i) => <g key={i}><line x1={pad.l} x2={W - pad.r} y1={Y(t)} y2={Y(t)} stroke="#eee5d6" /><text x={pad.l - 4} y={Y(t) + 3} className="qm-tick" textAnchor="end">{Math.abs(t) >= 10 ? t.toFixed(0) : t.toFixed(2)}</text></g>)}
+    {ticks.map((t, i) => <g key={i}><line x1={pad.l} x2={W - pad.r} y1={Y(t)} y2={Y(t)} stroke="var(--app-line)" /><text x={pad.l - 4} y={Y(t) + 3} className="qm-tick" textAnchor="end">{Math.abs(t) >= 10 ? t.toFixed(0) : t.toFixed(2)}</text></g>)}
     <text x={pad.l} y={H - 6} className="qm-tick">episode 1</text><text x={W - pad.r} y={H - 6} className="qm-tick" textAnchor="end">{n}</text>
-    {refs.map((r, i) => <g key={`r${i}`}><line x1={pad.l} x2={W - pad.r} y1={Y(r.value)} y2={Y(r.value)} stroke={r.color ?? '#7a3fb0'} strokeDasharray="5 4" /><text x={W - pad.r - 2} y={Y(r.value) - 3} className="qm-tick" textAnchor="end" fill={r.color ?? '#7a3fb0'}>{r.label}</text></g>)}
+    {refs.map((r, i) => <g key={`r${i}`}><line x1={pad.l} x2={W - pad.r} y1={Y(r.value)} y2={Y(r.value)} stroke={r.color ?? 'var(--app-chart-purple)'} strokeDasharray="5 4" /><text x={W - pad.r - 2} y={Y(r.value) - 3} className="qm-tick" textAnchor="end" fill={r.color ?? 'var(--app-chart-purple)'}>{r.label}</text></g>)}
     {series.map((s, k) => <g key={k}>
       {s.values.length < 400 && <polyline points={s.values.map((v, i) => `${X(i)},${Y(v)}`).join(' ')} fill="none" stroke={s.color} strokeOpacity={0.25} strokeWidth={1} />}
       <polyline points={avg(s.values).map((v, i) => `${X(i)},${Y(v)}`).join(' ')} fill="none" stroke={s.color} strokeWidth={2.2} />

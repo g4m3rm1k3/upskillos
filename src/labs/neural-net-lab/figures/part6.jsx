@@ -24,10 +24,10 @@ export function Grid({ rows, cell = 6, signed = false, mark = null, label }) {
   return <svg viewBox={`0 0 ${w * cell} ${h * cell}`} width={w * cell} height={h * cell} className="nn-grid" role="img" aria-label={label ?? 'a picture'}>
     {rows.flatMap((row, r) => row.map((v, c) => {
       const k = Math.min(1, Math.abs(v) / max)
-      const fill = signed ? (v >= 0 ? `rgba(194, 106, 18, ${k})` : `rgba(31, 111, 104, ${k})`) : `rgba(44, 36, 27, ${Math.min(1, v)})`
+      const fill = `color-mix(in srgb, var(--app-${!signed ? 'text' : v >= 0 ? 'chart-orange' : 'chart-teal'}) ${Math.round(100 * (signed ? k : Math.min(1, v)))}%, transparent)`
       return v ? <rect key={`${r}-${c}`} x={c * cell} y={r * cell} width={cell} height={cell} fill={fill} /> : null
     }))}
-    {mark && <rect x={mark[1] * cell} y={mark[0] * cell} width={mark[2] * cell} height={mark[2] * cell} fill="none" stroke="#a8402f" strokeWidth={Math.max(1, cell / 3)} />}
+    {mark && <rect x={mark[1] * cell} y={mark[0] * cell} width={mark[2] * cell} height={mark[2] * cell} fill="none" stroke="var(--app-chart-red)" strokeWidth={Math.max(1, cell / 3)} />}
   </svg>
 }
 const to2d = flat => Array.from({ length: 28 }, (_, r) => flat.slice(r * 28, r * 28 + 28))

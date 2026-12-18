@@ -106,7 +106,7 @@ export function PretrainFig({ steps = 1500 }) {
   const losses = run?.t.losses ?? []
   return <div>
     <button onClick={start} disabled={run && !run.done}>{run ? (run.done ? 'Pretrain again' : `Pretraining… ${losses.length} / ${steps}`) : `Pretrain ${steps} steps`}</button>
-    <Plot series={[{ values: losses, color: '#1f6f68' }]} window={50} x="step" label="loss" height={150} />
+    <Plot series={[{ values: losses, color: 'var(--app-chart-teal)' }]} window={50} x="step" label="loss" height={150} />
     {losses.length > 0 && <p className="qm-hint">Loss at step 1: {f(losses[0], 3)}; average of the last 100 steps: {f(losses.slice(-100).reduce((s, x) => s + x, 0) / Math.min(100, losses.length), 3)}.</p>}
     {run?.done && <p className="qm-hint">Exact match on all 100 questions: <b>{run.score} / 100</b>, the same run as <code>python3 pretrain.py</code>.</p>}
   </div>

@@ -128,9 +128,9 @@ export function SortRace() {
     <svg className="qm-plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Comparisons against the number of values">
       <line className="qm-axis" x1={P} y1={H - P} x2={W - 5} y2={H - P} /><line className="qm-axis" x1={P} y1={10} x2={P} y2={H - P} />
       <text className="qm-tick" x={W / 2 - 20} y={H - 8}>n, up to {maxN}</text><text className="qm-tick" x={4} y={14}>comparisons</text>
-      <polyline fill="none" stroke="#b0413e" strokeWidth="2" points={curve(m => m * (m - 1) / 2)} />
-      <polyline fill="none" stroke="#1f6f68" strokeWidth="2" points={curve(m => m * Math.log2(m))} />
-      <circle cx={x(n)} cy={y(ins)} r="4" fill="#b0413e" /><circle cx={x(n)} cy={y(mer)} r="4" fill="#1f6f68" />
+      <polyline fill="none" stroke="var(--app-chart-red)" strokeWidth="2" points={curve(m => m * (m - 1) / 2)} />
+      <polyline fill="none" stroke="var(--app-chart-teal)" strokeWidth="2" points={curve(m => m * Math.log2(m))} />
+      <circle cx={x(n)} cy={y(ins)} r="4" fill="var(--app-chart-red)" /><circle cx={x(n)} cy={y(mer)} r="4" fill="var(--app-chart-teal)" />
     </svg>
     <p className="qm-hint">Red: insertion sort’s worst case, n(n−1)/2. Green: n log₂ n. The dots are this list’s real counts. On an already sorted list insertion sort needs only n − 1 comparisons: each value is checked once against its neighbour.</p>
   </div>
