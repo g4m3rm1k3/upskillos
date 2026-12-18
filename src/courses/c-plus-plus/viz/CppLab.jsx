@@ -213,7 +213,7 @@ export default function CppLab({ params = {} }) {
               transition: "all 0.15s",
               background: isDirty ? C.blue : C.surface,
               borderColor: isDirty ? C.blue : C.border,
-              color: isDirty ? "#ffffff" : C.hint,
+              color: isDirty ? "var(--app-on-accent)" : C.hint,
             }}
           >
             {isDirty ? "Save ⌘S" : "✓ Saved"}

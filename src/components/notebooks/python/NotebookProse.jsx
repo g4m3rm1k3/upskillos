@@ -2,7 +2,6 @@
 // code blocks, "The math" boxes and embedded OpenMAT notebooks.
 import { useMemo, lazy, Suspense } from "react";
 import Prism from "../../../utils/prism.js";
-import "prismjs/themes/prism-tomorrow.css";
 import "prismjs/components/prism-python";
 import { parseProse } from "../../math/parseProse.jsx";
 import { withAlpha } from "../../../hooks/useThemeColors";
@@ -51,13 +50,13 @@ export function ReferenceCodeBlock({ code, C }) {
           fontSize: 13,
           lineHeight: 1.6,
           overflowX: "auto",
-          background: "#1e1e1e",
+          background: "var(--app-sunk)",
         }}
       >
         {html ? (
           <code className="language-python" style={{ fontFamily: "monospace" }} dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
-          <code style={{ fontFamily: "monospace", color: "#d4d4d4" }}>{code}</code>
+          <code style={{ fontFamily: "monospace", color: "var(--app-text)" }}>{code}</code>
         )}
       </pre>
     </div>

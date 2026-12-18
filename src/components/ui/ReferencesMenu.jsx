@@ -52,7 +52,7 @@ export default function ReferencesMenu() {
             className="fixed w-[21rem] p-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl"
             style={style}
           >
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1 mb-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-app-muted px-1 mb-2">
               Reference Library
             </div>
             <div className="grid grid-cols-2 gap-2">

@@ -107,7 +107,7 @@ function CourseCard({ item, chapters, getLessonProgress, meta, innerRef, compact
         <div className="mt-auto">
           <div className="flex justify-between items-end mb-2.5">
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-0.5">Progress</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-app-muted mb-0.5">Progress</span>
               <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{chapters.length} {chapters.length === 1 ? 'chapter' : 'chapters'}{total > 0 && ` · ${total} lessons`}</span>
             </div>
             {done > 0 && <span className={`font-black text-sm ${meta.text}`}>{Math.round(pct * 100)}%</span>}

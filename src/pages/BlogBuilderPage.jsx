@@ -154,7 +154,7 @@ function LoadModal({ onLoad, onClose }) {
   }, [query])
 
   const rowClass = 'w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors'
-  const sectionLabel = 'px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500'
+  const sectionLabel = 'px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-app-muted'
   const isEmpty = Object.keys(seriesMap).length === 0 && standalone.length === 0
 
   return (
@@ -189,7 +189,7 @@ function LoadModal({ onLoad, onClose }) {
         {/* Scrollable list */}
         <div className="overflow-y-auto flex-1 p-2">
           {isEmpty && (
-            <p className="text-sm text-center text-slate-400 dark:text-slate-500 py-10">
+            <p className="text-sm text-center text-app-muted py-10">
               {query ? `No posts matching "${query}"` : 'No posts found in src/posts/'}
             </p>
           )}
@@ -200,9 +200,9 @@ function LoadModal({ onLoad, onClose }) {
               <div className={sectionLabel}>📚 {folder}</div>
               {posts.map((post, i) => (
                 <button key={post.slug} onClick={() => onLoad(post)} className={rowClass}>
-                  <span className="text-xs text-slate-400 dark:text-slate-500 w-5 text-right shrink-0">{i + 1}.</span>
+                  <span className="text-xs text-app-muted w-5 text-right shrink-0">{i + 1}.</span>
                   <span className="truncate">{post.title}</span>
-                  <span className="ml-auto text-[11px] text-slate-400 dark:text-slate-500 shrink-0 font-mono">.md</span>
+                  <span className="ml-auto text-[11px] text-app-muted shrink-0 font-mono">.md</span>
                 </button>
               ))}
             </div>
@@ -216,9 +216,9 @@ function LoadModal({ onLoad, onClose }) {
               )}
               {standalone.map(post => (
                 <button key={post.slug} onClick={() => onLoad(post)} className={rowClass}>
-                  <span className="text-slate-400 dark:text-slate-500 shrink-0 text-xs">•</span>
+                  <span className="text-app-muted shrink-0 text-xs">•</span>
                   <span className="truncate">{post.title}</span>
-                  <span className="ml-auto text-[11px] text-slate-400 dark:text-slate-500 shrink-0 font-mono">.md</span>
+                  <span className="ml-auto text-[11px] text-app-muted shrink-0 font-mono">.md</span>
                 </button>
               ))}
             </div>
@@ -227,7 +227,7 @@ function LoadModal({ onLoad, onClose }) {
 
         {/* Footer count */}
         <div className="px-4 py-2.5 border-t border-slate-200 dark:border-slate-700 shrink-0">
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] text-app-muted">
             {ALL_POSTS.length} post{ALL_POSTS.length !== 1 ? 's' : ''} in src/posts/
             {query && ` · ${Object.values(seriesMap).flat().length + standalone.length} matching`}
           </p>
@@ -446,7 +446,7 @@ export default function BlogBuilderPage() {
             Editing existing
           </span>
         ) : (
-          <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0">Draft auto-saved</span>
+          <span className="text-xs text-app-muted shrink-0">Draft auto-saved</span>
         )}
 
         <div className="ml-auto flex items-center gap-1.5">
@@ -487,7 +487,7 @@ export default function BlogBuilderPage() {
             Markdown source
           </div>
           <div className="flex-1 min-h-0">
-            <Suspense fallback={<div className="p-4 text-sm font-mono text-slate-400 dark:text-slate-500">Loading editor…</div>}>
+            <Suspense fallback={<div className="p-4 text-sm font-mono text-app-muted">Loading editor…</div>}>
               <MonacoEditor
                 value={content}
                 language="markdown"

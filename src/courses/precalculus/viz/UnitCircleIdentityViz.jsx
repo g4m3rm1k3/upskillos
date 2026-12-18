@@ -22,7 +22,7 @@ export default function UnitCircleIdentityViz({ params = {} }) {
         surface:  isDark ? '#1e293b' : '#ffffff',
         axis:     isDark ? '#334155' : '#cbd5e1',
         text:     isDark ? '#e2e8f0' : '#1e293b',
-        muted:    isDark ? '#64748b' : '#94a3b8',
+        muted:    isDark ? '#94a3b8' : '#64748b',
         circle:   isDark ? '#3b82f6' : '#2563eb',
         sinColor: isDark ? '#f472b6' : '#db2777',
         cosColor: isDark ? '#34d399' : '#059669',

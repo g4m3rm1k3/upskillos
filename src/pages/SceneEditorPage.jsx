@@ -8,7 +8,6 @@ import { useGlobalTheme } from '../context/ThemeContext.jsx'
 import { setupOpenCalcMonaco } from '../utils/monacoThemes.js'
 import Prism from '../utils/prism.js'
 import 'prismjs/components/prism-javascript'
-import 'prismjs/themes/prism-tomorrow.css'
 
 const API = '/api/dev-fs'
 const SCENES_DIR = 'src/components/eng-math/scenes'
@@ -623,7 +622,7 @@ function TutorialPanel({ onLoadCode, series = SNIPPETS }) {
             className={`text-[9px] font-semibold px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
               i === stepIdx
                 ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                : 'text-slate-400 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-400'
+                : 'text-app-muted hover:text-slate-600 dark:hover:text-slate-400'
             }`}
           >
             {i + 1}. {s.title}

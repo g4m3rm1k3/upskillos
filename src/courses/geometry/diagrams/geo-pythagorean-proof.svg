@@ -75,6 +75,6 @@
   <text x="400" y="165" font-size="13" fill="#f59e0b" text-anchor="middle" font-weight="700">b²</text>
 
   <!-- Conclusion -->
-  <text x="240" y="17" font-size="14" class="svg-text" text-anchor="middle" font-weight="700" font-size="10">Same (a+b)² with same 4 triangles ⟹</text>
+  <text x="240" y="17" font-size="10" class="svg-text" text-anchor="middle" font-weight="700">Same (a+b)² with same 4 triangles ⟹</text>
   <text x="240" y="222" font-size="13" class="svg-text" text-anchor="middle">c² = a² + b² □</text>
 </svg>

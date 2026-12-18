@@ -253,7 +253,7 @@ export default function FloatingWindow({ win, zIndex, onClose, onMinimize, onMax
             title="Resize"
             className="absolute bottom-0 right-0 w-4 h-4 cursor-nwse-resize touch-none z-10 group"
           >
-            <svg width="14" height="14" viewBox="0 0 14 14" className="absolute bottom-0.5 right-0.5 pointer-events-none text-slate-400 dark:text-slate-500 opacity-60 group-hover:opacity-100 transition-opacity">
+            <svg width="14" height="14" viewBox="0 0 14 14" className="absolute bottom-0.5 right-0.5 pointer-events-none text-app-muted opacity-60 group-hover:opacity-100 transition-opacity">
               <path d="M12 2L2 12M12 7L7 12M12 12L12 12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
             </svg>
           </div>

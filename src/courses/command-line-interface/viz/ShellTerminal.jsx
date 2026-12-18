@@ -1,19 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useThemeColors } from "../../../hooks/useThemeColors";
-
-// ── ANSI text colors (terminal output coloring — fixed, like a real terminal's
-// color scheme; not meant to vary with the studio theme) ──────────────────────
-const C = {
-  green: "#73c991",
-  yellow: "#e2c08d",
-  red: "#f47067",
-  cyan: "#4ec9b0",
-  blue: "#4fc3f7",
-  gray: "#858585",
-  white: "#d4d4d4",
-  dim: "#555555",
-  magenta: "#c586c0",
-};
+import { TERMINAL_COLORS as C } from "../../../utils/themeTokens.js";
 
 // ── Output helpers ────────────────────────────────────────────────────────────
 const col = (text, color) => ({ text, color });
@@ -2169,7 +2156,7 @@ export default function ShellTerminal({ params = {} }) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent outline-none text-xs caret-white"
+            className="flex-1 bg-transparent outline-none text-xs"
             style={{ color: C.white, fontFamily: "inherit" }}
             spellCheck={false}
             autoCapitalize="none"

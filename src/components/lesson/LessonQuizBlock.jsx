@@ -121,7 +121,7 @@ function QuizQuestion({ q: rawQ, index, state, onChange }) {
                 <button
                   onClick={handleSubmit}
                   disabled={(q.type === 'choice' && !selected) || (q.type === 'input' && !inputVal.trim())}
-                  className="oc-btn-premium px-6 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 text-white text-xs font-black uppercase tracking-widest shadow-md disabled:cursor-not-allowed"
+                  className="oc-btn-premium px-6 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-app-line disabled:text-app-muted text-white text-xs font-black uppercase tracking-widest shadow-md disabled:cursor-not-allowed"
                 >
                   Check Answer
                 </button>

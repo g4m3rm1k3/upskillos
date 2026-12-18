@@ -17,7 +17,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Editor from "@monaco-editor/react";
 import Prism from "../../utils/prism.js";
-import "prismjs/themes/prism-tomorrow.css";
 import "prismjs/components/prism-lisp";
 import "prismjs/components/prism-java";
 import "prismjs/components/prism-csharp";
@@ -95,11 +94,11 @@ function CodeBlock({ code, C, prismLang, label }) {
           {label}
         </div>
       )}
-      <pre style={{ margin: 0, padding: "12px 14px", fontSize: 13, lineHeight: 1.6, overflowX: "auto", background: "#1e1e1e" }}>
+      <pre style={{ margin: 0, padding: "12px 14px", fontSize: 13, lineHeight: 1.6, overflowX: "auto", background: "var(--app-sunk)" }}>
         {html ? (
           <code style={{ fontFamily: "monospace" }} dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
-          <code style={{ fontFamily: "monospace", color: "#d4d4d4" }}>{code}</code>
+          <code style={{ fontFamily: "monospace", color: "var(--app-text)" }}>{code}</code>
         )}
       </pre>
     </div>
@@ -210,7 +209,7 @@ const CellComponent = React.memo(({ cell, config, C, monacoTheme, onRun, onUpdat
             cursor: isRunning || !envReady ? "default" : "pointer",
             border: "none",
             background: C.teal,
-            color: "#fff",
+            color: "var(--app-on-accent)",
             opacity: isRunning || !envReady ? 0.4 : 1,
           }}
         >
@@ -380,7 +379,7 @@ export default function NativeRunNotebook({ params }) {
           borderBottom: `0.5px solid ${C.border}`,
         }}
       >
-        <span style={{ background: C.teal, borderRadius: 6, padding: "3px 7px", fontSize: 12, color: "#fff" }}>{"</>"}</span>
+        <span style={{ background: C.teal, borderRadius: 6, padding: "3px 7px", fontSize: 12, color: "var(--app-on-accent)" }}>{"</>"}</span>
         <div>
           <div style={{ fontSize: 15, fontWeight: 500, color: C.text }}>{config.title} Notebook</div>
           <div style={{ fontSize: 11, color: C.hint, marginTop: 2 }}>

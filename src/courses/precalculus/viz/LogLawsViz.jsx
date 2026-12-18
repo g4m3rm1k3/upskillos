@@ -23,7 +23,7 @@ export default function LogLawsViz({ params = {} }) {
         border: isDark ? '#334155' : '#e2e8f0',
         axis:   isDark ? '#475569' : '#94a3b8',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         curve:  isDark ? '#38bdf8' : '#0284c7',
         aFill:  isDark ? 'rgba(167,139,250,0.3)' : 'rgba(124,58,237,0.15)',
         bFill:  isDark ? 'rgba(52,211,153,0.3)' : 'rgba(5,150,105,0.15)',

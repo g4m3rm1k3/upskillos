@@ -43,7 +43,7 @@ export default function StudioReader({
             <div className="w-full">
               {activeFile && (
                 <div className="mb-6 flex items-center gap-2 flex-wrap px-4">
-                  <span className="text-[10px] uppercase tracking-widest text-slate-400 dark:text-slate-500">
+                  <span className="text-[10px] uppercase tracking-widest text-app-muted">
                     {activeFile.replace("/src/docs/", "")}
                   </span>
                   {tutorialOverrideActive && (
@@ -86,7 +86,7 @@ export default function StudioReader({
       )}
 
       {tab === "editor" && !activeDocType && (
-        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-slate-400 dark:text-slate-500 relative z-10">
+        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-app-muted relative z-10">
           <FilePenLine className="w-16 h-16 opacity-30" />
           <p className="text-sm">
             Select a document, create one, or open a tutorial to

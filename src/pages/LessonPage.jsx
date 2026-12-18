@@ -151,7 +151,7 @@ export default function LessonPage() {
 
   if (!lesson && lessonPending) {
     return (
-      <div className="py-20 text-center text-slate-400 dark:text-slate-500 text-sm">
+      <div className="py-20 text-center text-app-muted text-sm">
         Loading lesson…
       </div>
     )
@@ -306,7 +306,7 @@ export default function LessonPage() {
               ←
             </span>
             <div>
-              <div className="text-xs text-slate-400 dark:text-slate-500">
+              <div className="text-xs text-app-muted">
                 Previous
               </div>
               <div className="font-medium">{prevLesson.title}</div>
@@ -322,7 +322,7 @@ export default function LessonPage() {
             className="group flex items-center gap-2 text-right text-sm text-slate-600 transition-colors hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400"
           >
             <div>
-              <div className="text-xs text-slate-400 dark:text-slate-500">
+              <div className="text-xs text-app-muted">
                 Next
               </div>
               <div className="font-medium">{nextLesson.title}</div>

@@ -52,7 +52,7 @@ export default function InlineCheck({ question, options, answer, explanation }) 
         <button
           onClick={() => setSubmitted(true)}
           disabled={!selected}
-          className="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 text-white text-xs font-bold uppercase tracking-wide disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:bg-app-line disabled:text-app-muted text-white text-xs font-bold uppercase tracking-wide disabled:cursor-not-allowed"
         >
           Check
         </button>

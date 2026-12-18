@@ -125,7 +125,7 @@ export default function PythonNotebook({ params, onParamChange, onCellsChange })
                 borderRadius: 6,
                 padding: "3px 7px",
                 fontSize: 12,
-                color: "#fff",
+                color: "var(--app-on-accent)",
               }}
             >
               {"<>"}
@@ -164,7 +164,7 @@ export default function PythonNotebook({ params, onParamChange, onCellsChange })
                 cursor: "pointer",
                 border: "none",
                 background: C.teal,
-                color: "#fff",
+                color: "var(--app-on-accent)",
                 opacity: isExecuting ? 0.5 : 1,
               }}
             >

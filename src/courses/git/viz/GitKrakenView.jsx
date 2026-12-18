@@ -1,16 +1,10 @@
 import { useState } from "react";
 import { useGitRepository } from "../useGitRepository.js";
+import { chartColor, tint } from "../../../utils/themeTokens.js";
 
 // ── Graph layout ──────────────────────────────────────────────────────────────
 
-const LANE_COLORS = [
-  "#4fc3f7", // blue
-  "#81c784", // green
-  "#ffb74d", // orange
-  "#ba68c8", // purple
-  "#f06292", // pink
-  "#4db6ac", // teal
-];
+const LANE_COLORS = ["blue", "green", "orange", "purple", "red", "teal"].map(chartColor);
 
 function buildGraphLayout(git, fullHistory) {
   if (!fullHistory || fullHistory.length === 0) {
@@ -173,33 +167,33 @@ export default function GitKrakenView({ params = {} }) {
     <div
       className="flex flex-col h-full min-h-[460px] max-h-[640px] rounded-lg overflow-hidden border"
       style={{
-        background: "#1a1d23",
-        borderColor: "#2d3139",
+        background: "var(--app-panel)",
+        borderColor: "var(--app-line)",
         fontFamily: "system-ui, sans-serif",
       }}
     >
       {/* ── Top toolbar ─────────────────────────────────────────────────────── */}
       <div
         className="flex items-center justify-between px-4 py-2 border-b flex-shrink-0"
-        style={{ background: "#21262d", borderColor: "#2d3139" }}
+        style={{ background: "var(--app-sunk)", borderColor: "var(--app-line)" }}
       >
         {/* App identity */}
         <div className="flex items-center gap-2">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L3 7l9 5 9-5-9-5z" fill="#4fc3f7" />
+            <path d="M12 2L3 7l9 5 9-5-9-5z" fill="var(--app-accent)" />
             <path
               d="M3 17l9 5 9-5M3 12l9 5 9-5"
-              stroke="#4fc3f7"
+              stroke="var(--app-accent)"
               strokeWidth="2"
               strokeLinecap="round"
             />
           </svg>
-          <span className="text-sm font-semibold" style={{ color: "#e6edf3" }}>
+          <span className="text-sm font-semibold" style={{ color: "var(--app-text)" }}>
             {label}
           </span>
           <span
             className="text-xs px-1.5 py-0.5 rounded"
-            style={{ background: "#2d3139", color: "#8b949e" }}
+            style={{ background: "var(--app-line)", color: "var(--app-muted)" }}
           >
             local
           </span>
@@ -219,15 +213,15 @@ export default function GitKrakenView({ params = {} }) {
               }
               className="flex items-center gap-1 px-3 py-1 rounded text-xs transition-colors"
               style={{
-                background: "#2d3748",
-                color: "#c9d1d9",
-                border: "1px solid #444d56",
+                background: "var(--app-panel)",
+                color: "var(--app-text)",
+                border: "1px solid var(--app-line)",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = "#374151";
+                e.currentTarget.style.background = "var(--app-accent-soft)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = "#2d3748";
+                e.currentTarget.style.background = "var(--app-panel)";
               }}
             >
               <span>{icon}</span>
@@ -242,11 +236,11 @@ export default function GitKrakenView({ params = {} }) {
         {/* ── Left sidebar: branches ─────────────────────────────────────────── */}
         <div
           className="flex flex-col flex-shrink-0 overflow-y-auto border-r"
-          style={{ width: 160, background: "#161b22", borderColor: "#2d3139" }}
+          style={{ width: 160, background: "var(--app-sunk)", borderColor: "var(--app-line)" }}
         >
           <div
             className="px-3 py-2 text-[10px] uppercase tracking-wider font-semibold"
-            style={{ color: "#8b949e" }}
+            style={{ color: "var(--app-muted)" }}
           >
             Local branches
           </div>
@@ -262,14 +256,14 @@ export default function GitKrakenView({ params = {} }) {
                 }}
                 className="flex items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors w-full"
                 style={{
-                  background: isCurrent ? "#1f3a5f" : "transparent",
-                  color: isCurrent ? "#4fc3f7" : "#c9d1d9",
+                  background: isCurrent ? "var(--app-accent-soft)" : "transparent",
+                  color: isCurrent ? "var(--app-accent)" : "var(--app-text)",
                   borderLeft: isCurrent
                     ? `3px solid ${color}`
                     : "3px solid transparent",
                 }}
                 onMouseEnter={(e) => {
-                  if (!isCurrent) e.currentTarget.style.background = "#1f2937";
+                  if (!isCurrent) e.currentTarget.style.background = "var(--app-accent-soft)";
                 }}
                 onMouseLeave={(e) => {
                   if (!isCurrent)
@@ -284,7 +278,7 @@ export default function GitKrakenView({ params = {} }) {
                 {isCurrent && (
                   <span
                     className="ml-auto text-[9px] px-1 rounded"
-                    style={{ background: "#1e3a5f", color: "#4fc3f7" }}
+                    style={{ background: "var(--app-accent-soft)", color: "var(--app-accent)" }}
                   >
                     HEAD
                   </span>
@@ -294,7 +288,7 @@ export default function GitKrakenView({ params = {} }) {
           })}
 
           {branchNames.length === 0 && (
-            <div className="px-3 py-2 text-xs italic" style={{ color: "#555" }}>
+            <div className="px-3 py-2 text-xs italic" style={{ color: "var(--app-muted)" }}>
               no branches yet
             </div>
           )}
@@ -305,16 +299,16 @@ export default function GitKrakenView({ params = {} }) {
           {sorted.length === 0 ? (
             <div
               className="flex flex-col items-center justify-center h-full gap-3"
-              style={{ color: "#555" }}
+              style={{ color: "var(--app-muted)" }}
             >
               <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="7" r="3" stroke="#555" strokeWidth="1.5" />
+                <circle cx="12" cy="7" r="3" stroke="var(--app-muted)" strokeWidth="1.5" />
                 <line
                   x1="12"
                   y1="10"
                   x2="12"
                   y2="20"
-                  stroke="#555"
+                  stroke="var(--app-muted)"
                   strokeWidth="1.5"
                 />
               </svg>
@@ -365,7 +359,7 @@ export default function GitKrakenView({ params = {} }) {
                           cy={cy(i)}
                           r={9}
                           fill="none"
-                          stroke={isCurrent ? "#4fc3f7" : "#6b7280"}
+                          stroke={isCurrent ? "var(--app-accent)" : "var(--app-muted)"}
                           strokeWidth={1.5}
                           opacity={0.6}
                         />
@@ -374,12 +368,12 @@ export default function GitKrakenView({ params = {} }) {
                         cx={cx(commit.hash)}
                         cy={cy(i)}
                         r={6}
-                        fill={isCurrent ? "#4fc3f7" : color}
-                        stroke={isSelected ? "#ffffff" : "#1a1d23"}
+                        fill={isCurrent ? "var(--app-accent)" : color}
+                        stroke={isSelected ? "var(--app-text)" : "var(--app-panel)"}
                         strokeWidth={isSelected ? 2 : 1.5}
                         style={{
                           filter: isCurrent
-                            ? "drop-shadow(0 0 4px rgba(79,195,247,0.6))"
+                            ? "drop-shadow(0 0 4px var(--app-accent))"
                             : "none",
                         }}
                       />
@@ -410,14 +404,14 @@ export default function GitKrakenView({ params = {} }) {
                         gap: 6,
                         cursor: "pointer",
                         background: isSelected
-                          ? "rgba(79,195,247,0.07)"
+                          ? tint("var(--app-accent)", 10)
                           : "transparent",
-                        borderBottom: "1px solid rgba(45,49,57,0.5)",
+                        borderBottom: "1px solid var(--app-line)",
                       }}
                       onMouseEnter={(e) => {
                         if (!isSelected)
                           e.currentTarget.style.background =
-                            "rgba(255,255,255,0.03)";
+                            "var(--app-sunk)";
                       }}
                       onMouseLeave={(e) => {
                         if (!isSelected)
@@ -445,8 +439,8 @@ export default function GitKrakenView({ params = {} }) {
                               <span
                                 className="text-[9px] px-1.5 py-px rounded-full font-semibold"
                                 style={{
-                                  background: "#1e3a5f",
-                                  color: "#4fc3f7",
+                                  background: "var(--app-accent-soft)",
+                                  color: "var(--app-accent)",
                                   border: "1px solid #4fc3f744",
                                 }}
                               >
@@ -459,7 +453,7 @@ export default function GitKrakenView({ params = {} }) {
                         <span
                           className="text-xs truncate"
                           style={{
-                            color: isCurrent ? "#e6edf3" : "#adbac7",
+                            color: isCurrent ? "var(--app-text)" : "var(--app-text)",
                             fontWeight: isCurrent ? 600 : 400,
                           }}
                         >
@@ -469,13 +463,13 @@ export default function GitKrakenView({ params = {} }) {
                         <div className="flex items-center gap-2">
                           <span
                             className="text-[10px] font-mono"
-                            style={{ color: "#557" }}
+                            style={{ color: "var(--app-muted)" }}
                           >
                             {commit.hash.slice(0, 7)}
                           </span>
                           <span
                             className="text-[10px]"
-                            style={{ color: "#445" }}
+                            style={{ color: "var(--app-muted)" }}
                           >
                             {new Date(commit.timestamp).toLocaleString()}
                           </span>
@@ -492,31 +486,31 @@ export default function GitKrakenView({ params = {} }) {
         {/* ── Right panel: commit detail ─────────────────────────────────────── */}
         <div
           className="flex-shrink-0 border-l overflow-y-auto"
-          style={{ width: 200, background: "#161b22", borderColor: "#2d3139" }}
+          style={{ width: 200, background: "var(--app-sunk)", borderColor: "var(--app-line)" }}
         >
           {selectedData ? (
             <div className="p-3 space-y-3">
               <div>
                 <div
                   className="text-[10px] uppercase tracking-wider font-semibold mb-1"
-                  style={{ color: "#8b949e" }}
+                  style={{ color: "var(--app-muted)" }}
                 >
                   Commit
                 </div>
-                <div className="font-mono text-xs" style={{ color: "#4fc3f7" }}>
+                <div className="font-mono text-xs" style={{ color: "var(--app-accent)" }}>
                   {selectedCommit?.slice(0, 10)}
                 </div>
               </div>
               <div>
                 <div
                   className="text-[10px] uppercase tracking-wider font-semibold mb-1"
-                  style={{ color: "#8b949e" }}
+                  style={{ color: "var(--app-muted)" }}
                 >
                   Message
                 </div>
                 <div
                   className="text-xs leading-relaxed"
-                  style={{ color: "#e6edf3" }}
+                  style={{ color: "var(--app-text)" }}
                 >
                   {selectedData.message}
                 </div>
@@ -524,11 +518,11 @@ export default function GitKrakenView({ params = {} }) {
               <div>
                 <div
                   className="text-[10px] uppercase tracking-wider font-semibold mb-1"
-                  style={{ color: "#8b949e" }}
+                  style={{ color: "var(--app-muted)" }}
                 >
                   Date
                 </div>
-                <div className="text-xs" style={{ color: "#adbac7" }}>
+                <div className="text-xs" style={{ color: "var(--app-text)" }}>
                   {selectedData.timestamp
                     ? new Date(selectedData.timestamp).toLocaleString()
                     : "—"}
@@ -537,12 +531,12 @@ export default function GitKrakenView({ params = {} }) {
               <div>
                 <div
                   className="text-[10px] uppercase tracking-wider font-semibold mb-1"
-                  style={{ color: "#8b949e" }}
+                  style={{ color: "var(--app-muted)" }}
                 >
                   Files changed
                 </div>
                 {getCommitFiles(selectedCommit).length === 0 ? (
-                  <div className="text-xs italic" style={{ color: "#555" }}>
+                  <div className="text-xs italic" style={{ color: "var(--app-muted)" }}>
                     no files
                   </div>
                 ) : (
@@ -553,13 +547,13 @@ export default function GitKrakenView({ params = {} }) {
                           width="10"
                           height="10"
                           viewBox="0 0 16 16"
-                          fill="#81c784"
+                          fill="var(--app-ok)"
                         >
                           <path d="M2 2h8l4 4v10H2V2z" />
                         </svg>
                         <span
                           className="text-[11px] font-mono truncate"
-                          style={{ color: "#c9d1d9" }}
+                          style={{ color: "var(--app-text)" }}
                         >
                           {f}
                         </span>
@@ -572,13 +566,13 @@ export default function GitKrakenView({ params = {} }) {
                 <div>
                   <div
                     className="text-[10px] uppercase tracking-wider font-semibold mb-1"
-                    style={{ color: "#8b949e" }}
+                    style={{ color: "var(--app-muted)" }}
                   >
                     Parent
                   </div>
                   <div
                     className="font-mono text-[10px]"
-                    style={{ color: "#6e7681" }}
+                    style={{ color: "var(--app-muted)" }}
                   >
                     {selectedData.parent.slice(0, 10)}
                   </div>
@@ -588,13 +582,13 @@ export default function GitKrakenView({ params = {} }) {
                 <div>
                   <div
                     className="text-[10px] uppercase tracking-wider font-semibold mb-1"
-                    style={{ color: "#8b949e" }}
+                    style={{ color: "var(--app-muted)" }}
                   >
                     Merge parent
                   </div>
                   <div
                     className="font-mono text-[10px]"
-                    style={{ color: "#6e7681" }}
+                    style={{ color: "var(--app-muted)" }}
                   >
                     {selectedData.mergeParent.slice(0, 10)}
                   </div>
@@ -604,16 +598,16 @@ export default function GitKrakenView({ params = {} }) {
           ) : (
             <div
               className="flex flex-col items-center justify-center h-full gap-2 p-4"
-              style={{ color: "#555" }}
+              style={{ color: "var(--app-muted)" }}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="7" r="4" stroke="#555" strokeWidth="1.5" />
+                <circle cx="12" cy="7" r="4" stroke="var(--app-muted)" strokeWidth="1.5" />
                 <line
                   x1="12"
                   y1="11"
                   x2="12"
                   y2="20"
-                  stroke="#555"
+                  stroke="var(--app-muted)"
                   strokeWidth="1.5"
                 />
               </svg>
@@ -630,9 +624,9 @@ export default function GitKrakenView({ params = {} }) {
         <div
           className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg text-xs shadow-lg"
           style={{
-            background: "#2d3748",
-            color: "#e6edf3",
-            border: "1px solid #4a5568",
+            background: "var(--app-panel)",
+            color: "var(--app-text)",
+            border: "1px solid var(--app-line)",
             zIndex: 50,
           }}
         >

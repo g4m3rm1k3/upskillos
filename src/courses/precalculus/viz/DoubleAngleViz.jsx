@@ -22,7 +22,7 @@ export default function DoubleAngleViz({ params = {} }) {
         border:  isDark ? '#334155' : '#e2e8f0',
         axis:    isDark ? '#475569' : '#94a3b8',
         text:    isDark ? '#e2e8f0' : '#1e293b',
-        muted:   isDark ? '#64748b' : '#94a3b8',
+        muted:   isDark ? '#94a3b8' : '#64748b',
         circle:  isDark ? '#334155' : '#e2e8f0',
         theta:   isDark ? '#38bdf8' : '#0284c7',
         double:  isDark ? '#a78bfa' : '#7c3aed',

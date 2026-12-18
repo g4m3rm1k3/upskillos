@@ -20,7 +20,7 @@ export default function SignChartViz({ params = {} }) {
         bg:    isDark ? '#0f172a' : '#f8fafc',
         axis:  isDark ? '#475569' : '#94a3b8',
         text:  isDark ? '#e2e8f0' : '#1e293b',
-        muted: isDark ? '#64748b' : '#94a3b8',
+        muted: isDark ? '#94a3b8' : '#64748b',
         pos:   isDark ? 'rgba(52,211,153,0.25)' : 'rgba(5,150,105,0.12)',
         neg:   isDark ? 'rgba(248,113,113,0.25)' : 'rgba(220,38,38,0.12)',
         posS:  isDark ? '#34d399' : '#059669',

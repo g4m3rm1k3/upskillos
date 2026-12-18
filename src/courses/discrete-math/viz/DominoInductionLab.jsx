@@ -76,7 +76,7 @@ export default function DominoInductionLab() {
                   Prove P(1) [Base Case]
                </span>
             </label>
-            <p className="text-[10px] text-slate-500 pl-8 leading-tight">Physically flicking the very first domino over with your finger.</p>
+            <p className="text-xs text-slate-400 pl-8 leading-tight">Physically flicking the very first domino over with your finger.</p>
 
             <label className="flex items-center gap-3 cursor-pointer group mt-2">
                <input 
@@ -90,7 +90,7 @@ export default function DominoInductionLab() {
                   Prove P(k) → P(k+1) [Inductive Step]
                </span>
             </label>
-            <p className="text-[10px] text-slate-500 pl-8 leading-tight">Proving the mathematical spacing between ALWAYS secures a hit.</p>
+            <p className="text-xs text-slate-400 pl-8 leading-tight">Proving the mathematical spacing between ALWAYS secures a hit.</p>
          </div>
 
          <div className="flex flex-col gap-2 w-full md:w-32">

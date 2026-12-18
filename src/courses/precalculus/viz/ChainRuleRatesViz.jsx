@@ -48,7 +48,7 @@ export default function ChainRuleRatesViz({ params = {} }) {
         panel:  isDark ? '#1e293b' : '#ffffff',
         border: isDark ? '#334155' : '#e2e8f0',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         inner:  isDark ? '#38bdf8' : '#0284c7',
         outer:  isDark ? '#f472b6' : '#db2777',
         chain:  isDark ? '#34d399' : '#059669',

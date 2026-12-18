@@ -63,7 +63,7 @@ export default function NavClock() {
       className="relative flex flex-col items-end leading-none select-none cursor-pointer hover:opacity-75 transition-opacity"
     >
       <span className="text-[12px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{timeStr}</span>
-      <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">{dateStr}</span>
+      <span className="text-[10px] text-app-muted mt-0.5">{dateStr}</span>
 
       {/* Badge — shows count of today's events */}
       {todayCount > 0 && (

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Prism from '../../utils/prism.js'
-import '../../styles/prism-blog.css'
 import 'prismjs/components/prism-markup'
 import 'prismjs/components/prism-markup-templating'
 import 'prismjs/components/prism-python'
@@ -101,7 +100,7 @@ export function CopyButton({ getText }) {
 // code as `&lt;`/`&gt;`, so a raw `<` in the string is always one of Prism's
 // own tags, never source text) and wraps each bracket character found in a
 // real text run with a depth-indexed span, cycling through RAINBOW_DEPTH
-// colors defined in prism-blog.css. Depth is shared across all three
+// colors defined in code-colors.css. Depth is shared across all three
 // bracket kinds, matching how editors' rainbow-bracket features read visual
 // nesting (JSX/TSX mixes `{}`/`()`/`[]` constantly within one nested shape).
 const RAINBOW_DEPTH = 6
@@ -144,7 +143,7 @@ export function HighlightedCode({ code, language }) {
     <div className="flex overflow-hidden">
       <pre
         aria-hidden
-        className="m-0 py-4 pl-4 pr-3 leading-[1.6] select-none text-slate-500 dark:text-slate-600 border-r border-slate-600/25 flex-shrink-0 bg-transparent"
+        className="m-0 py-4 pl-4 pr-3 leading-[1.6] select-none text-app-muted border-r border-slate-600/25 flex-shrink-0 bg-transparent"
         style={{ fontFamily: 'inherit', fontSize: 'inherit' }}
       >
         {lineNums}

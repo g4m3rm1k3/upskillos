@@ -18,7 +18,7 @@ export function LawOfSinesViz({ params = {} }) {
       const C = {
         bg: isDark ? '#0f172a' : '#f8fafc', panel: isDark ? '#1e293b' : '#ffffff',
         border: isDark ? '#334155' : '#e2e8f0', text: isDark ? '#e2e8f0' : '#1e293b',
-        muted: isDark ? '#64748b' : '#94a3b8',
+        muted: isDark ? '#94a3b8' : '#64748b',
         cA: isDark ? '#f472b6' : '#db2777', cB: isDark ? '#34d399' : '#059669',
         cC: isDark ? '#38bdf8' : '#0284c7', circ: isDark ? '#334155' : '#e2e8f0',
         ratio: isDark ? '#fbbf24' : '#d97706',
@@ -152,7 +152,7 @@ export function SSAAmbiguousViz({ params = {} }) {
       const C = {
         bg: isDark ? '#0f172a' : '#f8fafc', panel: isDark ? '#1e293b' : '#ffffff',
         border: isDark ? '#334155' : '#e2e8f0', text: isDark ? '#e2e8f0' : '#1e293b',
-        muted: isDark ? '#64748b' : '#94a3b8', axis: isDark ? '#475569' : '#94a3b8',
+        muted: isDark ? '#94a3b8' : '#64748b', axis: isDark ? '#475569' : '#94a3b8',
         t1: isDark ? '#38bdf8' : '#0284c7', t2: isDark ? '#f472b6' : '#db2777',
         h: isDark ? '#34d399' : '#059669', a: isDark ? '#fbbf24' : '#d97706',
         b: isDark ? '#a78bfa' : '#7c3aed',

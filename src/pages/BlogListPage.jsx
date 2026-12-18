@@ -37,7 +37,7 @@ function SeriesFolder({ folderName, posts, readSet, navigate }) {
           <span className="text-base">📚</span>
           <span className="font-semibold text-slate-900 dark:text-white text-sm">{folderName}</span>
         </div>
-        <span className="text-xs text-slate-400 dark:text-slate-500">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
+        <span className="text-xs text-app-muted">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
       </div>
       
       {/* 3. We conditionally render the list, and wrap it in a scrollable div */}
@@ -50,20 +50,20 @@ function SeriesFolder({ folderName, posts, readSet, navigate }) {
               onClick={() => navigate(`/blog/${post.slug}`)}
               className="w-full text-left flex items-center gap-4 px-5 py-3.5 border-b last:border-b-0 border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group"
             >
-              <span className="text-xs text-slate-400 dark:text-slate-500 w-5 text-right shrink-0">{i + 1}.</span>
+              <span className="text-xs text-app-muted w-5 text-right shrink-0">{i + 1}.</span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors whitespace-normal break-words leading-snug">
                   {post.title}
                 </p>
                 {post.excerpt && (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">{post.excerpt}</p>
+                  <p className="text-xs text-app-muted mt-0.5 truncate">{post.excerpt}</p>
                 )}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 {readSet.has(post.slug) && (
                   <span title="Read" className="text-emerald-600 dark:text-emerald-400 text-xs">✓</span>
                 )}
-                <span className="text-xs text-slate-400 dark:text-slate-500">{post.readMin} min</span>
+                <span className="text-xs text-app-muted">{post.readMin} min</span>
               </div>
             </button>
             
@@ -144,7 +144,7 @@ export default function BlogListPage() {
       {/* Search results — flat list */}
       {filtered !== null && (
         filtered.length === 0 ? (
-          <p className="text-slate-400 dark:text-slate-500 text-center py-16 text-sm">
+          <p className="text-app-muted text-center py-16 text-sm">
             No posts match "{query}"
           </p>
         ) : (
@@ -173,21 +173,21 @@ export default function BlogListPage() {
           {standalone.length > 0 && (
             <div className="space-y-4">
               {Object.keys(series).length > 0 && (
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">Standalone Posts</h2>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-app-muted px-1">Standalone Posts</h2>
               )}
               {standalone.map(post => <PostCard key={post.slug} post={post} navigate={navigate} isRead={readSet.has(post.slug)} />)}
             </div>
           )}
 
           {ALL_POSTS.length === 0 && (
-            <p className="text-slate-400 dark:text-slate-500 text-center py-16 text-sm">No posts yet.</p>
+            <p className="text-app-muted text-center py-16 text-sm">No posts yet.</p>
           )}
         </div>
       )}
 
       {/* Drop-in hint: for authors only (desktop app or local development). */}
       {canAuthor && <div className="mt-12 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-center">
-        <p className="text-sm text-slate-400 dark:text-slate-500">
+        <p className="text-sm text-app-muted">
           Drop a{' '}
           <code className="text-slate-600 dark:text-slate-300 text-xs bg-slate-100 dark:bg-slate-700 px-1 py-0.5 rounded">.md</code>{' '}
           file into{' '}
@@ -230,7 +230,7 @@ function PostCard({ post, navigate, isRead }) {
           )}
         </div>
         <div className="shrink-0 text-right">
-          <span className="text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap">{post.readMin} min read</span>
+          <span className="text-xs text-app-muted whitespace-nowrap">{post.readMin} min read</span>
         </div>
       </div>
     </button>

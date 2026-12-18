@@ -31,7 +31,7 @@ export default function FactoringAreaViz({ params = {} }) {
       panel:  dark ? '#1e293b' : '#ffffff',
       border: dark ? "rgb(var(--tw-custom-slate-700))" : "rgb(var(--tw-custom-slate-200))",
       text: dark ? "rgb(var(--tw-custom-slate-200))" : "rgb(var(--tw-custom-slate-800))",
-      muted:  dark ? '#64748b' : '#94a3b8',
+      muted:  dark ? '#94a3b8' : '#64748b',
       // tile colours — positive
       x2f:  dark ? '#1e3a5f' : '#dbeafe',  x2s:  dark ? '#3b82f6' : '#2563eb',
       axf:  dark ? '#1a3a2a' : '#dcfce7',  axs:  dark ? '#34d399' : '#059669',

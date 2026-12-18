@@ -115,7 +115,7 @@ export default function MobileHomePage() {
                 className="group flex items-center justify-between gap-4 p-5 rounded-3xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-200/60 dark:border-slate-700/50 shadow-md active:scale-[0.98] hover:shadow-lg transition-all"
               >
                 <div className="flex flex-col min-w-0">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-app-muted mb-1">
                     Chapter {lesson.chapterNumber}
                   </span>
                   <span className="text-base font-bold text-slate-800 dark:text-slate-100 truncate">

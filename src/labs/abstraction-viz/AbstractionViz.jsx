@@ -3,47 +3,48 @@ import Editor from '@monaco-editor/react'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import { LESSONS } from './lessons/index.js'
+import { chartColor, tint } from '../../utils/themeTokens.js'
 import { generateSteps, runStep } from './generateSteps.js'
 
 // ── Colours ────────────────────────────────────────────────────────────────────
 const HEX = {
-  indigo:  '#6366f1',
-  violet:  '#8b5cf6',
-  pink:    '#ec4899',
-  emerald: '#10b981',
-  amber:   '#f59e0b',
+  indigo:  'var(--app-accent)',
+  violet:  chartColor('purple'),
+  pink:    chartColor('red'),
+  emerald: chartColor('green'),
+  amber:   chartColor('orange'),
 }
 
 // ── Semantic event taxonomy ────────────────────────────────────────────────────
 const SEMANTIC_EVENTS = {
   // Variable operations
-  CreateVariable:    { label: 'Create Variable', color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
-  ReadVariable:      { label: 'Read Variable',   color: '#10b981', bg: 'rgba(16,185,129,0.09)' },
-  WriteVariable:     { label: 'Write Variable',  color: '#10b981', bg: 'rgba(16,185,129,0.12)' },
+  CreateVariable:    { label: 'Create Variable', color: chartColor('green'), bg: tint(chartColor('green'), 12) },
+  ReadVariable:      { label: 'Read Variable',   color: chartColor('green'), bg: tint(chartColor('green'), 12) },
+  WriteVariable:     { label: 'Write Variable',  color: chartColor('green'), bg: tint(chartColor('green'), 12) },
   // Function operations
-  DefineFunction:    { label: 'Define Function', color: '#6366f1', bg: 'rgba(99,102,241,0.12)' },
-  CallFunction:      { label: 'Call Function',   color: '#6366f1', bg: 'rgba(99,102,241,0.12)' },
-  ReturnValue:       { label: 'Return Value',    color: '#6366f1', bg: 'rgba(99,102,241,0.09)' },
+  DefineFunction:    { label: 'Define Function', color: 'var(--app-accent)', bg: tint('var(--app-accent)', 12) },
+  CallFunction:      { label: 'Call Function',   color: 'var(--app-accent)', bg: tint('var(--app-accent)', 12) },
+  ReturnValue:       { label: 'Return Value',    color: 'var(--app-accent)', bg: tint('var(--app-accent)', 12) },
   // Object / class operations
-  DefineClass:       { label: 'Define Class',    color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
-  CreateObject:      { label: 'Create Object',   color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
-  ReadProperty:      { label: 'Read Property',   color: '#8b5cf6', bg: 'rgba(139,92,246,0.09)' },
-  WriteProperty:     { label: 'Write Property',  color: '#8b5cf6', bg: 'rgba(139,92,246,0.12)' },
+  DefineClass:       { label: 'Define Class',    color: chartColor('purple'), bg: tint(chartColor('purple'), 12) },
+  CreateObject:      { label: 'Create Object',   color: chartColor('purple'), bg: tint(chartColor('purple'), 12) },
+  ReadProperty:      { label: 'Read Property',   color: chartColor('purple'), bg: tint(chartColor('purple'), 12) },
+  WriteProperty:     { label: 'Write Property',  color: chartColor('purple'), bg: tint(chartColor('purple'), 12) },
   // Control flow
-  EnterScope:        { label: 'Enter Scope',     color: '#f59e0b', bg: 'rgba(245,158,11,0.10)' },
-  ExitScope:         { label: 'Exit Scope',      color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
-  TakeBranch:        { label: 'Take Branch',     color: '#f59e0b', bg: 'rgba(245,158,11,0.10)' },
-  BeginLoop:         { label: 'Begin Loop',      color: '#f59e0b', bg: 'rgba(245,158,11,0.10)' },
-  EndLoop:           { label: 'End Loop',        color: '#f59e0b', bg: 'rgba(245,158,11,0.08)' },
+  EnterScope:        { label: 'Enter Scope',     color: chartColor('orange'), bg: tint(chartColor('orange'), 12) },
+  ExitScope:         { label: 'Exit Scope',      color: chartColor('orange'), bg: tint(chartColor('orange'), 12) },
+  TakeBranch:        { label: 'Take Branch',     color: chartColor('orange'), bg: tint(chartColor('orange'), 12) },
+  BeginLoop:         { label: 'Begin Loop',      color: chartColor('orange'), bg: tint(chartColor('orange'), 12) },
+  EndLoop:           { label: 'End Loop',        color: chartColor('orange'), bg: tint(chartColor('orange'), 12) },
   // Error
-  ThrowCatch:        { label: 'Throw / Catch',   color: '#ef4444', bg: 'rgba(239,68,68,0.10)'  },
+  ThrowCatch:        { label: 'Throw / Catch',   color: 'var(--app-error)', bg: tint('var(--app-error)', 12)  },
   // Async
-  EnqueueMicrotask:  { label: 'Enqueue Microtask', color: '#ec4899', bg: 'rgba(236,72,153,0.10)' },
-  EnqueueTask:       { label: 'Enqueue Task',    color: '#ec4899', bg: 'rgba(236,72,153,0.10)' },
+  EnqueueMicrotask:  { label: 'Enqueue Microtask', color: chartColor('red'), bg: tint(chartColor('red'), 12) },
+  EnqueueTask:       { label: 'Enqueue Task',    color: chartColor('red'), bg: tint(chartColor('red'), 12) },
   // Type (TypeScript)
-  InferType:         { label: 'Infer Type',      color: '#38bdf8', bg: 'rgba(56,189,248,0.10)' },
-  NarrowType:        { label: 'Narrow Type',     color: '#38bdf8', bg: 'rgba(56,189,248,0.10)' },
-  ResolveGeneric:    { label: 'Resolve Generic', color: '#38bdf8', bg: 'rgba(56,189,248,0.10)' },
+  InferType:         { label: 'Infer Type',      color: chartColor('blue'), bg: tint(chartColor('blue'), 12) },
+  NarrowType:        { label: 'Narrow Type',     color: chartColor('blue'), bg: tint(chartColor('blue'), 12) },
+  ResolveGeneric:    { label: 'Resolve Generic', color: chartColor('blue'), bg: tint(chartColor('blue'), 12) },
 }
 
 // ── Connection relationship types ──────────────────────────────────────────────
@@ -68,9 +69,8 @@ function ensureCSS() {
   if (_css) return; _css = true
   const rules = [
     ...Object.entries(HEX).map(([n, hex]) => {
-      const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
       return [
-        `.av-hl-${n} { background: rgba(${r},${g},${b},0.14) !important; }`,
+        `.av-hl-${n} { background: ${tint(hex, 14)} !important; }`,
         `.av-gutter-${n} { width: 3px !important; background: ${hex} !important; margin-left: 2px; }`,
         `.av-conn-ep-${n} { border-left: 3px solid ${hex} !important; background: transparent !important; opacity: 0.6; }`,
       ].join('')
@@ -83,9 +83,9 @@ function ensureCSS() {
 
 // ── Explanation paragraph ──────────────────────────────────────────────────────
 const PARA_LABELS = [
-  { re: /^(CS\s*[—–-]\s*)/, color: '#818cf8', bg: 'rgba(99,102,241,0.12)'  },  // indigo
-  { re: /^(SE\s*[—–-]\s*)/, color: '#34d399', bg: 'rgba(16,185,129,0.12)'  },  // emerald
-  { re: /^(Without this[:\s])/, color: '#fbbf24', bg: 'rgba(245,158,11,0.12)' }, // amber
+  { re: /^(CS\s*[—–-]\s*)/, color: 'var(--app-accent)', bg: tint('var(--app-accent)', 12)  },  // indigo
+  { re: /^(SE\s*[—–-]\s*)/, color: chartColor('green'), bg: tint(chartColor('green'), 12)  },  // emerald
+  { re: /^(Without this[:\s])/, color: chartColor('orange'), bg: tint(chartColor('orange'), 12) }, // amber
 ]
 
 function renderInlineCode(text) {
@@ -95,8 +95,8 @@ function renderInlineCode(text) {
         <code key={i} style={{
           fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace',
           fontSize: '0.78em',
-          background: 'rgba(139,92,246,0.15)',
-          color: '#c4b5fd',
+          background: tint(chartColor('purple'), 15),
+          color: chartColor('purple'),
           borderRadius: 3,
           padding: '1px 4px',
           letterSpacing: 0,
@@ -115,7 +115,7 @@ function ExplanationPara({ text }) {
       const body   = text.slice(prefix.length)
       const label  = prefix.replace(/\s*[—–-]\s*$/, '').replace(/:\s*$/, '').trim()
       return (
-        <p className="text-[13px] leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="text-[13px] leading-relaxed text-app-muted">
           <span style={{
             display: 'inline-flex', alignItems: 'center',
             background: bg, color, borderRadius: 4,
@@ -129,7 +129,7 @@ function ExplanationPara({ text }) {
     }
   }
   return (
-    <p className="text-[13px] leading-relaxed text-slate-600 dark:text-slate-300">
+    <p className="text-[13px] leading-relaxed text-app-muted">
       {renderInlineCode(text)}
     </p>
   )
@@ -210,25 +210,25 @@ function VarRow({ varKey, value, dimmed }) {
   const [open, setOpen] = useState(false)
   const str    = fmtVal(value)
   const isLong = str.length > 22
-  const valCls = dimmed ? 'text-slate-500' : 'text-emerald-400'
+  const valCls = dimmed ? 'text-app-muted' : 'text-app-ok'
   return (
     <div className="py-0.5">
       <div
         className={`flex items-baseline gap-1.5 min-w-0 ${isLong ? 'cursor-pointer' : ''}`}
         onClick={() => isLong && setOpen(o => !o)}
       >
-        <span className={`font-mono text-[10px] shrink-0 ${dimmed ? 'text-slate-600' : 'text-slate-400 dark:text-slate-400'}`}>
+        <span className={`font-mono text-[10px] shrink-0`}>
           {varKey}
         </span>
         {!open && (
           <span className={`font-mono text-[10px] truncate ${valCls}`}>{str}</span>
         )}
         {isLong && (
-          <span className="text-[8px] text-slate-600 shrink-0 ml-auto">{open ? '▲' : '▼'}</span>
+          <span className="text-[8px] text-app-muted shrink-0 ml-auto">{open ? '▲' : '▼'}</span>
         )}
       </div>
       {open && (
-        <pre className={`font-mono text-[9px] leading-relaxed whitespace-pre-wrap break-all ml-1 mt-1 pl-2 border-l-2 border-slate-700 ${valCls}`}>
+        <pre className={`font-mono text-[9px] leading-relaxed whitespace-pre-wrap break-all ml-1 mt-1 pl-2 border-l-2 border-app-line-strong ${valCls}`}>
           {str}
         </pre>
       )}
@@ -240,7 +240,7 @@ function VarsPanel({ snapshot, hint }) {
   if (!snapshot?.length) {
     return (
       <div className="h-full flex flex-col items-center justify-center gap-2 px-4 text-center">
-        <span className="text-[11px] text-slate-500 dark:text-slate-600 leading-relaxed">
+        <span className="text-[11px] text-app-muted leading-relaxed">
           {hint ?? 'No variables in scope'}
         </span>
       </div>
@@ -256,13 +256,13 @@ function VarsPanel({ snapshot, hint }) {
   return (
     <div className="h-full overflow-y-auto px-3 py-3 flex flex-col gap-4">
       {callFrames.length === 0 && globalVars.length === 0 && (
-        <p className="text-[10px] text-slate-600 italic">no variables in scope</p>
+        <p className="text-[10px] text-app-muted italic">no variables in scope</p>
       )}
 
       {callFrames.map((frame, i) => (
         <div key={i}>
-          <div className="text-[9px] font-bold tracking-widest text-indigo-400 uppercase mb-1 flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
+          <div className="text-[9px] font-bold tracking-widest text-app-accent uppercase mb-1 flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-app-accent shrink-0" />
             {frame.name}
           </div>
           {Object.entries(frame.locals ?? {}).map(([k, v]) => (
@@ -273,7 +273,7 @@ function VarsPanel({ snapshot, hint }) {
 
       {globalVars.length > 0 && (
         <div>
-          <div className="text-[9px] font-bold tracking-widest text-slate-600 uppercase mb-1">global</div>
+          <div className="text-[9px] font-bold tracking-widest text-app-muted uppercase mb-1">global</div>
           {globalVars.map(([k, v]) => (
             <VarRow key={k} varKey={k} value={v} dimmed />
           ))}
@@ -310,7 +310,7 @@ function readHandoff() {
 }
 
 export default function AbstractionViz({ onBack }) {
-  const { themeStyles, isDarkGlobal: isDark } = useGlobalTheme()
+  const { themeStyles } = useGlobalTheme()
 
   const [handoffCode] = useState(readHandoff)
   const [handoffTrace] = useState(() => handoffCode ? generateSteps(handoffCode) : null)
@@ -516,23 +516,23 @@ export default function AbstractionViz({ onBack }) {
   const tabCls = (active) =>
     `shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full transition-colors ${
       active
-        ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700'
-        : 'text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+        ? 'bg-app-accent-soft text-app-accent border border-app-accent'
+        : 'text-app-muted hover:text-app-text'
     }`
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-white dark:bg-slate-950">
+    <div className="flex flex-col h-full overflow-hidden bg-app-panel">
 
       {/* Header */}
-      <div className="shrink-0 flex items-center gap-3 px-5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+      <div className="shrink-0 flex items-center gap-3 px-5 py-2.5 border-b border-app-line bg-app-bg">
         {onBack && (
           <>
-            <button onClick={onBack} className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors">← Back</button>
-            <span className="text-slate-300 dark:text-slate-700">|</span>
+            <button onClick={onBack} className="text-sm text-app-muted hover:text-app-text transition-colors">← Back</button>
+            <span className="text-app-muted">|</span>
           </>
         )}
-        <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Abstraction Visualizer</span>
-        <span className="text-slate-300 dark:text-slate-700">|</span>
+        <span className="text-sm font-bold text-app-text">Abstraction Visualizer</span>
+        <span className="text-app-muted">|</span>
 
         <div className="flex items-center gap-1 min-w-0 flex-1">
           <button onClick={() => setMode('lessons')} className={tabCls(mode === 'lessons')}>Lessons</button>
@@ -540,9 +540,9 @@ export default function AbstractionViz({ onBack }) {
 
           {mode === 'user' && userLesson && (
             <>
-              <span className="text-slate-300 dark:text-slate-700 mx-0.5">|</span>
+              <span className="text-app-muted mx-0.5">|</span>
               <button onClick={() => { setUserLesson(null); setGenError(null); setStepIdx(0) }}
-                className="shrink-0 text-xs text-slate-400 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-400 transition-colors px-2">
+                className="shrink-0 text-xs text-app-muted hover:text-app-text transition-colors px-2">
                 ← edit code
               </button>
             </>
@@ -552,7 +552,7 @@ export default function AbstractionViz({ onBack }) {
         {mode === 'lessons' && (
           <button onClick={() => setNavOpen(o => !o)}
             title={navOpen ? 'Collapse lesson nav' : 'Open lesson nav'}
-            className="shrink-0 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 transition-colors px-1.5 py-1 rounded">
+            className="shrink-0 text-app-muted hover:text-app-text transition-colors px-1.5 py-1 rounded">
             {navOpen ? '◀' : '▶'}
           </button>
         )}
@@ -564,15 +564,15 @@ export default function AbstractionViz({ onBack }) {
         {/* Lesson nav sidebar */}
         {mode === 'lessons' && (
           navOpen ? (
-            <div className="shrink-0 flex flex-col min-h-0 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
+            <div className="shrink-0 flex flex-col min-h-0 border-r border-app-line bg-app-bg"
               style={{ width: 196 }}>
-              <div className="shrink-0 px-3 pt-3 pb-2 border-b border-slate-200 dark:border-slate-800">
-                <span className="text-[9px] font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase">Lessons</span>
+              <div className="shrink-0 px-3 pt-3 pb-2 border-b border-app-line">
+                <span className="text-[9px] font-bold tracking-widest text-app-muted uppercase">Lessons</span>
               </div>
               <div className="flex-1 overflow-y-auto py-2">
                 {Object.entries(LESSON_GROUPS).map(([tag, items]) => (
                   <div key={tag} className="mb-3">
-                    <div className="px-3 py-1 text-[9px] font-bold tracking-widest text-indigo-400 dark:text-indigo-500 uppercase">
+                    <div className="px-3 py-1 text-[9px] font-bold tracking-widest text-app-accent uppercase">
                       {tag}
                     </div>
                     {items.map(({ lesson: l, idx: i }) => (
@@ -580,8 +580,8 @@ export default function AbstractionViz({ onBack }) {
                         onClick={() => { setLessonIdx(i); setStepIdx(0); setIsPlaying(false) }}
                         className={`w-full text-left px-3 py-1.5 text-[11px] font-medium transition-colors rounded-none ${
                           i === lessonIdx
-                            ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border-l-2 border-indigo-500'
-                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 border-l-2 border-transparent'
+                            ? 'bg-app-sunk text-app-accent border-l-2 border-app-accent'
+                            : 'text-app-muted hover:bg-app-accent-soft border-l-2 border-transparent'
                         }`}>
                         {l.title}
                       </button>
@@ -591,7 +591,7 @@ export default function AbstractionViz({ onBack }) {
               </div>
             </div>
           ) : (
-            <div className="shrink-0 flex flex-col items-center pt-3 border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
+            <div className="shrink-0 flex flex-col items-center pt-3 border-r border-app-line bg-app-bg"
               style={{ width: 28 }}>
             </div>
           )
@@ -601,9 +601,9 @@ export default function AbstractionViz({ onBack }) {
         <div className="shrink-0 flex flex-col min-h-0" style={{ width: explanW, minWidth: 180, maxWidth: 640 }}>
           {showInput ? (
             <>
-              <div className="shrink-0 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/60">
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-1">Paste JavaScript</h2>
-                <p className="text-[12px] text-slate-500 dark:text-slate-500">Paste any JS function or snippet. The visualizer traces every call and shows live variables.</p>
+              <div className="shrink-0 px-5 pt-4 pb-3 border-b border-app-line">
+                <h2 className="text-base font-bold text-app-text mb-1">Paste JavaScript</h2>
+                <p className="text-[12px] text-app-muted">Paste any JS function or snippet. The visualizer traces every call and shows live variables.</p>
               </div>
               <div className="flex-1 flex flex-col gap-3 px-4 py-4 min-h-0 overflow-y-auto">
                 <textarea
@@ -611,15 +611,11 @@ export default function AbstractionViz({ onBack }) {
                   onChange={e => setUserCode(e.target.value)}
                   spellCheck={false}
                   placeholder={`function greet(name) {\n  return \`Hello, \${name}!\`\n}\ngreet('Alice')`}
-                  className={`flex-1 min-h-[200px] font-mono text-[12px] resize-none rounded-lg border p-3 outline-none transition-colors ${
-                    isDark
-                      ? 'bg-slate-900 border-slate-700 text-slate-200 placeholder-slate-600 focus:border-indigo-600'
-                      : 'bg-slate-50 border-slate-200 text-slate-800 placeholder-slate-400 focus:border-indigo-400'
-                  }`}
+                  className="flex-1 min-h-[200px] font-mono text-[12px] resize-none rounded-lg border p-3 outline-none transition-colors bg-app-panel border-app-line-strong text-app-text placeholder:text-app-muted focus:border-app-accent"
                 />
-                {genError && <p className="text-[11px] text-red-500 dark:text-red-400 font-mono leading-snug">{genError}</p>}
+                {genError && <p className="text-[11px] text-app-error font-mono leading-snug">{genError}</p>}
                 <button onClick={handleTrace} disabled={!userCode.trim()}
-                  className="shrink-0 text-sm font-bold px-4 py-2 rounded-lg transition-colors disabled:opacity-40 bg-indigo-500 dark:bg-indigo-600 text-white hover:bg-indigo-600">
+                  className="shrink-0 text-sm font-bold px-4 py-2 rounded-lg transition-colors disabled:opacity-40 bg-app-accent text-app-on-accent hover:brightness-110">
                   Trace It →
                 </button>
               </div>
@@ -629,28 +625,28 @@ export default function AbstractionViz({ onBack }) {
               {(() => {
                 const ev = step.semanticEvent ? SEMANTIC_EVENTS[step.semanticEvent] : null
                 return (
-                  <div className="shrink-0 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800/60"
+                  <div className="shrink-0 px-5 pt-4 pb-3 border-b border-app-line"
                     style={ev ? {
                       borderLeft: `3px solid ${ev.color}`,
                       background: ev.bg,
                     } : {}}>
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                       <span className="text-[10px] font-bold tracking-widest uppercase"
-                        style={ev ? { color: ev.color } : { color: isDark ? '#818cf8' : '#6366f1' }}>
+                        style={ev ? { color: ev.color } : { color: 'var(--app-accent)' }}>
                         Step {safeStepIdx + 1} / {lesson.steps.length}
                       </span>
                       <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
-                        isDark ? 'bg-indigo-950 text-indigo-300 border-indigo-800' : 'bg-indigo-50 text-indigo-600 border-indigo-200'
+                        'bg-app-sunk text-app-accent border-app-accent'
                       }`}>{lesson.tag}</span>
                       {ev && (
                         <span className="text-[9px] font-bold px-2 py-0.5 rounded-full"
-                          style={{ background: `${ev.color}22`, color: ev.color, border: `1px solid ${ev.color}55` }}>
+                          style={{ background: tint(ev.color, 13), color: ev.color, border: `1px solid ${tint(ev.color, 33)}` }}>
                           {ev.label}
                         </span>
                       )}
                     </div>
                     <h2 className="text-base font-bold"
-                      style={ev ? { color: ev.color } : { color: isDark ? '#f1f5f9' : '#0f172a' }}>
+                      style={ev ? { color: ev.color } : { color: 'var(--app-text)' }}>
                       {step.title}
                     </h2>
                   </div>
@@ -666,11 +662,11 @@ export default function AbstractionViz({ onBack }) {
                   {step.active.map((h, i) => (
                     <div key={i} className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: HEX[h.color] }} />
-                      <span className="text-[11px] text-slate-500 dark:text-slate-500">{h.label}</span>
+                      <span className="text-[11px] text-app-muted">{h.label}</span>
                     </div>
                   ))}
                 </div>
-                {genError && <p className="mt-4 text-[11px] text-amber-500 font-mono leading-snug">{genError}</p>}
+                {genError && <p className="mt-4 text-[11px] text-app-warn font-mono leading-snug">{genError}</p>}
               </div>
             </>
           )}
@@ -679,11 +675,11 @@ export default function AbstractionViz({ onBack }) {
         {/* Resize handle — explanation ↔ Monaco */}
         <div
           onMouseDown={handleResizeStart}
-          className="shrink-0 cursor-col-resize flex items-center justify-center group bg-transparent hover:bg-indigo-500/10 transition-colors"
+          className="shrink-0 cursor-col-resize flex items-center justify-center group bg-transparent hover:bg-app-accent-soft transition-colors"
           style={{ width: 10 }}
           title="Drag to resize"
         >
-          <div className="w-0.5 h-10 rounded-full bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-400 dark:group-hover:bg-indigo-500 transition-colors" />
+          <div className="w-0.5 h-10 rounded-full bg-app-line group-hover:bg-app-accent transition-colors" />
         </div>
 
         {/* Panel 2 — ArrowLane (left of Monaco) + Monaco */}
@@ -707,7 +703,7 @@ export default function AbstractionViz({ onBack }) {
             />
             {showInput && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span className="text-[13px] text-slate-300 dark:text-slate-700">paste code on the left, then Trace It</span>
+                <span className="text-[13px] text-app-muted">paste code on the left, then Trace It</span>
               </div>
             )}
           </div>
@@ -717,23 +713,23 @@ export default function AbstractionViz({ onBack }) {
         {varsOpen && (
           <div
             onMouseDown={handleVarsResizeStart}
-            className="shrink-0 cursor-col-resize flex items-center justify-center group bg-transparent hover:bg-indigo-500/10 transition-colors"
+            className="shrink-0 cursor-col-resize flex items-center justify-center group bg-transparent hover:bg-app-accent-soft transition-colors"
             style={{ width: 10 }}
             title="Drag to resize variables"
           >
-            <div className="w-0.5 h-10 rounded-full bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-400 dark:group-hover:bg-indigo-500 transition-colors" />
+            <div className="w-0.5 h-10 rounded-full bg-app-line group-hover:bg-app-accent transition-colors" />
           </div>
         )}
 
         {/* Panel 3 — Variables (collapsible) */}
         {varsOpen ? (
           <div className="shrink-0 flex flex-col min-h-0" style={{ width: varsW }}>
-            <div className="shrink-0 px-3 pt-3 pb-2 border-b border-slate-100 dark:border-slate-800/60 flex items-center gap-2">
-              <span className="text-[9px] font-bold tracking-widest text-slate-400 dark:text-slate-600 uppercase flex-1">Variables</span>
+            <div className="shrink-0 px-3 pt-3 pb-2 border-b border-app-line flex items-center gap-2">
+              <span className="text-[9px] font-bold tracking-widest text-app-muted uppercase flex-1">Variables</span>
               <button onClick={() => setVarsOpen(false)} title="Collapse variables"
-                className="text-slate-400 dark:text-slate-600 hover:text-slate-700 dark:hover:text-slate-300 text-xs leading-none">▶</button>
+                className="text-app-muted hover:text-app-text text-xs leading-none">▶</button>
             </div>
-            <div className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-slate-950">
+            <div className="flex-1 min-h-0 overflow-y-auto bg-app-panel">
               <VarsPanel
                 snapshot={mode === 'user' ? (step.stackSnapshot ?? []) : liveSnapshot}
                 hint={showInput ? 'Paste code and click Trace It →' : 'Step through to see variables'}
@@ -741,20 +737,20 @@ export default function AbstractionViz({ onBack }) {
             </div>
           </div>
         ) : (
-          <div className="shrink-0 flex flex-col items-center pt-3 border-l border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900"
+          <div className="shrink-0 flex flex-col items-center pt-3 border-l border-app-line bg-app-bg"
             style={{ width: 28 }}>
             <button onClick={() => setVarsOpen(true)} title="Expand variables"
-              className="text-slate-400 dark:text-slate-600 hover:text-slate-700 dark:hover:text-slate-300 text-xs">◀</button>
+              className="text-app-muted hover:text-app-text text-xs">◀</button>
           </div>
         )}
       </div>
 
       {/* Console output strip */}
-      <div className="shrink-0 border-t border-slate-800 bg-slate-950 font-mono text-[11px] overflow-x-auto overflow-y-auto px-4 py-2 flex flex-col gap-0.5"
+      <div className="shrink-0 border-t border-app-line-strong bg-app-sunk font-mono text-[11px] overflow-x-auto overflow-y-auto px-4 py-2 flex flex-col gap-0.5"
         style={{ minHeight: 36, maxHeight: 112 }}>
-        <span className="text-slate-600 text-[10px] select-none">console</span>
+        <span className="text-app-muted text-[10px] select-none">console</span>
         {(mode === 'user' ? (step.outputSoFar ?? []) : liveOutput).map((line, i) => (
-          <span key={i} className="whitespace-pre leading-snug text-emerald-400">{line}</span>
+          <span key={i} className="whitespace-pre leading-snug text-app-ok">{line}</span>
         ))}
       </div>
 
@@ -765,36 +761,36 @@ export default function AbstractionViz({ onBack }) {
           onClick={() => setSelectedConn(null)}
         >
           <div
-            className="bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-5 w-80 max-w-full mx-4"
+            className="bg-app-panel border border-app-line-strong rounded-xl shadow-2xl p-5 w-80 max-w-full mx-4"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center gap-2.5 mb-3">
               <span className="w-3 h-3 rounded-full shrink-0" style={{ background: HEX[selectedConn.color] || HEX.indigo }} />
-              <span className="text-sm font-bold text-slate-100 flex-1">Relationship</span>
+              <span className="text-sm font-bold text-app-muted flex-1">Relationship</span>
               <button onClick={() => setSelectedConn(null)}
-                className="text-slate-500 hover:text-slate-300 text-lg leading-none px-1">×</button>
+                className="text-app-muted hover:text-app-text text-lg leading-none px-1">×</button>
             </div>
             {selectedConn.type && (
               <div className="mb-2">
                 <span className="text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded"
                   style={{
-                    background: `${HEX[selectedConn.color] || HEX.indigo}22`,
+                    background: tint(HEX[selectedConn.color] || HEX.indigo, 13),
                     color: HEX[selectedConn.color] || HEX.indigo,
-                    border: `1px solid ${HEX[selectedConn.color] || HEX.indigo}44`,
+                    border: `1px solid ${tint(HEX[selectedConn.color] || HEX.indigo, 27)}`,
                   }}>
                   {CONN_TYPES[selectedConn.type] ?? selectedConn.type}
                 </span>
               </div>
             )}
-            <p className="text-[13px] text-slate-200 font-medium leading-snug mb-3">
+            <p className="text-[13px] text-app-muted font-medium leading-snug mb-3">
               {selectedConn.label || '(no label)'}
             </p>
-            <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono border-t border-slate-800 pt-3">
-              <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">line {selectedConn.fromLine}</span>
-              <span className="text-slate-600">──►</span>
-              <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">line {selectedConn.toLine}</span>
+            <div className="flex items-center gap-2 text-[11px] text-app-muted font-mono border-t border-app-line-strong pt-3">
+              <span className="px-1.5 py-0.5 rounded bg-app-sunk text-app-muted">line {selectedConn.fromLine}</span>
+              <span className="text-app-muted">──►</span>
+              <span className="px-1.5 py-0.5 rounded bg-app-sunk text-app-muted">line {selectedConn.toLine}</span>
               {selectedConn.dim && (
-                <span className="ml-auto text-[10px] text-slate-600 italic">established earlier</span>
+                <span className="ml-auto text-[10px] text-app-muted italic">established earlier</span>
               )}
             </div>
           </div>
@@ -803,42 +799,42 @@ export default function AbstractionViz({ onBack }) {
 
       {/* Controls */}
       <div className={`shrink-0 flex items-center gap-3 px-5 py-2.5 border-t ${
-        isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200'
+        'bg-app-sunk border-app-line'
       }`}>
         <button onClick={goPrev} disabled={isFirst || showInput}
-          className="text-xs px-3 py-1.5 rounded font-semibold disabled:opacity-30 transition-colors bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700">
+          className="text-xs px-3 py-1.5 rounded font-semibold disabled:opacity-30 transition-colors bg-app-sunk text-app-text border border-app-line hover:bg-app-accent-soft">
           ← Back
         </button>
         <button onClick={() => setIsPlaying(p => !p)} disabled={(isLast && !isPlaying) || showInput}
           className={`text-xs px-4 py-1.5 rounded font-bold transition-colors disabled:opacity-30 ${
             isPlaying
-              ? 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700'
-              : 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-200 dark:hover:bg-indigo-900'
+              ? 'bg-app-sunk text-app-warn border border-app-warn'
+              : 'bg-app-sunk text-app-accent border border-app-accent hover:bg-app-accent-soft'
           }`}>
           {isPlaying ? '⏸ Pause' : '▶ Play'}
         </button>
         <button onClick={() => { setStepIdx(0); setIsPlaying(false) }} disabled={showInput}
-          className="text-xs px-3 py-1.5 rounded disabled:opacity-30 transition-colors text-slate-500 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+          className="text-xs px-3 py-1.5 rounded disabled:opacity-30 transition-colors text-app-muted hover:text-app-text">
           ↺ Reset
         </button>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-400 dark:text-slate-600 select-none">Speed</span>
+          <span className="text-[10px] text-app-muted select-none">Speed</span>
           <input type="range" min={0.5} max={3} step={0.25} value={speed}
             onChange={e => setSpeed(Number(e.target.value))}
             className="w-20 accent-indigo-500 cursor-pointer" />
-          <span className="text-[10px] text-slate-500 font-mono w-7">{speed}×</span>
+          <span className="text-[10px] text-app-muted font-mono w-7">{speed}×</span>
         </div>
         <div className="ml-auto flex items-center gap-2.5">
           {!showInput && lesson.steps.map((_, i) => (
             <button key={i} onClick={() => { setStepIdx(i); setIsPlaying(false) }}
               className={`rounded-full transition-all duration-200 ${
-                i === safeStepIdx  ? 'w-5 h-2.5 bg-indigo-500'
-                : i < safeStepIdx ? 'w-2.5 h-2.5 bg-indigo-300 dark:bg-indigo-700'
-                                  : 'w-2.5 h-2.5 bg-slate-300 dark:bg-slate-700'
+                i === safeStepIdx  ? 'w-5 h-2.5 bg-app-accent'
+                : i < safeStepIdx ? 'w-2.5 h-2.5 bg-app-accent'
+                                  : 'w-2.5 h-2.5 bg-app-line'
               }`} />
           ))}
           <button onClick={goNext} disabled={isLast || showInput}
-            className="text-xs px-3 py-1.5 rounded font-bold disabled:opacity-30 transition-colors bg-indigo-500 dark:bg-indigo-600 text-white hover:bg-indigo-600">
+            className="text-xs px-3 py-1.5 rounded font-bold disabled:opacity-30 transition-colors bg-app-accent text-app-on-accent hover:brightness-110">
             Next →
           </button>
         </div>

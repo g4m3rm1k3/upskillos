@@ -85,7 +85,7 @@ export default function InclusionExclusionScene() {
         { text: '|A| = 5', color: dark ? '#93c5fd' : '#2980b9', show: phase >= 0 },
         { text: '+ |B| = 5', color: dark ? '#86efac' : '#27ae60', show: phase >= 1 },
         { text: '− |A∩B| = 3', color: '#ef4444', show: phase >= 2 },
-        { text: '─────────', color: dark ? '#475569' : '#94a3b8', show: phase >= 3 },
+        { text: '─────────', color: dark ? '#94a3b8' : '#64748b', show: phase >= 3 },
         { text: '= |A∪B| = 7', color: '#f39c12', show: phase >= 3 },
       ]
 

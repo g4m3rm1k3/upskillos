@@ -127,7 +127,7 @@ export default function SceneSandboxPage() {
         </div>
 
         {filtered.length === 0 && (
-          <div className="text-center py-20 text-slate-400 dark:text-slate-600">
+          <div className="text-center py-20 text-app-muted">
             No scenes match "{search}"
           </div>
         )}

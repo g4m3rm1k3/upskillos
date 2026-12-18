@@ -25,7 +25,7 @@ export default function PowerReductionViz({ params = {} }) {
         axis:   isDark ? '#475569' : '#94a3b8',
         grid:   isDark ? '#1e293b' : '#f1f5f9',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         sin2:   isDark ? '#f472b6' : '#db2777',
         pr:     isDark ? '#38bdf8' : '#0284c7',
         avg:    isDark ? '#fbbf24' : '#d97706',

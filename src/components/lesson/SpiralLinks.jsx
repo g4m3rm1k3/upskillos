@@ -2,35 +2,23 @@ import { Link, useParams } from 'react-router-dom'
 import { parseProse } from '../math/parseProse.jsx'
 import { isAdvice, toSpiralItems } from './spiralItems.ts'
 
-const TONES = {
-  back: {
-    heading: 'text-amber-600 dark:text-amber-400',
-    card: 'border-amber-100 dark:border-amber-800/50',
-    title: 'text-amber-700 dark:text-amber-300',
-  },
-  forward: {
-    heading: 'text-emerald-600 dark:text-emerald-400',
-    card: 'border-emerald-100 dark:border-emerald-800/50',
-    title: 'text-emerald-700 dark:text-emerald-300',
-  },
-}
+const TONES = { back: 'text-app-warn', forward: 'text-app-ok' }
 
 function SpiralColumn({ heading, items, tone }) {
   if (!items.length) return null
-  const colors = TONES[tone]
   return (
     <div>
-      <p className={`text-[10px] font-bold uppercase tracking-widest mb-3 ${colors.heading}`}>{heading}</p>
+      <p className={`text-[10px] font-bold uppercase tracking-widest mb-3 ${TONES[tone]}`}>{heading}</p>
       <ul className="space-y-3">
         {items.map((item, i) => (
-          <li key={i} className={`p-3 rounded-xl bg-white dark:bg-slate-900 border shadow-sm ${colors.card}`}>
+          <li key={i} className="p-3 rounded-xl bg-app-panel border border-app-line shadow-sm">
             {item.title && (
-              <p className={`text-xs font-bold ${colors.title}`}>
+              <p className={`text-xs font-bold ${TONES[tone]}`}>
                 {item.href ? <Link to={item.href} className="hover:underline">{item.title}</Link> : item.title}
               </p>
             )}
             {item.note && (
-              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{parseProse(item.note)}</div>
+              <div className="text-xs text-app-muted leading-relaxed">{parseProse(item.note)}</div>
             )}
           </li>
         ))}
@@ -46,7 +34,7 @@ export default function SpiralLinks({ spiral }) {
   const forward = toSpiralItems(spiral?.futureLinks, courseId)
   if (!back.length && !forward.length) return null
   return (
-    <section className="mt-12 mb-10 rounded-3xl border border-amber-200 dark:border-amber-900/40 bg-white dark:bg-slate-900 overflow-hidden shadow-premium">
+    <section className="mt-12 mb-10 rounded-3xl border border-amber-200 dark:border-amber-900/40 bg-app-panel overflow-hidden shadow-premium">
       <h3 className="px-6 py-4 oc-header-gradient border-b border-amber-100 dark:border-amber-900/40 text-[10px] font-black uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">
         Where this lesson fits
       </h3>

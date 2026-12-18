@@ -140,12 +140,12 @@ function UsersPanel({ peers, username, onMention }) {
               {peer.lessonTitle ? (
                 <div className="flex items-center gap-1 mt-0.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                  <span className="text-[10px] text-app-muted truncate">
                     {peer.lessonTitle}
                   </span>
                 </div>
               ) : (
-                <p className="text-[10px] text-slate-400 dark:text-slate-600 mt-0.5">Browsing</p>
+                <p className="text-[10px] text-app-muted mt-0.5">Browsing</p>
               )}
             </div>
             {!peer.isMe && (
@@ -225,7 +225,7 @@ function BlockedUsersPanel({ onClose }) {
         </span>
       </div>
       {blockedUsers.length === 0 ? (
-        <div className="flex-1 flex items-center justify-center text-slate-400 dark:text-slate-500 text-sm text-center px-6">
+        <div className="flex-1 flex items-center justify-center text-app-muted text-sm text-center px-6">
           No blocked users. Hover a message and click the block icon to block
           someone.
         </div>
@@ -292,7 +292,7 @@ function ActiveLessonsPanel({ activeLessons }) {
                 <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 truncate">
                   {title}
                 </span>
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 truncate">
+                <span className="text-[10px] text-app-muted truncate">
                   {users.join(", ")}
                 </span>
               </div>
@@ -325,7 +325,7 @@ function ChatMessage({ msg, onBlockRequest }) {
           <span className="text-[11px] font-black text-indigo-700 dark:text-indigo-400 tracking-[0.2em] uppercase">
             LOVELACE
           </span>
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-bold">
+          <span className="text-[10px] text-app-muted font-bold">
             {formatTime(msg.timestamp)}
           </span>
         </div>
@@ -344,7 +344,7 @@ function ChatMessage({ msg, onBlockRequest }) {
         className="flex flex-col items-end gap-1 mb-2"
       >
         <div className="flex items-center gap-1.5 mr-1">
-          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+          <span className="text-[10px] text-app-muted font-medium">
             {formatTime(msg.timestamp)}
           </span>
           <span className="text-[11px] font-black text-brand-600 dark:text-brand-400 tracking-wider uppercase">
@@ -368,7 +368,7 @@ function ChatMessage({ msg, onBlockRequest }) {
         <span className={`text-[10px] font-semibold ${peerColor(msg.peerId)}`}>
           {msg.username}
         </span>
-        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+        <span className="text-[10px] text-app-muted">
           {formatTime(msg.timestamp)}
         </span>
         {hovered && (
@@ -410,7 +410,7 @@ function MessageList({
   return (
     <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-4">
       {!historyLoaded && (
-        <div className="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500 justify-center py-4 bg-slate-50/50 dark:bg-black/20 rounded-2xl border border-slate-100 dark:border-white/5">
+        <div className="flex items-center gap-2 text-[11px] text-app-muted justify-center py-4 bg-slate-50/50 dark:bg-black/20 rounded-2xl border border-slate-100 dark:border-white/5">
           <Loader2 className="w-3 h-3 animate-spin" />
           <span className="font-bold uppercase tracking-widest">
             Accessing Archive
@@ -418,7 +418,7 @@ function MessageList({
         </div>
       )}
       {historyLoaded && visible.length === 0 && !lovelaceStatus && (
-        <div className="flex-1 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 text-sm text-center px-4 py-20 bg-indigo-50/20 dark:bg-black/20 rounded-3xl border border-dashed border-indigo-100 dark:border-white/5">
+        <div className="flex-1 flex flex-col items-center justify-center text-app-muted text-sm text-center px-4 py-20 bg-indigo-50/20 dark:bg-black/20 rounded-3xl border border-dashed border-indigo-100 dark:border-white/5">
           <Sparkles className="w-8 h-8 text-indigo-300 dark:text-indigo-900 mb-4 animate-pulse" />
           <p className="max-w-[180px] leading-relaxed">
             Linked to{" "}
@@ -516,7 +516,7 @@ function ChatInput({ onSend, disabled, lovelaceActive, peers }) {
               </div>
               <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">@{peer.username}</span>
               {peer.lessonTitle && (
-                <span className="text-xs text-slate-400 dark:text-slate-500 truncate ml-auto">{peer.lessonTitle}</span>
+                <span className="text-xs text-app-muted truncate ml-auto">{peer.lessonTitle}</span>
               )}
             </button>
           ))}
@@ -898,7 +898,7 @@ export default function ChatPanel({ isOpen, onClose }) {
                     className={`ml-auto flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-lg transition-colors ${
                       showUsers
                         ? "text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40"
-                        : "text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        : "text-app-muted hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                     }`}
                   >
                     <Users className="w-3 h-3" />

@@ -64,7 +64,7 @@ function FeedbackRow({ item, onOpenPrompt, onClose }) {
         {item.description}
       </p>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[11px] text-slate-400 dark:text-slate-500">
+        <div className="text-[11px] text-app-muted">
           <p>Opened by {item.displayName || 'Anonymous'} · {feedbackTimeAgo(item.createdAt)}</p>
           {isClosed && item.closedByName && (
             <p>Closed by {item.closedByName} · {feedbackTimeAgo(item.closedAt)}</p>
@@ -130,7 +130,7 @@ function LessonPromptModal({ item, onClose }) {
         </div>
 
         <div className="px-5 py-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500 mb-1">
+          <p className="text-xs font-bold uppercase tracking-wide text-app-muted mb-1">
             for: {item.title}
           </p>
 

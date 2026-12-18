@@ -762,7 +762,7 @@ function SettingsView({
           Read-Aloud Voice
         </p>
         {voices.length === 0 ? (
-          <p className="text-xs text-slate-400 dark:text-slate-500 px-1">
+          <p className="text-xs text-app-muted px-1">
             No voices found — check your browser / OS voice settings.
           </p>
         ) : (
@@ -1128,7 +1128,7 @@ export default function TutorPanel({
                 setOpen(false);
                 startTour();
               }}
-              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400 dark:text-slate-500"
+              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-app-muted"
               title="Show me around again"
             >
               <Compass className="w-4 h-4" />
@@ -1141,7 +1141,7 @@ export default function TutorPanel({
               className={`p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors ${
                 view === "settings"
                   ? "text-brand-600 dark:text-brand-400"
-                  : "text-slate-400 dark:text-slate-500"
+                  : "text-app-muted"
               }`}
               title={view === "settings" ? "Back to chat" : "Settings"}
             >
@@ -1253,7 +1253,7 @@ export default function TutorPanel({
                         {context?.title ?? lesson?.title ?? "this lesson"}
                       </span>
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 max-w-[220px]">
+                    <p className="text-xs text-app-muted max-w-[220px]">
                       "Walk me through step by step" · "Give me a harder
                       example" · "Why does this work?"
                     </p>
@@ -1301,7 +1301,7 @@ export default function TutorPanel({
                             className={`flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-lg transition-colors disabled:opacity-30 ${
                               speakingIdx === i && isSpeaking
                                 ? "text-violet-600 dark:text-violet-400 bg-violet-100 dark:bg-violet-900/40"
-                                : "text-slate-400 dark:text-slate-600 hover:text-slate-600 dark:hover:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+                                : "text-app-muted hover:text-slate-600 dark:hover:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
                             }`}
                           >
                             {speakingIdx === i && isSpeaking ? (
@@ -1397,7 +1397,7 @@ export default function TutorPanel({
                 </div>
                 {/* Model switcher */}
                 <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                  <span className="text-[10px] text-slate-400 dark:text-slate-600 shrink-0">
+                  <span className="text-[10px] text-app-muted shrink-0">
                     Model:
                   </span>
                   <select
@@ -1420,7 +1420,7 @@ export default function TutorPanel({
                     ))}
                   </select>
                 </div>
-                <p className="text-[10px] text-slate-400 dark:text-slate-600 mt-1 text-center">
+                <p className="text-[10px] text-app-muted mt-1 text-center">
                   AI can make mistakes — verify important answers.
                 </p>
                 <div className="flex items-center justify-center gap-3 mt-1">

@@ -22,7 +22,7 @@ export default function TrigSubstitutionViz({ params = {} }) {
         border:   isDark ? '#334155' : '#e2e8f0',
         axis:     isDark ? '#475569' : '#cbd5e1',
         text:     isDark ? '#e2e8f0' : '#1e293b',
-        muted:    isDark ? '#64748b' : '#94a3b8',
+        muted:    isDark ? '#94a3b8' : '#64748b',
         circle:   isDark ? '#3b82f6' : '#2563eb',
         curve:    isDark ? '#a78bfa' : '#7c3aed',
         sinColor: isDark ? '#f472b6' : '#db2777',

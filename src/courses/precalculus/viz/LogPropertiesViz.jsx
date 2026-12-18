@@ -25,7 +25,7 @@ export default function LogPropertiesViz({ params = {} }) {
         axis:   isDark ? '#475569' : '#94a3b8',
         grid:   isDark ? '#1e293b' : '#f1f5f9',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         curve:  isDark ? '#38bdf8' : '#0284c7',
         lnM:    isDark ? 'rgba(167,139,250,0.35)' : 'rgba(124,58,237,0.2)',
         lnMs:   isDark ? '#a78bfa' : '#7c3aed',

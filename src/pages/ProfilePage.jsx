@@ -118,7 +118,7 @@ export default function ProfilePage() {
             {user.displayName || 'Your Profile'}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
-          <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
+          <p className="text-xs text-app-muted mt-0.5">
             {syncing ? 'Syncing…' : 'Synced across devices'}
           </p>
         </div>

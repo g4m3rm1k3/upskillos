@@ -18,12 +18,12 @@ function makeT(dark) {
     border:  dark ? '#1e293b' : '#e2e8f0',
     text: dark ? "rgb(var(--tw-custom-slate-200))" : "rgb(var(--tw-custom-slate-800))",
     sub:     dark ? '#94a3b8' : '#64748b',
-    dim:     dark ? '#475569' : '#94a3b8',
+    dim:     dark ? '#94a3b8' : '#64748b',
     wire:    dark ? '#334155' : '#e2e8f0',
     elBg:    dark ? '#0f172a' : '#ffffff',
     tagOff:  dark ? '#1e293b' : '#f1f5f9',
     tagBord: dark ? '#334155' : '#e2e8f0',
-    tagText: dark ? '#475569' : '#94a3b8',
+    tagText: dark ? '#94a3b8' : '#64748b',
     btnBg:   dark ? '#1e2d4a' : '#f0f7ff',
   };
 }

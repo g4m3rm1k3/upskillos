@@ -80,7 +80,7 @@ export default function QuizBlock({ quizId, q, options, correct, explanation, on
             } else if (isThis) {
               cls += 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-300 cursor-default'
             } else {
-              cls += 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 cursor-default'
+              cls += 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-app-muted cursor-default'
             }
 
             return (

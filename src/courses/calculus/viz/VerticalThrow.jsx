@@ -60,7 +60,7 @@ export default function VerticalThrow() {
     panelBg: isDark ? '#0f172a' : '#f8fafc',
     ground: isDark ? '#1e293b' : '#e2e8f0',
     grid: isDark ? '#1e293b' : '#e2e8f0',
-    textMuted: isDark ? '#475569' : '#94a3b8',
+    textMuted: isDark ? '#94a3b8' : '#64748b',
     textMain: isDark ? '#94a3b8' : '#64748b',
     axis: isDark ? '#334155' : '#64748b',
     ball: '#6470f1',

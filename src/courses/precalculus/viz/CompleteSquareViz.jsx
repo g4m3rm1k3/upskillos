@@ -22,7 +22,7 @@ export default function CompleteSquareViz({ params = {} }) {
         panel:   isDark ? '#1e293b' : '#ffffff',
         border:  isDark ? '#334155' : '#e2e8f0',
         text:    isDark ? '#e2e8f0' : '#1e293b',
-        muted:   isDark ? '#64748b' : '#94a3b8',
+        muted:   isDark ? '#94a3b8' : '#64748b',
         sq:      isDark ? '#1e3a5f' : '#dbeafe',
         sqS:     isDark ? '#3b82f6' : '#2563eb',
         rect1:   isDark ? '#1a3a2a' : '#dcfce7',

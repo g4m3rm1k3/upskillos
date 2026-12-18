@@ -418,7 +418,7 @@ export default function RocketCamera({ params = {} }) {
           <span style={{ fontWeight: '700', color: '#38bdf8' }}>
             θ′ = {thetaPrimeMaster.toFixed(4)} rad/s
           </span>
-          <span style={{ color: dark ? '#64748b' : '#94a3b8' }}>• Full trig way also gives:</span>
+          <span style={{ color: dark ? '#94a3b8' : '#64748b' }}>• Full trig way also gives:</span>
           <span style={{ fontWeight: '700', color: '#38bdf8' }}>
             {thetaPrimeFull.toFixed(4)} rad/s
           </span>

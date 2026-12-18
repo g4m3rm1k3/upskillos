@@ -42,7 +42,7 @@
 
   <!-- Midpoint of diagonals — prove both diagonals bisect each other -->
   <!-- AC: midpoint = (4,2) → (178,146); BD: midpoint = ((6+2)/2,(0+4)/2)=(4,2) ✓ -->
-  <line x1="50"  cy="210" x1="50"  y1="210" x2="306" y2="82"  stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,4" style="fill:none"/>
+  <line x1="50"  y1="210" x2="306" y2="82"  stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5,4" style="fill:none"/>
   <line x1="242" y1="210" x2="114" y2="82"  stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="5,4" style="fill:none"/>
   <circle cx="178" cy="146" r="6" fill="#374151"/>
   <text x="182" y="142" font-size="12" class="svg-sub" font-weight="bold">M(4,2)</text>

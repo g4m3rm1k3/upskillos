@@ -22,7 +22,7 @@ export default function LogAsAreaViz({ params = {} }) {
         border:   isDark ? '#334155' : '#e2e8f0',
         axis:     isDark ? '#475569' : '#cbd5e1',
         text:     isDark ? '#e2e8f0' : '#1e293b',
-        muted:    isDark ? '#64748b' : '#94a3b8',
+        muted:    isDark ? '#94a3b8' : '#64748b',
         curve1:   isDark ? '#38bdf8' : '#0284c7',   // 1/t
         curve2:   isDark ? '#a78bfa' : '#7c3aed',   // ln(x)
         fill:     isDark ? 'rgba(56,189,248,0.20)' : 'rgba(2,132,199,0.12)',

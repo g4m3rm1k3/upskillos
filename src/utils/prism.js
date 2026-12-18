@@ -8,6 +8,7 @@
 // "Prism is not defined". Importing this ES module first runs the core (and
 // sets the global) before any language file, under any bundler.
 import Prism from 'prismjs'
+import '../styles/code-colors.css'
 
 globalThis.Prism = Prism
 

@@ -161,7 +161,7 @@ export default function ReportBugButton({ className = '', iconOnly = false, tile
                 </div>
 
                 {/* Auto-context notice */}
-                <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                <p className="text-[10px] text-app-muted">
                   We'll also record the current page URL and your browser info to help diagnose the issue.
                 </p>
 

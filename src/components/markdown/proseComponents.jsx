@@ -131,7 +131,7 @@ export const proseComponents = {
           }`}>
             {checked ? '✓' : ''}
           </span>
-          <span className={checked ? 'text-slate-400 dark:text-slate-500 line-through' : ''}>{children}</span>
+          <span className={checked ? 'text-app-muted line-through' : ''}>{children}</span>
         </li>
       )
     }

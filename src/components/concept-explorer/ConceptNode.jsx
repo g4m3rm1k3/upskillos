@@ -200,15 +200,15 @@ export default function ConceptNode({ topic, topicMap, onNavigate, DemoComponent
               list) moved to the right sidebar's Links tab: it's already drawn in
               the Tree tab too, and repeating it here was crowding the lesson. */}
           <div className="mb-10">
-            <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3">Learning Path</div>
+            <div className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-3">Learning Path</div>
             <div className="flex gap-6 text-[13px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/60 rounded-xl px-5 py-4 shadow-inner max-w-sm">
               <div>
-                <div className="text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-wide mb-1">Difficulty</div>
+                <div className="text-app-muted text-[10px] font-bold uppercase tracking-wide mb-1">Difficulty</div>
                 <div className="text-slate-700 dark:text-slate-200 font-semibold">{difficulty}</div>
               </div>
               <div className="w-px bg-slate-200 dark:bg-slate-700/50"></div>
               <div>
-                <div className="text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-wide mb-1">Estimated Time</div>
+                <div className="text-app-muted text-[10px] font-bold uppercase tracking-wide mb-1">Estimated Time</div>
                 <div className="text-slate-700 dark:text-slate-200 font-semibold">{estimatedTime}</div>
               </div>
             </div>

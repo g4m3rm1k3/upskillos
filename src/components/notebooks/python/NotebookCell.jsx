@@ -133,7 +133,7 @@ const CellComponent = React.memo(
                     height: 24,
                     borderRadius: "50%",
                     background: C.purple,
-                    color: "#fff",
+                    color: "var(--app-on-accent)",
                     fontSize: 11,
                     fontWeight: 700,
                     flexShrink: 0,
@@ -492,7 +492,7 @@ const CellComponent = React.memo(
                   cursor: "pointer",
                   border: `1px solid ${C.blueBd}`,
                   background: copied ? C.blue : "transparent",
-                  color: copied ? "#fff" : C.blue,
+                  color: copied ? "var(--app-on-accent)" : C.blue,
                   transition: "all 0.2s",
                 }}
               >
@@ -559,7 +559,7 @@ const CellComponent = React.memo(
                 cursor: isExecuting ? "default" : "pointer",
                 border: "none",
                 background: C.teal,
-                color: "#fff",
+                color: "var(--app-on-accent)",
                 opacity: isExecuting ? 0.5 : 1,
               }}
             >

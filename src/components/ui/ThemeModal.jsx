@@ -341,7 +341,7 @@ export default function ThemeModal({ onClose }) {
                 >
                   <span className="text-base leading-none">{GROUP_ICONS[g.name] || '📁'}</span>
                   {g.name}
-                  <span className="text-xs text-slate-400 dark:text-slate-500 font-normal">
+                  <span className="text-xs text-app-muted font-normal">
                     {g.themes.length}
                   </span>
                   {hasActive && !isSelected && (

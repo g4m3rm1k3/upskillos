@@ -46,7 +46,7 @@ export default function EnvironmentBanner({ status, installing, progress, onInst
               borderRadius: 6,
               border: "none",
               background: C.teal,
-              color: "#fff",
+              color: "var(--app-on-accent)",
               cursor: "pointer",
             }}
           >

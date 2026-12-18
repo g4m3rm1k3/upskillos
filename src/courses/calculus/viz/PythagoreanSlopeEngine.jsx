@@ -36,7 +36,7 @@ export default function PythagoreanSlopeEngine({ params = {} }) {
         axis:   isDark ? '#475569' : '#94a3b8',
         grid:   isDark ? '#1e293b' : '#f1f5f9',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         circle: isDark ? '#334155' : '#e2e8f0',
         hyp:    isDark ? '#38bdf8' : '#0284c7',    // hypotenuse / arcsin curve
         opp:    isDark ? '#34d399' : '#059669',    // opposite leg — this becomes denominator

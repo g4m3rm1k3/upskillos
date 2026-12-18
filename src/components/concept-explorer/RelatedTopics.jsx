@@ -4,8 +4,8 @@ import { getUsedBy, flattenPrereqsTopDown } from './graphUtils.js';
 function Group({ label, children, empty }) {
   return (
     <div className="mb-6">
-      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3">{label}</div>
-      {children ?? <p className="text-slate-400 dark:text-slate-500 text-[13px] italic">{empty}</p>}
+      <div className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-3">{label}</div>
+      {children ?? <p className="text-app-muted text-[13px] italic">{empty}</p>}
     </div>
   );
 }

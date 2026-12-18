@@ -28,7 +28,7 @@ export default function FunctionModelingViz({ params = {} }) {
         axis:   isDark ? '#475569' : '#94a3b8',
         grid:   isDark ? '#1e293b' : '#f1f5f9',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         rect:   isDark ? 'rgba(56,189,248,0.15)' : 'rgba(2,132,199,0.1)',
         rectS:  isDark ? '#38bdf8' : '#0284c7',
         curve:  isDark ? '#a78bfa' : '#7c3aed',

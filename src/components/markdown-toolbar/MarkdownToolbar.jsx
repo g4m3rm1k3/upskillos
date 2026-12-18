@@ -310,7 +310,7 @@ function TableQuickAdd({ onInsert, onClose }) {
           First row is a header
         </label>
       </div>
-      <p className="text-[10px] text-slate-400 dark:text-slate-500">Type the actual cell values below — they'll be inserted exactly as written.</p>
+      <p className="text-[10px] text-app-muted">Type the actual cell values below — they'll be inserted exactly as written.</p>
       <div className="overflow-x-auto">
         <table className="border-collapse"><tbody>
           {cells.map((row, r) => (
@@ -371,7 +371,7 @@ function MatrixQuickAdd({ onInsert, onClose }) {
           </select>
         </label>
       </div>
-      <p className="text-[10px] text-slate-400 dark:text-slate-500">Type each entry — numbers, variables, or LaTeX like \frac&#123;1&#125;&#123;2&#125;. Blank cells become 0.</p>
+      <p className="text-[10px] text-app-muted">Type each entry — numbers, variables, or LaTeX like \frac&#123;1&#125;&#123;2&#125;. Blank cells become 0.</p>
       <div className="overflow-x-auto">
         <table className="border-collapse"><tbody>
           {cells.map((row, r) => (
@@ -421,7 +421,7 @@ function CodeBlockQuickAdd({ onInsert, onClose }) {
       <pre className="text-[11px] rounded p-2 leading-5 font-mono mt-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-green-700 dark:text-green-400">
         {preview}
       </pre>
-      <p className="text-[10px] text-slate-400 dark:text-slate-500">
+      <p className="text-[10px] text-app-muted">
         {isOutput ? 'Rendered as a dark terminal block — no run button.' : 'A runnable code cell. Fill in your code after inserting.'}
       </p>
       <button onClick={insert} className="w-full text-xs font-bold py-1.5 rounded bg-[#238636] text-white">Insert</button>
@@ -475,7 +475,7 @@ function MathEditorQuickAdd({ onInsert, onClose }) {
       </div>
 
       {!ready && (
-        <div className="flex items-center justify-center py-8 text-slate-400 dark:text-slate-500 text-sm">
+        <div className="flex items-center justify-center py-8 text-app-muted text-sm">
           Loading math editor…
         </div>
       )}
@@ -492,12 +492,12 @@ function MathEditorQuickAdd({ onInsert, onClose }) {
 
           {/* Raw LaTeX preview */}
           {preview && (
-            <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500 bg-slate-50 dark:bg-slate-900 rounded px-2 py-1 border border-slate-200 dark:border-slate-700 break-all">
+            <div className="text-[10px] font-mono text-app-muted bg-slate-50 dark:bg-slate-900 rounded px-2 py-1 border border-slate-200 dark:border-slate-700 break-all">
               {display ? `$$${preview}$$` : `$${preview}$`}
             </div>
           )}
 
-          <p className="text-[10px] text-slate-400 dark:text-slate-500">
+          <p className="text-[10px] text-app-muted">
             Type or click the virtual keyboard to build any expression. Click Insert to drop it into your lesson at the cursor.
           </p>
         </>

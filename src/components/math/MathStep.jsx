@@ -29,7 +29,7 @@ export default function MathStep({ step, stepNumber }) {
   if (!step.expression) {
     // Divider row — annotation may contain inline math
     return (
-      <div className="py-2 px-4 text-center text-xs text-slate-400 dark:text-slate-500 italic">
+      <div className="py-2 px-4 text-center text-xs text-app-muted italic">
         {step.annotation ? parseProse(step.annotation) : null}
       </div>
     )

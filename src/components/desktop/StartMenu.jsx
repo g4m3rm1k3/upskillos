@@ -334,7 +334,7 @@ export default function StartMenu({ onClose }) {
                   <h3 className="text-[11px] font-black text-amber-600 dark:text-amber-300 uppercase tracking-widest">
                     ★ Favourites
                   </h3>
-                  <span className="text-[10px] text-slate-400 dark:text-slate-500">Right-click any item to pin / unpin</span>
+                  <span className="text-[10px] text-app-muted">Right-click any item to pin / unpin</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   {filteredPins.map(pin => (
@@ -401,7 +401,7 @@ export default function StartMenu({ onClose }) {
                   if (items.length === 0) return null
                   return (
                     <div key={subject} className="mb-4 last:mb-0">
-                      <h4 className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2 px-2">{subject}</h4>
+                      <h4 className="text-[10px] font-bold text-app-muted uppercase tracking-wider mb-2 px-2">{subject}</h4>
                       <div className="grid grid-cols-3 gap-2">
                         {items.map(lab => {
                           const pin = toPin(lab, 'lab')

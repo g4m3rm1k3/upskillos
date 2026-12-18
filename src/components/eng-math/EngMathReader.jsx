@@ -80,7 +80,7 @@ export default function EngMathReader({ content, title, slug, seriesNav, lessons
           {/* Quiz score */}
           {totalAnswered > 0 && (
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
-              <span className="text-slate-400 dark:text-slate-500">Checkpoints</span>
+              <span className="text-app-muted">Checkpoints</span>
               <span className={totalCorrect === totalAnswered ? 'text-green-600 dark:text-green-400' : 'text-indigo-600 dark:text-indigo-400'}>
                 {totalCorrect}/{totalAnswered}
               </span>
@@ -114,7 +114,7 @@ export default function EngMathReader({ content, title, slug, seriesNav, lessons
                   className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors font-mono flex items-center gap-1"
                 >
                   {seriesNav.current}
-                  <span className="text-slate-400 dark:text-slate-500">▾</span>
+                  <span className="text-app-muted">▾</span>
                 </button>
 
                 {pickerOpen && (
@@ -127,7 +127,7 @@ export default function EngMathReader({ content, title, slug, seriesNav, lessons
                           lesson.slug === slug ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950' : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
-                        <span className="font-mono text-slate-400 dark:text-slate-600 shrink-0 mt-px w-6">
+                        <span className="font-mono text-app-muted shrink-0 mt-px w-6">
                           {i + 1}.
                         </span>
                         <span className="leading-tight">{lesson.title ?? lesson.slug}</span>

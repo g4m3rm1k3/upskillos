@@ -27,7 +27,7 @@ export default function SixTrigGraphsViz({ params = {} }) {
       const C = {
         bg: isDark ? '#0f172a' : '#f8fafc', panel: isDark ? '#1e293b' : '#ffffff',
         border: isDark ? '#334155' : '#e2e8f0', axis: isDark ? '#475569' : '#94a3b8',
-        grid: isDark ? '#1e293b' : '#f1f5f9', muted: isDark ? '#64748b' : '#94a3b8',
+        grid: isDark ? '#1e293b' : '#f1f5f9', muted: isDark ? '#94a3b8' : '#64748b',
         text: isDark ? '#e2e8f0' : '#1e293b', xLine: isDark ? '#ffffff' : '#000000',
       }
 

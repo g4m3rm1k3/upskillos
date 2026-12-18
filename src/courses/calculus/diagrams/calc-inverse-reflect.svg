@@ -28,7 +28,7 @@
   <!-- Reflection point -->
   <circle cx="110" cy="110" r="4" fill="#dc2626"/>
   <text x="114" y="108" font-size="7" fill="#dc2626">(a, b)</text>
-  <circle cx="110" cy="110" r="4" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,2" r="14"/>
+  <circle cx="110" cy="110" r="14" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,2"/>
 
   <!-- Reflected point -->
   <line x1="110" y1="110" x2="110" y2="110" stroke="none"/>

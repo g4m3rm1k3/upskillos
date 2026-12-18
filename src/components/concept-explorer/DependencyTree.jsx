@@ -28,14 +28,14 @@ function TreeLines({ nodes, prefix, onNavigate }) {
     return (
       <div key={node.id}>
         <div className="text-slate-800 dark:text-slate-200 font-sans text-[13px] whitespace-nowrap flex items-center py-0.5 transition-colors duration-500">
-          <span className="text-slate-400 dark:text-slate-600 font-mono pr-1">{prefix}{connector}</span>
+          <span className="text-app-muted font-mono pr-1">{prefix}{connector}</span>
           <button 
             onClick={() => onNavigate(node.id)}
             className={`font-medium transition-colors text-left hover:text-brand-600 dark:hover:text-brand-400`}
           >
             {node.title}
           </button>
-          {node.alreadyShown && <span className="text-slate-400 dark:text-slate-500 italic text-[11px] ml-2 font-normal">(see above)</span>}
+          {node.alreadyShown && <span className="text-app-muted italic text-[11px] ml-2 font-normal">(see above)</span>}
         </div>
         {node.children.length > 0 && <TreeLines nodes={node.children} prefix={childPrefix} onNavigate={onNavigate} />}
       </div>

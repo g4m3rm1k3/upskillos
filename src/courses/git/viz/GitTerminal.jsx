@@ -3,18 +3,9 @@ import { runCommandLine } from '../../../engines/git/commands'
 import GitGoals from '../GitGoals.jsx'
 import { PRACTICES } from '../practices.js'
 import { useGitRepository } from '../useGitRepository.js'
+import { TERMINAL_COLORS as COLOR } from '../../../utils/themeTokens.js'
 
-// A terminal keeps its own dark colours in every theme, like a real one.
-const COLOR = {
-  white: '#d4d4d4',
-  gray: '#858585',
-  green: '#73c991',
-  red: '#f47067',
-  yellow: '#e2c08d',
-  cyan: '#4ec9b0',
-  blue: '#4fc3f7',
-}
-const BAR = { background: '#161b22', borderColor: '#30363d' }
+const BAR = { background: 'var(--app-sunk)', borderColor: 'var(--app-line)' }
 
 function Line({ parts }) {
   return (
@@ -84,7 +75,7 @@ export default function GitTerminal({ params = {} }) {
   const terminal = (
     <div
       className="flex flex-col h-full min-h-[400px] max-h-[640px] rounded-lg overflow-hidden border"
-      style={{ background: '#0d1117', borderColor: BAR.borderColor, fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace" }}
+      style={{ background: 'var(--app-panel)', borderColor: BAR.borderColor, fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace" }}
       onClick={() => { if (!window.getSelection()?.toString()) inputRef.current?.focus() }}
     >
       <div className="flex items-center justify-between px-4 py-2 border-b flex-shrink-0" style={BAR}>
@@ -93,7 +84,7 @@ export default function GitTerminal({ params = {} }) {
           <span className="text-xs ml-2" style={{ color: COLOR.gray }}>{label}</span>
         </div>
         <div className="flex items-center gap-2 text-[10px]">
-          <span className="px-2 py-0.5 rounded-full" style={{ background: '#1f2937', color: COLOR.green }}>
+          <span className="px-2 py-0.5 rounded-full" style={{ background: 'var(--app-accent-soft)', color: COLOR.green }}>
             {git.isDetached ? `detached at ${git.head.slice(0, 7)}` : git.head}
           </span>
           {changed > 0 && <span style={{ color: COLOR.yellow }}>✦ {changed} changed</span>}
@@ -110,7 +101,7 @@ export default function GitTerminal({ params = {} }) {
             value={input}
             onChange={event => setInput(event.target.value)}
             onKeyDown={handleKeyDown}
-            className="flex-1 bg-transparent outline-none text-xs caret-white"
+            className="flex-1 bg-transparent outline-none text-xs"
             style={{ color: COLOR.white, fontFamily: 'inherit' }}
             spellCheck={false}
             autoCapitalize="none"

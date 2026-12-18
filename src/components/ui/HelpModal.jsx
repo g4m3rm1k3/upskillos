@@ -125,7 +125,7 @@ export default function HelpModal({ isOpen, onClose }) {
           <nav className="hidden sm:block w-64 shrink-0 border-r border-slate-200/60 dark:border-white/5 bg-white/50 dark:bg-slate-900/50 overflow-y-auto py-5 px-3 z-30 sidebar-scroll">
             {NAV.map((group) => (
               <div key={group.group} className="mb-6">
-                <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 flex items-center gap-2">
+                <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-app-muted flex items-center gap-2">
                   {group.group}
                   <span className="flex-1 h-px bg-slate-200 dark:bg-slate-800"></span>
                 </p>

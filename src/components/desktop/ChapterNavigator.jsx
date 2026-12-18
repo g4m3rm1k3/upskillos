@@ -39,7 +39,7 @@ export default function ChapterNavigator({ onClose }) {
       className="fixed bottom-11 right-2 z-[1900] w-[300px] max-h-[72vh] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-black/10 dark:border-white/[0.1] bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl"
     >
       <div className="flex-shrink-0 px-4 py-3 border-b border-black/[0.08] dark:border-white/[0.07]">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-0.5">Course</p>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-app-muted mb-0.5">Course</p>
         <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 capitalize">
           {courseId.replace(/-/g, ' ')}
         </h2>
@@ -53,7 +53,7 @@ export default function ChapterNavigator({ onClose }) {
               <div className={`px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider ${
                 isCurrentChapter
                   ? 'text-indigo-500 dark:text-indigo-400'
-                  : 'text-slate-400 dark:text-slate-500'
+                  : 'text-app-muted'
               }`}>
                 {ch.title}
               </div>

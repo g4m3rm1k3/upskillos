@@ -34,14 +34,12 @@ function useIsDark() {
 function makeT(dark) {
   return {
     ...makeNotebookTokens(dark),
-    green:    dark ? "#34d399"  : "#16a34a",
+    green:    dark ? "#34d399"  : "#15803d",
     red:      dark ? "#f87171"  : "#dc2626",
-    yellow:   dark ? "#fbbf24"  : "#d97706",
+    yellow:   dark ? "#fbbf24"  : "#b45309",
     editorBg: dark ? "#0c1222"  : "#f8fafc",
-    runBtn:   "#0ea5e9",
     tabBar:   dark ? "#0c1520"  : "#f1f5f9",
     iframeBg: dark ? "#0f1923"  : "#ffffff",
-    iframeText: dark ? "#e2e8f0" : "#1e293b",
   };
 }
 
@@ -52,12 +50,8 @@ const MONACO_LANG = { html: "html", css: "css", js: "javascript" };
 // ── Markdown instruction text ─────────────────────────────────────────────────
 function InstructionText({ text, T }) {
   if (!text) return null;
-  // Use lighter blue for prose and darker blue bold in dark mode
-  const isDark = T.text === "#e2e8f0";
-  const proseColor = isDark ? "#7dd3fc" : T.text; // Tailwind sky-300
-  const boldColor = isDark ? "#0ea5e9" : T.text; // Tailwind sky-500
   return (
-    <div style={{ fontSize: 14, lineHeight: 1.8, color: proseColor }}>
+    <div style={{ fontSize: 14, lineHeight: 1.8, color: T.text }}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -74,13 +68,13 @@ function InstructionText({ text, T }) {
           code: ({ node, inline, children, ...p }) => (
             <PrismInlineCode>{children}</PrismInlineCode>
           ),
-          strong: ({ node, ...p }) => <strong style={{ color: boldColor, fontWeight: 700 }} {...p} />, 
+          strong: ({ node, ...p }) => <strong style={{ color: T.text, fontWeight: 700 }} {...p} />, 
           blockquote: ({ node, ...p }) => (
             <blockquote style={{ borderLeft: `3px solid ${T.accent}`, paddingLeft: 14, color: T.muted, margin: "12px 0" }} {...p} />
           ),
           table: ({ node, ...p }) => <table style={{ borderCollapse: 'collapse', width: '100%', margin: '12px 0', fontSize: 13 }} {...p} />, 
           th: ({ node, ...p }) => <th style={{ padding: '6px 12px', borderBottom: `2px solid ${T.accent}`, textAlign: 'left', color: T.accent, fontWeight: 600 }} {...p} />, 
-          td: ({ node, ...p }) => <td style={{ padding: '6px 12px', borderBottom: `1px solid rgba(255,255,255,0.08)`, color: T.text }} {...p} />, 
+          td: ({ node, ...p }) => <td style={{ padding: '6px 12px', borderBottom: `1px solid ${T.border}`, color: T.text }} {...p} />, 
           tr: ({ node, ...p }) => <tr {...p} />, 
         }}
       >
@@ -280,7 +274,7 @@ function NotebookCell({ cell, cellIndex, T, dark, monacoTheme }) {
           }}>Reset</button>
           <button onClick={run} style={{
             padding: "5px 16px", borderRadius: 6, border: "none",
-            background: T.runBtn, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer",
+            background: "var(--app-accent)", color: "var(--app-on-accent)", fontSize: 12, fontWeight: 700, cursor: "pointer",
           }}>▶ Run</button>
         </div>
       </div>

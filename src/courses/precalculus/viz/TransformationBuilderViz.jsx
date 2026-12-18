@@ -21,7 +21,7 @@ export default function TransformationBuilderViz({ params = {} }) {
         bg:     isDark ? '#0f172a' : '#f8fafc',
         axis:   isDark ? '#475569' : '#cbd5e1',
         grid:   isDark ? '#1e293b' : '#f1f5f9',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         text:   isDark ? '#e2e8f0' : '#1e293b',
         base:   isDark ? '#334155' : '#cbd5e1',
         curve:  isDark ? '#38bdf8' : '#0284c7',

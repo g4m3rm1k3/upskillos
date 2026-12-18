@@ -1,0 +1,55 @@
+/* The colours of highlighted code (Prism), from the learner's theme. src/utils/prism.js loads
+   this file, so every component that highlights code has it. A lab that wants its own colours
+   scopes them under its own class; never restyle .token on its own, which changes every page. */
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: var(--app-muted); font-style: italic; }
+
+.token.punctuation { color: var(--app-muted); }
+
+.token.keyword,
+.token.atrule,
+.token.important { color: var(--app-chart-purple); }
+
+.token.function,
+.token.function-name,
+.token.class-name,
+.token.tag { color: var(--app-chart-blue); }
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.inserted { color: var(--app-chart-green); }
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol,
+.token.variable { color: var(--app-chart-orange); }
+
+.token.property,
+.token.selector,
+.token.attr-name,
+.token.builtin,
+.token.namespace { color: var(--app-chart-teal); }
+
+.token.operator,
+.token.entity,
+.token.url,
+.token.deleted { color: var(--app-chart-red); }
+
+.token.important,
+.token.bold { font-weight: bold; }
+.token.italic { font-style: italic; }
+
+/* Nested brackets: rainbowifyBrackets() in src/components/markdown/codeDisplay.jsx puts a span
+   with the depth inside Prism's punctuation token. */
+.rainbow-bracket-0 { color: var(--app-chart-orange); }
+.rainbow-bracket-1 { color: var(--app-chart-purple); }
+.rainbow-bracket-2 { color: var(--app-chart-blue); }
+.rainbow-bracket-3 { color: var(--app-chart-teal); }
+.rainbow-bracket-4 { color: var(--app-chart-red); }
+.rainbow-bracket-5 { color: var(--app-chart-green); }

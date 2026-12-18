@@ -95,7 +95,7 @@ export default function RegexConceptExplorerPage({ onClose }) {
           />
         ) : (
           <div className="flex-1 flex items-center justify-center">
-            <p className="text-slate-400 dark:text-slate-500 font-medium">Select a topic from the left to begin.</p>
+            <p className="text-app-muted font-medium">Select a topic from the left to begin.</p>
           </div>
         )}
       </main>

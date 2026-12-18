@@ -22,7 +22,7 @@ export default function UnitCircleFullViz({ params = {} }) {
         border:isDark ? '#334155' : '#e2e8f0',
         axis:  isDark ? '#475569' : '#94a3b8',
         text:  isDark ? '#e2e8f0' : '#1e293b',
-        muted: isDark ? '#64748b' : '#94a3b8',
+        muted: isDark ? '#94a3b8' : '#64748b',
         sin:   isDark ? '#f472b6' : '#db2777',
         cos:   isDark ? '#34d399' : '#059669',
         tan:   isDark ? '#fbbf24' : '#d97706',

@@ -364,21 +364,21 @@ export default function RegexDemo({ topic, lang: controlledLang, onLangChange })
       <div className="p-5 space-y-4">
         {/* Pattern input */}
         <div>
-          <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
-            Pattern {lang === 'python' && <span className="normal-case font-normal text-slate-400 dark:text-slate-500">— run through Python's re.compile()</span>}
+          <label className="text-[10px] font-bold uppercase tracking-widest text-app-muted block mb-1.5">
+            Pattern {lang === 'python' && <span className="normal-case font-normal text-app-muted">— run through Python's re.compile()</span>}
           </label>
           <div className="flex items-center gap-1 font-mono text-sm">
-            <span className="text-slate-400 dark:text-slate-600">{lang === 'python' ? 'r"' : '/'}</span>
+            <span className="text-app-muted">{lang === 'python' ? 'r"' : '/'}</span>
             <input
               value={inputs.pattern}
               onChange={e => setInputs(prev => ({ ...prev, pattern: e.target.value }))}
               spellCheck={false}
               className="flex-1 bg-slate-100 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200 rounded-lg px-3 py-2 border border-slate-200 dark:border-slate-700/60 focus:outline-none focus:border-red-400 dark:focus:border-red-500/60 focus:ring-1 focus:ring-red-400/30"
             />
-            <span className="text-slate-400 dark:text-slate-600">{lang === 'python' ? '"' : `/${inputs.flags}`}</span>
+            <span className="text-app-muted">{lang === 'python' ? '"' : `/${inputs.flags}`}</span>
           </div>
           {lang === 'python' && (
-            <p className="mt-1.5 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+            <p className="mt-1.5 text-[11px] font-mono text-app-muted">
               {pythonCallPreview(inputs.pattern, inputs.flags)}
             </p>
           )}
@@ -410,7 +410,7 @@ export default function RegexDemo({ topic, lang: controlledLang, onLangChange })
 
         {/* Test string */}
         <div>
-          <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-app-muted block mb-1.5">
             Test string
           </label>
           <textarea
@@ -424,7 +424,7 @@ export default function RegexDemo({ topic, lang: controlledLang, onLangChange })
 
         {/* Live highlighted result */}
         <div>
-          <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-app-muted block mb-1.5">
             {isLoadError
               ? 'Python failed to load'
               : status === 'loading'
@@ -469,7 +469,7 @@ export default function RegexDemo({ topic, lang: controlledLang, onLangChange })
                   <span key={i} className="text-slate-700 dark:text-slate-300">{seg.text}</span>
                 ),
               )}
-              {inputs.testString === '' && <span className="text-slate-400 dark:text-slate-600 italic">Type a test string above</span>}
+              {inputs.testString === '' && <span className="text-app-muted italic">Type a test string above</span>}
             </div>
           )}
         </div>
@@ -477,13 +477,13 @@ export default function RegexDemo({ topic, lang: controlledLang, onLangChange })
         {/* Capture groups, when the matches actually carry any */}
         {!isTimedOut && !isLoadError && status !== 'loading' && !error && matches.length > 0 && matches.some(m => m.captures.length > 0 || (m.groups && Object.keys(m.groups).length > 0)) && (
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 block mb-1.5">
+            <label className="text-[10px] font-bold uppercase tracking-widest text-app-muted block mb-1.5">
               Capture groups
             </label>
             <div className="space-y-1.5">
               {matches.map((m, mi) => (
                 <div key={mi} className="text-[12px] font-mono bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/60 rounded-lg px-3 py-2">
-                  <span className="text-slate-400 dark:text-slate-500">match {mi}: </span>
+                  <span className="text-app-muted">match {mi}: </span>
                   {m.captures.map((val, gi) => (
                     <span key={gi} className="mr-3">
                       <span className="text-red-500 dark:text-red-400">${gi + 1}=</span>

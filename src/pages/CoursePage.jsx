@@ -146,7 +146,7 @@ export default function CoursePage() {
                         <li key={l.slug} className="truncate">· {l.title}</li>
                       ))}
                       {chLessons > LESSON_PREVIEW && (
-                        <li className="text-slate-400 dark:text-slate-500">+ {chLessons - LESSON_PREVIEW} more</li>
+                        <li className="text-app-muted">+ {chLessons - LESSON_PREVIEW} more</li>
                       )}
                     </ul>
                   )}

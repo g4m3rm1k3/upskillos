@@ -34,7 +34,7 @@ export default function LogExpReciprocalViz({ params = {} }) {
         axis:   isDark ? '#475569' : '#94a3b8',
         grid:   isDark ? '#1e293b' : '#f1f5f9',
         text:   isDark ? '#e2e8f0' : '#1e293b',
-        muted:  isDark ? '#64748b' : '#94a3b8',
+        muted:  isDark ? '#94a3b8' : '#64748b',
         exp:    isDark ? '#38bdf8' : '#0284c7',    // eˣ — blue
         log:    isDark ? '#34d399' : '#059669',    // ln(x) — green
         mirror: isDark ? '#475569' : '#cbd5e1',    // y=x

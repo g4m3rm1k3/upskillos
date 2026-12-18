@@ -275,6 +275,9 @@ export default defineConfig({
   server: { port: 5173, strictPort: true, watch: { ignored: [learnerProjectIgnore(process.cwd())] } },
   build: {
     outDir: "dist",
+    // Small SVGs stay files. Inlined as data: addresses, the Markdown renderer drops them for
+    // safety, so a lesson's picture would load in development and be missing from the site.
+    assetsInlineLimit: (file) => (file.endsWith(".svg") ? false : undefined),
     reportCompressedSize: false,
     contentHash: true,
     rollupOptions: {

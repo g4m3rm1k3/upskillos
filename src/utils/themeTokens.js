@@ -49,3 +49,16 @@ export const tint = (color, percent) => `color-mix(in srgb, ${color} ${percent}%
 
 /** The same hues for a scene that stays dark in every theme, such as a flight map or a 3D view. */
 export const SCENE_COLORS = { teal: '#22d3ee', orange: '#ffab40', purple: '#c084fc', red: '#ff6b8f', blue: '#4dd0ff', green: '#4ade80' }
+
+/** What a practice terminal prints in, by the names terminals use for their colours. */
+export const TERMINAL_COLORS = {
+  white: 'var(--app-text)',
+  gray: 'var(--app-muted)',
+  dim: 'var(--app-muted)',
+  green: 'var(--app-ok)',
+  yellow: 'var(--app-warn)',
+  red: 'var(--app-error)',
+  blue: 'var(--app-accent)',
+  cyan: chartColor('teal'),
+  magenta: chartColor('purple'),
+}

@@ -1643,53 +1643,6 @@
   font-size: 10px;
 }
 
-/* ── PRISM SYNTAX TOKEN COLORS ───────────────────────────────────────────── */
-.token.comment,
-.token.prolog,
-.token.doctype,
-.token.cdata {
-  color: var(--app-muted);
-  font-style: italic;
-}
-
-.token.punctuation {
-  color: var(--app-muted);
-}
-
-.token.keyword,
-.token.property,
-.token.tag,
-.token.boolean {
-  color: var(--app-accent);
-  font-weight: 600;
-}
-
-.token.function,
-.token.function-name,
-.token.class-name {
-  color: var(--app-accent);
-}
-
-.token.string,
-.token.char,
-.token.attr-value {
-  color: var(--app-ok);
-}
-
-.token.number {
-  color: var(--app-warn);
-}
-
-.token.operator,
-.token.entity,
-.token.url {
-  color: #2dd4bf;
-}
-
-.token.variable {
-  color: #f472b6;
-}
-
 /* ── PRACTICE & CHALLENGE STAGE ──────────────────────────────────────────── */
 .dp-live-practice {
   padding: 24px;

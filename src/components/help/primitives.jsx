@@ -108,7 +108,7 @@ export function DownloadCard({ icon, title, filename, desc, template }) {
           <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
             {title}
           </span>
-          <code className="text-[11px] font-mono text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+          <code className="text-[11px] font-mono text-app-muted bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
             {filename}
           </code>
         </div>

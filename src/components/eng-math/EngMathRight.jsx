@@ -51,7 +51,7 @@ export default function EngMathRight({ activeScene, quizResults = {} }) {
       {/* Checkpoint dots — only when quizzes answered */}
       {totalAnswered > 0 && (
         <div className="shrink-0 border-t border-slate-200 dark:border-slate-700/60 px-4 py-2 flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mr-1">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-app-muted mr-1">
             Checkpoints
           </span>
           {quizEntries.map(([id, correct]) => (

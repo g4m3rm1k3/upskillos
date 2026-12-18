@@ -101,7 +101,7 @@ function AssessmentQuestion({ q, index }) {
                 <button
                   onClick={handleSubmit}
                   disabled={(q.type === 'choice' && !selected) || (q.type === 'input' && !inputVal.trim())}
-                  className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-xs font-semibold transition-colors disabled:cursor-not-allowed"
+                  className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:bg-app-line disabled:text-app-muted text-white text-xs font-semibold transition-colors disabled:cursor-not-allowed"
                 >
                   Check
                 </button>

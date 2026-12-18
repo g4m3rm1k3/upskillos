@@ -56,7 +56,7 @@ export function useThemeColors() {
     canvasSurface: dark ? '#1e293b' : '#ffffff',
     canvasText:    dark ? '#cbd5e1' : '#1e293b',
     canvasMuted:   dark ? '#64748b' : '#475569',
-    canvasHint:    dark ? '#475569' : '#94a3b8',
+    canvasHint:    dark ? '#94a3b8' : '#64748b',
     canvasBorder:  dark ? '#334155' : '#e2e8f0',
     canvasBlue:    dark ? '#60a5fa' : '#2563eb',
 

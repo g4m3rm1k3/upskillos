@@ -21,7 +21,7 @@ export default function RootMultiplicityViz({ params = {} }) {
         borderHL: isDark ? '#3b82f6' : '#3b82f6',
         axis:     isDark ? '#475569' : '#cbd5e1',
         text:     isDark ? '#e2e8f0' : '#1e293b',
-        muted:    isDark ? '#64748b' : '#94a3b8',
+        muted:    isDark ? '#94a3b8' : '#64748b',
         cross:    isDark ? '#34d399' : '#059669',
         bounce:   isDark ? '#f472b6' : '#db2777',
         flatten:  isDark ? '#fbbf24' : '#d97706',

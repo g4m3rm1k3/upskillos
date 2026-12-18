@@ -22,14 +22,14 @@ export default function CartesianFoundationsViz({ params = {} }) {
         axis:    isDark ? '#475569' : '#94a3b8',
         grid:    isDark ? '#1e293b' : '#f1f5f9',
         text:    isDark ? '#e2e8f0' : '#1e293b',
-        muted:   isDark ? '#64748b' : '#94a3b8',
+        muted:   isDark ? '#94a3b8' : '#64748b',
         point:   isDark ? '#fbbf24' : '#d97706',
         label:   isDark ? '#f472b6' : '#db2777',
         q1:      isDark ? 'rgba(56,189,248,0.06)' : 'rgba(59,130,246,0.04)',
         q2:      isDark ? 'rgba(167,139,250,0.06)' : 'rgba(124,58,237,0.04)',
         q3:      isDark ? 'rgba(248,113,113,0.06)' : 'rgba(220,38,38,0.04)',
         q4:      isDark ? 'rgba(52,211,153,0.06)' : 'rgba(5,150,105,0.04)',
-        qlabel:  isDark ? '#475569' : '#cbd5e1',
+        qlabel:  isDark ? '#94a3b8' : '#64748b',
       }
 
       const W = containerRef.current?.clientWidth || 520

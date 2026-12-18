@@ -65,7 +65,7 @@ export default function InverseTrigViz({ params = {} }) {
         border:  isDark ? '#334155' : '#e2e8f0',
         axis:    isDark ? '#475569' : '#94a3b8',
         text:    isDark ? '#e2e8f0' : '#1e293b',
-        muted:   isDark ? '#64748b' : '#94a3b8',
+        muted:   isDark ? '#94a3b8' : '#64748b',
         faded:   isDark ? 'rgba(99,102,241,0.25)' : 'rgba(99,102,241,0.15)',
         active:  isDark ? '#818cf8' : '#4f46e5',
         restrict: isDark ? '#fbbf24' : '#d97706',

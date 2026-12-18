@@ -25,7 +25,7 @@ export default function TriangleGeometryViz({ params = {} }) {
         border:  isDark ? '#334155' : '#e2e8f0',
         axis:    isDark ? '#475569' : '#94a3b8',
         text:    isDark ? '#e2e8f0' : '#1e293b',
-        muted:   isDark ? '#64748b' : '#94a3b8',
+        muted:   isDark ? '#94a3b8' : '#64748b',
         tri:     isDark ? '#38bdf8' : '#0284c7',
         triFill: isDark ? 'rgba(56,189,248,0.1)' : 'rgba(2,132,199,0.06)',
         ang:     [isDark ? '#f472b6' : '#db2777', isDark ? '#34d399' : '#059669', isDark ? '#fbbf24' : '#d97706'],

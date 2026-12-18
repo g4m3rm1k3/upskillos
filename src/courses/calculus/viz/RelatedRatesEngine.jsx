@@ -131,7 +131,7 @@ function MachineTab({ ready, dark }) {
       panel:   dark ? "#1e293b" : "#ffffff",
       border: dark ? "rgb(var(--tw-custom-slate-700))" : "rgb(var(--tw-custom-slate-200))",
       text: dark ? "rgb(var(--tw-custom-slate-200))" : "rgb(var(--tw-custom-slate-800))",
-      muted:   dark ? "#64748b" : "#94a3b8",
+      muted:   dark ? "#94a3b8" : "#64748b",
       given:   dark ? "#38bdf8" : "#0284c7",   // blue — the given rate
       gear:    dark ? "#a78bfa" : "#7c3aed",   // purple — chain rule gear
       wanted:  dark ? "#34d399" : "#059669",   // green — the wanted rate
