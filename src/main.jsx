@@ -47,12 +47,16 @@ function showUpdateBanner(onReload) {
 
 // Register service worker — keeps index.html fresh so deploys don't blank the page
 if ("serviceWorker" in navigator) {
+  // On a first visit the worker takes over a page that is already up to date. Only a
+  // newer worker replacing an older one means there is a new version to load.
+  let hasWorker = Boolean(navigator.serviceWorker.controller);
   let refreshing = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!refreshing) {
+    if (hasWorker && !refreshing) {
       refreshing = true;
       window.location.reload();
     }
+    hasWorker = true;
   });
 
   navigator.serviceWorker
