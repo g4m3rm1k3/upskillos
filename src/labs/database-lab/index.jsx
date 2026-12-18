@@ -5,6 +5,7 @@ import {
   BookOpen,
   CheckCircle2,
   Database,
+  FileSpreadsheet,
   Flame,
   GitBranch,
   LifeBuoy,
@@ -14,12 +15,15 @@ import {
   Sparkles,
   Table2,
   Terminal,
+  Upload,
   Wand2,
   XCircle,
 } from 'lucide-react'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
+import { Spreadsheet } from '../spreadsheet-lab/SpreadsheetLab.jsx'
 import { SPRINTS, getSprintById } from './curriculum/sprints.js'
 import { createDatabase, introspectSchema, runSqlScript } from './dbEngine.js'
+import { sqlFromWorkbookSheet, workbookFromSprintSheet } from './sheetBridge.js'
 import { SKILLS, clearProgress, loadProgress, saveProgress } from './storage.js'
 import StakeholderDesk from './StakeholderDesk.jsx'
 import ErdCanvas from './ErdCanvas.jsx'
@@ -46,11 +50,16 @@ export default function DatabaseDesignLab() {
   const [schema, setSchema] = useState({ tables: [], relationships: [] })
   const [runOutput, setRunOutput] = useState(null)
   const [checkResults, setCheckResults] = useState(null)
-  const [workTab, setWorkTab] = useState('sql') // 'sql' | 'erd' | 'data' | 'sim'
+  const [workTab, setWorkTab] = useState('sql') // 'sql' | 'erd' | 'data' | 'sheet' | 'sim'
   const [selectedTable, setSelectedTable] = useState(null)
   const [showPrimer, setShowPrimer] = useState(true)
   const [rescueNote, setRescueNote] = useState(null)
   const [defenseChoice, setDefenseChoice] = useState(null)
+
+  const sprintWorkbook = useMemo(
+    () => (sprint.spreadsheet ? workbookFromSprintSheet(sprint.spreadsheet) : null),
+    [sprint],
+  )
 
   useEffect(() => {
     saveProgress(store)
@@ -223,6 +232,16 @@ export default function DatabaseDesignLab() {
     const merged = `${sqlCode.trim()}\n\n${generatedSql}\n`
     patchSprint(sprint.id, { sqlDraft: merged })
     await executeSql(generatedSql, { resetBefore: false })
+  }
+
+  async function handleImportSheetToSql() {
+    if (!sprintWorkbook) return
+    const stagingName = `staging_${sprint.id.replace('-', '_')}`
+    const importSql = sqlFromWorkbookSheet(sprintWorkbook, sprintWorkbook.sheets[0]?.id, stagingName)
+    const merged = `${sqlCode.trim()}\n\n${importSql}\n`
+    patchSprint(sprint.id, { sqlDraft: merged })
+    setWorkTab('sql')
+    await executeSql(importSql, { resetBefore: false })
   }
 
   async function handleAnomalyDemo(demo) {
@@ -421,6 +440,7 @@ export default function DatabaseDesignLab() {
                 sprint={sprint}
                 askedIds={askedIds}
                 onAskQuestion={handleAskQuestion}
+                onOpenLiveSheet={() => setWorkTab('sheet')}
               />
 
               {sprint.anomalyDemos && (
@@ -478,6 +498,17 @@ export default function DatabaseDesignLab() {
                 >
                   <Table2 size={14} /> Data Inspector
                 </button>
+                {sprintWorkbook && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workTab === 'sheet'}
+                    className={workTab === 'sheet' ? 'active' : ''}
+                    onClick={() => setWorkTab('sheet')}
+                  >
+                    <FileSpreadsheet size={14} /> Messy Workbook
+                  </button>
+                )}
                 <button
                   type="button"
                   role="tab"
@@ -664,6 +695,28 @@ export default function DatabaseDesignLab() {
                       </div>
                     ))
                   )}
+                </div>
+              )}
+
+              {workTab === 'sheet' && sprintWorkbook && (
+                <div className="db-live-sheet-pane">
+                  <div className="db-live-sheet-bar">
+                    <div>
+                      <strong><FileSpreadsheet size={14} style={{ verticalAlign: -2 }} /> {sprint.spreadsheet.filename}</strong>
+                      <span className="db-muted"> Real Spreadsheet Lab engine — try formulas, sorting, or filters, then import into SQLite!</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="db-btn-primary"
+                      disabled={!dbReady}
+                      onClick={handleImportSheetToSql}
+                    >
+                      <Upload size={13} /> Import Sheet → SQLite Staging Table
+                    </button>
+                  </div>
+                  <div className="db-live-sheet-host">
+                    <Spreadsheet key={sprint.id} book={sprintWorkbook} lesson />
+                  </div>
                 </div>
               )}
 

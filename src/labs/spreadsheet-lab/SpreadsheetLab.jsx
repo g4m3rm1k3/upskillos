@@ -26,6 +26,7 @@ import FormulaInput from './ui/FormulaInput.jsx'
 import Inspector from './ui/Inspector.jsx'
 import Toolbar from './ui/Toolbar.jsx'
 import SheetTabs from './ui/SheetTabs.jsx'
+import SqlConnectionModal from './ui/SqlConnectionModal.jsx'
 import { displayCell } from './ui/display.js'
 import { MAX_GRID_COLS, MAX_GRID_ROWS, cellSelection, clampPos, jumpTarget, moveSelection, selectionLabel, selectionRange } from './ui/selection.js'
 import { sampleWorkbook } from './ui/samples.js'
@@ -86,6 +87,7 @@ export function Spreadsheet({ book: given = null, store = null, entryKey = null,
   const [selectedChart, setSelectedChart] = useState(null)
   const [filterMenu, setFilterMenu] = useState(null) // { col, anchor } while a filter menu is open
   const [pivotTable, setPivotTable] = useState(null) // the table the pivot panel summarises
+  const [sqlOpen, setSqlOpen] = useState(false)
   const [nameBox, setNameBox] = useState(null)
   const gridRef = useRef(null)
   const fileRef = useRef(null)
@@ -856,6 +858,7 @@ export function Spreadsheet({ book: given = null, store = null, entryKey = null,
         onExport={exportCSV} onExportXlsx={exportXlsx}
         onInsertCode={(lang) => setCode(sel.active.row, sel.active.col, lang, LANGUAGES[lang].starter)}
         onInsertChart={insertChart}
+        onOpenSql={lesson ? undefined : () => setSqlOpen(true)}
         onColourRules={() => { setInspectorOpen(true); setInspectorTab('rules') }}
         onPivot={openPivot}
         onSort={sortBy} onToggleFilter={toggleFilter} filterOn={!!sheet.filter} onRemoveDuplicates={dedupe}
@@ -1010,6 +1013,20 @@ export function Spreadsheet({ book: given = null, store = null, entryKey = null,
         </div>
       </SheetTabs>
 
+      {sqlOpen && (
+        <SqlConnectionModal
+          wb={wb}
+          activeSheetId={sheet.id}
+          onClose={() => { setSqlOpen(false); focusGrid() }}
+          onLoadedSheet={(nextSheetId, name, rowCount) => {
+            setSheetId(nextSheetId)
+            setSel(cellSelection(0, 0))
+            setSqlOpen(false)
+            setNotice(`Loaded ${rowCount} SQL row${rowCount === 1 ? '' : 's'} into "${name}".`)
+            focusGrid()
+          }}
+        />
+      )}
       {filterMenu && filterRange && (
         <FilterMenu
           key={filterMenu.col}

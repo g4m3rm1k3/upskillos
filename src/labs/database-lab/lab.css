@@ -1474,3 +1474,28 @@
 .db-text-ok { color: var(--ok); font-size: 12.5px; font-weight: 650; }
 .db-text-err { color: var(--err); font-size: 12.5px; font-weight: 650; }
 .db-muted { color: var(--muted); font-size: 12px; }
+
+/* Embedded live Spreadsheet Lab container */
+.db-live-sheet-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.db-live-sheet-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--sunk);
+  font-size: 12.5px;
+}
+
+.db-live-sheet-host {
+  height: 500px;
+  min-height: 420px;
+  width: 100%;
+  overflow: hidden;
+}

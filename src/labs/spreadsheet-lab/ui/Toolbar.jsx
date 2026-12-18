@@ -2,7 +2,7 @@
 // does, because learners hover to find out.
 import { useState } from 'react'
 import {
-  AlignCenter, AlignLeft, AlignRight, Baseline, Bold, BookOpen, Code2, DecimalsArrowLeft, DecimalsArrowRight, Download,
+  AlignCenter, AlignLeft, AlignRight, Baseline, Bold, BookOpen, Code2, Database, DecimalsArrowLeft, DecimalsArrowRight, Download,
   ChartColumnBig, ChevronDown, Eraser, FilePlus2, Highlighter, Italic, PaintBucket, PanelRight, Redo2, Underline, Undo2, Upload, Waypoints,
 } from 'lucide-react'
 import { PRESET_FORMATS } from '../engine/format.js'
@@ -41,7 +41,7 @@ function Palette({ label, icon, colors, onPick, onClear }) {
 
 const Divider = () => <div className="mx-1 h-5 w-px bg-slate-200 dark:bg-slate-700" />
 
-export default function Toolbar({ wb, cell, onStyle, onFormat, onDecimals, onClearFormat, onUndo, onRedo, inspectorOpen, onToggleInspector, onNew, onOpenTour, datasets = [], onOpenDataset, onImport, onExport, onExportXlsx, onInsertCode, onInsertChart, onColourRules, onPivot, onSort, onToggleFilter, filterOn, onRemoveDuplicates, tracing, onToggleTracing }) {
+export default function Toolbar({ wb, cell, onStyle, onFormat, onDecimals, onClearFormat, onUndo, onRedo, inspectorOpen, onToggleInspector, onNew, onOpenTour, datasets = [], onOpenDataset, onImport, onExport, onExportXlsx, onInsertCode, onInsertChart, onOpenSql, onColourRules, onPivot, onSort, onToggleFilter, filterOn, onRemoveDuplicates, tracing, onToggleTracing }) {
   const [codeMenu, setCodeMenu] = useState(false)
   const [dataMenu, setDataMenu] = useState(false)
   const [saveMenu, setSaveMenu] = useState(false)
@@ -121,6 +121,13 @@ export default function Toolbar({ wb, cell, onStyle, onFormat, onDecimals, onCle
         className="flex h-7 items-center gap-1 rounded px-2 text-xs font-semibold text-sky-700 hover:bg-sky-50 dark:text-sky-300 dark:hover:bg-sky-900/30">
         <ChartColumnBig size={15} /> Chart
       </button>
+      {onOpenSql && (
+        <button type="button" onClick={onOpenSql} onPointerDown={(e) => e.preventDefault()}
+          title="Connect to a live SQLite database, run SQL queries, and load results straight into a worksheet"
+          className="flex h-7 items-center gap-1 rounded px-2 text-xs font-semibold text-cyan-700 hover:bg-cyan-50 dark:text-cyan-300 dark:hover:bg-cyan-900/30">
+          <Database size={15} /> SQL
+        </button>
+      )}
       <Divider />
       {/* A sheet inside a lesson has no New, Examples or Open: its workbook is the lesson's. */}
       {onNew && <>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, CheckCircle2, ClipboardList, FileSpreadsheet, HelpCircle, PhoneCall, Sparkles } from 'lucide-react'
 
-export default function StakeholderDesk({ sprint, askedIds = [], onAskQuestion }) {
+export default function StakeholderDesk({ sprint, askedIds = [], onAskQuestion, onOpenLiveSheet }) {
   const [subTab, setSubTab] = useState('call')
   const [selectedAnomaly, setSelectedAnomaly] = useState(null)
   const st = sprint.stakeholder
@@ -153,7 +153,11 @@ export default function StakeholderDesk({ sprint, askedIds = [], onAskQuestion }
           <div className="db-sheet-head">
             <FileSpreadsheet size={15} />
             <strong>{sprint.spreadsheet.filename}</strong>
-            <span className="db-muted">Click any highlighted amber cell to inspect the data defect.</span>
+            {onOpenLiveSheet && (
+              <button type="button" className="db-btn-sm" onClick={onOpenLiveSheet} style={{ marginLeft: 'auto' }}>
+                Open Full Spreadsheet Lab →
+              </button>
+            )}
           </div>
           <div className="db-table-scroll">
             <table className="db-sheet-table">

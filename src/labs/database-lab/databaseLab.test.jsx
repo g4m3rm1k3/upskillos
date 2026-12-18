@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { createDatabase, introspectSchema, runSqlScript, splitSqlStatements } from './dbEngine.js'
 import { SPRINTS } from './curriculum/sprints.js'
+import {
+  SAMPLE_SQL_CONNECTIONS,
+  loadSqlResultIntoWorkbook,
+  sqlFromWorkbookSheet,
+  workbookFromSprintSheet,
+} from './sheetBridge.js'
 import DatabaseDesignLab from './index.jsx'
 
 describe('Database Design Lab — SQLite Engine', () => {
@@ -69,6 +75,46 @@ describe('Database Design Lab — All 7 Sprints Curriculum Verification', () => 
       }
     })
   }
+})
+
+describe('Database Design Lab — Spreadsheet Bridge & SQL Connection', () => {
+  it('converts a sprint messy spreadsheet into a Workbook and imports it back into SQLite', async () => {
+    const sprint1 = SPRINTS[0]
+    const wb = workbookFromSprintSheet(sprint1.spreadsheet)
+    expect(wb.sheets.length).toBe(1)
+
+    const stagingSql = sqlFromWorkbookSheet(wb, wb.sheets[0].id, 'staging_customers')
+    const db = await createDatabase()
+    try {
+      const res = runSqlScript(db, stagingSql)
+      expect(res.ok, res.error?.raw || '').toBe(true)
+      const schema = introspectSchema(db)
+      const stg = schema.tables.find((t) => t.name === 'staging_customers')
+      expect(stg).toBeTruthy()
+      expect(stg.rowCount).toBe(sprint1.spreadsheet.rows.length)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('runs all Spreadsheet Lab sample SQL connections and loads query results into a sheet', async () => {
+    const wb = workbookFromSprintSheet(SPRINTS[0].spreadsheet)
+    for (const sample of SAMPLE_SQL_CONNECTIONS) {
+      const db = await createDatabase(sample.seedSql)
+      try {
+        const res = runSqlScript(db, sample.defaultQuery)
+        expect(res.ok, `${sample.id}: ${res.error?.raw || ''}`).toBe(true)
+        const table = res.results.find((r) => !r.isCommand && r.columns.length > 0)
+        expect(table.rowCount).toBeGreaterThan(0)
+        const sheetId = loadSqlResultIntoWorkbook(wb, `SQL_${sample.id}`, table.columns, table.values)
+        const loaded = wb.sheet(sheetId)
+        expect(loaded).toBeTruthy()
+        expect(wb.valueAt(loaded, 0, 0)).toBe(table.columns[0])
+      } finally {
+        db.close()
+      }
+    }
+  })
 })
 
 describe('Database Design Lab — Component Render', () => {
