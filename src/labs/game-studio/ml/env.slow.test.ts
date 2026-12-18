@@ -86,5 +86,5 @@ describe('an agent that learns Breakout from the game\'s state', () => {
     expect(toward).toBeGreaterThan(0);
     expect(act(policy!, [0.5, 0.5, 0, 0])).toBe(1);   // the ball is to the right: go right
     expect(act(policy!, [-0.5, 0.5, 0, 0])).toBe(0);
-  }, 180000);
+  });
 });

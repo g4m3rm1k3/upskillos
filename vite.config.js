@@ -225,11 +225,39 @@ function devFsPlugin() {
   };
 }
 
+const DESKTOP_TESTS = "**/*.desktop.test.*";
+const SLOW_TESTS = "**/*.slow.test.*";
+
+// Test files that don't belong to this app's suite.
+const NOT_OUR_TESTS = [
+  ...configDefaults.exclude,
+  // Local folders that Git ignores
+  ".cache/**",
+  "incomplete ideas/**",
+  "desktop/staging/**",
+  // Templates to copy, and MiniDesk, which has its own test run
+  "docs/templates/**",
+  ".scratch-mini/**",
+  // A lesson's answers/ and support/ files belong to the learner's project (the
+  // Electron lessons' tests run under node:test there)
+  "src/labs/project-studio/tracks/**/answers/**",
+  "src/labs/project-studio/tracks/**/support/**",
+];
+
 export default defineConfig({
+  // Three groups of tests:
+  //   unit     everything that needs only Node and finishes in seconds. `npm test`
+  //   slow     *.slow.test.*: trains game AIs or clicks through a whole lab, minutes each. `npm run test:slow`
+  //   desktop  *.desktop.test.*: builds real C++, .NET and Python projects, so it needs those
+  //            tools installed. `npm run test:desktop`
+  // Unit tests get 30 seconds, not Vitest's 5: some render a whole lab or run its lessons,
+  // and take longer than 5 when the machine is busy.
   test: {
-    // A lesson's answers/ and support/ files belong to the learner's project (the
-    // Electron lessons' tests run under node:test there), not to this app's suite.
-    exclude: [...configDefaults.exclude, ".scratch-mini/**", "src/labs/project-studio/tracks/**/answers/**", "src/labs/project-studio/tracks/**/support/**"],
+    projects: [
+      { extends: true, test: { name: "unit", exclude: [...NOT_OUR_TESTS, SLOW_TESTS, DESKTOP_TESTS], testTimeout: 30_000 } },
+      { extends: true, test: { name: "slow", include: [SLOW_TESTS], exclude: NOT_OUR_TESTS, testTimeout: 900_000 } },
+      { extends: true, test: { name: "desktop", include: [DESKTOP_TESTS], exclude: NOT_OUR_TESTS } },
+    ],
   },
   plugins: [rawGlobAssets(), rawLf(), react(), emitVersionJson(), localPyodidePlugin(), devFsPlugin()],
   resolve: {

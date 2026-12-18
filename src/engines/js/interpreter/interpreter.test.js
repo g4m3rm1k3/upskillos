@@ -4,6 +4,10 @@ import { SNIPPET_CATEGORIES } from '../../../labs/codelens/codelens/snippets'
 import { buildProgramModel } from '../parser/jsParser.js'
 import { run } from './interpreter.js'
 
+// The app's own limits on steps and output, but not its wall-clock one: that fails a correct example
+// when the machine running the tests is busy.
+const LIMITS = { ...JAVASCRIPT_EXECUTION_LIMITS, maxRuntimeMs: 60_000 }
+
 const lessonModules = import.meta.glob(
   '../../../labs/dsa-patterns/lessons/lesson-*.js',
   { eager: true },
@@ -21,7 +25,7 @@ describe('CodeLens JavaScript compatibility', () => {
   it('runs every example in the CodeLens library', () => {
     const failures = SNIPPET_CATEGORIES.flatMap(category =>
       category.items.flatMap(example => {
-        const result = run(example.code, { limits: JAVASCRIPT_EXECUTION_LIMITS })
+        const result = run(example.code, { limits: LIMITS })
         return result.error
           ? [`${category.group} / ${example.name}: ${result.error.message}`]
           : []
@@ -34,7 +38,7 @@ describe('CodeLens JavaScript compatibility', () => {
   it('runs every DSA course handoff', () => {
     const activities = codelensActivities()
     const failures = activities.flatMap(activity => {
-      const result = run(activity.code ?? '', { limits: JAVASCRIPT_EXECUTION_LIMITS })
+      const result = run(activity.code ?? '', { limits: LIMITS })
       return result.error
         ? [`${activity.path} / ${activity.id}: ${result.error.message}`]
         : []

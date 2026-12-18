@@ -36,7 +36,7 @@ describe.runIf(process.env.TRAIN)('training the brain', () => {
     const brain = { actions: env.actionNames, observation: env.observationNames, method: 'linear-q' as const, policy: r.value, trained: { steps: CRIBBAGE_RECIPE.episodes, score: Math.round(score * 1000) / 1000, random: Math.round(random * 1000) / 1000 } };
     if (process.env.TRAIN === 'write') writeFileSync(new URL('./cribbage/brain.json', import.meta.url), `${JSON.stringify(brain, null, 2)}\n`);
     else expect(brain.policy.weights).toEqual(CRIBBAGE_BRAIN.policy.weights);
-  }, 600000);
+  });
 });
 
 describe('the trained AI', () => {
@@ -52,7 +52,7 @@ describe('the trained AI', () => {
     console.log(`points a hand against the rules player: random ${random.toFixed(2)}, rules ${byRules.toFixed(2)}, learned ${learned.toFixed(2)}`);
     expect(learned).toBeGreaterThan(random + 4);
     expect(learned).toBeGreaterThan(byRules - 0.3);
-  }, 120000);
+  });
 
   it('wins whole games to 121 against the rules player, more often the harder it is set', async () => {
     const project = build(true).project, classes = await load(project);
@@ -74,5 +74,5 @@ describe('the trained AI', () => {
     } } finally { Math.random = real; }
     console.log(`games won against the rules player, of ${games}:`, wins);
     expect(wins.Hard).toBeGreaterThan(wins.Easy);
-  }, 300000);
+  });
 });

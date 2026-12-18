@@ -118,7 +118,7 @@ another method in Train an agent….
 **The Cribbage example**
 - Built: examples/cribbage.ts with cribbage/*.js. The art is all SVG; the developer view shows Q for each move, and
   why (weight × difference from the runner-up).
-- The brain: TRAIN=1 cribbage.brain.test.ts retrains it and checks it is the same.
+- The brain: TRAIN=1 cribbage.brain.slow.test.ts retrains it and checks it is the same.
 
 | Measured (Cribbage) | Result |
 |---|---|
@@ -258,7 +258,7 @@ real bottleneck is measuring each lesson's claims (training runs over seeds), no
   - Random play and the final score are measured headless.
 - **The same draws in the same order.** Watching learns exactly what headless training learns:
   - `trainview.acceptance.mjs` checks the same score and the same greedy checks, in both;
-  - `qlearning.test.ts` locks Breakout's ten greedy checks, 48 44 44 43 44 −5 13 22 −2 48, unchanged by the refactor.
+  - `qlearning.slow.test.ts` locks Breakout's ten greedy checks, 48 44 44 43 44 −5 13 22 −2 48, unchanged by the refactor.
 - **The panel:** a strip under the game (the game shrinks to fit above it, so nothing is covered). It shows:
   - what the learner is doing: the episode and how much it explores, or a greedy check game;
   - the speed buttons and the live learning curve;
@@ -315,7 +315,7 @@ real bottleneck is measuring each lesson's claims (training runs over seeds), no
 - **The `breakout-scratch` task, 6 steps** (shots: all tick):
   - the first 3 are play checks that run your script (act, observe, reward and done);
   - then train, Save as brain and set the brain field, then edit the map and retrain.
-- **Measured** (`ml/breakoutLab.test.ts`): random −5; trained 48 (full wall) and 20 (pyramid); absolute positions
+- **Measured** (`ml/breakoutLab.slow.test.ts`): random −5; trained 48 (full wall) and 20 (pyramid); absolute positions
   learn nothing.
   - Over 3 seeds: full 35/48/48, one row 12/10/12, pyramid 20/19/20, sides 16/16/16.
   - Without the falling bit: 43.

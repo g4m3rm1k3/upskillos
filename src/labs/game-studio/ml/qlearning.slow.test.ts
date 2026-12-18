@@ -115,5 +115,5 @@ describe('Q-learning plays Breakout', () => {
     expect(policy.visits!.every((v) => v > 0)).toBe(true);
     const best = episodes.filter((e) => e.greedy !== undefined).reduce((a, b) => (b.greedy! > a.greedy! ? b : a));
     expect(policy.visits!.reduce((a, b) => a + b, 0)).toBe(episodes.slice(0, best.episode).reduce((a, e) => a + e.steps, 0));
-  }, 120000);
+  });
 });

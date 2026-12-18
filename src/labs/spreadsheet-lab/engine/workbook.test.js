@@ -55,7 +55,8 @@ describe('values and recalculation', () => {
     const { set, get } = book(cells)
     set({ A1: '2' })
     expect(get('B5000')).toBe(5001)
-    expect(performance.now() - started).toBeLessThan(3000)
+    // About 1 second on a free machine. The room above that is for busy ones, such as CI.
+    expect(performance.now() - started).toBeLessThan(15_000)
   })
 
   it('evaluates formulas in dependency order regardless of where they are on the sheet', () => {

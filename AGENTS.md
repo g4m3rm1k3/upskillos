@@ -64,7 +64,8 @@ Run what matches your change, and report exactly what you ran and what it printe
 
 | Command | Checks |
 |---|---|
-| `npx vitest run <path>` | Unit and component tests for that area (`npm test` runs everything in watch mode) |
+| `npx vitest run <path>` | The tests for that area |
+| `npm test -- --run` | Every unit test (about ten minutes). `npm run test:slow` trains game AIs; `npm run test:desktop` builds real C++, .NET and Python projects and needs those tools. The groups are in `vite.config.js` |
 | `npm run catalog:check` | The generated inventory matches the content |
 | `npm run docs:check` | Links, repository paths and `npm run` commands in the contributor docs exist |
 | `npm run build` | Production build (Vite 8, Rolldown). About 1.5 GB of JavaScript heap and 5.5 GB in all, in one to two minutes; the script caps the heap at 4 GB |

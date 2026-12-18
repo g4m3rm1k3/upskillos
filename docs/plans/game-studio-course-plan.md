@@ -93,7 +93,7 @@ pathfinding, and signals.
 ## How "Try it" works (built 2026-10-01)
 
 Built in `src/labs/game-studio/tasks/` and `editor/TaskPanel.tsx`. The first four tasks (chapter 1) exist. They are
-tested in `tasks/tasks.test.ts` and in the browser in `e2e/tasks.acceptance.mjs`. What was built, and what differs
+tested in `tasks/tasks.slow.test.ts` and in the browser in `e2e/tasks.acceptance.mjs`. What was built, and what differs
 from the first plan:
 - **Play checks run in a worker** (`tasks/checker.worker.ts`). A game's scripts expect globals such as `Node`,
   `scene` and `input`; on the editor's page `Node` is the browser's own.
@@ -240,7 +240,7 @@ hood** is the maths or algorithm the lesson explains.
   shows the task's steps with the same pictures as the task panel, and opens Game Studio with the task, carrying
   the lesson's route and checkpoint. Finished, the card says ✓ Done.
 - **Tested:**
-  - `tasks/tasks.test.ts`: every card names a real task and a lab checkpoint its lesson declares.
+  - `tasks/tasks.slow.test.ts`: every card names a real task and a lab checkpoint its lesson declares.
   - `e2e/course.acceptance.mjs` (4/4), in `npm run game:acceptance`: the lesson page, its card and pictures,
     opening the task, finishing it, Back to the lesson, and ✓ Done.
 
@@ -381,13 +381,13 @@ starters (Kart Circuit onward) are built to it from the start.
   the example's code is `QB_FINISHED` (all steps in order) and each task's start is `qbStart(id)`. A new first build
   task, qb-maps (lesson 11.2's first Try it card), builds the maps and the hero from an empty project. The campfire,
   the title screen, the inventory and interact actions, and the dialogue box, which tasks used to hand over, are now
-  steps. `tasks/tasks.test.ts` ("one build, from an empty project") checks the chain. Rule 4 (the line-by-line
+  steps. `tasks/tasks.slow.test.ts` ("one build, from an empty project") checks the chain. Rule 4 (the line-by-line
   walkthroughs and "Questions you might have") is not done yet for any lesson.
 - **Chapter 12: rules 1 to 3 done.** `src/labs/game-studio/examples/questAdventureBuild.ts` derives every script from
   chapter 11's final ones (`QB_FINAL`, with `swap`, which fails loudly when chapter 11 changes under it); the chain
   starts at `QB_FINISHED` and the example's code is `QA_FINISHED`. The slime scene, the attack action and sounds, the
   spawner (now qa-combat's fourth step), the buddy scene and its collision layers, the skills panel and the teach keys
-  are now steps. The old all-in-one build of the starter is gone. `tasks/tasks.test.ts` checks this chain too.
+  are now steps. The old all-in-one build of the starter is gone. `tasks/tasks.slow.test.ts` checks this chain too.
 - **Rule 4 done for both chapters.** Every notebook ends with "The code you wrote, line by line" and "Questions you
   might have" (markdown cells). `src/labs/game-studio/tasks/stepLines.ts` replays the steps and lists every line each
   task wrote (Scene API lines, and in each script the lines that were not there before); `quest.test.js` and

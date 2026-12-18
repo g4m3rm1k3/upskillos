@@ -692,7 +692,7 @@ The challenge is to write the update. It checks itself against four cases, so it
 card opens `q-agent`. ML Lab lesson 37.4 now links to the lesson.
 
 **Tested:**
-- `ml/qlearning.test.ts`: bins and states; the update on two hand-solvable environments; Breakout from −5.3 to
+- `ml/qlearning.slow.test.ts`: bins and states; the update on two hand-solvable environments; Breakout from −5.3 to
   above 40 with ten checks.
 - `courses/making-games/bonus.test.js`: every cell's printed numbers, the self-checking challenge, the card and the
   ML Lab link.
@@ -734,7 +734,7 @@ game in the runtime with the agent at the controls (the runtime's new `agent` me
   the ball" easy to find.
 
 **Tested:**
-- `ml/env.test.ts` (5):
+- `ml/env.slow.test.ts` (5):
   - reset and step;
   - actions move the paddle and launch the ball;
   - the rewards add up to the score, less 3 a ball;
@@ -1004,7 +1004,7 @@ solution. There are three kinds of check:
   screen), and steer Hero with the keyboard (diagonals no faster).
 
 **Tested:**
-- `tasks/tasks.test.ts`: every task's start is sound and not already done, and its solution passes every step;
+- `tasks/tasks.slow.test.ts`: every task's start is sound and not already done, and its solution passes every step;
   links open their task, and an unknown task fails there.
 - `e2e/tasks.acceptance.mjs` (7/7):
   - a lesson-style link opens the task;

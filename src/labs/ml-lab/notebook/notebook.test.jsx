@@ -1,11 +1,14 @@
 // @vitest-environment happy-dom
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, act, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, act, within } from '@testing-library/react'
 import * as runtime from './runtime.js'
 import { DRAFT_KEY, loadDraft, saveDraft, rebaseDraft, fingerprint } from './drafts.js'
 import { toIpynb, errorHint } from './LessonNotebook.jsx'
 import MLLab from '../index.jsx'
+
+// The lab loads its lesson on demand; the library's own 1-second wait is too short on a busy machine.
+configure({ asyncUtilTimeout: 15_000 })
 
 // An editable stand-in for Monaco.
 vi.mock('@monaco-editor/react', () => ({ default: ({ value, onChange, options }) => <textarea aria-label={options.ariaLabel} value={value} onChange={e => onChange?.(e.target.value)} /> }))

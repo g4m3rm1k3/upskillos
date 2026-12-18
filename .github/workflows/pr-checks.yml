@@ -42,16 +42,17 @@ jobs:
       - name: Contributor docs point at things that exist
         run: npm run docs:check
 
-      - name: In-app links use the router
-        run: npx vitest run src/components/ui/routerLinks.test.js
+      - name: Types
+        run: npm run typecheck
 
-      - name: Every lab can be opened
-        run: npx vitest run src/labs/labRegistry.test.js
+      # Needs codebaseGraph.js and the manifests, which Git ignores.
+      - name: Generate build inputs
+        run: npm run build:inputs
 
-      # Parses every Project Studio lesson and checks its assessments. The desktop tests need
-      # each track's native toolchain, so they stay out of PR checks.
-      - name: Project Studio lessons parse and assess
-        run: npx vitest run src/labs/project-studio --exclude '**/*.desktop.test.js'
+      # Everything that needs only Node. The desktop tests need each track's native
+      # toolchain, so they stay out of PR checks (the groups are in vite.config.js).
+      - name: Unit tests
+        run: npx vitest run --project unit
 
       - name: Build
         run: npm run build
@@ -120,3 +121,22 @@ jobs:
           npm run preview -- --port 4173 --strictPort &
           npx wait-on http://localhost:4173 --timeout 60000
           node scripts/smoke-test.mjs http://localhost:4173
+
+  # Trains game AIs and clicks through whole labs: minutes each, so it runs beside the other checks.
+  slow-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      - name: Slow tests
+        run: npm run test:slow

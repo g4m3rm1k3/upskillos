@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 // The first lesson opening; the falling-ball figure's linked views; the Symbol
 // decoder searched and followed; progress kept and recovered; and the Python tab opened on every
-// program with every line of every file explained. None of it may throw. Every lesson is drawn by
+// program (render.slow.test.jsx clicks every line of every file). None of it may throw. Every lesson is drawn by
 // lessons-*.test.jsx, split into three files so that each runs in its own worker with its own memory.
 import { afterEach, describe, expect, it } from 'vitest'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import MathForMLLab from './index.jsx'
 import Blocks from '../python-steps/Blocks.jsx'
 import Motion from './figures/Motion.jsx'
@@ -13,11 +13,10 @@ import { interval, heightAt } from './engine/fall.js'
 import { LESSONS, lessonById } from './lessons/index.js'
 import { FIGURES } from './figures/index.js'
 import { PROGRAMS } from './programs.js'
-import { SOURCES, codeLines } from './source.js'
+import { codeLines } from './source.js'
 import { SYMBOLS, EQUATIONS } from './decoder.js'
 
 afterEach(() => { cleanup(); localStorage.clear() })
-const NEWLINE = String.fromCharCode(10)
 
 describe('the lab', () => {
   it('opens on the first lesson', () => {
@@ -124,21 +123,4 @@ describe('the Python tab', () => {
       unmount()
     }
   })
-  it('explains every line of every file in the browser', () => {
-    const done = new Set()
-    for (const id of Object.keys(PROGRAMS)) {
-      const { container, unmount } = render(<PythonTab request={{ program: id }} />)
-      for (const tab of [...container.querySelectorAll('.qm-py-files button')]) {
-        const file = tab.textContent
-        if (done.has(file)) continue
-        done.add(file)
-        act(() => { fireEvent.click(tab) })
-        const lines = [...container.querySelectorAll('.qm-py-line')]
-        expect(lines.length).toBe(SOURCES[file].split(NEWLINE).length)
-        for (const line of lines) act(() => { fireEvent.click(line) })
-      }
-      unmount()
-    }
-    expect([...done].sort()).toEqual(Object.keys(SOURCES).sort())
-  }, 120000)
 })

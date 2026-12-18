@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, configure, fireEvent, render, screen, within } from '@testing-library/react'
 import MLLab from './index.jsx'
 import { labs } from './labs/index.js'
 import { roadmap } from './roadmap.js'
 import { ThemeProvider, useGlobalTheme } from '../../context/ThemeContext.jsx'
 import { STUDIO_THEMES } from '../../utils/studioThemes.js'
+
+// The lab loads its lesson on demand; the library's own 1-second wait is too short on a busy machine.
+configure({ asyncUtilTimeout: 15_000 })
 
 // Exercise the controlled-editor contract without downloading Monaco in unit
 // tests. The real editor is checked in the browser as part of visual QA.

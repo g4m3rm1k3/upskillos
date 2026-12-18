@@ -119,5 +119,5 @@ describe('learning evidence', () => {
     expect(evaluate(result.policy)).toEqual(artifact.evaluation);
     expect(artifact.evaluation.learned.finishes).toBe(12);
     expect(artifact.evaluation.learned.records.every(r => r.seed >= 9100)).toBe(true);
-  }, 30000); // Executes the full training experiment; allow slower CI/parallel native suites.
+  }, 120_000); // Runs the whole training experiment, so it needs longer than the default on a busy machine.
 });

@@ -47,7 +47,7 @@ export const CRIBBAGE_SCRIPTS: Record<string, string> = {
   'scripts/opponent.js': OPPONENT,
 };
 
-/** The trained brain: linear Q weights, one per feature (cribbage.brain.test.ts has the recipe, and checks it makes these). */
+/** The trained brain: linear Q weights, one per feature (cribbage.brain.slow.test.ts has the recipe, and checks it makes these). */
 export const CRIBBAGE_BRAIN = BRAIN as { actions: string[]; observation: string[]; method: 'linear-q'; policy: { kind: 'linear-q'; features: string[]; weights: number[] }; trained: { steps: number; score: number; random: number } };
 
 /** The finished game's code: with its trained brain, or without one (the AI plays by the rules, and a test trains one). */

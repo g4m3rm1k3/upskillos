@@ -43,6 +43,7 @@ Run the checks that match your change before opening a pull request:
 | Python cells in a lesson | `node scripts/check_python_cells.mjs --files <file>` |
 | LaTeX in a lesson | `node scripts/check_latex.mjs --files <file>` |
 | Code with tests next to it | `npx vitest run <folder>` |
+| Code used in many places | `npm run typecheck` and `npm test -- --run` |
 | Added, removed or renamed content | `npm run facts`, then commit the regenerated files |
 | The contributor docs | `npm run docs:check` |
 | Anything else | `npm run build` (takes a few minutes) |

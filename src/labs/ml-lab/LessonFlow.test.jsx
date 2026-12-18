@@ -27,7 +27,7 @@ describe('ordered lesson blocks', () => {
         expect(paras.size, `${lesson.id}: every paragraph placed`).toBe(lesson.paragraphs.length)
       }
     }
-  }, 20000)
+  }, 120_000)
   for (const lab of labs.filter(l => l.figures)) {
     it(`lab ${lab.number}: every figure its lessons use renders and survives its controls`, async () => {
       const figures = await lab.figures()
@@ -42,7 +42,7 @@ describe('ordered lesson blocks', () => {
         expect(container.textContent, `lab ${lab.number} ${b.figure} computed NaN`).not.toMatch(/[=:×]\s*NaN|NaN\s*[×+−-]/)
         unmount()
       }
-    }, 60000)
+    }, 120_000)
   }
   it('reads a prediction saved by its old position as answered', async () => {
     const lab = labs.find(l => l.number === 37), lesson = lab.lessons[0]

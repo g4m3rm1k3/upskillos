@@ -42,17 +42,17 @@ describe('Breakout Lab', () => {
     const env = await GameEnv.create(build(), PADDLE_SPEC, load);
     expect(evaluate(env, 'random', 3, 7)).toBeCloseTo(-5, 6);
     expect(runOnce(env, TRAIN, 2).greedy).toBe(48);
-  }, 120000);
+  });
 
   it('a different wall: on the pyramid (20 bricks) it clears it too', async () => {
     const env = await GameEnv.create(build(PYRAMID), PADDLE_SPEC, load);
     expect(runOnce(env, TRAIN, 1).greedy).toBe(20);
-  }, 120000);
+  });
 
   it('the wrong numbers: seeing the ball\'s x and the paddle\'s x separately, it learns nothing', async () => {
     const absolute = PADDLE_AGENT.replace('return [(this.ball.position.x - this.position.x) / 480, this.ball.velocity.y > 0 ? 1 : 0];', 'return [this.ball.position.x / 960, this.position.x / 960, this.ball.velocity.y > 0 ? 1 : 0];');
     const spec: EnvSpec = { ...PADDLE_SPEC, bins: [[0.2, 0.4, 0.6, 0.8], [0.2, 0.4, 0.6, 0.8], [0.5]] };
     const env = await GameEnv.create(build(undefined, absolute), spec, load);
     expect(runOnce(env, TRAIN, 1).greedy).toBeLessThan(5);
-  }, 120000);
+  });
 });

@@ -60,7 +60,7 @@ describe('every task', () => {
       expect(problems(d.project)).toEqual([]);
       const after = await evaluateTask(task, d.project, { ran: true, ...task.solvedEditor }, load);
       expect(after).toEqual(task.steps.map(() => true));
-    }, 60000);
+    });
   }
 
 });
@@ -89,7 +89,7 @@ describe('Cribbage (chapter 10), step by step', () => {
         const got = await evaluateTask(task, d.project, { ran: true, ...task.solvedEditor }, load);
         expect(got.slice(0, k + 1), `${task.id} after step ${k + 1}`).toEqual(got.slice(0, k + 1).map(() => true));
       }
-    }, 60000);
+    });
   }
 });
 
@@ -117,7 +117,7 @@ describe('Quest Buddies (chapters 11 and 12), step by step', () => {
         const got = await evaluateTask(task, d.project, { ran: true }, load);
         expect(got.slice(0, k + 1), `${task.id} after step ${k + 1}`).toEqual(got.slice(0, k + 1).map(() => true));
       }
-    }, 60000);
+    });
   }
 });
 
