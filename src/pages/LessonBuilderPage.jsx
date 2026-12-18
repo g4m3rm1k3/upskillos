@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useReducer, useEffect, useState } from 'react'
-import { loadLesson, loadLessonSource } from '../courses/courseLoader.js'
+import { loadLesson } from '../courses/courseLoader.js'
+import { loadLessonSource } from '../courses/lessonSource.js'
 import { builderReducer } from '../components/lesson-builder/builderReducer.js'
 import { emptyState, lessonToState, PALETTE_BLOCKS } from '../components/lesson-builder/builderUtils.js'
 import ComponentPalette from '../components/lesson-builder/ComponentPalette.jsx'

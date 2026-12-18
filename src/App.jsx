@@ -5,7 +5,7 @@ import { PinsProvider } from "./context/PinsContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import AppShell from "./components/layout/AppShell.jsx";
 import { VideoPlayerProvider } from "./context/VideoPlayerContext.jsx";
-import FloatingVideoPlayer from "./components/ui/FloatingVideoPlayer.jsx";
+import FloatingVideoPlayer from "./components/video-player/FloatingVideoPlayer.jsx";
 import LoadingSpinner from "./components/ui/LoadingSpinner.jsx";
 import { getLabEntry } from "./labs/labLoader.js";
 import { LABS } from "./labs/labRegistryLoader.js";

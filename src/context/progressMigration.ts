@@ -425,6 +425,16 @@ export function mergeMlFoundations(
   return merged
 }
 
+// `{ lessonKey: [video] }`: the videos a learner added to each lesson, kept from both devices.
+type VideosByLesson = Record<string, { id: string }[]>
+export function mergeVideosByLesson(
+  local: VideosByLesson | null | undefined,
+  remote: VideosByLesson | null | undefined
+): VideosByLesson {
+  const lessons = new Set([...Object.keys(remote ?? {}), ...Object.keys(local ?? {})])
+  return Object.fromEntries([...lessons].map(key => [key, mergeArrayUnionById(local?.[key], remote?.[key])]))
+}
+
 // Callers (AuthContext.jsx) are untyped JS, so `unknown` params here buy no
 // real safety — `any` matches the actual gradual-migration boundary.
 export type MergeStrategy = (local: any, remote: any) => unknown
@@ -436,6 +446,7 @@ export type MergeStrategy = (local: any, remote: any) => unknown
 export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {
   'open-calc-pinned-videos': mergeArrayUnion,
   'open-calc-video-progress': mergeMaxNumericObject,
+  'open-calc-custom-videos': mergeVideosByLesson,
   'rfl-completed-v2': mergeArrayUnion,
   'oc_formulas': mergeKeyedObject,
   'cnc_tool_libraries_v1': mergeNestedKeyedObject,

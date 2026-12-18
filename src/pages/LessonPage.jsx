@@ -98,7 +98,7 @@ export default function LessonPage() {
     setReadingProgress,
     getReadingProgress,
   } = useProgress();
-  const { setLessonId } = useVideoPlayer();
+  const { setLessonKey } = useVideoPlayer();
   const isMobile = useIsMobile();
   const activeTab = getActiveTab(progressKey);
   const initialReadingProgress = getReadingProgress(progressKey);
@@ -107,8 +107,14 @@ export default function LessonPage() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    if (key) setLessonId(key);
-  }, [key, setLessonId]);
+  }, [key]);
+
+  // The video player offers this lesson's videos while it is open on screen.
+  useEffect(() => {
+    if (!key) return undefined;
+    setLessonKey(key);
+    return () => setLessonKey(null);
+  }, [key, setLessonKey]);
 
   // Deep links such as #/chapter/<id>/<slug>?section=<anchor> scroll to a block
   // that lessons mark with `anchor` (rendered as id="section-<anchor>").

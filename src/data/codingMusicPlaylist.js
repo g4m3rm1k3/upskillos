@@ -1,8 +1,5 @@
-// Background music shown in the floating video player (FloatingVideoPlayer.jsx)
-// whenever you're not inside a specific lesson — add more tracks here as
-// plain entries. `isMusic: true` is how FloatingVideoPlayer tells "a
-// background track" apart from a real lesson tutorial when deciding whether
-// to auto-switch on navigation (see its isLessonRoute effect).
+// What the video player offers away from lessons. Add a track by adding an entry. `isMusic` marks
+// it as background music: it gets the music icon and no "Mark as watched".
 export const CODING_MUSIC_PLAYLIST = [
     {
     id: "music-0",

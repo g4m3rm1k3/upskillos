@@ -20,6 +20,7 @@ import {
   mergeCalendarData,
   mergeBackendLabData,
   mergeLearningTime,
+  mergeVideosByLesson,
 } from './progressMigration.ts'
 
 describe('migrateOldProgressKeys', () => {
@@ -259,6 +260,18 @@ describe('generic sync-key merge strategies', () => {
 
 // Lessons split off a shared id (src/data/lessonIdSplits.json): the shared record cannot be
 // told apart, so it is copied to the new id and kept for the lesson that keeps the old one.
+describe('mergeVideosByLesson', () => {
+  it('keeps the videos added on both devices, once each', () => {
+    const local = { 'git-1/branches': [{ id: 'a' }, { id: 'b' }], 'git-1/tags': [{ id: 'c' }] }
+    const remote = { 'git-1/branches': [{ id: 'a' }, { id: 'd' }] }
+    expect(mergeVideosByLesson(local, remote)).toEqual({
+      'git-1/branches': [{ id: 'a' }, { id: 'd' }, { id: 'b' }],
+      'git-1/tags': [{ id: 'c' }],
+    })
+    expect(mergeVideosByLesson(null, remote)).toEqual(remote)
+  })
+})
+
 describe('copyProgressKeys', () => {
   const splits = { 'linear-algebra::la8-001': ['linear-algebra::la5-001'] }
 

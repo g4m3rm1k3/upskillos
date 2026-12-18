@@ -77,6 +77,7 @@ Object.assign(VIZ_REGISTRY, {
   // Note: WhyChemistry is NOT registered here — the lesson-embeddable version
   // lives at courses/chemistry/viz/WhyChemistry.jsx and is picked up by the
   // glob above. Registering a second entry here would shadow it.
+  VideoEmbed:           lazy(() => import("./VideoEmbed.jsx")),
   SVGDiagram:           lazy(() => import("../../courses/calculus/viz/SVGDiagram.jsx")),
 });
 
@@ -91,7 +92,6 @@ const PHONE_OK = new Set([
   "SimNotebook",
   "VideoEmbed",
   "VideoCarousel",
-  "VideoLauncher",
 ]);
 
 function VizSkeleton() {

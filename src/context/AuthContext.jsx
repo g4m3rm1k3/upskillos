@@ -47,6 +47,7 @@ const SYNC_KEYS = [
   // made — real user work/progress, not caches, so they belong here too.
   'open-calc-pinned-videos',  // pinned video ids
   'open-calc-video-progress', // per-video watch percent
+  'open-calc-custom-videos',  // videos the learner added to a lesson
   'oc_formulas',              // saved formulas in Math OS
   'cnc_tool_libraries_v1',    // CNC mill/lathe tool definitions
   'rfl-completed-v2',         // robot-arm-lab mission completions

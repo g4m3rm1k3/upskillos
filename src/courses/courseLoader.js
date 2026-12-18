@@ -10,22 +10,10 @@ import LESSON_TITLES from '../data/lessonTitles.json'
 // real incident).
 import LESSON_IDS from '../data/lessonIds.json'
 
-let ALL_MODULES = {}
-try { ALL_MODULES = import.meta.glob('./*/*/*.js') } catch {}   // lazy — paths only at init
+// Lazy: only the paths are read here. The pattern leaves out viz/ folders and their tests.
+const ALL_MODULES = import.meta.glob('./*/[0-9]*/[0-9]*.js')
 
-// Raw source text, for tooling (Lesson Builder) that needs to recover things
-// the evaluated module loses — e.g. an image block's `src` is an imported
-// identifier in the source file, but by the time the module is evaluated
-// it's just the final resolved URL string with no trace of which import
-// produced it.
-let ALL_MODULES_RAW = {}
-try { ALL_MODULES_RAW = import.meta.glob('./*/*/*.js', { query: '?raw', import: 'default' }) } catch {}
-
-let META_MODULES = {}
-try { META_MODULES = import.meta.glob('./*/meta.json', { eager: true }) } catch {}
-
-let VIDEO_MODULES = {}
-try { VIDEO_MODULES = import.meta.glob('./*/videos.json', { eager: true }) } catch {}
+const META_MODULES = import.meta.glob('./*/meta.json', { eager: true })
 
 const COLORS = Object.keys(GLASS_META)
 
@@ -139,15 +127,15 @@ export function getCourseMeta(courseId) {
   }
 }
 
+/** The lesson's file as this folder's globs name it, or undefined when there is no such lesson. */
+export function lessonFilePath(chapterId, slug) {
+  const [, courseId, chapterNum] = chapterId.match(/^(.+)-(\d+)$/) ?? []
+  return tree[courseId]?.[Number(chapterNum)]?.lessons.find(l => l.slug === slug)?._path
+}
+
 // Lazy-load a single lesson's full content on demand
 export async function loadLesson(chapterId, slug) {
-  const m = chapterId.match(/^(.+)-(\d+)$/)
-  if (!m) return null
-  const courseId = m[1]
-  const chNum = parseInt(m[2], 10)
-  const entry = tree[courseId]?.[chNum]?.lessons.find(l => l.slug === slug)
-  if (!entry) return null
-  const mod = await ALL_MODULES[entry._path]?.()
+  const mod = await ALL_MODULES[lessonFilePath(chapterId, slug)]?.()
   if (!mod) return null
   if (mod.default) return mod.default
   if (mod.lesson) return mod.lesson
@@ -155,32 +143,4 @@ export async function loadLesson(chapterId, slug) {
   // Pick the first non-default own key that resolves to a plain object.
   const named = Object.entries(mod).find(([k, v]) => k !== 'default' && v && typeof v === 'object' && !Array.isArray(v))
   return named?.[1] ?? null
-}
-
-// Raw .js source text for a lesson — see ALL_MODULES_RAW comment above.
-export async function loadLessonSource(chapterId, slug) {
-  const m = chapterId.match(/^(.+)-(\d+)$/)
-  if (!m) return ''
-  const courseId = m[1]
-  const chNum = parseInt(m[2], 10)
-  const entry = tree[courseId]?.[chNum]?.lessons.find(l => l.slug === slug)
-  if (!entry) return ''
-  const text = await ALL_MODULES_RAW[entry._path]?.()
-  return text ?? ''
-}
-
-export function getVideos(courseId) {
-  const mod = VIDEO_MODULES[`./${courseId}/videos.json`]
-  if (!mod) return []
-  const data = mod?.default ?? mod
-  return Array.isArray(data) ? data : []
-}
-
-// Every course's videos, flattened — used for global (cross-course) search.
-export function getAllVideos() {
-  return Object.keys(VIDEO_MODULES).flatMap((path) => {
-    const mod = VIDEO_MODULES[path]
-    const data = mod?.default ?? mod
-    return Array.isArray(data) ? data : []
-  })
 }
