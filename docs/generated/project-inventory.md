@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 239 chapters · 1374 lessons · 77 labs · 16 games
+44 courses · 239 chapters · 1375 lessons · 77 labs · 16 games
 
 ## How things are counted
 
@@ -39,7 +39,7 @@
 | Electronics | `electronics` | engineering | 7 | 70 |
 | G-code Parser | `gcode-parser` | engineering | 1 | 5 |
 | Geometry | `geometry` | math | 6 | 42 |
-| Git | `git` | creative | 1 | 20 |
+| Git | `git` | creative | 1 | 21 |
 | Computation and Programming Using Python | `guttag-python` | cs | 7 | 48 |
 | JavaScript | `javascript` | cs | 8 | 26 |
 | Linear Algebra | `linear-algebra` | math | 10 | 68 |

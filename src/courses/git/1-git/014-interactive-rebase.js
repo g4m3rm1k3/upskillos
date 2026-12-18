@@ -55,7 +55,7 @@ const lesson = {
         id: "GitTerminal",
         title: "Terminal",
         mathBridge:
-          "**Practice interactive rebase in the terminal.**\n\n1. Make 3 small commits on a feature branch (edit a file 3 times, commit after each)\n2. Run `git rebase -i HEAD~3` — an editor opens listing 3 commits\n3. In the editor, change `pick` to `squash` (or `s`) on commits 2 and 3\n4. Save and close — Git opens another editor for the combined commit message\n5. Write a clean message and save\n6. Run `git log --oneline` — 3 commits are now 1\n\n**Common actions:** `pick` (keep), `squash` (combine with previous), `fixup` (squash, discard message), `reword` (edit message), `drop` (delete).",
+          "**Practice interactive rebase in the terminal.**\n\n1. Make 3 small commits on a feature branch (edit a file 3 times, commit after each)\n2. Run `git rebase -i HEAD~3` to list the 3 commits, oldest first\n3. Type `squash 2`, then `squash 3`, to join commits 2 and 3 with the one above\n4. Type `reword 1 \"Add difficulty levels\"` to give the joined commit one clean message\n5. Type `done` to save the list and run it (`cancel` changes nothing)\n6. Run `git log --oneline`: 3 commits are now 1\n\nReal Git opens the same list in your text editor. There you change the word `pick` at the start of a line, then save and close the file.\n\n**Common actions:** `pick` (keep), `squash` (combine with previous), `fixup` (squash, discard message), `reword` (edit message), `drop` (delete).",
         props: {
           label: "dungeon-explorer",
           instanceId: "git-0-project",

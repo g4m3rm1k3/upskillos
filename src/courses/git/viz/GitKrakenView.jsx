@@ -1,8 +1,5 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import {
-  sharedInits,
-  getOrCreateEngine,
-} from "../../../scripts/git/GitSharedInstances.js";
+import { useState } from "react";
+import { useGitRepository } from "../useGitRepository.js";
 
 // ── Graph layout ──────────────────────────────────────────────────────────────
 
@@ -73,31 +70,10 @@ function laneColor(lane) {
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function GitKrakenView({ params = {} }) {
   const {
-    initialFiles = {
-      "game-design.txt": "Dungeon Explorer\n\nA top-down adventure game.",
-    },
     label = "dungeon-explorer",
-    instanceId = null,
   } = params;
 
-  const gitRef = useRef(null);
-  if (!gitRef.current) {
-    gitRef.current = getOrCreateEngine(instanceId);
-  }
-  const git = gitRef.current;
-
-  const [tick, setTick] = useState(0);
-  const refresh = useCallback(() => setTick((t) => t + 1), []);
-
-  useEffect(() => {
-    if (!instanceId || !sharedInits.has(instanceId)) {
-      if (instanceId) sharedInits.add(instanceId);
-      Object.entries(initialFiles).forEach(([name, content]) => {
-        git.writeFile(name, content);
-      });
-      refresh();
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { git, attempt } = useGitRepository(params);
 
   const [selectedCommit, setSelectedCommit] = useState(null);
   const [toast, setToast] = useState(null);
@@ -107,23 +83,8 @@ export default function GitKrakenView({ params = {} }) {
     setTimeout(() => setToast(null), 2200);
   };
 
-  // Collect full commit history across all branches
-  const fullHistory = (() => {
-    const visited = new Set();
-    const all = new Map();
-    const queue = Object.values(git.branches).filter(Boolean);
-    while (queue.length) {
-      const hash = queue.shift();
-      if (!hash || visited.has(hash)) continue;
-      visited.add(hash);
-      const obj = git.objects.get(hash);
-      if (!obj || obj.type !== "commit") continue;
-      all.set(hash, { hash, ...obj.data });
-      if (obj.data.parent) queue.push(obj.data.parent);
-      if (obj.data.mergeParent) queue.push(obj.data.mergeParent);
-    }
-    return Array.from(all.values()).sort((a, b) => b.timestamp - a.timestamp);
-  })();
+  // Every commit reachable from a branch or from HEAD, newest first
+  const fullHistory = git.reachable([git.tip, ...Object.values(git.branches)]);
 
   const { sorted, commitLane, commitBranches, maxLane } = buildGraphLayout(
     git,
@@ -131,7 +92,7 @@ export default function GitKrakenView({ params = {} }) {
   );
 
   const currentBranch = git.head;
-  const currentCommitHash = git.branches[currentBranch] ?? null;
+  const currentCommitHash = git.tip;
 
   // Layout constants
   const ROW_H = 48;
@@ -201,15 +162,11 @@ export default function GitKrakenView({ params = {} }) {
 
   // Get files changed in selected commit
   const getCommitFiles = (hash) => {
-    if (!hash) return [];
-    const obj = git.objects.get(hash);
-    if (!obj || obj.type !== "commit") return [];
-    const treeHash = obj.data.tree;
-    const treeObj = git.objects.get(treeHash);
-    if (!treeObj) return [];
-    return Array.from(
-      treeObj.data.keys ? treeObj.data.keys() : Object.keys(treeObj.data),
-    );
+    const before = git.tree(git.getCommit(hash)?.parent ?? null);
+    const after = git.tree(hash);
+    return [...new Set([...before.keys(), ...after.keys()])]
+      .filter((path) => before.get(path) !== after.get(path))
+      .sort();
   };
 
   return (
@@ -300,8 +257,8 @@ export default function GitKrakenView({ params = {} }) {
               <button
                 key={branch}
                 onClick={() => {
-                  git.checkout(branch);
-                  refresh();
+                  const error = attempt(() => git.checkout(branch));
+                  if (error) showToast(error);
                 }}
                 className="flex items-center gap-2 px-3 py-1.5 text-left text-xs transition-colors w-full"
                 style={{
@@ -582,7 +539,7 @@ export default function GitKrakenView({ params = {} }) {
                   className="text-[10px] uppercase tracking-wider font-semibold mb-1"
                   style={{ color: "#8b949e" }}
                 >
-                  Files
+                  Files changed
                 </div>
                 {getCommitFiles(selectedCommit).length === 0 ? (
                   <div className="text-xs italic" style={{ color: "#555" }}>

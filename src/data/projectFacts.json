@@ -10,7 +10,7 @@
   "counts": {
     "courses": 44,
     "chapters": 239,
-    "lessons": 1374,
+    "lessons": 1375,
     "labs": 77,
     "games": 16
   },
@@ -205,7 +205,7 @@
       "domain": "creative",
       "description": "Version control with Git from fundamentals to internals and logic",
       "chapters": 1,
-      "lessons": 20
+      "lessons": 21
     },
     {
       "id": "guttag-python",

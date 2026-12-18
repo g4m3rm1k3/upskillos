@@ -26,7 +26,7 @@
 UpSkillOS is a complete STEM learning environment that runs entirely in the browser — no account, no subscription, no install required. It combines university-level curriculum, real interactive coding environments, physics and CNC simulations, a built-in AI tutor, and a WYSIWYG lesson authoring system in a single free application.
 
 <!-- facts:headline -->
-**1374 lessons. 44 courses. 77 interactive labs and simulators. 16 games built on real math and physics. All free. All open source.**
+**1375 lessons. 44 courses. 77 interactive labs and simulators. 16 games built on real math and physics. All free. All open source.**
 <!-- /facts:headline -->
 
 
@@ -123,7 +123,7 @@ npm run catalog:check     # generated inventory is current
 | | Count |
 |---|---|
 <!-- facts:scale -->
-| Lessons | **1374** |
+| Lessons | **1375** |
 | Courses | **44** |
 | Interactive labs & simulators | **77** |
 | Games built on real math & physics | **16** |

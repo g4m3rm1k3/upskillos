@@ -50,7 +50,7 @@ const lesson = {
         id: "GitTerminal",
         title: "Terminal",
         mathBridge:
-          "**Practice fetch, pull, and push in the terminal.**\n\n- `git fetch origin` — download remote updates (nothing changes locally)\n- `git log --oneline origin/main` — see what commits are on the remote\n- `git merge origin/main` — integrate remote commits into your branch\n- `git push` — send your local commits to the remote\n- `git push -u origin feature/nav` — push and set upstream tracking\n\nAfter committing a change, run `git log --oneline` and then `git push` to see it in action.",
+          "**Practice fetch, pull, and push in the terminal.** First commit something and run `git push`. Then type `teammate`: someone else pushes a commit to the server, so there is something to fetch.\n\n- `git fetch origin` — download remote updates (nothing changes locally)\n- `git log --oneline origin/main` — see what commits are on the remote\n- `git merge origin/main` — integrate remote commits into your branch\n- `git push` — send your local commits to the remote\n- `git push -u origin feature/nav` — push and set upstream tracking\n\n**See a push rejected:** type `teammate`, commit a change of your own, then `git push`. The server has a commit you lack, so it refuses. Run `git pull`, then `git push` again.",
         props: {
           label: "dungeon-explorer",
           instanceId: "git-0-project",

@@ -1,10 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import {
-  sharedInstances,
-  sharedInits,
-  getOrCreateEngine,
-} from "../../../scripts/git/GitSharedInstances.js";
+import { useGitRepository } from "../useGitRepository.js";
 
 /**
  * GitWorkspace — An interactive text editor + git simulation.
@@ -17,43 +13,15 @@ import {
  */
 export default function GitWorkspace({ params = {} }) {
   const {
-    initialFiles = {
-      "game-design.txt": "Dungeon Explorer\n\nA top-down adventure game.",
-    },
     showStaging = false,
     label = "my-project",
-    instanceId = null, // share state across lessons when set to the same string
     showBranching = false, // show branch create/switch/merge controls
   } = params;
-  const gitRef = useRef(null);
-  if (!gitRef.current) {
-    gitRef.current = getOrCreateEngine(instanceId);
-  }
-  const git = gitRef.current;
+  const { git, refresh, attempt } = useGitRepository(params);
 
-  const [tick, setTick] = useState(0);
-  const refresh = useCallback(() => setTick((t) => t + 1), []);
-
-  // Init files once (shared instances only seed on first mount)
-  const initialized = useRef(false);
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    if (instanceId && sharedInits.has(instanceId)) {
-      // Already seeded by a previous lesson — just open first existing file
-      const first = git.workingDir.keys().next().value;
-      if (first) setActiveFile(first);
-      return;
-    }
-    if (instanceId) sharedInits.add(instanceId);
-    Object.entries(initialFiles).forEach(([name, content]) => {
-      git.writeFile(name, content);
-    });
-    setActiveFile(Object.keys(initialFiles)[0]);
-    refresh();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const [activeFile, setActiveFile] = useState(null);
+  const [activeFile, setActiveFile] = useState(
+    () => git.workingDir.keys().next().value ?? null,
+  );
   const [commitMsg, setCommitMsg] = useState("");
   const [flashHash, setFlashHash] = useState(null);
   const [commitError, setCommitError] = useState(null);
@@ -71,30 +39,13 @@ export default function GitWorkspace({ params = {} }) {
   // Derived from git state
   const files = Array.from(git.workingDir.entries());
   const status = git.status();
-  // Collect ALL commits reachable from any branch tip, sorted newest first
-  const fullHistory = (() => {
-    const allCommits = new Map();
-    const visited = new Set();
-    const queue = Object.values(git.branches).filter(Boolean);
-    while (queue.length) {
-      const hash = queue.shift();
-      if (!hash || visited.has(hash)) continue;
-      visited.add(hash);
-      const obj = git.objects.get(hash);
-      if (!obj || obj.type !== "commit") continue;
-      allCommits.set(hash, { hash, ...obj.data });
-      if (obj.data.parent) queue.push(obj.data.parent);
-      if (obj.data.mergeParent) queue.push(obj.data.mergeParent);
-    }
-    return Array.from(allCommits.values()).sort(
-      (a, b) => b.timestamp - a.timestamp,
-    );
-  })();
-  const isDetached = !git.branches[git.head];
-  const staged = status.staged ?? [];
-  const modified = status.modified ?? [];
-  const untracked = status.untracked ?? [];
-  const deleted = status.deleted ?? [];
+  // Every commit reachable from a branch or from HEAD, newest first
+  const fullHistory = git.reachable([git.tip, ...Object.values(git.branches)]);
+  const isDetached = git.isDetached;
+  const staged = status.staged;
+  const modified = [...status.modified, ...status.unmerged];
+  const untracked = status.untracked;
+  const deleted = status.deleted;
 
   // All files visible in the tree: working dir + deleted ones
   const allFileNames = Array.from(
@@ -121,58 +72,69 @@ export default function GitWorkspace({ params = {} }) {
       const first = git.workingDir.keys().next().value;
       setActiveFile(first ?? null);
     }
-  }, [tick, activeFile]); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   const handleEdit = (value) => {
     if (!activeFile) return;
     setUnsaved((prev) => new Map(prev).set(activeFile, value));
   };
 
+  const showError = (message, seconds = 6) => {
+    setCommitError(message);
+    setTimeout(() => setCommitError(null), seconds * 1000);
+  };
+
   const handleStage = (path) => {
-    git.add(path);
-    refresh();
+    const error = attempt(() => git.add(path));
+    if (error) showError(error);
   };
 
   const handleCommit = () => {
     const msg = commitMsg.trim();
     if (!msg) {
-      setCommitError("Enter a commit message first.");
-      setTimeout(() => setCommitError(null), 2000);
+      showError("Enter a commit message first.", 2);
       return;
     }
     // Flush unsaved buffer to disk before committing (like an editor auto-save on commit)
     unsaved.forEach((content, filename) => git.writeFile(filename, content));
     setUnsaved(new Map());
-    if (!showStaging) {
-      const freshStatus = git.status();
-      [...freshStatus.modified, ...freshStatus.untracked].forEach((f) =>
-        git.add(f),
+    const unresolved = git
+      .status()
+      .unmerged.filter((f) => git.readFile(f).includes("<<<<<<<"));
+    if (unresolved.length) {
+      showError(
+        `Fix the conflict in ${unresolved.join(", ")} first: keep the lines you want and delete the <<<<<<<, ======= and >>>>>>> lines.`,
       );
+      refresh();
+      return;
     }
-    const result = git.commit(msg);
-    if (!result) {
-      setCommitError("Nothing to commit.");
-      setTimeout(() => setCommitError(null), 2000);
+    const error = attempt(() => {
+      if (!showStaging) git.addAll();
+      git.commit(msg);
+    });
+    if (error) {
+      showError(error === "nothing to commit" ? "Nothing to commit." : error);
       return;
     }
     setCommitMsg("");
     setCommitError(null);
-    refresh();
+  };
+
+  // Goes to a commit or branch. Unsaved typing is kept when Git refuses to move.
+  const goTo = (target) => {
+    const error = attempt(() => git.checkout(target));
+    if (error) showError(error);
+    else setUnsaved(new Map());
+    return !error;
   };
 
   const handleCheckout = (hash) => {
-    git.checkout(hash);
-    setUnsaved(new Map());
+    if (!goTo(hash)) return;
     setFlashHash(hash);
     setTimeout(() => setFlashHash(null), 1000);
-    refresh();
   };
 
-  const handleReturnToLatest = () => {
-    git.checkout("main");
-    setUnsaved(new Map());
-    refresh();
-  };
+  const handleReturnToLatest = () => goTo("main");
 
   const handleDiscard = (path) => {
     git.discardChanges(path);
@@ -267,34 +229,31 @@ export default function GitWorkspace({ params = {} }) {
   };
 
   const handleCreateBranch = (name) => {
-    if (!name || git.branches[name] !== undefined) return;
-    git.branch(name);
+    if (!name) return;
+    const error = attempt(() => git.branch(name));
+    if (error) {
+      showError(error);
+      return;
+    }
     setShowNewBranch(false);
     setNewBranchName("");
-    refresh();
   };
 
-  const handleSwitchBranch = (name) => {
-    git.checkout(name);
-    setUnsaved(new Map());
-    refresh();
-  };
+  const handleSwitchBranch = goTo;
 
   const handleMerge = (sourceBranch) => {
-    const result = git.merge(sourceBranch);
-    if (result.status === "conflict") {
-      setMergeError(
-        `Conflict in: ${result.conflicts.join(", ")} — resolve and commit.`,
-      );
-      setTimeout(() => setMergeError(null), 6000);
-    } else if (result.error) {
-      setMergeError(result.error);
-      setTimeout(() => setMergeError(null), 3000);
-    } else {
-      setMergeError(null);
-    }
-    setUnsaved(new Map());
-    refresh();
+    let conflicts = [];
+    const error = attempt(() => {
+      conflicts = git.merge(sourceBranch).conflicts;
+    });
+    const message =
+      error ??
+      (conflicts.length
+        ? `Conflict in: ${conflicts.join(", ")} — resolve and commit.`
+        : null);
+    setMergeError(message);
+    if (message) setTimeout(() => setMergeError(null), 6000);
+    if (!error) setUnsaved(new Map());
   };
 
   const canCommit = showStaging
@@ -303,10 +262,7 @@ export default function GitWorkspace({ params = {} }) {
       deleted.length > 0 ||
       unsaved.size > 0 ||
       untracked.length > 0;
-  const currentCommitHash =
-    typeof git.head === "string" && !git.branches?.[git.head]
-      ? git.head
-      : (git.branches?.[git.head] ?? null);
+  const currentCommitHash = git.tip;
 
   return (
     <div
@@ -615,7 +571,9 @@ export default function GitWorkspace({ params = {} }) {
             ✓ Commit
           </button>
           {commitError && (
-            <div className="mt-1 text-[10px] text-red-400">{commitError}</div>
+            <div className="mt-1 text-[10px] text-red-400 whitespace-pre-wrap">
+              {commitError}
+            </div>
           )}
         </div>
 
@@ -832,11 +790,7 @@ export default function GitWorkspace({ params = {} }) {
                 .map(([name]) => (
                   <button
                     key={name}
-                    onClick={() => {
-                      git.checkout(name);
-                      setUnsaved(new Map());
-                      refresh();
-                    }}
+                    onClick={() => goTo(name)}
                     className="py-1 rounded text-[10px] font-bold transition-all"
                     style={{
                       background: "#1a2a1a",
