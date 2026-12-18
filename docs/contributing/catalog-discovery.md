@@ -10,6 +10,7 @@ to add navigation entries when creating a course or lab.
   `index.jsx` or `index.tsx` default component. Metadata can specify `label`,
   `emoji`, `desc`, `subject`, `color`, `tags`, and `kind` (`lab`, `lesson`,
   `builder`, or `visualizer`). Use an existing lab as the component template.
+- Take colours from the app's theme: [theming.md](theming.md). A test checks new labs, tools and games.
 - Use palette names from `src/styles/courseColors.js` for `color`. Missing or
   unsupported lab colors receive a fallback; missing subjects become `Other`.
 

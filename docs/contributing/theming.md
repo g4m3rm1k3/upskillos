@@ -1,0 +1,54 @@
+# Use the app's theme
+
+Learners pick a theme (light, dark, Dracula, Sepia and others) in the app's settings. A lab, tool or game follows it when it takes its colours from the shared names below instead of writing `#1e293b`. There is nothing to register and no hook to call: the values change by themselves.
+
+## The colours
+
+They are defined once, in `src/styles/theme-tokens.css`.
+
+| Name | Use it for |
+|---|---|
+| `--app-bg` | The page behind everything |
+| `--app-panel` | Cards and panels on the page |
+| `--app-sunk` | Toolbars, wells, code blocks |
+| `--app-line`, `--app-line-strong` | Borders; borders of buttons and inputs |
+| `--app-text`, `--app-muted` | Main text; secondary text |
+| `--app-accent`, `--app-on-accent` | Links, focus and the main button; text on top of it |
+| `--app-accent-soft` | Selected or highlighted background |
+| `--app-ok`, `--app-warn`, `--app-error` | Success, warning, error. The same in every theme |
+
+## In CSS
+
+```css
+.my-lab { background: var(--app-bg); color: var(--app-text); }
+.my-lab .card { background: var(--app-panel); border: 1px solid var(--app-line); }
+.my-lab .run { background: var(--app-accent); color: var(--app-on-accent); }
+```
+
+Don't write a separate `.dark` version of these rules. The names already have the right value in dark themes.
+
+## In Tailwind classes
+
+The same names work as classes: `bg-app-panel`, `text-app-muted`, `border-app-line`, `bg-app-accent`. They need no `dark:` version. They don't take an opacity suffix such as `/50`; use `--app-accent-soft` for a tint.
+
+## In a canvas or a 3D scene
+
+A canvas can't read CSS names. Read the current value when you draw, and draw again when the theme changes. `useThemeColors()` in `src/hooks/useThemeColors.js` does both and gives plain hex colours whose names start with `canvas`.
+
+## When a fixed colour is right
+
+Keep a fixed colour when it carries a meaning of its own: the red axis in a 3D view, the suits on playing cards, the series in a chart. Check that it can be read on both a light and a dark background.
+
+## Moving an older lab to the theme
+
+Most older labs already name their colours at the top of their stylesheet. Point those names at the shared ones and the rest of the file stays as it is:
+
+```css
+.my-lab {
+  --lab-panel: var(--app-panel);   /* was #121726 */
+  --lab-muted: var(--app-muted);   /* was #94a3b8 */
+}
+```
+
+Then look at the lab in one light theme and one dark theme.
+Finally, remove its name from the `NOT_YET` list in `src/styles/themeUse.test.js`. That test fails when a new lab, tool or game ignores the theme, so the list only gets shorter.

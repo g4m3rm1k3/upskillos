@@ -1,0 +1,37 @@
+/* The app's colours by purpose. Every lab, tool and game should use these.
+   They follow the theme the learner picked, in light and dark, with no extra code.
+   Guide: docs/contributing/theming.md */
+:root {
+  --app-bg: rgb(var(--tw-custom-slate-50));            /* the page behind everything */
+  --app-panel: #ffffff;                                /* cards and panels on the page */
+  --app-sunk: rgb(var(--tw-custom-slate-100));         /* toolbars, wells, code */
+  --app-line: rgb(var(--tw-custom-slate-200));         /* borders */
+  --app-line-strong: rgb(var(--tw-custom-slate-300));  /* borders of controls */
+  --app-text: rgb(var(--tw-custom-slate-900));
+  --app-muted: rgb(var(--tw-custom-slate-600));        /* secondary text */
+  --app-accent: rgb(var(--tw-custom-brand-600));       /* links, focus, the main button */
+  --app-on-accent: #ffffff;                            /* text on the accent colour */
+  --app-accent-soft: rgb(var(--tw-custom-brand-600) / 0.1);  /* selected or highlighted */
+
+  /* Fixed meanings: the same in every theme, adjusted only for light and dark. */
+  --app-ok: #15803d;
+  --app-warn: #b45309;
+  --app-error: #b91c1c;
+}
+
+.dark {
+  --app-bg: rgb(var(--tw-custom-slate-950));
+  --app-panel: rgb(var(--tw-custom-slate-900));
+  --app-sunk: rgb(var(--tw-custom-slate-800));
+  --app-line: rgb(var(--tw-custom-slate-800));
+  --app-line-strong: rgb(var(--tw-custom-slate-700));
+  --app-text: rgb(var(--tw-custom-slate-100));
+  --app-muted: rgb(var(--tw-custom-slate-400));
+  --app-accent: rgb(var(--tw-custom-brand-400));
+  --app-on-accent: rgb(var(--tw-custom-slate-950));
+  --app-accent-soft: rgb(var(--tw-custom-brand-400) / 0.15);
+
+  --app-ok: #4ade80;
+  --app-warn: #fbbf24;
+  --app-error: #f87171;
+}

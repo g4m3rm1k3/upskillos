@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./styles/index.css";
+import "./styles/theme-tokens.css";
 import "./styles/proof.css";
 import "./utils/lazyMonaco.js";
 import { reloadForNewVersion } from "./utils/staleChunk.js";

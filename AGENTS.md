@@ -25,7 +25,8 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 3. **Don't edit generated files by hand.** Regenerate them instead (see below).
 4. **Put helpers outside chapter folders.** Any `.js` file directly in a chapter folder is treated as a lesson.
 5. **Use router navigation for in-app links.** `<Link to="/x">` or `navigate('/x')`. A plain `href="/x"` breaks under `HashRouter`. Every link must have a route: `src/routes.test.js` checks. To open a lab from inside the app without leaving the page, use `useOpenLab()` (`src/components/desktop/useOpenLab.js`), not `navigate('/lab/…')`. In lesson Markdown and notebook text, an in-app link is an ordinary Markdown link whose target starts with `#/` (a lab link is `#/lab/<lab>?project=<id>`): `src/components/routing/InAppLinks.jsx` turns a click on them into router navigation, so a lab opens over the lesson and the lesson stays.
-6. **Don't commit or push unless asked.**
+6. **Use the theme's colours.** A lab, tool or game takes its colours from the `--app-*` names in `src/styles/theme-tokens.css` (or their Tailwind classes, such as `bg-app-panel`), so it follows the theme the learner picked. `src/styles/themeUse.test.js` fails for a new one that doesn't. See [docs/contributing/theming.md](docs/contributing/theming.md).
+7. **Don't commit or push unless asked.**
 
 ## Generated files
 

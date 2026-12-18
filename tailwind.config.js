@@ -51,6 +51,22 @@ export default {
           900: 'rgb(var(--tw-custom-sky-900) / <alpha-value>)',
           950: 'rgb(var(--tw-custom-sky-950) / <alpha-value>)',
         },
+        // The app's colours by purpose (src/styles/theme-tokens.css): bg-app-panel, text-app-muted, ...
+        app: {
+          bg: 'var(--app-bg)',
+          panel: 'var(--app-panel)',
+          sunk: 'var(--app-sunk)',
+          line: 'var(--app-line)',
+          'line-strong': 'var(--app-line-strong)',
+          text: 'var(--app-text)',
+          muted: 'var(--app-muted)',
+          accent: 'var(--app-accent)',
+          'on-accent': 'var(--app-on-accent)',
+          'accent-soft': 'var(--app-accent-soft)',
+          ok: 'var(--app-ok)',
+          warn: 'var(--app-warn)',
+          error: 'var(--app-error)',
+        },
         // Semantic tokens backed by CSS variables — auto dark-mode aware
         surface:    'var(--color-surface)',
         border:     'var(--color-border)',
