@@ -6,9 +6,9 @@ export default {
   color: "violet",
   kind: "lab",
   subject: "Engineering",
-  desc: "Design and simulate digital logic circuits gate-by-gate with truth tables.",
+  desc: "Practice electronics with interactive breadboard lessons, logic ICs, analog parts, meters and a two-channel oscilloscope.",
   path: "/logic-sim",
-  tags: ["CS", "Engineering", "Digital Logic", "Circuits", "Gates", "CPU", "Hardware"],
+  tags: ["Logic Sim", "Breadboard", "CS", "Engineering", "Digital Logic", "Circuits", "Gates", "CPU", "Hardware"],
   cover: {
     grad: "from-violet-800 via-purple-900 to-indigo-950",
     mark: "⊕∧∨",

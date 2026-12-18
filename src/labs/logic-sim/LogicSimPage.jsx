@@ -22,15 +22,15 @@ export default function LogicSimPage() {
   return (
     <div className="fixed inset-0 z-[100] bg-slate-50 dark:bg-slate-950 flex flex-col font-sans">
       <div className="h-14 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center px-4 flex-shrink-0 shadow-sm">
-        <button 
-          onClick={() => navigate(-1)} 
+        <button
+          onClick={() => window.history.state?.idx > 0 ? navigate(-1) : navigate("/")}
           className="flex items-center text-sm font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
         >
           <ChevronLeft className="w-5 h-5 mr-1" />
           Back
         </button>
         <div className="absolute left-1/2 -translate-x-1/2 font-bold text-lg text-slate-800 dark:text-slate-100 flex items-center gap-2">
-          <span>🔌</span> Breadboard &amp; Component Lab
+          <span>🔌</span> Logic Sim · Breadboard Lab
         </div>
       </div>
       <div className="flex-1 relative overflow-hidden bg-slate-50 dark:bg-slate-950">
