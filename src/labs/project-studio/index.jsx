@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useGlobalTheme } from '../../context/ThemeContext.jsx';
 import { useProjectFs } from './useProjectFs.js';
+import { useStudioFiles } from './useStudioFiles.js';
 import { TRACKS, TRACK_KEYS, trackTitle, getSupportFiles } from './trackLoader.js';
 import { createProvidedFiles, isPracticeFile } from './providedFiles.js';
 import FileTree from './FileTree.jsx';
@@ -31,14 +32,12 @@ import LessonPanel from './LessonPanel.jsx';
 import { withTypedDiffTargets } from './typedDiffTargets.js';
 import OutputPanel from './OutputPanel.jsx';
 import TerminalPanel from './TerminalPanel.jsx';
-import { nvimEditor } from './NeovimPane.jsx';
 import CppProjectRuntime from './CppProjectRuntime.jsx';
 import { canTrace, handOffToCodeLens, inlineLocalHeaders, traceLang } from './codeLensHandoff.js';
 import { useProgress } from './progress.js';
 import { checksPassed, checkRevision } from './checkEvidence.js';
 import { useEntryLink } from '../../utils/entryLinks.js';
 
-const SAVE_DEBOUNCE_MS = 400;
 const SERIES = studioSeries(TRACKS, TRACK_KEYS, trackTitle);
 // Lessons pasted into scrap/ (scrapLoader.js) come after the built-in series, kept apart from them.
 const BASE_TRACKS = { ...TRACKS, ...SCRAP.tracks };
@@ -79,21 +78,19 @@ export default function ProjectStudio() {
     if (lesson) progress.savePosition({ trackKey, lessonId: lesson.id, stepIndex });
   }, [trackKey, lesson, stepIndex, progress.savePosition]);
 
-  const [openFiles, setOpenFiles] = useState([]);
-  const [activeFile, setActiveFile] = useState(null);
-  const [buffers, setBuffers] = useState({}); // rel -> content in the editor
-  const [saving, setSaving] = useState(false);
-  const [conflict, setConflict] = useState(null);
   const [providedError, setProvidedError] = useState(null);
-
-  // What each open file looked like on disk when we last read or wrote it.
-  // These are the learner's real project files and they're explicitly meant
-  // to be opened in other editors too, so an in-memory buffer must never be
-  // treated as authoritative — without this, an untouched stale buffer
-  // silently overwrites whatever changed on disk underneath it.
-  const loadedRef = useRef({});
-  const projectIdentityRef = useRef(null);
-  projectIdentityRef.current = `${projectKey}:${fs.root}`;
+  const [checkStates, setCheckStates] = useState({}); // stepId -> { running, results, error }
+  // Monaco or Neovim (EditorPane.jsx). Both edit the files on disk, so this only picks the pane.
+  const [editorKind, setEditorKind] = useState(() => {
+    try { return localStorage.getItem('project-studio:editor') === 'nvim' ? 'nvim' : 'monaco'; } catch { return 'monaco'; }
+  });
+  const {
+    openFiles, activeFile, setActiveFile, buffers, saving, conflict,
+    openFile, closeFile, editFile, reloadFromDisk, overwriteDisk, flushActive, flushProject,
+    newFile, newFolder, deleteEntry, renameFile,
+  } = useStudioFiles({ fs, projectKey, trackKey, stepFile: step?.file, editorKind, onError: setProvidedError });
+  // A new project folder means the previous folder's check results no longer apply.
+  useEffect(() => { setCheckStates({}); }, [fs.root, trackKey, projectKey]);
 
   const [output, setOutput] = useState([]);
   const [running, setRunning] = useState(false);
@@ -101,7 +98,6 @@ export default function ProjectStudio() {
   const stopRequestedRef = useRef(false);
   const earlyOutputRef = useRef([]);
   const startingRunRef = useRef(false);
-  const saveTimers = useRef({});
 
   const [bottomTab, setBottomTab] = useState('terminal');
   const [bottomHeight, setBottomHeight] = useState(260);
@@ -109,119 +105,7 @@ export default function ProjectStudio() {
     try { return localStorage.getItem('project-studio:explorer-visible') !== 'false'; } catch { return true; }
   });
   useEffect(() => { try { localStorage.setItem('project-studio:explorer-visible', String(explorerVisible)); } catch {} }, [explorerVisible]);
-  // Monaco or Neovim (EditorPane.jsx). Both edit the files on disk, so this only picks the pane.
-  const [editorKind, setEditorKind] = useState(() => {
-    try { return localStorage.getItem('project-studio:editor') === 'nvim' ? 'nvim' : 'monaco'; } catch { return 'monaco'; }
-  });
   useEffect(() => { try { localStorage.setItem('project-studio:editor', editorKind); } catch {} }, [editorKind]);
-  const [checkStates, setCheckStates] = useState({}); // stepId -> { running, results, error }
-
-  // A new project folder means none of the open buffers belong to it any more.
-  useEffect(() => {
-    Object.values(saveTimers.current).forEach(clearTimeout);
-    saveTimers.current = {};
-    setSaving(false);
-    setConflict(null);
-    setOpenFiles([]);
-    setActiveFile(null);
-    setBuffers({});
-    setCheckStates({});
-    loadedRef.current = {};
-  }, [fs.root, trackKey, projectKey]);
-
-  // ── open / edit / save ───────────────────────────────────────────────────
-  const openFile = useCallback(async (rel) => {
-    setOpenFiles((prev) => (prev.includes(rel) ? prev : [...prev, rel]));
-    setActiveFile(rel);
-    if (buffers[rel] === undefined) {
-      const identity = projectIdentityRef.current;
-      const content = await fs.readFile(rel);
-      if (identity !== projectIdentityRef.current) return;
-      loadedRef.current[rel] = content;
-      setBuffers((prev) => ({ ...prev, [rel]: content }));
-    }
-  }, [buffers, fs]);
-
-  const closeFile = useCallback((rel) => {
-    setOpenFiles((prev) => prev.filter((f) => f !== rel));
-    setActiveFile((cur) => (cur === rel ? (openFiles.find((f) => f !== rel) ?? null) : cur));
-  }, [openFiles]);
-
-  const editFile = useCallback((content) => {
-    if (!activeFile) return;
-    setBuffers((prev) => ({ ...prev, [activeFile]: content }));
-
-    // Debounced write-through: the file on disk is the source of truth, so
-    // an external editor or `git diff` always sees current work, but we
-    // don't hammer the disk on every keystroke.
-    clearTimeout(saveTimers.current[activeFile]);
-    setSaving(true);
-    const file = activeFile;
-    const identity = projectIdentityRef.current;
-    saveTimers.current[file] = setTimeout(async () => {
-      // Re-check disk before writing. If it no longer matches what we loaded,
-      // something outside the lab changed it, and blindly writing our buffer
-      // would destroy that work.
-      const onDisk = await fs.readFile(file);
-      if (identity !== projectIdentityRef.current) return;
-      if (onDisk !== loadedRef.current[file] && onDisk !== content) {
-        setConflict(file);
-        setSaving(false);
-        return;
-      }
-      await fs.writeFile(file, content);
-      loadedRef.current[file] = content;
-      setSaving(false);
-      fs.refresh();
-    }, SAVE_DEBOUNCE_MS);
-  }, [activeFile, fs]);
-
-  // Discard our buffer and take whatever is on disk now.
-  const reloadFromDisk = useCallback(async (rel) => {
-    clearTimeout(saveTimers.current[rel]);
-    const identity = projectIdentityRef.current;
-    const content = await fs.readFile(rel);
-    if (identity !== projectIdentityRef.current) return;
-    loadedRef.current[rel] = content;
-    setBuffers((prev) => ({ ...prev, [rel]: content }));
-    setConflict(null);
-    setSaving(false);
-    nvimEditor.checktime();
-  }, [fs]);
-
-  // Keep our buffer and overwrite disk — only ever from an explicit click.
-  const overwriteDisk = useCallback(async (rel) => {
-    const content = buffers[rel] ?? '';
-    await fs.writeFile(rel, content);
-    loadedRef.current[rel] = content;
-    setConflict(null);
-    setSaving(false);
-    nvimEditor.checktime();
-  }, [buffers, fs]);
-
-  // Write any pending edit now (before a run or a check), refusing if the file changed on
-  // disk underneath us. Returns false if there was a conflict.
-  const flushActive = useCallback(async () => {
-    // Neovim's unsaved buffers are written first, so a run or check sees the same work it would
-    // with Monaco's autosave. reloadFromDisk below then picks up what Neovim wrote.
-    if (editorKind === 'nvim') await nvimEditor.writeAll();
-    if (!activeFile || buffers[activeFile] === undefined) return true;
-    clearTimeout(saveTimers.current[activeFile]);
-    if (buffers[activeFile] !== loadedRef.current[activeFile]) {
-      const onDisk = await fs.readFile(activeFile);
-      if (onDisk !== loadedRef.current[activeFile] && onDisk !== buffers[activeFile]) {
-        setConflict(activeFile);
-        setSaving(false);
-        return false;
-      }
-      await fs.writeFile(activeFile, buffers[activeFile]);
-      loadedRef.current[activeFile] = buffers[activeFile];
-    } else {
-      await reloadFromDisk(activeFile);
-    }
-    setSaving(false);
-    return true;
-  }, [activeFile, buffers, fs, reloadFromDisk, editorKind]);
 
   const createProvided = useCallback(async () => {
     if (!step?.provided || !fs.root) return;
@@ -245,65 +129,6 @@ export default function ProjectStudio() {
   }, [step, fs, flushActive, reloadFromDisk, trackKey, lesson, supportFiles]);
 
   useEffect(() => { setProvidedError(null); }, [step?.id, fs.root]);
-
-  // When a step names a file, open it. This is how new files and folders enter the project:
-  // a step refers to a path that isn't there yet, and the first edit creates it.
-  useEffect(() => {
-    if (!step?.file || !fs.root) return;
-    let cancelled = false;
-    (async () => {
-      const content = await fs.readFile(step.file);
-      if (cancelled) return;
-      if (loadedRef.current[step.file] === undefined) loadedRef.current[step.file] = content;
-      setBuffers((prev) => (prev[step.file] === undefined ? { ...prev, [step.file]: content } : prev));
-      setOpenFiles((prev) => (prev.includes(step.file) ? prev : [...prev, step.file]));
-      setActiveFile(step.file);
-    })();
-    return () => { cancelled = true; };
-  }, [step?.file, fs.root, fs.readFile]);
-
-  // Files change outside the editor all the time here: the terminal creates them, and Git
-  // rewrites them (`git switch`, `git restore`). So the tree is refreshed regularly, and an
-  // open file that hasn't been edited here follows the disk. A file with unsaved edits is never
-  // replaced; the save conflict banner handles that case.
-  const buffersRef = useRef(buffers);
-  buffersRef.current = buffers;
-  const openFilesRef = useRef(openFiles);
-  openFilesRef.current = openFiles;
-  useEffect(() => {
-    if (!fs.available || !fs.root) return undefined;
-    let busy = false;
-    const sync = async () => {
-      if (busy) return;
-      busy = true;
-      const identity = projectIdentityRef.current;
-      try {
-        // Awaited so `busy` covers the folder walk too: on a large folder a walk can take longer
-        // than the 2-second interval, and unawaited walks piled up on the disk.
-        await fs.refresh();
-        for (const rel of openFilesRef.current) {
-          const buf = buffersRef.current[rel];
-          // Edited here and not yet written (or written and diverged): leave it alone.
-          if (buf === undefined || buf !== loadedRef.current[rel]) continue;
-          const onDisk = await fs.readFile(rel);
-          if (identity !== projectIdentityRef.current) return;
-          // An autosave that finished during the read moved loadedRef on, so this read may hold the
-          // text from before that save. Loading it would put old text in the editor (and the cursor
-          // at the end of the file) while the learner types; the next pass reads the saved file.
-          if (loadedRef.current[rel] !== buf || buffersRef.current[rel] !== buf) continue;
-          if (onDisk !== buf) {
-            loadedRef.current[rel] = onDisk;
-            setBuffers((prev) => ({ ...prev, [rel]: onDisk }));
-          }
-        }
-      } finally {
-        busy = false;
-      }
-    };
-    window.addEventListener('focus', sync);
-    const timer = setInterval(sync, 2000);
-    return () => { window.removeEventListener('focus', sync); clearInterval(timer); };
-  }, [fs.available, fs.root, fs.refresh, fs.readFile]);
 
   // ── run ──────────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -431,32 +256,6 @@ export default function ProjectStudio() {
     return checked.length > 0 && checked.every(isStepDone);
   }, [isStepDone]);
 
-  // ── new file / folder / delete ───────────────────────────────────────────
-  const newFile = useCallback(async (rel) => {
-    const identity = projectIdentityRef.current;
-    const result = await fs.api.create(rel);
-    if (!result.ok) return result;
-    // File creation is complete. Opening the editor must not keep + disabled.
-    void fs.refresh().catch(error => setProvidedError(error.message));
-    if (identity === projectIdentityRef.current) void openFile(rel).catch(error => setProvidedError(error.message));
-    return result;
-  }, [fs, openFile]);
-
-  const newFolder = useCallback(async (rel) => {
-    return fs.mkdir(rel);
-  }, [fs]);
-
-  // The file tree has already asked the learner to confirm (FileTree.jsx explains why it doesn't
-  // use window.confirm).
-  const deleteEntry = useCallback(async (rel) => {
-    const result = await fs.remove(rel);
-    if (result && result.ok === false) return result;
-    setOpenFiles((prev) => prev.filter((f) => f !== rel));
-    setBuffers((prev) => { const next = { ...prev }; delete next[rel]; return next; });
-    setActiveFile((cur) => (cur === rel ? null : cur));
-    return { ok: true };
-  }, [fs]);
-
   // Dragging the bar between the editor and the terminal.
   const startResize = useCallback((e) => {
     e.preventDefault();
@@ -469,34 +268,6 @@ export default function ProjectStudio() {
   }, [bottomHeight]);
 
   const selectLesson = useCallback((id) => { setLessonId(id); setStepIndex(0); }, []);
-  const flushProject = useCallback(async () => {
-    if (editorKind === 'nvim') await nvimEditor.writeAll();
-    for (const [file, content] of Object.entries(buffers)) {
-      clearTimeout(saveTimers.current[file]);
-      if (content === loadedRef.current[file]) continue;
-      const disk = await fs.readFile(file);
-      if (disk !== loadedRef.current[file] && disk !== content) { setConflict(file); return false; }
-      const result = await fs.writeFile(file, content);
-      if (!result.ok) { setProvidedError(result.reason || `Could not save ${file}.`); return false; }
-      loadedRef.current[file] = content;
-    }
-    setSaving(false);
-    return true;
-  }, [buffers, fs, editorKind]);
-  const renameFile = useCallback(async (from, to) => {
-    if (!(await flushProject())) return { ok: false, reason: 'Resolve the file conflict or save error before renaming.' };
-    const identity = projectIdentityRef.current;
-    const result = await fs.api.rename(from, to);
-    if (!result.ok) return result;
-    if (identity !== projectIdentityRef.current) return result;
-    clearTimeout(saveTimers.current[from]);
-    if (loadedRef.current[from] !== undefined) { loadedRef.current[to] = loadedRef.current[from]; delete loadedRef.current[from]; }
-    setBuffers(prev => { const next = { ...prev }; if (from in next) { next[to] = next[from]; delete next[from]; } return next; });
-    setOpenFiles(prev => [...new Set(prev.map(file => file === from ? to : file))]);
-    setActiveFile(prev => prev === from ? to : prev);
-    void fs.refresh().catch(error => setProvidedError(error.message));
-    return result;
-  }, [flushProject, fs]);
   const selectTrack = useCallback(async (key) => {
     if (!(await flushProject())) return;
     if (running) { await stopProject(); if (startingRunRef.current) return; }
