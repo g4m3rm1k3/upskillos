@@ -254,4 +254,17 @@ export const SPOTLIGHT = [
     ],
     bestFor: 'Understanding what a web backend is made of, and why.',
   },
+  {
+    kind: 'lab',
+    key: 'database-lab',
+    headline: 'Learn relational databases & SQL from requirements to 3NF as a live game',
+    description:
+      'Step into Harborline Craft Supply as a junior database architect. Interview stakeholders with a question budget, inspect messy spreadsheets, build live SQLite schemas synced to a draggable ERD, trigger real update and deletion anomalies, normalize to Third Normal Form, write business report views, and test ACID rollbacks, SQL injection defenses and RBAC.',
+    highlights: [
+      'Real in-browser SQLite synced live to an interactive crow’s-foot ERD and Visual Table Builder',
+      'Iterative vertical slices — investigate, model, build, break, and normalize instead of endless lectures',
+      'Adaptive scaffolding: rescue when stuck, delegate repetitive boilerplate once you prove mastery',
+    ],
+    bestFor: 'Learning practical database design, normalization (1NF–3NF) and SQL for school and work.',
+  },
 ]

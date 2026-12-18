@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 239,
     "lessons": 1374,
-    "labs": 76,
+    "labs": 77,
     "games": 16
   },
   "courses": [
@@ -482,6 +482,12 @@
       "label": "Data Science Studio",
       "kind": "lab",
       "path": "/lab/data-science-studio"
+    },
+    {
+      "id": "database-lab",
+      "label": "Database Design Lab",
+      "kind": "lab",
+      "path": "/lab/database-lab"
     },
     {
       "id": "decomp-lab",

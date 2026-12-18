@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 239 chapters · 1374 lessons · 76 labs · 16 games
+44 courses · 239 chapters · 1374 lessons · 77 labs · 16 games
 
 ## How things are counted
 
@@ -84,6 +84,7 @@
 | CodeLens | `codelens` | visualizer | `/codelens` |
 | CSS 0 to Mastery | `css-mastery` | lesson | `/web-learn/css-mastery` |
 | Data Science Studio | `data-science-studio` | lab | `/lab/data-science-studio` |
+| Database Design Lab | `database-lab` | lab | `/lab/database-lab` |
 | Decomp Lab | `decomp-lab` | lab | `/decomp-lab` |
 | Discrete Math Lab | `discrete-math-lab` | lab | `/lab/discrete-math-lab` |
 | Dynamic Programming Lab | `dp-lab` | lab | `/lab/dp-lab` |
