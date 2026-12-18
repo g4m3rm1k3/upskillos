@@ -40,8 +40,8 @@ export default function CodeMode({ vizConfig, onChange }) {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700 shrink-0">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">JSON Config</p>
-        <p className="text-xs text-slate-400">
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-1">JSON Config</p>
+        <p className="text-xs text-app-muted">
           Edit the viz config directly. The preview updates live as you type valid JSON.
         </p>
       </div>
@@ -74,8 +74,8 @@ export default function CodeMode({ vizConfig, onChange }) {
 
       {/* Schema hint */}
       <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-700 shrink-0 bg-slate-50 dark:bg-slate-900/50">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Schema</p>
-        <pre className="text-[10px] font-mono text-slate-400 leading-relaxed">{`{
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-1">Schema</p>
+        <pre className="text-[10px] font-mono text-app-muted leading-relaxed">{`{
   "vizId": "PythonNotebook",   // registered viz ID
   "title": "Lab Tour",         // shown above viz
   "caption": "...",            // shown below

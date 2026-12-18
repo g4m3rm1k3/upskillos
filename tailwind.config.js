@@ -98,5 +98,9 @@ export default {
       })
     },
   },
-  plugins: [],
+  plugins: [
+    // `in-wide:` applies when the nearest container is wide enough for side-by-side columns. A lab runs in a
+    // window the learner can resize, so `lg:`, which measures the whole screen, is wrong inside one.
+    ({ addVariant }) => addVariant('in-wide', '@container (min-width: 54rem)'),
+  ],
 }

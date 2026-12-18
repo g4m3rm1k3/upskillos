@@ -38,9 +38,9 @@ function readLastOpen() {
 }
 
 function StatusIcon({ status }) {
-  if (status === 'done') return <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-  if (status === 'started') return <CircleDot className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-  return <Circle className="w-3.5 h-3.5 shrink-0 text-slate-600" />
+  if (status === 'done') return <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-app-ok" />
+  if (status === 'started') return <CircleDot className="w-3.5 h-3.5 shrink-0 text-app-warn" />
+  return <Circle className="w-3.5 h-3.5 shrink-0 text-app-muted" />
 }
 
 export default function NotebookLab() {
@@ -243,19 +243,18 @@ export default function NotebookLab() {
   const lessonDone = activeLesson && lessonStatus(seriesState, activeLesson.lesson.id) === 'done'
 
   return (
-    <div className="flex h-full bg-slate-950 text-slate-100 overflow-hidden">
+    <div className="flex h-full bg-app-bg text-app-text overflow-hidden">
 
       {/* ── Sidebar ─────────────────────────────────────────────────────── */}
       <aside
-        className={`flex flex-col shrink-0 border-r border-slate-800 transition-all duration-200 ${
+        className={`flex flex-col shrink-0 bg-app-sunk border-r border-app-line transition-all duration-200 ${
           sidebarOpen ? 'w-72' : 'w-0 overflow-hidden'
         }`}
-        style={{ background: '#111827' }}
       >
         <div className="flex-1 min-h-0 overflow-y-auto pb-20">
 
           {/* Series */}
-          <p className="px-4 pt-3 pb-1 text-[11px] font-black uppercase tracking-widest text-slate-400">Series</p>
+          <p className="px-4 pt-3 pb-1 text-[11px] font-black uppercase tracking-widest text-app-muted">Series</p>
           {SERIES.map(series => {
             const collapsed = !!seriesState.collapsed[series.id]
             const done = series.lessons.filter(l => lessonStatus(seriesState, l.id) === 'done').length
@@ -263,19 +262,19 @@ export default function NotebookLab() {
               <div key={series.id} className="mb-1">
                 <button
                   onClick={() => toggleSeries(series.id)}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-slate-800 transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-app-accent-soft transition-colors"
                   title={collapsed ? 'Show lessons' : 'Hide lessons'}
                 >
                   {collapsed
-                    ? <ChevronRight className="w-4 h-4 shrink-0 text-slate-500" />
-                    : <ChevronDown className="w-4 h-4 shrink-0 text-slate-500" />}
+                    ? <ChevronRight className="w-4 h-4 shrink-0 text-app-muted" />
+                    : <ChevronDown className="w-4 h-4 shrink-0 text-app-muted" />}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-slate-200 truncate">{series.title}</span>
-                      <span className="text-[10px] text-slate-500 shrink-0">{done}/{series.lessons.length}</span>
+                      <span className="text-[13px] font-semibold text-app-text truncate">{series.title}</span>
+                      <span className="text-[10px] text-app-muted shrink-0">{done}/{series.lessons.length}</span>
                     </div>
-                    <div className="mt-1 h-1 rounded bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-emerald-500" style={{ width: `${(done / series.lessons.length) * 100}%` }} />
+                    <div className="mt-1 h-1 rounded bg-app-line overflow-hidden">
+                      <div className="h-full bg-app-ok" style={{ width: `${(done / series.lessons.length) * 100}%` }} />
                     </div>
                   </div>
                 </button>
@@ -286,12 +285,12 @@ export default function NotebookLab() {
                       <div
                         key={lesson.id}
                         title="Not written yet"
-                        className="flex items-center gap-2 pl-8 pr-3 py-1.5 border-l-2 border-transparent opacity-45 cursor-default"
+                        className="flex items-center gap-2 pl-8 pr-3 py-1.5 border-l-2 border-transparent cursor-default"
                       >
-                        <Circle className="w-3.5 h-3.5 shrink-0 text-slate-700" />
-                        <span className="text-[10px] tabular-nums text-slate-600 w-5 shrink-0">{lesson.number}</span>
-                        <span className="text-[12px] truncate text-slate-500 flex-1">{lesson.title}</span>
-                        <span className="text-[9px] uppercase tracking-wider text-slate-600 shrink-0">soon</span>
+                        <Circle className="w-3.5 h-3.5 shrink-0 text-app-muted" />
+                        <span className="text-[10px] tabular-nums text-app-muted w-5 shrink-0">{lesson.number}</span>
+                        <span className="text-[12px] truncate text-app-muted flex-1">{lesson.title}</span>
+                        <span className="text-[9px] uppercase tracking-wider text-app-muted shrink-0">soon</span>
                       </div>
                     )
                   }
@@ -300,12 +299,12 @@ export default function NotebookLab() {
                       key={lesson.id}
                       onClick={() => select({ kind: 'lesson', id: lesson.id })}
                       className={`w-full flex items-center gap-2 pl-8 pr-3 py-1.5 text-left transition-colors border-l-2 ${
-                        isActive ? 'bg-indigo-600/20 border-indigo-500' : 'hover:bg-slate-800 border-transparent'
+                        isActive ? 'bg-app-accent-soft border-app-accent' : 'hover:bg-app-accent-soft border-transparent'
                       }`}
                     >
                       <StatusIcon status={lessonStatus(seriesState, lesson.id)} />
-                      <span className="text-[10px] tabular-nums text-slate-500 w-5 shrink-0">{lesson.number}</span>
-                      <span className="text-[12px] truncate text-slate-300">{lesson.title}</span>
+                      <span className="text-[10px] tabular-nums text-app-muted w-5 shrink-0">{lesson.number}</span>
+                      <span className="text-[12px] truncate text-app-text">{lesson.title}</span>
                     </button>
                   )
                 })}
@@ -314,18 +313,18 @@ export default function NotebookLab() {
           })}
 
           {/* User notebooks */}
-          <div className="flex items-center justify-between px-4 pt-4 pb-1 border-t border-slate-800 mt-2">
-            <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">My notebooks</span>
+          <div className="flex items-center justify-between px-4 pt-4 pb-1 border-t border-app-line mt-2">
+            <span className="text-[11px] font-black uppercase tracking-widest text-app-muted">My notebooks</span>
             <button
               onClick={newNotebook}
               title="New notebook"
-              className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+              className="p-1 rounded hover:bg-app-accent-soft text-app-muted hover:text-app-text transition-colors"
             >
               <Plus className="w-4 h-4" />
             </button>
           </div>
           {notebooks.length === 0 && (
-            <p className="px-4 py-3 text-xs text-slate-500">No notebooks yet. Click + to create one.</p>
+            <p className="px-4 py-3 text-xs text-app-muted">No notebooks yet. Click + to create one.</p>
           )}
           {notebooks.map(nb => (
             <div
@@ -333,19 +332,19 @@ export default function NotebookLab() {
               onClick={() => select({ kind: 'notebook', id: nb.id })}
               className={`group flex items-start gap-2 px-3 py-2.5 cursor-pointer transition-colors ${
                 open?.kind === 'notebook' && nb.id === open.id
-                  ? 'bg-indigo-600/20 border-l-2 border-indigo-500'
-                  : 'hover:bg-slate-800 border-l-2 border-transparent'
+                  ? 'bg-app-accent-soft border-l-2 border-app-accent'
+                  : 'hover:bg-app-accent-soft border-l-2 border-transparent'
               }`}
             >
-              <FileText className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" />
+              <FileText className="w-4 h-4 mt-0.5 shrink-0 text-app-muted" />
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-medium truncate text-slate-200">{nb.name}</p>
-                <p className="text-[10px] text-slate-500">{nb.cells.length} cell{nb.cells.length !== 1 ? 's' : ''} · {timeAgo(nb.updatedAt)}</p>
+                <p className="text-[13px] font-medium truncate text-app-text">{nb.name}</p>
+                <p className="text-[10px] text-app-muted">{nb.cells.length} cell{nb.cells.length !== 1 ? 's' : ''} · {timeAgo(nb.updatedAt)}</p>
               </div>
               <button
                 onClick={e => { e.stopPropagation(); handleDelete(nb.id) }}
                 title="Delete notebook"
-                className="shrink-0 opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-900/40 hover:text-red-400 text-slate-500 transition-all"
+                className="shrink-0 opacity-0 group-hover:opacity-100 p-1 rounded hover:text-app-error text-app-muted transition-all"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -355,13 +354,13 @@ export default function NotebookLab() {
           <div className="px-3 pt-3 space-y-1.5">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700 transition-colors"
+              className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-app-text hover:bg-app-accent-soft transition-colors"
             >
               <Upload className="w-3.5 h-3.5" /> Upload .ipynb
             </button>
             <button
               onClick={() => setColabOpen(o => !o)}
-              className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-slate-700 transition-colors"
+              className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs font-medium text-app-text hover:bg-app-accent-soft transition-colors"
             >
               <Link className="w-3.5 h-3.5" /> Import from URL
             </button>
@@ -371,19 +370,19 @@ export default function NotebookLab() {
           {/* Colab/URL import panel */}
           {colabOpen && (
             <div className="p-3 space-y-2">
-              <p className="text-[10px] text-slate-400">Paste a GitHub .ipynb URL or download from Colab and upload:</p>
+              <p className="text-[10px] text-app-muted">Paste a GitHub .ipynb URL or download from Colab and upload:</p>
               <input
                 value={colabUrl}
                 onChange={e => setColabUrl(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleColabImport()}
                 placeholder="https://github.com/…/file.ipynb"
-                className="w-full text-xs px-2 py-1.5 rounded bg-slate-900 border border-slate-700 text-slate-200 outline-none focus:border-indigo-500"
+                className="w-full text-xs px-2 py-1.5 rounded bg-app-bg border border-app-line-strong text-app-text outline-none focus:border-app-accent"
               />
-              {colabError && <p className="text-[10px] text-red-400">{colabError}</p>}
+              {colabError && <p className="text-[10px] text-app-error">{colabError}</p>}
               <button
                 onClick={handleColabImport}
                 disabled={colabLoading}
-                className="w-full py-1.5 text-xs font-semibold rounded bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 transition-colors"
+                className="w-full py-1.5 text-xs font-semibold rounded bg-app-accent text-app-on-accent hover:opacity-90 disabled:opacity-50 transition-colors"
               >
                 {colabLoading ? 'Importing…' : 'Import'}
               </button>
@@ -396,10 +395,10 @@ export default function NotebookLab() {
       <div className="flex-1 min-w-0 flex flex-col">
 
         {/* Toolbar */}
-        <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-800 shrink-0" style={{ background: '#111827' }}>
+        <div className="flex items-center gap-2 px-4 py-2 border-b border-app-line shrink-0 bg-app-panel">
           <button
             onClick={() => setSidebarOpen(o => !o)}
-            className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+            className="p-1.5 rounded hover:bg-app-accent-soft text-app-muted hover:text-app-text transition-colors"
             title="Toggle sidebar"
           >
             <ChevronLeft className={`w-4 h-4 transition-transform ${sidebarOpen ? '' : 'rotate-180'}`} />
@@ -408,16 +407,16 @@ export default function NotebookLab() {
           {activeLesson && (
             <>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] uppercase tracking-wider text-slate-500 truncate">
+                <p className="text-[10px] uppercase tracking-wider text-app-muted truncate">
                   {activeLesson.series.title} · Lesson {activeLesson.lesson.number} of {activeLesson.series.lessons.length}
                 </p>
-                <p className="text-sm font-semibold text-slate-200 truncate">{activeLesson.lesson.title}</p>
+                <p className="text-sm font-semibold text-app-text truncate">{activeLesson.lesson.title}</p>
               </div>
               <button
                 onClick={() => lessonNav.prev && select({ kind: 'lesson', id: lessonNav.prev.id })}
                 disabled={!lessonNav.prev}
                 title="Previous lesson"
-                className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+                className="p-1.5 rounded hover:bg-app-accent-soft text-app-muted hover:text-app-text disabled:opacity-30 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -425,7 +424,7 @@ export default function NotebookLab() {
                 onClick={() => lessonNav.next && select({ kind: 'lesson', id: lessonNav.next.id })}
                 disabled={!lessonNav.next}
                 title="Next lesson"
-                className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
+                className="p-1.5 rounded hover:bg-app-accent-soft text-app-muted hover:text-app-text disabled:opacity-30 transition-colors"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -433,8 +432,8 @@ export default function NotebookLab() {
                 onClick={() => setSeriesState(setLessonCompleted(activeLesson.lesson.id, !lessonDone))}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                   lessonDone
-                    ? 'bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                    ? 'bg-app-sunk text-app-ok hover:bg-app-accent-soft'
+                    : 'bg-app-sunk text-app-text hover:bg-app-accent-soft hover:text-app-text'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" /> {lessonDone ? 'Completed' : 'Mark complete'}
@@ -442,7 +441,7 @@ export default function NotebookLab() {
               <button
                 onClick={resetLesson}
                 title="Restore the lesson's original code (keeps your progress)"
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-app-sunk hover:bg-app-accent-soft text-app-text hover:text-app-text transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset
               </button>
@@ -458,16 +457,16 @@ export default function NotebookLab() {
                     value={nameInput}
                     onChange={e => setNameInput(e.target.value)}
                     onKeyDown={e => { if (e.key === 'Enter') handleRename(); if (e.key === 'Escape') setEditingName(false) }}
-                    className="flex-1 text-sm font-semibold bg-slate-800 border border-indigo-500 rounded px-2 py-0.5 text-white outline-none"
+                    className="flex-1 text-sm font-semibold bg-app-bg border border-app-accent rounded px-2 py-0.5 text-app-text outline-none"
                   />
-                  <button onClick={handleRename} className="p-1 text-indigo-400 hover:text-indigo-300">
+                  <button onClick={handleRename} className="p-1 text-app-accent">
                     <Check className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
                 <button
                   onClick={startEdit}
-                  className="flex items-center gap-1.5 text-sm font-semibold text-slate-200 hover:text-white group"
+                  className="flex items-center gap-1.5 text-sm font-semibold text-app-text hover:text-app-text group"
                 >
                   {activeNotebook.name}
                   <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-60 transition-opacity" />
@@ -485,7 +484,7 @@ export default function NotebookLab() {
                 cells: savedLessonCells(seriesState, activeLesson.lesson.id, shippedCells ?? []) ?? shippedCells ?? [],
               })}
               title="Download .ipynb"
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-app-sunk hover:bg-app-accent-soft text-app-text hover:text-app-text transition-colors"
             >
               <Download className="w-3.5 h-3.5" /> .ipynb
             </button>
@@ -493,10 +492,10 @@ export default function NotebookLab() {
 
           {!activeNotebook && !activeLesson && (
             <>
-              <span className="text-sm text-slate-500 flex-1">Pick a lesson or create a notebook</span>
+              <span className="text-sm text-app-muted flex-1">Pick a lesson or create a notebook</span>
               <button
                 onClick={newNotebook}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-app-accent text-app-on-accent hover:opacity-90 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" /> New Notebook
               </button>
@@ -506,11 +505,11 @@ export default function NotebookLab() {
 
         {/* Notebook content. Bottom padding keeps the end of the notebook
             clear of the app's floating dock. */}
-        <div className="flex-1 min-h-0 overflow-auto bg-white dark:bg-slate-950">
+        <div className="flex-1 min-h-0 overflow-auto bg-app-bg">
           {activeNotebook || activeLesson ? (
             <div className="pb-24">
               {activeLesson && !shippedCells ? (
-                <p className="p-8 text-sm text-slate-400">
+                <p className="p-8 text-sm text-app-muted">
                   {lessonError ? `This lesson could not be loaded: ${lessonError}` : 'Loading lesson…'}
                 </p>
               ) : (
@@ -524,7 +523,7 @@ export default function NotebookLab() {
                 <div className="px-6 pt-2">
                   <button
                     onClick={() => select({ kind: 'lesson', id: lessonNav.next.id })}
-                    className="flex items-center gap-2 ml-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
+                    className="flex items-center gap-2 ml-auto px-4 py-2.5 rounded-xl bg-app-accent text-app-on-accent hover:opacity-90 text-sm font-semibold transition-colors"
                   >
                     Next: {lessonNav.next.title} <ChevronRight className="w-4 h-4" />
                   </button>
@@ -535,8 +534,8 @@ export default function NotebookLab() {
             <div className="flex flex-col items-center justify-center h-full gap-5 text-center p-8">
               <span className="text-5xl">📓</span>
               <div>
-                <p className="text-lg font-bold text-slate-700 dark:text-slate-200 mb-1">Notebook Lab</p>
-                <p className="text-sm text-slate-400 max-w-sm">
+                <p className="text-lg font-bold text-app-text mb-1">Notebook Lab</p>
+                <p className="text-sm text-app-muted max-w-sm">
                   Work through a series from the sidebar, or create notebooks, run Python,
                   download as .ipynb and upload from Jupyter or Colab.
                 </p>
@@ -544,13 +543,13 @@ export default function NotebookLab() {
               <div className="flex gap-3">
                 <button
                   onClick={newNotebook}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-app-accent text-app-on-accent hover:opacity-90 text-sm font-semibold transition-colors"
                 >
                   <Plus className="w-4 h-4" /> New Notebook
                 </button>
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-app-sunk border border-app-line-strong hover:bg-app-accent-soft text-app-text text-sm font-semibold transition-colors"
                 >
                   <Upload className="w-4 h-4" /> Upload .ipynb
                 </button>

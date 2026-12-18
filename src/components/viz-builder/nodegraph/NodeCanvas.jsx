@@ -115,14 +115,14 @@ function GraphNode({ node, onUpdate, onStartEdge, onCompleteEdge, onDelete, onSt
               className={`w-3 h-3 rounded-full border-2 border-slate-400 dark:border-slate-500 bg-white dark:bg-slate-900 hover:border-brand-500 hover:bg-brand-100 transition-colors -ml-4 shrink-0`}
               title={`Input: ${port}`}
             />
-            <span className="text-[10px] text-slate-400 font-mono">{port}</span>
+            <span className="text-[10px] text-app-muted font-mono">{port}</span>
           </div>
         ))}
 
         {/* Fields */}
         {def.fields?.map(field => (
           <label key={field.key} className="flex flex-col gap-0.5">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">{field.label}</span>
+            <span className="text-[9px] font-bold uppercase tracking-widest text-app-muted">{field.label}</span>
             {field.type === 'color' ? (
               <input
                 type="color"
@@ -145,7 +145,7 @@ function GraphNode({ node, onUpdate, onStartEdge, onCompleteEdge, onDelete, onSt
         {/* Output ports */}
         {def.outputs.map(port => (
           <div key={port} className="flex items-center justify-end gap-2 h-6">
-            <span className="text-[10px] text-slate-400 font-mono">{port}</span>
+            <span className="text-[10px] text-app-muted font-mono">{port}</span>
             <button
               data-port={`output-${port}`}
               onClick={e => { e.stopPropagation(); onStartEdge({ nodeId: node.id, port }) }}
@@ -230,7 +230,7 @@ export default function NodeCanvas({ nodes, edges, onNodesChange, onEdgesChange 
     <div className="flex h-full">
       {/* Palette sidebar */}
       <div className="w-36 shrink-0 border-r border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-2 space-y-1 overflow-y-auto">
-        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 px-1 pb-1">Nodes</p>
+        <p className="text-[9px] font-black uppercase tracking-widest text-app-muted px-1 pb-1">Nodes</p>
         {PALETTE.map(([type, def]) => (
           <button
             key={type}

@@ -66,13 +66,13 @@ export default function MatlabRepl() {
   return (
     <div
       className="h-full flex flex-col font-mono text-[13px] select-text"
-      style={{ background: '#0c0c0c', color: '#cccccc' }}
+      style={{ background: 'var(--app-panel)', color: 'var(--app-text)' }}
       onClick={() => inputRef.current?.focus()}
     >
       <div className="flex-1 overflow-auto p-3 space-y-0.5 leading-5">
         {lines.map((l, i) => (
           <div key={i} style={{ color: lineColor(l.type), whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-            {l.type === 'input' && <span style={{ color: '#e8a020', marginRight: 6 }}>{'>>'}</span>}
+            {l.type === 'input' && <span style={{ color: 'var(--app-chart-orange)', marginRight: 6 }}>{'>>'}</span>}
             {l.type === 'error' && <span style={{ marginRight: 6 }}>✖</span>}
             {l.text}
           </div>
@@ -80,8 +80,8 @@ export default function MatlabRepl() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex items-center gap-2 px-3 py-2" style={{ borderTop: '1px solid #1e1e1e' }}>
-        <span style={{ color: '#e8a020', flexShrink: 0 }}>{'>>'}</span>
+      <div className="flex items-center gap-2 px-3 py-2" style={{ borderTop: '1px solid var(--app-line)' }}>
+        <span style={{ color: 'var(--app-chart-orange)', flexShrink: 0 }}>{'>>'}</span>
         <input
           ref={inputRef}
           autoFocus
@@ -90,7 +90,7 @@ export default function MatlabRepl() {
           onKeyDown={handleKey}
           spellCheck={false}
           className="flex-1 outline-none bg-transparent"
-          style={{ color: '#ffffff', caretColor: '#fff' }}
+          style={{ color: 'var(--app-text)', caretColor: 'var(--app-text)' }}
           placeholder="Expression…"
         />
       </div>
@@ -100,10 +100,10 @@ export default function MatlabRepl() {
 
 function lineColor(type) {
   switch (type) {
-    case 'input':  return '#cccccc'
-    case 'output': return '#4ec9b0'
-    case 'error':  return '#f48771'
-    case 'info':   return '#6a9955'
-    default:       return '#cccccc'
+    case 'input':  return 'var(--app-text)'
+    case 'output': return 'var(--app-chart-teal)'
+    case 'error':  return 'var(--app-error)'
+    case 'info':   return 'var(--app-muted)'
+    default:       return 'var(--app-text)'
   }
 }

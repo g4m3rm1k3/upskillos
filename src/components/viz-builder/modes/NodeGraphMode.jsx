@@ -44,17 +44,17 @@ export default function NodeGraphMode({ onGraphOutput }) {
       {/* Right: preview */}
       <div className="w-80 shrink-0 overflow-y-auto bg-slate-50 dark:bg-slate-900/50">
         <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Preview</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-app-muted">Preview</p>
         </div>
         <GraphPreview outputs={outputs} />
 
         {outputs.length > 0 && (
           <div className="px-4 pb-4 space-y-2">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 pt-2">Output nodes</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-app-muted pt-2">Output nodes</p>
             {outputs.map((out, i) => (
               <div key={i} className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-mono text-slate-500">
                 <span className="font-bold text-brand-500">{NODE_TYPES[out.type]?.label}</span>
-                <span className="ml-2 text-slate-400">
+                <span className="ml-2 text-app-muted">
                   {out.type === 'linePlot' && `${(out.inputs?.x?.values ?? out.inputs?.x?.y ?? []).length} points`}
                   {out.type === 'barChart' && `${(out.inputs?.values?.values ?? out.inputs?.values?.y ?? []).length} bars`}
                   {out.type === 'scatterPlot' && `${(out.inputs?.x?.values ?? out.inputs?.x?.y ?? []).length} points`}

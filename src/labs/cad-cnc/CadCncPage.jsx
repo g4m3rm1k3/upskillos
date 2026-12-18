@@ -8,9 +8,9 @@ const CSS = `
 .cad-cnc-workspace {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  background: #07111e;
-  color: #e6eefb;
+  height: 100%;
+  background: var(--app-bg);
+  color: var(--app-text);
   font-family: system-ui, sans-serif;
   overflow: hidden;
 }
@@ -20,22 +20,22 @@ const CSS = `
   gap: 12px;
   padding: 0 14px;
   height: 36px;
-  background: #0f172a;
-  border-bottom: 1px solid #2b3a55;
+  background: var(--app-sunk);
+  border-bottom: 1px solid var(--app-line-strong);
   flex-shrink: 0;
   z-index: 100;
 }
 .cad-cnc-brand {
   font-size: 12px;
   font-weight: 700;
-  color: #e6eefb;
+  color: var(--app-text);
   letter-spacing: 0.5px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .cad-cnc-pipe {
-  color: #2b3a55;
+  color: var(--app-muted);
   font-size: 14px;
 }
 .cad-cnc-badge {
@@ -45,12 +45,12 @@ const CSS = `
   border-radius: 3px;
   letter-spacing: 0.5px;
 }
-.badge-cad { background: rgba(33,102,255,0.15); color: #94b8ff; border: 1px solid rgba(33,102,255,0.3); }
-.badge-cnc { background: rgba(70,216,159,0.12); color: #6ee7b7; border: 1px solid rgba(70,216,159,0.25); }
+.badge-cad { background: color-mix(in srgb, var(--app-chart-blue) 15%, transparent); color: var(--app-chart-blue); border: 1px solid color-mix(in srgb, var(--app-chart-blue) 30%, transparent); }
+.badge-cnc { background: color-mix(in srgb, var(--app-chart-green) 12%, transparent); color: var(--app-chart-green); border: 1px solid color-mix(in srgb, var(--app-chart-green) 25%, transparent); }
 .cad-cnc-status {
   margin-left: auto;
   font-size: 9px;
-  color: #61738e;
+  color: var(--app-muted);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -59,10 +59,10 @@ const CSS = `
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #46d89f;
+  background: var(--app-chart-green);
   animation: pulse 2s ease-in-out infinite;
 }
-.status-dot.idle { background: #61738e; animation: none; }
+.status-dot.idle { background: var(--app-muted); animation: none; }
 @keyframes pulse {
   0%,100% { opacity: 1; }
   50% { opacity: 0.4; }
@@ -75,7 +75,7 @@ const CSS = `
 .cad-panel {
   flex: 1;
   min-width: 0;
-  border-right: 2px solid #1e293b;
+  border-right: 2px solid var(--app-line);
   overflow: hidden;
   position: relative;
 }
@@ -97,8 +97,8 @@ const CSS = `
   border-radius: 3px;
   pointer-events: none;
 }
-.panel-label-cad { background: rgba(33,102,255,0.2); color: #63b8ff; border: 1px solid rgba(33,102,255,0.3); }
-.panel-label-cnc { background: rgba(70,216,159,0.15); color: #46d89f; border: 1px solid rgba(70,216,159,0.25); }
+.panel-label-cad { background: color-mix(in srgb, var(--app-chart-blue) 20%, transparent); color: var(--app-chart-blue); border: 1px solid color-mix(in srgb, var(--app-chart-blue) 30%, transparent); }
+.panel-label-cnc { background: color-mix(in srgb, var(--app-chart-green) 15%, transparent); color: var(--app-chart-green); border: 1px solid color-mix(in srgb, var(--app-chart-green) 25%, transparent); }
 .import-flash {
   position: absolute;
   top: 8px;
@@ -108,9 +108,9 @@ const CSS = `
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 3px;
-  background: rgba(70,216,159,0.2);
-  color: #46d89f;
-  border: 1px solid rgba(70,216,159,0.4);
+  background: color-mix(in srgb, var(--app-chart-green) 20%, transparent);
+  color: var(--app-chart-green);
+  border: 1px solid color-mix(in srgb, var(--app-chart-green) 40%, transparent);
   animation: fadeout 2s ease-out forwards;
 }
 @keyframes fadeout {
@@ -122,7 +122,7 @@ const CSS = `
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #61738e;
+  color: var(--app-muted);
   font-size: 11px;
 }
 `;
@@ -143,19 +143,19 @@ export default function CadCncPage() {
         <div className="cad-cnc-topbar">
           <div className="cad-cnc-brand">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <rect x="1" y="1" width="5" height="5" rx="1" stroke="#94b8ff" strokeWidth="1.5" />
-              <rect x="8" y="1" width="5" height="5" rx="1" fill="#46d89f" />
-              <rect x="1" y="8" width="5" height="5" rx="1" fill="#63b8ff" opacity="0.5" />
-              <rect x="8" y="8" width="5" height="5" rx="1" stroke="#46d89f" strokeWidth="1.5" />
+              <rect x="1" y="1" width="5" height="5" rx="1" stroke="var(--app-chart-blue)" strokeWidth="1.5" />
+              <rect x="8" y="1" width="5" height="5" rx="1" fill="var(--app-chart-green)" />
+              <rect x="1" y="8" width="5" height="5" rx="1" fill="var(--app-chart-blue)" opacity="0.5" />
+              <rect x="8" y="8" width="5" height="5" rx="1" stroke="var(--app-chart-green)" strokeWidth="1.5" />
             </svg>
             CAD · CNC Workspace
           </div>
           <span className="cad-cnc-pipe">|</span>
           <span className="cad-cnc-badge badge-cad">CAD</span>
-          <span style={{ fontSize: 9, color: "#61738e" }}>Draw</span>
-          <span style={{ fontSize: 11, color: "#2b3a55" }}>→</span>
+          <span style={{ fontSize: 9, color: "var(--app-muted)" }}>Draw</span>
+          <span style={{ fontSize: 11, color: "var(--app-muted)" }}>→</span>
           <span className="cad-cnc-badge badge-cnc">CNC</span>
-          <span style={{ fontSize: 9, color: "#61738e" }}>Simulate</span>
+          <span style={{ fontSize: 9, color: "var(--app-muted)" }}>Simulate</span>
           <div className="cad-cnc-status">
             <span className={`status-dot ${importedGCode ? "" : "idle"}`} />
             {importedGCode ? "G-code loaded in CNC Sim" : "Ready — export from CAD to send"}

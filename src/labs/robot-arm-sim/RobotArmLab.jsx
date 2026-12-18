@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Editor from "@monaco-editor/react";
 import { getPyodide } from "../../utils/pyodideRuntime.js";
 import { executeScript } from "../../engines/openmat/openmatEngine.js";
-import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
+import { useEditorTheme } from "../../hooks/useEditorTheme.js";
 import TutorPanel from "../../components/tutor/TutorPanel.jsx";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -3820,6 +3820,7 @@ function IntroModal({ onClose }) {
 //  MAIN COMPONENT
 // ================================================================
 export default function RobotArmLab({ onBack }) {
+  const editorTheme = useEditorTheme();
   const [mIdx, setMIdx] = useState(0);
   const [rightTab, setRightTab] = useState("python");
   const [code, setCode] = useState(MISSIONS[0].starterCode);
@@ -4386,8 +4387,7 @@ export default function RobotArmLab({ onBack }) {
                   language="python"
                   value={code}
                   onChange={v=>setCode(v??'')}
-                  theme="open-calc-dark"
-                  beforeMount={setupOpenCalcMonaco}
+                  {...editorTheme}
                   options={{
                     fontSize:13,lineHeight:22,
                     fontFamily:'"Fira Code","JetBrains Mono","SF Mono",monospace',
@@ -4418,8 +4418,7 @@ export default function RobotArmLab({ onBack }) {
                   language="openmat"
                   value={matlabCode}
                   onChange={v=>setMatlabCode(v??'')}
-                  theme="open-calc-dark"
-                  beforeMount={setupOpenCalcMonaco}
+                  {...editorTheme}
                   options={{
                     fontSize:13,lineHeight:22,
                     fontFamily:'"Fira Code","JetBrains Mono","SF Mono",monospace',

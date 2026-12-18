@@ -1,4 +1,5 @@
 import Editor from '@monaco-editor/react'
+import { useEditorTheme } from '../../hooks/useEditorTheme.js'
 
 // Thin Monaco wrapper for the small embedded code fields scattered across
 // the Lesson Builder's block editors (Python cells, JS/coding/challenge/
@@ -9,16 +10,17 @@ import Editor from '@monaco-editor/react'
 const MOPTS = { fontSize: 13, minimap: { enabled: false }, wordWrap: 'on', scrollBeyondLastLine: false, automaticLayout: true }
 
 export default function CodeField({ value, onChange, language = 'javascript', height = 220, placeholder }) {
+  const editorTheme = useEditorTheme()
   return (
-    <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700 relative" style={{ height }}>
+    <div className="rounded-lg overflow-hidden border border-app-line relative" style={{ height }}>
       {!value && placeholder && (
-        <span className="absolute top-1.5 left-3 text-xs text-slate-400 pointer-events-none z-10 font-mono">{placeholder}</span>
+        <span className="absolute top-1.5 left-3 text-xs text-app-muted pointer-events-none z-10 font-mono">{placeholder}</span>
       )}
       <Editor
         value={value ?? ''}
         onChange={v => onChange(v ?? '')}
         language={language}
-        theme="vs-dark"
+        {...editorTheme}
         height={height}
         options={MOPTS}
       />

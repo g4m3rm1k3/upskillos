@@ -24,7 +24,7 @@ export default function VizPreview({ vizId, title, props }) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center p-8 gap-4">
         <span className="text-5xl">🔭</span>
-        <p className="text-slate-400 text-sm max-w-xs">Pick a template, load a viz from the gallery, or type a vizId in Code mode to see a live preview here.</p>
+        <p className="text-app-muted text-sm max-w-xs">Pick a template, load a viz from the gallery, or type a vizId in Code mode to see a live preview here.</p>
       </div>
     )
   }
@@ -40,7 +40,7 @@ export default function VizPreview({ vizId, title, props }) {
         <PreviewBoundary vizId={vizId} key={vizId}>
           <Suspense fallback={
             <div className="animate-pulse bg-slate-200 dark:bg-slate-700 rounded-xl h-64 flex items-center justify-center">
-              <span className="text-slate-400 text-sm">Loading {vizId}…</span>
+              <span className="text-app-muted text-sm">Loading {vizId}…</span>
             </div>
           }>
             <VizFrame id={vizId} initialProps={props ?? {}} title={title} />

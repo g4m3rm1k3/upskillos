@@ -23,7 +23,7 @@ const note = (lines, title, detail) => ({ lines, title, detail })
 export const ADVANCED_SIM_SNIPPETS = [
   {
     category: 'Camera',
-    color: 'text-cyan-400',
+    color: 'text-app-chart-teal',
     items: [
       {
         key: 'camera-orbit-setup', label: 'Orbit camera', level: 'Beginner', kind: 'Technique', mode: '3d',
@@ -115,7 +115,7 @@ camera.lookAt(subject.position)`,
   },
   {
     category: 'Lighting & Materials',
-    color: 'text-yellow-400',
+    color: 'text-app-chart-orange',
     items: [
       {
         key: 'light-three-point', label: 'Three-point lighting', level: 'Intermediate', kind: 'Recipe', mode: '3d',
@@ -210,7 +210,7 @@ const material = new THREE.MeshStandardMaterial({ vertexColors: true })`,
   },
   {
     category: 'Rotation & Linear Algebra',
-    color: 'text-fuchsia-400',
+    color: 'text-app-chart-purple',
     items: [
       {
         key: 'quaternion-axis-angle', label: 'Axis-angle quaternion', level: 'Intermediate', kind: 'Technique', mode: '3d',
@@ -332,7 +332,7 @@ point.applyMatrix4(transform)`,
   },
   {
     category: 'Collisions & Dynamics',
-    color: 'text-rose-400',
+    color: 'text-app-chart-red',
     items: [
       {
         key: 'collision-circle-circle', label: 'Circle overlap', level: 'Beginner', kind: 'Technique', mode: '2d',
@@ -483,7 +483,7 @@ particles = particles.filter(p => p.life > 0)`,
   },
   {
     category: 'Effects & Custom Drawing',
-    color: 'text-emerald-400',
+    color: 'text-app-chart-green',
     items: [
       {
         key: 'draw-motion-trails', label: 'Motion trails', level: 'Beginner', kind: 'Effect', mode: '2d',
@@ -615,7 +615,7 @@ field.instanceMatrix.needsUpdate = true`,
   },
   {
     category: 'Controls & Interaction',
-    color: 'text-blue-400',
+    color: 'text-app-chart-blue',
     items: [
       {
         key: 'control-pointer-normalize', label: 'Pointer to NDC', level: 'Beginner', kind: 'Input', mode: '3d',
@@ -703,7 +703,7 @@ function updateDrag(pointer) {
   },
   {
     category: 'SVG',
-    color: 'text-orange-400',
+    color: 'text-app-chart-orange',
     items: [
       {
         key: 'svg-viewbox', label: 'Responsive viewBox', level: 'Beginner', kind: 'SVG', mode: 'html',
@@ -834,7 +834,7 @@ node.addEventListener('pointermove', event => {
   },
   {
     category: 'Simulation Projects',
-    color: 'text-lime-400',
+    color: 'text-app-chart-green',
     items: [
       {
         key: 'project-boids', label: 'Boid flock', level: 'Advanced', kind: 'Mini project', mode: '2d',

@@ -9,12 +9,12 @@ import GitTerminal from '../../courses/git/viz/GitTerminal.jsx'
 import MatlabRepl from './MatlabRepl.jsx'
 
 const RUNTIMES = [
-  { type: 'python',     label: 'Python',     color: '#4ec9b0', icon: '🐍' },
-  { type: 'javascript', label: 'JavaScript', color: '#f7c948', icon: '⚡' },
-  { type: 'html',       label: 'HTML / CSS', color: '#e8704a', icon: '🌐' },
-  { type: 'cpp',        label: 'C++',        color: '#4f8ef7', icon: '⬡' },
-  { type: 'git',        label: 'Git',        color: '#f05033', icon: '⑂' },
-  { type: 'matlab',     label: 'MATLAB',     color: '#e8a020', icon: '📊' },
+  { type: 'python',     label: 'Python',     color: 'var(--app-chart-teal)', icon: '🐍' },
+  { type: 'javascript', label: 'JavaScript', color: 'var(--app-chart-orange)', icon: '⚡' },
+  { type: 'html',       label: 'HTML / CSS', color: 'var(--app-chart-red)', icon: '🌐' },
+  { type: 'cpp',        label: 'C++',        color: 'var(--app-chart-blue)', icon: '⬡' },
+  { type: 'git',        label: 'Git',        color: 'var(--app-chart-red)', icon: '⑂' },
+  { type: 'matlab',     label: 'MATLAB',     color: 'var(--app-chart-orange)', icon: '📊' },
 ]
 
 const DEFAULT_W = 1000
@@ -51,7 +51,7 @@ function TabPanel({ tab }) {
       )
     case 'git':
       return (
-        <div className="h-full overflow-auto" style={{ background: '#1e1e2e' }}>
+        <div className="h-full overflow-auto" style={{ background: 'var(--app-panel)' }}>
           <GitTerminal params={{}} />
         </div>
       )
@@ -132,12 +132,12 @@ export default function TerminalHub({ isOpen, onClose }) {
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         className="flex flex-col overflow-hidden shadow-2xl"
-        style={{ position: 'fixed', zIndex: 150, border: '1px solid #2a2a2a', background: '#0c0c0c', ...sizeStyle }}
+        style={{ position: 'fixed', zIndex: 150, border: '1px solid var(--app-line)', background: 'var(--app-panel)', ...sizeStyle }}
       >
         {/* Tab bar */}
         <div
           className="flex items-stretch shrink-0"
-          style={{ height: 40, background: '#1f1f1f', cursor: maximized || minimized ? 'default' : 'grab', userSelect: 'none' }}
+          style={{ height: 40, background: 'var(--app-sunk)', cursor: maximized || minimized ? 'default' : 'grab', userSelect: 'none' }}
           onPointerDown={e => { if (!maximized && !minimized) dragControls.start(e) }}
         >
           <div className="flex items-end flex-1 min-w-0 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
@@ -151,12 +151,12 @@ export default function TerminalHub({ isOpen, onClose }) {
                   onClick={() => { setActiveId(tab.id); setMinimized(false) }}
                   className="flex items-center gap-1.5 px-3 h-full shrink-0 cursor-pointer group"
                   style={{
-                    borderRight: '1px solid #2a2a2a',
+                    borderRight: '1px solid var(--app-line)',
                     borderBottom: active ? `2px solid ${rt?.color}` : '2px solid transparent',
-                    background: active ? '#0c0c0c' : 'transparent',
-                    color: active ? '#fff' : '#777',
+                    background: active ? 'var(--app-panel)' : 'transparent',
+                    color: active ? 'var(--app-text)' : 'var(--app-muted)',
                   }}
-                  onMouseEnter={e => { if (!active) e.currentTarget.style.background = '#252525' }}
+                  onMouseEnter={e => { if (!active) e.currentTarget.style.background = 'var(--app-line)' }}
                   onMouseLeave={e => { if (!active) e.currentTarget.style.background = 'transparent' }}
                 >
                   <span style={{ fontSize: 11 }}>{rt?.icon}</span>
@@ -166,7 +166,7 @@ export default function TerminalHub({ isOpen, onClose }) {
                     onPointerDown={e => e.stopPropagation()}
                     onClick={e => closeTab(tab.id, e)}
                     className="ml-1 opacity-0 group-hover:opacity-50 hover:!opacity-100 transition-opacity"
-                    style={{ color: '#f48771', lineHeight: 0 }}
+                    style={{ color: 'var(--app-error)', lineHeight: 0 }}
                   >
                     <X style={{ width: 11, height: 11 }} />
                   </span>
@@ -184,16 +184,16 @@ export default function TerminalHub({ isOpen, onClose }) {
             {addMenuOpen && (
               <div
                 className="absolute left-0 top-full mt-0.5 py-1 rounded-lg shadow-2xl z-10"
-                style={{ background: '#252526', border: '1px solid #3a3a3a', minWidth: 170 }}
+                style={{ background: 'var(--app-panel)', border: '1px solid var(--app-line)', minWidth: 170 }}
               >
                 {RUNTIMES.map(rt => (
                   <button
                     key={rt.type}
                     onClick={() => addTab(rt.type)}
                     className="flex items-center gap-2.5 w-full px-3 py-2 text-left"
-                    style={{ fontSize: 12, color: '#ccc' }}
-                    onMouseEnter={e => { e.currentTarget.style.background = '#2a2d2e'; e.currentTarget.style.color = '#fff' }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#ccc' }}
+                    style={{ fontSize: 12, color: 'var(--app-text)' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--app-line)'; e.currentTarget.style.color = closeStyle ? 'var(--app-on-accent)' : 'var(--app-text)' }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--app-text)' }}
                   >
                     <span style={{ fontSize: 14 }}>{rt.icon}</span>
                     <span style={{ fontWeight: 500 }}>{rt.label}</span>
@@ -204,7 +204,7 @@ export default function TerminalHub({ isOpen, onClose }) {
           </div>
 
           {/* Window controls */}
-          <div className="flex items-center flex-shrink-0" style={{ borderLeft: '1px solid #2a2a2a' }} onPointerDown={e => e.stopPropagation()}>
+          <div className="flex items-center flex-shrink-0" style={{ borderLeft: '1px solid var(--app-line)' }} onPointerDown={e => e.stopPropagation()}>
             <WinBtn onClick={() => setMinimized(m => !m)} title={minimized ? 'Restore' : 'Minimize'}>
               <Minus style={{ width: 13, height: 13 }} />
             </WinBtn>
@@ -242,14 +242,14 @@ function WinBtn({ onClick, title, closeStyle = false, children }) {
       onClick={onClick}
       title={title}
       className="flex items-center justify-center gap-0.5 flex-shrink-0 transition-colors"
-      style={{ width: 46, height: 40, color: '#777' }}
+      style={{ width: 46, height: 40, color: 'var(--app-muted)' }}
       onMouseEnter={e => {
-        e.currentTarget.style.background = closeStyle ? '#c42b1c' : '#2a2a2a'
-        e.currentTarget.style.color = '#fff'
+        e.currentTarget.style.background = closeStyle ? 'var(--app-error)' : 'var(--app-line)'
+        e.currentTarget.style.color = 'var(--app-text)'
       }}
       onMouseLeave={e => {
         e.currentTarget.style.background = 'transparent'
-        e.currentTarget.style.color = '#777'
+        e.currentTarget.style.color = 'var(--app-muted)'
       }}
     >
       {children}

@@ -64,13 +64,13 @@ export default function JSRepl() {
   return (
     <div
       className="h-full flex flex-col font-mono text-[13px] select-text"
-      style={{ background: '#0c0c0c', color: '#cccccc' }}
+      style={{ background: 'var(--app-panel)', color: 'var(--app-text)' }}
       onClick={() => inputRef.current?.focus()}
     >
       <div className="flex-1 overflow-auto p-3 space-y-0.5 leading-5">
         {lines.map((l, i) => (
           <div key={i} style={{ color: lineColor(l.type) }}>
-            {l.type === 'input'  && <span style={{ color: '#569cd6', marginRight: 6 }}>{'>'}</span>}
+            {l.type === 'input'  && <span style={{ color: 'var(--app-accent)', marginRight: 6 }}>{'>'}</span>}
             {l.type === 'error'  && <span style={{ marginRight: 6 }}>✖</span>}
             {l.type === 'warn'   && <span style={{ marginRight: 6 }}>⚠</span>}
             <span style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{l.text}</span>
@@ -81,9 +81,9 @@ export default function JSRepl() {
 
       <div
         className="flex items-center gap-2 px-3 py-2"
-        style={{ borderTop: '1px solid #2a2a2a' }}
+        style={{ borderTop: '1px solid var(--app-line)' }}
       >
-        <span style={{ color: '#569cd6', flexShrink: 0 }}>{'>'}</span>
+        <span style={{ color: 'var(--app-accent)', flexShrink: 0 }}>{'>'}</span>
         <input
           ref={inputRef}
           autoFocus
@@ -92,14 +92,14 @@ export default function JSRepl() {
           onKeyDown={handleKey}
           spellCheck={false}
           className="flex-1 outline-none bg-transparent"
-          style={{ color: '#ffffff', caretColor: '#fff' }}
+          style={{ color: 'var(--app-text)', caretColor: 'var(--app-text)' }}
           placeholder="Expression…"
         />
         {input && (
           <button
             onClick={run}
             className="text-[11px] px-2 py-0.5 rounded"
-            style={{ background: '#2d2d2d', color: '#888' }}
+            style={{ background: 'var(--app-sunk)', color: 'var(--app-muted)' }}
           >
             ↵
           </button>
@@ -119,11 +119,11 @@ function serialize(v) {
 
 function lineColor(type) {
   switch (type) {
-    case 'input':  return '#ffffff'
-    case 'output': return '#4ec9b0'
-    case 'error':  return '#f48771'
-    case 'warn':   return '#cca700'
-    case 'log':    return '#9cdcfe'
-    default:       return '#6a9955'
+    case 'input':  return 'var(--app-text)'
+    case 'output': return 'var(--app-chart-teal)'
+    case 'error':  return 'var(--app-error)'
+    case 'warn':   return 'var(--app-warn)'
+    case 'log':    return 'var(--app-chart-blue)'
+    default:       return 'var(--app-muted)'
   }
 }

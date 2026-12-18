@@ -25,7 +25,7 @@ function update(dt) {
 const CORE_SIM_SNIPPETS = [
   {
     category: 'Physics',
-    color: 'text-sky-400',
+    color: 'text-app-chart-blue',
     items: [
       {
         key: 'euler-step',
@@ -168,7 +168,7 @@ function gravForce(p1,m1,p2,m2){const dx=p2.x-p1.x,dy=p2.y-p1.y,r=Math.max(8,Mat
   },
   {
     category: 'Canvas 2D',
-    color: 'text-emerald-400',
+    color: 'text-app-chart-green',
     items: [
       {
         key: 'canvas-clear', label: 'Clear', summary: 'Paint a fresh background over the entire canvas each frame.',
@@ -234,7 +234,7 @@ ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke()`, mode: '2d'
   },
   {
     category: 'Three.js',
-    color: 'text-violet-400',
+    color: 'text-app-chart-purple',
     items: [
       {
         key: 'three-sphere', label: 'Sphere', summary: 'Create a sphere mesh by pairing geometry with a light-reactive material.',
@@ -287,7 +287,7 @@ scene.add(light)`, mode: '3d',
   },
   {
     category: 'Math',
-    color: 'text-amber-400',
+    color: 'text-app-chart-orange',
     items: [
       {
         key: 'math-clamp', label: 'Clamp', summary: 'Constrain a value to a closed minimum–maximum interval.',

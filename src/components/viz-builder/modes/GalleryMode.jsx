@@ -85,7 +85,7 @@ export default function GalleryMode({ onFork }) {
       {/* Results */}
       <div className="flex-1 overflow-y-auto p-3 space-y-1">
         {filtered.length === 0 && (
-          <p className="text-slate-400 text-sm text-center py-8">No vizzes match "{query}"</p>
+          <p className="text-app-muted text-sm text-center py-8">No vizzes match "{query}"</p>
         )}
         {filtered.map(viz => (
           <div
@@ -108,7 +108,7 @@ export default function GalleryMode({ onFork }) {
       </div>
 
       <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-700 shrink-0">
-        <p className="text-[10px] text-slate-400">Click any viz to load it in the preview. Switch to Code mode to edit its props.</p>
+        <p className="text-[10px] text-app-muted">Click any viz to load it in the preview. Switch to Code mode to edit its props.</p>
       </div>
     </div>
   )

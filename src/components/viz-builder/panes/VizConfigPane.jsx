@@ -80,7 +80,7 @@ function PropControl({ propKey, value, onChange }) {
           onChange={e => onChange(e.target.value)}
           className="w-8 h-7 rounded cursor-pointer border border-slate-300 dark:border-slate-600 bg-transparent p-0.5"
         />
-        <span className="text-xs font-mono text-slate-400 w-16">{value}</span>
+        <span className="text-xs font-mono text-app-muted w-16">{value}</span>
       </div>
     )
   }
@@ -201,7 +201,7 @@ export default function VizConfigPane({ vizId, onCustomize }) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-3 p-6 text-center">
         <span className="text-4xl opacity-20">▶</span>
-        <p className="text-sm text-slate-400">Preview will appear here</p>
+        <p className="text-sm text-app-muted">Preview will appear here</p>
       </div>
     )
   }
@@ -225,7 +225,7 @@ export default function VizConfigPane({ vizId, onCustomize }) {
           </VizErrorBoundary>
         ) : (
           <div className="flex items-center justify-center h-full">
-            <p className="text-xs text-slate-400 font-mono">ID not in registry: {vizId}</p>
+            <p className="text-xs text-app-muted font-mono">ID not in registry: {vizId}</p>
           </div>
         )}
       </div>
@@ -245,7 +245,7 @@ export default function VizConfigPane({ vizId, onCustomize }) {
         {/* Prop controls */}
         {hasParams && (
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2.5">Props</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-2.5">Props</p>
             <div className="space-y-3">
               {Object.entries(params).map(([k, v]) => (
                 <PropControl
@@ -261,7 +261,7 @@ export default function VizConfigPane({ vizId, onCustomize }) {
 
         {!hasCatalogProps && !hasParams && (
           <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-4">
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-app-muted leading-relaxed">
               This viz takes no configurable props — it manages its own state internally. You can still copy the snippet below to use it in a lesson.
             </p>
           </div>
@@ -270,7 +270,7 @@ export default function VizConfigPane({ vizId, onCustomize }) {
         {/* Snippet */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Lesson snippet</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-app-muted">Lesson snippet</p>
             <div className="flex gap-1.5">
               <SaveButton vizId={vizId} params={params} />
               <CopyButton text={snippet} />
@@ -283,7 +283,7 @@ export default function VizConfigPane({ vizId, onCustomize }) {
         {hasParams && (
           <button
             onClick={() => setParams(defaultProps)}
-            className="w-full text-center text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 py-1 transition-colors"
+            className="w-full text-center text-xs text-app-muted hover:text-slate-600 dark:hover:text-slate-300 py-1 transition-colors"
           >
             Reset props to defaults
           </button>

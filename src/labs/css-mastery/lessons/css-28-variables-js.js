@@ -242,6 +242,10 @@ document.getElementById('mode').addEventListener('change', (e) => {
       }
     },
     {
+      type: 'checkpoint',
+      id: 'cp-live-theme'
+    },
+    {
       type: 'narration',
       id: 'animation-control',
       defaultTab: 'js',

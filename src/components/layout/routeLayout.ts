@@ -6,7 +6,7 @@ const startsWithAny = (path: string, prefixes: string[]) => prefixes.some(p => p
 /** Routes that take the whole window: the shell draws no top bar around them. */
 const IMMERSIVE = ['/logic-sim', '/openmat', '/cnc-sim', '/cad-pro', '/studio', '/docs', '/five-axis', '/codelens', '/learn', '/web-learn']
 /** Immersive routes drawn on the dark tool background instead of the page background. */
-const IMMERSIVE_DARK = ['/cad-pro', '/five-axis', '/codelens', '/learn', '/web-learn']
+const IMMERSIVE_DARK = ['/cad-pro', '/five-axis', '/codelens']
 /** Full-height tools under the top bar that manage their own scrolling. */
 const FULL_PAGE_TOOL = ['/notebook-lab', '/viz-builder', '/playground', '/lesson-builder', '/la-explorer', '/physics', '/dev/abstractions']
 /** Full-height pages whose content scrolls inside the shell, not the window. */

@@ -57,11 +57,11 @@ function AboutTab({ vizId }) {
       <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-3">
         <span className="text-4xl opacity-30">🔭</span>
         <p className="font-semibold text-slate-500 dark:text-slate-400">{title}</p>
-        <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
+        <p className="text-xs text-app-muted max-w-xs leading-relaxed">
           No catalog entry yet. This viz works in lessons — add it to{' '}
           <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded text-[11px]">vizCatalog.js</code> to show docs here.
         </p>
-        <p className="text-[10px] text-slate-400 mt-2">Check the Source tab to see the component code.</p>
+        <p className="text-[10px] text-app-muted mt-2">Check the Source tab to see the component code.</p>
       </div>
     )
   }
@@ -85,7 +85,7 @@ function AboutTab({ vizId }) {
 
       {/* Description */}
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">What it is</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-1.5">What it is</p>
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{catalog.description}</p>
       </div>
 
@@ -100,7 +100,7 @@ function AboutTab({ vizId }) {
       {/* Concepts */}
       {catalog.concepts?.length > 0 && (
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Concepts</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-2">Concepts</p>
           <div className="flex flex-wrap gap-2">
             {catalog.concepts.map(c => (
               <ConceptPill key={c} label={c} color={cat?.color ?? '#6366f1'} />
@@ -111,7 +111,7 @@ function AboutTab({ vizId }) {
 
       {/* How to use */}
       <div className="rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-4">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">How to use in a lesson</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-2">How to use in a lesson</p>
         <pre className="text-xs font-mono text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">{`intuition: {
   visualizations: [
     {
@@ -257,7 +257,7 @@ function SourceTab({ vizId }) {
       </div>
       {/* Right: live preview */}
       <div className="w-80 shrink-0 border-l border-slate-200 dark:border-slate-700 flex flex-col">
-        <div className="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-slate-400 shrink-0 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50">
+        <div className="px-3 py-1 text-[10px] font-black uppercase tracking-widest text-app-muted shrink-0 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50">
           Live preview
         </div>
         <div className="flex-1">
@@ -280,8 +280,8 @@ export default function VizLearnPane({ vizId }) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-4 p-10 text-center">
         <span className="text-6xl opacity-20">←</span>
-        <p className="text-sm font-semibold text-slate-400">Select a viz from the library</p>
-        <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
+        <p className="text-sm font-semibold text-app-muted">Select a viz from the library</p>
+        <p className="text-xs text-app-muted max-w-xs leading-relaxed">
           Browse the library on the left, pick a viz, and you'll see its docs here and a live preview on the right.
         </p>
       </div>

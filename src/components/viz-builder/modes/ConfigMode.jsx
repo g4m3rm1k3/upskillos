@@ -81,7 +81,7 @@ function NotebookCellsConfig({ cells, onChange }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cells</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-app-muted">Cells</span>
         <button onClick={add} className="text-xs text-brand-600 hover:text-brand-700 font-semibold">+ Add cell</button>
       </div>
       {cells.map((cell, i) => (
@@ -152,7 +152,7 @@ export default function ConfigMode({ vizConfig, onChange }) {
     <div className="flex flex-col h-full overflow-y-auto p-4 space-y-5">
       {/* Template picker */}
       <div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Choose a template</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-3">Choose a template</p>
         <div className="grid grid-cols-2 gap-2">
           {TEMPLATES.map(tpl => (
             <button
@@ -166,7 +166,7 @@ export default function ConfigMode({ vizConfig, onChange }) {
             >
               <div className="text-lg mb-1">{tpl.icon}</div>
               <div className="text-xs font-bold text-slate-700 dark:text-slate-200">{tpl.label}</div>
-              <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">{tpl.desc}</div>
+              <div className="text-[10px] text-app-muted mt-0.5 leading-snug">{tpl.desc}</div>
             </button>
           ))}
         </div>
@@ -175,11 +175,11 @@ export default function ConfigMode({ vizConfig, onChange }) {
       {/* Common meta fields */}
       <div className="space-y-2">
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Title</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-app-muted">Title</span>
           <input value={vizConfig.title ?? ''} onChange={e => onChange({ ...vizConfig, title: e.target.value })} placeholder="e.g. Chapter 3 — Lab Tour" className="field text-sm" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Caption</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-app-muted">Caption</span>
           <input value={vizConfig.caption ?? ''} onChange={e => onChange({ ...vizConfig, caption: e.target.value })} placeholder="Shown below the viz" className="field text-sm" />
         </label>
       </div>
@@ -195,7 +195,7 @@ export default function ConfigMode({ vizConfig, onChange }) {
       {selected?.fields?.filter(f => f.key !== '_customId' || selected.custom === 'id').map(field => (
         <label key={field.key} className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{field.label}</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-app-muted">{field.label}</span>
             {selected.vizId === 'SVGDiagram' && field.key === 'src' && (
               <button
                 type="button"

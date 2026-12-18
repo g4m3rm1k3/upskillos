@@ -45,6 +45,21 @@ useEffect(() => {
 }, [colors])
 ```
 
+## In a code editor
+
+A Monaco editor has themes of its own. `useEditorTheme()` in `src/hooks/useEditorTheme.js` gives the props that make it follow the learner's:
+
+```jsx
+const editorTheme = useEditorTheme()
+return <Editor language="javascript" value={code} onChange={setCode} {...editorTheme} />
+```
+
+Don't write `theme="vs-dark"`. Monaco has one theme for the whole page, so a fixed one changes every other editor that is open too.
+
+## Sizing columns in a window
+
+A lab opens in a window the learner can resize, so Tailwind's `lg:`, which measures the whole screen, is wrong inside one. Put `[container-type:inline-size]` on the lab's outer element and write `in-wide:` instead: it applies when that element is wide enough for columns side by side.
+
 ## When a fixed colour is right
 
 Keep a fixed colour when it carries a meaning of its own: the red axis in a 3D view, the suits on playing cards. Check that it can be read on both a light and a dark background.

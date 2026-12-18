@@ -148,25 +148,25 @@ export default function PythonRepl() {
   return (
     <div
       className="h-full flex flex-col font-mono text-[13px] select-text"
-      style={{ background: '#0c0c0c', color: '#cccccc' }}
+      style={{ background: 'var(--app-panel)', color: 'var(--app-text)' }}
       onClick={() => inputRef.current?.focus()}
     >
       <div className="flex-1 overflow-auto p-3 space-y-0.5 leading-5">
         {lines.map((l, i) => (
           <div key={i} style={{ color: lineColor(l.type), whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-            {l.type === 'input' && <span style={{ color: '#569cd6' }}>{l.text.slice(0, 4)}</span>}
+            {l.type === 'input' && <span style={{ color: 'var(--app-accent)' }}>{l.text.slice(0, 4)}</span>}
             {l.type === 'input' ? l.text.slice(4) : l.text}
           </div>
         ))}
-        {running && <div style={{ color: '#555' }}>…</div>}
+        {running && <div style={{ color: 'var(--app-muted)' }}>…</div>}
         <div ref={bottomRef} />
       </div>
 
       <div
         className="flex items-center gap-2 px-3 py-2"
-        style={{ borderTop: '1px solid #1e1e1e', opacity: ready ? 1 : 0.4 }}
+        style={{ borderTop: '1px solid var(--app-line)', opacity: ready ? 1 : 0.4 }}
       >
-        <span style={{ color: '#569cd6', flexShrink: 0, minWidth: 32 }}>{prompt}</span>
+        <span style={{ color: 'var(--app-accent)', flexShrink: 0, minWidth: 32 }}>{prompt}</span>
         <input
           ref={inputRef}
           value={input}
@@ -176,7 +176,7 @@ export default function PythonRepl() {
           spellCheck={false}
           autoFocus
           className="flex-1 outline-none bg-transparent"
-          style={{ color: '#ffffff', caretColor: '#fff' }}
+          style={{ color: 'var(--app-text)', caretColor: 'var(--app-text)' }}
           placeholder={ready ? '' : 'Loading…'}
         />
       </div>
@@ -186,11 +186,11 @@ export default function PythonRepl() {
 
 function lineColor(type) {
   switch (type) {
-    case 'input':  return '#cccccc'
-    case 'result': return '#4ec9b0'
-    case 'stdout': return '#9cdcfe'
-    case 'error':  return '#f48771'
-    case 'info':   return '#6a9955'
-    default:       return '#cccccc'
+    case 'input':  return 'var(--app-text)'
+    case 'result': return 'var(--app-chart-teal)'
+    case 'stdout': return 'var(--app-chart-blue)'
+    case 'error':  return 'var(--app-error)'
+    case 'info':   return 'var(--app-muted)'
+    default:       return 'var(--app-text)'
   }
 }

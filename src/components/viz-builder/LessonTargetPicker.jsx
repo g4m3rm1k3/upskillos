@@ -12,7 +12,7 @@ export default function LessonTargetPicker({ onConfirm, onCancel }) {
 
       {selected && (
         <div>
-          <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-1">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-app-muted block mb-1">
             Insert into which section?
           </label>
           <div className="flex gap-2">

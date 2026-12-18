@@ -1148,14 +1148,14 @@ function LessonJumpTool({ onJump }: { onJump: (file: string, series: SeriesMeta)
     >
       <div
         onClick={e => e.stopPropagation()}
-        style={{ width: 560, maxHeight: '70vh', background: '#161b22', border: '1px solid #30363d', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}
+        style={{ width: 560, maxHeight: '70vh', background: 'var(--app-panel)', border: '1px solid var(--app-line-strong)', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 20px 60px rgba(0,0,0,0.5)' }}
       >
         <input
           autoFocus
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="series id, level title, or file path…"
-          style={{ padding: '12px 16px', background: '#0d1117', color: '#e6edf3', border: 'none', outline: 'none', fontSize: 14, borderBottom: '1px solid #30363d' }}
+          style={{ padding: '12px 16px', background: 'var(--app-sunk)', color: 'var(--app-text)', border: 'none', outline: 'none', fontSize: 14, borderBottom: '1px solid var(--app-line-strong)' }}
           onKeyDown={e => {
             if (e.key === 'Escape') { setOpen(false); setQuery('') }
             if (e.key === 'Enter' && matches[0]) {
@@ -1170,14 +1170,14 @@ function LessonJumpTool({ onJump }: { onJump: (file: string, series: SeriesMeta)
               key={level.file}
               type="button"
               onClick={() => { onJump(level.file, series); setOpen(false); setQuery('') }}
-              style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 16px', background: 'transparent', border: 'none', borderTop: '1px solid #21262d', color: '#c9d1d9', cursor: 'pointer', fontSize: 13 }}
+              style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 16px', background: 'transparent', border: 'none', borderTop: '1px solid var(--app-line)', color: 'var(--app-text)', cursor: 'pointer', fontSize: 13 }}
             >
-              <span style={{ color: '#58a6ff' }}>{series.id}</span>{' '}
-              <span style={{ color: '#8b949e' }}>/ level-{level.level}</span> — {level.title}
+              <span style={{ color: 'var(--app-accent)' }}>{series.id}</span>{' '}
+              <span style={{ color: 'var(--app-muted)' }}>/ level-{level.level}</span> — {level.title}
             </button>
           ))}
           {query && matches.length === 0 && (
-            <div style={{ padding: 16, color: '#8b949e', fontSize: 13 }}>No matches</div>
+            <div style={{ padding: 16, color: 'var(--app-muted)', fontSize: 13 }}>No matches</div>
           )}
         </div>
       </div>

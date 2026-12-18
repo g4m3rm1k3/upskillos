@@ -68,7 +68,7 @@ function ExportPanel({ vizConfig, onClose }) {
         <div className="flex items-center gap-3 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
           <span className="text-lg">📋</span>
           <h2 className="text-sm font-black uppercase tracking-widest text-slate-700 dark:text-slate-200">Export Viz</h2>
-          <button onClick={onClose} className="ml-auto text-slate-400 hover:text-slate-600">✕</button>
+          <button onClick={onClose} className="ml-auto text-app-muted hover:text-slate-600">✕</button>
         </div>
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {mode === 'snippet' && (
@@ -134,7 +134,7 @@ function BuildMode({ initialConfig, onExport }) {
     <div className="flex flex-col h-full">
       {/* Sub-mode bar */}
       <div className="flex items-center gap-1 px-4 py-2 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shrink-0">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-2">Build</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-app-muted mr-2">Build</span>
         {BUILD_MODES.map(m => (
           <button
             key={m.id}
@@ -186,7 +186,7 @@ function NodeGraphMode_Shell() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 shrink-0">
-        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-2">Node Graph</span>
+        <span className="text-[10px] font-black uppercase tracking-widest text-app-muted mr-2">Node Graph</span>
         <div className="flex-1" />
         <button
           disabled={outputs.length === 0}
@@ -247,7 +247,7 @@ export default function VizBuilderShell() {
         ))}
         <div className="flex-1" />
         {topMode === 'browse' && (
-          <p className="text-[10px] text-slate-400 hidden md:block">
+          <p className="text-[10px] text-app-muted hidden md:block">
             Select a viz to learn about it, see its source, and copy or customize it
           </p>
         )}

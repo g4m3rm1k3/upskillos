@@ -13,7 +13,7 @@ const note = (lines, title, detail) => ({ lines, title, detail })
 export const THREE_LEARNING_SNIPPETS = [
   {
     category: '3D Movement & Controllers',
-    color: 'text-cyan-400',
+    color: 'text-app-chart-teal',
     items: [
       {
         key: 'controller-drive-car', label: 'Drive a car with WASD', level: 'Intermediate', kind: 'Mini project', mode: '3d',
@@ -122,7 +122,7 @@ turret.quaternion.slerp(helper.quaternion, blend)`,
   },
   {
     category: 'Animation & Rigging',
-    color: 'text-purple-400',
+    color: 'text-app-chart-purple',
     items: [
       {
         key: 'animation-mixer-clip', label: 'AnimationMixer clip', level: 'Intermediate', kind: 'Animation', mode: '3d',
@@ -200,7 +200,7 @@ poseLeg(rightHip, rightKnee, walkPhase + Math.PI, 0.65)`,
   },
   {
     category: 'CAD & Inspection',
-    color: 'text-amber-400',
+    color: 'text-app-chart-orange',
     items: [
       {
         key: 'cad-exploded-view', label: 'Exploded assembly', level: 'Intermediate', kind: 'CAD pattern', mode: '3d',
@@ -335,7 +335,7 @@ function addMeasurement(hit) {
   },
   {
     category: 'Procedural Geometry & Paths',
-    color: 'text-lime-400',
+    color: 'text-app-chart-green',
     items: [
       {
         key: 'geometry-cnc-toolpath', label: 'Draw a CNC toolpath', level: 'Intermediate', kind: 'CNC visualization', mode: '3d',
@@ -455,7 +455,7 @@ geometry.computeVertexNormals()`,
   },
   {
     category: 'Model I/O',
-    color: 'text-sky-400',
+    color: 'text-app-chart-blue',
     items: [
       {
         key: 'model-upload-glb', label: 'Upload GLB / glTF', level: 'Intermediate', kind: 'Model import', mode: '3d',

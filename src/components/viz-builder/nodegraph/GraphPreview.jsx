@@ -7,7 +7,7 @@ function LinePlotSVG({ inputs, data }) {
   // x port (unusual, but valid) silently showed an empty plot.
   const xs = inputs?.x?.values ?? inputs?.x?.y ?? []
   const ys = inputs?.y?.y ?? inputs?.y?.values ?? []
-  if (!xs.length || !ys.length) return <p className="text-slate-400 text-sm text-center py-8">Connect x and y inputs to see the plot</p>
+  if (!xs.length || !ys.length) return <p className="text-app-muted text-sm text-center py-8">Connect x and y inputs to see the plot</p>
 
   const W = 380, H = 260, pad = { t: 16, r: 16, b: 36, l: 46 }
   const cW = W - pad.l - pad.r, cH = H - pad.t - pad.b
@@ -71,7 +71,7 @@ function ScatterSVG({ inputs, data }) {
   // x port (unusual, but valid) silently showed an empty plot.
   const xs = inputs?.x?.values ?? inputs?.x?.y ?? []
   const ys = inputs?.y?.y ?? inputs?.y?.values ?? []
-  if (!xs.length || !ys.length) return <p className="text-slate-400 text-sm text-center py-8">Connect x and y inputs</p>
+  if (!xs.length || !ys.length) return <p className="text-app-muted text-sm text-center py-8">Connect x and y inputs</p>
 
   const W = 380, H = 260, pad = { t: 16, r: 16, b: 36, l: 46 }
   const cW = W - pad.l - pad.r, cH = H - pad.t - pad.b
@@ -94,7 +94,7 @@ function ScatterSVG({ inputs, data }) {
 
 function BarChartSVG({ inputs, data }) {
   const vals = inputs?.values?.values ?? inputs?.values?.y ?? []
-  if (!vals.length) return <p className="text-slate-400 text-sm text-center py-8">Connect values input</p>
+  if (!vals.length) return <p className="text-app-muted text-sm text-center py-8">Connect values input</p>
 
   const W = 380, H = 260, pad = { t: 16, r: 16, b: 36, l: 46 }
   const cW = W - pad.l - pad.r, cH = H - pad.t - pad.b
@@ -126,7 +126,7 @@ export default function GraphPreview({ outputs }) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center p-8 gap-3">
         <span className="text-4xl">📈</span>
-        <p className="text-slate-400 text-sm">Add an output node (Line Plot, Bar Chart, Scatter) to see a preview</p>
+        <p className="text-app-muted text-sm">Add an output node (Line Plot, Bar Chart, Scatter) to see a preview</p>
       </div>
     )
   }

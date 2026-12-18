@@ -47,6 +47,8 @@ root.render(titleElement);
 
     // ── Step 2: Components are just functions ─────────────────────────────────
 
+    { type: 'checkpoint', id: 'cp-elements' },
+
     {
       type: 'narration',
       id: 'step2-components',
@@ -83,6 +85,8 @@ root.render(appElement);
     },
 
     // ── Step 3: Adding State ──────────────────────────────────────────────────
+
+    { type: 'checkpoint', id: 'cp-components' },
 
     {
       type: 'narration',
@@ -132,6 +136,8 @@ root.render(React.createElement(Counter));
     },
 
     // ── Challenge ─────────────────────────────────────────────────────────────
+
+    { type: 'checkpoint', id: 'cp-state' },
 
     {
       type: 'challenge',

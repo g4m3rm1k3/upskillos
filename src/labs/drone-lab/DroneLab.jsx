@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import Editor from '@monaco-editor/react'
 import { getPyodide } from '../../utils/pyodideRuntime.js'
 import { executeScript } from '../../engines/openmat/openmatEngine.js'
-import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
+import { useEditorTheme } from '../../hooks/useEditorTheme.js'
 
 // ── Math utilities ──────────────────────────────────────────────────
 const vadd = (a,b) => [a[0]+b[0], a[1]+b[1]]
@@ -1320,6 +1320,7 @@ function drawScene(canvas, lesson, frames, playhead) {
 
 // ── Main Component ───────────────────────────────────────────────────
 export default function DroneLab({ onBack }) {
+  const editorTheme = useEditorTheme()
   const [lessonIdx, setLessonIdx] = useState(0)
   const [lang, setLang] = useState('js')
   const [rightTab, setRightTab] = useState('editor')
@@ -1612,8 +1613,7 @@ export default function DroneLab({ onBack }) {
                   language={lang==='python'?'python':lang==='matlab'?'openmat':'javascript'}
                   value={currentCode}
                   onChange={v=>{ if(!showSolution) setCode(v??'') }}
-                  theme="open-calc-dark"
-                  beforeMount={setupOpenCalcMonaco}
+                  {...editorTheme}
                   options={{
                     fontSize:13,lineHeight:22,
                     fontFamily:'"Fira Code","JetBrains Mono","SF Mono",monospace',

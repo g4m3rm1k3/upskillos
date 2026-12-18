@@ -73,11 +73,11 @@ function VizRow({ viz, selected, onSelect }) {
           {title}
         </p>
         {catalog?.description ? (
-          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">
+          <p className="text-[11px] text-app-muted mt-0.5 line-clamp-2 leading-relaxed">
             {catalog.description}
           </p>
         ) : (
-          <p className="text-[10px] text-slate-400 mt-0.5 font-mono">{courseLabel(viz.courseId)}</p>
+          <p className="text-[10px] text-app-muted mt-0.5 font-mono">{courseLabel(viz.courseId)}</p>
         )}
       </div>
     </button>
@@ -107,7 +107,7 @@ export default function VizLibrary({ selectedId, onSelect }) {
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-slate-200 dark:border-slate-700 shrink-0">
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2.5">Viz Library</p>
+        <p className="text-[10px] font-black uppercase tracking-widest text-app-muted mb-2.5">Viz Library</p>
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
@@ -141,7 +141,7 @@ export default function VizLibrary({ selectedId, onSelect }) {
       {/* List */}
       <div className="flex-1 overflow-y-auto py-2 px-2">
         {filtered.length === 0 ? (
-          <p className="text-slate-400 text-sm text-center py-8">No vizzes match "{query}"</p>
+          <p className="text-app-muted text-sm text-center py-8">No vizzes match "{query}"</p>
         ) : (
           filtered.map(v => (
             <VizRow
@@ -155,7 +155,7 @@ export default function VizLibrary({ selectedId, onSelect }) {
       </div>
 
       <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-700 shrink-0">
-        <p className="text-[10px] text-slate-400">{filtered.length} of {ALL_DEDUPED.length} vizzes</p>
+        <p className="text-[10px] text-app-muted">{filtered.length} of {ALL_DEDUPED.length} vizzes</p>
       </div>
     </div>
   )
