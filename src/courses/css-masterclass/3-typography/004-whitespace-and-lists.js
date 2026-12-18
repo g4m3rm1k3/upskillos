@@ -64,15 +64,49 @@ export default {
         props: {
           lesson: {
             title: 'Whitespace and Lists',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Invisible Ellipsis**\n\n**Question:** Will the text truncate with an ellipsis (`...`)?\n*...predict your answer before reading below...*\n**Explanation:** **No, it will not.** The text will wrap to a second line. `text-overflow: ellipsis` only works if the text is physically forced to overflow a hidden boundary. Without `white-space: nowrap` and `overflow: hidden`, the ellipsis property does absolutely nothing.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Invisible Ellipsis**\n\n**Question:** Will the text truncate with an ellipsis (`...`)?',
+                explanation: '**No, it will not.** The text will wrap to a second line. `text-overflow: ellipsis` only works if the text is physically forced to overflow a hidden boundary. Without `white-space: nowrap` and `overflow: hidden`, the ellipsis property does absolutely nothing.',
                 html: '<div class="title">This is a very long title</div>',
-                css: '  .title {\n    width: 100px;\n    text-overflow: ellipsis;\n  }',
+                css: '  .title {\n    background: lightblue;\n    width: 100px;\n    text-overflow: ellipsis;\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### End with three dots\n\nThe file name must stay on one line of 160px and end with … where it does not fit. That takes three properties together. Then turn the list into a plain menu: no bullets, and no room where the bullets were.',
+                html: '<div class="file">holiday-photos-of-the-whole-family-2026.zip copy 2</div>\n<ul class="menu">\n  <li>Open</li>\n  <li>Delete</li>\n</ul>',
+                css: '.file {\n  width: 160px;\n  background: lightblue;\n  text-overflow: ellipsis;\n}\n.menu {\n  background: lightyellow;\n}',
+                solutionCss: '.file {\n  width: 160px;\n  background: lightblue;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.menu {\n  background: lightyellow;\n  list-style: none;\n  padding: 0;\n}',
+                outputHeight: 150,
+                checks: [
+                  {
+                    label: 'The file name stays on one line',
+                    test: ({ $ }) => {
+                      const range = document.createRange()
+                      range.selectNodeContents($('.file'))
+                      return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size === 1
+                    },
+                  },
+                  {
+                    label: 'What does not fit is hidden',
+                    test: ({ $, style }) => style('.file').overflowX === 'hidden' && $('.file').scrollWidth > $('.file').clientWidth,
+                  },
+                  {
+                    label: 'It ends with three dots',
+                    test: ({ style }) => style('.file').textOverflow === 'ellipsis',
+                  },
+                  {
+                    label: 'The menu has no bullets and no room for them',
+                    test: ({ style }) => style('.menu').listStyleType === 'none' && style('.menu').paddingLeft === '0px',
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +139,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-004-whitespace-and-lists-quiz-1',
+      type: 'choice',
+      text: 'The HTML has five spaces between two words. How many does the page show?',
+      options: [
+        'One',
+        'Five',
+        'None',
+        'Two',
+      ],
+      answer: 'One',
+      hints: ['What happens to the line breaks in your HTML file?'],
+      explanation: 'Runs of spaces and line breaks in HTML become one space, so that you can indent your code freely. white-space: pre keeps them.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-whitespace-and-lists-quiz-2',
+      type: 'choice',
+      text: 'A title has only `text-overflow: ellipsis`. The text is too long for the box. What happens?',
+      options: [
+        'It goes on over several lines',
+        'It ends with three dots',
+        'It is cut off',
+        'It runs out at the right',
+      ],
+      answer: 'It goes on over several lines',
+      hints: ['Does anything overflow if the text can wrap?'],
+      explanation: 'Text wraps before it ever overflows. The dots need white-space: nowrap to stop wrapping, and overflow: hidden to cut off the rest.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-whitespace-and-lists-quiz-3',
+      type: 'choice',
+      text: 'Which value keeps text on one line?',
+      options: [
+        '`white-space: nowrap`',
+        '`white-space: no-wrap`',
+        '`overflow: nowrap`',
+        '`text-overflow: line`',
+      ],
+      answer: '`white-space: nowrap`',
+      hints: ['Watch the hyphen.'],
+      explanation: 'nowrap is one word here, unlike no-repeat. A misspelt value is dropped without a warning.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-whitespace-and-lists-quiz-4',
+      type: 'choice',
+      text: 'You hide the bullets of a list with `list-style: none`. The items still stand to the right. Why?',
+      options: [
+        'The list still has the padding that made room for the bullets',
+        'The bullets are only transparent',
+        'Each item has a margin',
+        'Lists can\'t be moved',
+      ],
+      answer: 'The list still has the padding that made room for the bullets',
+      hints: ['Where did the bullets stand?'],
+      explanation: 'Browsers give ul about 40px of padding on the side where lines start. Set padding: 0 as well.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can write the 3-property ellipsis hack from memory.',

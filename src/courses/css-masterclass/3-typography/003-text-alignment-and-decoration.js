@@ -64,15 +64,48 @@ export default {
         props: {
           lesson: {
             title: 'Text Alignment and Decoration',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: Aligning the Block vs Aligning the Text**\n\n**Question:** Is the blue box centered in the middle of the web page, or is the text "Hello" centered inside the blue box?\n*...predict your answer before reading below...*\n**Explanation:** The **text is centered inside the box**. `text-align` only affects the inline content *inside* the element. It does not move the element itself. (To center the box itself on the page, you would use `margin: 0 auto;`).',
+                plainPage: true,
+                instruction: '**Checkpoint 1: Aligning the Block vs Aligning the Text**\n\n**Question:** Is the blue box centered in the middle of the web page, or is the text "Hello" centered inside the blue box?',
+                explanation: 'The **text is centered inside the box**. `text-align` only affects the inline content *inside* the element. It does not move the element itself. (To center the box itself on the page, you would use `margin: 0 auto;`).',
                 html: '<div class="box">Hello</div>',
-                css: '  .box {\n    width: 200px;\n    background: blue;\n    text-align: center;\n  }',
+                css: '  .box {\n    width: 200px;\n    color: white;\n    background: blue;\n    text-align: center;\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Two kinds of centre\n\nPut the box in the middle of the page AND the text in the middle of the box: that takes two different properties. Show the title in capitals without typing capitals in the HTML. Move the underline of the link a little lower, so that it does not touch the letters.',
+                html: '<div class="box">\n  <p class="title">Opening hours</p>\n  <a href="#">gallery and shop</a>\n</div>',
+                css: '.box {\n  width: 220px;\n  padding: 12px;\n  background: lightblue;\n}\n.title {\n  margin: 0 0 8px;\n}\na {\n  \n}',
+                solutionCss: '.box {\n  width: 220px;\n  padding: 12px;\n  background: lightblue;\n  margin: 0 auto;\n  text-align: center;\n}\n.title {\n  margin: 0 0 8px;\n  text-transform: uppercase;\n}\na {\n  text-underline-offset: 4px;\n}',
+                outputHeight: 130,
+                checks: [
+                  {
+                    label: 'The box is in the middle of the page',
+                    test: ({ box }) => {
+                      const [card, page] = [box('.box'), box('body')]
+                      return Math.abs((card.left - page.left) - (page.right - card.right)) <= 1
+                    },
+                  },
+                  {
+                    label: 'The text is in the middle of the box',
+                    test: ({ style }) => style('.title').textAlign === 'center',
+                  },
+                  {
+                    label: 'The title shows in capitals, and the HTML still says "Opening hours"',
+                    test: ({ $, style }) => style('.title').textTransform === 'uppercase' && $('.title').textContent === 'Opening hours',
+                  },
+                  {
+                    label: 'The underline is 3px or more below its usual place',
+                    test: ({ style }) => parseFloat(style('a').textUnderlineOffset) >= 3,
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +138,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-003-text-alignment-and-decoration-quiz-1',
+      type: 'choice',
+      text: 'A box of 200px has `text-align: center`. What moves?',
+      options: [
+        'The text inside the box',
+        'The box on the page',
+        'Both the box and its text',
+        'Nothing, without a margin',
+      ],
+      answer: 'The text inside the box',
+      hints: ['The name of the property says what it aligns.'],
+      explanation: 'text-align places the lines inside an element. To place the box itself, share out the space beside it with margin: 0 auto.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-text-alignment-and-decoration-quiz-2',
+      type: 'choice',
+      text: 'Why write `text-align: start` and not `left`?',
+      options: [
+        'In Arabic or Hebrew text starts at the right',
+        'It is faster',
+        'left has been removed from CSS',
+        'start also centres short lines',
+      ],
+      answer: 'In Arabic or Hebrew text starts at the right',
+      hints: ['Where does a line begin in a language that is read from right to left?'],
+      explanation: 'start means the side where reading begins, whichever that is, so one rule fits every language.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-text-alignment-and-decoration-quiz-3',
+      type: 'choice',
+      text: 'Why use `text-transform: uppercase` and not capitals in the HTML?',
+      options: [
+        'The text stays normal for screen readers and copying',
+        'It uses less memory',
+        'Capitals are not allowed in HTML',
+        'It makes the text bold',
+      ],
+      answer: 'The text stays normal for screen readers and copying',
+      hints: ['Who reads the HTML without seeing the page?'],
+      explanation: 'Some screen readers spell words in capitals letter by letter. CSS changes the look only, and you can undo it in one place.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-text-alignment-and-decoration-quiz-4',
+      type: 'choice',
+      text: 'What makes `text-align: justify` hard to read in a narrow column?',
+      options: [
+        'Uneven gaps between the words',
+        'The text gets smaller',
+        'The lines get longer',
+        'The last line disappears',
+      ],
+      answer: 'Uneven gaps between the words',
+      hints: ['Where does the extra width of a short line go?'],
+      explanation: 'Every line is stretched to full width by widening the spaces. With few words on a line the gaps get large, which is tiring and worst for readers with dyslexia.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I know why we use `text-align: start` instead of `left` (Internationalization).',

@@ -64,15 +64,50 @@ export default {
         props: {
           lesson: {
             title: 'Font Basics',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Inherited Cascade**\n\n**Question:** Is the `<h1>` text sans-serif or serif? Is it bold or normal weight?\n*...predict your answer before reading below...*\n**Explanation:** It is **serif** and **bold**. The `<h1>` inherits `sans-serif` from the body, but explicitly overrides it to `serif`. It inherits `font-weight: bold` from the `.wrapper`. Remember: almost all typography properties inherit down the tree.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Inherited Cascade**\n\n**Question:** Is the `<h1>` text sans-serif or serif? Is it bold or normal weight?',
+                explanation: 'It is **serif** and **bold**. The `<h1>` inherits `sans-serif` from the body, but explicitly overrides it to `serif`. It inherits `font-weight: bold` from the `.wrapper`. Remember: almost all typography properties inherit down the tree.',
                 html: '  <div class="wrapper">\n    <h1>Hello World</h1>\n  </div>',
                 css: '  body { font-family: sans-serif; }\n  h1 { font-family: serif; }\n  .wrapper { font-weight: bold; }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Text that follows the reader\n\nSome people set a larger text size in their browser. This heading ignores it, because its size is in pixels. Give it a size that follows along: twice the size of normal text. Also end the list of fonts with a general kind, in case Verdana is missing, and make the heading weight 600.',
+                html: '<h1>Today</h1>\n<p>Three things to do.</p>',
+                css: 'body {\n  font-family: Verdana;\n}\nh1 {\n  font-size: 32px;\n  font-weight: normal;\n}',
+                solutionCss: 'body {\n  font-family: Verdana, sans-serif;\n}\nh1 {\n  font-size: 2rem;\n  font-weight: 600;\n}',
+                outputHeight: 150,
+                checks: [
+                  {
+                    label: 'The list of fonts ends with `sans-serif`',
+                    test: ({ style }) => /, *sans-serif$/.test(style('body').fontFamily),
+                  },
+                  {
+                    label: 'The heading is twice as large as normal text',
+                    test: ({ style }) => style('h1').fontSize === '32px',
+                  },
+                  {
+                    label: 'It grows when the reader picks larger text',
+                    test: ({ style }) => {
+                      document.documentElement.style.fontSize = '20px'
+                      const follows = style('h1').fontSize === '40px'
+                      document.documentElement.style.fontSize = ''
+                      return follows
+                    },
+                  },
+                  {
+                    label: 'Its weight is 600',
+                    test: ({ style }) => style('h1').fontWeight === '600',
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +140,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-001-font-basics-quiz-1',
+      type: 'choice',
+      text: '`font-family: "Fancy Font", Arial, sans-serif`. The visitor has neither Fancy Font nor Arial. What is used?',
+      options: [
+        'Some font without serifs',
+        'Times New Roman',
+        'No text is shown',
+        'Fancy Font is downloaded',
+      ],
+      answer: 'Some font without serifs',
+      hints: ['The browser goes through the list from left to right.'],
+      explanation: 'sans-serif is not the name of a font but a kind, and every system has one of that kind. That is why it stands last.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-font-basics-quiz-2',
+      type: 'choice',
+      text: 'A reader sets the text size of the browser to 20px. How large is a heading with `font-size: 2rem`?',
+      options: [
+        '40px',
+        '32px',
+        '20px',
+        '2px',
+      ],
+      answer: '40px',
+      hints: ['What does 1rem stand for here?'],
+      explanation: '1rem is the text size of the root element, which follows the reader\'s setting: 2 × 20.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-font-basics-quiz-3',
+      type: 'choice',
+      text: '`body { font-family: Arial; }` and `h1 { font-family: Georgia; }`. Which font has the h1?',
+      options: [
+        'Georgia',
+        'Arial',
+        'Both, letter by letter',
+        'The browser\'s default',
+      ],
+      answer: 'Georgia',
+      hints: ['One value is set on the h1, the other only comes down to it.'],
+      explanation: 'A rule for the element itself always beats a value that it inherits from its parent.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-font-basics-quiz-4',
+      type: 'choice',
+      text: 'What is the number for normal and for bold weight?',
+      options: [
+        '400 and 700',
+        '100 and 900',
+        '500 and 1000',
+        '1 and 2',
+      ],
+      answer: '400 and 700',
+      hints: ['The scale runs from 100 to 900.'],
+      explanation: 'normal means 400 and bold means 700. Values between them need a font that has them.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can write a fallback font stack with commas.',

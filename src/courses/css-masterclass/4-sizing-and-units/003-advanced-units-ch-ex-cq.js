@@ -64,15 +64,49 @@ export default {
         props: {
           lesson: {
             title: 'Advanced Units (ch, ex, cq)',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Zero Measure**\n\n**Question:** The input is 10 `ch` wide, and the user typed 10 "W"s. Will the 10 "W"s fit perfectly inside the input box without scrolling?\n*...predict your answer before reading below...*\n**Explanation:** **No, they will overflow.** The `ch` unit measures the width of the "0" (zero) character. In non-monospace fonts (like Arial), a "W" is significantly wider than a "0". Therefore, 10 "W"s take up more space than 10 "0"s. The text will not fit. (If the font was monospace, they would fit perfectly).',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Zero Measure**\n\n**Question:** The input is 10 `ch` wide, and the user typed 10 "W"s. Will the 10 "W"s fit perfectly inside the input box without scrolling?',
+                explanation: '**No, they will overflow.** The `ch` unit measures the width of the "0" (zero) character. In non-monospace fonts (like Arial), a "W" is significantly wider than a "0". Therefore, 10 "W"s take up more space than 10 "0"s. The text will not fit. (If the font was monospace, they would fit perfectly).',
                 html: '<input type="text" value="WWWWWWWWWW">',
                 css: '  input {\n    font-family: Arial, sans-serif;\n    width: 10ch;\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Sizes that know their place\n\nLimit the article to 40 characters per line, with the unit made for that. Then the two cards: the name must be a tenth of the width of ITS OWN card, so 20px in the wide one and 12px in the narrow one. For that, the card must become a container.',
+                html: '<p class="article">A line of text is easy to read when the eye finds the start of the next line without searching for it.</p>\n<div class="card wide"><b class="name">Ada</b></div>\n<div class="card narrow"><b class="name">Ada</b></div>',
+                css: '.article {\n  max-width: 900px;\n}\n.card {\n  margin-bottom: 8px;\n  background: lightblue;\n}\n.wide { width: 200px; }\n.narrow { width: 120px; }\n.name {\n  font-size: 3vw;\n}',
+                solutionCss: '.article {\n  max-width: 40ch;\n}\n.card {\n  margin-bottom: 8px;\n  background: lightblue;\n  container-type: inline-size;\n}\n.wide { width: 200px; }\n.narrow { width: 120px; }\n.name {\n  font-size: 10cqw;\n}',
+                outputHeight: 200,
+                checks: [
+                  {
+                    label: 'The article is at most 40 zeros wide',
+                    test: ({ $, style }) => {
+                      const zeros = document.createElement('span')
+                      zeros.textContent = '0'.repeat(40)
+                      zeros.style.cssText = 'position:absolute; white-space:nowrap'
+                      $('.article').append(zeros)
+                      const width = zeros.getBoundingClientRect().width
+                      zeros.remove()
+                      return Math.abs(parseFloat(style('.article').maxWidth) - width) < 4
+                    },
+                  },
+                  {
+                    label: 'The name in the wide card is 20px',
+                    test: ({ style }) => Math.abs(parseFloat(style('.wide .name').fontSize) - 20) < 0.5,
+                  },
+                  {
+                    label: 'The name in the narrow card is 12px',
+                    test: ({ style }) => Math.abs(parseFloat(style('.narrow .name').fontSize) - 12) < 0.5,
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +139,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-003-advanced-units-ch-ex-cq-quiz-1',
+      type: 'choice',
+      text: 'What does `1ch` measure?',
+      options: [
+        'The width of the character 0',
+        'The width of the letter W',
+        'The average width of a letter',
+        'The height of a capital',
+      ],
+      answer: 'The width of the character 0',
+      hints: ['One character is picked as the measure.'],
+      explanation: 'It is the 0 of the font in use. In most fonts an i is narrower and a W wider, so 10ch holds about ten characters.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-advanced-units-ch-ex-cq-quiz-2',
+      type: 'choice',
+      text: 'You change the font of a paragraph with `max-width: 60ch`. What can happen to its width?',
+      options: [
+        'It changes, because the 0 of the new font is wider or narrower',
+        'Nothing, 60ch is fixed',
+        'It becomes 60px',
+        'It always gets wider',
+      ],
+      answer: 'It changes, because the 0 of the new font is wider or narrower',
+      hints: ['Is a 0 equally wide in every font?'],
+      explanation: 'ch depends on the font. That is the point of it: the line keeps about the same number of characters.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-advanced-units-ch-ex-cq-quiz-3',
+      type: 'choice',
+      text: 'What is the difference between `10vw` and `10cqw`?',
+      options: [
+        'vw measures the window, cqw the nearest container',
+        'cqw measures the height',
+        'They are the same on phones',
+        'vw is for text and cqw for boxes',
+      ],
+      answer: 'vw measures the window, cqw the nearest container',
+      hints: ['A card in a side column: what should it look at?'],
+      explanation: 'With cqw the same card fits itself to a wide page and to a narrow side column, in one window.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-advanced-units-ch-ex-cq-quiz-4',
+      type: 'choice',
+      text: 'You use `5cqw` but no parent has `container-type`. What does it measure?',
+      options: [
+        'The window',
+        'Nothing, it is 0',
+        'The direct parent',
+        'The body',
+      ],
+      answer: 'The window',
+      hints: ['What is left to measure?'],
+      explanation: 'Without a container the unit falls back to the small viewport. If sizes don\'t follow the card, look for a missing container-type.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain why `ch` physically changes size if I change the font.',

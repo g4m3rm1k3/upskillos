@@ -64,12 +64,14 @@ export default {
         props: {
           lesson: {
             title: 'Borders and Outlines',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Circle**\n\n**Question:** What shape is drawn on the screen?\n*...predict your answer before reading below...*\n**Explanation:** A **perfect circle**. When `border-radius` uses percentages, 50% means the curve starts exactly halfway down the edge. On a perfect square, 50% creates a circle. (If it were a rectangle, 50% would create an oval).',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Circle**\n\n**Question:** What shape is drawn on the screen?',
+                explanation: 'A **perfect circle**. When `border-radius` uses percentages, 50% means the curve starts exactly halfway down the edge. On a perfect square, 50% creates a circle. (If it were a rectangle, 50% would create an oval).',
                 html: '<div class="box">box</div>',
                 css: '  .box {\n    width: 200px;\n    height: 200px;\n    background: blue;\n    border-radius: 50%;\n  }',
                 outputHeight: 180,
@@ -77,10 +79,43 @@ export default {
               {
                 id: 2,
                 type: 'js',
-                instruction: '**Checkpoint 2: Outline vs Border Geometry**\n\n**Question:** Which box takes up more physical space on the webpage layout?\n*...predict your answer before reading below...*\n**Explanation:** **Box 1 (Red)** takes up more space. `border` physically pushes surrounding elements away to make room for its 50px thickness. `outline` takes up 0 pixels in the layout engine—it draws its 50px blue line directly on top of whatever is next to it, overlapping it completely.',
+                plainPage: true,
+                instruction: '**Checkpoint 2: Outline vs Border Geometry**\n\n**Question:** Which box takes up more physical space on the webpage layout?',
+                explanation: '**Box 1 (Red)** takes up more space. `border` physically pushes surrounding elements away to make room for its 50px thickness. `outline` takes up 0 pixels in the layout engine—it draws its 50px blue line directly on top of whatever is next to it, overlapping it completely.',
                 html: '<div class="box-1">box-1</div>\n<div class="box-2">box-2</div>',
                 css: '  .box-1 { border: 50px solid red; width: 100px; height: 100px; }\n  .box-2 { outline: 50px solid blue; width: 100px; height: 100px; }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### A round badge\n\nThe border of this badge does not show, because one part of the shorthand is missing. Repair it, make the badge round, and mark it as selected with an outline that stands a little away from it. The outline must not push the second badge aside.',
+                html: '<span class="badge selected">AB</span><span class="badge">CD</span>',
+                css: '.badge {\n  display: inline-block;\n  width: 80px;\n  height: 80px;\n  margin: 16px;\n  background: lightblue;\n  border: 4px navy;\n}\n.selected {\n  \n}',
+                solutionCss: '.badge {\n  display: inline-block;\n  width: 80px;\n  height: 80px;\n  margin: 16px;\n  background: lightblue;\n  border: 4px solid navy;\n  border-radius: 50%;\n}\n.selected {\n  outline: 3px solid orange;\n  outline-offset: 4px;\n}',
+                outputHeight: 170,
+                checks: [
+                  {
+                    label: 'Each badge has a border of 4px that you can see',
+                    test: ({ style }) => style('.badge').borderTopWidth === '4px' && style('.badge').borderTopStyle !== 'none',
+                  },
+                  {
+                    label: 'The badges are round',
+                    test: ({ style, box }) => {
+                      const radius = style('.badge').borderTopLeftRadius
+                      return radius.endsWith('%') ? parseFloat(radius) >= 50 : parseFloat(radius) >= box('.badge').width / 2
+                    },
+                  },
+                  {
+                    label: 'The selected badge has an outline of 3px or more',
+                    test: ({ style }) => style('.selected').outlineStyle !== 'none' && parseFloat(style('.selected').outlineWidth) >= 3,
+                  },
+                  {
+                    label: 'The outline stands away from the badge',
+                    test: ({ style }) => parseFloat(style('.selected').outlineOffset) > 0,
+                  },
+                ],
               },
             ],
           },
@@ -113,7 +148,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-003-borders-and-outlines-quiz-1',
+      type: 'choice',
+      text: '`border: 2px red;` shows nothing. Why?',
+      options: [
+        'The style is missing, and its initial value is none',
+        '2px is too thin',
+        'The colour must come first',
+        'border needs a width on the element',
+      ],
+      answer: 'The style is missing, and its initial value is none',
+      hints: ['A border has three parts. Which one is not there?'],
+      explanation: 'A border needs a style such as solid. Without one the style is none, and then the width counts as 0.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-borders-and-outlines-quiz-2',
+      type: 'choice',
+      text: 'A button gets a thicker border on hover, and everything beside it jumps. What avoids the jump?',
+      options: [
+        'Use an outline for the hover effect',
+        'Use a lighter colour',
+        'Give the button a margin',
+        'Use `border-radius`',
+      ],
+      answer: 'Use an outline for the hover effect',
+      hints: ['Which of the two takes up space?'],
+      explanation: 'A border takes part in the layout, so a thicker one pushes the neighbours. An outline is drawn on top and takes no space.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-borders-and-outlines-quiz-3',
+      type: 'choice',
+      text: 'A box is 200px wide and 100px high, with `border-radius: 50%`. What shape is it?',
+      options: [
+        'An ellipse',
+        'A circle',
+        'A rectangle with slightly round corners',
+        'A diamond',
+      ],
+      answer: 'An ellipse',
+      hints: ['50% of what, in each direction?'],
+      explanation: '50% is taken of the width for the horizontal curve and of the height for the vertical one, so the curve follows the box. Only a square becomes a circle.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-borders-and-outlines-quiz-4',
+      type: 'choice',
+      text: 'Why is `*:focus { outline: none; }` a bad idea?',
+      options: [
+        'People who use the keyboard can\'t see where they are',
+        'It makes the page slower',
+        'It also removes the borders',
+        'It stops the Tab key from working',
+      ],
+      answer: 'People who use the keyboard can\'t see where they are',
+      hints: ['How do you know which button is active when you have no mouse?'],
+      explanation: 'The outline shows which link or button Enter will press. Style it as you like, but leave something to see.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain why `outline: none` ruins accessibility.',

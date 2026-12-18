@@ -93,6 +93,33 @@ export function inspect(value, depth = 0, parents = []) {
   return `${name}${open}\n${parts.map((part) => `${indent}  ${part}`).join(',\n')}\n${indent}${close}`
 }
 
+/** The parts of a cell that its solution replaces: { html, css, js }, without the ones it leaves. */
+export function solutionOf({ solutionHtml, solutionCss, solutionCode }) {
+  return Object.fromEntries(Object.entries({ html: solutionHtml, css: solutionCss, js: solutionCode })
+    .filter(([, code]) => code !== undefined))
+}
+
+/**
+ * Runs a cell's `checks` in its page, where the styles the browser worked out can be read. Each
+ * is { label, test }, and `test` gets { $, style, box }. Like `inspect`, this function is copied
+ * into the page as text, so it can't use anything from outside itself.
+ */
+export function runPageChecks(tests) {
+  const find = (selector) => {
+    const element = document.querySelector(selector)
+    if (!element) throw new Error(`There is no ${selector} on the page.`)
+    return element
+  }
+  const tools = {
+    $: find,
+    style: (selector, pseudo) => getComputedStyle(find(selector), pseudo),
+    box: (selector) => find(selector).getBoundingClientRect(),
+  }
+  return tests.map((test) => {
+    try { return Boolean(test(tools)) } catch { return false }
+  })
+}
+
 /**
  * Whether a challenge is solved. A lesson's `check(js, printed, html)` gets what the run printed
  * as lines of text, and returns true or false, or { pass, message } to say what is missing.

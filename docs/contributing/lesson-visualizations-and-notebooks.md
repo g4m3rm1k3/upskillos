@@ -207,6 +207,35 @@ unused corner, a degenerate triangle, a repeated triangle, a triangle slicing
 through the solid, a missing face, and two triangles that overlap a face
 instead of tiling it — each with its own sentence.
 
+### Questions and page checks in a JavaScript notebook
+
+A `JSNotebook` cell (`props.lesson.cells`) has the sandbox's fields and these:
+
+| Field | What it does |
+|---|---|
+| `explanation` | The answer to the question the `instruction` asks. The learner can open it only after running the cell, so don't put the answer in the `instruction`. |
+| `plainPage: true` | Runs the cell in a page with no CSS of the app's. Use it when the lesson is about CSS. |
+| `solutionHtml`, `solutionCss`, `solutionCode` | What "Show solution" puts in each editor. Leave out the ones that don't change. |
+| `checks` | For a `type: 'challenge'` cell about HTML or CSS: what the page must do. |
+
+Each check reads the finished page, so every right way to write it passes:
+
+```js
+checks: [
+  {
+    label: 'In the narrow room it is as wide as the room, 160px',
+    test: ({ box }) => box('.narrow .card').width === 160,
+  },
+],
+```
+
+`test` gets `$(selector)` for an element, `style(selector)` for its computed
+style and `box(selector)` for its rectangle. It is copied into the page, so it
+can't use anything else from the lesson file. The learner sees every `label`
+with ✓ or ✗. `scripts/run_js_cells.mjs` fails when the solution misses a check
+or the starting code already meets them all. Worked example:
+`src/courses/css-masterclass/1-the-box-model/001-dimensions.js`.
+
 ## What the checkers do not catch
 
 | Checker | Catches | Misses |

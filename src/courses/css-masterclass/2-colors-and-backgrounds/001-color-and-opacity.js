@@ -64,12 +64,14 @@ export default {
         props: {
           lesson: {
             title: 'Color and Opacity',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: Inheritance**\n\n**Question:** What color is the text "Hello World", and what color is the background of the `.card`?\n*...predict your answer before reading below...*\n**Explanation:** The text is **red**. The `color` property inherits down to children. The background of the card is **transparent** (the Initial Value). Because it is transparent, you see the `body`\'s blue background shining through it. `background-color` does *not* inherit.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: Inheritance**\n\n**Question:** What color is the text "Hello World", and what color is the background of the `.card`?',
+                explanation: 'The text is **red**. The `color` property inherits down to children. The background of the card is **transparent** (the Initial Value). Because it is transparent, you see the `body`\'s blue background shining through it. `background-color` does *not* inherit.',
                 html: '  <div class="card">Hello World</div>',
                 css: '  body {\n    color: red;\n    background-color: blue;\n  }\n  .card {\n    /* No CSS written for .card yet */\n  }',
                 outputHeight: 180,
@@ -77,10 +79,39 @@ export default {
               {
                 id: 2,
                 type: 'js',
-                instruction: '**Checkpoint 2: Specified vs Computed**\n\n**Question:** What color will the text compute to?\n*...predict your answer before reading below...*\n**Explanation:** The text is **green** (`#00ff00`). The cascade applies rules top-to-bottom. It sets it to red, then overwrites it to green. The third line is an invalid function name (`rg` instead of `rgb`), so the CSS parser\'s error recovery completely drops it. The green survives.',
+                plainPage: true,
+                instruction: '**Checkpoint 2: Specified vs Computed**\n\n**Question:** What color will the text compute to?',
+                explanation: 'The text is **green** (`#00ff00`). The cascade applies rules top-to-bottom. It sets it to red, then overwrites it to green. The third line is an invalid function name (`rg` instead of `rgb`), so the CSS parser\'s error recovery completely drops it. The green survives.',
                 html: '<div class="card">card</div>',
                 css: '  .card {\n    color: red;\n    color: #00ff00;\n    color: rg(0, 0, 255);\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Fade the background, not the text\n\n`opacity` fades everything in the card, so the text is hard to read. Let only the background be half see-through, and keep the text fully white.',
+                html: '<div class="stripes">\n  <div class="card">Can you read me?</div>\n</div>',
+                css: '.stripes {\n  padding: 20px;\n  background: repeating-linear-gradient(45deg, gold 0 12px, white 12px 24px);\n}\n.card {\n  padding: 20px;\n  color: white;\n  background-color: rgb(0 0 128);\n  opacity: 0.5;\n}',
+                solutionCss: '.stripes {\n  padding: 20px;\n  background: repeating-linear-gradient(45deg, gold 0 12px, white 12px 24px);\n}\n.card {\n  padding: 20px;\n  color: white;\n  background-color: rgb(0 0 128 / 0.5);\n}',
+                outputHeight: 150,
+                checks: [
+                  {
+                    label: 'The card itself is not faded',
+                    test: ({ style }) => style('.card').opacity === '1',
+                  },
+                  {
+                    label: 'Its background is about half see-through',
+                    test: ({ style }) => {
+                      const alpha = Number(style('.card').backgroundColor.match(/[,/] *([\d.]+)\)$/)?.[1])
+                      return alpha >= 0.4 && alpha <= 0.8
+                    },
+                  },
+                  {
+                    label: 'The text is fully white',
+                    test: ({ style }) => style('.card').color === 'rgb(255, 255, 255)',
+                  },
+                ],
               },
             ],
           },
@@ -113,7 +144,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-001-color-and-opacity-quiz-1',
+      type: 'choice',
+      text: '`body { color: green; }` and a paragraph with no colour of its own. What colour is its text?',
+      options: [
+        'Green',
+        'Black',
+        'Transparent',
+        'The browser\'s link colour',
+      ],
+      answer: 'Green',
+      hints: ['Where does the paragraph get a colour from?'],
+      explanation: 'color is inherited: an element without its own value takes its parent\'s.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-color-and-opacity-quiz-2',
+      type: 'choice',
+      text: 'A card has no `background-color`. Why do you see the colour of the page behind it?',
+      options: [
+        'Its background is transparent',
+        'It inherits the background of the page',
+        'Cards are always the colour of the page',
+        'The page is drawn on top of it',
+      ],
+      answer: 'Its background is transparent',
+      hints: ['Is the colour on the card, or behind it?'],
+      explanation: 'Backgrounds are not inherited. The initial value is transparent, so what lies behind shows through.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-color-and-opacity-quiz-3',
+      type: 'choice',
+      text: '`color: red; color: blu;` stand in one rule. What colour is the text?',
+      options: [
+        'Red',
+        'Blue',
+        'Black',
+        'No colour at all',
+      ],
+      answer: 'Red',
+      hints: ['What does the browser do with a line it can\'t read?'],
+      explanation: 'blu is not a colour, so that line is dropped. The valid line before it still counts.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-color-and-opacity-quiz-4',
+      type: 'choice',
+      text: 'You want a faded photo with sharp text on top. Which is the problem with `opacity: 0.4` on the box around both?',
+      options: [
+        'It fades the text as well',
+        'It removes the photo',
+        'It only works on images',
+        'It changes the size of the box',
+      ],
+      answer: 'It fades the text as well',
+      hints: ['What is inside the box?'],
+      explanation: 'opacity works on an element with everything inside it, and a child can\'t undo it.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain why `color` affects text, and `background-color` affects the padding/content area.',

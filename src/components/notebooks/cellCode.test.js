@@ -1,5 +1,6 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { inspect, judgeChallenge, makeLoopGuard, prepareCellCode } from './cellCode.js'
+import { inspect, judgeChallenge, makeLoopGuard, prepareCellCode, runPageChecks, solutionOf } from './cellCode.js'
 
 const run = (code, limitMs = 20) => {
   const printed = []
@@ -70,5 +71,23 @@ describe('judgeChallenge', () => {
 
   it('counts a check that throws as not solved', () => {
     expect(judgeChallenge({ check: () => { throw new Error('x') } }, '', logs).pass).toBe(false)
+  })
+})
+
+describe('solutionOf', () => {
+  it('gives only the parts that the solution replaces', () => {
+    expect(solutionOf({ html: '<p>', solutionCss: 'p { top: 0 }' })).toEqual({ css: 'p { top: 0 }' })
+    expect(solutionOf({ startCode: 'x' })).toEqual({})
+  })
+})
+
+describe('runPageChecks', () => {
+  it('reads the page, and counts a missing element as not done', () => {
+    document.body.innerHTML = '<p class="note" style="color: rgb(1, 2, 3)">Hi</p>'
+    expect(runPageChecks([
+      ({ style }) => style('.note').color === 'rgb(1, 2, 3)',
+      ({ $ }) => $('.note').textContent === 'Bye',
+      ({ box }) => box('.gone').width === 0,
+    ])).toEqual([true, false, false])
   })
 })

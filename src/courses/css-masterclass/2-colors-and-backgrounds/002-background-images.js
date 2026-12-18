@@ -64,15 +64,45 @@ export default {
         props: {
           lesson: {
             title: 'Background Images',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: Multiple Backgrounds**\n\n**Question:** CSS allows a comma-separated list of images. Which image renders on top?\n*...predict your answer before reading below...*\n**Explanation:** The **first image (`top-layer.png`)** renders on top. CSS background layers stack like a deck of cards, with the first item in the list being the top card closest to the user.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: Multiple Backgrounds**\n\n**Question:** CSS allows a comma-separated list of images. Which image renders on top?',
+                explanation: 'The **first image (the orange circles)** renders on top. CSS background layers stack like a deck of cards, with the first item in the list being the top card closest to the user.',
                 html: '<div class="box">box</div>',
-                css: '  .box {\n    background-image: url(\'top-layer.png\'), url(\'bottom-layer.jpg\');\n  }',
+                css: '  .box {\n    height: 120px;\n    background-image: url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><circle cx=\'30\' cy=\'30\' r=\'25\' fill=\'orange\'/></svg>"),\n      linear-gradient(navy, skyblue);\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### One picture, not twenty\n\nThe picture repeats like tiles. Show it once, large enough to fill the whole banner, with its middle in the middle. Add a background colour too, so that the white text can be read when the picture does not load.',
+                html: '<div class="banner">Summer sale</div>',
+                css: '.banner {\n  height: 140px;\n  color: white;\n  font-size: 28px;\n  background-image: url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'90\' height=\'60\'><rect width=\'90\' height=\'60\' fill=\'teal\'/><circle cx=\'45\' cy=\'30\' r=\'18\' fill=\'orange\'/></svg>");\n}',
+                solutionCss: '.banner {\n  height: 140px;\n  color: white;\n  font-size: 28px;\n  background-color: teal;\n  background-image: url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'90\' height=\'60\'><rect width=\'90\' height=\'60\' fill=\'teal\'/><circle cx=\'45\' cy=\'30\' r=\'18\' fill=\'orange\'/></svg>");\n  background-size: cover;\n  background-position: center;\n  background-repeat: no-repeat;\n}',
+                outputHeight: 180,
+                checks: [
+                  {
+                    label: 'The picture fills the banner without being stretched',
+                    test: ({ style }) => style('.banner').backgroundSize === 'cover',
+                  },
+                  {
+                    label: 'It is shown once',
+                    test: ({ style }) => style('.banner').backgroundRepeat === 'no-repeat',
+                  },
+                  {
+                    label: 'Its middle is in the middle of the banner',
+                    test: ({ style }) => style('.banner').backgroundPosition === '50% 50%',
+                  },
+                  {
+                    label: 'There is a colour behind it',
+                    test: ({ style }) => style('.banner').backgroundColor !== 'rgba(0, 0, 0, 0)',
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +135,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-002-background-images-quiz-1',
+      type: 'choice',
+      text: 'A photo is wider than its box. What does `background-size: cover` do?',
+      options: [
+        'Fills the box and cuts off what does not fit',
+        'Shows the whole photo with empty space',
+        'Stretches the photo to the shape of the box',
+        'Repeats the photo',
+      ],
+      answer: 'Fills the box and cuts off what does not fit',
+      hints: ['It must cover every corner of the box.'],
+      explanation: 'cover keeps the proportions and leaves no gap, so some of the photo falls outside. contain is the one that shows all of it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-background-images-quiz-2',
+      type: 'choice',
+      text: 'The photo shows a product the customer must see. What do you use?',
+      options: [
+        'An `<img>` with alt text',
+        'A background image',
+        'A background image with a colour behind it',
+        'A gradient',
+      ],
+      answer: 'An `<img>` with alt text',
+      hints: ['What does someone who can\'t see the picture get?'],
+      explanation: 'A background is decoration: a screen reader says nothing about it. An img with alt text is part of the content.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-background-images-quiz-3',
+      type: 'choice',
+      text: 'The address of a background image is wrong. What does the visitor see?',
+      options: [
+        'The background colour, or nothing',
+        'A broken-image icon',
+        'An error message',
+        'A blank page',
+      ],
+      answer: 'The background colour, or nothing',
+      hints: ['Does CSS ever show an error on the page?'],
+      explanation: 'CSS fails without a word. So set a background colour, and look in the Network panel when a picture is missing.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-background-images-quiz-4',
+      type: 'choice',
+      text: '`background-image: url(a.png), url(b.png)`. Which one is on top?',
+      options: [
+        'a.png',
+        'b.png',
+        'The larger one',
+        'The one that loads last',
+      ],
+      answer: 'a.png',
+      hints: ['Think of a pile in which the first card you name lies on top.'],
+      explanation: 'The first in the list is nearest to the viewer, and later ones lie under it.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I know why we use `background-image` for decoration and `<img>` for semantic data.',

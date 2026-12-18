@@ -64,15 +64,44 @@ export default {
         props: {
           lesson: {
             title: 'The Normal Flow (Block vs Inline)',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Stack**\n\n**Question:** Since both boxes are tiny (50px), is there enough room for Box B to sit to the right of Box A on the same line? Will it?\n*...predict your answer before reading below...*\n**Explanation:** There is enough room, but **No, it will not.** Box B will render below Box A. A `block` element aggressively demands its own horizontal line. Even if it is only 50px wide, it projects an invisible forcefield to the right edge of the screen, forcing the next element to drop down.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Stack**\n\n**Question:** Since both boxes are tiny (50px), is there enough room for Box B to sit to the right of Box A on the same line? Will it?',
+                explanation: 'There is enough room, but **No, it will not.** Box B will render below Box A. A `block` element aggressively demands its own horizontal line. Even if it is only 50px wide, it projects an invisible forcefield to the right edge of the screen, forcing the next element to drop down.',
                 html: '<div class="box-1">A</div>\n<div class="box-2">B</div>',
-                css: '  .box-1 { display: block; width: 50px; }\n  .box-2 { display: block; width: 50px; }',
+                css: '  .box-1 { display: block; width: 50px; background: lightblue; }\n  .box-2 { display: block; width: 50px; background: gold; }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Links that behave like buttons\n\nThese two links have a width and a height, but they ignore both. Make them 110px wide and 40px high, side by side on one line.',
+                html: '<a class="button" href="#">Save</a>\n<a class="button" href="#">Cancel</a>',
+                css: '.button {\n  width: 110px;\n  height: 40px;\n  background: lightblue;\n}',
+                solutionCss: '.button {\n  display: inline-block;\n  width: 110px;\n  height: 40px;\n  background: lightblue;\n}',
+                outputHeight: 90,
+                checks: [
+                  {
+                    label: 'Each button is 110px wide',
+                    test: () => [...document.querySelectorAll('.button')].every((button) => button.getBoundingClientRect().width === 110),
+                  },
+                  {
+                    label: 'Each button is 40px high',
+                    test: () => [...document.querySelectorAll('.button')].every((button) => button.getBoundingClientRect().height === 40),
+                  },
+                  {
+                    label: 'They stand side by side',
+                    test: () => {
+                      const [first, second] = [...document.querySelectorAll('.button')].map((button) => button.getBoundingClientRect())
+                      return first.top === second.top && second.left >= first.right
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +134,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-001-the-normal-flow-block-vs-inline-quiz-1',
+      type: 'choice',
+      text: 'Two `<div>`s of 50px wide stand in a page of 800px. Where is the second one?',
+      options: [
+        'Below the first',
+        'To the right of the first',
+        'On top of the first',
+        'At the right edge',
+      ],
+      answer: 'Below the first',
+      hints: ['Is the question how wide they are, or what kind of box they are?'],
+      explanation: 'A block starts on a new line and lets nothing beside it, however narrow it is.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-the-normal-flow-block-vs-inline-quiz-2',
+      type: 'choice',
+      text: 'You set `width: 200px` on a `<span>`. What happens?',
+      options: [
+        'Nothing',
+        'It becomes 200px wide',
+        'It moves to a new line',
+        'The text is cut off at 200px',
+      ],
+      answer: 'Nothing',
+      hints: ['What decides the size of an inline box?'],
+      explanation: 'An inline box is as wide as its text. Width and height only count once it is inline-block or block.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-the-normal-flow-block-vs-inline-quiz-3',
+      type: 'choice',
+      text: 'What does `inline-block` take from each of the two?',
+      options: [
+        'It stands in the line, and it accepts a width and height',
+        'It starts a new line, and it ignores a width',
+        'It fills the line, and it accepts a height',
+        'It stands in the line, and it ignores padding',
+      ],
+      answer: 'It stands in the line, and it accepts a width and height',
+      hints: ['The first half of the name is about its place, the second about its size.'],
+      explanation: 'Outside it behaves like a word in a sentence, and inside like a box.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-the-normal-flow-block-vs-inline-quiz-4',
+      type: 'choice',
+      text: 'Which of these is inline by default?',
+      options: [
+        '`<a>`',
+        '`<p>`',
+        '`<h1>`',
+        '`<div>`',
+      ],
+      answer: '`<a>`',
+      hints: ['Which one do you find in the middle of a sentence?'],
+      explanation: 'A link stands inside a sentence. Paragraphs, headings and divs each take their own line.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain why `width: 500px` fails on a pure `inline` element.',

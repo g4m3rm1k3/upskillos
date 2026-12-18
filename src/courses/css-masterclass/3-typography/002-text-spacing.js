@@ -64,15 +64,49 @@ export default {
         props: {
           lesson: {
             title: 'Text Spacing',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Magic of `em`**\n\n**Question:** In physical pixels, which element has more space between its letters?\n*...predict your answer before reading below...*\n**Explanation:** The **`<h1>`** has more space. The `em` unit is relative to the element\'s *current font size*. For the `h1`, `0.1 * 2rem = 0.2rem` of spacing. For the `p`, it\'s `0.1 * 1rem = 0.1rem`. Using `em` for letter-spacing is brilliant because the spacing scales dynamically if you change the font size!',
-                html: '<div class="box">Box</div>',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Magic of `em`**\n\n**Question:** In physical pixels, which element has more space between its letters?',
+                explanation: 'The **`<h1>`** has more space. The `em` unit is relative to the element\'s *current font size*. For the `h1`, `0.1 * 2rem = 0.2rem` of spacing. For the `p`, it\'s `0.1 * 1rem = 0.1rem`. Using `em` for letter-spacing is brilliant because the spacing scales dynamically if you change the font size!',
+                html: '<h1>Heading</h1>\n<p>Paragraph</p>',
                 css: '  h1 {\n    font-size: 2rem;\n    letter-spacing: 0.1em;\n  }\n  p {\n    font-size: 1rem;\n    letter-spacing: 0.1em;\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Lines that don\'t collide\n\nThe two lines of the heading overlap, because every element gets lines of 20px. Set the line height on `body` so that each element gets one and a half times its OWN text size. Give the heading tighter lines, between 1 and 1.25 times its size. The label needs letter spacing that grows with its text: a tenth of its size.',
+                html: '<p class="label">NEW COURSE</p>\n<h1>Read the weather<br>from the clouds</h1>\n<p class="note">Starts in May. No experience needed.</p>',
+                css: 'body {\n  line-height: 20px;\n}\nh1 {\n  font-size: 36px;\n}\n.note {\n  font-size: 14px;\n}\n.label {\n  letter-spacing: 1px;\n}',
+                solutionCss: 'body {\n  line-height: 1.5;\n}\nh1 {\n  font-size: 36px;\n  line-height: 1.1;\n}\n.note {\n  font-size: 14px;\n}\n.label {\n  letter-spacing: 0.1em;\n}',
+                outputHeight: 260,
+                checks: [
+                  {
+                    label: 'The lines of the note are 21px: 1.5 times its 14px',
+                    test: ({ style }) => Math.abs(parseFloat(style('.note').lineHeight) - 21) < 0.1,
+                  },
+                  {
+                    label: 'The lines of the heading are 1 to 1.25 times its size',
+                    test: ({ style }) => {
+                      const ratio = parseFloat(style('h1').lineHeight) / parseFloat(style('h1').fontSize)
+                      return ratio >= 1 && ratio <= 1.25
+                    },
+                  },
+                  {
+                    label: 'The letter spacing of the label is a tenth of its text size, also when that changes',
+                    test: ({ $, style }) => {
+                      $('.label').style.fontSize = '30px'
+                      const follows = Math.abs(parseFloat(style('.label').letterSpacing) - 3) < 0.1
+                      $('.label').style.fontSize = ''
+                      return follows
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +139,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-002-text-spacing-quiz-1',
+      type: 'choice',
+      text: '`body { line-height: 1.5; }`. A heading of 40px inherits it. How high are its lines?',
+      options: [
+        '60px',
+        '24px',
+        '40px',
+        '1.5px',
+      ],
+      answer: '60px',
+      hints: ['Which text size does the heading use?'],
+      explanation: 'A number without a unit is inherited as it is, and each element multiplies it by its own text size: 1.5 × 40.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-text-spacing-quiz-2',
+      type: 'choice',
+      text: 'Now it says `body { line-height: 1.5em; }` with text of 16px. How high are the lines of the 40px heading?',
+      options: [
+        '24px',
+        '60px',
+        '40px',
+        '16px',
+      ],
+      answer: '24px',
+      hints: ['What is passed on: the sum or its result?'],
+      explanation: 'With a unit, the body works out 24px first and passes on that result. Lines of 24px under letters of 40px overlap.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-text-spacing-quiz-3',
+      type: 'choice',
+      text: '`letter-spacing: 0.1em` on text of 30px. How much space is added between letters?',
+      options: [
+        '3px',
+        '0.1px',
+        '1.6px',
+        '30px',
+      ],
+      answer: '3px',
+      hints: ['1em is 30px here.'],
+      explanation: 'em is the text size of the element itself: 0.1 × 30. A change of size changes the spacing with it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-text-spacing-quiz-4',
+      type: 'choice',
+      text: 'Why do large headings get a smaller line height than paragraphs?',
+      options: [
+        'Large letters need relatively less room between lines',
+        'Headings are always one line',
+        'It makes them load faster',
+        'Browsers require it',
+      ],
+      answer: 'Large letters need relatively less room between lines',
+      hints: ['Picture 1.5 × 60px between two lines of a title.'],
+      explanation: 'In long text the eye needs room to find the next line. In a short heading the same proportion leaves wide gaps, and the lines stop looking like one title.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I know why we use unitless numbers (`1.5`) for `line-height` instead of percentages or pixels.',

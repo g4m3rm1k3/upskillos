@@ -64,15 +64,45 @@ export default {
         props: {
           lesson: {
             title: 'Viewport Units',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: Perfect Squares**\n\n**Question:** If the user opens this on a tall, narrow mobile phone, what shape is the red box? (A tall rectangle, or a perfect square?)\n*...predict your answer before reading below...*\n**Explanation:** It is a **perfect square**. Even though `height` is usually vertical, we mapped it to `50vw` (Viewport Width). Because both the width and the height are pulling their math from the *exact same horizontal measurement*, they will always equal the exact same pixel value. This is a brilliant trick for building responsive squares.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: Perfect Squares**\n\n**Question:** If the user opens this on a tall, narrow mobile phone, what shape is the red box? (A tall rectangle, or a perfect square?)',
+                explanation: 'It is a **perfect square**. Even though `height` is usually vertical, we mapped it to `50vw` (Viewport Width). Because both the width and the height are pulling their math from the *exact same horizontal measurement*, they will always equal the exact same pixel value. This is a brilliant trick for building responsive squares.',
                 html: '<div class="box">box</div>',
                 css: '  .box {\n    width: 50vw;\n    height: 50vw;\n    background: red;\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Exactly one screen high\n\nThe welcome panel must be as high as the window, even on a phone whose address bar slides away. It must not be wider than the page: now there is a scrollbar at the bottom. The tile in it must be a square that is a quarter of the window wide.',
+                html: '<div class="welcome">\n  <div class="tile"></div>\n</div>',
+                css: 'body {\n  margin: 0;\n  padding: 0 20px;\n}\n.welcome {\n  width: 100vw;\n  height: 100%;\n  background: lightblue;\n}\n.tile {\n  width: 25vw;\n  height: 25%;\n  background: navy;\n}',
+                solutionCss: 'body {\n  margin: 0;\n  padding: 0 20px;\n}\n.welcome {\n  width: 100%;\n  height: 100dvh;\n  background: lightblue;\n}\n.tile {\n  width: 25vw;\n  height: 25vw;\n  background: navy;\n}',
+                outputHeight: 260,
+                checks: [
+                  {
+                    label: 'The panel is as high as the window',
+                    test: ({ box }) => Math.abs(box('.welcome').height - innerHeight) <= 1,
+                  },
+                  {
+                    label: 'The page does not scroll sideways',
+                    test: () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+                  },
+                  {
+                    label: 'The tile is a quarter of the window wide',
+                    test: ({ box }) => Math.abs(box('.tile').width - innerWidth / 4) <= 1,
+                  },
+                  {
+                    label: 'The tile is a square',
+                    test: ({ box }) => Math.abs(box('.tile').width - box('.tile').height) <= 1,
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +135,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-002-viewport-units-quiz-1',
+      type: 'choice',
+      text: 'The window is 800px wide and 600px high. How large is a box with `width: 50vw; height: 50vw`?',
+      options: [
+        '400 by 400',
+        '400 by 300',
+        '800 by 600',
+        '50 by 50',
+      ],
+      answer: '400 by 400',
+      hints: ['Which side of the window does vw measure?'],
+      explanation: 'vw is a hundredth of the width of the window, also when you use it for a height. So both are 50 × 8.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-viewport-units-quiz-2',
+      type: 'choice',
+      text: '`width: 100%` and `width: 100vw` on a box in a parent of 300px. What is the difference?',
+      options: [
+        '100% is 300px; 100vw is the width of the window',
+        'They are the same',
+        '100vw is 300px; 100% is the width of the window',
+        '100% leaves out the padding of the box',
+      ],
+      answer: '100% is 300px; 100vw is the width of the window',
+      hints: ['What does each of them measure?'],
+      explanation: 'A percentage looks at the parent, vw at the window. That is how 100vw often makes a page scroll sideways.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-viewport-units-quiz-3',
+      type: 'choice',
+      text: 'Why does a panel of `100vh` often stick out at the bottom on a phone?',
+      options: [
+        '100vh counts the space under the address bar too',
+        'Phones round 100vh up',
+        'vh measures the width on a phone',
+        'The keyboard is always open',
+      ],
+      answer: '100vh counts the space under the address bar too',
+      hints: ['What covers part of the window when you open a page?'],
+      explanation: 'vh is based on the window with the address bar hidden. dvh follows what is visible at the moment.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-viewport-units-quiz-4',
+      type: 'choice',
+      text: '`font-size: 5vw` alone is a problem for readers who zoom in. Why?',
+      options: [
+        'The text does not grow when they zoom',
+        'The text disappears',
+        'The text becomes bold',
+        'The page gets slower',
+      ],
+      answer: 'The text does not grow when they zoom',
+      hints: ['What happens to the width of the window, in CSS pixels, when you zoom in?'],
+      explanation: 'Zooming makes the window count fewer CSS pixels, so 5vw shrinks just as the zoom enlarges it. Add rem in a calc or clamp.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain the difference between `100%` and `100vw`.',

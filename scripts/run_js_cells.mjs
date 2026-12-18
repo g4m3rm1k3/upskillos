@@ -5,6 +5,7 @@
 //   - An example cell must run without an error.
 //   - A challenge's solution must run without an error and pass the challenge's own check.
 //     Its starting code is not run: it is unfinished on purpose.
+//   - A challenge with `checks` must not meet all of them at the start, and must when solved.
 //   - An exercise with a TODO or a ??? in it may stop with an error, but must not hang.
 //
 // check_js_cells.mjs only reads the code, so it is quick enough for every change; this takes a
@@ -19,7 +20,7 @@ import { register } from 'node:module'
 import { relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
-import { judgeChallenge } from '../src/components/notebooks/cellCode.js'
+import { judgeChallenge, solutionOf } from '../src/components/notebooks/cellCode.js'
 import { buildCellDocument } from '../src/components/notebooks/cellDocument.js'
 import { cellName, extractJsCells } from './lib/js-cells.mjs'
 import { lessonFilesFromArgs, repoRoot } from './lib/lesson-files.mjs'
@@ -39,25 +40,35 @@ async function cellsToRun(files) {
     const lesson = (await import(pathToFileURL(file).href)).default
     for (const cell of extractJsCells(lesson)) {
       const isChallenge = cell.type === 'challenge'
-      const js = isChallenge ? cell.solutionCode : cell.startCode
-      const isUnfinished = !isChallenge && /\bTODO\b|YOUR CODE|\?\?\?/.test(js ?? '')
-      if (js) jobs.push({ cell, js, isChallenge, isUnfinished, label: relative(repoRoot, file).replaceAll('\\', '/') })
+      const start = { html: cell.html, css: cell.css, js: cell.startCode }
+      const solution = solutionOf(cell)
+      // Some challenges leave their solution out, so there is nothing to judge.
+      if (isChallenge && !Object.keys(solution).length) continue
+      const code = isChallenge ? { ...start, ...solution } : start
+      const isUnfinished = !isChallenge && /\bTODO\b|YOUR CODE|\?\?\?/.test(code.js ?? '')
+      const job = { cell, code, isChallenge, isUnfinished, label: relative(repoRoot, file).replaceAll('\\', '/') }
+      if (code.js || cell.checks) jobs.push(job)
+      if (cell.checks) jobs.push({ ...job, code: start, isStart: true })
     }
   }
   return jobs
 }
 
 /** Runs one cell in an iframe and returns what it printed. */
-function runInFrame(page, { cell, js }, settleMs) {
-  const srcdoc = buildCellDocument({ html: cell.html, css: cell.css, js, cellIndex: 0, dark: true })
+function runInFrame(page, { cell, code }, settleMs) {
+  const srcdoc = buildCellDocument({ ...code, cellIndex: 0, dark: true, checks: cell.checks, plainPage: cell.plainPage })
   return page.evaluate(([srcdoc, settle, limit]) => new Promise((resolve) => {
     const logs = []
-    const listen = ({ data }) => data?.type === 'jsnb_console' && logs.push({ level: data.level, msg: data.msg })
+    let checks = null
+    const listen = ({ data }) => {
+      if (data?.type === 'jsnb_console') logs.push({ level: data.level, msg: data.msg })
+      if (data?.type === 'jsnb_checks') checks = data.checks
+    }
     const frame = document.createElement('iframe')
     const finish = (timedOut) => {
       window.removeEventListener('message', listen)
       frame.remove()
-      resolve({ logs, timedOut })
+      resolve({ logs, checks, timedOut })
     }
     window.addEventListener('message', listen)
     frame.setAttribute('sandbox', 'allow-scripts')
@@ -80,12 +91,17 @@ async function runWithLimit(page, job, settleMs) {
   return outcome
 }
 
-function problemWith({ cell, js, isChallenge, isUnfinished }, { logs, timedOut }) {
+function problemWith({ cell, code, isChallenge, isUnfinished, isStart }, { logs, checks, timedOut }) {
   if (timedOut) return 'did not finish loading'
   const error = logs.find(({ level, msg }) => level === 'error' && /^(Uncaught|Runtime error|Syntax error)/.test(msg))
   if (error) return isUnfinished ? null : error.msg
+  if (cell.checks) {
+    const missed = cell.checks.filter((_, i) => !checks?.[i]).map(({ label }) => label)
+    if (isStart) return missed.length ? null : 'it meets every check before the learner starts'
+    return missed.length ? `the solution does not meet: ${missed.join('; ')}` : null
+  }
   if (!isChallenge || !cell.check) return null
-  const { pass, message } = judgeChallenge(cell, js, logs, cell.html)
+  const { pass, message } = judgeChallenge(cell, code.js, logs, cell.html)
   return pass ? null : `the solution fails its own check${message ? `: ${message}` : ''}`
 }
 

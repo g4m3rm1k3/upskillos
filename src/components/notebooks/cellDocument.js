@@ -1,10 +1,11 @@
 // The page a JavaScript notebook cell runs in: the cell's HTML, CSS and JavaScript in one
 // document for a sandboxed iframe. Whatever the cell prints, and any error it throws, is posted
-// to the notebook as { type: 'jsnb_console', level, msg, cellIndex }.
+// to the notebook as { type: 'jsnb_console', level, msg, cellIndex }. When the cell has `checks`,
+// their results follow as { type: 'jsnb_checks', checks: [true, false, …], cellIndex }.
 //
 // scripts/run_js_cells.mjs uses the same function to run every lesson's cells in a browser.
 
-import { inspect, makeLoopGuard, prepareCellCode } from './cellCode.js'
+import { inspect, makeLoopGuard, prepareCellCode, runPageChecks } from './cellCode.js'
 
 // Long enough for a lesson that blocks the page on purpose to show why that is bad.
 const LOOP_LIMIT_MS = 5000;
@@ -38,7 +39,21 @@ function iframeThemeVars(dark) {
   `;
 }
 
-export function buildCellDocument({ html = "", css = "", js = "", cellIndex, dark }) {
+function checksScript(checks, cellIndex) {
+  const tests = checks.map(({ test }) => `(${test})`).join(',\n').replace(/<\/script>/gi, '<\\/script>')
+  return `<script>
+window.addEventListener('load', () => {
+  const checks = (${runPageChecks})([${tests}]);
+  window.parent.postMessage({ type: 'jsnb_checks', checks, cellIndex: ${cellIndex} }, '*');
+});
+</script>`
+}
+
+/**
+ * `plainPage` leaves the page as a browser shows it without any CSS, for lessons about CSS itself:
+ * otherwise it gets the app's colours and `box-sizing: border-box`.
+ */
+export function buildCellDocument({ html = "", css = "", js = "", cellIndex, dark, checks = [], plainPage = false }) {
   const uid = Math.random().toString(36).slice(2);
   const escapedJs = prepareCellCode(js).replace(/<\/script>/gi, "<\\/script>");
   const iframeBg   = dark ? "#0f1923" : "#ffffff";
@@ -56,11 +71,11 @@ export function buildCellDocument({ html = "", css = "", js = "", cellIndex, dar
   };
 
   return `<!DOCTYPE html>
-<html class="${dark ? "dark" : ""}">
+<html class="${dark && !plainPage ? "dark" : ""}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
+${plainPage ? '<style>html { background: #ffffff; }</style>' : `<style>
 :root {
   ${iframeThemeVars(dark)}
 }
@@ -90,7 +105,7 @@ html.dark .fact-card  { background: #1e293b !important; border-color: #334155 !i
 html.dark .result-box { background: #1e293b !important; border-color: #334155 !important; }
 html.dark .comp-item  { background: #1e293b !important; border-color: #334155 !important; }
 html.dark .demo       { background: #1e293b !important; border-color: #334155 !important; }
-</style>
+</style>`}
 <style id="cell-css">
 ${css}
 </style>
@@ -144,6 +159,7 @@ ${escapedJs}
   console.error('Runtime error: ' + e.message);
 }
 <\/script>
+${checks.length ? checksScript(checks, cellIndex) : ''}
 </body>
 </html>`;
 }

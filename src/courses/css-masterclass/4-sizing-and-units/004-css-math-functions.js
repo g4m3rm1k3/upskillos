@@ -64,15 +64,44 @@ export default {
         props: {
           lesson: {
             title: 'CSS Math Functions',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The `min()` Paradox**\n\n**Question:** If the user opens this on a massive 2000px wide monitor, what is the width of the box? (500px or 2000px?)\n*...predict your answer before reading below...*\n**Explanation:** The width is **500px**. It feels backwards! To make a box "max out" at 500px, you use the `min()` function. The browser asks: "Which is smaller right now, 500px or 100% (2000px)?" 500px is smaller, so it chooses 500. `min(500px, 100%)` is mathematically identical to writing `width: 100%; max-width: 500px;`.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The `min()` Paradox**\n\n**Question:** If the user opens this on a massive 2000px wide monitor, what is the width of the box? (500px or 2000px?)',
+                explanation: 'The width is **500px**. It feels backwards! To make a box "max out" at 500px, you use the `min()` function. The browser asks: "Which is smaller right now, 500px or 100% (2000px)?" 500px is smaller, so it chooses 500. `min(500px, 100%)` is mathematically identical to writing `width: 100%; max-width: 500px;`.',
                 html: '<div class="box">box</div>',
-                css: '  .box {\n    width: min(500px, 100%);\n  }',
+                css: '  .box {\n    background: lightblue;\n    width: min(500px, 100%);\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Let CSS do the sum\n\nThe box should be 40px narrower than its place, but the browser ignores the sum: look closely at how it is written. Then give the title a size that follows the window but never goes below 1.5rem or above 3rem. Use `1rem + 2vw` for the part in between.',
+                html: '<div class="place">\n  <div class="box">40px narrower</div>\n</div>\n<h1 class="title">Not too small, not too large</h1>',
+                css: '.place {\n  width: 280px;\n  background: lightgrey;\n}\n.box {\n  width: calc(100%-40px);\n  background: lightblue;\n}\n.title {\n  font-size: 2rem;\n}',
+                solutionCss: '.place {\n  width: 280px;\n  background: lightgrey;\n}\n.box {\n  width: calc(100% - 40px);\n  background: lightblue;\n}\n.title {\n  font-size: clamp(1.5rem, 1rem + 2vw, 3rem);\n}',
+                outputHeight: 150,
+                checks: [
+                  {
+                    label: 'The box is 240px wide',
+                    test: ({ box }) => box('.box').width === 240,
+                  },
+                  {
+                    label: 'The title uses `clamp` from 1.5rem to 3rem',
+                    test: () => {
+                      const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules])
+                      return /^clamp\(1\.5rem,.*, *3rem\)$/.test(rules.findLast((rule) => rule.selectorText === '.title')?.style.fontSize)
+                    },
+                  },
+                  {
+                    label: 'In between it follows the window',
+                    test: ({ style }) => Math.abs(parseFloat(style('.title').fontSize) - Math.min(48, Math.max(24, 16 + innerWidth * 0.02))) < 0.5,
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +134,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-004-css-math-functions-quiz-1',
+      type: 'choice',
+      text: 'The parent is 300px wide. What is `min(500px, 100%)`?',
+      options: [
+        '300px',
+        '500px',
+        '800px',
+        '200px',
+      ],
+      answer: '300px',
+      hints: ['Work out 100% first.'],
+      explanation: '100% is 300px here, and min takes the smaller of the two. In a parent of 900px it would be 500px.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-css-math-functions-quiz-2',
+      type: 'choice',
+      text: 'Which one limits a box to at most 500px?',
+      options: [
+        '`width: min(500px, 100%)`',
+        '`width: max(500px, 100%)`',
+        '`width: clamp(500px, 100%)`',
+        '`width: calc(500px)`',
+      ],
+      answer: '`width: min(500px, 100%)`',
+      hints: ['Can the result ever be more than 500px?'],
+      explanation: 'It sounds the wrong way round: the smaller of the two can never be more than 500px. So min sets a maximum.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-css-math-functions-quiz-3',
+      type: 'choice',
+      text: 'Why does `calc(100%-20px)` not work?',
+      options: [
+        'There must be spaces around the minus',
+        'A percentage can\'t be mixed with px',
+        'calc only adds',
+        'The order must be the other way round',
+      ],
+      answer: 'There must be spaces around the minus',
+      hints: ['Read it as the browser does: what is "-20px"?'],
+      explanation: 'Without the spaces, -20px is read as one negative length, and then there is no operator. Mixing units is exactly what calc is for.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-css-math-functions-quiz-4',
+      type: 'choice',
+      text: 'The window is 1000px wide. What is `clamp(16px, 5vw, 32px)`?',
+      options: [
+        '32px',
+        '50px',
+        '16px',
+        '24px',
+      ],
+      answer: '32px',
+      hints: ['Work out the middle value, then see if it lies between the other two.'],
+      explanation: '5vw is 50px, which is above the maximum, so the maximum counts. The order is smallest, preferred, largest.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can write a `clamp()` function with all three arguments.',

@@ -10,7 +10,7 @@ export function extractJsCells(lesson) {
     if (Array.isArray(value)) {
       if (key === 'cells' || key === 'initialCells') {
         for (const item of value) {
-          if (item && typeof item.startCode === 'string') cells.push(item)
+          if (item && (typeof item.startCode === 'string' || item.checks)) cells.push(item)
         }
       }
       value.forEach(v => walk(v, key))

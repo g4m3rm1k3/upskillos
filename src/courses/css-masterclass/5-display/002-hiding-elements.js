@@ -64,15 +64,45 @@ export default {
         props: {
           lesson: {
             title: 'Hiding Elements',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Ghost Child**\n\n**Question:** Will the user see "Parent Text"? Will they see "Child Text"?\n*...predict your answer before reading below...*\n**Explanation:** They will see **only "Child Text"**. Because `visibility` inherits, the child initially becomes hidden. But because we explicitly override the child to `visible`, it reappears. This creates a floating child element whose parent is completely invisible. (Note: You cannot do this with `display: none` or `opacity: 0`).',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Ghost Child**\n\n**Question:** Will the user see "Parent Text"? Will they see "Child Text"?',
+                explanation: 'They will see **only "Child Text"**. Because `visibility` inherits, the child initially becomes hidden. But because we explicitly override the child to `visible`, it reappears. This creates a floating child element whose parent is completely invisible. (Note: You cannot do this with `display: none` or `opacity: 0`).',
                 html: '<div class="parent">\n  Parent Text\n  <div class="child">Child Text</div>\n</div>',
                 css: '  .parent { visibility: hidden; }\n  .child { visibility: visible; }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Three ways to hide\n\nHide the three lines, each in its own way. `.gone` must leave no gap. `.ghost` must be invisible and keep its place. `.spoken` must not be seen, but a screen reader must still read it: use the pattern from this lesson, which makes it 1px large and cuts off the rest.',
+                html: '<p class="gone">I take no room.</p>\n<p class="ghost">I keep my room.</p>\n<p class="spoken">Only read aloud.</p>\n<p>I am always here.</p>',
+                css: '.gone {\n  \n}\n.ghost {\n  \n}\n.spoken {\n  \n}',
+                solutionCss: '.gone {\n  display: none;\n}\n.ghost {\n  visibility: hidden;\n}\n.spoken {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  padding: 0;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}',
+                outputHeight: 170,
+                checks: [
+                  {
+                    label: '`.gone` is not part of the page layout',
+                    test: ({ style }) => style('.gone').display === 'none',
+                  },
+                  {
+                    label: '`.ghost` is invisible and keeps its height',
+                    test: ({ box, style }) => style('.ghost').visibility === 'hidden' && box('.ghost').height > 10,
+                  },
+                  {
+                    label: '`.spoken` is at most 1px large, with the rest cut off',
+                    test: ({ box, style }) => box('.spoken').width <= 1 && box('.spoken').height <= 1 && style('.spoken').overflowX === 'hidden',
+                  },
+                  {
+                    label: 'A screen reader can still read `.spoken`',
+                    test: ({ style }) => style('.spoken').display !== 'none' && style('.spoken').visibility === 'visible',
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +135,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-002-hiding-elements-quiz-1',
+      type: 'choice',
+      text: 'You hide the first of three paragraphs with `display: none`. What do the other two do?',
+      options: [
+        'They move up',
+        'They stay where they are',
+        'They disappear as well',
+        'They become wider',
+      ],
+      answer: 'They move up',
+      hints: ['Is there still a box for the first paragraph?'],
+      explanation: 'The element is left out of the layout, as if it were not in the HTML. With visibility: hidden its place stays empty.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-hiding-elements-quiz-2',
+      type: 'choice',
+      text: 'A button has `opacity: 0`. Can a visitor still click it?',
+      options: [
+        'Yes, though nobody can see it',
+        'No',
+        'Only with the keyboard',
+        'Only after a reload',
+      ],
+      answer: 'Yes, though nobody can see it',
+      hints: ['What does opacity change: the look or the element?'],
+      explanation: 'opacity changes how it looks and nothing else. An invisible button in the way catches clicks meant for what you do see.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-hiding-elements-quiz-3',
+      type: 'choice',
+      text: 'A parent has `visibility: hidden` and its child `visibility: visible`. What do you see?',
+      options: [
+        'Only the child',
+        'Nothing',
+        'Both',
+        'Only the parent',
+      ],
+      answer: 'Only the child',
+      hints: ['Can a child replace a value that it inherits?'],
+      explanation: 'visibility is inherited, so the child can set its own value. With display: none on the parent there is no box for the child at all.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-hiding-elements-quiz-4',
+      type: 'choice',
+      text: 'An icon button needs a name for blind visitors, without showing it. What do you do with the text?',
+      options: [
+        'Make it 1px large and cut off the rest',
+        'Give it `display: none`',
+        'Give it `visibility: hidden`',
+        'Leave it out',
+      ],
+      answer: 'Make it 1px large and cut off the rest',
+      hints: ['Which ways of hiding also hide it from a screen reader?'],
+      explanation: 'Screen readers skip what is display: none or hidden. Clipped text is still on the page for them.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can accurately predict whether elements will shift when hidden.',

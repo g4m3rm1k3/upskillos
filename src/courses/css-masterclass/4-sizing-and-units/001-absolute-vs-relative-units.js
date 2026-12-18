@@ -64,15 +64,46 @@ export default {
         props: {
           lesson: {
             title: 'Absolute vs Relative Units',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The `em` Multiplier Trap**\n\n**Question:** In physical computed pixels, how big is the "Text" in the grandchild?\n*...predict your answer before reading below...*\n**Explanation:** It is **80px**. Because `em` is relative to the parent, it compounds exponentially.\n- Parent = 20px.\n- Child = 2 * 20 = 40px.\n- Grandchild = 2 * 40 = 80px.\nThis compounding math is exactly why we use `rem` (which always references the root) instead of `em` for font sizes.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The `em` Multiplier Trap**\n\n**Question:** In physical computed pixels, how big is the "Text" in the grandchild?',
+                explanation: 'It is **80px**. Because `em` is relative to the parent, it compounds exponentially.\n- Parent = 20px.\n- Child = 2 * 20 = 40px.\n- Grandchild = 2 * 40 = 80px.\nThis compounding math is exactly why we use `rem` (which always references the root) instead of `em` for font sizes.',
                 html: '<div class="parent">\n  <div class="child">\n    <div class="grandchild">Text</div>\n  </div>\n</div>',
                 css: '  .parent { font-size: 20px; }\n  .child { font-size: 2em; }\n  .grandchild { font-size: 2em; }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### The list that keeps growing\n\nEach level of this list is larger than the one above it. Give every item the same size at any depth: 1.25 times the reader\'s own text size, so 20px with the usual setting.',
+                html: '<ul>\n  <li class="first">Fruit\n    <ul>\n      <li class="second">Apples\n        <ul>\n          <li class="third">Elstar</li>\n        </ul>\n      </li>\n    </ul>\n  </li>\n</ul>',
+                css: 'li {\n  font-size: 1.25em;\n}',
+                solutionCss: 'li {\n  font-size: 1.25rem;\n}',
+                outputHeight: 150,
+                checks: [
+                  {
+                    label: 'The first level is 20px',
+                    test: ({ style }) => style('.first').fontSize === '20px',
+                  },
+                  {
+                    label: 'The third level has the same size',
+                    test: ({ style }) => style('.third').fontSize === '20px',
+                  },
+                  {
+                    label: 'Every level grows when the reader picks larger text',
+                    test: ({ style }) => {
+                      document.documentElement.style.fontSize = '24px'
+                      const follows = style('.third').fontSize === '30px'
+                      document.documentElement.style.fontSize = ''
+                      return follows
+                    },
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +136,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-001-absolute-vs-relative-units-quiz-1',
+      type: 'choice',
+      text: 'A parent has `font-size: 20px`, its child 2em, and the child of that child 2em. How large is the text in the last one?',
+      options: [
+        '80px',
+        '40px',
+        '32px',
+        '60px',
+      ],
+      answer: '80px',
+      hints: ['Work from the outside in, one level at a time.'],
+      explanation: 'For font-size, em means the size of the parent: 20 → 40 → 80. Each level multiplies again.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-absolute-vs-relative-units-quiz-2',
+      type: 'choice',
+      text: 'The same boxes, but with 2rem in place of 2em, and a root size of 16px. How large is the last one?',
+      options: [
+        '32px',
+        '80px',
+        '64px',
+        '40px',
+      ],
+      answer: '32px',
+      hints: ['What does the r in rem stand for?'],
+      explanation: 'rem always looks at the root element, so the depth makes no difference: 2 × 16.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-absolute-vs-relative-units-quiz-3',
+      type: 'choice',
+      text: 'What is wrong with `font-size: 14px` for body text?',
+      options: [
+        'It ignores the text size the reader chose',
+        'px is no longer valid',
+        '14px differs per screen',
+        'Nothing can inherit it',
+      ],
+      answer: 'It ignores the text size the reader chose',
+      hints: ['What happens when a reader sets the browser to larger text?'],
+      explanation: 'A fixed size stays the same when someone sets larger text in the browser. rem multiplies their choice.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-001-absolute-vs-relative-units-quiz-4',
+      type: 'choice',
+      text: 'What does the browser do with `margin: 2 rem`?',
+      options: [
+        'Ignores it, because of the space',
+        'Uses 2rem',
+        'Uses 2px',
+        'Uses 0',
+      ],
+      answer: 'Ignores it, because of the space',
+      hints: ['Compare it with 2rem.'],
+      explanation: 'A number and its unit must touch. With a space they are two separate words that mean nothing together.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain why `px` on fonts ruins accessibility.',

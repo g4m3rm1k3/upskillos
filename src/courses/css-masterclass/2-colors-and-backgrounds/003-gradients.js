@@ -64,15 +64,41 @@ export default {
         props: {
           lesson: {
             title: 'Gradients',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: Hard Stops**\n\n**Question:** Does the box have a smooth purple transition in the middle, or a harsh line?\n*...predict your answer before reading below...*\n**Explanation:** It has a **harsh, solid line**. By setting the red color to stop exactly at 50%, and the blue color to start exactly at 50%, you have eliminated the transition zone. The browser instantly switches from red to blue, creating a sharp stripe.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: Hard Stops**\n\n**Question:** Does the box have a smooth purple transition in the middle, or a harsh line?',
+                explanation: 'It has a **harsh, solid line**. By setting the red color to stop exactly at 50%, and the blue color to start exactly at 50%, you have eliminated the transition zone. The browser instantly switches from red to blue, creating a sharp stripe.',
                 html: '<div class="box">box</div>',
-                css: '  .box {\n    background-image: linear-gradient(to right, red 50%, blue 50%);\n  }',
+                css: '  .box {\n    height: 100px;\n    background-image: linear-gradient(to right, red 50%, blue 50%);\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### A progress bar made of one gradient\n\nThe bar stays empty. Find out why, then make it show 30%: green from the left edge up to 30%, light grey after that, with a sharp line between them.',
+                html: '<div class="bar"></div>',
+                css: '.bar {\n  height: 28px;\n  border: 1px solid grey;\n  background-color: linear-gradient(to right, green, lightgrey);\n}',
+                solutionCss: '.bar {\n  height: 28px;\n  border: 1px solid grey;\n  background-image: linear-gradient(to right, green 30%, lightgrey 30%);\n}',
+                outputHeight: 70,
+                checks: [
+                  {
+                    label: 'The bar shows a gradient',
+                    test: ({ style }) => style('.bar').backgroundImage.includes('linear-gradient'),
+                  },
+                  {
+                    label: 'It runs from left to right',
+                    test: ({ style }) => /to right|90deg/.test(style('.bar').backgroundImage),
+                  },
+                  {
+                    label: 'Green ends and grey starts at 30%, with nothing between',
+                    test: ({ style }) => /30%[^%]*(30%| 0%| 0px)/.test(style('.bar').backgroundImage),
+                  },
+                ],
               },
             ],
           },
@@ -105,7 +131,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-003-gradients-quiz-1',
+      type: 'choice',
+      text: 'Why does `background-color: linear-gradient(red, blue)` do nothing?',
+      options: [
+        'A gradient is an image, not a colour',
+        'It needs three colours',
+        'The direction is missing',
+        'Gradients only work on the body',
+      ],
+      answer: 'A gradient is an image, not a colour',
+      hints: ['Which property takes a url(…)?'],
+      explanation: 'The browser makes a picture from it, so it belongs in background-image, or in the shorthand background.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-gradients-quiz-2',
+      type: 'choice',
+      text: '`linear-gradient(to right, red 50%, blue 50%)`. What do you see?',
+      options: [
+        'Half red and half blue with a sharp line',
+        'A smooth change from red to blue',
+        'Purple',
+        'Only blue',
+      ],
+      answer: 'Half red and half blue with a sharp line',
+      hints: ['How long is the stretch between the two stops?'],
+      explanation: 'The colours mix between two stops. Here the stops are at the same place, so there is no room to mix.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-gradients-quiz-3',
+      type: 'choice',
+      text: 'Which direction does `linear-gradient(red, blue)` run?',
+      options: [
+        'From top to bottom',
+        'From left to right',
+        'From the middle outwards',
+        'From bottom to top',
+      ],
+      answer: 'From top to bottom',
+      hints: ['What is the default?'],
+      explanation: 'Without a direction it is to bottom, so red is at the top.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-003-gradients-quiz-4',
+      type: 'choice',
+      text: 'White text lies on a gradient from black to white. What goes wrong?',
+      options: [
+        'It can\'t be read at the white end',
+        'The gradient is not drawn behind text',
+        'The text takes over the gradient',
+        'Nothing',
+      ],
+      answer: 'It can\'t be read at the white end',
+      hints: ['Look at the last word of the line.'],
+      explanation: 'Text must stand out everywhere it lies. Check it against the palest part of the gradient, or keep all of the gradient dark.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I understand that a gradient is an image, not a color.',

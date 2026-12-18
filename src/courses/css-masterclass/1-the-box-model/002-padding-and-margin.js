@@ -64,12 +64,14 @@ export default {
         props: {
           lesson: {
             title: 'Padding and Margin',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: Margin Collapse**\n\n**Question:** How much total vertical space exists between the red box and the blue box? (30 + 20 = 50?)\n*...predict your answer before reading below...*\n**Explanation:** The space is **30px**. This is called **Margin Collapse**. When two vertical margins touch, they do not add together. The browser looks at them and takes the larger of the two (30px), collapsing the smaller one into it. This *only* happens vertically on block elements, never horizontally.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: Margin Collapse**\n\n**Question:** How much total vertical space exists between the red box and the blue box? (30 + 20 = 50?)',
+                explanation: 'The space is **30px**. This is called **Margin Collapse**. When two vertical margins touch, they do not add together. The browser looks at them and takes the larger of the two (30px), collapsing the smaller one into it. This *only* happens vertically on block elements, never horizontally.',
                 html: '<div class="box-1"></div>\n<div class="box-2"></div>',
                 css: '  .box-1 { margin-bottom: 30px; background: red; height: 50px;}\n  .box-2 { margin-top: 20px; background: blue; height: 50px;}',
                 outputHeight: 180,
@@ -77,10 +79,39 @@ export default {
               {
                 id: 2,
                 type: 'js',
-                instruction: '**Checkpoint 2: The Magic of Auto**\n\n**Question:** Where does the card sit horizontally on the screen?\n*...predict your answer before reading below...*\n**Explanation:** The card is **perfectly centered**. `auto` tells the browser: "Calculate the total remaining space left on the screen, and give it all to this margin." By putting `auto` on *both* left and right, they split the remaining space equally, centering the box.',
+                plainPage: true,
+                instruction: '**Checkpoint 2: The Magic of Auto**\n\n**Question:** Where does the card sit horizontally on the screen?',
+                explanation: 'The card is **perfectly centered**. `auto` tells the browser: "Calculate the total remaining space left on the screen, and give it all to this margin." By putting `auto` on *both* left and right, they split the remaining space equally, centering the box.',
                 html: '<div class="card">card</div>',
-                css: '.card {\n  width: 400px;\n  margin-left: auto;\n  margin-right: auto;\n}',
+                css: '.card {\n  background: lightblue;\n  width: 200px;\n  margin-left: auto;\n  margin-right: auto;\n}',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### Room inside and room outside\n\nGive the card some room around its text, place it in the middle of the page, and make the gap between title and text exactly 16px.',
+                html: '<div class="card">\n  <p class="title">Order ready</p>\n  <p class="text">Pick it up at the desk.</p>\n</div>',
+                css: '.card {\n  background: lightblue;\n  width: 220px;\n}\n.title {\n  margin: 0 0 16px;\n}\n.text {\n  margin: 24px 0 0;\n}',
+                solutionCss: '.card {\n  background: lightblue;\n  width: 220px;\n  padding: 20px;\n  margin: 0 auto;\n}\n.title {\n  margin: 0 0 16px;\n}\n.text {\n  margin: 0;\n}',
+                outputHeight: 190,
+                checks: [
+                  {
+                    label: 'The card has 20px of padding on every side',
+                    test: ({ style }) => ['Top', 'Right', 'Bottom', 'Left'].every((side) => style('.card')[`padding${side}`] === '20px'),
+                  },
+                  {
+                    label: 'The card is in the middle of the page',
+                    test: ({ box }) => {
+                      const [card, page] = [box('.card'), box('body')]
+                      return Math.abs((card.left - page.left) - (page.right - card.right)) <= 1
+                    },
+                  },
+                  {
+                    label: 'The gap between title and text is 16px',
+                    test: ({ box }) => Math.round(box('.text').top - box('.title').bottom) === 16,
+                  },
+                ],
               },
             ],
           },
@@ -113,7 +144,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-002-padding-and-margin-quiz-1',
+      type: 'choice',
+      text: 'One block has `margin-bottom: 30px`, and the block below it has `margin-top: 20px`. How far apart are they?',
+      options: [
+        '30px',
+        '50px',
+        '20px',
+        '10px',
+      ],
+      answer: '30px',
+      hints: ['The two margins are not added.'],
+      explanation: 'Vertical margins between blocks collapse: the larger one counts and the smaller disappears into it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-padding-and-margin-quiz-2',
+      type: 'choice',
+      text: 'A button is too small to hit with a finger. What do you increase?',
+      options: [
+        'Padding',
+        'Margin',
+        'Outline',
+        'Letter spacing',
+      ],
+      answer: 'Padding',
+      hints: ['Which one is part of the button?'],
+      explanation: 'Padding belongs to the element: it has its background and reacts to clicks. Margin is empty space outside it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-padding-and-margin-quiz-3',
+      type: 'choice',
+      text: 'What does `margin: 0 auto` need in order to centre a block?',
+      options: [
+        'A width smaller than its parent',
+        'A height',
+        'A parent with padding',
+        '`text-align: center`',
+      ],
+      answer: 'A width smaller than its parent',
+      hints: ['How much free space is there beside a full-width block?'],
+      explanation: 'auto shares the space left over on both sides. A block without a width fills its parent, so nothing is left over.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-002-padding-and-margin-quiz-4',
+      type: 'choice',
+      text: 'Which of these is valid CSS?',
+      options: [
+        '`margin-top: -10px`',
+        '`padding-top: -10px`',
+        '`padding: auto`',
+        '`margin: 10`',
+      ],
+      answer: '`margin-top: -10px`',
+      hints: ['Space outside can be less than nothing. Can space inside?'],
+      explanation: 'Margins may be negative, which pulls elements together. Padding can\'t be negative or auto, and 10 has no unit.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain why padding can be clicked but margin cannot.',

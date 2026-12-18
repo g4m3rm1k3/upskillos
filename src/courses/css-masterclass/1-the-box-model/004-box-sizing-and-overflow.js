@@ -64,12 +64,14 @@ export default {
         props: {
           lesson: {
             title: 'Box Sizing and Overflow',
-            subtitle: 'Pre-filled boilerplate — edit it and click Run.',
+            subtitle: 'Predict what each page shows, then run it. Solve the challenge at the end.',
             cells: [
               {
                 id: 1,
                 type: 'js',
-                instruction: '**Checkpoint 1: The Math**\n\n**Question:** How many pixels wide is the inner content area where the text sits? (200? 100?)\n*...predict your answer before reading below...*\n**Explanation:** The content area is **90px** wide. Total Width (200) - Left Padding (50) - Right Padding (50) - Left Border (5) - Right Border (5) = 90. The browser mathematically crushed the content area to guarantee the outer boundary stayed exactly at 200px.',
+                plainPage: true,
+                instruction: '**Checkpoint 1: The Math**\n\n**Question:** How many pixels wide is the inner content area where the text sits? (200? 100?)',
+                explanation: 'The content area is **90px** wide. Total Width (200) - Left Padding (50) - Right Padding (50) - Left Border (5) - Right Border (5) = 90. The browser mathematically crushed the content area to guarantee the outer boundary stayed exactly at 200px.',
                 html: '<div class="box">box</div>',
                 css: '  .box {\n    box-sizing: border-box;\n    width: 200px;\n    padding: 50px;\n    border: 5px solid black;\n  }',
                 outputHeight: 180,
@@ -77,10 +79,40 @@ export default {
               {
                 id: 2,
                 type: 'js',
-                instruction: '**Checkpoint 2: The Spillage**\n\n**Question:** The text is larger than the 50x50 circle. What happens to the text? Does it stay inside the blue circle?\n*...predict your answer before reading below...*\n**Explanation:** The text **spills completely out of the circle** and renders over the white page background. The initial value of `overflow` is `visible`. The browser refuses to hide data by default. To make the text respect the rounded corners of the circle, you must explicitly add `overflow: hidden`.',
+                plainPage: true,
+                instruction: '**Checkpoint 2: The Spillage**\n\n**Question:** The text is larger than the 50x50 circle. What happens to the text? Does it stay inside the blue circle?',
+                explanation: 'The text **spills completely out of the circle** and renders over the white page background. The initial value of `overflow` is `visible`. The browser refuses to hide data by default. To make the text respect the rounded corners of the circle, you must explicitly add `overflow: hidden`.',
                 html: '<div class="tiny-box">I am way too much text to fit in a 50px circle.</div>',
                 css: '  .tiny-box {\n    width: 50px;\n    height: 50px;\n    background: blue;\n    border-radius: 50%;\n  }',
                 outputHeight: 180,
+              },
+              {
+                id: 'challenge',
+                type: 'challenge',
+                plainPage: true,
+                instruction: '### The panel that is too wide\n\nThe panel must be 220px wide from edge to edge, with its padding and border as they are. The notes must keep their height of 70px, and the reader must be able to scroll to the rest of the text.',
+                html: '<div class="panel">I should be 220px wide.</div>\n<div class="notes">These notes are longer than the box is high. If the text runs out of the box it covers whatever comes next, and if it is cut off nobody can read the end of it.</div>',
+                css: '.panel {\n  width: 220px;\n  padding: 24px;\n  border: 4px solid navy;\n}\n.notes {\n  width: 220px;\n  height: 70px;\n  margin-top: 16px;\n  background: lightyellow;\n}',
+                solutionCss: '.panel {\n  box-sizing: border-box;\n  width: 220px;\n  padding: 24px;\n  border: 4px solid navy;\n}\n.notes {\n  width: 220px;\n  height: 70px;\n  margin-top: 16px;\n  background: lightyellow;\n  overflow: auto;\n}',
+                outputHeight: 260,
+                checks: [
+                  {
+                    label: 'The panel is 220px wide from edge to edge',
+                    test: ({ box }) => box('.panel').width === 220,
+                  },
+                  {
+                    label: 'Its padding is still 24px and its border 4px',
+                    test: ({ style }) => style('.panel').paddingLeft === '24px' && style('.panel').borderLeftWidth === '4px',
+                  },
+                  {
+                    label: 'The notes are 70px high',
+                    test: ({ box }) => box('.notes').height === 70,
+                  },
+                  {
+                    label: 'The notes can be scrolled',
+                    test: ({ style }) => ['auto', 'scroll'].includes(style('.notes').overflowY),
+                  },
+                ],
               },
             ],
           },
@@ -113,7 +145,68 @@ export default {
     ],
   },
 
-  quiz: [],
+  quiz: [
+    {
+      id: 'css-masterclass-004-box-sizing-and-overflow-quiz-1',
+      type: 'choice',
+      text: '`width: 300px; padding: 20px; border: 5px solid` with the browser\'s default box-sizing. How wide is the box from edge to edge?',
+      options: [
+        '350px',
+        '300px',
+        '325px',
+        '340px',
+      ],
+      answer: '350px',
+      hints: ['Count both the left and the right side.'],
+      explanation: 'By default width is the content only. Add the padding and border of both sides: 300 + 2 × 20 + 2 × 5 = 350.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-box-sizing-and-overflow-quiz-2',
+      type: 'choice',
+      text: 'The same box gets `box-sizing: border-box`. How wide is the space for the text?',
+      options: [
+        '250px',
+        '300px',
+        '275px',
+        '260px',
+      ],
+      answer: '250px',
+      hints: ['What has to fit inside the 300px?'],
+      explanation: 'Now 300 is the whole box, and the text gets what is left: 300 − 40 − 10 = 250.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-box-sizing-and-overflow-quiz-3',
+      type: 'choice',
+      text: 'Text is longer than its box, and no `overflow` is set. What happens?',
+      options: [
+        'The text runs out of the box and stays visible',
+        'The text is cut off',
+        'The box gets a scrollbar',
+        'The text becomes smaller',
+      ],
+      answer: 'The text runs out of the box and stays visible',
+      hints: ['Would the browser hide your text without being told to?'],
+      explanation: 'The initial value is visible. CSS hides nothing unless you ask for it, because lost text is worse than untidy text.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'css-masterclass-004-box-sizing-and-overflow-quiz-4',
+      type: 'choice',
+      text: 'When is `overflow: hidden` on a text box a risk?',
+      options: [
+        'When larger text no longer fits, and can\'t be reached',
+        'When the text is shorter than the box',
+        'When the box has a border',
+        'When the box has no background',
+      ],
+      answer: 'When larger text no longer fits, and can\'t be reached',
+      hints: ['How would a reader get to the part that is cut off?'],
+      explanation: 'Hidden text can\'t be scrolled to. With auto, a scrollbar appears only when it is needed.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'I can explain the mathematical difference between `content-box` and `border-box`.',
