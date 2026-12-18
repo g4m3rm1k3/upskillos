@@ -115,7 +115,7 @@
       "id": "css-masterclass-advanced",
       "label": "CSS Masterclass: Advanced",
       "domain": "cs",
-      "description": "The canonical CSS Masterclass — 18 modules of browser-engine-deep CSS: parsing, layout algorithms, color science, and production architecture",
+      "description": "How CSS really works, from the cascade to grid, colour and movement. Every lesson has pages to predict, a page to repair and a quiz.",
       "chapters": 18,
       "lessons": 43
     },
