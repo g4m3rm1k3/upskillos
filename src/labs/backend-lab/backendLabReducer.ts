@@ -61,7 +61,7 @@ const DEFAULT_REQUEST: HttpRequest = { method: "GET", path: "/users", headers: {
 // saved API requests and lesson progress. Everything else (which panel tab is open, panel
 // widths, the in-progress request draft, the last response) is session UI
 // state, not real work, and stays in-memory only, the same "keep the sync
-// list small" discipline AuthContext.jsx's own SYNC_KEYS already documents.
+// list small" discipline cloudSync.js's own SYNC_KEYS already documents.
 export const BACKEND_LAB_STORAGE_KEY = "oc-backend-lab";
 
 export interface PersistedBackendLabData {
@@ -324,7 +324,7 @@ export function backendLabReducer(
     case "SET_POSTMAN_WIDTH":
       return { ...state, postmanWidth: action.width };
 
-    // Fires when AuthContext.jsx's Firestore sync writes a freshly-merged
+    // Fires when cloudSync.js's Firestore sync writes a freshly-merged
     // oc-backend-lab value to localStorage after this component already
     // mounted (e.g. sign-in completing async, or another tab's edit
     // arriving) — the same "external write" case useLocalStorage.js

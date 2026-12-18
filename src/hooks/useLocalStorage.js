@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 
 // Fired whenever a key is written to localStorage from outside a
-// useLocalStorage hook instance — currently only AuthContext.jsx's
+// useLocalStorage hook instance — currently only cloudSync.js's
 // cross-device sync merge, which writes the merged result directly via
 // localStorage.setItem since it runs before/independent of any component
 // mount. Without this, a hook that already mounted (and captured its

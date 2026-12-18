@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Signing out removes this device's app data, but never Notebook Lab work that didn't reach the cloud.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, render, waitFor } from '@testing-library/react'
 
 const store = new Map() // fake Firestore: path -> data
 let failNotebookWrites = false
@@ -30,7 +30,7 @@ function Grab() { api = useAuth(); return null }
 
 async function signedIn() {
   await act(async () => { render(<AuthProvider><Grab /></AuthProvider>) })
-  await act(async () => { await new Promise(r => setTimeout(r, 0)) })
+  await waitFor(() => expect(api.user).toBeTruthy(), { timeout: 20_000 }) // accounts load after the first render
 }
 
 beforeEach(() => {

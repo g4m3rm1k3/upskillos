@@ -27,7 +27,7 @@ export function buildProgressKey(courseId: string, lesson?: { id?: string; slug?
 }
 
 // Pure, side-effect-free progress merge/migration logic — shared by
-// AuthContext.jsx (sign-in conflict resolution) and ProgressContext.jsx
+// cloudSync.js (sign-in conflict resolution) and ProgressContext.jsx
 // (one-time old-key migration), and unit-tested directly in
 // progressMigration.test.ts without needing to import Firebase or mount a
 // React context.
@@ -176,7 +176,7 @@ export function normalizeLessonProgress(
 }
 
 // ── Generic sync-key merge strategies ───────────────────────────────────────
-// Used by AuthContext.jsx's syncOnSignIn() for every SYNC_KEY except
+// Used by cloudSync.js's syncOnSignIn() for every SYNC_KEY except
 // oc-progress (which uses mergeProgress above) — replaces a blind
 // "if remote is newer, overwrite local" with something that can't drop data
 // silently. None of these have per-entry timestamps today, so a same-key
@@ -440,7 +440,7 @@ export function mergeVideosByLesson(
 export type MergeStrategy = (local: any, remote: any) => unknown
 
 // Per-SYNC_KEY merge strategy, keyed by the same localStorage key names
-// AuthContext.jsx's SYNC_KEYS list uses. oc-progress is handled separately
+// cloudSync.js's SYNC_KEYS list uses. oc-progress is handled separately
 // (mergeProgress, lesson-keyed with checkpoint-union semantics) since it
 // needs different per-entry logic than a plain key/array union.
 export const SYNC_MERGE_STRATEGIES: Record<string, MergeStrategy> = {

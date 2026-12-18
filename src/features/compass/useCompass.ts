@@ -1,7 +1,7 @@
 // Custom hook that owns all Compass state — Plans (the unified
 // goal/habit/milestone replacement, see buildplan.md), Notes, settings.
 // Persists to localStorage under 'oc-compass' (synced across devices via
-// AuthContext's SYNC_KEYS, same as useCalendar).
+// cloudSync.js's SYNC_KEYS, same as useCalendar).
 //
 // No AI-generated "weekly review" feature lives here — it was removed
 // after producing entirely fabricated content (invented progress numbers,

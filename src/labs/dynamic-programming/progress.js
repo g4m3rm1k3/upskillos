@@ -1,5 +1,5 @@
 // Progress for every DP lesson, in one localStorage key so the app's sign-in sync (SYNC_KEYS in
-// src/context/AuthContext.jsx) backs it up to the user's account; mergeDpLab in
+// src/context/cloudSync.js) backs it up to the user's account; mergeDpLab in
 // src/context/progressMigration.ts merges two devices without ever un-solving a lesson.
 // Shape: { [lessonId]: { revision, Python?, JavaScript?, quiz?, design?, hunt?, checks?, review? } }.
 export const STORE = 'oc-dp-lab'

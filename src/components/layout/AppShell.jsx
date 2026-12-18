@@ -9,7 +9,6 @@ import { Outlet, useLocation } from "react-router-dom";
 import GrapherContext from "../../context/GrapherContext.jsx";
 import { useGlobalTheme } from "../../context/ThemeContext.jsx";
 import { useIsMobile } from "../../hooks/useIsMobile.js";
-import MobileHomePage from "./MobileHomePage.jsx";
 import TopBar from "./TopBar.jsx";
 import DesktopBackground from "./DesktopBackground.jsx";
 import { ImmersiveToolWindows, ShellToolWindows } from "./ToolWindows.jsx";
@@ -17,6 +16,7 @@ import { routeLayout } from "./routeLayout";
 import { useToolWindows } from "./useToolWindows";
 import { useDesktopBackground } from "./useDesktopBackground";
 
+const MobileHomePage = lazy(() => import("./MobileHomePage.jsx"));
 const HomePage = lazy(() => import("../../pages/HomePage.jsx"));
 
 export const meta = {
@@ -95,7 +95,7 @@ export default function AppShell({ children }) {
             onContextMenu={onDesktop ? (e) => { e.preventDefault(); desktop.openMenu(e.clientX, e.clientY); } : undefined}
           >
             {layout.isDesktop && isMobile
-              ? <MobileHomePage />
+              ? <Suspense fallback={null}><MobileHomePage /></Suspense>
               : onDesktop && desktop.mode === "home"
                 ? <Suspense fallback={null}><HomePage /></Suspense>
                 : content}

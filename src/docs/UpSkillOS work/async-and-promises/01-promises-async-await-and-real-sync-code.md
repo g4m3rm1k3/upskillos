@@ -3,7 +3,7 @@
 Today we study **asynchronous code** — operations that take time (a network
 request, reading a file, waiting on a timer) and how JavaScript lets the rest of
 your program keep running while they finish, instead of freezing until they're
-done. Our case study is real code: `src/context/AuthContext.jsx`'s
+done. Our case study is real code: `src/context/cloudSync.js`'s
 `pushToFirestore` and `syncOnSignIn` — the actual functions that save and restore
 your progress across devices when you sign in.
 
@@ -189,7 +189,7 @@ easier-to-maintain shape.
 
 ---
 
-### Step 4 — Reading the Real Code: `AuthContext.jsx`
+### Step 4 — Reading the Real Code: `cloudSync.js`
 
 ```javascript
 async function pushToFirestore(uid) {
@@ -303,7 +303,7 @@ flag if you were reviewing this file for the first time.
 
 Every `await` you'll ever write is unwrapping a `Promise` — the exact same object
 `.then` chains work with directly — and every `async function` implicitly returns
-one. `AuthContext.jsx`'s real sync functions use this mechanism to talk to
+one. `cloudSync.js`'s real sync functions use this mechanism to talk to
 Firestore without ever freezing the UI while a network request is in flight, the
 same non-blocking guarantee Step 1 opened with, now traced through genuinely
 running production code instead of a disposable timer simulation.
@@ -332,7 +332,7 @@ becomes the trap.
       nothing inside it explicitly constructs a `Promise`
 - [ ] You reproduced Step 5's rejection-and-catch yourself and saw the caught error
       message, not just read about it
-- [ ] You can point to the real `await getDoc(ref)` line in `AuthContext.jsx` and
+- [ ] You can point to the real `await getDoc(ref)` line in `cloudSync.js` and
       explain, honestly, what currently happens if it rejects
 - [ ] All three `_scratch/*.ts` probes from this lesson are deleted
 - [ ] `git commit` is **not** required — this lesson, like the useEffect/useRef

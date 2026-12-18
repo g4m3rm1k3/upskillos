@@ -40,7 +40,7 @@ The owner's brief (2026-10-17): DP should be **better than every other lab**, re
 
 ## Progress and sync
 
-All lesson progress (drafts, passes, quiz, design) is in one localStorage key, `oc-dp-lab` (`progress.js`), which is in `SYNC_KEYS` (`src/context/AuthContext.jsx`). It reaches the learner's account when they are signed in, and a new solve is pushed at once with `pushNow`. Two devices merge with `mergeDpLab` (`src/context/progressMigration.ts`): a pass on either side wins. The old per-lesson keys (`upskillos.dp.v1.<id>`) move into it the first time they are read. A solve shows as a ✓ on the lesson in the sidebar, a ✓ Solved badge on the lesson, ✓ n/m counts on levels and groups, and the header bar. Still local only: the trace's "Filled by you" marks (`upskillos.dp-lab.trace.<id>`).
+All lesson progress (drafts, passes, quiz, design) is in one localStorage key, `oc-dp-lab` (`progress.js`), which is in `SYNC_KEYS` (`src/context/cloudSync.js`). It reaches the learner's account when they are signed in, and a new solve is pushed at once with `pushNow`. Two devices merge with `mergeDpLab` (`src/context/progressMigration.ts`): a pass on either side wins. The old per-lesson keys (`upskillos.dp.v1.<id>`) move into it the first time they are read. A solve shows as a ✓ on the lesson in the sidebar, a ✓ Solved badge on the lesson, ✓ n/m counts on levels and groups, and the header bar. Still local only: the trace's "Filled by you" marks (`upskillos.dp-lab.trace.<id>`).
 
 ## Plan
 

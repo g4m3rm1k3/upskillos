@@ -1,9 +1,7 @@
 import { lazy, Suspense, useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import StartMenu from './StartMenu.jsx'
 import ChapterNavigator from './ChapterNavigator.jsx'
-import NotesListWindow from '../ui/NotesListWindow.jsx'
 import { useDesktop } from './DesktopProvider.jsx'
 import { useChat } from '../../hooks/useChat.js'
 import { useMontyContext } from '../../features/compass/MontyContext.tsx'
@@ -34,6 +32,8 @@ import { LayoutGrid, Command, BookOpen, MessageSquare, StickyNote, GraduationCap
 // Lazy-loaded: each pulls in its own markdown library (concepts/practice
 // content + parsing) as a separate chunk, so the always-mounted desktop
 // shell doesn't ship or eagerly parse that content until actually opened.
+const StartMenu = lazy(() => import('./StartMenu.jsx'))
+const NotesListWindow = lazy(() => import('../ui/NotesListWindow.jsx'))
 const ConceptExplorerModal = lazy(() => import('../../concepts/ConceptExplorerModal.tsx'))
 const PracticeExplorerModal = lazy(() => import('../../practice/PracticeExplorerModal.tsx'))
 
@@ -404,9 +404,9 @@ export default function Taskbar({ windows, onFocus }) {
 
   return (
     <>
-      {menuOpen && <StartMenu onClose={() => setMenuOpen(false)} />}
       {chapNavOpen && <ChapterNavigator onClose={() => setChapNavOpen(false)} />}
-      {notesOpen && <NotesListWindow onClose={() => setNotesOpen(false)} />}
+      <Suspense fallback={null}>{menuOpen && <StartMenu onClose={() => setMenuOpen(false)} />}</Suspense>
+      <Suspense fallback={null}>{notesOpen && <NotesListWindow onClose={() => setNotesOpen(false)} />}</Suspense>
       <AnimatePresence>
         {conceptExplorerOpen && (
           <Suspense fallback={null}>

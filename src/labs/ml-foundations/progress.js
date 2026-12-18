@@ -1,5 +1,5 @@
 // All progress for this lab in one localStorage key, which is in SYNC_KEYS
-// (src/context/AuthContext.jsx), so it follows a signed-in learner to other devices.
+// (src/context/cloudSync.js), so it follows a signed-in learner to other devices.
 // mergeMlFoundations (src/context/progressMigration.ts) merges two devices without ever
 // un-doing anything. Shape:
 //   { [lessonId]: { stages: { try?, watch?, understand?, write?, keep? },

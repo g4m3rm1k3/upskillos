@@ -81,7 +81,7 @@ export default function BackendLab({ onBack }: BackendLabProps) {
   postmanWidthRef.current = state.postmanWidth;
 
   // Save code, requests and lesson progress without requiring an account.
-  // AuthContext.jsx's SYNC_KEYS list (oc-backend-lab) then carries this to
+  // cloudSync.js's SYNC_KEYS list (oc-backend-lab) then carries this to
   // Firestore for any signed-in user, the same mechanism every other synced
   // feature in this app already uses; nothing Backend Lab-specific needed
   // on the sync side, only on getting the right key into the right shape.

@@ -1,7 +1,7 @@
 // Tracks total foreground time in the app as an approximation of learning
 // time — not per-lesson, just "the app was open and the tab was active."
 // Persists to localStorage under 'oc-learning-time', synced across devices
-// the same way everything else in the app is (see AuthContext's SYNC_KEYS).
+// the same way everything else in the app is (see cloudSync.js's SYNC_KEYS).
 import { useEffect } from 'react'
 import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 

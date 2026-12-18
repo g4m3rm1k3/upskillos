@@ -20,7 +20,7 @@ that's genuinely sequential.
 
 Each of these is **one single lesson**, self-contained, teaching one concept by
 reading and extending a small piece of code that **already exists** in this app
-(`MatrixReducer.jsx`'s drag logic, `App.jsx`'s routes, `AuthContext.jsx`'s sync
+(`MatrixReducer.jsx`'s drag logic, `App.jsx`'s routes, `cloudSync.js`'s sync
 code, etc.). They are real and they matter, but they don't build toward each other,
 and they don't build toward Flutter Playground or "the app" as a whole. Do them in
 whatever order you want, whenever a specific topic is what you need.

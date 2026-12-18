@@ -78,7 +78,7 @@ Items 1–3 were built on 2026-10-18 (see Where we stopped); 4 and 5 are still o
 - **Random mazes often have walled-off squares** (21 of 50 in one sample): seal them when a lesson needs g = 1.
 - **A question must be answerable from its teach box.** "How many sweeps?" could not be reasoned out and was replaced by "does the order change the answer?". Check each new question against that rule before writing it.
 - **The 14 "content problems"** from `npm run facts` predate this lab.
-- **Other sessions share this working tree**: commit only this lab's files, this doc, the two sync lines (`AuthContext.jsx`, `progressMigration.ts`) and the regenerated facts.
+- **Other sessions share this working tree**: commit only this lab's files, this doc, the two sync lines (`cloudSync.js`, `progressMigration.ts`) and the regenerated facts.
 
 ## Where we stopped
 

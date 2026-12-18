@@ -1,6 +1,4 @@
 import { useCallback, useState } from 'react'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
-import { db } from '../firebase'
 import { useAuth } from '../context/AuthContext.jsx'
 
 // Optional Discord / Slack webhook — set VITE_BUG_WEBHOOK_URL in your .env file.
@@ -46,20 +44,22 @@ export function useReportBug() {
     if (!user) throw new Error('Sign in to report this.')
     if (!description?.trim()) throw new Error('Please describe the issue.')
 
-    const report = {
-      uid: user.uid,
-      email: user.email ?? 'unknown',
-      title: title.trim() || '(no title)',
-      description: description.trim(),
-      category,
-      page: window.location.href,
-      userAgent: navigator.userAgent,
-      status: 'new',
-      createdAt: serverTimestamp(),
-    }
-
     setSubmitting(true)
     try {
+      // Loaded here because the app's error screen uses this hook, so it is on every page.
+      const [{ addDoc, collection, serverTimestamp }, { db }] = await Promise.all([import('firebase/firestore'), import('../firebase')])
+      const report = {
+        uid: user.uid,
+        email: user.email ?? 'unknown',
+        title: title.trim() || '(no title)',
+        description: description.trim(),
+        category,
+        page: window.location.href,
+        userAgent: navigator.userAgent,
+        status: 'new',
+        createdAt: serverTimestamp(),
+      }
+
       await addDoc(collection(db, 'bugReports'), report)
       // Sanitized public copy — title/description/category only, never the
       // email or userAgent above — so anyone can see what's been reported

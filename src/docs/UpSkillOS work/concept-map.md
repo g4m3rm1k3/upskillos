@@ -73,7 +73,7 @@ longer assumed to be the primary path.
   and `LessonPage.jsx` — `routing-fundamentals/01-react-router-and-this-apps-url-structure.md`
 - ✅ **Promises and `async`/`await`** (the event loop, non-blocking I/O,
   `try`/`catch` around a rejected `await`) — traced through the real
-  `pushToFirestore`/`syncOnSignIn` functions in `AuthContext.jsx` —
+  `pushToFirestore`/`syncOnSignIn` functions in `cloudSync.js` —
   `async-and-promises/01-promises-async-await-and-real-sync-code.md`
 - ✅ **Automated testing with vitest** (`describe`/`it`/`expect`, `.toBe`
   vs `.toEqual`, watching a real assertion fail before trusting it) — real

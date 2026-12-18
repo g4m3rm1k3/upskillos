@@ -1,7 +1,7 @@
 // Cloud backup for Notebook Lab work: series progress and typed cells (`oc-notebook-series`) and the
 // learner's own notebooks (`oc-notebook-lab`).
 //
-// These used to be local only, while sign-out removes every `oc-*` key (AuthContext
+// These used to be local only, while sign-out removes every `oc-*` key (cloudSync
 // clearAllAppData), so signing out deleted them for good. They are kept in their own Firestore
 // document, users/<uid>/appData/notebooks, apart from the main snapshot: notebooks can be large and
 // a document holds at most 1 MB. Values are stored as JSON text, which sidesteps Firestore's rules

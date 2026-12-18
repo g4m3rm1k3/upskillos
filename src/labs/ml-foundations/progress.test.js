@@ -13,7 +13,7 @@ describe('progress', () => {
     writeLesson('maps', { stages: { try: true }, checks: ['a'], code: { 'maps-parse': { code: 'x', passed: true, hints: 1 } } })
     expect(Object.keys(JSON.parse(localStorage.getItem(STORE)))).toEqual(['maps'])
     expect(SYNC_MERGE_STRATEGIES[STORE]).toBe(mergeMlFoundations)
-    const src = await import('../../context/AuthContext.jsx?raw').then(m => m.default)
+    const src = await import('../../context/cloudSync.js?raw').then(m => m.default)
     expect(src).toContain(`'${STORE}'`)
   })
   it('drops junk when reading', () => {
