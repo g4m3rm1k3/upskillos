@@ -3,6 +3,8 @@ name: PR checks
 on:
   pull_request:
     branches: [main]
+  # Run it by hand on any branch: gh workflow run pr-checks.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,7 +14,7 @@ env:
   ONNXRUNTIME_NODE_INSTALL_CUDA: skip
 
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number }}
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -45,15 +47,6 @@ jobs:
       - name: Types
         run: npm run typecheck
 
-      # Needs codebaseGraph.js and the manifests, which Git ignores.
-      - name: Generate build inputs
-        run: npm run build:inputs
-
-      # Everything that needs only Node. The desktop tests need each track's native
-      # toolchain, so they stay out of PR checks (the groups are in vite.config.js).
-      - name: Unit tests
-        run: npx vitest run --project unit
-
       - name: Build
         run: npm run build
 
@@ -63,7 +56,7 @@ jobs:
       # separate, larger pass. This only gates new/edited lessons.
       - name: Validate changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping schema validation."
           else
@@ -73,7 +66,7 @@ jobs:
 
       - name: Check LaTeX in changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping LaTeX check."
           else
@@ -86,7 +79,7 @@ jobs:
       # function call using a keyword argument that doesn't exist.
       - name: Check Python notebook cells in changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping Python cell check."
           else
@@ -95,7 +88,7 @@ jobs:
 
       - name: Check JS sandbox cells in changed lesson files
         run: |
-          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/courses/**/*.js')
           if [ -z "$CHANGED" ]; then
             echo "No lesson files changed — skipping JS cell check."
           else
@@ -106,7 +99,7 @@ jobs:
       # challenge's starter fails its test while the reference solution passes.
       - name: Check changed Notebook series lessons
         run: |
-          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}" -- 'src/tools/notebook-lab/series/**/*.md')
+          CHANGED=$(git diff --name-only --diff-filter=d "${{ github.event.pull_request.base.sha || 'HEAD~1' }}" "${{ github.sha }}" -- 'src/tools/notebook-lab/series/**/*.md')
           if [ -z "$CHANGED" ]; then
             echo "No Notebook series lessons changed — skipping."
           else
@@ -121,6 +114,30 @@ jobs:
           npm run preview -- --port 4173 --strictPort &
           npx wait-on http://localhost:4173 --timeout 60000
           node scripts/smoke-test.mjs http://localhost:4173
+
+  # Every test that needs only Node. The desktop tests need each track's native toolchain,
+  # so they stay out of PR checks (the groups are in vite.config.js).
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline
+
+      # codebaseGraph.js and the manifests, which Git ignores.
+      - name: Generate build inputs
+        run: npm run build:inputs
+
+      - name: Unit tests
+        run: npx vitest run --project unit
 
   # Trains game AIs and clicks through whole labs: minutes each, so it runs beside the other checks.
   slow-tests:
