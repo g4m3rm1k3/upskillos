@@ -1,22 +1,17 @@
 import { useRef, useEffect, useState } from 'react'
 
 const EVENT_ICONS = {
-  'fetch-start': { icon: '⬆', color: '#3b82f6', label: 'fetch' },
-  'fetch-done':  { icon: '⬇', color: '#10b981', label: 'response' },
-  'fetch-error': { icon: '✕', color: '#ef4444', label: 'fetch error' },
-  'click':       { icon: '⊙', color: '#8b5cf6', label: 'click' },
-  'dom-update':  { icon: '⬡', color: '#f59e0b', label: 'DOM' },
+  'fetch-start': { icon: '⬆', color: 'var(--app-accent)', label: 'fetch' },
+  'fetch-done':  { icon: '⬇', color: 'var(--app-ok)', label: 'response' },
+  'fetch-error': { icon: '✕', color: 'var(--app-error)', label: 'fetch error' },
+  'click':       { icon: '⊙', color: 'var(--app-chart-purple)', label: 'click' },
+  'dom-update':  { icon: '⬡', color: 'var(--app-warn)', label: 'DOM' },
 }
 
 const CONSOLE_COLORS = {
   log:   { text: null,      bg: null },
-  warn:  { text: '#92400e', bg: '#fffbeb' },
-  error: { text: '#991b1b', bg: '#fff1f2' },
-}
-const CONSOLE_COLORS_DARK = {
-  log:   { text: null,      bg: null },
-  warn:  { text: '#fcd34d', bg: 'rgba(234,179,8,0.08)' },
-  error: { text: '#fca5a5', bg: 'rgba(239,68,68,0.08)' },
+  warn:  { text: 'var(--app-warn)', bg: 'color-mix(in srgb, var(--app-warn) 12%, transparent)' },
+  error: { text: 'var(--app-error)', bg: 'color-mix(in srgb, var(--app-error) 12%, transparent)' },
 }
 
 function formatTime(ts) {
@@ -33,7 +28,7 @@ function shortUrl(url) {
   } catch { return url.slice(0, 50) }
 }
 
-export default function ConsolePanel({ entries, onClear, isDark }) {
+export default function ConsolePanel({ entries, onClear }) {
   const [tab, setTab] = useState('all')
   const bottomRef = useRef(null)
 
@@ -41,14 +36,13 @@ export default function ConsolePanel({ entries, onClear, isDark }) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [entries.length])
 
-  const bg      = isDark ? '#0b1120' : '#f8fafc'
-  const border  = isDark ? '#1e293b' : '#e2e8f0'
-  const text    = isDark ? '#cbd5e1' : '#334155'
-  const muted   = isDark ? '#475569' : '#94a3b8'
-  const tabBg   = isDark ? '#0f172a' : '#fff'
-  const rowHov  = isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)'
+  const bg      = 'var(--app-sunk)'
+  const border  = 'var(--app-line)'
+  const text    = 'var(--app-text)'
+  const muted   = 'var(--app-muted)'
+  const tabBg   = 'var(--app-panel)'
+  const rowHov  = 'color-mix(in srgb, var(--app-text) 4%, transparent)'
 
-  const consoleColors = isDark ? CONSOLE_COLORS_DARK : CONSOLE_COLORS
 
   const filtered = tab === 'all' ? entries
     : tab === 'console' ? entries.filter(e => e.source === 'console' || e.source === 'error')
@@ -72,8 +66,8 @@ export default function ConsolePanel({ entries, onClear, isDark }) {
             onClick={() => setTab(t.id)}
             style={{
               padding: '6px 10px', fontSize: 11, border: 'none', background: 'none', cursor: 'pointer',
-              color: tab === t.id ? (isDark ? '#e2e8f0' : '#0f172a') : muted,
-              borderBottom: tab === t.id ? '2px solid #3b82f6' : '2px solid transparent',
+              color: tab === t.id ? 'var(--app-text)' : muted,
+              borderBottom: tab === t.id ? '2px solid var(--app-accent)' : '2px solid transparent',
               fontFamily: 'system-ui, sans-serif', fontWeight: tab === t.id ? 600 : 400,
               display: 'flex', alignItems: 'center', gap: 5,
             }}
@@ -82,8 +76,8 @@ export default function ConsolePanel({ entries, onClear, isDark }) {
             {t.count > 0 && (
               <span style={{
                 fontSize: 9, fontWeight: 700, padding: '1px 5px', borderRadius: 999,
-                background: tab === t.id ? '#3b82f6' : (isDark ? '#1e293b' : '#e2e8f0'),
-                color: tab === t.id ? '#fff' : muted,
+                background: tab === t.id ? 'var(--app-accent)' : 'var(--app-line)',
+                color: tab === t.id ? 'var(--app-on-accent)' : muted,
               }}>{t.count}</span>
             )}
           </button>
@@ -110,13 +104,13 @@ export default function ConsolePanel({ entries, onClear, isDark }) {
 
         {filtered.map((entry, i) => {
           if (entry.source === 'console') {
-            const colors = consoleColors[entry.level] ?? consoleColors.log
+            const colors = CONSOLE_COLORS[entry.level] ?? CONSOLE_COLORS.log
             return (
               <div key={i} style={{
                 display: 'flex', alignItems: 'flex-start', gap: 8, padding: '3px 12px',
                 background: colors.bg ?? 'transparent',
-                borderLeft: entry.level === 'error' ? '2px solid #ef4444'
-                  : entry.level === 'warn' ? '2px solid #f59e0b' : 'none',
+                borderLeft: entry.level === 'error' ? '2px solid var(--app-error)'
+                  : entry.level === 'warn' ? '2px solid var(--app-warn)' : 'none',
               }}>
                 <span style={{ color: muted, fontSize: 10, flexShrink: 0, marginTop: 1 }}>
                   {formatTime(entry.ts)}
@@ -132,11 +126,11 @@ export default function ConsolePanel({ entries, onClear, isDark }) {
           }
 
           if (entry.source === 'error') {
-            const colors = isDark ? { text: '#fca5a5', bg: 'rgba(239,68,68,0.08)' } : { text: '#991b1b', bg: '#fff1f2' }
+            const colors = CONSOLE_COLORS.error
             return (
               <div key={i} style={{
                 display: 'flex', alignItems: 'flex-start', gap: 8, padding: '3px 12px',
-                background: colors.bg, borderLeft: '2px solid #ef4444',
+                background: colors.bg, borderLeft: '2px solid var(--app-error)',
               }}>
                 <span style={{ color: muted, fontSize: 10, flexShrink: 0, marginTop: 1 }}>
                   {formatTime(entry.ts)}

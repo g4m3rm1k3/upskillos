@@ -34,16 +34,16 @@ function loadFile() {
 function lineColor(type) {
   switch (type) {
     case "result":
-      return "#4ec9b0";
+      return "var(--app-accent)";
     case "output":
-      return "#9cdcfe";
+      return "var(--app-chart-blue)";
     case "dim":
     case "info":
-      return "#6a9955";
+      return "var(--app-muted)";
     case "error":
-      return "#f48771";
+      return "var(--app-error)";
     default:
-      return "#cccccc";
+      return "var(--app-text)";
   }
 }
 
@@ -89,19 +89,19 @@ export default function SchemeFileEditor({ env }) {
   return (
     <div
       className="h-full flex flex-col font-mono text-[13px]"
-      style={{ background: "#0c0c0c", color: "#cccccc" }}
+      style={{ background: "var(--app-bg)", color: "var(--app-text)" }}
     >
       <div
         className="flex items-center justify-between px-3 py-1.5 shrink-0"
-        style={{ borderBottom: "1px solid #1e1e1e" }}
+        style={{ borderBottom: "1px solid var(--app-line)" }}
       >
-        <span className="text-[11px]" style={{ color: "#8b8b8b" }}>
+        <span className="text-[11px]" style={{ color: "var(--app-muted)" }}>
           scratch.scm — saved locally in your browser
         </span>
         <button
           onClick={run}
           className="text-[11px] px-2 py-0.5 rounded font-semibold transition-colors hover:opacity-90"
-          style={{ color: "#0c0c0c", background: "#4ec9b0" }}
+          style={{ color: "var(--app-on-accent)", background: "var(--app-accent)" }}
           title="Run the whole file (Cmd/Ctrl + Enter)"
         >
           ▶ Run
@@ -114,15 +114,15 @@ export default function SchemeFileEditor({ env }) {
         onKeyDown={handleKey}
         spellCheck={false}
         className="flex-[2] min-h-0 outline-none bg-transparent p-3 resize-none"
-        style={{ color: "#ffffff", caretColor: "#fff", lineHeight: 1.5 }}
+        style={{ color: "var(--app-text)", caretColor: "var(--app-text)", lineHeight: 1.5 }}
       />
       <div
         className="flex-1 min-h-0 overflow-auto p-3 space-y-0.5 leading-5"
-        style={{ borderTop: "1px solid #1e1e1e" }}
+        style={{ borderTop: "1px solid var(--app-line)" }}
       >
         <div
           className="text-[10px] uppercase tracking-widest mb-1"
-          style={{ color: "#6a9955" }}
+          style={{ color: "var(--app-muted)" }}
         >
           Output
         </div>

@@ -17,10 +17,10 @@ export default function LittleSchemerLab({ onClose }) {
   const resetEnv = () => setEnv(createEnv());
 
   return (
-    <div className="h-full flex flex-col" style={{ background: "#0c0c0c" }}>
+    <div className="h-full flex flex-col" style={{ background: "var(--app-bg)" }}>
       <div
         className="shrink-0 px-3 py-2 text-[11px] flex items-center justify-between gap-3"
-        style={{ borderBottom: "1px solid #1e1e1e", color: "#8b8b8b" }}
+        style={{ borderBottom: "1px solid var(--app-line)", color: "var(--app-muted)" }}
       >
         <span>
           A sandbox for working through <em>The Little Schemer</em> — the
@@ -31,14 +31,14 @@ export default function LittleSchemerLab({ onClose }) {
           to="/studio"
           onClick={() => onClose?.()}
           className="shrink-0 underline hover:no-underline"
-          style={{ color: "#9cdcfe" }}
+          style={{ color: "var(--app-chart-blue)" }}
         >
           Open lessons in Studio →
         </Link>
       </div>
       <div
         className="shrink-0 flex items-center justify-between px-3 py-1.5"
-        style={{ borderBottom: "1px solid #1e1e1e" }}
+        style={{ borderBottom: "1px solid var(--app-line)" }}
       >
         <div className="flex items-center gap-1">
           <button
@@ -46,8 +46,8 @@ export default function LittleSchemerLab({ onClose }) {
             className="text-[11px] px-2 py-0.5 rounded transition-colors"
             style={
               mode === "repl"
-                ? { color: "#4ec9b0", border: "1px solid #4ec9b0" }
-                : { color: "#8b8b8b", border: "1px solid transparent" }
+                ? { color: "var(--app-accent)", border: "1px solid var(--app-accent)" }
+                : { color: "var(--app-muted)", border: "1px solid transparent" }
             }
           >
             REPL
@@ -57,8 +57,8 @@ export default function LittleSchemerLab({ onClose }) {
             className="text-[11px] px-2 py-0.5 rounded transition-colors"
             style={
               mode === "file"
-                ? { color: "#4ec9b0", border: "1px solid #4ec9b0" }
-                : { color: "#8b8b8b", border: "1px solid transparent" }
+                ? { color: "var(--app-accent)", border: "1px solid var(--app-accent)" }
+                : { color: "var(--app-muted)", border: "1px solid transparent" }
             }
           >
             File
@@ -67,7 +67,7 @@ export default function LittleSchemerLab({ onClose }) {
         <button
           onClick={resetEnv}
           className="text-[11px] px-2 py-0.5 rounded transition-colors hover:bg-white/5"
-          style={{ color: "#cccccc", border: "1px solid #333" }}
+          style={{ color: "var(--app-text)", border: "1px solid var(--app-line-strong)" }}
           title="Clear all defines and start fresh, in both tabs"
         >
           Reset

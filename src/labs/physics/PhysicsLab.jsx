@@ -4,26 +4,26 @@ import { useState, useRef, useEffect, useCallback } from "react";
 //  STYLES
 // ─────────────────────────────────────────────────────────────────
 const STYLES = `
-:root {
-  --bg:         #eef2f7;
-  --surface:    #f8fafc;
-  --surface2:   #ffffff;
-  --surface3:   #e8edf5;
-  --border:     #cfd7e6;
-  --border2:    #dde4ef;
-  --phosphor:   #0076d6;
-  --phosphor2:  #005fb8;
-  --phosphor-d: rgba(0,118,214,0.08);
-  --amber:      #c46a00;
-  --amber-d:    rgba(196,106,0,0.1);
-  --red:        #c24141;
-  --blue:       #2563eb;
-  --blue-d:     rgba(37,99,235,0.1);
-  --violet:     #6d5bd0;
-  --text:       #1f2937;
-  --text2:      #475569;
-  --text3:      #64748b;
-  --text-bright:#0f172a;
+#physlab-root {
+  --bg:         var(--app-bg);
+  --surface:    var(--app-sunk);
+  --surface2:   var(--app-panel);
+  --surface3:   var(--app-sunk);
+  --border:     var(--app-line);
+  --border2:    var(--app-line);
+  --phosphor:   var(--app-accent);
+  --phosphor2:  var(--app-accent);
+  --phosphor-d: var(--app-accent-soft);
+  --amber:      var(--app-warn);
+  --amber-d:    color-mix(in srgb, var(--app-warn) 12%, transparent);
+  --red:        var(--app-error);
+  --blue:       var(--app-chart-blue);
+  --blue-d:     color-mix(in srgb, var(--app-chart-blue) 12%, transparent);
+  --violet:     var(--app-chart-purple);
+  --text:       var(--app-text);
+  --text2:      var(--app-muted);
+  --text3:      var(--app-muted);
+  --text-bright:var(--app-text);
   --mono:       'JetBrains Mono','Fira Code',monospace;
   --sans:       'Segoe UI','Inter',system-ui,sans-serif;
   --serif:      'Georgia',Cambria,serif;
@@ -40,9 +40,9 @@ const STYLES = `
 /* Header */
 #physlab-root .pl-header {
   display:flex; align-items:center; gap:0;
-  background:linear-gradient(180deg,#fdfefe 0%, #edf2f8 100%); border-bottom:1px solid var(--border);
+  background:var(--app-panel); border-bottom:1px solid var(--border);
   padding:0; z-index:10; height:var(--header-h); flex-shrink:0;
-  box-shadow:0 1px 0 rgba(255,255,255,0.8) inset;
+  
 }
 #physlab-root .pl-logo {
   display:flex; align-items:center; gap:10px;
@@ -52,7 +52,7 @@ const STYLES = `
   width:28px; height:28px; border:2px solid var(--phosphor); border-radius:6px;
   display:flex; align-items:center; justify-content:center;
   font-size:12px; font-weight:600; color:var(--phosphor);
-  background:rgba(255,255,255,0.9);
+  background:var(--app-panel);
 }
 #physlab-root .pl-logo-text {
   font-size:15px; font-weight:700; letter-spacing:.12em;
@@ -71,7 +71,7 @@ const STYLES = `
 #physlab-root .pl-lab-tab:hover { color:var(--text); background:var(--surface2); }
 #physlab-root .pl-lab-tab.active {
   color:var(--phosphor); border-bottom:2px solid var(--phosphor);
-  background:linear-gradient(180deg,rgba(0,118,214,0.06) 0%, rgba(0,118,214,0.11) 100%);
+  background:var(--app-accent-soft);
 }
 #physlab-root .pl-tab-dot { width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.4; }
 #physlab-root .pl-lab-tab.active .pl-tab-dot { opacity:1; }
@@ -94,7 +94,7 @@ const STYLES = `
   background:var(--phosphor); color:var(--bg);
 }
 #physlab-root .pl-hbtn.stop { border-color:var(--red); color:var(--red); }
-#physlab-root .pl-hbtn.stop:hover { background:var(--red); color:#fff; }
+#physlab-root .pl-hbtn.stop:hover { background:var(--red); color:var(--app-on-accent); }
 
 /* Body */
 #physlab-root .pl-body { display:flex; flex:1; overflow:hidden; min-height:0; }
@@ -103,7 +103,7 @@ const STYLES = `
 #physlab-root .pl-sidebar {
   width:var(--sidebar-w); flex-shrink:0;
   display:flex; flex-direction:column;
-  background:linear-gradient(180deg,#f8fafc 0%, #eef3f9 100%); border-right:1px solid var(--border); overflow:hidden;
+  background:var(--app-panel); border-right:1px solid var(--border); overflow:hidden;
 }
 #physlab-root .pl-sb-section { padding:12px 14px 10px; border-bottom:1px solid var(--border2); }
 #physlab-root .pl-sb-label {
@@ -118,7 +118,7 @@ const STYLES = `
   cursor:pointer; transition:background .12s; border-left:3px solid transparent;
 }
 #physlab-root .pl-step:hover { background:var(--surface2); }
-#physlab-root .pl-step.active { background:rgba(0,229,160,0.06); border-left-color:var(--phosphor); }
+#physlab-root .pl-step.active { background:color-mix(in srgb, var(--app-ok) 10%, transparent); border-left-color:var(--phosphor); }
 #physlab-root .pl-step.done .pl-step-n {
   background:var(--phosphor2); color:var(--bg); border-color:var(--phosphor2);
 }
@@ -133,7 +133,7 @@ const STYLES = `
 /* Guided question callout */
 #physlab-root .pl-question {
   margin:8px 14px; padding:10px 12px;
-  background:rgba(167,139,250,0.07); border:1px solid rgba(167,139,250,0.2);
+  background:color-mix(in srgb, var(--app-chart-purple) 11%, transparent); border:1px solid color-mix(in srgb, var(--app-chart-purple) 30%, transparent);
   border-radius:10px; font-size:12px; color:var(--violet); line-height:1.6;
 }
 #physlab-root .pl-question::before { content:"? "; font-weight:700; }
@@ -146,7 +146,7 @@ const STYLES = `
 #physlab-root .pl-status-val { color:var(--phosphor); font-weight:500; }
 
 /* Main */
-#physlab-root .pl-main { display:flex; flex-direction:column; flex:1; overflow:hidden; background:linear-gradient(180deg,#f3f6fb 0%, #edf2f7 100%); }
+#physlab-root .pl-main { display:flex; flex-direction:column; flex:1; overflow:hidden; background:var(--app-bg); }
 
 /* Panel tabs */
 #physlab-root .pl-panel-tabs {
@@ -188,8 +188,8 @@ const STYLES = `
 }
 #physlab-root .pl-chip-row { display:flex; flex-wrap:wrap; gap:8px; }
 #physlab-root .pl-chip {
-  padding:6px 10px; border-radius:999px; background:#eef4ff; border:1px solid #c7dafb;
-  font-size:12px; color:#1e3a8a;
+  padding:6px 10px; border-radius:999px; background:var(--app-accent-soft); border:1px solid color-mix(in srgb, var(--app-accent) 35%, transparent);
+  font-size:12px; color:var(--app-accent);
 }
 #physlab-root .pl-chip b { color:var(--phosphor); }
 #physlab-root .pl-theory-h1 {
@@ -248,7 +248,7 @@ const STYLES = `
 #physlab-root .pl-live-result {
   font-size:14px; font-weight:500; color:var(--amber);
   padding:5px 12px; background:var(--amber-d);
-  border:1px solid rgba(245,166,35,.2); border-radius:3px; white-space:nowrap;
+  border:1px solid color-mix(in srgb, var(--app-warn) 30%, transparent); border-radius:3px; white-space:nowrap;
 }
 #physlab-root .pl-live-worked {
   font-size:11px; color:var(--text2); padding:7px 10px;
@@ -258,7 +258,7 @@ const STYLES = `
 #physlab-root .pl-hl { color:var(--amber); }
 
 #physlab-root .pl-insight {
-  background:rgba(0,229,160,0.05); border:1px solid rgba(0,229,160,0.2);
+  background:color-mix(in srgb, var(--app-ok) 10%, transparent); border:1px solid color-mix(in srgb, var(--app-ok) 30%, transparent);
   border-radius:4px; padding:11px 13px; margin:12px 0;
   font-family:var(--sans); font-size:13px; color:var(--text2); line-height:1.7;
 }
@@ -267,7 +267,7 @@ const STYLES = `
   color:var(--phosphor); margin-bottom:4px; font-family:var(--mono);
 }
 #physlab-root .pl-hypothesis {
-  background:rgba(167,139,250,0.06); border:1px solid rgba(167,139,250,0.2);
+  background:color-mix(in srgb, var(--app-chart-purple) 10%, transparent); border:1px solid color-mix(in srgb, var(--app-chart-purple) 30%, transparent);
   border-radius:4px; padding:11px 13px; margin:12px 0;
   font-family:var(--sans); font-size:13px; color:var(--violet); line-height:1.7;
 }
@@ -382,7 +382,7 @@ const STYLES = `
 #physlab-root .pl-rv.good { color:var(--phosphor); }
 #physlab-root .pl-rv.warn { color:var(--red); }
 #physlab-root .pl-analysis-insight {
-  background:rgba(0,229,160,0.04); border:1px solid rgba(0,229,160,0.15);
+  background:color-mix(in srgb, var(--app-ok) 10%, transparent); border:1px solid color-mix(in srgb, var(--app-ok) 25%, transparent);
   border-radius:4px; padding:11px 13px;
   font-family:var(--sans); font-size:12px; color:var(--text2); line-height:1.7;
 }
@@ -425,10 +425,10 @@ const STYLES = `
   font-size:12px; line-height:1.65; color:var(--text2);
 }
 #physlab-root .pl-guide-callout.tip {
-  background:rgba(0,229,160,0.05); border:1px solid rgba(0,229,160,0.2);
+  background:color-mix(in srgb, var(--app-ok) 10%, transparent); border:1px solid color-mix(in srgb, var(--app-ok) 30%, transparent);
 }
 #physlab-root .pl-guide-callout.warn {
-  background:rgba(245,166,35,0.06); border:1px solid rgba(245,166,35,0.25);
+  background:color-mix(in srgb, var(--app-warn) 10%, transparent); border:1px solid color-mix(in srgb, var(--app-warn) 35%, transparent);
   color:var(--amber);
 }
 #physlab-root .pl-gc-head {
@@ -2153,7 +2153,7 @@ export default function PhysicsLab({ onClose }) {
   return (
     <div id="physlab-root" style={{
       display:"flex", flexDirection:"column",
-      width:"100vw", height:"100vh",
+      width:"100%", height:"100%",
       background:"var(--bg)", color:"var(--text)", overflow:"hidden",
     }}>
       {/* ── HEADER ── */}

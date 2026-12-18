@@ -8,7 +8,7 @@ const IMMERSIVE = ['/logic-sim', '/openmat', '/cnc-sim', '/cad-pro', '/studio', 
 /** Immersive routes drawn on the dark tool background instead of the page background. */
 const IMMERSIVE_DARK = ['/cad-pro', '/five-axis', '/codelens', '/learn', '/web-learn']
 /** Full-height tools under the top bar that manage their own scrolling. */
-const FULL_PAGE_TOOL = ['/notebook-lab', '/viz-builder', '/playground', '/lesson-builder', '/la-explorer', '/dev/abstractions']
+const FULL_PAGE_TOOL = ['/notebook-lab', '/viz-builder', '/playground', '/lesson-builder', '/la-explorer', '/physics', '/dev/abstractions']
 /** Full-height pages whose content scrolls inside the shell, not the window. */
 const SCROLLABLE_FULL_PAGE = ['/calendar', '/blog']
 /** Pages that use the full width instead of the centred column. */

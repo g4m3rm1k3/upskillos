@@ -7,14 +7,10 @@ export default function PhysicsPage({ onClose }) {
   return (
     <div
       style={{
-        display: "grid",
-        gridTemplateRows: "48px 1fr",
-        gridTemplateColumns: "220px 1fr",
-        gridTemplateAreas: "'header header' 'sidebar main'",
-        width: "100vw",
-        height: "100vh",
-        background: "#0b0e12",
-        color: "#d4dde8",
+        width: "100%",
+        height: "100%",
+        background: "var(--app-bg)",
+        color: "var(--app-text)",
         fontFamily: "'IBM Plex Mono', 'Courier New', monospace",
         fontSize: "13px",
         lineHeight: "1.5",

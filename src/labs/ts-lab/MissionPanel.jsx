@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
 const PHASE_COLORS = {
-  1: { bg: '#dbeafe', text: '#1e40af' },
-  2: { bg: '#dcfce7', text: '#166534' },
-  3: { bg: '#fef3c7', text: '#92400e' },
-  4: { bg: '#ede9fe', text: '#5b21b6' },
+  1: { bg: 'var(--app-accent-soft)', text: 'var(--app-accent)' },
+  2: { bg: 'color-mix(in srgb, var(--app-ok) 12%, transparent)', text: 'var(--app-ok)' },
+  3: { bg: 'color-mix(in srgb, var(--app-warn) 12%, transparent)', text: 'var(--app-warn)' },
+  4: { bg: 'color-mix(in srgb, var(--app-chart-purple) 14%, transparent)', text: 'var(--app-chart-purple)' },
 }
 
 // Renders inline text with bold (`**text**`) and inline-code (`` `code` ``) support
@@ -40,8 +40,8 @@ function InlineText({ text, mono }) {
         <code key={key++} style={{
           fontFamily: "'JetBrains Mono', monospace",
           fontSize: '0.88em',
-          background: 'rgba(99,102,241,0.1)',
-          color: '#4f46e5',
+          background: 'var(--app-accent-soft)',
+          color: 'var(--app-accent)',
           padding: '1px 5px',
           borderRadius: 3,
         }}>{next[1]}</code>
@@ -54,14 +54,14 @@ function InlineText({ text, mono }) {
   return <>{parts}</>
 }
 
-function Block({ block, isDark }) {
-  const text    = isDark ? '#cbd5e1' : '#1e293b'
-  const muted   = isDark ? '#64748b' : '#94a3b8'
-  const codeBg  = isDark ? '#0f172a' : '#f8fafc'
-  const codeBdr = isDark ? '#334155' : '#e2e8f0'
-  const noteText = isDark ? '#7dd3fc' : '#0369a1'
-  const noteBg   = isDark ? 'rgba(14,165,233,0.07)' : '#f0f9ff'
-  const noteBdr  = isDark ? '#0c4a6e' : '#bae6fd'
+function Block({ block }) {
+  const text    = 'var(--app-text)'
+  const muted   = 'var(--app-muted)'
+  const codeBg  = 'var(--app-sunk)'
+  const codeBdr = 'var(--app-line)'
+  const noteText = 'var(--app-accent)'
+  const noteBg   = 'var(--app-accent-soft)'
+  const noteBdr  = 'color-mix(in srgb, var(--app-accent) 35%, transparent)'
 
   switch (block.type) {
     case 'h2':
@@ -71,14 +71,14 @@ function Block({ block, isDark }) {
     case 'p':
       return <p style={{ margin: '0 0 10px', lineHeight: 1.65, color: text, fontFamily: 'system-ui', fontSize: 13 }}><InlineText text={block.text} /></p>
     case 'divider':
-      return <hr style={{ border: 'none', borderTop: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}`, margin: '18px 0' }} />
+      return <hr style={{ border: 'none', borderTop: `1px solid var(--app-line)`, margin: '18px 0' }} />
 
     case 'code':
       return (
         <pre style={{
           background: codeBg, border: `1px solid ${codeBdr}`, borderRadius: 8,
           padding: '10px 14px', margin: '10px 0', overflowX: 'auto',
-          fontSize: 12, lineHeight: 1.65, color: isDark ? '#94a3b8' : '#475569',
+          fontSize: 12, lineHeight: 1.65, color: 'var(--app-muted)',
           fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
         }}>
           {block.text}
@@ -95,17 +95,17 @@ function Block({ block, isDark }) {
 
     case 'tip':
       return (
-        <div style={{ background: isDark ? 'rgba(16,185,129,0.07)' : '#f0fdf4', border: `1px solid ${isDark ? '#064e3b' : '#bbf7d0'}`, borderRadius: 8, padding: '10px 14px', margin: '10px 0' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#34d399' : '#059669', marginBottom: 6, fontFamily: 'system-ui' }}>✦ HINT</div>
-          <pre style={{ margin: 0, fontSize: 12, color: isDark ? '#6ee7b7' : '#065f46', fontFamily: "'JetBrains Mono', monospace", whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{block.text}</pre>
+        <div style={{ background: 'color-mix(in srgb, var(--app-ok) 12%, transparent)', border: `1px solid color-mix(in srgb, var(--app-ok) 35%, transparent)`, borderRadius: 8, padding: '10px 14px', margin: '10px 0' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-ok)', marginBottom: 6, fontFamily: 'system-ui' }}>✦ HINT</div>
+          <pre style={{ margin: 0, fontSize: 12, color: 'var(--app-ok)', fontFamily: "'JetBrains Mono', monospace", whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{block.text}</pre>
         </div>
       )
 
     case 'callout':
       return (
-        <div style={{ background: isDark ? 'rgba(37,99,235,0.1)' : '#eff6ff', border: `1px solid ${isDark ? '#1e3a5f' : '#bfdbfe'}`, borderRadius: 8, padding: '12px 14px', margin: '14px 0' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: isDark ? '#60a5fa' : '#1d4ed8', marginBottom: 4, fontFamily: 'system-ui' }}>✓ CHECKPOINT</div>
-          <div style={{ fontSize: 13, color: isDark ? '#93c5fd' : '#1e40af', lineHeight: 1.5, fontFamily: 'system-ui' }}><InlineText text={block.text} /></div>
+        <div style={{ background: 'var(--app-accent-soft)', border: `1px solid color-mix(in srgb, var(--app-accent) 35%, transparent)`, borderRadius: 8, padding: '12px 14px', margin: '14px 0' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--app-accent)', marginBottom: 4, fontFamily: 'system-ui' }}>✓ CHECKPOINT</div>
+          <div style={{ fontSize: 13, color: 'var(--app-accent)', lineHeight: 1.5, fontFamily: 'system-ui' }}><InlineText text={block.text} /></div>
         </div>
       )
 
@@ -127,12 +127,12 @@ function Block({ block, isDark }) {
 
 // ── Lesson list (picker) view ─────────────────────────────────────────────────
 
-function LessonList({ lessons, currentIdx, onSelect, isDark }) {
-  const border = isDark ? '#1e293b' : '#e2e8f0'
-  const bg     = isDark ? '#0f172a' : '#fff'
-  const text   = isDark ? '#e2e8f0' : '#0f172a'
-  const muted  = isDark ? '#64748b' : '#94a3b8'
-  const hover  = isDark ? '#1e293b' : '#f8fafc'
+function LessonList({ lessons, currentIdx, onSelect }) {
+  const border = 'var(--app-line)'
+  const bg     = 'var(--app-panel)'
+  const text   = 'var(--app-text)'
+  const muted  = 'var(--app-muted)'
+  const hover  = 'var(--app-sunk)'
 
   const byPhase = {}
   lessons.forEach((l, i) => {
@@ -157,25 +157,25 @@ function LessonList({ lessons, currentIdx, onSelect, isDark }) {
                 onClick={() => onSelect(idx)}
                 style={{
                   width: '100%', textAlign: 'left', padding: '10px 14px',
-                  border: 'none', borderLeft: isCurrent ? '3px solid #2563eb' : '3px solid transparent',
-                  background: isCurrent ? (isDark ? '#0c1a2e' : '#eff6ff') : 'transparent',
+                  border: 'none', borderLeft: isCurrent ? '3px solid var(--app-accent)' : '3px solid transparent',
+                  background: isCurrent ? 'var(--app-accent-soft)' : 'transparent',
                   cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 3,
                 }}
                 onMouseEnter={e => { if (!isCurrent) e.currentTarget.style.background = hover }}
                 onMouseLeave={e => { if (!isCurrent) e.currentTarget.style.background = 'transparent' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: 10, fontFamily: 'system-ui', fontWeight: 700, color: isCurrent ? '#2563eb' : muted }}>
+                  <span style={{ fontSize: 10, fontFamily: 'system-ui', fontWeight: 700, color: isCurrent ? 'var(--app-accent)' : muted }}>
                     {String(idx + 1).padStart(2, '0')}
                   </span>
-                  <span style={{ fontSize: 13, fontWeight: isCurrent ? 600 : 400, color: isCurrent ? (isDark ? '#93c5fd' : '#1d4ed8') : (isDark ? '#cbd5e1' : '#334155'), fontFamily: 'system-ui' }}>
+                  <span style={{ fontSize: 13, fontWeight: isCurrent ? 600 : 400, color: isCurrent ? 'var(--app-accent)' : 'var(--app-text)', fontFamily: 'system-ui' }}>
                     {lesson.title}
                   </span>
-                  {isCurrent && <span style={{ marginLeft: 'auto', fontSize: 10, color: '#2563eb' }}>●</span>}
+                  {isCurrent && <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--app-accent)' }}>●</span>}
                 </div>
                 <div style={{ display: 'flex', gap: 4, paddingLeft: 22 }}>
                   {lesson.tags.slice(0, 3).map(t => (
-                    <span key={t} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 999, background: isDark ? '#1e293b' : '#f1f5f9', color: muted, fontFamily: 'system-ui' }}>
+                    <span key={t} style={{ fontSize: 10, padding: '1px 6px', borderRadius: 999, background: 'var(--app-sunk)', color: muted, fontFamily: 'system-ui' }}>
                       {t}
                     </span>
                   ))}
@@ -191,14 +191,14 @@ function LessonList({ lessons, currentIdx, onSelect, isDark }) {
 
 // ── Root panel ────────────────────────────────────────────────────────────────
 
-export default function MissionPanel({ lesson, lessonIdx, lessons, isDark, onSelectLesson, onBack }) {
+export default function MissionPanel({ lesson, lessonIdx, lessons, onSelectLesson, onBack }) {
   const [view, setView] = useState('lesson')  // 'list' | 'lesson'
 
-  const bg     = isDark ? '#0b1120' : '#ffffff'
-  const border = isDark ? '#1e293b' : '#e2e8f0'
-  const text   = isDark ? '#e2e8f0' : '#0f172a'
-  const muted  = isDark ? '#64748b' : '#94a3b8'
-  const accent = '#2563eb'
+  const bg     = 'var(--app-panel)'
+  const border = 'var(--app-line)'
+  const text   = 'var(--app-text)'
+  const muted  = 'var(--app-muted)'
+  const accent = 'var(--app-accent)'
 
   const phaseColor = PHASE_COLORS[lesson.phase] ?? PHASE_COLORS[1]
 
@@ -218,7 +218,7 @@ export default function MissionPanel({ lesson, lessonIdx, lessons, isDark, onSel
           style={{
             background: view === 'list' ? accent : 'none',
             border: `1px solid ${view === 'list' ? accent : border}`,
-            color: view === 'list' ? '#fff' : muted,
+            color: view === 'list' ? 'var(--app-on-accent)' : muted,
             borderRadius: 5, padding: '3px 8px', fontSize: 11, cursor: 'pointer', fontFamily: 'system-ui',
           }}
           title="All lessons"
@@ -233,7 +233,6 @@ export default function MissionPanel({ lesson, lessonIdx, lessons, isDark, onSel
           lessons={lessons}
           currentIdx={lessonIdx}
           onSelect={(idx) => { onSelectLesson(idx); setView('lesson') }}
-          isDark={isDark}
         />
       ) : (
         <>
@@ -253,7 +252,7 @@ export default function MissionPanel({ lesson, lessonIdx, lessons, isDark, onSel
           {/* Scrollable content */}
           <div style={{ flex: 1, overflowY: 'auto', padding: '0 16px 24px' }}>
             {lesson.content.map((block, i) => (
-              <Block key={i} block={block} isDark={isDark} />
+              <Block key={i} block={block} />
             ))}
           </div>
 

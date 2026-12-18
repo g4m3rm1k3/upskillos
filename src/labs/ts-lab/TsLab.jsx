@@ -146,10 +146,10 @@ export default function TsLab({ onBack }) {
     window.addEventListener('mouseup', onUp)
   }, [consoleH])
 
-  const bg      = isDark ? '#0f172a' : '#f1f5f9'
-  const border  = isDark ? '#1e293b' : '#e2e8f0'
-  const divider = isDark ? '#334155' : '#cbd5e1'
-  const accent  = '#2563eb'
+  const bg      = 'var(--app-sunk)'
+  const border  = 'var(--app-line)'
+  const divider = 'var(--app-line-strong)'
+  const accent  = 'var(--app-accent)'
 
   return (
     <div style={{ display: 'flex', height: '100vh', background: bg, overflow: 'hidden', fontFamily: 'system-ui, sans-serif' }}>
@@ -172,7 +172,6 @@ export default function TsLab({ onBack }) {
           lesson={lesson}
           lessonIdx={lessonIdx}
           lessons={LESSONS}
-          isDark={isDark}
           onSelectLesson={goToLesson}
           onBack={onBack}
         />
@@ -188,27 +187,27 @@ export default function TsLab({ onBack }) {
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
         {/* Top: editor header */}
-        <div style={{ borderBottom: `1px solid ${border}`, padding: '6px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, background: isDark ? '#0f172a' : '#fff' }}>
+        <div style={{ borderBottom: `1px solid ${border}`, padding: '6px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, background: 'var(--app-panel)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span style={{
               fontSize: 11, fontFamily: 'monospace', padding: '2px 8px', borderRadius: 4,
-              background: isDark ? '#1e293b' : '#f1f5f9', color: isDark ? '#94a3b8' : '#475569',
+              background: 'var(--app-sunk)', color: 'var(--app-muted)',
             }}>
               main.ts
             </span>
-            <span style={{ fontSize: 10, color: isDark ? '#475569' : '#94a3b8' }}>TypeScript</span>
+            <span style={{ fontSize: 10, color: 'var(--app-muted)' }}>TypeScript</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 10, color: isDark ? '#475569' : '#94a3b8' }}>⌘↵</span>
+            <span style={{ fontSize: 10, color: 'var(--app-muted)' }}>⌘↵</span>
             {lesson.verify && (
               <button
                 onClick={handleCheck}
                 style={{
                   padding: '5px 14px', borderRadius: 6, fontSize: 12, fontWeight: 700,
                   cursor: 'pointer', letterSpacing: '0.03em',
-                  border: `1px solid ${checkResult ? (checkResult.pass ? '#10b981' : '#f59e0b') : (isDark ? '#334155' : '#e2e8f0')}`,
-                  background: checkResult ? (checkResult.pass ? '#dcfce7' : '#fef3c7') : 'none',
-                  color: checkResult ? (checkResult.pass ? '#166534' : '#92400e') : (isDark ? '#64748b' : '#94a3b8'),
+                  border: `1px solid ${checkResult ? (checkResult.pass ? 'var(--app-ok)' : 'var(--app-warn)') : 'var(--app-line)'}`,
+                  background: checkResult ? (checkResult.pass ? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' : 'color-mix(in srgb, var(--app-warn) 12%, transparent)') : 'none',
+                  color: checkResult ? (checkResult.pass ? 'var(--app-ok)' : 'var(--app-warn)') : 'var(--app-muted)',
                 }}
               >
                 {checkResult ? (checkResult.pass ? '✓ Passed' : '✗ Check') : '✓ Check'}
@@ -218,7 +217,7 @@ export default function TsLab({ onBack }) {
               onClick={handleRun}
               style={{
                 padding: '5px 16px', borderRadius: 6, border: 'none',
-                background: accent, color: '#fff', fontSize: 12, fontWeight: 700,
+                background: accent, color: 'var(--app-on-accent)', fontSize: 12, fontWeight: 700,
                 cursor: 'pointer', letterSpacing: '0.03em',
               }}
             >
@@ -231,9 +230,9 @@ export default function TsLab({ onBack }) {
         {checkResult && (
           <div style={{
             padding: '8px 14px', fontSize: 12, flexShrink: 0, fontFamily: 'system-ui',
-            background: checkResult.pass ? (isDark ? 'rgba(16,185,129,0.1)' : '#dcfce7') : (isDark ? 'rgba(245,158,11,0.1)' : '#fef3c7'),
-            borderBottom: `1px solid ${checkResult.pass ? (isDark ? '#064e3b' : '#bbf7d0') : (isDark ? '#78350f' : '#fcd34d')}`,
-            color: checkResult.pass ? (isDark ? '#34d399' : '#166534') : (isDark ? '#fcd34d' : '#92400e'),
+            background: checkResult.pass ? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' : 'color-mix(in srgb, var(--app-warn) 12%, transparent)',
+            borderBottom: `1px solid ${checkResult.pass ? 'color-mix(in srgb, var(--app-ok) 35%, transparent)' : 'color-mix(in srgb, var(--app-warn) 35%, transparent)'}`,
+            color: checkResult.pass ? 'var(--app-ok)' : 'var(--app-warn)',
             display: 'flex', alignItems: 'center', gap: 8,
           }}>
             <span style={{ fontWeight: 700 }}>{checkResult.pass ? '✓' : '→'}</span>
@@ -305,7 +304,6 @@ export default function TsLab({ onBack }) {
           <ConsolePanel
             entries={entries}
             onClear={() => setEntries([])}
-            isDark={isDark}
           />
         </div>
       </div>
@@ -319,13 +317,13 @@ export default function TsLab({ onBack }) {
       {/* Preview — full height, independent of console */}
       <div style={{ width: previewW, flexShrink: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fff' }}>
         {/* Preview header */}
-        <div style={{ padding: '6px 12px', borderBottom: `1px solid ${border}`, display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, background: isDark ? '#1e293b' : '#f8fafc' }}>
+        <div style={{ padding: '6px 12px', borderBottom: `1px solid ${border}`, display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, background: 'var(--app-sunk)' }}>
           <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ef4444' }} />
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#f59e0b' }} />
             <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#22c55e' }} />
           </div>
-          <span style={{ fontSize: 11, color: isDark ? '#475569' : '#94a3b8', marginLeft: 4 }}>Preview</span>
+          <span style={{ fontSize: 11, color: 'var(--app-muted)', marginLeft: 4 }}>Preview</span>
         </div>
         <iframe
           ref={iframeRef}

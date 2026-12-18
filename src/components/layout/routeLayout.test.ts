@@ -48,3 +48,10 @@ describe('routeLayout', () => {
     expect(routeLayout('/health', false).mainClassName).toContain('bg-white dark:bg-slate-950')
   })
 })
+
+it('gives Physics the full height and width under the top bar, so nothing is cut off', () => {
+  const { immersive, mainClassName, contentClassName } = routeLayout('/physics', false)
+  expect(immersive).toBe(false)
+  expect(mainClassName).toContain('h-screen')
+  expect(contentClassName).toContain('w-full')
+})

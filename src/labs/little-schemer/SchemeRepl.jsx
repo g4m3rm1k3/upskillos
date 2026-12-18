@@ -17,18 +17,18 @@ const WELCOME = [
 function lineColor(type) {
   switch (type) {
     case "input":
-      return "#cccccc";
+      return "var(--app-text)";
     case "result":
-      return "#4ec9b0";
+      return "var(--app-accent)";
     case "output":
-      return "#9cdcfe";
+      return "var(--app-chart-blue)";
     case "dim":
     case "info":
-      return "#6a9955";
+      return "var(--app-muted)";
     case "error":
-      return "#f48771";
+      return "var(--app-error)";
     default:
-      return "#cccccc";
+      return "var(--app-text)";
   }
 }
 
@@ -105,7 +105,7 @@ export default function SchemeRepl({ env }) {
   return (
     <div
       className="h-full flex flex-col font-mono text-[13px] select-text"
-      style={{ background: "#0c0c0c", color: "#cccccc" }}
+      style={{ background: "var(--app-bg)", color: "var(--app-text)" }}
     >
       <div
         className="flex-1 overflow-auto p-3 space-y-0.5 leading-5"
@@ -118,7 +118,7 @@ export default function SchemeRepl({ env }) {
           >
             {l.type === "input" ? (
               <>
-                <span style={{ color: "#569cd6" }}>{l.prompt}</span>
+                <span style={{ color: "var(--app-accent)" }}>{l.prompt}</span>
                 {l.text}
               </>
             ) : (
@@ -130,9 +130,9 @@ export default function SchemeRepl({ env }) {
       </div>
       <div
         className="flex items-center gap-2 px-3 py-2 shrink-0"
-        style={{ borderTop: "1px solid #1e1e1e" }}
+        style={{ borderTop: "1px solid var(--app-line)" }}
       >
-        <span style={{ color: "#569cd6", flexShrink: 0, minWidth: 24 }}>{prompt}</span>
+        <span style={{ color: "var(--app-accent)", flexShrink: 0, minWidth: 24 }}>{prompt}</span>
         <input
           ref={inputRef}
           value={input}
@@ -141,7 +141,7 @@ export default function SchemeRepl({ env }) {
           spellCheck={false}
           autoFocus
           className="flex-1 outline-none bg-transparent"
-          style={{ color: "#ffffff", caretColor: "#fff" }}
+          style={{ color: "var(--app-text)", caretColor: "var(--app-text)" }}
         />
       </div>
     </div>

@@ -10,10 +10,10 @@ const NOT_YET = {
     'book-of-nature',
     'cad-cnc', 'cad-pro', 'cmm-lab', 'cnc-sim', 'codelens', 'css-mastery',
     'dsa-linked-lists-lab', 'dsa-patterns', 'game-studio', 'html-lessons',
-    'lesson-builder', 'lesson-engine', 'little-schemer',
+    'lesson-builder', 'lesson-engine',
     'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'music-lab',
-    'notebook-lab', 'physics', 'plc-lab', 'sicp-js', 'sim-lab',
-    'ts-lab', 'viz-builder',
+    'notebook-lab', 'plc-lab', 'sicp-js', 'sim-lab',
+    'viz-builder',
   ],
   tools: ['scratchpad', 'terminal-hub'],
   games: [
