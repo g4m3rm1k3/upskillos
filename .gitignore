@@ -56,3 +56,6 @@ src/labs/project-studio/tracks/**/support/**/bin/
 
 # Compiled Java classes from the code/ practice projects
 code/**/*.class
+
+# One-off check scripts: keep them local, never commit them
+scripts/_tmp-*
