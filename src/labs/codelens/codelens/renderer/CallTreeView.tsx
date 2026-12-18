@@ -4,10 +4,11 @@
  * Mouse wheel = zoom · drag = pan · click node = seek to that call's first step
  * Amber = current call · Accent = call path · Depth selector caps visible depth
  */
-import { useMemo, useState, useRef, useCallback, useEffect, type ReactNode, type MouseEvent as ReactMouseEvent } from 'react'
+import { useContext, useMemo, useState, useRef, useCallback, useEffect, type ReactNode, type MouseEvent as ReactMouseEvent } from 'react'
 import type { TraceEvent } from '../types'
 import { useCodeLensTheme } from '../ThemeContext'
 import type { CodeLensUiPalette } from '../theme'
+import { GlossaryContext, Term } from '../Term'
 
 const CALL = 'function_call'
 const RET  = 'function_return'
@@ -44,7 +45,7 @@ export function buildTree(events: TraceEvent[], step = events.length - 1): TreeN
       const node: TreeNode = {
         id:          `n${i}`,
         name:        (evt.functionName as string) ?? '?',
-        args:        ((evt.args as unknown[]) ?? []).map(fmtArg),
+        args:        ((evt.args as unknown[]) ?? []).map(a => fmtArg(a, evt.language === 'py')),
         children:    [],
         returnValue: undefined,
         stepStart:   i,
@@ -64,17 +65,17 @@ export function buildTree(events: TraceEvent[], step = events.length - 1): TreeN
   return root
 }
 
-function fmtArg(a: unknown): string {
-  if (a === null)      return 'null'
+function fmtArg(a: unknown, py = false): string {
+  if (a === null)      return py ? 'None' : 'null'
   if (a === undefined) return '?'
   if (typeof a === 'object' && a !== null && '$ref' in a) return '…'
   const s = JSON.stringify(a)
   return s?.length > 6 ? s.slice(0, 5) + '…' : s
 }
 
-function fmtReturn(v: unknown): string | null {
+function fmtReturn(v: unknown, py = false): string | null {
   if (v === undefined) return null
-  if (v === null)      return 'null'
+  if (v === null)      return py ? 'None' : 'null'
   if (typeof v === 'object' && v !== null && '$ref' in v) return '{…}'
   const s = JSON.stringify(v)
   return s?.length > 10 ? s.slice(0, 9) + '…' : s
@@ -232,6 +233,7 @@ interface CallTreeViewProps {
 }
 
 export default function CallTreeView({ events, step, onSeek }: CallTreeViewProps) {
+  const { lang } = useContext(GlossaryContext)
   const { theme: { ui } } = useCodeLensTheme()
   const [maxDepth, setMaxDepth] = useState(4)
 
@@ -283,7 +285,7 @@ export default function CallTreeView({ events, step, onSeek }: CallTreeViewProps
         padding: '5px 10px', borderBottom: `1px solid ${ui.border}`,
       }}>
         <span style={{ fontSize: 9, color: ui.borderStrong, letterSpacing: '.08em',
-          fontFamily: 'JetBrains Mono, monospace' }}>CALL TREE</span>
+          fontFamily: 'JetBrains Mono, monospace' }}><Term id="call-tree">CALL TREE</Term></span>
         <span style={{ fontSize: 9, color: ui.textFaint, fontFamily: 'JetBrains Mono, monospace' }}>
           {totalCalls} calls
         </span>
@@ -317,9 +319,10 @@ export default function CallTreeView({ events, step, onSeek }: CallTreeViewProps
       {/* ── Legend ── */}
       <div style={{ display: 'flex', gap: 10, padding: '4px 10px',
         borderBottom: `1px solid ${ui.panelBg}`, flexShrink: 0 }}>
-        <Legend ui={ui} color={ui.amber} label="current call" />
-        <Legend ui={ui} color={ui.accentSolid} label="call path" />
-        <Legend ui={ui} color={ui.border} label="completed" />
+        <Legend ui={ui} color={ui.amber} label={<Term id="current-call">current call</Term>} />
+        <Legend ui={ui} color={ui.accentSolid} label={<Term id="call-path">call path</Term>} />
+        <Legend ui={ui} color={ui.border} label={<Term id="completed">completed</Term>} />
+        <span style={{ fontSize: 9, color: ui.textFaint, fontFamily: 'JetBrains Mono, monospace' }}><Term id="returns">→ returned value</Term></span>
       </div>
 
       {/* ── Canvas ── */}
@@ -373,7 +376,7 @@ export default function CallTreeView({ events, step, onSeek }: CallTreeViewProps
             {nodeList.map(({ node, x, y, cx, hiddenKids, hiddenCount }) => {
               const isCurrent = node.id === currentId
               const isInPath  = activePath.has(node.id)
-              const retStr    = fmtReturn(node.returnValue)
+              const retStr    = fmtReturn(node.returnValue, lang === 'py')
               const hasReturn = node.stepEnd >= 0 && node.stepEnd <= step
               const argsStr   = node.args.slice(0, 3).join(', ')
               const nameStr   = node.name.length > 22 ? node.name.slice(0, 21) + '…' : node.name
@@ -386,7 +389,7 @@ export default function CallTreeView({ events, step, onSeek }: CallTreeViewProps
                   onClick={() => handleNodeClick(node)}
                   style={{ cursor: 'pointer' }}
                 >
-                  <title>{node.name}({node.args.join(', ')}){hasReturn ? ` → ${retStr ?? 'undefined'}` : ' — in progress'}</title>
+                  <title>{node.name}({node.args.join(', ')}){hasReturn ? ` → ${retStr ?? (lang === 'py' ? 'None' : 'undefined')}` : ' — in progress'}</title>
                   <rect
                     x={x} y={y} width={NODE_W} height={NODE_H} rx={6}
                     fill={isCurrent ? ui.accentBg : isInPath ? ui.panelBg : ui.panelBg2}
@@ -444,7 +447,7 @@ function ZoomBtn({ onClick, children, title, ui }: { onClick: () => void; childr
   )
 }
 
-function Legend({ color, label, ui }: { color: string; label: string; ui: CodeLensUiPalette }) {
+function Legend({ color, label, ui }: { color: string; label: ReactNode; ui: CodeLensUiPalette }) {
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9,
       color: ui.textFaint, fontFamily: 'JetBrains Mono, monospace' }}>

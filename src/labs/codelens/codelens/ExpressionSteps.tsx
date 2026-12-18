@@ -5,6 +5,7 @@
 import { ListOrdered } from 'lucide-react'
 import { useCodeLensTheme } from './ThemeContext'
 import type { ExpressionSpan } from './types'
+import { describedValue, isDescribedValue } from './describedValue'
 
 /** A value as Python shows it: None, True, 'text', or an object by its number. */
 /** A value as Python would show it. An object a name reaches is called by that name (objectNames.ts). */
@@ -13,7 +14,7 @@ export function pythonValue(value: unknown, names?: Map<number, string[]>): stri
   if (value === true) return 'True'
   if (value === false) return 'False'
   if (typeof value === 'string') {
-    if (/^\[(Function|Class|Module|Object): /.test(value)) return value   // described by the tracer, not text
+    if (isDescribedValue(value)) return describedValue(value as string)   // described by the tracer, not text
     const text = value.length > 40 ? `${value.slice(0, 39)}…` : value
     return `'${text}'`
   }

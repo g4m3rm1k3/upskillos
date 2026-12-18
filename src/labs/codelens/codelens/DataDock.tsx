@@ -8,6 +8,8 @@ import { buildTables, type Cell, type Table } from './tableModel'
 import { objectPreview, shortNumber } from './renderer/valuePreview'
 import ScreenPanel, { ScreenPopOut } from './ScreenPanel'
 import type { HeapSnapshot, Lang, ScreenFrame, TraceEvent } from './types'
+import { describedValue, isDescribedValue } from './describedValue'
+import { IdText } from './Term'
 
 function show(value: unknown, lang: Lang, snapshot: HeapSnapshot | null): string {
   if (value === undefined) return ''
@@ -16,7 +18,7 @@ function show(value: unknown, lang: Lang, snapshot: HeapSnapshot | null): string
   if (typeof value === 'number') return shortNumber(value)
   if (typeof value === 'string') {
     if (/^-?inf$|^nan$/.test(value)) return value   // Python's float('inf'), sent as text
-    return /^\[(Function|Class|Module|Object):/.test(value) ? value : `'${value.length > 24 ? value.slice(0, 23) + '…' : value}'`
+    return isDescribedValue(value) ? describedValue(value as string) : `'${value.length > 24 ? value.slice(0, 23) + '…' : value}'`
   }
   if (typeof value === 'object') {
     const ref = value as { $ref?: number; preview?: string; objectId?: number }
@@ -41,7 +43,7 @@ function TableView({ table, lang, snapshot }: { table: Table; lang: Lang; snapsh
   return (
     <div>
       <div style={{ fontSize: 11, color: ui.textMuted, margin: '0 0 6px' }}>
-        <code style={{ color: ui.text }}>{table.name}</code>: a {table.type} (#{table.objectId}), {table.shape}
+        <code style={{ color: ui.text }}>{table.name}</code>: a {table.type} (<IdText text={`#${table.objectId}`} />), {table.shape}
         {table.columnSource && <> · column names from <code style={{ color: ui.text }}>{table.columnSource}</code></>}
         {table.kind === 'grid' && ' · each row is one item, each column one position inside it'}
       </div>

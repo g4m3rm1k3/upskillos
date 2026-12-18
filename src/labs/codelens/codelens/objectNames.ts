@@ -40,9 +40,12 @@ export function nameObjects(text: string, names: Map<number, string[]>): string 
       const list = names.get(Number(id))
       return list ? `Heap object ${label(list)}` : whole
     })
-    .replace(/#(\d+)\b/g, (whole, id: string) => {
+    .replace(/#(\d+)\b/g, (whole, id: string, offset: number, all: string) => {
       const list = names.get(Number(id))
-      return list ? label(list) : whole
+      if (!list) return whole
+      // Inside `code` a name can't be put in its own backticks: they would end the code early.
+      const inCode = (all.slice(0, offset).match(/`/g)?.length ?? 0) % 2 === 1
+      return inCode ? list.join(' = ') : label(list)
     })
 }
 

@@ -598,7 +598,12 @@ class Tracer:
             if frame.f_code.co_name != '<module>':
                 args = [self.shown(frame_vars(frame).get(name)) for name in frame.f_code.co_varnames[: frame.f_code.co_argcount]]
                 arg_names = list(frame.f_code.co_varnames[: frame.f_code.co_argcount])
-                self.emit('function_call', frame, functionName=self.frame_name(frame), args=args, argNames=arg_names)
+                # The line the call was written on: the `def` line is where it arrives, not
+                # what called it. Absent when the caller isn't the user's code (tkinter, say).
+                caller = frame.f_back
+                origin = {'calledFrom': {'line': caller.f_lineno, **self.frame_source(caller)}} \
+                    if caller is not None and self.is_user_frame(caller) else {}
+                self.emit('function_call', frame, functionName=self.frame_name(frame), args=args, argNames=arg_names, **origin)
             return self.trace
         if event == 'line':
             self.steps += 1

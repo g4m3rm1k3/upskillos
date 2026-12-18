@@ -9,6 +9,7 @@ import type { TraceEvent } from '../types'
 import { innermostFrame } from '../traceOutcomes'
 import { useCodeLensTheme } from '../ThemeContext'
 import type { CodeLensUiPalette } from '../theme'
+import { Term } from '../Term'
 
 function depthColor(depth: number, maxDepth: number, ui: CodeLensUiPalette): string {
   if (depth === 0 || maxDepth === 0) return ui.border
@@ -108,7 +109,7 @@ export default function StackDepthMeter({ events, step, onSeek }: StackDepthMete
         fontSize: 8, color: ui.borderStrong, fontFamily: 'JetBrains Mono, monospace',
         whiteSpace: 'nowrap', userSelect: 'none',
       }}>
-        stack
+        <Term id="stack-strip">stack</Term>
       </span>
 
       {/* Sparkline SVG — stretches to fill available width */}
@@ -174,7 +175,7 @@ export default function StackDepthMeter({ events, step, onSeek }: StackDepthMete
         color: depthColor(currentDepth, maxDepth, ui),
         minWidth: 36, textAlign: 'right',
       }}>
-        {currentDepth}/{maxDepth}
+        <Term id="depth">{currentDepth}/{maxDepth}</Term>
       </span>
 
       {/* Color scale legend */}
@@ -210,7 +211,7 @@ export default function StackDepthMeter({ events, step, onSeek }: StackDepthMete
               fontSize: 10, color: ui.cyan,
               fontFamily: 'JetBrains Mono, monospace', marginBottom: 3,
             }}>
-              `{hoverData.fnName}` is running
+              {hoverData.fnName} is running
             </div>
           )}
           <div style={{ fontSize: 9, color: ui.textFaint, fontFamily: 'JetBrains Mono, monospace' }}>

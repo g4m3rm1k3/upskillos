@@ -11,7 +11,7 @@ import SQL_SOURCE from './python/codelens_sql.py?raw'
 import PROJECT_SOURCE from './python/codelens_project.py?raw'
 import PYGAME_SOURCE from './python/codelens_pygame.py?raw'
 import type { ScriptedInput } from '../scriptedInput'
-import { codelensPythonStatus, runInCodeLensPython } from './codelensPythonEnv'
+import { codelensPythonStatus, runInCodeLensPython, type EnvRun } from './codelensPythonEnv'
 
 export const PYTHON_TRACE_LIMITS = Object.freeze({
   maxRuntimeMs: 5_000,
@@ -134,17 +134,19 @@ export function externalImports(files: Record<string, string>, code = ''): strin
 export function startProjectExecution(run: ProjectRun, inputs: PythonInputs = NO_INPUT, onProgress?: (line: string) => void): PythonExecutionHandle {
   let stopped = false
   let stop = () => {}
+  let environment: EnvRun['environment']
   const opensWindow = Object.values(run.files).some(text => /^\s*(?:import|from)\s+tkinter\b/m.test(text))
   const status = codelensPythonStatus()
   const promise = (async (): Promise<ExecutionResult> => {
     if (!await status) return failed('PythonError', 'Opening a project needs the desktop app and Python on this computer.')
     if (stopped) return { events: [], output: [], error: null, status: 'stopped' }
     const handle = runInCodeLensPython(
-      { action: 'trace', script: desktopProjectScript(run, inputs), source: externalImports(run.files, run.code) },
+      { action: 'trace', script: desktopProjectScript(run, inputs), source: externalImports(run.files, run.code), root: run.root },
       line => onProgress?.(line === 'Tracing…' && opensWindow ? "Running. If your program's window opened, use it, then close it to see the trace." : line),
     )
     stop = handle.stop
     const finished = await handle.promise
+    environment = finished?.environment
     if (stopped) return { events: [], output: [], error: null, status: 'stopped' }
     const result = finished ? parseDesktopResult(finished.stdout) : null
     if (!result) return failed('PythonError', finished?.stderr.trim() || 'Python did not return a trace.')
@@ -153,7 +155,10 @@ export function startProjectExecution(run: ProjectRun, inputs: PythonInputs = NO
   })().catch(error => failed('PythonError', error instanceof Error ? error.message : String(error)))
   return {
     promise,
-    host: status.then(env => env?.base ? `Python ${env.base.version}, on a copy of the project` : 'a copy of the project'),
+    // Which Python is only known once the run has started: the project's own environment or CodeLens's.
+    host: promise.then(() => status).then(env => environment
+      ? `Python ${environment.version} from the project's ${environment.name}, on a copy of the project`
+      : env?.base ? `Python ${env.base.version}, on a copy of the project` : 'a copy of the project'),
     stop: () => { stopped = true; stop() },
   }
 }

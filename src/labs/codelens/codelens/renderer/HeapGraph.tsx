@@ -5,10 +5,13 @@
  *   Linked-list     → horizontal card chain with arrows
  *   Everything else → scrollable card list with inline reference badges
  */
+import { useContext } from 'react'
 import type { HeapSnapshot, HeapObjectEntry, HeapDelta } from '../types'
 import { useCodeLensTheme } from '../ThemeContext'
 import type { CodeLensUiPalette } from '../theme'
 import { heapObjectLabel } from './heapSnapshot'
+import { GlossaryContext, IdText } from '../Term'
+import { describedValue, isDescribedValue } from '../describedValue'
 
 function typeColor(t: string, ui: CodeLensUiPalette): string {
   const TYPE_COLOR: Record<string, string> = {
@@ -186,6 +189,7 @@ interface ObjectCardProps {
 }
 
 function ObjectCard({ obj, snapshot, isNew, isMutated, mutatedProps, compact, ui }: ObjectCardProps) {
+  const { lang } = useContext(GlossaryContext)
   const color = typeColor(obj.type, ui)
   const prims: { key: string; val: unknown }[] = []
   const refs: { key: string; label: string; id: number }[] = []
@@ -227,7 +231,7 @@ function ObjectCard({ obj, snapshot, isNew, isMutated, mutatedProps, compact, ui
           {heapObjectLabel(obj)}
         </span>
         <span style={{ color: ui.borderStrong, fontSize: 9, fontFamily: 'JetBrains Mono, monospace' }}>
-          {obj.names?.length ? `${obj.type} #${obj.id}` : ''}
+          {obj.names?.length ? <IdText text={`${obj.type} #${obj.id}`} /> : ''}
         </span>
         {isNew && (
           <span style={{
@@ -257,7 +261,7 @@ function ObjectCard({ obj, snapshot, isNew, isMutated, mutatedProps, compact, ui
                 borderRadius: 3, padding: highlighted ? '1px 3px' : '1px 0',
               }}>
                 <span style={{ color: ui.cyan, flexShrink: 0 }}>{key}:</span>
-                <span style={{ color: valColor(val, ui) }}>{fmtVal(val)}</span>
+                <span style={{ color: valColor(val, ui) }}>{fmtVal(val, lang)}</span>
               </div>
             )
           })}
@@ -299,6 +303,7 @@ interface ArrayCellsProps {
 }
 
 function ArrayCells({ obj, isNew, mutated, ui }: ArrayCellsProps) {
+  const { lang } = useContext(GlossaryContext)
   const elems: unknown[] = []
   for (const [k, v] of obj.properties) {
     const idx = parseInt(k, 10)
@@ -314,7 +319,7 @@ function ArrayCells({ obj, isNew, mutated, ui }: ArrayCellsProps) {
         <span style={{ fontSize: 10, fontFamily: 'JetBrains Mono, monospace', color: ui.cyan, fontWeight: 700 }}>
           {heapObjectLabel(obj)}
         </span>
-        {obj.names?.length ? <span style={{ fontSize: 10, color: ui.textFaint }}>{obj.type} #{obj.id}</span> : null}
+        {obj.names?.length ? <span style={{ fontSize: 10, color: ui.textFaint }}><IdText text={`${obj.type} #${obj.id}`} /></span> : null}
         <span style={{
           fontSize: 10, padding: '1px 6px', borderRadius: 99,
           background: ui.border, color: ui.textFaint, fontFamily: 'JetBrains Mono, monospace',
@@ -330,7 +335,7 @@ function ArrayCells({ obj, isNew, mutated, ui }: ArrayCellsProps) {
         {elems.map((v, i) => {
           const hit = mutated.has(String(i))
           return (
-            <div key={i} title={`[${i}] = ${fmtVal(v)}`} style={{
+            <div key={i} title={`[${i}] = ${fmtVal(v, lang)}`} style={{
               width: cellW, height: cellH,
               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
               borderRadius: 5, cursor: 'default',
@@ -342,7 +347,7 @@ function ArrayCells({ obj, isNew, mutated, ui }: ArrayCellsProps) {
               <span style={{
                 fontSize: cellW < 32 ? 11 : 13, fontFamily: 'JetBrains Mono, monospace',
                 fontWeight: 600, color: hit ? ui.amberSoft : ui.green, lineHeight: 1,
-              }}>{v === undefined ? '·' : fmtVal(v)}</span>
+              }}>{v === undefined ? '·' : fmtVal(v, lang)}</span>
               <span style={{ fontSize: 9, fontFamily: 'JetBrains Mono, monospace', color: ui.borderStrong, marginTop: 2, lineHeight: 1 }}>
                 {i}
               </span>
@@ -687,10 +692,12 @@ function valColor(v: unknown, ui: CodeLensUiPalette): string {
   return ui.textDim
 }
 
-function fmtVal(v: unknown): string {
-  if (v === null)      return 'null'
-  if (v === undefined) return 'undefined'
-  if (typeof v === 'string') return `"${v.length > 18 ? v.slice(0, 18) + '…' : v}"`
+function fmtVal(v: unknown, lang?: string): string {
+  const py = lang === 'py'
+  if (v === null)      return py ? 'None' : 'null'
+  if (v === undefined) return py ? 'None' : 'undefined'
+  if (typeof v === 'string' && isDescribedValue(v)) return describedValue(v)   // "class X", "Tk widget": not text
+  if (typeof v === 'string') { const q = py ? "'" : '"'; return `${q}${v.length > 18 ? v.slice(0, 18) + '…' : v}${q}` }
   if (typeof v === 'object') {
     if ('$ref' in v) return `→ #${v.$ref}`
     if ('objectId' in v) return `→ #${v.objectId}`

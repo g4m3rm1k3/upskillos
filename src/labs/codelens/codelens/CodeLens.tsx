@@ -33,6 +33,8 @@ import ScreenPanel from './ScreenPanel'
 import SqlPanel from './SqlPanel'
 import DocsPanel from './DocsPanel'
 import ProjectBar from './ProjectBar'
+import { GlossaryContext, IdText, Term } from './Term'
+import { glossaryEntries, type GlossaryId } from './glossary'
 import { canOpenProjects, pickProject, rememberProject, TRY_FILE, type CodeLensProject } from './projectSession'
 import StagePanel from './StagePanel'
 import PackagesDialog from './PackagesDialog'
@@ -52,9 +54,10 @@ import type {
 import {
   ChevronRight, ChevronDown, Code2, Boxes, Braces, ArrowLeft,
   Zap, Play, Pause, StepForward, StepBack, SkipForward, Terminal,
-  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, RotateCcw, Package, FolderOpen,
+  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, BookA, RotateCcw, Package, FolderOpen,
   type LucideIcon,
 } from 'lucide-react'
+import { describedValue, isDescribedValue } from './describedValue'
 
 // Playback speeds are shared with MeshLab's algorithm traces (utils/playback).
 const SPEED_CONFIG = CODE_SPEEDS
@@ -299,7 +302,7 @@ console.log('Result:', result)
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 interface PanelProps {
-  title: string
+  title: ReactNode
   icon?: LucideIcon
   children: ReactNode
   badge?: string | number
@@ -556,6 +559,9 @@ export function buildNarration(event: TraceEvent | null, prevEvent: TraceEvent |
     const argc = event.args?.length ?? 0
     const argPart = argc === 0 ? '' : ` with ${event.args?.map((value: unknown) => formatValue(value)).join(', ')}`
     const wasReturn = pt === 'function_return'
+    // Python says which line made the call; the highlighted `def` line is where it arrives.
+    const fromLine = (event.calledFrom as { line?: number } | undefined)?.line
+    if (fromLine) return `Line ${fromLine} calls \`${event.functionName}\`${argPart}, so the program jumps to its \`def\` line and starts running its body. A new frame goes onto the call stack — watch the stack depth increase.`
     return wasReturn
       ? `\`${prevEvent!.functionName}\` just returned — now calling \`${event.functionName}\`${argPart}. A new stack frame is being pushed.`
       : `Calling \`${event.functionName}\`${argPart}. The engine pushes a new frame onto the call stack — watch the stack depth increase.`
@@ -783,9 +789,16 @@ function localText(value: unknown, snapshot: HeapSnapshot | null, language: stri
   if (language === 'py') {
     if (value === null || value === undefined) return 'None'
     if (value === true || value === false) return value ? 'True' : 'False'
-    if (typeof value === 'string' && !/^\[(Function|Class|Module|Object): /.test(value) && !/^-?inf$|^nan$/.test(value)) return `'${value}'`
+    if (isDescribedValue(value)) return describedValue(value as string)
+    if (typeof value === 'string' && !/^-?inf$|^nan$/.test(value)) return `'${value}'`
   }
   return formatValue(value)
+}
+
+/** A frame's name; the top level's name, (global), is explained on hover. */
+function FrameName({ name }: { name?: string }) {
+  if (name === '(global)' || name === '__global__') return <Term id="global">(global)</Term>
+  return <>{name ?? '(anonymous)'}</>
 }
 
 function StackFrame({ frame, depth }: { frame: StackFrame; depth: number }) {
@@ -809,10 +822,10 @@ function StackFrame({ frame, depth }: { frame: StackFrame; depth: number }) {
       >
         {locals.length > 0 ? (open ? <ChevronDown size={11} /> : <ChevronRight size={11} />) : <span style={{ width: 11 }} />}
         <span style={{ fontSize: 12, color: ui.accentBright, fontFamily: 'JetBrains Mono, monospace' }}>
-          {frame.name}
+          <FrameName name={frame.name} />
         </span>
-        {frame.line && <span style={{ fontSize: 10, color: ui.textFaint }}>{frame.file ? `${frame.file} ` : ''}L{frame.line}</span>}
-        {depth === 0 && <span style={{ marginLeft: 'auto', fontSize: 10, color: ui.accentSolid }}>← current</span>}
+        {frame.line && <span style={{ fontSize: 10, color: ui.textFaint }}>{frame.file ? `${frame.file} ` : ''}<Term id="line">L{frame.line}</Term></span>}
+        {depth === 0 && <span style={{ marginLeft: 'auto', fontSize: 10, color: ui.accentSolid }}>← <Term id="current">current</Term></span>}
       </div>
       {open && locals.length > 0 && (
         <div style={{ padding: '5px 8px', background: ui.bg }}>
@@ -823,7 +836,7 @@ function StackFrame({ frame, depth }: { frame: StackFrame; depth: number }) {
             }}>
               <span style={{ color: ui.cyan, minWidth: 80 }}>{name}</span>
               <span style={{ color: ui.green, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={localText(value, heap.snapshot, heap.language, 400, name)}>
-                {localText(value, heap.snapshot, heap.language, 48, name)}
+                <IdText text={localText(value, heap.snapshot, heap.language, 48, name)} />
               </span>
             </div>
           ))}
@@ -895,6 +908,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   const [codeModalTab, setCodeModalTab] = useState<CodeTab | null>(null)
   const [showThemes, setShowThemes] = useState(false)
   const [showSandboxGuide, setShowSandboxGuide] = useState(false)
+  // The Words dialog: every word the panels use, explained; opened at one word, or at the top.
+  const [wordsAt, setWordsAt] = useState<GlossaryId | 'top' | null>(null)
+  const glossaryValue = useMemo(() => ({ lang, openWord: (id: GlossaryId) => setWordsAt(id) }), [lang])
   // The learning library: open or closed (and on which example), and the example loaded
   // into the editor, so it can be reset and its notes shown beside the code.
   const [libraryOpen, setLibraryOpen] = useState<string | true | null>(null)
@@ -1030,7 +1046,8 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
       return
     }
     const explain = currentEvent ? explainEvent(currentEvent) : undefined
-    const hintText = explain?.summary ? '   ⟵ ' + explain.summary.slice(0, 72) : ''
+    // The editor shows plain text: drop the backticks that mark code in the panels.
+    const hintText = explain?.summary ? '   ⟵ ' + explain.summary.replace(/`/g, '').slice(0, 72) : ''
     // The `after` widget anchors to the RANGE's end column, not to the end
     // of the line's actual content — anchoring at column 1 (as this used to)
     // rendered the hint before any code on the line, where it was invisible.
@@ -1103,7 +1120,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     shadowDecorRef.current = ed.deltaDecorations(shadowDecorRef.current,
       [...lastEventPerLine.entries()].map(([line, evt]) => {
         const summary = explainEvent(evt).summary
-        const hintText = summary ? '   ⟵ ' + summary.slice(0, 60) : ''
+        const hintText = summary ? '   ⟵ ' + summary.replace(/`/g, '').slice(0, 60) : ''
         const endCol = model?.getLineMaxColumn(line) ?? 1
         return {
           range: new monaco.Range(line, 1, line, endCol),
@@ -1359,7 +1376,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
                   </Panel>
                 )}
                 {currentEvent && (
-                  <Panel title="Call Stack" icon={Code2} badge={currentEvent.stackSnapshot?.length ?? 0}>
+                  <Panel title={<Term id="call-stack">Call Stack</Term>} icon={Code2} badge={currentEvent.stackSnapshot?.length ?? 0}>
                     {(currentEvent.stackSnapshot?.length ?? 0) > 0 ? (
                       // Innermost first; the JavaScript interpreter lists its global frame last,
                       // so put any global frame at the bottom.
@@ -1369,7 +1386,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
                         <StackFrame key={i} frame={frame} depth={i} />
                       ))
                     ) : (
-                      <span style={{ color: ui.textFaint, fontSize: 12 }}>Global scope</span>
+                      <span style={{ color: ui.textFaint, fontSize: 12 }}><Term id="global">Global scope</Term></span>
                     )}
                   </Panel>
                 )}
@@ -1484,6 +1501,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   )
 
   return (
+    <GlossaryContext.Provider value={glossaryValue}>
     <div style={{
       display: 'flex', flexDirection: 'column', height: '100%',
       background: ui.bg, color: ui.text,
@@ -1634,6 +1652,12 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
           >
             <Eye size={12} />
             Watch
+          </Btn>
+
+          {/* What heap, frame, #1 and the other words in the panels mean */}
+          <Btn onClick={() => setWordsAt('top')} active={!!wordsAt} title="What the words in the panels mean (heap, frame, #1, …)">
+            <BookA size={12} />
+            Words
           </Btn>
 
           {/* Theme picker — now recolors the whole UI, not just the editor */}
@@ -1963,6 +1987,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
                   readOnlyMessage: { value: 'Edit this file in your own editor: CodeLens reads the project again at every run.' },
                   fontSize: 13,
                   minimap: { enabled: false },
+                  // The pinned "which block am I in" row drew over the line under it, and
+                  // the running line's note showed through it.
+                  stickyScroll: { enabled: false },
                   lineNumbers: 'on',
                   glyphMargin: true,
                   scrollBeyondLastLine: false,
@@ -2076,7 +2103,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
           knownNames={knownWatchNames}
         />
       )}
+
+      {wordsAt && (
+        <CodeDetailModal title="Words CodeLens uses" icon={BookA} onClose={() => setWordsAt(null)}>
+          <WordsGuide lang={lang} focus={wordsAt === 'top' ? null : wordsAt} />
+        </CodeDetailModal>
+      )}
     </div>
+    </GlossaryContext.Provider>
   )
 }
 
@@ -2101,7 +2135,68 @@ function InlineText({ text }: { text?: string }) {
         padding: '1px 5px', borderRadius: 3,
         fontSize: '0.88em', fontFamily: 'JetBrains Mono, monospace',
       }}>{part.slice(1, -1)}</code>
-    ) : part
+    ) : <ExplainedWords key={i} text={part} />
+  )
+}
+
+// Words in an explanation that have a meaning in the glossary, the first time each appears.
+const EXPLAINED_WORDS: [RegExp, GlossaryId][] = [
+  [/call stack/i, 'call-stack'], [/(?:stack )?frames?/i, 'frame'], [/heap/i, 'heap'],
+  [/references?/i, 'reference'], [/closures?/i, 'closure'], [/scope/i, 'scope-chain'],
+]
+
+/** Plain explanation text, with the glossary's words and object numbers (#1) explained on hover.
+ *  Each word is underlined the first time it appears in this piece of text (`done` holds those). */
+function ExplainedWords({ text, done = [] }: { text: string; done?: GlossaryId[] }) {
+  let found: { at: number; length: number; id: GlossaryId } | null = null
+  for (const [pattern, id] of EXPLAINED_WORDS) {
+    if (done.includes(id)) continue
+    const match = pattern.exec(text)
+    if (match && (!found || match.index < found.at)) found = { at: match.index, length: match[0].length, id }
+  }
+  if (!found) return <IdText text={text} />
+  return (
+    <>
+      <IdText text={text.slice(0, found.at)} />
+      <Term id={found.id}>{text.slice(found.at, found.at + found.length)}</Term>
+      <ExplainedWords text={text.slice(found.at + found.length)} done={[...done, found.id]} />
+    </>
+  )
+}
+
+/** The Words dialog: every word the panels use, what it means and, for the big ideas, an example. */
+function WordsGuide({ lang, focus }: { lang: string; focus: GlossaryId | null }) {
+  const { theme: { ui } } = useCodeLensTheme()
+  const entries = glossaryEntries(lang)
+  const focusRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { focusRef.current?.scrollIntoView({ block: 'start' }) }, [focus])
+  return (
+    <div style={{ padding: '18px 24px 40px', overflow: 'auto', height: '100%', boxSizing: 'border-box', fontSize: 13, lineHeight: 1.7, color: ui.textMuted }}>
+      <p style={{ margin: '0 0 18px' }}>
+        The words CodeLens's panels use, in the order you meet them. In the panels, a word with a dotted
+        underline shows its meaning when you hover over it. Click it to come back here.
+      </p>
+      {entries.map(entry => (
+        <div key={entry.id} ref={entry.id === focus ? focusRef : undefined} style={{
+          padding: '12px 14px', marginBottom: 10, borderRadius: 8,
+          border: `1px solid ${entry.id === focus ? ui.accent : ui.border}`,
+          background: entry.id === focus ? ui.accentBg : ui.bg,
+        }}>
+          <div style={{ fontWeight: 700, color: ui.textBright, fontSize: 14, fontFamily: 'JetBrains Mono, monospace' }}>{entry.term}</div>
+          <div style={{ color: ui.text }}><InlineText text={entry.short} /></div>
+          {entry.more?.split('\n\n').map((paragraph, i) => (
+            <p key={i} style={{ margin: '8px 0 0', whiteSpace: 'pre-line' }}><InlineText text={paragraph} /></p>
+          ))}
+          {entry.example && (
+            <pre style={{
+              margin: '10px 0 0', padding: '10px 12px', borderRadius: 6, overflow: 'auto',
+              background: ui.panelBg, border: `1px solid ${ui.border}`, color: ui.text,
+              fontSize: 12, fontFamily: 'JetBrains Mono, monospace', lineHeight: 1.6,
+            }}>{entry.example}</pre>
+          )}
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -2149,13 +2244,13 @@ function ExplainHero({ event, prevEvent, step, total, snapshot }: { event: Trace
           fontSize: 10, padding: '2px 7px', borderRadius: 99,
           background: `${color}22`, color, border: `1px solid ${color}55`,
           fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, letterSpacing: '.04em',
-        }}>{eventLabel(event)}</span>
+        }}><Term id="event-kind">{eventLabel(event)}</Term></span>
         {explain.concept && <ConceptBadge concept={explain.concept} />}
         {loc && (
           <span style={{
             marginLeft: 'auto', fontSize: 10,
             color: ui.borderStrong, fontFamily: 'JetBrains Mono, monospace',
-          }}>{loc.file ? `${loc.file} ` : ''}L{loc.line}</span>
+          }}>{loc.file ? `${loc.file} ` : ''}<Term id="line">L{loc.line}</Term></span>
         )}
       </div>
 
@@ -2190,7 +2285,7 @@ function ExplainHero({ event, prevEvent, step, total, snapshot }: { event: Trace
             fontSize: 10, padding: '2px 6px', borderRadius: 4, flexShrink: 0,
             background: ui.accentBg, color: ui.accent,
             fontFamily: 'JetBrains Mono, monospace', marginTop: 1,
-          }}>plain terms</span>
+          }}><Term id="plain-terms">plain terms</Term></span>
           <span style={{ flex: 1 }}><InlineText text={narration} /></span>
         </div>
       )}
@@ -2211,7 +2306,7 @@ function ExplainHero({ event, prevEvent, step, total, snapshot }: { event: Trace
         <span style={{
           fontSize: 10, color: ui.borderStrong, fontFamily: 'JetBrains Mono, monospace',
           whiteSpace: 'nowrap',
-        }}>{step + 1} / {total}</span>
+        }}><Term id="step">{step + 1} / {total}</Term></span>
       </div>
     </div>
   )
@@ -2313,6 +2408,7 @@ function IdleHero() {
 
 function HeapPanel({ snapshot, heapDelta }: { snapshot: HeapSnapshot | null; heapDelta?: TraceEvent['heapDelta'] }) {
   const { theme: { ui } } = useCodeLensTheme()
+  const { lang } = useContext(GlossaryContext)
   const [open, setOpen] = useState(false)
   const IC: CSSProperties = {
     background: ui.border, color: ui.cyan,
@@ -2327,10 +2423,10 @@ function HeapPanel({ snapshot, heapDelta }: { snapshot: HeapSnapshot | null; hea
         borderBottom: `1px solid ${ui.border}`, flexShrink: 0, flexWrap: 'wrap',
       }}>
         <span style={{ fontSize: 9, color: ui.borderStrong, fontFamily: 'JetBrains Mono, monospace',
-          letterSpacing: '.08em' }}>HEAP</span>
-        <HeapDot color={ui.green} label="new object" />
-        <HeapDot color={ui.amberDeep} label="mutated" />
-        <HeapDot color={ui.accent} label="existing" />
+          letterSpacing: '.08em' }}><Term id="heap">HEAP</Term></span>
+        <HeapDot color={ui.green} label={<Term id="new-object">new object</Term>} />
+        <HeapDot color={ui.amberDeep} label={<Term id="mutated">mutated</Term>} />
+        <HeapDot color={ui.accent} label={<Term id="existing">existing</Term>} />
         <button onClick={() => setOpen(v => !v)} style={{
           marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer',
           color: open ? ui.accent : ui.borderStrong, fontSize: 10,
@@ -2346,17 +2442,22 @@ function HeapPanel({ snapshot, heapDelta }: { snapshot: HeapSnapshot | null; hea
           padding: '12px 14px', background: ui.bg, borderBottom: `1px solid ${ui.border}`,
           fontSize: 12, color: ui.textMuted, lineHeight: 1.7, flexShrink: 0,
         }}>
-          <div style={{ fontWeight: 700, color: ui.accent, marginBottom: 6 }}>The Heap — long-term memory</div>
-          When you write <code style={IC}>new Node()</code>, <code style={IC}>[]</code>, or <code style={IC}>{'{}'}</code>,
-          JavaScript allocates memory on the <em>heap</em> and gives your variable a <strong style={{ color: ui.textBright }}>reference</strong> — an arrow pointing to that memory, not a copy of the value.
+          <div style={{ fontWeight: 700, color: ui.accent, marginBottom: 6 }}>The heap: where objects live</div>
+          {lang === 'py' ? (<>
+            In Python every value is an object: numbers, text, lists, your own class's instances, even functions.
+            Calling a class, like <code style={IC}>AppController(root)</code>, or writing <code style={IC}>[]</code> or <code style={IC}>{'{}'}</code>, makes an object here.
+            A variable doesn't hold the object; it holds a <strong style={{ color: ui.textBright }}>reference</strong>, an arrow pointing to it.
+          </>) : (<>
+            When you write <code style={IC}>new Node()</code>, <code style={IC}>[]</code>, or <code style={IC}>{'{}'}</code>, the object is made here,
+            and your variable gets a <strong style={{ color: ui.textBright }}>reference</strong>, an arrow pointing to it, not a copy.
+          </>)}
           <br /><br />
-          Unlike the <strong style={{ color: ui.textBright }}>call stack</strong> — which is destroyed when a function returns — heap objects
-          persist until nothing holds a reference to them. At that point the garbage collector reclaims the memory.
+          Each box below is one object, named by the variable that reaches it, with its <Term id="object-id">#number</Term>.
+          An arrow, like <code style={IC}>→ app.screen</code>, is a reference to another box.
           <br /><br />
-          <strong>This is why mutation is powerful and dangerous.</strong> Multiple variables can hold references to the same object.
-          Changing the object through any one of them changes it for all — there is only one copy.
-          <br /><br />
-          <em style={{ color: ui.textFaint }}>SICP Chapter 3.3: "Modeling with Mutable Data" — the environment model depends on understanding this distinction.</em>
+          A <Term id="frame">frame</Term> on the call stack is thrown away when its function returns; an object stays
+          as long as something still refers to it. Two variables can refer to the same object, so changing it through one
+          changes what the other sees: there is only one copy.
         </div>
       )}
 
@@ -2367,7 +2468,7 @@ function HeapPanel({ snapshot, heapDelta }: { snapshot: HeapSnapshot | null; hea
   )
 }
 
-function HeapDot({ color, label }: { color: string; label: string }) {
+function HeapDot({ color, label }: { color: string; label: ReactNode }) {
   const { theme: { ui } } = useCodeLensTheme()
   return (
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 9,
@@ -3421,6 +3522,7 @@ function AstView({ model }: { model: ProgramModel | null }) {
 
 function ScopeChainView({ event }: { event: TraceEvent | null }) {
   const { theme: { ui } } = useCodeLensTheme()
+  const { lang } = useContext(GlossaryContext)
   if (!event) {
     return (
       <div style={{ padding: 12 }}>
@@ -3445,10 +3547,10 @@ function ScopeChainView({ event }: { event: TraceEvent | null }) {
       }}>
         <Layers size={12} color={ui.accent} />
         <span style={{ fontSize: 10, color: ui.accent, fontWeight: 700, letterSpacing: '.04em' }}>
-          SCOPE CHAIN
+          <Term id="scope-chain">SCOPE CHAIN</Term>
         </span>
         <span style={{ fontSize: 10, color: ui.borderStrong, marginLeft: 'auto' }}>
-          {hasFrames ? `${ordered.length} frame${ordered.length > 1 ? 's' : ''}` : 'global only'}
+          {hasFrames ? <>{ordered.length} <Term id="frame">frame{ordered.length > 1 ? 's' : ''}</Term></> : 'global only'}
         </span>
       </div>
 
@@ -3457,9 +3559,16 @@ function ScopeChainView({ event }: { event: TraceEvent | null }) {
         fontSize: 11, color: ui.textFaint, lineHeight: 1.6,
         padding: '0 2px', marginBottom: 12,
       }}>
-        Every time a function is called, JavaScript creates a new <span style={{ color: ui.accent }}>scope frame</span> to
-        hold its variables. When the function returns, the frame is destroyed.
-        Inner frames can read variables from outer frames — that's how <span style={{ color: ui.purple }}>closures</span> work.
+        {lang === 'py' ? (<>
+          Every time a function is called, Python makes a new <Term id="frame">frame</Term> to hold that call's variables;
+          it is thrown away when the call returns. To find a name, Python looks in the current call's variables first,
+          then in any function it is written inside, then in the file's <Term id="global">global</Term> names, then in
+          built-ins like <code>print</code>. A function that keeps using an outer function's variables is a <Term id="closure">closure</Term>.
+        </>) : (<>
+          Every time a function is called, a new <Term id="frame">frame</Term> is made to hold its variables; it is
+          thrown away when the function returns. Inner frames can read variables from the frames they are written
+          inside: that's how <Term id="closure">closures</Term> work.
+        </>)}
       </div>
 
       {/* Stack frames as scope levels */}
@@ -3467,8 +3576,8 @@ function ScopeChainView({ event }: { event: TraceEvent | null }) {
         <ScopeFrame key={i} frame={frame} isCurrent={i === 0} names={names} />
       ))}
 
-      {/* Global scope always at the bottom */}
-      <div style={{ position: 'relative', marginTop: ordered.length > 0 ? 0 : 4 }}>
+      {/* Global scope always at the bottom, unless the language lists it as a frame already (Python's "(global)") */}
+      {!ordered.some(f => f.name === '(global)' || f.name === '__global__') && <div style={{ position: 'relative', marginTop: ordered.length > 0 ? 0 : 4 }}>
         {ordered.length > 0 && (
           <div style={{
             width: 1, height: 12, background: ui.border,
@@ -3476,13 +3585,15 @@ function ScopeChainView({ event }: { event: TraceEvent | null }) {
           }} />
         )}
         <GlobalScope event={event} />
-      </div>
+      </div>}
     </div>
   )
 }
 
 function ScopeFrame({ frame, isCurrent, names }: { frame: StackFrame; isCurrent: boolean; names: Map<number, string[]> }) {
   const { theme: { ui } } = useCodeLensTheme()
+  // Values read the same as in the Call Stack: Python's None and True, what an object holds.
+  const heap = useContext(HeapPreviewContext)
   const [open, setOpen] = useState(isCurrent)
   const locals = Object.entries(frame.locals ?? {})
 
@@ -3523,12 +3634,12 @@ function ScopeFrame({ frame, isCurrent, names }: { frame: StackFrame; isCurrent:
               fontSize: 12, fontWeight: 600, fontFamily: 'JetBrains Mono, monospace',
               color: isCurrent ? ui.accentBright : ui.cyan,
             }}>
-              {frame.name ?? '(anonymous)'}
+              <FrameName name={frame.name} />
               {isCurrent && <span style={{ fontSize: 10, color: ui.accentSolid, marginLeft: 6 }}>← running</span>}
             </div>
             <div style={{ fontSize: 10, color: ui.borderStrong }}>
               {locals.length} variable{locals.length !== 1 ? 's' : ''}
-              {frame.line ? ` · L${frame.line}` : ''}
+              {frame.line ? <> · <Term id="line">L{frame.line}</Term></> : ''}
             </div>
           </div>
           {locals.length > 0 && (
@@ -3554,7 +3665,7 @@ function ScopeFrame({ frame, isCurrent, names }: { frame: StackFrame; isCurrent:
                 <span style={{ color: ui.cyan, minWidth: 80, flexShrink: 0 }}>{name}</span>
                 <span style={{ color: ui.borderStrong, flexShrink: 0 }}>=</span>
                 <span style={{ color: valueColor(val, ui), wordBreak: 'break-all' }}>
-                  {formatValue(val, name, names)}
+                  <IdText text={localText(val, heap.snapshot, heap.language, 80, name)} />
                 </span>
               </div>
             ))}
@@ -3646,7 +3757,7 @@ function formatValue(v: unknown, rowName?: string, names?: Map<number, string[]>
   }
   if (typeof v === 'object' && v !== null && (v as { type?: string }).type === 'function') return `[Function ${(v as { name?: string }).name ?? ''}]`
   if (typeof v === 'object') return JSON.stringify(v).slice(0, 30)
-  if (typeof v === 'string' && v.startsWith('[Object: ')) return v   // described by the tracer, not text
+  if (isDescribedValue(v)) return describedValue(v as string)   // described by the tracer, not text
   if (typeof v === 'string') return `"${v.length > 20 ? v.slice(0, 20) + '…' : v}"`
   return String(v)
 }

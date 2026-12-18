@@ -33,7 +33,12 @@ describe('explainTraceEvent', () => {
   })
 
   it('names calls with their arguments, and returns with their value', () => {
-    expect(explainTraceEvent(event({ type: 'function_call', functionName: 'fact', args: [4], argNames: ['n'] })).summary).toBe('Calling `fact(n=4)`')
+    expect(explainTraceEvent(event({ type: 'function_call', functionName: 'fact', args: [4], argNames: ['n'] })).summary).toBe('`fact` is called, with `n=4`')
+    // The step is on the `def` line; the call was written on the caller's line.
+    expect(explainTraceEvent(event({ type: 'function_call', functionName: 'show_login', args: [], argNames: [], calledFrom: { line: 10 } })).summary)
+      .toBe('`show_login` is called from line 10')
+    expect(explainTraceEvent(event({ type: 'function_call', functionName: 'f', args: [1], argNames: ['x'], calledFrom: { line: 3, file: 'main.py' }, sourceLocation: { line: 1, file: 'lib.py' } })).summary)
+      .toBe('`f` is called from main.py line 3, with `x=1`')
     expect(explainTraceEvent(event({ type: 'function_return', functionName: 'fact', returnValue: 24 })).summary).toBe('`fact` returns 24')
     expect(explainTraceEvent(event({ type: 'function_return', functionName: 'show', returnValue: null })).summary).toBe('`show` returns None')
   })

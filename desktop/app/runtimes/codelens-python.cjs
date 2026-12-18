@@ -127,6 +127,24 @@ async function ensureVenv(app, progress, track) {
   return python
 }
 
+// An opened project's own virtual environment (.venv or venv in its folder, made with
+// `python -m venv .venv`), so a trace sees the packages the learner installed for that
+// project, the same as running it from their terminal. Null when there is none, or when its
+// Python is older than CodeLens's tracer needs (3.10, for sys.stdlib_module_names).
+const PROJECT_VENVS = ['.venv', 'venv']
+async function projectPython(root, track) {
+  if (typeof root !== 'string' || !path.isAbsolute(root)) return null
+  for (const name of PROJECT_VENVS) {
+    const exe = process.platform === 'win32' ? path.join(root, name, 'Scripts', 'python.exe') : path.join(root, name, 'bin', 'python')
+    if (!(await pathExists(exe))) continue
+    const asked = await run(exe, ['-c', 'import sys; print("%d.%d.%d" % sys.version_info[:3])'], { timeout: 20000, track })
+    const version = asked.stdout.trim()
+    const [major, minor] = version.split('.').map(Number)
+    return { exe, name, version, usable: asked.code === 0 && (major > 3 || (major === 3 && minor >= 10)) }
+  }
+  return null
+}
+
 // The program's top-level imports that the environment can't find, as reported by Python
 // itself (ast + importlib), so `import a.b`, `from a import b` and the standard library are
 // all handled the way Python handles them.
@@ -170,7 +188,11 @@ async function runCode(app, payloadText, onOutput) {
 
   ;(async () => {
     try {
-      const python = await ensureVenv(app, progress, track)
+      // A project with its own virtual environment is traced with it (see projectPython).
+      const own = payload.action === 'trace' ? await projectPython(payload.root, track) : null
+      if (own && !own.usable) emit('notice', `The project's ${own.name} has Python ${own.version || '(unknown version)'}; CodeLens needs 3.10 or newer, so this trace uses CodeLens's own Python environment instead.`)
+      const python = own?.usable ? own.exe : await ensureVenv(app, progress, track)
+      if (own?.usable) emit('environment', JSON.stringify({ name: own.name, version: own.version }))
       const pip = (args) => run(python, ['-m', 'pip', ...args], { onLine: progress, track })
 
       if (payload.action === 'list') {
@@ -197,10 +219,17 @@ async function runCode(app, payloadText, onOutput) {
       }
       if (payload.action !== 'trace' || typeof payload.script !== 'string') { emit('stderr', 'Unknown request'); return done(1) }
 
-      // Install the known packages the program imports and the environment lacks.
       const missing = await findMissing(python, String(payload.source ?? ''))
-      const installable = missing.filter((name) => KNOWN_PACKAGES[name])
-      const unknown = missing.filter((name) => !KNOWN_PACKAGES[name])
+      if (own?.usable) {
+        // The learner's own environment: CodeLens never installs into it.
+        if (missing.length) {
+          const command = process.platform === 'win32' ? `${own.name}\\Scripts\\python -m pip install` : `${own.name}/bin/python -m pip install`
+          emit('notice', `Not installed in the project's ${own.name}: ${missing.join(', ')}. From a terminal in the project folder: ${command} <name> (the PyPI name, which can differ from the import name).`)
+        }
+      }
+      // Otherwise install the known packages the program imports and the environment lacks.
+      const installable = own?.usable ? [] : missing.filter((name) => KNOWN_PACKAGES[name])
+      const unknown = own?.usable ? [] : missing.filter((name) => !KNOWN_PACKAGES[name])
       if (installable.length) {
         const packages = installable.map((name) => KNOWN_PACKAGES[name])
         progress(`Installing ${packages.join(', ')} into CodeLens's Python environment…`)

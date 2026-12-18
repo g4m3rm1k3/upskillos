@@ -12,16 +12,21 @@ import type { TraceEvent, StackFrame, HeapSnapshot } from '../types'
 import { useCodeLensTheme } from '../ThemeContext'
 import type { CodeLensUiPalette } from '../theme'
 import { heapObjectLabel } from './heapSnapshot'
+import { describedKind } from '../describedValue'
+import { IdText, Term } from '../Term'
 import { HeapPreviewContext, objectPreview } from './valuePreview'
+import { describedValue, isDescribedValue } from '../describedValue'
 
 // ── Type helpers ──────────────────────────────────────────────────────────────
 
-type VarType = 'number' | 'string' | 'boolean' | 'null' | 'undefined' | 'ref' | 'object'
+type VarType = 'number' | 'string' | 'boolean' | 'null' | 'undefined' | 'ref' | 'object' | 'func' | 'class' | 'module'
 
 function getType(v: unknown): VarType {
   if (v === null)      return 'null'
   if (v === undefined) return 'undefined'
   if (v !== null && typeof v === 'object' && '$ref' in v) return 'ref'
+  // The Python tracer describes functions, classes and some objects in text ("[Class: X]"): not a str.
+  if (typeof v === 'string') return describedKind(v) ?? 'string'
   return typeof v as VarType
 }
 
@@ -37,7 +42,7 @@ function fmtVal(v: unknown, heap: HeapSnapshot | null | undefined, language?: st
   if (typeof v === 'number')  return String(v)
   if (typeof v === 'string') {
     const s = v.length > 28 ? v.slice(0, 28) + '…' : v
-    if (/^\[(Function|Class|Module|Object): /.test(v)) return v   // a function or class, not text
+    if (isDescribedValue(v)) return describedValue(v as string)   // a function or class, not text
     if (py && /^-?inf$|^nan$/.test(v)) return v   // Python's float('inf'), sent as text
     return py ? `'${s}'` : `"${s}"`
   }
@@ -59,14 +64,19 @@ function fmtVal(v: unknown, heap: HeapSnapshot | null | undefined, language?: st
 
 interface TypeMeta { label: string; color: string }
 
-function typeMeta(t: VarType, ui: CodeLensUiPalette): TypeMeta {
+function typeMeta(t: VarType, ui: CodeLensUiPalette, language?: string): TypeMeta {
+  const py = language === 'py'
   const TYPE_META: Record<string, TypeMeta> = {
     number:    { label: 'num',   color: ui.green },
     string:    { label: 'str',   color: ui.amber },
     boolean:   { label: 'bool',  color: ui.pink },
-    null:      { label: 'null',  color: ui.textFaint },
-    undefined: { label: 'undef', color: ui.borderStrong },
+    null:      { label: py ? 'None' : 'null',  color: ui.textFaint },
+    undefined: { label: py ? 'None' : 'undef', color: ui.borderStrong },
     ref:       { label: 'ref',   color: ui.accent },
+    func:      { label: 'func',  color: ui.cyan },
+    class:     { label: 'class', color: ui.cyan },
+    module:    { label: 'module', color: ui.cyan },
+    object:    { label: 'object', color: ui.accent },
   }
   return TYPE_META[t] ?? TYPE_META['undefined']
 }
@@ -397,8 +407,8 @@ function VarRow({ name, value, diff, heap, indent = 20, timeline, step, onSeek, 
   const { theme: { ui } } = useCodeLensTheme()
   const [expanded, setExpanded] = useState(false)
   const type    = getType(value)
-  const meta    = typeMeta(type, ui)
   const { language } = useContext(HeapPreviewContext)
+  const meta    = typeMeta(type, ui, language)
   const display = fmtVal(value, heap, language)
   const changed = !!diff
   const isRef   = type === 'ref'
@@ -407,7 +417,7 @@ function VarRow({ name, value, diff, heap, indent = 20, timeline, step, onSeek, 
   // summaries, e.g. a memoization cache like "{ 2: 1, 3: 2, 4: 3 }") get
   // truncated at 28 chars by fmtVal — expandable here too, not just refs, so
   // the full value is always reachable instead of stuck behind "…".
-  const isTruncatableString = typeof value === 'string' && value.length > 28
+  const isTruncatableString = type === 'string' && (value as string).length > 28
   const expandable = (isRef) || isTruncatableString
 
   // Auto-expand when the object this ref points to was mutated this step
@@ -454,13 +464,18 @@ function VarRow({ name, value, diff, heap, indent = 20, timeline, step, onSeek, 
         {changed ? (
           <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 4,
             fontSize: 12, fontFamily: 'JetBrains Mono, monospace' }}>
-            <span style={{ color: ui.textMuted, textDecoration: 'line-through', fontSize: 11, flexShrink: 0 }}>
-              {fmtVal(diff!.old, heap, language)}
-            </span>
-            <span style={{ color: ui.textFaint, flexShrink: 0 }}>→</span>
+            {diff!.old === undefined ? (
+              // It didn't exist at the step before, so there is no old value to cross out.
+              <span style={{ color: ui.green, fontSize: 10, flexShrink: 0 }}>new</span>
+            ) : (<>
+              <span style={{ color: ui.textMuted, textDecoration: 'line-through', fontSize: 11, flexShrink: 0 }}>
+                <IdText text={fmtVal(diff!.old, heap, language)} />
+              </span>
+              <span style={{ color: ui.textFaint, flexShrink: 0 }}>→</span>
+            </>)}
             <span style={{ color: ui.amber, fontWeight: 600, overflow: 'hidden',
               textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {display}
+              <IdText text={display} />
             </span>
           </span>
         ) : (
@@ -471,7 +486,7 @@ function VarRow({ name, value, diff, heap, indent = 20, timeline, step, onSeek, 
             fontWeight: objWasMutated ? 600 : 400,
             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           }}>
-            {display}
+            <IdText text={display} />
           </span>
         )}
 
@@ -480,7 +495,7 @@ function VarRow({ name, value, diff, heap, indent = 20, timeline, step, onSeek, 
           background: meta.color + '18', color: meta.color, border: `1px solid ${meta.color}33`,
           fontFamily: 'JetBrains Mono, monospace',
         }}>
-          {meta.label}
+          <Term id={type === 'ref' ? 'reference' : 'value-kind'}>{meta.label}</Term>
         </span>
       </div>
 
@@ -557,21 +572,21 @@ function FrameHeader({ frame, isActive, isGlobal, collapsed, onToggle, ui }: Fra
         color: isActive ? ui.accent : isGlobal ? ui.borderStrong : ui.textFaint,
         fontWeight: isActive ? 700 : 400,
       }}>
-        {isGlobal ? 'global scope' : (frame.name ?? '(anonymous)')}
+        {isGlobal || frame.name === '(global)' ? <Term id="global">{isGlobal ? 'global scope' : '(global)'}</Term> : (frame.name ?? '(anonymous)')}
       </span>
       {isActive && (
         <span style={{
           fontSize: 9, padding: '1px 5px', borderRadius: 99,
           background: ui.accentBg, color: ui.accent,
           fontFamily: 'JetBrains Mono, monospace',
-        }}>current</span>
+        }}><Term id="current">current</Term></span>
       )}
       {frame.line && !isGlobal && (
         <span style={{
           marginLeft: 'auto', fontSize: 9, color: ui.borderStrong,
           fontFamily: 'JetBrains Mono, monospace',
         }}>
-          L{frame.line}
+          <Term id="line">L{frame.line}</Term>
         </span>
       )}
     </div>
@@ -675,7 +690,7 @@ export default function VariableWatch({
             background: ui.amberDeep + '22', color: ui.amber, border: `1px solid ${ui.amberDeep}44`,
             fontFamily: 'JetBrains Mono, monospace',
           }}>
-            {changedNames.length} changed
+            {changedNames.length} <Term id="changed">changed</Term>
           </span>
         )}
 

@@ -10,6 +10,8 @@ describe('nameObjects', () => {
   it('replaces ids that a name reaches, and keeps the rest', () => {
     expect(nameObjects('Heap object #3 was mutated', names)).toBe('Heap object `cards` was mutated')
     expect(nameObjects('Returns [1, 2] (list #3)', names)).toBe('Returns [1, 2] (list `cards`)')
+    // Inside code the name goes in without its own backticks, which would end the code early.
+    expect(nameObjects('`f(x=list (#3))` then #3', names)).toBe('`f(x=list (cards))` then `cards`')
     expect(nameObjects('Heap object 7: `0` 1 → 2', names)).toBe('Heap object `a` = `b`: `0` 1 → 2')
     expect(nameObjects('Returns object #34', names)).toBe('Returns object #34')
   })

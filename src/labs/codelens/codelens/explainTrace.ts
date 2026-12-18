@@ -5,6 +5,7 @@
 // JavaScript interpreter keeps its own, JavaScript-specific explanations
 // (src/engines/js/eventStream.js EXPLAIN).
 import type { HeapDelta, TraceEvent } from './types'
+import { describedValue, isDescribedValue } from './describedValue'
 
 export interface Explanation { summary: string; why?: string; concept?: string }
 
@@ -35,7 +36,7 @@ export function format(value: unknown, language: string): string {
   if (typeof value === 'string') {
     // Tracers describe things that aren't data as "[Function: f]", "[Class: C]", like the
     // JavaScript interpreter; show those as they are, not as quoted strings.
-    if (/^\[(Function|Class|Module|Object): [^\]]*\]$/.test(value)) return value
+    if (isDescribedValue(value)) return describedValue(value as string)
     // The JavaScript interpreter shows an object in a variable as a preview: "[ 1, 2 ]".
     if ((language === 'javascript' || language === 'typescript') && /^[[{][\s\S]*[\]}]$/.test(value)) return value
     return JSON.stringify(value)
@@ -444,8 +445,12 @@ export function explainTraceEvent(event: TraceEvent): Explanation {
     case 'function_call': {
       const argNames: string[] = event.argNames ?? []
       const args = (event.args ?? []).map((value: unknown, i: number) => argNames[i] ? `${argNames[i]}=${format(value, language)}` : format(value, language))
+      // This step sits on the function's `def` line, which is where the call arrives; the
+      // call itself was written on the caller's line, so say which one.
+      const from = event.calledFrom as { line?: number; file?: string } | undefined
+      const where = from?.line ? ` from ${from.file && from.file !== event.sourceLocation?.file ? `${from.file} ` : ''}line ${from.line}` : ''
       return {
-        summary: `Calling \`${event.functionName}(${args.join(', ')})\``,
+        summary: `\`${event.functionName}\` is called${where}${args.length ? `, with \`${args.join(', ')}\`` : ''}`,
         why: `${words.frame}${effectText ? ' ' + effectText : ''}`,
         concept: 'Call Stack',
       }

@@ -18,6 +18,8 @@ export interface EnvRun {
   stderr: string
   /** Messages for the learner, such as imports that weren't installed automatically. */
   notices: string[]
+  /** Set when a project was traced with its own virtual environment (.venv or venv). */
+  environment?: { name: string; version: string }
 }
 
 export interface EnvRunHandle {
@@ -29,6 +31,16 @@ const RUNTIME = 'codelens-python'
 
 function desktopApi(): any {
   return typeof window !== 'undefined' ? (window as any).openCalcDesktop : undefined
+}
+
+function environmentOf(text: string | undefined): EnvRun['environment'] {
+  if (!text) return undefined
+  try {
+    const { name, version } = JSON.parse(text)
+    return typeof name === 'string' && typeof version === 'string' ? { name, version } : undefined
+  } catch {
+    return undefined
+  }
 }
 
 export async function codelensPythonStatus(): Promise<CodeLensPythonStatus | null> {
@@ -43,7 +55,8 @@ export async function codelensPythonStatus(): Promise<CodeLensPythonStatus | nul
 }
 
 export type EnvRequest =
-  | { action: 'trace'; script: string; source: string }
+  /** root: an opened project's folder; its own .venv (or venv) is used when it has one. */
+  | { action: 'trace'; script: string; source: string; root?: string }
   | { action: 'list' }
   | { action: 'install'; requirement: string }
   | { action: 'uninstall'; name: string }
@@ -81,6 +94,7 @@ export function runInCodeLensPython(request: EnvRequest, onProgress?: (line: str
         stdout: text('stdout'),
         stderr: text('stderr'),
         notices: mine().filter(e => e.stream === 'notice').map(e => e.text),
+        environment: environmentOf(mine().find(e => e.stream === 'environment')?.text),
       }
     } finally {
       unsubscribe?.()
