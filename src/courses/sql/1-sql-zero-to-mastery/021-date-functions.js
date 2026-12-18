@@ -210,7 +210,8 @@ WHERE julianday(ship_date) - julianday(order_date) >= 3;`,
   examples: [
     {
       title: "Filter records from the last 30 days",
-      body: `SELECT * FROM orders
+      language: 'sql',
+      code: `SELECT * FROM orders
 WHERE order_date >= date('now', '-30 days')
 ORDER BY order_date DESC;`,
     },

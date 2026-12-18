@@ -224,7 +224,8 @@ const lesson = {
   examples: [
     {
       title: "make_unique implementation with perfect forwarding",
-      body: `template<typename T, typename... Args>
+      language: 'cpp',
+      code: `template<typename T, typename... Args>
 std::unique_ptr<T> makeUnique(Args&&... args) {
     return std::unique_ptr<T>(new T(std::forward<Args>(args)...));
 }
@@ -235,7 +236,8 @@ std::unique_ptr<T> makeUnique(Args&&... args) {
     },
     {
       title: "Type-safe printf with fold expression",
-      body: `#include <iostream>
+      language: 'cpp',
+      code: `#include <iostream>
 template<typename... Args>
 void typedPrint(Args&&... args) {
     // Unary left fold over comma operator:

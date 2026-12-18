@@ -14,7 +14,7 @@ import Callout from "../ui/Callout.jsx";
 import InlineCheck from "./InlineCheck.jsx";
 import StepThrough from "./StepThrough.jsx";
 import DynamicProof from "./DynamicProof.jsx";
-import ScrubbableExample from "./ScrubbableExample.jsx";
+import WorkedExample from "./examples/WorkedExample.jsx";
 import ChallengeBlock from "./ChallengeBlock.jsx";
 import NarrativeStory from "./NarrativeStory.jsx";
 import FirstPrinciplesLesson from "./FirstPrinciplesLesson.jsx";
@@ -772,7 +772,7 @@ function PracticeBlock({ examples, challenges, triggers, lessonId }) {
           <SectionDivider icon="📝" label="Worked Examples" color="emerald" />
           <div className="space-y-6">
             {examples.map((ex, i) => (
-              <ScrubbableExample
+              <WorkedExample
                 key={ex.id ?? i}
                 example={ex}
                 number={i + 1}

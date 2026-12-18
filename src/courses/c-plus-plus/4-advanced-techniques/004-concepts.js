@@ -238,7 +238,8 @@ const lesson = {
   examples: [
     {
       title: "Concept-constrained generic container",
-      body: `template<typename T>
+      language: 'cpp',
+      code: `template<typename T>
 concept Printable = requires(T v) {
     { std::cout << v } -> std::same_as<std::ostream&>;
 };
@@ -253,7 +254,8 @@ void printAll(const std::vector<T>& v) {
     },
     {
       title: "Concept for graph traversal",
-      body: `template<typename G>
+      language: 'cpp',
+      code: `template<typename G>
 concept Graph = requires(G g) {
     typename G::node_type;
     { g.neighbors(std::declval<typename G::node_type>()) }

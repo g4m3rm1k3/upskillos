@@ -243,7 +243,8 @@ const lesson = {
   examples: [
     {
       title: "Compile-time lookup table",
-      body: `#include <array>
+      language: 'cpp',
+      code: `#include <array>
 
 constexpr auto makeSinTable(int n) {
     std::array<double, 360> table{};
@@ -258,7 +259,8 @@ constexpr auto makeSinTable(int n) {
     },
     {
       title: "Type-based dispatch with if constexpr",
-      body: `#include <type_traits>
+      language: 'cpp',
+      code: `#include <type_traits>
 #include <iostream>
 
 template<typename T>

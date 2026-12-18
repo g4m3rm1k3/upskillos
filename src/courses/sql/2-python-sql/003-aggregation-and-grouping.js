@@ -309,6 +309,7 @@ print("Preview: GROUP BY works on any column, including joined columns")`,
       title: "Revenue Dashboard Query",
       problem:
         "Find the top 3 states by Q4 revenue, showing only states with at least $500 total.",
+      language: 'sql',
       code: `SELECT   c.state,
          COUNT(o.id)   AS orders,
          SUM(o.amount) AS revenue

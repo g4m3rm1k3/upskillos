@@ -230,7 +230,8 @@ WHERE place = 1;`,
   examples: [
     {
       title: "3-month moving average",
-      body: `SELECT
+      language: 'sql',
+      code: `SELECT
   month,
   amount,
   ROUND(AVG(amount) OVER (

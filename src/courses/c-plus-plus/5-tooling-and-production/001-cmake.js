@@ -204,7 +204,8 @@ const lesson = {
   examples: [
     {
       title: "Multi-target project layout",
-      body: `# Root CMakeLists.txt
+      language: 'text',
+      code: `# Root CMakeLists.txt
 cmake_minimum_required(VERSION 3.20)
 project(MyProject LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)

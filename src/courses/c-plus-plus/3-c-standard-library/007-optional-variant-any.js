@@ -238,7 +238,8 @@ const lesson = {
   examples: [
     {
       title: "Result type with optional error",
-      body: `#include <optional>
+      language: 'cpp',
+      code: `#include <optional>
 #include <string>
 
 template<typename T>
@@ -263,7 +264,8 @@ Result<int> parse(const std::string& s) {
     },
     {
       title: "Overloaded visitor pattern",
-      body: `#include <variant>
+      language: 'cpp',
+      code: `#include <variant>
 #include <iostream>
 
 // Overloaded: compose multiple lambdas into one visitor

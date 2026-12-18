@@ -155,7 +155,7 @@ ORDER BY quarter;`,
   examples: [
     {
       title: "The classic mistake: GROUP BY without aggregation",
-      body: `SELECT rep, amount FROM sales GROUP BY rep;
+      body: `\`SELECT rep, amount FROM sales GROUP BY rep;\`
 This is wrong — \`amount\` isn't in GROUP BY and isn't aggregated.
 Which \`amount\` should it pick? It's undefined. Always aggregate every non-grouped column.`,
     },

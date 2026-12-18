@@ -209,7 +209,8 @@ const lesson = {
   examples: [
     {
       title: "Word frequency with unordered_map",
-      body: `string text = "the cat sat on the mat the cat";
+      language: 'cpp',
+      code: `string text = "the cat sat on the mat the cat";
 unordered_map<string, int> freq;
 stringstream ss(text);
 string word;
@@ -221,7 +222,8 @@ for (const auto& [w, c] : freq)
     },
     {
       title: "Top-K elements with priority_queue",
-      body: `vector<int> data = {5, 3, 8, 1, 9, 2, 7, 4, 6};
+      language: 'cpp',
+      code: `vector<int> data = {5, 3, 8, 1, 9, 2, 7, 4, 6};
 int k = 3;
 
 // Min-heap of size k: keeps k largest

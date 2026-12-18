@@ -17,7 +17,7 @@ import InlineCheck from "./InlineCheck.jsx";
 import SVGImage from "./SVGImage.jsx";
 import StepThrough from "./StepThrough.jsx";
 import DynamicProof from "./DynamicProof.jsx";
-import ScrubbableExample from "./ScrubbableExample.jsx";
+import WorkedExample from "./examples/WorkedExample.jsx";
 import ChallengeBlock from "./ChallengeBlock.jsx";
 import NarrativeStory from "./NarrativeStory.jsx";
 import FirstPrinciplesLesson from "./FirstPrinciplesLesson.jsx";
@@ -507,7 +507,7 @@ export default function MobileLessonContent({ lesson }) {
               </div>
               <div className="space-y-4">
                 {lesson.examples.map((ex, i) => (
-                  <ScrubbableExample key={ex.id ?? i} example={ex} number={i + 1} lessonId={lesson.id} />
+                  <WorkedExample key={ex.id ?? i} example={ex} number={i + 1} lessonId={lesson.id} />
                 ))}
               </div>
             </>

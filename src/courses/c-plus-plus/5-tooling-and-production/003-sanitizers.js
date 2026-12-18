@@ -229,7 +229,8 @@ const lesson = {
   examples: [
     {
       title: "gdb quick reference",
-      body: `# Compile with debug info (no optimization for accurate line numbers)
+      language: 'bash',
+      code: `# Compile with debug info (no optimization for accurate line numbers)
 g++ -g -O0 -o myapp main.cpp
 
 # Start gdb

@@ -278,7 +278,8 @@ const lesson = {
   examples: [
     {
       title: "C API wrapper for a C++ class",
-      body: `// image_api.h — C-compatible header (usable from C, Python, Rust)
+      language: 'cpp',
+      code: `// image_api.h — C-compatible header (usable from C, Python, Rust)
 #pragma once
 #ifdef __cplusplus
 extern "C" {

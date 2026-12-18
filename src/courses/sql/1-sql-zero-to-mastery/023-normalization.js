@@ -246,7 +246,8 @@ FROM customers ORDER BY customer_id;`,
   examples: [
     {
       title: "Check if a table is in 1NF, 2NF, 3NF",
-      body: `-- Ask these questions in order:
+      language: 'sql',
+      code: `-- Ask these questions in order:
 -- 1NF: Does every cell hold exactly one atomic value? No lists, no repeating columns?
 -- 2NF: For composite PKs only: does every non-key column depend on the WHOLE PK,
 --      not just part of it?

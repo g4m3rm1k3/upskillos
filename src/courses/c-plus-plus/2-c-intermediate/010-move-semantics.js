@@ -219,7 +219,8 @@ const lesson = {
   examples: [
     {
       title: "Move constructor — steal and null pattern",
-      body: `class Buffer {
+      language: 'cpp',
+      code: `class Buffer {
     int* data;
     size_t size;
 public:
@@ -247,7 +248,8 @@ public:
     },
     {
       title: "Pass-by-value + move idiom for constructors",
-      body: `// Anti-pattern: lvalue arg copies twice (into param + into member)
+      language: 'cpp',
+      code: `// Anti-pattern: lvalue arg copies twice (into param + into member)
 void setName_ref(const std::string& name) { this->name = name; }
 
 // Better: one copy if lvalue, one move if rvalue (move into param)

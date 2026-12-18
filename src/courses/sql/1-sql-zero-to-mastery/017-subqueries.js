@@ -214,7 +214,8 @@ WHERE salary = (
   examples: [
     {
       title: "Find the second-highest salary",
-      body: `SELECT MAX(salary) AS second_highest_salary
+      language: 'sql',
+      code: `SELECT MAX(salary) AS second_highest_salary
 FROM employees
 WHERE salary < (SELECT MAX(salary) FROM employees);`,
     },

@@ -80,15 +80,18 @@ const lesson = {
   examples: [
     {
       title: "Complete feature branch workflow",
-      body: "# Start from the latest main\ngit switch main\ngit pull\n\n# Make a branch\ngit switch -c add-inventory-system\n\n# Work and commit\ngit add inventory.js\ngit commit -m 'Add inventory'\n# ... change inventory.js ...\ngit commit -am 'Pick up items'\n\n# Push the branch, as a backup and for the pull request\ngit push -u origin add-inventory-system\n\n# (Open the pull request on GitHub; it is reviewed and approved)\n\n# After it was merged on GitHub:\ngit switch main\ngit pull                             # download the merged commits\ngit branch -d add-inventory-system   # delete the local branch",
+      language: 'bash',
+      code: "# Start from the latest main\ngit switch main\ngit pull\n\n# Make a branch\ngit switch -c add-inventory-system\n\n# Work and commit\ngit add inventory.js\ngit commit -m 'Add inventory'\n# ... change inventory.js ...\ngit commit -am 'Pick up items'\n\n# Push the branch, as a backup and for the pull request\ngit push -u origin add-inventory-system\n\n# (Open the pull request on GitHub; it is reviewed and approved)\n\n# After it was merged on GitHub:\ngit switch main\ngit pull                             # download the merged commits\ngit branch -d add-inventory-system   # delete the local branch",
     },
     {
       title: "Keep your branch up to date with main",
-      body: "# While working on your branch, main moved forward\ngit checkout main\ngit pull                    # get latest main\ngit checkout add-inventory-system\ngit merge main              # bring main's changes into your branch\n# Resolve any conflicts, then push\ngit push",
+      language: 'bash',
+      code: "# While working on your branch, main moved forward\ngit checkout main\ngit pull                    # get latest main\ngit checkout add-inventory-system\ngit merge main              # bring main's changes into your branch\n# Resolve any conflicts, then push\ngit push",
     },
     {
       title: "Contributing to open source (fork workflow)",
-      body: "# 1. Fork the repo on GitHub (click Fork button)\n\n# 2. Clone your fork\ngit clone https://github.com/YOU/project.git\ncd project\n\n# 3. Add original as 'upstream' remote\ngit remote add upstream https://github.com/ORIGINAL/project.git\n\n# 4. Create a feature branch from upstream main\ngit fetch upstream\ngit checkout -b fix-typo upstream/main\n\n# 5. Make changes, commit, push to YOUR fork\ngit push -u origin fix-typo\n\n# 6. Open PR from your fork's branch → original/main on GitHub",
+      language: 'bash',
+      code: "# 1. Fork the repo on GitHub (click Fork button)\n\n# 2. Clone your fork\ngit clone https://github.com/YOU/project.git\ncd project\n\n# 3. Add original as 'upstream' remote\ngit remote add upstream https://github.com/ORIGINAL/project.git\n\n# 4. Create a feature branch from upstream main\ngit fetch upstream\ngit checkout -b fix-typo upstream/main\n\n# 5. Make changes, commit, push to YOUR fork\ngit push -u origin fix-typo\n\n# 6. Open PR from your fork's branch → original/main on GitHub",
     },
   ],
 

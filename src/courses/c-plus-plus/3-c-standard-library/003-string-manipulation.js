@@ -244,7 +244,8 @@ const lesson = {
   examples: [
     {
       title: "Trim whitespace from both ends",
-      body: `std::string trim(std::string_view s) {
+      language: 'cpp',
+      code: `std::string trim(std::string_view s) {
     const auto start = s.find_first_not_of(" \\t\\n\\r");
     if (start == std::string_view::npos) return "";
     const auto end = s.find_last_not_of(" \\t\\n\\r");
@@ -257,7 +258,8 @@ const lesson = {
     },
     {
       title: "CSV row parser",
-      body: `std::vector<std::string> parseCSV(const std::string& line) {
+      language: 'cpp',
+      code: `std::vector<std::string> parseCSV(const std::string& line) {
     std::vector<std::string> fields;
     std::istringstream ss(line);
     std::string field;

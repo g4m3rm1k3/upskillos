@@ -214,7 +214,8 @@ WHERE customer = 'Alice'
   examples: [
     {
       title: "Safe UPDATE pattern: wrap in a transaction",
-      body: `BEGIN;
+      language: 'sql',
+      code: `BEGIN;
 UPDATE employees
 SET salary = salary * 1.05  -- 5% raise
 WHERE department = 'Engineering'

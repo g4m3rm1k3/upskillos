@@ -242,7 +242,8 @@ const lesson = {
   examples: [
     {
       title: "Email validator",
-      body: `#include <regex>
+      language: 'cpp',
+      code: `#include <regex>
 #include <string>
 
 bool isValidEmail(const std::string& s) {
@@ -259,7 +260,8 @@ bool isValidEmail(const std::string& s) {
     },
     {
       title: "Extract all key=value pairs from a config string",
-      body: `#include <regex>
+      language: 'cpp',
+      code: `#include <regex>
 #include <string>
 #include <map>
 

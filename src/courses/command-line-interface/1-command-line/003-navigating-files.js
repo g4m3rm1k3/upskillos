@@ -62,11 +62,13 @@ const lesson = {
   examples: [
     {
       title: "Absolute vs relative: same destination",
-      body: "# You are in /home/user\n\n# Absolute path — works from anywhere\ncd /home/user/projects/website\n\n# Relative path — works only from /home/user\ncd projects/website\n\n# Using tilde — works from anywhere\ncd ~/projects/website\n\n# All three end up at the same place.\n# Verify with: pwd",
+      language: 'bash',
+      code: "# You are in /home/user\n\n# Absolute path — works from anywhere\ncd /home/user/projects/website\n\n# Relative path — works only from /home/user\ncd projects/website\n\n# Using tilde — works from anywhere\ncd ~/projects/website\n\n# All three end up at the same place.\n# Verify with: pwd",
     },
     {
       title: "Navigating with ..",
-      body: "# You are in /home/user/projects/website\npwd\n# /home/user/projects/website\n\ncd ..\npwd\n# /home/user/projects\n\ncd ../documents\npwd\n# /home/user/documents\n\n# Two levels up in one go:\ncd ../..\npwd\n# /home",
+      language: 'bash',
+      code: "# You are in /home/user/projects/website\npwd\n# /home/user/projects/website\n\ncd ..\npwd\n# /home/user/projects\n\ncd ../documents\npwd\n# /home/user/documents\n\n# Two levels up in one go:\ncd ../..\npwd\n# /home",
     },
   ],
 

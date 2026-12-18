@@ -195,7 +195,8 @@ WHERE category = 'Electronics';`,
   examples: [
     {
       title: "Summary statistics with ROUND and COALESCE",
-      body: `SELECT
+      language: 'sql',
+      code: `SELECT
   COUNT(*)                        AS total_orders,
   COALESCE(ROUND(SUM(total), 2), 0)  AS total_revenue,
   COALESCE(ROUND(AVG(total), 2), 0)  AS avg_order_value,

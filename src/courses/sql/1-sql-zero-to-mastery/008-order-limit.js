@@ -175,7 +175,8 @@ LIMIT 3 OFFSET 6;`,
   examples: [
     {
       title: "Get the Nth highest value",
-      body: `-- 2nd highest salary (N=2: skip 1, take 1)
+      language: 'sql',
+      code: `-- 2nd highest salary (N=2: skip 1, take 1)
 SELECT name, salary
 FROM employees
 ORDER BY salary DESC
@@ -183,7 +184,8 @@ LIMIT 1 OFFSET 1;`,
     },
     {
       title: "Random sample",
-      body: `-- Get 5 random rows (for testing, sampling, etc.)
+      language: 'sql',
+      code: `-- Get 5 random rows (for testing, sampling, etc.)
 SELECT * FROM employees
 ORDER BY RANDOM()
 LIMIT 5;

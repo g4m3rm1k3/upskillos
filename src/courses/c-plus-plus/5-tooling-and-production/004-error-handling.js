@@ -260,7 +260,8 @@ const lesson = {
   examples: [
     {
       title: "Error propagation with std::expected (C++23)",
-      body: `#include <expected>
+      language: 'cpp',
+      code: `#include <expected>
 #include <string>
 #include <charconv>
 

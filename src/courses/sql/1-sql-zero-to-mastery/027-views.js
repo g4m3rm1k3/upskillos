@@ -228,7 +228,8 @@ SELECT * FROM category_sales ORDER BY 1;`,
   examples: [
     {
       title: "Temporary view (session-scoped)",
-      body: `-- A TEMP view disappears when the connection closes
+      language: 'sql',
+      code: `-- A TEMP view disappears when the connection closes
 -- Useful for intermediate results in a long analytical session
 CREATE TEMP VIEW high_value_orders AS
 SELECT * FROM order_summary WHERE total > 500;

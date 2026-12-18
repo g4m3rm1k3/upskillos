@@ -220,7 +220,8 @@ const lesson = {
   examples: [
     {
       title: "LRU cache with list + unordered_map",
-      body: `// list holds keys in access order (most recent at front)
+      language: 'cpp',
+      code: `// list holds keys in access order (most recent at front)
 // unordered_map maps key → list iterator for O(1) access
 
 class LRUCache {
@@ -244,7 +245,8 @@ public:
     },
     {
       title: "deque as sliding window",
-      body: `#include <deque>
+      language: 'cpp',
+      code: `#include <deque>
 #include <vector>
 
 // Max in each sliding window of size k — O(n) using deque

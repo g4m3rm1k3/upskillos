@@ -237,7 +237,8 @@ const lesson = {
   examples: [
     {
       title: "O(1) range sum queries with prefix sums",
-      body: `// Precompute: O(n)
+      language: 'cpp',
+      code: `// Precompute: O(n)
 std::vector<int> data = {3,1,4,1,5,9,2,6,5,3};
 std::vector<int> prefix(data.size() + 1, 0);
 std::partial_sum(data.begin(), data.end(), prefix.begin() + 1);
@@ -249,7 +250,8 @@ auto rangeSum = [&](int l, int r) { return prefix[r+1] - prefix[l]; };
     },
     {
       title: "Statistics with numeric algorithms",
-      body: `#include <numeric>
+      language: 'cpp',
+      code: `#include <numeric>
 #include <cmath>
 
 double mean(const std::vector<double>& v) {

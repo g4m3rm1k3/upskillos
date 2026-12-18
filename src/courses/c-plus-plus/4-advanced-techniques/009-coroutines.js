@@ -271,7 +271,8 @@ const lesson = {
   examples: [
     {
       title: "Async task with co_await (simplified executor)",
-      body: `// Simplified — real async coroutines integrate with an event loop
+      language: 'cpp',
+      code: `// Simplified — real async coroutines integrate with an event loop
 #include <coroutine>
 #include <functional>
 #include <iostream>

@@ -288,6 +288,7 @@ for f in ['/tmp/wal_demo.db', '/tmp/wal_demo.db-wal', '/tmp/wal_demo.db-shm']:
       title: "Order Processing Transaction",
       problem:
         "Place an order: deduct from inventory, insert the order row, insert order line items — all atomically.",
+      language: 'sql',
       code: `def place_order(conn, customer_id, items):
     """items = list of (product_id, quantity, price)"""
     cur = conn.cursor()

@@ -62,11 +62,13 @@ const lesson = {
   examples: [
     {
       title: "Audit a codebase for TODOs",
-      body: "# Find all TODO comments with file and line\ngrep -rn 'TODO' src/\n# src/auth.js:2:  // TODO: verify the signature\n# src/utils.js:2:  // TODO: time zones\n\n# Each line is: file name, line number, text\n\n# Count the lines with TODO in each file\ngrep -c 'TODO' app.js db.js\n# app.js:2\n# db.js:1",
+      language: 'bash',
+      code: "# Find all TODO comments with file and line\ngrep -rn 'TODO' src/\n# src/auth.js:2:  // TODO: verify the signature\n# src/utils.js:2:  // TODO: time zones\n\n# Each line is: file name, line number, text\n\n# Count the lines with TODO in each file\ngrep -c 'TODO' app.js db.js\n# app.js:2\n# db.js:1",
     },
     {
       title: "Find and clean node_modules",
-      body: "# Find all node_modules directories\nfind . -type d -name 'node_modules'\n# ./node_modules\n# ./packages/api/node_modules\n# ./packages/web/node_modules\n\n# Delete them all (use with care)\n# find . -type d -name 'node_modules' -exec rm -rf {} +",
+      language: 'bash',
+      code: "# Find all node_modules directories\nfind . -type d -name 'node_modules'\n# ./node_modules\n# ./packages/api/node_modules\n# ./packages/web/node_modules\n\n# Delete them all (use with care)\n# find . -type d -name 'node_modules' -exec rm -rf {} +",
     },
   ],
 

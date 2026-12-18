@@ -71,11 +71,13 @@ const lesson = {
   examples: [
     {
       title: "A conflict in full",
-      body: "# Two branches both edited line 3 of game-design.txt\n\n# The file after git merge feature:\n<<<<<<< HEAD\nWin condition: collect all three keys\n=======\nWin condition: defeat the final boss\n>>>>>>> feature\n\n# You decide: edit the file to:\nWin condition: collect all three keys and defeat the final boss\n\n# Then:\ngit add game-design.txt\ngit commit -m 'Merge feature: combine win conditions'",
+      language: 'text',
+      code: "# Two branches both edited line 3 of game-design.txt\n\n# The file after git merge feature:\n<<<<<<< HEAD\nWin condition: collect all three keys\n=======\nWin condition: defeat the final boss\n>>>>>>> feature\n\n# You decide: edit the file to:\nWin condition: collect all three keys and defeat the final boss\n\n# Then:\ngit add game-design.txt\ngit commit -m 'Merge feature: combine win conditions'",
     },
     {
       title: "Checking conflict status",
-      body: "git status\n# On branch main\n# You have unmerged paths.\n#   (fix conflicts and run 'git commit')\n#   (use 'git merge --abort' to abort the merge)\n#\n# Unmerged paths:\n#   both modified:   game-design.txt\n#\n# Changes to be committed:\n#   modified:   controls.txt  ← this merged cleanly, already staged",
+      language: 'bash',
+      code: "git status\n# On branch main\n# You have unmerged paths.\n#   (fix conflicts and run 'git commit')\n#   (use 'git merge --abort' to abort the merge)\n#\n# Unmerged paths:\n#   both modified:   game-design.txt\n#\n# Changes to be committed:\n#   modified:   controls.txt  ← this merged cleanly, already staged",
     },
   ],
 

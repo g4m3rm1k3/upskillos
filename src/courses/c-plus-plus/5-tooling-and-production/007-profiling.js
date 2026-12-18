@@ -258,7 +258,8 @@ const lesson = {
   examples: [
     {
       title: "Google Benchmark micro-benchmark",
-      body: `#include <benchmark/benchmark.h>
+      language: 'cpp',
+      code: `#include <benchmark/benchmark.h>
 #include <vector>
 #include <numeric>
 

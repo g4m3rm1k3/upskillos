@@ -62,11 +62,13 @@ const lesson = {
   examples: [
     {
       title: "Clean up build artifacts safely",
-      body: "# These are all safe — generated output, not source code\nrm -rf dist/\nrm -rf build/\nrm -rf node_modules/\nrm -rf .cache/\nrm -rf coverage/\n\n# After cleanup, regenerate:\nnpm install   # restores node_modules\nnpm run build # restores dist/",
+      language: 'bash',
+      code: "# These are all safe — generated output, not source code\nrm -rf dist/\nrm -rf build/\nrm -rf node_modules/\nrm -rf .cache/\nrm -rf coverage/\n\n# After cleanup, regenerate:\nnpm install   # restores node_modules\nnpm run build # restores dist/",
     },
     {
       title: "Verify before deleting",
-      body: "# Step 1: see what matches\nls *.log\n# access.log  error.log  debug.log\n\n# Step 2: delete only if correct\nrm *.log\n\n# For directories:\nls -la temp/\n# (review the contents)\nrm -r temp/",
+      language: 'bash',
+      code: "# Step 1: see what matches\nls *.log\n# access.log  error.log  debug.log\n\n# Step 2: delete only if correct\nrm *.log\n\n# For directories:\nls -la temp/\n# (review the contents)\nrm -r temp/",
     },
   ],
 

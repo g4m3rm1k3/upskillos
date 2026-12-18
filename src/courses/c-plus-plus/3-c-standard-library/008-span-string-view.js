@@ -230,7 +230,8 @@ const lesson = {
   examples: [
     {
       title: "Uniform container function with span",
-      body: `#include <span>
+      language: 'cpp',
+      code: `#include <span>
 #include <numeric>
 
 // Works with vector, array, C array, or raw pointer+size
@@ -247,7 +248,8 @@ double average(std::span<const double> data) {
     },
     {
       title: "In-place partition with subspan",
-      body: `#include <span>
+      language: 'cpp',
+      code: `#include <span>
 #include <algorithm>
 
 // Partition a vector in-place using spans for zero-copy subranges

@@ -232,7 +232,8 @@ const lesson = {
   examples: [
     {
       title: "Category-agnostic middle element",
-      body: `template<typename ForwardIt>
+      language: 'cpp',
+      code: `template<typename ForwardIt>
 ForwardIt middleElement(ForwardIt first, ForwardIt last) {
     auto dist = std::distance(first, last);  // O(n) for non-random-access
     std::advance(first, dist / 2);           // O(1) or O(n) depending on category
@@ -246,7 +247,8 @@ ForwardIt middleElement(ForwardIt first, ForwardIt last) {
     },
     {
       title: "Erase-remove idiom",
-      body: `#include <vector>
+      language: 'cpp',
+      code: `#include <vector>
 #include <algorithm>
 
 void removeEvens(std::vector<int>& v) {

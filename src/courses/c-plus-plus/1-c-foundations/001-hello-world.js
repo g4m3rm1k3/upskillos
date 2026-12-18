@@ -80,7 +80,8 @@ const lesson = {
   examples: [
     {
       title: "Full build-and-run workflow",
-      body: `# 1. Source is already in main.cpp
+      language: 'bash',
+      code: `# 1. Source is already in main.cpp
 
 # 2. Compile: translate .cpp → executable binary
 g++ main.cpp -o hello
@@ -100,7 +101,8 @@ echo $?`,
     },
     {
       title: "Anatomy of a minimal C++ program",
-      body: `#include <iostream>    // Pull in the I/O library
+      language: 'cpp',
+      code: `#include <iostream>    // Pull in the I/O library
 using namespace std;   // No need to type std:: everywhere
 
 int main() {           // Entry point — execution starts here
@@ -110,7 +112,8 @@ int main() {           // Entry point — execution starts here
     },
     {
       title: "Compiler flags you'll use often",
-      body: `# Enable all common warnings (recommended always)
+      language: 'bash',
+      code: `# Enable all common warnings (recommended always)
 g++ -Wall main.cpp -o hello
 
 # Use C++17 standard (required for many modern features)

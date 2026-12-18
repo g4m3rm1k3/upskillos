@@ -336,7 +336,8 @@ const lesson = {
   examples: [
     {
       title: "Work-stealing deque (simplified)",
-      body: `#include <deque>
+      language: 'cpp',
+      code: `#include <deque>
 #include <mutex>
 #include <optional>
 #include <functional>

@@ -57,6 +57,16 @@ If a proof requires "multilinearity of the determinant," that concept must have 
 - **Example 2:** moderate complexity, one additional complication introduced
 - **Example 3+:** hard case — symbolic/parametric input, or real-world framing; add more examples when the topic has genuinely distinct use cases
 
+**Fields.** Give an example a `title` and a `problem`, then one of these. `src/components/lesson/examples/readExample.js` reads them, and `src/courses/examples.test.js` fails for an example that would show nothing.
+
+| Field | Use it for | On the page |
+|---|---|---|
+| `steps: [{ expression, annotation, hint }]` | Working that goes line by line | One step at a time; `hint` (or a list, `hints`) helps with the step still hidden; `conclusion` or `answer` comes last |
+| `solution` | An explanation in words | Behind "Show the solution" |
+| `code` with `language` | A program to read | Highlighted code, shown at once |
+
+Line breaks in `solution`, in a callout's `body` and in prose are kept. A drawing made with box characters is set in fixed width by itself.
+
 ---
 
 ### Rule 6: Rigor section is for advanced students — it does not repeat intuition

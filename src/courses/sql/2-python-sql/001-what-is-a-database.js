@@ -276,6 +276,7 @@ print("Every production database has one.")`,
       title: "Schema Design: One Fact, One Table",
       problem:
         "You need to store blog posts with authors. What tables do you need?",
+      language: 'sql',
       code: `-- Good: each table stores facts about ONE type of thing
 CREATE TABLE authors (
     id   INTEGER PRIMARY KEY,

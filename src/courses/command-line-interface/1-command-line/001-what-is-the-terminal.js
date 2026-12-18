@@ -57,11 +57,13 @@ const lesson = {
   examples: [
     {
       title: "Reading the prompt",
-      body: "user@upskill:~$\n│    │       │ └── you type here\n│    │       └──── current directory (~ = home)\n│    └────────────── hostname (machine name)\n└─────────────────── your username\n\nAfter cd /etc:\nuser@upskill:/etc$",
+      language: 'text',
+      code: "user@upskill:~$\n│    │       │ └── you type here\n│    │       └──── current directory (~ = home)\n│    └────────────── hostname (machine name)\n└─────────────────── your username\n\nAfter cd /etc:\nuser@upskill:/etc$",
     },
     {
       title: "Three ways to do the same thing",
-      body: "# Create a folder named 'notes'\n# GUI: File > New Folder > type name > press Enter\n# Finder: Cmd+Shift+N > type name\n# Terminal:\nmkdir notes\n\n# The terminal version works the same on Mac, Linux,\n# and in a remote server over SSH.",
+      language: 'bash',
+      code: "# Create a folder named 'notes'\n# GUI: File > New Folder > type name > press Enter\n# Finder: Cmd+Shift+N > type name\n# Terminal:\nmkdir notes\n\n# The terminal version works the same on Mac, Linux,\n# and in a remote server over SSH.",
     },
   ],
 

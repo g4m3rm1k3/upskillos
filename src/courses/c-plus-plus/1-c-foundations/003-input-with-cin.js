@@ -158,7 +158,8 @@ const lesson = {
   examples: [
     {
       title: "Simple calculator with operator input",
-      body: `double a, b;
+      language: 'cpp',
+      code: `double a, b;
 char op;
 cin >> a >> op >> b;   // reads: 10 + 5
 
@@ -172,7 +173,8 @@ else if (op == '/') {
     },
     {
       title: "Full name and age (correct pattern)",
-      body: `int age;
+      language: 'cpp',
+      code: `int age;
 cin >> age;
 cin.ignore(1000, '\\n');   // clear the leftover newline
 

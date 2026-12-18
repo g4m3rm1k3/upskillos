@@ -66,15 +66,18 @@ const lesson = {
   examples: [
     {
       title: "Fast-forward merge",
-      body: "# main is at commit A; feature has A → B → C\ngit checkout main   # switch to the branch being merged INTO\ngit merge feature   # fast-forward: main pointer moves to C\n# Output: Fast-forward\n#  game-design.txt | 3 +++\n# 1 file changed",
+      language: 'bash',
+      code: "# main is at commit A; feature has A → B → C\ngit checkout main   # switch to the branch being merged INTO\ngit merge feature   # fast-forward: main pointer moves to C\n# Output: Fast-forward\n#  game-design.txt | 3 +++\n# 1 file changed",
     },
     {
       title: "Merge commit (diverged branches)",
-      body: "# main is at D, feature is at C (both branched from A)\ngit checkout main\ngit merge feature\n# Git opens editor for merge commit message\n# or auto-commits with: 'Merge branch feature'\n# Result: new commit E with parents D and C",
+      language: 'bash',
+      code: "# main is at D, feature is at C (both branched from A)\ngit checkout main\ngit merge feature\n# Git opens editor for merge commit message\n# or auto-commits with: 'Merge branch feature'\n# Result: new commit E with parents D and C",
     },
     {
       title: "Update feature branch with latest main",
-      body: "# While on feature, bring in changes from main\ngit checkout feature\ngit merge main   # merge main INTO feature\n# Now feature has all of main's recent changes\n# Continue working on feature — no risk of falling behind",
+      language: 'bash',
+      code: "# While on feature, bring in changes from main\ngit checkout feature\ngit merge main   # merge main INTO feature\n# Now feature has all of main's recent changes\n# Continue working on feature — no risk of falling behind",
     },
   ],
 

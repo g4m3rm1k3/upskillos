@@ -223,7 +223,8 @@ WHERE product_id = 1;`,
   examples: [
     {
       title: "Multi-column UNIQUE constraint",
-      body: `-- A student can enroll in a course only once
+      language: 'sql',
+      code: `-- A student can enroll in a course only once
 CREATE TABLE enrollments (
   student_id INTEGER,
   course_id  INTEGER,

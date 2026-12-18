@@ -207,7 +207,8 @@ const lesson = {
   examples: [
     {
       title: "Rectangle class with area and comparison",
-      body: `class Rectangle {
+      language: 'cpp',
+      code: `class Rectangle {
     double width, height;
 public:
     Rectangle(double w, double h) : width(w), height(h) {}
@@ -228,7 +229,8 @@ cout << (r1 < r2)    << endl;   // 1`,
     },
     {
       title: "Static members: shared counter",
-      body: `class Widget {
+      language: 'cpp',
+      code: `class Widget {
     static int instanceCount;  // shared by all instances
     int id;
 public:

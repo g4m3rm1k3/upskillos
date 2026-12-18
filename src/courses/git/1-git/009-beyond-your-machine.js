@@ -73,15 +73,18 @@ const lesson = {
   examples: [
     {
       title: "Starting from scratch on GitHub",
-      body: "# 1. Create a new repo on github.com (click New Repository)\n# 2. Copy the SSH or HTTPS URL, then:\ngit init\ngit add .\ngit commit -m 'Initial commit'\ngit branch -M main               # ensure branch is named main\ngit remote add origin https://github.com/you/dungeon-explorer.git\ngit push -u origin main          # first push; -u sets upstream",
+      language: 'bash',
+      code: "# 1. Create a new repo on github.com (click New Repository)\n# 2. Copy the SSH or HTTPS URL, then:\ngit init\ngit add .\ngit commit -m 'Initial commit'\ngit branch -M main               # ensure branch is named main\ngit remote add origin https://github.com/you/dungeon-explorer.git\ngit push -u origin main          # first push; -u sets upstream",
     },
     {
       title: "Collaborating on an existing repo",
-      body: "# Get a copy of someone else's repo\ngit clone https://github.com/team/dungeon-explorer.git\ncd dungeon-explorer\n\n# Download teammates' latest commits (don't merge yet)\ngit fetch origin\n\n# See what they added\ngit log origin/main --oneline\n\n# Merge their changes into your local main\ngit merge origin/main\n\n# Or do both in one step\ngit pull",
+      language: 'bash',
+      code: "# Get a copy of someone else's repo\ngit clone https://github.com/team/dungeon-explorer.git\ncd dungeon-explorer\n\n# Download teammates' latest commits (don't merge yet)\ngit fetch origin\n\n# See what they added\ngit log origin/main --oneline\n\n# Merge their changes into your local main\ngit merge origin/main\n\n# Or do both in one step\ngit pull",
     },
     {
       title: "Push your work",
-      body: "# After committing locally:\ngit push                  # push current branch to its upstream\n\n# If this is a new branch with no upstream yet:\ngit push -u origin feature-branch",
+      language: 'bash',
+      code: "# After committing locally:\ngit push                  # push current branch to its upstream\n\n# If this is a new branch with no upstream yet:\ngit push -u origin feature-branch",
     },
   ],
 

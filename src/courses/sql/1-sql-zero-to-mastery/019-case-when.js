@@ -215,7 +215,8 @@ ORDER BY employees DESC;`,
   examples: [
     {
       title: "Pivot table using CASE inside SUM",
-      body: `-- Total salary by department in a single row (pivot)
+      language: 'sql',
+      code: `-- Total salary by department in a single row (pivot)
 SELECT
   SUM(CASE WHEN department = 'Engineering' THEN salary ELSE 0 END) AS eng_payroll,
   SUM(CASE WHEN department = 'Design'      THEN salary ELSE 0 END) AS design_payroll,

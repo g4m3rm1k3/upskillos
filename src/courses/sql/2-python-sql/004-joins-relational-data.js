@@ -299,6 +299,7 @@ print(f"\\nAt 1,000,000 orders, N+1 would be ~{1_000_000 * (t_n1/len(orders))*10
       title: "Self Join — Employees and Managers",
       problem:
         "Find every employee and their manager's name. The managers table is the same employees table.",
+      language: 'sql',
       code: `CREATE TABLE employees (
     id         INTEGER PRIMARY KEY,
     name       TEXT NOT NULL,

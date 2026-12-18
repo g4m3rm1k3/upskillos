@@ -159,7 +159,8 @@ const lesson = {
   examples: [
     {
       title: "Integer vs floating-point division",
-      body: `int a = 7, b = 2;
+      language: 'cpp',
+      code: `int a = 7, b = 2;
 
 cout << a / b        << endl;  // 3   — integer division truncates
 cout << -7 / 2       << endl;  // -3  — truncates toward zero
@@ -172,7 +173,8 @@ cout << -7 % 3 << endl;  // -1 — sign matches dividend`,
     },
     {
       title: "Bitmask flag operations",
-      body: `const unsigned int READ    = 1u << 0;  // 001
+      language: 'cpp',
+      code: `const unsigned int READ    = 1u << 0;  // 001
 const unsigned int WRITE   = 1u << 1;  // 010
 const unsigned int EXECUTE = 1u << 2;  // 100
 

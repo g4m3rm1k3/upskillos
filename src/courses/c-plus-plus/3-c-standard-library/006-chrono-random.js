@@ -224,7 +224,8 @@ const lesson = {
   examples: [
     {
       title: "RAII benchmark timer",
-      body: `#include <chrono>
+      language: 'cpp',
+      code: `#include <chrono>
 #include <iostream>
 #include <string>
 
@@ -246,7 +247,8 @@ struct Timer {
     },
     {
       title: "Reproducible random test data",
-      body: `#include <random>
+      language: 'cpp',
+      code: `#include <random>
 #include <vector>
 
 // Generate reproducible test data — same seed = same data

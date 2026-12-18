@@ -236,7 +236,8 @@ const lesson = {
   examples: [
     {
       title: "Word frequency with ranges",
-      body: `#include <ranges>
+      language: 'cpp',
+      code: `#include <ranges>
 #include <algorithm>
 #include <vector>
 #include <string>
@@ -254,7 +255,8 @@ std::vector<std::string> longUniqueWords(const std::vector<std::string>& words) 
     },
     {
       title: "Infinite sequence with take",
-      body: `#include <ranges>
+      language: 'cpp',
+      code: `#include <ranges>
 #include <iostream>
 
 // Fibonacci sequence as a lazy view (C++23 generator-style)

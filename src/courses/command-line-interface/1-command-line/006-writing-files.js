@@ -63,11 +63,13 @@ const lesson = {
   examples: [
     {
       title: "Build a config file line by line",
-      body: "# Start fresh (>) then append (>>)\necho '[server]' > config.ini\necho 'host = localhost' >> config.ini\necho 'port = 3000' >> config.ini\necho '' >> config.ini\necho '[database]' >> config.ini\necho 'url = postgres://localhost/mydb' >> config.ini\n\ncat config.ini\n# [server]\n# host = localhost\n# port = 3000\n#\n# [database]\n# url = postgres://localhost/mydb",
+      language: 'bash',
+      code: "# Start fresh (>) then append (>>)\necho '[server]' > config.ini\necho 'host = localhost' >> config.ini\necho 'port = 3000' >> config.ini\necho '' >> config.ini\necho '[database]' >> config.ini\necho 'url = postgres://localhost/mydb' >> config.ini\n\ncat config.ini\n# [server]\n# host = localhost\n# port = 3000\n#\n# [database]\n# url = postgres://localhost/mydb",
     },
     {
       title: "Capture command output",
-      body: "# Save a directory listing\nls -la > contents.txt\n\n# Save only error lines from a log\ngrep 'ERROR' app.log > errors.txt\n\n# Combine two files\ncat header.md body.md > complete.md\n\n# All examples follow the same pattern:\n# command [flags] [args] > output-file",
+      language: 'bash',
+      code: "# Save a directory listing\nls -la > contents.txt\n\n# Save only error lines from a log\ngrep 'ERROR' app.log > errors.txt\n\n# Combine two files\ncat header.md body.md > complete.md\n\n# All examples follow the same pattern:\n# command [flags] [args] > output-file",
     },
   ],
 

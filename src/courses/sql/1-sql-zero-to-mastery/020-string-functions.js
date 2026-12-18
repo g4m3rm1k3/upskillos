@@ -187,7 +187,8 @@ FROM contacts;`,
   examples: [
     {
       title: "Build initials from a full name",
-      body: `SELECT
+      language: 'sql',
+      code: `SELECT
   name,
   SUBSTR(name, 1, 1) ||
   COALESCE(

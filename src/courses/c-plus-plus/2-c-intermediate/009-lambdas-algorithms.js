@@ -198,7 +198,8 @@ const lesson = {
   examples: [
     {
       title: "Pipeline: filter → transform → accumulate",
-      body: `vector<int> nums = {1,2,3,4,5,6,7,8,9,10};
+      language: 'cpp',
+      code: `vector<int> nums = {1,2,3,4,5,6,7,8,9,10};
 
 // Filter: keep only evens
 vector<int> evens;
@@ -215,7 +216,8 @@ int result = accumulate(evens.begin(), evens.end(), 0);
     },
     {
       title: "Generic higher-order functions",
-      body: `template<typename T, typename Pred>
+      language: 'cpp',
+      code: `template<typename T, typename Pred>
 vector<T> filter(const vector<T>& v, Pred pred) {
     vector<T> result;
     copy_if(v.begin(), v.end(), back_inserter(result), pred);

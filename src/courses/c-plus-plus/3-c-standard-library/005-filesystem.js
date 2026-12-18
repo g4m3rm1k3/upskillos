@@ -235,7 +235,8 @@ const lesson = {
   examples: [
     {
       title: "Find all files with a given extension recursively",
-      body: `#include <filesystem>
+      language: 'cpp',
+      code: `#include <filesystem>
 #include <vector>
 namespace fs = std::filesystem;
 
@@ -254,7 +255,8 @@ std::vector<fs::path> findByExtension(const fs::path& root, std::string_view ext
     },
     {
       title: "Atomic file write with rename",
-      body: `#include <filesystem>
+      language: 'cpp',
+      code: `#include <filesystem>
 #include <fstream>
 namespace fs = std::filesystem;
 

@@ -207,7 +207,8 @@ const lesson = {
   examples: [
     {
       title: "RAII file handle",
-      body: `#include <fstream>
+      language: 'cpp',
+      code: `#include <fstream>
 class FileHandle {
     fstream file;
 public:
@@ -226,7 +227,8 @@ void writeData(const string& path, const string& data) {
     },
     {
       title: "Self-assignment guard in copy assignment",
-      body: `Buffer& operator=(const Buffer& other) {
+      language: 'cpp',
+      code: `Buffer& operator=(const Buffer& other) {
     if (this == &other) return *this;  // self-assignment guard
 
     delete[] data;                     // free old memory

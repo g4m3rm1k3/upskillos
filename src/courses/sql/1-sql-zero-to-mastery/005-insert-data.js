@@ -194,7 +194,8 @@ FROM customers c JOIN orders o ON o.customer_id = c.customer_id;`,
   examples: [
     {
       title: "Inserting a row and immediately using its ID",
-      body: `INSERT INTO customers (name, email, city)
+      language: 'sql',
+      code: `INSERT INTO customers (name, email, city)
 VALUES ('Zara Ahmed', 'zara@example.com', 'Boston')
 RETURNING customer_id;
 -- Returns: customer_id = 6 (or whatever the next ID is)
@@ -205,7 +206,8 @@ VALUES (6, 'Standing Desk', 599.00);`,
     },
     {
       title: "Bulk insert wrapped in a transaction",
-      body: `BEGIN;
+      language: 'sql',
+      code: `BEGIN;
 INSERT INTO logs (event, ts) VALUES ('login', '2024-05-01 08:00');
 INSERT INTO logs (event, ts) VALUES ('page_view', '2024-05-01 08:01');
 -- ... thousands more ...

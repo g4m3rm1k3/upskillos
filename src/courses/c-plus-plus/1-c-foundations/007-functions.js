@@ -173,7 +173,8 @@ const lesson = {
   examples: [
     {
       title: "Pass by const reference for large objects",
-      body: `#include <vector>
+      language: 'cpp',
+      code: `#include <vector>
 
 // Avoids copying — reads without modifying
 double average(const vector<int>& data) {
@@ -190,7 +191,8 @@ void normalize(vector<double>& v, double scale) {
     },
     {
       title: "Overloaded min for different types",
-      body: `int    minOf(int a, int b)       { return (a < b) ? a : b; }
+      language: 'cpp',
+      code: `int    minOf(int a, int b)       { return (a < b) ? a : b; }
 double minOf(double a, double b)  { return (a < b) ? a : b; }
 string minOf(string a, string b)  { return (a < b) ? a : b; }
 

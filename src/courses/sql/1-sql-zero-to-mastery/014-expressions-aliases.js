@@ -214,7 +214,8 @@ ORDER BY monthly_salary DESC;`,
   examples: [
     {
       title: "Price tiers using CASE WHEN (preview of lesson 19)",
-      body: `SELECT
+      language: 'sql',
+      code: `SELECT
   name,
   price,
   CASE

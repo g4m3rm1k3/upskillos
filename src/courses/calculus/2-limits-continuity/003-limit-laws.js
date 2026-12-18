@@ -274,7 +274,6 @@ export default {
           annotation:
             "Let u = 5x. As x → 0, u → 0. So lim sin(5x)/(5x) = lim sin(u)/u = 1.",
         },
-        { expression: "", annotation: "" },
         {
           expression:
             "\\textbf{(b) } \\lim_{x \\to 0} \\frac{\\sin 3x}{\\sin 7x}",

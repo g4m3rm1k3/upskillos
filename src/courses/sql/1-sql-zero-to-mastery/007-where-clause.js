@@ -198,7 +198,8 @@ WHERE (price > 200 OR category = 'Accessories')
   examples: [
     {
       title: "Combining AND, OR, and NOT with parentheses",
-      body: `-- High-value OR furniture items, but not from ScreenTech
+      language: 'sql',
+      code: `-- High-value OR furniture items, but not from ScreenTech
 SELECT name, category, price, supplier
 FROM products
 WHERE (price > 200 OR category = 'Furniture')

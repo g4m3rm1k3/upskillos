@@ -217,7 +217,8 @@ const lesson = {
   examples: [
     {
       title: "Type-dispatch serializer",
-      body: `template<typename T>
+      language: 'cpp',
+      code: `template<typename T>
 std::string serialize(const T& val) {
     if constexpr (std::is_arithmetic_v<T>)
         return std::to_string(val);
@@ -232,7 +233,8 @@ std::string serialize(const T& val) {
     },
     {
       title: "Optimized copy based on trivial-copyability",
-      body: `template<typename T>
+      language: 'cpp',
+      code: `template<typename T>
 void copyRange(T* dst, const T* src, size_t n) {
     if constexpr (std::is_trivially_copyable_v<T>) {
         std::memcpy(dst, src, n * sizeof(T));  // O(n) fast byte copy

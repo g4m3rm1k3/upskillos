@@ -205,7 +205,8 @@ const lesson = {
   examples: [
     {
       title: "Standard exception hierarchy",
-      body: `// std::exception
+      language: 'cpp',
+      code: `// std::exception
 //   ├── logic_error
 //   │   ├── invalid_argument
 //   │   ├── out_of_range
@@ -224,7 +225,8 @@ try {
     },
     {
       title: "Exception-safe function",
-      body: `// Strong exception guarantee: either succeeds fully or throws with no side effects
+      language: 'cpp',
+      code: `// Strong exception guarantee: either succeeds fully or throws with no side effects
 void transferFunds(Account& from, Account& to, double amount) {
     if (amount <= 0) throw invalid_argument("amount must be positive");
     if (from.balance() < amount) throw runtime_error("insufficient funds");

@@ -48,7 +48,7 @@ export default function ProseParagraph({ text, isFirst = false, compact = false 
           {parseProse(heading)}
         </h3>
       )}
-      {body && <MarkdownProse text={body} />}
+      {body && <MarkdownProse text={body} breaks />}
     </div>
   )
 }

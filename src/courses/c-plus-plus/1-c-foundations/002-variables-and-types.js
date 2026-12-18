@@ -177,7 +177,8 @@ const lesson = {
   examples: [
     {
       title: "Declaring and using variables",
-      body: `int age = 25;
+      language: 'cpp',
+      code: `int age = 25;
 double height = 1.75;   // meters
 char initial = 'M';
 bool isStudent = true;
@@ -189,7 +190,8 @@ cout << sizeof(double) << endl;  // 8`,
     },
     {
       title: "auto and const in practice",
-      body: `auto count = 0;        // int — deduced from 0
+      language: 'cpp',
+      code: `auto count = 0;        // int — deduced from 0
 auto ratio = 1.0 / 3;  // double — one operand is double
 
 const int MAX_RETRIES = 3;   // can never change

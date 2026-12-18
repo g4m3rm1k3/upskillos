@@ -56,11 +56,13 @@ const lesson = {
   examples: [
     {
       title: "Command anatomy breakdown",
-      body: "ls -la /home/user\n│   │   └── argument: operate on this path\n│   └────── flags: -l (long) + -a (all/hidden)\n└────────── command name\n\ngrep -in 'hello' README.md\n│    │││  │       └── argument: search this file\n│    │││  └────────── argument: this is the pattern\n│    ││└───────────── n = show line numbers\n│    │└────────────── i = case-insensitive\n│    └─────────────── flags start with -\n└──────────────────── command name",
+      language: 'text',
+      code: "ls -la /home/user\n│   │   └── argument: operate on this path\n│   └────── flags: -l (long) + -a (all/hidden)\n└────────── command name\n\ngrep -in 'hello' README.md\n│    │││  │       └── argument: search this file\n│    │││  └────────── argument: this is the pattern\n│    ││└───────────── n = show line numbers\n│    │└────────────── i = case-insensitive\n│    └─────────────── flags start with -\n└──────────────────── command name",
     },
     {
       title: "Getting help three ways",
-      body: "# 1. Built-in help flag (most modern tools)\ngit --help\nnpm --help\n\n# 2. Man page (classic Unix tools)\nman ls\nman grep\nman find\n\n# 3. Compressed usage summary\nls --help      # GNU tools\nls -h          # some BSD/macOS tools",
+      language: 'bash',
+      code: "# 1. Built-in help flag (most modern tools)\ngit --help\nnpm --help\n\n# 2. Man page (classic Unix tools)\nman ls\nman grep\nman find\n\n# 3. Compressed usage summary\nls --help      # GNU tools\nls -h          # some BSD/macOS tools",
     },
   ],
 

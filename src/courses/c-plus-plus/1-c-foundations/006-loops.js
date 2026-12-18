@@ -184,7 +184,8 @@ const lesson = {
   examples: [
     {
       title: "Classic algorithms using loops",
-      body: `// Fibonacci sequence
+      language: 'cpp',
+      code: `// Fibonacci sequence
 int a = 0, b = 1;
 for (int i = 0; i < 10; i++) {
     cout << a << " ";
@@ -200,7 +201,8 @@ cout << "Max: " << maxVal;  // 9`,
     },
     {
       title: "Input validation with do-while",
-      body: `int choice;
+      language: 'cpp',
+      code: `int choice;
 do {
     cout << "Enter 1, 2, or 3: ";
     cin >> choice;

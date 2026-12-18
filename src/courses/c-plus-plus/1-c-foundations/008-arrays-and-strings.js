@@ -179,7 +179,8 @@ const lesson = {
   examples: [
     {
       title: "Reverse an array in-place",
-      body: `int arr[] = {1, 2, 3, 4, 5};
+      language: 'cpp',
+      code: `int arr[] = {1, 2, 3, 4, 5};
 int n = 5;
 
 for (int i = 0, j = n-1; i < j; i++, j--) {
@@ -191,7 +192,8 @@ for (int i = 0, j = n-1; i < j; i++, j--) {
     },
     {
       title: "String split on delimiter",
-      body: `string csv = "Alice,Bob,Charlie";
+      language: 'cpp',
+      code: `string csv = "Alice,Bob,Charlie";
 vector<string> parts;
 size_t pos = 0;
 while ((pos = csv.find(',')) != string::npos) {

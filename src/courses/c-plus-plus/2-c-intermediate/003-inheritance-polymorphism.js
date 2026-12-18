@@ -225,7 +225,8 @@ const lesson = {
   examples: [
     {
       title: "Polymorphic collection processing",
-      body: `// Function works on any Shape — polymorphism
+      language: 'cpp',
+      code: `// Function works on any Shape — polymorphism
 double totalArea(const vector<unique_ptr<Shape>>& shapes) {
     double total = 0;
     for (const auto& s : shapes) total += s->area();
@@ -242,7 +243,8 @@ cout << totalArea(shapes) << endl;   // 78.5 + 24 = 102.5
     },
     {
       title: "Interface (abstract class) pattern",
-      body: `class Serializable {
+      language: 'cpp',
+      code: `class Serializable {
 public:
     virtual ~Serializable() {}
     virtual string serialize() const = 0;

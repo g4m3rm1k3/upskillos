@@ -183,7 +183,8 @@ HAVING COUNT(*) >= 3;`,
   examples: [
     {
       title: "Find months with unusually high sales volume",
-      body: `SELECT
+      language: 'sql',
+      code: `SELECT
   strftime('%Y-%m', order_date) AS month,
   COUNT(*)                      AS num_orders,
   ROUND(SUM(total), 2)          AS monthly_revenue

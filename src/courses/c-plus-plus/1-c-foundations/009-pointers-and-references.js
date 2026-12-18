@@ -175,7 +175,8 @@ const lesson = {
   examples: [
     {
       title: "Function returning a pointer to the max element",
-      body: `const int* findMax(const int* arr, int n) {
+      language: 'cpp',
+      code: `const int* findMax(const int* arr, int n) {
     const int* maxPtr = arr;
     for (int i = 1; i < n; i++) {
         if (arr[i] > *maxPtr) maxPtr = arr + i;
@@ -189,7 +190,8 @@ cout << "max = " << *m << endl;   // 9`,
     },
     {
       title: "const pointer vs pointer to const",
-      body: `int x = 10;
+      language: 'cpp',
+      code: `int x = 10;
 
 // Pointer to const int — can't modify *p1
 const int* p1 = &x;

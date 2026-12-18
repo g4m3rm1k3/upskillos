@@ -193,7 +193,8 @@ SELECT movie_id, stars, body FROM reviews ORDER BY movie_id, stars;`,
   examples: [
     {
       title: "A well-designed table definition",
-      body: `CREATE TABLE orders (
+      language: 'sql',
+      code: `CREATE TABLE orders (
   order_id    INTEGER PRIMARY KEY,
   customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
   order_date  TEXT    NOT NULL,

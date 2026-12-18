@@ -217,7 +217,8 @@ const lesson = {
   examples: [
     {
       title: "Spinlock using atomic_flag",
-      body: `#include <atomic>
+      language: 'cpp',
+      code: `#include <atomic>
 
 class Spinlock {
     std::atomic_flag flag = ATOMIC_FLAG_INIT;

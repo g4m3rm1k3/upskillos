@@ -314,7 +314,8 @@ const lesson = {
   examples: [
     {
       title: "RAII file handle",
-      body: `#include <cstdio>
+      language: 'cpp',
+      code: `#include <cstdio>
 #include <stdexcept>
 
 class File {

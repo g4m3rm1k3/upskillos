@@ -202,7 +202,8 @@ const lesson = {
   examples: [
     {
       title: "Fan-out / fan-in with futures",
-      body: `#include <future>
+      language: 'cpp',
+      code: `#include <future>
 #include <vector>
 #include <numeric>
 

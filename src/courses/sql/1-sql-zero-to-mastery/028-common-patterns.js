@@ -246,7 +246,8 @@ ON CONFLICT(item_id) DO UPDATE SET name = excluded.name;`,
   examples: [
     {
       title: "Running total with window function",
-      body: `-- Running cumulative sum of sales by date
+      language: 'sql',
+      code: `-- Running cumulative sum of sales by date
 SELECT
   order_date,
   daily_total,

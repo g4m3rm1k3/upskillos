@@ -190,7 +190,8 @@ const lesson = {
   examples: [
     {
       title: "Read lines into a vector",
-      body: `vector<string> readLines(const string& path) {
+      language: 'cpp',
+      code: `vector<string> readLines(const string& path) {
     ifstream in(path);
     if (!in) throw runtime_error("Cannot open: " + path);
 
@@ -205,7 +206,8 @@ cout << "Read " << lines.size() << " lines\\n";`,
     },
     {
       title: "Write a CSV from a struct",
-      body: `struct Student { string name; int score; double gpa; };
+      language: 'cpp',
+      code: `struct Student { string name; int score; double gpa; };
 
 void writeCSV(const string& path, const vector<Student>& students) {
     ofstream out(path);

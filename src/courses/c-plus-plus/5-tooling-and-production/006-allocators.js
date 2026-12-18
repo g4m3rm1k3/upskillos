@@ -265,7 +265,8 @@ const lesson = {
   examples: [
     {
       title: "Arena allocator for a parser",
-      body: `#include <memory_resource>
+      language: 'cpp',
+      code: `#include <memory_resource>
 #include <vector>
 #include <string>
 

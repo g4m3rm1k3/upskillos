@@ -231,7 +231,8 @@ ORDER BY what;`,
   examples: [
     {
       title: "Many-to-many via junction table",
-      body: `-- Students can enroll in many courses
+      language: 'sql',
+      code: `-- Students can enroll in many courses
 -- Courses can have many students
 -- Junction table 'enrollments' holds the relationship
 

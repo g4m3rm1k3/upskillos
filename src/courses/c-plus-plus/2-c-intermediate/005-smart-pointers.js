@@ -205,7 +205,8 @@ const lesson = {
   examples: [
     {
       title: "shared_ptr cycle and how to break it with weak_ptr",
-      body: `struct Child;
+      language: 'cpp',
+      code: `struct Child;
 struct Parent {
     shared_ptr<Child> child;
     ~Parent() { cout << "Parent destroyed\\n"; }
@@ -224,7 +225,8 @@ c->parent = p;   // weak_ptr — no cycle
     },
     {
       title: "Factory returning unique_ptr",
-      body: `class Connection {
+      language: 'cpp',
+      code: `class Connection {
     string url;
 public:
     Connection(string u) : url(u) { cout << "Connected to " << url << "\\n"; }

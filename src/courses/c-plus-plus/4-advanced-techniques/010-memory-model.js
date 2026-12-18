@@ -213,7 +213,8 @@ const lesson = {
   examples: [
     {
       title: "Double-checked locking — correct C++11 version",
-      body: `#include <atomic>
+      language: 'cpp',
+      code: `#include <atomic>
 #include <mutex>
 
 class Singleton {

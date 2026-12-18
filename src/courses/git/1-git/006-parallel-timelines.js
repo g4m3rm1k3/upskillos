@@ -71,11 +71,13 @@ const lesson = {
   examples: [
     {
       title: "Full branch workflow",
-      body: "# Start a feature without touching main\ngit switch -c add-inventory-system\n\n# Commit on the branch\ngit add inventory.js\ngit commit -m 'Add inventory'\n# ... change inventory.js ...\ngit commit -am 'Pick up and drop items'\n\n# Which branches are there?\ngit branch\n# * add-inventory-system   <- the one you are on\n#   main\n\n# Back to main: inventory.js is not in the folder now\ngit switch main",
+      language: 'bash',
+      code: "# Start a feature without touching main\ngit switch -c add-inventory-system\n\n# Commit on the branch\ngit add inventory.js\ngit commit -m 'Add inventory'\n# ... change inventory.js ...\ngit commit -am 'Pick up and drop items'\n\n# Which branches are there?\ngit branch\n# * add-inventory-system   <- the one you are on\n#   main\n\n# Back to main: inventory.js is not in the folder now\ngit switch main",
     },
     {
       title: "List and delete branches",
-      body: "git branch          # list local branches\ngit branch -v       # list with latest commit message\ngit branch -d done  # delete a fully merged branch\ngit branch -D risky # force-delete even if not merged",
+      language: 'bash',
+      code: "git branch          # list local branches\ngit branch -v       # list with latest commit message\ngit branch -d done  # delete a fully merged branch\ngit branch -D risky # force-delete even if not merged",
     },
   ],
 

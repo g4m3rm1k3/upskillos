@@ -63,11 +63,13 @@ const lesson = {
   examples: [
     {
       title: "Reorganize a project",
-      body: "# Before: everything in root\nls\n# index.html  style.css  app.js  utils.js  logo.png  hero.jpg\n\n# Create structure\nmkdir src public/images\n\n# Move files to appropriate folders\nmv app.js utils.js src/\nmv logo.png hero.jpg public/images/\n# index.html and style.css stay in root\n\nls\n# index.html  style.css  src/  public/",
+      language: 'bash',
+      code: "# Before: everything in root\nls\n# index.html  style.css  app.js  utils.js  logo.png  hero.jpg\n\n# Create structure\nmkdir src public/images\n\n# Move files to appropriate folders\nmv app.js utils.js src/\nmv logo.png hero.jpg public/images/\n# index.html and style.css stay in root\n\nls\n# index.html  style.css  src/  public/",
     },
     {
       title: "Make a backup before editing",
-      body: "# Always back up critical configs before editing\ncp nginx.conf nginx.conf.bak\n\n# Now edit with confidence\n# nano nginx.conf\n\n# If something breaks, restore:\nmv nginx.conf nginx.conf.broken\nmv nginx.conf.bak nginx.conf",
+      language: 'bash',
+      code: "# Always back up critical configs before editing\ncp nginx.conf nginx.conf.bak\n\n# Now edit with confidence\n# nano nginx.conf\n\n# If something breaks, restore:\nmv nginx.conf nginx.conf.broken\nmv nginx.conf.bak nginx.conf",
     },
   ],
 

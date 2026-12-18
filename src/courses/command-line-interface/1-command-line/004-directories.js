@@ -57,11 +57,13 @@ const lesson = {
   examples: [
     {
       title: "Scaffold a web project",
-      body: "# One command creates the entire structure\nmkdir -p my-site/src/components\nmkdir -p my-site/src/styles\nmkdir -p my-site/public/images\nmkdir -p my-site/tests\n\n# Verify\nfind my-site -type d\n# my-site\n# my-site/src\n# my-site/src/components\n# my-site/src/styles\n# my-site/public\n# my-site/public/images\n# my-site/tests",
+      language: 'bash',
+      code: "# One command creates the entire structure\nmkdir -p my-site/src/components\nmkdir -p my-site/src/styles\nmkdir -p my-site/public/images\nmkdir -p my-site/tests\n\n# Verify\nfind my-site -type d\n# my-site\n# my-site/src\n# my-site/src/components\n# my-site/src/styles\n# my-site/public\n# my-site/public/images\n# my-site/tests",
     },
     {
       title: "Safe directory removal",
-      body: "# Remove an empty directory\nrmdir old-tests\n\n# This fails, because src has files in it:\nrmdir src\n# rmdir: failed to remove 'src': Directory not empty\n\n# To remove with contents, you need:\n# rm -r src\n# (covered in the Deleting lesson — requires deliberate choice)",
+      language: 'bash',
+      code: "# Remove an empty directory\nrmdir old-tests\n\n# This fails, because src has files in it:\nrmdir src\n# rmdir: failed to remove 'src': Directory not empty\n\n# To remove with contents, you need:\n# rm -r src\n# (covered in the Deleting lesson — requires deliberate choice)",
     },
   ],
 

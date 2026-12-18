@@ -208,7 +208,8 @@ const lesson = {
   examples: [
     {
       title: "Generic min/max/clamp functions",
-      body: `template<typename T>
+      language: 'cpp',
+      code: `template<typename T>
 T clamp(T val, T lo, T hi) {
     return (val < lo) ? lo : (val > hi) ? hi : val;
 }
@@ -226,7 +227,8 @@ cout << maxOf(string("a"), string("z")) << endl;  // z`,
     },
     {
       title: "Generic find in container",
-      body: `template<typename Container, typename T>
+      language: 'cpp',
+      code: `template<typename Container, typename T>
 int findIndex(const Container& c, const T& target) {
     int i = 0;
     for (const auto& x : c) {

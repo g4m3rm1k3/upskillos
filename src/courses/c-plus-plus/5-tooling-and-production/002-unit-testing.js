@@ -229,7 +229,8 @@ const lesson = {
   examples: [
     {
       title: "Testing a class with state",
-      body: `#include <gtest/gtest.h>
+      language: 'cpp',
+      code: `#include <gtest/gtest.h>
 
 class BankAccount {
     double balance_;

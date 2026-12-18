@@ -374,7 +374,8 @@ const lesson = {
   examples: [
     {
       title: "Putting it all together: a typed command dispatcher",
-      body: `#include <functional>
+      language: 'cpp',
+      code: `#include <functional>
 #include <unordered_map>
 #include <any>
 #include <string>

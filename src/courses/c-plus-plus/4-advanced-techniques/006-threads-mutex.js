@@ -233,7 +233,8 @@ const lesson = {
   examples: [
     {
       title: "Thread pool pattern",
-      body: `#include <thread>
+      language: 'cpp',
+      code: `#include <thread>
 #include <vector>
 #include <queue>
 #include <mutex>

@@ -19,6 +19,7 @@ import rehypeKatex from "rehype-katex";
 import rehypeRaw from "rehype-raw";
 import { preprocess } from "./latexPreprocess.js";
 import { CodeBlockPre, CodeBlockCode } from "./CodeBlock.jsx";
+import { remarkLineBreaks, separateBlocks } from "./lineBreaks.js";
 
 // ─── Tailwind class maps for ReactMarkdown elements ───────────────────────────
 
@@ -135,18 +136,19 @@ const PROSE_COMPONENTS = {
 /**
  * Render a single prose string (one item from lesson.intuition.prose etc.)
  * as a block with full markdown + math support. `components` adds or replaces element
- * renderers (Project Studio uses it for its key hints).
+ * renderers (Project Studio uses it for its key hints). `breaks` keeps the line breaks inside
+ * a paragraph, which Markdown would otherwise join.
  */
-export default function MarkdownProse({ text, className = "", components }) {
+export default function MarkdownProse({ text, className = "", components, breaks = false }) {
   if (!text) return null;
   return (
     <div className={className}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        remarkPlugins={breaks ? [remarkGfm, remarkMath, remarkLineBreaks] : [remarkGfm, remarkMath]}
         rehypePlugins={[rehypeRaw, rehypeKatex]}
         components={components ? { ...PROSE_COMPONENTS, ...components } : PROSE_COMPONENTS}
       >
-        {preprocess(text)}
+        {preprocess(breaks ? separateBlocks(text) : text)}
       </ReactMarkdown>
     </div>
   );

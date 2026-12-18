@@ -257,7 +257,8 @@ const lesson = {
   examples: [
     {
       title: "enable_shared_from_this (stdlib CRTP)",
-      body: `#include <memory>
+      language: 'cpp',
+      code: `#include <memory>
 
 // std::enable_shared_from_this is a CRTP base in the standard library
 class Widget : public std::enable_shared_from_this<Widget> {
@@ -273,7 +274,8 @@ auto w2 = w->getShared();  // w and w2 share the same ref count`,
     },
     {
       title: "CRTP clone pattern for virtual constructors",
-      body: `template<typename Derived>
+      language: 'cpp',
+      code: `template<typename Derived>
 struct Cloneable {
     std::unique_ptr<Derived> clone() const {
         return std::make_unique<Derived>(static_cast<const Derived&>(*this));

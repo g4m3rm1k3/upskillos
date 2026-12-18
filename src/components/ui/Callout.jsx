@@ -52,7 +52,8 @@ function renderBody(body) {
   return (
     <MarkdownProse
       text={body}
-      className="[&_p]:text-inherit [&_p]:text-base [&_p]:leading-[1.9] [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_li]:text-inherit [&_ul]:text-inherit [&_ol]:text-inherit"
+      breaks
+      className="[&_p]:text-inherit [&_p]:text-base [&_p]:leading-[1.9] [&_strong]:text-inherit [&_strong]:font-bold [&_em]:text-inherit [&_li]:text-inherit [&_ul]:text-inherit [&_ul]:text-base [&_ol]:text-inherit [&_ol]:text-base"
     />
   )
 }

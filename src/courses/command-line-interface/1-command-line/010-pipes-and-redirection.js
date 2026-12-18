@@ -72,11 +72,13 @@ const lesson = {
   examples: [
     {
       title: "Log analysis with pipes",
-      body: "# Count error lines\ncat app.log | grep 'ERROR' | wc -l\n# 3\n\n# Show only the messages: column 3 and everything after it\ncat app.log | grep 'ERROR' | cut -d ' ' -f 3-\n# DB connection timeout\n# JWT validation failed\n# Unhandled promise rejection\n\n# Redirect filtered output to a file\ncat app.log | grep 'ERROR' > errors.txt\ncat errors.txt",
+      language: 'bash',
+      code: "# Count error lines\ncat app.log | grep 'ERROR' | wc -l\n# 3\n\n# Show only the messages: column 3 and everything after it\ncat app.log | grep 'ERROR' | cut -d ' ' -f 3-\n# DB connection timeout\n# JWT validation failed\n# Unhandled promise rejection\n\n# Redirect filtered output to a file\ncat app.log | grep 'ERROR' > errors.txt\ncat errors.txt",
     },
     {
       title: "Configure the environment",
-      body: "# See current environment\nenv\n\n# Set a variable for this session\nexport DATABASE_URL=postgres://localhost/myapp\nexport PORT=4000\n\n# Verify\necho $DATABASE_URL\necho $PORT\n\n# Permanent: add to ~/.zshrc\n# export DATABASE_URL=postgres://localhost/myapp\n# Then: source ~/.zshrc",
+      language: 'bash',
+      code: "# See current environment\nenv\n\n# Set a variable for this session\nexport DATABASE_URL=postgres://localhost/myapp\nexport PORT=4000\n\n# Verify\necho $DATABASE_URL\necho $PORT\n\n# Permanent: add to ~/.zshrc\n# export DATABASE_URL=postgres://localhost/myapp\n# Then: source ~/.zshrc",
     },
   ],
 

@@ -57,11 +57,13 @@ const lesson = {
   examples: [
     {
       title: "Reading a log file safely",
-      body: "# First, check how big it is\nwc -l app.log\n# 4823 app.log\n\n# Read the end (most recent events)\ntail -n 20 app.log\n\n# Look for errors\ngrep 'ERROR' app.log | tail -n 10\n\n# Never do this with a huge file:\n# cat app.log   # floods terminal with 4823 lines",
+      language: 'bash',
+      code: "# First, check how big it is\nwc -l app.log\n# 4823 app.log\n\n# Read the end (most recent events)\ntail -n 20 app.log\n\n# Look for errors\ngrep 'ERROR' app.log | tail -n 10\n\n# Never do this with a huge file:\n# cat app.log   # floods terminal with 4823 lines",
     },
     {
       title: "Create files for a new project",
-      body: "# Create placeholder files\ntouch README.md .gitignore package.json\n\n# Verify they exist (all empty)\nls -la\nwc -c README.md\n# 0 README.md\n\n# cat on empty file prints nothing (no error)\ncat README.md",
+      language: 'bash',
+      code: "# Create placeholder files\ntouch README.md .gitignore package.json\n\n# Verify they exist (all empty)\nls -la\nwc -c README.md\n# 0 README.md\n\n# cat on empty file prints nothing (no error)\ncat README.md",
     },
   ],
 

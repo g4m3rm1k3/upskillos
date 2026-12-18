@@ -70,11 +70,13 @@ const lesson = {
   examples: [
     {
       title: "Before and after",
-      body: 'Bad:  git commit -m "fix"\nGood: git commit -m "Fix login crash when password contains special characters"\n\nBad:  git commit -m "changes to the game"\nGood: git commit -m "Add health potion pickup to treasure rooms"\n\nBad:  git commit -m "wip"\nGood: git commit -m "Implement basic combat: attack and dodge actions"',
+      language: 'text',
+      code: 'Bad:  git commit -m "fix"\nGood: git commit -m "Fix login crash when password contains special characters"\n\nBad:  git commit -m "changes to the game"\nGood: git commit -m "Add health potion pickup to treasure rooms"\n\nBad:  git commit -m "wip"\nGood: git commit -m "Implement basic combat: attack and dodge actions"',
     },
     {
       title: "Multi-line commit for complex changes",
-      body: 'git commit -m "Refactor dungeon generation algorithm\n\nPrevious algorithm was O(n²) and caused freezes on large maps.\nNew algorithm uses a union-find structure, reducing complexity to O(n log n).\nAll existing dungeon seeds produce identical output."',
+      language: 'bash',
+      code: 'git commit -m "Refactor dungeon generation algorithm\n\nPrevious algorithm was O(n²) and caused freezes on large maps.\nNew algorithm uses a union-find structure, reducing complexity to O(n log n).\nAll existing dungeon seeds produce identical output."',
     },
   ],
 

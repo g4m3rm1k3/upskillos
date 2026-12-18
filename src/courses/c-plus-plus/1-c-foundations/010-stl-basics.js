@@ -217,7 +217,8 @@ const lesson = {
   examples: [
     {
       title: "Sort structs with a custom comparator",
-      body: `struct Student { string name; double gpa; };
+      language: 'cpp',
+      code: `struct Student { string name; double gpa; };
 
 vector<Student> students = {
     {"Alice", 3.8}, {"Bob", 3.5}, {"Charlie", 3.9}
@@ -235,7 +236,8 @@ for (const auto& s : students)
     },
     {
       title: "Binary search on sorted vector",
-      body: `vector<int> sorted = {1, 3, 5, 7, 9, 11};
+      language: 'cpp',
+      code: `vector<int> sorted = {1, 3, 5, 7, 9, 11};
 
 // Check existence O(log n) — requires sorted range
 bool found = binary_search(sorted.begin(), sorted.end(), 7);

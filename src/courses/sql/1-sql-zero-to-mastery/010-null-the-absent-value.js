@@ -188,7 +188,8 @@ WHERE city <> 'Seattle'
   examples: [
     {
       title: "Safe division avoiding NULL and zero",
-      body: `-- Without protection: in SQLite salary / 0 is NULL, but in PostgreSQL it is an error
+      language: 'sql',
+      code: `-- Without protection: in SQLite salary / 0 is NULL, but in PostgreSQL it is an error
 SELECT
   name,
   salary / NULLIF(years_at_company, 0) AS salary_per_year

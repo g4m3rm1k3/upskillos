@@ -265,7 +265,8 @@ ORDER BY t.region;`,
   examples: [
     {
       title: "Running total using CTE",
-      body: `WITH ordered_sales AS (
+      language: 'sql',
+      code: `WITH ordered_sales AS (
   SELECT
     order_date,
     total,
