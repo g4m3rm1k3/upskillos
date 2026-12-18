@@ -12,6 +12,7 @@ const REDRAW_DELAY_MS = 400
 const ignore = () => {}
 const NO_PROGRESS = {
   setQuizScore: ignore, markCheckpoint: ignore, setQuizStates: ignore, ensureQuizTotal: ignore, getQuizStates: () => ({}),
+  progress: {}, markSelfCheck: ignore,
 }
 
 /** Half-typed content can break a visualization. The next edit draws the lesson again. */

@@ -180,6 +180,8 @@ Four required paragraphs, each with a distinct purpose:
 
 ---
 
+The lesson page shows the next three fields as "Think it through": the learner writes an answer, then compares it with yours. Write the first field of each entry so that it can be answered without the others, and don't mark the bug in a comment.
+
 ### `misconceptions[]` *(minimum 2 entries)*
 
 Schema:

@@ -201,6 +201,15 @@ function useProgressValue() {
     return progress[lessonId]?.quizStates ?? {}
   }, [progress])
 
+  /** Saves how a learner judged their own answer: 'known', or 'again' to come back to it. */
+  const markSelfCheck = useCallback((lessonId, checkId, result) => {
+    setProgress((prev) => ({
+      ...prev,
+      [lessonId]: { ...prev[lessonId], selfChecks: { ...prev[lessonId]?.selfChecks, [checkId]: result } },
+    }))
+    pushNow?.()
+  }, [setProgress, pushNow])
+
   // Clears every progress entry belonging to one course — matches both the
   // current key scheme ("<courseId>::<lessonId>") and the legacy one
   // ("<courseId>/<slug>", for any entry that predates migrateOldProgressKeys
@@ -244,12 +253,12 @@ function useProgressValue() {
   const value = useMemo(() => ({
     progress, markCheckpoint, markVisited, setActiveTab, getLessonStatus, getLessonProgress,
     getActiveTab, setReadingProgress, getReadingProgress,
-    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal,
+    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal, markSelfCheck,
     resetCourseProgress, resetLessonProgress
   }), [
     progress, markCheckpoint, markVisited, setActiveTab, getLessonStatus, getLessonProgress,
     getActiveTab, setReadingProgress, getReadingProgress,
-    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal,
+    setQuizScore, getQuizScore, setQuizStates, getQuizStates, ensureQuizTotal, markSelfCheck,
     resetCourseProgress, resetLessonProgress
   ])
 

@@ -115,7 +115,7 @@ Verify: SSB + SSW = SST, (k−1) + (n−k) = n−1.`,
     },
   ],
 
-  PythonNotebook: {
+  python: {
     cells: [
       {
         id: 'py1',

@@ -8,6 +8,7 @@ import CrossRef from './CrossRef.jsx'
 import LessonQuizBlock from './LessonQuizBlock.jsx'
 import MicroCycleLesson from './MicroCycleLesson.jsx'
 import MobileLessonContent from './MobileLessonContent.jsx'
+import SelfChecks from './SelfChecks.jsx'
 
 // A notebook needs its cells to show anything: JSNotebook without them is an
 // empty box and PythonNotebook falls back to unrelated demo cells. Hundreds of
@@ -83,6 +84,8 @@ export default function LessonContent({ lesson, progressKey }) {
           <MicroCycleLesson lesson={lesson} />
         )}
       </div>
+
+      <SelfChecks lesson={lesson} progressKey={progressKey} />
 
       {lesson.quiz?.length > 0 && (
         <LessonQuizBlock

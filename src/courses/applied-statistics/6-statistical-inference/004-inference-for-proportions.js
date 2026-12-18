@@ -133,7 +133,7 @@ If p is unknown, use p = 0.5 — this maximizes p(1−p) = 0.25 and gives the mo
     },
   ],
 
-  PythonNotebook: {
+  python: {
     cells: [
       {
         id: 'py1',

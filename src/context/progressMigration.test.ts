@@ -178,6 +178,12 @@ describe('buildProgressKey', () => {
 })
 
 describe('mergeProgress (whole-dictionary union, used both for migration and sign-in conflicts)', () => {
+  it('keeps a self-check known if either device knew it', () => {
+    const local = { a: { selfChecks: { x: 'again', y: 'known', z: 'again' } } } as const
+    const remote = { a: { selfChecks: { x: 'known', y: 'again' } } } as const
+    expect(mergeProgress(local, remote)?.a.selfChecks).toEqual({ x: 'known', y: 'known', z: 'again' })
+  })
+
   it('unions checkpoints, takes max reading progress, keeps the later quiz attempt', () => {
     const local = { lesson1: { completedCheckpoints: ['a'], readingProgress: 20, quiz: { attemptedAt: 50 } } }
     const remote = { lesson1: { completedCheckpoints: ['b'], readingProgress: 60, quiz: { attemptedAt: 10 } } }

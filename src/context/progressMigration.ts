@@ -11,10 +11,14 @@ export interface QuizState {
   attemptedAt?: number
 }
 
+/** How a learner judged their own answers, by question. */
+export type SelfCheckMarks = Record<string, 'known' | 'again'>
+
 export interface LessonProgress {
   completedCheckpoints?: string[]
   readingProgress?: number
   quiz?: QuizState
+  selfChecks?: SelfCheckMarks
   [key: string]: unknown
 }
 
@@ -31,6 +35,12 @@ export function buildProgressKey(courseId: string, lesson?: { id?: string; slug?
 // (one-time old-key migration), and unit-tested directly in
 // progressMigration.test.ts without needing to import Firebase or mount a
 // React context.
+
+/** A question known on either device stays known. */
+function mergeSelfChecks(local: SelfCheckMarks = {}, remote: SelfCheckMarks = {}): SelfCheckMarks {
+  const known = Object.entries({ ...local, ...remote }).filter(([id]) => local[id] === 'known' || remote[id] === 'known')
+  return { ...remote, ...local, ...Object.fromEntries(known.map(([id]) => [id, 'known' as const])) }
+}
 
 // Course progress is accumulative — checkpoints are never un-done. Union
 // both versions so no work is ever lost, regardless of which device/key was
@@ -59,6 +69,7 @@ export function mergeProgress(local: ProgressMap | null | undefined, remote: Pro
         ...new Set([...(r.completedCheckpoints ?? []), ...(localLesson.completedCheckpoints ?? [])]),
       ],
       readingProgress: Math.max(r.readingProgress ?? 0, localLesson.readingProgress ?? 0),
+      ...(localLesson.selfChecks || r.selfChecks ? { selfChecks: mergeSelfChecks(localLesson.selfChecks, r.selfChecks) } : {}),
       // Keep whichever quiz attempt is more recent
       ...(quiz ? { quiz } : {}),
     }

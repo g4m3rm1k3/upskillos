@@ -117,7 +117,7 @@ The only way to establish causation is through **randomized controlled experimen
     },
   ],
 
-  PythonNotebook: {
+  python: {
     cells: [
       {
         id: 'py1',
