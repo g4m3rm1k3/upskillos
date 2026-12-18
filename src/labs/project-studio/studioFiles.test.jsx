@@ -123,6 +123,22 @@ it('follows the disk while a file has no edits here', async () => {
   expect(editor().value).toBe('git switched it\n');
 });
 
+it('closes the files inside a deleted folder', async () => {
+  await click('delete src');
+  expect(tabs()).not.toContain('src/a.py');
+  expect(editor().dataset.file).toBe('');
+  await wait(2100);
+  expect(disk.has('src/a.py')).toBe(false);
+});
+
+it('does not write a deleted file back when its autosave was still waiting', async () => {
+  await type('unsaved edit\n');
+  await click('delete src');
+  await wait(500);
+  expect(disk.has('src/a.py')).toBe(false);
+  expect(host.textContent).not.toContain('changed outside the lab');
+});
+
 it('moves the open tab when a file is renamed', async () => {
   await click('rename a');
   expect(tabs()).toEqual(expect.arrayContaining(['src/b.py']));

@@ -216,9 +216,19 @@ export function useStudioFiles({ fs, projectKey, trackKey, stepFile, editorKind,
   const deleteEntry = useCallback(async (rel) => {
     const result = await fs.remove(rel);
     if (result && result.ok === false) return result;
-    setOpenFiles((prev) => prev.filter((f) => f !== rel));
-    setBuffers((prev) => { const next = { ...prev }; delete next[rel]; return next; });
-    setActiveFile((cur) => (cur === rel ? null : cur));
+    // `rel` may be a folder: everything under it is gone too. Its waiting autosaves are
+    // cancelled, or they would write the deleted files back.
+    const gone = (file) => file === rel || file.startsWith(`${rel}/`);
+    for (const file of Object.keys(saveTimers.current).filter(gone)) {
+      clearTimeout(saveTimers.current[file]);
+      delete saveTimers.current[file];
+      setSaving(false);
+    }
+    for (const file of Object.keys(loadedRef.current).filter(gone)) delete loadedRef.current[file];
+    setOpenFiles((prev) => prev.filter((f) => !gone(f)));
+    setBuffers((prev) => Object.fromEntries(Object.entries(prev).filter(([f]) => !gone(f))));
+    setActiveFile((cur) => (cur && gone(cur) ? null : cur));
+    setConflict((cur) => (cur && gone(cur) ? null : cur));
     return { ok: true };
   }, [fs]);
 
