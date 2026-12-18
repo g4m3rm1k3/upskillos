@@ -23,7 +23,7 @@ export default function LessonContent({ lesson, progressKey }) {
   const isMobile = useIsMobile()
   return (
     <>
-      {lesson.hook && (
+      {Object.keys(lesson.hook ?? {}).length > 0 && (
         <section className="mb-16 max-lg:px-4">
           <div className="flex items-center gap-3 mb-6">
             <span className="text-[11px] font-black uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400">
@@ -31,12 +31,14 @@ export default function LessonContent({ lesson, progressKey }) {
             </span>
             <div className="flex-1 h-px bg-brand-100 dark:bg-brand-900/40" />
           </div>
-          <div className="mb-8">
-            <MarkdownProse
-              text={lesson.hook.question}
-              className="[&_p]:text-[20px] [&_p]:sm:text-[22px] [&_p]:font-serif [&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-brand-900 [&_p]:dark:text-brand-100 italic border-l-4 border-brand-200 dark:border-brand-800 pl-6 my-6"
-            />
-          </div>
+          {lesson.hook.question && (
+            <div className="mb-8">
+              <MarkdownProse
+                text={lesson.hook.question}
+                className="[&_p]:text-[20px] [&_p]:sm:text-[22px] [&_p]:font-serif [&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-brand-900 [&_p]:dark:text-brand-100 italic border-l-4 border-brand-200 dark:border-brand-800 pl-6 my-6"
+              />
+            </div>
+          )}
           <MarkdownProse text={lesson.hook.realWorldContext} />
           {lesson.hook.visualizations?.length > 0
             ? lesson.hook.visualizations.map((viz, index) => (

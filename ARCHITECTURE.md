@@ -594,12 +594,7 @@ URL: #/chapter/chapter-1/introduction
    LessonPage.jsx
          │
          ├── looks up: LESSON_MAP['chapter-1/introduction']
-         ├── calls: enhanceLessonForUnifiedLearning(rawLesson)
-         │     └── unifiedLessonEnhancer.js:
-         │           • injects realWorldContext callout (if lesson has hook.realWorldContext)
-         │           • injects topicMissionPack (challenge callouts per topic)
-         │           • injects connectorCallouts (cross-lesson bridges)
-         │           • filters out legacy video embed blocks
+         ├── calls: prepareLesson(lesson), which gives every lesson the same shape
          │
          ├── renders: HookBanner (hook.question + hook.realWorldContext)
          │
@@ -608,7 +603,7 @@ URL: #/chapter/chapter-1/introduction
          │     ├── mentalModel box      → lesson.mentalModel[]
          │     ├── MathBlock            → lesson.math    (collapsible, STARTS OPEN)
          │     ├── RigorBlock           → lesson.rigor   (collapsible, starts closed)
-         │     ├── UnifiedLearningDock  → only when lesson.showLearningDock === true OR lesson has structured examples
+         │     ├── MatchTheStep  → when an example has three explained steps
          │     ├── PracticeBlock        → lesson.examples / lesson.challenges / lesson.triggers
          │     ├── SpiralBlock          → lesson.spiral  (after Practice, capstone position)
          │     ├── AssessmentBlock      → lesson.assessment  (ungraded "Understanding Check")
@@ -1000,43 +995,9 @@ State is fully in-memory (no React Reducer). `pinnedVideos` and `customVideos` a
 
 ---
 
-## 14. Lesson Enhancer
+## 14. Preparing a lesson
 
-`src/content/enhancers/unifiedLessonEnhancer.js` runs on **every lesson load** inside `LessonPage`. It does five things:
-
-### 1. `ensureHook` — fills in missing hook fields
-If `lesson.hook.question` or `lesson.hook.realWorldContext` is empty, it fills them from `REAL_WORLD_LIBRARY` keyed by a fuzzy topic match on `lesson.title + tags`. Lessons that DO have their own hook get their fields preserved.
-
-### 2. `addConnectorCallouts` — injects bridge callouts
-Adds up to three callouts (deduplication by title):
-- Into `intuition.callouts`: `"Bridge: Visual -> Formula"` (type: `insight`)
-- Into `math.callouts`: `"Bridge: Formula -> Proof Logic"` (type: `strategy`)
-- Into `rigor.callouts`: `"Bridge: Proof -> Real World"` (type: `real-world`)
-
-**Guard**: each callout is only injected if the target section already has content (`sectionHasContent` checks for non-empty prose, blocks, or visualizations). Sections with no real content are skipped — this prevents phantom expandable MathBlock/RigorBlock panels from appearing on thin lessons.
-
-### 3. `enhanceExamples` — injects strategy annotations into example steps
-For every example step that has `expression` but no `strategy`, it injects:
-```js
-strategyTitle: 'Intent',
-strategy: step.annotation ?? 'Identify the structural purpose...',
-checkpoint: 'State why this move is valid before continuing.',
-```
-This is how the ScrubbableExample component gets its "Intent" labels.
-
-### 4. `pickTopicMissionPack` — topic-keyed 4-card grid content
-Matches lesson title/tags to one of 11 topic entries in `PLAYBOOK`. Always returns something (has `DEFAULT_PACK` fallback). The result is stored as `lesson.unifiedMissionPack` on every enhanced lesson.
-
-**`UnifiedLearningDock` is now opt-in**: the dock only renders its 4-card mission grid when `lesson.showLearningDock === true`. The interactive annotation game (built from structured `examples[].steps[]`) still renders whenever valid examples exist, regardless of the flag. Set `showLearningDock: true` on lessons that have been written with the mission pack in mind.
-
-### 5. `filterLegacyVideos` — strips VideoEmbed and VideoCarousel
-Recursively walks the lesson object and removes any viz with id `'VideoEmbed'` or `'VideoCarousel'`. This is a cleanup step so old lessons don't render video embeds inline.
-
-### Root cause of the **"first viz shown 2x"** bug (fixed)
-
-`LessonPage` previously rendered `lesson.hook.previewVisualizationId` as a standalone `VizFrame` AND then also rendered `lesson.hook.visualizations[]` separately — most lessons set both to the same component. Fixed: `visualizations[]` is rendered if non-empty, otherwise fall through to `previewVisualizationId`. Never both.
-
-Same issue existed in `IntuitionBlock`: `SectionContent` rendered viz blocks inline from `data.blocks`, and then `getSectionVizzes` re-read from `data.visualizations[]` and rendered them again. Fixed: `primaryVizzes = isBlocksFormat ? [] : getSectionVizzes(data)` — blocks-format sections skip the second pass.
+`src/engines/lesson/prepareLesson.js` gives every lesson the same shape before `LessonPage` draws it: lists where a section has none, a hook object where an older lesson has plain text, and no inline videos, because the video window shows those. It adds no text. Until 2026-12-18 an "enhancer" in its place added the same generic boxes to every lesson.
 
 ---
 
@@ -1271,7 +1232,7 @@ src/
 │   │   ├── LessonQuizBlock.jsx  — graded end-of-lesson quiz (lesson.quiz[])
 │   │   ├── AssessmentBlock.jsx  — ungraded mastery check (lesson.assessment{})
 │   │   ├── ChallengeBlock.jsx
-│   │   ├── UnifiedLearningDock.jsx
+│   │   ├── MatchTheStep.jsx
 │   │   ├── IntuitionBlock.jsx
 │   │   ├── MathBlock.jsx
 │   │   ├── RigorBlock.jsx
@@ -1324,7 +1285,7 @@ src/
 │   │   └── series.js
 │   │
 │   ├── enhancers/
-│   │   └── unifiedLessonEnhancer.js  — auto-injects context + callouts
+│   │   └── prepareLesson.js  — gives every lesson the same shape
 │   │
 │   ├── chapter-0/ through chapter-6/ — Calculus lessons
 │   ├── geometry-1/ through geometry-6/

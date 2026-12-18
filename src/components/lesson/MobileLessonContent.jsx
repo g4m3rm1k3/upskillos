@@ -22,7 +22,7 @@ import ChallengeBlock from "./ChallengeBlock.jsx";
 import NarrativeStory from "./NarrativeStory.jsx";
 import FirstPrinciplesLesson from "./FirstPrinciplesLesson.jsx";
 import GuidedWalkthrough from "./GuidedWalkthrough.jsx";
-import UnifiedLearningDock from "./UnifiedLearningDock.jsx";
+import MatchTheStep from "./MatchTheStep.jsx";
 import AssessmentBlock from "./AssessmentBlock.jsx";
 import MarkdownProse from "../math/MarkdownProse.jsx";
 import KatexBlock from "../math/KatexBlock.jsx";
@@ -285,9 +285,9 @@ function Anchor({ id, children, className = "" }) {
 // ─── Tab bar ───────────────────────────────────────────────────────────────
 
 const TABS = [
-  { id: "intuition", icon: "🧠", label: "Intuition" },
+  { id: "intuition", icon: "🧠", label: "The idea" },
   { id: "math",      icon: "📐", label: "Math" },
-  { id: "rigor",     icon: "∴",  label: "Proof" },
+  { id: "rigor",     icon: "∴",  label: "Going deeper" },
   { id: "practice",  icon: "📝", label: "Practice" },
 ];
 
@@ -394,7 +394,7 @@ export default function MobileLessonContent({ lesson }) {
       {/* ── Intuition ─────────────────────────────────────────────── */}
       {sectionExists(lesson, "intuition") && (
         <Anchor id="intuition" className="pt-2 pb-2">
-          <MobileCard icon="🧠" kicker="Conceptual" label="Intuition" noteId={lesson.id ? `${lesson.id}:intuition` : undefined}>
+          <MobileCard icon="🧠" label="The idea" noteId={lesson.id ? `${lesson.id}:intuition` : undefined}>
             <SectionContent data={intuition} />
             {intuitionVizzes.length > 0 && (
               <div className="mt-6 space-y-4">
@@ -415,7 +415,7 @@ export default function MobileLessonContent({ lesson }) {
       {/* ── Mental model ───────────────────────────────────────────── */}
       {lesson.mentalModel?.length > 0 && (
         <div className="my-2 rounded-none sm:rounded-2xl border-x-0 sm:border-x bg-white dark:bg-slate-900 border border-brand-100 dark:border-brand-900/60 border-b-4 border-b-brand-500 overflow-hidden">
-          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-brand-600 dark:text-brand-400 pt-3 pb-2 text-center">Mental Model</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-brand-600 dark:text-brand-400 pt-3 pb-2 text-center">What to remember</p>
           <div className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-slate-100 dark:border-slate-800">
             {lesson.mentalModel.map((item, i) => (
               <div key={i} className="px-0 py-3">
@@ -463,12 +463,12 @@ export default function MobileLessonContent({ lesson }) {
         </div>
       )}
 
-      <UnifiedLearningDock lesson={lesson} />
+      <MatchTheStep lesson={lesson} />
 
       {/* ── Rigor / Proof ──────────────────────────────────────────── */}
       {sectionExists(lesson, "rigor") && (
         <Anchor id="rigor" className="pt-2 pb-2">
-          <MobileCollapsible icon="∴" kicker="Formal" label="Rigor & Proof" defaultOpen={false} noteId={lesson.id ? `${lesson.id}:rigor` : undefined}>
+          <MobileCollapsible icon="∴" label="Going deeper" defaultOpen={false} noteId={lesson.id ? `${lesson.id}:rigor` : undefined}>
             {(rigor?.prose?.length > 0 || rigor?.callouts?.length > 0 || isRigorBlocks) && <SectionContent data={rigor} />}
             {rigor?.proofSteps?.length > 0 && (
               <div className="mt-6"><DynamicProof steps={rigor.proofSteps} visualizationId={rigor.visualizationId} visualizationProps={rigor.visualizationProps ?? {}} /></div>

@@ -19,7 +19,7 @@ import ChallengeBlock from "./ChallengeBlock.jsx";
 import NarrativeStory from "./NarrativeStory.jsx";
 import FirstPrinciplesLesson from "./FirstPrinciplesLesson.jsx";
 import GuidedWalkthrough from "./GuidedWalkthrough.jsx";
-import UnifiedLearningDock from "./UnifiedLearningDock.jsx";
+import MatchTheStep from "./MatchTheStep.jsx";
 import AssessmentBlock from "./AssessmentBlock.jsx";
 import SpiralLinks from "./SpiralLinks.jsx";
 import { parseProse } from "../math/parseProse.jsx";
@@ -586,7 +586,7 @@ function IntuitionBlock({ data, lesson }) {
     <div className="mb-16" id={lesson?.id ? `${lesson.id}-intuition` : undefined}>
       <div className="mb-8 flex items-center gap-4">
         <h2 className="text-3xl font-black text-slate-900 dark:text-slate-100 font-serif">
-          Conceptual Intuition
+          The idea
         </h2>
         <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
       </div>
@@ -726,7 +726,7 @@ function RigorBlock({ data, lessonId }) {
     >
       <div className="mb-8 flex items-center gap-4">
         <h2 className="text-3xl font-black text-slate-900 dark:text-slate-100 font-serif">
-          Formal Rigor & Proof
+          Going deeper
         </h2>
         <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
       </div>
@@ -841,7 +841,7 @@ export default function MicroCycleLesson({ lesson }) {
       {lesson.mentalModel?.length > 0 && (
         <div className="mb-10 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-b-4 border-b-brand-500 shadow-md dark:shadow-2xl overflow-hidden">
           <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-600 dark:text-brand-400 pt-5 pb-4 text-center">
-            Final Mental Model Compression
+            What to remember
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y divide-slate-200 dark:divide-slate-800 sm:divide-y-0 sm:divide-x border-t border-slate-200 dark:border-slate-800">
             {lesson.mentalModel.map((item, i) => (
@@ -892,7 +892,7 @@ export default function MicroCycleLesson({ lesson }) {
           <GuidedWalkthrough walkthroughs={lesson.walkthroughs} />
         </div>
       )}
-      <UnifiedLearningDock lesson={lesson} />
+      <MatchTheStep lesson={lesson} />
       {lesson.discovery &&
         (Array.isArray(lesson.discovery) ? (
           lesson.discovery.map((d, i) => (

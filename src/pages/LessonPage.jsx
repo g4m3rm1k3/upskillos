@@ -12,7 +12,7 @@ import { loadLesson, getAllChapters } from "../courses/courseLoader.js";
 import { useProgress } from "../hooks/useProgress.js";
 
 const ALL_COURSE_CHAPTERS = getAllChapters()
-import { enhanceLessonForUnifiedLearning } from "../engines/lesson/enhancers/unifiedLessonEnhancer.js";
+import { prepareLesson } from "../engines/lesson/prepareLesson.js";
 import OpenInGrapher from "../components/lesson/OpenInGrapher.jsx";
 import { useVideoPlayer } from "../hooks/useVideoPlayer.js";
 import { useOptionalLesson } from "../hooks/useOptionalLesson.js";
@@ -55,7 +55,7 @@ export default function LessonPage() {
   );
   const lesson = useMemo(
     () =>
-      lessonOverride ? enhanceLessonForUnifiedLearning(lessonOverride) : null,
+      prepareLesson(lessonOverride) ?? null,
     [lessonOverride],
   );
 
