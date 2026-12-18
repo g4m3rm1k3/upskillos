@@ -90,7 +90,7 @@ function PageCapstone({C}){
 
     {loadStatus==='idle'&&<div style={{textAlign:'center',padding:'24px',color:C.muted}}>
       <div style={{fontSize:13,marginBottom:10}}>Dashboard not loaded</div>
-      <button onClick={loadData} style={{fontSize:13,padding:'8px 20px',borderRadius:8,border:'none',background:C.blue,color:'#fff',cursor:'pointer'}}>Load Dashboard</button>
+      <button onClick={loadData} style={{fontSize:13,padding:'8px 20px',borderRadius:8,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:'pointer'}}>Load Dashboard</button>
     </div>}
 
     {loadStatus==='loading'&&<div style={{textAlign:'center',padding:'24px',color:C.amber}}>

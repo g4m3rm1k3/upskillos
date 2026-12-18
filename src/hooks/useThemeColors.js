@@ -70,23 +70,24 @@ export function useThemeColors() {
     border: dark ? "rgb(var(--tw-custom-slate-700))" : "rgb(var(--tw-custom-slate-200))",
     text: dark ? "rgb(var(--tw-custom-slate-200))" : "rgb(var(--tw-custom-slate-800))",
     muted: dark ? "rgb(var(--tw-custom-slate-400))" : "rgb(var(--tw-custom-slate-500))",
-    hint: dark ? "rgb(var(--tw-custom-slate-500))" : "rgb(var(--tw-custom-slate-400))",
+    // The same as muted: a fainter grey cannot be read on either background.
+    hint: dark ? "rgb(var(--tw-custom-slate-400))" : "rgb(var(--tw-custom-slate-500))",
 
     blue: dark ? "rgb(var(--tw-custom-brand-400))" : "rgb(var(--tw-custom-brand-600))",
     blueBg: dark ? "rgb(var(--tw-custom-brand-400) / 0.12)" : "rgb(var(--tw-custom-brand-600) / 0.08)",
     blueBd: dark ? "rgb(var(--tw-custom-brand-400))" : "rgb(var(--tw-custom-brand-600))",
 
-    teal: dark ? "#2dd4bf" : "#0d9488",
-    tealBg: dark ? "rgba(45,212,191,0.12)" : "rgba(13,148,136,0.08)",
-    tealBd: dark ? "#2dd4bf" : "#0d9488",
+    teal: dark ? "#2dd4bf" : "#0f766e",
+    tealBg: dark ? "rgba(45,212,191,0.12)" : "rgba(15,118,110,0.08)",
+    tealBd: dark ? "#2dd4bf" : "#0f766e",
 
-    amber: dark ? "#fbbf24" : "#d97706",
-    amberBg: dark ? "rgba(251,191,36,0.12)" : "rgba(217,119,6,0.08)",
-    amberBd: dark ? "#fbbf24" : "#d97706",
+    amber: dark ? "#fbbf24" : "#b45309",
+    amberBg: dark ? "rgba(251,191,36,0.12)" : "rgba(180,83,9,0.08)",
+    amberBd: dark ? "#fbbf24" : "#b45309",
 
-    green: dark ? "#4ade80" : "#16a34a",
-    greenBg: dark ? "rgba(74,222,128,0.12)" : "rgba(22,163,74,0.08)",
-    greenBd: dark ? "#4ade80" : "#16a34a",
+    green: dark ? "#4ade80" : "#15803d",
+    greenBg: dark ? "rgba(74,222,128,0.12)" : "rgba(21,128,61,0.08)",
+    greenBd: dark ? "#4ade80" : "#15803d",
 
     red: dark ? "#f87171" : "#dc2626",
     redBg: dark ? "rgba(248,113,113,0.12)" : "rgba(220,38,38,0.08)",
@@ -96,8 +97,8 @@ export function useThemeColors() {
     purpleBg: dark ? "rgba(167,139,250,0.12)" : "rgba(124,58,237,0.08)",
     purpleBd: dark ? "#a78bfa" : "#7c3aed",
 
-    orange: dark ? "#fb923c" : "#ea580c",
-    orangeBg: dark ? "rgba(251,146,60,0.12)" : "rgba(234,88,12,0.08)",
-    orangeBd: dark ? "#fb923c" : "#ea580c",
+    orange: dark ? "#fb923c" : "#c2410c",
+    orangeBg: dark ? "rgba(251,146,60,0.12)" : "rgba(194,65,12,0.08)",
+    orangeBd: dark ? "#fb923c" : "#c2410c",
   };
 }

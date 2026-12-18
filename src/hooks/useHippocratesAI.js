@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { getSharedEngine } from './webLLMSingleton.js'
+import { useSharedEngine } from './useSharedEngine.js'
 
 const SYSTEM_PROMPT = `You are Hippocrates, a health education and wellness assistant inspired by the father of medicine. You help people understand nutrition, preventive health, lifestyle patterns, biomarkers, and evidence-based wellness practices.
 
@@ -17,19 +17,7 @@ Rules:
 
 export function useHippocratesAI() {
   const [isThinking, setIsThinking] = useState(false)
-  const [isDownloading, setIsDownloading] = useState(false)
-  const [downloadProgress, setDownloadProgress] = useState('')
-
-  const ensureEngine = useCallback(async () => {
-    if (_engine) return _engine
-    setIsDownloading(true)
-    try {
-      return await getSharedEngine(p => setDownloadProgress(p))
-    } finally {
-      setIsDownloading(false)
-      setDownloadProgress('')
-    }
-  }, [])
+  const { ensureEngine, isDownloading, downloadProgress } = useSharedEngine()
 
   /**
    * Ask Hippocrates a question.

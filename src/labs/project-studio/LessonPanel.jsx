@@ -228,7 +228,7 @@ function ChecksBox({ step, state, onCheck, canCheck, C }) {
           title={canCheck ? 'Look at your project folder and check this step' : 'Checks run in the desktop app'}
           style={{
             fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 5, border: 'none',
-            background: C.teal, color: '#fff', cursor: running || !canCheck ? 'default' : 'pointer', opacity: running || !canCheck ? 0.5 : 1,
+            background: C.teal, color: 'var(--app-on-accent)', cursor: running || !canCheck ? 'default' : 'pointer', opacity: running || !canCheck ? 0.5 : 1,
           }}
         >
           {running ? 'Checking…' : 'Check my work'}
@@ -287,7 +287,7 @@ function navBtn(C, disabled, primary) {
     cursor: disabled ? 'default' : 'pointer',
     border: primary ? 'none' : `1px solid ${C.border}`,
     background: primary ? C.teal : 'transparent',
-    color: primary ? '#fff' : C.text,
+    color: primary ? 'var(--app-on-accent)' : C.text,
     opacity: disabled ? 0.35 : 1,
   };
 }

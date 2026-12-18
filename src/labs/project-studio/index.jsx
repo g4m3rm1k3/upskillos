@@ -466,7 +466,7 @@ export default function ProjectStudio() {
             disabled={running}
             style={{
               fontSize: 12, fontWeight: 600, padding: '5px 14px', borderRadius: 6, border: 'none',
-              background: C.teal, color: '#fff', cursor: running ? 'default' : 'pointer', opacity: running ? 0.5 : 1,
+              background: C.teal, color: 'var(--app-on-accent)', cursor: running ? 'default' : 'pointer', opacity: running ? 0.5 : 1,
             }}
           >
             {running ? 'Running…' : `▶ Run ${lesson.run}`}
@@ -607,7 +607,7 @@ function ChooseFolder({ fs, C }) {
       </p>
       <button
         onClick={fs.pick}
-        style={{ fontSize: 13, fontWeight: 600, padding: '8px 18px', borderRadius: 7, border: 'none', background: C.teal, color: '#fff', cursor: 'pointer' }}
+        style={{ fontSize: 13, fontWeight: 600, padding: '8px 18px', borderRadius: 7, border: 'none', background: C.teal, color: 'var(--app-on-accent)', cursor: 'pointer' }}
       >
         Choose folder…
       </button>

@@ -287,7 +287,7 @@ export default function MyComponent({ params = {} }) {
         <button onClick={() => setStep(s => Math.max(0, s - 1))}
           style={{ padding: '6px 14px', borderRadius: 6, background: C.border, color: C.text, border: 'none', cursor: 'pointer' }}>← Back</button>
         <button onClick={() => setStep(s => Math.min(steps.length - 1, s + 1))}
-          style={{ padding: '6px 14px', borderRadius: 6, background: C.blue, color: '#fff', border: 'none', cursor: 'pointer' }}>Next →</button>
+          style={{ padding: '6px 14px', borderRadius: 6, background: C.blue, color: 'var(--app-on-accent)', border: 'none', cursor: 'pointer' }}>Next →</button>
       </div>
     </div>
   );

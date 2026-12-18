@@ -487,7 +487,7 @@ const CellComponent = React.memo(function CellComponent({ cell, C, monacoTheme, 
         <div style={{ padding: "12px 16px", background: `linear-gradient(135deg, ${C.purpleBg}, ${C.blueBg})`, borderBottom: `1px solid ${C.purpleBd}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: cell.prompt ? 6 : 0 }}>
             {cell.challengeNumber != null && (
-              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, borderRadius: "50%", background: C.purple, color: "#fff", fontSize: 11, fontWeight: 700 }}>{cell.challengeNumber}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, borderRadius: "50%", background: C.purple, color: "var(--app-on-accent)", fontSize: 11, fontWeight: 700 }}>{cell.challengeNumber}</span>
             )}
             <span style={{ fontSize: 13, fontWeight: 600, color: C.text, flex: 1 }}>{cell.challengeTitle || "Challenge"}</span>
             <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", padding: "2px 7px", borderRadius: 5, background: C.orangeBg ?? C.amberBg, border: `1px solid ${C.orange}`, color: C.orange }}>OpenMAT</span>
@@ -521,7 +521,7 @@ const CellComponent = React.memo(function CellComponent({ cell, C, monacoTheme, 
           {cell.status === "running" ? <span>In [<span style={{ color: C.orange }}>*</span>]</span> : <span>In [{cell.execCount ?? " "}]</span>}
         </span>
         <div style={{ display: "flex", gap: 6 }}>
-          <button onClick={() => onRun(cell.id)} disabled={isExecuting} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 6, cursor: isExecuting ? "default" : "pointer", border: "none", background: C.orange, color: "#fff", opacity: isExecuting ? 0.5 : 1 }}>
+          <button onClick={() => onRun(cell.id)} disabled={isExecuting} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 6, cursor: isExecuting ? "default" : "pointer", border: "none", background: C.orange, color: "var(--app-on-accent)", opacity: isExecuting ? 0.5 : 1 }}>
             {cell.status === "running" ? "..." : "▶ Run"}
           </button>
           <button onClick={() => openInOpenMat(cell.code, cell.cellTitle)} title="Open this script in the full OpenMAT studio" style={{ fontSize: 11, padding: "3px 10px", borderRadius: 6, cursor: "pointer", border: `0.5px solid ${C.amberBd}`, background: "transparent", color: C.amber, display: "flex", alignItems: "center", gap: 4 }}>
@@ -682,7 +682,7 @@ export default function OpenMatNotebook({ params }) {
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={runAll} disabled={executing} style={{ fontSize: 11, padding: "5px 12px", borderRadius: 8, cursor: executing ? "default" : "pointer", border: "none", background: C.orange, color: "#fff", fontWeight: 600, opacity: executing ? 0.5 : 1 }}>
+          <button onClick={runAll} disabled={executing} style={{ fontSize: 11, padding: "5px 12px", borderRadius: 8, cursor: executing ? "default" : "pointer", border: "none", background: C.orange, color: "var(--app-on-accent)", fontWeight: 600, opacity: executing ? 0.5 : 1 }}>
             ▶▶ Run All
           </button>
           <button onClick={openAllInOpenMat} style={{ fontSize: 11, padding: "5px 12px", borderRadius: 8, cursor: "pointer", border: `1px solid ${C.amberBd}`, background: "transparent", color: C.amber, fontWeight: 600, display: "flex", alignItems: "center", gap: 5 }}>

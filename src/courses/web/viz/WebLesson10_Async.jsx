@@ -37,7 +37,7 @@ function PromiseViz({C}){
       {state==='pending'&&<div style={{marginTop:8,display:'flex',gap:4}}>{[0,1,2].map(i=><div key={i} style={{width:6,height:6,borderRadius:'50%',background:C.amber,animation:`pulse .8s ${i*0.2}s infinite`}}/>)}</div>}
     </div>
     <div style={{display:'flex',gap:6}}>
-      <button onClick={run} disabled={state==='pending'} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.blue,color:'#fff',cursor:state==='pending'?'default':'pointer',opacity:state==='pending'?.5:1}}>Run</button>
+      <button onClick={run} disabled={state==='pending'} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:state==='pending'?'default':'pointer',opacity:state==='pending'?.5:1}}>Run</button>
       <button onClick={reset} style={{fontSize:12,padding:'6px 12px',borderRadius:7,border:`0.5px solid ${C.border}`,background:'transparent',color:C.muted,cursor:'pointer'}}>Reset</button>
     </div>
   </div>
@@ -109,7 +109,7 @@ function PageAsyncAwait({C}){
   updateUI(data)
 }`}
         </div>
-        <button onClick={simulate} disabled={running} style={{fontSize:12,padding:'7px 16px',borderRadius:7,border:'none',background:C.blue,color:'#fff',cursor:running?'default':'pointer',opacity:running?.5:1}}>{running?'Running...':'▶ Simulate'}</button>
+        <button onClick={simulate} disabled={running} style={{fontSize:12,padding:'7px 16px',borderRadius:7,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:running?'default':'pointer',opacity:running?.5:1}}>{running?'Running...':'▶ Simulate'}</button>
       </div>
       <div>
         <div style={{fontSize:10,color:C.hint,marginBottom:4}}>EXECUTION TRACE</div>

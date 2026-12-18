@@ -27,7 +27,7 @@ function SpecBar({rule, isWinner, C}) {
     <div style={{background:isWinner?C.greenBg:C.surface2,border:`0.5px solid ${isWinner?C.greenBd:C.border}`,borderRadius:8,padding:'10px 12px',marginBottom:6}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}>
         <div style={{display:'flex',alignItems:'center',gap:6}}>
-          {isWinner&&<span style={{fontSize:10,background:C.green,color:'#fff',padding:'1px 6px',borderRadius:4,fontWeight:500}}>WINS</span>}
+          {isWinner&&<span style={{fontSize:10,background:C.green,color:'var(--app-on-accent)',padding:'1px 6px',borderRadius:4,fontWeight:500}}>WINS</span>}
           <span style={{fontFamily:'monospace',fontSize:12,color:isWinner?C.green:C.text}}>{rule.selector}</span>
         </div>
         <span style={{fontFamily:'monospace',fontSize:11,color:C.hint}}>({s.ids},{s.classes},{s.tags}) = {s.score}</span>

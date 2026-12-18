@@ -66,6 +66,7 @@ Undo that edit when you're done, or use it as your first change: see [first-chan
 | `npm run catalog:check` | Checks the committed inventory is up to date |
 | `npm run docs:check` | Checks links and commands in the contributor docs |
 | `npm run typecheck` | TypeScript check. Must finish without diagnostics |
+| `npm run names:check` | Names used but never defined in plain JavaScript, which the type check skips. About a minute |
 
 ## Troubleshooting
 

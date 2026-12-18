@@ -310,7 +310,9 @@ function BrowserDocsWorkspace({ activeTitle = 'Docs', pendingRun = null, onCodeC
       const remaining = next.filter(i => i.type === 'file')
       if (remaining.length > 0 && toRemove.has(activeIdRef.current))
         setActiveId(remaining[0].id)
-      return next.length ? next : INIT
+      if (next.length) return next
+      setActiveId(_DEFAULT_FILE.id)
+      return [_DEFAULT_FILE]
     })
   }, [])
 

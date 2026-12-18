@@ -72,6 +72,7 @@ Run what matches your change, and report exactly what you ran and what it printe
 | `npm run docs:check` | Links, repository paths and `npm run` commands in the contributor docs exist |
 | `npm run build` | Production build (Vite 8, Rolldown). About 1.5 GB of JavaScript heap and 5.5 GB in all, in one to two minutes; the script caps the heap at 4 GB |
 | `npm run typecheck` | TypeScript. Must finish without diagnostics; the previous baseline errors were repaired on 2026-10-10 |
+| `npm run names:check` | Names used but never defined in `.js` and `.jsx` files, which the type check skips. Run it after editing plain JavaScript in bulk |
 
 Don't start a dev server and leave it running. If you need one for a browser check, stop it when you're done.
 

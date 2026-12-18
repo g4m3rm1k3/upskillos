@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { getSharedEngine } from './webLLMSingleton.js'
+import { useSharedEngine } from './useSharedEngine.js'
 
 const SYSTEM_PROMPT = `You are Ada, a friendly code tutor inside Open-Calc Studio. You are named after Ada Lovelace, the first computer programmer.
 
@@ -25,19 +25,7 @@ Tone: friendly, direct, specific. Always reference the actual code.`
 
 export function useStudioAI() {
   const [isThinking, setIsThinking] = useState(false)
-  const [isDownloading, setIsDownloading] = useState(false)
-  const [downloadProgress, setDownloadProgress] = useState('')
-
-  const ensureEngine = useCallback(async () => {
-    if (_engine) return _engine
-    setIsDownloading(true)
-    try {
-      return await getSharedEngine(p => setDownloadProgress(p))
-    } finally {
-      setIsDownloading(false)
-      setDownloadProgress('')
-    }
-  }, [])
+  const { ensureEngine, isDownloading, downloadProgress } = useSharedEngine()
 
   /**
    * Non-streaming ask — returns full response string.

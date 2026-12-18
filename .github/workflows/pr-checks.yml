@@ -136,6 +136,9 @@ jobs:
       - name: Types
         run: npm run typecheck
 
+      - name: Undefined names in plain JavaScript
+        run: npm run names:check
+
       - name: Unit tests
         run: npx vitest run --project unit
 

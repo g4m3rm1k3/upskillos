@@ -375,7 +375,7 @@
 }
 .tbBtnActive {
   background: var(--hl-accent-strong);
-  color: #fff;
+  color: var(--app-on-accent);
   border-color: var(--hl-accent-strong);
   box-shadow: 0 0 0 1px var(--hl-accent-strong);
 }
@@ -394,7 +394,7 @@
    in both directions, instead of only the active side being highlighted. */
 .tbBtnGoPreview {
   background: var(--hl-positive);
-  color: #fff;
+  color: var(--app-on-accent);
   border-color: var(--hl-positive);
   font-weight: 700;
 }
@@ -406,7 +406,7 @@
 }
 .tbBtnGoEdit {
   background: var(--hl-accent);
-  color: #fff;
+  color: var(--app-on-accent);
   border-color: var(--hl-accent);
   font-weight: 700;
 }
@@ -659,7 +659,7 @@
 /* Selected: solid accent badge, always on top */
 .elSelected .elTag {
   background: var(--hl-accent);
-  color: #ffffff;
+  color: var(--app-on-accent);
   font-size: 11px;
   font-weight: 700;
   padding: 3px 10px;
@@ -735,7 +735,7 @@
 
 .modeBtnActive {
   background: var(--hl-accent-strong);
-  color: #fff;
+  color: var(--app-on-accent);
 }
 
 /* ── Components panel (below toolbar) ────────────────────────────────────────── */
@@ -975,7 +975,7 @@
 .codeTabActive {
   background: var(--hl-accent-strong);
   border-color: var(--hl-accent-strong);
-  color: #fff;
+  color: var(--app-on-accent);
 }
 .monacoWrap {
   flex: 1;
@@ -1159,7 +1159,7 @@
   border: 1px solid var(--hl-accent-strong);
   border-radius: 50%;
   background: var(--hl-accent-strong);
-  color: #fff;
+  color: var(--app-on-accent);
   font-size: 9px;
   line-height: 1;
   cursor: pointer;
@@ -1185,7 +1185,7 @@
   border: none;
   border-radius: 8px;
   background: var(--hl-accent-strong);
-  color: #fff;
+  color: var(--app-on-accent);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -1767,7 +1767,7 @@
 .slibApplyBtn {
   padding: 6px 12px;
   background: var(--hl-accent-strong);
-  color: #fff;
+  color: var(--app-on-accent);
   border: none;
   border-radius: 5px;
   font-size: 12px;
@@ -2149,7 +2149,7 @@
 .confirmOk {
   background: var(--hl-accent);
   border: 1px solid var(--hl-accent);
-  color: #fff;
+  color: var(--app-on-accent);
   border-radius: 5px;
   padding: 6px 16px;
   font-size: 13px;
@@ -2280,7 +2280,7 @@
 .textEditorDone {
   background: var(--hl-accent);
   border: none;
-  color: #fff;
+  color: var(--app-on-accent);
   border-radius: 5px;
   padding: 6px 20px;
   font-size: 13px;

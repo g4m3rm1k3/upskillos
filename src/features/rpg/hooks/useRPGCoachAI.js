@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { getSharedEngine } from '../../../hooks/webLLMSingleton.js';
+import { useSharedEngine } from '../../../hooks/useSharedEngine.js';
 import { PREBUILT_PLANS } from '../data/rpgPrebuiltPlans';
 import { getExerciseDetails, EXERCISE_TYPES } from '../data/rpgExercises';
 
@@ -133,18 +133,7 @@ function buildTask(planEx, workoutLogs) {
 
 export function useRPGCoachAI() {
   const [isThinking, setIsThinking] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState('');
-
-  const ensureEngine = useCallback(async () => {
-    setIsDownloading(true);
-    try {
-      return await getSharedEngine(p => setDownloadProgress(p));
-    } finally {
-      setIsDownloading(false);
-      setDownloadProgress('');
-    }
-  }, []);
+  const { ensureEngine, isDownloading, downloadProgress } = useSharedEngine();
 
   const generateQuest = useCallback(async (rpgData) => {
     setIsThinking(true);

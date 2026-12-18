@@ -44,7 +44,7 @@ function PageRequestResponse({C}){
       <input type="range" min={300} max={3000} step={100} value={latency} onChange={e=>setLatency(+e.target.value)} style={{flex:1,maxWidth:160}}/>
       <span style={{fontFamily:'monospace',fontSize:11,color:C.amber,minWidth:48}}>{latency}ms</span>
       <button onClick={()=>setShouldFail(!shouldFail)} style={{fontSize:11,padding:'3px 10px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${shouldFail?C.redBd:C.border}`,background:shouldFail?C.redBg:'transparent',color:shouldFail?C.red:C.muted}}>{shouldFail?'Fail mode ON':'Fail mode'}</button>
-      <button onClick={run} disabled={phase==='requesting'||phase==='waiting'} style={{fontSize:12,padding:'5px 14px',borderRadius:7,border:'none',background:C.blue,color:'#fff',cursor:'pointer',opacity:phase==='requesting'||phase==='waiting'?.5:1}}>Send request</button>
+      <button onClick={run} disabled={phase==='requesting'||phase==='waiting'} style={{fontSize:12,padding:'5px 14px',borderRadius:7,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:'pointer',opacity:phase==='requesting'||phase==='waiting'?.5:1}}>Send request</button>
     </div>
     <div style={{background:C.surface2,borderRadius:10,padding:'12px',marginBottom:10}}>
       <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>

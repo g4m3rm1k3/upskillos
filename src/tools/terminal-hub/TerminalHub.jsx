@@ -17,8 +17,9 @@ const RUNTIMES = [
   { type: 'matlab',     label: 'MATLAB',     color: 'var(--app-chart-orange)', icon: '📊' },
 ]
 
-const DEFAULT_W = 1000
-const DEFAULT_H = 600
+const WIDTH = 'min(1000px, 96vw)'
+// Centred with `left` alone: framer-motion writes its own `transform`, which would replace a translateX(-50%).
+const CENTRED = { left: `calc(50% - ${WIDTH} / 2)`, width: WIDTH }
 
 let _nextId = 1
 function makeTab(type) {
@@ -116,8 +117,8 @@ export default function TerminalHub({ isOpen, onClose }) {
   const sizeStyle = maximized
     ? { inset: 0, width: '100vw', height: '100vh', borderRadius: 0 }
     : minimized
-    ? { bottom: 0, left: '50%', transform: 'translateX(-50%)', width: DEFAULT_W, height: 40, borderRadius: '8px 8px 0 0' }
-    : { top: '6vh', left: '50%', transform: 'translateX(-50%)', width: DEFAULT_W, height: DEFAULT_H, borderRadius: 8 }
+    ? { ...CENTRED, bottom: 0, height: 40, borderRadius: '8px 8px 0 0' }
+    : { ...CENTRED, top: 64, height: 'min(600px, calc(100vh - 80px))', borderRadius: 8 }
 
   return (
     <>
@@ -192,7 +193,7 @@ export default function TerminalHub({ isOpen, onClose }) {
                     onClick={() => addTab(rt.type)}
                     className="flex items-center gap-2.5 w-full px-3 py-2 text-left"
                     style={{ fontSize: 12, color: 'var(--app-text)' }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--app-line)'; e.currentTarget.style.color = closeStyle ? 'var(--app-on-accent)' : 'var(--app-text)' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--app-line)'; e.currentTarget.style.color = 'var(--app-text)' }}
                     onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--app-text)' }}
                   >
                     <span style={{ fontSize: 14 }}>{rt.icon}</span>
@@ -245,7 +246,7 @@ function WinBtn({ onClick, title, closeStyle = false, children }) {
       style={{ width: 46, height: 40, color: 'var(--app-muted)' }}
       onMouseEnter={e => {
         e.currentTarget.style.background = closeStyle ? 'var(--app-error)' : 'var(--app-line)'
-        e.currentTarget.style.color = 'var(--app-text)'
+        e.currentTarget.style.color = closeStyle ? 'var(--app-on-accent)' : 'var(--app-text)'
       }}
       onMouseLeave={e => {
         e.currentTarget.style.background = 'transparent'

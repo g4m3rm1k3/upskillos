@@ -24,7 +24,7 @@ export default function WhyChemistry() {
       </p>
       <button onClick={() => navigate('/chemistry')}
         style={{ padding:'8px 16px', borderRadius:8, border:'none', cursor:'pointer',
-          background:C.blue, color:'#fff', fontSize:12.5, fontWeight:600 }}>
+          background:C.blue, color:'var(--app-on-accent)', fontSize:12.5, fontWeight:600 }}>
         Open the Chemistry Lab →
       </button>
     </div>

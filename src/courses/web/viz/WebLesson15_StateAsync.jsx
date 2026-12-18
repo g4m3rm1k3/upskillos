@@ -51,7 +51,7 @@ function DataWidget({C}){
       <div style={{background:C.surface2,borderRadius:8,padding:'10px 12px',display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',minHeight:90}}>
         {status==='idle'&&<>
           <div style={{fontSize:12,color:C.hint,marginBottom:6}}>No data loaded</div>
-          <button onClick={load} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.blue,color:'#fff',cursor:'pointer'}}>Load users</button>
+          <button onClick={load} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:'pointer'}}>Load users</button>
         </>}
         {status==='loading'&&<>
           <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>

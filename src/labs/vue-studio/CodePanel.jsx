@@ -385,7 +385,7 @@ export default function CodePanel({
           <span style={{ fontSize: 10, color: muted }}>⌘↵</span>
           <button
             onClick={onRun}
-            style={{ padding: '5px 16px', borderRadius: 6, border: 'none', background: accent, color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer', letterSpacing: '0.03em' }}
+            style={{ padding: '5px 16px', borderRadius: 6, border: 'none', background: accent, color: 'var(--app-on-accent)', fontSize: 12, fontWeight: 700, cursor: 'pointer', letterSpacing: '0.03em' }}
           >
             ▶ Run
           </button>

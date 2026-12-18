@@ -166,7 +166,7 @@ export default function NotesListWindow({ onClose }) {
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <button onClick={createNote} title="Create note" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: 'none', background: C.blue, color: '#fff', cursor: 'pointer' }}>
+          <button onClick={createNote} title="Create note" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: 'none', background: C.blue, color: 'var(--app-on-accent)', cursor: 'pointer' }}>
             <Plus className="w-3.5 h-3.5" /> Create note
           </button>
           <button onClick={exportNotes} title="Export notes" style={{ padding: 6, color: C.muted, background: 'none', border: 'none', cursor: 'pointer' }}>

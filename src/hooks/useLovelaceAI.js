@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { getSharedEngine } from './webLLMSingleton.js'
+import { useSharedEngine } from './useSharedEngine.js'
 
 const SYSTEM_PROMPT = `You are Lovelace, an open-source STEM tutor named after Ada Lovelace — the pioneering mathematician and first computer programmer. You help students understand mathematics, physics, chemistry, computer science, and related subjects.
 
@@ -26,19 +26,7 @@ export function extractQuestion(text) {
 
 export function useLovelaceAI() {
   const [isThinking, setIsThinking] = useState(false)
-  const [isDownloading, setIsDownloading] = useState(false)
-  const [downloadProgress, setDownloadProgress] = useState('')
-
-  const ensureEngine = useCallback(async () => {
-    if (_engine) return _engine
-    setIsDownloading(true)
-    try {
-      return await getSharedEngine(p => setDownloadProgress(p))
-    } finally {
-      setIsDownloading(false)
-      setDownloadProgress('')
-    }
-  }, [])
+  const { ensureEngine, isDownloading, downloadProgress } = useSharedEngine()
 
   // lessonContext: { id, title, definitions? } — passed when user is in a lesson
   const ask = useCallback(async (question, recentMessages = [], lessonContext = null) => {

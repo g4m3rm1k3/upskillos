@@ -49,7 +49,7 @@ function Footer({ solved, tries, wrong, onCheck, onReset, canCheck, point, C, pr
       <div aria-live="polite" style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8, fontSize: 12 }}>
         {!solved && (
           <button type="button" onClick={onCheck} disabled={!canCheck}
-            style={{ fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 5, border: 'none', background: C.blue ?? '#3b82f6', color: '#fff', cursor: canCheck ? 'pointer' : 'default', opacity: canCheck ? 1 : 0.5 }}>
+            style={{ fontSize: 11, fontWeight: 600, padding: '4px 12px', borderRadius: 5, border: 'none', background: C.blue ?? '#3b82f6', color: 'var(--app-on-accent)', cursor: canCheck ? 'pointer' : 'default', opacity: canCheck ? 1 : 0.5 }}>
             Check
           </button>
         )}

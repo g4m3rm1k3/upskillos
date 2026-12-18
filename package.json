@@ -34,6 +34,7 @@
     "smoke": "node scripts/smoke-test.mjs",
     "check": "vite build",
     "typecheck": "tsc --noEmit",
+    "names:check": "node --max-old-space-size=8192 scripts/check-undefined-names.mjs",
     "test": "vitest --project unit",
     "test:slow": "vitest run --project slow",
     "test:desktop": "vitest run --project desktop",

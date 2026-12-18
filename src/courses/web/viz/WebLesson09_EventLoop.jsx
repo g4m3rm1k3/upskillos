@@ -81,7 +81,7 @@ function EventLoopViz({scenario, C}) {
           <div style={{fontSize:10,color:C.hint,fontWeight:500,marginBottom:4}}>CALL STACK</div>
           <div style={{background:C.surface2,borderRadius:8,minHeight:80,padding:'8px',border:`0.5px solid ${C.border}`}}>
             {s.stack.map((item,i)=>(
-              <div key={i} style={{background:C.blue,color:'#fff',borderRadius:5,padding:'5px 9px',marginBottom:4,fontFamily:'monospace',fontSize:11,textAlign:'center'}}>{item}</div>
+              <div key={i} style={{background:C.blue,color:'var(--app-on-accent)',borderRadius:5,padding:'5px 9px',marginBottom:4,fontFamily:'monospace',fontSize:11,textAlign:'center'}}>{item}</div>
             ))}
             {s.stack.length===0&&<div style={{fontSize:11,color:C.hint,textAlign:'center',paddingTop:8}}>empty</div>}
           </div>
@@ -90,7 +90,7 @@ function EventLoopViz({scenario, C}) {
           <div style={{fontSize:10,color:C.hint,fontWeight:500,marginBottom:4}}>TASK QUEUE{s.micro!==undefined?' (macrotask)':''}</div>
           <div style={{background:C.surface2,borderRadius:8,minHeight:s.micro!==undefined?40:80,padding:'8px',border:`0.5px solid ${C.border}`,marginBottom:s.micro!==undefined?4:0}}>
             {s.queue.map((item,i)=>(
-              <div key={i} style={{background:C.amber,color:'#fff',borderRadius:5,padding:'5px 9px',marginBottom:4,fontFamily:'monospace',fontSize:11,textAlign:'center'}}>{item}</div>
+              <div key={i} style={{background:C.amber,color:'var(--app-on-accent)',borderRadius:5,padding:'5px 9px',marginBottom:4,fontFamily:'monospace',fontSize:11,textAlign:'center'}}>{item}</div>
             ))}
             {s.queue.length===0&&<div style={{fontSize:11,color:C.hint,textAlign:'center',paddingTop:4}}>empty</div>}
           </div>
@@ -98,7 +98,7 @@ function EventLoopViz({scenario, C}) {
             <div style={{fontSize:10,color:C.hint,fontWeight:500,marginBottom:4}}>MICROTASK QUEUE (promises)</div>
             <div style={{background:C.surface2,borderRadius:8,minHeight:40,padding:'8px',border:`0.5px solid ${C.purpleBd}`}}>
               {s.micro.map((item,i)=>(
-                <div key={i} style={{background:C.purple,color:'#fff',borderRadius:5,padding:'5px 9px',marginBottom:4,fontFamily:'monospace',fontSize:11,textAlign:'center'}}>{item}</div>
+                <div key={i} style={{background:C.purple,color:'var(--app-on-accent)',borderRadius:5,padding:'5px 9px',marginBottom:4,fontFamily:'monospace',fontSize:11,textAlign:'center'}}>{item}</div>
               ))}
               {s.micro.length===0&&<div style={{fontSize:11,color:C.hint,textAlign:'center',paddingTop:4}}>empty</div>}
             </div>
@@ -119,7 +119,7 @@ function EventLoopViz({scenario, C}) {
         <button onClick={reset} style={{fontSize:12,padding:'5px 12px',borderRadius:7,border:`0.5px solid ${C.border}`,background:'transparent',color:C.muted,cursor:'pointer'}}>Reset</button>
         <button onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0} style={{fontSize:12,padding:'5px 12px',borderRadius:7,border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,cursor:step===0?'default':'pointer',opacity:step===0?.3:1}}>← Step</button>
         <button onClick={()=>setStep(s=>Math.min(maxStep,s+1))} disabled={step===maxStep} style={{fontSize:12,padding:'5px 12px',borderRadius:7,border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,cursor:step===maxStep?'default':'pointer',opacity:step===maxStep?.3:1}}>Step →</button>
-        <button onClick={playing?()=>setPlaying(false):play} style={{fontSize:12,padding:'5px 14px',borderRadius:7,border:'none',background:C.blue,color:'#fff',cursor:'pointer'}}>
+        <button onClick={playing?()=>setPlaying(false):play} style={{fontSize:12,padding:'5px 14px',borderRadius:7,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:'pointer'}}>
           {playing?'Pause':'▶ Play'}
         </button>
         <span style={{fontSize:11,color:C.hint}}>{step+1}/{maxStep+1}</span>
@@ -188,7 +188,7 @@ function processItem(i) {
 }`}</CodeBox>
         <div style={{fontSize:12,color:C.green,marginBottom:8}}>Counter updating without blocking UI:</div>
         <div style={{fontFamily:'monospace',fontSize:28,color:C.green,marginBottom:8}}>{running?count:'-'}</div>
-        <button onClick={runNormal} disabled={running} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.green,color:'#fff',cursor:running?'default':'pointer',opacity:running?.6:1}}>Run</button>
+        <button onClick={runNormal} disabled={running} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.green,color:'var(--app-on-accent)',cursor:running?'default':'pointer',opacity:running?.6:1}}>Run</button>
       </div>
       <div style={{background:C.redBg,border:`0.5px solid ${C.redBd}`,borderRadius:10,padding:'12px'}}>
         <div style={{fontSize:12,fontWeight:500,color:C.red,marginBottom:8}}>Blocking (wrong)</div>
@@ -198,7 +198,7 @@ for (let i = 0; i < 1000000; i++) {
 }              // for entire duration`}</CodeBox>
         <div style={{fontSize:12,color:C.red,marginBottom:8}}>{blocked?'UI frozen — you cannot click anything':'Click to simulate blocking:'}</div>
         <div style={{fontFamily:'monospace',fontSize:28,color:C.red,marginBottom:8}}>{blocked?'⚠ FROZEN':'-'}</div>
-        <button onClick={runBlocked} disabled={blocked} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.red,color:'#fff',cursor:blocked?'default':'pointer',opacity:blocked?.6:1}}>{blocked?'Unblocking...':'Simulate block'}</button>
+        <button onClick={runBlocked} disabled={blocked} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.red,color:'var(--app-on-accent)',cursor:blocked?'default':'pointer',opacity:blocked?.6:1}}>{blocked?'Unblocking...':'Simulate block'}</button>
       </div>
     </div>
     <WarnBox title="Why setTimeout(fn, 0) is a real pattern, not a hack" C={C}>

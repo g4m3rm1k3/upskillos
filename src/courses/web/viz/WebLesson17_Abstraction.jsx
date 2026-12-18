@@ -74,7 +74,7 @@ function PageAbstraction({C}){
           <div style={{fontSize:13,color:C.muted,marginBottom:8}}>{items.length} item{items.length!==1?'s':''}</div>
           <div style={{display:'flex',gap:5,marginBottom:8}}>
             <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==='Enter'&&add()} placeholder="Add item..." style={{flex:1,padding:'5px 8px',borderRadius:6,border:`0.5px solid ${C.border}`,background:C.surface2,color:C.text,fontSize:12}}/>
-            <button onClick={add} style={{fontSize:12,padding:'5px 10px',borderRadius:6,border:'none',background:C.blue,color:'#fff',cursor:'pointer'}}>Add</button>
+            <button onClick={add} style={{fontSize:12,padding:'5px 10px',borderRadius:6,border:'none',background:C.blue,color:'var(--app-on-accent)',cursor:'pointer'}}>Add</button>
           </div>
           {items.map(item=><div key={item} onClick={()=>remove(item)} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'5px 8px',borderRadius:5,marginBottom:3,cursor:'pointer',background:C.surface2,fontSize:12,color:C.text}}>
             {item}<span style={{fontSize:10,color:C.hint}}>click to remove</span>
