@@ -39,7 +39,7 @@ it('offers new learning examples and treats custom code as general Python', () =
   render(<PyCade />)
   fireEvent.change(screen.getByLabelText('Learning program'), { target: { value: 'regression' } })
   fireEvent.click(screen.getByRole('button', { name: '2. Inspect inputs and outputs' }))
-  expect(screen.getByRole('img', { name: 'Known outputs in gold, current predictions in green' })).toBeTruthy()
+  expect(screen.getByRole('img', { name: 'Known outputs in orange, current predictions in green' })).toBeTruthy()
   expect(screen.queryByLabelText('Explain the CartPole observation')).toBeNull()
   fireEvent.change(screen.getByLabelText('Learning program'), { target: { value: 'custom' } })
   expect(screen.getByLabelText('Python source editor').value).toContain('def predict_nearest')

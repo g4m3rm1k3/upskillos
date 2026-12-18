@@ -7,12 +7,12 @@ import { describe, expect, it } from 'vitest'
 // lives elsewhere. Remove a name when you move it to the theme. Never add one.
 const NOT_YET = {
   labs: [
-    'a-arcade', 'a-arcade-breakdown', 'a-arcade-guided', 'a-arcade-python', 'a-arcade-trace', 'book-of-nature',
+    'book-of-nature',
     'cad-cnc', 'cad-pro', 'cmm-lab', 'cnc-sim', 'codelens', 'css-mastery',
     'dsa-linked-lists-lab', 'dsa-patterns', 'game-studio', 'html-lessons',
     'lesson-builder', 'lesson-engine', 'little-schemer',
     'matrix-lab', 'mesh-engine-lab', 'mesh-lab', 'music-lab',
-    'notebook-lab', 'physics', 'plc-lab', 'pycade', 'sicp-js', 'sim-lab', 'svg-studio',
+    'notebook-lab', 'physics', 'plc-lab', 'sicp-js', 'sim-lab',
     'ts-lab', 'viz-builder',
   ],
   tools: ['scratchpad', 'terminal-hub'],

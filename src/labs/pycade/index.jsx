@@ -44,11 +44,11 @@ function World({ memory, origins, world, onSelect }) {
   const x = 200 + state[0] * 55, angle = state[2]
   return <button className="pc-world" onClick={() => onSelect(result ? (memory.results ? `results[${world}][0]` : 'step_result[0]') : 'obs')} aria-label="Explain the CartPole observation">
     <svg viewBox="0 0 400 150" role="img" aria-label={`Cart position ${display(state[0])} metres, pole angle ${display(angle)} radians`}>
-      <path d="M20 120H380" stroke="#496b70" strokeWidth="2"/><path d="M68 20V130M332 20V130" stroke="#a17954" strokeDasharray="3 5"/>
-      <rect x={x - 22} y="98" width="44" height="18" rx="5" fill="#78e6bd"/>
-      <circle cx={x - 14} cy="119" r="4" fill="#c7e1da"/><circle cx={x + 14} cy="119" r="4" fill="#c7e1da"/>
-      <path d={`M${x} 98L${x + Math.sin(angle) * 75} ${98 - Math.cos(angle) * 75}`} stroke="#f4b779" strokeWidth="6" strokeLinecap="round"/>
-      <text x="20" y="145" fill="#bad3ce" fontSize="10">Gymnasium state · click to inspect the four measurements</text>
+      <path d="M20 120H380" stroke="var(--app-chart-teal)" strokeWidth="2"/><path d="M68 20V130M332 20V130" stroke="var(--app-chart-orange)" strokeDasharray="3 5"/>
+      <rect x={x - 22} y="98" width="44" height="18" rx="5" fill="var(--app-chart-green)"/>
+      <circle cx={x - 14} cy="119" r="4" fill="var(--app-sunk)"/><circle cx={x + 14} cy="119" r="4" fill="var(--app-sunk)"/>
+      <path d={`M${x} 98L${x + Math.sin(angle) * 75} ${98 - Math.cos(angle) * 75}`} stroke="var(--app-chart-orange)" strokeWidth="6" strokeLinecap="round"/>
+      <text x="20" y="145" fill="var(--app-line-strong)" fontSize="10">Gymnasium state · click to inspect the four measurements</text>
     </svg>
   </button>
 }

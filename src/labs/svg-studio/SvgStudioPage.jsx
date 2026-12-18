@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react"
 import * as fabric from "fabric"
 import Editor from "@monaco-editor/react"
+import { useThemeColors } from "../../hooks/useThemeColors.js"
 import "./SvgStudio.css"
 
 const CANVAS_W = 800
@@ -85,6 +86,7 @@ export default function SvgStudioPage({ onBack, onClose }) {
   const [zoom, setZoom]               = useState(1)
   const [selected, setSelected]       = useState(null)
   const [layers, setLayers]           = useState([])
+  const { isDark } = useThemeColors()
   const [fillColor, setFillColor]     = useState("#378ade")
   const [strokeColor, setStrokeColor] = useState("#1e1e1e")
   const [strokeWidth, setStrokeWidth] = useState(2)
@@ -530,7 +532,7 @@ export default function SvgStudioPage({ onBack, onClose }) {
           <Editor
             height="100%"
             defaultLanguage="xml"
-            theme="vs-dark"
+            theme={isDark ? "vs-dark" : "vs"}
             value={svgCode}
             onChange={v => { if (!codeSyncingFromCanvas.current) setSvgCode(v) }}
             onMount={handleEditorMount}
@@ -565,7 +567,7 @@ export default function SvgStudioPage({ onBack, onClose }) {
           <div className="svg-studio__field">
             <label>Rotate</label>
             <input type="range" min="0" max="360" value={Math.round(selected.angle||0)} onChange={e => updateSelected({angle:Number(e.target.value)})} />
-            <span style={{width:32,fontSize:12,color:"#9d9da2"}}>{Math.round(selected.angle||0)}°</span>
+            <span style={{width:32,fontSize:12,color:"var(--app-muted)"}}>{Math.round(selected.angle||0)}°</span>
           </div>
           <div className="svg-studio__field">
             <label>Opacity</label>
