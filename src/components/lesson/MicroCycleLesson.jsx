@@ -23,6 +23,7 @@ import FirstPrinciplesLesson from "./FirstPrinciplesLesson.jsx";
 import GuidedWalkthrough from "./GuidedWalkthrough.jsx";
 import UnifiedLearningDock from "./UnifiedLearningDock.jsx";
 import AssessmentBlock from "./AssessmentBlock.jsx";
+import SpiralLinks from "./SpiralLinks.jsx";
 import { parseProse } from "../math/parseProse.jsx";
 import MarkdownProse from "../math/MarkdownProse.jsx";
 import KatexBlock from "../math/KatexBlock.jsx";
@@ -868,70 +869,6 @@ function PracticeBlock({ examples, challenges, triggers, lessonId }) {
   );
 }
 
-// ─── 🔗 Spiral Links block ─────────────────────────────────────────────────
-
-function SpiralBlock({ spiral }) {
-  if (!spiral) return null;
-  const { recoveryPoints = [], futureLinks = [] } = spiral;
-  if (!recoveryPoints.length && !futureLinks.length) return null;
-  return (
-    <div className="mt-12 mb-10 rounded-3xl border border-amber-200 dark:border-amber-900/40 bg-white dark:bg-slate-900 overflow-hidden shadow-premium">
-      <div className="px-6 py-4 oc-header-gradient border-b border-amber-100 dark:border-amber-900/40 flex items-center gap-3">
-        <span className="text-lg">🔗</span>
-        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-800 dark:text-amber-300">
-          Spiral Learning: Context & Progression
-        </h3>
-      </div>
-      <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
-        {recoveryPoints.length > 0 && (
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400 mb-3">
-              ↩ Recovering From
-            </p>
-            <div className="space-y-3">
-              {recoveryPoints.map((pt, i) => (
-                <div
-                  key={i}
-                  className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-amber-100 dark:border-amber-800/50 shadow-sm"
-                >
-                  <p className="text-xs font-bold text-amber-700 dark:text-amber-300 mb-1">
-                    {pt.label}
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {pt.note}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {futureLinks.length > 0 && (
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-3">
-              → Unlocking Next
-            </p>
-            <div className="space-y-3">
-              {futureLinks.map((pt, i) => (
-                <div
-                  key={i}
-                  className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-100 dark:border-emerald-800/50 shadow-sm"
-                >
-                  <p className="text-xs font-bold text-emerald-700 dark:text-emerald-300 mb-1">
-                    {pt.label}
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {pt.note}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // ─── ✅ Assessment block ──────────────────────────────────────────────────────
 
 // Notebook IDs that should render in the labs section (after examples), not inside Math/Rigor
@@ -1213,7 +1150,7 @@ export default function MicroCycleLesson({ lesson }) {
           </div>
         );
       })()}
-      <SpiralBlock spiral={lesson.spiral} />
+      <SpiralLinks spiral={lesson.spiral} />
       {lesson.assessment?.questions?.length > 0 && (
         <AssessmentBlock assessment={lesson.assessment} />
       )}
