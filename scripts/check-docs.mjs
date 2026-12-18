@@ -66,15 +66,29 @@ for (const file of files) {
   }
 }
 
-// The docs index must list every entry at the top of docs/ (a folder may be
-// listed through a file inside it, such as cleanup/README.md).
+// Entries at the top of docs/ that `git ls-files <args>` reports.
+const topLevelDocs = (...args) => {
+  const listed = execFileSync('git', ['ls-files', '-z', ...args, 'docs'], { cwd: root, encoding: 'utf8' })
+  return new Set(listed.split('\0').filter(Boolean).map(path => path.split('/')[1]))
+}
+
+// The docs index must list every tracked entry at the top of docs/ (a folder may be
+// listed through a file inside it, such as cleanup/README.md). A draft that isn't in
+// Git yet is only a warning: it becomes an error once it is added. Ignored files
+// (build output left in an old folder) are not reported.
+const warnings = []
 if (files.includes('docs/README.md')) {
   const index = readFileSync(join(root, 'docs/README.md'), 'utf8')
   const linked = new Set([...index.matchAll(/\]\(([^)#\s]+)/g)].map(m => decodeURIComponent(m[1]).split('/')[0]))
-  for (const entry of readdirSync(join(root, 'docs'))) {
-    if (entry !== 'README.md' && !linked.has(entry)) problems.push(`docs/README.md: not listed in the docs index: docs/${entry}`)
+  const tracked = topLevelDocs('--cached')
+  for (const entry of topLevelDocs('--cached', '--others', '--exclude-standard')) {
+    if (entry === 'README.md' || linked.has(entry)) continue
+    if (tracked.has(entry)) problems.push(`docs/README.md: not listed in the docs index: docs/${entry}`)
+    else warnings.push(`docs/${entry} is not in Git yet; list it in docs/README.md when you add it`)
   }
 }
+
+for (const warning of warnings) console.warn(`! ${warning}`)
 
 if (problems.length) {
   console.error(`✗ ${problems.length} problem(s) in the contributor docs:`)
