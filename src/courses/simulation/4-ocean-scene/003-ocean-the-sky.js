@@ -21,7 +21,7 @@ export default {
     prose: [
       "**The sun is a DirectionalLight on a circle.** A single angle `sunAngle = (time / DAY_DURATION) * 2π` advances from 0 to 2π over the full day. The sun's position is `(cos(sunAngle) * radius, sin(sunAngle) * radius, 0)` — a circle in the XY plane. When `sin(sunAngle) > 0` the sun is above the horizon (daytime); when it's below, it's night. The light intensity and color follow a palette of keyframes that you lerp between based on the angle.",
 
-      "**Sky color = lerp between 4 keyframes.** At `sunAngle = 0` (midnight) the sky is deep navy. At `π/2` (sunrise) it's amber-pink. At `π` (noon) it's bright blue. At `3π/2` (sunset) it's red-orange. Each frame you find where in the cycle you are, pick the two surrounding keyframes, and `color.lerpColors(a, b, t)`. The fog color tracks the horizon sky color so the distance fade looks atmospheric.",
+      "**Sky color = lerp between 4 keyframes.** The angles follow from the sun's height, `sin(sunAngle)`. At `0` the sun is on the horizon and rising, so the sky is amber. At `π/2` it is at its highest (noon): bright blue. At `π` it is on the horizon again and setting: red-orange. At `3π/2` it is at its lowest (midnight): deep navy. Each frame you find where in the cycle you are, pick the two surrounding keyframes, and `color.lerpColors(a, b, t)`. The fog color tracks the horizon sky color so the distance fade looks atmospheric.",
 
       "**Billboard sprites for clouds.** `THREE.Sprite` is a mesh that always faces the camera — it's the right tool for clouds, smoke, lens flare, icons in 3D space. Create a `CanvasTexture` by drawing a radial gradient on a 2D canvas: white center fading to transparent edge. Assign it to a `SpriteMaterial`. Place sprites at random XY positions high in the sky. Each sprite gets a slow random drift velocity.",
 
@@ -62,8 +62,8 @@ export default {
               mode: '3d',
               prose: [
                 'The sun is a `DirectionalLight` whose position traces a circle in the XY plane as time advances. One full revolution = one day (`DAY_DURATION` seconds). `sunAngle = (time / DAY_DURATION) * 2π`. The sun\'s XY position is `(cos(sunAngle), sin(sunAngle))`. When `sin(sunAngle) < 0` the sun is below the horizon — we set light intensity to 0 (or a very small ambient value) and use the night palette.',
-                'Sky and fog colors are defined as four keyframes at angles `0` (midnight), `π/2` (dawn), `π` (noon), `3π/2` (dusk). Each frame we find which keyframe pair surrounds the current angle, compute a local `t` in [0,1], and call `color.lerpColors(a, b, t)`. Using `THREE.MathUtils.smoothstep(t, 0, 1)` on the t value makes the transitions feel less mechanical.',
-                'Try changing `DAY_DURATION` to `20` for a very fast day. Or set the initial `time` to `DAY_DURATION / 4` to start at dawn and watch the sunrise.',
+                'Sky and fog colors are defined as four keyframes at angles `0` (dawn), `π/2` (noon), `π` (dusk), `3π/2` (midnight). Each frame we find which keyframe pair surrounds the current angle, compute a local `t` in [0,1], and call `color.lerpColors(a, b, t)`. Using `THREE.MathUtils.smoothstep(t, 0, 1)` on the t value makes the transitions feel less mechanical.',
+                'Try changing `DAY_DURATION` to `20` for a very fast day. The day starts at dawn. Set the initial `time` to `DAY_DURATION * 0.75` to start at midnight and watch the sunrise.',
               ],
               code: `// ── Day-night cycle ────────────────────────────────────────────
 
@@ -71,13 +71,13 @@ const DAY_DURATION = 30     // seconds per full day (try 30 for demo speed)
 const SUN_DIST     = 20     // distance of sun orbit from origin
 const MIN_LIGHT    = 0.04   // minimum light intensity at midnight
 
-// Color palettes — [midnight, dawn, noon, dusk]
-const SKY_PALETTE = [0x050a1a, 0xf4a460, 0x87ceeb, 0xff6030]
-const FOG_PALETTE = [0x050a1a, 0xc08040, 0x87ceeb, 0xdd5522]
-const SUN_PALETTE = [0x223366, 0xff9944, 0xfff4e0, 0xff7722]
-const AMB_PALETTE = [0x050a1a, 0x554422, 0xfff4e0, 0x553311]
+// Color palettes — [dawn, noon, dusk, midnight]
+const SKY_PALETTE = [0xf4a460, 0x87ceeb, 0xff6030, 0x050a1a]
+const FOG_PALETTE = [0xc08040, 0x87ceeb, 0xdd5522, 0x050a1a]
+const SUN_PALETTE = [0xff9944, 0xfff4e0, 0xff7722, 0x223366]
+const AMB_PALETTE = [0x554422, 0xfff4e0, 0x553311, 0x050a1a]
 
-const SUN_ANGLES = [0, Math.PI/2, Math.PI, 3*Math.PI/2]  // midnight, dawn, noon, dusk
+const SUN_ANGLES = [0, Math.PI/2, Math.PI, 3*Math.PI/2]  // dawn, noon, dusk, midnight
 
 let sunLight, ambLight, time = 0
 
@@ -182,10 +182,10 @@ const DAY_DURATION = 30
 const SUN_DIST     = 20
 
 let sunLight, ambLight, time = 0
-const SKY_PALETTE=[0x050a1a,0xf4a460,0x87ceeb,0xff6030]
-const FOG_PALETTE=[0x050a1a,0xc08040,0x87ceeb,0xdd5522]
-const SUN_PALETTE=[0x223366,0xff9944,0xfff4e0,0xff7722]
-const AMB_PALETTE=[0x050a1a,0x554422,0xfff4e0,0x553311]
+const SKY_PALETTE=[0xf4a460,0x87ceeb,0xff6030,0x050a1a]
+const FOG_PALETTE=[0xc08040,0x87ceeb,0xdd5522,0x050a1a]
+const SUN_PALETTE=[0xff9944,0xfff4e0,0xff7722,0x223366]
+const AMB_PALETTE=[0x554422,0xfff4e0,0x553311,0x050a1a]
 const SUN_ANGLES=[0,Math.PI/2,Math.PI,3*Math.PI/2]
 const _cA=new THREE.Color(),_cB=new THREE.Color()
 function lerpPal(pal,angle){
@@ -300,10 +300,10 @@ const DAY_DURATION = 30, SUN_DIST = 20
 const STAR_COUNT   = 600
 const STAR_RADIUS  = 38    // stars on a dome far from the scene
 
-const SKY_PALETTE=[0x050a1a,0xf4a460,0x87ceeb,0xff6030]
-const FOG_PALETTE=[0x050a1a,0xc08040,0x87ceeb,0xdd5522]
-const SUN_PALETTE=[0x223366,0xff9944,0xfff4e0,0xff7722]
-const AMB_PALETTE=[0x050a1a,0x554422,0xfff4e0,0x553311]
+const SKY_PALETTE=[0xf4a460,0x87ceeb,0xff6030,0x050a1a]
+const FOG_PALETTE=[0xc08040,0x87ceeb,0xdd5522,0x050a1a]
+const SUN_PALETTE=[0xff9944,0xfff4e0,0xff7722,0x223366]
+const AMB_PALETTE=[0x554422,0xfff4e0,0x553311,0x050a1a]
 const SUN_ANGLES=[0,Math.PI/2,Math.PI,3*Math.PI/2]
 const _cA=new THREE.Color(),_cB=new THREE.Color()
 function lerpPal(pal,angle){
@@ -433,10 +433,10 @@ function waveHeight(x,z,t){
 }
 
 // ═══ Sky palette helpers ═══════════════════════════════════════════
-const SKY_PAL=[0x050a1a,0xf4a460,0x87ceeb,0xff6030]
-const FOG_PAL=[0x050a1a,0xc08040,0x87ceeb,0xdd5522]
-const SUN_PAL=[0x223366,0xff9944,0xfff4e0,0xff7722]
-const AMB_PAL=[0x050a1a,0x554422,0xfff4e0,0x553311]
+const SKY_PAL=[0xf4a460,0x87ceeb,0xff6030,0x050a1a]
+const FOG_PAL=[0xc08040,0x87ceeb,0xdd5522,0x050a1a]
+const SUN_PAL=[0xff9944,0xfff4e0,0xff7722,0x223366]
+const AMB_PAL=[0x554422,0xfff4e0,0x553311,0x050a1a]
 const SUN_ANG=[0,Math.PI/2,Math.PI,3*Math.PI/2]
 const _cA=new THREE.Color(),_cB=new THREE.Color()
 function lerpPal(pal,angle){
@@ -596,9 +596,9 @@ function update(dt){
   scene.background=_skyCol.clone()
   scene.fog=new THREE.Fog(lerpPal(FOG_PAL,sunAngle),18,44)
 
-  // Ocean tints slightly in sunset
-  const warmth=Math.max(0,Math.cos(sunAngle+Math.PI/2)*0.3)
-  oceanMat.color.setHex(0x006994)
+  // The ocean picks up some sky color while the sun is near the horizon
+  const nearHorizon=Math.max(0,1-Math.abs(elevation)*3)
+  oceanMat.color.setHex(0x006994).lerp(_skyCol,nearHorizon*0.3)
 
   // ── Night elements ───────────────────────────────────────────────
   const nightFactor=Math.max(0,-elevation)

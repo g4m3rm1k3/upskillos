@@ -31,9 +31,41 @@ describe('lesson ids in the course tree', () => {
     expect(wrong).toEqual([])
   }, 180_000)
 
+  it('gives every visualization its settings as props, the name the lesson page reads', async () => {
+    const wrong = []
+    for (const l of lessons) {
+      const lesson = await loadLesson(l.chapter, l.slug)
+      const visit = (value) => {
+        if (!value || typeof value !== 'object') return
+        for (const viz of Array.isArray(value.visualizations) ? value.visualizations : []) {
+          if (viz?.params && !viz.props && !viz.initialProps) wrong.push(`${l.chapter}/${l.slug}: ${viz.id}`)
+        }
+        Object.values(value).forEach(visit)
+      }
+      visit(lesson)
+    }
+    expect(wrong).toEqual([])
+  }, 180_000)
+
   it('never takes a nested id (a notebook, quiz or code sample) for the lesson id', () => {
     const nested = lessons.filter(l => ['ScienceNotebook', 'PythonNotebook'].includes(l.id) || /[\s,;()+]/.test(l.id ?? ''))
     expect(nested.map(l => `${l.chapter}/${l.slug}: ${l.id}`)).toEqual([])
+  })
+})
+
+// The loader skips what it does not recognise, without a word: nine lessons were once invisible
+// because of names like `git0-006-undoing-changes.js` and a chapter folder called `4-more stuff`.
+describe('names the course loader recognises', () => {
+  const files = Object.keys(import.meta.glob('./*/*/*.js')).map(path => path.split('/').slice(1))
+  const inChapters = files.filter(([, folder]) => !['viz', 'diagrams'].includes(folder))
+
+  it('every chapter folder is <number>-<name>, in small letters and hyphens', () => {
+    const wrong = new Set(inChapters.filter(([, folder]) => !/^\d+-[a-z0-9-]+$/.test(folder)).map(([course, folder]) => `${course}/${folder}`))
+    expect([...wrong]).toEqual([])
+  })
+
+  it('every .js file in a chapter folder is <number>-<name>.js, so it opens as a lesson', () => {
+    expect(inChapters.filter(([, , file]) => !/^\d+-.+\.js$/.test(file)).map(parts => parts.join('/'))).toEqual([])
   })
 })
 

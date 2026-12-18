@@ -52,7 +52,7 @@ console.log(1 > 0); // Expressions can produce booleans!`,
       startCode: `// Write your code below
 `,
       solutionCode: `console.log(7);
-console.log("Mike");
+console.log("Ada");
 console.log(true);`,
       check: (code, logs) => logs.length >= 3,
       successMessage: "Perfect! You've successfully handled the main primitive types.",
@@ -95,7 +95,7 @@ export default {
       {
         id: 'JSNotebook',
         title: 'JavaScript Value Lab',
-        params: {
+        props: {
           lesson: LESSON_JS1,
         },
       },

@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 239 chapters · 1375 lessons · 77 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 77 labs · 16 games
 
 ## How things are counted
 
@@ -41,7 +41,7 @@
 | Geometry | `geometry` | math | 6 | 42 |
 | Git | `git` | creative | 1 | 21 |
 | Computation and Programming Using Python | `guttag-python` | cs | 7 | 48 |
-| JavaScript | `javascript` | cs | 8 | 26 |
+| JavaScript | `javascript` | cs | 8 | 27 |
 | Linear Algebra | `linear-algebra` | math | 10 | 68 |
 | Logic | `logic` | cs | 1 | 8 |
 | Machine Learning | `machine-learning` | cs | 1 | 1 |
@@ -55,7 +55,7 @@
 | Programmable Logic Controllers | `programmable-logic-controllers` | engineering | 1 | 10 |
 | PySide6 | `pyside6` | cs | 2 | 2 |
 | Python | `python` | cs | 20 | 42 |
-| Simulation | `simulation` | engineering | 3 | 26 |
+| Simulation | `simulation` | engineering | 4 | 29 |
 | SQL | `sql` | data | 2 | 34 |
 | Tetris | `tetris` | creative | 1 | 10 |
 | Three.js | `three-js` | creative | 13 | 49 |

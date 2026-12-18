@@ -101,7 +101,6 @@ function init() {
   ))
 
   // Boat group
-  boatGroup = new THREE.THREE ? null : new THREE.Group()
   boatGroup = new THREE.Group()
 
   // Hull: flat, wide box

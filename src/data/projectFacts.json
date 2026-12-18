@@ -9,8 +9,8 @@
   },
   "counts": {
     "courses": 44,
-    "chapters": 239,
-    "lessons": 1375,
+    "chapters": 240,
+    "lessons": 1379,
     "labs": 77,
     "games": 16
   },
@@ -221,7 +221,7 @@
       "domain": "cs",
       "description": "JavaScript runtime model, async, closures, OOP, and browser APIs",
       "chapters": 8,
-      "lessons": 26
+      "lessons": 27
     },
     {
       "id": "linear-algebra",
@@ -332,8 +332,8 @@
       "label": "Simulation",
       "domain": "engineering",
       "description": "Physics simulations, 3D scenes, and interactive real-time systems",
-      "chapters": 3,
-      "lessons": 26
+      "chapters": 4,
+      "lessons": 29
     },
     {
       "id": "sql",
