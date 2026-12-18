@@ -35,7 +35,7 @@ export default {
       {
         type: 'definition',
         title: 'Branch Instruction (BRANCH / BST/NXB/BND)',
-        body: 'Allen-Bradley ControlLogix: The BRANCH instruction is implicit in the graphical ladder editor. You draw it by inserting contacts below the current rung position. In the exported instruction list, it appears as BST (Branch Start), NXB (Next Branch), BND (Branch End):\n\nBST\n  XIC(A)\n  XIC(B)\nNXB\n  XIC(C)\nBND\n\nMeans: (A OR B) in the branch. Power flows if A=1 OR C=1 (NXB starts the second branch element). The BND closes the branch and continues the main rung.\n\nIn most PLC graphical editors: right-click on a contact and select "Insert Branch Below" to create parallel contacts graphically.',
+        body: 'You draw a branch in the ladder editor. As text there are two ways to write it. Older software (SLC 500, PLC-5) uses three words: BST (Branch Start), NXB (Next Branch) and BND (Branch End):\n\nBST\n  XIC(A)\n  XIC(B)\nNXB\n  XIC(C)\nBND\n\nMeans: (A AND B) OR C. XIC(A) and XIC(B) stand in the same path, so they are in series. NXB starts the second path, with XIC(C) alone. BND joins the paths, and the rung goes on.\n\nLogix software writes the same branch with square brackets, and a comma between the paths:\n\n[XIC(A)XIC(B) ,XIC(C) ]\n\nThe practice below uses this second form.',
       },
       {
         type: 'insight',
@@ -52,7 +52,7 @@ export default {
       {
         id: 'PLCLadderSim',
         title: 'Series and Parallel Logic',
-        mathBridge: 'Rung 1 is pure AND (series): all inputs must be on. Rung 2 is OR (parallel branch): any input turns on the output. Rung 3 is (A AND B) OR (C AND D) — two AND groups in parallel. Try all combinations and match to the Boolean expressions shown.',
+        mathBridge: 'Rung 1 is AND: all three inputs must be on. Rung 2 is OR: any one of them is enough. Rung 3 is (A AND B) OR (C AND NOT D): two AND groups in parallel. Before you click an input, say which rungs will pass power.',
         initialProps: {
           program: [
             [
@@ -111,6 +111,12 @@ export default {
           ],
         },
       },
+      {
+        id: 'PLCLadderPractice',
+        title: 'Practice: the start/stop rung',
+        mathBridge: 'This is the rung you will meet on almost every machine. A branch is written in square brackets, with a comma between its paths.',
+        initialProps: { practice: 'seal-in' },
+      },
     ],
   },
 
@@ -140,7 +146,7 @@ export default {
       difficulty: 'easy',
     },
     {
-      problem: 'A conveyor start circuit: the conveyor runs when (AUTO_MODE AND START_PB AND NOT ESTOP AND NOT FAULT) OR (MANUAL_JOG AND NOT ESTOP AND NOT FAULT). Draw the ladder rung. Then simplify to reduce the number of contacts by factoring out common terms.',
+      problem: 'A conveyor start circuit: the conveyor runs when (AUTO_MODE AND START_PB AND NOT ESTOP AND NOT FAULT) OR (MANUAL_JOG AND NOT ESTOP AND NOT FAULT). (Here ESTOP and FAULT are bits in the program that are 1 when something is wrong.) Draw the ladder rung. Then simplify to reduce the number of contacts by factoring out common terms.',
       hint: 'Notice that NOT ESTOP and NOT FAULT appear in both product terms — factor them out.',
       walkthrough: [
         'Original SOP: Y = (AUTO · START · /ESTOP · /FAULT) + (JOG · /ESTOP · /FAULT)',
@@ -182,6 +188,69 @@ export default {
       title: 'Auto/Manual conveyor control',
       problem: 'A conveyor should run when: in AUTO mode and all three position sensors are active, OR in MANUAL mode with the jog button held. Both modes require E-stop OK. Write the complete ladder rung.',
       solution: 'Boolean: CONVEYOR = ((AUTO · POS_1 · POS_2 · POS_3) + (MANUAL · JOG_PB)) · /ESTOP_FAULT\n\nLadder rung structure:\n  ┌─┤AUTO_MODE├─┤POS_1├─┤POS_2├─┤POS_3├─┐\n  ├─┤MANUAL_MODE├─┤JOG_PB├─────────────────┤─┤/├ESTOP─(CONVEYOR)\n  └───────────────────────────────────────┘\n\nBranch 1: AUTO_MODE in series with POS_1, POS_2, POS_3 (4 contacts)\nBranch 2: MANUAL_MODE in series with JOG_PB (2 contacts)\nAfter branch: XIO(ESTOP_FAULT) in series (1 contact)\n\nTotal: 7 contacts, 1 coil, 1 rung. This would have been 2 separate relay circuit branches in physical relay logic, converging on one contactor coil.',
+    },
+  ],
+
+  quiz: [
+    {
+      id: 'plc0-005-quiz-1',
+      type: 'choice',
+      text: 'Which rung starts a motor when either of two buttons is pressed, but only with the guard closed?',
+      options: [
+        '[XIC(BTN_1),XIC(BTN_2)]XIC(GUARD)OTE(MOTOR);',
+        'XIC(BTN_1)XIC(BTN_2)XIC(GUARD)OTE(MOTOR);',
+        '[XIC(BTN_1),XIC(BTN_2),XIC(GUARD)]OTE(MOTOR);',
+        '[XIC(BTN_1),XIC(BTN_2)XIC(GUARD)]OTE(MOTOR);',
+      ],
+      answer: '[XIC(BTN_1),XIC(BTN_2)]XIC(GUARD)OTE(MOTOR);',
+      hints: ['Put a finger on the left rail and look for a way to the coil that does not pass GUARD.'],
+      explanation: 'The two buttons are in parallel (OR). The guard is in series after the branch, so every path has to pass it. In the last option, BTN_1 runs the motor with the guard open.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-005-quiz-2',
+      type: 'choice',
+      text: 'In the start/stop rung, what is the MOTOR contact in parallel with the start button for?',
+      options: [
+        'It keeps the rung true after the button is released',
+        'It protects the motor from overload',
+        'It starts the motor again after a power cut',
+        'It makes the motor stop sooner',
+      ],
+      answer: 'It keeps the rung true after the button is released',
+      hints: ['What else passes power once the finger is off the button?'],
+      explanation: 'Once the motor tag is 1, its own contact carries the power and the button is no longer needed. When Stop opens the rung, the tag becomes 0 and that path opens too.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-005-quiz-3',
+      type: 'choice',
+      text: 'Written as text, what does BST XIC(A) XIC(B) NXB XIC(C) BND mean?',
+      options: [
+        '(A AND B) OR C',
+        '(A OR B) AND C',
+        'A OR B OR C',
+        'A AND B AND C',
+      ],
+      answer: '(A AND B) OR C',
+      hints: ['Which contacts stand in the same path?'],
+      explanation: 'BST opens the first path, and A and B follow each other in it, so they are in series. NXB starts the second path, with C.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-005-quiz-4',
+      type: 'choice',
+      text: 'How many contacts does Y = A·B·C + A·B·D need, after you have taken out what both groups share?',
+      options: [
+        '4',
+        '6',
+        '5',
+        '3',
+      ],
+      answer: '4',
+      hints: ['Which letters are in both groups?'],
+      explanation: 'Y = A·B·(C + D): A and B in series, then a branch with C and D. That is 4 contacts in place of 6. If the rule about A changes, you now change it in one place.',
+      reviewSection: 'math',
     },
   ],
 };

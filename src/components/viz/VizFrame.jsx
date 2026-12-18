@@ -63,6 +63,7 @@ Object.assign(VIZ_REGISTRY, {
   CNCMachineTypes:      lazy(() => import("../../labs/cnc-sim/cnc/CNCMachineTypes.jsx")),
   LinearInterpolationViz: lazy(() => import("../../labs/cnc-sim/cnc/LinearInterpolationViz.jsx")),
   PLCLadderSim:         lazy(() => import("../../labs/plc-lab/plc/PLCLadderSim.jsx")),
+  PLCLadderPractice:    lazy(() => import("../../labs/plc-lab/plc/PLCLadderPractice.jsx")),
   PLCScanCycleViz:      lazy(() => import("../../labs/plc-lab/plc/PLCScanCycleViz.jsx")),
   PLCHardwareViz:       lazy(() => import("../../labs/plc-lab/plc/PLCHardwareViz.jsx")),
   CardDiceLab:          lazy(() => import("../../labs/odds-lab/CardDiceLab.jsx")),

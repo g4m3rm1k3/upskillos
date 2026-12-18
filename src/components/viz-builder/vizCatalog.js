@@ -94,6 +94,13 @@ export const VIZ_CATALOG = {
     concepts: ['PLC', 'Ladder Logic', 'Boolean evaluation'],
     whatYouLearn: 'How ladder rungs evaluate left-to-right, how coil state feeds back as a contact, and why scan cycles matter.',
   },
+  PLCLadderPractice: {
+    title: 'PLC Ladder Practice',
+    category: 'engineering',
+    description: 'A ladder program to write as text, run, and have checked against the machine. Choose one with the practice prop.',
+    concepts: ['PLC', 'Ladder Logic', 'Scan cycle'],
+    whatYouLearn: 'How to write the rungs for a machine, from a first coil to timers, counters and scaling.',
+  },
   LogicSim: {
     title: 'Logic Gate Simulator',
     category: 'logic',

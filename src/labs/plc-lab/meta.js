@@ -4,7 +4,7 @@ export default {
   color: "orange",
   kind: "lab",
   subject: "Engineering",
-  desc: "Hands-on PLC ladder logic simulator — 8 exercises from motor start/stop to full FSM state machines. Allen-Bradley naming: XIC, XIO, OTE, OTL, OTU, TON, CTU, comparison, math.",
+  desc: "Run ladder programs and write your own rungs, from motor start/stop to a state machine. Each program you write is checked against the machine. Allen-Bradley naming: XIC, XIO, OTE, OTL, OTU, TON, CTU, comparison, math.",
   path: "/plc-lab",
   tags: ["PLC", "Industrial", "Automation", "Logic", "Circuits"],
   cover: {

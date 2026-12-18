@@ -367,3 +367,5 @@ The practices are in `src/courses/git/practices/` and `src/courses/command-line-
 - `solution`: commands that reach each goal in turn. The tests beside the practices run it and check that each goal is unreached before its commands and reached after them.
 
 After adding one, run `npx vitest run src/courses/git src/courses/command-line-interface`. `GitWorkspace` (the editor) and `GitKrakenView` (the graph) show the same repository when they name the same practice.
+
+The PLC course works the same way with ladder programs that the learner writes: `{ id: 'PLCLadderPractice', initialProps: { practice: 'seal-in' } }`. Its practices are in `src/labs/plc-lab/practices.js`, and the PLC lab lists them too. In place of goals they have `checks`: steps that set inputs, let the PLC run and say what the outputs should be. `wrong` lists programs people write by mistake, and the test proves that the checks catch them. Run `npx vitest run src/labs/plc-lab`.

@@ -14,7 +14,7 @@ const MODULES = [
   {
     slot: 1, type: 'DI', label: '16-pt DI', model: '1769-IQ16', color: 'var(--app-chart-blue)', width: 1,
     desc: '16-Point 24VDC Digital Input',
-    details: { 'Points': '16', 'Voltage': '24VDC sourcing', 'Input filter': '1ms (default)', 'Current draw': '0.25A @ 5V backplane', 'Compatible': 'PNP (sourcing) sensors' },
+    details: { 'Points': '16', 'Voltage': '24VDC sinking', 'Input filter': '1ms (default)', 'Current draw': '0.25A @ 5V backplane', 'Compatible': 'PNP (sourcing) sensors' },
     signals: [
       { bit: 0, name: 'LIMIT_SW_1', val: true }, { bit: 1, name: 'LIMIT_SW_2', val: false },
       { bit: 2, name: 'PHOTO_EYE', val: true }, { bit: 3, name: 'E_STOP_NC', val: true },
@@ -224,7 +224,7 @@ export default function PLCHardwareViz() {
           <div style={{ display: 'grid', gap: 10 }}>
             {[
               {
-                color: 'var(--app-chart-blue)', title: 'Digital Input Wiring (24VDC PNP/Sourcing)',
+                color: 'var(--app-chart-blue)', title: 'Digital Input Wiring (24VDC sinking input, PNP sensor)',
                 rows: [
                   ['PNP Sensor (+)', '→ DI Terminal /0', 'I:0/0 = 1 when 24V present'],
                   ['24VDC Common',   '→ Module COM',     'Shared return for all DI points'],

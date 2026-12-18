@@ -14,7 +14,7 @@ export default {
 
   hook: {
     question: "A 4–20mA pressure transmitter covers 0–200 PSI. The PLC analog input module outputs raw counts 0–32767. The HMI must display pressure in PSI, a high alarm must trigger above 150 PSI, and the system must log total PSI-hours for wear calculation. None of these can be done in raw counts. How does the PLC convert raw counts to useful values, do arithmetic on them, and store results?",
-    realWorldContext: "Math instructions transform a PLC from a relay replacement into an intelligent process controller. Without them, you'd be comparing raw ADC counts (like 24575) instead of engineering values (like 150 PSI) — making programs unreadable and unsafe to modify. Every analog-connected PLC uses math instructions for scaling. Every machine that calculates cycle times, part rates, or material totals uses ADD and MUL. Every recipe-driven system uses MOV to load setpoints into timer PRE and counter preset tags. Math instructions are used in literally every non-trivial PLC program.",
+    realWorldContext: 'Math instructions transform a PLC from a relay replacement into an intelligent process controller. Without them, you\'d be comparing raw ADC counts (like 24575) instead of engineering values (like 150 PSI) — making programs unreadable and unsafe to modify. Every analog-connected PLC uses math instructions for scaling. Every machine that calculates cycle times, part rates, or material totals uses ADD and MUL. Every recipe-driven system uses MOV to load setpoints into timer PRE and counter preset tags.',
   },
 
   mentalModel: [
@@ -28,7 +28,7 @@ export default {
       "**ADD instruction.** ADD(SOURCE_A, SOURCE_B, DEST) computes DEST = SOURCE_A + SOURCE_B. Either source can be a tag or a numeric constant. Common uses: incrementing a counter manually (ADD(MY_COUNT, 1, MY_COUNT) — but CTU is preferred), accumulating totals (ADD(DAILY_TOTAL, BATCH_SIZE, DAILY_TOTAL)), calculating positions (ADD(HOME_POSITION, OFFSET, TARGET_POSITION)).",
       "**SUB instruction.** SUB(SOURCE_A, SOURCE_B, DEST) computes DEST = SOURCE_A − SOURCE_B. Common uses: calculating remaining time (SUB(TOTAL_TIME, ELAPSED, REMAINING)), calculating error (SUB(SETPOINT, ACTUAL, ERROR)), range checks (SUB(ACTUAL, SETPOINT, DEVIATION), then compare DEVIATION to allowed range).",
       "**MUL instruction.** MUL(SOURCE_A, SOURCE_B, DEST) computes DEST = SOURCE_A × SOURCE_B. Integer overflow is possible — if A=30000 and B=3, result is 90000 which overflows INT (max 32767). Use DINT for MUL results when overflow is possible. Common uses: scaling (MUL(RAW_COUNT, EU_SPAN, SCALED) before dividing), calculating area or volume, converting units (MUL(FEET, 12, INCHES)).",
-      "**DIV instruction.** DIV(SOURCE_A, SOURCE_B, DEST) computes DEST = SOURCE_A ÷ SOURCE_B (integer, truncated toward zero). Division by zero faults the CPU — always check the divisor is nonzero before dividing (use NEQ(DIVISOR, 0) or GRT(DIVISOR, 0) as a condition on the DIV rung). Common uses: scaling (DIV(RAW_SCALED, MAX_RAW, EU_VALUE)), rate calculation (DIV(PARTS_COUNT, ELAPSED_SECONDS, PARTS_PER_SECOND)).",
+      '**DIV instruction.** DIV(SOURCE_A, SOURCE_B, DEST) computes DEST = SOURCE_A ÷ SOURCE_B. With whole-number tags the fraction is dropped. Dividing by zero has no answer. Depending on the controller, it sets a fault bit and leaves a useless number in DEST, or stops the program. So put a condition such as NEQ(DIVISOR, 0) on the rung whenever the divisor is a tag. Common uses: scaling (DIV(RAW_SCALED, MAX_RAW, EU_VALUE)), and rates (DIV(PARTS_COUNT, ELAPSED_SECONDS, PARTS_PER_SECOND)).',
       "**The 4–20mA scaling formula.** Raw = 0–32767, representing 4–20mA. Engineering range = EU_MIN to EU_MAX. Scaling formula: EU_VALUE = EU_MIN + (RAW × (EU_MAX − EU_MIN)) ÷ 32767. In PLC integer math (multiply before divide): Step 1: SUB(EU_MAX, EU_MIN, EU_SPAN). Step 2: MUL(RAW, EU_SPAN, SCALED). Step 3: DIV(SCALED, 32767, EU_VALUE). Step 4: ADD(EU_VALUE, EU_MIN, EU_VALUE). This keeps precision by multiplying first. For 0–200 PSI with raw 0–32767: EU_SPAN = 200; SCALED = RAW × 200; EU_VALUE = SCALED ÷ 32767 = RAW × 200 ÷ 32767.",
       "**MOV for dynamic setpoints.** Timer preset (.PRE) and counter preset (.PRE) can be changed at runtime by writing to them with MOV. MOV(RECIPE_FILL_TIME, FILL_TIMER.PRE) loads a recipe's fill time into the timer preset — the timer now runs for the recipe's duration. When the recipe changes, the next MOV updates the preset for the next cycle. This is the basis for recipe management systems: one program, dozens of recipes, setpoints loaded dynamically.",
     ],
@@ -46,14 +46,14 @@ export default {
       {
         type: 'insight',
         title: 'Integer Math Gotcha: Overflow and Truncation',
-        body: 'Two common bugs:\n\n**Overflow:** MUL(30000, 3, RESULT) on an INT tag. 30000 × 3 = 90000, which overflows INT (max 32767). Result wraps to 90000 − 65536 = 24464. Wrong answer, no error flag. Fix: use DINT destination tags for any multiplication result that might exceed 32767.\n\n**Truncation order:** To calculate (RAW × 100) ÷ 32767:\n- WRONG: DIV(RAW, 32767, TEMP) → MUL(TEMP, 100, RESULT). At RAW=5000: DIV=0, MUL=0. Lost precision.\n- RIGHT: MUL(RAW, 100, TEMP) → DIV(TEMP, 32767, RESULT). At RAW=5000: MUL=500000, DIV=15. Correct.\n\nRule: always multiply before dividing. The intermediate result may be large (use DINT), but you preserve resolution.',
+        body: 'Two common bugs:\n\n**Overflow:** MUL(30000, 3, RESULT) on an INT tag. 30000 × 3 = 90000, which overflows INT (max 32767). Result wraps to 90000 − 65536 = 24464. The answer is wrong, and the machine runs on. The controller does set an overflow bit, but only a program that looks at it will notice. Fix: use DINT destination tags for any multiplication result that might exceed 32767.\n\n**Truncation order:** To calculate (RAW × 100) ÷ 32767:\n- WRONG: DIV(RAW, 32767, TEMP) → MUL(TEMP, 100, RESULT). At RAW=5000: DIV=0, MUL=0. Lost precision.\n- RIGHT: MUL(RAW, 100, TEMP) → DIV(TEMP, 32767, RESULT). At RAW=5000: MUL=500000, DIV=15. Correct.\n\nRule: always multiply before dividing. The intermediate result may be large (use DINT), but you preserve resolution.',
       },
     ],
     visualizations: [
       {
         id: 'PLCLadderSim',
         title: 'Analog Scaling with Math Instructions',
-        mathBridge: 'Change SENSOR_RAW in the Tags tab. Rung 1 multiplies by 100 (EU span). Rung 2 divides by 32767 to get PRESS_PSI (0–100 range). Rung 3 shows ADD. Rung 4 is a MOV loading a setpoint. Watch how changing SENSOR_RAW flows through the math chain to update PRESS_PSI each scan.',
+        mathBridge: 'Type a SENSOR_RAW from 0 to 32767. Rung 1 copies it with MOV. Rung 2 multiplies it by 100 and rung 3 divides by 32767, which gives 0 to 100 PSI. Rung 4 adds the offset, and rung 5 compares the result with 80. All five run in one scan, from top to bottom.',
         initialProps: {
           program: [
             [
@@ -76,24 +76,30 @@ export default {
           tags: {
             SENSOR_RAW: { type: 'INT', value: 16000 },
             SCALED_STEP1: { type: 'INT', value: 0 },
-            PRESS_X100: { type: 'INT', value: 0 },
+            PRESS_X100: { type: 'DINT', value: 0 },
             PRESS_PSI: { type: 'INT', value: 0 },
             PRESS_OFFSET: { type: 'INT', value: 2 },
             PRESS_CORRECTED: { type: 'INT', value: 0 },
             HIGH_PRESS_ALARM: { type: 'BOOL', value: false },
           },
-          inputs: [],
+          inputs: [{ tag: 'SENSOR_RAW', label: 'Sensor counts' }, { tag: 'PRESS_OFFSET', label: 'Offset' }],
           outputs: [
             { tag: 'HIGH_PRESS_ALARM', label: 'High Press Alarm' },
           ],
         },
+      },
+      {
+        id: 'PLCLadderPractice',
+        title: 'Practice: scale a sensor',
+        mathBridge: 'The starting program divides first. Run it and look at PSI: it is 0 for nearly every RAW.',
+        initialProps: { practice: 'scaling' },
       },
     ],
   },
 
   math: {
     prose: [
-      "**Fixed-point arithmetic.** PLCs work with integers, not floating point (some modern CPUs support REAL/FLOAT, but older PLCs and many simpler CPUs use INT only). Fixed-point arithmetic uses integers where the programmer tracks an implicit decimal point. Storing temperature as tenths of a degree: 185 represents 18.5°C. Operations: add works naturally (185 + 15 = 200 = 20.0°C). Multiply two fixed-point numbers: multiply the numbers then divide by the scaling factor. (185 × 10 = 1850 tenths, divide by 10 = 185 — wait, to multiply 18.5°C × 2.0 gain: 185 × 20 = 3700 (tenths × tenths = hundredths), divide by 10 = 370 tenths = 37.0°C). Fixed-point requires careful tracking of units at each step.",
+      '**Fixed-point arithmetic.** Many PLC tags hold whole numbers only. (Newer controllers also have REAL tags, which hold fractions.) With whole numbers you can still keep a decimal, by counting in tenths: store 185 and read it as 18.5°C.\n\nAdding two numbers in tenths gives tenths: 185 + 15 = 200, which is 18.5 + 1.5 = 20.0°C.\n\nMultiplying needs care. Take 18.5 × 2.0. Both numbers are stored in tenths, as 185 and 20. Their product, 3700, counts hundredths, because a tenth of a tenth is a hundredth. Divide by 10 to get back to tenths: 370, which is 37.0.\n\nWrite down the unit of each tag in its description, such as \'tenths of °C.\' The PLC does not know it.',
       "**Batch calculation example.** Recipe: add 50 kg of ingredient A, 30 kg of B, 20 kg of C. Total batch = 100 kg. Ingredient A percentage: (50 ÷ 100) × 100 = 50%. PLC calculation: ADD(A_WEIGHT, B_WEIGHT, TEMP). ADD(TEMP, C_WEIGHT, TOTAL_WEIGHT). MUL(A_WEIGHT, 100, A_PCT_SCALED). DIV(A_PCT_SCALED, TOTAL_WEIGHT, A_PCT). This gives integer percent 0–100. For 0.1% resolution: MUL by 1000, divide by TOTAL_WEIGHT, gives 0–1000 (representing 0.0–100.0%).",
     ],
     callouts: [],
@@ -175,7 +181,70 @@ export default {
     {
       title: 'Recipe setpoint loading',
       problem: 'A blending system has 5 ingredients with different fill times per recipe. ACTIVE_RECIPE (1–3) selects the recipe. Each recipe has different fill times for ingredients A–E. Use MOV to load the correct fill times.',
-      solution: 'Design approach: store setpoints in arrays (or individual tags per recipe).\n\nTag structure:\n  FILL_TIME_A[1..3] — array of fill times for ingredient A\n  ... etc. for B, C, D, E\n\nOR flat tags:\n  R1_FILL_A = 3000, R1_FILL_B = 5000, ...\n  R2_FILL_A = 2500, R2_FILL_B = 7000, ...\n\nLoading rungs (one set per recipe):\nRung: [EQU(ACTIVE_RECIPE, 1)] →\n  MOV(R1_FILL_A, FILL_TMR_A.PRE)\n  MOV(R1_FILL_B, FILL_TMR_B.PRE)\n  ... (5 MOV instructions, or inline with multiple output elements)\n\nRung: [EQU(ACTIVE_RECIPE, 2)] → MOV chain for recipe 2.\nRung: [EQU(ACTIVE_RECIPE, 3)] → MOV chain for recipe 3.\n\nIn modern PLCs (ControlLogix), arrays and CPS (Copy File) instructions make this cleaner: one CPS copies an entire recipe array to the active setpoint array in one instruction. But the EQU + MOV pattern works on any PLC and is the foundation of all recipe management.',
+      solution: 'Design approach: store setpoints in arrays (or individual tags per recipe).\n\nTag structure:\n  FILL_TIME_A[1..3] — array of fill times for ingredient A\n  ... etc. for B, C, D, E\n\nOR flat tags:\n  R1_FILL_A = 3000, R1_FILL_B = 5000, ...\n  R2_FILL_A = 2500, R2_FILL_B = 7000, ...\n\nLoading rungs (one set per recipe):\nRung: [EQU(ACTIVE_RECIPE, 1)] →\n  MOV(R1_FILL_A, FILL_TMR_A.PRE)\n  MOV(R1_FILL_B, FILL_TMR_B.PRE)\n  ... (5 MOV instructions, or inline with multiple output elements)\n\nRung: [EQU(ACTIVE_RECIPE, 2)] → MOV chain for recipe 2.\nRung: [EQU(ACTIVE_RECIPE, 3)] → MOV chain for recipe 3.\n\nIn modern PLCs (ControlLogix), arrays and the COP (Copy File) instruction make this shorter: one COP copies an entire recipe array to the active setpoint array in one instruction. But the EQU + MOV pattern works on any PLC and is the foundation of all recipe management.',
+    },
+  ],
+
+  quiz: [
+    {
+      id: 'plc0-010-quiz-1',
+      type: 'choice',
+      text: 'RAW is 16000. Whole-number tags. What does DIV(RAW, 32767, T) followed by MUL(T, 100, PCT) give?',
+      options: [
+        '0',
+        '48',
+        '49',
+        '100',
+      ],
+      answer: '0',
+      hints: ['What is left of 0.488 in a whole-number tag?'],
+      explanation: '16000 ÷ 32767 is 0.488, and a whole-number tag keeps the 0. Zero times 100 is still zero. Multiply first: 1,600,000 ÷ 32767 gives 48.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-010-quiz-2',
+      type: 'choice',
+      text: 'MUL(RAW, 200, RESULT) with RAW = 20000. Which type must RESULT have?',
+      options: [
+        'DINT',
+        'INT',
+        'BOOL',
+        'TIMER',
+      ],
+      answer: 'DINT',
+      hints: ['How big is the product?'],
+      explanation: 'The product is 4,000,000. An INT holds no more than 32,767, so the stored number would be wrong. A DINT holds over 2 billion.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-010-quiz-3',
+      type: 'choice',
+      text: 'XIC(BTN) ADD(TOTAL, 1, TOTAL). The button is pressed for half a second, and a scan takes 10 ms. What happens to TOTAL?',
+      options: [
+        'It grows by about 50',
+        'It grows by 1',
+        'It does not change',
+        'It grows by 0.5',
+      ],
+      answer: 'It grows by about 50',
+      hints: ['How many scans fit in half a second?'],
+      explanation: 'ADD runs in every scan in which its rung is true. It has no memory of the last scan, as a CTU has. Put an ONS before it for one count per press.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-010-quiz-4',
+      type: 'choice',
+      text: 'Temperatures are stored in tenths: 205 means 20.5 °C. What is stored for 20.5 + 1.5?',
+      options: [
+        '220',
+        '22',
+        '206',
+        '2200',
+      ],
+      answer: '220',
+      hints: ['Write 1.5 in tenths first.'],
+      explanation: 'Both numbers are in tenths, 205 and 15. Their sum, 220, is in tenths as well: 22.0 °C.',
+      reviewSection: 'math',
     },
   ],
 };

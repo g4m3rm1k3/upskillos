@@ -14,20 +14,20 @@ export default {
 
   hook: {
     question: "You need a light to turn on when a START button is pressed AND a door interlock switch is closed AND an E-stop is NOT pressed. In relay logic this would be three physical relay contacts in series. What does this look like in ladder logic, and what three instructions do you need?",
-    realWorldContext: "XIC, XIO, and OTE are the atoms of ladder logic. Every industrial PLC program ever written uses them. They map directly to the relay logic they replaced: XIC is a normally-open (NO) relay contact, XIO is a normally-closed (NC) relay contact, and OTE is the relay coil. Understanding these three instructions — deeply, not just mechanically — gives you the mental model to read and write any ladder program. Senior engineers can look at a rung with 8 contacts and immediately understand the machine logic. That fluency starts here.",
+    realWorldContext: 'XIC, XIO, and OTE are the building blocks of ladder logic. They map directly to the relay logic they replaced: XIC is a normally-open (NO) relay contact, XIO is a normally-closed (NC) relay contact, and OTE is the relay coil. Understanding these three instructions — deeply, not just mechanically — gives you the mental model to read and write any ladder program. Senior engineers can look at a rung with 8 contacts and immediately understand the machine logic. That fluency starts here.',
   },
 
   mentalModel: [
     "**Power flow is the metaphor.** Ladder logic inherits the relay diagram visual: power flows left-to-right through a rung. Contacts are in the path of the power. If all contacts pass power, it reaches the coil on the right — the coil energizes. If any contact blocks power, the coil doesn't energize. Each element in a rung either passes or blocks power, like a switch in series.",
     "**XIC mirrors the physical contact.** XIC(SENSOR_1) means: 'if SENSOR_1 is currently 1 (closed), let power through.' The contact symbol on the ladder diagram is two vertical lines — the symbol for a switch contact. When the tag is 1, the contact is 'closed' (conducts). When the tag is 0, it's 'open' (blocks). XIC is normally-open: by default (when tag=0), no power flows.",
-    "**XIO is the inverse.** XIO(ESTOP) means: 'if ESTOP is currently 0 (open), let power through.' The contact symbol has a slash through it — the symbol for a normally-closed contact. XIO is normally-open in terms of real-world behavior: the tag is normally 0 (E-stop not pressed), so the XIO passes power normally. When the E-stop IS pressed (tag=1), XIO blocks — the rung de-energizes. This seems counterintuitive until you understand that the E-stop's physical wiring is also NC: the contact opens when pressed.",
+    '**XIO is the inverse.** XIO(FAULT) means: \'if FAULT is 0, let power through.\' The symbol has a slash through it, the symbol for a normally-closed contact. While there is no fault the tag is 0 and the contact passes power. When a fault sets the tag to 1, the contact blocks and the rung goes false. Use XIO for a tag that is 1 when something is wrong.',
   ],
 
   intuition: {
     prose: [
       "**Why XIC is called 'Examine If Closed.'** The instruction examines the tag value. If the tag is 1 (the bit is 'closed' — like a closed switch contact), it passes power. If the tag is 0 (the bit is 'open' — like an open switch contact), it blocks. The naming comes from the relay analogy: you're checking whether the relay contact is in the closed (conducting) position.",
-      "**Why XIO is called 'Examine If Open.'** The instruction passes power when the tag is 0 — the bit is 'open' (not activated). This is the normally-closed relay contact: in its resting state (0), it conducts; when activated (1), it opens and blocks. E-stops are always wired normally-closed: if the wire breaks, the E-stop reads 0, the XIO passes power... wait, no — if the wire breaks, the input reads 0, meaning the E-stop IS 'pressed' from the PLC's perspective. So XIO(ESTOP) blocks when ESTOP=0... but the actual E-stop button is wired NC, so the tag is 1 when NOT pressed, 0 when pressed. This reversal of safe state is deliberate for safety.",
-      "**The E-stop wiring convention.** E-stops are wired normally-closed: the physical switch is closed (24VDC on the input terminal) when NOT pressed. The PLC input reads 1 normally. If the wire breaks or the switch fails, the input reads 0 — same as if the E-stop were pressed. The machine stops on any failure. In the program, you use XIC(ESTOP) for the E-stop contact — it reads: 'if ESTOP=1 (not pressed), continue.' This is called fail-safe wiring. Always wire E-stops and safety devices normally-closed.",
+      '**Why XIO is called \'Examine If Open.\'** The instruction passes power when the tag is 0, when the bit is \'open\' (not activated). It behaves like a normally-closed relay contact: in its resting state (0) it conducts, and when activated (1) it blocks. Note that XIC and XIO only look at the tag. They know nothing about how the switch outside is wired. Whether a pressed button gives a 1 or a 0 is decided by the wiring, and you choose XIC or XIO after you know that.',
+      '**How an E-stop is wired.** An E-stop button is wired normally closed: current flows to the input while it is NOT pressed, so the tag is 1. Pressing it, a broken wire or a loose terminal all stop the current, and the tag becomes 0. The program uses XIC(ESTOP_OK): \'go on while the tag is 1.\' So every failure stops the machine, which is called fail-safe. The E-stop must also cut the power to the machine in hardware, through a safety relay or a safety PLC. The rung in a normal PLC only tells the program that it happened.',
       "**OTE: the coil.** OTE(MOTOR_RUN) writes the current rung power state to the MOTOR_RUN tag. If power flows: MOTOR_RUN=1. If power doesn't flow: MOTOR_RUN=0. The coil symbol is a circle with the tag name inside. Critical: OTE is NOT latching. If the rung conditions become false next scan, the tag resets to 0. The coil exactly mirrors the rung's power state — it's a direct mapping, not a latch.",
       "**Using an output as an input.** Once OTE sets a tag to 1, that tag can be used as an XIC input in another rung (or later in the same rung). This is how feedback and cascaded logic work. MOTOR_RUN=1 can appear as XIC(MOTOR_RUN) in a rung that controls a pilot light. The output image table is readable by the program — internal bits act as both outputs (when OTE writes them) and inputs (when XIC/XIO reads them).",
       "**Addressing modes.** In ControlLogix, all contacts and coils reference tag names (string labels). In older Allen-Bradley (SLC-500, PLC-5), they reference numeric addresses: I:1/0 (input module 1, bit 0), O:2/5 (output module 2, bit 5), B3:0/7 (data file B3, word 0, bit 7). The numeric addressing makes it clear that the contact is physically mapped to an I/O terminal; tag-based addressing is more readable but requires knowing the tag-to-I/O mapping in the I/O Configuration tree.",
@@ -36,24 +36,24 @@ export default {
       {
         type: 'definition',
         title: 'XIC, XIO, OTE Truth Tables',
-        body: '**XIC (Examine If Closed):**\n| Tag value | Power output |\n|---|---|\n| 0 (open) | Blocked (false) |\n| 1 (closed) | Passes (true) |\nSymbol: ─┤ ├─\n\n**XIO (Examine If Open):**\n| Tag value | Power output |\n|---|---|\n| 0 (open) | Passes (true) |\n| 1 (closed) | Blocked (false) |\nSymbol: ─┤/├─\n\n**OTE (Output Energize):**\n| Rung power | Tag written |\n|---|---|\n| False | 0 |\n| True | 1 |\nSymbol: ─( )─\n\nXIC = AND with its bit. XIO = AND with NOT of its bit. OTE = assignment.',
+        body: '**XIC (Examine If Closed):**\n| Tag value | Power output |\n|---|---|\n| 0 (open) | Blocked (false) |\n| 1 (closed) | Passes (true) |\n\nSymbol: ─┤ ├─\n\n**XIO (Examine If Open):**\n| Tag value | Power output |\n|---|---|\n| 0 (open) | Passes (true) |\n| 1 (closed) | Blocked (false) |\n\nSymbol: ─┤/├─\n\n**OTE (Output Energize):**\n| Rung power | Tag written |\n|---|---|\n| False | 0 |\n| True | 1 |\n\nSymbol: ─( )─\n\nXIC = AND with its bit. XIO = AND with NOT of its bit. OTE = assignment.',
       },
       {
         type: 'insight',
         title: 'NC Contact Wiring Paradox',
-        body: 'The "normally-closed" naming is the source of endless confusion for beginners:\n\n**Physical switch NC:** The switch conducts (closed) when NOT pressed. Opens when pressed.\n\n**PLC input:** When NC switch is NOT pressed → 24VDC on input terminal → tag = 1.\n\n**In the ladder program:** Use XIC(ESTOP_TAG) — because the tag is 1 (closed) when the E-stop is NOT pressed. You want power to flow when it\'s not pressed.\n\n**So:** A physically NC switch maps to XIC in the program (tag=1 = not pressed = pass power).\n**A physically NO switch maps to XIC in the program too** (tag=1 = pressed = pass power).\n\n**XIO is used when:** You want something to be TRUE when a tag is NOT set — like a fault bit. XIO(FAULT) = "only run if no fault." The FAULT bit is wired as NO from its sensor, but the program uses XIO to invert the logic.',
+        body: 'The "normally-closed" naming is the source of endless confusion for beginners:\n\n**Physical switch NC:** The switch conducts (closed) when NOT pressed. Opens when pressed.\n\n**PLC input:** When NC switch is NOT pressed → 24VDC on input terminal → tag = 1.\n\n**In the ladder program:** Use XIC(ESTOP_TAG) — because the tag is 1 (closed) when the E-stop is NOT pressed. You want power to flow when it\'s not pressed.\n\n**So:** A physically NC switch maps to XIC in the program (tag=1 = not pressed = pass power).\n**A physically NO switch maps to XIC in the program too** (tag=1 = pressed = pass power).\n\n**XIO is used when:** You want something to be TRUE when a tag is NOT set — like a fault bit. XIO(FAULT) = "only run if no fault." The tag is 1 while there is a fault, and XIO passes power while it is 0.',
       },
       {
         type: 'procedure',
         title: 'Reading a Rung Step by Step',
-        body: 'Rung: ─┤ START ├─┤/├─ ESTOP ─┤ DOOR_SW ├─( MOTOR_RUN )─\n\nTranslate right to left (read the output first, then the conditions):\n\n1. **What does it control?** Output: MOTOR_RUN.\n2. **When does MOTOR_RUN energize?** When all contacts in the rung pass power.\n3. **Contacts from left to right:**\n   - XIC(START): true when START=1 (start button pressed)\n   - XIO(ESTOP): true when ESTOP=0 (E-stop NOT pressed; it\'s wired NC so ESTOP=1 normally = XIC would be the safe choice, but using XIO means ESTOP tag is 0 normally → check the actual wiring convention)\n   - XIC(DOOR_SW): true when DOOR_SW=1 (door interlock closed)\n4. **Rung in English:** "Energize MOTOR_RUN when START is pressed AND E-stop is not faulted AND door is closed."\n\nAlways read outputs first, then conditions. Describe in plain English before tracing logic.',
+        body: 'Rung: ─┤ START ├──┤ ESTOP_OK ├──┤/ FAULT ├──( MOTOR_RUN )─\n\nRead the output first, then the conditions:\n\n1. **What does it control?** MOTOR_RUN.\n2. **When is MOTOR_RUN on?** When every contact in the rung passes power.\n3. **The contacts, from left to right:**\n   - XIC(START): passes when START=1 (the button is pressed)\n   - XIC(ESTOP_OK): passes when ESTOP_OK=1 (wired normally closed, so 1 means not pressed)\n   - XIO(FAULT): passes when FAULT=0 (nothing is wrong)\n4. **The rung in words:** "MOTOR_RUN is on while START is pressed AND the E-stop is not pressed AND there is no fault."\n\nSay the rung in plain words before you trace it with values.',
       },
     ],
     visualizations: [
       {
         id: 'PLCLadderSim',
         title: 'XIC, XIO, OTE Interaction',
-        mathBridge: 'Explore all three contact types. Rung 1: XIC + XIC = AND logic (both must be on). Rung 2: XIC + XIO = AND NOT logic (first on, second off). Rung 3: XIC alone → OTE. Toggle inputs on the I/O tab and watch which rungs pass power.',
+        mathBridge: 'Rung 1 has two XIC contacts: both switches must be on. Rung 2 has an XIC and an XIO: Switch A on and FAULT_BIT off. Rung 3 follows Switch B alone. Click the inputs below the rungs and watch where the power stops.',
         initialProps: {
           program: [
             [
@@ -91,13 +91,19 @@ export default {
           ],
         },
       },
+      {
+        id: 'PLCLadderPractice',
+        title: 'Practice: XIC or XIO?',
+        mathBridge: 'For each tag, ask which value is the good one. If it is 1, use XIC. If it is 0, use XIO.',
+        initialProps: { practice: 'contacts' },
+      },
     ],
   },
 
   math: {
     prose: [
       "**Boolean algebra connection.** XIC is AND with the variable. XIO is AND with the complement. A rung with multiple XIC elements in series is an AND of all their variables: `LIGHT = A AND B AND C`. A rung with an XIO is AND with NOT: `LIGHT = A AND NOT(FAULT)`. This is exactly the Boolean AND and NOT operations — ladder logic is a visual representation of a Boolean product term (AND expression). OTE assigns the Boolean expression result to a variable.",
-      "**Coverage via truth table.** For a 3-input rung (A, B, /C where / means XIO), there are 2³=8 input combinations. The rung is true for exactly the combinations where A=1, B=1, C=0 — one row of the truth table. Multiple rungs driving the same output coil (covered in the next lesson) implement an OR of multiple product terms — exactly the sum-of-products Boolean form. Every PLC program with just XIC/XIO/OTE implements a sum-of-products Boolean expression.",
+      '**Coverage via truth table.** For a 3-input rung (A, B, /C where / means XIO), there are 2³=8 input combinations. The rung is true for exactly the combination A=1, B=1, C=0: one row of the truth table. To turn the same output on for another row as well, add a parallel branch to the rung (the next lesson). That makes an OR of several AND groups, which is the sum-of-products form. Don’t write a second rung with the same OTE: it does not make an OR, because the last rung overwrites the first.',
     ],
     callouts: [],
   },
@@ -164,6 +170,69 @@ export default {
       title: 'Three-wire motor start circuit',
       problem: 'Classic motor starter: Start (NO momentary), Stop (NC momentary), Motor_Run coil. Write the complete ladder program including seal-in contact.',
       solution: 'Rung 1 — Motor control with seal-in:\n  [XIC(START_PB) or XIC(MOTOR_RUN)] → [XIC(STOP_PB)] → OTE(MOTOR_RUN)\n\nIn ladder:\n  ─┤START_PB├─┬─────────────┬─┤STOP_PB├─(MOTOR_RUN)\n              └─┤MOTOR_RUN├─┘\n\n(MOTOR_RUN contact in parallel with START_PB = OR branch)\n\nRung 2 — Pilot light:\n  ─┤MOTOR_RUN├─(GREEN_LIGHT)\n\nOperation:\n- START_PB pressed: rung passes through XIC(START_PB) → MOTOR_RUN=1.\n- START_PB released: XIC(MOTOR_RUN) now passes (MOTOR_RUN=1 from previous scan) → circuit stays sealed.\n- STOP_PB pressed: XIC(STOP_PB) opens (STOP_PB tag=1 normally, 0 when pressed if wired NO... or if wired NC, tag=1 when OK, so XIC passes normally and blocks when pressed). Circuit breaks → MOTOR_RUN=0 → seal-in releases → motor stops even after STOP_PB released.',
+    },
+  ],
+
+  quiz: [
+    {
+      id: 'plc0-004-quiz-1',
+      type: 'choice',
+      text: 'An E-stop button is wired normally closed to the input ESTOP_OK. Which contact belongs in the motor’s rung?',
+      options: [
+        'XIC(ESTOP_OK), because the tag is 1 while the button is not pressed',
+        'XIO(ESTOP_OK), because the button is normally closed',
+        'XIO(ESTOP_OK), because the motor should stop',
+        'OTE(ESTOP_OK)',
+      ],
+      answer: 'XIC(ESTOP_OK), because the tag is 1 while the button is not pressed',
+      hints: ['What is the value of the tag while nobody touches the button?'],
+      explanation: 'XIC and XIO look at the tag, not at the button. A closed contact lets current reach the input, so the tag is 1 in the safe state. XIC passes power on 1. If the button is pressed or the wire breaks, the tag is 0 and the rung goes false.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-004-quiz-2',
+      type: 'choice',
+      text: 'XIC(A) XIO(B) OTE(Y). Which inputs turn Y on?',
+      options: [
+        'A = 1 and B = 0',
+        'A = 1 and B = 1',
+        'A = 0 and B = 1',
+        'A = 0 and B = 0',
+      ],
+      answer: 'A = 1 and B = 0',
+      hints: ['Work out what each contact needs, one at a time.'],
+      explanation: 'The contacts are in series, so both must pass. XIC(A) passes on 1 and XIO(B) passes on 0.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-004-quiz-3',
+      type: 'choice',
+      text: 'Rung 3 is XIC(AUTO) OTE(PUMP). Rung 9 is XIC(JOG) OTE(PUMP). AUTO is 1 and JOG is 0. Is the pump on?',
+      options: [
+        'No, rung 9 writes 0 after rung 3 wrote 1',
+        'Yes, one true rung is enough',
+        'Yes, rung 3 comes first',
+        'It switches on and off in every scan',
+      ],
+      answer: 'No, rung 9 writes 0 after rung 3 wrote 1',
+      hints: ['What does an OTE do when its rung is false?'],
+      explanation: 'An OTE writes in every scan, also when its rung is false. So rung 9 alone decides. To let either condition run the pump, put both contacts in parallel in one rung.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-004-quiz-4',
+      type: 'choice',
+      text: 'A rung has five XIC contacts in series. For how many of the 32 combinations of inputs is it true?',
+      options: [
+        '1',
+        '5',
+        '16',
+        '31',
+      ],
+      answer: '1',
+      hints: ['What do contacts in series mean: AND or OR?'],
+      explanation: 'In series every contact must pass, so all five tags have to be 1. Only one of the 32 combinations has that.',
+      reviewSection: 'math',
     },
   ],
 };

@@ -26,7 +26,7 @@ export default {
   intuition: {
     prose: [
       "**CPU module.** The CPU executes the program, manages memory, handles communication, and controls the scan cycle. It contains the program memory (flash EEPROM for the user program, RAM for runtime data), a real-time clock, and communication ports (serial, Ethernet, USB). The CPU module's performance spec is given in scan time per 1K of logic (typically 0.3–1ms per 1K Boolean rungs). ControlLogix uses a 'controller' in one slot; CompactLogix integrates the controller with built-in I/O.",
-      "**Digital input modules.** Discrete (on/off) inputs — proximity switches, limit switches, pushbuttons, level sensors. Signal is converted to a binary bit in the IIT. Common signal types: 24VDC sinking/sourcing, 120VAC, 240VAC. Important specs: input filter time (debounce), number of points per module (8, 16, 32), and current sinking/sourcing compatibility with the field sensor type (NPN vs. PNP). A 24VDC input module will not read a 120VAC signal — you need the right module.",
+      '**Digital input modules.** Discrete (on/off) inputs — proximity switches, limit switches, pushbuttons, level sensors. Signal is converted to a binary bit in the IIT. Common signal types: 24VDC sinking/sourcing, 120VAC, 240VAC. Important specs: input filter time (debounce), number of points per module (8, 16, 32), and whether the inputs sink or source current, which has to fit the sensor type (NPN or PNP). A 24VDC input module will not read a 120VAC signal — you need the right module.',
       "**Digital output modules.** Relay outputs use physical relay contacts — can switch AC or DC, rated for the contact current (2A–10A typical). Transistor (FET) outputs switch DC faster with no contact wear, rated typically 0.5–2A. Triac outputs switch AC. Choose relay for high-current or mixed AC/DC loads; transistor for high-speed cycling (more than a few Hz) or DC-only loads where contact life matters.",
       "**Analog I/O modules.** Analog inputs read a continuous signal (4–20mA, 0–10V, thermocouple millivolts) and convert it to a digital number in the IIT, typically a 12-bit or 16-bit integer. 4–20mA is the industrial standard for sensors — it's current loop, immune to wire resistance voltage drop, and detects broken wire (0mA = fault). A 12-bit module gives 4096 counts over the range; for 0–100°C that's 0.024°C resolution. Analog output modules do the reverse: write a number, get an analog voltage or current to drive a VFD or control valve.",
       "**Specialty modules.** Beyond basic I/O: high-speed counter modules (for encoders, up to 1MHz pulse rates), servo/motion modules (closed-loop position control), communication modules (EtherNet/IP, PROFIBUS, DeviceNet, Modbus RTU), temperature input modules with cold-junction compensation for thermocouples. Each specialty module typically has its own configuration software and acts as a self-contained processor for its specialized function.",
@@ -41,7 +41,7 @@ export default {
       {
         type: 'definition',
         title: 'Sinking vs. Sourcing I/O',
-        body: '**NPN sensor (current sinking):** The sensor\'s output transistor connects the load to COM (negative). Current flows FROM the PLC input terminal THROUGH the sensor TO common. Use a SINKING input module.\n\n**PNP sensor (current sourcing):** The sensor\'s output transistor connects the load to +24V. Current flows FROM +24V THROUGH the sensor TO the PLC input terminal. Use a SOURCING input module.\n\nMnemonic: "NPN points to Negative" — the NPN transistor switches to the negative supply.\n\nMixing NPN sensors with a sourcing input module (or vice versa) results in the input never switching — a common wiring fault. Always check sensor datasheet for NPN/PNP before ordering the module.',
+        body: '**A PNP sensor is sourcing:** when it turns on, it connects its signal wire to +24V. Current flows from +24V, through the sensor, INTO the PLC input, and through the input to 0V. The input sinks that current, so a PNP sensor needs a SINKING input.\n\n**An NPN sensor is sinking:** when it turns on, it connects its signal wire to 0V. Current flows from +24V at the input’s common, OUT of the PLC input, through the sensor to 0V. The input sources that current, so an NPN sensor needs a SOURCING input.\n\n**The rule:** one side sources and the other sinks. Two of the same kind make no circuit, and the input never turns on.\n\nTo remember the sensor types: a **P**NP switches the **P**ositive side, an **N**PN switches the **N**egative side.\n\nMany 24VDC input modules can do either, depending on whether you wire their common to 0V or to +24V. All the points that share a common then work the same way. Read the sensor’s data sheet and the module’s wiring diagram before you order.',
       },
       {
         type: 'insight',
@@ -91,10 +91,10 @@ export default {
       hint: 'First find what count corresponds to 4mA and 20mA. Then scale linearly. 4mA is 0 at the low end, 20mA is the full scale.',
       walkthrough: [
         'Module range: 4mA = count 0, 20mA = count 32767.',
-        'Wait — some modules map the full 0–20mA range across 0–32767.',
-        'For a 4–20mA signal on a 0–20mA module: 4mA = 4/20 × 32767 = 6553, 20mA = 32767.',
-        'Actually, modules designed for 4–20mA typically map 4mA to 0 and 20mA to full scale.',
-        'For this problem, assume 4mA = 0 counts, 20mA = 32767 counts (direct 4–20mA module).',
+        'Check the module’s data sheet first. A module set to 4–20mA gives 0 counts at 4mA. A module set to 0–20mA gives 6553 counts at 4mA, because 4/20 × 32767 = 6553.',
+        'The problem says that this module converts 4–20mA to 0–32767, so it is the first kind.',
+        'So 0 counts means 0°C, and 32767 counts means 500°C.',
+        'The temperature is the same fraction of 500°C as the count is of 32767.',
         'Raw = 10485 maps to: temp = (10485 / 32767) × 500°C.',
         'temp = 0.3200 × 500 = 160°C.',
         'Cross-check: 10485/32767 ≈ 32% of range, 32% of 500°C = 160°C. Reasonable.',
@@ -130,7 +130,70 @@ export default {
     {
       title: 'Specifying I/O modules for a machine',
       problem: 'A packaging machine has: 12 proximity switches (24VDC PNP), 1 photoelectric sensor (24VDC NPN), 4 pushbuttons (24VDC NO), 6 solenoid valves (24VDC, 1.5A each), 2 motor contactors (24VDC coil, 3A each), 1 VFD speed reference (0–10V analog). What modules do you specify?',
-      solution: 'Digital inputs:\n- 12 proximity switches (PNP = sourcing) + 4 pushbuttons = 16 sourcing inputs → 1 × 16-point 24VDC sourcing DI module\n- 1 photoelectric sensor (NPN = sinking) → needs sinking input, but to avoid two input modules, use a sourcing module with NPN sensors through a pull-up resistor, OR just specify a universal input module that handles both.\n- Practical choice: 1 × 24VDC universal DI module (handles both NPN and PNP)\n\nDigital outputs:\n- 6 solenoids × 1.5A = 9A total, contactors × 3A = 6A\n- Individual solenoid max 1.5A per point — transistor outputs rated 2A are fine\n- Contactor coils at 3A — need relay output module for 3A per point\n- Use: 1 × 16-point transistor DO for solenoids + 1 × relay DO module for contactors\n\nAnalog outputs:\n- 1 × 0–10V output → 1 × 4-channel analog output module (using one channel)\n\nTotal: 1 DI, 1 transistor DO, 1 relay DO, 1 AO = 4 I/O modules + CPU',
+      solution: 'Digital inputs:\n- 12 PNP proximity switches source current, so they need sinking inputs. The 4 pushbuttons can be wired to +24V and use sinking inputs too. Together: 16 points.\n- The NPN photoelectric sensor sinks current, so it needs a sourcing input. It cannot share a common with the others.\n- Practical choice: one 32-point 24VDC module that can sink or source, with its points in groups that have separate commons. Wire one group for the PNP sensors and another for the NPN one. (Ordering the photoelectric sensor as a PNP type is simpler still.)\n\nDigital outputs:\n- 6 solenoids × 1.5A = 9A in all. A transistor output rated 2A per point can drive one, but also check the total that the module allows: many cannot carry 9A, and then you need two modules.\n- Contactor coils at 3A each are too much for such a transistor point: use a relay output module rated for 3A, or small relays in between.\n- Use: transistor DO for the solenoids + 1 × relay DO module for the contactors\n\nAnalog outputs:\n- 1 × 0–10V output → 1 × 4-channel analog output module (using one channel)\n\nTotal: 1 DI, 1 or 2 transistor DO, 1 relay DO, 1 AO, and the CPU',
+    },
+  ],
+
+  quiz: [
+    {
+      id: 'plc0-002-quiz-1',
+      type: 'choice',
+      text: 'You have PNP proximity sensors. Which input module fits?',
+      options: [
+        'One with sinking inputs',
+        'One with sourcing inputs',
+        'An analog input module',
+        'Any 24 V module, however it is wired',
+      ],
+      answer: 'One with sinking inputs',
+      hints: ['The PNP sensor gives current. What must the input do with it?'],
+      explanation: 'A PNP sensor switches +24 V to the signal wire: it sources current. The other side has to sink that current to 0 V. Two sourcing sides would leave no path, and the input would never turn on.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-002-quiz-2',
+      type: 'choice',
+      text: 'A 4–20 mA level sensor suddenly reads 0 mA. What is the most likely cause?',
+      options: [
+        'A broken wire or a sensor without power',
+        'An empty tank',
+        'A full tank',
+        'Electrical noise from a motor',
+      ],
+      answer: 'A broken wire or a sensor without power',
+      hints: ['What does the sensor send when the tank is empty?'],
+      explanation: 'An empty tank gives 4 mA, the lowest valid signal. 0 mA is not a level at all, and that is why the range starts at 4: the PLC can tell "empty" from "broken."',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-002-quiz-3',
+      type: 'choice',
+      text: 'An output has to switch a heater element on and off five times a second, all day. Which output type?',
+      options: [
+        'Transistor',
+        'Relay',
+        'Analog',
+        'Any, because the program is the same',
+      ],
+      answer: 'Transistor',
+      hints: ['How many switchings is that in one day?'],
+      explanation: 'A relay has moving contacts that wear out with each switching. Five times a second is 432,000 times a day, so it would fail within days. A transistor has no contacts to wear.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'plc0-002-quiz-4',
+      type: 'choice',
+      text: 'A module gives 0 counts at 4 mA and 32767 counts at 20 mA. The sensor covers 0–200 °C. What is the temperature at 8192 counts?',
+      options: [
+        '50 °C',
+        '40 °C',
+        '100 °C',
+        '62.5 °C',
+      ],
+      answer: '50 °C',
+      hints: ['What fraction of 32767 is 8192?'],
+      explanation: '8192 ÷ 32767 is one quarter of the range, and a quarter of 200 °C is 50 °C. The current is then 8 mA: 4 plus a quarter of 16.',
+      reviewSection: 'math',
     },
   ],
 };
