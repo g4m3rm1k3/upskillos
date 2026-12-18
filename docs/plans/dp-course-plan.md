@@ -15,7 +15,6 @@ Measured by running every notebook cell in an isolated VM (a 2-second timeout pe
 - **Numbers in the prose are wrong.** Lesson 1.1 says naive `fib(50)` takes "over a trillion" calls (and later ">2 trillion"); it takes 2·F(51) − 1 = 40,730,022,147. It says `fib(6)` calls `fib(2)` eight times; it is F(5) = 5. It says a problem "has a DP solution if and only if" it has overlapping subproblems and optimal substructure, which is not a theorem.
 - **Most of the lesson standard is missing.** Lessons have hook, intuition, notebook and quiz only: no worked examples, written challenges, misconceptions, debugging, transfer prompts, mastery level, spiral links or checkpoints ([docs/standards/lesson-writing-standard.md](../standards/lesson-writing-standard.md)). Quizzes use `correct: index`, not `answer: string`, and have 4 questions, not 6.
 - **The repository's checkers all pass**, which is the point: `validate-lesson-schema`, `check_js_cells` (138 cells parse), `check_latex` and `check_python_cells` (97 Python cells run) confirm that code parses and runs, never that it is right.
-- `src/courses/dynamic-programming/viz/ScienceNotebook.jsx` is an unused copy: `VizFrame` loads `courses/geometry/viz/ScienceNotebook.jsx`.
 
 ## How a challenge is made legitimate
 
