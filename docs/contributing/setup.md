@@ -62,6 +62,7 @@ Undo that edit when you're done, or use it as your first change: see [first-chan
 | `npx vitest run <folder>` | Runs the tests in a folder once |
 | `npm test` | Runs all tests and re-runs them as you edit |
 | `npm run facts` | Regenerates the project inventory after adding or removing content |
+| `npm run starter-tasks` | Lists small pieces of work for a new contributor |
 | `npm run catalog:check` | Checks the committed inventory is up to date |
 | `npm run docs:check` | Checks links and commands in the contributor docs |
 | `npm run typecheck` | TypeScript check. Must finish without diagnostics |

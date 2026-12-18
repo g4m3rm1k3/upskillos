@@ -2,6 +2,14 @@
 
 Thanks for helping. This page gets you from zero to a pull request, then points you to the guide for the kind of change you want to make. You don't need to read everything first.
 
+## Choose how to start
+
+**1. Improve a lesson. No code and nothing to install.** Open the [Lesson Builder](https://upskillos.io/#/lesson-builder), or press **Edit in Builder** on a lesson where you noticed something. Fix it with the finished page beside you, press **Save…**, and it opens the pull request for you. You need a GitHub account.
+
+**2. Make a small code change.** Set the project up as in the quick start below, then follow [your first change](docs/contributing/first-change.md). `npm run starter-tasks` lists small pieces of work that need doing now: lessons that never ask a question, and apps that don't follow the learner's theme yet.
+
+**3. Build something.** A lesson, a course, a lab or a game: pick its row in [the table](#what-do-you-want-to-do). Each is a folder the app finds by itself. For something big, start a [discussion](https://github.com/g4m3rm1k3/upskillos/discussions) first, so that nobody builds the same thing twice.
+
 ## Quick start
 
 You need [Node.js](https://nodejs.org/) 24 and Git.
@@ -21,8 +29,8 @@ Open the address it prints (http://localhost:5173). Edit a file under `src/` and
 |---|---|
 | Make my first small change | [docs/contributing/first-change.md](docs/contributing/first-change.md) |
 | Find where something lives in the code | [docs/contributing/repository-tour.md](docs/contributing/repository-tour.md) |
-| Fix a mistake in a lesson | Find the lesson file (the tour explains how), edit it, and check it as in [the lesson checks](#checks) below |
-| Write a new lesson | Add a file to a course folder, as in [docs/contributing/catalog-discovery.md](docs/contributing/catalog-discovery.md); write it to [docs/standards/lesson-writing-standard.md](docs/standards/lesson-writing-standard.md) |
+| Fix a mistake in a lesson | Press **Edit in Builder** on the lesson. To edit the file yourself, find it with the tour and run [the lesson checks](#checks) |
+| Write a new lesson | Use the [Lesson Builder](https://upskillos.io/#/lesson-builder), or add a file to a course folder, as in [docs/contributing/catalog-discovery.md](docs/contributing/catalog-discovery.md); write it to [docs/standards/lesson-writing-standard.md](docs/standards/lesson-writing-standard.md) |
 | Create a course from a guided template | Copy the [commented YAML course template](docs/templates/course-template.yaml), then follow [Create a course from YAML](docs/contributing/course-from-yaml.md) |
 | Write a Project Studio series (build-a-real-project lessons) | Copy the [series template](docs/templates/project-studio-series/README.md), then follow [Write a Project Studio series](docs/contributing/project-studio-series.md) |
 | Add a lab or a game | [docs/contributing/catalog-discovery.md](docs/contributing/catalog-discovery.md) |
