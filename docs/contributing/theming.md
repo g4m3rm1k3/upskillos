@@ -30,7 +30,7 @@ Don't write a separate `.dark` version of these rules. The names already have th
 
 ## In Tailwind classes
 
-The same names work as classes: `bg-app-panel`, `text-app-muted`, `border-app-line`, `bg-app-accent`. They need no `dark:` version. They don't take an opacity suffix such as `/50`; use `--app-accent-soft` for a tint.
+The same names work as classes: `bg-app-panel`, `text-app-muted`, `border-app-line`, `bg-app-accent`. They need no `dark:` version. They don't take an opacity suffix such as `/50`; use `--app-accent-soft` for a tint. In a `style`, `tint(color, 20)` from `src/utils/themeTokens.js` makes a see-through version of any of them, and `chartColor('teal')` names a chart colour.
 
 ## In a canvas or a 3D scene
 

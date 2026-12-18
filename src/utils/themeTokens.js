@@ -40,3 +40,12 @@ export const CIRCUIT_COLORS = {
 
 /** For the electronics diagrams, which add colours of their own that still differ between light and dark. */
 export const makeCircuitTokens = () => CIRCUIT_COLORS;
+
+/** A colour from the theme's chart set, by hue: teal, orange, purple, red, blue or green. */
+export const chartColor = hue => `var(--app-chart-${hue})`
+
+/** A see-through version of a colour. Works with a theme name, where adding an alpha to the hex does not. */
+export const tint = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`
+
+/** The same hues for a scene that stays dark in every theme, such as a flight map or a 3D view. */
+export const SCENE_COLORS = { teal: '#22d3ee', orange: '#ffab40', purple: '#c084fc', red: '#ff6b8f', blue: '#4dd0ff', green: '#4ade80' }

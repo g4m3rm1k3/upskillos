@@ -3,6 +3,7 @@ import Editor from "@monaco-editor/react";
 import { getPyodide } from "../../utils/pyodideRuntime.js";
 import { executeScript } from "../../engines/openmat/openmatEngine.js";
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
+import { chartColor, SCENE_COLORS, tint } from "../../utils/themeTokens.js";
 import TutorPanel from "../../components/tutor/TutorPanel.jsx";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -333,7 +334,7 @@ const MISSIONS = [
 
   // ── CHAPTER 1: FIRST STEPS ─────────────────────────────────────
   {
-    id:0, title:"Hello, Robot!", badge:"Hello World", color:"#4ade80",
+    id:0, title:"Hello, Robot!", badge:"Hello World", hue:"green",
     chapter:"ch1",
     tagline:"Change one number. Watch the arm move. That's all there is to it.",
     numJoints:1, lengths:[150], targetX:106, targetY:106, targetAngle:null, tolerance:35, scene:"plain",
@@ -404,7 +405,7 @@ When you're in the circle: ✓ DONE!` },
   },
 
   {
-    id:1, title:"Trig Makes Arms Move", badge:"Trig Review", color:"#22d3ee",
+    id:1, title:"Trig Makes Arms Move", badge:"Trig Review", hue:"teal",
     chapter:"ch1",
     tagline:"sin and cos tell you exactly where the tip lands — no guessing needed.",
     numJoints:1, lengths:[150], targetX:120, targetY:90, targetAngle:null, tolerance:22, scene:"plain",
@@ -492,7 +493,7 @@ we automate this calculation.` },
   },
 
   {
-    id:2, title:"Aim Automatically", badge:"atan2", color:"#f97316",
+    id:2, title:"Aim Automatically", badge:"atan2", hue:"orange",
     chapter:"ch1",
     tagline:"atan2(y, x) computes the angle you need — the foundation of inverse kinematics.",
     numJoints:1, lengths:[150], targetX:75, targetY:130, targetAngle:null, tolerance:22, scene:"plain",
@@ -592,7 +593,7 @@ Inverse Kinematics (IK).` },
 
   // ── CHAPTER 2: MULTI-LINK ARMS ─────────────────────────────────
   {
-    id:3, title:"Add an Elbow", badge:"2-Joint FK", color:"#a78bfa",
+    id:3, title:"Add an Elbow", badge:"2-Joint FK", hue:"purple",
     chapter:"ch2",
     tagline:"Chain two links. The tip position adds — that's the heart of forward kinematics.",
     numJoints:2, lengths:[120, 80], targetX:160, targetY:80, targetAngle:null, tolerance:30, scene:"plain",
@@ -686,7 +687,7 @@ the 4×4 matrix for EACH joint position.` },
   },
 
   {
-    id:4, title:"Reach Any Point", badge:"Workspace", color:"#fb923c",
+    id:4, title:"Reach Any Point", badge:"Workspace", hue:"orange",
     chapter:"ch2",
     tagline:"The workspace is an annulus. Reach the far-left target by thinking about what theta1 has to be.",
     numJoints:2, lengths:[120, 80], targetX:-90, targetY:150, targetAngle:null, tolerance:35, scene:"plain",
@@ -781,7 +782,7 @@ Mission 5 shows WHY.` },
 
   // ── CHAPTER 3: MATRIX MECHANICS (former missions 0-4) ──────────
   {
-    id:5, title:"Why 4×4? The Translation Problem", badge:"Foundation", color:"#00c2a8",
+    id:5, title:"Why 4×4? The Translation Problem", badge:"Foundation", hue:"teal",
     chapter:"ch3",
     tagline:"A 3×3 matrix can rotate. It cannot translate. See why one extra dimension changes everything.",
     numJoints:2, lengths:[120,90], targetX:140, targetY:100, targetAngle:null, tolerance:22, scene:"plain",
@@ -871,7 +872,7 @@ exact numbers change as you Run.` },
   },
 
   {
-    id:6, title:"Chaining Transforms: Pick Up a Part", badge:"Fwd Kinematics", color:"#f59e0b",
+    id:6, title:"Chaining Transforms: Pick Up a Part", badge:"Fwd Kinematics", hue:"orange",
     chapter:"ch3",
     tagline:"Each joint multiplies in a 4×4. The chain gives you the end-effector.",
     numJoints:3, lengths:[100,80,60], targetX:-80, targetY:150, targetAngle:null, tolerance:25, scene:"parts",
@@ -961,7 +962,7 @@ each joint "zooms in" on the target.` },
   },
 
   {
-    id:7, title:"Orientation Control: Unscrew a Bolt", badge:"Rotation Matrices", color:"#818cf8",
+    id:7, title:"Orientation Control: Unscrew a Bolt", badge:"Rotation Matrices", hue:"purple",
     chapter:"ch3",
     tagline:"Position alone isn't enough — the gripper must arrive at exactly −90° to align with the bolt.",
     numJoints:3, lengths:[100,80,60], targetX:30, targetY:-160, targetAngle:-90, tolerance:22, angleTolerance:15, scene:"bolt",
@@ -1057,7 +1058,7 @@ Industrial robots have 6 DOF:
   },
 
   {
-    id:8, title:"Inverse Kinematics: Bottle Cap", badge:"Inv Kinematics", color:"#f43f5e",
+    id:8, title:"Inverse Kinematics: Bottle Cap", badge:"Inv Kinematics", hue:"red",
     chapter:"ch4",
     tagline:"Derive the joint angles from first principles using the law of cosines.",
     numJoints:2, lengths:[130,100], targetX:80, targetY:190, targetAngle:null, tolerance:20, scene:"bottle",
@@ -1156,7 +1157,7 @@ when det(J) < 0.001.` },
   },
 
   {
-    id:9, title:"Pick, Orient, Place: Full Assembly", badge:"Full Application", color:"#10b981",
+    id:9, title:"Pick, Orient, Place: Full Assembly", badge:"Full Application", hue:"green",
     chapter:"ch4",
     tagline:"Wrist decoupling — the exact technique used in every 6-DOF industrial robot.",
     numJoints:3, lengths:[110,85,65], targetX:-120, targetY:130, targetAngle:45, tolerance:22, angleTolerance:12, scene:"assembly",
@@ -1272,7 +1273,7 @@ T_total = T₁·T₂·T₃·T₄·T₅·T₆` },
   // ──────────────────────────────────────────────────────────────
 
   {
-    id:10, title:"The Blocker: Elbow Choice Matters", badge:"Obstacle Avoidance", color:"#f43f5e",
+    id:10, title:"The Blocker: Elbow Choice Matters", badge:"Obstacle Avoidance", hue:"red",
     chapter:"ch5",
     tagline:"Two valid IK solutions — only one avoids the obstacle. IK choice is an engineering decision.",
     numJoints:2, lengths:[130,100], targetX:130, targetY:150, tolerance:18, scene:"workshop",
@@ -1371,7 +1372,7 @@ Today you just need elbow-down. :)` },
   },
 
   {
-    id:11, title:"The Maze: Navigate Between Walls", badge:"Multi-Obstacle", color:"#f43f5e",
+    id:11, title:"The Maze: Navigate Between Walls", badge:"Multi-Obstacle", hue:"red",
     chapter:"ch5",
     tagline:"Three joints, two walls — plan your path or the arm gets stuck.",
     numJoints:3, lengths:[120,90,70], targetX:-80, targetY:180, targetAngle:-30, tolerance:20, angleTolerance:15, scene:"assembly",
@@ -1484,7 +1485,7 @@ in the 3D missions ahead.` },
   // ──────────────────────────────────────────────────────────────
 
   {
-    id:12, title:"First 3D Move: FK on a Real Arm", badge:"3D Arm", color:"#00c2a8",
+    id:12, title:"First 3D Move: FK on a Real Arm", badge:"3D Arm", hue:"teal",
     chapter:"ch6",
     type:"3d",
     numJoints:6,
@@ -1616,7 +1617,7 @@ that's why homogeneous coords are used.` },
   },
 
   {
-    id:13, title:"3D Target: Sweep the Workspace", badge:"3D Arm", color:"#00c2a8",
+    id:13, title:"3D Target: Sweep the Workspace", badge:"3D Arm", hue:"teal",
     chapter:"ch6",
     type:"3d",
     numJoints:6,
@@ -1739,7 +1740,7 @@ We'll build the full IK solver in M14.` },
   // ──────────────────────────────────────────────────────────────
 
   {
-    id:14, title:"3D Obstacle: Around the Column", badge:"3D Avoidance", color:"#f43f5e",
+    id:14, title:"3D Obstacle: Around the Column", badge:"3D Avoidance", hue:"red",
     chapter:"ch7",
     type:"3d", numJoints:6,
     tagline:"A column blocks the direct path — plan a via-point to sweep around it.",
@@ -1875,7 +1876,7 @@ here) is what lets you debug those failures.` },
   },
 
   {
-    id:15, title:"Tool Frame: Where's the Real TCP?", badge:"UTOOL", color:"#818cf8",
+    id:15, title:"Tool Frame: Where's the Real TCP?", badge:"UTOOL", hue:"purple",
     chapter:"ch7",
     type:"3d", numJoints:6,
     tagline:"The flange is NOT the tool tip. Define UTOOL and compute the actual TCP position.",
@@ -2044,7 +2045,7 @@ so you understand what the controller does.` },
   // ──────────────────────────────────────────────────────────────
 
   {
-    id:16, title:"Pick & Place: The 7-Point Pattern", badge:"Industry Standard", color:"#f59e0b",
+    id:16, title:"Pick & Place: The 7-Point Pattern", badge:"Industry Standard", hue:"orange",
     chapter:"ch8",
     type:"3d", numJoints:6,
     tagline:"Every industrial robot program is built around this sequence — learn it cold.",
@@ -2228,7 +2229,7 @@ Rule of thumb:
   },
 
   {
-    id:17, title:"User Frame: Work in Part Coordinates", badge:"UFRAME", color:"#818cf8",
+    id:17, title:"User Frame: Work in Part Coordinates", badge:"UFRAME", hue:"purple",
     chapter:"ch8",
     type:"3d", numJoints:6,
     tagline:"Define a coordinate frame on the workpiece — then program in part coordinates.",
@@ -2407,7 +2408,7 @@ One program, any size pallet.` },
   },
 
   {
-    id:18, title:"Fanuc TP: Read Real Robot Code", badge:"Fanuc TP", color:"#f97316",
+    id:18, title:"Fanuc TP: Read Real Robot Code", badge:"Fanuc TP", hue:"orange",
     chapter:"ch8",
     type:"3d", numJoints:6,
     tagline:"Those pages you couldn't read? Let's decode them — and write our own.",
@@ -2618,7 +2619,8 @@ You'll be ahead on everything conceptual.` },
 // ================================================================
 //  DRAW ENGINE
 // ================================================================
-const JCOLORS = ["#f59e0b","#818cf8","#f43f5e","#10b981"];
+const JOINT_HUES = ["orange","purple","red","green"];
+const jointColor = i => chartColor(JOINT_HUES[i % JOINT_HUES.length]);
 
 const drawBackground = (ctx, W, H) => {
   const g = ctx.createRadialGradient(W*0.45, H*0.4, 0, W*0.45, H*0.4, Math.max(W,H)*0.7);
@@ -2667,7 +2669,7 @@ const drawBase = (ctx, ox, oy) => {
 
 const drawSceneObjects = (ctx, W, H, ox, oy, sc, scene, mission, won) => {
   const tx = ox+mission.targetX*sc, ty = oy-mission.targetY*sc;
-  const col = won?"#10b981":mission.color;
+  const col = won?"#10b981":SCENE_COLORS[mission.hue];
 
   if (scene==="parts") {
     ctx.save(); ctx.translate(tx+2, ty+4);
@@ -2792,10 +2794,10 @@ const drawSceneObjects = (ctx, W, H, ox, oy, sc, scene, mission, won) => {
 
 const drawTarget = (ctx, ox, oy, sc, mission, won) => {
   const tx=ox+mission.targetX*sc, ty=oy-mission.targetY*sc, tol=mission.tolerance*sc;
-  const col=won?"#10b981":mission.color;
+  const col=won?"#10b981":SCENE_COLORS[mission.hue];
   if (won) { ctx.shadowColor="#10b981"; ctx.shadowBlur=20; }
   ctx.beginPath(); ctx.arc(tx,ty,tol,0,Math.PI*2);
-  ctx.fillStyle=won?"rgba(16,185,129,0.12)":mission.color+"12"; ctx.fill();
+  ctx.fillStyle=won?"rgba(16,185,129,0.12)":SCENE_COLORS[mission.hue]+"12"; ctx.fill();
   ctx.strokeStyle=col; ctx.lineWidth=won?2:1.5;
   ctx.setLineDash([5,3]); ctx.stroke(); ctx.setLineDash([]);
   ctx.shadowBlur=0;
@@ -2818,7 +2820,7 @@ const drawArm = (ctx, joints, sc, ox, oy, won, highlightJoint) => {
     if (i===joints.length-1) return;
     const next=joints[i+1];
     const x1=ox+j.x*sc, y1=oy-j.y*sc, x2=ox+next.x*sc, y2=oy-next.y*sc;
-    const col=JCOLORS[i%JCOLORS.length];
+    const col=SCENE_COLORS[JOINT_HUES[i%JOINT_HUES.length]];
     const dimmed = highlightJoint!==null && i>=highlightJoint;
     const alpha = dimmed ? 0.25 : 1;
 
@@ -3247,9 +3249,9 @@ function Arm3DCanvas({ angles, waypoints, highlightWpIdx, target3d, target3dTol,
   return (
     <div ref={mountRef} style={{ width:"100%", height:"100%", position:"relative" }}>
       <div style={{
-        position:"absolute", top:8, left:8, background:"rgba(5,12,24,0.72)",
+        position:"absolute", top:8, left:8, background:"#050c18",
         padding:"5px 10px", borderRadius:5, fontSize:9,
-        color:"#2a5070", letterSpacing:1, pointerEvents:"none", userSelect:"none",
+        color:"#94a3b8", letterSpacing:1, pointerEvents:"none", userSelect:"none",
       }}>ORBIT: drag  ·  ZOOM: scroll  ·  PAN: right-drag</div>
     </div>
   );
@@ -3348,24 +3350,24 @@ function Teach2DPanel({ mission, angles, setAngles, waypoints, setWaypoints, hig
     navigator.clipboard?.writeText(genCode()).then(()=>{ setCopied(true); setTimeout(()=>setCopied(false), 1500); });
   };
 
-  const TAB = {color:"#00c2a8"};
-  const INACTIVE = {color:"#3a6080"};
+  const TAB = {color:"var(--app-chart-teal)"};
+  const INACTIVE = {color:"var(--app-muted)"};
 
   return (
     <div style={{flex:1,display:"flex",flexDirection:"column",minHeight:0,overflow:"hidden"}}>
       {/* Inner tab bar */}
-      <div style={{display:"flex",background:"#07101e",borderBottom:"1px solid #1a2e4a",flexShrink:0,gap:2,padding:"0 8px"}}>
+      <div style={{display:"flex",background:"var(--app-panel)",borderBottom:"1px solid var(--app-line)",flexShrink:0,gap:2,padding:"0 8px"}}>
         {[["jog","Jog Joints"],["program","Program"],["code","Code"]].map(([id,lbl])=>(
           <button key={id} onClick={()=>setInnerTab(id)} style={{
             background:"none", border:"none",
-            borderBottom:innerTab===id?"2px solid #00c2a8":"2px solid transparent",
-            color:innerTab===id?"#00c2a8":"#3a6080",
+            borderBottom:innerTab===id?"2px solid var(--app-chart-teal)":"2px solid transparent",
+            color:innerTab===id?"var(--app-chart-teal)":"var(--app-muted)",
             padding:"7px 12px", fontSize:10, cursor:"pointer", fontFamily:"inherit",
           }}>{lbl}</button>
         ))}
         <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:6,padding:"0 4px"}}>
-          <span style={{fontSize:9,color:"#1a3050"}}>tip:</span>
-          <span style={{fontSize:9,color:"#7dd3fc",fontFamily:"monospace"}}>
+          <span style={{fontSize:9,color:"var(--app-muted)"}}>tip:</span>
+          <span style={{fontSize:9,color:"var(--app-chart-blue)",fontFamily:"monospace"}}>
             ({tip2d.x.toFixed(0)}, {tip2d.y.toFixed(0)}) mm
           </span>
         </div>
@@ -3380,31 +3382,31 @@ function Teach2DPanel({ mission, angles, setAngles, waypoints, setWaypoints, hig
             return (
               <div key={i}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
-                  <span style={{fontSize:10,color:"#00c2a8"}}>{labelList[i]}</span>
-                  <span style={{fontSize:10,color:"#7dd3fc",fontFamily:"monospace"}}>{val.toFixed(1)}°</span>
+                  <span style={{fontSize:10,color:"var(--app-chart-teal)"}}>{labelList[i]}</span>
+                  <span style={{fontSize:10,color:"var(--app-chart-blue)",fontFamily:"monospace"}}>{val.toFixed(1)}°</span>
                 </div>
                 <input type="range" min={min} max={max} step={0.5} value={val}
                   onChange={e=>{ const next=[...angles]; next[i]=parseFloat(e.target.value); setAngles(next); }}
-                  style={{width:"100%",accentColor:"#00c2a8",cursor:"pointer"}}
+                  style={{width:"100%",accentColor:"var(--app-chart-teal)",cursor:"pointer"}}
                 />
               </div>
             );
           })}
-          <div style={{borderTop:"1px solid #1a2e4a",paddingTop:10,marginTop:4,display:"flex",flexDirection:"column",gap:6}}>
-            <div style={{fontSize:9,color:"#2a4870",letterSpacing:1}}>FORWARD KINEMATICS</div>
-            <div style={{fontFamily:"monospace",fontSize:11,color:"#7dd3fc",lineHeight:1.7}}>
+          <div style={{borderTop:"1px solid var(--app-line)",paddingTop:10,marginTop:4,display:"flex",flexDirection:"column",gap:6}}>
+            <div style={{fontSize:9,color:"var(--app-muted)",letterSpacing:1}}>FORWARD KINEMATICS</div>
+            <div style={{fontFamily:"monospace",fontSize:11,color:"var(--app-chart-blue)",lineHeight:1.7}}>
               <div>tip X: <b>{tip2d.x.toFixed(2)}</b> mm</div>
               <div>tip Y: <b>{tip2d.y.toFixed(2)}</b> mm</div>
               <div>angle: <b>{((Math.atan2(tip2d.M[1][0],tip2d.M[0][0])*180)/Math.PI).toFixed(1)}</b>°</div>
             </div>
             <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
               <button onClick={()=>setWaypoints(wps=>[...wps,[...angles]])} style={{
-                background:"#00c2a822",border:"1px solid #00c2a866",borderRadius:5,
-                color:"#00c2a8",padding:"6px 14px",fontSize:11,cursor:"pointer",fontFamily:"inherit",
+                background:tint("var(--app-chart-teal)", 13),border:"1px solid color-mix(in srgb, var(--app-chart-teal) 40%, transparent)",borderRadius:5,
+                color:"var(--app-chart-teal)",padding:"6px 14px",fontSize:11,cursor:"pointer",fontFamily:"inherit",
               }}>+ Record Point</button>
               <button onClick={()=>setAngles(Array(n).fill(0))} style={{
-                background:"#0f1e33",border:"1px solid #1a3050",borderRadius:5,
-                color:"#3a5870",padding:"6px 14px",fontSize:11,cursor:"pointer",fontFamily:"inherit",
+                background:"var(--app-sunk)",border:"1px solid var(--app-line)",borderRadius:5,
+                color:"var(--app-muted)",padding:"6px 14px",fontSize:11,cursor:"pointer",fontFamily:"inherit",
               }}>Reset Home</button>
             </div>
           </div>
@@ -3415,7 +3417,7 @@ function Teach2DPanel({ mission, angles, setAngles, waypoints, setWaypoints, hig
       {innerTab==="program" && (
         <div style={{flex:1,display:"flex",flexDirection:"column",minHeight:0,overflow:"hidden",padding:"10px 14px",gap:8}}>
           {waypoints.length===0 && (
-            <div style={{fontSize:11,color:"#1e3a5a",padding:"20px 0",textAlign:"center"}}>
+            <div style={{fontSize:11,color:"var(--app-muted)",padding:"20px 0",textAlign:"center"}}>
               No waypoints yet. Go to Jog tab and press Record Point.
             </div>
           )}
@@ -3426,19 +3428,19 @@ function Teach2DPanel({ mission, angles, setAngles, waypoints, setWaypoints, hig
               return (
                 <div key={i} style={{
                   display:"flex",alignItems:"center",gap:8,
-                  background:isHl?"#00c2a822":"#0a1828",
-                  border:`1px solid ${isHl?"#00c2a866":"#1a2e4a"}`,
+                  background:isHl?tint("var(--app-chart-teal)", 13):"var(--app-sunk)",
+                  border:`1px solid ${isHl?tint("var(--app-chart-teal)", 40):"var(--app-line)"}`,
                   borderRadius:5,padding:"6px 10px",
                 }}>
-                  <span style={{fontSize:9,color:"#00c2a8",fontWeight:700,minWidth:22}}>P{i+1}</span>
-                  <span style={{fontSize:9,color:"#7dd3fc",fontFamily:"monospace",flex:1}}>
+                  <span style={{fontSize:9,color:"var(--app-chart-teal)",fontWeight:700,minWidth:22}}>P{i+1}</span>
+                  <span style={{fontSize:9,color:"var(--app-chart-blue)",fontFamily:"monospace",flex:1}}>
                     [{wp.map(a=>a.toFixed(0)).join(", ")}]° → ({t.x.toFixed(0)}, {t.y.toFixed(0)}) mm
                   </span>
                   <button onClick={()=>setAngles([...wp])} style={{
-                    background:"none",border:"none",color:"#2a5070",cursor:"pointer",fontSize:10,padding:"0 3px",
+                    background:"none",border:"none",color:"var(--app-muted)",cursor:"pointer",fontSize:10,padding:"0 3px",
                   }}>⟳</button>
                   <button onClick={()=>setWaypoints(wps=>wps.filter((_,j2)=>j2!==i))} style={{
-                    background:"none",border:"none",color:"#f43f5e55",cursor:"pointer",fontSize:11,padding:"0 3px",
+                    background:"none",border:"none",color:"var(--app-chart-red)",cursor:"pointer",fontSize:11,padding:"0 3px",
                   }}>✕</button>
                 </div>
               );
@@ -3446,15 +3448,15 @@ function Teach2DPanel({ mission, angles, setAngles, waypoints, setWaypoints, hig
           </div>
           <div style={{display:"flex",gap:6,flexShrink:0,flexWrap:"wrap"}}>
             <button onClick={playing?onStop:onPlay} disabled={waypoints.length<2} style={{
-              background:playing?"#f43f5e22":"#00c2a822",
-              border:`1px solid ${playing?"#f43f5e66":"#00c2a866"}`,
-              borderRadius:5,color:playing?"#f43f5e":"#00c2a8",
+              background:playing?tint("var(--app-chart-red)", 13):tint("var(--app-chart-teal)", 13),
+              border:`1px solid ${playing?tint("var(--app-chart-red)", 40):tint("var(--app-chart-teal)", 40)}`,
+              borderRadius:5,color:playing?"var(--app-chart-red)":"var(--app-chart-teal)",
               padding:"6px 14px",fontSize:11,cursor:waypoints.length<2?"not-allowed":"pointer",
               fontFamily:"inherit",opacity:waypoints.length<2?0.4:1,
             }}>{playing?"⏹ Stop":"▶ Play Sequence"}</button>
             <button onClick={()=>setWaypoints([])} disabled={waypoints.length===0} style={{
-              background:"#0f1e33",border:"1px solid #1a3050",borderRadius:5,
-              color:"#3a5870",padding:"6px 14px",fontSize:11,
+              background:"var(--app-sunk)",border:"1px solid var(--app-line)",borderRadius:5,
+              color:"var(--app-muted)",padding:"6px 14px",fontSize:11,
               cursor:waypoints.length===0?"not-allowed":"pointer",fontFamily:"inherit",
               opacity:waypoints.length===0?0.4:1,
             }}>Clear All</button>
@@ -3465,24 +3467,24 @@ function Teach2DPanel({ mission, angles, setAngles, waypoints, setWaypoints, hig
       {/* CODE */}
       {innerTab==="code" && (
         <div style={{flex:1,display:"flex",flexDirection:"column",minHeight:0,overflow:"hidden"}}>
-          <div style={{display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"#0a1622",borderBottom:"1px solid #1a2e4a",flexShrink:0}}>
+          <div style={{display:"flex",alignItems:"center",gap:6,padding:"6px 12px",background:"var(--app-panel)",borderBottom:"1px solid var(--app-line)",flexShrink:0}}>
             {["python","matlab"].map(l=>(
               <button key={l} onClick={()=>setCodeLang(l)} style={{
-                background:codeLang===l?l==="python"?"#7dd3fc22":"#818cf822":"transparent",
-                border:`1px solid ${codeLang===l?l==="python"?"#7dd3fc66":"#818cf866":"#1a2e4a"}`,
-                borderRadius:4,color:codeLang===l?l==="python"?"#7dd3fc":"#818cf8":"#3a6080",
+                background:codeLang===l?l==="python"?tint("var(--app-chart-blue)", 13):tint("var(--app-chart-purple)", 13):"transparent",
+                border:`1px solid ${codeLang===l?l==="python"?tint("var(--app-chart-blue)", 40):tint("var(--app-chart-purple)", 40):"var(--app-line)"}`,
+                borderRadius:4,color:codeLang===l?l==="python"?"var(--app-chart-blue)":"var(--app-chart-purple)":"var(--app-muted)",
                 padding:"3px 10px",fontSize:10,cursor:"pointer",fontFamily:"inherit",
               }}>{l==="python"?"Python":"MATLAB"}</button>
             ))}
             <button onClick={copyCode} style={{
-              marginLeft:"auto",background:copied?"#10b98122":"#0f1e33",
-              border:`1px solid ${copied?"#10b98166":"#1a3050"}`,borderRadius:4,
-              color:copied?"#10b981":"#3a5870",padding:"3px 10px",fontSize:10,cursor:"pointer",fontFamily:"inherit",
+              marginLeft:"auto",background:copied?tint("var(--app-chart-green)", 13):"var(--app-sunk)",
+              border:`1px solid ${copied?tint("var(--app-chart-green)", 40):"var(--app-line)"}`,borderRadius:4,
+              color:copied?"var(--app-chart-green)":"var(--app-muted)",padding:"3px 10px",fontSize:10,cursor:"pointer",fontFamily:"inherit",
             }}>{copied?"✓ Copied":"Copy"}</button>
           </div>
           <pre style={{
-            flex:1,margin:0,padding:"12px 16px",background:"#050c18",
-            color:"#c8e8ff",fontFamily:"'JetBrains Mono',Consolas,monospace",
+            flex:1,margin:0,padding:"12px 16px",background:"var(--app-sunk)",
+            color:"var(--app-text)",fontFamily:"'JetBrains Mono',Consolas,monospace",
             fontSize:10.5,lineHeight:1.8,overflowY:"auto",whiteSpace:"pre",minHeight:0,
           }}>{genCode()}</pre>
         </div>
@@ -3550,17 +3552,17 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
     }
   };
 
-  const STYL = { width:"100%", accentColor:"#00c2a8", cursor:"pointer", height:4 };
+  const STYL = { width:"100%", accentColor:"var(--app-chart-teal)", cursor:"pointer", height:4 };
 
   return (
     <div style={{ display:"flex", flexDirection:"column", height:"100%", overflow:"hidden" }}>
       {/* Inner tab bar */}
-      <div style={{ display:"flex", background:"#07101e", borderBottom:"1px solid #1a2e4a", flexShrink:0 }}>
+      <div style={{ display:"flex", background:"var(--app-panel)", borderBottom:"1px solid var(--app-line)", flexShrink:0 }}>
         {[["jog","Jog Joints"],["program","Program"],["code","Code"]].map(([id,lbl]) => (
           <button key={id} onClick={() => setInnerTab(id)} style={{
-            background:innerTab===id?"#0c1828":"transparent",
-            border:"none", borderBottom:innerTab===id?"2px solid #00c2a8":"2px solid transparent",
-            color:innerTab===id?"#00c2a8":"#3a6080",
+            background:innerTab===id?"var(--app-panel)":"transparent",
+            border:"none", borderBottom:innerTab===id?"2px solid var(--app-chart-teal)":"2px solid transparent",
+            color:innerTab===id?"var(--app-chart-teal)":"var(--app-muted)",
             padding:"8px 16px", fontSize:10, cursor:"pointer", fontFamily:"inherit", letterSpacing:0.3,
           }}>{lbl}</button>
         ))}
@@ -3571,12 +3573,12 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
         {/* ── JOG TAB ── */}
         {innerTab === "jog" && (
           <div>
-            <div style={{ fontSize:9, color:"#1e3050", letterSpacing:1, marginBottom:10 }}>JOINT ANGLES</div>
+            <div style={{ fontSize:9, color:"var(--app-muted)", letterSpacing:1, marginBottom:10 }}>JOINT ANGLES</div>
             {A3D.labels.map((label, i) => (
               <div key={i} style={{ marginBottom:10 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", marginBottom:3 }}>
-                  <span style={{ fontSize:9, color:"#4a7098", letterSpacing:0.5 }}>{label}</span>
-                  <span style={{ fontSize:11, color:"#c8e8ff", fontFamily:"monospace", fontWeight:700 }}>
+                  <span style={{ fontSize:9, color:"var(--app-muted)", letterSpacing:0.5 }}>{label}</span>
+                  <span style={{ fontSize:11, color:"var(--app-text)", fontFamily:"monospace", fontWeight:700 }}>
                     {angles[i].toFixed(1)}°
                   </span>
                 </div>
@@ -3590,28 +3592,28 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
             ))}
 
             {/* FK result */}
-            <div style={{ marginTop:10, background:"#050c18", borderRadius:4, padding:"10px 12px", fontSize:10, lineHeight:1.9, color:"#7a9ab8" }}>
-              <div style={{ fontSize:9, color:"#1e3050", letterSpacing:1, marginBottom:4 }}>END-EFFECTOR</div>
-              <div>x = <span style={{color:"#7dd3fc"}}>{ex.toFixed(1)}</span> mm</div>
-              <div>y = <span style={{color:"#7dd3fc"}}>{ey.toFixed(1)}</span> mm</div>
-              <div>z = <span style={{color:"#7dd3fc"}}>{ez.toFixed(1)}</span> mm</div>
-              <div style={{marginTop:4,fontSize:9,color:"#3a6080"}}>
+            <div style={{ marginTop:10, background:"var(--app-sunk)", borderRadius:4, padding:"10px 12px", fontSize:10, lineHeight:1.9, color:"var(--app-muted)" }}>
+              <div style={{ fontSize:9, color:"var(--app-muted)", letterSpacing:1, marginBottom:4 }}>END-EFFECTOR</div>
+              <div>x = <span style={{color:"var(--app-chart-blue)"}}>{ex.toFixed(1)}</span> mm</div>
+              <div>y = <span style={{color:"var(--app-chart-blue)"}}>{ey.toFixed(1)}</span> mm</div>
+              <div>z = <span style={{color:"var(--app-chart-blue)"}}>{ez.toFixed(1)}</span> mm</div>
+              <div style={{marginTop:4,fontSize:9,color:"var(--app-muted)"}}>
                 X-axis: [{getColX(tipT).map(v=>v.toFixed(2)).join(", ")}]
               </div>
-              <div style={{fontSize:9,color:"#3a6080"}}>
+              <div style={{fontSize:9,color:"var(--app-muted)"}}>
                 Z-axis: [{getColZ(tipT).map(v=>v.toFixed(2)).join(", ")}]
               </div>
             </div>
 
             <button onClick={() => setWaypoints(w => [...w, [...angles]])} style={{
-              marginTop:10, width:"100%", background:"#00c2a822",
-              border:"1px solid #00c2a855", borderRadius:5, color:"#00c2a8",
+              marginTop:10, width:"100%", background:tint("var(--app-chart-teal)", 13),
+              border:"1px solid color-mix(in srgb, var(--app-chart-teal) 33%, transparent)", borderRadius:5, color:"var(--app-chart-teal)",
               padding:"7px", fontSize:11, cursor:"pointer", fontFamily:"inherit", fontWeight:700,
             }}>+ Record Point  P{waypoints.length+1}</button>
 
             <button onClick={() => setAngles([0,-30,60,0,-30,0])} style={{
               marginTop:6, width:"100%", background:"none",
-              border:"1px solid #1a2e4a", borderRadius:5, color:"#3a5870",
+              border:"1px solid var(--app-line)", borderRadius:5, color:"var(--app-muted)",
               padding:"5px", fontSize:10, cursor:"pointer", fontFamily:"inherit",
             }}>⌂ Reset to Home</button>
           </div>
@@ -3621,15 +3623,15 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
         {innerTab === "program" && (
           <div>
             {waypoints.length === 0 ? (
-              <div style={{ fontSize:11, color:"#1e3050", textAlign:"center", padding:"30px 0", lineHeight:2.2 }}>
+              <div style={{ fontSize:11, color:"var(--app-muted)", textAlign:"center", padding:"30px 0", lineHeight:2.2 }}>
                 No waypoints yet.<br/>
-                <span style={{fontSize:10,color:"#1a2e4a"}}>
+                <span style={{fontSize:10,color:"var(--app-muted)"}}>
                   Go to Jog, position the arm,<br/>then press "Record Point".
                 </span>
               </div>
             ) : (
               <div>
-                <div style={{fontSize:9,color:"#1e3050",letterSpacing:1,marginBottom:8}}>
+                <div style={{fontSize:9,color:"var(--app-muted)",letterSpacing:1,marginBottom:8}}>
                   WAYPOINTS ({waypoints.length})  ·  click to preview
                 </div>
                 {waypoints.map((wp, i) => {
@@ -3639,21 +3641,21 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
                     <div key={i} onClick={() => setAngles([...wp])} style={{
                       display:"flex", alignItems:"center", gap:6, marginBottom:5,
                       padding:"7px 10px", borderRadius:4, cursor:"pointer",
-                      background:highlightWpIdx===i?"rgba(0,194,168,0.10)":"#0a1828",
-                      border:`1px solid ${highlightWpIdx===i?"#00c2a855":"#1a2e4a"}`,
+                      background:highlightWpIdx===i?"var(--app-accent-soft)":"var(--app-sunk)",
+                      border:`1px solid ${highlightWpIdx===i?tint("var(--app-chart-teal)", 33):"var(--app-line)"}`,
                       transition:"border-color .15s",
                     }}>
-                      <span style={{ fontSize:10, color:"#00c2a8", fontWeight:700, minWidth:24 }}>P{i+1}</span>
+                      <span style={{ fontSize:10, color:"var(--app-chart-teal)", fontWeight:700, minWidth:24 }}>P{i+1}</span>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontSize:9, color:"#4a7098" }}>
+                        <div style={{ fontSize:9, color:"var(--app-muted)" }}>
                           ({px.toFixed(0)}, {py.toFixed(0)}, {pz.toFixed(0)}) mm
                         </div>
-                        <div style={{ fontSize:8, color:"#1e3050" }}>
+                        <div style={{ fontSize:8, color:"var(--app-muted)" }}>
                           [{wp.map(a=>a.toFixed(0)).join(", ")}]°
                         </div>
                       </div>
                       <button onClick={e=>{e.stopPropagation();setWaypoints(w=>w.filter((_,j)=>j!==i));}} style={{
-                        background:"none", border:"none", color:"#f43f5e44",
+                        background:"none", border:"none", color:"var(--app-chart-red)",
                         cursor:"pointer", fontSize:14, lineHeight:1, padding:"0 2px",
                       }} title="Delete">×</button>
                     </div>
@@ -3664,17 +3666,17 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
                     onClick={teachPlaying ? onStop : onPlay}
                     disabled={waypoints.length < 2}
                     style={{
-                      flex:1, background:teachPlaying?"#f43f5e22":"#818cf822",
-                      border:`1px solid ${teachPlaying?"#f43f5e55":"#818cf855"}`,
-                      borderRadius:5, color:teachPlaying?"#f43f5e":"#818cf8",
+                      flex:1, background:teachPlaying?tint("var(--app-chart-red)", 13):tint("var(--app-chart-purple)", 13),
+                      border:`1px solid ${teachPlaying?tint("var(--app-chart-red)", 33):tint("var(--app-chart-purple)", 33)}`,
+                      borderRadius:5, color:teachPlaying?"var(--app-chart-red)":"var(--app-chart-purple)",
                       padding:"7px", fontSize:11, cursor:waypoints.length>=2?"pointer":"not-allowed",
                       fontFamily:"inherit", fontWeight:700, opacity:waypoints.length>=2?1:0.4,
                     }}>
                     {teachPlaying ? "⏹ Stop" : "▶ Play Sequence"}
                   </button>
                   <button onClick={()=>setWaypoints([])} style={{
-                    background:"none", border:"1px solid #1a2e4a",
-                    borderRadius:5, color:"#3a5870", padding:"7px 10px",
+                    background:"none", border:"1px solid var(--app-line)",
+                    borderRadius:5, color:"var(--app-muted)", padding:"7px 10px",
                     fontSize:10, cursor:"pointer", fontFamily:"inherit",
                   }}>Clear All</button>
                 </div>
@@ -3689,21 +3691,21 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
             <div style={{ display:"flex", gap:6, alignItems:"center" }}>
               {["python","matlab"].map(l => (
                 <button key={l} onClick={()=>setCodeLang(l)} style={{
-                  background:codeLang===l?"#0c1828":"transparent",
-                  border:`1px solid ${codeLang===l?"#4a7098":"#1a2e4a"}`,
-                  borderRadius:4, color:codeLang===l?"#c8e8ff":"#3a6080",
+                  background:codeLang===l?"var(--app-panel)":"transparent",
+                  border:`1px solid ${codeLang===l?"var(--app-chart-blue)":"var(--app-line)"}`,
+                  borderRadius:4, color:codeLang===l?"var(--app-text)":"var(--app-muted)",
                   padding:"3px 12px", fontSize:10, cursor:"pointer", fontFamily:"inherit",
                 }}>{l==="python"?"Python":"MATLAB"}</button>
               ))}
               <button onClick={()=>navigator.clipboard?.writeText(genCode())} style={{
-                marginLeft:"auto", background:"none", border:"1px solid #1a2e4a",
-                borderRadius:4, color:"#3a6080", padding:"3px 8px",
+                marginLeft:"auto", background:"none", border:"1px solid var(--app-line)",
+                borderRadius:4, color:"var(--app-muted)", padding:"3px 8px",
                 fontSize:9, cursor:"pointer", fontFamily:"inherit", letterSpacing:0.5,
               }}>Copy</button>
             </div>
             <pre style={{
-              margin:0, padding:"12px 14px", background:"#050c18", borderRadius:4,
-              fontSize:10, lineHeight:1.75, color:"#7dd3fc",
+              margin:0, padding:"12px 14px", background:"var(--app-sunk)", borderRadius:4,
+              fontSize:10, lineHeight:1.75, color:"var(--app-chart-blue)",
               overflowX:"auto", whiteSpace:"pre-wrap", fontFamily:"inherit",
             }}>{genCode()}</pre>
           </div>
@@ -3720,92 +3722,92 @@ function TeachPendantPanel({ angles, setAngles, waypoints, setWaypoints, highlig
 function IntroModal({ onClose }) {
   return (
     <div style={{
-      position:"absolute", inset:0, background:"rgba(3,8,18,0.96)",
+      position:"absolute", inset:0, background:tint("var(--app-bg)", 94),
       zIndex:100, display:"flex", alignItems:"center", justifyContent:"center",
       fontFamily:"'JetBrains Mono',Consolas,monospace",
     }}>
       <div style={{
-        width:"min(820px,95vw)", background:"#07101e",
-        border:"1px solid #1a3050", borderRadius:10,
-        padding:32, color:"#c8d8f0",
+        width:"min(820px,95vw)", background:"var(--app-panel)",
+        border:"1px solid var(--app-line)", borderRadius:10,
+        padding:32, color:"var(--app-text)",
       }}>
-        <div style={{fontSize:10,letterSpacing:3,color:"#00c2a8",marginBottom:8}}>
+        <div style={{fontSize:10,letterSpacing:3,color:"var(--app-chart-teal)",marginBottom:8}}>
           ROBOT ARM SIMULATOR
         </div>
-        <div style={{fontSize:20,fontWeight:700,color:"#e8f4ff",marginBottom:6}}>
+        <div style={{fontSize:20,fontWeight:700,color:"var(--app-text)",marginBottom:6}}>
           Learn Robot Programming — From Zero
         </div>
-        <div style={{fontSize:11,color:"#3a6080",marginBottom:20}}>
+        <div style={{fontSize:11,color:"var(--app-muted)",marginBottom:20}}>
           10 guided missions · Real Python (Pyodide) · Real MATLAB (OpenMat) · STEM Tutor included
         </div>
 
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:20}}>
           <div>
-            <div style={{fontSize:10,fontWeight:700,color:"#4ade80",marginBottom:8,letterSpacing:1}}>
+            <div style={{fontSize:10,fontWeight:700,color:"var(--app-chart-green)",marginBottom:8,letterSpacing:1}}>
               CHAPTER 1 — FIRST STEPS (M0–M2)
             </div>
-            <div style={{fontSize:11,color:"#7a9ab8",lineHeight:1.8,marginBottom:12}}>
-              <div style={{marginBottom:4}}>M0 — <span style={{color:"#4ade80"}}>Hello Robot</span> — change one number, see it move</div>
-              <div style={{marginBottom:4}}>M1 — <span style={{color:"#22d3ee"}}>Trig Review</span> — sin, cos, the FK formula</div>
-              <div>M2 — <span style={{color:"#f97316"}}>atan2</span> — compute angles automatically</div>
+            <div style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.8,marginBottom:12}}>
+              <div style={{marginBottom:4}}>M0 — <span style={{color:"var(--app-chart-green)"}}>Hello Robot</span> — change one number, see it move</div>
+              <div style={{marginBottom:4}}>M1 — <span style={{color:"var(--app-chart-teal)"}}>Trig Review</span> — sin, cos, the FK formula</div>
+              <div>M2 — <span style={{color:"var(--app-chart-orange)"}}>atan2</span> — compute angles automatically</div>
             </div>
-            <div style={{fontSize:10,fontWeight:700,color:"#a78bfa",marginBottom:8,letterSpacing:1}}>
+            <div style={{fontSize:10,fontWeight:700,color:"var(--app-chart-purple)",marginBottom:8,letterSpacing:1}}>
               CHAPTER 2 — MULTI-LINK ARMS (M3–M4)
             </div>
-            <div style={{fontSize:11,color:"#7a9ab8",lineHeight:1.8}}>
-              <div style={{marginBottom:4}}>M3 — <span style={{color:"#a78bfa"}}>2-Joint FK</span> — chain two links</div>
-              <div>M4 — <span style={{color:"#fb923c"}}>Workspace</span> — reach any point in the annulus</div>
+            <div style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.8}}>
+              <div style={{marginBottom:4}}>M3 — <span style={{color:"var(--app-chart-purple)"}}>2-Joint FK</span> — chain two links</div>
+              <div>M4 — <span style={{color:"var(--app-chart-orange)"}}>Workspace</span> — reach any point in the annulus</div>
             </div>
           </div>
           <div>
-            <div style={{fontSize:10,fontWeight:700,color:"#00c2a8",marginBottom:8,letterSpacing:1}}>
+            <div style={{fontSize:10,fontWeight:700,color:"var(--app-chart-teal)",marginBottom:8,letterSpacing:1}}>
               CHAPTER 3 — MATRIX MECHANICS (M5–M7)
             </div>
-            <div style={{fontSize:11,color:"#7a9ab8",lineHeight:1.8,marginBottom:12}}>
-              <div style={{marginBottom:4}}>M5 — <span style={{color:"#00c2a8"}}>4×4 Matrices</span> — why homogeneous coords?</div>
-              <div style={{marginBottom:4}}>M6 — <span style={{color:"#f59e0b"}}>FK Chain</span> — 3-joint matrix multiplication</div>
-              <div>M7 — <span style={{color:"#818cf8"}}>Orientation</span> — gripper angle constraint</div>
+            <div style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.8,marginBottom:12}}>
+              <div style={{marginBottom:4}}>M5 — <span style={{color:"var(--app-chart-teal)"}}>4×4 Matrices</span> — why homogeneous coords?</div>
+              <div style={{marginBottom:4}}>M6 — <span style={{color:"var(--app-chart-orange)"}}>FK Chain</span> — 3-joint matrix multiplication</div>
+              <div>M7 — <span style={{color:"var(--app-chart-purple)"}}>Orientation</span> — gripper angle constraint</div>
             </div>
-            <div style={{fontSize:10,fontWeight:700,color:"#f43f5e",marginBottom:8,letterSpacing:1}}>
+            <div style={{fontSize:10,fontWeight:700,color:"var(--app-chart-red)",marginBottom:8,letterSpacing:1}}>
               CHAPTER 4 — INVERSE KINEMATICS (M8–M9)
             </div>
-            <div style={{fontSize:11,color:"#7a9ab8",lineHeight:1.8}}>
-              <div style={{marginBottom:4}}>M8 — <span style={{color:"#f43f5e"}}>Law of Cosines IK</span> — analytic 2-link solution</div>
-              <div>M9 — <span style={{color:"#10b981"}}>Wrist Decoupling</span> — full 3-link with orientation</div>
+            <div style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.8}}>
+              <div style={{marginBottom:4}}>M8 — <span style={{color:"var(--app-chart-red)"}}>Law of Cosines IK</span> — analytic 2-link solution</div>
+              <div>M9 — <span style={{color:"var(--app-chart-green)"}}>Wrist Decoupling</span> — full 3-link with orientation</div>
             </div>
           </div>
         </div>
 
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:24}}>
           <div>
-            <div style={{fontSize:10,fontWeight:700,color:"#00c2a8",marginBottom:8,letterSpacing:1}}>THREE TABS</div>
-            <div style={{fontSize:11,color:"#7a9ab8",lineHeight:1.8}}>
-              <div style={{padding:"5px 10px",background:"#0a1828",borderLeft:"2px solid #7dd3fc",borderRadius:"0 4px 4px 0",marginBottom:6}}>
-                <span style={{color:"#7dd3fc",fontWeight:700}}>Python</span> — real Python via Pyodide. Set <code style={{background:"#060e1a",padding:"1px 4px"}}>joint_angles=[...]</code> and hit ▶ Run.
+            <div style={{fontSize:10,fontWeight:700,color:"var(--app-chart-teal)",marginBottom:8,letterSpacing:1}}>THREE TABS</div>
+            <div style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.8}}>
+              <div style={{padding:"5px 10px",background:"var(--app-sunk)",borderLeft:"2px solid var(--app-chart-blue)",borderRadius:"0 4px 4px 0",marginBottom:6}}>
+                <span style={{color:"var(--app-chart-blue)",fontWeight:700}}>Python</span> — real Python via Pyodide. Set <code style={{background:"var(--app-sunk)",padding:"1px 4px"}}>joint_angles=[...]</code> and hit ▶ Run.
               </div>
-              <div style={{padding:"5px 10px",background:"#0a1828",borderLeft:"2px solid #818cf8",borderRadius:"0 4px 4px 0",marginBottom:6}}>
-                <span style={{color:"#818cf8",fontWeight:700}}>MATLAB</span> — real OpenMat engine. Live 4×4 Matrix View updates after each run.
+              <div style={{padding:"5px 10px",background:"var(--app-sunk)",borderLeft:"2px solid var(--app-chart-purple)",borderRadius:"0 4px 4px 0",marginBottom:6}}>
+                <span style={{color:"var(--app-chart-purple)",fontWeight:700}}>MATLAB</span> — real OpenMat engine. Live 4×4 Matrix View updates after each run.
               </div>
-              <div style={{padding:"5px 10px",background:"#0a1828",borderLeft:"2px solid #f59e0b",borderRadius:"0 4px 4px 0"}}>
-                <span style={{color:"#f59e0b",fontWeight:700}}>Theory</span> — math explanations for each mission.
+              <div style={{padding:"5px 10px",background:"var(--app-sunk)",borderLeft:"2px solid var(--app-chart-orange)",borderRadius:"0 4px 4px 0"}}>
+                <span style={{color:"var(--app-chart-orange)",fontWeight:700}}>Theory</span> — math explanations for each mission.
               </div>
             </div>
           </div>
           <div>
-            <div style={{fontSize:10,fontWeight:700,color:"#00c2a8",marginBottom:8,letterSpacing:1}}>THE FLOW</div>
-            <div style={{fontSize:11,color:"#7a9ab8",lineHeight:1.9}}>
-              <div><span style={{color:"#e8f4ff"}}>1.</span> Read Theory to learn the concept.</div>
-              <div><span style={{color:"#e8f4ff"}}>2.</span> Edit the code (Python or MATLAB).</div>
-              <div><span style={{color:"#e8f4ff"}}>3.</span> Press ▶ Run — arm animates.</div>
-              <div><span style={{color:"#e8f4ff"}}>4.</span> Land the gripper inside the target circle.</div>
-              <div><span style={{color:"#e8f4ff"}}>5.</span> Click 🤖 Tutor for AI help anytime.</div>
+            <div style={{fontSize:10,fontWeight:700,color:"var(--app-chart-teal)",marginBottom:8,letterSpacing:1}}>THE FLOW</div>
+            <div style={{fontSize:11,color:"var(--app-muted)",lineHeight:1.9}}>
+              <div><span style={{color:"var(--app-text)"}}>1.</span> Read Theory to learn the concept.</div>
+              <div><span style={{color:"var(--app-text)"}}>2.</span> Edit the code (Python or MATLAB).</div>
+              <div><span style={{color:"var(--app-text)"}}>3.</span> Press ▶ Run — arm animates.</div>
+              <div><span style={{color:"var(--app-text)"}}>4.</span> Land the gripper inside the target circle.</div>
+              <div><span style={{color:"var(--app-text)"}}>5.</span> Click 🤖 Tutor for AI help anytime.</div>
             </div>
           </div>
         </div>
 
         <button onClick={onClose} style={{
-          background:"#00c2a822", border:"1px solid #00c2a8",
-          borderRadius:6, color:"#00c2a8", padding:"10px 32px",
+          background:tint("var(--app-chart-teal)", 13), border:"1px solid var(--app-chart-teal)",
+          borderRadius:6, color:"var(--app-chart-teal)", padding:"10px 32px",
           fontSize:12, fontFamily:"inherit", fontWeight:700,
           letterSpacing:1, cursor:"pointer",
         }}>
@@ -4178,43 +4180,44 @@ export default function RobotArmLab({ onBack }) {
   const matlabText = is3D ? "" : generateMatlabText(angles, mission.lengths, mission, matStep);
   const playProgress = playback.frames>0 ? Math.round((playback.frame/playback.frames)*100) : 0;
 
+  const accent = chartColor(mission.hue);
   const runBtn = (
     <button onClick={handleRun} disabled={pyLoading} className={`
       ml-auto rounded-lg px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all cursor-pointer shadow-md
-      ${pyLoading ? 'bg-slate-200 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500 cursor-not-allowed opacity-70' : 'hover:scale-[1.02] active:scale-[0.98]'}
+      ${pyLoading ? 'bg-app-line border-app-line-strong text-app-muted cursor-not-allowed opacity-70' : 'hover:scale-[1.02] active:scale-[0.98]'}
     `} style={!pyLoading ? {
-      background: mission.color,
-      color: '#fff',
-      border: `2px solid ${mission.color}`
+      background: accent,
+      color: 'var(--app-on-accent)',
+      border: `2px solid ${accent}`
     } : {}}>
       {pyLoading ? "⏳ Loading Python…" : "▶ Run"}
     </button>
   );
 
   const consolePanel = (
-    <div className="shrink-0 bg-slate-50 dark:bg-slate-900/50 p-4 min-h-[68px] max-h-[140px] overflow-y-auto border-t border-slate-200 dark:border-slate-800/60 shadow-inner">
-      <div className="text-[9px] text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase mb-1">
-        CONSOLE {pyLoading && <span className="text-sky-500 ml-1">— loading Python runtime…</span>}
-        {!hasRun && !pyLoading && <span className="text-slate-400 dark:text-slate-500 ml-1">— press ▶ Run</span>}
+    <div className="shrink-0 bg-app-bg p-4 min-h-[68px] max-h-[140px] overflow-y-auto border-t border-app-line shadow-inner">
+      <div className="text-[9px] text-app-muted font-black tracking-widest uppercase mb-1">
+        CONSOLE {pyLoading && <span className="text-app-accent ml-1">— loading Python runtime…</span>}
+        {!hasRun && !pyLoading && <span className="text-app-muted ml-1">— press ▶ Run</span>}
       </div>
-      {codeError && <div className="text-[11px] font-mono text-rose-500 mb-1">✗ {codeError}</div>}
+      {codeError && <div className="text-[11px] font-mono text-app-error mb-1">✗ {codeError}</div>}
       {consoleLines.map((line, i) => (
         <div key={i} className={`text-[11px] font-mono leading-relaxed ${
           line.startsWith("→") 
-            ? (line.includes("✓") ? "text-emerald-600 dark:text-emerald-400" : line.includes("✗") ? "text-rose-600 dark:text-rose-400" : "text-sky-600 dark:text-sky-400") 
-            : "text-slate-600 dark:text-slate-300"
+            ? (line.includes("✓") ? "text-app-ok" : line.includes("✗") ? "text-app-error" : "text-app-accent") 
+            : "text-app-muted"
         }`}>
           {line.startsWith("→") ? line : `> ${line}`}
         </div>
       ))}
       {hasRun && !codeError && consoleLines.length === 0 && (
-        <div className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">(add print(...) to see intermediate values)</div>
+        <div className="text-[11px] text-app-muted font-mono">(add print(...) to see intermediate values)</div>
       )}
     </div>
   );
 
   return (
-    <div className="w-full h-full bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xl text-slate-800 dark:text-slate-200 font-mono flex flex-col overflow-hidden relative shadow-2xl rounded-2xl border border-slate-200/50 dark:border-white/5">
+    <div className="w-full h-full bg-app-bg backdrop-blur-xl text-app-text font-mono flex flex-col overflow-hidden relative shadow-2xl rounded-2xl border border-app-line">
       {showIntro && (
         <IntroModal onClose={()=>{
           localStorage.setItem("rfl-intro-seen","1");
@@ -4223,30 +4226,30 @@ export default function RobotArmLab({ onBack }) {
       )}
 
       {/* ── HEADER ── */}
-      <div className="bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-white/5 px-6 py-4 flex items-center gap-4 shrink-0 shadow-sm z-10 backdrop-blur-md transition-colors duration-500">
+      <div className="bg-app-panel border-b border-app-line px-6 py-4 flex items-center gap-4 shrink-0 shadow-sm z-10 backdrop-blur-md transition-colors duration-500">
         {onBack && <>
-          <button onClick={onBack} className="bg-transparent border-none text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer text-[11px] tracking-widest font-sans font-bold px-0 transition-colors uppercase">
+          <button onClick={onBack} className="bg-transparent border-none text-app-muted hover:text-app-text cursor-pointer text-[11px] tracking-widest font-sans font-bold px-0 transition-colors uppercase">
             ✕ Close
           </button>
-          <div className="w-px h-6 bg-slate-200 dark:bg-slate-700/50"/>
+          <div className="w-px h-6 bg-app-line"/>
         </>}
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[22px] shrink-0 shadow-inner" style={{ background: mission.color + '22' }}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[22px] shrink-0 shadow-inner" style={{ background: tint(accent, 13) }}>
           🦾
         </div>
         <div>
-          <div className="text-[16px] font-black tracking-wide text-slate-800 dark:text-slate-100 font-sans">Robot Arm Lab</div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 tracking-[0.15em] uppercase font-bold mt-0.5">
+          <div className="text-[16px] font-black tracking-wide text-app-text font-sans">Robot Arm Lab</div>
+          <div className="text-[10px] text-app-muted tracking-[0.15em] uppercase font-bold mt-0.5">
             4×4 HOMOGENEOUS TRANSFORMS · FORWARD & INVERSE KINEMATICS
           </div>
         </div>
         
-        <button onClick={()=>setShowIntro(true)} className="bg-transparent border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide cursor-pointer transition-colors shadow-sm ml-4">
+        <button onClick={()=>setShowIntro(true)} className="bg-transparent border border-app-line text-app-muted hover:bg-app-accent-soft rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide cursor-pointer transition-colors shadow-sm ml-4">
           ? Help
         </button>
         <button onClick={()=>setShowTutor(t=>!t)} className={`border rounded-lg px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide cursor-pointer transition-colors shadow-sm ${
           showTutor 
-            ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-            : 'bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+            ? 'bg-app-sunk border-app-ok text-app-ok'
+            : 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft'
         }`}>
           🤖 Tutor
         </button>
@@ -4261,12 +4264,12 @@ export default function RobotArmLab({ onBack }) {
                   i === mIdx 
                     ? 'shadow-sm' 
                     : unlocked 
-                      ? 'bg-transparent border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer'
-                      : 'bg-transparent border-slate-200/50 dark:border-slate-800/50 text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
+                      ? 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft hover:text-app-text cursor-pointer'
+                      : 'bg-transparent border-app-line text-app-muted cursor-not-allowed opacity-50'
                 }`}
                 style={i === mIdx 
-                  ? { background: m.color, color: '#fff', border: `1px solid ${m.color}` } 
-                  : done && unlocked ? { borderColor: m.color + '44', color: m.color, background: m.color + '0e' } : {}
+                  ? { background: accent, color: 'var(--app-on-accent)', border: `1px solid ${accent}` } 
+                  : done && unlocked ? { borderColor: tint(chartColor(m.hue), 27), color: chartColor(m.hue), background: tint(chartColor(m.hue), 6) } : {}
                 }
               >
                 {done&&<span className="text-[8px]">✓</span>}
@@ -4279,23 +4282,23 @@ export default function RobotArmLab({ onBack }) {
       </div>
 
       {/* ── MISSION BANNER ── */}
-      <div className="bg-slate-100/50 dark:bg-slate-900/40 border-b px-6 py-3 flex items-center justify-between gap-4 shrink-0 transition-colors duration-500 z-10" style={{ borderBottomColor: mission.color + '44' }}>
+      <div className="bg-app-sunk border-b px-6 py-3 flex items-center justify-between gap-4 shrink-0 transition-colors duration-500 z-10" style={{ borderBottomColor: tint(accent, 27) }}>
         <div className="flex items-center gap-4 flex-wrap">
-          <span className="text-[10px] font-black tracking-widest px-2.5 py-1 rounded shadow-sm" style={{ background: mission.color, color: '#fff' }}>
+          <span className="text-[10px] font-black tracking-widest px-2.5 py-1 rounded shadow-sm" style={{ background: accent, color: 'var(--app-on-accent)' }}>
             {mission.badge.toUpperCase()}
           </span>
-          <span className="text-[14px] font-bold text-slate-800 dark:text-slate-100 font-sans">{mission.title}</span>
-          <span className="text-[12px] text-slate-500 dark:text-slate-400 font-medium font-sans">— {mission.tagline}</span>
-          {won&&<span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 rounded-lg px-3 py-1 shadow-sm tracking-wide flex items-center gap-1.5 ml-2">
+          <span className="text-[14px] font-bold text-app-text font-sans">{mission.title}</span>
+          <span className="text-[12px] text-app-muted font-medium font-sans">— {mission.tagline}</span>
+          {won&&<span className="text-[11px] font-bold text-app-ok bg-app-sunk border border-app-ok rounded-lg px-3 py-1 shadow-sm tracking-wide flex items-center gap-1.5 ml-2">
             <span>✓</span> Mission Complete!
           </span>}
         </div>
         {won&&mIdx<MISSIONS.length-1&&(
           <button onClick={()=>setMIdx(mIdx+1)} className="rounded-lg px-4 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all cursor-pointer shadow-sm hover:scale-[1.02] active:scale-[0.98] border"
             style={{
-              background: MISSIONS[mIdx+1].color + '22',
-              borderColor: MISSIONS[mIdx+1].color + '55',
-              color: MISSIONS[mIdx+1].color
+              background: tint(chartColor(MISSIONS[mIdx+1].hue), 13),
+              borderColor: tint(chartColor(MISSIONS[mIdx+1].hue), 33),
+              color: chartColor(MISSIONS[mIdx+1].hue)
             }}>
             Next Mission →
           </button>
@@ -4303,44 +4306,44 @@ export default function RobotArmLab({ onBack }) {
       </div>
 
       {/* ── BODY ── */}
-      <div className="flex flex-1 min-h-0 overflow-hidden bg-white/40 dark:bg-transparent">
+      <div className="flex flex-1 min-h-0 overflow-hidden bg-app-panel">
 
         {/* LEFT: 2D canvas (2D missions) or 3D canvas (3D missions / teach3d tab) */}
-        <div className="flex-[0_0_62%] flex flex-col border-r border-slate-200 dark:border-slate-800/60 min-h-0 overflow-hidden bg-white/60 dark:bg-slate-950/40">
+        <div className="flex-[0_0_62%] flex flex-col border-r border-app-line min-h-0 overflow-hidden bg-app-panel">
           
           {/* 2D canvas — shown for 2D missions, hidden in teach3d mode or 3D missions */}
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden" style={{ display: (is3D||rightTab==="teach3d") ? "none" : "flex" }}>
-            <div className="flex-1 relative min-h-0 overflow-hidden bg-slate-50 dark:bg-[#03080f] shadow-inner">
+            <div className="flex-1 relative min-h-0 overflow-hidden bg-app-bg shadow-inner">
               <canvas ref={canvasRef} width={620} height={520} className="w-full h-full block"/>
             </div>
             {/* Playback controls */}
-            <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-800/60 bg-slate-100/80 dark:bg-slate-900/80 flex items-center gap-3 shrink-0 backdrop-blur-md">
+            <div className="px-4 py-2 border-t border-app-line bg-app-sunk flex items-center gap-3 shrink-0 backdrop-blur-md">
               <button onClick={()=>{ if(playback.active){stopPlayback();}else if(targetAngles){setPlayback({active:true,frame:0,frames:45,start:[...angles],end:targetAngles});}}}
                 disabled={!targetAngles}
                 className={`rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors border shadow-sm ${
-                  !targetAngles ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500' 
-                  : playback.active ? 'opacity-100 cursor-pointer text-white' 
-                  : 'opacity-100 cursor-pointer bg-white dark:bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`} style={playback.active && targetAngles ? { background: mission.color, borderColor: mission.color } : {}}>
+                  !targetAngles ? 'opacity-40 cursor-not-allowed bg-app-sunk border-app-line text-app-muted' 
+                  : playback.active ? 'opacity-100 cursor-pointer text-app-on-accent' 
+                  : 'opacity-100 cursor-pointer bg-app-panel border-app-line text-app-muted hover:bg-app-accent-soft'
+                }`} style={playback.active && targetAngles ? { background: accent, borderColor: accent } : {}}>
                 {playback.active?"⏸ Pause":"▶ Replay"}
               </button>
               <button onClick={handleStep} disabled={!targetAngles||playback.active}
-                className={`rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors border shadow-sm bg-white dark:bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 ${
-                  (!targetAngles||playback.active) ? 'opacity-40 cursor-not-allowed' : 'opacity-100 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800'
+                className={`rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors border shadow-sm bg-app-panel border-app-line text-app-muted ${
+                  (!targetAngles||playback.active) ? 'opacity-40 cursor-not-allowed' : 'opacity-100 cursor-pointer hover:bg-app-accent-soft'
                 }`}>
                 ⏭ Step
               </button>
-              <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                {targetAngles&&<div className="h-full transition-all duration-100" style={{ width: `${playProgress}%`, background: mission.color }}/>}
+              <div className="flex-1 h-1.5 bg-app-line rounded-full overflow-hidden">
+                {targetAngles&&<div className="h-full transition-all duration-100" style={{ width: `${playProgress}%`, background: accent }}/>}
               </div>
-              <button onClick={handleReset} className="rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors border shadow-sm bg-white dark:bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer">
+              <button onClick={handleReset} className="rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors border shadow-sm bg-app-panel border-app-line text-app-muted hover:bg-app-accent-soft cursor-pointer">
                 ↺ Reset
               </button>
             </div>
           </div>
 
           {/* 3D canvas — shown for 3D missions OR teach3d tab */}
-          <div className="flex-1 flex flex-col min-h-0 bg-slate-50 dark:bg-[#03080f] shadow-inner" style={{ display: (is3D||rightTab==="teach3d") ? "flex" : "none" }}>
+          <div className="flex-1 flex flex-col min-h-0 bg-app-bg shadow-inner" style={{ display: (is3D||rightTab==="teach3d") ? "flex" : "none" }}>
             <Arm3DCanvas
               angles={is3D && rightTab!=="teach3d" ? angles : teachAngles}
               waypoints={rightTab==="teach3d" ? waypoints : []}
@@ -4353,9 +4356,9 @@ export default function RobotArmLab({ onBack }) {
         </div>
 
         {/* RIGHT: tabs */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-white/80 dark:bg-slate-950/80">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-app-panel">
           {/* Tab bar */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/60 shrink-0 px-2 overflow-x-auto scrollbar-hide">
+          <div className="flex items-center bg-app-sunk border-b border-app-line shrink-0 px-2 overflow-x-auto scrollbar-hide">
             {[
               ["python","Python"],
               ["matlab","MATLAB"],
@@ -4365,8 +4368,8 @@ export default function RobotArmLab({ onBack }) {
             ].map(([id,label])=>(
               <button key={id} onClick={()=>setRightTab(id)} className={`
                 border-none px-4 py-3 text-[10px] font-black uppercase tracking-[0.15em] cursor-pointer transition-all bg-transparent whitespace-nowrap
-                ${rightTab===id ? 'text-slate-800 dark:text-white border-b-2' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 border-b-2 border-transparent'}
-              `} style={rightTab === id ? { borderBottomColor: id==="teach3d"||id==="teach2d" ? "#10b981" : mission.color } : {}}>
+                ${rightTab===id ? 'text-app-text border-b-2' : 'text-app-muted hover:text-app-text border-b-2 border-transparent'}
+              `} style={rightTab === id ? { borderBottomColor: id==="teach3d"||id==="teach2d" ? "var(--app-ok)" : accent } : {}}>
                 {label}
               </button>
             ))}
@@ -4374,10 +4377,10 @@ export default function RobotArmLab({ onBack }) {
 
           {/* PYTHON TAB */}
           {rightTab==="python" && (
-            <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-[#07070f]">
-              <div className="flex items-center gap-3 px-4 py-2.5 bg-slate-100 dark:bg-[#0a101a] border-b border-slate-200 dark:border-slate-800/60 shrink-0">
-                <span className="text-[10px] font-bold tracking-wide text-slate-500 dark:text-slate-400 flex-1 font-mono">
-                  set <span className="text-sky-500 font-black">joint_angles</span> = [...]  ·  Ctrl+Enter to run
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-app-bg">
+              <div className="flex items-center gap-3 px-4 py-2.5 bg-app-sunk border-b border-app-line shrink-0">
+                <span className="text-[10px] font-bold tracking-wide text-app-muted flex-1 font-mono">
+                  set <span className="text-app-accent font-black">joint_angles</span> = [...]  ·  Ctrl+Enter to run
                 </span>
                 {runBtn}
               </div>
@@ -4403,16 +4406,16 @@ export default function RobotArmLab({ onBack }) {
 
           {/* MATLAB TAB */}
           {rightTab==="matlab" && (
-            <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-slate-50 dark:bg-[#07070f]">
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-app-bg">
               {/* Editor header */}
-              <div className="flex items-center gap-3 px-4 py-2.5 bg-slate-100 dark:bg-[#0a101a] border-b border-slate-200 dark:border-slate-800/60 shrink-0">
-                <span className="text-[10px] font-bold tracking-wide text-slate-500 dark:text-slate-400 flex-1 font-mono">
-                  set <span className="text-indigo-400 font-black">joint_angles</span> = [...]  ·  % comments · ^ for power
+              <div className="flex items-center gap-3 px-4 py-2.5 bg-app-sunk border-b border-app-line shrink-0">
+                <span className="text-[10px] font-bold tracking-wide text-app-muted flex-1 font-mono">
+                  set <span className="text-app-accent font-black">joint_angles</span> = [...]  ·  % comments · ^ for power
                 </span>
                 {runBtn}
               </div>
               {/* MATLAB code editor */}
-              <div className="flex-[0_0_42%] min-h-0 border-b border-slate-200 dark:border-slate-800/60">
+              <div className="flex-[0_0_42%] min-h-0 border-b border-app-line">
                 <Editor
                   height="100%"
                   language="openmat"
@@ -4431,24 +4434,24 @@ export default function RobotArmLab({ onBack }) {
               {/* Console */}
               {consolePanel}
               {/* Matrix view header */}
-              <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100/80 dark:bg-[#0a101a] border-y border-slate-200 dark:border-slate-800/60 shrink-0 flex-wrap">
-                <span className="text-[9px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mr-2">Matrix View:</span>
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-app-sunk border-y border-app-line shrink-0 flex-wrap">
+                <span className="text-[9px] font-black uppercase tracking-widest text-app-muted mr-2">Matrix View:</span>
                 <button onClick={()=>setMatStep(null)} className={`
                   px-2.5 py-1 text-[10px] font-bold rounded cursor-pointer transition-all border
-                  ${matStep===null ? 'shadow-sm bg-indigo-50 dark:bg-indigo-900/20 border-indigo-300 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400' : 'bg-transparent border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800/50'}
+                  ${matStep===null ? 'shadow-sm bg-app-sunk border-app-accent text-app-accent' : 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft'}
                 `}>All</button>
                 {(mission.lengths||[]).map((_,i)=>(
                   <button key={i} onClick={()=>setMatStep(i+1)} className={`
                     px-2.5 py-1 text-[10px] font-bold rounded cursor-pointer transition-all border
-                    ${matStep===i+1 ? 'shadow-sm' : 'bg-transparent border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800/50'}
-                  `} style={matStep===i+1 ? { background: JCOLORS[i%JCOLORS.length]+'22', borderColor: JCOLORS[i%JCOLORS.length]+'66', color: JCOLORS[i%JCOLORS.length] } : {}}>
+                    ${matStep===i+1 ? 'shadow-sm' : 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft'}
+                  `} style={matStep===i+1 ? { background: tint(jointColor(i), 13), borderColor: tint(jointColor(i), 40), color: jointColor(i) } : {}}>
                     T_{Array.from({length:i+1},(_,k)=>k+1).join("..")}
                   </button>
                 ))}
-                <span className="text-[9px] text-slate-400 dark:text-slate-500 ml-auto italic">live · updates with ▶ Run</span>
+                <span className="text-[9px] text-app-muted ml-auto italic">live · updates with ▶ Run</span>
               </div>
               {/* Live matrix display */}
-              <pre className="flex-1 m-0 p-4 bg-white dark:bg-[#03060a] text-slate-700 dark:text-sky-300 text-[11px] leading-relaxed overflow-y-auto whitespace-pre min-h-0 font-medium">
+              <pre className="flex-1 m-0 p-4 bg-app-panel text-app-text text-[11px] leading-relaxed overflow-y-auto whitespace-pre min-h-0 font-medium">
                 {matlabText}
               </pre>
             </div>
@@ -4456,41 +4459,41 @@ export default function RobotArmLab({ onBack }) {
 
           {/* THEORY TAB */}
           {rightTab==="theory" && (
-            <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-white dark:bg-transparent">
-              <div className="flex items-center justify-between px-4 py-2.5 bg-slate-100 dark:bg-[#0a1622] border-b border-slate-200 dark:border-slate-800/60 shrink-0">
-                <div className="text-[10px] font-black tracking-[0.2em] uppercase text-slate-500 dark:text-slate-400">Theory</div>
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-app-panel">
+              <div className="flex items-center justify-between px-4 py-2.5 bg-app-sunk border-b border-app-line shrink-0">
+                <div className="text-[10px] font-black tracking-[0.2em] uppercase text-app-muted">Theory</div>
                 <div className="flex gap-1.5">
                   {mission.tutorial.map((_,i)=>(
                     <div key={i} onClick={()=>setTutPage(i)} className={`
                       w-2 h-2 rounded-full cursor-pointer transition-colors border
                     `} style={{
-                      background: i === tutPage ? mission.color : 'transparent',
-                      borderColor: i === tutPage ? mission.color : 'rgba(100,116,139,0.5)'
+                      background: i === tutPage ? accent : 'transparent',
+                      borderColor: i === tutPage ? accent : 'var(--app-line-strong)'
                     }}/>
                   ))}
                 </div>
               </div>
               <div className="flex-1 overflow-y-auto p-8 scroll-smooth">
-                <div className="text-[16px] font-black mb-4 leading-snug font-sans" style={{color:mission.color}}>
+                <div className="text-[16px] font-black mb-4 leading-snug font-sans" style={{color:accent}}>
                   {mission.tutorial[tutPage].heading}
                 </div>
-                <pre className="text-[13px] text-slate-700 dark:text-slate-300 font-medium leading-relaxed whitespace-pre-wrap m-0 font-sans">
+                <pre className="text-[13px] text-app-text font-medium leading-relaxed whitespace-pre-wrap m-0 font-sans">
                   {mission.tutorial[tutPage].body}
                 </pre>
               </div>
-              <div className="px-4 py-3 border-t border-slate-200 dark:border-slate-800/60 flex justify-between items-center shrink-0 bg-slate-50 dark:bg-transparent">
+              <div className="px-4 py-3 border-t border-app-line flex justify-between items-center shrink-0 bg-app-bg">
                 <button onClick={()=>setTutPage(p=>Math.max(0,p-1))} disabled={tutPage===0} className={`
                   bg-transparent border rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors
-                  ${tutPage===0 ? 'border-slate-200 dark:border-slate-800 text-slate-400 cursor-not-allowed' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer'}
+                  ${tutPage===0 ? 'border-app-line text-app-muted cursor-not-allowed' : 'border-app-line-strong text-app-muted hover:bg-app-accent-soft cursor-pointer'}
                 `}>prev</button>
-                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                <span className="text-[10px] font-bold text-app-muted">
                   {tutPage+1} / {mission.tutorial.length}
                 </span>
                 <button onClick={()=>setTutPage(p=>Math.min(mission.tutorial.length-1,p+1))}
                   disabled={tutPage===mission.tutorial.length-1} className={`
                   bg-transparent border rounded-md px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide transition-colors
-                  ${tutPage===mission.tutorial.length-1 ? 'border-slate-200 dark:border-slate-800 text-slate-400 cursor-not-allowed' : 'border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shadow-sm'}
-                `} style={tutPage!==mission.tutorial.length-1 ? { color: mission.color, borderColor: mission.color + '66' } : {}}>
+                  ${tutPage===mission.tutorial.length-1 ? 'border-app-line text-app-muted cursor-not-allowed' : 'border-app-line-strong hover:bg-app-accent-soft cursor-pointer shadow-sm'}
+                `} style={tutPage!==mission.tutorial.length-1 ? { color: accent, borderColor: tint(accent, 40) } : {}}>
                   next
                 </button>
               </div>

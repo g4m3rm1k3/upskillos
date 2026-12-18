@@ -3,6 +3,7 @@ import Editor from '@monaco-editor/react'
 import { getPyodide } from '../../utils/pyodideRuntime.js'
 import { executeScript } from '../../engines/openmat/openmatEngine.js'
 import { useEditorTheme } from '../../hooks/useEditorTheme.js'
+import { chartColor, SCENE_COLORS, tint } from '../../utils/themeTokens.js'
 
 // ── Math utilities ──────────────────────────────────────────────────
 const vadd = (a,b) => [a[0]+b[0], a[1]+b[1]]
@@ -220,7 +221,7 @@ const LESSONS = [
     unit:'Unit 1 — Vectors',
     title:'Displacement Vectors',
     subtitle:'Moving a drone from point A to B using vector arithmetic',
-    accent:'#4dd0ff',
+    hue:'blue',
     book:[
       {h:'Vector Definition',tex:'v ∈ ℝ²  →  v = [vₓ, v_y]\nAn ordered pair of real numbers.',note:'Vectors encode both magnitude and direction. Scalars have only magnitude.'},
       {h:'Displacement',tex:'d = p₂ − p₁\n  = [p₂ₓ−p₁ₓ,  p₂_y−p₁_y]',note:'The displacement vector points from A to B. Its length equals the distance.'},
@@ -300,8 +301,8 @@ for(const wp of waypoints){
       if(!frames||frames.length===0) return null
       const f=frames[Math.min(ph,frames.length-1)]
       return {type:'vector',lines:[
-        {label:'position',value:`[${f.pos[0].toFixed(1)}, ${f.pos[1].toFixed(1)}]`,color:'#4dd0ff'},
-        {label:'frame',value:`${Math.min(ph,frames.length-1)} / ${frames.length-1}`,color:'#7a9ab8'},
+        {label:'position',value:`[${f.pos[0].toFixed(1)}, ${f.pos[1].toFixed(1)}]`,color:chartColor('blue')},
+        {label:'frame',value:`${Math.min(ph,frames.length-1)} / ${frames.length-1}`,color:'var(--app-muted)'},
       ]}
     },
   },
@@ -311,7 +312,7 @@ for(const wp of waypoints){
     unit:'Unit 1 — Vectors',
     title:'Unit Vectors & Scaling',
     subtitle:'Direction without magnitude — normalizing for constant-speed flight',
-    accent:'#4dd0ff',
+    hue:'blue',
     book:[
       {h:'Unit Vector',tex:'û = v / ‖v‖\nû = [vₓ/‖v‖,  v_y/‖v‖]',note:'A unit vector has magnitude exactly 1. It encodes direction only.'},
       {h:'Scaling',tex:'w = s · v,   s ∈ ℝ\nw = [s·vₓ,  s·v_y]',note:'Scaling stretches a vector. Direction unchanged when s > 0.'},
@@ -382,8 +383,8 @@ drone.move(move_vec[0],move_vec[1]);`,
       const startP=[100,240]
       const dist=vmag(vsub(f.pos,startP))
       return {type:'vector',lines:[
-        {label:'dist travelled',value:`${dist.toFixed(1)} px`,color:'#4dd0ff'},
-        {label:'target dist',value:'200 px',color:'#7a9ab8'},
+        {label:'dist travelled',value:`${dist.toFixed(1)} px`,color:chartColor('blue')},
+        {label:'target dist',value:'200 px',color:'var(--app-muted)'},
         {label:'error',value:`${Math.abs(dist-200).toFixed(1)} px`,color:Math.abs(dist-200)<50?'#44ff88':'#ff6644'},
       ]}
     },
@@ -394,7 +395,7 @@ drone.move(move_vec[0],move_vec[1]);`,
     unit:'Unit 2 — Dot Product',
     title:'Dot Product & Alignment',
     subtitle:'Measuring alignment — approach angle verification for landing',
-    accent:'#44ff88',
+    hue:'green',
     book:[
       {h:'Dot Product',tex:'a · b = aₓbₓ + a_yb_y\na · b = ‖a‖‖b‖ cos θ',note:'The dot product is a scalar measuring how much two vectors point in the same direction.'},
       {h:'Angle between vectors',tex:'cos θ = (a · b) / (‖a‖ ‖b‖)\nθ = arccos(a·b / ‖a‖‖b‖)',note:'If a,b are unit vectors: a·b = cos θ directly. Range: [−1, 1].'},
@@ -498,7 +499,7 @@ drone.moveTo(padB.pos[0],padB.pos[1]);`,
     unit:'Unit 2 — Dot Product',
     title:'Cross Product & Turn Direction',
     subtitle:'2D cross product — which way to rotate?',
-    accent:'#44ff88',
+    hue:'green',
     book:[
       {h:'2D Cross Product',tex:'a × b = aₓb_y − a_yb_x\nResult is a scalar (z-component only)',note:'In 2D the cross product gives a signed scalar. Positive = CCW turn, negative = CW turn.'},
       {h:'Signed angle from cross product',tex:'sign(a × b) = sign(sin θ)\nIf a × b > 0: b is CCW from a\nIf a × b < 0: b is CW from a',note:'Combined with dot product, cross product fully determines the angle (magnitude + sign).'},
@@ -587,9 +588,9 @@ for(const tgt of targets){
       const f=frames[Math.min(ph,frames.length-1)]
       const degH=(f.theta*180/Math.PI).toFixed(1)
       return {type:'vector',lines:[
-        {label:'heading (rad)',value:f.theta.toFixed(3),color:'#44ff88'},
-        {label:'heading (deg)',value:`${degH}°`,color:'#44ff88'},
-        {label:'position',value:`[${f.pos[0].toFixed(0)}, ${f.pos[1].toFixed(0)}]`,color:'#7a9ab8'},
+        {label:'heading (rad)',value:f.theta.toFixed(3),color:chartColor('green')},
+        {label:'heading (deg)',value:`${degH}°`,color:chartColor('green')},
+        {label:'position',value:`[${f.pos[0].toFixed(0)}, ${f.pos[1].toFixed(0)}]`,color:'var(--app-muted)'},
       ]}
     },
   },
@@ -599,7 +600,7 @@ for(const tgt of targets){
     unit:'Unit 3 — Matrices',
     title:'Rotation Matrices',
     subtitle:'Rotating a vector using a 2×2 matrix',
-    accent:'#cc44ff',
+    hue:'purple',
     book:[
       {h:'2×2 Rotation Matrix',tex:'R(θ) = ⎡ cos θ  −sin θ ⎤\n        ⎣ sin θ   cos θ ⎦',note:'R(θ) rotates any vector counterclockwise by θ. Orthogonal: Rᵀ = R⁻¹.'},
       {h:'Matrix × vector',tex:"v' = R(θ) · v\nv'ₓ = cos(θ)·vₓ − sin(θ)·v_y\nv'_y = sin(θ)·vₓ + cos(θ)·v_y",note:'Each output component is a dot product of a matrix row with the input vector.'},
@@ -714,7 +715,7 @@ for(const wp of waypoints){
     unit:'Unit 3 — Matrices',
     title:'Composing Transforms',
     subtitle:'Chaining rotations and translations with 3×3 homogeneous matrices',
-    accent:'#cc44ff',
+    hue:'purple',
     book:[
       {h:'Homogeneous 2D Transform',tex:'T = ⎡ R₂ₓ₂  t₂ₓ₁ ⎤\n    ⎣ 0  0   1   ⎦\nT ∈ ℝ³ˣ³',note:'Packing rotation and translation into one matrix allows composition with a single multiply.'},
       {h:'Applying T to a point',tex:"p' = T · [x, y, 1]ᵀ",note:'Append 1 to the point (homogeneous coord), multiply, read first two rows.'},
@@ -819,7 +820,7 @@ drone.moveTo(100,300);drone.move(180,0);drone.rotate(-Math.PI/2);drone.move(0,-1
     unit:'Unit 4 — Projections',
     title:'Orthogonal Projection',
     subtitle:'Decomposing vectors — forward progress vs cross-track drift',
-    accent:'#ffe040',
+    hue:'orange',
     book:[
       {h:'Projection of a onto b',tex:'proj_b(a) = (a·b / b·b) · b\nscalar comp: comp_b(a) = a·b / ‖b‖',note:'The projection of a onto b is the component of a that lies along b.'},
       {h:'Orthogonal decomposition',tex:'a = proj_b(a) + (a − proj_b(a))\n    ↑ parallel     ↑ perpendicular',note:'Any vector splits into one along b, and one perpendicular to b (they add back to a).'},
@@ -922,7 +923,7 @@ for(let i=0;i<S;i++){
       const crossTrack=vmag(err)
       return {type:'vector',lines:[
         {label:'cross-track error',value:`${crossTrack.toFixed(1)} px`,color:crossTrack<20?'#44ff88':'#ffe040'},
-        {label:'position',value:`[${f.pos[0].toFixed(0)}, ${f.pos[1].toFixed(0)}]`,color:'#7a9ab8'},
+        {label:'position',value:`[${f.pos[0].toFixed(0)}, ${f.pos[1].toFixed(0)}]`,color:'var(--app-muted)'},
       ]}
     },
   },
@@ -932,7 +933,7 @@ for(let i=0;i<S;i++){
     unit:'Unit 4 — Projections',
     title:'Bézier Path Planning',
     subtitle:'Smooth curves via parametric interpolation',
-    accent:'#ffe040',
+    hue:'orange',
     book:[
       {h:'Quadratic Bézier',tex:'B(t) = (1−t)²P₀ + 2(1−t)tP₁ + t²P₂\nt ∈ [0, 1]',note:'P₀ = start, P₁ = control point, P₂ = end. The curve is pulled toward P₁ without touching it.'},
       {h:'Cubic Bézier',tex:'B(t) = (1-t)³P₀+3(1-t)²tP₁+3(1-t)t²P₂+t³P₃',note:'Two control points give smooth, differentiable paths — used in DJI waypoint missions.'},
@@ -1007,8 +1008,8 @@ for(let i=1;i<=STEPS;i++){const t=i/STEPS;const pt=bezier2(P0,P1,P2,t);drone.mov
       const progress=frames.length>1?Math.min(ph,frames.length-1)/(frames.length-1):0
       const f=frames[Math.min(ph,frames.length-1)]
       return {type:'vector',lines:[
-        {label:'t (progress)',value:`${progress.toFixed(3)}`,color:'#ffe040'},
-        {label:'position',value:`[${f.pos[0].toFixed(0)}, ${f.pos[1].toFixed(0)}]`,color:'#7a9ab8'},
+        {label:'t (progress)',value:`${progress.toFixed(3)}`,color:chartColor('orange')},
+        {label:'position',value:`[${f.pos[0].toFixed(0)}, ${f.pos[1].toFixed(0)}]`,color:'var(--app-muted)'},
       ]}
     },
   },
@@ -1018,7 +1019,7 @@ for(let i=1;i<=STEPS;i++){const t=i/STEPS;const pt=bezier2(P0,P1,P2,t);drone.mov
     unit:'Unit 5 — Control',
     title:'PID Hover Control',
     subtitle:'Proportional–Integral–Derivative altitude control loop',
-    accent:'#ff8844',
+    hue:'orange',
     book:[
       {h:'PID Controller',tex:'u(t) = Kp·e + Ki·∫e dt + Kd·(de/dt)\ne = setpoint − measured',note:'PID is the most common feedback controller in robotics. Kp reacts to current error, Ki corrects steady-state offset, Kd damps oscillation.'},
       {h:'Discrete PID',tex:'u[n] = Kp·e[n] + Ki·eᵢ + Kd·(e[n]−e[n-1])',note:'eᵢ += e[n] each step (running sum). de ≈ e[n]−e[n-1]. Avoid integral windup.'},
@@ -1113,9 +1114,9 @@ for(let s=0;s<60;s++){
       const f=frames[Math.min(ph,frames.length-1)]
       const e=200-f.pos[1]
       return {type:'vector',lines:[
-        {label:'Y position',value:`${f.pos[1].toFixed(1)}`,color:'#ff8844'},
+        {label:'Y position',value:`${f.pos[1].toFixed(1)}`,color:chartColor('orange')},
         {label:'error (e)',value:`${e.toFixed(1)} px`,color:Math.abs(e)<30?'#44ff88':'#ff8844'},
-        {label:'setpoint',value:'200',color:'#7a9ab8'},
+        {label:'setpoint',value:'200',color:'var(--app-muted)'},
       ]}
     },
   },
@@ -1125,7 +1126,7 @@ for(let s=0;s<60;s++){
     unit:'Unit 5 — Control',
     title:'Capstone: Autonomous Delivery',
     subtitle:'Combine all skills: plan, navigate, correct, and land',
-    accent:'#ff4488',
+    hue:'red',
     book:[
       {h:'Full navigation pipeline',tex:'1. Plan: Bézier path to avoid obstacles\n2. Navigate: rotation matrix heading\n3. Correct: project drift, apply PID\n4. Land: dot product approach check',note:'Real autopilots run these layers simultaneously. The outer loop sets targets; inner loops correct in real time.'},
       {h:'State machine',tex:'STATES: takeoff → cruise → correct → land\nTransitions driven by goal proximity',note:'Most drone firmware is a state machine. Each state has entry/exit conditions and allowed commands.'},
@@ -1214,7 +1215,7 @@ function drawScene(canvas, lesson, frames, playhead) {
   const ctx = canvas.getContext('2d')
   const W = canvas.width, H = canvas.height
   const m = lesson.mission
-  const accent = lesson.accent
+  const accent = SCENE_COLORS[lesson.hue]
 
   ctx.fillStyle = '#03080f'
   ctx.fillRect(0,0,W,H)
@@ -1429,24 +1430,25 @@ export default function DroneLab({ onBack }) {
   const mathVizData = lesson.mathViz ? lesson.mathViz(frames, playhead) : null
   const allPass = results.length>0 && results.every(r=>r.pass)
 
-  const langColors = {js:'#f7df1e', python:'#7dd3fc', matlab:'#818cf8'}
+  const accent = chartColor(lesson.hue)
+  const langColor = chartColor({js:'orange', python:'blue', matlab:'purple'}[lang])
   const currentCode = code
 
   return (
-    <div className="h-full bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xl text-slate-800 dark:text-slate-200 font-mono flex flex-col overflow-hidden relative shadow-2xl rounded-2xl border border-slate-200/50 dark:border-white/5">
+    <div className="h-full bg-app-bg backdrop-blur-xl text-app-text font-mono flex flex-col overflow-hidden relative shadow-2xl rounded-2xl border border-app-line">
 
       {/* ── Header ── */}
-      <div className="bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-white/5 px-6 py-4 flex items-center gap-4 shrink-0 shadow-sm z-10 backdrop-blur-md transition-colors duration-500">
-        <button onClick={onBack} className="bg-transparent border-none text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white cursor-pointer text-[11px] tracking-widest font-sans font-bold px-0 transition-colors uppercase">
+      <div className="bg-app-panel border-b border-app-line px-6 py-4 flex items-center gap-4 shrink-0 shadow-sm z-10 backdrop-blur-md transition-colors duration-500">
+        <button onClick={onBack} className="bg-transparent border-none text-app-muted hover:text-app-text cursor-pointer text-[11px] tracking-widest font-sans font-bold px-0 transition-colors uppercase">
           ✕ Close
         </button>
-        <div className="w-px h-6 bg-slate-200 dark:bg-slate-700/50"/>
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[22px] shrink-0 shadow-inner" style={{ background: lesson.accent + '22' }}>
+        <div className="w-px h-6 bg-app-line"/>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center text-[22px] shrink-0 shadow-inner" style={{ background: tint(accent, 13) }}>
           🚁
         </div>
         <div>
-          <div className="text-[16px] font-black tracking-wide text-slate-800 dark:text-slate-100 font-sans">{lesson.unit}</div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 tracking-[0.15em] uppercase font-bold mt-0.5">
+          <div className="text-[16px] font-black tracking-wide text-app-text font-sans">{lesson.unit}</div>
+          <div className="text-[10px] text-app-muted tracking-[0.15em] uppercase font-bold mt-0.5">
             Vectors · Dot Product · Matrices · Control
           </div>
         </div>
@@ -1457,9 +1459,9 @@ export default function DroneLab({ onBack }) {
               className={`rounded-md px-2.5 py-1 text-[10px] font-bold font-sans tracking-wide cursor-pointer transition-all ${
                 i === lessonIdx 
                   ? 'shadow-sm' 
-                  : 'bg-transparent border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-700 dark:hover:text-slate-300 border'
+                  : 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft hover:text-app-text border'
               }`}
-              style={i === lessonIdx ? { background: l.accent, color: '#fff', border: `1px solid ${l.accent}` } : {}}
+              style={i === lessonIdx ? { background: accent, color: 'var(--app-on-accent)', border: `1px solid ${accent}` } : {}}
             >
               M{l.id}
             </button>
@@ -1468,65 +1470,65 @@ export default function DroneLab({ onBack }) {
       </div>
 
       {/* ── Mission banner ── */}
-      <div className="bg-slate-100/50 dark:bg-slate-900/40 border-b px-6 py-3 flex items-center gap-4 shrink-0 transition-colors duration-500 z-10" style={{ borderBottomColor: lesson.accent + '44' }}>
-        <span className="text-[10px] font-black tracking-widest px-2.5 py-1 rounded shadow-sm" style={{ background: lesson.accent, color: '#fff' }}>
+      <div className="bg-app-sunk border-b px-6 py-3 flex items-center gap-4 shrink-0 transition-colors duration-500 z-10" style={{ borderBottomColor: tint(accent, 27) }}>
+        <span className="text-[10px] font-black tracking-widest px-2.5 py-1 rounded shadow-sm" style={{ background: accent, color: 'var(--app-on-accent)' }}>
           MISSION {lesson.id}
         </span>
-        <span className="text-[14px] font-bold text-slate-800 dark:text-slate-100 font-sans">{lesson.title}</span>
-        <span className="text-[12px] text-slate-500 dark:text-slate-400 font-medium font-sans">— {lesson.subtitle}</span>
+        <span className="text-[14px] font-bold text-app-text font-sans">{lesson.title}</span>
+        <span className="text-[12px] text-app-muted font-medium font-sans">— {lesson.subtitle}</span>
         {allPass&&(
-          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 rounded-lg px-3 py-1 ml-auto shadow-sm tracking-wide flex items-center gap-1.5">
+          <span className="text-[11px] font-bold text-app-ok bg-app-sunk border border-app-ok rounded-lg px-3 py-1 ml-auto shadow-sm tracking-wide flex items-center gap-1.5">
             <span>✓</span> Mission Complete!
           </span>
         )}
       </div>
 
       {/* ── Main body: canvas + editor ── */}
-      <div className="flex flex-1 min-h-0 overflow-hidden bg-white/40 dark:bg-transparent">
+      <div className="flex flex-1 min-h-0 overflow-hidden bg-app-panel">
 
         {/* Canvas panel */}
-        <div className="flex-[0_0_55%] flex flex-col border-r border-slate-200 dark:border-slate-800/60 bg-white/60 dark:bg-slate-950/40">
-          <div className="flex items-center justify-between px-4 py-2 bg-slate-100/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800/60 shrink-0 backdrop-blur-md">
-            <div className="text-[9px] tracking-[0.2em] font-black text-slate-500 dark:text-slate-400 uppercase">Flight Simulation</div>
-            <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wide font-mono">
+        <div className="flex-[0_0_55%] flex flex-col border-r border-app-line bg-app-panel">
+          <div className="flex items-center justify-between px-4 py-2 bg-app-sunk border-b border-app-line shrink-0 backdrop-blur-md">
+            <div className="text-[9px] tracking-[0.2em] font-black text-app-muted uppercase">Flight Simulation</div>
+            <div className="text-[10px] font-bold text-app-muted tracking-wide font-mono">
               {frames.length>0?`FRAME ${Math.min(playhead,frames.length-1)}/${frames.length-1}`:'AWAITING FLIGHT PROGRAM'}
             </div>
           </div>
-          <div className="flex-1 flex items-center justify-center bg-slate-50 dark:bg-[#03080f] overflow-hidden shadow-inner relative">
+          <div className="flex-1 flex items-center justify-center bg-app-bg overflow-hidden shadow-inner relative">
              <div className="absolute inset-0 pointer-events-none opacity-[0.03] dark:opacity-[0.03]"
                 style={{ backgroundImage: 'repeating-linear-gradient(45deg,currentColor,currentColor 1px,transparent 1px,transparent 10px)' }} />
-            <canvas ref={canvasRef} width={640} height={420} className="block max-w-full max-h-full rounded-lg shadow-sm border border-slate-200/50 dark:border-white/5 relative z-10"/>
+            <canvas ref={canvasRef} width={640} height={420} className="block max-w-full max-h-full rounded-lg shadow-sm border border-app-line relative z-10"/>
           </div>
-          <div className="px-4 py-2 border-t border-slate-200 dark:border-slate-800/60 bg-slate-100/80 dark:bg-slate-900/80 flex gap-4 text-[9px] text-slate-500 dark:text-slate-400 shrink-0 font-bold tracking-widest uppercase">
-            <span style={{color:lesson.accent}}>● trail</span>
-            <span className="text-sky-500">◎ waypoints</span>
-            <span className="text-purple-500">→ velocity</span>
-            <span className="text-amber-500">— ideal path</span>
+          <div className="px-4 py-2 border-t border-app-line bg-app-sunk flex gap-4 text-[9px] text-app-muted shrink-0 font-bold tracking-widest uppercase">
+            <span style={{color:accent}}>● trail</span>
+            <span className="text-app-accent">◎ waypoints</span>
+            <span className="text-app-chart-purple">→ velocity</span>
+            <span className="text-app-warn">— ideal path</span>
           </div>
 
           {/* Math viz */}
           {mathVizData && (
-            <div className="px-5 py-4 border-t border-slate-200 dark:border-slate-800/60 bg-white dark:bg-slate-900/60 shrink-0 shadow-inner">
-              <div className="text-[9px] tracking-widest font-black uppercase mb-2" style={{color:lesson.accent}}>
+            <div className="px-5 py-4 border-t border-app-line bg-app-panel shrink-0 shadow-inner">
+              <div className="text-[9px] tracking-widest font-black uppercase mb-2" style={{color:accent}}>
                 {mathVizData.label||'LIVE MATH'}
               </div>
               {mathVizData.type==='vector'&&mathVizData.lines.map((ln,i)=>(
                 <div key={i} className="flex gap-3 mb-1 text-[12px] font-mono font-medium">
-                  <span className="text-slate-500 dark:text-slate-400 min-w-[140px] uppercase tracking-wide text-[10px] mt-0.5">{ln.label}</span>
+                  <span className="text-app-muted min-w-[140px] uppercase tracking-wide text-[10px] mt-0.5">{ln.label}</span>
                   <span style={{color:ln.color}} className="font-bold">{ln.value}</span>
                 </div>
               ))}
               {mathVizData.type==='matrix'&&(
                 <>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mb-2 font-medium tracking-wide">{mathVizData.note}</div>
-                  <div className="font-mono text-[12px] text-slate-700 dark:text-slate-200 leading-relaxed font-bold">
+                  <div className="text-[10px] text-app-muted mb-2 font-medium tracking-wide">{mathVizData.note}</div>
+                  <div className="font-mono text-[12px] text-app-text leading-relaxed font-bold">
                     {mathVizData.rows.map((row,i)=>(
                       <div key={i} className="flex">
-                        <span className="text-slate-300 dark:text-slate-600 mr-2">⎢</span>
+                        <span className="text-app-muted mr-2">⎢</span>
                         {row.map((cell,j)=>(
-                          <span key={j} className="min-w-[90px] text-right pr-4" style={{color:lesson.accent}}>{cell}</span>
+                          <span key={j} className="min-w-[90px] text-right pr-4" style={{color:accent}}>{cell}</span>
                         ))}
-                        <span className="text-slate-300 dark:text-slate-600">⎥</span>
+                        <span className="text-app-muted">⎥</span>
                       </div>
                     ))}
                   </div>
@@ -1537,15 +1539,15 @@ export default function DroneLab({ onBack }) {
         </div>
 
         {/* Right panel */}
-        <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-white/80 dark:bg-slate-950/80">
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-app-panel">
 
           {/* Tab bar */}
-          <div className="flex items-center bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800/60 shrink-0 px-2">
+          <div className="flex items-center bg-app-sunk border-b border-app-line shrink-0 px-2">
             {[['editor','FLIGHT PROGRAM'],['theory','THEORY'],['console','CONSOLE']].map(([tab,label])=>(
               <button key={tab} onClick={()=>setRightTab(tab)} className={`
                 border-none px-4 py-3 text-[10px] font-black uppercase tracking-[0.15em] cursor-pointer transition-all bg-transparent
-                ${rightTab===tab ? 'text-slate-800 dark:text-white border-b-2' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 border-b-2 border-transparent'}
-              `} style={rightTab === tab ? { borderBottomColor: lesson.accent } : {}}>
+                ${rightTab===tab ? 'text-app-text border-b-2' : 'text-app-muted hover:text-app-text border-b-2 border-transparent'}
+              `} style={rightTab === tab ? { borderBottomColor: accent } : {}}>
                 {label}
               </button>
             ))}
@@ -1555,8 +1557,8 @@ export default function DroneLab({ onBack }) {
               {['js','python','matlab'].map(l=>(
                 <button key={l} onClick={()=>setLang(l)} className={`
                   px-2.5 py-1 text-[10px] font-bold rounded cursor-pointer transition-all border
-                  ${lang===l ? 'shadow-sm' : 'bg-transparent border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800/50'}
-                `} style={lang === l ? { background: langColors[l]+'22', borderColor: langColors[l]+'88', color: langColors[l] } : {}}>
+                  ${lang===l ? 'shadow-sm' : 'bg-transparent border-app-line text-app-muted hover:bg-app-accent-soft'}
+                `} style={lang === l ? { background: tint(langColor, 13), borderColor: tint(langColor, 53), color: langColor } : {}}>
                   {l==='js'?'JS':l==='python'?'Python':'MATLAB'}
                 </button>
               ))}
@@ -1565,9 +1567,9 @@ export default function DroneLab({ onBack }) {
 
           {/* Editor tab */}
           {rightTab==='editor'&&(
-            <div className="flex-1 flex flex-col min-h-0 bg-slate-50 dark:bg-[#07070f]">
-              <div className="flex items-center gap-3 px-4 py-2.5 bg-slate-100 dark:bg-[#0a101a] border-b border-slate-200 dark:border-slate-800/60 shrink-0">
-                <div className="text-[10px] font-bold tracking-wide text-slate-500 dark:text-slate-400 flex-1 font-mono">
+            <div className="flex-1 flex flex-col min-h-0 bg-app-bg">
+              <div className="flex flex-wrap items-center justify-end gap-2 px-4 py-2.5 bg-app-sunk border-b border-app-line shrink-0">
+                <div className="text-[10px] font-bold tracking-wide text-app-muted flex-1 basis-56 font-mono">
                   {lang==='js'?'drone.move(dx,dy) · drone.moveTo(x,y) · math.dot/normalize/matMul/project'
                    :lang==='python'?'drone.move(dx,dy) · drone.moveTo(x,y) · math.dot/normalize/mat_mul/project'
                    :'drone_move(dx,dy) · drone_move_to(x,y) · dot/norm/atan2'}
@@ -1577,7 +1579,7 @@ export default function DroneLab({ onBack }) {
                   const c=lang==='python'?lesson.pyStarter:lang==='matlab'?lesson.matStarter:lesson.starter
                   setCode(c)
                   setResults([]); setSyntaxErr(null); setRuntimeErr(null)
-                }} className="bg-white dark:bg-transparent border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm">
+                }} className="bg-app-panel border border-app-line text-app-muted hover:bg-app-accent-soft px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm">
                   ↺ Reset
                 </button>
                 <button onClick={()=>{
@@ -1590,8 +1592,8 @@ export default function DroneLab({ onBack }) {
                   }
                 }} className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm border ${
                   showSolution 
-                    ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-300 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                    : 'bg-white dark:bg-transparent border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    ? 'bg-app-sunk border-app-ok text-app-ok'
+                    : 'bg-app-panel border-app-line text-app-muted hover:bg-app-accent-soft'
                 }`}>
                   Solution
                 </button>
@@ -1599,9 +1601,9 @@ export default function DroneLab({ onBack }) {
                   px-6 py-1.5 text-[11px] font-black uppercase tracking-widest cursor-pointer rounded-lg transition-all shadow-md
                   ${isRunning ? 'opacity-70 cursor-wait' : 'hover:scale-[1.02] active:scale-[0.98]'}
                 `} style={{
-                  background: allPass ? '#10b981' : isRunning ? 'transparent' : lesson.accent,
-                  color: isRunning ? lesson.accent : '#fff',
-                  border: `2px solid ${allPass ? '#10b981' : lesson.accent}`
+                  background: allPass ? 'var(--app-ok)' : isRunning ? 'transparent' : accent,
+                  color: isRunning ? accent : 'var(--app-on-accent)',
+                  border: `2px solid ${allPass ? 'var(--app-ok)' : accent}`
                 }}>
                   {isRunning?'▶ FLYING…':allPass?'✓ COMPLETE':'▶ RUN'}
                 </button>
@@ -1627,28 +1629,28 @@ export default function DroneLab({ onBack }) {
 
               {/* Results panel */}
               {(syntaxErr||runtimeErr||results.length>0)&&(
-                <div className="border-t border-slate-200 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900/50 p-4 overflow-y-auto max-h-[220px] shrink-0 shadow-inner">
+                <div className="border-t border-app-line bg-app-bg p-4 overflow-y-auto max-h-[220px] shrink-0 shadow-inner">
                   {syntaxErr&&(
                     <div className="mb-3">
-                      <div className="text-[10px] text-rose-500 font-black tracking-widest uppercase mb-1.5">Syntax Error</div>
-                      <div className="font-mono text-[12px] text-rose-600 dark:text-rose-400 px-3 py-2 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30 rounded-lg shadow-sm">{syntaxErr}</div>
+                      <div className="text-[10px] text-app-error font-black tracking-widest uppercase mb-1.5">Syntax Error</div>
+                      <div className="font-mono text-[12px] text-app-error px-3 py-2 bg-app-sunk border border-app-error rounded-lg shadow-sm">{syntaxErr}</div>
                     </div>
                   )}
                   {runtimeErr&&(
                     <div className="mb-3">
-                      <div className="text-[10px] text-orange-500 font-black tracking-widest uppercase mb-1.5">What went wrong</div>
-                      <div className="font-mono text-[12px] text-orange-700 dark:text-orange-400 px-3 py-2 bg-orange-50 dark:bg-orange-950/20 border border-orange-200 dark:border-orange-900/30 rounded-lg leading-relaxed shadow-sm">{runtimeErr}</div>
+                      <div className="text-[10px] text-app-warn font-black tracking-widest uppercase mb-1.5">What went wrong</div>
+                      <div className="font-mono text-[12px] text-app-warn px-3 py-2 bg-app-sunk border border-app-warn rounded-lg leading-relaxed shadow-sm">{runtimeErr}</div>
                     </div>
                   )}
                   {results.length>0&&(
                     <>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase mb-3 mt-2">Mission Objectives</div>
+                      <div className="text-[10px] text-app-muted font-black tracking-widest uppercase mb-3 mt-2">Mission Objectives</div>
                       {results.map((r,i)=>(
-                        <div key={i} className="flex items-start gap-3 mb-2 bg-white dark:bg-slate-800/50 p-2.5 rounded-lg border border-slate-200 dark:border-white/5 shadow-sm">
-                          <span className={`text-[14px] shrink-0 font-bold ${r.pass?'text-emerald-500':'text-rose-500'}`}>{r.pass?'✓':'✗'}</span>
+                        <div key={i} className="flex items-start gap-3 mb-2 bg-app-panel p-2.5 rounded-lg border border-app-line shadow-sm">
+                          <span className={`text-[14px] shrink-0 font-bold ${r.pass?'text-app-ok':'text-app-error'}`}>{r.pass?'✓':'✗'}</span>
                           <div>
-                            <div className={`text-[12px] font-mono font-bold ${r.pass?'text-emerald-600 dark:text-emerald-400':'text-rose-600 dark:text-rose-400'}`}>{r.label}</div>
-                            {!r.pass&&r.hint&&<div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed font-medium">Hint: {r.hint}</div>}
+                            <div className={`text-[12px] font-mono font-bold ${r.pass?'text-app-ok':'text-app-error'}`}>{r.label}</div>
+                            {!r.pass&&r.hint&&<div className="text-[11px] text-app-muted mt-1 leading-relaxed font-medium">Hint: {r.hint}</div>}
                           </div>
                         </div>
                       ))}
@@ -1661,37 +1663,37 @@ export default function DroneLab({ onBack }) {
 
           {/* Theory tab */}
           {rightTab==='theory'&&(
-            <div className="flex-1 overflow-y-auto p-8 scroll-smooth bg-white dark:bg-transparent">
-              <div className="text-[24px] font-black mb-1 font-sans" style={{color:lesson.accent}}>{lesson.title}</div>
-              <div className="text-[13px] text-slate-500 dark:text-slate-400 mb-8 font-medium font-sans">— {lesson.subtitle}</div>
+            <div className="flex-1 overflow-y-auto p-8 scroll-smooth bg-app-panel">
+              <div className="text-[24px] font-black mb-1 font-sans" style={{color:accent}}>{lesson.title}</div>
+              <div className="text-[13px] text-app-muted mb-8 font-medium font-sans">— {lesson.subtitle}</div>
               {lesson.book.map((b,i)=>(
                 <div key={i} className="mb-8">
-                  <div className="text-[11px] font-black tracking-widest uppercase mb-3 flex items-center gap-2" style={{color:lesson.accent}}>
+                  <div className="text-[11px] font-black tracking-widest uppercase mb-3 flex items-center gap-2" style={{color:accent}}>
                     <span className="opacity-50">▸</span> {b.h}
                   </div>
-                  <pre className="m-0 p-4 bg-slate-50 dark:bg-[#07090f] border border-slate-200 dark:border-white/5 rounded-xl text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre overflow-x-auto mb-3 shadow-inner font-medium"
-                    style={{ borderLeft: `3px solid ${lesson.accent}` }}>
+                  <pre className="m-0 p-4 bg-app-bg border border-app-line rounded-xl text-[13px] text-app-text leading-relaxed whitespace-pre overflow-x-auto mb-3 shadow-inner font-medium"
+                    style={{ borderLeft: `3px solid ${accent}` }}>
                     {b.tex}
                   </pre>
-                  {b.note&&<div className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed px-2 font-medium bg-slate-50/50 dark:bg-transparent p-2 rounded">{b.note}</div>}
+                  {b.note&&<div className="text-[13px] text-app-muted leading-relaxed px-2 font-medium bg-app-bg p-2 rounded">{b.note}</div>}
                 </div>
               ))}
               
-              <div className="mt-10 p-5 bg-slate-50 dark:bg-[#07090f] rounded-xl border border-slate-200 dark:border-white/5 shadow-sm relative overflow-hidden" style={{ borderTop: `3px solid ${lesson.accent}` }}>
+              <div className="mt-10 p-5 bg-app-bg rounded-xl border border-app-line shadow-sm relative overflow-hidden" style={{ borderTop: `3px solid ${accent}` }}>
                 <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'repeating-linear-gradient(45deg,currentColor,currentColor 1px,transparent 1px,transparent 8px)' }} />
-                <div className="text-[10px] font-black tracking-widest uppercase mb-3 relative z-10" style={{color:lesson.accent}}>⬡ Real Drone Application</div>
-                <div className="text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed font-medium relative z-10">{lesson.realWorld}</div>
+                <div className="text-[10px] font-black tracking-widest uppercase mb-3 relative z-10" style={{color:accent}}>⬡ Real Drone Application</div>
+                <div className="text-[13px] text-app-text leading-relaxed font-medium relative z-10">{lesson.realWorld}</div>
               </div>
               
               {lesson.codeRef&&(
-                <div className="mt-10 border-t border-slate-200 dark:border-slate-800/60 pt-8">
-                  <div className="text-[10px] tracking-widest font-black text-emerald-600 dark:text-emerald-400 mb-5 uppercase">Code Reference</div>
+                <div className="mt-10 border-t border-app-line pt-8">
+                  <div className="text-[10px] tracking-widest font-black text-app-ok mb-5 uppercase">Code Reference</div>
                   {lesson.codeRef.map((c,i)=>(
                     <div key={i} className="mb-4">
-                      <div className="text-[11px] text-emerald-600 dark:text-emerald-500/80 mb-2 font-bold flex items-center gap-2">
+                      <div className="text-[11px] text-app-ok mb-2 font-bold flex items-center gap-2">
                         <span className="opacity-50">▸</span> {c.l}
                       </div>
-                      <pre className="m-0 p-3 bg-slate-50 dark:bg-[#050c18] border border-slate-200 dark:border-[#0d2a1a] rounded-lg text-[12px] text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre overflow-x-auto shadow-inner font-medium">
+                      <pre className="m-0 p-3 bg-app-bg border border-app-line rounded-lg text-[12px] text-app-text leading-relaxed whitespace-pre overflow-x-auto shadow-inner font-medium">
                         {c.c}
                       </pre>
                     </div>
@@ -1703,16 +1705,16 @@ export default function DroneLab({ onBack }) {
 
           {/* Console tab */}
           {rightTab==='console'&&(
-            <div className="flex-1 flex flex-col min-h-0 bg-slate-50 dark:bg-[#07070f]">
-              <div className="flex items-center justify-between px-4 py-2 bg-slate-100 dark:bg-[#0a101a] border-b border-slate-200 dark:border-slate-800/60 shrink-0">
-                <span className="text-[10px] text-slate-500 dark:text-slate-400 font-black tracking-widest uppercase">Output / Console</span>
-                <button onClick={()=>setConsoleLines([])} className="bg-white dark:bg-transparent border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-1 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm">
+            <div className="flex-1 flex flex-col min-h-0 bg-app-bg">
+              <div className="flex items-center justify-between px-4 py-2 bg-app-sunk border-b border-app-line shrink-0">
+                <span className="text-[10px] text-app-muted font-black tracking-widest uppercase">Output / Console</span>
+                <button onClick={()=>setConsoleLines([])} className="bg-app-panel border border-app-line text-app-muted hover:bg-app-accent-soft px-3 py-1 text-[10px] font-bold uppercase tracking-wide cursor-pointer rounded-lg transition-colors shadow-sm">
                   Clear
                 </button>
               </div>
-              <pre className="flex-1 m-0 p-5 bg-white dark:bg-[#03060a] text-slate-700 dark:text-sky-300 text-[12px] leading-relaxed overflow-y-auto whitespace-pre-wrap min-h-0 font-medium">
+              <pre className="flex-1 m-0 p-5 bg-app-panel text-app-text text-[12px] leading-relaxed overflow-y-auto whitespace-pre-wrap min-h-0 font-medium">
                 {consoleLines.length===0
-                  ? <span className="text-slate-400 dark:text-slate-600 italic">{'// Output from print() / console.log() will appear here after ▶ RUN'}</span>
+                  ? <span className="text-app-muted italic">{'// Output from print() / console.log() will appear here after ▶ RUN'}</span>
                   : consoleLines.join('\n')}
               </pre>
             </div>

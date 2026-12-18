@@ -1,7 +1,4 @@
 import MeshEngineLab from './MeshEngineLab.tsx'
-import metaData from './meta.js'
-
-export const meta = metaData;
 
 interface MeshEngineLabEntryProps {
   onBack?: () => void
