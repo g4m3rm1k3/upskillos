@@ -10,6 +10,23 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Closing a ticket (a public `bugs` or `suggestions` doc). Only the owner may do it
+    // (the same user ID as OWNER_UID in src/hooks/ticketOwner.js), only on an open
+    // ticket, and the update may add exactly the closing fields: who closed it and when.
+    // Who opened it (uid, displayName) and what it says can never be changed.
+    function isOwnerClosingTicket() {
+      return request.auth != null
+        && request.auth.uid == 'REPLACE_WITH_OWNER_UID'
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'closedAt', 'closedByUid', 'closedByName'])
+        && request.resource.data.status == 'closed'
+        && request.resource.data.closedAt == request.time
+        && request.resource.data.closedByUid == request.auth.uid
+        && request.resource.data.closedByName is string
+        && request.resource.data.closedByName.size() <= 120;
+    }
+
     // Progress sync ("snapshot") and RPG/fitness data ("rpgProfile") —
     // private to the signed-in owner, never readable by anyone else.
     match /users/{uid}/appData/{docId} {
@@ -38,9 +55,9 @@ service cloud.firestore {
     // the profanity check happens client-side before this write, so the
     // length/shape caps here are the real backstop since client JS can be
     // bypassed. Status is exactly two values: every doc is created 'open'
-    // here; a maintainer flips it to 'closed' by hand in the console when
-    // it's resolved — that's the only status change this app makes, and
-    // it's what the Feedback & Bugs section's Open/Closed tabs read.
+    // here; the owner closes it with the Close button on the Feedback & Bugs
+    // board (isOwnerClosingTicket above) — that's the only status change this
+    // app makes, and it's what the board's Open/Closed tabs read.
     match /suggestions/{suggestionId} {
       allow read: if true;
       allow create: if request.auth != null
@@ -53,14 +70,15 @@ service cloud.firestore {
         && request.resource.data.description is string
         && request.resource.data.description.size() > 0
         && request.resource.data.description.size() <= 2000;
-      allow update, delete: if false;
+      allow update: if isOwnerClosingTicket();
+      allow delete: if false;
     }
 
     // Sanitized public copy of a bug report — written alongside the private
     // bugReports doc above (see useReportBug.js) with title/description/
     // category only, never the email or userAgent that bugReports carries.
-    // Same status convention as suggestions: created 'open', flipped to
-    // 'closed' by hand in the console once fixed.
+    // Same status convention as suggestions: created 'open', closed by the
+    // owner from the Feedback & Bugs board once fixed.
     match /bugs/{bugId} {
       allow read: if true;
       allow create: if request.auth != null
@@ -73,7 +91,8 @@ service cloud.firestore {
         && request.resource.data.description is string
         && request.resource.data.description.size() > 0
         && request.resource.data.description.size() <= 2000;
-      allow update, delete: if false;
+      allow update: if isOwnerClosingTicket();
+      allow delete: if false;
     }
 
     // Default deny — anything not explicitly allowed above stays closed,
