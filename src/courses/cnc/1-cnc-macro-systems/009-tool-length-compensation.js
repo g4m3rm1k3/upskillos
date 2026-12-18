@@ -278,8 +278,8 @@ document.getElementById('withG43').addEventListener('click', ()=>drawScene(true)
               code:
                 '; This is the #1 G43-related crash pattern.\n' +
                 '; Tool 2 is loaded but the G43 still has H1 (tool 1\'s length).\n' +
-                '; If tool 2 is longer than tool 1, Z will be SHALLOWER than expected.\n' +
-                '; If tool 2 is shorter, Z will be DEEPER — potentially crashing.\n' +
+                '; If tool 2 is longer than tool 1, its tip goes DEEPER, potentially crashing.\n' +
+                '; If tool 2 is shorter, the cut is SHALLOWER than expected.\n' +
                 'G21 G90 G54\n' +
                 'T1 M6\n' +
                 'G43 H1 Z10          ; tool 1 TLO active\n' +

@@ -104,7 +104,7 @@ export default {
         meaning:
           'The standard letter-number system for insert geometry: shape, clearance, tolerance, chipbreaker. ' +
           'Example: CNMG 120408 — C=rhombic 80°, N=0° clearance, M=tolerance class, G=fixturing hole+chipbreaker, ' +
-          '12=inscribed circle 12mm, 04=thickness 4mm (×10), 08=corner radius 0.8mm. ' +
+          '12=cutting edge about 12 mm long, 04=thickness 4.76 mm (rounded down), 08=corner radius 0.8 mm. ' +
           'Knowing the code lets you substitute inserts across brands.',
       },
     ],
@@ -258,7 +258,7 @@ export default {
       '**Insert Geometry — The ISO Alphabet**: The ISO insert designation looks intimidating but follows strict rules. ' +
       'Take CNMG 120408: C=rhombic 80° shape, N=0° clearance (strong edge, negative rake tool), ' +
       'M=medium tolerance, G=has central fixturing hole and chipbreaker geometry, ' +
-      '12=12mm inscribed circle, 04=4mm thick (multiply by 0.1), 08=0.8mm nose radius. ' +
+      '12=cutting edge about 12 mm long, 04=4.76 mm thick (rounded down), 08=0.8 mm nose radius. ' +
       'The nose radius alone has enormous impact: a 0.4mm radius gives sharp-looking corners but chips easily; ' +
       'a 1.2mm radius gives a strong edge and better finish but requires more cutting force.',
 
@@ -299,9 +299,10 @@ export default {
       'Doubling the cutting speed more than halves tool life for HSS, but has a smaller effect on carbide. ' +
       'This is why using recommended speeds is critical: exceeding by 20% may cut tool life by 50%.',
 
-      '**Corner Radius and Surface Finish**: The theoretical surface roughness $R_a$ from a feed-per-tooth $f_z$ ' +
-      'and nose radius $r_\\varepsilon$ (for turning or milling over a flat surface) is:',
-      '$R_a \\approx \\frac{f_z^2}{8 \\, r_\\varepsilon}$',
+      '**Corner Radius and Surface Finish**: A round nose fed sideways leaves small ridges. Their height $R_t$, from a feed per revolution $f$ ' +
+      'and nose radius $r_\\varepsilon$ (turning), is:',
+      '$R_t \\approx \\frac{f^2}{8 \\, r_\\varepsilon}$',
+      'A drawing usually asks for $R_a$, the average distance from the middle of the ridges, which is about a quarter of that: $R_a \\approx R_t / 4$.',
       'Doubling the nose radius halves the theoretical roughness. Halving the feedrate cuts roughness by 4×. ' +
       'Both together cut roughness by 8×. This formula guides the finishing-pass parameter choice.',
     ],
@@ -409,9 +410,9 @@ export default {
           annotation:
             '0.8 mm nose radius for roughing (strong edge, good chip control). ' +
             'Switch to 0.4 mm for finishing (lower cutting force, better surface finish). ' +
-            'Using $R_a \\approx f_z^2 / (8 r_\\varepsilon)$: ' +
-            'at $f_z = 0.25$ mm/rev and $r_\\varepsilon = 0.8$ mm → $R_a = 0.0098$ mm = 9.8 µm. ' +
-            'For a 1.6 µm Ra finish: need $f_z = 0.113$ mm/rev at the same nose radius.',
+            'Using $R_t \\approx f^2 / (8 r_\\varepsilon)$ and $R_a \\approx R_t / 4$: ' +
+            'at $f = 0.25$ mm/rev and $r_\\varepsilon = 0.8$ mm, $R_t = 0.0098$ mm = 9.8 µm, so $R_a \\approx 2.4$ µm. ' +
+            'For a 1.6 µm Ra finish ($R_t = 6.4$ µm): $f = \\sqrt{8 \\times 0.8 \\times 0.0064} = 0.20$ mm/rev at the same nose radius.',
         },
       ],
     },
@@ -427,4 +428,97 @@ export default {
       'Explain the difference between PVD and CVD coatings and when to use each.',
     ],
   },
+
+  quiz: [
+    {
+      id: 'cnc-tooling-quiz-1',
+      type: 'choice',
+      text: 'You are milling 6061 aluminum and the flutes keep packing with chips. Which end mill suits it best?',
+      options: [
+        '2 flutes, 45° helix, uncoated',
+        '4 flutes, 30° helix, TiAlN',
+        '4 flutes, 45° helix, uncoated',
+        '2 flutes, 30° helix, TiAlN',
+      ],
+      answer: '2 flutes, 45° helix, uncoated',
+      hints: ['You need room for chips, a way to move them out, and a surface that aluminum does not stick to.'],
+      explanation: 'Fewer flutes leave more room for long chips, and a high helix lifts them out. TiAlN holds aluminum, so the metal welds to the edge.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tooling-quiz-2',
+      type: 'choice',
+      text: 'Why does TiAlN work well in steel and badly in aluminum?',
+      options: [
+        'Hot cutting forms a protective oxide; aluminum only welds to it',
+        'It is softer than aluminum',
+        'It is too thick to cut soft metal',
+        'It conducts too much heat into the chip',
+      ],
+      answer: 'Hot cutting forms a protective oxide; aluminum only welds to it',
+      hints: ['What happens on the coating at the heat of cutting steel?'],
+      explanation: 'In steel the edge gets hot enough for an aluminum-oxide skin that shields the tool. In aluminum that does not happen, and the workpiece sticks to the coating: a built-up edge.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tooling-quiz-3',
+      type: 'choice',
+      text: 'What does the 08 in CNMG 120408 tell you?',
+      options: [
+        'The nose radius is 0.8 mm',
+        'The insert is 8 mm thick',
+        'The insert has 8 edges',
+        'The clearance angle is 8°',
+      ],
+      answer: 'The nose radius is 0.8 mm',
+      hints: ['The last two digits describe the corner that leaves the surface finish.'],
+      explanation: 'The digits are edge length (12), thickness (04) and nose radius (08, in tenths of a millimetre).',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tooling-quiz-4',
+      type: 'choice',
+      text: 'A turned surface is too rough. Which single change lowers the ridges the most?',
+      options: [
+        'Halve the feed',
+        'Double the nose radius',
+        'Double the spindle speed',
+        'Halve the depth of cut',
+      ],
+      answer: 'Halve the feed',
+      hints: ['Look at which quantity is squared.'],
+      explanation: 'Ridge height is about f² / (8r). Halving f divides it by 4; doubling r only divides it by 2. Speed and depth are not in the formula.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-tooling-quiz-5',
+      type: 'choice',
+      text: 'Why is a worn HSS tool often kept for heavy interrupted cuts where a new carbide one would break?',
+      options: [
+        'HSS is tougher, so it survives the shocks',
+        'HSS is harder than carbide',
+        'HSS runs at higher speeds',
+        'HSS has a sharper nose radius',
+      ],
+      answer: 'HSS is tougher, so it survives the shocks',
+      hints: ['Hardness resists wear. What resists impact?'],
+      explanation: 'Hard and tough are different. Carbide is far harder and stays hard when hot, but it chips when the edge is struck again and again. HSS gives a little instead.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tooling-quiz-6',
+      type: 'choice',
+      text: 'Why does a 4-flute end mill suit steel but not aluminum?',
+      options: [
+        'Steel chips are short, so less room for them is enough',
+        'Steel is softer, so more edges can cut',
+        'Aluminum needs a stronger core',
+        'Four flutes only fit high spindle speeds',
+      ],
+      answer: 'Steel chips are short, so less room for them is enough',
+      hints: ['What does each extra flute take away?'],
+      explanation: 'Doubling the flutes halves the space between them. Short steel chips still leave, and more edges give a better finish. Long aluminum chips pack and get cut again.',
+      reviewSection: 'intuition',
+    },
+  ],
 }
