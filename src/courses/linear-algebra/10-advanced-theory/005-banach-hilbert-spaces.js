@@ -445,7 +445,7 @@ disp(['sum c_k^2 = ', num2str(sum(c.^2))])
         },
         {
           expression: '\\|f\\|^2 = \\|P_N f\\|^2 + \\|f - P_N f\\|^2 = \\sum_{k=0}^N|c_k|^2 + \\|f-P_Nf\\|^2',
-          annotation: 'Pythagorean theorem in $H$: since $P_Nf \in M_N$ and $f - P_Nf \perp M_N$, the squared norms add. So $\\|f\\|^2 = \\|P_Nf\\|^2 + \\|f-P_Nf\\|^2$.',
+          annotation: 'Pythagorean theorem in $H$: since $P_Nf \\in M_N$ and $f - P_Nf \\perp M_N$, the squared norms add. So $\\|f\\|^2 = \\|P_Nf\\|^2 + \\|f-P_Nf\\|^2$.',
         },
         {
           expression: '\\|f-P_Nf\\|^2 \\geq 0 \\Rightarrow \\sum_{k=0}^N|c_k|^2 \\leq \\|f\\|^2 \\quad (\\textbf{Bessel})',

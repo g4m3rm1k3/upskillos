@@ -17,7 +17,7 @@ export const PART8 = {
         { h: 'Probability is set theory with weights that add to 1' },
         {
           md: `A discrete random experiment has a **sample space $\\Omega$** (the set of all possible elementary outcomes), where each outcome $\\omega \\in \\Omega$ has probability $P(\\omega) \\ge 0$ and $\\sum_{\\omega \\in \\Omega} P(\\omega) = 1$.
-An **event** is simply any subset $A \\subseteq \\Omega$, with $P(A) = \\sum_{\\omega \\in A} P(\\omega)$. When all $|\Omega|$ outcomes are equally likely (**Laplace's uniform model**), probability is pure combinatorics from Part [[#part:combinatorics]]:
+An **event** is simply any subset $A \\subseteq \\Omega$, with $P(A) = \\sum_{\\omega \\in A} P(\\omega)$. When all $|\\Omega|$ outcomes are equally likely (**Laplace's uniform model**), probability is pure combinatorics from Part [[#part:combinatorics]]:
 $$P(A) = \\frac{|A|}{|\\Omega|}$$
 
 What happens when you learn partial information—namely, that event $B$ **has occurred**?
@@ -37,8 +37,8 @@ $$P(A \\mid B) = \\frac{P(A)\\,P(B \\mid A)}{P(B)} = \\frac{P(A)\\,P(B \\mid A)}
 Why is Bayes' Theorem famous? Because humans instinctively confuse $P(\\text{Positive} \\mid \\text{Sick})$ with $P(\\text{Sick} \\mid \\text{Positive})$!
 Suppose a rare disease affects **$1$ in $1000$ people** ($P(D) = 0.001$), and a test has $99\\%$ sensitivity ($P(+ \\mid D) = 0.99$) and only a $1\\%$ false-positive rate ($P(+ \\mid D^c) = 0.01$).
 Out of $1000$ people:
-- **$1$ person is sick** and tests positive ($\approx 1$ true positive).
-- **$999$ people are healthy**, and $1\\%$ of them test positive ($\approx 10$ false positives!).
+- **$1$ person is sick** and tests positive ($\\approx 1$ true positive).
+- **$999$ people are healthy**, and $1\\%$ of them test positive ($\\approx 10$ false positives!).
 Out of the $1 + 10 = 11$ people who got a positive result, only **$1 / 11 \\approx 9\\%$** actually have the disease!`,
         },
         {
@@ -349,7 +349,7 @@ $$L = \\{0^n 1^n \\mid n \\ge 0\\} = \\{\\varepsilon,\\; 01,\\; 0011,\\; 000111,
         },
         {
           symbols: [
-            ['M = (Q, \\Sigma, \\delta, q_0, F)', 'Deterministic Finite Automaton', 'Finite states $Q$, alphabet $\\Sigma$, transition $\\delta: Q\\times\\Sigma \\to Q$, start $q_0$, accept $F \\subseteq Q$', 'Every state has $|\Sigma|$ outgoing arrows'],
+            ['M = (Q, \\Sigma, \\delta, q_0, F)', 'Deterministic Finite Automaton', 'Finite states $Q$, alphabet $\\Sigma$, transition $\\delta: Q\\times\\Sigma \\to Q$, start $q_0$, accept $F \\subseteq Q$', 'Every state has $|\\Sigma|$ outgoing arrows'],
             ['\\Sigma^*,\\;\\varepsilon', 'all finite strings, empty string', '$\\Sigma^*$ is the countably infinite set of all finite strings over $\\Sigma$; $|\\varepsilon| = 0$', 'Notice $\\varepsilon \\in \\{0^n 1^n\\}$ for $n=0$'],
             ['r_{\\text{new}} = (2r + b) \\bmod m', 'binary remainder transition', 'Appending bit $b \\in \\{0, 1\\}$ to a binary number doubles its value and adds $b$', 'Builds a $m$-state DFA for "binary numbers divisible by $m$"!'],
             ['\\{0^n 1^n : n \\ge 0\\}', 'canonical non-regular language', 'Requires remembering unbounded count $n$; impossible with finite states $|Q| = k$ by Pigeonhole!', 'Needs a stack (Context-Free Language)'],

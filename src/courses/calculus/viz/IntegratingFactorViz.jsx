@@ -1,5 +1,4 @@
 import { useState } from "react";
-import SliderControl from "./SliderControl.jsx";
 
 const EXAMPLES = [
   {
@@ -14,7 +13,7 @@ const EXAMPLES = [
     P: "1",
     Q: "x",
     mu: "e^{x}",
-    result: "y = e^{-x}(\int x e^{x} dx + C)",
+    result: "y = e^{-x}(\\int x e^{x} dx + C)",
   },
 ];
 

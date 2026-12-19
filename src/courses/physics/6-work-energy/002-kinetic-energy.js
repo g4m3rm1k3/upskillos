@@ -608,7 +608,7 @@ end
 figure;
 bar(v_kmh, d_stop, 'FaceColor', 'steelblue')
 xlabel('Initial Speed (km/h)'); ylabel('Stopping Distance (m)')
-title('d \propto v^2 — Quadratic braking distance')
+title('d ∝ v² — Quadratic braking distance')
 grid on`,
           prose: [
             '`d_stop = m * v_ms.^2 / (2 * f_brake)` implements d = mv²/(2F) rearranged from W = ΔKE: −Fd = 0 − ½mv². This single line turns the Work-Energy Theorem into a stopping distance formula.',

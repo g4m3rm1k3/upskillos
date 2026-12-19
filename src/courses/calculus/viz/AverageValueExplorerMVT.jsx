@@ -1,72 +1,12 @@
 import { useState, useMemo } from 'react';
 import * as d3 from 'd3';
-import katex from 'katex';
-import M from '../../../components/math/M.jsx';
-import { useIsDark } from '../../../utils/useIsDark.js';
-
-const lightColors = {
-  bg: '#ffffff',
-  surface: '#f8fafc',
-  border: '#e2e8f0',
-  textMain: '#1e293b',
-  textMuted: '#64748b',
-  indigoMain: '#6366f1',
-  indigoText: '#4338ca',
-  indigoBg: '#eef2ff',
-  cyanMain: '#0891b2',
-  cyanText: '#0e7490',
-  cyanBg: '#ecfeff',
-  greenMain: '#10b981',
-  greenDark: '#047857',
-  greenText: '#0f6e56',
-  greenBg: '#ecfdf5',
-  blueMain: '#38bdf8',
-  blueDark: '#0ea5e9',
-  blueBg: '#e0f2fe',
-  yellowMain: '#f59e0b',
-  yellowBorder: '#facc15',
-  yellowBg: '#fef9c3',
-  redMain: '#ef4444',
-  redDark: '#501313',
-  redText: '#791f1f',
-  redBg: '#FCEBEB',
-};
-
-const darkColors = {
-  bg: '#0f172a',
-  surface: '#1e293b',
-  border: '#334155',
-  textMain: '#e2e8f0',
-  textMuted: '#94a3b8',
-  indigoMain: '#818cf8',
-  indigoText: '#a5b4fc',
-  indigoBg: 'rgba(99,102,241,0.15)',
-  cyanMain: '#22d3ee',
-  cyanText: '#67e8f9',
-  cyanBg: 'rgba(6,182,212,0.15)',
-  greenMain: '#34d399',
-  greenDark: '#10b981',
-  greenText: '#6ee7b7',
-  greenBg: 'rgba(16,185,129,0.15)',
-  blueMain: '#38bdf8',
-  blueDark: '#0ea5e9',
-  blueBg: 'rgba(14,165,233,0.15)',
-  yellowMain: '#fbbf24',
-  yellowBorder: '#fcd34d',
-  yellowBg: 'rgba(245,158,11,0.15)',
-  redMain: '#f87171',
-  redDark: '#fca5a5',
-  redText: '#fecaca',
-  redBg: 'rgba(239,68,68,0.15)',
-};
+import { DRAWING } from '../../../utils/themeTokens.js';
 
 export default function AverageValueExplorerMVT() {
-  const isDark = useIsDark();
-  const C = isDark ? darkColors : lightColors;
   const [fnIdx, setFnIdx] = useState(0);
   const PRESETS = [
     { label: 'f(x) = x^2', fn: x => x * x, domain: [0, 3], fnTex: 'x^2' },
-    { label: 'f(x) = 1/x', fn: x => 1 / (x + 0.2), domain: [0, 2.8], fnTex: '1/x' },
+    { label: 'f(x) = 1/(x + 0.2)', fn: x => 1 / (x + 0.2), domain: [0, 2.8], fnTex: '1/(x + 0.2)' },
     { label: 'f(x) = e^x', fn: x => Math.exp(x), domain: [0, 2], fnTex: 'e^x' },
   ];
   const fn = PRESETS[fnIdx].fn;
@@ -122,19 +62,19 @@ export default function AverageValueExplorerMVT() {
   ].map(([x, y]) => `${x},${y}`).join(' ');
 
   return (
-    <div style={{ fontFamily: 'inherit', padding: '4px 0', maxWidth: 800, margin: '0 auto', color: C.textMain, background: C.bg }}>
-      <h2 style={{ fontSize: 26, fontWeight: 700, textAlign: 'center', marginBottom: 8, color: C.textMain }}>Average Value Explorer</h2>
-      <div style={{ textAlign: 'center', color: C.textMuted, fontSize: 16, marginBottom: 12 }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0', maxWidth: 800, margin: '0 auto', color: DRAWING.text, background: DRAWING.bg }}>
+      <h2 style={{ fontSize: 26, fontWeight: 700, textAlign: 'center', marginBottom: 8, color: DRAWING.text }}>Average Value Explorer</h2>
+      <div style={{ textAlign: 'center', color: DRAWING.muted, fontSize: 16, marginBottom: 12 }}>
         Explore how the average value of a function on [a, b] relates to the area under the curve and the Mean Value Theorem for Integrals.
       </div>
       <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
         {PRESETS.map((pr, i) => (
-          <button key={i} onClick={() => { setFnIdx(i); setA(pr.domain[0]); setB(pr.domain[1]); }} style={{ padding: '4px 12px', borderRadius: 14, fontSize: 12, cursor: 'pointer', fontWeight: i === fnIdx ? 600 : 400, border: `0.5px solid ${i === fnIdx ? C.indigoMain : C.border}`, background: i === fnIdx ? C.indigoBg : 'transparent', color: i === fnIdx ? C.indigoText : C.textMuted }}>{pr.label}</button>
+          <button key={i} onClick={() => { setFnIdx(i); setA(pr.domain[0]); setB(pr.domain[1]); }} style={{ padding: '4px 12px', borderRadius: 14, fontSize: 12, cursor: 'pointer', fontWeight: i === fnIdx ? 600 : 400, border: `0.5px solid ${i === fnIdx ? DRAWING.purple : DRAWING.border}`, background: i === fnIdx ? DRAWING.purpleSoft : 'transparent', color: i === fnIdx ? DRAWING.purple : DRAWING.muted }}>{pr.label}</button>
         ))}
       </div>
-      <svg width={W} height={H} style={{ overflow: 'visible', background: C.surface, borderRadius: 8, border: `1px solid ${C.border}` }}>
+      <svg width={W} height={H} style={{ overflow: 'visible', background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
         {/* Area under f(x) */}
-        <polygon points={polygonPoints} fill={C.blueMain} opacity={0.22} />
+        <polygon points={polygonPoints} fill={DRAWING.blue} opacity={0.22} />
         {/* Rectangle for mean value */}
         {(() => {
           const rectY = Math.min(ySc(0), ySc(avgValue));
@@ -145,15 +85,15 @@ export default function AverageValueExplorerMVT() {
               y={rectY}
               width={xSc(b) - xSc(a)}
               height={rectHeight}
-              fill={C.yellowMain} opacity={0.18}
-              stroke={C.yellowMain} strokeWidth={1.2}
+              fill={DRAWING.orange} opacity={0.18}
+              stroke={DRAWING.orange} strokeWidth={1.2}
             />
           );
         })()}
         {/* Curve */}
         <polyline
           fill="none"
-          stroke={C.indigoMain}
+          stroke={DRAWING.purple}
           strokeWidth={2.5}
           points={curvePts.map(({ x, y }) => `${xSc(x)},${ySc(y)}`).join(' ')}
         />
@@ -161,18 +101,18 @@ export default function AverageValueExplorerMVT() {
         <line
           x1={xSc(c)} x2={xSc(c)}
           y1={ySc(0)} y2={ySc(fn(c))}
-          stroke={C.greenMain} strokeWidth={2.2} strokeDasharray="5,3"
+          stroke={DRAWING.green} strokeWidth={2.2} strokeDasharray="5,3"
         />
         <circle
           cx={xSc(c)} cy={ySc(fn(c))} r={7}
-          fill={C.greenMain} stroke={C.bg} strokeWidth={1.5}
+          fill={DRAWING.green} stroke={DRAWING.bg} strokeWidth={1.5}
         />
-        <text x={xSc(c)} y={ySc(fn(c)) - 12} textAnchor="middle" fontSize={12} fill={C.greenMain}>c</text>
-        <text x={W - margin.right - 4} y={margin.top + 2} textAnchor="end" fontSize={13} fill={C.indigoMain} fontWeight="bold">{PRESETS[fnIdx].fnTex}</text>
-        <text x={xSc(a)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={C.yellowMain} fontWeight="bold">a</text>
-        <text x={xSc(b)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={C.yellowMain} fontWeight="bold">b</text>
-        <text x={(xSc(a) + xSc(b)) / 2} y={ySc(avgValue) - 8} textAnchor="middle" fontSize={13} fill={C.yellowMain}>Area = f(c)·(b-a)</text>
-        <text x={(xSc(a) + xSc(b)) / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={C.textMuted}>
+        <text x={xSc(c)} y={ySc(fn(c)) - 12} textAnchor="middle" fontSize={12} fill={DRAWING.green}>c</text>
+        <text x={W - margin.right - 4} y={margin.top + 2} textAnchor="end" fontSize={13} fill={DRAWING.purple} fontWeight="bold">{PRESETS[fnIdx].fnTex}</text>
+        <text x={xSc(a)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={DRAWING.orange} fontWeight="bold">a</text>
+        <text x={xSc(b)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={DRAWING.orange} fontWeight="bold">b</text>
+        <text x={(xSc(a) + xSc(b)) / 2} y={ySc(avgValue) - 8} textAnchor="middle" fontSize={13} fill={DRAWING.orange}>Area = f(c)·(b-a)</text>
+        <text x={(xSc(a) + xSc(b)) / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={DRAWING.muted}>
           {`∫ₐᵇ f(x) dx ≈ ${integral.toFixed(4)}   |   f(c) ≈ ${fn(c).toFixed(4)}   |   c ≈ ${c.toFixed(3)}`}
         </text>
       </svg>
@@ -186,8 +126,8 @@ export default function AverageValueExplorerMVT() {
           <span style={{ marginLeft: 8 }}>{b.toFixed(3)}</span>
         </label>
       </div>
-      <div style={{ background: C.yellowBg, borderLeft: `3px solid ${C.yellowBorder}`, borderRadius: 8, padding: 18, marginTop: 24, color: C.textMain, marginBottom: 16 }}>
-        <b style={{ color: C.yellowBorder }}>Try it:</b> Adjust the interval and see how the average value changes. The theorem guarantees there is always some c where f(c) equals this average.
+      <div style={{ background: DRAWING.orangeSoft, borderLeft: `3px solid ${DRAWING.orange}`, borderRadius: 8, padding: 18, marginTop: 24, color: DRAWING.text, marginBottom: 16 }}>
+        <b style={{ color: DRAWING.orange }}>Try it:</b> Adjust the interval and see how the average value changes. The theorem guarantees there is always some c where f(c) equals this average.
       </div>
     </div>
   );

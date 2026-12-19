@@ -854,7 +854,7 @@ plot(prop_pct, delta_v/1000, 'b-', 'LineWidth', 2);
 hold on;
 yline(7.8, 'r--', 'Orbital velocity 7.8 km/s', 'LineWidth', 1.5);
 xlabel('Propellant burned (% initial mass)');
-ylabel('\Deltav (km/s)');
+ylabel('Δv (km/s)');
 title(sprintf('Tsiolkovsky rocket equation (v_e = %d m/s)', v_e));
 grid on;
 

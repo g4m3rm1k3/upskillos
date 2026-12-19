@@ -627,7 +627,7 @@ hold on;
 plot(t, omega_hollow, 'r--', 'LineWidth', 2, 'DisplayName', ...
      sprintf('Hollow cyl (α = %.1f rad/s²)', alpha_hollow));
 xlabel('Time (s)'); ylabel('Angular velocity (rad/s)');
-title('\tau = I\alpha: Same torque, different I');
+title('τ = Iα: Same torque, different I');
 legend; grid on;
 
 fprintf('Solid disk:    I = %.4f kg·m²,  alpha = %.1f rad/s²\\n', I_solid, alpha_solid);

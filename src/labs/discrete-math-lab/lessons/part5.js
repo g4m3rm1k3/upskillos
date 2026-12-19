@@ -349,7 +349,7 @@ In symbols:
 $$x \\equiv 2 \\pmod 3, \\qquad x \\equiv 3 \\pmod 5, \\qquad x \\equiv 2 \\pmod 7$$
 
 **The Chinese Remainder Theorem (CRT):**
-If $m_1, m_2, \\dots, m_k$ are **pairwise coprime** ($\gcd(m_i, m_j) = 1$ for $i \\ne j$) and $M = m_1 m_2 \\cdots m_k$, then for **any** remainders $(r_1, \\dots, r_k)$, the system $x \\equiv r_i \\pmod{m_i}$ has a **unique solution modulo $M$**!
+If $m_1, m_2, \\dots, m_k$ are **pairwise coprime** ($\\gcd(m_i, m_j) = 1$ for $i \\ne j$) and $M = m_1 m_2 \\cdots m_k$, then for **any** remainders $(r_1, \\dots, r_k)$, the system $x \\equiv r_i \\pmod{m_i}$ has a **unique solution modulo $M$**!
 
 Why? And how do you construct $x$?
 For each modulus $m_i$, let $M_i = M / m_i$ be the product of all the *other* moduli. Since $\\gcd(M_i, m_i) = 1$, $M_i$ has an inverse $y_i = M_i^{-1} \\bmod m_i$. Look at the term $e_i = M_i \\cdot y_i$:

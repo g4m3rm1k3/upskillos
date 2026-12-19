@@ -45,7 +45,7 @@ export default {
         type: 'prose',
         paragraphs: [
 
-      '**Why does continuity matter?** Remove it, and the theorem fails immediately. Consider $f(x) = -1$ for $x < 0$ and $f(x) = +1$ for $x \geq 0$. Then $f(-1) = -1$ and $f(1) = +1$, but $f$ never equals 0. The discontinuity at $x = 0$ is the escape hatch that lets the function "jump over" zero. Continuity is not just a technical condition — it is the precise mathematical formalization of "no teleporting."',
+      '**Why does continuity matter?** Remove it, and the theorem fails immediately. Consider $f(x) = -1$ for $x < 0$ and $f(x) = +1$ for $x \\geq 0$. Then $f(-1) = -1$ and $f(1) = +1$, but $f$ never equals 0. The discontinuity at $x = 0$ is the escape hatch that lets the function "jump over" zero. Continuity is not just a technical condition — it is the precise mathematical formalization of "no teleporting."',
         ],
       },
       {
@@ -67,7 +67,7 @@ export default {
       {
         type: 'technique',
         title: 'How to Use IVT to Prove a Root Exists',
-        body: '(1) Show $f$ is continuous on $[a, b]$ (polynomials, trig, exp, ln are continuous on their domains). (2) Compute $f(a)$ and $f(b)$. (3) Check they have opposite signs. (4) Conclude: $f(c) = 0$ for some $c \in (a, b)$.',
+        body: '(1) Show $f$ is continuous on $[a, b]$ (polynomials, trig, exp, ln are continuous on their domains). (2) Compute $f(a)$ and $f(b)$. (3) Check they have opposite signs. (4) Conclude: $f(c) = 0$ for some $c \\in (a, b)$.',
       },
       {
         type: 'intuition',

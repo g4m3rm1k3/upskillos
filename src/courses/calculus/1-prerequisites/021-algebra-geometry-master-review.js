@@ -176,8 +176,8 @@ export default {
       problem: 'A lamp is 12 ft tall. A person 6 ft tall stands x ft from the lamp and casts a y ft shadow. Build the relation between x and y.',
       visualizationId: 'RelatedRatesLadder',
       steps: [
-        { expression: '\\text{Large triangle height}=12,\\ \text{base}=x+y', annotation: 'Lamp to shadow tip forms the large triangle.' },
-        { expression: '\\text{Small triangle height}=6,\\ \text{base}=y', annotation: 'Person to shadow tip forms the small triangle.' },
+        { expression: '\\text{Large triangle height}=12,\\ \\text{base}=x+y', annotation: 'Lamp to shadow tip forms the large triangle.' },
+        { expression: '\\text{Small triangle height}=6,\\ \\text{base}=y', annotation: 'Person to shadow tip forms the small triangle.' },
         { expression: '\\frac{12}{x+y}=\\frac{6}{y}', annotation: 'AA similarity gives ratio of corresponding sides.' },
         { expression: '12y=6(x+y) \\Rightarrow y=x', annotation: 'Simplify to a clean modeling relation.' },
       ],

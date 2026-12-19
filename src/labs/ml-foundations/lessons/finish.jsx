@@ -46,7 +46,7 @@ export function TryFinish({ onDone }) {
       </div>
       {step >= 1 && <div className="mlf-try-task">
         <Choice spec={{
-          id: 'finish-try-length', teach: `**A rule of thumb for wandering.** Something that moves in random directions keeps undoing its own progress: it steps back about as often as forward. On average, getting about $d$ squares away by random steps takes roughly $d \times d$ moves (this is called a *random walk*). Walls make it a little worse, because bumps waste moves. Learning during the game helps a little: a move it has just tried looks slightly worse than one it hasn't.
+          id: 'finish-try-length', teach: `**A rule of thumb for wandering.** Something that moves in random directions keeps undoing its own progress: it steps back about as often as forward. On average, getting about $d$ squares away by random steps takes roughly $d \\times d$ moves (this is called a *random walk*). Walls make it a little worse, because bumps waste moves. Learning during the game helps a little: a move it has just tried looks slightly worse than one it hasn't.
 
 Here the cheese is ${SHORTEST} moves away by the shortest route: ${SHORTEST} × ${SHORTEST} = ${SHORTEST * SHORTEST}.`,
             prompt: `The shortest route is ${SHORTEST} moves. **About how many moves does the first game take?** (The program stops a game at 200 moves.)`,

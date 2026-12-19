@@ -1283,10 +1283,10 @@ export const PROOFS = {
         answer: 0,
       },
       {
-        prompt: 'Assume every tree on $k$ vertices has $k - 1$ edges. Given a tree $T$ on $k + 1 \\ge 2$ vertices, pick a leaf $v$ ($\deg(v) = 1$) and form $T\' = T - v$:',
+        prompt: 'Assume every tree on $k$ vertices has $k - 1$ edges. Given a tree $T$ on $k + 1 \\ge 2$ vertices, pick a leaf $v$ ($\\deg(v) = 1$) and form $T\' = T - v$:',
         options: [
           { text: 'Removing leaf $v$ and its single incident edge leaves $T\'$ connected (no path between other vertices could pass through a degree-$1$ dead end) and acyclic, so $T\'$ is a tree on $k$ vertices.', why: 'Deleting a degree-$1$ vertex removes $1$ vertex and $1$ edge without disconnecting the rest of the graph or creating cycles.' },
-          { text: 'Removing any arbitrary vertex $v$ from $T$ leaves a single connected tree $T\'$.', why: 'Removing an internal vertex of degree $\\ge 2$ splits $T$ into multiple disconnected components; we must remove a LEAF ($\deg(v) = 1$).' },
+          { text: 'Removing any arbitrary vertex $v$ from $T$ leaves a single connected tree $T\'$.', why: 'Removing an internal vertex of degree $\\ge 2$ splits $T$ into multiple disconnected components; we must remove a LEAF ($\\deg(v) = 1$).' },
           { text: 'Removing $v$ removes $2$ edges.', why: 'By definition, a leaf has degree $1$, so it is incident to only $1$ edge.' },
         ],
         answer: 0,

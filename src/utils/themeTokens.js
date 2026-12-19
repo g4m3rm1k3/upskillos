@@ -47,6 +47,17 @@ export const chartColor = hue => `var(--app-chart-${hue})`
 /** A see-through version of a colour. Works with a theme name, where adding an alpha to the hex does not. */
 export const tint = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`
 
+const hue = name => ({ [name]: chartColor(name), [`${name}Soft`]: tint(chartColor(name), 10) })
+/** Every colour a visualization needs in SVG or HTML, such as DRAWING.text, DRAWING.red and the faint DRAWING.redSoft. */
+export const DRAWING = {
+  bg: 'var(--app-panel)',
+  surface: 'var(--app-sunk)',
+  border: 'var(--app-line)',
+  text: 'var(--app-text)',
+  muted: 'var(--app-muted)',
+  ...hue('teal'), ...hue('orange'), ...hue('purple'), ...hue('red'), ...hue('blue'), ...hue('green'),
+}
+
 /** The same hues for a scene that stays dark in every theme, such as a flight map or a 3D view. */
 export const SCENE_COLORS = { teal: '#22d3ee', orange: '#ffab40', purple: '#c084fc', red: '#ff6b8f', blue: '#4dd0ff', green: '#4ade80' }
 

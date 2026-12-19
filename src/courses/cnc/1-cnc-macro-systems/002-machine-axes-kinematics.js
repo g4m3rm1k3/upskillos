@@ -235,12 +235,12 @@ export default {
       'The displacement vector is:',
       '$ \\\\Delta\\vec{P} = \\\\begin{bmatrix} X_1 - X_0 \\\\ Y_1 - Y_0 \\\\ Z_1 - Z_0 \\\\end{bmatrix} $',
       'The controller must solve for the **Euclidean Distance** ($D$) to apply the correct feedrate:',
-      '$ D = \sqrt{(X_1 - X_0)^2 + (Y_1 - Y_0)^2 + (Z_1 - Z_0)^2} $',
+      '$ D = \\sqrt{(X_1 - X_0)^2 + (Y_1 - Y_0)^2 + (Z_1 - Z_0)^2} $',
       
       '### Linear Interpolation Logic',
       'If you set a feedrate of $F=50$ inches per minute (IPM), the controller must calculate the velocity for each individual motor ($V_x, V_y, V_z$) so that they all start and stop at the exact same millisecond, tracing a perfectly straight line.',
       'The time ($T$) for the move is $T = D / F$. The velocity for each axis is then:',
-      '$ V_x = \\frac{\\Delta X}{T}, \\quad V_y = \\frac{\Delta Y}{T}, \\quad V_z = \\frac{\\Delta Z}{T} $',
+      '$ V_x = \\frac{\\Delta X}{T}, \\quad V_y = \\frac{\\Delta Y}{T}, \\quad V_z = \\frac{\\Delta Z}{T} $',
       'This is why, on a diagonal move, the individual axes move slower than the commanded feedrate, but the *resultant vector* is exactly $F$.',
 
       '### Rotational Surface Speed',
@@ -257,8 +257,8 @@ export default {
       'Controllers use "S-Curve Acceleration" to ramp the velocity up and down, preventing "Jerking" which would leave marks on the part finish or damage the ball screws.',
       
       '**2. Thermal Expansion:** ' +
-      'As the machine runs, friction in the ball screws generates heat. Steel expands at approximately $6.5 \times 10^{-6}$ inches per inch per degree Fahrenheit. ' +
-      'Over a 20-inch travel, a $10^\circ F$ rise in temperature can cause a dimensional error of over $0.001"$. ' +
+      'As the machine runs, friction in the ball screws generates heat. Steel expands at approximately $6.5 \\times 10^{-6}$ inches per inch per degree Fahrenheit. ' +
+      'Over a 20-inch travel, a $10^\\circ F$ rise in temperature can cause a dimensional error of over $0.001"$. ' +
       'High-end machines use liquid-cooled ball screws and thermal sensors to "offset" the coordinate system in real-time as the machine warms up.',
 
       '**3. The Feedback Loop:** ' +

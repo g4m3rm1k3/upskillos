@@ -1,68 +1,8 @@
 import { useState, useMemo } from 'react';
 import * as d3 from 'd3';
-import katex from 'katex';
-import M from '../../../components/math/M.jsx';
-import { useIsDark } from '../../../utils/useIsDark.js';
-
-const lightColors = {
-  bg: '#ffffff',
-  surface: '#f8fafc',
-  border: '#e2e8f0',
-  textMain: '#1e293b',
-  textMuted: '#64748b',
-  indigoMain: '#6366f1',
-  indigoText: '#4338ca',
-  indigoBg: '#eef2ff',
-  cyanMain: '#0891b2',
-  cyanText: '#0e7490',
-  cyanBg: '#ecfeff',
-  greenMain: '#10b981',
-  greenDark: '#047857',
-  greenText: '#0f6e56',
-  greenBg: '#ecfdf5',
-  blueMain: '#38bdf8',
-  blueDark: '#0ea5e9',
-  blueBg: '#e0f2fe',
-  yellowMain: '#f59e0b',
-  yellowBorder: '#facc15',
-  yellowBg: '#fef9c3',
-  redMain: '#ef4444',
-  redDark: '#501313',
-  redText: '#791f1f',
-  redBg: '#FCEBEB',
-};
-
-const darkColors = {
-  bg: '#0f172a',
-  surface: '#1e293b',
-  border: '#334155',
-  textMain: '#e2e8f0',
-  textMuted: '#94a3b8',
-  indigoMain: '#818cf8',
-  indigoText: '#a5b4fc',
-  indigoBg: 'rgba(99,102,241,0.15)',
-  cyanMain: '#22d3ee',
-  cyanText: '#67e8f9',
-  cyanBg: 'rgba(6,182,212,0.15)',
-  greenMain: '#34d399',
-  greenDark: '#10b981',
-  greenText: '#6ee7b7',
-  greenBg: 'rgba(16,185,129,0.15)',
-  blueMain: '#38bdf8',
-  blueDark: '#0ea5e9',
-  blueBg: 'rgba(14,165,233,0.15)',
-  yellowMain: '#fbbf24',
-  yellowBorder: '#fcd34d',
-  yellowBg: 'rgba(245,158,11,0.15)',
-  redMain: '#f87171',
-  redDark: '#fca5a5',
-  redText: '#fecaca',
-  redBg: 'rgba(239,68,68,0.15)',
-};
+import { DRAWING } from '../../../utils/themeTokens.js';
 
 export default function CounterexampleMVT() {
-  const isDark = useIsDark();
-  const C = isDark ? darkColors : lightColors;
   // Discontinuous function: step function
   const [a, setA] = useState(0);
   const [b, setB] = useState(2);
@@ -116,43 +56,43 @@ export default function CounterexampleMVT() {
   const polygonPoints = areaPts.map(([x, y]) => `${x},${y}`).join(' ');
 
   return (
-    <div style={{ fontFamily: 'inherit', padding: '4px 0', maxWidth: 800, margin: '0 auto', color: C.textMain, background: C.bg }}>
-      <h2 style={{ fontSize: 26, fontWeight: 700, textAlign: 'center', marginBottom: 8, color: C.textMain }}>Counterexample: Failure Without Continuity</h2>
-      <div style={{ textAlign: 'center', color: C.textMuted, fontSize: 16, marginBottom: 12 }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0', maxWidth: 800, margin: '0 auto', color: DRAWING.text, background: DRAWING.bg }}>
+      <h2 style={{ fontSize: 26, fontWeight: 700, textAlign: 'center', marginBottom: 8, color: DRAWING.text }}>Counterexample: Failure Without Continuity</h2>
+      <div style={{ textAlign: 'center', color: DRAWING.muted, fontSize: 16, marginBottom: 12 }}>
         The Mean Value Theorem for Integrals requires <b>continuity</b>. Here, a step function is not continuous, and there may be no c where f(c) equals the average value.
       </div>
-      <svg width={W} height={H} style={{ overflow: 'visible', background: C.surface, borderRadius: 8, border: `1px solid ${C.border}` }}>
+      <svg width={W} height={H} style={{ overflow: 'visible', background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
         {/* Area under f(x) */}
-        <polygon points={polygonPoints} fill={C.redMain} opacity={0.18} />
+        <polygon points={polygonPoints} fill={DRAWING.red} opacity={0.18} />
         {/* Step function */}
         <polyline
           fill="none"
-          stroke={C.redMain}
+          stroke={DRAWING.red}
           strokeWidth={2.5}
           points={stepPts.map(({ x, y }) => `${xSc(x)},${ySc(y)}`).join(' ')}
         />
         {/* Discontinuity marker */}
-        <circle cx={xSc(1)} cy={ySc(1)} r={6} fill={C.redMain} stroke={C.bg} strokeWidth={1.5} />
-        <circle cx={xSc(1)} cy={ySc(3)} r={6} fill={C.redMain} stroke={C.bg} strokeWidth={1.5} />
+        <circle cx={xSc(1)} cy={ySc(1)} r={6} fill={DRAWING.red} stroke={DRAWING.bg} strokeWidth={1.5} />
+        <circle cx={xSc(1)} cy={ySc(3)} r={6} fill={DRAWING.red} stroke={DRAWING.bg} strokeWidth={1.5} />
         {/* Average value line */}
         <line
           x1={xSc(a)} x2={xSc(b)}
           y1={ySc(avgValue)} y2={ySc(avgValue)}
-          stroke={C.yellowMain} strokeWidth={2} strokeDasharray="4,3"
+          stroke={DRAWING.orange} strokeWidth={2} strokeDasharray="4,3"
         />
-        <text x={xSc(a) + 10} y={ySc(avgValue) - 8} fontSize={13} fill={C.yellowMain}>Average value</text>
+        <text x={xSc(a) + 10} y={ySc(avgValue) - 8} fontSize={13} fill={DRAWING.orange}>Average value</text>
         {/* c marker (if exists) */}
         {c && (
-          <circle cx={xSc(c)} cy={ySc(fn(c))} r={7} fill={C.greenMain} stroke={C.bg} strokeWidth={1.5} />
+          <circle cx={xSc(c)} cy={ySc(fn(c))} r={7} fill={DRAWING.green} stroke={DRAWING.bg} strokeWidth={1.5} />
         )}
-        <text x={xSc(a)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={C.yellowMain} fontWeight="bold">a</text>
-        <text x={xSc(b)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={C.yellowMain} fontWeight="bold">b</text>
-        <text x={(xSc(a) + xSc(b)) / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={C.textMuted}>
+        <text x={xSc(a)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={DRAWING.orange} fontWeight="bold">a</text>
+        <text x={xSc(b)} y={ySc(0) + 18} textAnchor="middle" fontSize={12} fill={DRAWING.orange} fontWeight="bold">b</text>
+        <text x={(xSc(a) + xSc(b)) / 2} y={H - 12} textAnchor="middle" fontSize={12} fill={DRAWING.muted}>
           {`∫ₐᵇ f(x) dx ≈ ${integral.toFixed(4)}   |   f(c) ≈ ${c ? fn(c).toFixed(4) : '—'}   |   c ≈ ${c ? c.toFixed(3) : '—'}`}
         </text>
       </svg>
-      <div style={{ background: C.redBg, borderLeft: `3px solid ${C.redMain}`, borderRadius: 8, padding: 18, marginTop: 24, color: C.textMain, marginBottom: 16 }}>
-        <b style={{ color: C.redMain }}>Key point:</b> If a function is not continuous, the theorem can fail. Here, the average value is not actually attained by the function anywhere on [a, b].
+      <div style={{ background: DRAWING.redSoft, borderLeft: `3px solid ${DRAWING.red}`, borderRadius: 8, padding: 18, marginTop: 24, color: DRAWING.text, marginBottom: 16 }}>
+        <b style={{ color: DRAWING.red }}>Key point:</b> If a function is not continuous, the theorem can fail. Here, the average value is not actually attained by the function anywhere on [a, b].
       </div>
     </div>
   );

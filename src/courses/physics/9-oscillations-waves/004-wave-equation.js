@@ -646,7 +646,7 @@ legend; grid on; yline(0, 'k-', 'LineWidth', 0.5);
 subplot(2,1,2);
 plot(x*100, y_stand*100, 'g-', 'LineWidth', 2.5);
 ylabel('y (cm)'); xlabel('x (cm)');
-title('Standing wave = y_1 + y_2 = 2A sin(kx) cos(\omega t) at t=0');
+title('Standing wave = y_1 + y_2 = 2A sin(kx) cos(ωt) at t=0');
 % Mark nodes
 node_xs = linspace(0, L, 3) * 100;  % nodes at 0 and L for fundamental
 scatter(node_xs, zeros(size(node_xs)), 80, 'r', 'filled', 'DisplayName', 'Nodes');

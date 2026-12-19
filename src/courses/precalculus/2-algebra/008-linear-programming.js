@@ -15,7 +15,7 @@ export default {
 
   intuition: {
     prose: [
-      'Linear programming is a technique for finding the maximum or minimum value of a **linear objective function** (like profit $P = 5x + 3y$) subject to a set of **linear constraints** (inequalities like $x + y \leq 10$).',
+      'Linear programming is a technique for finding the maximum or minimum value of a **linear objective function** (like profit $P = 5x + 3y$) subject to a set of **linear constraints** (inequalities like $x + y \\leq 10$).',
       'The set of all points that satisfy all constraints simultaneously is called the **feasible region**. Because the constraints are linear, this region is always a polygon (in 2D).',
       'The **Vertex Theorem** (or Fundamental Theorem of Linear Programming) states that the optimal value (max or min) always occurs at one of the vertices (corners) of the feasible region. This means instead of checking infinitely many points, you only need to check the corners.',
       '**The Grammar of Scheduling**: "Programming" in this context does not mean computer code; it comes from the older sense of "Creating a Schedule" or a "Plan of Action." It is the science of optimal coordination between competing rules.',
@@ -25,7 +25,7 @@ export default {
       {
         type: 'definition',
         title: 'Objective Function vs. Constraints',
-        body: '\\text{Objective: } f(x,y) = ax + by \quad \\text{(what you want to maximize/minimize)} \\\\ \\text{Constraints: } c_1x + d_1y \leq k_1, \dots \quad \\text{(the rules you must follow)}',
+        body: '\\text{Objective: } f(x,y) = ax + by \\quad \\text{(what you want to maximize/minimize)} \\\\ \\text{Constraints: } c_1x + d_1y \\leq k_1, \\dots \\quad \\text{(the rules you must follow)}',
       },
       {
         type: 'theorem',

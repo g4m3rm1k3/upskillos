@@ -470,7 +470,7 @@ For $m$ sets, the **Principle of Inclusion–Exclusion (PIE)** alternates signs 
         },
         { h: 'Derangements (!n): The Hat-Check Problem' },
         {
-          md: `Suppose $n$ guests check their hats at a restaurant, and a clumsy attendant hands the $n$ hats back completely at random. How many permutations of $\\{1, 2, \\dots, n\\}$ leave **not a single person with their own hat** ($\pi(i) \\ne i$ for all $i$)?
+          md: `Suppose $n$ guests check their hats at a restaurant, and a clumsy attendant hands the $n$ hats back completely at random. How many permutations of $\\{1, 2, \\dots, n\\}$ leave **not a single person with their own hat** ($\\pi(i) \\ne i$ for all $i$)?
 Such a fixed-point-free permutation is called a **derangement**, denoted $!n$ or $D_n$.
 
 Using Inclusion–Exclusion on the "bad" events $A_i = \\{\\text{person } i \\text{ gets their own hat}\\}$:

@@ -91,7 +91,7 @@ export default {
       {
         type: 'theorem',
         title: 'SUVAT from constant acceleration (recap)',
-        body: `v(t) = v_0 + at, \quad \Delta x = v_0 t + \tfrac{1}{2}at^2, \quad v^2 = v_0^2 + 2a\Delta x`,
+        body: `v(t) = v_0 + at, \\quad \\Delta x = v_0 t + \\tfrac{1}{2}at^2, \\quad v^2 = v_0^2 + 2a\\Delta x`,
       },
     ],
   },

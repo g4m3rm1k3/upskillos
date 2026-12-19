@@ -117,7 +117,7 @@ export default {
       {
         id: 'UniversalInverseLab',
         title: 'Universal Inverse Lab: Try More Than x²',
-        mathBridge: 'The reciprocal-slope rule is not specific to one function. Pick linear, cubic, or exponential presets and track corresponding points on $f$ and $f^{-1}$. At each matched pair, the tangent slopes still multiply to 1 as long as $f\'(a) \neq 0$.',
+        mathBridge: 'The reciprocal-slope rule is not specific to one function. Pick linear, cubic, or exponential presets and track corresponding points on $f$ and $f^{-1}$. At each matched pair, the tangent slopes still multiply to 1 as long as $f\'(a) \\neq 0$.',
         caption: 'Switch families and move the point. The geometry changes, but slope reciprocity at reflected points does not.',
       },
       {
@@ -868,8 +868,8 @@ $f(x) = x^3$ passes: no horizontal line hits a cubic more than once (it is alway
 
 **Monotonicity is the key.** If a function is either strictly increasing everywhere or strictly decreasing everywhere — never turning around — it is one-to-one. And you can check this with the derivative:
 
-- If $f'(x) > 0$ throughout an interval $\Rightarrow$ $f$ is strictly increasing $\Rightarrow$ one-to-one $\Rightarrow$ **invertible there**.
-- If $f'(x) < 0$ throughout an interval $\Rightarrow$ strictly decreasing $\Rightarrow$ one-to-one $\Rightarrow$ **invertible there**.
+- If $f'(x) > 0$ throughout an interval $\\Rightarrow$ $f$ is strictly increasing $\\Rightarrow$ one-to-one $\\Rightarrow$ **invertible there**.
+- If $f'(x) < 0$ throughout an interval $\\Rightarrow$ strictly decreasing $\\Rightarrow$ one-to-one $\\Rightarrow$ **invertible there**.
 
 For $x^2$: $f'(x) = 2x$, which is negative for $x < 0$ and positive for $x > 0$. On all of $\\mathbb{R}$ it changes sign — not monotone. But if we restrict to $[0, \\infty)$, the derivative is $\\geq 0$ throughout, so the machine is reversible on that piece. That piece gives us $f^{-1}(x) = \\sqrt{x}$.
 

@@ -216,8 +216,8 @@ export default {
       'coordinate system. Let $C_{native}$ be the internal machine unit (usually stored in microns or tenths of a thou).',
       
       '**Conversion Formulas:**',
-      '$ \text{Target (mm)} = \text{Target (inch)} \times 25.4 $',
-      '$ \text{Target (inch)} = \text{Target (mm)} / 25.4 $',
+      '$ \\text{Target (mm)} = \\text{Target (inch)} \\times 25.4 $',
+      '$ \\text{Target (inch)} = \\text{Target (mm)} / 25.4 $',
 
       '### Precision and Significant Digits',
       'CNC controllers have a "Least Input Increment." ' +
@@ -225,17 +225,17 @@ export default {
       '* In **Metric (G21)**, this is typically **0.001mm** (one micron).',
 
       '**Comparing the Resolution:**',
-      '$ 0.0001 \text{ inch} = 0.00254 \text{ mm} $',
-      '$ 0.001 \text{ mm} = 0.000039 \text{ inch} $',
+      '$ 0.0001 \\text{ inch} = 0.00254 \\text{ mm} $',
+      '$ 0.001 \\text{ mm} = 0.000039 \\text{ inch} $',
       
-      'Notice that 1 micron ($0.001\text{mm}$) is actually more precise than "one tenth" ($0.0001\text{"}$). ' +
+      'Notice that 1 micron ($0.001\\text{mm}$) is actually more precise than "one tenth" ($0.0001\\text{"}$). ' +
       'For this reason, ultra-precision aerospace and medical parts are almost exclusively programmed in **Metric**, ' +
       'as the "Grid" of the machine is finer, allowing for tighter mathematical rounding during complex 3D surfacing.',
 
       '### Feedrate Math',
       'If you need to maintain a specific "Chip Load" (the thickness of the slice of metal each tooth takes), ' +
       'you must convert the feedrate perfectly:',
-      '$ F_{mm} = F_{in} \times 25.4 $',
+      '$ F_{mm} = F_{in} \\times 25.4 $',
       'Failure to maintain this ratio changes the physics of the cut, affecting tool life and surface finish.'
     ],
   },
@@ -249,7 +249,7 @@ export default {
       'In Metric, this is expressed as $11.7$ microns per meter per degree Celsius.',
       
       'When working to high precision, machinists must "soak" the part to a standard temperature ' +
-      '($20^\circ\text{C}$ or $68^\circ\text{F}$). A unit error in the measurement of the part ' +
+      '($20^\\circ\\text{C}$ or $68^\\circ\\text{F}$). A unit error in the measurement of the part ' +
       'compared to the unit error in the measurement of the machine leads to "Stack-up Errors."',
 
       '### Encoder Resolution',

@@ -1004,9 +1004,9 @@ I can track both of these quantities over time. They are both functions of time:
 
 The shadow tip is always farther than me: $y > x$. My shadow's length is $y - x$.
 
-I know my walking speed: $\dfrac{dx}{dt} = 4$ ft/s.
+I know my walking speed: $\\dfrac{dx}{dt} = 4$ ft/s.
 
-The question: what is $\dfrac{dy}{dt}$? How fast is the shadow tip moving?`,
+The question: what is $\\dfrac{dy}{dt}$? How fast is the shadow tip moving?`,
         },
         {
           phase: "need",
@@ -1018,15 +1018,15 @@ The question: what is $\dfrac{dy}{dt}$? How fast is the shadow tip moving?`,
 
 Similar triangles: corresponding sides are proportional.
 
-$$\\frac{H}{y} = \\frac{h}{y - x} \implies \\frac{16}{y} = \\frac{6}{y - x}$$
+$$\\frac{H}{y} = \\frac{h}{y - x} \\implies \\frac{16}{y} = \\frac{6}{y - x}$$
 
 Cross-multiply:
 
-$$16(y - x) = 6y \implies 16y - 16x = 6y \implies 10y = 16x \implies y = \\frac{8}{5}x$$
+$$16(y - x) = 6y \\implies 16y - 16x = 6y \\implies 10y = 16x \\implies y = \\frac{8}{5}x$$
 
 This is a clean, exact equation. It tells me: **at every moment**, the shadow tip is always $\\frac{8}{5}$ times as far from the lamp as I am.
 
-But here's the problem. I know $\dfrac{dx}{dt}$. I want $\dfrac{dy}{dt}$. The equation $y = \\frac{8}{5}x$ relates **positions**, not **rates**. I have no formula that gives me $\dfrac{dy}{dt}$ directly.
+But here's the problem. I know $\\dfrac{dx}{dt}$. I want $\\dfrac{dy}{dt}$. The equation $y = \\frac{8}{5}x$ relates **positions**, not **rates**. I have no formula that gives me $\\dfrac{dy}{dt}$ directly.
 
 I could try to substitute $x = 4t$ to get $y = \\frac{8}{5}(4t) = \\frac{32}{5}t$ and then differentiate $y$ with respect to $t$. That works here — but only because this problem was simple enough to solve for $y$ explicitly. What if the equation relating $x$ and $y$ couldn't be solved for one variable? What if it was something like $x^2 + xy + y^2 = 100$? There's no way to isolate $y$ cleanly.
 
@@ -1055,7 +1055,7 @@ So:
 
 $$10\\frac{dy}{dt} = 16\\frac{dx}{dt}$$
 
-Solve for $\dfrac{dy}{dt}$:
+Solve for $\\dfrac{dy}{dt}$:
 
 $$\\frac{dy}{dt} = \\frac{16}{10}\\frac{dx}{dt} = \\frac{8}{5}\\frac{dx}{dt}$$
 
@@ -1064,7 +1064,7 @@ The rates are related by **the same fraction** as the positions. That's not a co
         {
           phase: "discovery",
           title: `Plug in what I know — get the answer`,
-          content: `I know: $\dfrac{dx}{dt} = 4$ ft/s (my walking speed).
+          content: `I know: $\\dfrac{dx}{dt} = 4$ ft/s (my walking speed).
 
 $$\\frac{dy}{dt} = \\frac{8}{5} \\times 4 = \\frac{32}{5} = 6.4 \\text{ ft/s}$$
 
@@ -1098,7 +1098,7 @@ $$D^2 = x^2 + (16 - 6)^2 = x^2 + 100$$
 
 Differentiate both sides with respect to $t$. The left side: $\\frac{d}{dt}[D^2]$. Here $D$ is a function of $t$, so I need the **chain rule**:
 
-$$\\frac{d}{dt}[D^2] = 2D \cdot \\frac{dD}{dt}$$
+$$\\frac{d}{dt}[D^2] = 2D \\cdot \\frac{dD}{dt}$$
 
 The right side: $\\frac{d}{dt}[x^2 + 100] = 2x\\frac{dx}{dt} + 0 = 2x\\frac{dx}{dt}$
 
@@ -1108,9 +1108,9 @@ $$2D\\frac{dD}{dt} = 2x\\frac{dx}{dt}$$
 
 $$\\frac{dD}{dt} = \\frac{x}{D}\\frac{dx}{dt}$$
 
-At the moment $x = 8$ ft: $D = \sqrt{64 + 100} = \sqrt{164} \approx 12.8$ ft.
+At the moment $x = 8$ ft: $D = \\sqrt{64 + 100} = \\sqrt{164} \\approx 12.8$ ft.
 
-$$\\frac{dD}{dt} = \\frac{8}{12.8} \\times 4 \approx 2.5 \\text{ ft/s}$$
+$$\\frac{dD}{dt} = \\frac{8}{12.8} \\times 4 \\approx 2.5 \\text{ ft/s}$$
 
 The straight-line distance from the lamp to my head grows at 2.5 ft/s — even though I'm walking at 4 ft/s. The slant distance grows more slowly because part of my walking motion is "sideways" relative to the lamp direction.
 
@@ -1125,19 +1125,19 @@ The method in full generality:
 
 Two quantities $u$ and $v$ are related by a constraint equation:
 
-$$F(u, v) = \\text{constant} \quad \\text{or} \quad G(u, v) = H(u, v)$$
+$$F(u, v) = \\text{constant} \\quad \\text{or} \\quad G(u, v) = H(u, v)$$
 
 Both $u$ and $v$ are functions of time $t$. Differentiating both sides with respect to $t$ — and applying the chain rule wherever a variable appears — gives a new equation:
 
-$$\\frac{d}{dt}[F(u, v)] = 0 \quad \\text{or} \quad \\frac{d}{dt}[G(u, v)] = \\frac{d}{dt}[H(u, v)]$$
+$$\\frac{d}{dt}[F(u, v)] = 0 \\quad \\text{or} \\quad \\frac{d}{dt}[G(u, v)] = \\frac{d}{dt}[H(u, v)]$$
 
-This new equation relates the **rates** $\dfrac{du}{dt}$ and $\dfrac{dv}{dt}$.
+This new equation relates the **rates** $\\dfrac{du}{dt}$ and $\\dfrac{dv}{dt}$.
 
 **The chain rule is what makes this work.** When you differentiate $u^2$ with respect to $t$:
 
-$$\\frac{d}{dt}[u^2] = 2u \cdot \\frac{du}{dt}$$
+$$\\frac{d}{dt}[u^2] = 2u \\cdot \\frac{du}{dt}$$
 
-The $\dfrac{du}{dt}$ appears because $u$ is a function of $t$, not a constant. Every time you differentiate a variable with respect to $t$, its rate $\dfrac{d(\cdot)}{dt}$ appears. This is the chain rule: $\dfrac{d}{dt}[f(u(t))] = f'(u) \cdot \dfrac{du}{dt}$.
+The $\\dfrac{du}{dt}$ appears because $u$ is a function of $t$, not a constant. Every time you differentiate a variable with respect to $t$, its rate $\\dfrac{d(\\cdot)}{dt}$ appears. This is the chain rule: $\\dfrac{d}{dt}[f(u(t))] = f'(u) \\cdot \\dfrac{du}{dt}$.
 
 This is also called **implicit differentiation with respect to time** — the same technique from Chapter 2 (implicit differentiation), but with $t$ playing the role of $x$.`,
         },
@@ -1157,14 +1157,14 @@ Define variables for every changing quantity. Label all fixed quantities as cons
 Find the geometric or physical law that links your variables at every instant:
 - Similar triangles → ratios of sides
 - Pythagorean theorem → $a^2 + b^2 = c^2$
-- Area or volume formula → $V = \\frac{4}{3}\pi r^3$, $A = \pi r^2$, etc.
+- Area or volume formula → $V = \\frac{4}{3}\\pi r^3$, $A = \\pi r^2$, etc.
 - Any other equation that's always true during the problem
 
 **Step 3 — Differentiate both sides with respect to $t$.**
 
-Apply chain rule to every term containing a variable. Every variable $u$ that changes in time produces a $\dfrac{du}{dt}$:
+Apply chain rule to every term containing a variable. Every variable $u$ that changes in time produces a $\\dfrac{du}{dt}$:
 
-$$\\frac{d}{dt}[u^n] = nu^{n-1}\\frac{du}{dt}, \qquad \\frac{d}{dt}[uv] = \\frac{du}{dt} \cdot v + u \cdot \\frac{dv}{dt}, \qquad \\frac{d}{dt}[c] = 0$$
+$$\\frac{d}{dt}[u^n] = nu^{n-1}\\frac{du}{dt}, \\qquad \\frac{d}{dt}[uv] = \\frac{du}{dt} \\cdot v + u \\cdot \\frac{dv}{dt}, \\qquad \\frac{d}{dt}[c] = 0$$
 
 **Step 4 — Substitute and solve.**
 
@@ -1177,9 +1177,9 @@ Plug in the values of all known quantities (positions, lengths) and all known ra
 | Step | Work |
 |---|---|
 | Label | $x(t)$: my position; $y(t)$: shadow tip; $H=16$, $h=6$ |
-| Constraint | $\\frac{H}{y} = \\frac{h}{y-x} \Rightarrow 10y = 16x$ |
+| Constraint | $\\frac{H}{y} = \\frac{h}{y-x} \\Rightarrow 10y = 16x$ |
 | Differentiate | $10\\frac{dy}{dt} = 16\\frac{dx}{dt}$ |
-| Substitute | $\\frac{dx}{dt} = 4 \Rightarrow \\frac{dy}{dt} = \\frac{16}{10}(4) = 6.4$ ft/s |
+| Substitute | $\\frac{dx}{dt} = 4 \\Rightarrow \\frac{dy}{dt} = \\frac{16}{10}(4) = 6.4$ ft/s |
 
 The template never changes. Only the constraint equation changes from problem to problem.`,
         },
@@ -1337,7 +1337,7 @@ Linear constraint → constant gear ratio. Nonlinear constraint → variable gea
 
 Two quantities $A(t)$ and $B(t)$ are linked by a constraint:
 
-$$F(A, B) = k \quad \text{(some constant or fixed equation)}$$
+$$F(A, B) = k \\quad \\text{(some constant or fixed equation)}$$
 
 Differentiate both sides with respect to $t$. The chain rule gives a rate of $\\dfrac{dA}{dt}$ or $\\dfrac{dB}{dt}$ wherever $A$ or $B$ appears:
 

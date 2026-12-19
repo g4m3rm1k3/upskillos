@@ -712,7 +712,7 @@ The answer: Newton's Method. A procedure that uses tangent lines to hunt down th
 
 The idea: write "find $\\sqrt{2}$" as "solve the equation $x^2 - 2 = 0$." Start with any rough guess — say $x_0 = 2$ (too high, but close). Draw the tangent line to the curve $f(x) = x^2 - 2$ at the point $(2, f(2))$. Find where that tangent line crosses zero. Use that crossing point as your next, better guess. Repeat.
 
-Each iteration roughly **doubles** the number of correct decimal digits. After 4 iterations from the rough guess $x_0 = 2$, you have $\sqrt{2}$ correct to 10+ decimal places.
+Each iteration roughly **doubles** the number of correct decimal digits. After 4 iterations from the rough guess $x_0 = 2$, you have $\\sqrt{2}$ correct to 10+ decimal places.
 
 Understanding this requires three things: knowing what a root is, knowing how to write the tangent line, and knowing how to find where the tangent line crosses zero. We build each from scratch.`,
       },
@@ -737,7 +737,7 @@ So $\\sqrt{2}$ is a root of $f(x) = x^2 - 2$. We have converted "compute a squar
 $f(1) = 1 - 2 = -1 < 0$. The parabola is below the axis at $x = 1$.
 $f(2) = 4 - 2 = +2 > 0$. The parabola is above the axis at $x = 2$.
 
-Since $f$ is continuous (polynomials are always continuous) and the sign changes from negative to positive, the **Intermediate Value Theorem** guarantees a root somewhere in $(1, 2)$. We know $\sqrt{2}$ exists in that interval.
+Since $f$ is continuous (polynomials are always continuous) and the sign changes from negative to positive, the **Intermediate Value Theorem** guarantees a root somewhere in $(1, 2)$. We know $\\sqrt{2}$ exists in that interval.
 
 Now we need to *find* it — and tangent lines are our tool.`,
       },

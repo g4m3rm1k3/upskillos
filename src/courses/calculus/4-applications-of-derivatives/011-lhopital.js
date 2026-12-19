@@ -795,7 +795,7 @@ Same form, completely different answers. This is why $\\frac{0}{0}$ is "indeterm
 
 Why? The linearization is $f(x) \\approx f(c) + f'(c)(x - c)$. When $f(c) = 0$, the constant term vanishes, leaving only the slope term.
 
-**Now consider the ratio $\dfrac{f(x)}{g(x)}$ where both $f(c) = 0$ and $g(c) = 0$.**
+**Now consider the ratio $\\dfrac{f(x)}{g(x)}$ where both $f(c) = 0$ and $g(c) = 0$.**
 
 Near $x = c$, both functions look like their derivatives times $(x - c)$:
 \\[f(x) \\approx f'(c)(x - c)\\]

@@ -516,7 +516,7 @@ Why does graph coloring show up everywhere in engineering? Because **vertices = 
           },
         },
         {
-          note: '**Euler\'s Planar Formula** $V - E + F = 2$ implies $E \\le 3V - 6$ (killing $K_5$) and $E \\le 2V - 4$ for triangle-free graphs (killing $K_{3,3}$). For **coloring**, check the largest clique $\\omega(G)$, odd cycles ($\chi = 3$), and hub vertices!',
+          note: '**Euler\'s Planar Formula** $V - E + F = 2$ implies $E \\le 3V - 6$ (killing $K_5$) and $E \\le 2V - 4$ for triangle-free graphs (killing $K_{3,3}$). For **coloring**, check the largest clique $\\omega(G)$, odd cycles ($\\chi = 3$), and hub vertices!',
         },
       ],
     },

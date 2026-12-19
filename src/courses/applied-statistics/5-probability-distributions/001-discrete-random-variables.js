@@ -398,7 +398,7 @@ title('PMF'); xlabel('x'); ylabel('P(X=x)'); grid on;
 subplot(1,2,2);
 stairs([values; values(end)+1], [0; cdf], 'Color', [0.85 0.33 0.10], 'LineWidth', 2.5);
 hold on; scatter(values, cdf, 60, [0.85 0.33 0.10], 'filled');
-title('CDF F(x) = P(X \leq x)');
+title('CDF F(x) = P(X ≤ x)');
 xlabel('x'); ylabel('F(x)'); ylim([-0.05 1.1]); grid on; hold off;`,
             },
             {

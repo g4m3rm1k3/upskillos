@@ -1,6 +1,5 @@
 import * as d3 from 'd3'
 import { useRef, useEffect, useState } from 'react'
-import SliderControl from './SliderControl.jsx'
 
 const W = 580, H = 400
 const TOP_H = 230 // f plot
@@ -154,7 +153,7 @@ export default function CurveSketchingBoard() {
       const labelY = isMax ? ySc(fc) - 14 : ySc(fc) + 20
       svg.append('text').attr('x', xSc(c)).attr('y', labelY)
         .attr('text-anchor', 'middle').attr('font-size', 10).attr('font-weight', '600')
-        .attr('fill', isMax ? '#ef4444' : isMin ? '#10b981' : '#f59e0b')
+        .attr('fill', `var(--app-chart-${isMax ? 'red' : isMin ? 'green' : 'orange'})`)
         .text(isMax ? '▲ local max' : isMin ? '▼ local min' : '●')
     })
 

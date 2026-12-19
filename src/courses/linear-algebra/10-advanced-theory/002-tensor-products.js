@@ -398,7 +398,7 @@ residual
         },
         {
           expression: '\\mathbf{e}_1 \\otimes \\mathbf{e}_1 = (1,0,0,0)^\\top,\\; \\mathbf{e}_1 \\otimes \\mathbf{e}_2 = (0,1,0,0)^\\top,\\; \\mathbf{e}_2 \\otimes \\mathbf{e}_1 = (0,0,1,0)^\\top,\\; \\mathbf{e}_2 \\otimes \\mathbf{e}_2 = (0,0,0,1)^\\top',
-          annotation: 'Eigenvectors of $A \\otimes B$ are $\\mathbf{u}_i \\otimes \\mathbf{v}_j$. In standard coordinates: tensor products of standard basis vectors are again standard basis vectors (of $\\mathbb{R}^4$). The eigenvector for eigenvalue $\lambda_i \mu_j$ is $\mathbf{u}_i \otimes \mathbf{v}_j$.',
+          annotation: 'Eigenvectors of $A \\otimes B$ are $\\mathbf{u}_i \\otimes \\mathbf{v}_j$. In standard coordinates: tensor products of standard basis vectors are again standard basis vectors (of $\\mathbb{R}^4$). The eigenvector for eigenvalue $\\lambda_i \\mu_j$ is $\\mathbf{u}_i \\otimes \\mathbf{v}_j$.',
         },
         {
           expression: '(A \\otimes B)(\\mathbf{e}_1 \\otimes \\mathbf{e}_2) = (A\\mathbf{e}_1) \\otimes (B\\mathbf{e}_2) = 2\\mathbf{e}_1 \\otimes 4\\mathbf{e}_2 = 8(\\mathbf{e}_1 \\otimes \\mathbf{e}_2) \\; \\checkmark',

@@ -227,7 +227,7 @@ Not all acids donate protons equally readily. The strength of an acid is measure
 
 **Weak acids** only partially ionise — they establish an equilibrium. Acetic acid (vinegar), carbonic acid (fizzy drinks), phosphoric acid (cola), hydrofluoric acid (surprisingly weak despite being dangerous). The equilibrium constant for weak acid ionisation is called **Ka** (the acid dissociation constant):
 
-$\text{HA} + \text{H}_2\text{O} \rightleftharpoons \text{H}_3\text{O}^+ + \text{A}^-$
+$\\text{HA} + \\text{H}_2\\text{O} \rightleftharpoons \\text{H}_3\\text{O}^+ + \\text{A}^-$
 $K_a = \\frac{[\\text{H}_3\\text{O}^+][\\text{A}^-]}{[\\text{HA}]}$
 
 A large Ka means more dissociation (stronger acid). A small Ka means little dissociation (weaker acid). Ka values span many orders of magnitude, so we often use pKa = −log₁₀(Ka) for convenience. A lower pKa means a stronger acid.

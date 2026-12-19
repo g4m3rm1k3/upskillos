@@ -524,7 +524,7 @@ export const ANGLES = {
   'laml-span-rank': [
     { title: 'Everything you can build', body: 'The span is a set of reachable points. Adding a redundant column is like adding a recipe that can already be made from what you have: the menu does not grow.' },
     { title: 'Count the new directions', body: 'Add the columns one at a time. Each one either brings a new direction (rank goes up by 1) or lies in the span of the earlier ones (rank stays the same).' },
-    { title: 'As an equation', body: 'Columns are dependent when some weights, not all zero, give $c_1\mathbf a_1 + c_2\mathbf a_2 + c_3\mathbf a_3 = \mathbf 0$. For the weather table: $32\cdot\text{ones} + 1.8\cdot C - F = \mathbf 0$.' },
+    { title: 'As an equation', body: 'Columns are dependent when some weights, not all zero, give $c_1\\mathbf a_1 + c_2\\mathbf a_2 + c_3\\mathbf a_3 = \\mathbf 0$. For the weather table: $32\\cdot\\text{ones} + 1.8\\cdot C - F = \\mathbf 0$.' },
   ],
   'laml-basis-dimension': [
     { title: 'Nothing missing, nothing extra', body: 'A spanning set can reach everything but may waste vectors. An independent set wastes nothing but may miss things. A basis is both at once.' },

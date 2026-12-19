@@ -264,7 +264,7 @@ export default {
             "Compute the right-hand limit from the post-deployment model.",
         },
         {
-          expression: "v(8^-) = -18 \neq -20 = v(8^+)",
+          expression: "v(8^-) = -18 \\neq -20 = v(8^+)",
           annotation:
             "Left and right limits disagree, so the two-sided limit does not exist.",
         },

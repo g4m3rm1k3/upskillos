@@ -268,7 +268,7 @@ export default {
         {
           expression: 's = r_1 \\theta_1 = 2 \\cdot \\frac{2\\pi}{3} = \\frac{4\\pi}{3}',
           annotation: 'Step 2: Calculate the arc length travel along the small gear.',
-          hint: 'The contact arc on the small gear must equal the contact arc on the large gear — this is what it means for gears to mesh. Compute $s = r_1\theta_1$ first.',
+          hint: 'The contact arc on the small gear must equal the contact arc on the large gear — this is what it means for gears to mesh. Compute $s = r_1\\theta_1$ first.',
         },
         {
           expression: '\\frac{4\\pi}{3} = 8 \\cdot \\theta_2 \\implies \\theta_2 = \\frac{4\\pi}{24} = \\frac{\\pi}{6} \\text{ rad}',
