@@ -31,7 +31,7 @@ export default {
       'A cylindrical shell has radius r, height h, and wall thickness Δr. Its volume is (outer cylinder) − (inner cylinder) = π(r+Δr)²h − πr²h = π[2rΔr + (Δr)²]h ≈ 2πr·h·Δr for small Δr. Think of unrolling the thin shell into a flat rectangular slab: dimensions are 2πr (circumference) × h (height) × Δr (thickness). Volume = circumference × height × thickness.',
         ],
       },
-      { type: 'image', src: diskWasherUrl, alt: 'Shell method showing cylindrical shells stacked to form the volume', caption: 'Shell method: V = ∫2πx·f(x) dx — sum of thin cylindrical shells rotating around the y-axis.' },
+      { type: 'image', src: diskWasherUrl, alt: 'Disk, washer and shell side by side: the shell is a thin tube of radius x and height f(x) around the y-axis', caption: 'Shell method: V = ∫2πx·f(x) dx — sum of thin cylindrical shells rotating around the y-axis.' },
       {
         type: 'prose',
         paragraphs: [

@@ -1,4 +1,3 @@
-import powerRuleUrl from '../diagrams/calc-power-rule.svg?url';
 import longDivisionUrl from '../diagrams/calc-long-division.svg?url';
 import syntheticDivisionUrl from '../diagrams/calc-synthetic-division.svg?url';
 export default {
@@ -30,7 +29,6 @@ export default {
       'The process: look at the leading term of the dividend, divide by the leading term of the divisor, write that as the next term of the quotient, multiply back, subtract, and repeat. It is exactly long division, just with variables instead of digits.',
         ],
       },
-      { type: 'image', src: powerRuleUrl, alt: 'Polynomial structure table for division and factoring', caption: 'Polynomial long division mirrors integer division: divide, multiply, subtract, bring down.' },
       {
         type: 'prose',
         paragraphs: [

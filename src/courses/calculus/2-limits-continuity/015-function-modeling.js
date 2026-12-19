@@ -1,5 +1,4 @@
 import piecewiseFunctionUrl from '../diagrams/calc-piecewise-function.svg?url';
-import limitApproachUrl from '../diagrams/calc-limit-approach.svg?url';
 import piecewiseDomainUrl from '../diagrams/calc-piecewise-domain.svg?url';
 export default {
   id: 'ch1-007',
@@ -33,7 +32,6 @@ export default {
       'Constraints are the bridge between multiple variables. If a rectangle has perimeter 400 m, then $2l + 2w = 400$, so $w = 200 - l$. Now area $A = lw = l(200-l)$ depends on only one variable. The constraint eliminated $w$. This reduction step is where most students get stuck — the algebra is straightforward once you see what to substitute.',
         ],
       },
-      { type: 'image', src: limitApproachUrl, alt: 'Limit convergence in a model function near a transition', caption: 'At each breakpoint, verify that the left and right limits agree and match the function value.' },
       {
         type: 'prose',
         paragraphs: [

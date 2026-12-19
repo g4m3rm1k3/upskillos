@@ -1,4 +1,3 @@
-import antiderivativeUrl from '../diagrams/calc-antiderivative.svg?url';
 import indefiniteRulesTableUrl from '../diagrams/calc-indefinite-rules-table.svg?url';
 import plusCFamilyUrl from '../diagrams/calc-plus-c-family.svg?url';
 // FILE: src/content/chapter-4/04-indefinite-integrals.js
@@ -77,7 +76,6 @@ export default {
       '▶ **Pause and verify:** Before reading on, check two antiderivatives from memory. **(1)** Write $\\int e^x\\,dx$. **(2)** Write $\\int \\cos x\\,dx$. Then differentiate each answer and confirm it returns the original integrand. If it checks out — you used the core idea correctly.',
         ],
       },
-      { type: 'image', src: antiderivativeUrl, alt: 'Antiderivative pairs showing the family of curves differing by a constant C', caption: 'An indefinite integral produces a family of antiderivatives — all differing by a constant C.' },
       {
         type: 'prose',
         paragraphs: [

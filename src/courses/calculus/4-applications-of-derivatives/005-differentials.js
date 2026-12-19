@@ -1,4 +1,3 @@
-import secantToTangentUrl from '../diagrams/calc-secant-to-tangent.svg?url';
 import differentialDyUrl from '../diagrams/calc-differential-dy.svg?url';
 import differentialErrorUrl from '../diagrams/calc-differential-error.svg?url';
 // FILE: src/content/chapter-3/07-differentials.js
@@ -26,7 +25,6 @@ export default {
       "You already know linear approximation: $f(x + \\Delta x) \\approx f(x) + f'(x) \\cdot \\Delta x$ when $\\Delta x$ is small. Differentials repackage this idea with a subtle but important shift in emphasis. Instead of approximating the value of $f$ at a nearby point, we approximate the change in $f$. The actual change is $\\Delta y = f(x + \\Delta x) - f(x)$. The approximate change is $dy = f'(x)\\,dx$, where $dx = \\Delta x$ is the change in $x$. The approximation says $\\Delta y \\approx dy$ when $dx$ is small.",
         ],
       },
-      { type: 'image', src: secantToTangentUrl, alt: 'Tangent line showing dy vs. Δy for a small change dx', caption: 'Differentials dy = f′(x) dx approximate the actual change Δy — useful for error estimation.' },
       {
         type: 'prose',
         paragraphs: [

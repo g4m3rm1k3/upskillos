@@ -1,5 +1,4 @@
 // FILE: src/content/chapter-4/11-improper-integrals.js
-import limitsInfinityUrl from '../diagrams/calc-limits-infinity.svg?url';
 import improperInfiniteUrl from '../diagrams/calc-improper-infinite.svg?url';
 import improperDiscontinuousUrl from '../diagrams/calc-improper-discontinuous.svg?url';
 export default {
@@ -26,7 +25,6 @@ export default {
       'The idea for handling both types is the same: replace the problematic part with a finite limit, compute the ordinary integral, and then take the limit. For Type 1: $\\int_1^\\infty f(x)\\,dx = \\lim_{b \\to \\infty} \\int_1^b f(x)\\,dx$. For Type 2 (discontinuity at $a$): $\\int_a^b f(x)\\,dx = \\lim_{\\epsilon \\to 0^+} \\int_{a+\\epsilon}^b f(x)\\,dx$. If the limit exists and is finite, the integral converges. If the limit is $\\pm\\infty$ or does not exist, the integral diverges.',
         ],
       },
-      { type: 'image', src: limitsInfinityUrl, alt: 'Curve approaching a horizontal asymptote, with area under infinite tail', caption: 'An improper integral replaces an infinite bound or discontinuity with a limit — it may converge or diverge.' },
       {
         type: 'prose',
         paragraphs: [

@@ -26,7 +26,7 @@ export default {
       'The complete qualitative picture of a function requires three layers of analysis. The first layer is f itself: domain (where is f defined?), x-intercepts (where does f = 0?), y-intercept (f(0)), symmetry (even/odd/neither), and asymptotes (what happens at the extremes?). The second layer is f\': where is f increasing (f\' > 0) and decreasing (f\' < 0)? Where does the function change direction (f\' = 0)? These changes of direction are local maxima and minima. The third layer is f\'\': where is the function concave up (bending upward, f\'\' > 0) and concave down (bending downward, f\'\' < 0)? Where does the concavity change (inflection points)? Together, these three layers give a complete picture.',
         ],
       },
-      { type: 'image', src: curveExtremaUrl, alt: 'Cubic curve with labeled extrema and sign charts for f′ and f″', caption: 'Curve sketching combines intercepts, extrema, concavity, and asymptotes into a complete picture.' },
+      { type: 'image', src: curveExtremaUrl, alt: 'A curve with its local maxima and minimum marked, and the sign of f′ below it', caption: 'Curve sketching combines intercepts, extrema, concavity, and asymptotes into a complete picture.' },
       {
         type: 'prose',
         paragraphs: [

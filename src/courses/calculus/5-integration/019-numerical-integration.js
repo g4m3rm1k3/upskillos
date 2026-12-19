@@ -1,5 +1,4 @@
 // FILE: src/content/chapter-4/12-numerical-integration.js
-import riemannSumUrl from '../diagrams/calc-riemann-sum.svg?url';
 import trapezoidRuleUrl from '../diagrams/calc-trapezoid-rule.svg?url';
 import simpsonsRuleUrl from '../diagrams/calc-simpsons-rule.svg?url';
 export default {
@@ -26,7 +25,6 @@ export default {
       'The midpoint rule uses rectangles whose height is the function value at the midpoint of each subinterval. If you divide $[a,b]$ into $n$ equal subintervals of width $h = (b-a)/n$, the midpoint rule gives $M_n = h\\sum_{i=1}^{n} f(\\bar{x}_i)$, where $\\bar{x}_i = a + (i-1/2)h$ is the midpoint of the $i$-th subinterval. Geometrically, each rectangle touches the curve at the center, which tends to balance overestimates and underestimates.',
         ],
       },
-      { type: 'image', src: riemannSumUrl, alt: 'Riemann rectangles with midpoint rule and trapezoids compared', caption: 'When antiderivatives are unavailable, numerical methods (midpoint, trapezoid, Simpson) approximate the integral.' },
       {
         type: 'prose',
         paragraphs: [

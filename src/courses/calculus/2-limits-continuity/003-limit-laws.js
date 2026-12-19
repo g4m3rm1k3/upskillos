@@ -1,5 +1,4 @@
 import limitLawsUrl from '../diagrams/calc-limit-laws.svg?url';
-import limitApproachUrl from '../diagrams/calc-limit-approach.svg?url';
 import limitLawsApplyUrl from '../diagrams/calc-limit-laws-apply.svg?url';
 export default {
   id: "ch1-limit-laws",
@@ -49,7 +48,6 @@ export default {
       '**But there is a catch.** Direct substitution only works when the denominator is nonzero and the function is "nice" (continuous) at the point. What happens when it gives 0/0? The function (x²−4)/(x−2) seems to equal 0/0 at x = 2. But remember: a limit cares about the journey toward 2, not the value at 2. Factor the top: (x+2)(x−2)/(x−2). For any x≠2, you can cancel (x−2)/(x−2) = 1, leaving x+2. As x approaches 2, x+2 approaches 4. The limit is 4, even though the function has a hole there. This algebraic cancellation technique — factor and cancel before substituting — is the standard first move when you get 0/0.',
         ],
       },
-      { type: 'image', src: limitApproachUrl, alt: 'Curve approaching L, showing that laws apply when both limits are finite', caption: 'Direct substitution works for polynomials and rationals at points in their domain.' },
       {
         type: 'prose',
         paragraphs: [

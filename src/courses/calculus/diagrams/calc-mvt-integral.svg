@@ -1,63 +1,35 @@
-<svg viewBox="0 0 480 215" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="215" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Mean Value Theorem for Integrals — The Equal-Area Rectangle</text>
-
-  <!-- LEFT: Main visualization -->
-  <!-- Axes: origin at (36, 165), scale = 50px per unit, x spans 0..3.5 -->
-  <line x1="32" y1="165" x2="230" y2="165" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="32" y1="36" x2="32" y2="168" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <polygon points="228,161 236,165 228,169" fill="var(--app-muted)"/>
-
-  <!-- Bounds a=0.5 (x=61) and b=3 (x=186) -->
-  <line x1="61" y1="162" x2="61" y2="168" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="186" y1="162" x2="186" y2="168" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="61" y="178" font-size="9" text-anchor="middle" fill="var(--app-muted)">a</text>
-  <text x="186" y="178" font-size="9" text-anchor="middle" fill="var(--app-muted)">b</text>
-
-  <!-- f(x): wavy curve (varying height) from a to b -->
-  <path d="M 61,90 C 80,70 100,50 120,65 C 140,78 155,100 170,88 C 178,82 183,78 186,80" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Shade area under curve -->
-  <path d="M 61,90 C 80,70 100,50 120,65 C 140,78 155,100 170,88 C 178,82 183,78 186,80 L 186,165 L 61,165 Z" fill="var(--app-chart-purple)" fill-opacity="0.1"/>
-
-  <!-- Average value f_avg: horizontal line at some height — visually "levels out" the area -->
-  <!-- f_avg ≈ 85 in SVG → y = 165 - 85 = 80? Let's pick y=95 as the average line -->
-  <line x1="61" y1="105" x2="186" y2="105" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="5,4"/>
-  <text x="30" y="109" font-size="9" fill="var(--app-chart-red)" text-anchor="end">f_avg</text>
-
-  <!-- Rectangle with same area -->
-  <rect x="61" y="105" width="125" height="60" fill="var(--app-chart-red)" fill-opacity="0.1" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="5,4"/>
-
-  <!-- c point where f(c) = f_avg (intersection) -->
-  <!-- f_avg line at y=105; curve goes through this around x=155 (svg) -->
-  <circle cx="155" cy="105" r="5" fill="var(--app-chart-orange)"/>
-  <line x1="155" y1="105" x2="155" y2="165" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="3,3"/>
-  <text x="155" y="180" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">c</text>
-  <text x="160" y="100" font-size="8.5" fill="var(--app-chart-orange)">f(c) = f_avg</text>
-
-  <!-- Equal area annotation -->
-  <text x="123" y="140" font-size="9" fill="var(--app-text)" text-anchor="middle" opacity="0.8">same area</text>
-
-  <!-- DIVIDER -->
-  <line x1="248" y1="28" x2="248" y2="205" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Theorem statement and formula -->
-  <text x="364" y="34" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">MVT for Integrals</text>
-
-  <rect x="256" y="44" width="216" height="60" rx="5" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1"/>
-  <text x="364" y="60" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">If f is continuous on [a, b], then</text>
-  <text x="364" y="74" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">∃ c ∈ (a, b) such that:</text>
-  <text x="364" y="94" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">f(c) = 1/(b−a) ∫ f dx</text>
-
-  <!-- Average value formula -->
-  <text x="364" y="120" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Average Value Formula</text>
-  <rect x="256" y="126" width="216" height="34" rx="4" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="364" y="142" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f_avg = 1/(b−a) ∫ₐᵇ f(x) dx</text>
-  <text x="364" y="155" font-size="8" text-anchor="middle" fill="var(--app-muted)">(area ÷ width = average height)</text>
-
-  <!-- Physical meaning -->
-  <rect x="256" y="168" width="216" height="36" rx="5" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="color-mix(in srgb, var(--app-chart-orange) 50%, transparent)" stroke-width="1"/>
-  <text x="364" y="183" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">Physical reading: average speed</text>
-  <text x="262" y="197" font-size="8.5" fill="var(--app-chart-orange)">If d(t) = position, then ∫v dt / (b−a)</text>
-  <text x="262" y="208" font-size="8.5" fill="var(--app-chart-orange)">= average velocity over [a,b]</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A rectangle with the same area as the curve</text>
+  <line x1="40" y1="218" x2="260" y2="218" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="262,218 254.6,221.3 254.6,214.7" fill="var(--app-muted)"/>
+  <line x1="40" y1="218" x2="40" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="40,34 43.3,41.4 36.7,41.4" fill="var(--app-muted)"/>
+  <text x="264" y="230" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="47" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <rect x="62" y="128.5" width="171.6" height="89.5" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polygon points="62,99.1 64.4,96.7 66.8,94.6 69.2,92.7 71.5,91 73.9,89.5 76.3,88.3 78.7,87.3 81.1,86.6 83.5,86.2 85.8,86.1 88.2,86.2 90.6,86.5 93,87.2 95.4,88.1 97.8,89.2 100.1,90.7 102.5,92.3 104.9,94.2 107.3,96.3 109.7,98.6 112,101.1 114.4,103.7 116.8,106.6 119.2,109.5 121.6,112.6 124,115.7 126.4,119 128.7,122.2 131.1,125.6 133.5,128.9 135.9,132.2 138.3,135.5 140.7,138.7 143,141.8 145.4,144.9 147.8,147.8 150.2,150.6 152.6,153.3 155,155.7 157.3,158 159.7,160.1 162.1,161.9 164.5,163.5 166.9,164.9 169.3,166 171.6,166.9 174,167.5 176.4,167.9 178.8,167.9 181.2,167.7 183.6,167.3 185.9,166.5 188.3,165.6 190.7,164.3 193.1,162.8 195.5,161.1 197.8,159.1 200.2,157 202.6,154.6 205,152 207.4,149.3 209.8,146.5 212.2,143.5 214.5,140.4 216.9,137.2 219.3,134 221.7,130.7 224.1,127.3 226.5,124 228.8,120.7 231.2,117.4 233.6,114.2 233.6,218 231.2,218 228.8,218 226.5,218 224.1,218 221.7,218 219.3,218 216.9,218 214.5,218 212.2,218 209.8,218 207.4,218 205,218 202.6,218 200.2,218 197.8,218 195.5,218 193.1,218 190.7,218 188.3,218 185.9,218 183.6,218 181.2,218 178.8,218 176.4,218 174,218 171.6,218 169.3,218 166.9,218 164.5,218 162.1,218 159.7,218 157.3,218 155,218 152.6,218 150.2,218 147.8,218 145.4,218 143,218 140.7,218 138.3,218 135.9,218 133.5,218 131.1,218 128.7,218 126.4,218 124,218 121.6,218 119.2,218 116.8,218 114.4,218 112,218 109.7,218 107.3,218 104.9,218 102.5,218 100.1,218 97.8,218 95.4,218 93,218 90.6,218 88.2,218 85.8,218 83.5,218 81.1,218 78.7,218 76.3,218 73.9,218 71.5,218 69.2,218 66.8,218 64.4,218 62,218" fill="color-mix(in srgb, var(--app-chart-purple) 14%, transparent)"/>
+  <polyline points="62,99.1 64.4,96.7 66.8,94.6 69.2,92.7 71.5,91 73.9,89.5 76.3,88.3 78.7,87.3 81.1,86.6 83.5,86.2 85.8,86.1 88.2,86.2 90.6,86.5 93,87.2 95.4,88.1 97.8,89.2 100.1,90.7 102.5,92.3 104.9,94.2 107.3,96.3 109.7,98.6 112,101.1 114.4,103.7 116.8,106.6 119.2,109.5 121.6,112.6 124,115.7 126.4,119 128.7,122.2 131.1,125.6 133.5,128.9 135.9,132.2 138.3,135.5 140.7,138.7 143,141.8 145.4,144.9 147.8,147.8 150.2,150.6 152.6,153.3 155,155.7 157.3,158 159.7,160.1 162.1,161.9 164.5,163.5 166.9,164.9 169.3,166 171.6,166.9 174,167.5 176.4,167.9 178.8,167.9 181.2,167.7 183.6,167.3 185.9,166.5 188.3,165.6 190.7,164.3 193.1,162.8 195.5,161.1 197.8,159.1 200.2,157 202.6,154.6 205,152 207.4,149.3 209.8,146.5 212.2,143.5 214.5,140.4 216.9,137.2 219.3,134 221.7,130.7 224.1,127.3 226.5,124 228.8,120.7 231.2,117.4 233.6,114.2" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="62" y1="218" x2="62" y2="99.1" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="233.6" y1="218" x2="233.6" y2="114.2" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="133.2" y1="218" x2="133.2" y2="128.5" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="133.2" cy="128.5" r="5" fill="var(--app-chart-orange)"/>
+  <line x1="62" y1="215" x2="62" y2="221" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="62" y="232" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="233.6" y1="215" x2="233.6" y2="221" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="233.6" y="232" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <line x1="133.2" y1="215" x2="133.2" y2="221" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="133.2" y="232" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">c</text>
+  <text x="237.6" y="122.5" font-size="10" fill="var(--app-chart-orange)" font-weight="700">average</text>
+  <text x="140.2" y="121.5" font-size="11" fill="var(--app-chart-orange)" font-weight="700">f(c)</text>
+  <text x="92.8" y="63.3" font-size="11" fill="var(--app-chart-purple)" font-weight="700">y = f(x)</text>
+  <rect x="278" y="44" width="190" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="373" y="61" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Average height</text>
+  <text x="373" y="84" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">f(c) = (1/(b − a)) ∫ₐᵇ f(x) dx</text>
+  <text x="373" y="104" font-size="11" fill="var(--app-muted)" text-anchor="middle">total area ÷ width</text>
+  <rect x="278" y="138" width="190" height="90" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="373" y="155" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Why c must exist</text>
+  <text x="373" y="174" font-size="11" fill="var(--app-text)" text-anchor="middle">f goes above its average</text>
+  <text x="373" y="192" font-size="11" fill="var(--app-text)" text-anchor="middle">and below it. With no jumps,</text>
+  <text x="373" y="210" font-size="11" fill="var(--app-text)" text-anchor="middle">it has to pass through it.</text>
 </svg>

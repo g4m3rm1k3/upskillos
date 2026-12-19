@@ -1,64 +1,51 @@
-<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="220" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Sequence Behavior: Convergent vs. Divergent</text>
-
-  <!-- ===== LEFT: Convergent ===== -->
-  <text x="110" y="35" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Convergent: aₙ = 1/n → 0</text>
-  <line x1="18" y1="130" x2="215" y2="130" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="18" y1="45" x2="18" y2="133" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- Limit line at y=130 (representing L=0) -->
-  <line x1="18" y1="130" x2="215" y2="130" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="5,4" opacity="0.5"/>
-  <text x="16" y="129" font-size="8" fill="var(--app-chart-green)" text-anchor="end">L=0</text>
-
-  <!-- Dots converging to 0: aₙ = 1/n, scaled: n=1..8 -->
-  <!-- SVGx = 18 + n*24, SVGy = 130 - 80/n -->
-  <circle cx="42" cy="50" r="4" fill="var(--app-chart-green)"/>   <!-- n=1: 80/1=80 -->
-  <circle cx="66" cy="90" r="4" fill="var(--app-chart-green)"/>   <!-- n=2: 80/2=40 → y=90 -->
-  <circle cx="90" cy="103" r="4" fill="var(--app-chart-green)"/>   <!-- n=3: 80/3≈27 → y=103 -->
-  <circle cx="114" cy="110" r="4" fill="var(--app-chart-green)"/>   <!-- n=4: 80/4=20 → y=110 -->
-  <circle cx="138" cy="114" r="4" fill="var(--app-chart-green)"/>   <!-- n=5: 80/5=16 → y=114 -->
-  <circle cx="162" cy="117" r="4" fill="var(--app-chart-green)"/>   <!-- n=6: 80/6≈13 → y=117 -->
-  <circle cx="186" cy="119" r="4" fill="var(--app-chart-green)"/>   <!-- n=7: 80/7≈11 → y=119 -->
-  <circle cx="210" cy="120" r="4" fill="var(--app-chart-green)"/>   <!-- n=8: 80/8=10 → y=120 -->
-
-  <text x="42" y="148" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">1</text>
-  <text x="210" y="148" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">8</text>
-  <text x="110" y="160" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">n</text>
-  <text x="110" y="178" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">terms converge to L</text>
-
-  <!-- DIVIDER -->
-  <line x1="236" y1="28" x2="236" y2="200" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- ===== RIGHT: Divergent (oscillating) ===== -->
-  <text x="360" y="35" font-size="9" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Divergent: aₙ = (−1)ⁿ (oscillates)</text>
-  <line x1="248" y1="110" x2="468" y2="110" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="248" y1="45" x2="248" y2="113" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- +1 and -1 lines -->
-  <line x1="248" y1="65" x2="468" y2="65" stroke="var(--app-chart-red)" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
-  <line x1="248" y1="155" x2="468" y2="155" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="4,3" opacity="0.5"/>
-  <text x="244" y="65" font-size="8" fill="var(--app-chart-red)" text-anchor="end">+1</text>
-  <text x="244" y="158" font-size="8" fill="var(--app-chart-blue)" text-anchor="end">−1</text>
-
-  <!-- Dots alternating: n=1 → -1 (blue), n=2 → +1 (red), ... -->
-  <!-- SVGx = 248 + n*27 -->
-  <circle cx="275" cy="155" r="4" fill="var(--app-chart-blue)"/> <!-- n=1: -1 -->
-  <circle cx="302" cy="65" r="4" fill="var(--app-chart-red)"/> <!-- n=2: +1 -->
-  <circle cx="329" cy="155" r="4" fill="var(--app-chart-blue)"/> <!-- n=3: -1 -->
-  <circle cx="356" cy="65" r="4" fill="var(--app-chart-red)"/> <!-- n=4: +1 -->
-  <circle cx="383" cy="155" r="4" fill="var(--app-chart-blue)"/> <!-- n=5: -1 -->
-  <circle cx="410" cy="65" r="4" fill="var(--app-chart-red)"/> <!-- n=6: +1 -->
-  <circle cx="437" cy="155" r="4" fill="var(--app-chart-blue)"/> <!-- n=7: -1 -->
-  <circle cx="464" cy="65" r="4" fill="var(--app-chart-red)"/> <!-- n=8: +1 -->
-
-  <!-- Connecting zigzag lines -->
-  <polyline points="275,155 302,65 329,155 356,65 383,155 410,65 437,155 464,65" fill="none" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-
-  <text x="275" y="175" font-size="8" fill="var(--app-muted)" text-anchor="middle">1</text>
-  <text x="464" y="175" font-size="8" fill="var(--app-muted)" text-anchor="middle">8</text>
-  <text x="360" y="188" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle">no single limit — diverges</text>
-
-  <text x="240" y="210" font-size="8.5" text-anchor="middle" fill="var(--app-muted)">Convergence: terms settle within any window ε around L; oscillation prevents this</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="240" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Does the list of numbers settle down?</text>
+  <rect x="12" y="34" width="224" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">aₙ = 1/n</text>
+  <line x1="42" y1="165.4" x2="218" y2="165.4" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="220,165.4 212.6,168.7 212.6,162.1" fill="var(--app-muted)"/>
+  <line x1="42" y1="174" x2="42" y2="62" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="42,60 45.3,67.4 38.7,67.4" fill="var(--app-muted)"/>
+  <text x="222" y="177.4" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">n</text>
+  <line x1="39" y1="79.2" x2="45" y2="79.2" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="36" y="82.7" font-size="10.5" fill="var(--app-muted)" text-anchor="end">1</text>
+  <circle cx="61.6" cy="79.2" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="81.1" cy="122.3" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="100.7" cy="136.7" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="120.2" cy="143.8" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="139.8" cy="148.2" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="159.3" cy="151" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="178.9" cy="153.1" r="4" fill="var(--app-chart-green)"/>
+  <circle cx="198.4" cy="154.6" r="4" fill="var(--app-chart-green)"/>
+  <line x1="61.6" y1="162.4" x2="61.6" y2="168.4" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="61.6" y="179.4" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <line x1="198.4" y1="162.4" x2="198.4" y2="168.4" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="198.4" y="179.4" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">8</text>
+  <text x="124" y="198" font-size="10.5" fill="var(--app-text)" text-anchor="middle">gets as near 0 as you like, and stays</text>
+  <text x="124" y="216" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">converges to 0</text>
+  <rect x="244" y="34" width="224" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">aₙ = (−1)ⁿ</text>
+  <line x1="274" y1="118" x2="450" y2="118" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="452,118 444.6,121.3 444.6,114.7" fill="var(--app-muted)"/>
+  <line x1="274" y1="174" x2="274" y2="62" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="274,60 277.3,67.4 270.7,67.4" fill="var(--app-muted)"/>
+  <text x="454" y="130" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">n</text>
+  <line x1="271" y1="78" x2="277" y2="78" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="268" y="81.5" font-size="10.5" fill="var(--app-muted)" text-anchor="end">1</text>
+  <line x1="271" y1="158" x2="277" y2="158" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="268" y="161.5" font-size="10.5" fill="var(--app-muted)" text-anchor="end">−1</text>
+  <polyline points="293.6,158 313.1,78 332.7,158 352.2,78 371.8,158 391.3,78 410.9,158 430.4,78" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <circle cx="293.6" cy="158" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="313.1" cy="78" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="332.7" cy="158" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="352.2" cy="78" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="371.8" cy="158" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="391.3" cy="78" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="410.9" cy="158" r="4" fill="var(--app-chart-red)"/>
+  <circle cx="430.4" cy="78" r="4" fill="var(--app-chart-red)"/>
+  <text x="293.6" y="132" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <text x="430.4" y="132" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">8</text>
+  <text x="356" y="198" font-size="10.5" fill="var(--app-text)" text-anchor="middle">jumps between −1 and 1 for ever</text>
+  <text x="356" y="216" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">diverges</text>
 </svg>

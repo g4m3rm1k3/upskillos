@@ -1,76 +1,51 @@
-<svg viewBox="0 0 492 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="492" height="220" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Trig Derivatives — Unit Circle Explains the Pattern</text>
-
-  <!-- LEFT: Unit circle -->
-  <!-- Center: (115, 115), r = 80 -->
-  <g transform="translate(115,115)">
-    <!-- Axes -->
-    <line x1="-90" y1="0" x2="90" y2="0" stroke-width="1.2" stroke="var(--app-muted)"/>
-    <line x1="0" y1="-90" x2="0" y2="90" stroke-width="1.2" stroke="var(--app-muted)"/>
-    <!-- Unit circle -->
-    <circle cx="0" cy="0" r="80" fill="none" stroke="var(--app-muted)" stroke-width="1"/>
-    <!-- Angle at about 40° -->
-    <line x1="0" y1="0" x2="61" y2="-51" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-    <!-- Point on circle: (cos40°, sin40°) ≈ (0.766, 0.643) → SVG (61, -51) -->
-    <circle cx="61" cy="-51" r="4" fill="var(--app-chart-blue)"/>
-    <!-- cos: horizontal projection -->
-    <line x1="61" y1="0" x2="61" y2="-51" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="4,3"/>
-    <!-- sin: vertical projection -->
-    <line x1="0" y1="-51" x2="61" y2="-51" stroke="var(--app-chart-green)" stroke-width="2" stroke-dasharray="4,3"/>
-    <!-- Labels -->
-    <text x="30" y="13" font-size="9" fill="var(--app-chart-blue)">cos θ</text>
-    <text x="64" y="-22" font-size="9" fill="var(--app-chart-red)">sin θ</text>
-    <text x="46" y="-54" font-size="9" fill="var(--app-chart-blue)">(cos θ, sin θ)</text>
-    <!-- Angle arc -->
-    <path d="M 20,0 A 20,20 0 0,0 15,-12" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-    <text x="22" y="-6" font-size="9" fill="var(--app-chart-orange)">θ</text>
-    <!-- Axis labels -->
-    <text x="84" y="4" font-size="9" fill="var(--app-muted)">1</text>
-    <text x="-14" y="-82" font-size="9" fill="var(--app-muted)">1</text>
-    <text x="-96" y="4" font-size="9" fill="var(--app-muted)">−1</text>
-  </g>
-
-  <!-- DIVIDER -->
-  <line x1="230" y1="28" x2="230" y2="210" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Derivative table and intuition -->
-  <text x="358" y="36" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">The Six Trig Derivatives</text>
-
-  <!-- Table rows -->
-  <!-- Row header -->
-  <rect x="238" y="44" width="100" height="20" rx="3" fill="var(--app-sunk)"/>
-  <rect x="343" y="44" width="127" height="20" rx="3" fill="var(--app-sunk)"/>
-  <text x="288" y="58" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">f(x)</text>
-  <text x="406" y="58" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f′(x)</text>
-
-  <!-- Rows -->
-  <text x="288" y="80" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">sin x</text>
-  <text x="406" y="80" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">cos x</text>
-  <text x="333" y="80" font-size="14" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <text x="288" y="100" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">cos x</text>
-  <text x="406" y="100" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">−sin x</text>
-  <text x="333" y="100" font-size="14" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <text x="288" y="120" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">tan x</text>
-  <text x="406" y="120" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">sec² x</text>
-  <text x="333" y="120" font-size="14" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <text x="288" y="140" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">csc x</text>
-  <text x="406" y="140" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">−csc x cot x</text>
-  <text x="333" y="140" font-size="14" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <text x="288" y="160" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">sec x</text>
-  <text x="406" y="160" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">sec x tan x</text>
-  <text x="333" y="160" font-size="14" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <text x="288" y="180" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">cot x</text>
-  <text x="406" y="180" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">−csc² x</text>
-  <text x="333" y="180" font-size="14" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <!-- Key insight -->
-  <rect x="238" y="188" width="232" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="354" y="203" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle">Co-functions pick up a minus sign: d/dx[cos] = −sin</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The unit circle</text>
+  <line x1="18" y1="138" x2="222" y2="138" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="224,138 216.6,141.3 216.6,134.7" fill="var(--app-muted)"/>
+  <line x1="120" y1="240" x2="120" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="120,34 123.3,41.4 116.7,41.4" fill="var(--app-muted)"/>
+  <text x="226" y="150" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="127" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <circle cx="120" cy="138" r="72.9" fill="none" stroke="var(--app-muted)" stroke-width="2"/>
+  <line x1="120" y1="138" x2="175.8" y2="91.2" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <line x1="175.8" y1="138" x2="175.8" y2="91.2" stroke="var(--app-chart-red)" stroke-width="2.5"/>
+  <line x1="120" y1="138" x2="175.8" y2="138" stroke="var(--app-chart-green)" stroke-width="3"/>
+  <polyline points="167.8,138 167.8,130 175.8,130" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="144,138 143.9,135.9 143.6,133.8 143.2,131.8 142.6,129.8 141.8,127.9 140.8,126 139.7,124.2 138.4,122.6" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="175.8" cy="91.2" r="4" fill="var(--app-text)"/>
+  <text x="169.8" y="79.2" font-size="10.5" fill="var(--app-text)" font-weight="700">(cos θ, sin θ)</text>
+  <text x="153.5" y="103.4" font-size="11" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">1</text>
+  <text x="149.1" y="153" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">cos θ</text>
+  <text x="181.8" y="121.4" font-size="10.5" fill="var(--app-chart-red)" font-weight="700">sin θ</text>
+  <text x="144.2" y="132.9" font-size="11" fill="var(--app-chart-orange)" font-weight="700" font-style="italic">θ</text>
+  <text x="197.9" y="152" font-size="11" fill="var(--app-muted)">1</text>
+  <text x="42.1" y="152" font-size="11" fill="var(--app-muted)" text-anchor="end">−1</text>
+  <text x="114" y="60.1" font-size="11" fill="var(--app-muted)" text-anchor="end">1</text>
+  <text x="115" y="224.9" font-size="11" fill="var(--app-muted)" text-anchor="end">−1</text>
+  <rect x="240" y="40" width="226" height="98" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="353" y="57" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">The point at angle θ</text>
+  <text x="353" y="77" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">across: cos θ</text>
+  <text x="353" y="97" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">up: sin θ</text>
+  <text x="353" y="117" font-size="11.5" fill="var(--app-text)" text-anchor="middle">sin²θ + cos²θ = 1, by Pythagoras</text>
+  <rect x="240" y="148" width="226" height="90" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="353" y="165" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Exact values</text>
+  <text x="258" y="186" font-size="11" fill="var(--app-muted)" text-anchor="middle" font-weight="700">θ</text>
+  <text x="295" y="186" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <text x="332" y="186" font-size="11" fill="var(--app-muted)" text-anchor="middle">π/6</text>
+  <text x="369" y="186" font-size="11" fill="var(--app-muted)" text-anchor="middle">π/4</text>
+  <text x="406" y="186" font-size="11" fill="var(--app-muted)" text-anchor="middle">π/3</text>
+  <text x="443" y="186" font-size="11" fill="var(--app-muted)" text-anchor="middle">π/2</text>
+  <text x="258" y="206" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">sin</text>
+  <text x="295" y="206" font-size="11" fill="var(--app-text)" text-anchor="middle">0</text>
+  <text x="332" y="206" font-size="11" fill="var(--app-text)" text-anchor="middle">1/2</text>
+  <text x="369" y="206" font-size="11" fill="var(--app-text)" text-anchor="middle">√2/2</text>
+  <text x="406" y="206" font-size="11" fill="var(--app-text)" text-anchor="middle">√3/2</text>
+  <text x="443" y="206" font-size="11" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="258" y="226" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">cos</text>
+  <text x="295" y="226" font-size="11" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="332" y="226" font-size="11" fill="var(--app-text)" text-anchor="middle">√3/2</text>
+  <text x="369" y="226" font-size="11" fill="var(--app-text)" text-anchor="middle">√2/2</text>
+  <text x="406" y="226" font-size="11" fill="var(--app-text)" text-anchor="middle">1/2</text>
+  <text x="443" y="226" font-size="11" fill="var(--app-text)" text-anchor="middle">0</text>
 </svg>

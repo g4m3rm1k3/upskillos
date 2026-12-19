@@ -1,4 +1,3 @@
-import sequencesUrl from '../diagrams/calc-sequences.svg?url';
 import geometricSeriesUrl from '../diagrams/calc-geometric-series.svg?url';
 import telescopingSeriesUrl from '../diagrams/calc-telescoping-series.svg?url';
 // FILE: src/content/chapter-5/01-series-intro.js
@@ -26,7 +25,6 @@ export default {
       'The geometric series $\\sum_{n=0}^{\\infty} r^n = 1 + r + r^2 + \\cdots$ is the most important series in mathematics. Its partial sum is $S_N = \\frac{1 - r^{N+1}}{1 - r}$ (multiply both sides by $1-r$ and telescopes cancel). If $|r| < 1$, then $r^{N+1} \\to 0$, so $S = 1/(1-r)$. If $|r| \\ge 1$, the series diverges. More generally, $\\sum_{n=0}^{\\infty} ar^n = \\frac{a}{1-r}$ for $|r| < 1$. This formula appears in finance (annuities, bond pricing), probability (geometric distributions), and physics (repeated reflections, decay processes).',
         ],
       },
-      { type: 'image', src: sequencesUrl, alt: 'Partial-sum plot showing accumulation toward a series limit', caption: 'A series is the sum of a sequence — convergence means the running total approaches a finite value.' },
       {
         type: 'prose',
         paragraphs: [

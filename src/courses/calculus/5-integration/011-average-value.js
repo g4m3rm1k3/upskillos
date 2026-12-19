@@ -1,5 +1,4 @@
 import mvtIntegralUrl from '../diagrams/calc-mvt-integral.svg?url';
-import riemannSumUrl from '../diagrams/calc-riemann-sum.svg?url';
 import averageValueUrl from '../diagrams/calc-average-value.svg?url';
 export default {
   id: 'ch4-average-value',
@@ -33,7 +32,6 @@ export default {
           'How do we "sum" them all? With an integral.',
         ],
       },
-      { type: 'image', src: riemannSumUrl, alt: 'Riemann sum interpretation: (1/n)Σf(xᵢ) converges to the average value', caption: 'Average value is the continuous analog of the arithmetic mean of infinitely many samples.' },
       {
         type: 'prose',
         paragraphs: [

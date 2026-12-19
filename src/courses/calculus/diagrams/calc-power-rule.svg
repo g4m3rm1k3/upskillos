@@ -1,48 +1,31 @@
-<svg viewBox="0 0 480 210" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="210" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="20" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Power Rule — d/dx [xⁿ] = n·xⁿ⁻¹</text>
-  <text x="240" y="34" font-size="9" text-anchor="middle" fill="var(--app-muted)">The exponent drops down as the coefficient; exponent decreases by 1</text>
-
-  <!-- Header row -->
-  <rect x="16" y="44" width="210" height="26" rx="4" fill="var(--app-sunk)"/>
-  <rect x="240" y="44" width="230" height="26" rx="4" fill="var(--app-sunk)"/>
-  <text x="121" y="62" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">f(x) — original function</text>
-  <text x="355" y="62" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f′(x) — derivative</text>
-
-  <!-- Example rows -->
-  <!-- Row 1 -->
-  <rect x="16" y="76" width="210" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-teal) 50%, transparent)" stroke-width="1"/>
-  <rect x="240" y="76" width="230" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-green) 50%, transparent)" stroke-width="1"/>
-  <text x="121" y="94" font-size="14" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">x¹</text>
-  <text x="355" y="94" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">1·x⁰ = 1</text>
-  <text x="228" y="94" font-size="18" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <!-- Row 2 -->
-  <rect x="16" y="108" width="210" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-teal) 50%, transparent)" stroke-width="1"/>
-  <rect x="240" y="108" width="230" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-green) 50%, transparent)" stroke-width="1"/>
-  <text x="121" y="126" font-size="14" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">x²</text>
-  <text x="355" y="126" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">2x¹ = 2x</text>
-  <text x="228" y="126" font-size="18" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <!-- Row 3 -->
-  <rect x="16" y="140" width="210" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-teal) 50%, transparent)" stroke-width="1"/>
-  <rect x="240" y="140" width="230" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-green) 50%, transparent)" stroke-width="1"/>
-  <text x="121" y="158" font-size="14" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">x³</text>
-  <text x="355" y="158" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">3x²</text>
-  <text x="228" y="158" font-size="18" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <!-- Row 4 -->
-  <rect x="16" y="172" width="210" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-teal) 50%, transparent)" stroke-width="1"/>
-  <rect x="240" y="172" width="230" height="28" rx="3" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-green) 50%, transparent)" stroke-width="1"/>
-  <text x="121" y="190" font-size="14" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">xⁿ  (any real n)</text>
-  <text x="355" y="190" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">n·xⁿ⁻¹</text>
-  <text x="228" y="190" font-size="18" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <!-- annotation arrows for "bring down" and "subtract 1" -->
-  <defs>
-    <marker id="arr-g" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-      <path d="M0,0 L6,3 L0,6 Z" fill="var(--app-muted)"/>
-    </marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="230" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Power rule</text>
+  <text x="240" y="48" font-size="18" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">d/dx xⁿ = n · xⁿ⁻¹</text>
+  <text x="240" y="68" font-size="11" fill="var(--app-muted)" text-anchor="middle">The exponent comes down in front. The new exponent is one smaller.</text>
+  <rect x="12" y="82" width="300" height="136" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="26" y="101" font-size="10.5" fill="var(--app-muted)">f(x)</text>
+  <text x="124" y="101" font-size="10.5" fill="var(--app-muted)">n down, take 1 off</text>
+  <text x="236" y="101" font-size="10.5" fill="var(--app-muted)">f ′(x)</text>
+  <text x="26" y="122.5" font-size="11" fill="var(--app-chart-blue)" font-weight="700">x</text>
+  <text x="124" y="122.5" font-size="11" fill="var(--app-muted)">1 · x⁰</text>
+  <text x="236" y="122.5" font-size="11" fill="var(--app-chart-green)" font-weight="700">1</text>
+  <text x="26" y="144" font-size="11" fill="var(--app-chart-blue)" font-weight="700">x²</text>
+  <text x="124" y="144" font-size="11" fill="var(--app-muted)">2 · x¹</text>
+  <text x="236" y="144" font-size="11" fill="var(--app-chart-green)" font-weight="700">2x</text>
+  <text x="26" y="165.5" font-size="11" fill="var(--app-chart-blue)" font-weight="700">x³</text>
+  <text x="124" y="165.5" font-size="11" fill="var(--app-muted)">3 · x²</text>
+  <text x="236" y="165.5" font-size="11" fill="var(--app-chart-green)" font-weight="700">3x²</text>
+  <text x="26" y="187" font-size="11" fill="var(--app-chart-blue)" font-weight="700">√x = x^(1/2)</text>
+  <text x="124" y="187" font-size="11" fill="var(--app-muted)">½ · x^(−1/2)</text>
+  <text x="236" y="187" font-size="11" fill="var(--app-chart-green)" font-weight="700">1 / (2√x)</text>
+  <text x="26" y="208.5" font-size="11" fill="var(--app-chart-blue)" font-weight="700">1/x = x⁻¹</text>
+  <text x="124" y="208.5" font-size="11" fill="var(--app-muted)">−1 · x⁻²</text>
+  <text x="236" y="208.5" font-size="11" fill="var(--app-chart-green)" font-weight="700">−1 / x²</text>
+  <rect x="322" y="82" width="146" height="136" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="395" y="99" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Check with x²</text>
+  <text x="395" y="120" font-size="11" fill="var(--app-text)" text-anchor="middle">((x + h)² − x²) / h</text>
+  <text x="395" y="144" font-size="11" fill="var(--app-text)" text-anchor="middle">= (2xh + h²) / h</text>
+  <text x="395" y="168" font-size="11" fill="var(--app-text)" text-anchor="middle">= 2x + h</text>
+  <text x="395" y="192" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">→ 2x as h → 0</text>
 </svg>

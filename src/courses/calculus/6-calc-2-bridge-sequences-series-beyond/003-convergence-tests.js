@@ -1,5 +1,4 @@
 // FILE: src/content/chapter-5/02-convergence-tests.js
-import sequencesUrl from '../diagrams/calc-sequences.svg?url';
 import ratioRootTestUrl from '../diagrams/calc-ratio-root-test.svg?url';
 import comparisonTestUrl from '../diagrams/calc-comparison-test.svg?url';
 export default {
@@ -26,7 +25,6 @@ export default {
       'The p-series test is the most important consequence of the integral test. $\\sum_{n=1}^{\\infty} 1/n^p$ converges if $p > 1$ and diverges if $p \\le 1$. Proof via integral test: $\\int_1^{\\infty} x^{-p}\\,dx = \\frac{x^{1-p}}{1-p}\\Big|_1^{\\infty}$. For $p > 1$, the exponent $1-p < 0$, so $x^{1-p} \\to 0$; integral converges. For $p < 1$, $x^{1-p} \\to \\infty$; integral diverges. For $p = 1$: harmonic series, diverges. The p-series is the yardstick against which all other series are measured.',
         ],
       },
-      { type: 'image', src: sequencesUrl, alt: 'Convergent and divergent sequence plots illustrating convergence tests', caption: 'Convergence tests (ratio, root, integral, comparison) determine whether a series sums to something finite.' },
       {
         type: 'prose',
         paragraphs: [

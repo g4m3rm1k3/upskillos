@@ -1,4 +1,3 @@
-import curveExtremaUrl from '../diagrams/calc-curve-extrema.svg?url';
 import completeSquareUrl from '../diagrams/calc-complete-square.svg?url';
 import vertexFormUrl from '../diagrams/calc-vertex-form.svg?url';
 export default {
@@ -30,7 +29,6 @@ export default {
       'The technique is called "completing the square" because you are literally completing a partial square. Think of $x^2 + 6x$ geometrically: you have a square of side $x$ (area $x^2$) and a rectangle of dimensions $x \\times 6$ (area $6x$). Split the rectangle into two pieces of $x \\times 3$ and attach them to two sides of the square. You almost have a bigger square of side $(x+3)$, but there is a $3 \\times 3$ corner piece missing. Add it: $x^2 + 6x + 9 = (x+3)^2$.',
         ],
       },
-      { type: 'image', src: curveExtremaUrl, alt: 'Parabola with vertex labeled, showing the effect of completing the square', caption: 'Completing the square converts ax² + bx + c to a(x − h)² + k, revealing the vertex (h, k).' },
       {
         type: 'prose',
         paragraphs: [

@@ -1,5 +1,4 @@
 // FILE: src/content/chapter-4/04b-initial-value-problems.js
-import antiderivativeUrl from '../diagrams/calc-antiderivative.svg?url';
 import ivpSolutionUrl from '../diagrams/calc-ivp-solution.svg?url';
 import slopeFieldUrl from '../diagrams/calc-slope-field.svg?url';
 export default {
@@ -66,7 +65,6 @@ export default {
       '**Why integration is the tool.** A differential equation like $\\frac{dy}{dx} = 2x$ is saying: "I know the slope of the function at every point. What is the function?" You are being given the derivative and asked for the original. That is exactly the definition of antidifferentiation — inverting the derivative. So you integrate both sides with respect to $x$: $\\int \\frac{dy}{dx}\\,dx = \\int 2x\\,dx$, which gives $y = x^2 + C$. The integration step is not a trick — it is the direct logical inversion of differentiation. You are un-doing the derivative.',
         ],
       },
-      { type: 'image', src: antiderivativeUrl, alt: 'Antiderivative family with one curve highlighted by the initial condition', caption: 'An initial condition pins down the specific antiderivative from the family by fixing C.' },
       {
         type: 'prose',
         paragraphs: [

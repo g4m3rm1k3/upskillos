@@ -1,5 +1,4 @@
 import limitsInfinityUrl from '../diagrams/calc-limits-infinity.svg?url';
-import verticalAsymptoteUrl from '../diagrams/calc-vertical-asymptote.svg?url';
 import horizAsymptoteUrl from '../diagrams/calc-horiz-asymptote.svg?url';
 export default {
   id: 'ch1-limits-at-infinity',
@@ -41,7 +40,6 @@ export default {
       'When the numerator degree exceeds the denominator degree by exactly 1, there is no horizontal asymptote — but there IS a slant (oblique) asymptote. Polynomial long division reveals it: divide to get f(x) = (linear part) + (remainder)/(denominator). As x → ∞ the remainder fraction vanishes, and the graph hugs the line given by the linear part.',
         ],
       },
-      { type: 'image', src: verticalAsymptoteUrl, alt: 'Horizontal asymptotes (limits at ∞) vs. vertical asymptotes (limits near a zero)', caption: 'Horizontal asymptotes describe end behavior; vertical asymptotes describe local blow-up.' },
       {
         type: 'prose',
         paragraphs: [

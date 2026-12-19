@@ -1,55 +1,42 @@
-<svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="260" rx="12" fill="var(--app-sunk)"/>
-
-  <!-- Axes -->
-  <line x1="50" y1="210" x2="440" y2="210" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="50" y1="20" x2="50" y2="215" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <polygon points="440,206 440,214 450,210" fill="var(--app-muted)"/>
-  <polygon points="46,20 54,20 50,12" fill="var(--app-muted)"/>
-  <text x="453" y="214" font-size="12" font-style="italic" fill="var(--app-muted)">x</text>
-  <text x="36" y="18" font-size="12" font-style="italic" fill="var(--app-muted)">y</text>
-
-  <!-- f(x) curve: bell-like (sin-based), scaled -->
-  <!-- x: 50..440 (width 390), y: 20..210 (height 190), f goes 0..1 -->
-  <!-- f(t) = sin(π*t) for t in [0,1], scale t = (svgx-50)/390 -->
-  <path d="M 50,210 C 100,210 130,60 180,40 C 230,20 280,20 320,50 C 360,80 400,160 440,210" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-
-  <!-- Rectangles (left Riemann sum, 6 rects) -->
-  <!-- a=50, b=440, n=6, Δx=65 -->
-  <!-- rect 1: x=50..115, height = f(t=0) ≈ 0 → tiny -->
-  <rect x="50" y="208" width="64" height="2" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-  <!-- rect 2: x=115..180, height = f at x=115, t=65/390≈0.167, sin(π*0.167)≈0.5 → h=95 -->
-  <rect x="115" y="115" width="64" height="95" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-  <!-- rect 3: x=180..245, height = f at x=180, t=130/390≈0.333, sin(π*0.333)≈0.866 → h=165 -->
-  <rect x="180" y="45" width="64" height="165" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-  <!-- rect 4: x=245..310, height = f at x=245, t=195/390=0.5, sin(π*0.5)=1 → h=190 -->
-  <rect x="245" y="22" width="64" height="188" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-  <!-- rect 5: x=310..375, height = f at x=310, t=260/390≈0.667, sin(π*0.667)≈0.866 → h=165 -->
-  <rect x="310" y="45" width="64" height="165" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-  <!-- rect 6: x=375..440, height = f at x=375, t=325/390≈0.833, sin(π*0.833)≈0.5 → h=95 -->
-  <rect x="375" y="115" width="64" height="95" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-
-  <!-- Redraw curve on top -->
-  <path d="M 50,210 C 100,210 130,60 180,40 C 230,20 280,20 320,50 C 360,80 400,160 440,210" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-
-  <!-- a and b markers -->
-  <text x="50" y="226" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">a</text>
-  <text x="440" y="226" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">b</text>
-
-  <!-- Δx brace -->
-  <line x1="115" y1="216" x2="180" y2="216" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <line x1="115" y1="212" x2="115" y2="220" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <line x1="180" y1="212" x2="180" y2="220" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="148" y="230" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">Δx</text>
-
-  <!-- Formula box -->
-  <rect x="52" y="22" width="240" height="36" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <text x="58" y="34" font-size="9" fill="var(--app-chart-blue)">Riemann sum: Σ f(xᵢ)·Δx  ≈  area under curve</text>
-  <text x="58" y="50" font-size="9" fill="var(--app-chart-blue)">as n→∞ (Δx→0): Σ → ∫ₐᵇ f(x) dx  (exact area)</text>
-
-  <!-- n label -->
-  <text x="245" y="100" font-size="9" fill="var(--app-text)" text-anchor="middle">n = 6 rectangles</text>
-  <text x="245" y="112" font-size="9" fill="var(--app-text)" text-anchor="middle">(increase n → more accurate)</text>
-
-  <text x="245" y="250" font-size="9" text-anchor="middle" fill="var(--app-muted)">Area of each rectangle: f(xᵢ) × Δx — sum them all to approximate the integral</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Area from thin rectangles (left ends, n = 6)</text>
+  <line x1="34" y1="226" x2="304" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="306,226 298.6,229.3 298.6,222.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="308" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <rect x="55.9" y="184.7" width="36.5" height="41.3" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="55.9" cy="184.7" r="3" fill="var(--app-chart-red)"/>
+  <rect x="92.4" y="163.7" width="36.5" height="62.3" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="92.4" cy="163.7" r="3" fill="var(--app-chart-red)"/>
+  <rect x="128.9" y="114.9" width="36.5" height="111.1" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="128.9" cy="114.9" r="3" fill="var(--app-chart-red)"/>
+  <rect x="165.4" y="71.4" width="36.5" height="154.6" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="165.4" cy="71.4" r="3" fill="var(--app-chart-red)"/>
+  <rect x="201.8" y="62.8" width="36.5" height="163.2" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="201.8" cy="62.8" r="3" fill="var(--app-chart-red)"/>
+  <rect x="238.3" y="94.8" width="36.5" height="131.2" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="238.3" cy="94.8" r="3" fill="var(--app-chart-red)"/>
+  <polyline points="55.9,184.7 58.9,184.5 62,184.1 65,183.3 68.1,182.2 71.1,180.9 74.1,179.2 77.2,177.3 80.2,175 83.3,172.6 86.3,169.8 89.3,166.9 92.4,163.7 95.4,160.3 98.5,156.7 101.5,153 104.5,149.1 107.6,145 110.6,140.9 113.7,136.6 116.7,132.3 119.7,128 122.8,123.6 125.8,119.2 128.9,114.9 131.9,110.5 134.9,106.3 138,102.1 141,98 144.1,94.1 147.1,90.3 150.1,86.6 153.2,83.1 156.2,79.9 159.3,76.8 162.3,74 165.4,71.4 168.4,69.1 171.4,67 174.5,65.3 177.5,63.8 180.6,62.6 183.6,61.7 186.6,61.1 189.7,60.8 192.7,60.8 195.8,61.2 198.8,61.8 201.8,62.8 204.9,64 207.9,65.6 211,67.4 214,69.5 217,71.9 220.1,74.5 223.1,77.4 226.2,80.5 229.2,83.8 232.2,87.3 235.3,91 238.3,94.8 241.4,98.8 244.4,102.9 247.4,107.1 250.5,111.4 253.5,115.7 256.6,120.1 259.6,124.5 262.6,128.9 265.7,133.2 268.7,137.5 271.8,141.7 274.8,145.8" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="55.9" y1="223" x2="55.9" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="55.9" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="274.8" y1="223" x2="274.8" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="274.8" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <line x1="128.9" y1="238" x2="165.4" y2="238" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <polygon points="167.4,238 160,241.3 160,234.7" fill="var(--app-chart-orange)"/>
+  <polygon points="126.9,238 134.3,234.7 134.3,241.3" fill="var(--app-chart-orange)"/>
+  <text x="147.1" y="253" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Δx = (b − a)/n</text>
+  <text x="102.7" y="89.7" font-size="11" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">y = f(x)</text>
+  <rect x="318" y="44" width="150" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="393" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">One rectangle</text>
+  <text x="393" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">height f(xᵢ), width Δx</text>
+  <text x="393" y="101" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">area f(xᵢ) · Δx</text>
+  <text x="393" y="120" font-size="11" fill="var(--app-muted)" text-anchor="middle">xᵢ: the red dot</text>
+  <rect x="318" y="146" width="150" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="393" y="163" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">All of them</text>
+  <text x="393" y="184" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">Σ f(xᵢ) · Δx</text>
+  <text x="393" y="204" font-size="11" fill="var(--app-muted)" text-anchor="middle">more, thinner: closer</text>
+  <text x="393" y="224" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">n → ∞: ∫ₐᵇ f(x) dx</text>
 </svg>

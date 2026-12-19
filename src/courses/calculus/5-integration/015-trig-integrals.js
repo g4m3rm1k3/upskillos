@@ -1,4 +1,3 @@
-import trigCircleUrl from '../diagrams/calc-trig-circle.svg?url';
 import trigPowersUrl from '../diagrams/calc-trig-powers.svg?url';
 import trigIntTableUrl from '../diagrams/calc-trig-int-table.svg?url';
 // FILE: src/content/chapter-4/08-trig-integrals.js
@@ -27,7 +26,6 @@ export default {
       'For products $\\sin^m x \\cos^n x$, the strategy depends on whether $m$ or $n$ is odd. If one exponent is odd, peel off one factor and use the Pythagorean identity to convert the rest. For example, $\\int \\sin^3 x \\cos^2 x\\,dx$: peel off one $\\sin x$ to get $\\sin^2 x \\cos^2 x \\cdot \\sin x\\,dx$, replace $\\sin^2 x = 1 - \\cos^2 x$, and substitute $u = \\cos x$. The integral becomes a polynomial in $u$.',
         ],
       },
-      { type: 'image', src: trigCircleUrl, alt: 'Unit circle with trig identities used in trig integrals', caption: 'Trig integrals exploit Pythagorean identities to reduce powers and create substitutable pieces.' },
       {
         type: 'prose',
         paragraphs: [

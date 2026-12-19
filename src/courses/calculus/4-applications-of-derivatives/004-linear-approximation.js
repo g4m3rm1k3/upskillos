@@ -1,5 +1,4 @@
 // FILE: src/content/chapter-3/01-linear-approximation.js
-import secantToTangentUrl from '../diagrams/calc-secant-to-tangent.svg?url';
 import linearApproxUrl from '../diagrams/calc-linear-approx.svg?url';
 import tangentApproxErrorUrl from '../diagrams/calc-tangent-approx-error.svg?url';
 export default {
@@ -26,7 +25,6 @@ export default {
       'Start with the central geometric fact: if you zoom into a differentiable function f at a point x = a, the curve eventually becomes indistinguishable from a straight line — the tangent line. This is not just a visual trick; it is the precise meaning of differentiability. A function is differentiable at a if and only if it "looks linear" at infinitely high magnification at a. The tangent line L(x) = f(a) + f\'(a)(x - a) is the unique line that matches both the function value and the slope of f at the point (a, f(a)). Because the curve and the tangent line agree in both value and direction at x = a, they stay close to each other for x near a.',
         ],
       },
-      { type: 'image', src: secantToTangentUrl, alt: 'Curve with tangent line used as a local linear approximation', caption: 'Near x=a, a differentiable function looks like its tangent line: L(x) = f(a) + f′(a)(x − a).' },
       {
         type: 'prose',
         paragraphs: [

@@ -1,55 +1,50 @@
-<svg viewBox="0 0 527 260" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="527" height="260" rx="12" fill="var(--app-sunk)"/>
-
-  <!-- Axes -->
-  <line x1="40" y1="220" x2="460" y2="220" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="40" y1="16" x2="40" y2="225" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <polygon points="460,216 460,224 470,220" fill="var(--app-muted)"/>
-  <polygon points="36,16 44,16 40,8" fill="var(--app-muted)"/>
-  <text x="473" y="224" font-size="12" font-style="italic" fill="var(--app-muted)">x</text>
-  <text x="26" y="14" font-size="12" font-style="italic" fill="var(--app-muted)">y</text>
-
-  <!-- Cubic-like curve: goes up to local max, down to local min, then up -->
-  <!-- Approximate: SVG points for a smooth cubic -->
-  <path d="M 40,190 C 80,185 100,60 140,55 C 180,50 200,170 240,175 C 280,180 300,80 340,75 C 380,70 420,160 460,170" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-
-  <!-- Local max at ~(140, 55) -->
-  <circle cx="140" cy="55" r="6" fill="var(--app-chart-red)"/>
-  <line x1="140" y1="55" x2="140" y2="220" stroke="var(--app-chart-red)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="140" y="36" font-size="10" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">local max</text>
-  <text x="140" y="47" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">f′ = 0</text>
-  <text x="140" y="234" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">x₁</text>
-
-  <!-- Local min at ~(240, 175) -->
-  <circle cx="240" cy="175" r="6" fill="var(--app-chart-teal)"/>
-  <line x1="240" y1="175" x2="240" y2="220" stroke="var(--app-chart-teal)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="240" y="162" font-size="10" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">local min</text>
-  <text x="240" y="152" font-size="9" fill="var(--app-chart-teal)" text-anchor="middle">f′ = 0</text>
-  <text x="240" y="234" font-size="9" fill="var(--app-chart-teal)" text-anchor="middle">x₂</text>
-
-  <!-- Global max at (340, 75) -->
-  <circle cx="340" cy="75" r="6" fill="var(--app-chart-green)"/>
-  <line x1="340" y1="75" x2="340" y2="220" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="340" y="58" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">local max</text>
-  <text x="340" y="48" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">f′ = 0</text>
-  <text x="340" y="234" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">x₃</text>
-
-  <!-- Sign chart below x-axis -->
-  <text x="46" y="250" font-size="9" fill="var(--app-muted)">f′:</text>
-  <text x="90" y="250" font-size="10" fill="var(--app-chart-green)">+</text>
-  <text x="140" y="250" font-size="10" fill="var(--app-muted)">0</text>
-  <text x="188" y="250" font-size="10" fill="var(--app-chart-red)">−</text>
-  <text x="240" y="250" font-size="10" fill="var(--app-muted)">0</text>
-  <text x="288" y="250" font-size="10" fill="var(--app-chart-green)">+</text>
-  <text x="340" y="250" font-size="10" fill="var(--app-muted)">0</text>
-  <text x="388" y="250" font-size="10" fill="var(--app-chart-red)">−</text>
-  <text x="430" y="250" font-size="9" fill="var(--app-muted)">→ x</text>
-
-  <!-- Legend -->
-  <circle cx="396" cy="22" r="5" fill="var(--app-chart-red)"/>
-  <text x="406" y="26" font-size="9" fill="var(--app-chart-red)">critical point (f′=0)</text>
-  <text x="396" y="42" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">+</text>
-  <text x="406" y="42" font-size="9" fill="var(--app-chart-green)">f′&gt;0: increasing</text>
-  <text x="396" y="56" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">−</text>
-  <text x="406" y="56" font-size="9" fill="var(--app-chart-red)">f′&lt;0: decreasing</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">High points, low points and the sign of f ′</text>
+  <line x1="34" y1="176" x2="464" y2="176" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="466,176 458.6,179.3 458.6,172.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="176" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="468" y="188" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="38.3,124 39.6,123 40.9,122 42.2,121 43.5,120 44.9,119 46.2,118 47.5,116.9 48.8,115.9 50.1,114.8 51.4,113.8 52.7,112.7 54,111.6 55.3,110.6 56.6,109.5 58,108.4 59.3,107.4 60.6,106.3 61.9,105.2 63.2,104.1 64.5,103.1 65.8,102 67.1,101 68.4,99.9 69.7,98.9 71.1,97.8 72.4,96.8 73.7,95.8 75,94.7 76.3,93.7 77.6,92.7 78.9,91.8 80.2,90.8 81.5,89.8 82.9,88.9 84.2,88 85.5,87.1 86.8,86.2 88.1,85.3 89.4,84.4 90.7,83.6 92,82.8 93.3,82 94.6,81.2 96,80.4 97.3,79.7 98.6,79 99.9,78.3 101.2,77.6 102.5,76.9 103.8,76.3 105.1,75.7 106.4,75.1 107.7,74.6 109.1,74.1 110.4,73.6 111.7,73.1 113,72.6 114.3,72.2 115.6,71.8 116.9,71.5 118.2,71.1 119.5,70.8 120.8,70.6 122.2,70.3 123.5,70.1 124.8,69.9 126.1,69.7 127.4,69.6 128.7,69.5 130,69.4 131.3,69.4 132.6,69.4" fill="none" stroke="var(--app-chart-green)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="132.6,69.4 134.5,69.4 136.4,69.5 138.3,69.6 140.2,69.9 142.1,70.1 144,70.5 145.9,70.8 147.8,71.3 149.8,71.8 151.7,72.4 153.6,73 155.5,73.7 157.4,74.4 159.3,75.2 161.2,76 163.1,76.8 165,77.8 166.9,78.7 168.8,79.7 170.7,80.8 172.6,81.9 174.5,83 176.4,84.1 178.3,85.3 180.2,86.5 182.1,87.8 184,89 185.9,90.3 187.8,91.6 189.7,93 191.6,94.3 193.5,95.7 195.4,97 197.3,98.4 199.2,99.8 201.1,101.2 203,102.6 204.9,103.9 206.8,105.3 208.7,106.7 210.6,108 212.5,109.4 214.4,110.7 216.3,112 218.2,113.3 220.1,114.6 222,115.8 223.9,117 225.8,118.2 227.7,119.4 229.6,120.5 231.5,121.6 233.4,122.6 235.3,123.6 237.2,124.6 239.1,125.5 241,126.4 242.9,127.2 244.8,128 246.7,128.7 248.6,129.4 250.5,130 252.4,130.6 254.3,131.1 256.2,131.5 258.1,131.9 260,132.2 261.9,132.5 263.8,132.7 265.7,132.9 267.6,133 269.5,133" fill="none" stroke="var(--app-chart-red)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="269.5,133 271.6,133 273.6,132.9 275.7,132.7 277.7,132.4 279.8,132.1 281.8,131.7 283.9,131.3 285.9,130.7 288,130.1 290,129.5 292.1,128.7 294.1,127.9 296.1,127.1 298.2,126.1 300.2,125.2 302.3,124.1 304.3,123 306.4,121.9 308.4,120.7 310.5,119.4 312.5,118.1 314.6,116.7 316.6,115.4 318.7,113.9 320.7,112.5 322.8,111 324.8,109.4 326.9,107.9 328.9,106.3 331,104.7 333,103 335.1,101.4 337.1,99.7 339.2,98.1 341.2,96.4 343.3,94.7 345.3,93 347.4,91.4 349.4,89.7 351.5,88 353.5,86.4 355.6,84.8 357.6,83.2 359.7,81.6 361.7,80 363.8,78.5 365.8,77 367.9,75.5 369.9,74.1 372,72.7 374,71.3 376.1,70 378.1,68.8 380.2,67.6 382.2,66.4 384.3,65.3 386.3,64.3 388.4,63.3 390.4,62.4 392.5,61.5 394.5,60.7 396.6,60 398.6,59.3 400.7,58.7 402.7,58.2 404.7,57.7 406.8,57.3 408.8,57 410.9,56.7 412.9,56.5 415,56.4 417,56.4" fill="none" stroke="var(--app-chart-green)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="417,56.4 417.5,56.4 417.9,56.4 418.3,56.4 418.7,56.4 419.1,56.4 419.5,56.5 419.9,56.5 420.4,56.5 420.8,56.5 421.2,56.5 421.6,56.6 422,56.6 422.4,56.6 422.8,56.7 423.2,56.7 423.7,56.8 424.1,56.8 424.5,56.9 424.9,56.9 425.3,57 425.7,57 426.1,57.1 426.5,57.2 427,57.2 427.4,57.3 427.8,57.4 428.2,57.4 428.6,57.5 429,57.6 429.4,57.7 429.9,57.8 430.3,57.9 430.7,58 431.1,58.1 431.5,58.2 431.9,58.3 432.3,58.4 432.7,58.5 433.2,58.6 433.6,58.7 434,58.8 434.4,58.9 434.8,59 435.2,59.2 435.6,59.3 436.1,59.4 436.5,59.5 436.9,59.7 437.3,59.8 437.7,59.9 438.1,60.1 438.5,60.2 438.9,60.4 439.4,60.5 439.8,60.7 440.2,60.8 440.6,61 441,61.1 441.4,61.3 441.8,61.5 442.3,61.6 442.7,61.8 443.1,62 443.5,62.1 443.9,62.3 444.3,62.5 444.7,62.7 445.1,62.8 445.6,63 446,63.2 446.4,63.4 446.8,63.6" fill="none" stroke="var(--app-chart-red)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="102.5,69.4 103.4,69.4 104.2,69.4 105.1,69.4 105.9,69.4 106.7,69.4 107.6,69.4 108.4,69.4 109.2,69.4 110.1,69.4 110.9,69.4 111.7,69.4 112.6,69.4 113.4,69.4 114.2,69.4 115.1,69.4 115.9,69.4 116.8,69.4 117.6,69.4 118.4,69.4 119.3,69.4 120.1,69.4 120.9,69.4 121.8,69.4 122.6,69.4 123.4,69.4 124.3,69.4 125.1,69.4 126,69.4 126.8,69.4 127.6,69.4 128.5,69.4 129.3,69.4 130.1,69.4 131,69.4 131.8,69.4 132.6,69.4 133.5,69.4 134.3,69.4 135.2,69.4 136,69.4 136.8,69.4 137.7,69.4 138.5,69.4 139.3,69.4 140.2,69.4 141,69.4 141.8,69.4 142.7,69.4 143.5,69.4 144.3,69.4 145.2,69.4 146,69.4 146.9,69.4 147.7,69.4 148.5,69.4 149.4,69.4 150.2,69.4 151,69.4 151.9,69.4 152.7,69.4 153.5,69.4 154.4,69.4 155.2,69.4 156.1,69.4 156.9,69.4 157.7,69.4 158.6,69.4 159.4,69.4 160.2,69.4 161.1,69.4 161.9,69.4 162.7,69.4" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="132.6" cy="69.4" r="4.5" fill="var(--app-chart-purple)"/>
+  <line x1="132.6" y1="176" x2="132.6" y2="69.4" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="132.6" y="59.4" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">local max</text>
+  <text x="132.6" y="190" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₁</text>
+  <polyline points="239.4,133 240.2,133 241.1,133 241.9,133 242.8,133 243.6,133 244.4,133 245.3,133 246.1,133 246.9,133 247.8,133 248.6,133 249.4,133 250.3,133 251.1,133 252,133 252.8,133 253.6,133 254.5,133 255.3,133 256.1,133 257,133 257.8,133 258.6,133 259.5,133 260.3,133 261.1,133 262,133 262.8,133 263.7,133 264.5,133 265.3,133 266.2,133 267,133 267.8,133 268.7,133 269.5,133 270.3,133 271.2,133 272,133 272.9,133 273.7,133 274.5,133 275.4,133 276.2,133 277,133 277.9,133 278.7,133 279.5,133 280.4,133 281.2,133 282.1,133 282.9,133 283.7,133 284.6,133 285.4,133 286.2,133 287.1,133 287.9,133 288.7,133 289.6,133 290.4,133 291.2,133 292.1,133 292.9,133 293.8,133 294.6,133 295.4,133 296.3,133 297.1,133 297.9,133 298.8,133 299.6,133" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="269.5" cy="133" r="4.5" fill="var(--app-chart-purple)"/>
+  <line x1="269.5" y1="176" x2="269.5" y2="133" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="269.5" y="152" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">local min</text>
+  <text x="269.5" y="190" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₂</text>
+  <polyline points="386.9,56.4 387.8,56.4 388.6,56.4 389.5,56.4 390.3,56.4 391.1,56.4 392,56.4 392.8,56.4 393.6,56.4 394.5,56.4 395.3,56.4 396.1,56.4 397,56.4 397.8,56.4 398.6,56.4 399.5,56.4 400.3,56.4 401.2,56.4 402,56.4 402.8,56.4 403.7,56.4 404.5,56.4 405.3,56.4 406.2,56.4 407,56.4 407.8,56.4 408.7,56.4 409.5,56.4 410.4,56.4 411.2,56.4 412,56.4 412.9,56.4 413.7,56.4 414.5,56.4 415.4,56.4 416.2,56.4 417,56.4 417.9,56.4 418.7,56.4 419.6,56.4 420.4,56.4 421.2,56.4 422.1,56.4 422.9,56.4 423.7,56.4 424.6,56.4 425.4,56.4 426.2,56.4 427.1,56.4 427.9,56.4 428.7,56.4 429.6,56.4 430.4,56.4 431.3,56.4 432.1,56.4 432.9,56.4 433.8,56.4 434.6,56.4 435.4,56.4 436.3,56.4 437.1,56.4 437.9,56.4 438.8,56.4 439.6,56.4 440.5,56.4 441.3,56.4 442.1,56.4 443,56.4 443.8,56.4 444.6,56.4 445.5,56.4 446.3,56.4 447.1,56.4" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="417" cy="56.4" r="4.5" fill="var(--app-chart-purple)"/>
+  <line x1="417" y1="176" x2="417" y2="56.4" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="417" y="46.4" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">local max</text>
+  <text x="417" y="190" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₃</text>
+  <line x1="34" y1="214" x2="464" y2="214" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="24" y="218" font-size="11" fill="var(--app-text)" text-anchor="end" font-weight="700" font-style="italic">f ′</text>
+  <line x1="38.3" y1="214" x2="132.6" y2="214" stroke="var(--app-chart-green)" stroke-width="4"/>
+  <text x="85.5" y="207" font-size="15" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">+</text>
+  <text x="85.5" y="231" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle">rising</text>
+  <line x1="132.6" y1="214" x2="269.5" y2="214" stroke="var(--app-chart-red)" stroke-width="4"/>
+  <text x="201.1" y="207" font-size="15" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">−</text>
+  <text x="201.1" y="231" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle">falling</text>
+  <line x1="269.5" y1="214" x2="417" y2="214" stroke="var(--app-chart-green)" stroke-width="4"/>
+  <text x="343.3" y="207" font-size="15" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">+</text>
+  <text x="343.3" y="231" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle">rising</text>
+  <line x1="417" y1="214" x2="446.8" y2="214" stroke="var(--app-chart-red)" stroke-width="4"/>
+  <text x="437.1" y="207" font-size="15" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">−</text>
+  <text x="437.1" y="231" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle"></text>
+  <circle cx="132.6" cy="214" r="4" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="132.6" y="231" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">0</text>
+  <circle cx="269.5" cy="214" r="4" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="269.5" y="231" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">0</text>
+  <circle cx="417" cy="214" r="4" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="417" y="231" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">0</text>
+  <text x="240" y="253" font-size="11.5" fill="var(--app-text)" text-anchor="middle">+ then −: a local max. − then +: a local min.</text>
 </svg>

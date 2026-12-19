@@ -1,4 +1,3 @@
-import trigCircleUrl from '../diagrams/calc-trig-circle.svg?url';
 import inverseReflectUrl from '../diagrams/calc-inverse-reflect.svg?url';
 import arctanDerivUrl from '../diagrams/calc-arctan-deriv.svg?url';
 export default {
@@ -44,7 +43,6 @@ export default {
       'On a graph, f and f^(-1) are reflections across y = x. Reflection swaps x and y coordinates, so tangent rise/run becomes run/rise. That is why inverse slopes are reciprocals.',
         ],
       },
-      { type: 'image', src: trigCircleUrl, alt: 'Unit circle showing inverse trig function domains and ranges', caption: 'The derivative of an inverse function flips the x and y roles: (f⁻¹)′(y) = 1 / f′(f⁻¹(y)).' },
       {
         type: 'prose',
         paragraphs: [

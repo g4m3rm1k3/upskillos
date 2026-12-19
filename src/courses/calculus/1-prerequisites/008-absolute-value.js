@@ -1,4 +1,3 @@
-import numberLineUrl from '../diagrams/calc-number-line.svg?url';
 import absValueGraphUrl from '../diagrams/calc-abs-value-graph.svg?url';
 import absValueEquationUrl from '../diagrams/calc-abs-value-equation.svg?url';
 export default {
@@ -36,7 +35,6 @@ export default {
       'This geometric view immediately explains why |x − a| < r is equivalent to "x is within a circle of radius r centered at a." In one dimension, that "circle" is an interval: all points between a − r and a + r.',
         ],
       },
-      { type: 'image', src: numberLineUrl, alt: 'Number line showing absolute value as distance from zero', caption: '|x| is the distance from x to 0; |x − a| is the distance from x to the point a.' },
       {
         type: 'prose',
         paragraphs: [

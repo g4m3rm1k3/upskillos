@@ -1,5 +1,4 @@
 import centroidUrl from '../diagrams/calc-centroid.svg?url';
-import riemannSumUrl from '../diagrams/calc-riemann-sum.svg?url';
 import momentsUrl from '../diagrams/calc-moments.svg?url';
 export default {
   id: 'ch4-centroid',
@@ -44,7 +43,6 @@ export default {
       'Pappus\'s Theorem is a 4th-century gem: if a plane region with area A is rotated around an external axis, the volume of the solid is V = 2π·d̄·A, where d̄ is the distance from the centroid to the axis. Equivalently, V = (area) × (path traced by centroid) = A × (2πd̄). The derivation uses the shell method — V = 2π∫ₐᵇ x[f(x)−g(x)]dx = 2π·Mᵧ = 2π·x̄·m = 2π·x̄·A (for constant density). Pappus replaces an integral over a 3D solid with just the centroid of a 2D region — a massive simplification for symmetric shapes.',
         ],
       },
-      { type: 'image', src: riemannSumUrl, alt: 'Vertical strips summing moment × area to find the centroid coordinates', caption: 'The centroid is the weighted average position — each strip contributes x·f(x)dx to the x-moment.' },
       {
         type: 'prose',
         paragraphs: [

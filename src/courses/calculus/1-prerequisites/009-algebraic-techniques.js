@@ -1,4 +1,3 @@
-import powerRuleUrl from '../diagrams/calc-power-rule.svg?url';
 import factoringPatternsUrl from '../diagrams/calc-factoring-patterns.svg?url';
 import rationalExpressionsUrl from '../diagrams/calc-rational-expressions.svg?url';
 export default {
@@ -60,7 +59,6 @@ export default {
           body: "If lim(x → a) f(x)/g(x) gives 0/0, then (x − a) divides both f(x) and g(x). Find the factorization and cancel (x − a). The limit is then lim(x → a) [remainder after cancelling].",
         },
       },
-      { type: 'image', src: powerRuleUrl, alt: 'Power rule table showing xⁿ → nxⁿ⁻¹ for key exponents', caption: 'Recognizing polynomial structure is the first step — the power rule does the rest.' },
       {
         type: "prose",
         paragraphs: [

@@ -36,7 +36,7 @@ export default {
           'Both conditions — **closed** and **continuous** — are required.',
         ],
       },
-      { type: 'image', src: curveExtremaUrl, alt: 'Cubic curve with local max and min labeled', caption: 'On a closed interval, a continuous function always attains an absolute max and an absolute min.' },
+      { type: 'image', src: curveExtremaUrl, alt: 'A curve with two local maxima and a local minimum, and the sign of f′ below it', caption: 'On a closed interval, a continuous function always attains an absolute max and an absolute min.' },
       {
         type: 'callout',
         callout: {

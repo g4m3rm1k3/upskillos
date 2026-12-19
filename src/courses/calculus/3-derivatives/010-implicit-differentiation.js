@@ -1,4 +1,3 @@
-import secantToTangentUrl from '../diagrams/calc-secant-to-tangent.svg?url';
 import implicitDiffUrl from '../diagrams/calc-implicit-diff.svg?url';
 import circleImplicitUrl from '../diagrams/calc-circle-implicit.svg?url';
 // FILE: src/content/chapter-2/05-implicit-differentiation.js
@@ -44,7 +43,6 @@ export default {
       'The chain rule says: to differentiate a function of y with respect to x, differentiate with respect to y first, then multiply by dy/dx. This is because y is the inner function and x is the outer variable. So d/dx[y\u00b2] = 2y\u00b7(dy/dx), not just 2y. And d/dx[sin(y)] = cos(y)\u00b7(dy/dx). And d/dx[e^y] = e^y\u00b7(dy/dx). In each case, we treat y as a function of x and apply the chain rule.',
         ],
       },
-      { type: 'image', src: secantToTangentUrl, alt: 'Curve showing tangent line found via implicit differentiation', caption: 'Implicit differentiation applies when y cannot be isolated — differentiate both sides and solve for dy/dx.' },
       {
         type: 'prose',
         paragraphs: [

@@ -1,64 +1,36 @@
-<svg viewBox="-16 0 512 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect x="-16" y="0" width="512" height="220" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Limits at Infinity — Three Cases for Rational Functions</text>
-
-  <!-- Common legend: degree comparison -->
-  <rect x="16" y="24" width="448" height="20" rx="4" fill="var(--app-sunk)"/>
-  <text x="240" y="38" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">Compare the degree of numerator (n) vs. denominator (d) — this determines the limit as x → ∞</text>
-
-  <!-- CASE 1: n < d → limit = 0 -->
-  <text x="80" y="58" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">n &lt; d → limit = 0</text>
-  <text x="80" y="70" font-size="8" text-anchor="middle" fill="var(--app-muted)">denominator wins</text>
-
-  <line x1="16" y1="155" x2="155" y2="155" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="16" y1="70" x2="16" y2="158" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- y=1/x: starts high at small x, flattens to y=0 -->
-  <path d="M 30,75 C 40,90 60,120 90,140 C 115,152 135,155 154,155" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <!-- Horizontal asymptote y=0 -->
-  <line x1="16" y1="155" x2="155" y2="155" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="5,4" opacity="0.5"/>
-  <text x="80" y="175" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">y = 1/x → 0</text>
-  <text x="80" y="186" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">H. asymptote y = 0</text>
-
-  <!-- DIVIDER 1 -->
-  <line x1="163" y1="48" x2="163" y2="200" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- CASE 2: n = d → limit = leading coeff ratio -->
-  <text x="245" y="58" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">n = d → limit = a/b</text>
-  <text x="245" y="70" font-size="8" text-anchor="middle" fill="var(--app-muted)">leading coefficients win</text>
-
-  <line x1="172" y1="155" x2="318" y2="155" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="172" y1="70" x2="172" y2="158" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- y = 3x/(x+1) → 3: starts low, rises to asymptote at y=3 -->
-  <!-- At x=0: 0; x=1: 1.5; x=2: 2; x=5: 2.5; x=10: 2.73; x=∞: 3 -->
-  <!-- SVGx = 172 + (x+0.5)*13, SVGy = 155 - y*26 -->
-  <path d="M 172,155 C 182,148 195,138 210,130 C 225,124 240,119 265,114 C 285,111 305,108 316,107" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Horizontal asymptote y=3 → SVGy = 155-3*26 = 77 -->
-  <line x1="172" y1="77" x2="316" y2="77" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="5,4" opacity="0.5"/>
-  <text x="245" y="175" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">y = 3x/(x+1) → 3</text>
-  <text x="245" y="186" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">H. asymptote y = a/b = 3</text>
-
-  <!-- DIVIDER 2 -->
-  <line x1="325" y1="48" x2="325" y2="200" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- CASE 3: n > d → limit = ±∞ -->
-  <text x="405" y="58" font-size="9" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">n &gt; d → limit = ±∞</text>
-  <text x="405" y="70" font-size="8" text-anchor="middle" fill="var(--app-muted)">numerator wins</text>
-
-  <line x1="332" y1="155" x2="472" y2="155" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="332" y1="70" x2="332" y2="158" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- y = x²/(x+1) ≈ x for large x — parabolic growth -->
-  <path d="M 332,155 C 342,148 355,138 370,124 C 388,107 408,85 428,68 C 445,55 462,48 472,46" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <!-- No asymptote arrow pointing up -->
-  <polygon points="466,50 470,44 474,50" fill="var(--app-chart-red)"/>
-
-  <text x="405" y="175" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">y = x²/(x+1) → ∞</text>
-  <text x="405" y="186" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">no H. asymptote</text>
-
-  <!-- Technique reminder -->
-  <rect x="16" y="196" width="448" height="18" rx="4" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <text x="240" y="209" font-size="8.5" text-anchor="middle" fill="var(--app-muted)">Technique: divide ALL terms by x^d (highest power in denominator); terms with 1/x^k → 0 as x → ∞</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="240" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">x → ∞: compare the highest powers</text>
+  <rect x="10" y="34" width="150" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Bottom is higher</text>
+  <line x1="26" y1="150" x2="144" y2="150" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="146,150 138.6,153.3 138.6,146.7" fill="var(--app-muted)"/>
+  <line x1="26" y1="150" x2="26" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="26,56 29.3,63.4 22.7,63.4" fill="var(--app-muted)"/>
+  <polyline points="26,150 26.8,144.4 27.6,138.9 28.4,133.6 29.2,128.7 30,124.2 30.8,120.1 31.6,116.6 32.4,113.6 33.2,111 34.1,109 34.9,107.3 35.7,106.1 36.5,105.1 37.3,104.5 38.1,104.2 38.9,104 39.7,104 40.5,104.2 41.3,104.5 42.1,105 42.9,105.5 43.7,106 44.5,106.6 45.3,107.3 46.1,107.9 46.9,108.6 47.7,109.3 48.6,110 49.4,110.7 50.2,111.4 51,112.1 51.8,112.8 52.6,113.5 53.4,114.2 54.2,114.8 55,115.5 55.8,116.1 56.6,116.7 57.4,117.3 58.2,117.9 59,118.4 59.8,119 60.6,119.5 61.4,120.1 62.2,120.6 63,121.1 63.9,121.5 64.7,122 65.5,122.5 66.3,122.9 67.1,123.3 67.9,123.8 68.7,124.2 69.5,124.6 70.3,125 71.1,125.3 71.9,125.7 72.7,126.1 73.5,126.4 74.3,126.8 75.1,127.1 75.9,127.4 76.7,127.7 77.5,128 78.4,128.3 79.2,128.6 80,128.9 80.8,129.2 81.6,129.4 82.4,129.7 83.2,130 84,130.2 84.8,130.5 85.6,130.7 86.4,130.9 87.2,131.2 88,131.4 88.8,131.6 89.6,131.8 90.4,132 91.2,132.2 92,132.4 92.8,132.6 93.7,132.8 94.5,133 95.3,133.2 96.1,133.4 96.9,133.5 97.7,133.7 98.5,133.9 99.3,134.1 100.1,134.2 100.9,134.4 101.7,134.5 102.5,134.7 103.3,134.8 104.1,135 104.9,135.1 105.7,135.3 106.5,135.4 107.3,135.5 108.2,135.7 109,135.8 109.8,135.9 110.6,136.1 111.4,136.2 112.2,136.3 113,136.4 113.8,136.6 114.6,136.7 115.4,136.8 116.2,136.9 117,137 117.8,137.1 118.6,137.2 119.4,137.3 120.2,137.4 121,137.5 121.8,137.6 122.6,137.7 123.5,137.8 124.3,137.9 125.1,138 125.9,138.1 126.7,138.2 127.5,138.3 128.3,138.4 129.1,138.5 129.9,138.6 130.7,138.7 131.5,138.7 132.3,138.8 133.1,138.9 133.9,139 134.7,139.1 135.5,139.1 136.3,139.2 137.1,139.3 138,139.4 138.8,139.4" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="85" y="172" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">4x / (x² + 1)</text>
+  <text x="85" y="191" font-size="11" fill="var(--app-muted)" text-anchor="middle">bottom grows faster</text>
+  <text x="85" y="210" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">→ 0</text>
+  <rect x="165" y="34" width="150" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Same power</text>
+  <line x1="181" y1="150" x2="299" y2="150" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="301,150 293.6,153.3 293.6,146.7" fill="var(--app-muted)"/>
+  <line x1="181" y1="150" x2="181" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="181,56 184.3,63.4 177.7,63.4" fill="var(--app-muted)"/>
+  <polyline points="181,150 181.8,146 182.6,142.5 183.4,139.3 184.2,136.4 185,133.8 185.8,131.4 186.6,129.3 187.4,127.3 188.2,125.4 189.1,123.7 189.9,122.2 190.7,120.7 191.5,119.4 192.3,118.1 193.1,116.9 193.9,115.8 194.7,114.8 195.5,113.8 196.3,112.8 197.1,112 197.9,111.1 198.7,110.3 199.5,109.6 200.3,108.9 201.1,108.2 201.9,107.6 202.7,107 203.6,106.4 204.4,105.8 205.2,105.3 206,104.8 206.8,104.3 207.6,103.8 208.4,103.3 209.2,102.9 210,102.5 210.8,102.1 211.6,101.7 212.4,101.3 213.2,101 214,100.6 214.8,100.3 215.6,99.9 216.4,99.6 217.2,99.3 218,99 218.9,98.8 219.7,98.5 220.5,98.2 221.3,97.9 222.1,97.7 222.9,97.5 223.7,97.2 224.5,97 225.3,96.8 226.1,96.5 226.9,96.3 227.7,96.1 228.5,95.9 229.3,95.7 230.1,95.5 230.9,95.3 231.7,95.2 232.5,95 233.4,94.8 234.2,94.7 235,94.5 235.8,94.3 236.6,94.2 237.4,94 238.2,93.9 239,93.7 239.8,93.6 240.6,93.4 241.4,93.3 242.2,93.2 243,93 243.8,92.9 244.6,92.8 245.4,92.7 246.2,92.5 247,92.4 247.8,92.3 248.7,92.2 249.5,92.1 250.3,92 251.1,91.9 251.9,91.8 252.7,91.7 253.5,91.6 254.3,91.5 255.1,91.4 255.9,91.3 256.7,91.2 257.5,91.1 258.3,91 259.1,90.9 259.9,90.8 260.7,90.7 261.5,90.7 262.3,90.6 263.2,90.5 264,90.4 264.8,90.3 265.6,90.3 266.4,90.2 267.2,90.1 268,90 268.8,90 269.6,89.9 270.4,89.8 271.2,89.8 272,89.7 272.8,89.6 273.6,89.6 274.4,89.5 275.2,89.4 276,89.4 276.8,89.3 277.6,89.2 278.5,89.2 279.3,89.1 280.1,89.1 280.9,89 281.7,89 282.5,88.9 283.3,88.8 284.1,88.8 284.9,88.7 285.7,88.7 286.5,88.6 287.3,88.6 288.1,88.5 288.9,88.5 289.7,88.4 290.5,88.4 291.3,88.3 292.1,88.3 293,88.2 293.8,88.2" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="181" y1="81" x2="296.4" y2="81" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="293.8" y="76" font-size="10" fill="var(--app-chart-orange)" text-anchor="end">y = 3</text>
+  <text x="240" y="172" font-size="10" fill="var(--app-text)" text-anchor="middle" font-weight="700">3x / (x + 1)</text>
+  <text x="240" y="191" font-size="10" fill="var(--app-muted)" text-anchor="middle">divide the front numbers</text>
+  <text x="240" y="210" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">→ 3/1 = 3</text>
+  <rect x="320" y="34" width="150" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Top is higher</text>
+  <line x1="336" y1="150" x2="454" y2="150" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="456,150 448.6,153.3 448.6,146.7" fill="var(--app-muted)"/>
+  <line x1="336" y1="150" x2="336" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="336,56 339.3,63.4 332.7,63.4" fill="var(--app-muted)"/>
+  <polyline points="336,150 336.8,150 337.6,149.8 338.4,149.7 339.2,149.4 340,149.2 340.8,148.9 341.6,148.5 342.4,148.1 343.2,147.7 344.1,147.3 344.9,146.9 345.7,146.4 346.5,145.9 347.3,145.4 348.1,144.9 348.9,144.4 349.7,143.9 350.5,143.3 351.3,142.8 352.1,142.2 352.9,141.6 353.7,141.1 354.5,140.5 355.3,139.9 356.1,139.3 356.9,138.7 357.7,138.1 358.6,137.5 359.4,136.9 360.2,136.3 361,135.6 361.8,135 362.6,134.4 363.4,133.8 364.2,133.1 365,132.5 365.8,131.8 366.6,131.2 367.4,130.6 368.2,129.9 369,129.3 369.8,128.6 370.6,128 371.4,127.3 372.2,126.7 373,126 373.9,125.3 374.7,124.7 375.5,124 376.3,123.4 377.1,122.7 377.9,122 378.7,121.4 379.5,120.7 380.3,120 381.1,119.3 381.9,118.7 382.7,118 383.5,117.3 384.3,116.7 385.1,116 385.9,115.3 386.7,114.6 387.5,114 388.4,113.3 389.2,112.6 390,111.9 390.8,111.2 391.6,110.6 392.4,109.9 393.2,109.2 394,108.5 394.8,107.8 395.6,107.2 396.4,106.5 397.2,105.8 398,105.1 398.8,104.4 399.6,103.7 400.4,103 401.2,102.4 402,101.7 402.8,101 403.7,100.3 404.5,99.6 405.3,98.9 406.1,98.2 406.9,97.5 407.7,96.8 408.5,96.2 409.3,95.5 410.1,94.8 410.9,94.1 411.7,93.4 412.5,92.7 413.3,92 414.1,91.3 414.9,90.6 415.7,89.9 416.5,89.2 417.3,88.6 418.2,87.9 419,87.2 419.8,86.5 420.6,85.8 421.4,85.1 422.2,84.4 423,83.7 423.8,83 424.6,82.3 425.4,81.6 426.2,80.9 427,80.2 427.8,79.5 428.6,78.8 429.4,78.1 430.2,77.4 431,76.7 431.8,76.1 432.6,75.4 433.5,74.7 434.3,74 435.1,73.3 435.9,72.6 436.7,71.9 437.5,71.2 438.3,70.5 439.1,69.8 439.9,69.1 440.7,68.4 441.5,67.7 442.3,67 443.1,66.3 443.9,65.6 444.7,64.9 445.5,64.2 446.3,63.5 447.1,62.8 448,62.1 448.8,61.4" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="395" y="172" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">x² / (x + 1)</text>
+  <text x="395" y="191" font-size="11" fill="var(--app-muted)" text-anchor="middle">top grows faster</text>
+  <text x="395" y="210" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">→ ∞, no asymptote</text>
 </svg>

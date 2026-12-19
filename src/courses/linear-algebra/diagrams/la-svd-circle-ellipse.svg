@@ -1,32 +1,26 @@
-<svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="460" height="220" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="sv-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="sv-amber" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-orange)"/></marker>
-    <marker id="sv-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-text)"/></marker>
-  </defs>
-
-  <!-- Panel 1: input unit circle -->
-  <rect x="12" y="20" width="216" height="180" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="120" y="38" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Input: unit circle</text>
-  <circle cx="120" cy="110" r="50" fill="color-mix(in srgb, var(--app-chart-blue) 6%, transparent)" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <line x1="120" y1="110" x2="166" y2="110" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#sv-blue)"/>
-  <text x="172" y="106" font-size="11" fill="var(--app-chart-blue)" font-weight="700">v₁</text>
-  <line x1="120" y1="110" x2="120" y2="64" stroke="var(--app-chart-orange)" stroke-width="2.5" marker-end="url(#sv-amber)"/>
-  <text x="126" y="60" font-size="11" fill="var(--app-chart-orange)" font-weight="700">v₂</text>
-
-  <text x="230" y="104" font-size="13" text-anchor="middle" font-weight="700" fill="var(--app-text)">A</text>
-
-  <!-- Panel 2: output ellipse -->
-  <rect x="232" y="20" width="216" height="180" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="340" y="38" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Output: ellipse</text>
-  <ellipse cx="340" cy="110" rx="70" ry="30" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <line x1="340" y1="110" x2="410" y2="110" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#sv-blue)"/>
-  <text x="412" y="106" font-size="11" fill="var(--app-chart-blue)" font-weight="700">σ₁u₁</text>
-  <line x1="340" y1="110" x2="340" y2="80" stroke="var(--app-chart-orange)" stroke-width="2.5" marker-end="url(#sv-amber)"/>
-  <text x="346" y="76" font-size="11" fill="var(--app-chart-orange)" font-weight="700">σ₂u₂</text>
-
-  <text x="230" y="68" font-size="16" text-anchor="middle" fill="var(--app-text)">→</text>
-
-  <text x="230" y="212" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">Every matrix sends the unit circle to an ellipse — the singular values are its semi-axes</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 236" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="440" height="236" rx="12" fill="var(--app-sunk)"/>
+  <text x="220" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A matrix turns the unit circle into an ellipse</text>
+  <rect x="12" y="34" width="178" height="162" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="101" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Before: unit circle</text>
+  <rect x="250" y="34" width="178" height="162" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="339" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">After: ellipse</text>
+  <circle cx="101" cy="124" r="46" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-muted)" stroke-width="2"/>
+  <line x1="101" y1="124" x2="138.7" y2="97.6" stroke="var(--app-chart-blue)" stroke-width="2.8"/>
+  <polygon points="140.3,96.5 135,105.4 130.1,98.4" fill="var(--app-chart-blue)"/>
+  <text x="150.7" y="95.6" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v₁</text>
+  <line x1="101" y1="124" x2="74.6" y2="86.3" stroke="var(--app-chart-orange)" stroke-width="2.8"/>
+  <polygon points="73.5,84.7 82.4,90 75.4,94.9" fill="var(--app-chart-orange)"/>
+  <text x="66.6" y="78.3" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">v₂</text>
+  <polygon points="399.6,109.1 399,106.8 397.9,104.7 396.5,102.6 394.7,100.7 392.6,98.9 390.2,97.2 387.4,95.7 384.4,94.3 381.1,93.1 377.5,92.1 373.6,91.3 369.6,90.7 365.4,90.2 361,90 356.4,90 351.8,90.1 347.1,90.5 342.3,91 337.5,91.7 332.8,92.7 328,93.8 323.4,95 318.8,96.5 314.3,98.1 310,99.8 305.9,101.7 302,103.7 298.3,105.8 294.9,108.1 291.7,110.4 288.8,112.7 286.3,115.2 284,117.7 282.1,120.2 280.6,122.7 279.4,125.2 278.6,127.7 278.1,130.1 278.1,132.5 278.4,134.9 279,137.2 280.1,139.3 281.5,141.4 283.3,143.3 285.4,145.1 287.8,146.8 290.6,148.3 293.6,149.7 296.9,150.9 300.5,151.9 304.4,152.7 308.4,153.3 312.6,153.8 317,154 321.6,154 326.2,153.9 330.9,153.5 335.7,153 340.5,152.3 345.2,151.3 350,150.2 354.6,149 359.2,147.5 363.7,145.9 368,144.2 372.1,142.3 376,140.3 379.7,138.2 383.1,135.9 386.3,133.6 389.2,131.3 391.7,128.8 394,126.3 395.9,123.8 397.4,121.3 398.6,118.8 399.4,116.3 399.9,113.9 399.9,111.5" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-muted)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="339" y1="122" x2="399.6" y2="109.1" stroke="var(--app-chart-blue)" stroke-width="2.8"/>
+  <polygon points="401.6,108.7 393.2,114.8 391.4,106.5" fill="var(--app-chart-blue)"/>
+  <text x="381.6" y="95.1" font-size="12.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">σ₁u₁</text>
+  <line x1="339" y1="122" x2="332.8" y2="92.7" stroke="var(--app-chart-orange)" stroke-width="2.8"/>
+  <polygon points="332.3,90.7 338.5,99.1 330.1,100.9" fill="var(--app-chart-orange)"/>
+  <text x="328.8" y="83.7" font-size="12.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">σ₂u₂</text>
+  <line x1="200" y1="116" x2="238" y2="116" stroke="var(--app-muted)" stroke-width="2.4"/>
+  <polygon points="240,116 231.2,120 231.2,112" fill="var(--app-muted)"/>
+  <text x="220" y="106" font-size="15" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <text x="220" y="218" font-size="11.5" fill="var(--app-text)" text-anchor="middle">A vᵢ = σᵢ uᵢ: the singular values σ are the half-lengths of the ellipse.</text>
 </svg>

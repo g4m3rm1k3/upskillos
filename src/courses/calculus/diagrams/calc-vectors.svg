@@ -1,67 +1,43 @@
-<svg viewBox="0 0 480 215" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="215" rx="12" fill="var(--app-sunk)"/>
-
-  <defs>
-    <marker id="arrV" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="arrU" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-green)"/></marker>
-    <marker id="arrS" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-red)"/></marker>
-    <marker id="arrD" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-orange)"/></marker>
-  </defs>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Vectors — Magnitude, Direction, and Operations</text>
-
-  <!-- LEFT: Addition (parallelogram) -->
-  <text x="110" y="34" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Addition: u + v</text>
-
-  <!-- Axes left -->
-  <line x1="28" y1="170" x2="210" y2="170" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="28" y1="40" x2="28" y2="173" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- u vector: (0,0) → (100, 0) i.e. SVG (28,170) → (128, 170) -->
-  <line x1="28" y1="170" x2="128" y2="170" stroke="var(--app-chart-green)" stroke-width="2.5" marker-end="url(#arrU)"/>
-  <text x="75" y="186" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">u = ⟨3, 0⟩</text>
-
-  <!-- v vector: (0,0) → (60, -80) i.e. SVG (28,170) → (88, 90) -->
-  <line x1="28" y1="170" x2="88" y2="90" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#arrV)"/>
-  <text x="42" y="125" font-size="9" fill="var(--app-chart-blue)">v = ⟨2, 2⟩</text>
-
-  <!-- Parallelogram dashed -->
-  <line x1="128" y1="170" x2="188" y2="90" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,3"/>
-  <line x1="88" y1="90" x2="188" y2="90" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,3"/>
-
-  <!-- Resultant u+v -->
-  <line x1="28" y1="170" x2="188" y2="90" stroke="var(--app-chart-red)" stroke-width="2.5" marker-end="url(#arrS)"/>
-  <text x="125" y="118" font-size="9" fill="var(--app-chart-red)">u+v = ⟨5, 2⟩</text>
-
-  <!-- DIVIDER 1 -->
-  <line x1="220" y1="28" x2="220" y2="200" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- CENTER: Magnitude and unit vector -->
-  <text x="340" y="34" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Magnitude and Unit Vector</text>
-
-  <!-- Center axes -->
-  <line x1="230" y1="170" x2="460" y2="170" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="230" y1="40" x2="230" y2="173" stroke-width="1.2" stroke="var(--app-muted)"/>
-
-  <!-- v vector: (0,0) → (120, -80) SVG (230,170) → (350, 90) -->
-  <line x1="230" y1="170" x2="350" y2="90" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#arrV)"/>
-  <text x="276" y="108" font-size="9" fill="var(--app-chart-blue)">v = ⟨3, 2⟩</text>
-
-  <!-- Components dashed -->
-  <line x1="350" y1="170" x2="350" y2="90" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="4,3"/>
-  <line x1="230" y1="90" x2="350" y2="90" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="353" y="133" font-size="9" fill="var(--app-chart-blue)">b = 2</text>
-  <text x="287" y="186" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">a = 3</text>
-
-  <!-- Magnitude annotation -->
-  <text x="270" y="55" font-size="9" fill="var(--app-chart-blue)">|v| = √(3²+2²) = √13 ≈ 3.61</text>
-
-  <!-- Unit vector (shorter arrow) -->
-  <line x1="230" y1="170" x2="263" y2="148" stroke="var(--app-chart-orange)" stroke-width="2" marker-end="url(#arrD)"/>
-  <text x="274" y="140" font-size="8.5" fill="var(--app-chart-orange)">v̂ = v/|v|</text>
-  <text x="274" y="152" font-size="8" fill="var(--app-chart-orange)">(unit vector)</text>
-
-  <!-- Dot product formula box -->
-  <rect x="230" y="190" width="230" height="20" rx="4" fill="var(--app-sunk)"/>
-  <text x="345" y="204" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">Dot product: u·v = |u||v|cos θ = a₁a₂ + b₁b₂</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="240" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Vectors: adding and measuring</text>
+  <rect x="12" y="34" width="224" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">u + v: one after the other</text>
+  <line x1="34" y1="180" x2="218" y2="180" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="220,180 212.6,183.3 212.6,176.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="180" x2="34" y2="62" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,60 37.3,67.4 30.7,67.4" fill="var(--app-muted)"/>
+  <text x="222" y="192" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="68" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <line x1="34" y1="180" x2="132.6" y2="160.3" stroke="var(--app-chart-green)" stroke-width="2.8"/>
+  <polygon points="134.5,159.9 126.1,166 124.4,157.6" fill="var(--app-chart-green)"/>
+  <line x1="132.6" y1="160.3" x2="198.3" y2="94.8" stroke="var(--app-chart-blue)" stroke-width="2.8"/>
+  <polygon points="199.7,93.4 196,103.1 190,97" fill="var(--app-chart-blue)"/>
+  <line x1="34" y1="180" x2="99.7" y2="114.4" stroke="var(--app-chart-blue)" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="99.7" y1="114.4" x2="198.3" y2="94.8" stroke="var(--app-chart-green)" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <line x1="34" y1="180" x2="198.3" y2="94.8" stroke="var(--app-chart-red)" stroke-width="2.8"/>
+  <polygon points="200.1,93.9 193.6,102 189.7,94.4" fill="var(--app-chart-red)"/>
+  <text x="83.3" y="165.2" font-size="13" fill="var(--app-chart-green)" font-weight="700">u</text>
+  <text x="176.7" y="130.8" font-size="13" fill="var(--app-chart-blue)" font-weight="700">v</text>
+  <text x="143.7" y="113" font-size="13" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">u + v</text>
+  <text x="124" y="206" font-size="10.5" fill="var(--app-text)" text-anchor="middle">add across, add up: ⟨u₁ + v₁, u₂ + v₂⟩</text>
+  <rect x="244" y="34" width="224" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Length and direction</text>
+  <line x1="266" y1="165.5" x2="450" y2="165.5" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="452,165.5 444.6,168.8 444.6,162.1" fill="var(--app-muted)"/>
+  <line x1="266" y1="180" x2="266" y2="62" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="266,60 269.3,67.4 262.7,67.4" fill="var(--app-muted)"/>
+  <text x="454" y="177.5" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="273" y="68" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <line x1="266" y1="165.5" x2="376.4" y2="100.8" stroke="var(--app-chart-blue)" stroke-width="2.8"/>
+  <polygon points="378.1,99.8 372.1,108.3 367.8,100.9" fill="var(--app-chart-blue)"/>
+  <line x1="266" y1="165.5" x2="296.6" y2="147.5" stroke="var(--app-chart-orange)" stroke-width="4.5"/>
+  <line x1="376.4" y1="165.5" x2="376.4" y2="100.8" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="266" y1="165.5" x2="376.4" y2="165.5" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="321.2" y="179.5" font-size="11" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="382.4" y="133.1" font-size="11" fill="var(--app-muted)">2</text>
+  <text x="376.4" y="91.8" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v = ⟨3, 2⟩</text>
+  <text x="281.3" y="142.8" font-size="13" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">v̂</text>
+  <text x="356" y="198" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">|v| = √(3² + 2²) = √13 ≈ 3.61</text>
+  <text x="356" y="216" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">v̂ = v / |v| has length 1</text>
 </svg>

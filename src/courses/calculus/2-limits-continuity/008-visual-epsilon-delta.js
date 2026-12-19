@@ -1,5 +1,4 @@
 import epsilonDeltaUrl from '../diagrams/calc-epsilon-delta.svg?url';
-import limitConceptUrl from '../diagrams/calc-limit-concept.svg?url';
 import epsilonDeltaProofUrl from '../diagrams/calc-epsilon-delta-proof.svg?url';
 export default {
   id: 'ch1-visual-epsilon-delta',
@@ -51,7 +50,6 @@ export default {
       'This is why graphical epsilon-delta is so useful for checking intuition and understanding what the definition actually says.',
         ],
       },
-      { type: 'image', src: limitConceptUrl, alt: 'Informal limit picture that the ε-δ game captures precisely', caption: 'Every limit proof follows this game structure, even when the language is not used explicitly.' },
       {
         type: 'prose',
         paragraphs: [

@@ -1,4 +1,3 @@
-import limitApproachUrl from '../diagrams/calc-limit-approach.svg?url';
 import reviewMapUrl from '../diagrams/calc-review-map.svg?url';
 import prereqSummaryUrl from '../diagrams/calc-prereq-summary.svg?url';
 export default {
@@ -42,7 +41,6 @@ export default {
       'A strong workflow is: visualize -> model -> compute -> interpret units. The interpretation step is where many learners skip and lose intuition. Every result must answer: what does this number mean physically or financially?',
         ],
       },
-      { type: 'image', src: limitApproachUrl, alt: 'Curve with left and right approach arrows converging — the core limit picture', caption: 'Calculus rests on limits; the prerequisites ensure every tool needed to evaluate them is in place.' },
       {
         type: 'prose',
         paragraphs: [

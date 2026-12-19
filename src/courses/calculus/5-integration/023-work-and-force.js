@@ -1,5 +1,4 @@
 import workIntegralUrl from '../diagrams/calc-work-integral.svg?url';
-import riemannSumUrl from '../diagrams/calc-riemann-sum.svg?url';
 import workSpringUrl from '../diagrams/calc-work-spring.svg?url';
 export default {
   id: 'ch4-work',
@@ -44,7 +43,6 @@ export default {
       'Hydrostatic force (pressure force) on a submerged surface: water pressure at depth d is P = ρgd (force per unit area). For a vertical dam gate with width w(y) at depth d = (H−y) (where H is the water surface height and y is measured from the bottom), the force on a thin strip at height y is dF = P·dA = ρg(H−y)·w(y)·dy. Total force = ∫₀ᴴ ρg(H−y)·w(y) dy. This is structurally identical to the pumping integral — the same "distance to the top" factor (H−y) appears.',
         ],
       },
-      { type: 'image', src: riemannSumUrl, alt: 'Riemann sum: summing force × tiny displacement slices gives total work in the limit', caption: 'Work is a Riemann sum over force slices — the integral is its exact limit.' },
       {
         type: 'prose',
         paragraphs: [

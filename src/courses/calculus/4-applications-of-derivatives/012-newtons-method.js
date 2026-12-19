@@ -1,6 +1,5 @@
 // FILE: src/content/chapter-3/06-newtons-method.js
 import newtonsMethodUrl from '../diagrams/calc-newtons-method.svg?url';
-import secantToTangentUrl from '../diagrams/calc-secant-to-tangent.svg?url';
 import newtonsIterationUrl from '../diagrams/calc-newtons-iteration.svg?url';
 export default {
   id: 'ch3-060',
@@ -98,7 +97,6 @@ export default {
       "Why does this work? Near a root, a smooth function looks almost like a straight line — this is precisely what differentiability means. The tangent line captures that local linear behavior. When you follow the tangent line to the $x$-axis, you are essentially solving the linearized version of the equation $f(x) = 0$. Since linearization is a good approximation near the root, the solution of the linearized equation is close to the true root. And the closer you start, the better the linear approximation, which is why the method accelerates as it converges.",
         ],
       },
-      { type: 'image', src: secantToTangentUrl, alt: 'Tangent line as local linear approximation — the core tool Newton\'s method exploits', caption: 'Newton\'s method applies the tangent-line approximation repeatedly; convergence is quadratic.' },
       {
         type: 'prose',
         paragraphs: [

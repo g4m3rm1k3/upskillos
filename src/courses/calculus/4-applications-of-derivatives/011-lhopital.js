@@ -1,6 +1,5 @@
 // FILE: src/content/chapter-3/05-lhopital.js
 import lhopitalUrl from '../diagrams/calc-lhopital.svg?url';
-import limitsInfinityUrl from '../diagrams/calc-limits-infinity.svg?url';
 import lhopitalTableUrl from '../diagrams/calc-lhopital-table.svg?url';
 export default {
   id: "ch3-005",
@@ -48,7 +47,6 @@ export default {
       "The historical context is extraordinary. L'Hôpital's Rule appears in the 1696 book Analyse des infiniment petits pour l'intelligence des lignes courbes — the first textbook ever published on differential calculus, written by Guillaume de l'Hôpital, a French marquis and amateur mathematician. However, the rule was actually discovered by Johann Bernoulli, who was employed by l'Hôpital as a private tutor. L'Hôpital paid Bernoulli a retainer for the right to use his mathematical discoveries exclusively. The rule in the book was Bernoulli's. L'Hôpital died in 1704; Bernoulli only went public with his claim to the rule after l'Hôpital's death. Correspondence later found in the Bernoulli archive confirmed the story. L'Hôpital's Rule is one of mathematics' most famous cases of misattributed credit.",
         ],
       },
-      { type: 'image', src: limitsInfinityUrl, alt: 'Degree comparison for ∞/∞ forms — L\'Hôpital generalizes this technique', caption: 'L\'Hôpital\'s rule applies to all 0/0 and ∞/∞ forms, not just rational functions.' },
       {
         type: 'prose',
         paragraphs: [

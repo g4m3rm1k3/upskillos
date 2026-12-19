@@ -1,4 +1,3 @@
-import ftcUrl from '../diagrams/calc-ftc.svg?url';
 import netChangeUrl from '../diagrams/calc-net-change.svg?url';
 import displacementDistanceUrl from '../diagrams/calc-displacement-distance.svg?url';
 // FILE: src/content/chapter-4/05-applications.js
@@ -25,7 +24,6 @@ export default {
       'The Net Change Theorem is FTC Part 2 stated in physical language: ∫ₐᵇ F\'(x) dx = F(b) − F(a). In words: the integral of a rate of change over an interval equals the net change in the quantity. Integrate velocity to get displacement. Integrate acceleration to get change in velocity. Integrate marginal cost to get total cost increase. Integrate population growth rate to get population change. The net change theorem unifies all these under one principle: ∫(rate) = net change.',
         ],
       },
-      { type: 'image', src: ftcUrl, alt: 'FTC area diagram showing net displacement as a signed area', caption: 'Definite integrals compute displacement, total change, and accumulated quantities in applied problems.' },
       {
         type: 'prose',
         paragraphs: [

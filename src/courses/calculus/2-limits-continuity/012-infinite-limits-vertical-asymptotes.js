@@ -1,5 +1,4 @@
 import verticalAsymptoteUrl from '../diagrams/calc-vertical-asymptote.svg?url';
-import limitsInfinityUrl from '../diagrams/calc-limits-infinity.svg?url';
 import vertAsymSignUrl from '../diagrams/calc-vert-asym-sign.svg?url';
 export default {
   id: 'ch1-infinite-limits-vertical-asymptotes',
@@ -40,7 +39,6 @@ export default {
           'but we write "= ∞" to give useful, specific information ABOUT why it fails to exist.',
         ],
       },
-      { type: 'image', src: limitsInfinityUrl, alt: 'Contrasting horizontal asymptotes (end behavior) with vertical blow-up', caption: 'Vertical asymptotes: limits near a finite point. Horizontal: limits as x → ±∞.' },
       {
         type: 'prose',
         paragraphs: [

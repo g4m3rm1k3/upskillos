@@ -1,4 +1,3 @@
-import powerRuleUrl from '../diagrams/calc-power-rule.svg?url';
 import polynomialRootsUrl from '../diagrams/calc-polynomial-roots.svg?url';
 import factoredRootsUrl from '../diagrams/calc-factored-roots.svg?url';
 export default {
@@ -27,7 +26,6 @@ export default {
       'Dividing polynomials is identical to dividing integers — same algorithm, just with powers of $x$ instead of powers of 10. Long division of $x^3 + 2x^2 - 5x - 6$ by $(x-2)$ proceeds: how many times does $x$ go into $x^3$? Answer: $x^2$. Multiply, subtract, bring down. Repeat. The result is a quotient and a remainder.',
         ],
       },
-      { type: 'image', src: powerRuleUrl, alt: 'Polynomial structure table for roots and factored forms', caption: 'Roots of polynomials are where the function crosses zero; factoring reveals them all.' },
       {
         type: 'prose',
         paragraphs: [

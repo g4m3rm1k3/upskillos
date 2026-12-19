@@ -1,4 +1,3 @@
-import vectorsUrl from '../diagrams/calc-vectors.svg?url';
 import gradientFieldUrl from '../diagrams/calc-gradient-field.svg?url';
 import divergenceCurlUrl from '../diagrams/calc-divergence-curl.svg?url';
 export default {
@@ -28,7 +27,6 @@ export default {
       'A component operation derivative logically outputs velocity: $\\mathbf{v}(t) = \\mathbf{r}\'(t)$. This is geometrically much more than a raw "rate" scalar; it is a full direction-and-speed vector arrow tangent to the physical curvature.',
         ],
       },
-      { type: 'image', src: vectorsUrl, alt: 'Vector field arrows and gradient direction illustration', caption: 'Vector calculus extends derivatives and integrals to vector-valued functions and multi-dimensional fields.' },
       {
         type: 'prose',
         paragraphs: [

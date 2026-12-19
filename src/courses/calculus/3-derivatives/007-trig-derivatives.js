@@ -57,7 +57,7 @@ export default {
       "Geometric proof bridge: position is (cos(theta), sin(theta)) and velocity is perpendicular to radius, so velocity has direction (-sin(theta), cos(theta)). The y-component of velocity is cos(theta), and that y-component is exactly d/dtheta[sin(theta)].",
         ],
       },
-      { type: 'image', src: trigCircleUrl, alt: 'Unit circle with trig derivative table', caption: 'Trig derivatives repeat in a cycle of four; co-functions pick up a minus sign.' },
+      { type: 'image', src: trigCircleUrl, alt: 'Unit circle with the point (cos θ, sin θ), and a table of exact values', caption: 'cos θ is how far across the point is, sin θ how far up. As θ grows, each changes at a rate given by the other: that is where their derivatives come from.' },
       {
         type: 'prose',
         paragraphs: [

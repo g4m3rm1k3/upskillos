@@ -1,5 +1,4 @@
 // FILE: src/content/chapter-3/04-optimization.js
-import curveExtremaUrl from '../diagrams/calc-curve-extrema.svg?url';
 import optimizationBoxUrl from '../diagrams/calc-optimization-box.svg?url';
 import optimizationStepsUrl from '../diagrams/calc-optimization-steps.svg?url';
 export default {
@@ -39,7 +38,6 @@ export default {
       "The Extreme Value Theorem (EVT) is the guarantee that global extrema exist on closed intervals. If f is continuous on [a,b], then f attains both a global maximum and a global minimum on [a,b]. This is a non-trivial theorem — it fails for open intervals (consider f(x) = x on (0,1), which approaches but never attains the values 0 and 1) and for discontinuous functions. The EVT relies on the completeness of the real numbers. For calculus problems, the EVT justifies the closed-interval method: evaluate f at all critical points in (a,b) and at both endpoints a, b; the largest value is the global max and the smallest is the global min.",
         ],
       },
-      { type: 'image', src: curveExtremaUrl, alt: 'Curve with absolute maximum on a closed interval', caption: 'Optimization finds the input that maximizes or minimizes an objective function on a given domain.' },
       {
         type: 'prose',
         paragraphs: [

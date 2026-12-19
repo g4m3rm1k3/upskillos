@@ -1,4 +1,3 @@
-import powerRuleUrl from '../diagrams/calc-power-rule.svg?url';
 import pfPreviewUrl from '../diagrams/calc-pf-preview.svg?url';
 import pfSimpleExampleUrl from '../diagrams/calc-pf-simple-example.svg?url';
 export default {
@@ -30,7 +29,6 @@ export default {
       'Why bother? Because the simple pieces are easy to work with. In calculus, $\\int \\frac{1}{x(x+1)}\\,dx$ looks hard, but $\\int \\frac{1}{x}\\,dx - \\int \\frac{1}{x+1}\\,dx = \\ln|x| - \\ln|x+1| + C$ is straightforward. Partial fractions decompose the hard problem into easy pieces.',
         ],
       },
-      { type: 'image', src: powerRuleUrl, alt: 'Algebraic decomposition showing partial fraction structure', caption: 'Partial fractions reverse the process of combining fractions over a common denominator.' },
       {
         type: 'prose',
         paragraphs: [

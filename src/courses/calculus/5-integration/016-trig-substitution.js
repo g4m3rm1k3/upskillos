@@ -1,4 +1,3 @@
-import trigCircleUrl from '../diagrams/calc-trig-circle.svg?url';
 import trigSubTriangleUrl from '../diagrams/calc-trig-sub-triangle.svg?url';
 import trigSubCasesUrl from '../diagrams/calc-trig-sub-cases.svg?url';
 // FILE: src/content/chapter-4/09-trig-substitution.js
@@ -27,7 +26,6 @@ export default {
       'There are three cases, one for each Pythagorean identity. For $\\sqrt{a^2 - x^2}$: use $x = a\\sin\\theta$ (from $1 - \\sin^2\\theta = \\cos^2\\theta$). For $\\sqrt{a^2 + x^2}$: use $x = a\\tan\\theta$ (from $1 + \\tan^2\\theta = \\sec^2\\theta$). For $\\sqrt{x^2 - a^2}$: use $x = a\\sec\\theta$ (from $\\sec^2\\theta - 1 = \\tan^2\\theta$). Each substitution transforms a radical into a simple trig function.',
         ],
       },
-      { type: 'image', src: trigCircleUrl, alt: 'Right triangle showing trig substitution variable relationships', caption: 'Trig substitution converts radicals like √(a²−x²) into trig expressions that integrate cleanly.' },
       {
         type: 'prose',
         paragraphs: [

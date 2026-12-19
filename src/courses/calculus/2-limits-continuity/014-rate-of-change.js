@@ -1,5 +1,4 @@
 import secantToTangentUrl from '../diagrams/calc-secant-to-tangent.svg?url';
-import limitConceptUrl from '../diagrams/calc-limit-concept.svg?url';
 import avgVsInstantUrl from '../diagrams/calc-avg-vs-instant.svg?url';
 export default {
   id: 'ch1-006',
@@ -39,7 +38,6 @@ export default {
       'Visually, here is what happens as $h$ shrinks. The secant line connects two points on the curve. As you slide the second point toward the first (letting $h \\to 0$), the secant line rotates. In the limit, it settles into a unique position: the tangent line at that point. The slope of that tangent line is the derivative — the instantaneous rate of change. The derivative IS the difference quotient when $h$ reaches zero.',
         ],
       },
-      { type: 'image', src: limitConceptUrl, alt: 'Limit process: approaching from both sides as the interval shrinks to a point', caption: 'The instantaneous rate of change is a limit — the limit of average rates over shrinking intervals.' },
       {
         type: 'prose',
         paragraphs: [

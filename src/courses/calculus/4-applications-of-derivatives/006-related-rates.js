@@ -1,6 +1,5 @@
 // FILE: src/content/chapter-3/00-related-rates.js
 import relatedRatesUrl from '../diagrams/calc-related-rates.svg?url';
-import chainRuleUrl from '../diagrams/calc-chain-rule.svg?url';
 import relatedRatesLadderUrl from '../diagrams/calc-related-rates-ladder.svg?url';
 export default {
   id: "ch3-000",
@@ -45,7 +44,6 @@ export default {
       "Walk through the ladder problem conceptually to build intuition before any algebra. When the base is very close to the wall (x ≈ 0), the ladder is nearly vertical, and a small horizontal motion of the base produces almost no downward motion of the top. As the base slides further out, the geometry becomes more extreme: the top drops faster and faster. When the base is at 45° from the wall (x = y = L/√2), the top drops at exactly the same speed the base slides out. And as the base approaches L (the ladder is almost flat), the top plummets toward the floor at infinite speed — the constraint collapses to a degenerate triangle. The rate equation 2x(dx/dt) + 2y(dy/dt) = 0 captures all of this: dy/dt = -(x/y)·(dx/dt), and as y → 0 this ratio blows up.",
         ],
       },
-      { type: 'image', src: chainRuleUrl, alt: 'Chain rule pipeline: rates chain through the shared geometric relationship', caption: 'Related rates is implicit differentiation with t as the implicit variable.' },
       {
         type: 'prose',
         paragraphs: [

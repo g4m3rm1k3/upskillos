@@ -1,5 +1,4 @@
 import mvtIntegralUrl from '../diagrams/calc-mvt-integral.svg?url';
-import ftcUrl from '../diagrams/calc-ftc.svg?url';
 import mvtIntegralsUrl from '../diagrams/calc-mvt-integrals.svg?url';
 // FILE: src/content/chapter-4/03b-mvt-integrals.js
 export default {
@@ -46,7 +45,6 @@ export default {
       "**Continuity Is Not Optional:** The theorem fails without it. Define f(x) = 0 for x ∈ [0, 0.5) and f(x) = 2 for x ∈ [0.5, 1]. The average is (1/1)∫₀¹ f dx = (0·0.5 + 2·0.5) = 1. But f never equals 1 anywhere — f jumps from 0 to 2, skipping the value 1 entirely. This is the IVT failing because of the jump discontinuity. Continuity is not a formality; it is the exact hypothesis that prevents the function from skipping over its own average.",
         ],
       },
-      { type: 'image', src: ftcUrl, alt: 'FTC: the integral gives total area; dividing by (b−a) gives the average height', caption: 'Average value = total integral ÷ interval length — a direct consequence of FTC Part 2.' },
       {
         type: 'prose',
         paragraphs: [

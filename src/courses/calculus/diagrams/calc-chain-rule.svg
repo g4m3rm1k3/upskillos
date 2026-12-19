@@ -1,58 +1,24 @@
-<svg viewBox="0 0 480 180" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="180" rx="12" fill="var(--app-sunk)"/>
-
-  <defs>
-    <marker id="arr-sky" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--app-chart-teal)"/>
-    </marker>
-    <marker id="arr-rose" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--app-chart-red)"/>
-    </marker>
-    <marker id="arr-grn" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--app-chart-green)"/>
-    </marker>
-  </defs>
-
-  <!-- Title -->
-  <text x="240" y="22" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Chain Rule: h(x) = f(g(x))</text>
-
-  <!-- Three boxes: x → g(x) → f(g(x)) -->
-  <!-- Box 1: input x -->
-  <rect x="20" y="55" width="90" height="60" rx="8" stroke="var(--app-muted)" stroke-width="1.5" fill="var(--app-sunk)"/>
-  <text x="65" y="82" font-size="14" fill="var(--app-muted)" text-anchor="middle" font-weight="700">x</text>
-  <text x="65" y="100" font-size="9" fill="var(--app-muted)" text-anchor="middle">input</text>
-
-  <!-- Arrow x → g box -->
-  <line x1="110" y1="85" x2="158" y2="85" stroke="var(--app-chart-teal)" stroke-width="2" marker-end="url(#arr-sky)"/>
-  <text x="134" y="78" font-size="9" fill="var(--app-chart-teal)" text-anchor="middle">apply g</text>
-
-  <!-- Box 2: g(x) -->
-  <rect x="160" y="55" width="110" height="60" rx="8" stroke="var(--app-chart-teal)" stroke-width="1.5" fill="var(--app-sunk)"/>
-  <text x="215" y="78" font-size="13" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">u = g(x)</text>
-  <text x="215" y="98" font-size="9" fill="var(--app-chart-teal)" text-anchor="middle">inner function</text>
-
-  <!-- Arrow g → f box -->
-  <line x1="270" y1="85" x2="318" y2="85" stroke="var(--app-chart-red)" stroke-width="2" marker-end="url(#arr-rose)"/>
-  <text x="294" y="78" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">apply f</text>
-
-  <!-- Box 3: f(g(x)) -->
-  <rect x="320" y="55" width="140" height="60" rx="8" stroke="var(--app-chart-red)" stroke-width="1.5" fill="var(--app-sunk)"/>
-  <text x="390" y="78" font-size="13" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f(g(x)) = y</text>
-  <text x="390" y="98" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">outer(inner) = output</text>
-
-  <!-- Bottom: derivative chain -->
-  <text x="240" y="140" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">dy/dx  =  dy/du · du/dx  =  f′(g(x)) · g′(x)</text>
-
-  <!-- Brace / bracket lines below boxes -->
-  <line x1="160" y1="125" x2="160" y2="132" stroke="var(--app-chart-teal)" stroke-width="1.2"/>
-  <line x1="270" y1="125" x2="270" y2="132" stroke="var(--app-chart-teal)" stroke-width="1.2"/>
-  <line x1="160" y1="132" x2="270" y2="132" stroke="var(--app-chart-teal)" stroke-width="1.2"/>
-  <text x="215" y="145" font-size="8" fill="var(--app-chart-teal)" text-anchor="middle">g′(x) = du/dx</text>
-
-  <line x1="320" y1="125" x2="320" y2="132" stroke="var(--app-chart-red)" stroke-width="1.2"/>
-  <line x1="460" y1="125" x2="460" y2="132" stroke="var(--app-chart-red)" stroke-width="1.2"/>
-  <line x1="320" y1="132" x2="460" y2="132" stroke="var(--app-chart-red)" stroke-width="1.2"/>
-  <text x="390" y="145" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">f′(g(x)) = dy/du</text>
-
-  <text x="240" y="172" font-size="8.5" text-anchor="middle" fill="var(--app-muted)">Multiply: "outside prime of inside" × "inside prime"</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="220" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Chain rule: a function inside a function</text>
+  <rect x="14" y="46" width="136" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="82" y="66" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">x</text>
+  <text x="82" y="82" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">input</text>
+  <rect x="172" y="46" width="136" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="240" y="66" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">u = g(x)</text>
+  <text x="240" y="82" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">inner</text>
+  <rect x="330" y="46" width="136" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <text x="398" y="66" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">y = f(u)</text>
+  <text x="398" y="82" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">outer</text>
+  <line x1="152" y1="69" x2="168" y2="69" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="170,69 161.8,72.7 161.8,65.3" fill="var(--app-chart-blue)"/>
+  <text x="160" y="60" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700" font-style="italic">g</text>
+  <text x="160" y="112" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">du/dx = g′(x)</text>
+  <line x1="310" y1="69" x2="326" y2="69" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <polygon points="328,69 319.8,72.7 319.8,65.3" fill="var(--app-chart-purple)"/>
+  <text x="318" y="60" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700" font-style="italic">f</text>
+  <text x="318" y="112" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">dy/du = f ′(u)</text>
+  <text x="240" y="144" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">dy/dx = dy/du · du/dx = f ′(g(x)) · g′(x)</text>
+  <text x="240" y="166" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">If u moves 3 times as fast as x, and y moves 2 times as fast as u, y moves 6 times as fast as x.</text>
+  <text x="240" y="196" font-size="12" fill="var(--app-text)" text-anchor="middle">sin(x²):  u = x²,  so the derivative is cos(x²) · 2x</text>
 </svg>

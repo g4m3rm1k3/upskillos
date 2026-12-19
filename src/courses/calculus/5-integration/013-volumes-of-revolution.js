@@ -40,7 +40,7 @@ export default {
       'The **Shell Method** takes a different slice. Instead of slicing perpendicular to the axis of rotation (giving disks), we slice parallel to the axis (giving cylindrical shells). The volume of a cylindrical shell of radius r, height h, and thickness dr is approximately 2πr·h·dr. When rotating around the y-axis: V = ∫ₐᵇ 2πx·f(x) dx. The shell method is often simpler when the natural integration variable is perpendicular to the rotation axis (e.g., rotating around the y-axis but expressing the curve as y = f(x)).',
         ],
       },
-      { type: 'image', src: diskWasherUrl, alt: 'Washer cross-section with outer radius R = f(x) and inner radius r = g(x)', caption: 'Washer method: V = π∫[f(x)² − g(x)²] dx — subtract the inner disk from the outer when there is a hole.' },
+      { type: 'image', src: diskWasherUrl, alt: 'Three solids of revolution with one slice marked in red: a disk, a washer with outer radius R and inner radius r, and a shell', caption: 'Washer method: V = π∫[f(x)² − g(x)²] dx — subtract the inner disk from the outer when there is a hole.' },
       {
         type: 'prose',
         paragraphs: [
