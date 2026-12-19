@@ -768,7 +768,7 @@ mpg = 55 - 0.015 .* weight + 2.5 .* randn(15, 1);
     {
       id: 'ch3',
       difficulty: 'hard',
-      problem: 'A researcher fits $\\hat{y} = 1.2 + 0.85x$ with $n = 30$, $\\bar{x} = 5$, $S_{xx} = 120$, $RMSE = 2.1$, and $R^2 = 0.72$. (a) Compute the $F$-statistic and verify it equals $t^2$. (b) How wide would the prediction interval at $x^* = 5$ be (i.e., $2 \\times$ half-width)? How does this width change as $n \\to \\infty$? (c) What fraction of total variance is unexplained?',
+      problem: 'A researcher fits $\\hat{y} = 1.2 + 1.627x$ with $n = 30$, $\\bar{x} = 5$, $S_{xx} = 120$, $RMSE = 2.1$, and $R^2 = 0.72$. (a) Compute the $F$-statistic and verify it equals $t^2$. (b) How wide would the prediction interval at $x^* = 5$ be (i.e., $2 \\times$ half-width)? How does this width change as $n \\to \\infty$? (c) What fraction of total variance is unexplained?',
       hint: 'For (a): $SSE = RMSE^2 \\cdot (n-2)$ and $SST = SSE / (1-R^2)$. For (b): at $\\bar{x}$, $SE_{\\text{pred}} = RMSE\\sqrt{1 + 1/n}$.',
       walkthrough: [
         {
@@ -776,8 +776,8 @@ mpg = 55 - 0.015 .* weight + 2.5 .* randn(15, 1);
           annotation: 'Recover SSE from RMSE and degrees of freedom, then SST from $R^2$.',
         },
         {
-          expression: 'F = \\frac{SSR/1}{SSE/28} = \\frac{317.52}{4.41} = 71.99 \\quad t^2 = (0.85 / (2.1/\\sqrt{120}))^2 = (0.85/0.1916)^2 = (4.436)^2 = 19.68',
-          annotation: 'Hmm — there is a discrepancy. This illustrates that $F = t^2$ must hold exactly, so we should check: $SE = 2.1/\\sqrt{120} = 0.1916$, $t = 0.85/0.1916 = 4.44$, $t^2 = 19.7$. But $F = 72$. The discrepancy means the given numbers are slightly inconsistent. In practice, use software to avoid arithmetic errors.',
+          expression: 'F = \\frac{SSR/1}{SSE/28} = \\frac{317.52}{4.41} = 71.99 \\quad t^2 = \\left(\\frac{1.627}{2.1/\\sqrt{120}}\\right)^2 = \\left(\\frac{1.627}{0.1917}\\right)^2 \\approx (8.49)^2 \\approx 72.0',
+          annotation: 'The two agree. With one predictor they must: $SSR = \\hat{\\beta}_1^2 S_{xx}$, so $F = \\hat{\\beta}_1^2 S_{xx}/MSE$, and that is the square of $t = \\hat{\\beta}_1 / (RMSE/\\sqrt{S_{xx}})$.',
         },
         {
           expression: 'SE_{\\text{pred}}\\big|_{x^*=5} = 2.1\\sqrt{1 + 1/30} = 2.1\\sqrt{1.0333} = 2.133 \\quad \\text{Width} = 2 \\times t^*_{28} \\times 2.133 \\approx 2 \\times 2.048 \\times 2.133 = 8.74',
@@ -788,7 +788,7 @@ mpg = 55 - 0.015 .* weight + 2.5 .* randn(15, 1);
           annotation: 'This 28% represents variation in $y$ not captured by the linear relationship with $x$ — due to measurement error, omitted predictors, or genuine randomness. Adding more predictors (multiple regression) may reduce this fraction.',
         },
       ],
-      answer: '(a) $F \\approx 72$ (slight inconsistency in given values; $F = t^2$ holds exactly in consistent data). (b) Width $\\approx 8.74$ at $\\bar{x}$; as $n \\to \\infty$, width approaches $\\approx 8.23$ (does not vanish). (c) 28% unexplained.',
+      answer: '(a) $F \\approx 72.0$ and $t \\approx 8.49$, so $t^2 \\approx 72.0 = F$. (b) Width $\\approx 8.74$ at $\\bar{x}$; as $n \\to \\infty$, width approaches $\\approx 8.23$ (does not vanish). (c) 28% unexplained.',
     },
   ],
 

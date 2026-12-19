@@ -386,7 +386,7 @@ plt.show()`,
           strategyTitle: "Exponentiate diagonal entries",
           checkpoint: "Why is e^(Dt) so simple for diagonal D?",
           hints: [
-            "Powers: D^k = diag(λ₁^k, λ₁^k). The power series becomes diag(Σλ₁^k/k!, Σλ₁^k/k!) = diag(e^(λ₁t), e^(λ₁t)).",
+            "Powers: D^k = diag(λ₁^k, λ₂^k). The power series becomes diag(Σ(λ₁t)^k/k!, Σ(λ₂t)^k/k!) = diag(e^(λ₁t), e^(λ₂t)).",
           ],
         },
         {
@@ -448,7 +448,7 @@ plt.show()`,
             "Explicit solution. Both components decay. As $t\\to\\infty$: $x_1 \\to 0$, $x_2 \\to 0$.",
           strategyTitle: "Final answer",
           checkpoint: "Verify x(0).",
-          hints: ["x₁(0) = 2-1 = 1 ✓. x₁(0) = 1 ✓."],
+          hints: ["x₁(0) = 2-1 = 1 ✓. x₂(0) = 1 ✓."],
         },
       ],
       conclusion:

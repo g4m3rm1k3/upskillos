@@ -357,7 +357,7 @@ print()
       hint: 'For both: u = x (algebraic), dv = the other factor. One round of by-parts each.',
       walkthrough: [
         { expression: '\\int x\\cos x\\,dx: u=x, dv=\\cos x\\,dx. \\; = x\\sin x - \\int \\sin x\\,dx = x\\sin x + \\cos x + C', annotation: 'du = dx, v = sin x. ∫sin x dx = −cos x.' },
-        { expression: '\\int xe^{-x}dx: u=x, dv=e^{-x}dx. \\; = -xe^{-x} - \\int -e^{-x}dx = -xe^{-x} - e^{-x} + C = -e^{-x}(x+1)+C', annotation: 'du = dx, v = −e^(−x). ∫−e^(−x) dx = e^(−x)... wait: ∫e^(−x) dx = −e^(−x). So −∫−e^(−x) dx = −e^(−x).' },
+        { expression: '\\int xe^{-x}dx: u=x, dv=e^{-x}dx. \\; = -xe^{-x} - \\int -e^{-x}dx = -xe^{-x} - e^{-x} + C = -e^{-x}(x+1)+C', annotation: 'du = dx, v = −e^(−x). The two minus signs cancel, which leaves +∫e^(−x) dx = −e^(−x).' },
       ],
       answer: '\\int x\\cos x\\,dx = x\\sin x + \\cos x + C; \\quad \\int xe^{-x}dx = -e^{-x}(x+1)+C',
     },

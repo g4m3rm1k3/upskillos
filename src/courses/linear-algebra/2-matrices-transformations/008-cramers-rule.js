@@ -520,7 +520,7 @@ x2_t = 1 / (t + 1)
           expression: '\\text{Cofactor matrix} = \\begin{bmatrix}C_{11}&C_{12}\\\\C_{21}&C_{22}\\end{bmatrix} = \\begin{bmatrix}4&-2\\\\-1&3\\end{bmatrix}',
           annotation: '$C_{11} = (+1)(4) = 4$; $C_{12} = (-1)(2) = -2$; $C_{21} = (-1)(1) = -1$; $C_{22} = (+1)(3) = 3$. Each cofactor is $(-1)^{i+j}$ times the remaining scalar.',
           strategyTitle: 'Compute the cofactor matrix',
-          checkpoint: 'Why does C₁₁ = −2 not equal the (1,2) entry of A?',
+          checkpoint: 'Why does C₁₂ = −2 not equal the (1,2) entry of A?',
           hints: ['$C_{12} = (-1)^{1+2} \\cdot M_{12}$, where $M_{12}$ is the remaining entry after deleting row 1, column 2 — which is $a_{21} = 2$. So $C_{12} = (-1) \\cdot 2 = -2$.'],
         },
         {
@@ -569,7 +569,7 @@ x2_t = 1 / (t + 1)
         {
           expression: 'x_2(t) = \\frac{\\det\\begin{bmatrix}t&t+1\\\\1&2\\end{bmatrix}}{t^2-1} = \\frac{2t-(t+1)}{t^2-1} = \\frac{t-1}{(t-1)(t+1)} = \\frac{1}{t+1}',
           annotation: 'Replace column 2 with $\\mathbf{b}$. Result simplifies to $1/(t+1)$.',
-          strategyTitle: 'Apply Cramer\'s Rule for x₁',
+          strategyTitle: 'Apply Cramer\'s Rule for x₂',
           checkpoint: 'Verify: for t = 2, does x = [(2+2)/(2+1), 1/(2+1)] = [4/3, 1/3] solve the system?',
           hints: ['A(2) = [[2,1],[1,2]], b = [3,2]. Check: 2(4/3)+1(1/3) = 8/3+1/3 = 3 ✓. 1(4/3)+2(1/3) = 4/3+2/3 = 6/3 = 2 ✓.'],
         },

@@ -330,9 +330,9 @@ export default {
     {
       id: 'arc-q8',
       type: 'input',
-      text: 'Find the arc length of \\(y = \\frac{2}{3}(x-1)^{3/2}\\) from \\(x=1\\) to \\(x=5\\). Note \\(f\'(x) = (x-1)^{1/2}\\), so the integrand is \\(\\sqrt{x}\\).',
-      answer: '28/3',
-      hints: ['\\(L = \\int_1^5 \\sqrt{x}\\,dx = [\\frac{2}{3}x^{3/2}]_1^5 = \\frac{2}{3}(5\\sqrt{5}-1)\\)... but wait: integrand = \\(\\sqrt{1+(x-1)} = \\sqrt{x}\\).', '\\([\\frac{2}{3}x^{3/2}]_1^5 = \\frac{2}{3}(5^{3/2}-1) = \\frac{2}{3}(5\\sqrt5-1)\\). For clean integer, use \\(x=1\\) to \\(x=4\\): \\(L=\\int_1^4\\sqrt{x}\\,dx = \\frac{2}{3}[8-1]=14/3\\).'],
+      text: 'Find the arc length of \\(y = \\frac{2}{3}(x-1)^{3/2}\\) from \\(x=1\\) to \\(x=4\\), as a fraction. Note \\(f\'(x) = (x-1)^{1/2}\\), so the integrand is \\(\\sqrt{x}\\).',
+      answer: '14/3',
+      hints: ['\\(1 + (f\'(x))^2 = 1 + (x-1) = x\\), so \\(L = \\int_1^4 \\sqrt{x}\\,dx\\).', '\\([\\frac{2}{3}x^{3/2}]_1^4 = \\frac{2}{3}(8-1) = \\frac{14}{3}\\).'],
       reviewSection: 'Math — Arc length with substitution',
     },
     {

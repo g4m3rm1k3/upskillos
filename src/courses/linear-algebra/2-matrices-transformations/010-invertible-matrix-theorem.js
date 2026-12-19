@@ -417,7 +417,7 @@ print(f"Perturbation Frobenius norm = {np.linalg.norm(A0 - A_nearest_sing):.4f} 
           expression: 'R_3 \\leftarrow R_3 - 2R_2',
           annotation: 'After this step: $\\begin{bmatrix}1&2&3\\\\0&-3&-6\\\\0&0&0\\end{bmatrix}$. Only 2 pivot positions — the third row is all zeros.',
           strategyTitle: 'Continue row reduction',
-          checkpoint: 'Why is R₁ƒ all zeros?',
+          checkpoint: 'Why is R₃ all zeros?',
           hints: ['Because column 3 = column 2 + (column 2 − column 1). The columns are linearly dependent: $\\mathbf{c}_3 = 2\\mathbf{c}_2 - \\mathbf{c}_1$.'],
         },
         {

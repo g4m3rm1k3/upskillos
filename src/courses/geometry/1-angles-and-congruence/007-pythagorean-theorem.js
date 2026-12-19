@@ -425,7 +425,7 @@ $$c = \\sqrt{(a-0)^2 + (0-b)^2} = \\sqrt{a^2 + b^2}$$
 Squaring both sides:
 $$c^2 = a^2 + b^2 \\quad \\square$$
 
-But wait — where does the distance formula come from? It is derived by applying the Pythagorean Theorem to a right triangle formed by the horizontal and vertical differences between the two points. So this proof is circular if the distance formula was derived from Pythagoras!
+Where does the distance formula come from? It is derived by applying the Pythagorean Theorem to a right triangle formed by the horizontal and vertical differences between the two points. So this proof is circular if the distance formula was derived from Pythagoras!
 
 The resolution: the distance formula can be derived independently from the coordinate axioms of analytic geometry without invoking the Pythagorean Theorem. When the foundations of coordinate geometry are laid properly, the derivation is valid. This is an important lesson about proof: you must know what you're allowed to assume.
 

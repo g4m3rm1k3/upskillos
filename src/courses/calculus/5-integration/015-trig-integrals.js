@@ -217,11 +217,10 @@ export default {
       id: 'ch4-008-ch1',
       difficulty: 'easy',
       problem: 'Evaluate: (a) ∫cos²(x) dx, (b) ∫sin(x)cos³(x) dx.',
-      hint: '(a) Half-angle: cos²x = (1+cos 2x)/2. (b) Odd power of cos: save one cos x, let u = sin x.',
+      hint: '(a) Half-angle: cos²x = (1+cos 2x)/2. (b) sin x dx is almost the derivative of cos x, so let u = cos x.',
       walkthrough: [
         { expression: '\\text{(a) } \\int \\cos^2 x\\,dx = \\int\\frac{1+\\cos 2x}{2}dx = \\frac{x}{2} + \\frac{\\sin 2x}{4} + C', annotation: 'Half-angle identity, then integrate.' },
-        { expression: '\\text{(b) } u = \\sin x,\\; du = \\cos x\\,dx.\\; \\int \\sin x \\cos^2 x \\cdot \\cos x\\,dx = \\int u(1-u^2)du', annotation: 'Wait — cos has odd power 3. Save one cos x. sin x · cos²x · cos x dx. But more directly: just u = sin x...' },
-        { expression: '\\text{Actually: } \\int \\sin x\\cos^3 x\\,dx,\\; u=\\cos x,\\; du=-\\sin x\\,dx: -\\int u^3\\,du = -\\frac{\\cos^4 x}{4}+C', annotation: 'Simpler: let u = cos x since sin x dx = −du. Then cos³x = u³.' },
+        { expression: '\\text{(b) } u = \\cos x,\\; du = -\\sin x\\,dx: \\; \\int \\cos^3 x \\sin x\\,dx = -\\int u^3\\,du = -\\frac{\\cos^4 x}{4}+C', annotation: 'There is a single sin x beside a power of cos x, so sin x dx = −du and the rest is u³. Saving a cos x and using u = sin x works too, but it gives a longer polynomial.' },
       ],
       answer: '\\text{(a) } \\frac{x}{2}+\\frac{\\sin 2x}{4}+C \\quad \\text{(b) } -\\frac{\\cos^4 x}{4}+C',
     },

@@ -1744,8 +1744,8 @@ Newton invented this in 1666 to describe planetary motion. You just re-invented 
       id: "ch2-000-ch3",
       difficulty: "hard",
       problem:
-        "Let f(x) = x\\sin(1/x) for x \\neq 0 and f(0) = 0. Prove that f is differentiable at x = 0 by evaluating the limit definition directly. Use the Squeeze Theorem.",
-      hint: "Set up the difference quotient at a = 0. You will have [f(h) - f(0)] / h = h\u00b7sin(1/h) / h = sin(1/h). But sin(1/h) oscillates wildly — think about what bounds sin always satisfies, then squeeze.",
+        "Let f(x) = x\\sin(1/x) for x \\neq 0 and f(0) = 0. Use the limit definition to decide whether f is differentiable at x = 0. Then do the same for g(x) = x^2\\sin(1/x), g(0) = 0, using the Squeeze Theorem.",
+      hint: "Set up the difference quotient at a = 0. You will have [f(h) - f(0)] / h = h\u00b7sin(1/h) / h = sin(1/h). Ask whether that settles on one value as h → 0. For g the extra factor of x leaves h·sin(1/h), and sin always lies between −1 and 1.",
       walkthrough: [
         {
           expression:
@@ -1760,30 +1760,18 @@ Newton invented this in 1666 to describe planetary motion. You just re-invented 
         {
           expression: "= \\lim_{h \\to 0} \\sin\\left(\\frac{1}{h}\\right)",
           annotation:
-            "Cancel h/h. Now we have the limit of sin(1/h) as h \u2192 0. This limit does NOT exist in the ordinary sense — sin(1/h) oscillates infinitely often near h = 0.",
+            "Cancel h/h. Now we have the limit of sin(1/h) as h \u2192 0. As h shrinks, 1/h grows without bound, so sin(1/h) keeps swinging between −1 and 1 and never settles.",
         },
         {
           expression:
-            "-1 \\leq \\sin\\left(\\frac{1}{h}\\right) \\leq 1 \\quad \\text{for all } h \\neq 0",
+            "h_n = \\frac{1}{2\\pi n + \\pi/2}: \\; \\sin\\frac{1}{h_n} = 1 \\qquad k_n = \\frac{1}{2\\pi n - \\pi/2}: \\; \\sin\\frac{1}{k_n} = -1",
           annotation:
-            "Wait — we made an error above. We should NOT have canceled so quickly. Let us restart from the difference quotient before canceling.",
-        },
-        {
-          expression:
-            "\\frac{f(h) - f(0)}{h} = \\frac{h \\sin(1/h)}{h} = \\sin(1/h)? \\quad \\text{Hmm — but this limit does not exist!}",
-          annotation:
-            "This seems to show f is NOT differentiable at 0. But wait — go back to the un-canceled form: f(h)/h = sin(1/h). Indeed this has no limit. So... is f differentiable?",
-        },
-        {
-          expression:
-            "\\text{Reconsider: } \\frac{f(h)}{h} = \\frac{h\\sin(1/h)}{h} = \\sin(1/h)",
-          annotation:
-            "The cancellation is correct. The issue is that sin(1/h) does NOT have a limit as h\u21920. Therefore f'(0) does not exist for f(x) = x\u00b7sin(1/x). This function is actually NOT differentiable at 0.",
+            "Both sequences go to 0, but the difference quotient is always 1 along the first and always −1 along the second. A limit would have to equal both, so it does not exist: f is not differentiable at 0. The Squeeze Theorem cannot help, because the bounds −1 and 1 do not meet.",
         },
         {
           expression: "\\text{Compare with } g(x) = x^2 \\sin(1/x),\\; g(0)=0",
           annotation:
-            "The function x\u00b7sin(1/x) is NOT differentiable at 0. The differentiable version requires the extra factor of x. With g(x) = x\u00b2\u00b7sin(1/x), the difference quotient becomes h\u00b7sin(1/h), which DOES go to 0 by the Squeeze Theorem.",
+            "The extra factor of x changes the answer. The difference quotient for g is h·sin(1/h), and its bounds do meet at 0.",
         },
         {
           expression:

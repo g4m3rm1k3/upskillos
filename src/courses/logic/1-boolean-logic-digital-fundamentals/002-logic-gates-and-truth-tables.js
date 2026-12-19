@@ -123,7 +123,7 @@ export default {
     {
       title: 'Safety light curtain logic',
       problem: 'A light curtain has 4 beams (B1, B2, B3, B4). The machine should stop if ANY beam is broken. Write the boolean expression and identify the gate.',
-      solution: 'STOP = B1 + B2 + B3 + B4 (OR gate with 4 inputs)\n\nActually: STOP = 1 when any Bn = 1 (beam broken = 1).\nTruth table check: STOP = 0 only when all beams are 0 (unbroken). Any beam broken → STOP = 1.\n\nIn a PLC: four XIC contacts for B1, B2, B3, B4 wired in parallel (OR), feeding the STOP output coil.\n\nNote: in practice the safety output is inverted — the "run enable" signal is 1 when the curtain is clear. Use a NOR: RUN_ENABLE = NOR(B1, B2, B3, B4) — output is 1 only when ALL beams are unbroken.',
+      solution: 'STOP = B1 + B2 + B3 + B4 (OR gate with 4 inputs), where Bn = 1 means beam n is broken.\nTruth table check: STOP = 0 only when all beams are 0 (unbroken). Any beam broken → STOP = 1.\n\nIn a PLC: four XIC contacts for B1, B2, B3, B4 wired in parallel (OR), feeding the STOP output coil.\n\nNote: in practice the safety output is inverted — the "run enable" signal is 1 when the curtain is clear. Use a NOR: RUN_ENABLE = NOR(B1, B2, B3, B4) — output is 1 only when ALL beams are unbroken.',
     },
     {
       title: 'Dual-channel E-stop comparison',

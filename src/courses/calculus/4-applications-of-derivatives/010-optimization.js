@@ -1000,66 +1000,42 @@ The river gives you a free side, so the optimal rectangle is **not** a square: i
       id: "ch3-004-ch3",
       difficulty: "medium",
       problem:
-        "A Norman window (rectangle + semicircle on top) has perimeter 10 m. Show the optimal height-to-radius ratio is h = r, where h is the rectangle height and r is the semicircle radius.",
+        "A Norman window (a rectangle with a semicircle on top) has perimeter 10 m: the bottom, the two sides and the arc. Show the optimal height-to-radius ratio is h = r, where h is the rectangle height and r is the semicircle radius.",
       hint: 'This "h = r" result is a beautiful symmetry. Try writing the area as a function of r, then find the critical radius r*. When you plug r* back into the height equation, the complicated-looking pi terms will perfectly cancel out.',
       walkthrough: [
         {
           expression:
-            "\\text{Perimeter constraint: rectangle sides }2r\\text{ (width) + }h\\text{ (height) + semicircle arc }\\pi r = 10",
+            "\\text{Perimeter: } 2r + 2h + \\pi r = 10",
           annotation:
-            "The semicircle arc length is half the circumference: πr. Total perimeter: 2r + h + πr = 10.",
+            "The bottom is 2r wide, the two sides are h each, and the arc is half a circumference, πr. The line between the rectangle and the semicircle is inside the window, so it is not part of the perimeter.",
         },
         {
-          expression: "\\text{Solve for h: } h = 10 - r(2 + \\pi)",
-          annotation: "This is the height of the rectangular part.",
+          expression: "h = 5 - r\\left(1 + \\frac{\\pi}{2}\\right)",
+          annotation: "Solve for h, so that the area depends on r alone.",
+        },
+        {
+          expression: "A = 2r h + \\frac{1}{2}\\pi r^2",
+          annotation: "Rectangle plus semicircle.",
         },
         {
           expression:
-            "\\text{Area: rectangle } 2r \\cdot h \\text{ plus semicircle area } \\frac{1}{2} \\pi r^2",
-          annotation: "Total A = 2r h + (π r²)/2",
+            "A(r) = 2r\\left[5 - r\\left(1 + \\frac{\\pi}{2}\\right)\\right] + \\frac{\\pi r^2}{2} = 10r - 2r^2 - \\pi r^2 + \\frac{\\pi r^2}{2} = 10r - 2r^2 - \\frac{\\pi}{2} r^2",
+          annotation: "Substitute h and collect the two π terms.",
         },
         {
-          expression:
-            "\\text{Substitute h: } A(r) = 2r [10 - r(2+\\pi)] + \\frac{\\pi r^2}{2} = 20r - 2r^2(2+\\pi) + \\frac{\\pi r^2}{2}",
+          expression: "A'(r) = 10 - 4r - \\pi r = 10 - r(4 + \\pi)",
           annotation:
-            "Expand carefully. Combine like terms later when differentiating.",
+            "Differentiate term by term. A''(r) = −(4 + π) is negative everywhere, so the critical point will be a maximum.",
+        },
+        {
+          expression: "10 - r(4 + \\pi) = 0 \\implies r^* = \\frac{10}{4 + \\pi} \\approx 1.40 \\text{ m}",
+          annotation: "The best radius.",
         },
         {
           expression:
-            "\\text{Simplified form often written as: } A(r) = 10r - 2(2+\\frac{\\pi}{2})r^2 \\text{ or equivalent}",
+            "h = 5 - \\frac{10}{4+\\pi} \\cdot \\frac{2 + \\pi}{2} = \\frac{5(4+\\pi) - 5(2+\\pi)}{4+\\pi} = \\frac{10}{4+\\pi} = r^*",
           annotation:
-            "The exact coefficients may vary slightly depending on how you group, but the derivative is what matters.",
-        },
-        {
-          expression:
-            "\\text{Differentiate: } A'(r) = 10 - 4r - \\pi r = 10 - r(4 + \\pi)",
-          annotation:
-            "Derivative of 20r term gives 20? Wait — careful algebra in original walkthrough was adjusted; the key is the critical point equation 10 = r(4 + π).",
-        },
-        {
-          expression:
-            "\\text{Set A'(r)=0: } 10 - r(4 + \\pi) = 0 \\implies r^* = \\frac{10}{4 + \\pi}",
-          annotation: "Optimal radius.",
-        },
-        {
-          expression: "\\text{Now compute }h\\text{ at }r^*\\text{: }h = 10 - r^*(2 + \\pi)",
-          annotation: "Substitute the optimal r.",
-        },
-        {
-          expression:
-            "\\text{From critical point: } 10 = r^*(4 + \\pi) \\implies \\frac{10}{2} = r^* \\cdot \\frac{4 + \\pi}{2} \\implies 5 = r^* \\cdot \\frac{4 + \\pi}{2}",
-          annotation: "Useful identity we will subtract from.",
-        },
-        {
-          expression:
-            "\\text{h} = 5 - r^* \\cdot \\frac{2 + \\pi}{2} \\quad \\text{(since } 10 - r^*(2+\\pi) = 2\\cdot5 - r^*(2+\\pi))",
-          annotation: "Rewrite h expression to match the form.",
-        },
-        {
-          expression:
-            "\\text{Subtract: } h = r^* \\cdot \\frac{4+\\pi}{2} - r^* \\cdot \\frac{2+\\pi}{2} = r^* \\cdot \\frac{(4+\\pi) - (2+\\pi)}{2} = r^* \\cdot \\frac{2}{2} = r^*",
-          annotation:
-            "The π terms and constants cancel beautifully! So h = r^* exactly. This is the elegant symmetry — the optimal Norman window always has rectangle height equal to the semicircle radius, independent of the total perimeter value.",
+            "Put r* into the formula for h over a common denominator. The π terms cancel, and what is left is r* itself. The optimal Norman window always has rectangle height equal to the semicircle radius, independent of the total perimeter value.",
         },
         {
           expression:

@@ -129,7 +129,7 @@ export default {
       type: 'choice',
       text: 'De Morgan\'s First Law: NOT(A AND B) = NOT(A) OR NOT(B). A safety circuit runs when NOT(fault AND overtemp). Which ladder logic expresses this correctly?',
       options: [
-        'One series rung with XIO Fault and XIO Overtemp (NOT A AND NOT B) — but wait, that is NOT(A) AND NOT(B), not NOT(A AND B)',
+        'One series rung with XIO Fault and XIO Overtemp in series: it runs only if BOTH conditions are absent',
         'Two parallel branches (OR): one XIO Fault, one XIO Overtemp — this implements NOT(Fault) OR NOT(Overtemp) which equals NOT(Fault AND Overtemp) by De Morgan. The safety runs if EITHER condition is absent',
         'One XIC rung with both Fault and Overtemp in series — this is A AND B, not NOT(A AND B)',
       ],

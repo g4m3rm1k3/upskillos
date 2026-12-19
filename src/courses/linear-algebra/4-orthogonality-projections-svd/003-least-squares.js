@@ -146,7 +146,7 @@ fprintf('A''*e (should be 0): [%.2e; %.2e]\\n', A'*e)`,
               cellTitle: 'Linear regression — best-fit line via least squares',
               prose: [
                 'Fitting y = ax + b to data: build A = [x, 1] and solve A \\ y.',
-                'The residual norm –e– measures fit quality. Smaller = better fit.',
+                'The residual norm ‖e‖ measures fit quality. Smaller = better fit.',
                 'The design matrix A = [x, 1] structure follows directly from the model: each row encodes the coefficients for one equation y_i = a*x_i + b*1. Adding a column of ones is how you include a constant (intercept) term in any linear model.',
               ],
               code: `% Study hours vs exam score
@@ -430,7 +430,7 @@ y = np.array([1., 3., 9., 19., 33., 51., 73.])  # roughly 2x² + x + 1
           annotation: '$\\mathbf{b}$ is exactly $A[2,3]^T$ — it lies in the column space of $A$. An exact solution exists.',
           strategyTitle: 'Recognize b is in col(A)',
           checkpoint: 'If an exact solution exists, what should the least squares solution be?',
-          hints: ['If Ax=b has an exact solution x*, then x* also minimizes –Ax-b–² = 0. The least squares solution must equal the exact solution.'],
+          hints: ['If Ax=b has an exact solution x*, then x* also minimizes ‖Ax-b‖² = 0. The least squares solution must equal the exact solution.'],
         },
         {
           expression: 'A^TA = \\begin{bmatrix}2&1\\\\1&2\\end{bmatrix}, \\quad A^T\\mathbf{b} = \\begin{bmatrix}1&0&1\\\\0&1&1\\end{bmatrix}\\begin{bmatrix}2\\\\3\\\\5\\end{bmatrix} = \\begin{bmatrix}7\\\\8\\end{bmatrix}',

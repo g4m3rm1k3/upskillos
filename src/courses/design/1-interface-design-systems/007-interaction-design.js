@@ -411,7 +411,7 @@ The cell below shows a toolbar with hit target violations. The audit reads actua
     <div class="tt-divider"></div>
     <button class="tt-icon-btn" title="Align left">≡</button>
     <button class="tt-icon-btn" title="Align center">≡</button>
-    <button class="tt-icon-btn" title="Link">�</button>
+    <button class="tt-icon-btn" title="Link">🔗</button>
     <div class="tt-spacer"></div>
     <button class="tt-close" title="Close">✕</button>
   </div>
@@ -1403,7 +1403,7 @@ This cell cycles through all five — watch the FSM handle each one cleanly. The
     <button class="sf-btn sf-submit" id="sf-submit">Pay $49.00</button>
     <button class="sf-btn sf-retry" id="sf-retry" style="display:none">Try again →</button>
   </div>
-  <p class="sf-secure">� Payments secured by Stripe</p>
+  <p class="sf-secure">🔒 Payments secured by Stripe</p>
 </div>
 <div class="sf-scenarios" id="sf-scenarios"></div>`,
       css: `body { background: #0f172a; padding: 24px; margin: 0; font-family: system-ui, sans-serif; }

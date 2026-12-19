@@ -181,7 +181,7 @@ export default {
   rigor: {
     prose: [
       '**The Fundamental Theorem of Calculus — stated for kinematics. **If \\(v(t) = dx/dt\\), then \\(\\int_a^b v(t)\\,dt = x(b) - x(a)\\). In words: the net displacement equals the definite integral of velocity. Differentiation and integration are inverse operations. This is not a definition — it is a theorem, proved from the limit definitions of both operations. You will prove it formally in Chapter 4.Here: note that kinematics is its first physical application.',
-      '**Differential equations — the full power of calculus in physics. **Newton\'s Second Law is \\(F = ma = m\\frac{d^2x}{dt^2}\\). This is a **differential equation** ��� an equation involving \\(x\\) and its derivatives. Solving it means finding \\(x(t)\\) given the force \\(F\\). For \\(F = \\text{const}\\): algebra (SUVAT) suffices. For \\(F = F(t)\\): integrate. For \\(F = F(v)\\) (drag): separation of variables. For \\(F = F(x)\\) (spring): second-order differential equation, solutions are sinusoids. This is the program for all of Chapter 4 through 8.',
+      '**Differential equations — the full power of calculus in physics.** Newton\'s Second Law is \\(F = ma = m\\frac{d^2x}{dt^2}\\). This is a **differential equation** — an equation involving \\(x\\) and its derivatives. Solving it means finding \\(x(t)\\) given the force \\(F\\). For \\(F = \\text{const}\\): algebra (SUVAT) suffices. For \\(F = F(t)\\): integrate. For \\(F = F(v)\\) (drag): separation of variables. For \\(F = F(x)\\) (spring): second-order differential equation, solutions are sinusoids. This is the program for all of Chapter 4 through 8.',
     ],
     callouts: [
       {

@@ -662,24 +662,22 @@ export default {
               difficulty: 'medium',
               cellTitle: 'Challenge 3 — Build a G2 arc from IJ and verify clockwise',
               prose:
-                'A G-code program issues: **G2 X5 Y0 I-5 J0** while the tool is at **(5, 5)**.\n\n' +
+                'A G-code program issues: **G2 X0 Y0 I-5 J0** while the tool is at **(5, 5)**.\n\n' +
                 'This is a **clockwise arc**. Build the ArcSegment with `arc_from_ij`, then:\n' +
                 '1. Confirm `arc.clockwise == True`\n' +
                 '2. Confirm the angular span is exactly **90°** (π/2 radians)\n' +
                 '3. Confirm all polyline points lie on the circle (distance from center == radius)',
-              prompt: 'Fill in the arc_from_ij call. Start=(5,5), End=(5,0), I=-5, J=0 — wait, I and J offset to the center from the start. Center = start + (I,J). Work out I and J first.',
+              prompt: 'Fill in the arc_from_ij call. The start is where the tool is now, the end is the X and Y in the block, and I and J are the offsets from the start to the center.',
               starterBlock: [
-                '# G2 X5 Y0 I-5 J0, tool currently at (5, 5)',
-                '# Center = start + (I, J) = (5,5) + (I,J)',
-                '# End point from block: X=5, Y=0  →  end = (5, 0)',
-                '# What I,J puts the center equidistant from start (5,5) and end (5,0)?',
-                '# Hint: a center at (0,5) is radius=5 from (5,5) and radius=5 from (5,0)',
-                '# So I = center_x - start_x = 0 - 5 = -5',
-                '#    J = center_y - start_y = 5 - 5 = 0',
+                '# G2 X0 Y0 I-5 J0, tool currently at (5, 5)',
+                '# Center = start + (I, J) = (5 - 5, 5 + 0) = (0, 5)',
+                '# Both ends must be the same distance from the center:',
+                '#   start (5, 5) is 5 to the right of it, end (0, 0) is 5 below it.',
+                '# Clockwise from the right-hand side to the bottom is a quarter turn.',
                 '',
                 'arc = arc_from_ij(',
                 '    sx=___, sy=___,  # start point',
-                '    ex=___, ey=___,  # end point (X5 Y0 from block)',
+                '    ex=___, ey=___,  # end point (X and Y from the block)',
                 '    i=___,  j=___,   # offsets to center',
                 '    clockwise=___    # G2 = CW',
                 ')',
@@ -696,7 +694,7 @@ export default {
                 'assert isinstance(arc, ArcSegment), "arc must be an ArcSegment"',
                 'assert math.isclose(arc.start_x,  5.0, abs_tol=1e-9), f"start_x should be 5, got {arc.start_x}"',
                 'assert math.isclose(arc.start_y,  5.0, abs_tol=1e-9), f"start_y should be 5, got {arc.start_y}"',
-                'assert math.isclose(arc.end_x,    5.0, abs_tol=1e-9), f"end_x should be 5, got {arc.end_x}"',
+                'assert math.isclose(arc.end_x,    0.0, abs_tol=1e-9), f"end_x should be 0, got {arc.end_x}"',
                 'assert math.isclose(arc.end_y,    0.0, abs_tol=1e-9), f"end_y should be 0, got {arc.end_y}"',
                 'assert math.isclose(arc.cx,       0.0, abs_tol=1e-6), f"cx should be 0.0, got {arc.cx}"',
                 'assert math.isclose(arc.cy,       5.0, abs_tol=1e-6), f"cy should be 5.0, got {arc.cy}"',
@@ -715,7 +713,7 @@ export default {
                 '',
                 '"SUCCESS: G2 arc built correctly — CW, 90° span, center (0,5), all points on circle."',
               ].join('\n'),
-              hint: 'sx=5, sy=5 (start). ex=5, ey=0 (end from X5 Y0). Center must be equidistant from both — try (0, 5). I = center_x - start_x = 0-5 = -5. J = center_y - start_y = 5-5 = 0. clockwise=True for G2.',
+              hint: 'sx=5, sy=5 (the start). ex=0, ey=0 (X0 Y0 in the block). i=-5, j=0 (I-5 J0 in the block). clockwise=True for G2.',
               output: '', status: 'idle', figureJson: null,
             },
 

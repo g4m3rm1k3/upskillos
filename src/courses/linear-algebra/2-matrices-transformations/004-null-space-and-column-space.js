@@ -553,11 +553,11 @@ A = np.array([[1., 2., 3.],
         {
           expression: "(b)\\; \\mathbf{b}_2 = \\begin{bmatrix}1\\\\2\\end{bmatrix}: \\text{ need } c=1 \\text{ (from row 1) but } 3c = 3 \\neq 2 \\text{ (row 2)} \\implies \\mathbf{b}_2 \\notin C(A) \\implies \\textbf{INCONSISTENT}",
           annotation: "For $[1,2]^T$ to equal $c[1,3]^T$: component 1 forces $c=1$, but then component 2 requires $3(1)=3 \\neq 2$. Contradiction. Equivalently: row-reduce $[A|\\mathbf{b}_2]$ to get the row $[0,0|{-1}]$ — a contradiction meaning no solution exists.",
-          strategyTitle: "Check b₁: contradiction in the components",
+          strategyTitle: "Check b₂: contradiction in the components",
           hints: ["The augmented matrix test: row-reduce $[A|\\mathbf{b}]$. If any row looks like $[0,0,\\ldots,0|c]$ with $c \\neq 0$, the system is inconsistent."],
         }
       ],
-      conclusion: "b₁ = [2,6]ᵀ is reachable (2× the column space basis). b₁ = [1,2]ᵀ lies off the column space line — inconsistent. The key rule: Ax = b is solvable if and only if b ∈ C(A)."
+      conclusion: "b₁ = [2,6]ᵀ is reachable (2× the column space basis). b₂ = [1,2]ᵀ lies off the column space line — inconsistent. The key rule: Ax = b is solvable if and only if b ∈ C(A)."
     }
   ],
 

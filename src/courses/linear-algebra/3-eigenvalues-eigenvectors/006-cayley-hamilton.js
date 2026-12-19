@@ -68,7 +68,7 @@ p_A
               code: `A = [2 1; 5 3]
 t = trace(A);
 d = det(A);
-% A^{-1} = (1/d) * (A - t*I)... wait: from p(A)=0:
+% Start from p(A) = 0:
 % A^2 - t*A + d*I = 0  => multiply by A^{-1}:
 % A - t*I + d*A^{-1} = 0 => A^{-1} = (t*I - A) / d
 A_inv_CH = (t*eye(2) - A) / d

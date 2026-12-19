@@ -568,7 +568,7 @@ b = np.array([6., 14., 10.])
           annotation: "Substitute $A = LU$ into $A\\mathbf{x} = \\mathbf{b}$ to get $LU\\mathbf{x} = \\mathbf{b}$. Let $\\mathbf{y} = U\\mathbf{x}$ and first solve $L\\mathbf{y} = \\mathbf{b}$. This is Phase 1: forward substitution.",
           strategyTitle: "Phase 1 setup — forward substitution",
           checkpoint: "Why can we solve Ly = b without inverting L?",
-          hints: ["L is lower triangular: y₁ is immediately known from the first row, then y₁ uses only y₁, then y₁ƒ uses only y₁ and y₁. No matrix inversion needed."],
+          hints: ["L is lower triangular: y₁ is immediately known from the first row, then y₂ uses only y₁, then y₃ uses only y₁ and y₂. No matrix inversion needed."],
         },
         {
           expression: "y_1 = 4, \\quad y_2 = 10 - 2(4) = 2, \\quad y_3 = 20 - 4(4) - 3(2) = 20 - 16 - 6 = -2",

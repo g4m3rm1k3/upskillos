@@ -118,9 +118,7 @@ function draw(){
   });
 
   // Law of cosines for return distance
-  var angBetween=Math.abs(b2-b1);if(angBetween>180)angBetween=360-angBetween;
-  var interiorAngle=180-angBetween; // angle at P between the two legs (supplementary to difference)
-  // Actually: angle at P = |b2 - (b1+180)| adjusted
+  // At P the way back to S has bearing b1+180, so the angle between the two legs is the gap from there to b2.
   var b1rev=(b1+180)%360;
   var ang=Math.abs(b2-b1rev);if(ang>180)ang=360-ang;
   var SQsq=d1*d1+d2*d2-2*d1*d2*Math.cos(ang*Math.PI/180);

@@ -469,7 +469,7 @@ plt.show()`,
           expression: 'D^3 = \\begin{bmatrix}5^3 & 0 \\\\ 0 & 2^3\\end{bmatrix} = \\begin{bmatrix}125 & 0 \\\\ 0 & 8\\end{bmatrix}',
           annotation: 'For diagonal matrices, just raise each entry to the power. Instant.',
           strategyTitle: 'Compute D³',
-          checkpoint: 'What would D¹â°â° be?',
+          checkpoint: 'What would D¹⁰⁰ be?',
           hints: ['$D^{100} = \\text{diag}(5^{100}, 2^{100})$. One lookup per eigenvalue.'],
         },
         {

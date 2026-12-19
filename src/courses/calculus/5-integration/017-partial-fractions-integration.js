@@ -165,7 +165,7 @@ export default {
       problem: '\\text{Find } \\int \\frac{x^2+1}{x^3+x}\\,dx.',
       steps: [
         { expression: 'x^3+x = x(x^2+1)', annotation: 'Factor the denominator. x²+1 is irreducible (discriminant = −4 < 0).' },
-        { expression: '\\frac{x^2+1}{x(x^2+1)} = \\frac{1}{x}', annotation: 'Wait — x²+1 cancels! The fraction simplifies before decomposition.' },
+        { expression: '\\frac{x^2+1}{x(x^2+1)} = \\frac{1}{x}', annotation: 'The factor x²+1 is in the numerator as well, so it cancels. No decomposition is needed.' },
         { expression: '\\int \\frac{x^2+1}{x^3+x}\\,dx = \\int \\frac{1}{x}\\,dx = \\ln|x| + C', annotation: 'Always simplify first.' },
       ],
       conclusion: '∫(x²+1)/(x³+x) dx = ln|x| + C. Lesson: always check for cancellation before setting up partial fractions.',
@@ -204,7 +204,7 @@ export default {
       id: 'ch4-010-ch1',
       difficulty: 'easy',
       problem: 'Find ∫dx/((x+1)(x+3)) using the Heaviside cover-up method.',
-      hint: 'A = 1/(1+3−1+1)... actually: cover (x+1), eval at x = −1: A = 1/(−1+3) = 1/2. Cover (x+3), eval at x = −3: B = 1/(−3+1) = −1/2.',
+      hint: 'To find A, cover (x+1) and put x = −1 into what is left: A = 1/(−1+3). To find B, cover (x+3) and put x = −3 into what is left.',
       walkthrough: [
         { expression: '\\frac{1}{(x+1)(x+3)} = \\frac{A}{x+1}+\\frac{B}{x+3}', annotation: 'Standard form for distinct linear factors.' },
         { expression: 'A = \\frac{1}{-1+3} = \\frac{1}{2}, \\quad B = \\frac{1}{-3+1} = -\\frac{1}{2}', annotation: 'Cover-up method.' },

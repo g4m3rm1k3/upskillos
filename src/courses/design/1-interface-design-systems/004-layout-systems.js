@@ -1522,7 +1522,7 @@ function render(mode) {
 
   if (items.length === 0) {
     grid.innerHTML = \`<div class="sg-empty">
-      <div class="sg-empty-icon">�</div>
+      <div class="sg-empty-icon">📊</div>
       <div class="sg-empty-title">No metrics available</div>
       <div>Connect a data source to start tracking performance</div>
     </div>\`;

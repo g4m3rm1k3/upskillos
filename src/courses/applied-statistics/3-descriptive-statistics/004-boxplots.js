@@ -326,7 +326,7 @@ for label, data, _, _ in groups:
       title: "Compare two groups via boxplots",
       difficulty: "medium",
       problem:
-        "Drug trial: Group A (placebo): Q1=45, median=52, Q3=58, min=38, max=71. Group B (treatment): Q1=38, median=60, Q3=72, min=30, max=95, one outlier at 95. IQR_A=13, IQR_B=34. Which group shows a more pronounced treatment effect, and what are the tradeoffs?",
+        "Drug trial: Group A (placebo): Q1=45, median=52, Q3=58, min=38, max=71. Group B (treatment): Q1=38, median=60, Q3=72, min=30, max=95. IQR_A=13, IQR_B=34. Is 95 an outlier? Does the treatment have an effect, and what is the tradeoff?",
       walkthrough: [
         {
           expression:
@@ -342,9 +342,9 @@ for label, data, _, _ in groups:
         },
         {
           expression:
-            "\\text{Outlier at 95: far beyond upper fence } (72+51=123) — \\text{wait, 95 < 123, so NOT an outlier by Tukey rule}",
+            "\\text{Upper fence for B} = 72 + 1.5 \\times 34 = 123, \\quad 95 < 123",
           annotation:
-            "Upper fence = Q3+1.5×IQR = 72+51 = 123. Value 95 < 123. So 95 is actually NOT a Tukey outlier — it is just the maximum. The problem statement calling it an outlier may reflect clinical judgment (unusually high response), not a statistical outlier. This illustrates that domain outlier definitions sometimes differ from statistical ones.",
+            "95 looks extreme next to the placebo group, but the fence is built from group B's own spread. B is so spread out that 95 is inside its fence, so the upper whisker simply reaches 95 and no separate point is drawn.",
         },
         {
           expression:

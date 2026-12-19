@@ -102,9 +102,8 @@ export default {
           type: 'misconception',
           title: 'f\'(c) = 0 does NOT mean local extremum',
           body: 'f(x) = x³ has f\'(0) = 0, but x = 0 is NOT a local extremum — it\'s an inflection point. ' +
-                'f\' goes from negative (x < 0) ... wait, f\'(x) = 3x² ≥ 0 everywhere! ' +
-                'f\' does NOT change sign at x = 0 (it\'s positive on both sides: 3x² > 0 for x ≠ 0). ' +
-                'First Derivative Test: f\' goes from + to +, so x = 0 is NEITHER a max nor a min.',
+                'f\'(x) = 3x² is positive on both sides of 0, so f\' does not change sign there. ' +
+                'By the First Derivative Test, f\' goes from + to +, so x = 0 is NEITHER a max nor a min.',
         },
       },
     ],

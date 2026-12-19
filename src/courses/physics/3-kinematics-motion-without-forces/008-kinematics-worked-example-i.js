@@ -590,7 +590,7 @@ end
 `,
           prose: [
             `Your task is to add two missing branches. For the (v, a, t known) case: $v_0 = v - at$ (rearrange Eq 1) and $\\Delta x = vt - \\tfrac{1}{2}at^2$ (Eq 4). For the (v0, v, dx known) case: $a = (v^2 - v_0^2)/(2\\Delta x)$ (Eq 5) and $t = 2\\Delta x/(v_0 + v)$ (Eq 2).`,
-            `After adding the two branches, test with: \`suvat_complete(NaN, 15, -3, 5, NaN)\` (should give v0=30, dx=112.5) and \`suvat_complete(0, NaN, NaN, NaN, 50)\` — wait, that's only two knowns. Use \`suvat_complete(0, 20, NaN, NaN, 50)\` (should give a=4, t=5).`,
+            `After adding the two branches, test with: \`suvat_complete(NaN, 15, -3, 5, NaN)\` (should give v0=30, dx=112.5) and \`suvat_complete(0, 20, NaN, NaN, 50)\` (should give a=4, t=5).`,
             `With all six branches working, the function handles every constant-acceleration scenario solvable with SUVAT. Cross-checking using a different branch is straightforward: call \`suvat_complete\` with three of your computed answers as knowns and verify the function reproduces the other two.`,
           ],
         },

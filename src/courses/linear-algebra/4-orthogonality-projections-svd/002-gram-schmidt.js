@@ -291,7 +291,7 @@ plt.show()`,
               challengeNumber: 1,
               challengeTitle: 'Gram-Schmidt by hand, verified by QR',
               difficulty: 'hard',
-              prompt: 'Given v1 = [3, 1] and v2 = [2, 2], apply Gram-Schmidt manually: (1) e1 = v1 / –v1–, (2) u2 = v2 − (v2·e1)e1, e2 = u2 / –u2–. Verify e1·e2 = 0 and –e1– = –e2– = 1. Then confirm using np.linalg.qr.',
+              prompt: 'Given v1 = [3, 1] and v2 = [2, 2], apply Gram-Schmidt manually: (1) e1 = v1 / ‖v1‖, (2) u2 = v2 − (v2·e1)e1, e2 = u2 / ‖u2‖. Verify e1·e2 = 0 and ‖e1‖ = ‖e2‖ = 1. Then confirm using np.linalg.qr.',
               code: `import numpy as np
 
 v1 = np.array([3.0, 1.0])
@@ -378,7 +378,7 @@ v2 = np.array([2.0, 2.0])
         {
           expression: '\\mathbf{e}_2 = \\frac{\\mathbf{u}_2}{\\|\\mathbf{u}_2\\|} = \\frac{5}{8}\\begin{bmatrix}32/25\\\\-24/25\\end{bmatrix} = \\begin{bmatrix}4/5\\\\-3/5\\end{bmatrix}',
           annotation: 'Normalize $\\mathbf{u}_2$. The final orthonormal pair is $\\{\\mathbf{e}_1, \\mathbf{e}_2\\}$.',
-          strategyTitle: 'Normalize to get e₁',
+          strategyTitle: 'Normalize to get e₂',
           checkpoint: 'Verify: $\\mathbf{e}_1 \\cdot \\mathbf{e}_2 = 0$ and $\\|\\mathbf{e}_2\\| = 1$.',
           hints: ['$(3/5)(4/5) + (4/5)(-3/5) = 12/25 - 12/25 = 0$. ✓  $(4/5)^2 + (-3/5)^2 = 16/25 + 9/25 = 1$. ✓'],
         },
@@ -414,7 +414,7 @@ v2 = np.array([2.0, 2.0])
         {
           expression: '\\|\\mathbf{u}_2\\| = \\sqrt{1/4 + 1/4 + 1} = \\sqrt{3/2} = \\frac{\\sqrt{6}}{2} \\qquad \\mathbf{e}_2 = \\frac{1}{\\sqrt{6}}\\begin{bmatrix}1\\\\-1\\\\2\\end{bmatrix}',
           annotation: 'Normalize. (Multiply numerator and denominator by 2 to simplify: $\\mathbf{u}_2 = \\frac{1}{2}[1,-1,2]^T$, so $\\mathbf{e}_2 = [1,-1,2]^T/\\sqrt{6}$.)',
-          strategyTitle: 'Normalize to get e₁',
+          strategyTitle: 'Normalize to get e₂',
           checkpoint: 'Verify $\\mathbf{e}_1 \\cdot \\mathbf{e}_2 = 0$.',
           hints: ['$(1/\\sqrt{2})(1/\\sqrt{6}) + (1/\\sqrt{2})(-1/\\sqrt{6}) + 0 = 1/\\sqrt{12} - 1/\\sqrt{12} = 0$. ✓'],
         },
@@ -437,13 +437,13 @@ v2 = np.array([2.0, 2.0])
           expression: '\\mathbf{u}_2 = \\mathbf{v}_2 - (\\mathbf{v}_2 \\cdot \\mathbf{e}_1)\\mathbf{e}_1 = \\begin{bmatrix}1\\\\0\\\\1\\end{bmatrix} - \\frac{1}{\\sqrt{2}} \\cdot \\frac{1}{\\sqrt{2}}\\begin{bmatrix}1\\\\1\\\\0\\end{bmatrix} = \\begin{bmatrix}1/2\\\\-1/2\\\\1\\end{bmatrix}',
           annotation: '$\\mathbf{v}_2 \\cdot \\mathbf{e}_1 = (1+0+0)/\\sqrt{2} = 1/\\sqrt{2}$. Subtract $(1/\\sqrt{2})\\mathbf{e}_1$.',
           strategyTitle: 'Subtract projection',
-          checkpoint: 'Check: u₁ · e₁ = 0?',
-          hints: ['u₁ · e₁ = (1/2)(1/√2) + (-1/2)(1/√2) + 1·0 = 0 ✓'],
+          checkpoint: 'Check: u₂ · e₁ = 0?',
+          hints: ['u₂ · e₁ = (1/2)(1/√2) + (-1/2)(1/√2) + 1·0 = 0 ✓'],
         },
         {
           expression: '\\mathbf{e}_2 = \\frac{\\mathbf{u}_2}{\\|\\mathbf{u}_2\\|} = \\frac{1}{\\sqrt{3/2}}\\begin{bmatrix}1/2\\\\-1/2\\\\1\\end{bmatrix} = \\frac{1}{\\sqrt{6}}\\begin{bmatrix}1\\\\-1\\\\2\\end{bmatrix}',
           annotation: '$\\|\\mathbf{u}_2\\|^2 = 1/4 + 1/4 + 1 = 3/2$, so $\\|\\mathbf{u}_2\\| = \\sqrt{6}/2$.',
-          strategyTitle: 'Normalize u₁',
+          strategyTitle: 'Normalize u₂',
           checkpoint: '',
           hints: [],
         },
@@ -544,7 +544,7 @@ v2 = np.array([2.0, 2.0])
           annotation: 'Normalize: magnitude is 4, so $\\mathbf{e}_2 = [0,4]/4 = [0,1]$. The standard basis!',
         },
       ],
-      answer: 'e₁ = [1,0]ᵀ, e₁ = [0,1]ᵀ',
+      answer: 'e₁ = [1,0]ᵀ, e₂ = [0,1]ᵀ',
     },
     {
       id: 'la4-002-ch2',
@@ -660,7 +660,7 @@ v2 = np.array([2.0, 2.0])
     { id: 'cp-la4-002-2', label: 'Read: State when Gram-Schmidt breaks down', type: 'read' },
     { id: 'cp-la4-002-3', label: 'Read: Explain why Q⁻¹ = Qᵀ for orthonormal columns', type: 'read' },
     { id: 'cp-la4-002-4', label: 'Lab: Step through Gram-Schmidt on two non-perpendicular vectors', type: 'lab' },
-    { id: 'cp-la4-002-5', label: 'Lab: Verify e₁·e₁ = 0 and –e₁– = –e₁– = 1 after output', type: 'lab' },
+    { id: 'cp-la4-002-5', label: 'Lab: Verify e₁·e₂ = 0 and ‖e₁‖ = ‖e₂‖ = 1 after output', type: 'lab' },
     { id: 'cp-la4-002-6', label: 'Example: Run Gram-Schmidt in ℝ²', type: 'example' },
     { id: 'cp-la4-002-7', label: 'Example: Run Gram-Schmidt in ℝ³ to get orthonormal basis', type: 'example' },
     { id: 'cp-la4-002-8', label: 'Challenge: Derive QR from Gram-Schmidt for a 3×2 matrix', type: 'challenge' },
@@ -765,7 +765,7 @@ v2 = np.array([2.0, 2.0])
       ],
       explanation: 'Which cannot be normalized.',
       answer: 'If any vector is in the span of the previous ones, its residual after projection is $\\mathbf{0}$',
-      hints: ['If v₁ƒ = αv₁ + βv₁, then after subtracting all projections onto e₁ and e₁, the residual is exactly 0. You cannot normalize the zero vector.'],
+      hints: ['If v₃ = αv₁ + βv₂, then after subtracting all projections onto e₁ and e₂, the residual is exactly 0. You cannot normalize the zero vector.'],
       reviewSection: 'Math — Gram-Schmidt requires linear independence',
     },
     {

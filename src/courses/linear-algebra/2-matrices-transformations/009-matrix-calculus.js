@@ -539,7 +539,7 @@ print(f"cond(A.T @ A + 0.1*I) = {np.linalg.cond(AtA + 0.1*np.eye(n)):.1f}")`,
           expression: 'J = \\begin{bmatrix}\\partial f_1/\\partial x_1 & \\partial f_1/\\partial x_2 \\\\ \\partial f_2/\\partial x_1 & \\partial f_2/\\partial x_2\\end{bmatrix} = \\begin{bmatrix}2x_1 & 1 \\\\ x_2 & x_1\\end{bmatrix}',
           annotation: 'Row $i$ of the Jacobian contains the partial derivatives of output $f_i$ with respect to each input. $J_{ij} = \\partial f_i / \\partial x_j$.',
           strategyTitle: 'Compute all four partial derivatives',
-          checkpoint: 'What is ∂f₁/∂x₁? (f₁ = x₁x₁)',
+          checkpoint: 'What is ∂f₁/∂x₁? (f₁ = x₁² + x₂)',
           hints: ['$\\partial(x_1 x_2)/\\partial x_1 = x_2$ (treat $x_2$ as a constant).'],
         },
         {

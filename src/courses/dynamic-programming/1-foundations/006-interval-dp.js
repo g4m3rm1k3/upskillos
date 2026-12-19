@@ -584,8 +584,10 @@ candidate = dp[l][k] + nums[l]*nums[k]*nums[r] + dp[k][r]
 \`\`\`
 dp[0][2]: k=1: dp[0][1]+1×3×1+dp[1][2] = 0+3+0 = 3
 dp[1][3]: k=2: dp[1][2]+3×1×5+dp[2][3] = 0+15+0 = 15
-          k=1: dp[1][1]+3×3×5+dp[1][3] -- wait, k must be strictly inside
-dp[0][3]: k=1: 0+1×3×5+15=30  k=2: 3+1×1×5+0=8 → best=30
+dp[2][4]: k=3: dp[2][3]+1×5×1+dp[3][4] = 0+5+0 = 5
+dp[0][3]: k=1: 0+1×3×5+15=30  k=2: 3+1×1×5+0=8  → 30
+dp[1][4]: k=2: 0+3×1×1+5=8    k=3: 15+3×5×1+0=30 → 30
+dp[0][4]: k=1: 0+1×3×1+30=33  k=2: 3+1×1×1+5=9  k=3: 30+1×5×1+0=35 → 35
 \`\`\``,
                 html: `<div id="out" style="font-family:monospace;font-size:13px"></div>`,
                 css: `body{margin:0;padding:14px;background:#0f172a;color:#e2e8f0;box-sizing:border-box}.pass{color:#4ade80;margin:2px 0}.fail{color:#f87171;margin:2px 0}`,

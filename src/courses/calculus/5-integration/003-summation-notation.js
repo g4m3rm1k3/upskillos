@@ -805,14 +805,14 @@ The inductive step is complete: if the formula holds for $k$, it holds for $k+1$
           visualNote: 'The expression is expanded and like terms are combined into a single cubic polynomial in n.',
           strategy: 'Multiply through and combine like terms. The final answer should be a simplified polynomial in n.',
           explanation: 'Now we do the arithmetic. First term: 3 × [n(n+1)(2n+1)/6] = n(n+1)(2n+1)/2. Second term: 5 × [n(n+1)/2] = (5/2)n(n+1). Third term: -2n. We expand everything and collect like terms. After simplification we get a clean cubic polynomial.',
-          math: '\\frac{n(n+1)(2n+1)}{2} + \\frac{5n(n+1)}{2} - 2n = \\frac{2n^3 + 3n^2 - n}{2}',
+          math: '\\frac{n(n+1)(2n+1)}{2} + \\frac{5n(n+1)}{2} - 2n = \\frac{2n^3 + 8n^2 + 2n}{2} = n^3 + 4n^2 + n',
           sandbox: {
             value: 'n=3 (small check)',
             rows: [
-              { label: 'Original sum', expr: '(3·1 + 5·1 - 2) + (3·4 + 5·2 - 2) + (3·9 + 5·3 - 2) = 3+18+34 = 55' },
-              { label: 'Closed form', expr: '(2·27 + 3·9 - 3)/2 = (54+27-3)/2 = 78/2 = 39' }
+              { label: 'Original sum', expr: '(3·1 + 5·1 - 2) + (3·4 + 5·2 - 2) + (3·9 + 5·3 - 2) = 6 + 20 + 40 = 66' },
+              { label: 'Closed form', expr: '27 + 4·9 + 3 = 27 + 36 + 3 = 66' }
             ],
-            conclusion: 'Wait — for n=3 the closed form should match the direct sum. Recheck arithmetic if mismatch.'
+            conclusion: 'Both give 66. One small case does not prove the formula, but a wrong sign or coefficient would almost always show up here.'
           }
         }
       ],

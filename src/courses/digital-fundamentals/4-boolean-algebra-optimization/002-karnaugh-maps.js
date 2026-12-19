@@ -569,30 +569,7 @@ function getPIs4(c){
     }
   });
 
-  // Groups of 4 — rows, cols, 2x2 blocks, wrap
-  var g4=[
-    // Full rows
-    {cells:[0,1,2,3],  term:'ĀB\u0305'}, {cells:[4,5,6,7],term:'ĀB'},
-    {cells:[8,9,10,11],term:'AB'},       {cells:[12,13,14,15],term:'AB\u0305'},
-    // Full cols
-    {cells:[0,4,8,12], term:'C\u0305D\u0305'},{cells:[1,5,9,13],term:'C\u0305D'},
-    {cells:[2,6,10,14],term:'CD\u0305'}, {cells:[3,7,11,15],term:'CD'},
-    // 2×2 blocks
-    {cells:[0,1,4,5],  term:'ĀC\u0305'},{cells:[1,2,5,6],term:'ĀC'}, // hmm need recalc
-    {cells:[4,5,8,9],  term:'BC\u0305'},{cells:[5,6,9,10],term:'BC'},
-    {cells:[8,9,12,13],term:'AB\u0305\u2020'},{cells:[0,1,12,13],term:'B\u0305C\u0305'},
-    // wrap rows
-    {cells:[0,4,8,12].concat([]), term:''},// placeholder
-    // Corners
-    {cells:[0,2,8,10], term:'B\u0305D\u0305'}, // wrap
-    {cells:[1,3,9,11], term:'B\u0305D'},
-    {cells:[4,6,12,14],term:'BD\u0305'},
-    {cells:[5,7,13,15],term:'BD'},
-    // row wrap (top+bottom)
-    {cells:[0,1,2,3,12,13,14,15].slice(0,4), term:''}, // handled by g8
-  ];
-
-  // Simpler: enumerate all valid 4-cell groups properly
+  // Every group of 4: rows, columns, 2×2 blocks and the ones that wrap round an edge
   var valid4=[
     // 1×4 rows
     [0,1,3,2],[4,5,7,6],[12,13,15,14],[8,9,11,10],

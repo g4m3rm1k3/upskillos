@@ -322,7 +322,7 @@ drawScene(initZ);
 
       '**G91 Inside Canned Cycles**: Be careful when switching to G91 while a canned cycle is active. In G91 mode, the R and Z parameters in the cycle become incremental — R becomes distance from initial plane to R-plane, Z becomes distance from R-plane to full depth. This is useful for step drilling but easy to confuse.',
 
-      '**High-Speed Peck (G73)**: G73 is similar to G83 but only retracts a small distance (parameter d in machine parameters) rather than fully retracting to R. It is faster and good for short-chipping materials (cast iron, brass), but not suitable for long-chipping materials (aluminum, steel) where full chip clearance is needed.',
+      '**High-Speed Peck (G73)**: G73 is similar to G83 but only retracts a small distance (parameter d in machine parameters) rather than fully retracting to R. The short retract snaps long, stringy chips, and it is faster because the tool stays in the hole. It does not carry the chips out, so use it for shallower holes and use G83 for deep ones, where chips would pack in the flutes.',
 
       '**Interrupted Drilling**: G82 (counterbore cycle) adds a dwell P at the bottom of the hole before retracting. The dwell allows the spindle to clean up the bottom of the hole. Specify P in milliseconds on Fanuc: P500 = 0.5 second dwell.',
     ],
@@ -334,8 +334,7 @@ drawScene(initZ);
       title: 'G83 Peck Drill — Calculating Pecks',
       problem: 'Drill a 25mm deep hole with G83. R-plane = R2.0 (2mm above surface). Peck depth Q = 8mm. How many pecks?',
       steps: [
-        { expression: 'Z depth = -25mm, R = 2mm', annotation: 'Total depth to drill = 25mm + 2mm from R-plane = 27mm below R' },
-        { expression: 'Actually: from R to depth = 25mm (R is 2 above surface, depth is 25 below surface)', annotation: 'Z-25 is 25mm below the surface. R2 is 2mm above the surface. Distance = 27mm.' },
+        { expression: 'Distance = R − Z = 2 − (−25) = 27mm', annotation: 'Pecks are measured from the R-plane, which is 2mm above the surface. The hole bottom is 25mm below it, so the feed distance is 27mm, not 25mm.' },
         { expression: 'Pecks = ceil(27 / 8)', annotation: '= ceil(3.375) = 4 pecks' },
         { expression: 'Peck 1: Z = R - 8 = 2 - 8 = -6mm', annotation: 'First peck to 6mm below surface' },
         { expression: 'Peck 2: Z = -6 - 8 = -14mm', annotation: 'Second peck' },

@@ -189,7 +189,7 @@ res
               testCode: `
 result = _
 if result == "odd":
-    res = "SUCCESS: 17 % 2 is 1 (truthy... wait, it's compared to 0), so the condition n % 2 == 0 is False, giving 'odd'."
+    res = "SUCCESS: 17 % 2 is 1, and 1 == 0 is False, so the expression takes the value after else: 'odd'."
 else:
     res = f"ERROR: Expected 'odd', got {result!r}. Use: \\"even\\" if n % 2 == 0 else \\"odd\\""
 res

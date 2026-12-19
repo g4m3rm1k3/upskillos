@@ -165,7 +165,7 @@ plt.show()
       steps: [
         { expression: 'r_1 = 3/40=0.075, \\; r_2 = 7/40=0.175, \\; r_3 = 15/40=0.375, \\; r_4 = 12/40=0.300, \\; r_5 = 3/40=0.075', annotation: 'Compute relative frequencies for each class.', strategyTitle: 'Step 1: Relative frequencies' },
         { expression: 'F(\\text{below 80}) = r_1+r_2+r_3 = 0.075+0.175+0.375 = 0.625 = 62.5\\%', annotation: 'Cumulative frequency up through [70,80): 62.5% of scores are below 80.', strategyTitle: '(a) Scores below 80' },
-        { expression: 'F(\\text{below 70}) = 0.075+0.175 = 0.250; \\quad F(\\text{below 80}) = 0.625', annotation: 'The 75th percentile falls in the class [70,80) because the cumulative frequency crosses 0.75 in that class (goes from 0.25 to 0.625 — but wait: 0.75 is between 0.625 and 0.925). Re-check: F(below 90) = 0.075+0.175+0.375+0.300 = 0.925. So 75th percentile is in [80,90).', strategyTitle: '(b) 75th percentile class' },
+        { expression: 'F(\\text{below 70}) = 0.075+0.175 = 0.250; \\quad F(\\text{below 80}) = 0.625', annotation: 'Add up the classes until the total passes 0.75. After [70,80) the total is only 0.625, so the 75th percentile is further on. Adding [80,90) gives 0.625 + 0.300 = 0.925.', strategyTitle: '(b) 75th percentile class' },
         { expression: 'F(\\text{below 80}) = 0.625 < 0.75 < 0.925 = F(\\text{below 90}) \\Rightarrow P75 \\in [80, 90)', annotation: 'The cumulative frequency exceeds 0.75 for the first time at the upper boundary of [80,90). The 75th percentile falls in the class [80,90).', strategyTitle: 'Step 4: Locate 75th percentile class' },
       ],
     },

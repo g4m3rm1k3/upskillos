@@ -163,7 +163,7 @@ J^4
       {
         id: 'PythonNotebook',
         title: 'Code: Jordan Blocks, Generalized Eigenvectors, and Critical Damping',
-        mathBridge: 'Python: detect defective matrices via rank of (A - λI). Find Jordan chains by solving (A-λI)v₁ = v₁. Scipy `jordan_form()` computes Jordan form. Matrix exponential via scipy.linalg.expm() reveals the polynomial×exponential structure.',
+        mathBridge: 'Python: detect defective matrices via rank of (A - λI). Find Jordan chains by solving (A-λI)v₂ = v₁. Scipy `jordan_form()` computes Jordan form. Matrix exponential via scipy.linalg.expm() reveals the polynomial×exponential structure.',
         caption: 'Three cells: defective matrix analysis, Jordan chain construction, and critically-damped CNC axis response.',
         initialProps: {
           initialCells: [
@@ -543,7 +543,7 @@ plt.show()`,
           annotation: 'Cannot determine which without computing rank$(A - 2I)^2$.',
         },
       ],
-      answer: 'Two possibilities: J₁ƒ(2) ⊕ J₁(2) or J₁(2) ⊕ J₁(2). Distinguish by computing rank(A-2I)².',
+      answer: 'Two possibilities: J₃(2) ⊕ J₁(2) or J₂(2) ⊕ J₂(2). Distinguish by computing rank(A-2I)².',
     },
     {
       id: 'ch-la3-004-3',

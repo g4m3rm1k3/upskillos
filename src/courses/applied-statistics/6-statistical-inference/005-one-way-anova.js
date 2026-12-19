@@ -294,9 +294,9 @@ print(df.groupby('speed')['roughness'].mean().round(3))`,
     {
       type: 'choice',
       question: `Given SSB = 12, SSW = 36, k = 4, n = 20. Compute F.`,
-      options: ['F = 5.33', 'F = 1.33', 'F = 4.00', 'F = 2.00'],
-      answer: 'F = 5.33',
-      hints: [`MSB = 12/3 = 4.0. MSW = 36/16 = 2.25. F = 4.0/2.25... wait: MSW = 36/(20-4) = 36/16 = 2.25. F = 4.0/0.75... Let me recalculate: SSW=36, df_W=16, MSW=2.25. SSB=12, df_B=3, MSB=4. F=4/0.75=5.33.`],
+      options: ['F = 1.78', 'F = 0.33', 'F = 0.56', 'F = 4.00'],
+      answer: 'F = 1.78',
+      hints: [`Divide each sum of squares by its degrees of freedom first. Between groups: k − 1 = 3. Within groups: n − k = 16.`, `MSB = 12/3 = 4.00 and MSW = 36/16 = 2.25, so F = MSB/MSW = 4.00/2.25 ≈ 1.78. 0.33 is 12/36, which skips the degrees of freedom, and 0.56 is the ratio upside down.`],
       reviewSection: 'examples',
     },
     {
