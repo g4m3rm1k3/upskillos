@@ -165,6 +165,7 @@ Write a `static bool IsPositive(int n)` method that returns whether `n` is stric
 static bool IsPositive(int n)
 {
     // TODO
+    throw new NotImplementedException();
 }
 
 static void CheckEqual(object expected, object actual, string testName)

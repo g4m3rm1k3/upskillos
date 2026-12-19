@@ -52,6 +52,7 @@ A course is tightened when `src/engines/lesson-engine/courseChallenges.desktop.t
 | Course | Answers stored and proven | Read through | Notes |
 |---|---|---|---|
 | C++ Fundamentals | 8 of 8 (2026-12-19) | yes | See below |
+| C# Fundamentals | 26 of 26 (2026-12-19) | searched, not read through | See below |
 
 ### C++ Fundamentals (2026-12-19)
 
@@ -59,11 +60,17 @@ Fixed: starting code for levels 2, 3, 5 and 7 now compiles with a placeholder re
 
 Still to do: the course is correct but thin and fairly passive. Each example's output is printed straight beneath it, so there is no moment to predict; there is one challenge per level, at the end; and it stops at `std::vector`, before multiple files and headers, `new`/`delete`, RAII, smart pointers and exceptions.
 
+### C# Fundamentals (2026-12-19)
+
+Fixed: the 20 challenges whose starting code didn't compile (a method with no `return`) now throw `NotImplementedException` after the `// TODO`; the six where writing a class is the exercise (levels 7, 11, 12, 20, 21, 25) keep an empty starting class. All 26 answers are stored and pass; every starting code fails. Examples: level 12 printed `×` in a string, which the Windows console turns into `x`, so the lesson now uses `x`. The course test's example pattern also ran from an example with no output block into the next one; it now stops at the first closing fence. Text, found by searching rather than reading every lesson: references to a "Level 6a of the WPF curriculum" (level 18), a "Level 1b struct lab" (level 5) and an `Account` example level 7 doesn't have (level 10); level 25 called custom exceptions "inheritance-free" and claimed every level was "verified by real, live-run C# code".
+
+Still to do: a full read against the writing standard. Known weak spots: levels 5 and 6 grade a lookup of keywords (`DescribeType("struct")`, `CanAccess("protected", ...)`) rather than the behaviour the level shows; level 12's `Describe` returns `"(3.14, True)"`, which depends on the machine's culture for the decimal point. Like C++, outputs are printed straight under each example, as `text` blocks, not hidden for prediction. Rewrite prompts for web Claude are in the owner's drafts folder (`lesson-drafts/csharp-fundamentals`, outside the repository).
+
 ## Open findings
 
 In rough order of how much they affect a learner.
 
-1. **C# starting code doesn't compile** (C++ done, above). All 26 C# Fundamentals challenges leave a function without a `return`, or omit a member the tests call. The learner's first "Check" shows a compiler error instead of failing checks, and no audit can confirm those tests work. Fix: starting code that compiles and fails each check on its own (C#: `throw new NotImplementedException();`; C++: a placeholder return), then store the correct answers.
+1. ~~**C# starting code doesn't compile.**~~ Fixed for C++ and C# (above): starting code compiles and fails each check, and the correct answers are stored and proven.
 2. **Java and Kotlin run only on online compilers.** The desktop app already has a Java runtime (`desktop/app/runtimes/java.cjs`), but it only looks for a JDK the app installed itself, not the learner's own (this computer has JDK 23 on its PATH), and Lesson Engine never routes Java to the desktop at all (`src/utils/desktopCodeRunner.js` lists only Python, C++ and C#). Kotlin has no local runner. Those online services are slow and have already disappeared once (Scala, and Kotlin's first service). Fix: use the learner's JDK, route Java through the desktop, add Kotlin the same way.
 3. **The Rust, Go, React and Vue courses contain no code in their own language.** Every challenge is JavaScript that simulates the idea (the Rust course has the learner build a borrow-checker object in JavaScript). Either rewrite them in their languages (Rust and Go can run on the desktop like C++; React and Vue through the JSX runner) or rename them for what they are: the ideas behind each language, practised in JavaScript.
 4. **SQL challenges check the query's text, not its result.** Already flagged on 2026-10-03 and still open: `runSqlTests` binds the query string and the tests look for substrings, so a query that looks right but returns the wrong rows passes. The app already has SQLite (`src/utils/sqlite.js`): run the query against a small fixed database and compare rows.

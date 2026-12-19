@@ -149,6 +149,7 @@ Write a `static double FahrenheitToCelsius(double f)` method that converts Fahre
 static double FahrenheitToCelsius(double f)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

@@ -158,6 +158,7 @@ Write a `static (int Quotient, int Remainder) DivMod(int dividend, int divisor)`
 static (int Quotient, int Remainder) DivMod(int dividend, int divisor)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

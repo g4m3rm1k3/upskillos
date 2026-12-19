@@ -174,6 +174,7 @@ Write a `static int CountVowels(string text)` method that counts how many charac
 static int CountVowels(string text)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

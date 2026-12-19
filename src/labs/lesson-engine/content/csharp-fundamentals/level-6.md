@@ -156,6 +156,7 @@ Write a `static bool CanAccess(string modifier, bool isSameClass, bool isDerived
 static bool CanAccess(string modifier, bool isSameClass, bool isDerivedClass)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

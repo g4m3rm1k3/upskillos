@@ -112,7 +112,7 @@ class Program
 
 `b2.Value = 99;` — changes the one, shared `Box` object. Reading `b1.Value` afterward reads `99` too, because `b1` and `b2` were never two separate objects to begin with — proven directly: both lines print `99`.
 
-**CS lens:** This is the exact same distinction Level 1b's `struct` lab would call **value semantics vs. reference semantics** — a value type's variable directly holds its data; a reference type's variable holds a pointer to data that lives somewhere else (the managed heap), and assignment only ever copies the pointer, never the data it points to.
+**CS lens:** This distinction is called **value semantics vs. reference semantics** — a value type's variable directly holds its data; a reference type's variable holds a pointer to data that lives somewhere else (the managed heap), and assignment only ever copies the pointer, never the data it points to.
 
 ## The Same Rule Applies to Method Parameters
 
@@ -195,6 +195,7 @@ Write a `static string DescribeType(string typeName)` method that returns `"copi
 static string DescribeType(string typeName)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

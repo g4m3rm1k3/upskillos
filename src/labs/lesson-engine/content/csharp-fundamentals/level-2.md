@@ -183,6 +183,7 @@ Write a `static int SumArray(int[] numbers)` method that returns the sum of ever
 static int SumArray(int[] numbers)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

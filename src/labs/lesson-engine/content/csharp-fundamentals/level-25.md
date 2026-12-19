@@ -182,7 +182,7 @@ class Program
 
 ## Challenge: library_system
 
-Every earlier level's own challenge exercised one idea at a time. This closing challenge combines several real ones — inheritance-free custom exceptions (Level 10), classes with fields and methods (Level 7), collections and LINQ (Levels 16-17), and guard-clause-style validation, all in one small, real system.
+Every earlier level's own challenge exercised one idea at a time. This closing challenge combines several real ones — custom exceptions (Level 10), classes with fields and methods (Level 7), collections and LINQ (Levels 16-17), and guard-clause-style validation, all in one small, real system.
 
 Write a `Library` class with:
 - A method `void AddBook(string title, string author)` that adds a new book (not checked out) to the library.
@@ -249,4 +249,4 @@ assert available3.Count == 3 && available3.Contains("1984")
 
 ## Course Complete
 
-Twenty-six levels, starting from `int x = 5;` and ending with a real, custom-exception-throwing, LINQ-querying system built from scratch — every one of them verified by real, live-run C# code, exactly like this final one. Every idea in between — value types, inheritance, generics, delegates, LINQ, async, testing — is a real, standard part of professional C#, not a simplified stand-in for it. The next real step is a real project: something with its own actual purpose, not a lesson's, applying everything here to a real, honest problem.
+Twenty-six levels, starting from `int x = 5;` and ending with a real, custom-exception-throwing, LINQ-querying system built from scratch. Every idea in between — value types, inheritance, generics, delegates, LINQ, async, testing — is a real, standard part of professional C#, not a simplified stand-in for it. The next real step is a real project: something with its own actual purpose, not a lesson's, applying everything here to a real, honest problem.

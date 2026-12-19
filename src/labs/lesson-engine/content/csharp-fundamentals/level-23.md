@@ -127,6 +127,7 @@ Write a `static async System.Threading.Tasks.Task<int> MaxAsync(int a, int b)` m
 static async System.Threading.Tasks.Task<int> MaxAsync(int a, int b)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

@@ -158,6 +158,7 @@ Write a `static List<int> ApplyToAll(List<int> numbers, Func<int, int> transform
 static List<int> ApplyToAll(List<int> numbers, Func<int, int> transform)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

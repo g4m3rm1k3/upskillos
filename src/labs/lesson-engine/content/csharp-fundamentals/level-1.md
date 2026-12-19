@@ -204,6 +204,7 @@ Check from the highest threshold down, so a single score never matches more than
 static string GradeLetter(int score)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

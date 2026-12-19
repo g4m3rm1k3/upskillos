@@ -169,6 +169,7 @@ Write a `static string DescribeScore(int? score)` method:
 static string DescribeScore(int? score)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

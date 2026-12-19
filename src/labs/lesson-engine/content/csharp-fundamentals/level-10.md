@@ -154,7 +154,7 @@ Caught custom exception: Age cannot be negative: -5
 
 `class NegativeAgeException : Exception` — a real, brand-new exception type, distinguishable from `IndexOutOfRangeException`, `DivideByZeroException`, or any other exception by its own type name — a `catch (NegativeAgeException ex)` will never accidentally catch an unrelated error.
 
-`: base(message)` — forwards `message` to `Exception`'s own constructor, exactly the way this project's own `Account` constructor (Level 7) could forward values — so `ex.Message` still works normally on the custom type.
+`: base(message)` — forwards `message` to `Exception`'s own constructor, a call to the parent class's constructor, which Level 11 covers properly — so `ex.Message` still works normally on the custom type.
 
 **SE lens:** A custom exception type exists to make a `catch` block precise. `catch (Exception ex)` would catch *any* problem at all — a real bug in unrelated code, a null reference, anything — and a caller reacting to `NegativeAgeException` specifically has no way to know its handler just silently swallowed something completely different. Naming the exact exception type, both when throwing and when catching, keeps error handling honest about exactly which failure it's actually prepared for.
 
@@ -166,6 +166,7 @@ Write a `static int SafeDivide(int a, int b)` method that returns `a / b`, but c
 static int SafeDivide(int a, int b)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

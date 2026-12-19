@@ -1,0 +1,80 @@
+{
+  "level-0.md": {
+    "Challenge: fahrenheit_to_celsius": "static double FahrenheitToCelsius(double f)\n{\n    return (f - 32) * 5 / 9;\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: grade_letter": "static string GradeLetter(int score)\n{\n    if (score >= 90) return \"A\";\n    if (score >= 80) return \"B\";\n    if (score >= 70) return \"C\";\n    return \"F\";\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: sum_array": "static int SumArray(int[] numbers)\n{\n    int total = 0;\n    foreach (int n in numbers)\n    {\n        total += n;\n    }\n    return total;\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: count_vowels": "static int CountVowels(string text)\n{\n    int count = 0;\n    string lower = text.ToLower();\n    for (int i = 0; i < lower.Length; i++)\n    {\n        char c = lower[i];\n        if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')\n        {\n            count++;\n        }\n    }\n    return count;\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: reverse_words": "static string ReverseWords(string sentence)\n{\n    string[] words = sentence.Split(' ');\n    Array.Reverse(words);\n    return string.Join(\" \", words);\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: describe_type": "static string DescribeType(string typeName)\n{\n    if (typeName == \"int\" || typeName == \"bool\" || typeName == \"double\" || typeName == \"struct\")\n    {\n        return \"copied on assignment\";\n    }\n    return \"shared by reference on assignment\";\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: can_access": "static bool CanAccess(string modifier, bool isSameClass, bool isDerivedClass)\n{\n    if (modifier == \"public\") return true;\n    if (modifier == \"private\") return isSameClass;\n    if (modifier == \"protected\") return isSameClass || isDerivedClass;\n    return false;\n}\n"
+  },
+  "level-7.md": {
+    "Challenge: temperature_converter": "class Temperature\n{\n    private double _celsius;\n\n    public Temperature(double celsius)\n    {\n        _celsius = celsius;\n    }\n\n    public double Celsius\n    {\n        get { return _celsius; }\n        set { _celsius = value; }\n    }\n\n    public double Fahrenheit\n    {\n        get { return Celsius * 9.0 / 5.0 + 32.0; }\n    }\n}\n"
+  },
+  "level-8.md": {
+    "Challenge: format_currency": "private const string Symbol = \"$\";\n\nstatic string FormatCurrency(double amount)\n{\n    return Symbol + amount.ToString(\"F2\");\n}\n"
+  },
+  "level-9.md": {
+    "Challenge: opposite_direction": "enum Direction { North, South, East, West }\n\nstatic Direction Opposite(Direction d)\n{\n    switch (d)\n    {\n        case Direction.North: return Direction.South;\n        case Direction.South: return Direction.North;\n        case Direction.East: return Direction.West;\n        default: return Direction.East;\n    }\n}\n"
+  },
+  "level-10.md": {
+    "Challenge: safe_divide": "static int SafeDivide(int a, int b)\n{\n    try\n    {\n        return a / b;\n    }\n    catch (DivideByZeroException)\n    {\n        return 0;\n    }\n}\n"
+  },
+  "level-11.md": {
+    "Challenge: employee_pay": "abstract class Employee\n{\n    public string Name;\n\n    public Employee(string name)\n    {\n        Name = name;\n    }\n\n    public abstract double CalculatePay();\n}\n\nclass SalariedEmployee : Employee\n{\n    private double monthlySalary;\n\n    public SalariedEmployee(string name, double monthlySalary) : base(name)\n    {\n        this.monthlySalary = monthlySalary;\n    }\n\n    public override double CalculatePay()\n    {\n        return monthlySalary;\n    }\n}\n\nclass HourlyEmployee : Employee\n{\n    private double hourlyRate;\n    private double hoursWorked;\n\n    public HourlyEmployee(string name, double hourlyRate, double hoursWorked) : base(name)\n    {\n        this.hourlyRate = hourlyRate;\n        this.hoursWorked = hoursWorked;\n    }\n\n    public override double CalculatePay()\n    {\n        return hourlyRate * hoursWorked;\n    }\n}\n"
+  },
+  "level-12.md": {
+    "Challenge: generic_pair": "class Pair<T, U>\n{\n    public T First { get; private set; }\n    public U Second { get; private set; }\n\n    public Pair(T first, U second)\n    {\n        First = first;\n        Second = second;\n    }\n\n    public string Describe()\n    {\n        return $\"({First}, {Second})\";\n    }\n}\n"
+  },
+  "level-13.md": {
+    "Challenge: describe_score": "static string DescribeScore(int? score)\n{\n    if (score == null) return \"Not attempted\";\n    if (score >= 50) return \"Pass: \" + score;\n    return \"Fail: \" + score;\n}\n"
+  },
+  "level-14.md": {
+    "Challenge: apply_to_all": "static List<int> ApplyToAll(List<int> numbers, Func<int, int> transform)\n{\n    var result = new List<int>();\n    for (int i = 0; i < numbers.Count; i++)\n    {\n        result.Add(transform(numbers[i]));\n    }\n    return result;\n}\n"
+  },
+  "level-15.md": {
+    "Challenge: divmod": "static (int Quotient, int Remainder) DivMod(int dividend, int divisor)\n{\n    return (dividend / divisor, dividend % divisor);\n}\n"
+  },
+  "level-16.md": {
+    "Challenge: top_students": "static List<string> TopStudents(List<(string Name, int Score)> students, int threshold)\n{\n    return students\n        .Where(s => s.Score >= threshold)\n        .OrderBy(s => s.Name)\n        .Select(s => s.Name)\n        .ToList();\n}\n"
+  },
+  "level-17.md": {
+    "Challenge: group_and_count": "static Dictionary<int, int> GroupAndCount(List<string> words)\n{\n    return words\n        .GroupBy(word => word.Length)\n        .ToDictionary(group => group.Key, group => group.Count());\n}\n"
+  },
+  "level-18.md": {
+    "Challenge: word_count_extension": "static class StringExtensions\n{\n    public static int WordCount(this string s)\n    {\n        if (s == \"\") return 0;\n        return s.Split(' ').Length;\n    }\n}\n"
+  },
+  "level-19.md": {
+    "Challenge: classify_value": "static string ClassifyValue(object value)\n{\n    if (value is int n)\n    {\n        return n > 0 ? \"int: \" + n : \"non-positive int: \" + n;\n    }\n    if (value is string text)\n    {\n        return \"string of length \" + text.Length;\n    }\n    return \"unknown\";\n}\n"
+  },
+  "level-20.md": {
+    "Challenge: temperature_alert": "class TemperatureSensor\n{\n    public event Action<double> ThresholdExceeded;\n\n    public void ReportTemperature(double temp)\n    {\n        if (temp > 100.0)\n        {\n            ThresholdExceeded?.Invoke(temp);\n        }\n    }\n}\n"
+  },
+  "level-21.md": {
+    "Challenge: fraction_add": "class Fraction\n{\n    public int Numerator;\n    public int Denominator;\n\n    public Fraction(int numerator, int denominator)\n    {\n        Numerator = numerator;\n        Denominator = denominator;\n    }\n\n    public static Fraction operator +(Fraction a, Fraction b)\n    {\n        return new Fraction(a.Numerator * b.Denominator + b.Numerator * a.Denominator, a.Denominator * b.Denominator);\n    }\n}\n"
+  },
+  "level-22.md": {
+    "Challenge: count_lines": "static int CountLines(string path)\n{\n    try\n    {\n        return System.IO.File.ReadAllLines(path).Length;\n    }\n    catch (System.IO.FileNotFoundException)\n    {\n        return -1;\n    }\n}\n"
+  },
+  "level-23.md": {
+    "Challenge: async_max": "static async System.Threading.Tasks.Task<int> MaxAsync(int a, int b)\n{\n    await System.Threading.Tasks.Task.Delay(10);\n    return a > b ? a : b;\n}\n"
+  },
+  "level-24.md": {
+    "Challenge: test_is_positive": "static bool IsPositive(int n)\n{\n    return n > 0;\n}\n\nstatic void CheckEqual(object expected, object actual, string testName)\n{\n    if (expected.Equals(actual))\n    {\n        Console.WriteLine(\"PASS: \" + testName);\n    }\n    else\n    {\n        Console.WriteLine(\"FAIL: \" + testName);\n    }\n}\n\nstatic void RunTests()\n{\n    CheckEqual(true, IsPositive(5), \"positive number\");\n    CheckEqual(false, IsPositive(-3), \"negative number\");\n    CheckEqual(false, IsPositive(0), \"zero\");\n}\n"
+  },
+  "level-25.md": {
+    "Challenge: library_system": "class BookNotFoundException : Exception\n{\n    public BookNotFoundException(string message) : base(message) { }\n}\n\nclass Book\n{\n    public string Title;\n    public string Author;\n    public bool CheckedOut;\n\n    public Book(string title, string author)\n    {\n        Title = title;\n        Author = author;\n    }\n}\n\nclass Library\n{\n    private List<Book> books = new List<Book>();\n\n    public void AddBook(string title, string author)\n    {\n        books.Add(new Book(title, author));\n    }\n\n    private Book Find(string title)\n    {\n        var book = books.FirstOrDefault(b => b.Title == title);\n        if (book == null) throw new BookNotFoundException(\"No book titled \" + title);\n        return book;\n    }\n\n    public void CheckOut(string title)\n    {\n        var book = Find(title);\n        if (book.CheckedOut) throw new InvalidOperationException(title + \" is already checked out\");\n        book.CheckedOut = true;\n    }\n\n    public void Return(string title)\n    {\n        Find(title).CheckedOut = false;\n    }\n\n    public List<string> AvailableTitles()\n    {\n        return books.Where(b => !b.CheckedOut).Select(b => b.Title).ToList();\n    }\n}\n"
+  }
+}

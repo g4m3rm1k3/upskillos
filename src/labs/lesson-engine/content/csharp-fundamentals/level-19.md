@@ -160,6 +160,7 @@ Write a `static string ClassifyValue(object value)` method using `is` patterns:
 static string ClassifyValue(object value)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

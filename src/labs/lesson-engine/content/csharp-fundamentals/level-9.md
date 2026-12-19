@@ -147,6 +147,7 @@ enum Direction { North, South, East, West }
 static Direction Opposite(Direction d)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

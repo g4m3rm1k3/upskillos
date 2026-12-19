@@ -155,6 +155,7 @@ Given a `List<string>` of words, write a `static Dictionary<int, int> GroupAndCo
 static Dictionary<int, int> GroupAndCount(List<string> words)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

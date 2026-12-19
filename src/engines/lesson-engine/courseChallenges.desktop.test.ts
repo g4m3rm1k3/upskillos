@@ -54,7 +54,9 @@ const TOOLCHAIN: Record<string, () => boolean> = {
 // (```output hides it until the learner has predicted it; PredictOutput.tsx).
 function examplesWithOutput(markdown: string, lang: string) {
   const pairs: { code: string; expected: string }[] = []
-  const fence = new RegExp('```' + lang + '\\r?\\n([\\s\\S]*?)```\\s*```(?:text|output)\\r?\\n([\\s\\S]*?)```', 'g')
+  // A body may not contain ```: otherwise an example with no output block runs on into the next one.
+  const body = '((?:(?!```)[\\s\\S])*)'
+  const fence = new RegExp('```' + lang + '\\r?\\n' + body + '```\\s*```(?:text|output)\\r?\\n' + body + '```', 'g')
   for (const match of markdown.matchAll(fence)) pairs.push({ code: match[1], expected: match[2] })
   return pairs
 }

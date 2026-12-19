@@ -164,6 +164,7 @@ private const string Symbol = "$";
 static string FormatCurrency(double amount)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 

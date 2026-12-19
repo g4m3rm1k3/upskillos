@@ -115,7 +115,7 @@ False
 
 `new string(chars)` — builds a brand-new `string` from the reversed character array.
 
-`IsPalindrome`, called directly on a string literal — `"racecar".IsPalindrome()` — reads naturally, the same reason Level 6a of the WPF curriculum's own SE Lens gave for extension-method-shaped calls: the subject of the check sits right where a person would say it out loud, not buried inside a parameter list like `IsPalindrome("racecar")` would.
+`IsPalindrome`, called directly on a string literal — `"racecar".IsPalindrome()` — reads naturally: the subject of the check sits right where a person would say it out loud, not buried inside a parameter list like `IsPalindrome("racecar")` would.
 
 **SE lens:** Extension methods exist specifically for types you can't or shouldn't modify directly — `string`, `int`, `List<T>`, or any type from a library you don't own the source of. Adding a genuinely new method to your *own* class is simpler as an ordinary instance method; reach for an extension method when the type being extended is closed to you, or when the method is a general-purpose utility that doesn't belong to any one class's core responsibility.
 
@@ -129,6 +129,7 @@ static class StringExtensions
     public static int WordCount(this string s)
     {
         // TODO
+        throw new NotImplementedException();
     }
 }
 ```

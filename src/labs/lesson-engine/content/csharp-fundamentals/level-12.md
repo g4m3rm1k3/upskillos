@@ -44,7 +44,7 @@ class Rectangle : IShape
 
     public double Area() => _width * _height;
     public double Perimeter() => 2 * (_width + _height);
-    public string Describe() => $"Rectangle {_width}×{_height}";
+    public string Describe() => $"Rectangle {_width}x{_height}";
 }
 
 class Program
@@ -71,7 +71,7 @@ class Program
 Circle with radius 5
   Area: 78.54
   Perimeter: 31.42
-Rectangle 4×6
+Rectangle 4x6
   Area: 24.00
   Perimeter: 20.00
 ```

@@ -178,6 +178,7 @@ Write a `static int CountLines(string path)` method that returns how many lines 
 static int CountLines(string path)
 {
     // TODO
+    throw new NotImplementedException();
 }
 ```
 
