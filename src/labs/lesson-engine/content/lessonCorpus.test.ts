@@ -3,10 +3,11 @@
 // explanation truly answers WHY, whether an example's output is correct — those still
 // need a human or a much heavier check that actually executes each example).
 //
-// Known state as of writing: this suite is expected to FAIL on real, pre-existing
-// content bugs (sql-fundamentals challenge fences, cpp/csharp/java test fences the
-// engine can't grade, the assertion-count spread, the orphaned vue-fundamentals
-// series). That is the point — it turns "found by manual audit" into "found by CI."
+// It turns "found by manual audit" into "found by CI": the content bugs it first found
+// (SQL challenge fences, C++/C#/Java test fences the engine couldn't grade, the
+// assertion-count spread, the orphaned Vue series) are fixed, and it passes. Whether each
+// challenge actually works (its starting code fails, its tests run) is a separate check:
+// scripts/audit-lesson-engine-challenges.ts.
 
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'

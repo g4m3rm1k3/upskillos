@@ -89,7 +89,7 @@ Platform:
 ## Audits and verification
 
 - [Frontier chapters 2](audits/frontier-ch2-audit.md), [3](audits/frontier-ch3-audit.md), [4](audits/frontier-ch4-audit.md); [Project Studio full audit](audits/project-studio-full-audit-2026-10-06.md) and [review queue](audits/project-studio-review-queue.md)
-- [ML Lab audit](audits/ml-lab-audit-2026-09-27.md), [baseline install audit](audits/baseline-audit-2026-10-03.md), [lesson engine audit](audits/lesson-engine-audit-2026-10-03.md)
+- [ML Lab audit](audits/ml-lab-audit-2026-09-27.md), [baseline install audit](audits/baseline-audit-2026-10-03.md), [lesson engine audit](audits/lesson-engine-audit-2026-10-03.md), [Lesson Engine challenges](audits/lesson-engine-challenges-2026-12-19.md)
 - [Software engineering curriculum audit](audits/agent-architecture-course-audit.md), [bootcamp audit](audits/bootcamp-audit.md), [Circuit Clash readiness](audits/circuit-clash-course-audit.md), [Java series review](audits/java-software-engineering-series-review.md)
 - [Backend bootcamp verification](audits/backend-bootcamp-verification.md), [3D studio opening](audits/3d-studio-opening-verification.md), [trigonometric identities](audits/trig-identities-verification.md)
 - [TypeScript and build cleanup](audits/build-cleanup-verification.md), [HTML Lab rendering](audits/html-lab-rendering.md), [Three.js upgrade](audits/threejs-r168-r186-upgrade.md)
