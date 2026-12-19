@@ -161,8 +161,8 @@ export default function DeterminantGeometricViz() {
           <Arrow x1={v1sx} y1={v1sy} x2={sumx} y2={sumy} color="#6366f1" w={1.5} dashed opacity={0.5}/>
 
           {/* Labels */}
-          <text x={v1sx+6} y={v1sy} fontSize="12" fontWeight="700" fill="#ef4444">v₁</text>
-          <text x={v2sx+6} y={v2sy} fontSize="12" fontWeight="700" fill="#6366f1">v₂</text>
+          <text x={v1sx+6} y={v1sy} fontSize="12" fontWeight="700" fill="var(--app-chart-red)">v₁</text>
+          <text x={v2sx+6} y={v2sy} fontSize="12" fontWeight="700" fill="var(--app-chart-blue)">v₂</text>
 
           {/* Drag handles */}
           <circle cx={v1sx} cy={v1sy} r="7" fill="#ef4444" opacity="0.85" style={{cursor:'grab'}}
@@ -173,7 +173,7 @@ export default function DeterminantGeometricViz() {
         </svg>
       </div>
 
-      <div className="text-[10px] text-slate-400 text-center mb-3">Drag the vector tips to reshape the parallelogram</div>
+      <div className="text-[10px] text-app-muted text-center mb-3">Drag the vector tips to reshape the parallelogram</div>
 
       <div className="flex justify-between">
         <button onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0}

@@ -130,7 +130,7 @@ export default function GraphTraversalGame() {
                 setMode(m)
                 setStep(0)
               }}
-              className={`px-3 py-1 text-sm font-semibold ${mode === m ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
+              className={`px-3 py-1 text-sm font-semibold ${mode === m ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800'}`}
             >
               {m}
             </button>

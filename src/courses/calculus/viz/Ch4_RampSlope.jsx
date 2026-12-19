@@ -329,7 +329,7 @@ export default function Ch4_RampSlope({ params = {} }) {
         >
           <p style={{ marginBottom: 12 }}>
             The cart had rolled back again.{" "}
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             stood at the bottom of the ramp watching it come to rest against the
             fence. This was the fourth time.
           </p>
@@ -337,7 +337,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             <em style={{ color: "var(--app-muted)" }}>
               "The problem,"
             </em>{" "}
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> said,{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> said,{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "is that you keep changing the height without thinking about the
               length. Steepness isn't height — it's the ratio of height to
@@ -345,7 +345,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             frowned.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Rise over run. I know that."
@@ -358,7 +358,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             was already beside the ramp with a tape measure.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Because we want a number that stays the same no matter how long

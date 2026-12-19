@@ -97,7 +97,7 @@ export default function DominoInductionLab() {
             <button 
                onClick={runProof} 
                disabled={running}
-               className="w-full py-3 rounded bg-brand-600 hover:bg-brand-500 font-bold text-white shadow-md disabled:opacity-50 transition"
+               className="w-full py-3 rounded bg-app-accent font-bold text-app-on-accent shadow-md disabled:opacity-50 transition"
             >
                Run Proof
             </button>

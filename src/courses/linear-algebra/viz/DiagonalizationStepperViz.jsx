@@ -120,7 +120,7 @@ export default function DiagonalizationStepperViz() {
       <div className="grid grid-cols-2 gap-2 mb-3">
         {[['a', a, setA], ['b', b, setB], ['c', c, setC], ['d', d, setD]].map(([lbl, val, set]) => (
           <div key={lbl} className="flex items-center gap-2">
-            <span className="text-sm font-mono w-6 text-violet-600">{lbl}=</span>
+            <span className="text-sm font-mono w-6 text-app-chart-purple">{lbl}=</span>
             <input type="range" min="-4" max="5" step="0.5" value={val}
               onChange={e => { set(parseFloat(e.target.value)); setStepIdx(0); }} className="flex-1 accent-violet-500" />
             <span className="text-xs font-mono w-6 text-right">{val}</span>

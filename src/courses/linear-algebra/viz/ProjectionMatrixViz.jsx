@@ -101,7 +101,7 @@ export default function ProjectionMatrixViz() {
           {/* Subspace line */}
           <line x1={lineEnd1[0]} y1={lineEnd1[1]} x2={lineEnd2[0]} y2={lineEnd2[1]}
             stroke="#6366f1" strokeWidth="2" opacity="0.35" />
-          <text x={lineEnd2[0] - 20} y={lineEnd2[1] - 8} fontSize="11" fill="#6366f1" opacity="0.7">col(A)</text>
+          <text x={lineEnd2[0] - 20} y={lineEnd2[1] - 8} fontSize="11" fill="var(--app-chart-blue)" opacity="0.7">col(A)</text>
 
           {/* Error vector (b - Pb) */}
           <line x1={pbx} y1={pby} x2={bsx} y2={bsy}
@@ -110,23 +110,23 @@ export default function ProjectionMatrixViz() {
           <rect x={pbx - 7} y={pby - 7} width={7} height={7}
             fill="none" stroke="#ef4444" strokeWidth="1.5"
             transform={`rotate(${Math.atan2(-(bsy - pby), bsx - pbx) * 180 / Math.PI - 90}, ${pbx}, ${pby})`} />
-          <text x={(pbx + bsx) / 2 + 6} y={(pby + bsy) / 2} fontSize="11" fill="#ef4444">error ⊥</text>
+          <text x={(pbx + bsx) / 2 + 6} y={(pby + bsy) / 2} fontSize="11" fill="var(--app-chart-red)">error ⊥</text>
 
           {/* b */}
           <Arrow x1={ox} y1={oy} x2={bsx} y2={bsy} color="#f59e0b" width={3} />
           <circle cx={bsx} cy={bsy} r="10" fill="#f59e0b" opacity="0.15" className="cursor-grab" />
           <circle cx={bsx} cy={bsy} r="6" fill="#f59e0b" className="cursor-grab" />
-          <text x={bsx + 8} y={bsy - 6} fontSize="12" fill="#f59e0b" fontWeight="700">b</text>
+          <text x={bsx + 8} y={bsy - 6} fontSize="12" fill="var(--app-chart-orange)" fontWeight="700">b</text>
 
           {/* Pb */}
           <Arrow x1={ox} y1={oy} x2={pbx} y2={pby} color="#6366f1" width={3} />
-          <text x={pbx + 8} y={pby - 6} fontSize="12" fill="#6366f1" fontWeight="700">Pb</text>
+          <text x={pbx + 8} y={pby - 6} fontSize="12" fill="var(--app-chart-blue)" fontWeight="700">Pb</text>
 
           {/* P(Pb) */}
           {showDouble && (
             <>
               <circle cx={pbx} cy={pby} r="12" fill="none" stroke="#10b981" strokeWidth="2.5" />
-              <text x={pbx + 16} y={pby + 16} fontSize="11" fill="#10b981" fontWeight="700">P(Pb) ≡ Pb ✓</text>
+              <text x={pbx + 16} y={pby + 16} fontSize="11" fill="var(--app-chart-teal)" fontWeight="700">P(Pb) ≡ Pb ✓</text>
             </>
           )}
 

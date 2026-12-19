@@ -115,7 +115,7 @@ export default function ArcTanDerivationLab() {
           <line x1={ox} y1={oy} x2={dHypX} y2={oy} stroke="#3b82f6" strokeWidth="2.5" />
           <text
             x={(ox + dHypX) / 2} y={oy + 18}
-            fontSize="12" fill="#3b82f6" textAnchor="middle" fontWeight="600"
+            fontSize="12" fill="var(--app-chart-blue)" textAnchor="middle" fontWeight="600"
           >
             1
           </text>
@@ -124,7 +124,7 @@ export default function ArcTanDerivationLab() {
           <line x1={dHypX} y1={oy} x2={dHypX} y2={dHypY} stroke="#ef4444" strokeWidth="2.5" />
           <text
             x={dHypX + 9} y={(oy + dHypY) / 2 + 4}
-            fontSize="11" fill="#ef4444" fontWeight="600"
+            fontSize="11" fill="var(--app-chart-red)" fontWeight="600"
           >
             x={x.toFixed(2)}
           </text>
@@ -134,7 +134,7 @@ export default function ArcTanDerivationLab() {
           <text
             x={(ox + dHypX) / 2 - 18}
             y={(oy + dHypY) / 2 - 6}
-            fontSize="10" fill="#7c3aed" fontWeight="600" textAnchor="middle"
+            fontSize="10" fill="var(--app-chart-purple)" fontWeight="600" textAnchor="middle"
           >
             {model.hyp.toFixed(3)}
           </text>
@@ -144,7 +144,7 @@ export default function ArcTanDerivationLab() {
             d={`M ${ox + arcR} ${oy} A ${arcR} ${arcR} 0 0 1 ${arcEndX.toFixed(1)} ${arcEndY.toFixed(1)}`}
             fill="none" stroke="#f59e0b" strokeWidth="2"
           />
-          <text x={ox + arcR + 6} y={oy - 8} fontSize="10" fill="#f59e0b" fontWeight="600">
+          <text x={ox + arcR + 6} y={oy - 8} fontSize="10" fill="var(--app-chart-orange)" fontWeight="600">
             y=arctan(x)
           </text>
 
@@ -152,7 +152,7 @@ export default function ArcTanDerivationLab() {
           <rect x={dHypX - 10} y={oy - 10} width="10" height="10" fill="none" stroke="#94a3b8" strokeWidth="1.5" />
 
           {/* Live values */}
-          <text x="120" y="212" fontSize="10" fill="#64748b" textAnchor="middle">
+          <text x="120" y="212" fontSize="10" fill="var(--app-muted)" textAnchor="middle">
             sec²(y) = 1+x² = {model.sec2y.toFixed(3)} · · · cos²(y) = {model.result.toFixed(4)}
           </text>
         </svg>
@@ -166,7 +166,7 @@ export default function ArcTanDerivationLab() {
               style={{ borderLeftColor: s.color, borderLeftWidth: 3 }}
             >
               <div className="flex items-baseline gap-2">
-                <span className="font-mono text-xs text-slate-400">{i + 1}.</span>
+                <span className="font-mono text-xs text-app-muted">{i + 1}.</span>
                 <span className="font-semibold text-xs">{s.label}</span>
               </div>
               <div className="mt-0.5 overflow-x-auto" style={{ color: s.color }}>

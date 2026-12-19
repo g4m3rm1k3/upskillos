@@ -313,7 +313,7 @@ export default function Ch2_RopeBridge({ params = {} }) {
           }}
         >
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             spread a hand-drawn sketch on the ground.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "The creek is 4.2 metres wide. My test rope crossed 2.8 metres of
@@ -322,7 +322,7 @@ export default function Ch2_RopeBridge({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             looked at the numbers.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Scale up how? By how much? You keep saying 'same ratio' like that
@@ -330,7 +330,7 @@ export default function Ch2_RopeBridge({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             crouched over the sketch.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Write it as a fraction. You have two ratios — rope-to-distance —
@@ -338,7 +338,7 @@ export default function Ch2_RopeBridge({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             wrote{" "}
             <span
               style={{
@@ -357,9 +357,9 @@ export default function Ch2_RopeBridge({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             looked at{" "}
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>.{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Neither do I. Not properly. Why does cross-multiplication work?"
             </em>{" "}

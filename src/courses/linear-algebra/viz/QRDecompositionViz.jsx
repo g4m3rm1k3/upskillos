@@ -112,13 +112,13 @@ export default function QRDecompositionViz() {
           {(s.phase === 'cols' || s.phase === 'q1') && (
             <>
               <Arrow x1={ox} y1={oy} x2={toScreen(a1[0], a1[1])[0]} y2={toScreen(a1[0], a1[1])[1]} color="#6366f1" width={2.5} />
-              <text x={toScreen(a1[0], a1[1])[0] + 6} y={toScreen(a1[0], a1[1])[1] - 4} fontSize="12" fill="#6366f1" fontWeight="600">a₁</text>
+              <text x={toScreen(a1[0], a1[1])[0] + 6} y={toScreen(a1[0], a1[1])[1] - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">a₁</text>
             </>
           )}
           {s.phase === 'cols' && (
             <>
               <Arrow x1={ox} y1={oy} x2={toScreen(a2[0], a2[1])[0]} y2={toScreen(a2[0], a2[1])[1]} color="#10b981" width={2.5} />
-              <text x={toScreen(a2[0], a2[1])[0] + 6} y={toScreen(a2[0], a2[1])[1] - 4} fontSize="12" fill="#10b981" fontWeight="600">a₂</text>
+              <text x={toScreen(a2[0], a2[1])[0] + 6} y={toScreen(a2[0], a2[1])[1] - 4} fontSize="12" fill="var(--app-chart-teal)" fontWeight="600">a₂</text>
             </>
           )}
 
@@ -126,7 +126,7 @@ export default function QRDecompositionViz() {
           {(s.phase === 'q1' || s.phase === 'e2' || s.phase === 'q2') && (
             <>
               <Arrow x1={ox} y1={oy} x2={toScreen(q1[0], q1[1])[0]} y2={toScreen(q1[0], q1[1])[1]} color="#6366f1" width={3} />
-              <text x={toScreen(q1[0], q1[1])[0] + 6} y={toScreen(q1[0], q1[1])[1] - 4} fontSize="12" fill="#6366f1" fontWeight="700">q₁</text>
+              <text x={toScreen(q1[0], q1[1])[0] + 6} y={toScreen(q1[0], q1[1])[1] - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="700">q₁</text>
             </>
           )}
 
@@ -134,7 +134,7 @@ export default function QRDecompositionViz() {
           {(s.phase === 'e2' || s.phase === 'q2') && (
             <>
               <Arrow x1={ox} y1={oy} x2={toScreen(a2[0], a2[1])[0]} y2={toScreen(a2[0], a2[1])[1]} color="#10b981" width={2} dashed />
-              <text x={toScreen(a2[0], a2[1])[0] + 6} y={toScreen(a2[0], a2[1])[1] - 4} fontSize="11" fill="#10b981">a₂</text>
+              <text x={toScreen(a2[0], a2[1])[0] + 6} y={toScreen(a2[0], a2[1])[1] - 4} fontSize="11" fill="var(--app-chart-teal)">a₂</text>
               {/* projection arrow */}
               <Arrow x1={ox} y1={oy} x2={toScreen(proj[0], proj[1])[0]} y2={toScreen(proj[0], proj[1])[1]} color="#f59e0b" width={2} />
               {/* e2 from tip of proj to tip of a2 */}
@@ -143,7 +143,7 @@ export default function QRDecompositionViz() {
                 color="#ef4444" width={2.5} />
               <text x={toScreen(e2[0] / 2 + proj[0], e2[1] / 2 + proj[1])[0] + 6}
                 y={toScreen(e2[0] / 2 + proj[0], e2[1] / 2 + proj[1])[1]}
-                fontSize="11" fill="#ef4444" fontWeight="600">e₂</text>
+                fontSize="11" fill="var(--app-chart-red)" fontWeight="600">e₂</text>
             </>
           )}
 
@@ -151,7 +151,7 @@ export default function QRDecompositionViz() {
           {s.phase === 'q2' && (
             <>
               <Arrow x1={ox} y1={oy} x2={toScreen(q2[0], q2[1])[0]} y2={toScreen(q2[0], q2[1])[1]} color="#ef4444" width={3} />
-              <text x={toScreen(q2[0], q2[1])[0] + 6} y={toScreen(q2[0], q2[1])[1] - 4} fontSize="12" fill="#ef4444" fontWeight="700">q₂</text>
+              <text x={toScreen(q2[0], q2[1])[0] + 6} y={toScreen(q2[0], q2[1])[1] - 4} fontSize="12" fill="var(--app-chart-red)" fontWeight="700">q₂</text>
             </>
           )}
 

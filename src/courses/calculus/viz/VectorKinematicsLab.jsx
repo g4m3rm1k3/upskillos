@@ -104,7 +104,7 @@ export default function VectorKinematicsLab() {
             onClick={() => setMode(id)}
             className={`px-3 py-1 text-sm rounded-full border transition-colors ${
               mode === id
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-brand-400'
             }`}
           >
@@ -131,9 +131,9 @@ export default function VectorKinematicsLab() {
         {drawVector(current.vx, current.vy, '#16a34a')}
         {drawVector(current.ax, current.ay, '#dc2626')}
 
-        <text x={50} y={22} fontSize="11" fill="#1d4ed8">trajectory r(t)</text>
-        <text x={150} y={22} fontSize="11" fill="#16a34a">velocity v(t)</text>
-        <text x={250} y={22} fontSize="11" fill="#dc2626">acceleration a(t)</text>
+        <text x={50} y={22} fontSize="11" fill="var(--app-chart-blue)">trajectory r(t)</text>
+        <text x={150} y={22} fontSize="11" fill="var(--app-chart-green)">velocity v(t)</text>
+        <text x={250} y={22} fontSize="11" fill="var(--app-chart-red)">acceleration a(t)</text>
       </svg>
 
       <div className="px-4 space-y-1">

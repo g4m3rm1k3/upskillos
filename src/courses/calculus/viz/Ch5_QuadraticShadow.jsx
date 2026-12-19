@@ -352,7 +352,7 @@ export default function Ch5_QuadraticShadow({ params = {} }) {
           }}
         >
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             had been watching the shadow for two hours. His table of
             measurements showed a curve, not a line — at 2pm the shadow was
             growing twice as fast as at noon.
@@ -369,7 +369,7 @@ export default function Ch5_QuadraticShadow({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             looked at the equation Albert had written:{" "}
             <span
               style={{
@@ -394,7 +394,7 @@ export default function Ch5_QuadraticShadow({ params = {} }) {
               the x-squared. When there are two different powers of x, dividing
               doesn't isolate x — you need a different technique."
             </em>{" "}
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             pulled out paper.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Let's derive it from scratch."

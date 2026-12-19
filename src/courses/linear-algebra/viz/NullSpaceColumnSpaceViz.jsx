@@ -154,7 +154,7 @@ export default function NullSpaceColumnSpaceViz() {
         <span className={`bg-white dark:bg-slate-800 border rounded px-2 py-1 ${isZero?'border-yellow-400 dark:border-yellow-600/50 text-yellow-600 dark:text-yellow-400':isRank1?'border-orange-400 dark:border-orange-600/50 text-orange-600 dark:text-orange-400':'border-green-400 dark:border-green-600/50 text-green-600 dark:text-green-400'}`}>
           rank={isZero?0:isRank1?1:2}
         </span>
-        <span className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-slate-500">
+        <span className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded px-2 py-1 text-app-muted">
           nullity={isZero?2:isRank1?1:0}
         </span>
       </div>
@@ -183,13 +183,13 @@ export default function NullSpaceColumnSpaceViz() {
               stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="8,4" opacity="0.9"/>
           )}
           {(s.phase==='null'||s.phase==='both'||s.phase==='four')&&isRank1&&(
-            <text x={n1x+5} y={n1y} fontSize="10" fontWeight="700" fill="#f59e0b">Null(M)</text>
+            <text x={n1x+5} y={n1y} fontSize="10" fontWeight="700" fill="var(--app-chart-orange)">Null(M)</text>
           )}
           {(s.phase==='null'||s.phase==='both'||s.phase==='four')&&!isRank1&&!isZero&&(
             <circle cx={ox} cy={oy} r="6" fill="#f59e0b" opacity="0.7"/>
           )}
           {(s.phase==='null'||s.phase==='both'||s.phase==='four')&&!isRank1&&!isZero&&(
-            <text x={ox+8} y={oy-8} fontSize="10" fontWeight="700" fill="#f59e0b">Null={'{'}0{'}'}</text>
+            <text x={ox+8} y={oy-8} fontSize="10" fontWeight="700" fill="var(--app-chart-orange)">Null={'{'}0{'}'}</text>
           )}
 
           {/* Row space (for four subspaces) */}
@@ -198,7 +198,7 @@ export default function NullSpaceColumnSpaceViz() {
               stroke="#a855f7" strokeWidth="2" strokeDasharray="8,4" opacity="0.6"/>
           )}
           {s.phase==='four'&&isRank1&&(
-            <text x={r1x-40} y={r1y-8} fontSize="10" fontWeight="700" fill="#a855f7">Row(M)</text>
+            <text x={r1x-40} y={r1y-8} fontSize="10" fontWeight="700" fill="var(--app-chart-purple)">Row(M)</text>
           )}
 
           {/* Column space vectors */}
@@ -206,8 +206,8 @@ export default function NullSpaceColumnSpaceViz() {
             <>
               <Arrow x1={ox} y1={oy} x2={col1[0]} y2={col1[1]} color="#22c55e" w={3}/>
               <Arrow x1={ox} y1={oy} x2={col2[0]} y2={col2[1]} color="#6366f1" w={3}/>
-              <text x={col1[0]+5} y={col1[1]} fontSize="10" fontWeight="700" fill="#22c55e">c₁</text>
-              <text x={col2[0]+5} y={col2[1]} fontSize="10" fontWeight="700" fill="#6366f1">c₂</text>
+              <text x={col1[0]+5} y={col1[1]} fontSize="10" fontWeight="700" fill="var(--app-chart-green)">c₁</text>
+              <text x={col2[0]+5} y={col2[1]} fontSize="10" fontWeight="700" fill="var(--app-chart-blue)">c₂</text>
             </>
           )}
           {/* Col space line for rank 1 */}
@@ -216,21 +216,21 @@ export default function NullSpaceColumnSpaceViz() {
               x2={toS(a/rowLen*3,c/rowLen*3)[0]} y2={toS(a/rowLen*3,c/rowLen*3)[1]}
               stroke="#22d3ee" strokeWidth="2" strokeDasharray="4,4" opacity="0.5"/>
           )}
-          {isZero&&<text x={CX-35} y={CY-8} fontSize="11" fontWeight="700" fill="#94a3b8">Col=Null=Row={'{'}0{'}'}</text>}
+          {isZero&&<text x={CX-35} y={CY-8} fontSize="11" fontWeight="700" fill="var(--app-muted)">Col=Null=Row={'{'}0{'}'}</text>}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569"/>
 
           {/* Legend */}
           <g transform={`translate(${W-110},${H-65})`}>
-            <rect x="-2" y="-2" width="108" height="60" rx="4" fill="white" fillOpacity="0.85" className="dark:fill-slate-900"/>
+            <rect x="-2" y="-2" width="108" height="60" rx="4" fill="var(--app-panel)" fillOpacity="0.85" className="dark:fill-slate-900"/>
             <circle cx="6" cy="10" r="4" fill="#22c55e"/>
-            <text x="14" y="14" fontSize="9" fill="#22c55e">col₁ (column 1)</text>
+            <text x="14" y="14" fontSize="9" fill="var(--app-chart-green)">col₁ (column 1)</text>
             <circle cx="6" cy="24" r="4" fill="#6366f1"/>
-            <text x="14" y="28" fontSize="9" fill="#6366f1">col₂ (column 2)</text>
+            <text x="14" y="28" fontSize="9" fill="var(--app-chart-blue)">col₂ (column 2)</text>
             <line x1="2" y1="38" x2="12" y2="38" stroke="#f59e0b" strokeWidth="2" strokeDasharray="4,2"/>
-            <text x="16" y="42" fontSize="9" fill="#f59e0b">null space</text>
+            <text x="16" y="42" fontSize="9" fill="var(--app-chart-orange)">null space</text>
             <line x1="2" y1="52" x2="12" y2="52" stroke="#22d3ee" strokeWidth="1.5" opacity="0.7"/>
-            <text x="16" y="56" fontSize="9" fill="#22d3ee">outputs (image)</text>
+            <text x="16" y="56" fontSize="9" fill="var(--app-chart-teal)">outputs (image)</text>
           </g>
         </svg>
       </div>

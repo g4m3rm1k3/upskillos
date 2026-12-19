@@ -36,7 +36,7 @@ export default function InequalityGeometryViz(){
           {/* ticks */}
           {Array.from({length:11},(_,i)=>i-5).map(v=>{
             const x=toX(v);
-            return(<g key={v}><line x1={x} y1={axisY-5} x2={x} y2={axisY+5} stroke="#94a3b8" strokeWidth="1.5"/><text x={x} y={axisY+16} fontSize="10" fill="#94a3b8" textAnchor="middle">{v}</text></g>);
+            return(<g key={v}><line x1={x} y1={axisY-5} x2={x} y2={axisY+5} stroke="#94a3b8" strokeWidth="1.5"/><text x={x} y={axisY+16} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{v}</text></g>);
           })}
           {/* interval fill */}
           <line x1={lx} y1={axisY} x2={hx} y2={axisY} stroke="#6366f1" strokeWidth="6" opacity="0.7"/>

@@ -46,11 +46,11 @@ export default function InverseBridgeTriangleLab() {
           <rect x="236" y="166" width="14" height="14" fill="none" stroke="#64748b" strokeWidth="1.5" />
 
           <path d="M 72 180 A 32 32 0 0 1 98 161" fill="none" stroke="#10b981" strokeWidth="2" />
-          <text x="88" y="168" fontSize="12" fill="#10b981">y</text>
+          <text x="88" y="168" fontSize="12" fill="var(--app-chart-teal)">y</text>
 
-          <text x="136" y="198" fontSize="12" fill="#f59e0b">adjacent = sqrt(1-x^2)</text>
-          <text x="258" y="116" fontSize="12" fill="#ef4444">opposite = x</text>
-          <text x="130" y="98" fontSize="12" fill="#2563eb">hypotenuse = 1</text>
+          <text x="136" y="198" fontSize="12" fill="var(--app-chart-orange)">adjacent = sqrt(1-x^2)</text>
+          <text x="258" y="116" fontSize="12" fill="var(--app-chart-red)">opposite = x</text>
+          <text x="130" y="98" fontSize="12" fill="var(--app-chart-blue)">hypotenuse = 1</text>
         </svg>
 
         <div className="space-y-3 text-sm">

@@ -76,7 +76,7 @@ const CELL = 28;
 function MatrixHeatmap({ data, label }) {
   return (
     <div>
-      <p className="text-xs text-center text-slate-500 mb-1">{label}</p>
+      <p className="text-xs text-center text-app-muted mb-1">{label}</p>
       <svg width={M * CELL} height={M * CELL} className="rounded border border-slate-200 dark:border-slate-700">
         {data.map((row, i) =>
           row.map((val, j) => (
@@ -116,10 +116,10 @@ export default function LowRankApproximationViz() {
       </p>
 
       <div className="flex items-center gap-3 mb-4 px-1">
-        <span className="text-sm font-mono w-8 text-violet-600">k =</span>
+        <span className="text-sm font-mono w-8 text-app-chart-purple">k =</span>
         <input type="range" min="1" max={rank} step="1" value={k}
           onChange={e => setK(parseInt(e.target.value))} className="flex-1 accent-violet-500" />
-        <span className="text-sm font-mono w-6 text-right font-bold text-violet-600">{k}</span>
+        <span className="text-sm font-mono w-6 text-right font-bold text-app-chart-purple">{k}</span>
       </div>
 
       <div className="flex gap-4 justify-center mb-4">
@@ -129,7 +129,7 @@ export default function LowRankApproximationViz() {
 
       {/* Singular value bar chart */}
       <div className="mb-4">
-        <p className="text-xs text-slate-500 mb-2">Singular values (importance of each component):</p>
+        <p className="text-xs text-app-muted mb-2">Singular values (importance of each component):</p>
         <div className="flex gap-1 items-end h-12">
           {sigmas.map((s, i) => {
             const h = (s / sigmas[0]) * 44;
@@ -137,19 +137,19 @@ export default function LowRankApproximationViz() {
               <div key={i} className="flex-1 flex flex-col items-center gap-1">
                 <div style={{ height: h }}
                   className={`w-full rounded-sm transition-colors ${i < k ? 'bg-violet-500' : 'bg-slate-200 dark:bg-slate-700'}`} />
-                <span className="text-xs font-mono text-slate-500">{s}</span>
+                <span className="text-xs font-mono text-app-muted">{s}</span>
               </div>
             );
           })}
         </div>
-        <div className="flex justify-between text-xs text-slate-400 mt-1">
+        <div className="flex justify-between text-xs text-app-muted mt-1">
           <span>σ₁ (most important)</span><span>σ₄ (least)</span>
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2">
-          <p className="text-xs text-violet-600 font-semibold">Rank used</p>
+          <p className="text-xs text-app-chart-purple font-semibold">Rank used</p>
           <p className="font-mono font-bold">{k} / {rank}</p>
         </div>
         <div className="rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2">
@@ -157,7 +157,7 @@ export default function LowRankApproximationViz() {
           <p className="font-mono font-bold">{captured}%</p>
         </div>
         <div className="rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2">
-          <p className="text-xs text-amber-600 font-semibold">Storage</p>
+          <p className="text-xs text-app-chart-orange font-semibold">Storage</p>
           <p className="font-mono font-bold">{compressionRatio}%</p>
         </div>
       </div>

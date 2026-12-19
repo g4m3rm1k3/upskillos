@@ -138,7 +138,7 @@ export default function GraphNetwork3D() {
       <div className="px-4 mt-3 space-y-2">
         <div className="flex flex-wrap gap-2">
           {['random', 'cycle', 'complete'].map((k) => (
-            <button key={k} onClick={() => setType(k)} className={`px-3 py-1 rounded text-sm ${type === k ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>
+            <button key={k} onClick={() => setType(k)} className={`px-3 py-1 rounded text-sm ${type === k ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}>
               {k}
             </button>
           ))}

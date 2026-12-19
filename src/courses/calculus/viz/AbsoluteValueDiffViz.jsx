@@ -54,7 +54,7 @@ export default function AbsoluteValueDiffViz() {
           h = {h.toFixed(2)} &nbsp;
           <span className="text-emerald-600 dark:text-emerald-400">(right slope = +1)</span>
           {' '}·{' '}
-          <span className="text-red-500">(left slope = −1)</span>
+          <span className="text-app-chart-red">(left slope = −1)</span>
         </label>
         <input
           type="range" min="0.04" max="1.4" step="0.01" value={h}
@@ -72,15 +72,15 @@ export default function AbsoluteValueDiffViz() {
           {/* Axes */}
           <line x1={PAD.l} y1={toY(0)} x2={W - PAD.r} y2={toY(0)} stroke="#64748b" strokeWidth="1.5" />
           <line x1={toX(0)} y1={PAD.t} x2={toX(0)} y2={H - PAD.b} stroke="#64748b" strokeWidth="1.5" />
-          <text x={W - PAD.r + 3} y={toY(0) + 4} fontSize="9" fill="#94a3b8">x</text>
-          <text x={toX(0) + 4} y={PAD.t + 7} fontSize="9" fill="#94a3b8">y</text>
+          <text x={W - PAD.r + 3} y={toY(0) + 4} fontSize="9" fill="var(--app-muted)">x</text>
+          <text x={toX(0) + 4} y={PAD.t + 7} fontSize="9" fill="var(--app-muted)">y</text>
 
           {/* |x| curve */}
           <polyline points={absPts} fill="none" stroke="#334155" strokeWidth="2.5" />
 
           {/* Corner dot (open, highlighted) */}
           <circle cx={toX(0)} cy={toY(0)} r="5" fill="white" stroke="#f59e0b" strokeWidth="2.5" />
-          <text x={toX(0) + 6} y={toY(0) - 6} fontSize="9" fill="#f59e0b" fontWeight="600">corner</text>
+          <text x={toX(0) + 6} y={toY(0) - 6} fontSize="9" fill="var(--app-chart-orange)" fontWeight="600">corner</text>
 
           {/* Right secant: (0,0) → (+h, h) */}
           <line
@@ -88,7 +88,7 @@ export default function AbsoluteValueDiffViz() {
             stroke="#10b981" strokeWidth="2.5"
           />
           <circle cx={rxEnd} cy={ryEnd} r="4" fill="#10b981" />
-          <text x={toX(h)} y={toY(h) - 8} textAnchor="middle" fontSize="9" fill="#10b981" fontWeight="600">+h</text>
+          <text x={toX(h)} y={toY(h) - 8} textAnchor="middle" fontSize="9" fill="var(--app-chart-teal)" fontWeight="600">+h</text>
 
           {/* Left secant: (0,0) → (-h, h) */}
           <line
@@ -96,7 +96,7 @@ export default function AbsoluteValueDiffViz() {
             stroke="#ef4444" strokeWidth="2.5"
           />
           <circle cx={lxEnd} cy={lyEnd} r="4" fill="#ef4444" />
-          <text x={toX(-h)} y={toY(h) - 8} textAnchor="middle" fontSize="9" fill="#ef4444" fontWeight="600">−h</text>
+          <text x={toX(-h)} y={toY(h) - 8} textAnchor="middle" fontSize="9" fill="var(--app-chart-red)" fontWeight="600">−h</text>
 
           {/* x-axis h labels */}
           <line x1={toX(h)}  y1={toY(0)} x2={toX(h)}  y2={toY(0) + 5} stroke="#10b981" strokeWidth="1.5" />
@@ -133,7 +133,7 @@ export default function AbsoluteValueDiffViz() {
               The two-sided limit does not exist →{' '}
               <strong>|x| is not differentiable at x = 0</strong>.
             </p>
-            <p className="text-xs mt-1 text-slate-500">
+            <p className="text-xs mt-1 text-app-muted">
               The corner is the geometric reason: two different tangent slopes meet at the same point, so no single tangent fits.
             </p>
           </div>

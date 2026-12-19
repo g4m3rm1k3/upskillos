@@ -128,9 +128,9 @@ export default function ChangeOfBasisViz() {
           ))}
         </div>
         <div className="flex items-center gap-2 ml-auto text-xs">
-          <span className="text-slate-400 font-mono">vx</span>
+          <span className="text-app-muted font-mono">vx</span>
           <input type="range" min="-2.5" max="2.5" step="0.25" value={vx} onChange={e=>setVx(parseFloat(e.target.value))} className="w-20 accent-violet-500"/>
-          <span className="text-slate-400 font-mono">vy</span>
+          <span className="text-app-muted font-mono">vy</span>
           <input type="range" min="-2.5" max="2.5" step="0.25" value={vy} onChange={e=>setVy(parseFloat(e.target.value))} className="w-20 accent-violet-500"/>
         </div>
       </div>
@@ -138,11 +138,11 @@ export default function ChangeOfBasisViz() {
       {/* Coordinate display */}
       <div className="flex gap-2 mb-3 text-xs font-mono">
         <div className="flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded px-2 py-1.5">
-          <div className="text-slate-400 text-[9px] mb-0.5">Standard [e₁,e₂]</div>
+          <div className="text-app-muted text-[9px] mb-0.5">Standard [e₁,e₂]</div>
           <div className="text-slate-800 dark:text-slate-100">v = [{vx}, {vy}]</div>
         </div>
         <div className="flex-1 bg-white dark:bg-slate-800 border border-violet-300 dark:border-violet-700 rounded px-2 py-1.5">
-          <div className="text-violet-400 text-[9px] mb-0.5">New basis [b₁,b₂]</div>
+          <div className="text-app-chart-purple text-[9px] mb-0.5">New basis [b₁,b₂]</div>
           <div className="text-violet-700 dark:text-violet-300">v = [{alpha.toFixed(2)}, {beta.toFixed(2)}]</div>
         </div>
       </div>
@@ -152,8 +152,8 @@ export default function ChangeOfBasisViz() {
         <svg width={W} height={H} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
           {/* Divider */}
           <line x1={W/2} y1={0} x2={W/2} y2={H} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4,4" className="dark:stroke-slate-700"/>
-          <text x={CX1} y={14} textAnchor="middle" fontSize="9" fill="#94a3b8" fontWeight="600">STANDARD BASIS</text>
-          <text x={CX2} y={14} textAnchor="middle" fontSize="9" fill="#7c3aed" fontWeight="600">NEW BASIS</text>
+          <text x={CX1} y={14} textAnchor="middle" fontSize="9" fill="var(--app-muted)" fontWeight="600">STANDARD BASIS</text>
+          <text x={CX2} y={14} textAnchor="middle" fontSize="9" fill="var(--app-chart-purple)" fontWeight="600">NEW BASIS</text>
 
           {/* Left panel — standard */}
           <Grid1/>
@@ -162,10 +162,10 @@ export default function ChangeOfBasisViz() {
           <Arrow x1={ox1} y1={oy1} x2={toS1(1,0)[0]} y2={toS1(1,0)[1]} color="#ef4444" w={2}/>
           <Arrow x1={ox1} y1={oy1} x2={toS1(0,1)[0]} y2={toS1(0,1)[1]} color="#22c55e" w={2}/>
           <Arrow x1={ox1} y1={oy1} x2={vsx1} y2={vsy1} color="#a855f7" w={3}/>
-          <text x={vsx1+6} y={vsy1} fontSize="11" fontWeight="700" fill="#a855f7">v</text>
-          <text x={toS1(1,0)[0]+4} y={toS1(1,0)[1]} fontSize="10" fill="#ef4444">e₁</text>
-          <text x={toS1(0,1)[0]+4} y={toS1(0,1)[1]} fontSize="10" fill="#22c55e">e₂</text>
-          <text x={20} y={H-8} fontSize="9" fontFamily="monospace" fill="#94a3b8">[{vx},{vy}]</text>
+          <text x={vsx1+6} y={vsy1} fontSize="11" fontWeight="700" fill="var(--app-chart-purple)">v</text>
+          <text x={toS1(1,0)[0]+4} y={toS1(1,0)[1]} fontSize="10" fill="var(--app-chart-red)">e₁</text>
+          <text x={toS1(0,1)[0]+4} y={toS1(0,1)[1]} fontSize="10" fill="var(--app-chart-green)">e₂</text>
+          <text x={20} y={H-8} fontSize="9" fontFamily="monospace" fill="var(--app-muted)">[{vx},{vy}]</text>
           <circle cx={ox1} cy={oy1} r="3" fill="#475569"/>
 
           {/* Right panel — new basis */}
@@ -180,10 +180,10 @@ export default function ChangeOfBasisViz() {
           <Arrow x1={ab1x} y1={ab1y} x2={vsx2} y2={vsy2} color="#06b6d4" w={1.5} dashed opacity={0.7}/>
           {/* Full vector */}
           <Arrow x1={ox2} y1={oy2} x2={vsx2} y2={vsy2} color="#a855f7" w={3}/>
-          <text x={b1sx+5} y={b1sy} fontSize="10" fontWeight="700" fill="#f97316">b₁</text>
-          <text x={b2sx+5} y={b2sy} fontSize="10" fontWeight="700" fill="#06b6d4">b₂</text>
-          <text x={vsx2+5} y={vsy2} fontSize="11" fontWeight="700" fill="#a855f7">v</text>
-          <text x={W/2+8} y={H-8} fontSize="9" fontFamily="monospace" fill="#7c3aed">[{alpha.toFixed(2)},{beta.toFixed(2)}]</text>
+          <text x={b1sx+5} y={b1sy} fontSize="10" fontWeight="700" fill="var(--app-chart-orange)">b₁</text>
+          <text x={b2sx+5} y={b2sy} fontSize="10" fontWeight="700" fill="var(--app-chart-teal)">b₂</text>
+          <text x={vsx2+5} y={vsy2} fontSize="11" fontWeight="700" fill="var(--app-chart-purple)">v</text>
+          <text x={W/2+8} y={H-8} fontSize="9" fontFamily="monospace" fill="var(--app-chart-purple)">[{alpha.toFixed(2)},{beta.toFixed(2)}]</text>
           <circle cx={ox2} cy={oy2} r="3" fill="#475569"/>
         </svg>
       </div>

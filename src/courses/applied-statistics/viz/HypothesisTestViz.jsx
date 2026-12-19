@@ -93,7 +93,7 @@ export default function HypothesisTestViz() {
         {critPaths.map(({ x, label, anchor }, i) => (
           <g key={i}>
             <line x1={x} y1={PT} x2={x} y2={H - PB} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" />
-            <text x={x + (anchor === 'start' ? 4 : -4)} y={PT + 12} fontSize="9" fill="#ef4444" textAnchor={anchor}>{label}</text>
+            <text x={x + (anchor === 'start' ? 4 : -4)} y={PT + 12} fontSize="9" fill="var(--app-chart-red)" textAnchor={anchor}>{label}</text>
           </g>
         ))}
 
@@ -105,7 +105,7 @@ export default function HypothesisTestViz() {
           return (
             <>
               <line x1={x} y1={PT} x2={x} y2={H - PB} stroke="#f59e0b" strokeWidth="2" strokeDasharray="5 3" />
-              <text x={x + 4} y={PT + 24} fontSize="9" fill="#f59e0b">z = {zObs.toFixed(2)}</text>
+              <text x={x + 4} y={PT + 24} fontSize="9" fill="var(--app-chart-orange)">z = {zObs.toFixed(2)}</text>
             </>
           )
         })()}
@@ -117,17 +117,17 @@ export default function HypothesisTestViz() {
           return (
             <g key={k}>
               <line x1={x} y1={H - PB} x2={x} y2={H - PB + 4} stroke="#94a3b8" strokeWidth="1" />
-              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="#94a3b8">{k}</text>
+              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="var(--app-muted)">{k}</text>
             </g>
           )
         })}
-        <text x={W / 2} y={H} textAnchor="middle" fontSize="9" fill="#94a3b8">z-score</text>
+        <text x={W / 2} y={H} textAnchor="middle" fontSize="9" fill="var(--app-muted)">z-score</text>
 
         {/* Legend */}
         <rect x={W - PR - 100} y={PT + 2} width={10} height={8} fill="#3b82f6" fillOpacity="0.5" />
-        <text x={W - PR - 87} y={PT + 10} fontSize="8" fill="#64748b">p-value region</text>
+        <text x={W - PR - 87} y={PT + 10} fontSize="8" fill="var(--app-muted)">p-value region</text>
         <line x1={W - PR - 100} y1={PT + 20} x2={W - PR - 90} y2={PT + 20} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="3 2" />
-        <text x={W - PR - 87} y={PT + 24} fontSize="8" fill="#64748b">critical value</text>
+        <text x={W - PR - 87} y={PT + 24} fontSize="8" fill="var(--app-muted)">critical value</text>
       </svg>
 
       <div className="grid grid-cols-2 gap-3 mb-3">
@@ -146,26 +146,26 @@ export default function HypothesisTestViz() {
           <input type="checkbox" checked={twoTailed} onChange={e => setTwoTailed(e.target.checked)} className="accent-red-500" />
           Two-tailed (H₁: μ ≠ μ₀)
         </label>
-        {!twoTailed && <span className="text-slate-500">(right-tailed: H₁: μ &gt; μ₀)</span>}
+        {!twoTailed && <span className="text-app-muted">(right-tailed: H₁: μ &gt; μ₀)</span>}
       </div>
 
       <div className="grid grid-cols-4 gap-2 text-xs mb-2">
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">z-stat</div>
+          <div className="text-app-muted mb-1">z-stat</div>
           <div className="font-mono font-semibold text-amber-600 dark:text-amber-400">{zObs.toFixed(2)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">p-value</div>
+          <div className="text-app-muted mb-1">p-value</div>
           <div className={`font-mono font-semibold ${pValue < alpha ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
             {pValue < 0.0001 ? '< 0.0001' : pValue.toFixed(4)}
           </div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">z-critical</div>
+          <div className="text-app-muted mb-1">z-critical</div>
           <div className="font-mono font-semibold text-red-600 dark:text-red-400">±{zCrit.toFixed(3)}</div>
         </div>
         <div className={`rounded-lg p-2 text-center ${reject ? 'bg-red-50 dark:bg-red-950' : 'bg-green-50 dark:bg-green-950'}`}>
-          <div className="text-slate-500 mb-1">Decision</div>
+          <div className="text-app-muted mb-1">Decision</div>
           <div className={`font-semibold text-xs ${reject ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
             {reject ? 'Reject H₀' : 'Fail to reject H₀'}
           </div>

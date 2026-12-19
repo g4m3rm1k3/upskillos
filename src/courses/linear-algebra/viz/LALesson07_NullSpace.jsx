@@ -130,7 +130,7 @@ export default function LALesson07_NullSpace() {
             <>
               <line x1={nullLine[0][0]} y1={nullLine[0][1]} x2={nullLine[1][0]} y2={nullLine[1][1]}
                 stroke="#ef4444" strokeWidth="2" strokeDasharray="8,4" opacity="0.7" />
-              <text x={nullLine[1][0] + 6} y={nullLine[1][1]} fontSize="11" fill="#ef4444" fontWeight="600">null(M)</text>
+              <text x={nullLine[1][0] + 6} y={nullLine[1][1]} fontSize="11" fill="var(--app-chart-red)" fontWeight="600">null(M)</text>
             </>
           )}
 
@@ -139,7 +139,7 @@ export default function LALesson07_NullSpace() {
             <>
               <line x1={colLine[0][0]} y1={colLine[0][1]} x2={colLine[1][0]} y2={colLine[1][1]}
                 stroke="#10b981" strokeWidth="2.5" opacity="0.7" />
-              <text x={colLine[1][0] + 6} y={colLine[1][1] - 6} fontSize="11" fill="#10b981" fontWeight="600">col(M)</text>
+              <text x={colLine[1][0] + 6} y={colLine[1][1] - 6} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">col(M)</text>
             </>
           )}
 
@@ -147,8 +147,8 @@ export default function LALesson07_NullSpace() {
           {s.phase === 'null' && (
             <>
               <Arrow x1={ox} y1={oy} x2={nsx} y2={nsy} color="#ef4444" width={2.5} />
-              <text x={nsx + 6} y={nsy - 4} fontSize="11" fill="#ef4444" fontWeight="600">n</text>
-              <text x={ox + 8} y={oy - 8} fontSize="11" fill="#ef4444">M·n ≈ 0</text>
+              <text x={nsx + 6} y={nsy - 4} fontSize="11" fill="var(--app-chart-red)" fontWeight="600">n</text>
+              <text x={ox + 8} y={oy - 8} fontSize="11" fill="var(--app-chart-red)">M·n ≈ 0</text>
               <circle cx={ox} cy={oy} r="8" fill="#ef4444" opacity="0.2" />
             </>
           )}
@@ -157,24 +157,24 @@ export default function LALesson07_NullSpace() {
           {(s.phase === 'col' || s.phase === 'both') && (
             <>
               <Arrow x1={ox} y1={oy} x2={gsx} y2={gsy} color="#6366f1" width={2.5} />
-              <text x={gsx + 6} y={gsy - 4} fontSize="11" fill="#6366f1" fontWeight="600">x</text>
+              <text x={gsx + 6} y={gsy - 4} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">x</text>
               <Arrow x1={ox} y1={oy} x2={mgsx} y2={mgsy} color="#10b981" width={2.5} />
-              <text x={mgsx + 6} y={mgsy - 4} fontSize="11" fill="#10b981" fontWeight="600">Mx</text>
+              <text x={mgsx + 6} y={mgsy - 4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">Mx</text>
             </>
           )}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
 
-          <text x={10} y={H - 12} fontSize="10" fontFamily="monospace" fill="#94a3b8">M = [[1,2],[2,4]]</text>
+          <text x={10} y={H - 12} fontSize="10" fontFamily="monospace" fill="var(--app-muted)">M = [[1,2],[2,4]]</text>
         </svg>
       </div>
 
       {s.phase === 'null' && (
         <div className="flex items-center gap-3 mb-3 px-1">
-          <span className="text-sm font-mono w-8 text-red-500">t =</span>
+          <span className="text-sm font-mono w-8 text-app-chart-red">t =</span>
           <input type="range" min="-2" max="2" step="0.1" value={t}
             onChange={e => setT(parseFloat(e.target.value))} className="flex-1 accent-red-500" />
-          <span className="text-xs font-mono w-10 text-right text-slate-500">{t.toFixed(1)}</span>
+          <span className="text-xs font-mono w-10 text-right text-app-muted">{t.toFixed(1)}</span>
         </div>
       )}
 

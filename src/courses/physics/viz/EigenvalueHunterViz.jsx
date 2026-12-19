@@ -160,7 +160,7 @@ export default function EigenvalueHunterViz() {
             {p.label}
           </button>
         ))}
-        <span className="ml-auto text-[9px] font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-600">
+        <span className="ml-auto text-[9px] font-mono text-app-muted bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-600">
           A = [{a},{b};{c},{d}]
         </span>
       </div>
@@ -206,13 +206,13 @@ export default function EigenvalueHunterViz() {
               <circle cx={px} cy={py} r={7} fill={probeColor} fillOpacity="0.25" stroke={probeColor} strokeWidth="2" style={{ cursor: 'grab' }} />
               {/* Labels */}
               <text x={px + 8} y={py - 5} fontSize="11" fontWeight="700" fill={probeColor}>v</text>
-              <text x={avx + 8} y={avy - 5} fontSize="11" fontWeight="700" fill="#f97316">Av</text>
+              <text x={avx + 8} y={avy - 5} fontSize="11" fontWeight="700" fill="var(--app-chart-orange)">Av</text>
 
               {/* Eigen found callout */}
               {isEigen && (
                 <g>
                   <rect x={8} y={8} width={220} height={22} rx={6} fill="#dcfce7" stroke="#22c55e" strokeWidth="1.5" />
-                  <text x={16} y={23} fontSize="10" fontWeight="600" fill="#15803d">🎯 Found one! Only stretches — no rotation.</text>
+                  <text x={16} y={23} fontSize="10" fontWeight="600" fill="var(--app-chart-green)">🎯 Found one! Only stretches — no rotation.</text>
                 </g>
               )}
             </>
@@ -239,7 +239,7 @@ export default function EigenvalueHunterViz() {
           </div>
         )}
         {step === 1 && (
-          <div className="mt-1 pt-1 border-t border-slate-100 dark:border-slate-800 text-slate-400 italic">
+          <div className="mt-1 pt-1 border-t border-slate-100 dark:border-slate-800 text-app-muted italic">
             Try: drag to 45° • Symmetric preset always has eigenvectors • Rotation has none
           </div>
         )}

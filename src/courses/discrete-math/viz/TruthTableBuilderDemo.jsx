@@ -162,7 +162,7 @@ export default function TruthTableBuilder({ params = {} }) {
         </div>
       )}
 
-      <div className="mt-10 text-xs text-center text-slate-400 dark:text-slate-500">
+      <div className="mt-10 text-xs text-center text-app-muted">
         Experiment freely. The more you play with different expressions, the more the logic starts to feel natural.
       </div>
     </div>

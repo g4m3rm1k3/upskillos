@@ -291,7 +291,7 @@ export default function ChainRuleCompositionViz({ params = {} }) {
       </div>
       <svg ref={svgRef} className="w-full" />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px 0' }}>
-        <span style={{ fontSize: 13, fontWeight: 'bold', color: '#a78bfa', minWidth: 60 }}>x = {x.toFixed(2)}</span>
+        <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-purple)", minWidth: 60 }}>x = {x.toFixed(2)}</span>
         <input type="range" min={p.xDom[0]} max={p.xDom[1]} step={0.05} value={x}
           onChange={e => setX(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#a78bfa' }} />
       </div>

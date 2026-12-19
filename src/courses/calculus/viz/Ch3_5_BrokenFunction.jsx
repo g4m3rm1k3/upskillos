@@ -15,8 +15,8 @@ export default function Ch3_5_BrokenFunction({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#eef2ff", color: "#3730a3" }, "The broken function")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> had written <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>lim_{"{"}x→2{"}"} (x²−4)/(x−2)</span> on the board and crossed it out. <em style={{ color: "var(--app-muted)" }}>"It's 0/0 at x=2. No answer."</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> looked at it. <em style={{ color: "var(--app-muted)" }}>"Factor the top."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> had written <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>lim_{"{"}x→2{"}"} (x²−4)/(x−2)</span> on the board and crossed it out. <em style={{ color: "var(--app-muted)" }}>"It's 0/0 at x=2. No answer."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> looked at it. <em style={{ color: "var(--app-muted)" }}>"Factor the top."</em></p>
           <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"x²−4 = (x−2)(x+2). So the fraction is (x−2)(x+2)/(x−2) = x+2."</em></p>
           <p style={{ marginBottom: 0 }}><em style={{ color: "var(--app-muted)" }}>"But at x=2 you divided by zero."</em> Mic shook his head. <em style={{ color: "var(--app-muted)" }}>"In the limit, we never reach x=2. We only approach it. So (x−2)/(x−2) = 1 for every x near 2 — just not at 2. The limit is 4."</em></p>
         </div>

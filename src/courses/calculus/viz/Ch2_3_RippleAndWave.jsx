@@ -79,10 +79,10 @@ export default function Ch2_3_RippleAndWave({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#ecfeff", color: "#155e75" }, "The ripple and the wave")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> pinned his tide chart to the wall. The heights went up, came down, went up again — exactly the same shape, every 12.4 hours. <em style={{ color: "var(--app-muted)" }}>"It's periodic. The function repeats."</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> looked at it. <em style={{ color: "var(--app-muted)" }}>"That's just the tide."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> pinned his tide chart to the wall. The heights went up, came down, went up again — exactly the same shape, every 12.4 hours. <em style={{ color: "var(--app-muted)" }}>"It's periodic. The function repeats."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> looked at it. <em style={{ color: "var(--app-muted)" }}>"That's just the tide."</em></p>
           <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"Yes. And also the motion of every planet, every sound wave, every AC circuit, every signal ever transmitted. They all use the same function."</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> looked at the chart. <em style={{ color: "var(--app-muted)" }}>"It looks like sin."</em> Albert nodded. <em style={{ color: "var(--app-muted)" }}>"It is sin. But stretched, shifted, and scaled. Let me show you each piece."</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> looked at the chart. <em style={{ color: "var(--app-muted)" }}>"It looks like sin."</em> Albert nodded. <em style={{ color: "var(--app-muted)" }}>"It is sin. But stretched, shifted, and scaled. Let me show you each piece."</em></p>
         </div>
       </div>
       <div style={panel}>

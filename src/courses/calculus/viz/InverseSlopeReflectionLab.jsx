@@ -54,8 +54,8 @@ export default function InverseSlopeReflectionLab() {
       <h3 className="text-base font-semibold mb-1">Inverse Slope Reflection Lab</h3>
       <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
         Reflection across <span className="font-mono">y = x</span> swaps axes — turning rise/run into run/rise.
-        That is why the slope at <span className="text-blue-500 font-mono">(a, f(a))</span> becomes its reciprocal
-        at the mirrored point <span className="text-emerald-500 font-mono">(f(a), a)</span> on f⁻¹.
+        That is why the slope at <span className="text-app-chart-blue font-mono">(a, f(a))</span> becomes its reciprocal
+        at the mirrored point <span className="text-app-chart-green font-mono">(f(a), a)</span> on f⁻¹.
       </p>
 
       <div className="mb-3">
@@ -84,7 +84,7 @@ export default function InverseSlopeReflectionLab() {
             x1={toX(0)} y1={toY(0)} x2={toX(5.2)} y2={toY(5.2)}
             stroke="#e2e8f0" strokeWidth="1" strokeDasharray="6 4"
           />
-          <text x={toX(4.2)} y={toY(4.5)} fontSize="9" fill="#94a3b8">y = x</text>
+          <text x={toX(4.2)} y={toY(4.5)} fontSize="9" fill="var(--app-muted)">y = x</text>
 
           {/* Mirror connection (yellow dashed) */}
           <line
@@ -94,11 +94,11 @@ export default function InverseSlopeReflectionLab() {
 
           {/* f(x) = x² */}
           <polyline points={fPts.join(' ')} fill="none" stroke="#3b82f6" strokeWidth="2.5" />
-          <text x={toX(0.6)} y={toY(3.2)} fontSize="11" fill="#3b82f6" fontWeight="600">f(x) = x²</text>
+          <text x={toX(0.6)} y={toY(3.2)} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">f(x) = x²</text>
 
           {/* f⁻¹(x) = √x */}
           <polyline points={invPts.join(' ')} fill="none" stroke="#10b981" strokeWidth="2.5" />
-          <text x={toX(3.3)} y={toY(1.9)} fontSize="11" fill="#10b981" fontWeight="600">f⁻¹(x) = √x</text>
+          <text x={toX(3.3)} y={toY(1.9)} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">f⁻¹(x) = √x</text>
 
           {/* Tangent on f (blue dashed) */}
           <line x1={tfx1} y1={tfy1} x2={tfx2} y2={tfy2} stroke="#3b82f6" strokeWidth="1.5" strokeDasharray="4 3" opacity="0.85" />
@@ -108,11 +108,11 @@ export default function InverseSlopeReflectionLab() {
 
           {/* Point on f: (a, a²) */}
           <circle cx={toX(a)} cy={toY(m.b)} r="5" fill="#3b82f6" />
-          <text x={toX(a) + 7} y={toY(m.b) - 4} fontSize="9" fill="#3b82f6">({a.toFixed(1)}, {m.b.toFixed(1)})</text>
+          <text x={toX(a) + 7} y={toY(m.b) - 4} fontSize="9" fill="var(--app-chart-blue)">({a.toFixed(1)}, {m.b.toFixed(1)})</text>
 
           {/* Point on f⁻¹: (a², a) */}
           <circle cx={toX(m.b)} cy={toY(a)} r="5" fill="#10b981" />
-          <text x={toX(m.b) + 7} y={toY(a) - 4} fontSize="9" fill="#10b981">({m.b.toFixed(1)}, {a.toFixed(1)})</text>
+          <text x={toX(m.b) + 7} y={toY(a) - 4} fontSize="9" fill="var(--app-chart-teal)">({m.b.toFixed(1)}, {a.toFixed(1)})</text>
         </svg>
 
         {/* Info panel */}
@@ -134,13 +134,13 @@ export default function InverseSlopeReflectionLab() {
             <p className="font-mono text-xs">f′(a) × (f⁻¹)′(b)</p>
             <p className="font-mono text-xs">= {f3(m.slopeF)} × {f3(m.slopeInv)}</p>
             <p className="font-mono text-xs font-bold">= {(m.slopeF * m.slopeInv).toFixed(6)}</p>
-            <p className="text-xs text-slate-500 mt-1">Always 1, for any a ≠ 0.</p>
+            <p className="text-xs text-app-muted mt-1">Always 1, for any a ≠ 0.</p>
           </div>
 
           <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
-            <p className="font-semibold text-xs mb-1 text-slate-500">The Rule</p>
+            <p className="font-semibold text-xs mb-1 text-app-muted">The Rule</p>
             <p className="font-mono text-xs">(f⁻¹)′(x) = 1 / f′(f⁻¹(x))</p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-app-muted mt-1">
               Reflection swaps Δx ↔ Δy everywhere, so every slope becomes its reciprocal at the corresponding mirrored point.
             </p>
           </div>

@@ -134,7 +134,7 @@ export default function Ch2Review({ params = {} }) {
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", marginBottom: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "#1D9E75", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 2 Review</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-chart-teal)", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 2 Review</div>
         <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>Limits</div>
         <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
           Limits are the engine of calculus. Every derivative is a limit. Every integral is a limit. The ε-δ definition makes "approaching" rigorous. Chapter 2 asks: what value does f(x) approach as x approaches a?
@@ -232,7 +232,7 @@ export default function Ch2Review({ params = {} }) {
               { limit: "lim(h→0) [eˣ⁺ʰ−eˣ]/h = eˣ·lim(h→0)(eʰ−1)/h", deriv: "= eˣ — uses the limit definition of e from Chapter 1" },
             ].map((item, i) => (
               <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--app-line)" : "none" }}>
-                <div style={{ fontSize: 12, color: "#1D9E75", fontWeight: 600, marginBottom: 3 }}>Ch 2: {item.limit}</div>
+                <div style={{ fontSize: 12, color: "var(--app-chart-teal)", fontWeight: 600, marginBottom: 3 }}>Ch 2: {item.limit}</div>
                 <div style={{ fontSize: 12, color: "var(--app-muted)" }}>Ch 3: {item.deriv}</div>
               </div>
             ))}

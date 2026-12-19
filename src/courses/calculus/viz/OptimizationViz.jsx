@@ -52,7 +52,7 @@ export default function OptimizationViz() {
     svg.append('rect')
       .attr('x', offsetX).attr('y', offsetY)
       .attr('width', SHEET_W * scale).attr('height', SHEET_H * scale)
-      .attr('fill', '#f1f5f9').attr('stroke', '#94a3b8').attr('stroke-width', 1.5)
+      .attr('fill', 'var(--app-panel)').attr('stroke', '#94a3b8').attr('stroke-width', 1.5)
 
     // Cut corners (mark with hatching)
     const corners = [
@@ -70,7 +70,7 @@ export default function OptimizationViz() {
           .attr('x', offsetX + cx * scale + x * scale / 2)
           .attr('y', offsetY + cy * scale + x * scale / 2 + 4)
           .attr('text-anchor', 'middle').attr('font-size', Math.min(11, x * scale * 0.7))
-          .attr('fill', '#92400e').text('x')
+          .attr('fill', 'var(--app-chart-orange)').text('x')
       }
     })
 
@@ -88,7 +88,7 @@ export default function OptimizationViz() {
       .attr('stroke', '#94a3b8').attr('stroke-width', 1)
     svg.append('text')
       .attr('x', offsetX + SHEET_W * scale / 2).attr('y', offsetY - 16)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text(`${SHEET_W}" (fixed)`)
 
     // Box floor dimensions
@@ -101,10 +101,10 @@ export default function OptimizationViz() {
 
     // Measurements
     svg.append('text').attr('x', 10).attr('y', offsetY + 16)
-      .attr('font-size', 12).attr('fill', '#374151')
+      .attr('font-size', 12).attr('fill', 'var(--app-muted)')
       .text(`x = ${x.toFixed(3)}"`)
     svg.append('text').attr('x', 10).attr('y', offsetY + 34)
-      .attr('font-size', 12).attr('fill', '#1e40af')
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-blue)')
       .text(`V = ${V.toFixed(2)} in³`)
     svg.append('text').attr('x', 10).attr('y', offsetY + 52)
       .attr('font-size', 11).attr('fill', Math.abs(x - OPT_X) < 0.05 ? '#10b981' : '#64748b')
@@ -134,14 +134,14 @@ export default function OptimizationViz() {
     })
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${M.top + gH})`).call(d3.axisBottom(xSc).ticks(5)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(4)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${M.top + gH})`).call(d3.axisBottom(xSc).ticks(5)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(4)).attr('color', 'var(--app-muted)')
 
     // Axis labels
     svg.append('text').attr('x', M.left + gW / 2).attr('y', M.top + gH + 28)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text('cut size x (inches)')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text('cut size x (inches)')
     svg.append('text').attr('transform', `translate(14,${M.top + gH / 2}) rotate(-90)`)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text('Volume (in³)')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text('Volume (in³)')
 
     // V(x) curve
     const pts = d3.range(0.01, 4, 0.02).map((xi) => [xi, Math.max(0, volume(xi))])
@@ -155,7 +155,7 @@ export default function OptimizationViz() {
       .attr('stroke', '#10b981').attr('stroke-dasharray', '5,3').attr('stroke-width', 1.5)
     svg.append('circle').attr('cx', xSc(OPT_X)).attr('cy', ySc(Vmax)).attr('r', 5).attr('fill', '#10b981')
     svg.append('text').attr('x', xSc(OPT_X) + 6).attr('y', ySc(Vmax) - 6)
-      .attr('font-size', 10).attr('fill', '#10b981').text(`max: x* ≈ ${OPT_X.toFixed(3)}`)
+      .attr('font-size', 10).attr('fill', 'var(--app-chart-teal)').text(`max: x* ≈ ${OPT_X.toFixed(3)}`)
 
     // Current x marker
     svg.append('circle').attr('cx', xSc(x)).attr('cy', ySc(V)).attr('r', 6)

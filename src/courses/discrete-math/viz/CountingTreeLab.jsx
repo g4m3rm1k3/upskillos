@@ -57,7 +57,7 @@ export default function CountingTreeLab() {
                 <button
                   key={n}
                   onClick={() => setStageCount(n)}
-                  className={`px-3 py-1 text-sm ${stageCount === n ? 'bg-brand-500 text-white' : 'bg-slate-800 text-slate-300'}`}
+                  className={`px-3 py-1 text-sm ${stageCount === n ? 'bg-app-accent text-app-on-accent' : 'bg-slate-800 text-slate-300'}`}
                 >
                   {n}
                 </button>

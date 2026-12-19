@@ -27,13 +27,13 @@ export default function ThirdLawIntuition(){
           <Arrow x1={cx-46} y1={cy-8} x2={cx+40} y2={cy-8} color={sc.colorA} label={`F=${F}N`}/>
           {/* Reaction arrow: B→A */}
           <Arrow x1={cx+46} y1={cy+8} x2={cx-46} y2={cy+8} color={sc.colorB} label={`${F}N`}/>
-          <text x={cx} y={H-12} fontSize="10" fill="#94a3b8" textAnchor="middle">{sc.labelA} / {sc.labelB}</text>
+          <text x={cx} y={H-12} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{sc.labelA} / {sc.labelB}</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-20 text-violet-600">Force (N)</span><input type="range" min="20" max="250" step="5" value={F} onChange={e=>setF(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-10 text-right">{F}N</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-20 text-app-chart-purple">Force (N)</span><input type="range" min="20" max="250" step="5" value={F} onChange={e=>setF(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-10 text-right">{F}N</span></div>
       </div>
-      <div className="mt-3 font-mono text-xs text-center text-slate-500">F_AB = −F_BA = {F}N &nbsp;|&nbsp; same magnitude, opposite direction, different objects</div>
+      <div className="mt-3 font-mono text-xs text-center text-app-muted">F_AB = −F_BA = {F}N &nbsp;|&nbsp; same magnitude, opposite direction, different objects</div>
     </div>
   );
 }

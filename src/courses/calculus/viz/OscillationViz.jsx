@@ -57,8 +57,8 @@ export default function OscillationViz() {
     // Axes
     const yAxisPos = Math.max(M.left, Math.min(W - M.right, xSc(0)))
     const xAxisPos = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisPos})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisPos},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisPos})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisPos},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // x=0 red dashed line
     svg.append('line')
@@ -69,7 +69,7 @@ export default function OscillationViz() {
 
     svg.append('text')
       .attr('x', xSc(0) + 5).attr('y', M.top + 14)
-      .attr('fill', '#ef4444').attr('font-size', 12).attr('font-weight', '600')
+      .attr('fill', 'var(--app-chart-red)').attr('font-size', 12).attr('font-weight', '600')
       .text('x = 0')
 
     // y=1 and y=-1 bounds

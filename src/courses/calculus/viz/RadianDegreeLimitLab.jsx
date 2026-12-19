@@ -73,13 +73,13 @@ export default function RadianDegreeLimitLab() {
       <div className="inline-flex rounded border border-slate-300 dark:border-slate-600 overflow-hidden mb-4">
         <button
           onClick={() => { setUnit('rad'); setXValue(0.5); }}
-          className={`px-3 py-1 text-sm ${isRad ? 'bg-brand-500 text-white' : 'bg-white dark:bg-slate-800'}`}
+          className={`px-3 py-1 text-sm ${isRad ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800'}`}
         >
           Radians
         </button>
         <button
           onClick={() => { setUnit('deg'); setXValue(20); }}
-          className={`px-3 py-1 text-sm ${!isRad ? 'bg-brand-500 text-white' : 'bg-white dark:bg-slate-800'}`}
+          className={`px-3 py-1 text-sm ${!isRad ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800'}`}
         >
           Degrees
         </button>
@@ -89,7 +89,7 @@ export default function RadianDegreeLimitLab() {
       <div className="mb-3">
         <label className="text-sm font-medium">
           x = {isRad ? xValue.toFixed(3) : xValue.toFixed(1)} {isRad ? 'rad' : '°'}
-          &nbsp;→&nbsp; sin(x)/x = <span className="text-amber-500 font-bold">{currentY.toFixed(6)}</span>
+          &nbsp;→&nbsp; sin(x)/x = <span className="text-app-chart-orange font-bold">{currentY.toFixed(6)}</span>
         </label>
         <input
           type="range"
@@ -118,14 +118,14 @@ export default function RadianDegreeLimitLab() {
         {xTicks.map(x => (
           <g key={x}>
             <line x1={sx(x)} y1={sy(0) - 3} x2={sx(x)} y2={sy(0) + 3} stroke="#64748b" strokeWidth="1" />
-            <text x={sx(x)} y={sy(0) + 14} textAnchor="middle" fontSize="9" fill="#94a3b8">{x}</text>
+            <text x={sx(x)} y={sy(0) + 14} textAnchor="middle" fontSize="9" fill="var(--app-muted)">{x}</text>
           </g>
         ))}
         {/* Axis labels */}
-        <text x={(L + R) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="#64748b">
+        <text x={(L + R) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="var(--app-muted)">
           x ({isRad ? 'radians' : 'degrees'})
         </text>
-        <text x={10} y={(T + B) / 2} textAnchor="middle" fontSize="10" fill="#64748b"
+        <text x={10} y={(T + B) / 2} textAnchor="middle" fontSize="10" fill="var(--app-muted)"
           transform={`rotate(-90, 10, ${(T + B) / 2})`}>
           sin(x)/x
         </text>
@@ -134,7 +134,7 @@ export default function RadianDegreeLimitLab() {
         {yTicks.filter(y => y !== 0).map(y => (
           <g key={y}>
             <line x1={sx(0) - 3} y1={sy(y)} x2={sx(0) + 3} y2={sy(y)} stroke="#64748b" strokeWidth="1" />
-            <text x={sx(0) - 6} y={sy(y) + 3.5} textAnchor="end" fontSize="9" fill="#94a3b8">
+            <text x={sx(0) - 6} y={sy(y) + 3.5} textAnchor="end" fontSize="9" fill="var(--app-muted)">
               {isRad ? y.toFixed(1) : y.toFixed(3)}
             </text>
           </g>
@@ -143,7 +143,7 @@ export default function RadianDegreeLimitLab() {
         {/* Limit dashed line */}
         <line x1={L} y1={sy(limitVal)} x2={R} y2={sy(limitVal)}
           stroke="#ef4444" strokeDasharray="6 4" strokeWidth="1.5" />
-        <text x={R - 2} y={sy(limitVal) - 5} textAnchor="end" fontSize="9" fill="#ef4444" fontWeight="600">
+        <text x={R - 2} y={sy(limitVal) - 5} textAnchor="end" fontSize="9" fill="var(--app-chart-red)" fontWeight="600">
           limit = {isRad ? '1' : 'π/180 ≈ 0.01745'}
         </text>
 
@@ -152,7 +152,7 @@ export default function RadianDegreeLimitLab() {
 
         {/* Curve label */}
         <text x={R - 4} y={sy(safeRatio(unit, xMax * 0.85)) - 8} textAnchor="end"
-          fontSize="10" fill="#0ea5e9" fontStyle="italic">
+          fontSize="10" fill="var(--app-chart-teal)" fontStyle="italic">
           y = sin(x)/x
         </text>
 

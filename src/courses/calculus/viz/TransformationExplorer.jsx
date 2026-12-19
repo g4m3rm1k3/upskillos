@@ -132,7 +132,7 @@ export default function TransformationExplorer({ params, onParamChange }) {
             onClick={() => setFnId(f.id)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
               fnId === f.id
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'
             }`}
           >

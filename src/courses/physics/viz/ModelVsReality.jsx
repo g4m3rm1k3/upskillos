@@ -80,7 +80,7 @@ export default function ModelVsReality({ params = {} }) {
               if (time >= 5) reset()
               setIsPlaying((prev) => !prev)
             }}
-            className="px-4 py-1 text-xs font-bold bg-brand-600 text-white rounded-full hover:bg-brand-700 transition-all"
+            className="px-4 py-1 text-xs font-bold bg-app-accent text-app-on-accent rounded-full transition-all"
           >
             {isPlaying ? 'Pause' : 'Play'}
           </button>
@@ -112,7 +112,7 @@ export default function ModelVsReality({ params = {} }) {
           </div>
         )}
 
-        <div className="absolute bottom-2 right-2 text-[10px] font-mono text-slate-400">
+        <div className="absolute bottom-2 right-2 text-[10px] font-mono text-app-muted">
           Time: {time.toFixed(2)}s
         </div>
       </div>
@@ -120,7 +120,7 @@ export default function ModelVsReality({ params = {} }) {
       <div className="mt-6 grid grid-cols-2 gap-4 text-[11px] font-mono">
         <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-100 dark:border-blue-800">
           <p className="text-blue-600 dark:text-blue-400 font-bold mb-1">Vacuum Model</p>
-          <p className="text-slate-500 text-[10px]">y = 0.5 * 9.8 * t²</p>
+          <p className="text-app-muted text-[10px]">y = 0.5 * 9.8 * t²</p>
           <p className="mt-1">Pos: {getIdealY(time).toFixed(2)}m</p>
         </div>
         <div className={`p-2 rounded border transition-all ${
@@ -129,7 +129,7 @@ export default function ModelVsReality({ params = {} }) {
             : 'bg-slate-100 dark:bg-slate-800 border-transparent opacity-30 grayscale'
         }`}>
           <p className="text-red-600 dark:text-red-400 font-bold mb-1">Atmospheric Model</p>
-          <p className="text-slate-500 text-[10px]">y = v_term * (t - τ(1 - e⁻ᵗ៸τ))</p>
+          <p className="text-app-muted text-[10px]">y = v_term * (t - τ(1 - e⁻ᵗ៸τ))</p>
           <p className="mt-1">Pos: {getRealY(time).toFixed(2)}m</p>
         </div>
       </div>

@@ -11,7 +11,7 @@ export default function RegistrationLoginFlow() {
         </p>
         <div className="space-y-2 font-mono text-sm">
           <div className="rounded bg-slate-100 dark:bg-slate-800 px-3 py-2">password</div>
-          <div className="text-center text-slate-400">↓ hash</div>
+          <div className="text-center text-app-muted">↓ hash</div>
           <div className="rounded bg-emerald-100 dark:bg-emerald-900/40 px-3 py-2 text-emerald-700 dark:text-emerald-300">
             hash stored in database
           </div>
@@ -23,7 +23,7 @@ export default function RegistrationLoginFlow() {
         </p>
         <div className="space-y-2 font-mono text-sm">
           <div className="rounded bg-slate-100 dark:bg-slate-800 px-3 py-2">password (typed again)</div>
-          <div className="text-center text-slate-400">↓ hash again</div>
+          <div className="text-center text-app-muted">↓ hash again</div>
           <div className="rounded bg-brand-100 dark:bg-brand-900/40 px-3 py-2 text-brand-700 dark:text-brand-300">
             compare to the stored hash
           </div>

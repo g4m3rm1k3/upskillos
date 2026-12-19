@@ -138,7 +138,7 @@ export default function LALesson02_Combinations() {
             <Arrow x1={ox} y1={oy} x2={v1x} y2={v1y} color="#6366f1" width={2.5} />
           )}
           {s.showV1 && (
-            <text x={v1x + 8} y={v1y - 4} fontSize="12" fill="#6366f1" fontWeight="600">
+            <text x={v1x + 8} y={v1y - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">
               {s.showSliders ? `${a.toFixed(1)}v₁` : 'v₁'}
             </text>
           )}
@@ -148,7 +148,7 @@ export default function LALesson02_Combinations() {
             <Arrow x1={ox} y1={oy} x2={v2x} y2={v2y} color="#10b981" width={2.5} />
           )}
           {s.showV2 && (
-            <text x={v2x + 8} y={v2y - 4} fontSize="12" fill="#10b981" fontWeight="600">
+            <text x={v2x + 8} y={v2y - 4} fontSize="12" fill="var(--app-chart-teal)" fontWeight="600">
               {s.showSliders ? `${b.toFixed(1)}v₂` : 'v₂'}
             </text>
           )}
@@ -159,7 +159,7 @@ export default function LALesson02_Combinations() {
               <Arrow x1={v1x} y1={v1y} x2={cx} y2={cy} color="#10b981" width={1.5} dashed />
               <Arrow x1={v2x} y1={v2y} x2={cx} y2={cy} color="#6366f1" width={1.5} dashed />
               <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color="#f59e0b" width={3} />
-              <text x={cx + 8} y={cy - 4} fontSize="12" fill="#f59e0b" fontWeight="700">
+              <text x={cx + 8} y={cy - 4} fontSize="12" fill="var(--app-chart-orange)" fontWeight="700">
                 {`a·v₁ + b·v₂`}
               </text>
               <circle cx={cx} cy={cy} r="4" fill="#f59e0b" />
@@ -167,7 +167,7 @@ export default function LALesson02_Combinations() {
           )}
 
           <circle cx={ox} cy={oy} r="4" fill="#475569" />
-          <text x={ox + 5} y={oy + 15} fontSize="11" fill="#94a3b8">O</text>
+          <text x={ox + 5} y={oy + 15} fontSize="11" fill="var(--app-muted)">O</text>
         </svg>
       </div>
 

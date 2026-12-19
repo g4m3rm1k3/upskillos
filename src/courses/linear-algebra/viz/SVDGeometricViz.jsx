@@ -141,7 +141,7 @@ export default function SVDGeometricViz() {
         <div className="grid grid-cols-2 gap-1">
           {[['a',a,setA],['b',b,setB],['c',c,setC],['d',d,setD]].map(([lbl,val,fn])=>(
             <div key={lbl} className="flex items-center gap-1">
-              <span className="text-[9px] text-slate-400 font-mono w-3">{lbl}</span>
+              <span className="text-[9px] text-app-muted font-mono w-3">{lbl}</span>
               <input type="number" value={val} step="0.1"
                 onChange={e=>fn(parseFloat(e.target.value)||0)}
                 className="w-14 text-center text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 py-0.5"/>
@@ -164,7 +164,7 @@ export default function SVDGeometricViz() {
 
       {/* Animate slider */}
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-[9px] text-slate-400 font-mono">t=</span>
+        <span className="text-[9px] text-app-muted font-mono">t=</span>
         <input type="range" min="0" max="1" step="0.01" value={t}
           onChange={e=>setT(parseFloat(e.target.value))}
           className="flex-1 accent-cyan-500"/>
@@ -199,8 +199,8 @@ export default function SVDGeometricViz() {
           {t>0.5&&<>
             <Arrow x1={ox} y1={oy} x2={u1s[0]} y2={u1s[1]} color="#f97316" w={2.5}/>
             <Arrow x1={ox} y1={oy} x2={u2s[0]} y2={u2s[1]} color="#a855f7" w={2.5}/>
-            <text x={u1s[0]+5} y={u1s[1]} fontSize="10" fill="#f97316" fontWeight="700">u₁σ₁</text>
-            <text x={u2s[0]+5} y={u2s[1]} fontSize="10" fill="#a855f7" fontWeight="700">u₂σ₂</text>
+            <text x={u1s[0]+5} y={u1s[1]} fontSize="10" fill="var(--app-chart-orange)" fontWeight="700">u₁σ₁</text>
+            <text x={u2s[0]+5} y={u2s[1]} fontSize="10" fill="var(--app-chart-purple)" fontWeight="700">u₂σ₂</text>
           </>}
           {t<0.5&&<>
             <Arrow x1={ox} y1={oy} x2={v1s[0]} y2={v1s[1]} color="#f97316" w={2} dashed/>
@@ -208,7 +208,7 @@ export default function SVDGeometricViz() {
           </>}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569"/>
-          <text x={10} y={H-8} fontSize="9" fontFamily="monospace" fill="#94a3b8">
+          <text x={10} y={H-8} fontSize="9" fontFamily="monospace" fill="var(--app-muted)">
             M=[[{a},{b}],[{c},{d}]]
           </text>
         </svg>

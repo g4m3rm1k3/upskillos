@@ -138,7 +138,7 @@ export default function ProjectionChallengeViz() {
           className="text-[9px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-cyan-400 dark:border-cyan-600/50 hover:text-cyan-600 dark:text-cyan-400 dark:hover:text-cyan-400 transition-colors">
           Reset line
         </button>
-        <span className={`ml-auto text-[9px] font-mono px-2 py-0.5 rounded border ${isOptimal ? 'bg-green-50 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-500'}`}>
+        <span className={`ml-auto text-[9px] font-mono px-2 py-0.5 rounded border ${isOptimal ? 'bg-green-50 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-app-muted'}`}>
           ‖b-p‖ = {residualLen.toFixed(3)}
         </span>
       </div>
@@ -179,17 +179,17 @@ export default function ProjectionChallengeViz() {
                 <RightAngle cx={px} cy={py} ux={a[0]} uy={-a[1]} size={9} color="#22c55e" />
                 <g>
                   <rect x={8} y={8} width={230} height={22} rx={6} fill="#dcfce7" stroke="#22c55e" strokeWidth="1.5" />
-                  <text x={16} y={23} fontSize="10" fontWeight="600" fill="#15803d">✓ Perpendicular! b-p ⊥ line — optimal projection.</text>
+                  <text x={16} y={23} fontSize="10" fontWeight="600" fill="var(--app-chart-green)">✓ Perpendicular! b-p ⊥ line — optimal projection.</text>
                 </g>
               </>
             )}
 
             {/* b point */}
             <circle cx={bx} cy={by} r={7} fill="#f97316" opacity="0.9" />
-            <text x={bx + 9} y={by - 5} fontSize="11" fontWeight="700" fill="#f97316">b</text>
+            <text x={bx + 9} y={by - 5} fontSize="11" fontWeight="700" fill="var(--app-chart-orange)">b</text>
 
             {/* p label */}
-            <text x={px + 9} y={py + 4} fontSize="11" fontWeight="700" fill="#3b82f6">p</text>
+            <text x={px + 9} y={py + 4} fontSize="11" fontWeight="700" fill="var(--app-chart-blue)">p</text>
 
             <circle cx={ox} cy={oy} r={3} fill="#475569" />
           </svg>
@@ -204,23 +204,23 @@ export default function ProjectionChallengeViz() {
               {/* Simple 3D illustration: plane + point + projection */}
               {/* Plane parallelogram (perspective) */}
               <polygon points="60,160 200,100 300,130 160,190" fill="#3b82f6" fillOpacity="0.08" stroke="#3b82f6" strokeWidth="1.5" strokeOpacity="0.4" />
-              <text x={170} y={155} fontSize="10" fill="#3b82f6" opacity="0.8" fontStyle="italic">plane (col A)</text>
+              <text x={170} y={155} fontSize="10" fill="var(--app-chart-blue)" opacity="0.8" fontStyle="italic">plane (col A)</text>
               {/* b point above */}
               <circle cx={190} cy={50} r={7} fill="#f97316" />
-              <text x={200} y={47} fontSize="11" fontWeight="700" fill="#f97316">b</text>
+              <text x={200} y={47} fontSize="11" fontWeight="700" fill="var(--app-chart-orange)">b</text>
               {/* projection p on plane */}
               <circle cx={190} cy={140} r={6} fill="#3b82f6" />
-              <text x={200} y={138} fontSize="11" fontWeight="700" fill="#3b82f6">p</text>
+              <text x={200} y={138} fontSize="11" fontWeight="700" fill="var(--app-chart-blue)">p</text>
               {/* Dashed residual */}
               <line x1={190} y1={57} x2={190} y2={134} stroke="#ef4444" strokeWidth="2" strokeDasharray="5,4" />
               {/* Right angle */}
               <polyline points="180,134 180,124 190,124" fill="none" stroke="#22c55e" strokeWidth="2" />
-              <text x={198} y={100} fontSize="9" fill="#ef4444">b-p ⊥ plane</text>
+              <text x={198} y={100} fontSize="9" fill="var(--app-chart-red)">b-p ⊥ plane</text>
             </svg>
             <div className="font-mono text-[10px] text-slate-600 dark:text-slate-300 mt-2 space-y-1">
               <div className="text-cyan-700 dark:text-cyan-400">p = A(AᵀA)⁻¹Aᵀ b</div>
-              <div className="text-slate-400">H = A(AᵀA)⁻¹Aᵀ is the "hat matrix"</div>
-              <div className="text-slate-400">b-p ⊥ col(A)  →  Aᵀ(b-p) = 0</div>
+              <div className="text-app-muted">H = A(AᵀA)⁻¹Aᵀ is the "hat matrix"</div>
+              <div className="text-app-muted">b-p ⊥ col(A)  →  Aᵀ(b-p) = 0</div>
             </div>
           </div>
         </div>
@@ -231,10 +231,10 @@ export default function ProjectionChallengeViz() {
         <div>a = [{a[0].toFixed(2)}, {a[1].toFixed(2)}]  |  b = [{b[0].toFixed(2)}, {b[1].toFixed(2)}]</div>
         <div>aᵀb = {aDotB.toFixed(3)}  |  aᵀa = {aDotA.toFixed(3)}  |  λ = {lambda.toFixed(3)}</div>
         <div className="text-cyan-700 dark:text-cyan-400">p = λ·a = [{p[0].toFixed(2)}, {p[1].toFixed(2)}]</div>
-        <div className={isOptimal ? 'text-green-600 dark:text-green-400 font-bold' : 'text-red-500'}>
+        <div className={isOptimal ? 'text-green-600 dark:text-green-400 font-bold' : 'text-app-chart-red'}>
           ‖b-p‖ = {residualLen.toFixed(3)} {isOptimal ? '← minimum! ✓' : '← drag line to minimize'}
         </div>
-        <div className="text-slate-400 italic">
+        <div className="text-app-muted italic">
           {step === 1 ? 'Try: drag the line to minimize the red residual' : step === 2 ? 'Watch the right-angle symbol appear at the optimal point' : step === 0 ? 'Try: drag the line — which position is closest to b?' : 'In probe calibration this formula finds the best-fit plane'}
         </div>
       </div>

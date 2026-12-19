@@ -73,8 +73,8 @@ export default function BisectionMethod({ params }) {
     ySc.ticks(6).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Shaded interval [a, b]
     svg.append('rect')
@@ -108,7 +108,7 @@ export default function BisectionMethod({ params }) {
     })
 
     // Axis label
-    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text('x')
+    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text('x')
   }, [fn, a, b, c, a0, b0])
 
   return (
@@ -116,7 +116,7 @@ export default function BisectionMethod({ params }) {
       <div className="flex flex-wrap gap-2 mb-3 px-2">
         {Object.keys(FUNCTIONS).map(k => (
           <button key={k} onClick={() => setFnKey(k)}
-            className={`px-2 py-1 rounded text-xs transition-colors ${k === fnKey ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${k === fnKey ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >f(x) = {FUNCTIONS[k].label}</button>
         ))}
       </div>
@@ -128,7 +128,7 @@ export default function BisectionMethod({ params }) {
             ← Prev
           </button>
           <button onClick={nextStep}
-            className="px-3 py-1.5 rounded text-sm bg-brand-500 text-white hover:bg-brand-600">
+            className="px-3 py-1.5 rounded text-sm bg-app-accent text-app-on-accent">
             Next Step →
           </button>
           <button onClick={reset}

@@ -129,7 +129,7 @@ export function VectorOperationsViz({ params = {} }) {
       <svg ref={svgRef} className="w-full" />
       {mode === 'scale' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px 0' }}>
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#34d399', minWidth: 60 }}>scalar = {scalar}</span>
+          <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-teal)", minWidth: 60 }}>scalar = {scalar}</span>
           <input type="range" min={-2.5} max={3} step={0.1} value={scalar} onChange={e => setScalar(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#34d399' }} />
         </div>
       )}

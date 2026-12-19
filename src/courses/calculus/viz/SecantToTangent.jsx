@@ -28,8 +28,8 @@ export default function SecantToTangent({ params }) {
     ySc.ticks(6).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Parabola
     const pts = d3.range(-0.5, 4.02, 0.02).map((x) => [x, f(x)])
@@ -47,11 +47,11 @@ export default function SecantToTangent({ params }) {
     const secLine = (x) => y0 + secSlope * (x - x0)
     const secPts = [[-0.5, secLine(-0.5)], [4, secLine(4)]]
     svg.append('path').datum(secPts).attr('fill', 'none').attr('stroke', snapZone ? '#10b981' : '#f59e0b').attr('stroke-width', snapZone ? 2.8 : 2).attr('stroke-dasharray', h < 0.2 ? '5,3' : 'none').attr('d', line)
-    svg.append('text').attr('x', xSc(3.5)).attr('y', ySc(secLine(3.5)) - 10).attr('font-size', 11).attr('fill', '#f59e0b').text(`secant slope = ${secSlope.toFixed(3)}`)
+    svg.append('text').attr('x', xSc(3.5)).attr('y', ySc(secLine(3.5)) - 10).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text(`secant slope = ${secSlope.toFixed(3)}`)
 
     // h label
     svg.append('line').attr('x1', xSc(x0)).attr('x2', xSc(x1)).attr('y1', ySc(y0) + 20).attr('y2', ySc(y0) + 20).attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('marker-end', 'url(#arr)')
-    svg.append('text').attr('x', xSc((x0 + x1) / 2)).attr('y', ySc(y0) + 35).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#94a3b8').text(`h = ${h.toFixed(2)}`)
+    svg.append('text').attr('x', xSc((x0 + x1) / 2)).attr('y', ySc(y0) + 35).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text(`h = ${h.toFixed(2)}`)
 
     // Tangent line
     if (showTangent || snapZone) {
@@ -59,18 +59,18 @@ export default function SecantToTangent({ params }) {
       const tanLine = (x) => y0 + tanSlope * (x - x0)
       const tanPts = [[-0.5, tanLine(-0.5)], [4, tanLine(4)]]
       svg.append('path').datum(tanPts).attr('fill', 'none').attr('stroke', '#10b981').attr('stroke-width', 2.5).attr('d', line)
-      svg.append('text').attr('x', xSc(3.5)).attr('y', ySc(tanLine(3.5)) - 10).attr('font-size', 11).attr('fill', '#10b981').text(`tangent slope = ${tanSlope.toFixed(3)}`)
+      svg.append('text').attr('x', xSc(3.5)).attr('y', ySc(tanLine(3.5)) - 10).attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').text(`tangent slope = ${tanSlope.toFixed(3)}`)
     }
 
     // Points on curve
     svg.append('circle').attr('cx', xSc(x0)).attr('cy', ySc(y0)).attr('r', 6).attr('fill', '#6470f1')
     svg.append('circle').attr('cx', xSc(x1)).attr('cy', ySc(y1)).attr('r', 6).attr('fill', '#f59e0b')
 
-    svg.append('text').attr('x', xSc(x0) + 8).attr('y', ySc(y0) - 8).attr('font-size', 11).attr('fill', '#6470f1').text(`(${x0}, ${y0.toFixed(2)})`)
-    svg.append('text').attr('x', xSc(x1) + 8).attr('y', ySc(y1) - 8).attr('font-size', 11).attr('fill', '#f59e0b').text(`(${x1.toFixed(2)}, ${y1.toFixed(2)})`)
+    svg.append('text').attr('x', xSc(x0) + 8).attr('y', ySc(y0) - 8).attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').text(`(${x0}, ${y0.toFixed(2)})`)
+    svg.append('text').attr('x', xSc(x1) + 8).attr('y', ySc(y1) - 8).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text(`(${x1.toFixed(2)}, ${y1.toFixed(2)})`)
 
     // Title
-    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text('f(x) = x²')
+    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text('f(x) = x²')
 
     if (snapZone) {
       svg.append('text')
@@ -79,7 +79,7 @@ export default function SecantToTangent({ params }) {
         .attr('text-anchor', 'middle')
         .attr('font-size', 12)
         .attr('font-weight', 700)
-        .attr('fill', '#10b981')
+        .attr('fill', 'var(--app-chart-teal)')
         .text('SNAP: secant has converged to local tangent behavior')
     }
 

@@ -96,7 +96,7 @@ export default function LimitBridgeLab() {
           <line x1={mapX(2)} y1="24" x2={mapX(2)} y2="186" stroke="currentColor" opacity="0.25" strokeDasharray="4 4" />
           <line x1="24" y1={mapY(4)} x2="336" y2={mapY(4)} stroke="#f59e0b" opacity="0.35" strokeDasharray="4 4" />
           <text x={mapX(2) + 6} y="36" fill="currentColor" opacity="0.7" fontSize="10">x = 2</text>
-          <text x="28" y={mapY(4) - 6} fill="#f59e0b" opacity="0.9" fontSize="10">L = 4</text>
+          <text x="28" y={mapY(4) - 6} fill="var(--app-chart-orange)" opacity="0.9" fontSize="10">L = 4</text>
 
           <polyline fill="none" stroke="#38bdf8" strokeWidth="2.5" points={state.leftPath} />
           <polyline fill="none" stroke="#38bdf8" strokeWidth="2.5" points={state.rightPath} />
@@ -150,7 +150,7 @@ export default function LimitBridgeLab() {
           placeholder="Guess the limit"
           className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm"
         />
-        <button onClick={checkGuess} className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm">
+        <button onClick={checkGuess} className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm">
           Check guess
         </button>
         {feedback && <span className="text-sm text-slate-700 dark:text-slate-300">{feedback}</span>}

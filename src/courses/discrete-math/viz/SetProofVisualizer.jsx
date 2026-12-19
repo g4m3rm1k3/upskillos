@@ -19,7 +19,7 @@ export default function SetProofVisualizer() {
          <div className="flex w-full bg-slate-800 rounded-md border border-slate-600 overflow-hidden mb-12 relative items-center justify-between">
             <button 
                onClick={() => setActiveLaw('LEFT')}
-               className={`flex-1 py-3 text-sm font-bold font-mono transition-colors ${activeLaw === 'LEFT' ? 'bg-brand-600 text-white shadow-inner' : 'text-slate-400 hover:text-white'}`}
+               className={`flex-1 py-3 text-sm font-bold font-mono transition-colors ${activeLaw === 'LEFT' ? 'bg-app-accent text-app-on-accent shadow-inner' : 'text-slate-400 hover:text-white'}`}
             >
               A ∩ (B ∪ C)
             </button>

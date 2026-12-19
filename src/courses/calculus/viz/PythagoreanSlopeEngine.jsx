@@ -286,13 +286,13 @@ export default function PythagoreanSlopeEngine({ params = {} }) {
       <svg ref={svgRef} className="w-full" />
       <div style={{ padding: '8px 4px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 50 }}>x = {x.toFixed(2)}</span>
+          <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-orange)", minWidth: 50 }}>x = {x.toFixed(2)}</span>
           <input type="range" min={xMin} max={xMax} step={0.01} value={x}
             onChange={e => setX(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
         </div>
         {fn === 'arcsin' && (
           <div style={{ fontSize: 12, color: 'var(--app-muted)', lineHeight: 1.6 }}>
-            <span style={{ color: '#34d399', fontWeight: 600 }}>Green leg = √(1−x²)</span> — this is cos(θ) from the Pythagorean identity.
+            <span style={{ color: "var(--app-chart-teal)", fontWeight: 600 }}>Green leg = √(1−x²)</span> — this is cos(θ) from the Pythagorean identity.
             As x → ±1 (the ends of the domain), this leg shrinks to 0, making the denominator 0 and the slope infinite.
             That is why arcsin has a vertical tangent at the endpoints of its domain.
           </div>

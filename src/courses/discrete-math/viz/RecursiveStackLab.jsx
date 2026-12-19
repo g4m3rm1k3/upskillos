@@ -128,7 +128,7 @@ export default function RecursiveStackLab() {
              ) : (
                 <div className="flex flex-col gap-1 w-full relative z-10 transition-all">
                    {callStack.map((item, idx) => (
-                      <div key={`stack-${item.id}`} className="bg-brand-600 border border-brand-400 text-white font-mono font-bold text-center py-2 shadow-md animate-slide-in rounded animate-pulse">
+                      <div key={`stack-${item.id}`} className="bg-app-accent border border-brand-400 text-app-on-accent font-mono font-bold text-center py-2 shadow-md animate-slide-in rounded animate-pulse">
                          WAITING: {item.label}
                       </div>
                    ))}

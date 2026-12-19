@@ -161,14 +161,14 @@ export default function DiodeViz({ params = {} }) {
           </div>
 
           <label style={{ fontSize: 12, color: t.text, display: 'block', marginBottom: 10 }}>
-            <span style={{ fontWeight: 700, color: '#0ea5e9' }}>V_D: {vd.toFixed(3)}V</span>
+            <span style={{ fontWeight: 700, color: "var(--app-chart-teal)" }}>V_D: {vd.toFixed(3)}V</span>
             <input type="range" min={-d.Vz - 0.2} max={d.Vf + 0.3} step={0.005} value={vd}
               onChange={e => setVd(+e.target.value)}
               style={{ width: '100%', accentColor: '#0ea5e9', marginTop: 4 }} />
           </label>
 
           <label style={{ fontSize: 12, color: t.text, display: 'block' }}>
-            <span style={{ fontWeight: 700, color: '#f87171' }}>Series R: {R} Ω</span>
+            <span style={{ fontWeight: 700, color: "var(--app-chart-red)" }}>Series R: {R} Ω</span>
             <input type="range" min={10} max={10000} step={10} value={R}
               onChange={e => setR(+e.target.value)}
               style={{ width: '100%', accentColor: '#f87171', marginTop: 4 }} />
@@ -179,9 +179,9 @@ export default function DiodeViz({ params = {} }) {
             <div style={{ fontSize: 11, color: t.sub, lineHeight: 1.6 }}>
               <div><strong style={{ color: t.text }}>Forward bias:</strong> V_D &gt; Vf → exponential I increase</div>
               <div><strong style={{ color: t.text }}>Reverse bias:</strong> V_D &lt; 0 → tiny leakage I_s</div>
-              {type === 'Zener' && <div><strong style={{ color: '#10b981' }}>Zener: </strong> conducts at Vz = {d.Vz}V in reverse</div>}
-              {type === 'LED' && <div><strong style={{ color: '#ef4444' }}>LED: </strong>emits light above ~{d.Vf}V forward bias</div>}
-              {type === 'Schottky' && <div><strong style={{ color: '#f59e0b' }}>Schottky: </strong>metal-semiconductor junction, fast switching</div>}
+              {type === 'Zener' && <div><strong style={{ color: "var(--app-chart-teal)" }}>Zener: </strong> conducts at Vz = {d.Vz}V in reverse</div>}
+              {type === 'LED' && <div><strong style={{ color: "var(--app-chart-red)" }}>LED: </strong>emits light above ~{d.Vf}V forward bias</div>}
+              {type === 'Schottky' && <div><strong style={{ color: "var(--app-chart-orange)" }}>Schottky: </strong>metal-semiconductor junction, fast switching</div>}
             </div>
           </div>
         </div>

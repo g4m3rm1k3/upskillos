@@ -144,7 +144,7 @@ export default function TDistributionViz() {
         {critX && (
           <>
             <line x1={critX} y1={PT} x2={critX} y2={H - PB} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" />
-            <text x={critX + 4} y={PT + 12} fontSize="9" fill="#ef4444">t* = {tCrit.toFixed(3)}</text>
+            <text x={critX + 4} y={PT + 12} fontSize="9" fill="var(--app-chart-red)">t* = {tCrit.toFixed(3)}</text>
           </>
         )}
         {twoTailed && critX && (() => {
@@ -154,7 +154,7 @@ export default function TDistributionViz() {
           return (
             <>
               <line x1={mirrorX} y1={PT} x2={mirrorX} y2={H - PB} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" />
-              <text x={mirrorX - 4} y={PT + 12} fontSize="9" fill="#ef4444" textAnchor="end">−t* = {(-tCrit).toFixed(3)}</text>
+              <text x={mirrorX - 4} y={PT + 12} fontSize="9" fill="var(--app-chart-red)" textAnchor="end">−t* = {(-tCrit).toFixed(3)}</text>
             </>
           )
         })()}
@@ -167,16 +167,16 @@ export default function TDistributionViz() {
           return (
             <g key={k}>
               <line x1={x} y1={H - PB} x2={x} y2={H - PB + 4} stroke="#94a3b8" strokeWidth="1" />
-              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="#94a3b8">{k}</text>
+              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="var(--app-muted)">{k}</text>
             </g>
           )
         })}
 
         {/* Legend */}
         <line x1={W - PR - 80} y1={PT + 8} x2={W - PR - 60} y2={PT + 8} stroke="#6366f1" strokeWidth="2.5" />
-        <text x={W - PR - 56} y={PT + 12} fontSize="8" fill="#6366f1">t({df})</text>
+        <text x={W - PR - 56} y={PT + 12} fontSize="8" fill="var(--app-chart-blue)">t({df})</text>
         <line x1={W - PR - 80} y1={PT + 22} x2={W - PR - 60} y2={PT + 22} stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
-        <text x={W - PR - 56} y={PT + 26} fontSize="8" fill="#94a3b8">N(0,1)</text>
+        <text x={W - PR - 56} y={PT + 26} fontSize="8" fill="var(--app-muted)">N(0,1)</text>
       </svg>
 
       <div className="grid grid-cols-2 gap-3 mb-3">
@@ -199,15 +199,15 @@ export default function TDistributionViz() {
 
       <div className="grid grid-cols-3 gap-2 text-xs">
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">t critical</div>
+          <div className="text-app-muted mb-1">t critical</div>
           <div className="font-mono font-semibold text-red-600 dark:text-red-400">±{tCrit.toFixed(3)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Tail area</div>
+          <div className="text-app-muted mb-1">Tail area</div>
           <div className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">{(tailArea * 100).toFixed(1)}%</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Heavier tails vs N(0,1)</div>
+          <div className="text-app-muted mb-1">Heavier tails vs N(0,1)</div>
           <div className="font-mono font-semibold text-slate-600 dark:text-slate-400">
             {df <= 5 ? 'Very heavy' : df <= 15 ? 'Moderate' : 'Near normal'}
           </div>

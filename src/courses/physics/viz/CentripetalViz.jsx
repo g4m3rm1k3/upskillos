@@ -37,17 +37,17 @@ export default function CentripetalViz(){
           <circle cx={CX} cy={CY} r={r} fill="none" stroke="#e2e8f0" strokeWidth="2"/>
           <line x1={CX} y1={CY} x2={px} y2={py} stroke="#94a3b8" strokeWidth="1" strokeDasharray="4,3"/>
           <Arrow x1={px} y1={py} x2={vex} y2={vey} color="#10b981" width={2.5}/>
-          <text x={vex+5} y={vey-4} fontSize="11" fill="#10b981" fontWeight="600">v</text>
+          <text x={vex+5} y={vey-4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">v</text>
           <Arrow x1={px} y1={py} x2={ax} y2={ay} color="#ef4444" width={2.5}/>
-          <text x={ax+5} y={ay} fontSize="11" fill="#ef4444" fontWeight="600">aₓ</text>
+          <text x={ax+5} y={ay} fontSize="11" fill="var(--app-chart-red)" fontWeight="600">aₓ</text>
           <circle cx={px} cy={py} r="8" fill="#6366f1"/>
           <circle cx={CX} cy={CY} r="4" fill="#475569"/>
-          <text x={CX+4} y={CY+4} fontSize="11" fill="#94a3b8">O</text>
-          <text x={10} y={H-10} fontSize="11" fill="#ef4444">aₓ = ω²r = {ac.toFixed(1)} m/s²</text>
+          <text x={CX+4} y={CY+4} fontSize="11" fill="var(--app-muted)">O</text>
+          <text x={10} y={H-10} fontSize="11" fill="var(--app-chart-red)">aₓ = ω²r = {ac.toFixed(1)} m/s²</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-violet-600">r (m)</span><input type="range" min="40" max="100" step="5" value={r} onChange={e=>setR(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8">{r}</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-app-chart-purple">r (m)</span><input type="range" min="40" max="100" step="5" value={r} onChange={e=>setR(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8">{r}</span></div>
         <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-emerald-600 dark:text-emerald-400">ω (rad/s)</span><input type="range" min="0.5" max="3" step="0.1" value={omega} onChange={e=>setOmega(parseFloat(e.target.value))} className="flex-1 accent-emerald-500"/><span className="text-xs font-mono w-8">{omega.toFixed(1)}</span></div>
       </div>
     </div>

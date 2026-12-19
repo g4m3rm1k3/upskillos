@@ -51,7 +51,7 @@ export default function FermatTheoremViz() {
               key={item.k}
               className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800"
             >
-              <div className="text-slate-500">k = {item.k}</div>
+              <div className="text-app-muted">k = {item.k}</div>
               <div className="font-semibold">{item.value}</div>
             </div>
           ))}

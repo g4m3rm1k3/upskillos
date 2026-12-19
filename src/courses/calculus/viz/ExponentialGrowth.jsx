@@ -30,8 +30,8 @@ export default function ExponentialGrowth({ params }) {
     // Axes
     const yAxisX = Math.max(M.left, Math.min(xSc(0), W - M.right))
     const xAxisY = Math.max(M.top, Math.min(ySc(0), H - M.bottom))
-    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // b^x curve
     const expPts = d3.range(-3, 3.01, 0.02).map((x) => [x, Math.pow(base, x)]).filter(([, y]) => isFinite(y) && y > -1)
@@ -40,7 +40,7 @@ export default function ExponentialGrowth({ params }) {
 
     // Label
     svg.append('text').attr('x', xSc(2.5)).attr('y', ySc(Math.min(8, Math.pow(base, 2.5))) - 8)
-      .attr('font-size', 13).attr('fill', '#6470f1').attr('font-weight', 600)
+      .attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 600)
       .text(base === Math.E ? 'eˣ' : `${base.toFixed(2)}ˣ`)
 
     if (showLog) {
@@ -52,13 +52,13 @@ export default function ExponentialGrowth({ params }) {
       const idPts = [[-0.5, -0.5], [7, 7]]
       svg.append('path').datum(idPts).attr('fill', 'none').attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('stroke-dasharray', '3,3')
         .attr('d', d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)))
-      svg.append('text').attr('x', xSc(7)).attr('y', ySc(6)).attr('font-size', 11).attr('fill', '#f59e0b')
+      svg.append('text').attr('x', xSc(7)).attr('y', ySc(6)).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)')
         .text(base === Math.E ? 'ln(x)' : `log${base.toFixed(1)}(x)`)
     }
 
     // Point at x=1
     svg.append('circle').attr('cx', xSc(1)).attr('cy', ySc(base)).attr('r', 5).attr('fill', '#6470f1')
-    svg.append('text').attr('x', xSc(1) + 8).attr('y', ySc(base) - 6).attr('font-size', 11).attr('fill', '#6470f1')
+    svg.append('text').attr('x', xSc(1) + 8).attr('y', ySc(base) - 6).attr('font-size', 11).attr('fill', 'var(--app-chart-blue)')
       .text(`(1, ${base.toFixed(3)})`)
 
   }, [base, showLog])

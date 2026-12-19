@@ -31,7 +31,7 @@ export default function RecurrenceExplorer() {
           <button
             key={k}
             onClick={() => setKind(k)}
-            className={`px-3 py-1 text-sm rounded ${kind === k ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}
+            className={`px-3 py-1 text-sm rounded ${kind === k ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}
           >
             {k}
           </button>
@@ -61,7 +61,7 @@ export default function RecurrenceExplorer() {
         <line x1="20" y1="220" x2="620" y2="220" stroke="#94a3b8" strokeWidth="1" />
       </svg>
 
-      <p className="text-xs text-slate-500 mt-3">Last term: {seq[seq.length - 1].toFixed(3)} | Sequence: {seq.slice(0, 8).map((v) => v.toFixed(1)).join(', ')}{seq.length > 8 ? ', ...' : ''}</p>
+      <p className="text-xs text-app-muted mt-3">Last term: {seq[seq.length - 1].toFixed(3)} | Sequence: {seq.slice(0, 8).map((v) => v.toFixed(1)).join(', ')}{seq.length > 8 ? ', ...' : ''}</p>
     </div>
   )
 }

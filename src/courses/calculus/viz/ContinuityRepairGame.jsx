@@ -90,7 +90,7 @@ export default function ContinuityRepairGame() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={lockAnswer} className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm">
+        <button onClick={lockAnswer} className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm">
           Lock answer
         </button>
         <button

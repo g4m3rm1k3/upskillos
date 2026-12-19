@@ -67,15 +67,15 @@ export default function ExpLogGeometricProof({ params = {} }) {
         triangleG.append('line').attr('x1', tx1).attr('x2', tx2).attr('y1', ty1).attr('y2', ty1).attr('stroke', '#f43f5e').attr('stroke-width', 2)
         triangleG.append('line').attr('x1', tx2).attr('x2', tx2).attr('y1', ty1).attr('y2', ty2).attr('stroke', '#10b981').attr('stroke-width', 2)
         
-        triangleG.append('text').attr('x', (tx1 + tx2) / 2).attr('y', ty1 + 15).text('dx').attr('text-anchor', 'middle').attr('fill', '#f43f5e').attr('font-size', '12px')
-        triangleG.append('text').attr('x', tx2 + 5).attr('y', (ty1 + ty2) / 2).text('dy = e^x dx').attr('fill', '#10b981').attr('font-size', '12px')
+        triangleG.append('text').attr('x', (tx1 + tx2) / 2).attr('y', ty1 + 15).text('dx').attr('text-anchor', 'middle').attr('fill', 'var(--app-chart-red)').attr('font-size', '12px')
+        triangleG.append('text').attr('x', tx2 + 5).attr('y', (ty1 + ty2) / 2).text('dy = e^x dx').attr('fill', 'var(--app-chart-teal)').attr('font-size', '12px')
 
         g.append('line')
           .attr('x1', tx1 - dx).attr('y1', yS(Math.exp(xTest) - slope * dx))
           .attr('x2', tx2 + dx).attr('y2', yS(Math.exp(xTest) + slope * (dx * 2)))
           .attr('stroke', '#f43f5e').attr('stroke-dasharray', '4')
 
-        g.append('text').attr('x', 10).attr('y', 20).text(`Step: e^x, slope = ${Math.exp(xTest).toFixed(2)}`).attr('fill', '#6366f1').attr('font-weight', 'bold')
+        g.append('text').attr('x', 10).attr('y', 20).text(`Step: e^x, slope = ${Math.exp(xTest).toFixed(2)}`).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
 
       } else {
         // --- Logarithm f(x)=ln(x) Area under 1/t Proof ---
@@ -109,7 +109,7 @@ export default function ExpLogGeometricProof({ params = {} }) {
           .attr('d', areaGenerator)
           .attr('fill', '#8b5cf6').attr('opacity', 0.2)
         
-        g.append('text').attr('x', xS(1.8)).attr('y', height - 10).text('Area = ln x').attr('fill', '#8b5cf6')
+        g.append('text').attr('x', xS(1.8)).attr('y', height - 10).text('Area = ln x').attr('fill', 'var(--app-chart-purple)')
 
         // Show accumulation slice at x0
         if (step >= 4) {
@@ -125,10 +125,10 @@ export default function ExpLogGeometricProof({ params = {} }) {
             .attr('fill', '#ef4444')
             .attr('opacity', 0.5)
 
-          g.append('text').attr('x', sliceX1).attr('y', sliceY - 10).text('d(Area) = (1/x) dx').attr('fill', '#ef4444').attr('font-size', '12px')
+          g.append('text').attr('x', sliceX1).attr('y', sliceY - 10).text('d(Area) = (1/x) dx').attr('fill', 'var(--app-chart-red)').attr('font-size', '12px')
         }
         
-        g.append('text').attr('x', 10).attr('y', 20).text('Natural Log: Accumulation of 1/t').attr('fill', '#8b5cf6').attr('font-weight', 'bold')
+        g.append('text').attr('x', 10).attr('y', 20).text('Natural Log: Accumulation of 1/t').attr('fill', 'var(--app-chart-purple)').attr('font-weight', 'bold')
       }
     }
 

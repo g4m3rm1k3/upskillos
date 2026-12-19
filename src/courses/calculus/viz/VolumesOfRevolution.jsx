@@ -51,8 +51,8 @@ export default function VolumesOfRevolution({ params }) {
     ySc.ticks(6).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Draw the revolution "disks" / "washers"
     if (showSolid) {
@@ -125,7 +125,7 @@ export default function VolumesOfRevolution({ params }) {
     }
     svg.append('text')
       .attr('x', M.left + 10).attr('y', M.top + 18)
-      .attr('font-size', 13).attr('fill', '#334155').attr('font-weight', 'bold')
+      .attr('font-size', 13).attr('fill', 'var(--app-muted)').attr('font-weight', 'bold')
       .text(`V ≈ ${volume.toFixed(3)} (π × ${(volume / Math.PI).toFixed(3)})`)
 
   }, [presetIdx, numSlices, showSolid, preset])
@@ -135,7 +135,7 @@ export default function VolumesOfRevolution({ params }) {
       <div className="flex flex-wrap gap-2 mb-3 px-2">
         {PRESETS.map((p, i) => (
           <button key={i} onClick={() => setPresetIdx(i)}
-            className={`px-2 py-1 rounded text-xs transition-colors ${i === presetIdx ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${i === presetIdx ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >{p.label}</button>
         ))}
       </div>

@@ -77,7 +77,7 @@ export default function CharacteristicPolynomialViz() {
 
       <div className="flex justify-center mb-3">
         <div className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-2 overflow-hidden">
-          <p className="text-xs text-slate-400 text-center mb-1 font-mono">
+          <p className="text-xs text-app-muted text-center mb-1 font-mono">
             det(A − λI) = λ² − {trace}λ + {detM}
           </p>
           <svg width={PLOT_W} height={PLOT_H}>
@@ -93,7 +93,7 @@ export default function CharacteristicPolynomialViz() {
 
             {/* Zero line */}
             <line x1={0} y1={xAxisY} x2={PLOT_W} y2={xAxisY} stroke="#94a3b8" strokeWidth="1.5" />
-            <text x={PLOT_W - 4} y={xAxisY - 4} fontSize="10" fill="#94a3b8" textAnchor="end">λ axis</text>
+            <text x={PLOT_W - 4} y={xAxisY - 4} fontSize="10" fill="var(--app-muted)" textAnchor="end">λ axis</text>
 
             {/* λ = 0 vertical */}
             <line x1={zeroX} y1={0} x2={zeroX} y2={PLOT_H} stroke="#94a3b8" strokeWidth="1" strokeDasharray="3,3" />
@@ -110,7 +110,7 @@ export default function CharacteristicPolynomialViz() {
                   return (
                     <g key={i}>
                       <circle cx={rx} cy={xAxisY} r="6" fill="#ef4444" />
-                      <text x={rx} y={xAxisY + 16} fontSize="11" fill="#ef4444" textAnchor="middle" fontWeight="600">
+                      <text x={rx} y={xAxisY + 16} fontSize="11" fill="var(--app-chart-red)" textAnchor="middle" fontWeight="600">
                         λ={r.toFixed(2)}
                       </text>
                     </g>
@@ -123,7 +123,7 @@ export default function CharacteristicPolynomialViz() {
               return (
                 <g>
                   <circle cx={rx} cy={xAxisY} r="7" fill="#f59e0b" />
-                  <text x={rx} y={xAxisY + 16} fontSize="11" fill="#f59e0b" textAnchor="middle" fontWeight="600">
+                  <text x={rx} y={xAxisY + 16} fontSize="11" fill="var(--app-chart-orange)" textAnchor="middle" fontWeight="600">
                     λ={roots.r.toFixed(2)} ×2
                   </text>
                 </g>
@@ -133,7 +133,7 @@ export default function CharacteristicPolynomialViz() {
             {/* Axis labels */}
             {[-2, 2, 4].map(x => {
               const [px] = toPlot(x, 0);
-              return <text key={x} x={px} y={xAxisY + 12} fontSize="10" fill="#94a3b8" textAnchor="middle">{x}</text>;
+              return <text key={x} x={px} y={xAxisY + 12} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{x}</text>;
             })}
           </svg>
         </div>

@@ -53,7 +53,7 @@ export default function UnitCircle({ params }) {
       const labelR = R + 20
       const lx = CX + labelR * Math.cos(n.angle)
       const ly = CY - labelR * Math.sin(n.angle)
-      svg.append('text').attr('x', lx).attr('y', ly).attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').attr('font-size', 9).attr('fill', '#94a3b8').text(n.label)
+      svg.append('text').attr('x', lx).attr('y', ly).attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').attr('font-size', 9).attr('fill', 'var(--app-muted)').text(n.label)
     })
 
     // cos line (horizontal)
@@ -70,18 +70,18 @@ export default function UnitCircle({ params }) {
     svg.append('circle').attr('cx', px).attr('cy', py).attr('r', 6).attr('fill', '#6470f1')
 
     // Labels
-    svg.append('text').attr('x', (CX + px) / 2).attr('y', CY + 16).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#10b981').attr('font-weight', 600)
+    svg.append('text').attr('x', (CX + px) / 2).attr('y', CY + 16).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 600)
       .text(`cos θ = ${cos.toFixed(3)}`)
-    svg.append('text').attr('x', px + (cos > 0 ? 8 : -8)).attr('y', (CY + py) / 2).attr('text-anchor', cos > 0 ? 'start' : 'end').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', 600)
+    svg.append('text').attr('x', px + (cos > 0 ? 8 : -8)).attr('y', (CY + py) / 2).attr('text-anchor', cos > 0 ? 'start' : 'end').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 600)
       .text(`sin θ = ${sin.toFixed(3)}`)
 
     // Angle label
-    svg.append('text').attr('x', CX + 36).attr('y', CY - 8).attr('font-size', 13).attr('fill', '#6470f1').attr('font-style', 'italic')
+    svg.append('text').attr('x', CX + 36).attr('y', CY - 8).attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-style', 'italic')
       .text(`θ = ${(angle / Math.PI).toFixed(3)}π`)
 
     // Origin
     svg.append('circle').attr('cx', CX).attr('cy', CY).attr('r', 3).attr('fill', '#64748b')
-    svg.append('text').attr('x', CX - 8).attr('y', CY + 14).attr('font-size', 10).attr('fill', '#64748b').text('O')
+    svg.append('text').attr('x', CX - 8).attr('y', CY + 14).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('O')
 
   }, [angle])
 
@@ -121,7 +121,7 @@ export default function UnitCircle({ params }) {
                   <tr key={i} className="even:bg-slate-50 dark:even:bg-slate-800/40">
                     <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 font-mono text-center">{labels[i]}</td>
                     <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 font-mono text-center text-emerald-600 dark:text-emerald-400">{fmt(c)}</td>
-                    <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 font-mono text-center text-amber-600">{fmt(s)}</td>
+                    <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 font-mono text-center text-app-chart-orange">{fmt(s)}</td>
                     <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 font-mono text-center text-blue-600 dark:text-blue-400">{!isFinite(t) ? 'undef.' : fmt(t)}</td>
                   </tr>
                 )

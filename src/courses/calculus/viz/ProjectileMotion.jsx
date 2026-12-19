@@ -82,11 +82,11 @@ export default function ProjectileMotion() {
 
     // Labels
     g.append('text').attr('x', M.left + 6).attr('y', toSvgY(yMax) - 6)
-      .attr('font-size', 11).attr('fill', '#10b981')
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-teal)')
       .text(`H = ${yMax.toFixed(1)} m`)
 
     g.append('text').attr('x', toSvgX(xMax) + 4).attr('y', H - M.bottom - 6)
-      .attr('font-size', 11).attr('fill', '#3b82f6')
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-blue)')
       .text(`R = ${xMax.toFixed(1)} m`)
 
     // Launch angle arc
@@ -95,20 +95,20 @@ export default function ProjectileMotion() {
       .attr('d', `M ${M.left + arcR} ${H - M.bottom} A ${arcR} ${arcR} 0 0 0 ${M.left + arcR * Math.cos(angleRad)} ${H - M.bottom - arcR * Math.sin(angleRad)}`)
       .attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 1.5)
     g.append('text').attr('x', M.left + 36).attr('y', H - M.bottom - 8)
-      .attr('font-size', 11).attr('fill', '#f59e0b')
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-orange)')
       .text(`${angle}°`)
 
     // Axis labels
     g.append('text').attr('x', M.left - 10).attr('y', M.top - 8)
-      .attr('font-size', 11).attr('fill', '#94a3b8').attr('text-anchor', 'middle').text('y (m)')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)').attr('text-anchor', 'middle').text('y (m)')
     g.append('text').attr('x', W - M.right).attr('y', H - M.bottom + 30)
-      .attr('font-size', 11).attr('fill', '#94a3b8').attr('text-anchor', 'end').text('x (m)')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)').attr('text-anchor', 'end').text('x (m)')
 
     // x-axis ticks
     const xTicks = d3.range(0, xMax * 1.05, xMax / 4)
     xTicks.forEach(t => {
       g.append('text').attr('x', toSvgX(t)).attr('y', H - M.bottom + 16)
-        .attr('font-size', 10).attr('fill', '#94a3b8').attr('text-anchor', 'middle')
+        .attr('font-size', 10).attr('fill', 'var(--app-muted)').attr('text-anchor', 'middle')
         .text(t.toFixed(0))
     })
 
@@ -116,7 +116,7 @@ export default function ProjectileMotion() {
     const yTicks = d3.range(0, yMax * 1.05, yMax / 3)
     yTicks.forEach(t => {
       g.append('text').attr('x', M.left - 8).attr('y', toSvgY(t) + 4)
-        .attr('font-size', 10).attr('fill', '#94a3b8').attr('text-anchor', 'end')
+        .attr('font-size', 10).attr('fill', 'var(--app-muted)').attr('text-anchor', 'end')
         .text(t.toFixed(1))
     })
   }, [angle, speed])
@@ -174,7 +174,7 @@ export default function ProjectileMotion() {
 
     // Time label
     g.append('text').attr('x', W - M.right).attr('y', M.top - 8)
-      .attr('text-anchor', 'end').attr('font-size', 12).attr('fill', '#64748b')
+      .attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--app-muted)')
       .text(`t = ${tClamped.toFixed(2)} s`)
   }, [time, angle, speed, playing])
 
@@ -212,7 +212,7 @@ export default function ProjectileMotion() {
       <div className="flex items-center justify-center gap-3 mt-3">
         <button
           onClick={() => setPlaying(p => !p)}
-          className="px-5 py-1.5 rounded bg-brand-500 text-white text-sm hover:bg-brand-600 transition"
+          className="px-5 py-1.5 rounded bg-app-accent text-app-on-accent text-sm transition"
         >
           {playing ? '⏸ Pause' : time > 0 ? '▶ Resume' : '▶ Launch'}
         </button>
@@ -224,10 +224,10 @@ export default function ProjectileMotion() {
         </button>
       </div>
       <div className="flex justify-center gap-6 mt-2 text-xs text-slate-500 dark:text-slate-400">
-        <span style={{ color: '#3b82f6' }}>— vₓ (constant)</span>
-        <span style={{ color: '#10b981' }}>— vᵧ(t)</span>
-        <span style={{ color: '#f59e0b' }}>-- |v(t)|</span>
-        <span style={{ color: '#6470f1' }}>— trajectory</span>
+        <span style={{ color: "var(--app-chart-blue)" }}>— vₓ (constant)</span>
+        <span style={{ color: "var(--app-chart-teal)" }}>— vᵧ(t)</span>
+        <span style={{ color: "var(--app-chart-orange)" }}>-- |v(t)|</span>
+        <span style={{ color: "var(--app-chart-blue)" }}>— trajectory</span>
       </div>
     </div>
   )

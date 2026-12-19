@@ -94,13 +94,13 @@ export default function BlockCipherModeDiagram({ params = {} }) {
       <div className="flex gap-2 mb-4">
         <button
           onClick={() => setMode('ecb')}
-          className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${mode === 'ecb' ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
+          className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${mode === 'ecb' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
         >
           ECB (unchained)
         </button>
         <button
           onClick={() => setMode('cbc')}
-          className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${mode === 'cbc' ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
+          className={`px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide ${mode === 'cbc' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}
         >
           CBC (chained)
         </button>

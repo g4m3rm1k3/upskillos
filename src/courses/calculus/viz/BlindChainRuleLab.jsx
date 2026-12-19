@@ -110,7 +110,7 @@ export default function BlindChainRuleLab() {
         )}
       </div>
 
-      <div className="font-mono text-xs text-center text-slate-400">
+      <div className="font-mono text-xs text-center text-app-muted">
         (f∘g)'(x) = f'(g(x)) · g'(x)
       </div>
     </div>

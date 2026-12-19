@@ -83,7 +83,7 @@ export default function PhasorViz({ params = {} }) {
     <div style={{ padding: 18, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       {/* Header + component selector */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#f59e0b', marginRight: 4 }}>Phasor Diagram</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-orange)", marginRight: 4 }}>Phasor Diagram</span>
         {Object.entries(COMPONENTS).map(([key, c]) => (
           <button key={key} onClick={() => setComp(key)}
             style={{ padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: 'pointer',
@@ -111,18 +111,18 @@ export default function PhasorViz({ params = {} }) {
                 fill="none" stroke="#a78bfa" strokeWidth={1.5} strokeDasharray="3,2" />
             )}
             {phi !== 0 && (
-              <text x={cx + 36} y={cy + (phi < 0 ? -10 : 14)} fontSize={9} fill="#a78bfa" fontWeight={700}>
+              <text x={cx + 36} y={cy + (phi < 0 ? -10 : 14)} fontSize={9} fill="var(--app-chart-purple)" fontWeight={700}>
                 {phi > 0 ? 'φ=' : 'φ='}+{Math.abs(phi)}°
               </text>
             )}
             {/* V phasor (orange) */}
             <line x1={cx} y1={cy} x2={vx} y2={vy} stroke="#f59e0b" strokeWidth={3} />
             <polygon points={`${vx},${vy} ${vx - 8 * Math.cos(vAng) + 4 * Math.sin(vAng)},${vy + 8 * Math.sin(vAng) + 4 * Math.cos(vAng)} ${vx - 8 * Math.cos(vAng) - 4 * Math.sin(vAng)},${vy + 8 * Math.sin(vAng) - 4 * Math.cos(vAng)}`} fill="#f59e0b" />
-            <text x={vx + 8} y={vy + 4} fontSize={11} fill="#f59e0b" fontWeight={700}>V</text>
+            <text x={vx + 8} y={vy + 4} fontSize={11} fill="var(--app-chart-orange)" fontWeight={700}>V</text>
             {/* I phasor (blue) */}
             <line x1={cx} y1={cy} x2={ix} y2={iy} stroke="#38bdf8" strokeWidth={3} />
             <polygon points={`${ix},${iy} ${ix - 8 * Math.cos(iAng) + 4 * Math.sin(iAng)},${iy + 8 * Math.sin(iAng) + 4 * Math.cos(iAng)} ${ix - 8 * Math.cos(iAng) - 4 * Math.sin(iAng)},${iy + 8 * Math.sin(iAng) - 4 * Math.cos(iAng)}`} fill="#38bdf8" />
-            <text x={ix + 8} y={iy + 4} fontSize={11} fill="#38bdf8" fontWeight={700}>I</text>
+            <text x={ix + 8} y={iy + 4} fontSize={11} fill="var(--app-chart-teal)" fontWeight={700}>I</text>
             {/* Origin dot */}
             <circle cx={cx} cy={cy} r={3} fill={t.sub} />
             {/* Axis labels */}
@@ -130,8 +130,8 @@ export default function PhasorViz({ params = {} }) {
             <text x={cx + 2} y={cy - r - 12} fontSize={8} fill={t.dim}>Im</text>
           </svg>
           <div style={{ marginTop: 8, display: 'flex', gap: 10 }}>
-            <span style={{ fontSize: 11, color: '#f59e0b', fontWeight: 700 }}>● V (reference)</span>
-            <span style={{ fontSize: 11, color: '#38bdf8', fontWeight: 700 }}>● I</span>
+            <span style={{ fontSize: 11, color: "var(--app-chart-orange)", fontWeight: 700 }}>● V (reference)</span>
+            <span style={{ fontSize: 11, color: "var(--app-chart-teal)", fontWeight: 700 }}>● I</span>
           </div>
         </div>
 
@@ -153,18 +153,18 @@ export default function PhasorViz({ params = {} }) {
             <circle cx={dotXw} cy={vDotY} r={4} fill="#f59e0b" />
             <circle cx={dotXw} cy={iDotY} r={4} fill="#38bdf8" />
             {/* Labels */}
-            <text x={wPad + 4} y={wPad + 10} fontSize={9} fill="#f59e0b" fontWeight={700}>v(t)</text>
-            <text x={wPad + 4} y={wPad + 22} fontSize={9} fill="#38bdf8" fontWeight={700}>i(t)</text>
+            <text x={wPad + 4} y={wPad + 10} fontSize={9} fill="var(--app-chart-orange)" fontWeight={700}>v(t)</text>
+            <text x={wPad + 4} y={wPad + 22} fontSize={9} fill="var(--app-chart-teal)" fontWeight={700}>i(t)</text>
             {/* Phase label */}
             {phi !== 0 && (
               <>
-                <text x={wPad + wPlot - 8} y={wH - 4} textAnchor="end" fontSize={8} fill="#a78bfa">
+                <text x={wPad + wPlot - 8} y={wH - 4} textAnchor="end" fontSize={8} fill="var(--app-chart-purple)">
                   φ = {phi > 0 ? 'I lags V' : 'I leads V'} by {Math.abs(phi)}°
                 </text>
               </>
             )}
             {phi === 0 && (
-              <text x={wPad + wPlot - 8} y={wH - 4} textAnchor="end" fontSize={8} fill="#10b981">In phase (φ = 0°)</text>
+              <text x={wPad + wPlot - 8} y={wH - 4} textAnchor="end" fontSize={8} fill="var(--app-chart-teal)">In phase (φ = 0°)</text>
             )}
           </svg>
 
@@ -172,7 +172,7 @@ export default function PhasorViz({ params = {} }) {
           {comp === 'RLC' && (
             <div style={{ marginTop: 10 }}>
               <label style={{ fontSize: 12, color: t.text, display: 'block' }}>
-                <span style={{ fontWeight: 700, color: '#a78bfa' }}>Phase angle φ: {customPhi}°</span>
+                <span style={{ fontWeight: 700, color: "var(--app-chart-purple)" }}>Phase angle φ: {customPhi}°</span>
                 <span style={{ fontSize: 10, color: t.sub }}>&nbsp; (+inductive / −capacitive)</span>
                 <input type="range" min={-90} max={90} value={customPhi}
                   onChange={e => setCustomPhi(+e.target.value)}
@@ -185,7 +185,7 @@ export default function PhasorViz({ params = {} }) {
           <div style={{ marginTop: 10, background: t.card, border: `1px solid ${t.border}`, borderRadius: 10, padding: '10px 14px' }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: t.text, marginBottom: 4 }}>{COMPONENTS[comp].label}</div>
             <div style={{ fontSize: 11, color: t.sub, lineHeight: 1.5 }}>{COMPONENTS[comp].desc}</div>
-            <div style={{ marginTop: 8, fontFamily: 'monospace', fontSize: 11, color: '#a78bfa' }}>
+            <div style={{ marginTop: 8, fontFamily: 'monospace', fontSize: 11, color: "var(--app-chart-purple)" }}>
               {comp === 'R' && 'Z_R = R  |  φ = 0°  |  V = I·R'}
               {comp === 'L' && 'Z_L = jωL = jX_L  |  φ = +90°  |  V leads I'}
               {comp === 'C' && 'Z_C = 1/(jωC) = −jX_C  |  φ = −90°  |  I leads V'}
@@ -196,7 +196,7 @@ export default function PhasorViz({ params = {} }) {
       </div>
 
       <div style={{ marginTop: 12, fontSize: 11, color: t.sub, background: t.card, borderRadius: 8, padding: '8px 14px', border: `1px solid ${t.border}` }}>
-        <strong style={{ color: t.text }}>Mnemonic:</strong> <em style={{ color: '#f59e0b' }}>ELI</em> (Voltage E leads Current I in inductors L) the <em style={{ color: '#38bdf8' }}>ICE</em> man (I leads E in capacitors C). Engineers worldwide use this to remember phase relationships.
+        <strong style={{ color: t.text }}>Mnemonic:</strong> <em style={{ color: "var(--app-chart-orange)" }}>ELI</em> (Voltage E leads Current I in inductors L) the <em style={{ color: "var(--app-chart-teal)" }}>ICE</em> man (I leads E in capacitors C). Engineers worldwide use this to remember phase relationships.
       </div>
     </div>
   );

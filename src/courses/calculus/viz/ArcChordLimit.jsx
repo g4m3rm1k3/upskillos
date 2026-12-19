@@ -53,19 +53,19 @@ export default function ArcChordLimit() {
         <circle cx={CX + R} cy={CY} r={4.5} fill="#1e293b" />
         <circle cx={data.px} cy={data.py} r={4.5} fill="#1e293b" />
 
-        <text x={35} y={34} fill="#334155" fontSize="13">red: arc length = Rθ</text>
-        <text x={35} y={52} fill="#334155" fontSize="13">green dashed: chord = 2R sin(θ/2)</text>
-        <text x={35} y={70} fill="#334155" fontSize="13">As θ → 0, chord/arc → 1 (squeeze intuition)</text>
+        <text x={35} y={34} fill="var(--app-muted)" fontSize="13">red: arc length = Rθ</text>
+        <text x={35} y={52} fill="var(--app-muted)" fontSize="13">green dashed: chord = 2R sin(θ/2)</text>
+        <text x={35} y={70} fill="var(--app-muted)" fontSize="13">As θ → 0, chord/arc → 1 (squeeze intuition)</text>
 
-        <rect x={355} y={36} width={320} height={132} rx={10} fill="#f8fafc" stroke="#cbd5e1" />
-        <text x={372} y={64} fill="#0f172a" fontSize="14">θ (radians) = {fmt(theta, 3)}</text>
-        <text x={372} y={88} fill="#0f172a" fontSize="14">arc length = {fmt(data.arc, 3)}</text>
-        <text x={372} y={112} fill="#0f172a" fontSize="14">chord length = {fmt(data.chord, 3)}</text>
-        <text x={372} y={136} fill="#0f172a" fontSize="14">chord / arc = {fmt(data.ratio, 5)}</text>
-        <text x={372} y={160} fill="#0f172a" fontSize="14">sin(θ)/θ = {fmt(data.sinc, 5)}</text>
+        <rect x={355} y={36} width={320} height={132} rx={10} fill="var(--app-panel)" stroke="var(--app-line)" />
+        <text x={372} y={64} fill="var(--app-text)" fontSize="14">θ (radians) = {fmt(theta, 3)}</text>
+        <text x={372} y={88} fill="var(--app-text)" fontSize="14">arc length = {fmt(data.arc, 3)}</text>
+        <text x={372} y={112} fill="var(--app-text)" fontSize="14">chord length = {fmt(data.chord, 3)}</text>
+        <text x={372} y={136} fill="var(--app-text)" fontSize="14">chord / arc = {fmt(data.ratio, 5)}</text>
+        <text x={372} y={160} fill="var(--app-text)" fontSize="14">sin(θ)/θ = {fmt(data.sinc, 5)}</text>
 
-        <text x={140} y={300} fill="#64748b" fontSize="12">Circle geometry view</text>
-        <text x={430} y={300} fill="#64748b" fontSize="12">Numerical convergence view</text>
+        <text x={140} y={300} fill="var(--app-muted)" fontSize="12">Circle geometry view</text>
+        <text x={430} y={300} fill="var(--app-muted)" fontSize="12">Numerical convergence view</text>
       </svg>
 
       <div className="px-4 mt-2">

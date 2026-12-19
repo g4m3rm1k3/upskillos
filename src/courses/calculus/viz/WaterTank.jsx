@@ -148,7 +148,7 @@ export default function WaterTank() {
       .text(`V = ${curV.toFixed(1)} L`)
 
     // Tank label
-    svg.append('text').attr('x', TANK_X + TANK_W / 2).attr('y', TANK_Y - 10).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text('Water Tank')
+    svg.append('text').attr('x', TANK_X + TANK_W / 2).attr('y', TANK_Y - 10).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text('Water Tank')
 
     // Pipe (horizontal line on left side of tank, middle height)
     const pipeY = TANK_Y + TANK_H * 0.5
@@ -164,11 +164,11 @@ export default function WaterTank() {
       .attr('fill', Math.abs(curR) < 0.01 ? '#94a3b8' : curR > 0 ? '#22c55e' : '#ef4444')
 
     // Flow label below pipe
-    svg.append('text').attr('x', TANK_X - 20).attr('y', pipeY + 20).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#94a3b8').text('flow')
+    svg.append('text').attr('x', TANK_X - 20).attr('y', pipeY + 20).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-muted)').text('flow')
 
     // Bottom labels
     const labelY = TANK_Y + TANK_H + 24
-    svg.append('text').attr('x', TANK_X + TANK_W / 2).attr('y', labelY).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#475569').text(`t = ${t.toFixed(1)} min`)
+    svg.append('text').attr('x', TANK_X + TANK_W / 2).attr('y', labelY).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text(`t = ${t.toFixed(1)} min`)
     svg.append('text').attr('x', TANK_X + TANK_W / 2).attr('y', labelY + 16).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', curR >= 0 ? '#16a34a' : '#dc2626').text(`r(t) = ${curR.toFixed(2)} L/min`)
 
     // ── RIGHT PANEL ──
@@ -186,8 +186,8 @@ export default function WaterTank() {
     ySc_r.ticks(4).forEach((ty) => svg.append('line').attr('x1', RP_LEFT + M_FLOW.left).attr('x2', RP_RIGHT - M_FLOW.right).attr('y1', ySc_r(ty)).attr('y2', ySc_r(ty)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes flow
-    svg.append('g').attr('transform', `translate(0,${ySc_r(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${RP_LEFT + M_FLOW.left},0)`).call(d3.axisLeft(ySc_r).ticks(4)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc_r(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${RP_LEFT + M_FLOW.left},0)`).call(d3.axisLeft(ySc_r).ticks(4)).attr('color', 'var(--app-muted)')
 
     // Shaded area under r(t) from 0 to t
     if (t > dMin) {
@@ -224,8 +224,8 @@ export default function WaterTank() {
     svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', FLOW_TOP + 10).attr('y2', FLOW_BOT - 10).attr('stroke', '#f59e0b').attr('stroke-width', 2).attr('stroke-dasharray', '5,3')
 
     // Flow rate label
-    svg.append('text').attr('x', RP_RIGHT - M_FLOW.right - 4).attr('y', FLOW_TOP + 20).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#6470f1').attr('font-weight', 'bold').text(`r(t) = ${sc.rTex}`)
-    svg.append('text').attr('x', RP_LEFT + M_FLOW.left + 2).attr('y', FLOW_TOP + 20).attr('font-size', 10).attr('fill', '#94a3b8').text('flow rate (L/min)')
+    svg.append('text').attr('x', RP_RIGHT - M_FLOW.right - 4).attr('y', FLOW_TOP + 20).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text(`r(t) = ${sc.rTex}`)
+    svg.append('text').attr('x', RP_LEFT + M_FLOW.left + 2).attr('y', FLOW_TOP + 20).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('flow rate (L/min)')
 
     // ─ Volume graph ─
     const VVals = d3.range(dMin, dMax, (dMax - dMin) / 200).map(sc.V)
@@ -242,8 +242,8 @@ export default function WaterTank() {
     ySc_V.ticks(3).forEach((ty) => svg.append('line').attr('x1', RP_LEFT + M_FLOW.left).attr('x2', RP_RIGHT - M_FLOW.right).attr('y1', ySc_V(ty)).attr('y2', ySc_V(ty)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes vol
-    svg.append('g').attr('transform', `translate(0,${ySc_V(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${RP_LEFT + M_FLOW.left},0)`).call(d3.axisLeft(ySc_V).ticks(3)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc_V(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${RP_LEFT + M_FLOW.left},0)`).call(d3.axisLeft(ySc_V).ticks(3)).attr('color', 'var(--app-muted)')
 
     // V(t) curve traced up to current t
     const N_V = 300
@@ -264,7 +264,7 @@ export default function WaterTank() {
     svg.append('circle').attr('cx', xSc(t)).attr('cy', ySc_V(curV)).attr('r', 5).attr('fill', '#f59e0b').attr('stroke', 'white').attr('stroke-width', 1.5)
 
     // Vol label
-    svg.append('text').attr('x', RP_LEFT + M_FLOW.left + 2).attr('y', VOL_TOP + 14).attr('font-size', 10).attr('fill', '#94a3b8').text('V(t) = ∫r(s)ds')
+    svg.append('text').attr('x', RP_LEFT + M_FLOW.left + 2).attr('y', VOL_TOP + 14).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('V(t) = ∫r(s)ds')
 
     // Info box at bottom left
     const infoX = TANK_X, infoY = TANK_Y + TANK_H + 55
@@ -289,7 +289,7 @@ export default function WaterTank() {
             className={`px-4 py-1 text-sm rounded-full border transition-colors ${
               playing
                 ? 'bg-amber-500 text-white border-amber-500'
-                : 'bg-brand-500 text-white border-brand-500'
+                : 'bg-app-accent text-app-on-accent border-app-accent'
             }`}
           >
             {playing ? 'Pause' : '▶ Play'}
@@ -317,7 +317,7 @@ export default function WaterTank() {
               onClick={() => setScenarioIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === scenarioIdx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -326,7 +326,7 @@ export default function WaterTank() {
           ))}
         </div>
       </div>
-      <p className="text-xs text-center text-slate-500 mt-2 italic px-4">
+      <p className="text-xs text-center text-app-muted mt-2 italic px-4">
         Total volume = area under the flow rate curve. This is the integral: V(t) = ∫₀ᵗ r(s) ds. The flow rate function is the derivative of the volume function.
       </p>
     </div>

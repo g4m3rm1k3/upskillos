@@ -190,13 +190,13 @@ export default function ComplexPolarViz({ params = {} }) {
       <svg ref={svgRef} className="w-full" />
       {mode === 'power' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 40 }}>n = {n}</span>
+          <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-orange)", minWidth: 40 }}>n = {n}</span>
           <input type="range" min={1} max={8} step={1} value={n} onChange={e => setN(parseInt(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
         </div>
       )}
       {mode === 'roots' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 60 }}>n = {n} roots</span>
+          <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-orange)", minWidth: 60 }}>n = {n} roots</span>
           <input type="range" min={2} max={10} step={1} value={n} onChange={e => setN(parseInt(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
           <span style={{ fontSize: 11, color: 'var(--app-muted)' }}>n=3 triangle · n=4 square · n=5 pentagon</span>
         </div>

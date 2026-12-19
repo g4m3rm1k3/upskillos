@@ -80,9 +80,9 @@ export default function VelocityVectorProofLab() {
 
           <circle cx={px} cy={py} r="5" fill="#0ea5e9" />
 
-          <text x={14} y={22} fontSize="12" fill="#3b82f6">radius = (cos(theta), sin(theta))</text>
-          <text x={14} y={40} fontSize="12" fill="#ef4444">velocity = (-sin(theta), cos(theta))</text>
-          <text x={14} y={58} fontSize="12" fill="#f59e0b">dy/dtheta = velocity_y = cos(theta)</text>
+          <text x={14} y={22} fontSize="12" fill="var(--app-chart-blue)">radius = (cos(theta), sin(theta))</text>
+          <text x={14} y={40} fontSize="12" fill="var(--app-chart-red)">velocity = (-sin(theta), cos(theta))</text>
+          <text x={14} y={58} fontSize="12" fill="var(--app-chart-orange)">dy/dtheta = velocity_y = cos(theta)</text>
         </svg>
 
         <div className="space-y-3 text-sm">

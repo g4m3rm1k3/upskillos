@@ -50,7 +50,7 @@ export default function ChainRuleOnionLab() {
               setProblemKey(key);
               setPeeled(0);
             }}
-            className={`px-3 py-1.5 rounded text-sm ${problemKey === key ? 'bg-brand-500 text-white' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600'}`}
+            className={`px-3 py-1.5 rounded text-sm ${problemKey === key ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600'}`}
           >
             {cfg.label}
           </button>

@@ -30,8 +30,8 @@ export default function DifferentiationRulesDemo({ params }) {
     ySc.ticks(6).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     const line = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)).defined(([, y]) => Math.abs(y) < 10)
 
@@ -46,7 +46,7 @@ export default function DifferentiationRulesDemo({ params }) {
     }
 
     // Labels
-    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text(rule.label + (ruleIdx === 0 ? ` (n=${n})` : ''))
+    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text(rule.label + (ruleIdx === 0 ? ` (n=${n})` : ''))
     svg.append('text').attr('x', W - M.right - 5).attr('y', M.top + 15).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', rule.color).text('f(x)')
     if (showDeriv) svg.append('text').attr('x', W - M.right - 5).attr('y', M.top + 30).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', rule.color).attr('opacity', 0.7).text("f'(x) (dashed)")
 
@@ -59,7 +59,7 @@ export default function DifferentiationRulesDemo({ params }) {
         <div className="flex gap-2 flex-wrap">
           {RULES.map((r, i) => (
             <button key={i} onClick={() => setRuleIdx(i)}
-              className={`px-3 py-1 text-xs rounded-full border transition-colors ${i === ruleIdx ? 'bg-brand-500 text-white border-brand-500' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'}`}
+              className={`px-3 py-1 text-xs rounded-full border transition-colors ${i === ruleIdx ? 'bg-app-accent text-app-on-accent border-app-accent' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'}`}
             >{r.label}</button>
           ))}
         </div>

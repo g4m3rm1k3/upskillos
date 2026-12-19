@@ -60,14 +60,14 @@ export default function ShellMethod({ params }) {
     ySc.ticks(5).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Axis of rotation
     const axPx = xSc(axisX)
     svg.append('line').attr('x1', axPx).attr('x2', axPx).attr('y1', M.top).attr('y2', H - M.bottom)
       .attr('stroke', '#ef4444').attr('stroke-width', 2).attr('stroke-dasharray', '8,4')
-    svg.append('text').attr('x', axPx + 4).attr('y', M.top + 14).attr('font-size', 11).attr('fill', '#ef4444').text(`x = ${axisX}`)
+    svg.append('text').attr('x', axPx + 4).attr('y', M.top + 14).attr('font-size', 11).attr('fill', 'var(--app-chart-red)').text(`x = ${axisX}`)
 
     // Color scale for shells (rainbow by radius)
     const colorScale = d3.scaleSequential(d3.interpolateRainbow).domain([0, nShells])
@@ -100,17 +100,17 @@ export default function ShellMethod({ params }) {
       const lx = xSc(a + (nShells - 1) * dx)
       const lx2 = xSc(a + nShells * dx)
       const ly = ySc(lastH / 2)
-      svg.append('text').attr('x', (lx + lx2) / 2 + 4).attr('y', ly - 6).attr('font-size', 10).attr('fill', '#6366f1').text(`h=f(x)`)
-      svg.append('text').attr('x', (lx + lx2) / 2 + 4).attr('y', ly + 10).attr('font-size', 10).attr('fill', '#6366f1').text(`r=|x−${axisX}|`)
+      svg.append('text').attr('x', (lx + lx2) / 2 + 4).attr('y', ly - 6).attr('font-size', 10).attr('fill', 'var(--app-chart-blue)').text(`h=f(x)`)
+      svg.append('text').attr('x', (lx + lx2) / 2 + 4).attr('y', ly + 10).attr('font-size', 10).attr('fill', 'var(--app-chart-blue)').text(`r=|x−${axisX}|`)
     }
 
     // Volume label
     const vol = numericalVolume(fn, a, b, axisX)
     svg.append('text').attr('x', M.left + 8).attr('y', M.top + 18)
-      .attr('font-size', 13).attr('fill', '#334155').attr('font-weight', 'bold')
+      .attr('font-size', 13).attr('fill', 'var(--app-muted)').attr('font-weight', 'bold')
       .text(`V ≈ ${vol.toFixed(4)}  (= ${(vol / Math.PI).toFixed(4)}π)`)
 
-    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text('x')
+    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text('x')
   }, [fn, a, b, axisX, nShells])
 
   return (
@@ -118,7 +118,7 @@ export default function ShellMethod({ params }) {
       <div className="flex flex-wrap gap-2 mb-2 px-2">
         {FUNCTIONS.map((f, i) => (
           <button key={i} onClick={() => setFnIdx(i)}
-            className={`px-2 py-1 rounded text-xs transition-colors ${i === fnIdx ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${i === fnIdx ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >{f.label}</button>
         ))}
       </div>

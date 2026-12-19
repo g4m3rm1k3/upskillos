@@ -85,7 +85,7 @@ export default function FTCGeometricProof({ params = {} }) {
           .attr('y', yS(func(x0)) - 10)
           .text(step === 4 ? `f(x)` : `ΔA ≈ f(x)·h`)
           .attr('text-anchor', 'middle')
-          .attr('fill', '#f43f5e')
+          .attr('fill', 'var(--app-chart-red)')
           .attr('font-size', '12px')
           .attr('font-weight', 'bold')
       }
@@ -94,7 +94,7 @@ export default function FTCGeometricProof({ params = {} }) {
       g.append('text').attr('x', xS(x0)).attr('y', height + 20).text('x').attr('text-anchor', 'middle')
 
       // Title
-      g.append('text').attr('x', 10).attr('y', 20).text('Fundamental Theorem of Calculus: Area Derivative').attr('fill', '#6366f1').attr('font-weight', 'bold')
+      g.append('text').attr('x', 10).attr('y', 20).text('Fundamental Theorem of Calculus: Area Derivative').attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
     }
 
     const ro = new ResizeObserver(() => draw(currentStep))

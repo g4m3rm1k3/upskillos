@@ -103,11 +103,11 @@ function DotScene({ mode, angleA, angleB, len }) {
         <polygon points={areaPts} fill="#f59e0b" opacity="0.2" />
         <polygon points={areaPts} fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="4,3" />
         <Arrow x1={ox} y1={oy} x2={ax2} y2={ay2} color="#6366f1" width={2.5} />
-        <text x={ax2 + 6} y={ay2 - 4} fontSize="12" fill="#6366f1" fontWeight="600">a</text>
+        <text x={ax2 + 6} y={ay2 - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">a</text>
         <Arrow x1={ox} y1={oy} x2={bx2} y2={by2} color="#10b981" width={2.5} />
-        <text x={bx2 + 6} y={by2 - 4} fontSize="12" fill="#10b981" fontWeight="600">b</text>
+        <text x={bx2 + 6} y={by2 - 4} fontSize="12" fill="var(--app-chart-teal)" fontWeight="600">b</text>
         <text x={toScreen((ax + bx) / 2, (ay + by) / 2)[0]} y={toScreen((ax + bx) / 2, (ay + by) / 2)[1] - 8}
-          fontSize="11" fill="#f59e0b" fontWeight="600" textAnchor="middle">
+          fontSize="11" fill="var(--app-chart-orange)" fontWeight="600" textAnchor="middle">
           area = {area.toFixed(2)}
         </text>
         <circle cx={ox} cy={oy} r="3" fill="#475569" />
@@ -123,26 +123,26 @@ function DotScene({ mode, angleA, angleB, len }) {
           <line x1={bx2} y1={by2} x2={px} y2={py} stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="5,3" />
           <circle cx={px} cy={py} r="5" fill="#f59e0b" />
           <Arrow x1={ox} y1={oy} x2={px} y2={py} color="#f59e0b" width={2.5} />
-          <text x={(ox + px) / 2 - 12} y={(oy + py) / 2 - 8} fontSize="11" fill="#f59e0b" fontWeight="600">proj</text>
+          <text x={(ox + px) / 2 - 12} y={(oy + py) / 2 - 8} fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">proj</text>
         </>
       )}
 
       {mode === 'ortho' && Math.abs(theta - Math.PI / 2) < 0.15 && (
-        <text x={W / 2} y={30} fontSize="12" fill="#10b981" fontWeight="700" textAnchor="middle">⊥ Orthogonal!</text>
+        <text x={W / 2} y={30} fontSize="12" fill="var(--app-chart-teal)" fontWeight="700" textAnchor="middle">⊥ Orthogonal!</text>
       )}
 
       <Arrow x1={ox} y1={oy} x2={ax2} y2={ay2} color="#6366f1" width={2.5} />
-      <text x={ax2 + 6} y={ay2 - 4} fontSize="12" fill="#6366f1" fontWeight="600">a</text>
+      <text x={ax2 + 6} y={ay2 - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">a</text>
       <Arrow x1={ox} y1={oy} x2={bx2} y2={by2} color="#10b981" width={2.5} />
-      <text x={bx2 + 6} y={by2 - 4} fontSize="12" fill="#10b981" fontWeight="600">b</text>
+      <text x={bx2 + 6} y={by2 - 4} fontSize="12" fill="var(--app-chart-teal)" fontWeight="600">b</text>
 
       {/* angle arc */}
       <path d={`M ${arcX} ${arcY} A ${arcR} ${arcR} 0 ${Math.abs(angleB - angleA) > Math.PI ? 1 : 0} ${angleA < angleB ? 0 : 1} ${arcX2} ${arcY2}`}
         fill="none" stroke="#f59e0b" strokeWidth="1.5" />
       <text x={ox + 42 * Math.cos((angleA + angleB) / 2)} y={oy - 42 * Math.sin((angleA + angleB) / 2)}
-        fontSize="11" fill="#f59e0b" fontWeight="600">θ</text>
+        fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">θ</text>
 
-      <text x={W - 10} y={H - 10} fontSize="11" fill="#6366f1" textAnchor="end">
+      <text x={W - 10} y={H - 10} fontSize="11" fill="var(--app-chart-blue)" textAnchor="end">
         a·b = {dot.toFixed(2)}
       </text>
 
@@ -194,13 +194,13 @@ export default function LALesson03_DotCross() {
           <span className="text-sm font-mono w-14 text-violet-600 dark:text-violet-400">angle a</span>
           <input type="range" min="0" max={Math.PI * 2} step="0.05" value={angleA}
             onChange={e => setAngleA(parseFloat(e.target.value))} className="flex-1 accent-violet-500" />
-          <span className="text-xs font-mono w-12 text-right text-slate-500">{(angleA * 180 / Math.PI).toFixed(0)}°</span>
+          <span className="text-xs font-mono w-12 text-right text-app-muted">{(angleA * 180 / Math.PI).toFixed(0)}°</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-sm font-mono w-14 text-emerald-600 dark:text-emerald-400">angle b</span>
           <input type="range" min="0" max={Math.PI * 2} step="0.05" value={angleB}
             onChange={e => setAngleB(parseFloat(e.target.value))} className="flex-1 accent-emerald-500" />
-          <span className="text-xs font-mono w-12 text-right text-slate-500">{(angleB * 180 / Math.PI).toFixed(0)}°</span>
+          <span className="text-xs font-mono w-12 text-right text-app-muted">{(angleB * 180 / Math.PI).toFixed(0)}°</span>
         </div>
       </div>
 

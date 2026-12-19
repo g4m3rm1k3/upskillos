@@ -83,29 +83,29 @@ export default function DualGraphSync() {
             <g key={`grid-${tick}`}>
               <line x1={xScale(tick)} y1={yScale(-0.5)} x2={xScale(tick)} y2={yScale(4.5)} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
               <line x1={xScale(-0.5)} y1={yScale(tick)} x2={xScale(4.5)} y2={yScale(tick)} stroke="currentColor" className="text-slate-200 dark:text-slate-800" strokeWidth="1" />
-              <text x={xScale(tick)} y={yScale(-0.2)} fontSize="12" fill="currentColor" className="text-slate-400" textAnchor="middle">{tick}</text>
-              <text x={xScale(-0.2)} y={yScale(tick)} fontSize="12" fill="currentColor" className="text-slate-400" dominantBaseline="middle" textAnchor="end">{tick}</text>
+              <text x={xScale(tick)} y={yScale(-0.2)} fontSize="12" fill="currentColor" className="text-app-muted" textAnchor="middle">{tick}</text>
+              <text x={xScale(-0.2)} y={yScale(tick)} fontSize="12" fill="currentColor" className="text-app-muted" dominantBaseline="middle" textAnchor="end">{tick}</text>
             </g>
           ))}
           
           {/* Axes */}
-          <line x1={xScale(-0.5)} y1={yScale(0)} x2={xScale(4.5)} y2={yScale(0)} stroke="currentColor" className="text-slate-400 dark:text-slate-500" strokeWidth="2" />
-          <line x1={xScale(0)} y1={yScale(-0.5)} x2={xScale(0)} y2={yScale(4.5)} stroke="currentColor" className="text-slate-400 dark:text-slate-500" strokeWidth="2" />
+          <line x1={xScale(-0.5)} y1={yScale(0)} x2={xScale(4.5)} y2={yScale(0)} stroke="currentColor" className="text-app-muted" strokeWidth="2" />
+          <line x1={xScale(0)} y1={yScale(-0.5)} x2={xScale(0)} y2={yScale(4.5)} stroke="currentColor" className="text-app-muted" strokeWidth="2" />
 
           {/* Line y = x */}
-          <line x1={xScale(-0.5)} y1={yScale(-0.5)} x2={xScale(4.5)} y2={yScale(4.5)} stroke="currentColor" className="text-slate-400 dark:text-slate-500" strokeDasharray="5,5" strokeWidth="2" />
-          <text x={xScale(4.2)} y={yScale(4.0)} fill="currentColor" className="text-slate-400 font-italic text-sm">y = x</text>
+          <line x1={xScale(-0.5)} y1={yScale(-0.5)} x2={xScale(4.5)} y2={yScale(4.5)} stroke="currentColor" className="text-app-muted" strokeDasharray="5,5" strokeWidth="2" />
+          <text x={xScale(4.2)} y={yScale(4.0)} fill="currentColor" className="text-app-muted font-italic text-sm">y = x</text>
 
           {/* Curves */}
           <path d={bluePath} fill="none" className="stroke-blue-500" strokeWidth="3" />
           <path d={redPath} fill="none" className="stroke-red-500" strokeWidth="3" />
 
           {/* Tangent lines */}
-          <line {...blueTangent} stroke="currentColor" className="text-blue-400 dark:text-blue-300 opacity-60" strokeWidth="2" strokeDasharray="4,2" />
-          <line {...redTangent} stroke="currentColor" className="text-red-400 dark:text-red-300 opacity-60" strokeWidth="2" strokeDasharray="4,2" />
+          <line {...blueTangent} stroke="currentColor" className="text-app-chart-blue opacity-60" strokeWidth="2" strokeDasharray="4,2" />
+          <line {...redTangent} stroke="currentColor" className="text-app-chart-red opacity-60" strokeWidth="2" strokeDasharray="4,2" />
 
           {/* Connection line between points */}
-          <line x1={xScale(a)} y1={yScale(b)} x2={xScale(b)} y2={yScale(a)} stroke="currentColor" className="text-purple-400 opacity-50" strokeDasharray="3,3" strokeWidth="1.5" />
+          <line x1={xScale(a)} y1={yScale(b)} x2={xScale(b)} y2={yScale(a)} stroke="currentColor" className="text-app-chart-purple opacity-50" strokeDasharray="3,3" strokeWidth="1.5" />
 
           {/* Points */}
           <circle cx={xScale(a)} cy={yScale(b)} r="6" className="fill-blue-600 dark:fill-blue-400" />

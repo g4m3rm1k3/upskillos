@@ -169,36 +169,36 @@ export default function TwoSidedLimit({ params, onParamChange }) {
     // Left dot label
     const leftLabelEl = clipG.append('text')
       .attr('class', 'left-label')
-      .attr('fill', '#10b981')
+      .attr('fill', 'var(--app-chart-teal)')
       .style('font-size', '11px').style('font-weight', '600')
       .attr('text-anchor', 'middle')
 
     const rightLabelEl = clipG.append('text')
       .attr('class', 'right-label')
-      .attr('fill', '#ef4444')
+      .attr('fill', 'var(--app-chart-red)')
       .style('font-size', '11px').style('font-weight', '600')
       .attr('text-anchor', 'middle')
 
     // Static x→a⁻ / x→a⁺ approach direction labels
     g.append('text')
       .attr('x', xScale(p.a) - 20).attr('y', IH + 28)
-      .attr('fill', '#10b981').style('font-size', '11px').style('font-weight', '600')
+      .attr('fill', 'var(--app-chart-teal)').style('font-size', '11px').style('font-weight', '600')
       .attr('text-anchor', 'middle').text('x→a⁻')
 
     g.append('text')
       .attr('x', xScale(p.a) + 20).attr('y', IH + 28)
-      .attr('fill', '#ef4444').style('font-size', '11px').style('font-weight', '600')
+      .attr('fill', 'var(--app-chart-red)').style('font-size', '11px').style('font-weight', '600')
       .attr('text-anchor', 'middle').text('x→a⁺')
 
     // Left and right limit value labels
     const leftValEl = g.append('text')
       .attr('class', 'left-val')
-      .attr('fill', '#10b981').style('font-size', '11px').style('font-weight', '600')
+      .attr('fill', 'var(--app-chart-teal)').style('font-size', '11px').style('font-weight', '600')
       .attr('text-anchor', 'end')
 
     const rightValEl = g.append('text')
       .attr('class', 'right-val')
-      .attr('fill', '#ef4444').style('font-size', '11px').style('font-weight', '600')
+      .attr('fill', 'var(--app-chart-red)').style('font-size', '11px').style('font-weight', '600')
       .attr('text-anchor', 'start')
 
     // Animate dots
@@ -285,7 +285,7 @@ export default function TwoSidedLimit({ params, onParamChange }) {
             onClick={() => setActiveId(p.id)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
               activeId === p.id
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'
             }`}
           >

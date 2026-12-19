@@ -129,7 +129,7 @@ export default function LALesson06_Inverses() {
               {p.label}
             </button>
           ))}
-          <span className="text-xs text-slate-400 self-center">{PRESETS[presetIdx].desc}</span>
+          <span className="text-xs text-app-muted self-center">{PRESETS[presetIdx].desc}</span>
         </div>
       )}
 
@@ -154,8 +154,8 @@ export default function LALesson06_Inverses() {
           <Arrow x1={ox} y1={oy} x2={sv0x} y2={sv0y} color="#6366f1" width={2.5} />
           <Arrow x1={ox} y1={oy} x2={smvx} y2={smvy} color="#f59e0b" width={2.5} />
 
-          <text x={sv0x + 6} y={sv0y - 4} fontSize="11" fill="#6366f1" fontWeight="600">x</text>
-          <text x={smvx + 6} y={smvy - 4} fontSize="11" fill="#f59e0b" fontWeight="600">Mx</text>
+          <text x={sv0x + 6} y={sv0y - 4} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">x</text>
+          <text x={smvx + 6} y={smvy - 4} fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">Mx</text>
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
 
@@ -165,7 +165,7 @@ export default function LALesson06_Inverses() {
           </text>
 
           {s.phase === 'singular' && Math.abs(det) < 0.01 && (
-            <text x={W / 2} y={30} fontSize="12" fill="#ef4444" textAnchor="middle" fontWeight="700">No inverse exists!</text>
+            <text x={W / 2} y={30} fontSize="12" fill="var(--app-chart-red)" textAnchor="middle" fontWeight="700">No inverse exists!</text>
           )}
         </svg>
       </div>

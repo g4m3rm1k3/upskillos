@@ -80,7 +80,7 @@ export default function AESEncryptDemo({ params = {} }) {
         <button
           onClick={runEncrypt}
           disabled={busy}
-          className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-brand-500 text-white disabled:opacity-50"
+          className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-app-accent text-app-on-accent disabled:opacity-50"
         >
           {key ? 'Re-encrypt with same key' : 'Generate key & encrypt'}
         </button>

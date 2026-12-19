@@ -142,7 +142,7 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
 
     // Title
     g.append('text').attr('x', w / 2).attr('y', -6)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 'bold').attr('fill', '#475569')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 'bold').attr('fill', 'var(--app-muted)')
       .text('sin(x) and cos(x)')
 
     // Drag overlay
@@ -239,7 +239,7 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
 
     // Title
     g.append('text').attr('x', w / 2).attr('y', -6)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 'bold').attr('fill', '#475569')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 'bold').attr('fill', 'var(--app-muted)')
       .text('tan(x) = sin(x) / cos(x)')
 
     // Drag overlay (same x synced to left panel)
@@ -281,7 +281,7 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
 
       {/* x-value slider */}
       <div className="px-2 space-y-1">
-        <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 font-mono">
+        <div className="flex justify-between text-xs text-app-muted font-mono">
           <span>-π</span>
           <span className="font-bold" style={{ color: GOLD }}>x = {xLabel}</span>
           <span>π</span>
@@ -302,7 +302,7 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
             <div className="w-full h-px bg-slate-400 dark:bg-slate-500" />
             <span style={{ color: RED }} className="font-bold">cos(x) = {cosVal.toFixed(3)}</span>
           </span>
-          <span className="text-slate-400">=</span>
+          <span className="text-app-muted">=</span>
           <span style={{ color: PURPLE }} className="font-bold text-base">
             tan(x) = {isNearAsymptote ? '⚡ ±∞' : tanText}
           </span>

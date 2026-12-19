@@ -44,7 +44,7 @@ export default function CeilingFunctionViz(){
         <svg width={W} height={H} className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
           {[-3,-2,-1,0,1,2,3].map(i=>{
             const[sx]=toS(i,0);const[,sy]=toS(0,i);
-            return(<g key={i}><line x1={sx} y1={PT} x2={sx} y2={H-PB} stroke="#e2e8f0" strokeWidth="1"/><line x1={PL} y1={sy} x2={W-PR} y2={sy} stroke="#e2e8f0" strokeWidth="1"/><text x={sx} y={H-PB+14} fontSize="10" fill="#94a3b8" textAnchor="middle">{i}</text><text x={PL-6} y={sy+4} fontSize="10" fill="#94a3b8" textAnchor="end">{i}</text></g>);
+            return(<g key={i}><line x1={sx} y1={PT} x2={sx} y2={H-PB} stroke="#e2e8f0" strokeWidth="1"/><line x1={PL} y1={sy} x2={W-PR} y2={sy} stroke="#e2e8f0" strokeWidth="1"/><text x={sx} y={H-PB+14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{i}</text><text x={PL-6} y={sy+4} fontSize="10" fill="var(--app-muted)" textAnchor="end">{i}</text></g>);
           })}
           <line x1={PL} y1={PT} x2={PL} y2={H-PB} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={PL} y1={H-PB-(4/(9))*PH} x2={W-PR} y2={H-PB-(4/(9))*PH} stroke="#94a3b8" strokeWidth="1.5"/>
@@ -62,11 +62,11 @@ export default function CeilingFunctionViz(){
           <line x1={rawX} y1={rawY} x2={dotX} y2={dotY} stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="4,3"/>
           <circle cx={rawX} cy={rawY} r="4" fill="#94a3b8"/>
           <circle cx={dotX} cy={dotY} r="7" fill="#f59e0b" stroke="white" strokeWidth="2"/>
-          <text x={dotX+10} y={dotY-6} fontSize="12" fill="#f59e0b" fontWeight="700">{result}</text>
+          <text x={dotX+10} y={dotY-6} fontSize="12" fill="var(--app-chart-orange)" fontWeight="700">{result}</text>
         </svg>
       </div>
       <div className="flex items-center gap-3 mb-3 px-1">
-        <span className="text-sm font-mono w-8 text-violet-600">x =</span>
+        <span className="text-sm font-mono w-8 text-app-chart-purple">x =</span>
         <input type="range" min="-3" max="3" step="0.05" value={x} onChange={e=>setX(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/>
         <span className="text-xs font-mono w-12 text-right">{x.toFixed(2)}</span>
       </div>

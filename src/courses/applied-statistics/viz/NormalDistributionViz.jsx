@@ -86,7 +86,7 @@ export default function NormalDistributionViz() {
           return (
             <g key={k}>
               <line x1={x} y1={H - PB} x2={x} y2={H - PB + 5} stroke="#94a3b8" strokeWidth="1" />
-              <text x={x} y={H - PB + 15} textAnchor="middle" fontSize="9" fill="#94a3b8">{lbl}</text>
+              <text x={x} y={H - PB + 15} textAnchor="middle" fontSize="9" fill="var(--app-muted)">{lbl}</text>
             </g>
           )
         })}
@@ -121,15 +121,15 @@ export default function NormalDistributionViz() {
 
       <div className="grid grid-cols-3 gap-2 text-xs">
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Mean (μ)</div>
+          <div className="text-app-muted mb-1">Mean (μ)</div>
           <div className="font-mono font-semibold text-amber-600 dark:text-amber-400">{mu.toFixed(1)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Std dev (σ)</div>
+          <div className="text-app-muted mb-1">Std dev (σ)</div>
           <div className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">{sigma.toFixed(1)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">P(μ ± {activeK}σ)</div>
+          <div className="text-app-muted mb-1">P(μ ± {activeK}σ)</div>
           <div className="font-mono font-semibold text-green-600 dark:text-green-400">{prob.toFixed(2)}%</div>
         </div>
       </div>

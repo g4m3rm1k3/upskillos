@@ -67,7 +67,7 @@ export default function FunctionPlotter({ params }) {
         .attr('y', H / 2)
         .attr('text-anchor', 'middle')
         .attr('font-size', 12)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text('No valid points for this function/domain')
       return
     }
@@ -80,10 +80,10 @@ export default function FunctionPlotter({ params }) {
     // Axes
     svg.append('g').attr('transform', `translate(0,${ySc(0) < MARGIN.top ? MARGIN.top : ySc(0) > H - MARGIN.bottom ? H - MARGIN.bottom : ySc(0)})`)
       .call(d3.axisBottom(xSc).ticks(8))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
     svg.append('g').attr('transform', `translate(${xSc(0) < MARGIN.left ? MARGIN.left : xSc(0) > W - MARGIN.right ? W - MARGIN.right : xSc(0)},0)`)
       .call(d3.axisLeft(ySc).ticks(6))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
 
     // Grid
     const xTicks = xSc.ticks(8)
@@ -128,7 +128,7 @@ export default function FunctionPlotter({ params }) {
       .attr('y', MARGIN.top - 6)
       .attr('text-anchor', 'middle')
       .attr('font-size', 11)
-      .attr('fill', '#475569')
+      .attr('fill', 'var(--app-muted)')
       .text(active.label)
 
   }, [presetIdx, hasCustom, params])
@@ -143,7 +143,7 @@ export default function FunctionPlotter({ params }) {
               onClick={() => setPresetIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === presetIdx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-brand-400'
               }`}
             >

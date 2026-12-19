@@ -85,7 +85,7 @@ export default function InductionProofSimulator({ params = {} }) {
           </div>
 
           {/* Recursive call tree (simple but clear) */}
-          <div className="text-xs text-slate-400 mb-2">Recursive structure built so far</div>
+          <div className="text-xs text-app-muted mb-2">Recursive structure built so far</div>
           <div className="flex justify-center">
             <div className="grid grid-cols-4 gap-1">
               {Array.from({ length: Math.min(step + 3, 12) }, (_, i) => (
@@ -130,14 +130,14 @@ export default function InductionProofSimulator({ params = {} }) {
               {currentTutor.insight}
             </div>
 
-            <div className="mt-4 text-[10px] text-slate-400">
+            <div className="mt-4 text-[10px] text-app-muted">
               This step directly mirrors the formal proof in the Rigor section. The recursive tree grows only because the inductive step holds.
             </div>
           </div>
         </div>
       </div>
 
-      <div className="mt-8 text-xs text-center text-slate-400">
+      <div className="mt-8 text-xs text-center text-app-muted">
         This visualization is self-contained. It teaches the full topic: definitions, why the base case matters, common gotchas, and how induction + recursion are two sides of the same mathematical coin.
       </div>
     </div>

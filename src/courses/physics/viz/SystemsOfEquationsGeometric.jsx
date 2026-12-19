@@ -10,8 +10,8 @@ function Grid() {
     lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H-10} stroke="#e2e8f0" strokeWidth="1"/>);
     lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W-10} y2={sy} stroke="#e2e8f0" strokeWidth="1"/>);
     if (i !== 0) {
-      lines.push(<text key={`lx${i}`} x={sx} y={CY+14} fontSize="10" fill="#94a3b8" textAnchor="middle">{i}</text>);
-      lines.push(<text key={`ly${i}`} x={CX-8} y={sy+4} fontSize="10" fill="#94a3b8" textAnchor="end">{i}</text>);
+      lines.push(<text key={`lx${i}`} x={sx} y={CY+14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{i}</text>);
+      lines.push(<text key={`ly${i}`} x={CX-8} y={sy+4} fontSize="10" fill="var(--app-muted)" textAnchor="end">{i}</text>);
     }
   }
   return <g>{lines}</g>;
@@ -72,9 +72,9 @@ export default function SystemsOfEquationsGeometric() {
           <line x1={CX} y1={10} x2={CX} y2={H-10} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={10} y1={CY} x2={W-10} y2={CY} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={x1a} y1={y1a} x2={x1b} y2={y1b} stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round"/>
-          <text x={x1b-20} y={y1b-8} fontSize="11" fill="#6366f1" fontWeight="600">{a1}x+{b1}y={c1}</text>
+          <text x={x1b-20} y={y1b-8} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">{a1}x+{b1}y={c1}</text>
           <line x1={x2a} y1={y2a} x2={x2b} y2={y2b} stroke="#10b981" strokeWidth="2.5" strokeLinecap="round"/>
-          <text x={x2b-20} y={y2b+16} fontSize="11" fill="#10b981" fontWeight="600">{a2}x+{b2}y={c2}</text>
+          <text x={x2b-20} y={y2b+16} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">{a2}x+{b2}y={c2}</text>
           {sol && Math.abs(sol[0]) <= 3.5 && Math.abs(sol[1]) <= 3.5 && (
             <>
               <circle cx={toScreen(sol[0],sol[1])[0]} cy={toScreen(sol[0],sol[1])[1]} r="7" fill="#f59e0b" stroke="white" strokeWidth="2"/>
@@ -88,7 +88,7 @@ export default function SystemsOfEquationsGeometric() {
             <span className="text-xs font-mono w-7" style={{color}}>{label}=</span>
             <input type="range" min="-3" max="5" step="0.5" value={val}
               onChange={e => set(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/>
-            <span className="text-xs font-mono w-6 text-right text-slate-500">{val}</span>
+            <span className="text-xs font-mono w-6 text-right text-app-muted">{val}</span>
           </div>
         ))}
       </div>

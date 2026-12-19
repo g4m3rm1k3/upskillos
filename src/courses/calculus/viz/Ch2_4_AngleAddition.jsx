@@ -52,10 +52,10 @@ export default function Ch2_4_AngleAddition({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#ecfdf5", color: "#065f46" }, "The angle addition")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> rotated the telescope mount by <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>u = 30°</span>, then <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>v = 25°</span> more. Total rotation: 55°. He needed sin(55°).</p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span>, helpfully: <em style={{ color: "var(--app-muted)" }}>"Just add them. sin(30°) + sin(25°) = 0.5 + 0.423 = 0.923."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> rotated the telescope mount by <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>u = 30°</span>, then <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>v = 25°</span> more. Total rotation: 55°. He needed sin(55°).</p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>, helpfully: <em style={{ color: "var(--app-muted)" }}>"Just add them. sin(30°) + sin(25°) = 0.5 + 0.423 = 0.923."</em></p>
           <p style={{ marginBottom: 12 }}>Albert checked. sin(55°) ≈ 0.819. <em style={{ color: "var(--app-muted)" }}>"You're off by ten percent."</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> stared. <em style={{ color: "var(--app-muted)" }}>"Sin doesn't distribute over addition?"</em> <em style={{ color: "var(--app-muted)" }}>"Almost nothing does except multiplication. Prove it doesn't and then find the right formula."</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> stared. <em style={{ color: "var(--app-muted)" }}>"Sin doesn't distribute over addition?"</em> <em style={{ color: "var(--app-muted)" }}>"Almost nothing does except multiplication. Prove it doesn't and then find the right formula."</em></p>
         </div>
       </div>
       <div style={panel}>

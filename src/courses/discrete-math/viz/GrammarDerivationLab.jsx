@@ -39,7 +39,7 @@ function TreeNode({ node, revealed }) {
   }
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center justify-center text-sm font-mono font-bold">
+      <div className="w-9 h-9 rounded-full bg-app-accent text-app-on-accent flex items-center justify-center text-sm font-mono font-bold">
         {node.op}
       </div>
       <div className="flex gap-4">
@@ -74,7 +74,7 @@ export default function GrammarDerivationLab() {
           <button
             key={key}
             onClick={() => handlePathChange(key)}
-            className={`px-3 py-1.5 rounded text-sm font-medium ${path === key ? 'bg-brand-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
+            className={`px-3 py-1.5 rounded text-sm font-medium ${path === key ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
           >
             {p.label}
           </button>
@@ -86,9 +86,9 @@ export default function GrammarDerivationLab() {
         <ol className="space-y-1">
           {current.steps.slice(0, step + 1).map((s, i) => (
             <li key={i} className={`text-sm font-mono px-3 py-1.5 rounded border ${i === step ? 'bg-amber-100 dark:bg-amber-900/30 border-amber-400' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}>
-              <span className="text-slate-400 mr-2">{i}.</span>
+              <span className="text-app-muted mr-2">{i}.</span>
               {s.string}
-              <span className="text-slate-400 ml-3 text-xs">{s.rule}</span>
+              <span className="text-app-muted ml-3 text-xs">{s.rule}</span>
             </li>
           ))}
         </ol>

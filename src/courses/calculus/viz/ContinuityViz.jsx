@@ -59,8 +59,8 @@ export default function ContinuityViz({ params }) {
 
     const axY = Math.max(M.top, Math.min(ySc(0), H - M.bottom))
     const axX = Math.max(M.left, Math.min(xSc(0), W - M.right))
-    svg.append('g').attr('transform', `translate(0,${axY})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${axX},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${axY})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${axX},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     const line = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)).defined(([, y]) => y !== null)
     const allPts = d3.range(xMin, xMax + 0.01, 0.02)
@@ -94,9 +94,9 @@ export default function ContinuityViz({ params }) {
       const k = (fa + fb) / 2
       const c = (a + b) / 2  // rough midpoint for illustration
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(k)).attr('y2', ySc(k)).attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '5,3')
-      svg.append('text').attr('x', M.left + 4).attr('y', ySc(k) - 4).attr('font-size', 10).attr('fill', '#f59e0b').text(`k = ${k.toFixed(2)}`)
+      svg.append('text').attr('x', M.left + 4).attr('y', ySc(k) - 4).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text(`k = ${k.toFixed(2)}`)
       svg.append('circle').attr('cx', xSc(c)).attr('cy', ySc(disc.fn(c))).attr('r', 6).attr('fill', '#f59e0b')
-      svg.append('text').attr('x', xSc(c) + 8).attr('y', ySc(disc.fn(c)) - 6).attr('font-size', 10).attr('fill', '#f59e0b').text(`f(c) = k`)
+      svg.append('text').attr('x', xSc(c) + 8).attr('y', ySc(disc.fn(c)) - 6).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text(`f(c) = k`)
     }
 
   }, [idx, disc, params])
@@ -111,7 +111,7 @@ export default function ContinuityViz({ params }) {
               onClick={() => setIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === idx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-brand-400'
               }`}
             >

@@ -26,15 +26,15 @@ export default function MaxHeightViz(){
           <line x1={pkx} y1={pky} x2={pkx} y2={H2-PB} stroke="#10b981" strokeWidth="2" strokeDasharray="5,3"/>
           <line x1={PL} y1={pky} x2={pkx} y2={pky} stroke="#10b981" strokeWidth="1.5" strokeDasharray="4,3"/>
           <circle cx={pkx} cy={pky} r="6" fill="#10b981"/>
-          <text x={pkx+8} y={pky-4} fontSize="11" fill="#10b981" fontWeight="700">H={H.toFixed(1)}m</text>
-          <text x={pkx+8} y={pky+12} fontSize="10" fill="#10b981">at t={tPeak.toFixed(2)}s</text>
+          <text x={pkx+8} y={pky-4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="700">H={H.toFixed(1)}m</text>
+          <text x={pkx+8} y={pky+12} fontSize="10" fill="var(--app-chart-teal)">at t={tPeak.toFixed(2)}s</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-violet-600">v₀ (m/s)</span><input type="range" min="5" max="40" step="1" value={v0} onChange={e=>setV0(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{v0}</span></div>
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-amber-500">θ (deg)</span><input type="range" min="10" max="80" step="1" value={theta} onChange={e=>setTheta(parseInt(e.target.value))} className="flex-1 accent-amber-500"/><span className="text-xs font-mono w-8 text-right">{theta}°</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-app-chart-purple">v₀ (m/s)</span><input type="range" min="5" max="40" step="1" value={v0} onChange={e=>setV0(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{v0}</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-app-chart-orange">θ (deg)</span><input type="range" min="10" max="80" step="1" value={theta} onChange={e=>setTheta(parseInt(e.target.value))} className="flex-1 accent-amber-500"/><span className="text-xs font-mono w-8 text-right">{theta}°</span></div>
       </div>
-      <div className="mt-3 font-mono text-xs text-center text-slate-500">H = (v₀sinθ)²/(2g) = ({v0}·sin{theta}°)²/({2*G}) = {H.toFixed(2)} m</div>
+      <div className="mt-3 font-mono text-xs text-center text-app-muted">H = (v₀sinθ)²/(2g) = ({v0}·sin{theta}°)²/({2*G}) = {H.toFixed(2)} m</div>
     </div>
   );
 }

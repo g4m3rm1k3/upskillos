@@ -54,7 +54,7 @@ export default function LayerScanGame() {
       <div className="flex flex-wrap gap-2 items-center">
         <button
           onClick={() => setChecked(true)}
-          className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm"
+          className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm"
         >
           Check layers
         </button>

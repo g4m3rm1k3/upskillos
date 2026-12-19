@@ -128,13 +128,13 @@ export default function LALesson05_MatrixMult() {
 
           {/* original x */}
           <Arrow x1={ox} y1={oy} x2={v0x} y2={v0y} color="#f59e0b" width={3} />
-          <text x={v0x + 6} y={v0y - 4} fontSize="12" fill="#f59e0b" fontWeight="700">x</text>
+          <text x={v0x + 6} y={v0y - 4} fontSize="12" fill="var(--app-chart-orange)" fontWeight="700">x</text>
 
           {/* Bx */}
           {s.phase >= 1 && (
             <>
               <Arrow x1={ox} y1={oy} x2={bx} y2={by} color="#6366f1" width={2.5} />
-              <text x={bx + 6} y={by - 4} fontSize="12" fill="#6366f1" fontWeight="600">Bx</text>
+              <text x={bx + 6} y={by - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">Bx</text>
             </>
           )}
 
@@ -142,7 +142,7 @@ export default function LALesson05_MatrixMult() {
           {s.phase >= 2 && (
             <>
               <Arrow x1={ox} y1={oy} x2={abx} y2={aby} color="#ef4444" width={2.5} />
-              <text x={abx + 6} y={aby - 4} fontSize="12" fill="#ef4444" fontWeight="600">A(Bx)</text>
+              <text x={abx + 6} y={aby - 4} fontSize="12" fill="var(--app-chart-red)" fontWeight="600">A(Bx)</text>
             </>
           )}
 
@@ -155,15 +155,15 @@ export default function LALesson05_MatrixMult() {
           {s.phase === 4 && (
             <>
               <Arrow x1={ox} y1={oy} x2={bax} y2={bay} color="#10b981" width={2.5} dashed />
-              <text x={bax + 6} y={bay + 4} fontSize="12" fill="#10b981" fontWeight="600">BAx</text>
+              <text x={bax + 6} y={bay + 4} fontSize="12" fill="var(--app-chart-teal)" fontWeight="600">BAx</text>
             </>
           )}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
 
           {/* labels */}
-          <text x={12} y={H - 24} fontSize="10" fill="#6366f1" fontFamily="monospace">B = shear</text>
-          <text x={12} y={H - 12} fontSize="10" fill="#ef4444" fontFamily="monospace">A = rotate 90°</text>
+          <text x={12} y={H - 24} fontSize="10" fill="var(--app-chart-blue)" fontFamily="monospace">B = shear</text>
+          <text x={12} y={H - 12} fontSize="10" fill="var(--app-chart-red)" fontFamily="monospace">A = rotate 90°</text>
         </svg>
       </div>
 

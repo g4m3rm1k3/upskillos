@@ -174,10 +174,10 @@ export default function ProofCircleLinkLab() {
             <circle cx={px} cy={py} r="5" fill="#0ea5e9" />
             <circle cx={nx} cy={ny} r="4.5" fill="#64748b" />
 
-            <text x="12" y="20" fontSize="12" fill="#64748b">point at theta</text>
-            <text x="12" y="36" fontSize="12" fill="#64748b">point at theta+h</text>
-            <text x="12" y="52" fontSize="12" fill="#ef4444">vertical velocity arrow</text>
-            <text x="12" y="68" fontSize="12" fill="#f59e0b">horizontal gap (vanishes)</text>
+            <text x="12" y="20" fontSize="12" fill="var(--app-muted)">point at theta</text>
+            <text x="12" y="36" fontSize="12" fill="var(--app-muted)">point at theta+h</text>
+            <text x="12" y="52" fontSize="12" fill="var(--app-chart-red)">vertical velocity arrow</text>
+            <text x="12" y="68" fontSize="12" fill="var(--app-chart-orange)">horizontal gap (vanishes)</text>
           </svg>
         </div>
       </div>

@@ -478,7 +478,7 @@ export default function MotionTracer() {
       <div className="flex items-center gap-3 flex-wrap justify-center">
         <button
           onClick={handlePlayPause}
-          className="px-4 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium transition-colors"
+          className="px-4 py-1.5 rounded-lg bg-app-accent text-app-on-accent text-sm font-medium transition-colors"
           style={{ backgroundColor: playing ? '#64748b' : '#6470f1' }}
         >
           {playing ? 'Pause' : tNow >= preset.tMax ? 'Replay' : 'Play'}

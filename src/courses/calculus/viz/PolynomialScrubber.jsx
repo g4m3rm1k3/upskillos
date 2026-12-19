@@ -85,7 +85,7 @@ const PolynomialScrubber = ({ width = 900, height = 400 }) => {
       .attr('x', xScale(c) + 12)
       .attr('y', yScale(remainder) - 12)
       .text(`( ${c.toFixed(1)}, ${remainder.toFixed(1)} )`)
-      .attr('fill', '#ef4444')
+      .attr('fill', 'var(--app-chart-red)')
       .attr('font-weight', 'bold')
       .attr('font-size', '14px');
 
@@ -107,7 +107,7 @@ const PolynomialScrubber = ({ width = 900, height = 400 }) => {
         {/* Right Side: Synthetic Division Table */}
         <div className="w-1/2 flex items-center justify-center p-6 bg-surface-alt rounded-r-lg border-l border-border relative">
           
-          <div className="absolute top-4 left-6 text-sm font-bold text-slate-400 uppercase tracking-widest">
+          <div className="absolute top-4 left-6 text-sm font-bold text-app-muted uppercase tracking-widest">
             Synthetic Division Table
           </div>
 
@@ -115,7 +115,7 @@ const PolynomialScrubber = ({ width = 900, height = 400 }) => {
              
              {/* Denominator (c) */}
              <div className="flex mb-2 items-center">
-                <span className="text-red-500 font-bold mr-6">{c.toFixed(1)}</span>
+                <span className="text-app-chart-red font-bold mr-6">{c.toFixed(1)}</span>
                 <div className="border-l-2 border-slate-400 pl-4 flex gap-8">
                    {row1.map((v, i) => <span key={`r1-${i}`} className="w-12 text-center">{v}</span>)}
                 </div>
@@ -123,13 +123,13 @@ const PolynomialScrubber = ({ width = 900, height = 400 }) => {
 
              {/* Multiplies */}
              <div className="flex ml-14 pl-4 gap-8">
-                 {row2.map((v, i) => <span key={`r2-${i}`} className={`w-12 text-center ${i===0 ? 'opacity-0' : 'text-slate-500'}`}>{v.toFixed(1)}</span>)}
+                 {row2.map((v, i) => <span key={`r2-${i}`} className={`w-12 text-center ${i===0 ? 'opacity-0' : 'text-app-muted'}`}>{v.toFixed(1)}</span>)}
              </div>
 
              {/* Sums (Result) */}
              <div className="flex ml-14 pl-4 gap-8 border-t-2 border-slate-800 dark:border-slate-300 pt-2 relative">
                  {row3.map((v, i) => (
-                    <span key={`r3-${i}`} className={`w-12 text-center font-bold ${i === row3.length-1 ? 'text-red-500 bg-red-100 dark:bg-red-900/30 rounded' : 'text-blue-600 dark:text-blue-400'}`}>
+                    <span key={`r3-${i}`} className={`w-12 text-center font-bold ${i === row3.length-1 ? 'text-app-chart-red bg-red-100 dark:bg-red-900/30 rounded' : 'text-blue-600 dark:text-blue-400'}`}>
                       {v.toFixed(1)}
                     </span>
                  ))}
@@ -138,16 +138,16 @@ const PolynomialScrubber = ({ width = 900, height = 400 }) => {
                  <div className="absolute top-0 bottom-0 border-l border-dashed border-slate-400" style={{ right: '80px' }} />
              </div>
              
-             <div className="mt-8 text-sm text-center w-full text-slate-500 font-sans italic">
+             <div className="mt-8 text-sm text-center w-full text-app-muted font-sans italic">
                Quotient: 1x² + {(row3[1]).toFixed(1)}x + {(row3[2]).toFixed(1)} <br/>
-               <span className="font-bold text-red-500 not-italic border-t border-red-200 dark:border-red-800/50 block pt-2 mt-2">Remainder = {remainder.toFixed(1)}</span>
+               <span className="font-bold text-app-chart-red not-italic border-t border-red-200 dark:border-red-800/50 block pt-2 mt-2">Remainder = {remainder.toFixed(1)}</span>
              </div>
           </div>
         </div>
       </div>
 
       <div className="w-full max-w-2xl mt-4 bg-surface-alt p-4 rounded-lg flex flex-col items-center">
-        <label className="text-sm font-semibold mb-2 flex justify-between w-full text-red-500">
+        <label className="text-sm font-semibold mb-2 flex justify-between w-full text-app-chart-red">
           <span>Root candidate (c)</span>
           <span>c = {c.toFixed(1)}</span>
         </label>

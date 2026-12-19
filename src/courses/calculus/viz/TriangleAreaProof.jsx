@@ -73,14 +73,14 @@ export default function TriangleAreaProof() {
 
       // Labels
       svg.append('text').attr('x', (tA[0] + tB[0]) / 2).attr('y', tA[1] + 20)
-        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', '#3b82f6').attr('font-weight', 'bold')
+        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
         .text('b')
       svg.append('text').attr('x', tC[0] + 14).attr('y', (tC[1] + tA[1]) / 2)
-        .attr('font-size', 15).attr('fill', '#10b981').attr('font-weight', 'bold')
+        .attr('font-size', 15).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text('h')
 
       svg.append('text').attr('x', W / 2).attr('y', H - 25)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
         .text(`b = ${b}, h = ${h}, Area = ½ × ${b} × ${h} = ${(0.5 * b * h).toFixed(2)}`)
     }
 
@@ -117,7 +117,7 @@ export default function TriangleAreaProof() {
         .attr('stroke', '#f59e0b').attr('stroke-width', 2)
 
       svg.append('text').attr('x', W / 2).attr('y', H - 25)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
         .text('A congruent copy of the triangle appears.')
     }
 
@@ -150,14 +150,14 @@ export default function TriangleAreaProof() {
         .attr('stroke', '#10b981').attr('stroke-width', 1.5)
         .attr('stroke-dasharray', '5,4')
       svg.append('text').attr('x', footX + 10).attr('y', (pC[1] + pA[1]) / 2)
-        .attr('font-size', 13).attr('fill', '#10b981').attr('font-weight', 'bold').text('h')
+        .attr('font-size', 13).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold').text('h')
 
       // Base label
       svg.append('text').attr('x', (pA[0] + pB[0]) / 2).attr('y', pA[1] + 20)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#3b82f6').attr('font-weight', 'bold').text('b')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text('b')
 
       svg.append('text').attr('x', W / 2).attr('y', H - 25)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
         .text('Together they form a parallelogram with base b and height h.')
     }
 
@@ -178,21 +178,21 @@ export default function TriangleAreaProof() {
 
       // Labels on parallelogram
       svg.append('text').attr('x', (pA[0] + pB[0]) / 2).attr('y', pA[1] + 20)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#3b82f6').attr('font-weight', 'bold').text('b')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text('b')
       svg.append('text').attr('x', pC[0] + 12).attr('y', (pC[1] + pA[1]) / 2)
-        .attr('font-size', 13).attr('fill', '#10b981').attr('font-weight', 'bold').text('h')
+        .attr('font-size', 13).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold').text('h')
 
       // Equations
       const eqX = W / 2
       const eqY = H - 100
       svg.append('text').attr('x', eqX).attr('y', eqY)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-muted)')
         .text('Area of parallelogram = b × h')
       svg.append('text').attr('x', eqX).attr('y', eqY + 26)
-        .attr('text-anchor', 'middle').attr('font-size', 16).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+        .attr('text-anchor', 'middle').attr('font-size', 16).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
         .text('Area of triangle = ½ × b × h')
       svg.append('text').attr('x', eqX).attr('y', eqY + 54)
-        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', '#10b981')
+        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', 'var(--app-chart-teal)')
         .text(`= ½ × ${b} × ${h} = ${(0.5 * b * h).toFixed(2)}`)
     }
   }, [phase, b, h])
@@ -216,7 +216,7 @@ export default function TriangleAreaProof() {
         <button
           onClick={() => setPhase(p => Math.min(3, p + 1))}
           disabled={phase === 3}
-          className="px-4 py-1.5 rounded bg-brand-500 text-white text-sm disabled:opacity-40 hover:bg-brand-600 transition"
+          className="px-4 py-1.5 rounded bg-app-accent text-app-on-accent text-sm disabled:opacity-40 transition"
         >
           Next →
         </button>

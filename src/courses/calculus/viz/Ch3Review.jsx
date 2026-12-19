@@ -120,7 +120,7 @@ export default function Ch3Review({ params = {} }) {
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0, background: "color-mix(in srgb, #0891b2 14%, var(--app-sunk))", marginBottom: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "#0891b2", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 3 Review</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-chart-teal)", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 3 Review</div>
         <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-accent)", marginBottom: 4 }}>Derivatives</div>
         <div style={{ fontSize: 13, color: "var(--app-accent)", lineHeight: 1.7 }}>
           Chapter 3 is the computational engine of calculus. You learned rules for differentiating every function you know. Chapter 4 uses those rules to answer real questions: where are maxima? When is a curve concave up? What is the optimal solution?
@@ -185,8 +185,8 @@ export default function Ch3Review({ params = {} }) {
       {tab === "bridge" && (
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ ...card, borderLeft: "3px solid #A32D2D", borderRadius: 0, background: "color-mix(in srgb, #A32D2D 14%, var(--app-sunk))", marginBottom: 12 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "#501313", marginBottom: 6 }}>Chapter 3 → Chapter 4: Using derivatives to analyse functions</div>
-            <div style={{ fontSize: 13, color: "#791F1F", lineHeight: 1.7 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-chart-red)", marginBottom: 6 }}>Chapter 3 → Chapter 4: Using derivatives to analyse functions</div>
+            <div style={{ fontSize: 13, color: "var(--app-chart-red)", lineHeight: 1.7 }}>
               Chapter 3 taught you how to compute f′(x). Chapter 4 teaches you what to do with it: find where a function is largest or smallest, sketch curves precisely, and solve real-world optimisation problems.
             </div>
           </div>

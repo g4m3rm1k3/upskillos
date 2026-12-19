@@ -120,7 +120,7 @@ export default function RelatedRatesLadder() {
     svg.append('text')
       .attr('x', midX).attr('y', midY)
       .attr('font-size', 13).attr('font-weight', '600')
-      .attr('fill', '#6470f1').attr('text-anchor', 'middle')
+      .attr('fill', 'var(--app-chart-blue)').attr('text-anchor', 'middle')
       .text('L = 10')
 
     // Base point (circle)
@@ -141,7 +141,7 @@ export default function RelatedRatesLadder() {
       .attr('marker-end', 'url(#arr-rr)')
     svg.append('text')
       .attr('x', xSc(xBase / 2)).attr('y', ySc(0) + 36)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)')
       .text(`x = ${xBase.toFixed(2)} ft`)
 
     // Arrow for y (vertical, left of wall)
@@ -154,7 +154,7 @@ export default function RelatedRatesLadder() {
       svg.append('text')
         .attr('x', xSc(0) - 30).attr('y', ySc(y / 2))
         .attr('text-anchor', 'middle').attr('font-size', 12)
-        .attr('fill', '#10b981').attr('writing-mode', 'vertical-rl')
+        .attr('fill', 'var(--app-chart-teal)').attr('writing-mode', 'vertical-rl')
         .text(`y = ${y.toFixed(2)} ft`)
     }
 
@@ -163,7 +163,7 @@ export default function RelatedRatesLadder() {
     const panelY = M.top + 10
 
     svg.append('text').attr('x', panelX).attr('y', panelY)
-      .attr('font-size', 13).attr('font-weight', '600').attr('fill', '#334155')
+      .attr('font-size', 13).attr('font-weight', '600').attr('fill', 'var(--app-muted)')
       .text('Rates:')
 
     const lines = [
@@ -175,7 +175,7 @@ export default function RelatedRatesLadder() {
     lines.forEach((l, i) => {
       const row = panelY + 24 + i * 22
       svg.append('text').attr('x', panelX).attr('y', row)
-        .attr('font-size', 12).attr('fill', '#475569').text(l.label)
+        .attr('font-size', 12).attr('fill', 'var(--app-muted)').text(l.label)
       svg.append('text').attr('x', panelX + 52).attr('y', row)
         .attr('font-size', 12).attr('font-family', 'monospace').attr('fill', l.color)
         .text(l.val)
@@ -183,26 +183,26 @@ export default function RelatedRatesLadder() {
 
     // Formula reminder
     svg.append('text').attr('x', panelX).attr('y', panelY + 120)
-      .attr('font-size', 11).attr('fill', '#64748b')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text('x² + y² = 100')
     svg.append('text').attr('x', panelX).attr('y', panelY + 136)
-      .attr('font-size', 11).attr('fill', '#64748b')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text('2x·ẋ + 2y·ẏ = 0')
     svg.append('text').attr('x', panelX).attr('y', panelY + 152)
-      .attr('font-size', 11).attr('fill', '#64748b')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text('ẏ = −(x/y)·ẋ')
 
     // At x=6 highlight
     if (Math.abs(xBase - 6) < 0.15) {
       svg.append('text').attr('x', panelX).attr('y', panelY + 178)
-        .attr('font-size', 11).attr('font-weight', '600').attr('fill', '#6470f1')
+        .attr('font-size', 11).attr('font-weight', '600').attr('fill', 'var(--app-chart-blue)')
         .text('x=6: ẏ = −1.500')
     }
 
     // Singularity warning near y=0
     if (y < 1) {
       svg.append('text').attr('x', W / 2).attr('y', M.top + plotH - 10)
-        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#ef4444')
+        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-red)')
         .text('⚠ Top accelerates → ∞ as y → 0')
     }
 
@@ -221,7 +221,7 @@ export default function RelatedRatesLadder() {
         <div className="flex gap-3 mt-1">
           <button
             onClick={() => setPlaying((p) => !p)}
-            className="px-4 py-1.5 rounded-lg text-sm font-medium bg-brand-500 text-white hover:bg-brand-600 transition-colors"
+            className="px-4 py-1.5 rounded-lg text-sm font-medium bg-app-accent text-app-on-accent transition-colors"
           >
             {playing ? 'Pause' : 'Play'}
           </button>

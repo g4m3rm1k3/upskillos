@@ -59,11 +59,11 @@ export default function DiscreteDependencyMap() {
       </p>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        <button onClick={() => setFocus('all')} className={`px-3 py-1 rounded text-sm ${focus === 'all' ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>All</button>
-        <button onClick={() => setFocus('logic')} className={`px-3 py-1 rounded text-sm ${focus === 'logic' ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>Logic Track</button>
-        <button onClick={() => setFocus('language')} className={`px-3 py-1 rounded text-sm ${focus === 'language' ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>Language Track</button>
-        <button onClick={() => setFocus('domains')} className={`px-3 py-1 rounded text-sm ${focus === 'domains' ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>Domain Track</button>
-        <button onClick={() => setFocus('computation')} className={`px-3 py-1 rounded text-sm ${focus === 'computation' ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}>Computation Track</button>
+        <button onClick={() => setFocus('all')} className={`px-3 py-1 rounded text-sm ${focus === 'all' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}>All</button>
+        <button onClick={() => setFocus('logic')} className={`px-3 py-1 rounded text-sm ${focus === 'logic' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}>Logic Track</button>
+        <button onClick={() => setFocus('language')} className={`px-3 py-1 rounded text-sm ${focus === 'language' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}>Language Track</button>
+        <button onClick={() => setFocus('domains')} className={`px-3 py-1 rounded text-sm ${focus === 'domains' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}>Domain Track</button>
+        <button onClick={() => setFocus('computation')} className={`px-3 py-1 rounded text-sm ${focus === 'computation' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}>Computation Track</button>
       </div>
 
       <svg viewBox="0 0 640 560" className="w-full bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
@@ -97,7 +97,7 @@ export default function DiscreteDependencyMap() {
         })}
       </svg>
 
-      <p className="text-xs text-slate-500 mt-3">
+      <p className="text-xs text-app-muted mt-3">
         A strong approach: revisit earlier nodes repeatedly while progressing so concepts become tools, not isolated facts.
       </p>
     </div>

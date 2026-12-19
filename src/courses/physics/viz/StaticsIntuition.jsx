@@ -24,16 +24,16 @@ export default function StaticsIntuition(){
           <polygon points={`${beamEnd},${oy+2} ${beamEnd-12},${oy+22} ${beamEnd+12},${oy+22}`} fill="#94a3b8"/>
           {/* distance labels */}
           <line x1={ox} y1={oy+35} x2={loadX} y2={oy+35} stroke="#f59e0b" strokeWidth="1.5"/>
-          <text x={(ox+loadX)/2} y={oy+30} fontSize="10" fill="#f59e0b" textAnchor="middle">d={d.toFixed(1)}m</text>
-          <text x={(loadX+beamEnd)/2} y={oy+30} fontSize="10" fill="#94a3b8" textAnchor="middle">{(Lbeam-d).toFixed(1)}m</text>
+          <text x={(ox+loadX)/2} y={oy+30} fontSize="10" fill="var(--app-chart-orange)" textAnchor="middle">d={d.toFixed(1)}m</text>
+          <text x={(loadX+beamEnd)/2} y={oy+30} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{(Lbeam-d).toFixed(1)}m</text>
           <line x1={loadX} y1={oy+35} x2={beamEnd} y2={oy+35} stroke="#94a3b8" strokeWidth="1.5"/>
         </svg>
       </div>
       <div className="space-y-2 px-1">
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-violet-600">mass (kg)</span><input type="range" min="1" max="20" step="0.5" value={mass} onChange={e=>setMass(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{mass}</span></div>
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-amber-500">d (m)</span><input type="range" min="0.2" max={Lbeam-0.2} step="0.1" value={d} onChange={e=>setD(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/><span className="text-xs font-mono w-8 text-right">{d.toFixed(1)}</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-app-chart-purple">mass (kg)</span><input type="range" min="1" max="20" step="0.5" value={mass} onChange={e=>setMass(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{mass}</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-app-chart-orange">d (m)</span><input type="range" min="0.2" max={Lbeam-0.2} step="0.1" value={d} onChange={e=>setD(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/><span className="text-xs font-mono w-8 text-right">{d.toFixed(1)}</span></div>
       </div>
-      <div className="mt-3 font-mono text-xs text-center text-slate-500">Στ about left: R₂·L = W·d → R₂={R2.toFixed(1)}N, R₁={R1.toFixed(1)}N</div>
+      <div className="mt-3 font-mono text-xs text-center text-app-muted">Στ about left: R₂·L = W·d → R₂={R2.toFixed(1)}N, R₁={R1.toFixed(1)}N</div>
     </div>
   );
 }

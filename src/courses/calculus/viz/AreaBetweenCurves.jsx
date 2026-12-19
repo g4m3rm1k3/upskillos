@@ -148,12 +148,12 @@ export default function AreaBetweenCurves() {
     svg.append('g')
       .attr('transform', `translate(0,${ySc(0)})`)
       .call(d3.axisBottom(xSc).ticks(7))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
 
     svg.append('g')
       .attr('transform', `translate(${M.left},0)`)
       .call(d3.axisLeft(ySc).ticks(6))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
 
     // ── shaded regions ───────────────────────────────────────────────────
     regions.forEach(({ a, b, flip }, ri) => {
@@ -185,7 +185,7 @@ export default function AreaBetweenCurves() {
       svg.append('text')
         .attr('x', xSc(midX)).attr('y', labelY)
         .attr('text-anchor', 'middle').attr('font-size', 9.5)
-        .attr('fill', '#7c3aed').attr('opacity', 0.9)
+        .attr('fill', 'var(--app-chart-purple)').attr('opacity', 0.9)
         .text('∫[f−g]dx')
     })
 
@@ -203,7 +203,7 @@ export default function AreaBetweenCurves() {
       const dx = xi < (xMin + xMax) / 2 ? -8 : 8
       svg.append('text')
         .attr('x', xSc(xi) + dx).attr('y', ySc(yi) - 8)
-        .attr('text-anchor', textAnchor).attr('font-size', 9).attr('fill', '#b45309')
+        .attr('text-anchor', textAnchor).attr('font-size', 9).attr('fill', 'var(--app-chart-orange)')
         .text(labelText)
     })
 
@@ -228,14 +228,14 @@ export default function AreaBetweenCurves() {
     svg.append('text')
       .attr('x', xSc(fLabelX)).attr('y', ySc(f(fLabelX)) - 8)
       .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 600)
-      .attr('fill', '#6470f1')
+      .attr('fill', 'var(--app-chart-blue)')
       .text(fLabel)
 
     const gLabelX = xMax - (xMax - xMin) * 0.08
     svg.append('text')
       .attr('x', xSc(gLabelX)).attr('y', ySc(g(gLabelX)) + 14)
       .attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 600)
-      .attr('fill', '#10b981')
+      .attr('fill', 'var(--app-chart-teal)')
       .text(gLabel)
 
     // ── hover readout ─────────────────────────────────────────────────────
@@ -264,12 +264,12 @@ export default function AreaBetweenCurves() {
 
       svg.append('text')
         .attr('x', tipX + 6).attr('y', tipY + 14)
-        .attr('font-size', 9.5).attr('fill', '#a5b4fc')
+        .attr('font-size', 9.5).attr('fill', 'var(--app-chart-blue)')
         .text(`f(${hoverX.toFixed(2)}) = ${fv.toFixed(3)}`)
 
       svg.append('text')
         .attr('x', tipX + 6).attr('y', tipY + 28)
-        .attr('font-size', 9.5).attr('fill', '#6ee7b7')
+        .attr('font-size', 9.5).attr('fill', 'var(--app-chart-teal)')
         .text(`g(${hoverX.toFixed(2)}) = ${gv.toFixed(3)}`)
 
       svg.append('text')
@@ -289,13 +289,13 @@ export default function AreaBetweenCurves() {
 
     svg.append('text')
       .attr('x', W / 2).attr('y', PANEL_Y + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#334155')
+      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
       .attr('font-weight', 600)
       .text(`Area = ∫ₐᵇ [f(x) − g(x)] dx = ${area.toFixed(4)}`)
 
     svg.append('text')
       .attr('x', W / 2).attr('y', PANEL_Y + 36)
-      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#94a3b8')
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-muted)')
       .text(`Integration bounds: ${boundsStr}`)
 
   }, [presetIdx, hoverX])
@@ -319,7 +319,7 @@ export default function AreaBetweenCurves() {
               onClick={() => setPresetIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === presetIdx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
               }`}
             >

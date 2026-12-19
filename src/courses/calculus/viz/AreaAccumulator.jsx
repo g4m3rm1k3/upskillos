@@ -92,8 +92,8 @@ export default function AreaAccumulator() {
     })
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Shaded area — split into positive (green) and negative (red) segments
     const N_AREA = 600
@@ -179,7 +179,7 @@ export default function AreaAccumulator() {
     // b label
     svg.append('text')
       .attr('x', xSc(b)).attr('y', ySc(0) + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
       .text('b')
 
     // Area label inside shaded region
@@ -198,7 +198,7 @@ export default function AreaAccumulator() {
     // Function label
     svg.append('text')
       .attr('x', W - M.right - 4).attr('y', M.top + 2)
-      .attr('text-anchor', 'end').attr('font-size', 12).attr('fill', '#6470f1').attr('font-weight', 'bold')
+      .attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
       .text(`f(x) = ${preset.fnTex}`)
 
     // Integral counter overlay (top-left box)
@@ -206,7 +206,7 @@ export default function AreaAccumulator() {
     svg.append('rect').attr('x', boxX - 4).attr('y', boxY - 14).attr('width', 230).attr('height', 22).attr('rx', 4).attr('fill', 'rgba(255,255,255,0.88)')
     svg.append('text')
       .attr('x', boxX).attr('y', boxY + 4)
-      .attr('font-size', 13).attr('fill', '#1e293b').attr('font-family', 'monospace')
+      .attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-family', 'monospace')
       .text(`∫₀ᵇ f(x) dx ≈ ${integral.toFixed(4)}`)
 
     // Info box at bottom-right of graph area
@@ -224,7 +224,7 @@ export default function AreaAccumulator() {
     infoLines.forEach((line, i) => {
       svg.append('text')
         .attr('x', ibX - ibW + 6).attr('y', ibY - ibH + 14 + i * 13)
-        .attr('font-size', 10).attr('fill', '#475569')
+        .attr('font-size', 10).attr('fill', 'var(--app-muted)')
         .text(line)
     })
 
@@ -252,7 +252,7 @@ export default function AreaAccumulator() {
               onClick={() => setPresetIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === presetIdx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -261,7 +261,7 @@ export default function AreaAccumulator() {
           ))}
         </div>
       </div>
-      <p className="text-xs text-center text-slate-500 mt-2 italic px-4">
+      <p className="text-xs text-center text-app-muted mt-2 italic px-4">
         The shaded area grows as b moves right. At each instant, the rate of area growth equals f(b) — this is Part 1 of the Fundamental Theorem.
       </p>
     </div>

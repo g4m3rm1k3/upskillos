@@ -218,7 +218,7 @@ export default function ParametricCurve3D() {
           <button
             key={i}
             onClick={() => setPreset(i)}
-            className={`px-3 py-1 rounded text-sm transition ${preset === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600'}`}
+            className={`px-3 py-1 rounded text-sm transition ${preset === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600'}`}
           >
             {pr.label}
           </button>

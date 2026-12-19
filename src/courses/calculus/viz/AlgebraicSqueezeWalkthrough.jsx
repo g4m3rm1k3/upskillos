@@ -63,7 +63,7 @@ export default function AlgebraicSqueezeWalkthrough() {
         </button>
         <button
           onClick={() => setIdx((v) => Math.min(STEPS.length - 1, v + 1))}
-          className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm"
+          className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm"
           disabled={idx === STEPS.length - 1}
         >
           Next algebra move

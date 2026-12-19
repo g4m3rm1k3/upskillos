@@ -100,8 +100,8 @@ export default function LHopitalViz() {
 
     // Axes
     const xAxisY = Math.max(M.top, Math.min(M.top + plotH, ySc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(4)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(4)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Curve (avoid the limit point)
     const pts = d3.range(xMin, xMax + 0.01, (xMax - xMin) / 200)
@@ -117,7 +117,7 @@ export default function LHopitalViz() {
       .attr('y1', ySc(limitL)).attr('y2', ySc(limitL))
       .attr('stroke', '#f59e0b').attr('stroke-dasharray', '6,3').attr('stroke-width', 1.5)
     svg.append('text').attr('x', M.left + plotW - 4).attr('y', ySc(limitL) - 6)
-      .attr('text-anchor', 'end').attr('font-size', 10).attr('fill', '#f59e0b')
+      .attr('text-anchor', 'end').attr('font-size', 10).attr('fill', 'var(--app-chart-orange)')
       .text(`L = ${limitL}`)
 
     // Hole at limit point (left plot has hole, right doesn't)
@@ -153,7 +153,7 @@ export default function LHopitalViz() {
     // Subtitle
     const subtitle = isLeftPlot ? '(has hole at x=0)' : '(defined at x=0 ✓)'
     svg.append('text').attr('x', M.left + plotW / 2).attr('y', M.top - 0)
-      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#64748b').text(subtitle)
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-muted)').text(subtitle)
 
     // Numeric value
     const ratio = isLeftPlot ? fgRatio : fpgpRatio
@@ -184,7 +184,7 @@ export default function LHopitalViz() {
             <button
               key={i}
               onClick={() => { setFnIdx(i); setXApproach(pr.startX) }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
             >
               {pr.label}
             </button>

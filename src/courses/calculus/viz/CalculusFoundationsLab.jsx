@@ -383,7 +383,7 @@ export default function CalculusFoundationsLab({ params = {} }) {
                <button 
                  key={m.id}
                  onClick={() => setActiveModule(i)}
-                 className={`text-left px-3 py-2 rounded-lg text-sm transition-all duration-200 flex items-center justify-between group ${activeModule === i ? 'bg-brand-600 text-white shadow-lg shadow-brand-900/20' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
+                 className={`text-left px-3 py-2 rounded-lg text-sm transition-all duration-200 flex items-center justify-between group ${activeModule === i ? 'bg-app-accent text-app-on-accent shadow-lg shadow-brand-900/20' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'}`}
                >
                  <span>{m.title}</span>
                  {activeModule === i && <motion.span layoutId="active-dot" className="w-1.5 h-1.5 rounded-full bg-white dark:bg-slate-900" />}

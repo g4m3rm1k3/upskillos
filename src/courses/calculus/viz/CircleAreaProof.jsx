@@ -42,12 +42,12 @@ export default function CircleAreaProof() {
       .attr('stroke', '#10b981').attr('stroke-width', 2)
     svg.append('text')
       .attr('x', leftCx + r / 2).attr('y', leftCy - 6)
-      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#10b981').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
       .text('r')
 
     svg.append('text')
       .attr('x', leftCx).attr('y', leftCy + r + 24)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)')
       .text(`Circle: A = πr²`)
 
     // ── Right: rearranged sectors ──────────────────────────────────────────
@@ -101,7 +101,7 @@ export default function CircleAreaProof() {
       .attr('marker-start', 'url(#arrL)').attr('marker-end', 'url(#arrR)')
     svg.append('text')
       .attr('x', startX + totalWidth / 2).attr('y', labelY + 16)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#3b82f6').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
       .text('≈ πr')
 
     // Height label (≈ r)
@@ -111,13 +111,13 @@ export default function CircleAreaProof() {
       .attr('stroke', '#10b981').attr('stroke-width', 1.5)
     svg.append('text')
       .attr('x', startX - 20).attr('y', rightCy - r / 2)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#10b981').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
       .text('≈ r')
 
     // Area label
     svg.append('text')
       .attr('x', rightCx).attr('y', rightCy + 48)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
       .text('Area ≈ πr × r = πr²')
 
     // Accuracy note
@@ -128,13 +128,13 @@ export default function CircleAreaProof() {
 
     svg.append('text')
       .attr('x', W / 2).attr('y', H - 8)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#94a3b8')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text(`n=${n} sectors · approx area = ${triArea.toFixed(1)} · exact = ${actualArea.toFixed(1)} · error = ${pctErr.toFixed(2)}%`)
 
     // Title
     svg.append('text')
       .attr('x', W / 2).attr('y', 18)
-      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
       .text('Rearranging circle sectors shows Area = πr²')
 
   }, [n, r])

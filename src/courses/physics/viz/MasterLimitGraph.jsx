@@ -50,9 +50,9 @@ export default function MasterLimitGraph({ params = {} }) {
       <div className="flex flex-wrap items-center gap-2">
         {!isProofMode && (
           <>
-            <button onClick={() => setPhase(1)} className={`px-3 py-1 rounded text-xs ${phase === 1 ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border'}`}>Phase 1: Algebra</button>
-            <button onClick={() => setPhase(2)} className={`px-3 py-1 rounded text-xs ${phase === 2 ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border'}`}>Phase 2: Limit</button>
-            <button onClick={() => setPhase(3)} className={`px-3 py-1 rounded text-xs ${phase === 3 ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border'}`}>Phase 3: Calculus</button>
+            <button onClick={() => setPhase(1)} className={`px-3 py-1 rounded text-xs ${phase === 1 ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border'}`}>Phase 1: Algebra</button>
+            <button onClick={() => setPhase(2)} className={`px-3 py-1 rounded text-xs ${phase === 2 ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border'}`}>Phase 2: Limit</button>
+            <button onClick={() => setPhase(3)} className={`px-3 py-1 rounded text-xs ${phase === 3 ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border'}`}>Phase 3: Calculus</button>
           </>
         )}
         {isProofMode && <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-300">Proof Step {derived.step + 1} synced</span>}
@@ -67,7 +67,7 @@ export default function MasterLimitGraph({ params = {} }) {
             <circle cx={sx(x0)} cy={sy(derived.y0)} r="5" fill="#6366f1" />
             <circle cx={sx(derived.x1)} cy={sy(derived.y1)} r="5" fill="#f59e0b" />
             <line x1={sx(x0)} y1={sy(derived.y0) + 20} x2={sx(derived.x1)} y2={sy(derived.y0) + 20} stroke="#64748b" strokeWidth="1.5" />
-            <text x={(sx(x0) + sx(derived.x1)) / 2} y={sy(derived.y0) + 34} fontSize="11" textAnchor="middle" fill="#64748b">h = {derived.derivedH.toFixed(2)}</text>
+            <text x={(sx(x0) + sx(derived.x1)) / 2} y={sy(derived.y0) + 34} fontSize="11" textAnchor="middle" fill="var(--app-muted)">h = {derived.derivedH.toFixed(2)}</text>
           </>
         )}
 

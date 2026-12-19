@@ -47,7 +47,7 @@ export default function SqueezeTrigGeometric({ params = {} }) {
           .attr('d', `M 0 0 L ${px} 0 L ${px} ${py} Z`)
           .attr('fill', '#10b981').attr('opacity', 0.1)
           .attr('stroke', '#10b981').attr('stroke-width', 2)
-        g.append('text').attr('x', px/2).attr('y', py/2 - 5).text('Inner').attr('fill', '#10b981').attr('font-size', '12px').attr('font-weight', 'bold')
+        g.append('text').attr('x', px/2).attr('y', py/2 - 5).text('Inner').attr('fill', 'var(--app-chart-teal)').attr('font-size', '12px').attr('font-weight', 'bold')
       }
 
       // Step 1: Sector (x/2)
@@ -56,7 +56,7 @@ export default function SqueezeTrigGeometric({ params = {} }) {
           .attr('d', arcGen())
           .attr('fill', '#6366f1').attr('opacity', 0.1)
           .attr('stroke', '#6366f1').attr('stroke-width', 2).attr('stroke-dasharray', '4')
-        g.append('text').attr('x', px + 15).attr('y', py).text('Sector').attr('fill', '#6366f1').attr('font-size', '12px').attr('font-weight', 'bold')
+        g.append('text').attr('x', px + 15).attr('y', py).text('Sector').attr('fill', 'var(--app-chart-blue)').attr('font-size', '12px').attr('font-weight', 'bold')
       }
 
       // Step 2 & 3: Outer Triangle (tan x / 2)
@@ -65,14 +65,14 @@ export default function SqueezeTrigGeometric({ params = {} }) {
           .attr('d', `M 0 0 L ${tx} 0 L ${tx} ${ty} Z`)
           .attr('fill', '#f43f5e').attr('opacity', 0.1)
           .attr('stroke', '#f43f5e').attr('stroke-width', 2).attr('stroke-dasharray', '2')
-        g.append('text').attr('x', tx + 5).attr('y', ty/2).text('Outer').attr('fill', '#f43f5e').attr('font-size', '12px').attr('font-weight', 'bold')
+        g.append('text').attr('x', tx + 5).attr('y', ty/2).text('Outer').attr('fill', 'var(--app-chart-red)').attr('font-size', '12px').attr('font-weight', 'bold')
       }
 
       // Intersection labels
       g.append('circle').attr('cx', px).attr('cy', py).attr('r', 3).attr('fill', '#10b981')
       g.append('circle').attr('cx', tx).attr('cy', ty).attr('r', 3).attr('fill', '#f43f5e')
 
-      g.append('text').attr('x', 10).attr('y', -H + 40).text('The Area Squeeze in Radians').attr('fill', '#6366f1').attr('font-weight', 'bold')
+      g.append('text').attr('x', 10).attr('y', -H + 40).text('The Area Squeeze in Radians').attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
     }
 
     const ro = new ResizeObserver(() => draw(currentStep))

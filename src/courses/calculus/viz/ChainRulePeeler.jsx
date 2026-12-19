@@ -30,7 +30,7 @@ const ChainRulePeeler = () => {
           
           <div className="relative flex items-center justify-center">
             {/* Base Inner */}
-            <span className={`transition-opacity duration-300 ${peeledIndex >= 2 ? 'opacity-30' : 'opacity-100'} font-bold text-red-500`}>
+            <span className={`transition-opacity duration-300 ${peeledIndex >= 2 ? 'opacity-30' : 'opacity-100'} font-bold text-app-chart-red`}>
               x²
             </span>
             

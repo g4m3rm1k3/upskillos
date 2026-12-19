@@ -30,8 +30,8 @@ export default function PowerRulePattern({ params }) {
     // Axes
     const yAxisPos = Math.max(M.left, Math.min(W - M.right, xSc(0)))
     const xAxisPos = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisPos})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisPos},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisPos})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisPos},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     const line = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)).defined(([, y]) => isFinite(y))
 
@@ -45,14 +45,14 @@ export default function PowerRulePattern({ params }) {
 
     // Legend
     const legend = svg.append('g').attr('transform', `translate(${W - M.right - 160}, ${M.top + 5})`)
-    legend.append('rect').attr('width', 155).attr('height', 50).attr('rx', 6).attr('fill', 'white').attr('fill-opacity', 0.85).attr('stroke', '#e2e8f0')
+    legend.append('rect').attr('width', 155).attr('height', 50).attr('rx', 6).attr('fill', 'var(--app-panel)').attr('fill-opacity', 0.85).attr('stroke', 'var(--app-line)')
     legend.append('line').attr('x1', 8).attr('x2', 30).attr('y1', 16).attr('y2', 16).attr('stroke', '#6470f1').attr('stroke-width', 2.5)
-    legend.append('text').attr('x', 36).attr('y', 20).attr('font-size', 12).attr('fill', '#6470f1').text(`f(x) = x${n === 1 ? '' : n > 0 ? superscript(n) : ''}`)
+    legend.append('text').attr('x', 36).attr('y', 20).attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').text(`f(x) = x${n === 1 ? '' : n > 0 ? superscript(n) : ''}`)
     legend.append('line').attr('x1', 8).attr('x2', 30).attr('y1', 36).attr('y2', 36).attr('stroke', '#10b981').attr('stroke-width', 2).attr('stroke-dasharray', '6,3')
-    legend.append('text').attr('x', 36).attr('y', 40).attr('font-size', 12).attr('fill', '#10b981').text(`f′(x) = ${n}x${n - 1 === 0 ? '' : n - 1 === 1 ? '' : superscript(n - 1)}`)
+    legend.append('text').attr('x', 36).attr('y', 40).attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').text(`f′(x) = ${n}x${n - 1 === 0 ? '' : n - 1 === 1 ? '' : superscript(n - 1)}`)
 
     // Title annotation
-    svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b')
+    svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)')
       .text(`Power Rule: d/dx[x^${n}] = ${n}x^${n - 1}`)
   }, [n])
 

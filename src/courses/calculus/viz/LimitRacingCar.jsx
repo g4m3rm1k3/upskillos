@@ -81,11 +81,11 @@ export default function LimitRacingCar() {
     svg.append('g')
       .attr('transform', `translate(0,${ySc(0)})`)
       .call(d3.axisBottom(xSc).ticks(6))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
     svg.append('g')
       .attr('transform', `translate(${xSc(0)},0)`)
       .call(d3.axisLeft(ySc).ticks(5))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
 
     // ── Curve (the "road") ─────────────────────────────────────────────────
     const step = (xDomain[1] - xDomain[0]) / 400
@@ -121,7 +121,7 @@ export default function LimitRacingCar() {
       .attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,5')
     svg.append('text')
       .attr('x', M.left + plotW + 2).attr('y', ySc(limitY) + 4)
-      .attr('font-size', 10).attr('fill', '#f59e0b')
+      .attr('font-size', 10).attr('fill', 'var(--app-chart-orange)')
       .text(`L=${limitY}`)
 
     // ── Car ───────────────────────────────────────────────────────────────
@@ -150,7 +150,7 @@ export default function LimitRacingCar() {
     // ── Annotations ───────────────────────────────────────────────────────
     svg.append('text')
       .attr('x', W / 2).attr('y', M.top - 10)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#94a3b8')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)')
       .text(`As x → ${fn.holeDesc},  ${fn.limitDesc}  (but f(${fn.holeDesc}) is undefined!)`)
 
     // x-position line (car to axis)
@@ -162,7 +162,7 @@ export default function LimitRacingCar() {
         .attr('stroke', '#ef4444').attr('stroke-width', 1).attr('stroke-dasharray', '4,4').attr('opacity', 0.5)
       svg.append('text')
         .attr('x', xSc(cx2)).attr('y', ySc(0) + 22)
-        .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#ef4444')
+        .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-chart-red)')
         .text(`x=${cx2.toFixed(3)}`)
     }
 
@@ -205,7 +205,7 @@ export default function LimitRacingCar() {
           <button
             key={i}
             onClick={() => { setFnIdx(i); reset() }}
-            className={`px-3 py-1 rounded text-xs transition ${fnIdx === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600'}`}
+            className={`px-3 py-1 rounded text-xs transition ${fnIdx === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600'}`}
           >
             {p.label}
           </button>
@@ -214,7 +214,7 @@ export default function LimitRacingCar() {
       <div className="flex items-center justify-center gap-3 mt-2">
         <button
           onClick={() => setPlaying(p => !p)}
-          className="px-4 py-1.5 rounded bg-brand-500 text-white text-sm hover:bg-brand-600 transition"
+          className="px-4 py-1.5 rounded bg-app-accent text-app-on-accent text-sm transition"
         >
           {playing ? '⏸ Pause' : '▶ Drive'}
         </button>

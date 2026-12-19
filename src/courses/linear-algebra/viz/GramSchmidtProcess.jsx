@@ -61,23 +61,23 @@ export default function GramSchmidtProcess(){
           <line x1={10} y1={CY} x2={W-10} y2={CY} stroke="#94a3b8" strokeWidth="1"/>
           {/* v1 always */}
           <Arrow x1={ox} y1={oy} x2={toS(a1[0],a1[1])[0]} y2={toS(a1[0],a1[1])[1]} color="#ef4444" width={step===0?3:1.5} dashed={step>0}/>
-          {step===0&&<text x={toS(a1[0],a1[1])[0]+6} y={toS(a1[0],a1[1])[1]-4} fontSize="12" fill="#ef4444" fontWeight="600">v₁</text>}
+          {step===0&&<text x={toS(a1[0],a1[1])[0]+6} y={toS(a1[0],a1[1])[1]-4} fontSize="12" fill="var(--app-chart-red)" fontWeight="600">v₁</text>}
           {/* v2 always */}
           <Arrow x1={ox} y1={oy} x2={toS(a2[0],a2[1])[0]} y2={toS(a2[0],a2[1])[1]} color="#6366f1" width={step===0?3:1.5} dashed={step>0}/>
-          {step===0&&<text x={toS(a2[0],a2[1])[0]+6} y={toS(a2[0],a2[1])[1]-4} fontSize="12" fill="#6366f1" fontWeight="600">v₂</text>}
+          {step===0&&<text x={toS(a2[0],a2[1])[0]+6} y={toS(a2[0],a2[1])[1]-4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">v₂</text>}
           {/* e1 */}
           {step>=1&&<Arrow x1={ox} y1={oy} x2={toS(e1[0],e1[1])[0]} y2={toS(e1[0],e1[1])[1]} color="#ef4444" width={3}/>}
-          {step>=1&&<text x={toS(e1[0],e1[1])[0]+6} y={toS(e1[0],e1[1])[1]-4} fontSize="12" fill="#ef4444" fontWeight="700">e₁</text>}
+          {step>=1&&<text x={toS(e1[0],e1[1])[0]+6} y={toS(e1[0],e1[1])[1]-4} fontSize="12" fill="var(--app-chart-red)" fontWeight="700">e₁</text>}
           {/* projection of v2 onto e1 */}
           {step>=2&&<Arrow x1={ox} y1={oy} x2={toS(proj[0],proj[1])[0]} y2={toS(proj[0],proj[1])[1]} color="#f59e0b" width={2} dashed/>}
-          {step>=2&&<text x={toS(proj[0],proj[1])[0]+6} y={toS(proj[0],proj[1])[1]+12} fontSize="11" fill="#f59e0b">proj</text>}
+          {step>=2&&<text x={toS(proj[0],proj[1])[0]+6} y={toS(proj[0],proj[1])[1]+12} fontSize="11" fill="var(--app-chart-orange)">proj</text>}
           {/* remainder */}
           {step>=2&&<Arrow x1={toS(proj[0],proj[1])[0]} y1={toS(proj[0],proj[1])[1]} x2={toS(a2[0],a2[1])[0]} y2={toS(a2[0],a2[1])[1]} color="#10b981" width={2.5}/>}
-          {step>=2&&<text x={toS(a2[0]/2+proj[0]/2,a2[1]/2+proj[1]/2)[0]+6} y={toS(a2[0]/2+proj[0]/2,a2[1]/2+proj[1]/2)[1]} fontSize="11" fill="#10b981">e₂ dir</text>}
+          {step>=2&&<text x={toS(a2[0]/2+proj[0]/2,a2[1]/2+proj[1]/2)[0]+6} y={toS(a2[0]/2+proj[0]/2,a2[1]/2+proj[1]/2)[1]} fontSize="11" fill="var(--app-chart-teal)">e₂ dir</text>}
           {/* e2 normalized */}
           {step>=3&&<Arrow x1={ox} y1={oy} x2={toS(e2[0],e2[1])[0]} y2={toS(e2[0],e2[1])[1]} color="#10b981" width={3}/>}
-          {step>=3&&<text x={toS(e2[0],e2[1])[0]+6} y={toS(e2[0],e2[1])[1]-4} fontSize="12" fill="#10b981" fontWeight="700">e₂</text>}
-          {step===3&&<text x={CX} y={22} fontSize="11" fill="#10b981" textAnchor="middle" fontWeight="700">e₁·e₂ = {dot(e1,e2).toFixed(4)} ≈ 0 ✓</text>}
+          {step>=3&&<text x={toS(e2[0],e2[1])[0]+6} y={toS(e2[0],e2[1])[1]-4} fontSize="12" fill="var(--app-chart-teal)" fontWeight="700">e₂</text>}
+          {step===3&&<text x={CX} y={22} fontSize="11" fill="var(--app-chart-teal)" textAnchor="middle" fontWeight="700">e₁·e₂ = {dot(e1,e2).toFixed(4)} ≈ 0 ✓</text>}
           <circle cx={ox} cy={oy} r="3" fill="#475569"/>
         </svg>
       </div>

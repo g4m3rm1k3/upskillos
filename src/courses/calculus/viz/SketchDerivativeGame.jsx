@@ -113,7 +113,7 @@ export default function SketchDerivativeGame() {
     <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 select-none">
       <div className="flex items-baseline justify-between mb-1 flex-wrap gap-x-4">
         <h3 className="text-base font-semibold">Sketch f′ from f</h3>
-        <span className="text-xs text-slate-400 font-mono">f(x) = x³ − 3x</span>
+        <span className="text-xs text-app-muted font-mono">f(x) = x³ − 3x</span>
       </div>
       <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
         <strong>Top:</strong> graph of f. Orange dots mark its peaks and valleys — those are where f′ = 0.
@@ -122,7 +122,7 @@ export default function SketchDerivativeGame() {
       </p>
 
       {/* f(x) panel */}
-      <p className="text-xs font-semibold text-slate-400 mb-0.5 ml-8">f(x)</p>
+      <p className="text-xs font-semibold text-app-muted mb-0.5 ml-8">f(x)</p>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-t-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
         {/* Grid lines */}
         {fGrid.map(v => (
@@ -134,7 +134,7 @@ export default function SketchDerivativeGame() {
           />
         ))}
         {fGrid.map(v => (
-          <text key={v} x={PAD.l - 5} y={toSYf(v) + 4} textAnchor="end" fontSize="10" fill="#94a3b8">{v}</text>
+          <text key={v} x={PAD.l - 5} y={toSYf(v) + 4} textAnchor="end" fontSize="10" fill="var(--app-muted)">{v}</text>
         ))}
         {/* Vertical guides at handle x-values */}
         {HANDLES_X.map(hx => (
@@ -146,13 +146,13 @@ export default function SketchDerivativeGame() {
         {[-1, 1].map(cx => (
           <g key={cx}>
             <circle cx={toSX(cx)} cy={toSYf(f(cx))} r="5" fill="#f59e0b" />
-            <text x={toSX(cx)} y={toSYf(f(cx)) - 9} textAnchor="middle" fontSize="9" fill="#f59e0b" fontWeight="600">f′=0</text>
+            <text x={toSX(cx)} y={toSYf(f(cx)) - 9} textAnchor="middle" fontSize="9" fill="var(--app-chart-orange)" fontWeight="600">f′=0</text>
           </g>
         ))}
       </svg>
 
       {/* f'(x) panel */}
-      <p className="text-xs font-semibold text-slate-400 mt-2 mb-0.5 ml-8">f′(x) — your sketch</p>
+      <p className="text-xs font-semibold text-app-muted mt-2 mb-0.5 ml-8">f′(x) — your sketch</p>
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
@@ -172,7 +172,7 @@ export default function SketchDerivativeGame() {
           />
         ))}
         {dfGrid.map(v => (
-          <text key={v} x={PAD.l - 5} y={toSYdf(v) + 4} textAnchor="end" fontSize="10" fill="#94a3b8">{v}</text>
+          <text key={v} x={PAD.l - 5} y={toSYdf(v) + 4} textAnchor="end" fontSize="10" fill="var(--app-muted)">{v}</text>
         ))}
         {/* Vertical guides */}
         {HANDLES_X.map(hx => (
@@ -180,7 +180,7 @@ export default function SketchDerivativeGame() {
         ))}
         {/* x-axis labels */}
         {HANDLES_X.map(hx => (
-          <text key={hx} x={toSX(hx)} y={H - PAD.b + 14} textAnchor="middle" fontSize="10" fill="#94a3b8">{hx}</text>
+          <text key={hx} x={toSX(hx)} y={H - PAD.b + 14} textAnchor="middle" fontSize="10" fill="var(--app-muted)">{hx}</text>
         ))}
 
         {/* Actual f' curve (revealed only) */}
@@ -206,7 +206,7 @@ export default function SketchDerivativeGame() {
               onPointerDown={onPointerDown(i)}
               style={{ cursor: revealed ? 'default' : 'ns-resize' }}
             />
-            <text x={toSX(hx)} y={toSYdf(userSlopes[i]) - 11} textAnchor="middle" fontSize="9" fill="#64748b">
+            <text x={toSX(hx)} y={toSYdf(userSlopes[i]) - 11} textAnchor="middle" fontSize="9" fill="var(--app-muted)">
               {userSlopes[i].toFixed(1)}
             </text>
           </g>
@@ -234,23 +234,23 @@ export default function SketchDerivativeGame() {
           <>
             <span className="text-sm font-bold">
               Score:{' '}
-              <span className={score >= 70 ? 'text-emerald-600 dark:text-emerald-400' : score >= 40 ? 'text-yellow-500' : 'text-red-500'}>
+              <span className={score >= 70 ? 'text-emerald-600 dark:text-emerald-400' : score >= 40 ? 'text-app-chart-orange' : 'text-app-chart-red'}>
                 {score}%
               </span>
             </span>
             <span className="text-xs text-emerald-600 dark:text-emerald-400 ml-1">— actual f′</span>
-            <span className="text-xs text-blue-500">— your sketch</span>
+            <span className="text-xs text-app-chart-blue">— your sketch</span>
           </>
         )}
         {!revealed && (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-app-muted">
             Hint: orange marks = peaks/valleys of f = where f′ must cross zero.
           </p>
         )}
       </div>
 
       {revealed && (
-        <div className="mt-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-500 space-y-1">
+        <div className="mt-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-app-muted space-y-1">
           <p><strong>Reading rule:</strong> wherever f rises, f′ is positive. Where f falls, f′ is negative. At every peak or valley of f, f′ = 0.</p>
           <p><strong>Shape rule:</strong> f′(x) = 3x² − 3 is a parabola opening up — it starts high, dips to its minimum at x = 0 (where it equals −3), then rises again. The zeros at x = ±1 match f′s = 0 orange markers.</p>
         </div>

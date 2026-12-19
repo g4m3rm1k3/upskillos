@@ -176,7 +176,7 @@ export default function CompleteSquareViz({ params = {} }) {
     <div ref={containerRef} className="w-full">
       <svg ref={svgRef} className="w-full" />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px 0' }}>
-        <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 16 }}>b</span>
+        <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-orange)", minWidth: 16 }}>b</span>
         <input type="range" min={0} max={10} step={1} value={b}
           onChange={e => setB(parseInt(e.target.value))}
           style={{ width: '100%', accentColor: '#fbbf24' }} />

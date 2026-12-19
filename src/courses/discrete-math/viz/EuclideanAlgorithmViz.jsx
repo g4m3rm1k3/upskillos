@@ -87,7 +87,7 @@ export default function EuclideanAlgorithmViz() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl bg-slate-100 p-4 text-sm text-slate-500 dark:bg-slate-900">
+            <div className="rounded-xl bg-slate-100 p-4 text-sm text-app-muted dark:bg-slate-900">
               Enter a and b to see the rectangle tiling.
             </div>
           )}
@@ -136,11 +136,11 @@ export default function EuclideanAlgorithmViz() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800 text-slate-500">
+            <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800 text-app-muted">
               There are no steps because one of the inputs is zero or invalid.
             </div>
           )}
-          <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+          <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-app-muted dark:bg-slate-900">
             Final gcd({a}, {b}) = {gcd}. The algorithm stops when the remainder
             reaches 0.
           </div>

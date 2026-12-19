@@ -41,8 +41,8 @@ export default function CompositionVisualization({ params }) {
     // Axes
     const x0px = Math.max(M.left, Math.min(W - M.right, xSc(0)))
     const y0px = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
-    svg.append('g').attr('transform', `translate(0,${y0px})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${x0px},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${y0px})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${x0px},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Composite function curve
     svg.append('path').datum(xs.map(x => [x, h(x)])).attr('fill', 'none').attr('stroke', '#6470f1').attr('stroke-width', 2.5).attr('d', lineFn)
@@ -57,11 +57,11 @@ export default function CompositionVisualization({ params }) {
 
     // Chain rule annotation
     const annX = xSc(xPos) + 12, annY = ySc(hVal) - 30
-    svg.append('text').attr('x', annX).attr('y', annY).attr('font-size', 10).attr('fill', '#f59e0b').text(`h′ = f′(g(x))·g′(x)`)
-    svg.append('text').attr('x', annX).attr('y', annY + 14).attr('font-size', 10).attr('fill', '#f59e0b').text(`= ${fPrime(u).toFixed(3)} × ${gPrime(xPos).toFixed(3)} = ${chainSlope.toFixed(3)}`)
+    svg.append('text').attr('x', annX).attr('y', annY).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text(`h′ = f′(g(x))·g′(x)`)
+    svg.append('text').attr('x', annX).attr('y', annY + 14).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text(`= ${fPrime(u).toFixed(3)} × ${gPrime(xPos).toFixed(3)} = ${chainSlope.toFixed(3)}`)
 
     // Title
-    svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text(compLabel)
+    svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text(compLabel)
   }, [presetIdx, xPos, preset])
 
   return (
@@ -71,7 +71,7 @@ export default function CompositionVisualization({ params }) {
         <div className="flex gap-2 flex-wrap">
           {PRESETS.map((p, i) => (
             <button key={i} onClick={() => { setPresetIdx(i); setXPos(1.0) }}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${i === presetIdx ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'}`}>
+              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${i === presetIdx ? 'bg-app-accent text-app-on-accent border-app-accent' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'}`}>
               {p.label}
             </button>
           ))}

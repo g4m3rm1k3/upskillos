@@ -143,7 +143,7 @@ export default function HoleVsValue({ params, onParamChange }) {
       g.append('text')
         .attr('x', xScale(s.openCircle.x) + 10)
         .attr('y', yScale(s.openCircle.y) - 6)
-        .attr('fill', '#6470f1')
+        .attr('fill', 'var(--app-chart-blue)')
         .style('font-size', '11px')
         .style('font-weight', '600')
         .text(`limit = ${s.limitValue}`)
@@ -176,7 +176,7 @@ export default function HoleVsValue({ params, onParamChange }) {
       g.append('text')
         .attr('x', xScale(s.openCircle.x) + 10)
         .attr('y', yScale(s.openCircle.y) + 14)
-        .attr('fill', '#94a3b8')
+        .attr('fill', 'var(--app-muted)')
         .style('font-size', '11px')
         .style('font-style', 'italic')
         .text('f(a) undefined')
@@ -238,7 +238,7 @@ export default function HoleVsValue({ params, onParamChange }) {
         .attr('fill', '#10b981').attr('opacity', 0.15)
       cG.append('text')
         .attr('x', 65).attr('y', 19).attr('text-anchor', 'middle')
-        .attr('fill', '#10b981').style('font-size', '12px').style('font-weight', '700')
+        .attr('fill', 'var(--app-chart-teal)').style('font-size', '12px').style('font-weight', '700')
         .text('Continuous here!')
     }
 
@@ -261,7 +261,7 @@ export default function HoleVsValue({ params, onParamChange }) {
             onClick={() => setActiveId(s.id)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
               activeId === s.id
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'
             }`}
           >

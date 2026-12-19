@@ -381,7 +381,7 @@ export default function RolleExplorer() {
             />
             <button
               onClick={() => setRevealed(true)}
-              className="px-3 py-1 rounded text-xs font-medium bg-brand-500 text-white hover:bg-brand-600 transition-colors"
+              className="px-3 py-1 rounded text-xs font-medium bg-app-accent text-app-on-accent transition-colors"
             >
               Reveal answer
             </button>
@@ -420,7 +420,7 @@ export default function RolleExplorer() {
         </p>
       )}
 
-      <p className="text-xs text-slate-400 dark:text-slate-500 leading-snug">
+      <p className="text-xs text-app-muted leading-snug">
         Supported syntax: <span className="font-mono">x^2</span>, <span className="font-mono">sin(x)</span>, <span className="font-mono">cos(x)</span>, <span className="font-mono">sqrt(x)</span>, <span className="font-mono">ln(x)</span>, <span className="font-mono">exp(x)</span>, <span className="font-mono">abs(x)</span>, <span className="font-mono">pi</span>, <span className="font-mono">e</span>. Multiply explicitly: <span className="font-mono">2*x</span> not <span className="font-mono">2x</span>.
       </p>
     </div>

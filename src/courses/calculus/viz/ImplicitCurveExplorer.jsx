@@ -68,8 +68,8 @@ export default function ImplicitCurveExplorer({ params }) {
     ySc.ticks(7).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(7)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(7)).attr('color', 'var(--app-muted)')
 
     // Curve (parametric)
     const [tStart, tEnd, tStep] = curve.paramRange
@@ -89,21 +89,21 @@ export default function ImplicitCurveExplorer({ params }) {
         svg.append('path').datum([[px - ext, tanY(px - ext)], [px + ext, tanY(px + ext)]])
           .attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 2)
           .attr('d', lineFn)
-        svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) - 12).attr('font-size', 11).attr('fill', '#f59e0b')
+        svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) - 12).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)')
           .text(`dy/dx = ${m.toFixed(3)}`)
       } else {
         // Vertical tangent
         svg.append('line').attr('x1', xSc(px)).attr('x2', xSc(px)).attr('y1', ySc(py - 2)).attr('y2', ySc(py + 2)).attr('stroke', '#f59e0b').attr('stroke-width', 2)
-        svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) - 12).attr('font-size', 11).attr('fill', '#f59e0b').text('vertical tangent')
+        svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) - 12).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text('vertical tangent')
       }
 
       // Coord label
-      svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) + 16).attr('font-size', 10).attr('fill', '#64748b')
+      svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) + 16).attr('font-size', 10).attr('fill', 'var(--app-muted)')
         .text(`(${px.toFixed(2)}, ${py.toFixed(2)})`)
     }
 
     // Title
-    svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text(curve.label)
+    svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text(curve.label)
   }, [curveIdx, tPos, r, curve])
 
   const showR = curve.rMin !== curve.rMax
@@ -115,7 +115,7 @@ export default function ImplicitCurveExplorer({ params }) {
         <div className="flex gap-2 flex-wrap">
           {CURVES.map((c, i) => (
             <button key={i} onClick={() => { setCurveIdx(i); setTPos(Math.PI / 4); setR(CURVES[i].rDefault) }}
-              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${i === curveIdx ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'}`}>
+              className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${i === curveIdx ? 'bg-app-accent text-app-on-accent border-app-accent' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'}`}>
               {c.label.split(' ')[0]}
             </button>
           ))}

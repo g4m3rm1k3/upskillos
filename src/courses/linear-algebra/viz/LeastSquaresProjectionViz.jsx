@@ -132,14 +132,14 @@ export default function LeastSquaresProjectionViz() {
           })}
 
           {/* Labels */}
-          <text x={W - PAD + 4} y={H - PAD + 4} fontSize="11" fill="#94a3b8">x</text>
-          <text x={PAD + 4} y={PAD - 6} fontSize="11" fill="#94a3b8">y</text>
-          <text x={bestLx2 - 40} y={bestLy2 - 8} fontSize="11" fill="#6366f1" fontWeight="600">best fit</text>
+          <text x={W - PAD + 4} y={H - PAD + 4} fontSize="11" fill="var(--app-muted)">x</text>
+          <text x={PAD + 4} y={PAD - 6} fontSize="11" fill="var(--app-muted)">y</text>
+          <text x={bestLx2 - 40} y={bestLy2 - 8} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">best fit</text>
         </svg>
       </div>
 
       <div className="flex items-center gap-3 mb-3 px-1">
-        <span className="text-sm font-mono w-8 text-violet-600">m =</span>
+        <span className="text-sm font-mono w-8 text-app-chart-purple">m =</span>
         <input type="range" min={(m - 1.5).toFixed(1)} max={(m + 1.5).toFixed(1)} step="0.05" value={trialM ?? m}
           onChange={e => setTrialM(parseFloat(e.target.value))} className="flex-1 accent-violet-500" />
         <span className="text-xs font-mono w-10 text-right">{(trialM ?? m).toFixed(2)}</span>
@@ -156,10 +156,10 @@ export default function LeastSquaresProjectionViz() {
           <p className="font-mono font-bold">{m.toFixed(3)}</p>
         </div>
         <div className={`rounded-lg border px-3 py-2 text-center ${trialM !== null && Math.abs(trialM - m) > 0.05 ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800' : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800'}`}>
-          <p className="text-xs text-slate-500 font-semibold">Σ residuals²</p>
+          <p className="text-xs text-app-muted font-semibold">Σ residuals²</p>
           <p className="font-mono font-bold">{curResidual.toFixed(3)}</p>
           {trialM !== null && Math.abs(trialM - m) > 0.05 && (
-            <p className="text-xs text-red-500">best: {bestResidual.toFixed(3)}</p>
+            <p className="text-xs text-app-chart-red">best: {bestResidual.toFixed(3)}</p>
           )}
         </div>
       </div>

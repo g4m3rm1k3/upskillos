@@ -89,7 +89,7 @@ export default function TransistorViz({ params = {} }) {
     <div style={{ padding: 18, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       {/* Header */}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14, alignItems: 'center' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#a855f7' }}>Transistor Characteristics</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-purple)" }}>Transistor Characteristics</span>
         {MODES.map(m => (
           <button key={m} onClick={() => setMode(m)}
             style={{ padding: '4px 12px', borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: 'pointer',
@@ -120,7 +120,7 @@ export default function TransistorViz({ params = {} }) {
               })}
               {/* Saturation region shading */}
               <rect x={px} y={py} width={xV(0.2) - px} height={ph} fill="#fbbf2415" />
-              <text x={px + 4} y={py + 12} fontSize={7} fill="#fbbf24">Sat.</text>
+              <text x={px + 4} y={py + 12} fontSize={7} fill="var(--app-chart-orange)">Sat.</text>
               {/* IV curves for each Ib */}
               {IbCurves.map((ib, idx) => {
                 const pts = Array.from({ length: 100 }, (_, i) => {
@@ -144,14 +144,14 @@ export default function TransistorViz({ params = {} }) {
                 stroke="#fbbf24" strokeWidth={2} strokeDasharray="6,3" />
               {/* Q point */}
               <circle cx={xV(Vce_Q)} cy={yI(Ic_Q)} r={6} fill="#10b981" />
-              <text x={xV(Vce_Q) + 8} y={yI(Ic_Q) - 6} fontSize={9} fill="#10b981" fontWeight={700}>Q</text>
+              <text x={xV(Vce_Q) + 8} y={yI(Ic_Q) - 6} fontSize={9} fill="var(--app-chart-teal)" fontWeight={700}>Q</text>
               {/* Axis labels */}
               <text x={px + pw / 2} y={H - 4} textAnchor="middle" fontSize={8} fill={t.sub}>V_CE (V)</text>
               <text x={8} y={py + ph / 2} textAnchor="middle" fontSize={8} fill={t.sub}
                 transform={`rotate(-90, 8, ${py + ph / 2})`}>I_C</text>
               {/* V_CC, I_CC labels */}
-              <text x={loadLineX2 + 2} y={loadLineY2 + 10} fontSize={8} fill="#fbbf24">{Vcc}V</text>
-              <text x={loadLineX1 + 4} y={loadLineY1 - 4} fontSize={8} fill="#fbbf24">
+              <text x={loadLineX2 + 2} y={loadLineY2 + 10} fontSize={8} fill="var(--app-chart-orange)">{Vcc}V</text>
+              <text x={loadLineX1 + 4} y={loadLineY1 - 4} fontSize={8} fill="var(--app-chart-orange)">
                 {fmt(Vcc / Rc, 'A')}
               </text>
             </svg>
@@ -203,15 +203,15 @@ export default function TransistorViz({ params = {} }) {
               {/* Threshold voltage line */}
               <line x1={xVgs(Vth)} y1={py} x2={xVgs(Vth)} y2={mosH - 30}
                 stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="4,3" />
-              <text x={xVgs(Vth) + 4} y={py + 12} fontSize={8} fill="#f59e0b">V_th={Vth.toFixed(1)}V</text>
+              <text x={xVgs(Vth) + 4} y={py + 12} fontSize={8} fill="var(--app-chart-orange)">V_th={Vth.toFixed(1)}V</text>
               {/* Off region shading */}
               <rect x={px} y={py} width={xVgs(Vth) - px} height={mosH - py - 30} fill="#ef444415" />
-              <text x={px + 4} y={mosH - 35} fontSize={7} fill="#ef4444">OFF</text>
+              <text x={px + 4} y={mosH - 35} fontSize={7} fill="var(--app-chart-red)">OFF</text>
               {/* Transfer curve */}
               <path d={mosPoints} fill="none" stroke="#a855f7" strokeWidth={2.5} />
               {/* Operating point */}
               <circle cx={xVgs(Vgs)} cy={yId(mos_Id(Vgs))} r={6} fill="#10b981" />
-              <text x={xVgs(Vgs) + 8} y={yId(mos_Id(Vgs)) - 6} fontSize={9} fill="#10b981" fontWeight={700}>Q</text>
+              <text x={xVgs(Vgs) + 8} y={yId(mos_Id(Vgs)) - 6} fontSize={9} fill="var(--app-chart-teal)" fontWeight={700}>Q</text>
               {/* Labels */}
               <text x={(px + mosW - 20) / 2} y={mosH - 4} textAnchor="middle" fontSize={8} fill={t.sub}>V_GS (V)</text>
               <text x={8} y={(py + mosH - 30) / 2} textAnchor="middle" fontSize={8} fill={t.sub}
@@ -247,7 +247,7 @@ export default function TransistorViz({ params = {} }) {
             ))}
             <div style={{ fontSize: 10, color: t.sub, background: t.card, border: `1px solid ${t.border}`, borderRadius: 8, padding: 10, marginTop: 4 }}>
               <strong style={{ color: t.text }}>MOSFET equation (saturation):</strong>
-              <div style={{ fontFamily: 'monospace', fontSize: 11, color: '#a855f7', marginTop: 4 }}>
+              <div style={{ fontFamily: 'monospace', fontSize: 11, color: "var(--app-chart-purple)", marginTop: 4 }}>
                 I_D = (Kn/2)(V_GS − V_th)²
               </div>
               <div style={{ marginTop: 4 }}>Gate controls current — no gate current flows (high input impedance, unlike BJT).</div>

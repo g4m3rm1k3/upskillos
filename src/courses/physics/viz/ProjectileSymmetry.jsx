@@ -21,18 +21,18 @@ export default function ProjectileSymmetry(){
           <line x1={PL} y1={PT} x2={PL} y2={HH-PB} stroke="#94a3b8" strokeWidth="1.5"/>
           {/* symmetry axis */}
           <line x1={midX} y1={PT} x2={midX} y2={HH-PB} stroke="#10b981" strokeWidth="1.5" strokeDasharray="5,3" opacity="0.7"/>
-          <text x={midX+4} y={PT+14} fontSize="10" fill="#10b981">axis of symmetry</text>
+          <text x={midX+4} y={PT+14} fontSize="10" fill="var(--app-chart-teal)">axis of symmetry</text>
           <path d={path} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           {/* peak */}
           <circle cx={midX} cy={midY} r="5" fill="#10b981"/>
           {/* half markers */}
-          <text x={(PL+midX)/2} y={HH-PB+16} fontSize="10" fill="#6366f1" textAnchor="middle">R/2</text>
-          <text x={(midX+endX)/2} y={HH-PB+16} fontSize="10" fill="#6366f1" textAnchor="middle">R/2</text>
+          <text x={(PL+midX)/2} y={HH-PB+16} fontSize="10" fill="var(--app-chart-blue)" textAnchor="middle">R/2</text>
+          <text x={(midX+endX)/2} y={HH-PB+16} fontSize="10" fill="var(--app-chart-blue)" textAnchor="middle">R/2</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-violet-600">v₀ (m/s)</span><input type="range" min="5" max="35" step="1" value={v0} onChange={e=>setV0(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{v0}</span></div>
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-amber-500">θ (deg)</span><input type="range" min="10" max="80" step="1" value={theta} onChange={e=>setTheta(parseInt(e.target.value))} className="flex-1 accent-amber-500"/><span className="text-xs font-mono w-8 text-right">{theta}°</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-app-chart-purple">v₀ (m/s)</span><input type="range" min="5" max="35" step="1" value={v0} onChange={e=>setV0(parseInt(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{v0}</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-14 text-app-chart-orange">θ (deg)</span><input type="range" min="10" max="80" step="1" value={theta} onChange={e=>setTheta(parseInt(e.target.value))} className="flex-1 accent-amber-500"/><span className="text-xs font-mono w-8 text-right">{theta}°</span></div>
       </div>
     </div>
   );

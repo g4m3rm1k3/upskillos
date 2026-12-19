@@ -79,33 +79,33 @@ export default function LeastSquaresFit(){
             const[sx,sy]=toS(x,y);
             return<circle key={i} cx={sx} cy={sy} r="5" fill="#f59e0b" stroke="white" strokeWidth="1.5"/>;
           })}
-          <text x={W-PR-4} y={PT+14} fontSize="10" fill="#6366f1" textAnchor="end">best: y={bestM.toFixed(2)}x+{bestB.toFixed(2)}</text>
-          <text x={W-PR-4} y={PT+26} fontSize="10" fill="#f59e0b" textAnchor="end">yours: y={userM.toFixed(2)}x+{userB.toFixed(2)}</text>
+          <text x={W-PR-4} y={PT+14} fontSize="10" fill="var(--app-chart-blue)" textAnchor="end">best: y={bestM.toFixed(2)}x+{bestB.toFixed(2)}</text>
+          <text x={W-PR-4} y={PT+26} fontSize="10" fill="var(--app-chart-orange)" textAnchor="end">yours: y={userM.toFixed(2)}x+{userB.toFixed(2)}</text>
         </svg>
       </div>
       <div className="space-y-2 mb-3 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-8 text-amber-500">m=</span>
+          <span className="text-sm font-mono w-8 text-app-chart-orange">m=</span>
           <input type="range" min="-1" max="3" step="0.05" value={userM} onChange={e=>setUserM(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/>
           <span className="text-xs font-mono w-10 text-right">{userM.toFixed(2)}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-8 text-amber-500">b=</span>
+          <span className="text-sm font-mono w-8 text-app-chart-orange">b=</span>
           <input type="range" min="-2" max="4" step="0.05" value={userB} onChange={e=>setUserB(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/>
           <span className="text-xs font-mono w-10 text-right">{userB.toFixed(2)}</span>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 text-center">
         <div className="rounded-lg bg-violet-50 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800 px-2 py-2">
-          <p className="text-xs text-violet-600 font-semibold">Best fit Σr²</p>
+          <p className="text-xs text-app-chart-purple font-semibold">Best fit Σr²</p>
           <p className="font-mono font-bold">{bestRes.toFixed(3)}</p>
         </div>
         <div className={`rounded-lg border px-2 py-2 ${userRes>bestRes*1.05?'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800':'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800'}`}>
-          <p className="text-xs text-slate-500 font-semibold">Your Σr²</p>
+          <p className="text-xs text-app-muted font-semibold">Your Σr²</p>
           <p className="font-mono font-bold">{userRes.toFixed(3)}</p>
         </div>
       </div>
-      <button onClick={()=>setPts(INIT_PTS)} className="mt-2 w-full py-1 rounded text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Reset points</button>
+      <button onClick={()=>setPts(INIT_PTS)} className="mt-2 w-full py-1 rounded text-xs text-app-muted hover:text-slate-700 dark:hover:text-slate-300">Reset points</button>
     </div>
   );
 }

@@ -67,7 +67,7 @@ export default function LogicalOperatorsExplorer({ params = {} }) {
           >
             {op.symbol}
             <br />
-            <span className="text-xs font-normal text-slate-500">{op.label}</span>
+            <span className="text-xs font-normal text-app-muted">{op.label}</span>
           </button>
         ))}
       </div>
@@ -78,7 +78,7 @@ export default function LogicalOperatorsExplorer({ params = {} }) {
 
       <div className="grid grid-cols-2 gap-6 mb-8">
         <div>
-          <label className="block text-sm mb-2 text-slate-500">p (premise)</label>
+          <label className="block text-sm mb-2 text-app-muted">p (premise)</label>
           <button
             onClick={() => setP(!p)}
             className={`w-full py-6 text-3xl font-bold rounded-2xl transition-all ${
@@ -89,7 +89,7 @@ export default function LogicalOperatorsExplorer({ params = {} }) {
           </button>
         </div>
         <div>
-          <label className="block text-sm mb-2 text-slate-500">q (conclusion)</label>
+          <label className="block text-sm mb-2 text-app-muted">q (conclusion)</label>
           <button
             onClick={() => setQ(!q)}
             className={`w-full py-6 text-3xl font-bold rounded-2xl transition-all ${
@@ -127,7 +127,7 @@ export default function LogicalOperatorsExplorer({ params = {} }) {
         </button>
       </div>
 
-      <div className="mt-10 text-xs text-center text-slate-400">
+      <div className="mt-10 text-xs text-center text-app-muted">
         Build more complex expressions by clicking operators repeatedly.
       </div>
     </div>

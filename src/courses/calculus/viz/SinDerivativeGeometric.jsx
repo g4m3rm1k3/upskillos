@@ -64,9 +64,9 @@ export default function SinDerivativeGeometric({ params = {} }) {
       .attr('stroke', '#94a3b8').attr('stroke-width', 1)
 
     // Axis labels
-    ax.append('text').attr('x', cx + R + 18).attr('y', cy + 4).attr('font-size', 11).attr('fill', '#94a3b8').text('x')
-    ax.append('text').attr('x', cx + 3).attr('y', cy - R - 16).attr('font-size', 11).attr('fill', '#94a3b8').text('y')
-    ax.append('text').attr('x', cx + 3).attr('y', cy + 13).attr('font-size', 10).attr('fill', '#94a3b8').text('0')
+    ax.append('text').attr('x', cx + R + 18).attr('y', cy + 4).attr('font-size', 11).attr('fill', 'var(--app-muted)').text('x')
+    ax.append('text').attr('x', cx + 3).attr('y', cy - R - 16).attr('font-size', 11).attr('fill', 'var(--app-muted)').text('y')
+    ax.append('text').attr('x', cx + 3).attr('y', cy + 13).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('0')
 
     // ── Point P at angle X_ANGLE ─────────────────────────────────────────────
     const px = cx + R * Math.cos(X_ANGLE)
@@ -96,15 +96,15 @@ export default function SinDerivativeGeometric({ params = {} }) {
     if (step >= 0) {
       svg.append('text')
         .attr('x', px + 8).attr('y', (py + cy) / 2 + 4)
-        .attr('font-size', 13).attr('font-weight', 'bold').attr('fill', '#3b82f6')
+        .attr('font-size', 13).attr('font-weight', 'bold').attr('fill', 'var(--app-chart-blue)')
         .text('sin x')
       svg.append('text')
         .attr('x', (cx + px) / 2 - 14).attr('y', cy + 14)
-        .attr('font-size', 13).attr('font-weight', 'bold').attr('fill', '#10b981')
+        .attr('font-size', 13).attr('font-weight', 'bold').attr('fill', 'var(--app-chart-teal)')
         .text('cos x')
       svg.append('text')
         .attr('x', px + 8).attr('y', py - 6)
-        .attr('font-size', 12).attr('font-weight', 'bold').attr('fill', '#6366f1')
+        .attr('font-size', 12).attr('font-weight', 'bold').attr('fill', 'var(--app-chart-blue)')
         .text('P = (cos x, sin x)')
       // Angle arc
       const arcPath = d3.arc()({ innerRadius: 0, outerRadius: 28, startAngle: -Math.PI/2, endAngle: -(Math.PI/2 - X_ANGLE) })
@@ -112,7 +112,7 @@ export default function SinDerivativeGeometric({ params = {} }) {
         .attr('transform', `translate(${cx},${cy}) rotate(-90)`)
         .attr('fill', 'none').attr('stroke', '#6366f1').attr('stroke-width', 1.5).attr('opacity', 0.7)
       svg.append('text').attr('x', cx + 32).attr('y', cy - 8)
-        .attr('font-size', 11).attr('fill', '#6366f1').attr('font-style', 'italic').text('x')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').attr('font-style', 'italic').text('x')
     }
 
     // ── Step 1: Radius vector OP ─────────────────────────────────────────────
@@ -129,7 +129,7 @@ export default function SinDerivativeGeometric({ params = {} }) {
         .append('polygon').attr('points', '0 0, 8 2, 0 4').attr('fill', '#f59e0b')
       svg.append('text')
         .attr('x', (cx + px) / 2 - 28).attr('y', (cy + py) / 2 - 6)
-        .attr('font-size', 11).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
         .text('radius = 1')
     }
 
@@ -156,11 +156,11 @@ export default function SinDerivativeGeometric({ params = {} }) {
       if (step === 2) {
         svg.append('text')
           .attr('x', vTipX + 6).attr('y', vTipY - 6)
-          .attr('font-size', 11).attr('fill', '#a855f7').attr('font-weight', 'bold')
+          .attr('font-size', 11).attr('fill', 'var(--app-chart-purple)').attr('font-weight', 'bold')
           .text('velocity')
         svg.append('text')
           .attr('x', vTipX + 6).attr('y', vTipY + 7)
-          .attr('font-size', 10).attr('fill', '#a855f7')
+          .attr('font-size', 10).attr('fill', 'var(--app-chart-purple)')
           .text('⊥ to radius')
 
         // Right-angle marker at P
@@ -201,7 +201,7 @@ export default function SinDerivativeGeometric({ params = {} }) {
         .attr('marker-end', 'url(#arrowRed)')
       svg.append('text')
         .attr('x', px + vx * vScale / 2 - 18).attr('y', py - 8)
-        .attr('font-size', 12).attr('fill', '#ef4444').attr('font-weight', 'bold')
+        .attr('font-size', 12).attr('fill', 'var(--app-chart-red)').attr('font-weight', 'bold')
         .text('−sin x')
 
       // y-component (vertical)
@@ -213,7 +213,7 @@ export default function SinDerivativeGeometric({ params = {} }) {
         .attr('marker-end', 'url(#arrowGreen)')
       svg.append('text')
         .attr('x', px + vx * vScale + 8).attr('y', py + vy * vScale / 2)
-        .attr('font-size', 12).attr('fill', '#10b981').attr('font-weight', 'bold')
+        .attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text('cos x')
     }
 
@@ -235,13 +235,13 @@ export default function SinDerivativeGeometric({ params = {} }) {
       svg.append('rect').attr('x', bx).attr('y', by).attr('width', 160).attr('height', 52)
         .attr('rx', 8).attr('fill', '#f0fdf4').attr('stroke', '#10b981').attr('stroke-width', 1.5)
       svg.append('text').attr('x', bx + 10).attr('y', by + 18)
-        .attr('font-size', 11).attr('fill', '#065f46').attr('font-weight', 'bold')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text('y-velocity = cos x')
       svg.append('text').attr('x', bx + 10).attr('y', by + 34)
-        .attr('font-size', 11).attr('fill', '#065f46')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-teal)')
         .text('= rate of change of sin x')
       svg.append('text').attr('x', bx + 10).attr('y', by + 50)
-        .attr('font-size', 12).attr('fill', '#047857').attr('font-weight', 'bold')
+        .attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text('∴ d/dx[sin x] = cos x ✓')
     }
   }

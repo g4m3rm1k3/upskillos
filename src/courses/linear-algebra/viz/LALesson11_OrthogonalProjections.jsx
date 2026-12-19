@@ -67,7 +67,7 @@ function ProjectionScene({ targetPos, setTargetPos, isDark, orbitControlsRef }) 
       {/* Vector b (Target) */}
       <VectorArrow start={new THREE.Vector3(0,0,0)} end={b} color="#ef4444" />
       <Html position={b} center>
-        <div className="text-red-400 font-bold text-lg pointer-events-none select-none drop-shadow-md">
+        <div className="text-app-chart-red font-bold text-lg pointer-events-none select-none drop-shadow-md">
           b
         </div>
       </Html>
@@ -75,7 +75,7 @@ function ProjectionScene({ targetPos, setTargetPos, isDark, orbitControlsRef }) 
       {/* Vector p (Projection) */}
       <VectorArrow start={new THREE.Vector3(0,0,0)} end={p} color="#3b82f6" />
       <Html position={p} center>
-        <div className="text-blue-400 font-bold text-lg pointer-events-none select-none drop-shadow-md">
+        <div className="text-app-chart-blue font-bold text-lg pointer-events-none select-none drop-shadow-md">
           p
         </div>
       </Html>
@@ -83,7 +83,7 @@ function ProjectionScene({ targetPos, setTargetPos, isDark, orbitControlsRef }) 
       {/* Vector e (Error) */}
       <VectorArrow start={p} end={b} color="#22c55e" />
       <Html position={p.clone().add(e.clone().multiplyScalar(0.5))} center>
-        <div className="text-green-400 font-bold text-lg pointer-events-none select-none drop-shadow-md">
+        <div className="text-app-chart-green font-bold text-lg pointer-events-none select-none drop-shadow-md">
           e
         </div>
       </Html>

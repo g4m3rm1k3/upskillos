@@ -67,7 +67,7 @@ export default function ChainRuleAssemblerGame() {
       </p>
 
       <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-4 mb-4">
-        <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">Current mission</p>
+        <p className="text-xs uppercase tracking-wide text-app-muted mb-1">Current mission</p>
         <p className="font-mono text-base">d/dx [{round.prompt}]</p>
       </div>
 
@@ -102,7 +102,7 @@ export default function ChainRuleAssemblerGame() {
       </div>
 
       <div className="flex flex-wrap gap-2 items-center">
-        <button onClick={checkRound} className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm">Check build</button>
+        <button onClick={checkRound} className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm">Check build</button>
         <button onClick={nextRound} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-600 text-sm">Next mission</button>
         {result && <span className="text-sm text-slate-700 dark:text-slate-300">{result}</span>}
       </div>

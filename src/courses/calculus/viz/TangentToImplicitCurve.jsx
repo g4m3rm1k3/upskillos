@@ -54,8 +54,8 @@ export default function TangentToImplicitCurve({ params }) {
     ySc.ticks(6).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Draw implicit curve via marching squares
     const segs = traceContour(curve.F, curve.range, 250)
@@ -88,7 +88,7 @@ export default function TangentToImplicitCurve({ params }) {
       const dx = tanLen / Math.sqrt(1 + dydx * dydx)
       svg.append('line').attr('x1', xSc(px - dx)).attr('x2', xSc(px + dx)).attr('y1', ySc(py - dydx * dx)).attr('y2', ySc(py + dydx * dx)).attr('stroke', '#10b981').attr('stroke-width', 2.5)
 
-      svg.append('text').attr('x', xSc(px + dx * 0.6)).attr('y', ySc(py + dydx * dx * 0.6) - 12).attr('font-size', 11).attr('fill', '#10b981').text(`slope = ${dydx.toFixed(3)}`)
+      svg.append('text').attr('x', xSc(px + dx * 0.6)).attr('y', ySc(py + dydx * dx * 0.6) - 12).attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').text(`slope = ${dydx.toFixed(3)}`)
 
       // Normal line
       if (showNormal) {
@@ -100,10 +100,10 @@ export default function TangentToImplicitCurve({ params }) {
 
     // Point
     svg.append('circle').attr('cx', xSc(px)).attr('cy', ySc(py)).attr('r', 6).attr('fill', '#6470f1')
-    svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) - 10).attr('font-size', 11).attr('fill', '#6470f1').text(`(${px.toFixed(2)}, ${py.toFixed(2)})`)
+    svg.append('text').attr('x', xSc(px) + 10).attr('y', ySc(py) - 10).attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').text(`(${px.toFixed(2)}, ${py.toFixed(2)})`)
 
     // Title
-    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text(curve.label)
+    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text(curve.label)
 
   }, [curveKey, pointT, showNormal])
 
@@ -114,7 +114,7 @@ export default function TangentToImplicitCurve({ params }) {
         <div className="flex gap-2 flex-wrap">
           {Object.entries(CURVES).map(([key, c]) => (
             <button key={key} onClick={() => setCurveKey(key)}
-              className={`px-3 py-1 text-xs rounded-full border transition-colors ${key === curveKey ? 'bg-brand-500 text-white border-brand-500' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'}`}
+              className={`px-3 py-1 text-xs rounded-full border transition-colors ${key === curveKey ? 'bg-app-accent text-app-on-accent border-app-accent' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'}`}
             >{c.label}</button>
           ))}
         </div>

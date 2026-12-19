@@ -48,17 +48,17 @@ export default function PowerSetTreeLab() {
             <div className="space-y-3">
                <button 
                  onClick={() => setLevel(0)}
-                 className={`w-full text-left px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${level === 0 ? 'bg-brand-600 text-white shadow-lg indent-2' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}>
+                 className={`w-full text-left px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${level === 0 ? 'bg-app-accent text-app-on-accent shadow-lg indent-2' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}>
                  0. Empty Start
                </button>
                <button 
                  onClick={() => setLevel(1)}
-                 className={`w-full text-left px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${level === 1 ? 'bg-brand-600 text-white shadow-lg indent-2' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}>
+                 className={`w-full text-left px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${level === 1 ? 'bg-app-accent text-app-on-accent shadow-lg indent-2' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}>
                  1. Evaluate Element A
                </button>
                <button 
                  onClick={() => setLevel(2)}
-                 className={`w-full text-left px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${level === 2 ? 'bg-brand-600 text-white shadow-lg indent-2' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}>
+                 className={`w-full text-left px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${level === 2 ? 'bg-app-accent text-app-on-accent shadow-lg indent-2' : 'bg-slate-700 text-slate-400 hover:bg-slate-600'}`}>
                  2. Evaluate Element B
                </button>
                <button 

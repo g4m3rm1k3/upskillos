@@ -67,8 +67,8 @@ export default function CentroidViz({ params }) {
     ySc.ticks(5).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Moment strips
     if (showStrips) {
@@ -101,7 +101,7 @@ export default function CentroidViz({ params }) {
     svg.append('line').attr('x1', cx).attr('x2', cx).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,4')
     svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', cy).attr('y2', cy).attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,4')
     svg.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 8).attr('fill', '#f59e0b').attr('stroke', 'white').attr('stroke-width', 2)
-    svg.append('text').attr('x', cx + 12).attr('y', cy - 4).attr('font-size', 12).attr('fill', '#b45309').attr('font-weight', 'bold').text(`(${xBar.toFixed(3)}, ${yBar.toFixed(3)})`)
+    svg.append('text').attr('x', cx + 12).attr('y', cy - 4).attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold').text(`(${xBar.toFixed(3)}, ${yBar.toFixed(3)})`)
 
     // Click point distance
     if (clickPt) {
@@ -111,7 +111,7 @@ export default function CentroidViz({ params }) {
         .attr('stroke', '#ef4444').attr('stroke-width', 1.5).attr('stroke-dasharray', '4,3')
       svg.append('circle').attr('cx', xSc(cpx)).attr('cy', ySc(cpy)).attr('r', 5).attr('fill', '#ef4444').attr('stroke', 'white').attr('stroke-width', 1.5)
       svg.append('text').attr('x', (xSc(cpx) + cx) / 2 + 4).attr('y', (ySc(cpy) + cy) / 2 - 4)
-        .attr('font-size', 11).attr('fill', '#ef4444').text(`d ≈ ${dist.toFixed(3)}`)
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-red)').text(`d ≈ ${dist.toFixed(3)}`)
     }
 
     // Pappus: torus vol = 2π·xBar·area (rotating region around y-axis)
@@ -119,10 +119,10 @@ export default function CentroidViz({ params }) {
 
     // Labels
     svg.append('text').attr('x', M.left + 8).attr('y', M.top + 18)
-      .attr('font-size', 12).attr('fill', '#334155').attr('font-weight', 'bold')
+      .attr('font-size', 12).attr('fill', 'var(--app-muted)').attr('font-weight', 'bold')
       .text(`x̄ = ${xBar.toFixed(4)},  ȳ = ${yBar.toFixed(4)},  A = ${area.toFixed(4)}`)
     svg.append('text').attr('x', M.left + 8).attr('y', M.top + 36)
-      .attr('font-size', 11).attr('fill', '#64748b')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text(`Pappus torus vol (about y-axis) ≈ ${torusVol.toFixed(4)}`)
 
     // Clickable overlay
@@ -142,7 +142,7 @@ export default function CentroidViz({ params }) {
       <div className="flex flex-wrap gap-2 mb-3 px-2">
         {REGIONS.map((r, i) => (
           <button key={i} onClick={() => { setRegionIdx(i); setClickPt(null) }}
-            className={`px-2 py-1 rounded text-xs transition-colors ${i === regionIdx ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${i === regionIdx ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >{r.label}</button>
         ))}
       </div>

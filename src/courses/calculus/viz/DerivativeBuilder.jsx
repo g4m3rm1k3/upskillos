@@ -45,8 +45,8 @@ function buildLine(xSc, ySc) {
 function drawAxes(svg, xSc, ySc, h, ticks = 6) {
   const xPos = Math.max(M.top, Math.min(h - M.bottom, ySc(0)))
   const yPos = Math.max(M.left, Math.min(W - M.right, xSc(0)))
-  svg.append('g').attr('transform', `translate(0,${xPos})`).call(d3.axisBottom(xSc).ticks(ticks)).attr('color', '#94a3b8')
-  svg.append('g').attr('transform', `translate(${yPos},0)`).call(d3.axisLeft(ySc).ticks(ticks)).attr('color', '#94a3b8')
+  svg.append('g').attr('transform', `translate(0,${xPos})`).call(d3.axisBottom(xSc).ticks(ticks)).attr('color', 'var(--app-muted)')
+  svg.append('g').attr('transform', `translate(${yPos},0)`).call(d3.axisLeft(ySc).ticks(ticks)).attr('color', 'var(--app-muted)')
 }
 
 function drawGrid(svg, xSc, ySc, h) {
@@ -123,7 +123,7 @@ export default function DerivativeBuilder() {
     drawAxes(svg, xSc, ySc, HF)
 
     // Label
-    svg.append('text').attr('x', M.left + 6).attr('y', M.top + 14).attr('font-size', 13).attr('fill', '#3b82f6').attr('font-weight', '600').text('f(x)')
+    svg.append('text').attr('x', M.left + 6).attr('y', M.top + 14).attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-weight', '600').text('f(x)')
   }, [xVal, slope, f, domain, yDomain]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Bottom SVG (f') ───────────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ export default function DerivativeBuilder() {
 
     drawAxes(svg, xSc, ySc, HFP)
 
-    svg.append('text').attr('x', M.left + 6).attr('y', M.top + 14).attr('font-size', 13).attr('fill', '#22c55e').attr('font-weight', '600').text("f '(x) — tracing…")
+    svg.append('text').attr('x', M.left + 6).attr('y', M.top + 14).attr('font-size', 13).attr('fill', 'var(--app-chart-green)').attr('font-weight', '600').text("f '(x) — tracing…")
   }, [xVal, trace, showAnswer, fp, domain, fpDomain]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const enoughTrace = trace.length >= 20
@@ -204,7 +204,7 @@ export default function DerivativeBuilder() {
             <button
               key={i}
               onClick={() => setPresetIdx(i)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${i === presetIdx ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${i === presetIdx ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}
             >
               {p.label}
             </button>

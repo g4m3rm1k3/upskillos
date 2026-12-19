@@ -100,7 +100,7 @@ export default function SignedArea() {
       stripG.append('rect')
         .attr('x', M.left).attr('y', pathStripY)
         .attr('width', W - M.left - M.right).attr('height', pathStripH)
-        .attr('fill', '#f1f5f9').attr('rx', 4)
+        .attr('fill', 'var(--app-panel)').attr('rx', 4)
 
       // number line ticks
       const maxDisp = Math.max(Math.abs(positionAt(preset, tMax)), 1)
@@ -121,7 +121,7 @@ export default function SignedArea() {
 
       stripG.append('text')
         .attr('x', nlSc(0)).attr('y', pathStripY + pathStripH - 1)
-        .attr('text-anchor', 'middle').attr('font-size', 9).attr('fill', '#94a3b8')
+        .attr('text-anchor', 'middle').attr('font-size', 9).attr('fill', 'var(--app-muted)')
         .text('0')
 
       // particle dot
@@ -134,7 +134,7 @@ export default function SignedArea() {
 
       stripG.append('text')
         .attr('x', M.left).attr('y', pathStripY - 3)
-        .attr('font-size', 9).attr('fill', '#64748b')
+        .attr('font-size', 9).attr('fill', 'var(--app-muted)')
         .text('Position x(t)')
     }
 
@@ -156,21 +156,21 @@ export default function SignedArea() {
     svg.append('g')
       .attr('transform', `translate(0,${ySc(0)})`)
       .call(d3.axisBottom(xSc).ticks(6))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
 
     svg.append('g')
       .attr('transform', `translate(${M.left},0)`)
       .call(d3.axisLeft(ySc).ticks(5))
-      .attr('color', '#94a3b8')
+      .attr('color', 'var(--app-muted)')
 
     // axis labels
     svg.append('text')
       .attr('x', W - M.right + 4).attr('y', ySc(0) + 4)
-      .attr('font-size', 11).attr('fill', '#64748b').text('t')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)').text('t')
 
     svg.append('text')
       .attr('x', M.left - 8).attr('y', graphTop - 4)
-      .attr('font-size', 11).attr('fill', '#64748b').attr('text-anchor', 'middle').text('v')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)').attr('text-anchor', 'middle').text('v')
 
     // dashed zero line emphasis
     svg.append('line')
@@ -242,7 +242,7 @@ export default function SignedArea() {
         .attr('stroke', '#f59e0b').attr('stroke-width', 1.5)
       svg.append('text')
         .attr('x', cx + 4).attr('y', cy - 6)
-        .attr('font-size', 9).attr('fill', '#b45309')
+        .attr('font-size', 9).attr('fill', 'var(--app-chart-orange)')
         .text('v=0')
     })
 
@@ -260,7 +260,7 @@ export default function SignedArea() {
     svg.append('text')
       .attr('x', M.left + (W - M.left - M.right) / 4 - 3)
       .attr('y', panelY + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-muted)')
       .text('Displacement')
 
     svg.append('text')
@@ -281,20 +281,20 @@ export default function SignedArea() {
     svg.append('text')
       .attr('x', distBoxX + (W - M.left - M.right) / 4 - 3)
       .attr('y', panelY + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-muted)')
       .text('Total Distance')
 
     svg.append('text')
       .attr('x', distBoxX + (W - M.left - M.right) / 4 - 3)
       .attr('y', panelY + 42)
       .attr('text-anchor', 'middle').attr('font-size', 22).attr('font-weight', 700)
-      .attr('fill', '#d97706')
+      .attr('fill', 'var(--app-chart-orange)')
       .text(`${dist.toFixed(3)} m`)
 
     // explanation text
     svg.append('text')
       .attr('x', W / 2).attr('y', panelY + 70)
-      .attr('text-anchor', 'middle').attr('font-size', 9.5).attr('fill', '#94a3b8')
+      .attr('text-anchor', 'middle').attr('font-size', 9.5).attr('fill', 'var(--app-muted)')
       .text('Displacement = net change in position (can be negative).  Distance = total path length (always ≥ 0).')
 
   }, [presetIdx, tEnd, showPath])
@@ -317,7 +317,7 @@ export default function SignedArea() {
               onClick={() => setPresetIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === presetIdx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
               }`}
             >

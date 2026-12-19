@@ -41,7 +41,7 @@ export default function DerivativeRuleArenaGame() {
       </p>
 
       <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-4 mb-4">
-        <p className="text-xs uppercase tracking-wide text-slate-500 mb-1">Expression</p>
+        <p className="text-xs uppercase tracking-wide text-app-muted mb-1">Expression</p>
         <p className="font-mono text-lg">d/dx [{current.expr}]</p>
       </div>
 
@@ -50,7 +50,7 @@ export default function DerivativeRuleArenaGame() {
           <button
             key={r}
             onClick={() => setPick(r)}
-            className={`px-3 py-1.5 rounded text-sm border ${pick === r ? 'bg-brand-500 text-white border-brand-500' : 'border-slate-300 dark:border-slate-600'}`}
+            className={`px-3 py-1.5 rounded text-sm border ${pick === r ? 'bg-app-accent text-app-on-accent border-app-accent' : 'border-slate-300 dark:border-slate-600'}`}
           >
             {r}
           </button>
@@ -58,7 +58,7 @@ export default function DerivativeRuleArenaGame() {
       </div>
 
       <div className="flex flex-wrap gap-2 items-center">
-        <button onClick={check} className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm">Check</button>
+        <button onClick={check} className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm">Check</button>
         <button onClick={next} className="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-600 text-sm">Next</button>
         <span className="text-sm">Score: {score}</span>
         <span className="text-sm text-slate-700 dark:text-slate-300">{msg}</span>

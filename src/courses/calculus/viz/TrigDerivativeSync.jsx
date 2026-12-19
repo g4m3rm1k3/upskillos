@@ -335,10 +335,10 @@ export default function TrigDerivativeSync({ params = {} }) {
           d/dθ [sin θ] = cos θ — Live Sync
         </p>
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Three panels, one idea. The <span className="text-indigo-500 font-semibold">indigo</span> point moves around the unit circle.
-          Its height traces the <span className="text-indigo-500 font-semibold">sine curve</span> (top right).
-          The <span className="text-yellow-500 font-semibold">yellow tangent line</span> shows the instantaneous slope of sine.
-          That slope value is plotted in real time below, painting the <span className="text-red-500 font-semibold">cosine curve</span> — proving d/dθ[sin θ] = cos θ by watching it happen.
+          Three panels, one idea. The <span className="text-app-chart-blue font-semibold">indigo</span> point moves around the unit circle.
+          Its height traces the <span className="text-app-chart-blue font-semibold">sine curve</span> (top right).
+          The <span className="text-app-chart-orange font-semibold">yellow tangent line</span> shows the instantaneous slope of sine.
+          That slope value is plotted in real time below, painting the <span className="text-app-chart-red font-semibold">cosine curve</span> — proving d/dθ[sin θ] = cos θ by watching it happen.
         </p>
       </div>
 
@@ -376,10 +376,10 @@ export default function TrigDerivativeSync({ params = {} }) {
 
       {/* Live values row */}
       <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex flex-wrap gap-4 text-xs font-mono">
-        <span><span className="text-indigo-400">sin(θ)</span> = {sinVal.toFixed(4)}</span>
-        <span><span className="text-yellow-400">slope</span> = {Math.cos(theta).toFixed(4)}</span>
-        <span><span className="text-red-400">cos(θ)</span> = {cosVal.toFixed(4)}</span>
-        <span className="text-slate-400">slope = cos(θ): {Math.abs(Math.cos(theta) - cosVal) < 1e-10 ? '✓ equal' : '?'}</span>
+        <span><span className="text-app-chart-blue">sin(θ)</span> = {sinVal.toFixed(4)}</span>
+        <span><span className="text-app-chart-orange">slope</span> = {Math.cos(theta).toFixed(4)}</span>
+        <span><span className="text-app-chart-red">cos(θ)</span> = {cosVal.toFixed(4)}</span>
+        <span className="text-app-muted">slope = cos(θ): {Math.abs(Math.cos(theta) - cosVal) < 1e-10 ? '✓ equal' : '?'}</span>
       </div>
 
       {/* Live logic callout */}
@@ -390,22 +390,22 @@ export default function TrigDerivativeSync({ params = {} }) {
 
       {/* Key observations guide */}
       <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mb-2">Key angles to check</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-app-muted mb-2">Key angles to check</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-500 dark:text-slate-400">
           <div className="rounded border border-slate-100 dark:border-slate-800 p-2">
-            <p className="font-semibold text-emerald-500">θ = 0</p>
+            <p className="font-semibold text-app-chart-green">θ = 0</p>
             <p>sin rising fastest → slope = 1 → cos(0) = 1</p>
           </div>
           <div className="rounded border border-slate-100 dark:border-slate-800 p-2">
-            <p className="font-semibold text-emerald-500">θ = π/2</p>
+            <p className="font-semibold text-app-chart-green">θ = π/2</p>
             <p>sin at peak → slope = 0 → cos(π/2) = 0</p>
           </div>
           <div className="rounded border border-slate-100 dark:border-slate-800 p-2">
-            <p className="font-semibold text-emerald-500">θ = π</p>
+            <p className="font-semibold text-app-chart-green">θ = π</p>
             <p>sin falling fastest → slope = −1 → cos(π) = −1</p>
           </div>
           <div className="rounded border border-slate-100 dark:border-slate-800 p-2">
-            <p className="font-semibold text-emerald-500">θ = 3π/2</p>
+            <p className="font-semibold text-app-chart-green">θ = 3π/2</p>
             <p>sin at trough → slope = 0 → cos(3π/2) = 0</p>
           </div>
         </div>

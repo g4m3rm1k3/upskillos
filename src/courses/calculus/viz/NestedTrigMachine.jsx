@@ -51,13 +51,13 @@ export default function NestedTrigMachine() {
       <div className="inline-flex rounded border border-slate-300 dark:border-slate-600 overflow-hidden mb-4">
         <button
           onClick={() => setMode('sin_x2')}
-          className={`px-3 py-1 text-sm ${mode === 'sin_x2' ? 'bg-brand-500 text-white' : 'bg-white dark:bg-slate-800'}`}
+          className={`px-3 py-1 text-sm ${mode === 'sin_x2' ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800'}`}
         >
           sin(x^2)
         </button>
         <button
           onClick={() => setMode('sin2_x')}
-          className={`px-3 py-1 text-sm ${mode === 'sin2_x' ? 'bg-brand-500 text-white' : 'bg-white dark:bg-slate-800'}`}
+          className={`px-3 py-1 text-sm ${mode === 'sin2_x' ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800'}`}
         >
           sin^2(x)
         </button>

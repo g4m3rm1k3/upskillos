@@ -76,7 +76,7 @@ export default function TrigMotionBridgeLab() {
           <option value="zero">zero</option>
           <option value="negative">negative</option>
         </select>
-        <button onClick={checkGuess} className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm">Check</button>
+        <button onClick={checkGuess} className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm">Check</button>
         <span className="text-sm">Score: {score}</span>
         <span className="text-sm text-slate-700 dark:text-slate-300">{msg}</span>
       </div>

@@ -36,8 +36,8 @@ export default function FrameSwitcher() {
   return (
     <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => setFrame('ground')} className={`px-3 py-1 rounded text-xs ${frame === 'ground' ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700'}`}>Ground Frame</button>
-        <button onClick={() => setFrame('train')} className={`px-3 py-1 rounded text-xs ${frame === 'train' ? 'bg-brand-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700'}`}>Train Frame</button>
+        <button onClick={() => setFrame('ground')} className={`px-3 py-1 rounded text-xs ${frame === 'ground' ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700'}`}>Ground Frame</button>
+        <button onClick={() => setFrame('train')} className={`px-3 py-1 rounded text-xs ${frame === 'train' ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700'}`}>Train Frame</button>
         <button onClick={() => setPlaying((p) => !p)} className="px-3 py-1 rounded text-xs bg-slate-200 dark:bg-slate-700">{playing ? 'Pause' : 'Play'}</button>
         <button onClick={() => setT(0)} className="px-3 py-1 rounded text-xs bg-slate-200 dark:bg-slate-700">Reset</button>
       </div>
@@ -48,7 +48,7 @@ export default function FrameSwitcher() {
       </div>
 
       <div className="p-3 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">
-        <p className="text-xs text-slate-500 mb-2">Time: {t.toFixed(1)} s</p>
+        <p className="text-xs text-app-muted mb-2">Time: {t.toFixed(1)} s</p>
         <div className="relative h-16 bg-slate-100 dark:bg-slate-700 rounded overflow-hidden">
           <div className="absolute top-1/2 -translate-y-1/2 w-8 h-8 rounded bg-app-chart-blue" style={{ left: `${Math.max(0, Math.min(92, kinematics.displayedTrain))}%` }} />
           <div className="absolute top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-amber-500" style={{ left: `${Math.max(0, Math.min(95, kinematics.displayedWalker))}%` }} />

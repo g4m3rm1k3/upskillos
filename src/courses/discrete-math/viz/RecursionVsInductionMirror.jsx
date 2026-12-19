@@ -53,7 +53,7 @@ export default function RecursionVsInductionMirror() {
       </div>
 
       <div className="flex justify-center gap-3 mb-6">
-        <button onClick={run} disabled={playing} className="px-4 py-2 rounded bg-brand-600 hover:bg-brand-500 disabled:opacity-40 text-white font-bold text-sm">
+        <button onClick={run} disabled={playing} className="px-4 py-2 rounded bg-app-accent disabled:opacity-40 text-app-on-accent font-bold text-sm">
           {playing ? 'Running…' : 'Run Both'}
         </button>
         <button onClick={reset} className="px-4 py-2 rounded bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold text-sm">

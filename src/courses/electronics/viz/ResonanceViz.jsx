@@ -86,7 +86,7 @@ export default function ResonanceViz({ params = {} }) {
     <div style={{ padding: 18, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       {/* Header */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#10b981' }}>Resonance Explorer</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-teal)" }}>Resonance Explorer</span>
         {['Series', 'Parallel'].map(m => (
           <button key={m} onClick={() => setMode(m)}
             style={{ padding: '4px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer',
@@ -131,7 +131,7 @@ export default function ResonanceViz({ params = {} }) {
           </text>
           {/* −3dB line */}
           <line x1={padX} y1={y3dB} x2={padX + plotW} y2={y3dB} stroke="#fbbf24" strokeWidth="1" strokeDasharray="4,3" />
-          <text x={padX + plotW + 2} y={y3dB + 4} fontSize={8} fill="#fbbf24">−3dB</text>
+          <text x={padX + plotW + 2} y={y3dB + 4} fontSize={8} fill="var(--app-chart-orange)">−3dB</text>
           {/* Bandwidth shading */}
           {fLow > F_MIN && fHigh < F_MAX && (
             <rect x={xFLow} y={padY} width={xFHigh - xFLow} height={plotH} fill="#10b98110" />
@@ -147,7 +147,7 @@ export default function ResonanceViz({ params = {} }) {
             <>
               <line x1={xF0} y1={padY} x2={xF0} y2={padY + plotH} stroke="#a78bfa" strokeWidth="2" />
               <circle cx={xF0} cy={padY + 4} r={4} fill="#a78bfa" />
-              <text x={xF0 + 4} y={padY + 14} fontSize={9} fill="#a78bfa" fontWeight={700}>f₀</text>
+              <text x={xF0 + 4} y={padY + 14} fontSize={9} fill="var(--app-chart-purple)" fontWeight={700}>f₀</text>
             </>
           )}
         </svg>

@@ -312,7 +312,7 @@ export default function Ch1_BrokenFitting({ params = {} }) {
           <p style={{ marginBottom: 12 }}>
             The piece sat on the workbench like an accusation. It had sheared
             clean — a small bronze fitting, no bigger than{" "}
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>'s
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>'s
             fist, that was apparently the reason the boat had been sitting in
             dry dock for two weeks.
           </p>
@@ -326,7 +326,7 @@ export default function Ch1_BrokenFitting({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             measured carefully: outer diameter{" "}
             <span
               style={{
@@ -355,7 +355,7 @@ export default function Ch1_BrokenFitting({ params = {} }) {
             <em>cross-sectional area</em> — not diameter.
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             looked over his shoulder.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Area of a circle is pi r squared. You learned that in year
@@ -363,13 +363,13 @@ export default function Ch1_BrokenFitting({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             stared at him.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "I know the formula. I don't know why it works. And I'm not
               ordering a two-hundred-dollar part on a formula I can't prove."
             </em>{" "}
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>,
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>,
             who had arrived uninvited, smiled.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "He's right. Let's derive it."

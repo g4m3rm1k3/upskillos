@@ -45,7 +45,7 @@ export default function PascalsTriangle() {
       
       <div className="mb-4 text-center">
         <h3 className="font-bold text-lg">Pascal's Triangle</h3>
-        <p className="text-sm text-slate-500">Row index <span className="font-bold">n</span> corresponds to the power of expansion.</p>
+        <p className="text-sm text-app-muted">Row index <span className="font-bold">n</span> corresponds to the power of expansion.</p>
       </div>
 
       <div className="w-full overflow-x-auto pb-4 flex justify-center">
@@ -67,7 +67,7 @@ export default function PascalsTriangle() {
                     className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center rounded-full font-bold text-sm sm:text-base border shadow-sm transition-colors duration-500
                       ${rowIndex === n 
                          ? isCritical 
-                            ? 'bg-brand-500 text-white border-brand-600 scale-110 z-10 shadow-md' 
+                            ? 'bg-app-accent text-app-on-accent border-app-accent scale-110 z-10 shadow-md' 
                             : 'bg-white dark:bg-slate-800 border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300' 
                          : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                       }`}

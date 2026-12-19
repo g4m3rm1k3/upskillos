@@ -300,7 +300,7 @@ export default function Ch2_5_SpinningWheel({ params = {} }) {
           }}
         >
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span> was
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> was
             adjusting the gear ratio on the telescope mount.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Why do you always write everything in radians? 360 is a much
@@ -308,7 +308,7 @@ export default function Ch2_5_SpinningWheel({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             put down his pencil.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "360 is arbitrary. The Babylonians chose it because they liked
@@ -318,7 +318,7 @@ export default function Ch2_5_SpinningWheel({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             looked up.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "And if you use degrees in calculus?"

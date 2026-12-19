@@ -186,7 +186,7 @@ export default function DerivativeCycleClock({ params = {}, onParamChange }) {
             <div className="px-4 py-3 space-y-1 max-h-52 overflow-y-auto">
               {historyItems.map(({ n, fn }) => (
                 <div key={n} className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400 dark:text-slate-500 w-16 text-right font-mono flex-shrink-0">
+                  <span className="text-xs text-app-muted w-16 text-right font-mono flex-shrink-0">
                     {ordinalLabel(n)} =
                   </span>
                   <span
@@ -231,7 +231,7 @@ export default function DerivativeCycleClock({ params = {}, onParamChange }) {
                   f⁽{nQuery}⁾(x) = {queryResult.label}
                 </p>
               </div>
-              <p className="text-xs text-slate-400 dark:text-slate-500 italic leading-relaxed">
+              <p className="text-xs text-app-muted italic leading-relaxed">
                 Every 4 derivatives complete one full cycle back to sin(x). So just find the remainder when dividing by 4.
               </p>
             </div>

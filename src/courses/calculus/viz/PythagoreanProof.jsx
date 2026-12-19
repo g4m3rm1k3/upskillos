@@ -58,15 +58,15 @@ export default function PythagoreanProof() {
 
       // Labels
       svg.append('text').attr('x', (A[0] + Cv[0]) / 2 - 18).attr('y', (A[1] + Cv[1]) / 2)
-        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', '#10b981').attr('font-weight', 'bold').text('a')
+        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold').text('a')
       svg.append('text').attr('x', (A[0] + B[0]) / 2).attr('y', A[1] - 10)
-        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', '#3b82f6').attr('font-weight', 'bold').text('b')
+        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text('b')
       const midHyp = [(B[0] + Cv[0]) / 2 + 12, (B[1] + Cv[1]) / 2]
       svg.append('text').attr('x', midHyp[0]).attr('y', midHyp[1])
-        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', '#f59e0b').attr('font-weight', 'bold').text('c')
+        .attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold').text('c')
 
       svg.append('text').attr('x', W / 2).attr('y', H - 20)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
         .text(`a = ${a}, b = ${b}, c = √(${a}²+${b}²) = ${c.toFixed(3)}`)
     }
 
@@ -120,18 +120,18 @@ export default function PythagoreanProof() {
       const cx = px.reduce((s, p) => s + p[0], 0) / 4
       const cy = px.reduce((s, p) => s + p[1], 0) / 4
       svg.append('text').attr('x', cx).attr('y', cy - 6)
-        .attr('text-anchor', 'middle').attr('font-size', 16).attr('fill', '#f59e0b').attr('font-weight', 'bold').text('c²')
+        .attr('text-anchor', 'middle').attr('font-size', 16).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold').text('c²')
       svg.append('text').attr('x', cx).attr('y', cy + 14)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)')
         .text(`= ${(c * c).toFixed(2)}`)
 
       // Outer square label
       svg.append('text').attr('x', ox + sqSize / 2).attr('y', oy - 8)
-        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#94a3b8')
+        .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-muted)')
         .text(`(a+b)² = ${S}² = ${S * S}`)
 
       svg.append('text').attr('x', W / 2).attr('y', H - 20)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)')
         .text('4 triangles + c² = (a+b)²')
     }
 
@@ -154,7 +154,7 @@ export default function PythagoreanProof() {
         .attr('stroke', '#10b981').attr('stroke-width', 1.5)
 
       svg.append('text').attr('x', ox + aS / 2).attr('y', oy + aS / 2 + 6)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#10b981').attr('font-weight', 'bold').text('a²')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold').text('a²')
 
       // b² square (bottom-right)
       svg.append('rect')
@@ -164,7 +164,7 @@ export default function PythagoreanProof() {
         .attr('stroke', '#3b82f6').attr('stroke-width', 1.5)
 
       svg.append('text').attr('x', ox + aS + bS / 2).attr('y', oy + aS + bS / 2 + 6)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#3b82f6').attr('font-weight', 'bold').text('b²')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text('b²')
 
       // Top-right rectangle with 2 triangles
       // T1: (ox+aS, oy), (ox+sqSize, oy), (ox+sqSize, oy+aS)
@@ -191,7 +191,7 @@ export default function PythagoreanProof() {
         .attr('stroke', '#6470f1').attr('stroke-width', 1.5)
 
       svg.append('text').attr('x', W / 2).attr('y', H - 20)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)')
         .text('4 triangles + a² + b² = (a+b)²')
     }
 
@@ -201,19 +201,19 @@ export default function PythagoreanProof() {
       const startY = 80
 
       svg.append('text').attr('x', midX).attr('y', startY)
-        .attr('text-anchor', 'middle').attr('font-size', 18).attr('fill', '#6470f1').attr('font-weight', 'bold')
+        .attr('text-anchor', 'middle').attr('font-size', 18).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
         .text('Proof Complete!')
 
       svg.append('text').attr('x', midX).attr('y', startY + 40)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-muted)')
         .text('Both arrangements fill the same (a+b)² outer square.')
 
       svg.append('text').attr('x', midX).attr('y', startY + 65)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-muted)')
         .text('Arrangement 1:  4 triangles + c²  = (a+b)²')
 
       svg.append('text').attr('x', midX).attr('y', startY + 90)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#64748b')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-muted)')
         .text('Arrangement 2:  4 triangles + a² + b²  = (a+b)²')
 
       svg.append('line')
@@ -222,15 +222,15 @@ export default function PythagoreanProof() {
         .attr('stroke', '#94a3b8').attr('stroke-width', 1)
 
       svg.append('text').attr('x', midX).attr('y', startY + 140)
-        .attr('text-anchor', 'middle').attr('font-size', 22).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+        .attr('text-anchor', 'middle').attr('font-size', 22).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
         .text('∴  c²  =  a²  +  b²')
 
       svg.append('text').attr('x', midX).attr('y', startY + 180)
-        .attr('text-anchor', 'middle').attr('font-size', 16).attr('fill', '#94a3b8')
+        .attr('text-anchor', 'middle').attr('font-size', 16).attr('fill', 'var(--app-muted)')
         .text(`With a=${a}, b=${b}: ${(a * a)} + ${(b * b)} = ${(a * a + b * b)} = c²`)
 
       svg.append('text').attr('x', midX).attr('y', startY + 210)
-        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', '#10b981')
+        .attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', 'var(--app-chart-teal)')
         .text(`c = √${a * a + b * b} ≈ ${c.toFixed(4)}`)
     }
   }, [phase, a, b])
@@ -254,7 +254,7 @@ export default function PythagoreanProof() {
         <button
           onClick={() => setPhase(p => Math.min(3, p + 1))}
           disabled={phase === 3}
-          className="px-4 py-1.5 rounded bg-brand-500 text-white text-sm disabled:opacity-40 hover:bg-brand-600 transition"
+          className="px-4 py-1.5 rounded bg-app-accent text-app-on-accent text-sm disabled:opacity-40 transition"
         >
           Next →
         </button>

@@ -74,14 +74,14 @@ export default function SpringOscillation() {
       .attr('stroke', '#94a3b8').attr('stroke-dasharray', '4,3').attr('stroke-width', 1)
     svg.append('text')
       .attr('x', EQ_X + 4).attr('y', SPRING_Y - 38)
-      .attr('font-size', 10).attr('fill', '#94a3b8').text('eq.')
+      .attr('font-size', 10).attr('fill', 'var(--app-muted)').text('eq.')
 
     // Dynamic spring path (updated in loop)
     svg.append('path').attr('id', 'spring-path').attr('fill', 'none').attr('stroke', '#6470f1').attr('stroke-width', 2.5).attr('stroke-linecap', 'round')
 
     // Block (rect + text label)
     svg.append('rect').attr('id', 'block-rect').attr('width', BLOCK_W).attr('height', BLOCK_H).attr('rx', 3).attr('fill', '#475569').attr('stroke', '#94a3b8').attr('stroke-width', 1.5)
-    svg.append('text').attr('id', 'block-label').attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').attr('font-size', 11).attr('fill', '#e2e8f0').text('m')
+    svg.append('text').attr('id', 'block-label').attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').text('m')
 
     // Velocity arrow
     svg.append('line').attr('id', 'vel-arrow').attr('stroke', '#f59e0b').attr('stroke-width', 2.5).attr('marker-end', 'url(#arrow-amber)')
@@ -101,7 +101,7 @@ export default function SpringOscillation() {
     graphDefs.forEach(g => {
       const yTop = g.yOffset
       // Background
-      svg.append('rect').attr('x', M.left).attr('y', yTop).attr('width', W - M.left - M.right).attr('height', GRAPH_H).attr('fill', '#f8fafc').attr('rx', 3).attr('class', 'dark:fill-slate-800/60')
+      svg.append('rect').attr('x', M.left).attr('y', yTop).attr('width', W - M.left - M.right).attr('height', GRAPH_H).attr('fill', 'var(--app-panel)').attr('rx', 3).attr('class', 'dark:fill-slate-800/60')
       // Zero line
       const midY = yTop + GRAPH_H / 2
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', midY).attr('y2', midY).attr('stroke', '#e2e8f0').attr('stroke-width', 1)
@@ -202,7 +202,7 @@ export default function SpringOscillation() {
         <div className="flex items-center justify-between">
           <button
             onClick={handlePlayPause}
-            className="px-5 py-1.5 rounded-lg text-sm font-medium bg-brand-500 text-white hover:bg-brand-600 transition-colors"
+            className="px-5 py-1.5 rounded-lg text-sm font-medium bg-app-accent text-app-on-accent transition-colors"
           >
             {running ? '⏸ Pause' : '▶ Play'}
           </button>

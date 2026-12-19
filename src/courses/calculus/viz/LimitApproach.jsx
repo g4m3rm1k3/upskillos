@@ -63,8 +63,8 @@ export default function LimitApproach({ params }) {
     // Axes
     const axY = Math.max(M.top, Math.min(ySc(0), H - M.bottom))
     const axX = Math.max(M.left, Math.min(xSc(0), W - M.right))
-    svg.append('g').attr('transform', `translate(0,${axY})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${axX},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${axY})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${axX},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Shade delta region
     const x1 = xSc(targetX - delta), x2 = xSc(targetX + delta)
@@ -95,13 +95,13 @@ export default function LimitApproach({ params }) {
     const arrowY = f(arrowX)
     if (arrowY !== null && isFinite(arrowY)) {
       svg.append('text').attr('x', xSc(arrowX)).attr('y', ySc(arrowY) - 14).attr('text-anchor', 'middle')
-        .attr('font-size', 16).attr('fill', '#6470f1').text('→')
+        .attr('font-size', 16).attr('fill', 'var(--app-chart-blue)').text('→')
     }
     const arrowXR = targetX + delta * 0.5
     const arrowYR = f(arrowXR)
     if (arrowYR !== null && isFinite(arrowYR)) {
       svg.append('text').attr('x', xSc(arrowXR)).attr('y', ySc(arrowYR) - 14).attr('text-anchor', 'middle')
-        .attr('font-size', 16).attr('fill', '#6470f1').text('←')
+        .attr('font-size', 16).attr('fill', 'var(--app-chart-blue)').text('←')
     }
 
   }, [fn, targetX, delta, limitVal])
@@ -125,7 +125,7 @@ export default function LimitApproach({ params }) {
             <tbody>
               {tableVals.map((row, i) => {
                 if (!row.x) return (
-                  <tr key={i}><td colSpan={3} className="px-3 py-1 text-center text-slate-400 border border-slate-200 dark:border-slate-700">⋯ x = {targetX} (hole) ⋯</td></tr>
+                  <tr key={i}><td colSpan={3} className="px-3 py-1 text-center text-app-muted border border-slate-200 dark:border-slate-700">⋯ x = {targetX} (hole) ⋯</td></tr>
                 )
                 const y = f(row.x)
                 return (
@@ -134,13 +134,13 @@ export default function LimitApproach({ params }) {
                     <td className={`px-3 py-1 border border-slate-200 dark:border-slate-700 font-mono text-center ${row.side === '←' ? 'text-brand-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
                       {y !== null ? y.toFixed(6) : 'undef.'}
                     </td>
-                    <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 text-center text-slate-500">{row.side}</td>
+                    <td className="px-3 py-1 border border-slate-200 dark:border-slate-700 text-center text-app-muted">{row.side}</td>
                   </tr>
                 )
               })}
             </tbody>
           </table>
-          <p className="text-xs text-center text-slate-500 mt-2">Both columns approach {limitVal} — the limit is {limitVal}.</p>
+          <p className="text-xs text-center text-app-muted mt-2">Both columns approach {limitVal} — the limit is {limitVal}.</p>
         </div>
       )}
     </div>

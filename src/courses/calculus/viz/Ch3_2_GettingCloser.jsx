@@ -19,9 +19,9 @@ export default function Ch3_2_GettingCloser({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#eef2ff", color: "#3730a3" }, "Getting closer")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"If lim f = 3 and lim g = 4,"</em> <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> said, <em style={{ color: "var(--app-muted)" }}>"can I just say lim(f+g) = 7?"</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> looked at him. <em style={{ color: "var(--app-muted)" }}>"Can you? Or are you assuming you can?"</em></p>
-          <p style={{ marginBottom: 0 }}>There was a pause. <em style={{ color: "var(--app-muted)" }}>"Those are different questions,"</em> <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> said slowly. <em style={{ color: "var(--app-muted)" }}>"I need to prove each law separately. Then I can use them freely."</em></p>
+          <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"If lim f = 3 and lim g = 4,"</em> <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> said, <em style={{ color: "var(--app-muted)" }}>"can I just say lim(f+g) = 7?"</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> looked at him. <em style={{ color: "var(--app-muted)" }}>"Can you? Or are you assuming you can?"</em></p>
+          <p style={{ marginBottom: 0 }}>There was a pause. <em style={{ color: "var(--app-muted)" }}>"Those are different questions,"</em> <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> said slowly. <em style={{ color: "var(--app-muted)" }}>"I need to prove each law separately. Then I can use them freely."</em></p>
         </div>
       </div>
       <div style={panel}>

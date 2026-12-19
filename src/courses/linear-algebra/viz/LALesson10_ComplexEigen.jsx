@@ -132,12 +132,12 @@ export default function LALesson10_ComplexEigen() {
               <path d={`M ${CX + 50} ${CY} A 50 50 0 0 ${theta > 0 ? 0 : 1} ${CX + 50 * Math.cos(-theta)} ${CY + 50 * Math.sin(-theta)}`}
                 fill="none" stroke="#f59e0b" strokeWidth="1.5" />
               <text x={CX + 58 * Math.cos(-theta / 2)} y={CY + 58 * Math.sin(-theta / 2)}
-                fontSize="12" fill="#f59e0b" fontWeight="600">θ</text>
+                fontSize="12" fill="var(--app-chart-orange)" fontWeight="600">θ</text>
 
               {/* original */}
               <line x1={ox} y1={oy} x2={sx0} y2={sy0} stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
               <polygon points={`${sx0},${sy0} ${sx0 - 10},${sy0 - 5} ${sx0 - 10},${sy0 + 5}`} fill="#6366f1" />
-              <text x={sx0 + 6} y={sy0 - 4} fontSize="12" fill="#6366f1" fontWeight="600">x</text>
+              <text x={sx0 + 6} y={sy0 - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">x</text>
 
               {/* transformed */}
               <line x1={ox} y1={oy} x2={smx} y2={smy} stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
@@ -152,10 +152,10 @@ export default function LALesson10_ComplexEigen() {
                 const px = -uy * 5, py = ux * 5;
                 return <polygon points={`${smx},${smy} ${hx + px},${hy + py} ${hx - px},${hy - py}`} fill="#ef4444" />;
               })()}
-              <text x={smx + 6} y={smy - 4} fontSize="12" fill="#ef4444" fontWeight="600">Mx</text>
+              <text x={smx + 6} y={smy - 4} fontSize="12" fill="var(--app-chart-red)" fontWeight="600">Mx</text>
 
-              <text x={W - 10} y={H - 22} fontSize="11" fill="#6366f1" textAnchor="end">θ = {(theta * 180 / Math.PI).toFixed(0)}°</text>
-              <text x={W - 10} y={H - 10} fontSize="11" fill="#ef4444" textAnchor="end">r = {r.toFixed(2)}</text>
+              <text x={W - 10} y={H - 22} fontSize="11" fill="var(--app-chart-blue)" textAnchor="end">θ = {(theta * 180 / Math.PI).toFixed(0)}°</text>
+              <text x={W - 10} y={H - 10} fontSize="11" fill="var(--app-chart-red)" textAnchor="end">r = {r.toFixed(2)}</text>
             </>
           )}
 
@@ -173,16 +173,16 @@ export default function LALesson10_ComplexEigen() {
       {(s.phase === 'rotate' || s.phase === 'intro') && (
         <div className="space-y-2 mb-3 px-1">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-mono w-8 text-amber-500">θ =</span>
+            <span className="text-sm font-mono w-8 text-app-chart-orange">θ =</span>
             <input type="range" min="0.05" max={Math.PI / 1.5} step="0.05" value={theta}
               onChange={e => setTheta(parseFloat(e.target.value))} className="flex-1 accent-amber-500" />
-            <span className="text-xs font-mono w-12 text-right text-slate-500">{(theta * 180 / Math.PI).toFixed(0)}°</span>
+            <span className="text-xs font-mono w-12 text-right text-app-muted">{(theta * 180 / Math.PI).toFixed(0)}°</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-mono w-8 text-red-500">r =</span>
+            <span className="text-sm font-mono w-8 text-app-chart-red">r =</span>
             <input type="range" min="0.5" max="1.5" step="0.02" value={r}
               onChange={e => setR(parseFloat(e.target.value))} className="flex-1 accent-red-500" />
-            <span className="text-xs font-mono w-12 text-right text-slate-500">{r.toFixed(2)}</span>
+            <span className="text-xs font-mono w-12 text-right text-app-muted">{r.toFixed(2)}</span>
           </div>
         </div>
       )}
@@ -190,16 +190,16 @@ export default function LALesson10_ComplexEigen() {
       {(s.phase === 'spiral' || s.phase === 'stability') && (
         <div className="space-y-2 mb-3 px-1">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-mono w-8 text-violet-500">n =</span>
+            <span className="text-sm font-mono w-8 text-app-chart-purple">n =</span>
             <input type="range" min="1" max="20" step="1" value={nSteps}
               onChange={e => setNSteps(parseInt(e.target.value))} className="flex-1 accent-violet-500" />
-            <span className="text-xs font-mono w-6 text-right text-slate-500">{nSteps}</span>
+            <span className="text-xs font-mono w-6 text-right text-app-muted">{nSteps}</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-mono w-8 text-red-500">r =</span>
+            <span className="text-sm font-mono w-8 text-app-chart-red">r =</span>
             <input type="range" min="0.75" max="1.25" step="0.01" value={r}
               onChange={e => setR(parseFloat(e.target.value))} className="flex-1 accent-red-500" />
-            <span className="text-xs font-mono w-12 text-right text-slate-500">{r.toFixed(2)}</span>
+            <span className="text-xs font-mono w-12 text-right text-app-muted">{r.toFixed(2)}</span>
           </div>
         </div>
       )}

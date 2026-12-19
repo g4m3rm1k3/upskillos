@@ -326,14 +326,14 @@ export default function Ch3_MissingAngle({ params = {} }) {
         >
           <p style={{ marginBottom: 12 }}>
             The protractor had snapped in half.{" "}
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span> held
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> held
             the two pieces up sadly.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Well. That happened."
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             examined the beam spec. The angle had to be exactly{" "}
             <span
               style={{
@@ -349,7 +349,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
             . Without a protractor, how do you cut to 52°?
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             was looking at his notebook.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "You don't need a protractor. You need three lengths. Every angle
@@ -358,7 +358,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span>{" "}
             looked up.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "So if we set up the right triangle with the right sides, the beam
@@ -369,7 +369,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
             <em style={{ color: "var(--app-muted)" }}>
               "Exactly. But first,"
             </em>{" "}
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             said,{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "you need to understand what an unknown actually is."

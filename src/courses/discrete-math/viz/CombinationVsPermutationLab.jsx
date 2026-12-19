@@ -26,7 +26,7 @@ export default function CombinationVsPermutationLab() {
       <div className="flex justify-center mb-8 gap-4 bg-slate-950 p-2 rounded-lg max-w-sm mx-auto border border-slate-800">
          <button 
            onClick={() => setMode('perm')}
-           className={`flex-1 py-2 rounded font-bold text-xs uppercase tracking-wide transition-all ${mode === 'perm' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-400 hover:bg-slate-800'}`}
+           className={`flex-1 py-2 rounded font-bold text-xs uppercase tracking-wide transition-all ${mode === 'perm' ? 'bg-app-accent text-app-on-accent shadow-md' : 'text-slate-400 hover:bg-slate-800'}`}
          >
            {parseProse("Permutation $P(4,3)$")}<br/><span className="text-[9px] opacity-70">Order Matters!</span>
          </button>

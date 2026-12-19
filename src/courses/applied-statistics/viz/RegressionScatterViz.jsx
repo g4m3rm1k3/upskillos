@@ -122,7 +122,7 @@ export default function RegressionScatterViz() {
           return (
             <g key={v}>
               <line x1={x} y1={H - PB} x2={x} y2={H - PB + 4} stroke="#94a3b8" strokeWidth="1" />
-              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="#94a3b8">{v.toFixed(1)}</text>
+              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="var(--app-muted)">{v.toFixed(1)}</text>
             </g>
           )
         })}
@@ -133,20 +133,20 @@ export default function RegressionScatterViz() {
           return (
             <g key={v}>
               <line x1={PL - 4} y1={y} x2={PL} y2={y} stroke="#94a3b8" strokeWidth="1" />
-              <text x={PL - 6} y={y + 3} textAnchor="end" fontSize="9" fill="#94a3b8">{v.toFixed(1)}</text>
+              <text x={PL - 6} y={y + 3} textAnchor="end" fontSize="9" fill="var(--app-muted)">{v.toFixed(1)}</text>
             </g>
           )
         })}
 
-        <text x={W / 2} y={H} textAnchor="middle" fontSize="9" fill="#94a3b8">x</text>
-        <text x={10} y={PT + innerH / 2} textAnchor="middle" fontSize="9" fill="#94a3b8"
+        <text x={W / 2} y={H} textAnchor="middle" fontSize="9" fill="var(--app-muted)">x</text>
+        <text x={10} y={PT + innerH / 2} textAnchor="middle" fontSize="9" fill="var(--app-muted)"
           transform={`rotate(-90, 10, ${PT + innerH / 2})`}>y</text>
 
         {/* Legend */}
         <circle cx={W - PR - 85} cy={PT + 8} r="4" fill="#6366f1" fillOpacity="0.7" />
-        <text x={W - PR - 78} y={PT + 12} fontSize="8" fill="#64748b">observed</text>
+        <text x={W - PR - 78} y={PT + 12} fontSize="8" fill="var(--app-muted)">observed</text>
         <line x1={W - PR - 85} y1={PT + 22} x2={W - PR - 73} y2={PT + 22} stroke="#f59e0b" strokeWidth="2" />
-        <text x={W - PR - 68} y={PT + 26} fontSize="8" fill="#64748b">ŷ = b₀ + b₁x</text>
+        <text x={W - PR - 68} y={PT + 26} fontSize="8" fill="var(--app-muted)">ŷ = b₀ + b₁x</text>
       </svg>
 
       <div className="flex items-center gap-3 mb-3 text-xs">
@@ -158,21 +158,21 @@ export default function RegressionScatterViz() {
 
       <div className="grid grid-cols-4 gap-2 text-xs">
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Intercept b₀</div>
+          <div className="text-app-muted mb-1">Intercept b₀</div>
           <div className="font-mono font-semibold text-indigo-600 dark:text-indigo-400">{intercept.toFixed(3)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Slope b₁</div>
+          <div className="text-app-muted mb-1">Slope b₁</div>
           <div className="font-mono font-semibold text-amber-600 dark:text-amber-400">{slope.toFixed(3)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">R²</div>
+          <div className="text-app-muted mb-1">R²</div>
           <div className={`font-mono font-semibold ${r2 > 0.7 ? 'text-green-600 dark:text-green-400' : r2 > 0.3 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
             {r2.toFixed(4)}
           </div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Pearson r</div>
+          <div className="text-app-muted mb-1">Pearson r</div>
           <div className="font-mono font-semibold text-slate-600 dark:text-slate-400">{(slope >= 0 ? 1 : -1) * Math.sqrt(r2).toFixed(4)}</div>
         </div>
       </div>

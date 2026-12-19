@@ -79,7 +79,7 @@ export default function DictionaryAttack({ params = {} }) {
         <button
           onClick={runAttack}
           disabled={running}
-          className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-brand-500 text-white disabled:opacity-50"
+          className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-app-accent text-app-on-accent disabled:opacity-50"
         >
           {running ? 'Attacking…' : 'Run precomputed-table attack'}
         </button>

@@ -104,8 +104,8 @@ export default function NewtonsMethod() {
     // Axes
     const xAxisY = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
     const yAxisX = Math.max(M.left, Math.min(W - M.right, xSc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Curve
     const N = 400
@@ -164,7 +164,7 @@ export default function NewtonsMethod() {
       .attr('x1', xSc(root)).attr('x2', xSc(root))
       .attr('y1', xAxisY - 8).attr('y2', xAxisY + 8)
       .attr('stroke', '#22c55e').attr('stroke-width', 2)
-    svg.append('text').attr('x', xSc(root) + 5).attr('y', xAxisY - 10).attr('font-size', 10).attr('fill', '#22c55e').text('true root')
+    svg.append('text').attr('x', xSc(root) + 5).attr('y', xAxisY - 10).attr('font-size', 10).attr('fill', 'var(--app-chart-green)').text('true root')
 
   }, [step, presetIdx]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -177,7 +177,7 @@ export default function NewtonsMethod() {
       <div className="flex gap-2 flex-wrap px-1">
         {PRESETS.map((p, i) => (
           <button key={i} onClick={() => setPresetIdx(i)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${i === presetIdx ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
+            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${i === presetIdx ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}`}>
             {p.label}
           </button>
         ))}
@@ -199,7 +199,7 @@ export default function NewtonsMethod() {
         </button>
         <button
           onClick={() => { setAutoRunning(v => !v) }}
-          className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${autoRunning ? 'bg-slate-500 text-white hover:bg-slate-600' : 'bg-brand-500 text-white hover:bg-brand-600'}`}
+          className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${autoRunning ? 'bg-slate-500 text-white hover:bg-slate-600' : 'bg-app-accent text-app-on-accent'}`}
         >
           {autoRunning ? '⏸ Pause' : '▶ Auto'}
         </button>

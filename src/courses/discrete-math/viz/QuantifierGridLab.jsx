@@ -27,7 +27,7 @@ export default function QuantifierGridLab() {
           <div className="flex bg-slate-900 border border-slate-700 rounded-md overflow-hidden">
             <button 
                onClick={() => setQuantifier('ALL')} 
-               className={`flex-1 py-2 text-sm font-bold transition-colors flex items-center justify-center gap-1 ${quantifier === 'ALL' ? 'bg-brand-600 text-white' : 'text-slate-400 hover:text-white'}`}
+               className={`flex-1 py-2 text-sm font-bold transition-colors flex items-center justify-center gap-1 ${quantifier === 'ALL' ? 'bg-app-accent text-app-on-accent' : 'text-slate-400 hover:text-white'}`}
             >
               <span className="text-lg">∀</span> FOR ALL
             </button>

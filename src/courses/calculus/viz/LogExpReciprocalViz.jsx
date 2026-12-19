@@ -205,20 +205,20 @@ export default function LogExpReciprocalViz({ params = {} }) {
       <svg ref={svgRef} className="w-full" />
       <div style={{ padding: '10px 4px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 60 }}>x = {t.toFixed(2)}</span>
+          <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-orange)", minWidth: 60 }}>x = {t.toFixed(2)}</span>
           <input type="range" min={-2} max={2} step={0.02} value={t}
             onChange={e => setT(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, fontSize: 12, lineHeight: 1.6 }}>
           <div style={{ padding: '8px 12px', borderRadius: 8, background: 'var(--app-sunk)', borderLeft: '3px solid #38bdf8' }}>
-            <div style={{ color: '#0284c7', fontWeight: 600, marginBottom: 3 }}>The special property of eˣ</div>
+            <div style={{ color: "var(--app-chart-blue)", fontWeight: 600, marginBottom: 3 }}>The special property of eˣ</div>
             <div style={{ color: 'var(--app-muted)' }}>
               At point A = (a, eᵃ): slope = eᵃ = y-value. The function equals its own derivative.
               No other base has this property.
             </div>
           </div>
           <div style={{ padding: '8px 12px', borderRadius: 8, background: 'var(--app-sunk)', borderLeft: '3px solid #34d399' }}>
-            <div style={{ color: '#059669', fontWeight: 600, marginBottom: 3 }}>How ln(x) inherits 1/x</div>
+            <div style={{ color: "var(--app-chart-teal)", fontWeight: 600, marginBottom: 3 }}>How ln(x) inherits 1/x</div>
             <div style={{ color: 'var(--app-muted)' }}>
               B = (eᵃ, a). Slope of ln at B = 1/slope of eˣ at A = 1/eᵃ = 1/b.
               At a general point (x, ln(x)): slope = 1/x.

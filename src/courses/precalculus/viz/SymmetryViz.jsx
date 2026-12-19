@@ -50,16 +50,16 @@ export default function SymmetryViz(){
           <polyline points={pts} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           {/* x test point */}
           <circle cx={tx} cy={ty} r="6" fill="#f59e0b"/>
-          <text x={tx+8} y={ty-6} fontSize="11" fill="#f59e0b" fontWeight="600">f({xTest.toFixed(1)})</text>
+          <text x={tx+8} y={ty-6} fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">f({xTest.toFixed(1)})</text>
           {/* f(-x) */}
           <circle cx={ntx} cy={nty} r="6" fill="#10b981"/>
-          <text x={ntx-8} y={nty-6} fontSize="11" fill="#10b981" fontWeight="600" textAnchor="end">f({(-xTest).toFixed(1)})</text>
+          <text x={ntx-8} y={nty-6} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600" textAnchor="end">f({(-xTest).toFixed(1)})</text>
           {/* -f(-x) for odd */}
           {sym==='odd'&&<circle cx={ntox} cy={ntoy} r="4" fill="#ef4444" stroke="white" strokeWidth="1.5"/>}
         </svg>
       </div>
       <div className="flex items-center gap-3 mb-3 px-1">
-        <span className="text-sm font-mono w-8 text-amber-500">x =</span>
+        <span className="text-sm font-mono w-8 text-app-chart-orange">x =</span>
         <input type="range" min="0.2" max="2.5" step="0.1" value={xTest} onChange={e=>setXTest(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/>
         <span className="text-xs font-mono w-10 text-right">{xTest.toFixed(1)}</span>
       </div>

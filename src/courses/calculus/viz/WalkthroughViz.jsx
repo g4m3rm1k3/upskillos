@@ -223,14 +223,14 @@ export default function WalkthroughViz({ params = {} }) {
           if (my !== null && my > 0)
             svg.append('text').attr('x', xSc(mx)).attr('y', ySc(my * 0.5) - 4)
               .attr('text-anchor', 'middle').attr('font-size', 14)
-              .attr('fill', '#16a34a').attr('font-weight', 'bold').attr('opacity', 0.85).text('+')
+              .attr('fill', 'var(--app-chart-green)').attr('font-weight', 'bold').attr('opacity', 0.85).text('+')
         }
         if (negXs.length) {
           const mx = (negXs[0] + negXs[negXs.length - 1]) / 2, my = f1(mx)
           if (my !== null && my < 0)
             svg.append('text').attr('x', xSc(mx)).attr('y', ySc(my * 0.5) + 14)
               .attr('text-anchor', 'middle').attr('font-size', 14)
-              .attr('fill', '#dc2626').attr('font-weight', 'bold').attr('opacity', 0.85).text('\u2212')
+              .attr('fill', 'var(--app-chart-red)').attr('font-weight', 'bold').attr('opacity', 0.85).text('\u2212')
         }
       } else if (splitAt != null) {
         const leftPts  = sampleFn(f1, a, splitAt, 200)

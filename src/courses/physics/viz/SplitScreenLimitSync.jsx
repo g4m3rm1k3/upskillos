@@ -31,7 +31,7 @@ export default function SplitScreenLimitSync() {
       </label>
 
       <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-        <p className="text-xs mb-2 text-slate-500">Ghost overlay: hover symbols to light up matching geometry.</p>
+        <p className="text-xs mb-2 text-app-muted">Ghost overlay: hover symbols to light up matching geometry.</p>
         <div className="flex items-center gap-3 text-xs mb-2 font-mono">
           <span
             onMouseEnter={() => setHoverTerm('dx')}

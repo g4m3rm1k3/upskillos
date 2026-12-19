@@ -18,12 +18,12 @@ export default function ProofStrategySelector(){
       </div>
       {s?(
         <div className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-3 space-y-2">
-          <div><span className="text-xs font-bold text-slate-500 uppercase tracking-wide">When to use</span><p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">{s.when}</p></div>
-          <div><span className="text-xs font-bold text-slate-500 uppercase tracking-wide">How it works</span><p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">{s.how}</p></div>
-          <div><span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Example</span><pre className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 whitespace-pre-wrap leading-relaxed bg-slate-50 dark:bg-slate-900 rounded p-2">{s.example}</pre></div>
+          <div><span className="text-xs font-bold text-app-muted uppercase tracking-wide">When to use</span><p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">{s.when}</p></div>
+          <div><span className="text-xs font-bold text-app-muted uppercase tracking-wide">How it works</span><p className="text-sm text-slate-700 dark:text-slate-300 mt-0.5">{s.how}</p></div>
+          <div><span className="text-xs font-bold text-app-muted uppercase tracking-wide">Example</span><pre className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 whitespace-pre-wrap leading-relaxed bg-slate-50 dark:bg-slate-900 rounded p-2">{s.example}</pre></div>
         </div>
       ):(
-        <div className="rounded-lg bg-white dark:bg-slate-950 border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-slate-400 text-sm">Select a strategy above to explore it</div>
+        <div className="rounded-lg bg-white dark:bg-slate-950 border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-app-muted text-sm">Select a strategy above to explore it</div>
       )}
     </div>
   );

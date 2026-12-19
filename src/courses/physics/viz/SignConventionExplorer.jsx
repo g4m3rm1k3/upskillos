@@ -79,7 +79,7 @@ export default function SignConventionExplorer() {
           {/* Ground line */}
           <line x1={30} y1={groundPx} x2={SVG_W - 10} y2={groundPx}
             stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 3" />
-          <text x={SVG_W - 8} y={groundPx + 4} textAnchor="end" fontSize="9" fill="#94a3b8">
+          <text x={SVG_W - 8} y={groundPx + 4} textAnchor="end" fontSize="9" fill="var(--app-muted)">
             ground
           </text>
 
@@ -95,7 +95,7 @@ export default function SignConventionExplorer() {
               <g key={m}>
                 <line x1={axisX - 4} y1={py} x2={axisX + 4} y2={py}
                   stroke="#94a3b8" strokeWidth="1" />
-                <text x={axisX - 7} y={py + 3} textAnchor="end" fontSize="8" fill="#94a3b8">
+                <text x={axisX - 7} y={py + 3} textAnchor="end" fontSize="8" fill="var(--app-muted)">
                   {m}m
                 </text>
               </g>
@@ -106,7 +106,7 @@ export default function SignConventionExplorer() {
           <circle cx={axisX} cy={originPx} r={5} fill="#f59e0b" />
           <line x1={axisX - 12} y1={originPx} x2={axisX + 20} y2={originPx}
             stroke="#f59e0b" strokeWidth="1.5" />
-          <text x={axisX + 22} y={originPx + 4} fontSize="10" fill="#f59e0b" fontWeight="bold">
+          <text x={axisX + 22} y={originPx + 4} fontSize="10" fill="var(--app-chart-orange)" fontWeight="bold">
             x = 0
           </text>
 
@@ -160,7 +160,7 @@ export default function SignConventionExplorer() {
           <line x1={axisX} y1={originPx} x2={axisX + 14} y2={Math.max(15, ballPx)}
             stroke="#a78bfa" strokeWidth="1" strokeDasharray="3 2" />
           <text x={axisX - 2} y={(originPx + Math.max(15, ballPx)) / 2} textAnchor="end"
-            fontSize="9" fill="#a78bfa">
+            fontSize="9" fill="var(--app-chart-purple)">
             x={xAtT.toFixed(1)}
           </text>
         </svg>
@@ -178,7 +178,7 @@ export default function SignConventionExplorer() {
                 className={`px-3 py-1.5 text-xs font-bold rounded-full border transition-all ${
                   positiveUp
                     ? 'bg-app-ok text-app-on-accent border-app-ok'
-                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-500'
+                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-app-muted'
                 }`}
               >
                 ↑ Upward (+)
@@ -188,7 +188,7 @@ export default function SignConventionExplorer() {
                 className={`px-3 py-1.5 text-xs font-bold rounded-full border transition-all ${
                   !positiveUp
                     ? 'bg-app-chart-red text-app-on-accent border-app-chart-red'
-                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-500'
+                    : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-app-muted'
                 }`}
               >
                 ↓ Downward (+)
@@ -210,7 +210,7 @@ export default function SignConventionExplorer() {
               onChange={(e) => setOriginOffset(Number(e.target.value))}
               className="w-full"
             />
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[10px] text-app-muted mt-0.5">
               Move the zero point — yellow dot on axis
             </p>
           </div>
@@ -233,26 +233,26 @@ export default function SignConventionExplorer() {
 
           {/* Live equations */}
           <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-2">
-            <p className="text-[10px] font-bold uppercase text-slate-400 tracking-wide mb-2">
+            <p className="text-[10px] font-bold uppercase text-app-muted tracking-wide mb-2">
               Live equations (your convention)
             </p>
             <div className="font-mono text-xs space-y-1">
               <p>
-                <span className="text-slate-400">x₀ =</span>{' '}
-                <span className="text-amber-500 font-bold">{fmt(x0)} m</span>
+                <span className="text-app-muted">x₀ =</span>{' '}
+                <span className="text-app-chart-orange font-bold">{fmt(x0)} m</span>
               </p>
               <p>
-                <span className="text-slate-400">v₀ =</span>{' '}
-                <span className="text-blue-500 font-bold">{fmt(v0_coord)} m/s</span>
+                <span className="text-app-muted">v₀ =</span>{' '}
+                <span className="text-app-chart-blue font-bold">{fmt(v0_coord)} m/s</span>
               </p>
               <p>
-                <span className="text-slate-400">a =</span>{' '}
-                <span className="text-red-500 font-bold">{fmt(a_coord)} m/s²</span>
+                <span className="text-app-muted">a =</span>{' '}
+                <span className="text-app-chart-red font-bold">{fmt(a_coord)} m/s²</span>
               </p>
               <hr className="border-slate-200 dark:border-slate-700 my-1" />
               <p>
-                <span className="text-slate-400">x(t) =</span>{' '}
-                <span className="text-purple-500 font-bold">{xAtT.toFixed(2)} m</span>
+                <span className="text-app-muted">x(t) =</span>{' '}
+                <span className="text-app-chart-purple font-bold">{xAtT.toFixed(2)} m</span>
               </p>
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function SignConventionExplorer() {
       <div className="mt-4 p-3 bg-slate-100 dark:bg-slate-800 rounded-lg text-[10px] text-slate-500 dark:text-slate-400">
         <strong>What to notice:</strong> Drag the origin to the peak height — now x₀ is negative (below origin)
         and x at peak is 0. Flip the direction — a changes sign from −9.8 to +9.8.
-        The <span className="font-bold text-blue-500">blue ball</span> never moves — only the numbers do.
+        The <span className="font-bold text-app-chart-blue">blue ball</span> never moves — only the numbers do.
       </div>
     </div>
   )

@@ -193,7 +193,7 @@ export default function MarkovSteadyStateViz() {
       {step === 1 && (
         <div className="flex justify-center mb-3">
           <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-4 inline-block">
-            <div className="text-[10px] text-slate-400 font-mono mb-2 text-center">P (column-stochastic: each column sums to 1)</div>
+            <div className="text-[10px] text-app-muted font-mono mb-2 text-center">P (column-stochastic: each column sums to 1)</div>
             <table className="font-mono text-xs border-collapse">
               <thead>
                 <tr>
@@ -206,7 +206,7 @@ export default function MarkovSteadyStateViz() {
               <tbody>
                 {P.map((row, i) => (
                   <tr key={i}>
-                    <td className="text-[9px] text-slate-400 pr-1 text-right">{STATES[i]}</td>
+                    <td className="text-[9px] text-app-muted pr-1 text-right">{STATES[i]}</td>
                     {row.map((v, j) => (
                       <td key={j} className="text-center py-0.5 px-1 rounded"
                         style={{ color: COLORS[i], background: `${COLORS[j]}12` }}>
@@ -216,7 +216,7 @@ export default function MarkovSteadyStateViz() {
                   </tr>
                 ))}
                 <tr>
-                  <td className="text-[9px] text-slate-400 pr-1 text-right">Σ</td>
+                  <td className="text-[9px] text-app-muted pr-1 text-right">Σ</td>
                   {[0,1,2,3].map(j => (
                     <td key={j} className="text-center text-[9px] pt-1 text-green-600 dark:text-green-400 font-bold">
                       {colSum(j).toFixed(2)}
@@ -240,7 +240,7 @@ export default function MarkovSteadyStateViz() {
                 return (
                   <g key={v}>
                     <line x1={10} y1={y} x2={310} y2={y} stroke="#94a3b8" strokeWidth="0.5" strokeDasharray="3,3" opacity="0.4" />
-                    <text x={6} y={y + 3} fontSize="8" fill="#94a3b8" textAnchor="end">{v.toFixed(2)}</text>
+                    <text x={6} y={y + 3} fontSize="8" fill="var(--app-muted)" textAnchor="end">{v.toFixed(2)}</text>
                   </g>
                 );
               })}
@@ -274,7 +274,7 @@ export default function MarkovSteadyStateViz() {
               {converged && (
                 <g>
                   <rect x={100} y={8} width={120} height={22} rx={6} fill="#f3e8ff" stroke="#a855f7" strokeWidth="1.5" />
-                  <text x={160} y={23} textAnchor="middle" fontSize="10" fontWeight="700" fill="#7e22ce">🎯 Converged!</text>
+                  <text x={160} y={23} textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--app-chart-purple)">🎯 Converged!</text>
                 </g>
               )}
             </svg>
@@ -298,7 +298,7 @@ export default function MarkovSteadyStateViz() {
               className="text-[9px] px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-purple-400 dark:border-purple-600/50 transition-colors">
               Start: all Idle
             </button>
-            <span className="ml-auto text-[9px] font-mono text-slate-400">iter = {iterCount}</span>
+            <span className="ml-auto text-[9px] font-mono text-app-muted">iter = {iterCount}</span>
           </div>
         </>
       )}
@@ -310,13 +310,13 @@ export default function MarkovSteadyStateViz() {
             <div>π = [{pi.map(v => v.toFixed(3)).join(', ')}]</div>
             <div className="text-purple-600 dark:text-purple-400">π* = [{STEADY_STATE.map(v => v.toFixed(3)).join(', ')}]</div>
             {step === 3 && <div className="text-amber-600 dark:text-amber-400">P·π* = π*  (λ=1 eigenvector)</div>}
-            <div className="text-slate-400 italic">
+            <div className="text-app-muted italic">
               {!converged ? 'Try: click Iterate 10× — watch convergence' : 'Converged! Same π* regardless of start — try Reset.'}
             </div>
           </>
         )}
         {step < 2 && (
-          <div className="text-slate-400 italic">
+          <div className="text-app-muted italic">
             {step === 0 ? 'Each arrow weight is the transition probability from one state to another' : 'Each column of P is a probability distribution (sums to 1)'}
           </div>
         )}

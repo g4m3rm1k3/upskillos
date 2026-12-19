@@ -150,13 +150,13 @@ export default function LALesson09_Diagonalization() {
 
           {/* x */}
           <Arrow x1={ox} y1={oy} x2={xsx} y2={xsy} color="#6366f1" width={2.5} />
-          <text x={xsx + 6} y={xsy - 4} fontSize="11" fill="#6366f1" fontWeight="600">x</text>
+          <text x={xsx + 6} y={xsy - 4} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">x</text>
 
           {/* P^{-1}x */}
           {(s.phase === 'Pinv' || s.phase === 'D' || s.phase === 'P') && (
             <>
               <Arrow x1={ox} y1={oy} x2={pinvsx} y2={pinvsy} color="#94a3b8" width={2} dashed />
-              <text x={pinvsx + 6} y={pinvsy - 4} fontSize="10" fill="#94a3b8">P⁻¹x</text>
+              <text x={pinvsx + 6} y={pinvsy - 4} fontSize="10" fill="var(--app-muted)">P⁻¹x</text>
             </>
           )}
 
@@ -164,7 +164,7 @@ export default function LALesson09_Diagonalization() {
           {(s.phase === 'D' || s.phase === 'P') && (
             <>
               <Arrow x1={ox} y1={oy} x2={dpsx} y2={dpsy} color="#f59e0b" width={2.5} dashed />
-              <text x={dpsx + 6} y={dpsy - 4} fontSize="10" fill="#f59e0b">D·P⁻¹x</text>
+              <text x={dpsx + 6} y={dpsy - 4} fontSize="10" fill="var(--app-chart-orange)">D·P⁻¹x</text>
             </>
           )}
 
@@ -172,7 +172,7 @@ export default function LALesson09_Diagonalization() {
           {s.phase === 'P' && (
             <>
               <Arrow x1={ox} y1={oy} x2={pdpsx} y2={pdpsy} color="#ef4444" width={3} />
-              <text x={pdpsx + 6} y={pdpsy - 4} fontSize="11" fill="#ef4444" fontWeight="700">Mx ✓</text>
+              <text x={pdpsx + 6} y={pdpsy - 4} fontSize="11" fill="var(--app-chart-red)" fontWeight="700">Mx ✓</text>
             </>
           )}
 
@@ -180,12 +180,12 @@ export default function LALesson09_Diagonalization() {
           {s.phase === 'power' && (
             <>
               <Arrow x1={ox} y1={oy} x2={mnsx} y2={mnsy} color="#10b981" width={3} />
-              <text x={mnsx + 6} y={mnsy - 4} fontSize="11" fill="#10b981" fontWeight="700">M^{power}x</text>
+              <text x={mnsx + 6} y={mnsy - 4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="700">M^{power}x</text>
             </>
           )}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
-          <text x={10} y={H - 12} fontSize="10" fontFamily="monospace" fill="#94a3b8">x = [1, 0.5]   λ₁=3 λ₂=1</text>
+          <text x={10} y={H - 12} fontSize="10" fontFamily="monospace" fill="var(--app-muted)">x = [1, 0.5]   λ₁=3 λ₂=1</text>
         </svg>
       </div>
 
@@ -194,7 +194,7 @@ export default function LALesson09_Diagonalization() {
           <span className="text-sm font-mono w-8 text-emerald-600 dark:text-emerald-400">n =</span>
           <input type="range" min="0" max="10" step="1" value={power}
             onChange={e => setPower(parseInt(e.target.value))} className="flex-1 accent-emerald-500" />
-          <span className="text-xs font-mono w-6 text-right text-slate-500">{power}</span>
+          <span className="text-xs font-mono w-6 text-right text-app-muted">{power}</span>
         </div>
       )}
 

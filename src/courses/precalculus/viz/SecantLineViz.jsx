@@ -56,7 +56,7 @@ export default function SecantLineViz(){
           <line x1={PL} y1={PT} x2={PL} y2={PT+PH} stroke="#94a3b8" strokeWidth="1.5"/>
           {/* tangent (ghost) */}
           <line x1={tlx1} y1={tly1} x2={tlx2} y2={tly2} stroke="#10b981" strokeWidth="1.5" strokeDasharray="5,4" opacity="0.6"/>
-          <text x={W-PR-2} y={tly2-8} fontSize="10" fill="#10b981" textAnchor="end">tangent</text>
+          <text x={W-PR-2} y={tly2-8} fontSize="10" fill="var(--app-chart-teal)" textAnchor="end">tangent</text>
           {/* secant */}
           <line x1={slx1} y1={sly1} x2={slx2} y2={sly2} stroke="#f59e0b" strokeWidth="2.5"/>
           {/* curve */}
@@ -64,25 +64,25 @@ export default function SecantLineViz(){
           {/* rise/run */}
           <line x1={ax} y1={ay} x2={bx} y2={ay} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4,3"/>
           <line x1={bx} y1={ay} x2={bx} y2={by} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4,3"/>
-          <text x={(ax+bx)/2} y={ay+14} fontSize="11" fill="#ef4444">run={h.toFixed(2)}</text>
-          <text x={bx+6} y={(ay+by)/2} fontSize="11" fill="#ef4444">rise={(fb-fa).toFixed(2)}</text>
+          <text x={(ax+bx)/2} y={ay+14} fontSize="11" fill="var(--app-chart-red)">run={h.toFixed(2)}</text>
+          <text x={bx+6} y={(ay+by)/2} fontSize="11" fill="var(--app-chart-red)">rise={(fb-fa).toFixed(2)}</text>
           {/* points */}
           <circle cx={ax} cy={ay} r="5" fill="#6366f1"/>
-          <text x={ax-8} y={ay-8} fontSize="11" fill="#6366f1" fontWeight="600">a={a.toFixed(1)}</text>
+          <text x={ax-8} y={ay-8} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">a={a.toFixed(1)}</text>
           <circle cx={bx} cy={by} r="5" fill="#f59e0b"/>
-          <text x={bx+6} y={by-8} fontSize="11" fill="#f59e0b" fontWeight="600">a+h={b.toFixed(1)}</text>
-          <text x={W-PR-4} y={PT+14} fontSize="12" fill="#f59e0b" textAnchor="end" fontWeight="600">slope={slope.toFixed(3)}</text>
-          <text x={W-PR-4} y={PT+28} fontSize="11" fill="#10b981" textAnchor="end">f'({a.toFixed(1)})={tangSlope.toFixed(2)}</text>
+          <text x={bx+6} y={by-8} fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">a+h={b.toFixed(1)}</text>
+          <text x={W-PR-4} y={PT+14} fontSize="12" fill="var(--app-chart-orange)" textAnchor="end" fontWeight="600">slope={slope.toFixed(3)}</text>
+          <text x={W-PR-4} y={PT+28} fontSize="11" fill="var(--app-chart-teal)" textAnchor="end">f'({a.toFixed(1)})={tangSlope.toFixed(2)}</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-8 text-violet-600">a =</span>
+          <span className="text-sm font-mono w-8 text-app-chart-purple">a =</span>
           <input type="range" min="0.2" max="3" step="0.1" value={a} onChange={e=>setA(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/>
           <span className="text-xs font-mono w-10 text-right">{a.toFixed(1)}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-8 text-amber-500">h =</span>
+          <span className="text-sm font-mono w-8 text-app-chart-orange">h =</span>
           <input type="range" min="0.05" max="2" step="0.05" value={h} onChange={e=>setH(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/>
           <span className="text-xs font-mono w-10 text-right">{h.toFixed(2)}</span>
         </div>

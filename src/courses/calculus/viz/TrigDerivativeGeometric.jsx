@@ -325,7 +325,7 @@ export default function TrigDerivativeGeometric({ params = {} }) {
         <div className="sm:w-52 shrink-0 border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-700 p-4 bg-white dark:bg-slate-950 flex flex-col gap-4 text-sm">
           {/* Current step description */}
           <div>
-            <p className="text-xs uppercase tracking-widest text-slate-400 mb-2">
+            <p className="text-xs uppercase tracking-widest text-app-muted mb-2">
               Step {step + 1} / {STEP_INFO.length}
             </p>
             <p className="font-semibold mb-1" style={{ color: info.color }}>{info.title}</p>
@@ -334,7 +334,7 @@ export default function TrigDerivativeGeometric({ params = {} }) {
 
           {/* Color legend — shows only revealed elements */}
           <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
-            <p className="text-xs uppercase tracking-widest text-slate-400 mb-2">Legend</p>
+            <p className="text-xs uppercase tracking-widest text-app-muted mb-2">Legend</p>
             <div className="space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
               {currentStep >= 0 && (
                 <div className="flex items-center gap-2">
@@ -377,17 +377,17 @@ export default function TrigDerivativeGeometric({ params = {} }) {
 
           {/* Live values */}
           <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
-            <p className="text-xs uppercase tracking-widest text-slate-400 mb-2">
+            <p className="text-xs uppercase tracking-widest text-app-muted mb-2">
               Live at x = {angle.toFixed(2)} rad
             </p>
             <div className="font-mono text-xs space-y-1 text-slate-600 dark:text-slate-300">
-              <p><span className="text-indigo-400">cos x</span> = {cosA.toFixed(4)}</p>
-              <p><span className="text-rose-400">sin x</span> = {sinA.toFixed(4)}</p>
+              <p><span className="text-app-chart-blue">cos x</span> = {cosA.toFixed(4)}</p>
+              <p><span className="text-app-chart-red">sin x</span> = {sinA.toFixed(4)}</p>
               {currentStep >= 4 && (
-                <p><span className="text-blue-400">tan x</span> = {Math.tan(angle).toFixed(4)}</p>
+                <p><span className="text-app-chart-blue">tan x</span> = {Math.tan(angle).toFixed(4)}</p>
               )}
               {currentStep >= 5 && (
-                <p><span className="text-violet-400">sec²x</span> = {(1 / cosA / cosA).toFixed(4)}</p>
+                <p><span className="text-app-chart-purple">sec²x</span> = {(1 / cosA / cosA).toFixed(4)}</p>
               )}
             </div>
           </div>
@@ -400,7 +400,7 @@ export default function TrigDerivativeGeometric({ params = {} }) {
           <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Angle x — drag to verify relationships hold everywhere on the circle
           </label>
-          <span className="text-xs font-mono text-slate-400">
+          <span className="text-xs font-mono text-app-muted">
             {angle.toFixed(2)} rad = {(angle * 180 / Math.PI).toFixed(0)}°
           </span>
         </div>
@@ -413,7 +413,7 @@ export default function TrigDerivativeGeometric({ params = {} }) {
           onChange={e => setAngle(+e.target.value)}
           className="w-full accent-indigo-500"
         />
-        <div className="flex justify-between text-xs text-slate-400 mt-0.5">
+        <div className="flex justify-between text-xs text-app-muted mt-0.5">
           <span>0°</span>
           <span>~83°</span>
         </div>

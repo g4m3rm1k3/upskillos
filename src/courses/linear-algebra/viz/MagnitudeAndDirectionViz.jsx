@@ -61,8 +61,8 @@ export default function MagnitudeAndDirectionViz() {
     gridLines.push(<line key={`v${i}`} x1={sx} y1={O} x2={sx} y2={H - O} stroke="#e2e8f0" strokeWidth="1" />);
     gridLines.push(<line key={`h${i}`} x1={O} y1={sy} x2={W - 10} y2={sy} stroke="#e2e8f0" strokeWidth="1" />);
     if (i > 0) {
-      gridLines.push(<text key={`lx${i}`} x={sx} y={H - O + 14} fontSize="11" fill="#94a3b8" textAnchor="middle">{i}</text>);
-      gridLines.push(<text key={`ly${i}`} x={O - 8} y={sy + 4} fontSize="11" fill="#94a3b8" textAnchor="end">{i}</text>);
+      gridLines.push(<text key={`lx${i}`} x={sx} y={H - O + 14} fontSize="11" fill="var(--app-muted)" textAnchor="middle">{i}</text>);
+      gridLines.push(<text key={`ly${i}`} x={O - 8} y={sy + 4} fontSize="11" fill="var(--app-muted)" textAnchor="end">{i}</text>);
     }
   }
 
@@ -91,24 +91,24 @@ export default function MagnitudeAndDirectionViz() {
           {/* Right triangle */}
           {/* Horizontal leg */}
           <line x1={ox} y1={oy} x2={fx} y2={oy} stroke="#10b981" strokeWidth="2" strokeDasharray="6,3" />
-          <text x={(ox + fx) / 2} y={oy + 16} fontSize="12" fill="#10b981" fontWeight="600" textAnchor="middle">x = {vx}</text>
+          <text x={(ox + fx) / 2} y={oy + 16} fontSize="12" fill="var(--app-chart-teal)" fontWeight="600" textAnchor="middle">x = {vx}</text>
           {/* Vertical leg */}
           <line x1={fx} y1={oy} x2={fx} y2={ty} stroke="#f59e0b" strokeWidth="2" strokeDasharray="6,3" />
-          <text x={fx + 10} y={(oy + ty) / 2 + 4} fontSize="12" fill="#f59e0b" fontWeight="600">y = {vy}</text>
+          <text x={fx + 10} y={(oy + ty) / 2 + 4} fontSize="12" fill="var(--app-chart-orange)" fontWeight="600">y = {vy}</text>
           {/* Right angle mark */}
           <rect x={fx - 8} y={oy - 8} width={8} height={8} fill="none" stroke="#94a3b8" strokeWidth="1.5" />
 
           {/* Angle arc */}
           <path d={`M ${ox + arcR} ${oy} A ${arcR} ${arcR} 0 ${largeArc} 0 ${arcEndX} ${arcEndY}`}
             fill="none" stroke="#a78bfa" strokeWidth="1.5" />
-          <text x={ox + 48} y={oy - 10} fontSize="11" fill="#a78bfa" fontWeight="600">{angle}°</text>
+          <text x={ox + 48} y={oy - 10} fontSize="11" fill="var(--app-chart-purple)" fontWeight="600">{angle}°</text>
 
           {/* Main vector */}
           <Arrow x1={ox} y1={oy} x2={tx} y2={ty} color="#6366f1" width={3} />
 
           {/* Hypotenuse label */}
           <text x={(ox + tx) / 2 - 14} y={(oy + ty) / 2 - 8}
-            fontSize="12" fill="#6366f1" fontWeight="700" textAnchor="middle">
+            fontSize="12" fill="var(--app-chart-blue)" fontWeight="700" textAnchor="middle">
             |v| = {mag.toFixed(2)}
           </text>
 
@@ -117,7 +117,7 @@ export default function MagnitudeAndDirectionViz() {
           <circle cx={tx} cy={ty} r="6" fill="#6366f1" className="cursor-grab" onMouseDown={handleMouseDown} />
 
           <circle cx={ox} cy={oy} r="4" fill="#475569" />
-          <text x={ox - 12} y={oy + 12} fontSize="11" fill="#94a3b8">O</text>
+          <text x={ox - 12} y={oy + 12} fontSize="11" fill="var(--app-muted)">O</text>
         </svg>
       </div>
 

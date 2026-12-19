@@ -84,7 +84,7 @@ export default function StrongVsWeakInductionViz() {
         <button
           onClick={pushNext}
           disabled={target >= N}
-          className="px-5 py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-40 text-white font-bold text-sm"
+          className="px-5 py-2.5 rounded-lg bg-app-accent disabled:opacity-40 text-app-on-accent font-bold text-sm"
         >
           Push Domino {Math.min(target + 1, N)}
         </button>

@@ -79,13 +79,13 @@ export default function ModularArithmeticGrid() {
         <table className="min-w-full border-collapse text-sm">
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-white dark:bg-slate-950 p-2 text-left text-slate-500">
+              <th className="sticky left-0 z-10 bg-white dark:bg-slate-950 p-2 text-left text-app-muted">
                 {operation === "add" ? "+" : "×"}
               </th>
               {Array.from({ length: modulus }, (_, i) => (
                 <th
                   key={i}
-                  className="border border-slate-200 bg-slate-50 px-2 py-1 text-center font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                  className="border border-slate-200 bg-slate-50 px-2 py-1 text-center font-medium text-app-muted dark:border-slate-800 dark:bg-slate-900"
                 >
                   {i}
                 </th>
@@ -137,7 +137,7 @@ export default function ModularArithmeticGrid() {
             </div>
           </div>
         ) : (
-          <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 text-slate-500">
+          <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 text-app-muted">
             Click a cell in the table to inspect the congruence output.
           </div>
         )}

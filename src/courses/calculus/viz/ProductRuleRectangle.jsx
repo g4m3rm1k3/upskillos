@@ -30,7 +30,7 @@ export default function ProductRuleRectangle({ params }) {
 
     // Title
     svg.append('text').attr('x', W / 2).attr('y', 18).attr('text-anchor', 'middle')
-      .attr('font-size', 13).attr('fill', '#64748b').attr('font-weight', 'bold')
+      .attr('font-size', 13).attr('fill', 'var(--app-muted)').attr('font-weight', 'bold')
       .text('Area = f(x) · g(x) — How it changes when x changes')
 
     // Original rectangle f × g
@@ -60,23 +60,23 @@ export default function ProductRuleRectangle({ params }) {
     // Labels
     // f(x)
     svg.append('text').attr('x', (scX(0) + scX(fv)) / 2).attr('y', H - M.bottom)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#6470f1').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
       .text(`f(x) = ${fv.toFixed(1)}`)
 
     // g(x)
     svg.append('text').attr('x', M.left + 10).attr('y', (scY(0) + scY(gv)) / 2)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#6470f1').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
       .attr('transform', `rotate(-90, ${M.left + 10}, ${(scY(0) + scY(gv)) / 2})`)
       .text(`g(x) = ${gv.toFixed(1)}`)
 
     // Δf label
     svg.append('text').attr('x', (scX(fv) + scX(fv + df)) / 2).attr('y', H - M.bottom)
-      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#f59e0b')
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-chart-orange)')
       .text(`Δf = ${df.toFixed(2)}`)
 
     // Δg label
     svg.append('text').attr('x', M.left + 10).attr('y', (scY(gv) + scY(gv + dg)) / 2)
-      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#10b981')
+      .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-chart-teal)')
       .attr('transform', `rotate(-90, ${M.left + 10}, ${(scY(gv) + scY(gv + dg)) / 2})`)
       .text(`Δg = ${dg.toFixed(2)}`)
 
@@ -86,26 +86,26 @@ export default function ProductRuleRectangle({ params }) {
     const area3 = (df * dg).toFixed(3)
 
     svg.append('text').attr('x', (scX(0) + scX(fv)) / 2).attr('y', (scY(gv) + scY(gv + dg)) / 2 + 4)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#10b981').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
       .text(`f·Δg ≈ ${area1}`)
 
     svg.append('text').attr('x', (scX(fv) + scX(fv + df)) / 2).attr('y', (scY(0) + scY(gv)) / 2 + 4)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
       .text(`g·Δf ≈ ${area2}`)
 
     if (scX(fv + df) - scX(fv) > 25) {
       svg.append('text').attr('x', (scX(fv) + scX(fv + df)) / 2).attr('y', (scY(gv) + scY(gv + dg)) / 2 + 4)
-        .attr('text-anchor', 'middle').attr('font-size', 9).attr('fill', '#ef4444')
+        .attr('text-anchor', 'middle').attr('font-size', 9).attr('fill', 'var(--app-chart-red)')
         .text(`≈ ${area3}`)
     }
 
     // Summary
     svg.append('text').attr('x', W / 2).attr('y', M.top + 18).attr('text-anchor', 'middle')
-      .attr('font-size', 11).attr('fill', '#64748b')
+      .attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text(`Δ(f·g) = f·Δg + g·Δf + Δf·Δg  →  (fg)' = f·g' + g·f'`)
 
     svg.append('text').attr('x', W / 2).attr('y', M.top + 34).attr('text-anchor', 'middle')
-      .attr('font-size', 10).attr('fill', '#94a3b8')
+      .attr('font-size', 10).attr('fill', 'var(--app-muted)')
       .text(`The red corner (Δf·Δg = ${area3}) vanishes as Δx → 0`)
 
   }, [x, dx])

@@ -60,7 +60,7 @@ export default function PBKDF2CostDemo({ params = {} }) {
       <button
         onClick={run}
         disabled={running}
-        className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-brand-500 text-white disabled:opacity-50 mb-4"
+        className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-app-accent text-app-on-accent disabled:opacity-50 mb-4"
       >
         {running ? 'Deriving…' : 'Derive key with PBKDF2-SHA256'}
       </button>

@@ -18,14 +18,14 @@ export default function FrictionIntuition(){
           <rect x={blockX} y={blockY} width={blockW} height={blockH} fill={moving?'#f59e0b':'#6366f1'} rx="4"/>
           <text x={blockX+blockW/2} y={blockY+blockH/2+4} fontSize="11" fill="white" fontWeight="600" textAnchor="middle">{mass}kg</text>
           <Arrow x1={blockX} y1={blockY+blockH/2} x2={blockX-fscale} y2={blockY+blockH/2} color="#ef4444"/>
-          <text x={blockX-fscale-4} y={blockY+blockH/2-6} fontSize="10" fill="#ef4444" textAnchor="end">f={fActual.toFixed(1)}N</text>
+          <text x={blockX-fscale-4} y={blockY+blockH/2-6} fontSize="10" fill="var(--app-chart-red)" textAnchor="end">f={fActual.toFixed(1)}N</text>
           <Arrow x1={blockX+blockW} y1={blockY+blockH/2} x2={blockX+blockW+Fscale} y2={blockY+blockH/2} color="#10b981"/>
-          <text x={blockX+blockW+Fscale+4} y={blockY+blockH/2-6} fontSize="10" fill="#10b981">F={F.toFixed(0)}N</text>
+          <text x={blockX+blockW+Fscale+4} y={blockY+blockH/2-6} fontSize="10" fill="var(--app-chart-teal)">F={F.toFixed(0)}N</text>
           <Arrow x1={blockX+blockW/2} y1={blockY} x2={blockX+blockW/2} y2={blockY-Nscale} color="#6366f1"/>
-          <text x={blockX+blockW/2+4} y={blockY-Nscale-4} fontSize="10" fill="#6366f1">N={N.toFixed(0)}N</text>
+          <text x={blockX+blockW/2+4} y={blockY-Nscale-4} fontSize="10" fill="var(--app-chart-blue)">N={N.toFixed(0)}N</text>
           <Arrow x1={blockX+blockW/2} y1={blockY+blockH} x2={blockX+blockW/2} y2={blockY+blockH+Wscale} color="#94a3b8"/>
-          <text x={blockX+blockW/2+4} y={blockY+blockH+Wscale+14} fontSize="10" fill="#94a3b8">W={N.toFixed(0)}N</text>
-          {moving&&<text x={blockX+blockW/2} y={blockY-4} fontSize="10" fill="#f59e0b" textAnchor="middle" fontWeight="700">a={a.toFixed(2)}m/s²→</text>}
+          <text x={blockX+blockW/2+4} y={blockY+blockH+Wscale+14} fontSize="10" fill="var(--app-muted)">W={N.toFixed(0)}N</text>
+          {moving&&<text x={blockX+blockW/2} y={blockY-4} fontSize="10" fill="var(--app-chart-orange)" textAnchor="middle" fontWeight="700">a={a.toFixed(2)}m/s²→</text>}
         </svg>
       </div>
       <div className="space-y-2 px-1">

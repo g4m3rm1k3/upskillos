@@ -42,11 +42,11 @@ export default function Ch2_6_EchoProblem({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#fef2f2", color: "#991b1b" }, "The echo problem")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}>The sonar reading showed a ratio: the signal was coming from a direction where opposite/hypotenuse = <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>0.65</span>. <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> needed the bearing angle.</p>
+          <p style={{ marginBottom: 12 }}>The sonar reading showed a ratio: the signal was coming from a direction where opposite/hypotenuse = <span style={{ background: "var(--app-sunk)", padding: "2px 6px", borderRadius: 4, fontFamily: "monospace", fontSize: 13 }}>0.65</span>. <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> needed the bearing angle.</p>
           <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"sin(θ) = 0.65. What's θ?"</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span>, immediately: <em style={{ color: "var(--app-muted)" }}>"arcsin(0.65). Easy."</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> looked up. <em style={{ color: "var(--app-muted)" }}>"Which answer? sin(θ) = 0.65 has infinitely many solutions. 40.5°, 139.5°, 400.5°, −219.5° — they all satisfy it. arcsin gives you one. How do you know it's the right one?"</em></p>
-          <p style={{ marginBottom: 0 }}>There was a silence. <em style={{ color: "var(--app-muted)" }}>"You check the context,"</em> <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> said. Albert nodded. <em style={{ color: "var(--app-muted)" }}>"Always. The math gives you a set of possibilities. Reality narrows it to one."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>, immediately: <em style={{ color: "var(--app-muted)" }}>"arcsin(0.65). Easy."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> looked up. <em style={{ color: "var(--app-muted)" }}>"Which answer? sin(θ) = 0.65 has infinitely many solutions. 40.5°, 139.5°, 400.5°, −219.5° — they all satisfy it. arcsin gives you one. How do you know it's the right one?"</em></p>
+          <p style={{ marginBottom: 0 }}>There was a silence. <em style={{ color: "var(--app-muted)" }}>"You check the context,"</em> <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> said. Albert nodded. <em style={{ color: "var(--app-muted)" }}>"Always. The math gives you a set of possibilities. Reality narrows it to one."</em></p>
         </div>
       </div>
       <div style={panel}>

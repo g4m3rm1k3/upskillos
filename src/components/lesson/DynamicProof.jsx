@@ -67,7 +67,7 @@ export default function DynamicProof({ steps = [], visualizationId, visualizatio
         <div className="w-full p-5 flex flex-col justify-center min-h-[120px] bg-white dark:bg-[#0f172a]">
           {/* Step counter badge */}
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xs font-bold text-purple-400 dark:text-purple-500 uppercase tracking-widest">
+            <span className="text-xs font-bold text-app-chart-purple uppercase tracking-widest">
               Step {current + 1} of {steps.length}
             </span>
             {playing && (

@@ -123,7 +123,7 @@ export default function ProofErrorDetector() {
       )}
 
       {picked && (
-        <button onClick={nextCase} className="w-full py-2.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm">
+        <button onClick={nextCase} className="w-full py-2.5 rounded-lg bg-app-accent text-app-on-accent font-bold text-sm">
           {index === CASES.length - 1 ? 'Restart from Case 1' : 'Next Case →'}
         </button>
       )}

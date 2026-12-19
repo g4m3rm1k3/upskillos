@@ -87,7 +87,7 @@ function MatrixDisplay({ matrix, pivotRow, elimRow }) {
         <tbody>
           {matrix.map((row, i) => (
             <tr key={i} className={rowColors[i]}>
-              <td className="px-1 text-slate-400 text-xs pr-2">[</td>
+              <td className="px-1 text-app-muted text-xs pr-2">[</td>
               {row.map((val, j) => (
                 <React.Fragment key={j}>
                   <td className={`px-2 py-1 text-center min-w-[42px] ${
@@ -98,7 +98,7 @@ function MatrixDisplay({ matrix, pivotRow, elimRow }) {
                   </td>
                 </React.Fragment>
               ))}
-              <td className="px-1 text-slate-400 text-xs pl-2">]</td>
+              <td className="px-1 text-app-muted text-xs pl-2">]</td>
             </tr>
           ))}
         </tbody>

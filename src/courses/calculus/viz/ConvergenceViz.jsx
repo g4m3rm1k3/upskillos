@@ -81,8 +81,8 @@ export default function ConvergenceViz({ params }) {
     ySc.ticks(6).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${H - M.bottom})`).call(d3.axisBottom(xSc).ticks(Math.min(numTerms, 10)).tickFormat(d => `n=${d}`)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${H - M.bottom})`).call(d3.axisBottom(xSc).ticks(Math.min(numTerms, 10)).tickFormat(d => `n=${d}`)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Convergence line (if exists)
     if (series.convergesTo !== null) {
@@ -91,7 +91,7 @@ export default function ConvergenceViz({ params }) {
         .attr('stroke', '#f59e0b').attr('stroke-width', 2).attr('stroke-dasharray', '8,4')
       svg.append('text')
         .attr('x', W - M.right - 4).attr('y', cy - 6)
-        .attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+        .attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
         .text(`L = ${series.convergesTo.toFixed(4)}`)
     }
 
@@ -127,14 +127,14 @@ export default function ConvergenceViz({ params }) {
     })
 
     // Labels
-    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text('Term index n')
-    svg.append('text').attr('x', 14).attr('y', M.top - 4).attr('font-size', 11).attr('fill', '#64748b').text('Sₙ')
+    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text('Term index n')
+    svg.append('text').attr('x', 14).attr('y', M.top - 4).attr('font-size', 11).attr('fill', 'var(--app-muted)').text('Sₙ')
 
     // Current sum label
     const lastSum = partialSums[partialSums.length - 1]
     svg.append('text')
       .attr('x', M.left + 8).attr('y', M.top + 16)
-      .attr('font-size', 12).attr('fill', '#334155').attr('font-weight', 'bold')
+      .attr('font-size', 12).attr('fill', 'var(--app-muted)').attr('font-weight', 'bold')
       .text(`S${numTerms} = ${lastSum.toFixed(6)}`)
 
   }, [seriesKey, numTerms, series])
@@ -148,7 +148,7 @@ export default function ConvergenceViz({ params }) {
             onClick={() => setSeriesKey(k)}
             className={`px-2 py-1 rounded text-xs transition-colors ${
               k === seriesKey
-                ? 'bg-brand-500 text-white'
+                ? 'bg-app-accent text-app-on-accent'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >

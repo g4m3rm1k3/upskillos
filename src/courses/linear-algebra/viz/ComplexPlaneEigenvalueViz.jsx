@@ -74,7 +74,7 @@ export default function ComplexPlaneEigenvalueViz() {
               <g key={v}>
                 <line x1={sx} y1={10} x2={sx} y2={H - 10} stroke="#e2e8f0" strokeWidth="1" />
                 <line x1={10} y1={sy} x2={W - 10} y2={sy} stroke="#e2e8f0" strokeWidth="1" />
-                {v !== 0 && <text x={sx} y={CY + 14} fontSize="10" fill="#94a3b8" textAnchor="middle">{v}</text>}
+                {v !== 0 && <text x={sx} y={CY + 14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{v}</text>}
               </g>
             );
           })}
@@ -82,12 +82,12 @@ export default function ComplexPlaneEigenvalueViz() {
           {/* Axes */}
           <line x1={10} y1={CY} x2={W - 10} y2={CY} stroke="#94a3b8" strokeWidth="1.5" />
           <line x1={CX} y1={10} x2={CX} y2={H - 10} stroke="#94a3b8" strokeWidth="1.5" />
-          <text x={W - 16} y={CY - 6} fontSize="10" fill="#94a3b8">Re</text>
-          <text x={CX + 6} y={16} fontSize="10" fill="#94a3b8">Im</text>
+          <text x={W - 16} y={CY - 6} fontSize="10" fill="var(--app-muted)">Re</text>
+          <text x={CX + 6} y={16} fontSize="10" fill="var(--app-muted)">Im</text>
 
           {/* Unit circle */}
           <polygon points={UNIT_CIRCLE} fill="none" stroke="#10b981" strokeWidth="1.5" opacity="0.6" />
-          <text x={CX + SCALE + 4} y={CY - 4} fontSize="10" fill="#10b981" opacity="0.7">|λ|=1</text>
+          <text x={CX + SCALE + 4} y={CY - 4} fontSize="10" fill="var(--app-chart-teal)" opacity="0.7">|λ|=1</text>
 
           {/* Trajectory */}
           {traj.slice(0, nSteps + 1).map(([tx, ty], i) => {
@@ -108,16 +108,16 @@ export default function ComplexPlaneEigenvalueViz() {
           {/* Eigenvalue point — draggable */}
           <circle cx={evx} cy={evy} r="14" fill="#f59e0b" opacity="0.15" className="cursor-grab" />
           <circle cx={evx} cy={evy} r="7" fill="#f59e0b" className="cursor-grab" />
-          <text x={evx + 10} y={evy - 8} fontSize="11" fill="#f59e0b" fontWeight="700">λ</text>
+          <text x={evx + 10} y={evy - 8} fontSize="11" fill="var(--app-chart-orange)" fontWeight="700">λ</text>
 
           {/* |λ| annotation */}
           <line x1={CX} y1={CY} x2={evx} y2={evy} stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="4,3" />
-          <text x={(CX + evx) / 2 - 10} y={(CY + evy) / 2 - 6} fontSize="10" fill="#f59e0b">|λ|={r.toFixed(2)}</text>
+          <text x={(CX + evx) / 2 - 10} y={(CY + evy) / 2 - 6} fontSize="10" fill="var(--app-chart-orange)">|λ|={r.toFixed(2)}</text>
         </svg>
       </div>
 
       <div className="flex items-center gap-3 mb-3 px-1">
-        <span className="text-sm font-mono w-8 text-violet-500">n =</span>
+        <span className="text-sm font-mono w-8 text-app-chart-purple">n =</span>
         <input type="range" min="1" max="20" step="1" value={nSteps}
           onChange={e => setNSteps(parseInt(e.target.value))} className="flex-1 accent-violet-500" />
         <span className="text-xs font-mono w-6 text-right">{nSteps}</span>

@@ -112,7 +112,7 @@ const ZenoParadoxViz = ({ width = 800, height = 300 }) => {
       </div>
 
       <div className="w-full max-w-lg mt-4 bg-surface-alt p-4 rounded-lg flex flex-col items-center">
-        <label className="text-sm font-semibold mb-2 flex justify-between w-full text-blue-500">
+        <label className="text-sm font-semibold mb-2 flex justify-between w-full text-app-chart-blue">
           <span>Walk half the distance...</span>
           <span>Step {stepCount}</span>
         </label>
@@ -135,7 +135,7 @@ const ZenoParadoxViz = ({ width = 800, height = 300 }) => {
             </button>
             <button 
               onClick={() => setStepCount(0)}
-              className="px-6 py-2 border border-slate-300 text-slate-500 font-bold rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+              className="px-6 py-2 border border-slate-300 text-app-muted font-bold rounded hover:bg-slate-100 dark:hover:bg-slate-800 transition"
             >
                Reset
             </button>

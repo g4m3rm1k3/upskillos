@@ -72,25 +72,25 @@ export default function LinearDependenceViz() {
           {/* The span = a single line */}
           <line x1={lineEnd1[0]} y1={lineEnd1[1]} x2={lineEnd2[0]} y2={lineEnd2[1]}
             stroke="#6366f1" strokeWidth="2" opacity="0.25" />
-          <text x={lineEnd2[0] - 50} y={lineEnd2[1] - 8} fontSize="11" fill="#6366f1" opacity="0.7">span (a line)</text>
+          <text x={lineEnd2[0] - 50} y={lineEnd2[1] - 8} fontSize="11" fill="var(--app-chart-blue)" opacity="0.7">span (a line)</text>
 
           {/* v1 and v2 */}
           <Arrow x1={ox} y1={oy} x2={v1x} y2={v1y} color="#6366f1" width={2.5} />
-          <text x={v1x + 6} y={v1y - 4} fontSize="12" fill="#6366f1" fontWeight="600">v₁</text>
+          <text x={v1x + 6} y={v1y - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">v₁</text>
           <Arrow x1={ox} y1={oy} x2={v2x} y2={v2y} color="#818cf8" width={2} dashed />
-          <text x={v2x + 6} y={v2y - 4} fontSize="12" fill="#818cf8" fontWeight="600">v₂ = 2v₁</text>
+          <text x={v2x + 6} y={v2y - 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">v₂ = 2v₁</text>
 
           {/* Combination */}
           <Arrow x1={ox} y1={oy} x2={cx} y2={cy} color="#f59e0b" width={3} />
-          <text x={cx + 6} y={cy + 4} fontSize="11" fill="#f59e0b" fontWeight="600">c₁v₁+c₂v₂</text>
+          <text x={cx + 6} y={cy + 4} fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">c₁v₁+c₂v₂</text>
 
           {/* Target */}
           <circle cx={tx} cy={ty} r="8" fill="#ef4444" opacity="0.9" />
-          <text x={tx + 12} y={ty - 4} fontSize="12" fill="#ef4444" fontWeight="700">Target</text>
+          <text x={tx + 12} y={ty - 4} fontSize="12" fill="var(--app-chart-red)" fontWeight="700">Target</text>
 
           {/* Distance line */}
           <line x1={cx} y1={cy} x2={tx} y2={ty} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4,3" />
-          <text x={(cx + tx) / 2 + 6} y={(cy + ty) / 2} fontSize="11" fill="#ef4444">d = {dist.toFixed(2)}</text>
+          <text x={(cx + tx) / 2 + 6} y={(cy + ty) / 2} fontSize="11" fill="var(--app-chart-red)">d = {dist.toFixed(2)}</text>
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
         </svg>
@@ -104,7 +104,7 @@ export default function LinearDependenceViz() {
           <span className="text-sm font-mono w-10 text-right">{c1.toFixed(1)}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-10 text-indigo-500">c₂ =</span>
+          <span className="text-sm font-mono w-10 text-app-chart-blue">c₂ =</span>
           <input type="range" min="-2.5" max="2.5" step="0.1" value={c2}
             onChange={e => setC2(parseFloat(e.target.value))} className="flex-1 accent-indigo-500" />
           <span className="text-sm font-mono w-10 text-right">{c2.toFixed(1)}</span>

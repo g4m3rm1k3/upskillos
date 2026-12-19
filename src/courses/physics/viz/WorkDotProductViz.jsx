@@ -27,7 +27,7 @@ export default function WorkDotProductViz(){
           <Arrow x1={ox} y1={oy} x2={ox+Fxscale} y2={oy} color="#f59e0b" label={`F·cosθ`} width={2}/>
           {/* angle arc */}
           <path d={`M ${ox+28} ${oy} A 28 28 0 0 0 ${ox+28*Math.cos(rad)} ${oy-28*Math.sin(rad)}`} fill="none" stroke="#a78bfa" strokeWidth="1.5"/>
-          <text x={ox+36} y={oy-10} fontSize="10" fill="#a78bfa">{theta}°</text>
+          <text x={ox+36} y={oy-10} fontSize="10" fill="var(--app-chart-purple)">{theta}°</text>
           {/* work label */}
           <text x={W/2} y={30} fontSize="12" fill={W_work>=0?'#10b981':'#ef4444'} textAnchor="middle" fontWeight="700">W = {W_work.toFixed(1)} J</text>
         </svg>
@@ -37,7 +37,7 @@ export default function WorkDotProductViz(){
           <div key={l} className="flex items-center gap-3"><span className={`text-sm font-mono w-16 text-${c}-600`}>{l}</span><input type="range" min={mn} max={mx} step={st} value={v} onChange={e=>s(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-12 text-right">{typeof v==='number'?v.toFixed(1):v}</span></div>
         ))}
       </div>
-      <div className="mt-3 font-mono text-xs text-center text-slate-500">W = F·d·cosθ = {F}·{d}·cos{theta}° = {W_work.toFixed(1)} J</div>
+      <div className="mt-3 font-mono text-xs text-center text-app-muted">W = F·d·cosθ = {F}·{d}·cos{theta}° = {W_work.toFixed(1)} J</div>
     </div>
   );
 }

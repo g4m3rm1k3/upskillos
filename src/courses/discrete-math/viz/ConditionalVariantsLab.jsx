@@ -52,7 +52,7 @@ export default function ConditionalVariantsLab() {
           <div key={s.key} className={`p-3 rounded border-2 ${GROUP_COLOR[s.group]}`}>
             <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">{s.label}</p>
             <p className="font-mono text-sm font-semibold mb-1">{s.expr}</p>
-            <p className={`text-lg font-bold ${values[s.key] ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500 dark:text-rose-400'}`}>
+            <p className={`text-lg font-bold ${values[s.key] ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-chart-red'}`}>
               {values[s.key] ? 'True' : 'False'}
             </p>
           </div>
@@ -65,7 +65,7 @@ export default function ConditionalVariantsLab() {
 
       <button
         onClick={() => setShowTable((v) => !v)}
-        className="px-3 py-1.5 rounded text-sm font-medium bg-brand-600 text-white mb-4"
+        className="px-3 py-1.5 rounded text-sm font-medium bg-app-accent text-app-on-accent mb-4"
       >
         {showTable ? 'Hide' : 'Show'} full truth table (all 4 rows)
       </button>

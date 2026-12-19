@@ -35,11 +35,11 @@ export default function ProjectileExamplesViz(){
         </svg>
       </div>
       <div className="grid grid-cols-3 gap-2 text-center text-sm">
-        <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2"><p className="text-xs text-slate-500">Range</p><p className="font-mono font-bold">{R.toFixed(1)}m</p></div>
-        <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2"><p className="text-xs text-slate-500">Max Height</p><p className="font-mono font-bold">{H.toFixed(1)}m</p></div>
-        <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2"><p className="text-xs text-slate-500">Time</p><p className="font-mono font-bold">{tF.toFixed(2)}s</p></div>
+        <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2"><p className="text-xs text-app-muted">Range</p><p className="font-mono font-bold">{R.toFixed(1)}m</p></div>
+        <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2"><p className="text-xs text-app-muted">Max Height</p><p className="font-mono font-bold">{H.toFixed(1)}m</p></div>
+        <div className="rounded-lg bg-slate-100 dark:bg-slate-800 p-2"><p className="text-xs text-app-muted">Time</p><p className="font-mono font-bold">{tF.toFixed(2)}s</p></div>
       </div>
-      <p className="text-xs text-center text-slate-400 mt-2">{note}</p>
+      <p className="text-xs text-center text-app-muted mt-2">{note}</p>
     </div>
   );
 }

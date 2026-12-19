@@ -37,14 +37,14 @@ export default function FBDIntuition(){
           <Arrow x1={CX} y1={CY} x2={CX+T2scale} y2={CY} color="#f59e0b" label={`T₂=${T2.toFixed(0)}N`}/>
           {/* angle */}
           <path d={`M ${CX-30} ${CY} A 30 30 0 0 0 ${CX-30*Math.cos(rad)} ${CY-30*Math.sin(rad)}`} fill="none" stroke="#a78bfa" strokeWidth="1.5"/>
-          <text x={CX-42} y={CY-14} fontSize="10" fill="#a78bfa">{angle}°</text>
+          <text x={CX-42} y={CY-14} fontSize="10" fill="var(--app-chart-purple)">{angle}°</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-violet-600">mass (kg)</span><input type="range" min="1" max="15" step="0.5" value={mass} onChange={e=>setMass(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{mass}</span></div>
-        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-purple-500">angle θ</span><input type="range" min="15" max="75" step="1" value={angle} onChange={e=>setAngle(parseInt(e.target.value))} className="flex-1 accent-purple-500"/><span className="text-xs font-mono w-8 text-right">{angle}°</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-app-chart-purple">mass (kg)</span><input type="range" min="1" max="15" step="0.5" value={mass} onChange={e=>setMass(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/><span className="text-xs font-mono w-8 text-right">{mass}</span></div>
+        <div className="flex items-center gap-3"><span className="text-sm font-mono w-16 text-app-chart-purple">angle θ</span><input type="range" min="15" max="75" step="1" value={angle} onChange={e=>setAngle(parseInt(e.target.value))} className="flex-1 accent-purple-500"/><span className="text-xs font-mono w-8 text-right">{angle}°</span></div>
       </div>
-      <div className="mt-3 font-mono text-xs text-center text-slate-500">ΣFy=0: T₁sin{angle}°−W=0 → T₁={T1.toFixed(1)}N &nbsp;&nbsp; ΣFx=0: T₁cos{angle}°−T₂=0</div>
+      <div className="mt-3 font-mono text-xs text-center text-app-muted">ΣFy=0: T₁sin{angle}°−W=0 → T₁={T1.toFixed(1)}N &nbsp;&nbsp; ΣFx=0: T₁cos{angle}°−T₂=0</div>
     </div>
   );
 }

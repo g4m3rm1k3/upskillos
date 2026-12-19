@@ -81,10 +81,10 @@ export default function ChainRuleProofMapLab() {
               <line x1="182" y1="58" x2="396" y2={status.flatPatchOn ? '58' : '24'} stroke={status.flatPatchOn ? '#f59e0b' : '#10b981'} strokeWidth="6" />
 
               <rect x="205" y="16" width="168" height="56" rx="10" fill={status.flatPatchOn ? 'rgba(245,158,11,0.16)' : 'rgba(15,23,42,0.08)'} stroke={status.flatPatchOn ? '#f59e0b' : '#94a3b8'} strokeWidth="2" />
-              <text x="216" y="38" fill="#0f172a" fontSize="12" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+              <text x="216" y="38" fill="var(--app-text)" fontSize="12" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
                 Microscope zone
               </text>
-              <text x="216" y="56" fill="#0f172a" fontSize="11" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+              <text x="216" y="56" fill="var(--app-text)" fontSize="11" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
                 {status.flatPatchOn ? 'inner change = 0 case handled' : 'regular slope multiplication'}
               </text>
             </svg>

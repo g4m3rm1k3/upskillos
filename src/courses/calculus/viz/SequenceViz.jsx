@@ -95,8 +95,8 @@ export default function SequenceViz({ params }) {
     ySc.ticks(6).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${H - M.bottom})`).call(d3.axisBottom(xSc).ticks(8).tickFormat(d => `n=${d}`)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${H - M.bottom})`).call(d3.axisBottom(xSc).ticks(8).tickFormat(d => `n=${d}`)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Epsilon band
     if (L !== null) {
@@ -112,12 +112,12 @@ export default function SequenceViz({ params }) {
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(L)).attr('y2', ySc(L))
         .attr('stroke', '#10b981').attr('stroke-width', 2).attr('stroke-dasharray', '8,4')
       svg.append('text').attr('x', W - M.right - 4).attr('y', ySc(L) - 5).attr('text-anchor', 'end')
-        .attr('font-size', 11).attr('fill', '#10b981').attr('font-weight', 'bold')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text(`L = ${L.toFixed(4)}`)
 
       // ε labels
-      svg.append('text').attr('x', W - M.right + 2).attr('y', ySc(L + epsilon) + 4).attr('font-size', 10).attr('fill', '#10b981').text(`+ε`)
-      svg.append('text').attr('x', W - M.right + 2).attr('y', ySc(L - epsilon) + 4).attr('font-size', 10).attr('fill', '#10b981').text(`−ε`)
+      svg.append('text').attr('x', W - M.right + 2).attr('y', ySc(L + epsilon) + 4).attr('font-size', 10).attr('fill', 'var(--app-chart-teal)').text(`+ε`)
+      svg.append('text').attr('x', W - M.right + 2).attr('y', ySc(L - epsilon) + 4).attr('font-size', 10).attr('fill', 'var(--app-chart-teal)').text(`−ε`)
 
       // Find N (first index where all subsequent terms are within ε)
       let N = null
@@ -129,12 +129,12 @@ export default function SequenceViz({ params }) {
         const nx = xSc(N)
         svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', M.top).attr('y2', H - M.bottom)
           .attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '5,4')
-        svg.append('text').attr('x', nx + 3).attr('y', M.top + 14).attr('font-size', 11).attr('fill', '#f59e0b').text(`N=${N}`)
+        svg.append('text').attr('x', nx + 3).attr('y', M.top + 14).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text(`N=${N}`)
       }
     } else {
       // Divergent: just show a note
       svg.append('text').attr('x', W / 2).attr('y', M.top + 14).attr('text-anchor', 'middle')
-        .attr('font-size', 12).attr('fill', '#ef4444').attr('font-weight', 'bold').text('Diverges — no finite limit')
+        .attr('font-size', 12).attr('fill', 'var(--app-chart-red)').attr('font-weight', 'bold').text('Diverges — no finite limit')
     }
 
     // Dots
@@ -147,8 +147,8 @@ export default function SequenceViz({ params }) {
     })
 
     // Axis labels
-    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text('n')
-    svg.append('text').attr('x', 14).attr('y', M.top - 4).attr('font-size', 11).attr('fill', '#64748b').text('aₙ')
+    svg.append('text').attr('x', W / 2).attr('y', H - 2).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text('n')
+    svg.append('text').attr('x', 14).attr('y', M.top - 4).attr('font-size', 11).attr('fill', 'var(--app-muted)').text('aₙ')
 
   }, [seq, epsilon, visible])
 
@@ -157,7 +157,7 @@ export default function SequenceViz({ params }) {
       <div className="flex flex-wrap gap-2 mb-3 px-2">
         {Object.keys(SEQUENCES).map(k => (
           <button key={k} onClick={() => setSeqKey(k)}
-            className={`px-2 py-1 rounded text-xs transition-colors ${k === seqKey ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${k === seqKey ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >aₙ = {SEQUENCES[k].label}</button>
         ))}
       </div>
@@ -168,7 +168,7 @@ export default function SequenceViz({ params }) {
         )}
         <div className="flex items-center gap-3">
           <button onClick={startAnimate} disabled={animating}
-            className="px-3 py-1.5 rounded text-sm bg-brand-500 text-white hover:bg-brand-600 disabled:opacity-50">
+            className="px-3 py-1.5 rounded text-sm bg-app-accent text-app-on-accent disabled:opacity-50">
             {animating ? `Animating… (${visible}/${N_MAX})` : 'Animate dots'}
           </button>
           {animating && (

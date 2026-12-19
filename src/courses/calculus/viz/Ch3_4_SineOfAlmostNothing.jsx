@@ -22,9 +22,9 @@ export default function Ch3_4_SineOfAlmostNothing({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#eef2ff", color: "#3730a3" }, "The sine of almost nothing")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> had reached the wall. <em style={{ color: "var(--app-muted)" }}>"To prove d/dx[sin x] = cos x from the definition, I need to evaluate lim(sin h / h) as h→0. But sin(0)/0 = 0/0."</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> pulled out the unit circle diagram. <em style={{ color: "var(--app-muted)" }}>"We can't compute it directly. But we can trap it between two things that both go to 1."</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> looked up from the corner. <em style={{ color: "var(--app-muted)" }}>"Isn't (sin h)/h just approximately 1 for small h? Why prove it?"</em> Mic looked at him steadily. <em style={{ color: "var(--app-muted)" }}>"Because approximately is not a proof. And if this limit were π/180 instead of 1 — which it would be in degrees — every trig derivative would be wrong by that factor forever."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> had reached the wall. <em style={{ color: "var(--app-muted)" }}>"To prove d/dx[sin x] = cos x from the definition, I need to evaluate lim(sin h / h) as h→0. But sin(0)/0 = 0/0."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> pulled out the unit circle diagram. <em style={{ color: "var(--app-muted)" }}>"We can't compute it directly. But we can trap it between two things that both go to 1."</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> looked up from the corner. <em style={{ color: "var(--app-muted)" }}>"Isn't (sin h)/h just approximately 1 for small h? Why prove it?"</em> Mic looked at him steadily. <em style={{ color: "var(--app-muted)" }}>"Because approximately is not a proof. And if this limit were π/180 instead of 1 — which it would be in degrees — every trig derivative would be wrong by that factor forever."</em></p>
         </div>
       </div>
       <div style={panel}>

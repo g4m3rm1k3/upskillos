@@ -147,9 +147,9 @@ export default function LALesson04_Matrices() {
           {s.showInput && (
             <>
               <Arrow x1={ox} y1={oy} x2={e1x} y2={e1y} color="#6366f1" width={2.5} />
-              <text x={e1x + 6} y={e1y + 4} fontSize="12" fill="#6366f1" fontWeight="600">e₁</text>
+              <text x={e1x + 6} y={e1y + 4} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">e₁</text>
               <Arrow x1={ox} y1={oy} x2={e2x} y2={e2y} color="#818cf8" width={2.5} />
-              <text x={e2x - 16} y={e2y - 6} fontSize="12" fill="#818cf8" fontWeight="600">e₂</text>
+              <text x={e2x - 16} y={e2y - 6} fontSize="12" fill="var(--app-chart-blue)" fontWeight="600">e₂</text>
             </>
           )}
 
@@ -157,24 +157,24 @@ export default function LALesson04_Matrices() {
           {s.showOutput && (
             <>
               <Arrow x1={ox} y1={oy} x2={te1x} y2={te1y} color="#f59e0b" width={2.5} />
-              <text x={te1x + 6} y={te1y - 4} fontSize="12" fill="#f59e0b" fontWeight="600">Me₁</text>
+              <text x={te1x + 6} y={te1y - 4} fontSize="12" fill="var(--app-chart-orange)" fontWeight="600">Me₁</text>
               <Arrow x1={ox} y1={oy} x2={te2x} y2={te2y} color="#fb923c" width={2.5} />
-              <text x={te2x + 6} y={te2y - 4} fontSize="12" fill="#fb923c" fontWeight="600">Me₂</text>
+              <text x={te2x + 6} y={te2y - 4} fontSize="12" fill="var(--app-chart-orange)" fontWeight="600">Me₂</text>
             </>
           )}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
 
           {/* Matrix display */}
-          <text x={12} y={20} fontSize="11" fill="#6366f1" fontWeight="700" fontFamily="monospace">
+          <text x={12} y={20} fontSize="11" fill="var(--app-chart-blue)" fontWeight="700" fontFamily="monospace">
             M = [{a.toFixed(1)}, {b.toFixed(1)}]
           </text>
-          <text x={12} y={34} fontSize="11" fill="#6366f1" fontFamily="monospace">
+          <text x={12} y={34} fontSize="11" fill="var(--app-chart-blue)" fontFamily="monospace">
             {'    '}[{c.toFixed(1)}, {d.toFixed(1)}]
           </text>
 
           {s.showDet && (
-            <text x={W - 10} y={H - 10} fontSize="11" fill="#f59e0b" textAnchor="end" fontWeight="600">
+            <text x={W - 10} y={H - 10} fontSize="11" fill="var(--app-chart-orange)" textAnchor="end" fontWeight="600">
               det = {det.toFixed(2)}
             </text>
           )}

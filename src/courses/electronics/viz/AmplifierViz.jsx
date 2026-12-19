@@ -86,7 +86,7 @@ export default function AmplifierViz({ params = {} }) {
     <div style={{ padding: 18, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       {/* Mode tabs */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#6366f1', alignSelf: 'center', marginRight: 4 }}>Amplifiers</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-blue)", alignSelf: 'center', marginRight: 4 }}>Amplifiers</span>
         {[['ce', 'CE Amplifier'], ['classes', 'Amplifier Classes']].map(([k, label]) => (
           <button key={k} onClick={() => setMode(k)}
             style={{ padding: '4px 14px', borderRadius: 20, fontSize: 11, fontWeight: 700, cursor: 'pointer',
@@ -139,7 +139,7 @@ export default function AmplifierViz({ params = {} }) {
                 stroke="#fbbf24" strokeWidth={1.5} strokeDasharray="6,3" />
               {/* Q-point */}
               <circle cx={dotX} cy={dotY} r={6} fill="#10b981" />
-              <text x={dotX + 8} y={dotY - 6} fontSize={8} fill="#10b981" fontWeight={700}>Q</text>
+              <text x={dotX + 8} y={dotY - 6} fontSize={8} fill="var(--app-chart-teal)" fontWeight={700}>Q</text>
               <text x={dotX + 8} y={dotY + 8} fontSize={7} fill={t.sub}>{Vce.toFixed(2)}V</text>
             </svg>
 
@@ -150,7 +150,7 @@ export default function AmplifierViz({ params = {} }) {
               <line x1={10} y1={WH / 2} x2={WW - 10} y2={WH / 2} stroke={t.fence} strokeWidth={1} />
               <path d={wPts.inp} fill="none" stroke="#0ea5e9" strokeWidth={1.5} />
               <path d={wPts.out} fill="none" stroke={clipped ? '#ef4444' : '#6366f1'} strokeWidth={1.5} />
-              <text x={12} y={14} fontSize={8} fill="#0ea5e9">V_in ({fmt2(Vin_mV)}mV)</text>
+              <text x={12} y={14} fontSize={8} fill="var(--app-chart-teal)">V_in ({fmt2(Vin_mV)}mV)</text>
               <text x={12} y={26} fontSize={8} fill={clipped ? '#ef4444' : '#6366f1'}>
                 V_out {clipped ? '[CLIPPED]' : `(${fmt2(Vout * 1000)}mV)`}
               </text>

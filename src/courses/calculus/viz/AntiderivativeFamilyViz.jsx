@@ -245,7 +245,7 @@ export default function ReverseEngineeringAntiderivatives({ params }) {
             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 bg-white dark:bg-slate-800/50 rounded-lg">
-                  <span className="text-xs font-bold text-red-500 uppercase">Rate (f)</span>
+                  <span className="text-xs font-bold text-app-chart-red uppercase">Rate (f)</span>
                   <p className="font-mono text-slate-900 dark:text-slate-100">{example.f.replace("Math.", "")}</p>
                 </div>
                 <div className="p-3 bg-white/50 dark:bg-slate-800/20 border-2 border-dashed border-blue-300 dark:border-blue-700 rounded-lg flex items-center justify-center">
@@ -265,7 +265,7 @@ export default function ReverseEngineeringAntiderivatives({ params }) {
             <div className="space-y-4 animate-in zoom-in-95 duration-500">
                <div className="grid grid-cols-2 gap-4">
                 <div className="p-3 bg-white dark:bg-slate-800/50 rounded-lg">
-                  <span className="text-xs font-bold text-red-500 uppercase">Rate (f)</span>
+                  <span className="text-xs font-bold text-app-chart-red uppercase">Rate (f)</span>
                   <p className="font-mono text-slate-900 dark:text-slate-100">{example.f.replace("Math.", "")}</p>
                 </div>
                 <div className="p-3 bg-blue-600 dark:bg-blue-500 rounded-lg">

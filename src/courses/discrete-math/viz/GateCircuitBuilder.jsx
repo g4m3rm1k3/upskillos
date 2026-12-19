@@ -63,13 +63,13 @@ export default function GateCircuitBuilder() {
       <div className="flex gap-2 mb-4">
         <button
           onClick={() => setMode('explore')}
-          className={`px-3 py-1.5 rounded text-sm font-medium ${mode === 'explore' ? 'bg-brand-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
+          className={`px-3 py-1.5 rounded text-sm font-medium ${mode === 'explore' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
         >
           Explore Any Gate
         </button>
         <button
           onClick={() => setMode('nand-only')}
-          className={`px-3 py-1.5 rounded text-sm font-medium ${mode === 'nand-only' ? 'bg-brand-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
+          className={`px-3 py-1.5 rounded text-sm font-medium ${mode === 'nand-only' ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
         >
           NAND-Only Mode
         </button>
@@ -119,7 +119,7 @@ export default function GateCircuitBuilder() {
                   <tr key={i} className={isLive ? 'bg-emerald-100 dark:bg-emerald-900/30' : ''}>
                     <td className="px-3 py-1 text-center">{p ? 1 : 0}</td>
                     <td className="px-3 py-1 text-center">{q ? 1 : 0}</td>
-                    <td className={`px-3 py-1 text-center font-bold ${out ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                    <td className={`px-3 py-1 text-center font-bold ${out ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-muted'}`}>
                       {out ? 1 : 0}
                     </td>
                   </tr>
@@ -168,7 +168,7 @@ export default function GateCircuitBuilder() {
                   <tr key={i}>
                     <td className="px-3 py-1 text-center">{row[0] ? 1 : 0}</td>
                     {recipe !== 'NOT' && <td className="px-3 py-1 text-center">{row[1] ? 1 : 0}</td>}
-                    <td className={`px-3 py-1 text-center font-bold ${out ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                    <td className={`px-3 py-1 text-center font-bold ${out ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-muted'}`}>
                       {out ? 1 : 0}
                     </td>
                   </tr>

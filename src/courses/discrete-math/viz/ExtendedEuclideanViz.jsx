@@ -84,7 +84,7 @@ export default function ExtendedEuclideanViz() {
                 {a}×{x} + {b}×{y} = {a * x + b * y}
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 text-slate-600 dark:bg-slate-900 dark:text-slate-300">
+            <div className="rounded-xl bg-slate-50 p-3 text-app-muted dark:bg-slate-900">
               <div className="font-semibold">Final gcd</div>
               <div>{gcd}</div>
             </div>
@@ -130,7 +130,7 @@ export default function ExtendedEuclideanViz() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800 text-slate-500">
+            <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-800 text-app-muted">
               There are no algorithm steps for the current inputs.
             </div>
           )}

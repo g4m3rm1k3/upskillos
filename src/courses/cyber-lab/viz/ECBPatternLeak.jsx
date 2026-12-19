@@ -103,7 +103,7 @@ export default function ECBPatternLeak() {
       <button
         onClick={run}
         disabled={running}
-        className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-brand-500 text-white disabled:opacity-50 mb-4"
+        className="px-4 py-1.5 rounded-lg text-sm font-semibold bg-app-accent text-app-on-accent disabled:opacity-50 mb-4"
       >
         {running ? 'Encrypting…' : 'Encrypt this striped image, both ways'}
       </button>
@@ -116,7 +116,7 @@ export default function ECBPatternLeak() {
             className="w-full rounded border border-slate-300 dark:border-slate-700"
             style={{ imageRendering: 'pixelated' }}
           />
-          <p className="text-xs text-slate-500 mt-1">Original</p>
+          <p className="text-xs text-app-muted mt-1">Original</p>
         </div>
         <div>
           <canvas
@@ -126,7 +126,7 @@ export default function ECBPatternLeak() {
             className="w-full rounded border border-slate-300 dark:border-slate-700"
             style={{ imageRendering: 'pixelated' }}
           />
-          <p className="text-xs text-slate-500 mt-1">AES-ECB</p>
+          <p className="text-xs text-app-muted mt-1">AES-ECB</p>
         </div>
         <div>
           <canvas
@@ -136,7 +136,7 @@ export default function ECBPatternLeak() {
             className="w-full rounded border border-slate-300 dark:border-slate-700"
             style={{ imageRendering: 'pixelated' }}
           />
-          <p className="text-xs text-slate-500 mt-1">AES-CBC</p>
+          <p className="text-xs text-app-muted mt-1">AES-CBC</p>
         </div>
       </div>
       {done && (

@@ -73,16 +73,16 @@ export default function CrossProductViz() {
 
           {/* Area label in center */}
           <text x={(ox + abx) / 2} y={(oy + aby) / 2}
-            fontSize="12" fill="#f59e0b" fontWeight="700" textAnchor="middle">
+            fontSize="12" fill="var(--app-chart-orange)" fontWeight="700" textAnchor="middle">
             area = {area.toFixed(2)}
           </text>
 
           {/* Vectors */}
           <Arrow x1={ox} y1={oy} x2={asx} y2={asy} color="#6366f1" width={3} />
-          <text x={asx + 6} y={asy - 4} fontSize="13" fill="#6366f1" fontWeight="700">a</text>
+          <text x={asx + 6} y={asy - 4} fontSize="13" fill="var(--app-chart-blue)" fontWeight="700">a</text>
 
           <Arrow x1={ox} y1={oy} x2={bsx} y2={bsy} color="#10b981" width={3} />
-          <text x={bsx + 6} y={bsy - 4} fontSize="13" fill="#10b981" fontWeight="700">b</text>
+          <text x={bsx + 6} y={bsy - 4} fontSize="13" fill="var(--app-chart-teal)" fontWeight="700">b</text>
 
           {/* Dotted parallel sides */}
           <line x1={asx} y1={asy} x2={abx} y2={aby} stroke="#10b981" strokeWidth="1.5" strokeDasharray="4,3" />
@@ -90,28 +90,28 @@ export default function CrossProductViz() {
 
           {/* Cross product indicator (perpendicular symbol) */}
           <circle cx={CX + 80} cy={30} r="14" fill="#f59e0b" opacity="0.15" stroke="#f59e0b" strokeWidth="1.5" />
-          <text x={CX + 80} y={30} fontSize="14" fill="#f59e0b" fontWeight="700" textAnchor="middle" dominantBaseline="central">⊗</text>
-          <text x={CX + 80} y={48} fontSize="9" fill="#f59e0b" textAnchor="middle">a×b (into page)</text>
+          <text x={CX + 80} y={30} fontSize="14" fill="var(--app-chart-orange)" fontWeight="700" textAnchor="middle" dominantBaseline="central">⊗</text>
+          <text x={CX + 80} y={48} fontSize="9" fill="var(--app-chart-orange)" textAnchor="middle">a×b (into page)</text>
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
 
-          <text x={W - 10} y={H - 12} fontSize="11" fill="#94a3b8" textAnchor="end">θ ≈ {thetaDeg}°</text>
-          <text x={10} y={H - 12} fontSize="11" fill="#f59e0b">|a×b| = |a||b|sinθ = {area.toFixed(2)}</text>
+          <text x={W - 10} y={H - 12} fontSize="11" fill="var(--app-muted)" textAnchor="end">θ ≈ {thetaDeg}°</text>
+          <text x={10} y={H - 12} fontSize="11" fill="var(--app-chart-orange)">|a×b| = |a||b|sinθ = {area.toFixed(2)}</text>
         </svg>
       </div>
 
       <div className="space-y-2 mb-3 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-14 text-violet-600">angle a</span>
+          <span className="text-sm font-mono w-14 text-app-chart-purple">angle a</span>
           <input type="range" min="0" max={Math.PI * 2} step="0.05" value={angleA}
             onChange={e => setAngleA(parseFloat(e.target.value))} className="flex-1 accent-violet-500" />
-          <span className="text-xs font-mono w-12 text-right text-slate-500">{(angleA * 180 / Math.PI).toFixed(0)}°</span>
+          <span className="text-xs font-mono w-12 text-right text-app-muted">{(angleA * 180 / Math.PI).toFixed(0)}°</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-sm font-mono w-14 text-emerald-600 dark:text-emerald-400">angle b</span>
           <input type="range" min="0" max={Math.PI * 2} step="0.05" value={angleB}
             onChange={e => setAngleB(parseFloat(e.target.value))} className="flex-1 accent-emerald-500" />
-          <span className="text-xs font-mono w-12 text-right text-slate-500">{(angleB * 180 / Math.PI).toFixed(0)}°</span>
+          <span className="text-xs font-mono w-12 text-right text-app-muted">{(angleB * 180 / Math.PI).toFixed(0)}°</span>
         </div>
       </div>
 

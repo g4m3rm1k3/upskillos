@@ -142,11 +142,11 @@ export default function MatrixTransformViz() {
       {/* Matrix input */}
       <div className="flex items-center gap-3 mb-3">
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[10px] text-slate-400 font-mono">M =</span>
+          <span className="text-[10px] text-app-muted font-mono">M =</span>
           <div className="grid grid-cols-2 gap-1">
             {[['a',a,setA],['b',b,setB],['c',c,setC],['d',d,setD]].map(([lbl,val,fn]) => (
               <div key={lbl} className="flex flex-col items-center">
-                <span className="text-[9px] text-slate-400 font-mono">{lbl}</span>
+                <span className="text-[9px] text-app-muted font-mono">{lbl}</span>
                 <input type="number" value={val} step="0.1"
                   onChange={e => fn(parseFloat(e.target.value)||0)}
                   className="w-14 text-center text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 py-0.5" />
@@ -163,7 +163,7 @@ export default function MatrixTransformViz() {
 
         <div className="ml-auto flex flex-col gap-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[9px] text-slate-400 font-mono">t =</span>
+            <span className="text-[9px] text-app-muted font-mono">t =</span>
             <input type="range" min="0" max="1" step="0.01" value={t}
               onChange={e => setT(parseFloat(e.target.value))}
               className="w-20 accent-violet-500" />
@@ -202,12 +202,12 @@ export default function MatrixTransformViz() {
           <Arrow x1={ox} y1={oy} x2={j1x} y2={j1y} color="#22c55e" />
 
           {/* Labels */}
-          <text x={i1x+6} y={i1y} fontSize="11" fontWeight="700" fill="#ef4444">î</text>
-          <text x={j1x+6} y={j1y} fontSize="11" fontWeight="700" fill="#22c55e">ĵ</text>
+          <text x={i1x+6} y={i1y} fontSize="11" fontWeight="700" fill="var(--app-chart-red)">î</text>
+          <text x={j1x+6} y={j1y} fontSize="11" fontWeight="700" fill="var(--app-chart-green)">ĵ</text>
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
 
           {s.mode === 'a' && (
-            <text x={CX+4} y={CY-4} fontSize="10" fontFamily="monospace" fill="#f59e0b">
+            <text x={CX+4} y={CY-4} fontSize="10" fontFamily="monospace" fill="var(--app-chart-orange)">
               area = |{det}|
             </text>
           )}

@@ -55,8 +55,8 @@ export default function ArcLengthViz({ params }) {
     ySc.ticks(5).forEach(t => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0) < M.top + graphH ? ySc(0) : M.top + graphH})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0) < M.top + graphH ? ySc(0) : M.top + graphH})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // True arc length
     const L = arcLength(df, a, b)
@@ -90,9 +90,9 @@ export default function ArcLengthViz({ params }) {
     // dy line
     svg.append('line').attr('x1', px1).attr('y1', py0).attr('x2', px1).attr('y2', py1).attr('stroke', '#6366f1').attr('stroke-width', 2).attr('stroke-dasharray', '5,3')
     const midX = (px0 + px1) / 2
-    svg.append('text').attr('x', midX).attr('y', py0 + 14).attr('font-size', 10).attr('fill', '#10b981').attr('text-anchor', 'middle').text('dx')
-    svg.append('text').attr('x', px1 + 8).attr('y', (py0 + py1) / 2).attr('font-size', 10).attr('fill', '#6366f1').text('dy')
-    svg.append('text').attr('x', midX - 8).attr('y', (py0 + py1) / 2 - 4).attr('font-size', 10).attr('fill', '#f59e0b').attr('font-weight', 'bold').text('ds')
+    svg.append('text').attr('x', midX).attr('y', py0 + 14).attr('font-size', 10).attr('fill', 'var(--app-chart-teal)').attr('text-anchor', 'middle').text('dx')
+    svg.append('text').attr('x', px1 + 8).attr('y', (py0 + py1) / 2).attr('font-size', 10).attr('fill', 'var(--app-chart-blue)').text('dy')
+    svg.append('text').attr('x', midX - 8).attr('y', (py0 + py1) / 2 - 4).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold').text('ds')
 
     // Curve
     const line = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)).curve(d3.curveCatmullRom)
@@ -115,11 +115,11 @@ export default function ArcLengthViz({ params }) {
     const lineY = M.top + graphH + 36
     svg.append('line').attr('x1', M.left).attr('x2', M.left + xSc(b) - xSc(a)).attr('y1', lineY).attr('y2', lineY).attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('stroke-dasharray', '4,3')
     svg.append('line').attr('x1', M.left).attr('x2', M.left + (Lapprox / L) * (xSc(b) - xSc(a))).attr('y1', lineY).attr('y2', lineY).attr('stroke', '#ef4444').attr('stroke-width', 4)
-    svg.append('text').attr('x', M.left).attr('y', lineY - 5).attr('font-size', 10).attr('fill', '#ef4444').text(`Approx: ${Lapprox.toFixed(4)}`)
-    svg.append('text').attr('x', M.left).attr('y', lineY + 14).attr('font-size', 10).attr('fill', '#64748b').text(`True L ≈ ${L.toFixed(4)}`)
+    svg.append('text').attr('x', M.left).attr('y', lineY - 5).attr('font-size', 10).attr('fill', 'var(--app-chart-red)').text(`Approx: ${Lapprox.toFixed(4)}`)
+    svg.append('text').attr('x', M.left).attr('y', lineY + 14).attr('font-size', 10).attr('fill', 'var(--app-muted)').text(`True L ≈ ${L.toFixed(4)}`)
 
     // Formula
-    svg.append('text').attr('x', W - M.right).attr('y', M.top + 16).attr('text-anchor', 'end').attr('font-size', 12).attr('fill', '#334155').attr('font-weight', 'bold')
+    svg.append('text').attr('x', W - M.right).attr('y', M.top + 16).attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--app-muted)').attr('font-weight', 'bold')
       .text(`L ≈ Σ√(1+(f′)²)Δx ≈ ${Lapprox.toFixed(4)}`)
 
   }, [fn, df, a, b, nSeg, highlight])
@@ -129,7 +129,7 @@ export default function ArcLengthViz({ params }) {
       <div className="flex flex-wrap gap-2 mb-3 px-2">
         {FUNCTIONS.map((f, i) => (
           <button key={i} onClick={() => { setFnIdx(i); setHighlight(3) }}
-            className={`px-2 py-1 rounded text-xs transition-colors ${i === fnIdx ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${i === fnIdx ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >{f.label}</button>
         ))}
       </div>

@@ -110,7 +110,7 @@ export default function InterlockingGearsViz() {
           className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
             spinning
               ? 'bg-red-100 dark:bg-red-900/40 text-red-600 dark:text-red-400 hover:bg-red-200 dark:bg-red-800/50'
-              : 'bg-brand-600 hover:bg-brand-700 text-white'
+              : 'bg-app-accent text-app-on-accent'
           }`}
         >
           {spinning ? '⏹ Stop' : '▶ Spin'}
@@ -126,47 +126,47 @@ export default function InterlockingGearsViz() {
           <Gear x={xB} y={cy} r={r} angle={angles[1]} color={gearColors.b} label="Gear B" teeth={13} />
           <Gear x={xC} y={cy} r={r} angle={angles[2]} color={gearColors.c} label="Gear C" teeth={13} />
           {/* Ratio labels between gears */}
-          <text x={(xA+xB)/2} y={cy - r - 6} textAnchor="middle" fontSize={11} fill="#8b5cf6" fontWeight="600">dA/dB = {ratioAB}</text>
-          <text x={(xB+xC)/2} y={cy - r - 6} textAnchor="middle" fontSize={11} fill="#10b981" fontWeight="600">dB/dC = {ratioBC}</text>
+          <text x={(xA+xB)/2} y={cy - r - 6} textAnchor="middle" fontSize={11} fill="var(--app-chart-purple)" fontWeight="600">dA/dB = {ratioAB}</text>
+          <text x={(xB+xC)/2} y={cy - r - 6} textAnchor="middle" fontSize={11} fill="var(--app-chart-teal)" fontWeight="600">dB/dC = {ratioBC}</text>
         </svg>
       </div>
 
       {/* Sliders */}
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1">
-          <label className={labelClass}>Gear Ratio dA/dB = <span className="text-blue-500">{ratioAB}</span></label>
+          <label className={labelClass}>Gear Ratio dA/dB = <span className="text-app-chart-blue">{ratioAB}</span></label>
           <input type="range" min={1} max={5} step={0.5} value={ratioAB}
             onChange={e => { setRatioAB(+e.target.value); setSpinning(false); setAngles([0,0,0]) }}
             className={sliderClass} />
-          <p className="text-xs text-slate-400">Gear A turns {ratioAB}× per turn of B</p>
+          <p className="text-xs text-app-muted">Gear A turns {ratioAB}× per turn of B</p>
         </div>
         <div className="space-y-1">
-          <label className={labelClass}>Gear Ratio dB/dC = <span className="text-purple-500">{ratioBC}</span></label>
+          <label className={labelClass}>Gear Ratio dB/dC = <span className="text-app-chart-purple">{ratioBC}</span></label>
           <input type="range" min={1} max={5} step={0.5} value={ratioBC}
             onChange={e => { setRatioBC(+e.target.value); setSpinning(false); setAngles([0,0,0]) }}
             className={sliderClass} />
-          <p className="text-xs text-slate-400">Gear B turns {ratioBC}× per turn of C</p>
+          <p className="text-xs text-app-muted">Gear B turns {ratioBC}× per turn of C</p>
         </div>
       </div>
 
       {/* Chain rule readout */}
       <div className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4">
-        <p className="text-xs text-slate-400 uppercase tracking-wide mb-2 font-semibold">Chain Rule — Rates Multiply</p>
+        <p className="text-xs text-app-muted uppercase tracking-wide mb-2 font-semibold">Chain Rule — Rates Multiply</p>
         <div className="flex items-center gap-2 flex-wrap text-sm font-mono">
-          <span className="text-slate-500">dA/dC</span>
-          <span className="text-slate-400">=</span>
+          <span className="text-app-muted">dA/dC</span>
+          <span className="text-app-muted">=</span>
           <span className="font-bold" style={{ color: gearColors.a }}>dA/dB</span>
-          <span className="text-slate-400">·</span>
+          <span className="text-app-muted">·</span>
           <span className="font-bold" style={{ color: gearColors.b }}>dB/dC</span>
-          <span className="text-slate-400">=</span>
+          <span className="text-app-muted">=</span>
           <span className="font-bold" style={{ color: gearColors.a }}>{ratioAB}</span>
-          <span className="text-slate-400">×</span>
+          <span className="text-app-muted">×</span>
           <span className="font-bold" style={{ color: gearColors.b }}>{ratioBC}</span>
-          <span className="text-slate-400">=</span>
+          <span className="text-app-muted">=</span>
           <span className="text-lg font-extrabold" style={{ color: gearColors.c }}>{dAC}</span>
         </div>
         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-          Gear A spins <strong className="text-emerald-500">{dAC}×</strong> faster than Gear C.
+          Gear A spins <strong className="text-app-chart-green">{dAC}×</strong> faster than Gear C.
           The intermediate gear B "cancels out" — just like <span className="font-mono">du</span> cancels in <span className="font-mono">dy/dx = (dy/du)·(du/dx)</span>.
         </p>
       </div>

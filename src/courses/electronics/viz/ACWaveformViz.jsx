@@ -152,7 +152,7 @@ export default function ACWaveformViz() {
   return (
     <div style={{ padding: 20, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#6366f1' }}>AC Waveform Explorer</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-blue)" }}>AC Waveform Explorer</span>
         {[
           { label: '3-Phase', active: showThreePhase, toggle: () => setShowThreePhase(p => !p), activeColor: '#6366f1' },
           { label: 'RMS line', active: showRMS, toggle: () => setShowRMS(p => !p), activeColor: '#f59e0b' },
@@ -179,11 +179,11 @@ export default function ACWaveformViz() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, marginBottom: 14 }}>
         <label style={{ fontSize: 12, color: t.text }}>
-          <span style={{ fontWeight: 700, color: '#6366f1' }}>Frequency: {freq}Hz</span>
+          <span style={{ fontWeight: 700, color: "var(--app-chart-blue)" }}>Frequency: {freq}Hz</span>
           <input type="range" min={1} max={400} value={freq} onChange={e => setFreq(+e.target.value)} style={{ width: '100%', accentColor: '#6366f1' }} />
         </label>
         <label style={{ fontSize: 12, color: t.text }}>
-          <span style={{ fontWeight: 700, color: '#10b981' }}>Peak Voltage: {amplitude}V</span>
+          <span style={{ fontWeight: 700, color: "var(--app-chart-teal)" }}>Peak Voltage: {amplitude}V</span>
           <input type="range" min={5} max={700} value={amplitude} onChange={e => setAmplitude(+e.target.value)} style={{ width: '100%', accentColor: '#10b981' }} />
         </label>
       </div>

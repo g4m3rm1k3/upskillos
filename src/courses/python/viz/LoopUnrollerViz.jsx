@@ -95,7 +95,7 @@ export default function LoopUnrollerViz() {
         
         {/* Left Side: Original Code */}
         <div className="flex-1 p-6 border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/50 flex flex-col">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
+          <div className="text-xs font-bold text-app-muted uppercase tracking-widest mb-4">
             Original Code
           </div>
           <div className="font-mono text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -110,18 +110,18 @@ export default function LoopUnrollerViz() {
           </div>
 
           <div className="mt-auto">
-             <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
+             <div className="text-xs font-bold text-app-muted uppercase tracking-widest mb-4">
                 Memory State
              </div>
              <div className="flex gap-4">
                <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 flex-1 flex flex-col items-center">
-                 <span className="text-xs text-slate-400 font-mono mb-1">total</span>
+                 <span className="text-xs text-app-muted font-mono mb-1">total</span>
                  <span className="text-xl font-mono font-bold text-emerald-600 dark:text-emerald-400">
                    {currentStep.vars.total}
                  </span>
                </div>
                <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-3 flex-1 flex flex-col items-center">
-                 <span className="text-xs text-slate-400 font-mono mb-1">i</span>
+                 <span className="text-xs text-app-muted font-mono mb-1">i</span>
                  <span className={`text-xl font-mono font-bold ${currentStep.vars.i === 'undefined' ? 'text-slate-300 dark:text-slate-600' : 'text-indigo-600 dark:text-indigo-400'}`}>
                    {currentStep.vars.i}
                  </span>
@@ -132,7 +132,7 @@ export default function LoopUnrollerViz() {
 
         {/* Right Side: Unrolled Execution */}
         <div className="flex-1 p-6 flex flex-col bg-white dark:bg-slate-900 overflow-y-auto relative">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 sticky top-0 bg-white dark:bg-slate-900 pb-2 z-10">
+          <div className="text-xs font-bold text-app-muted uppercase tracking-widest mb-4 sticky top-0 bg-white dark:bg-slate-900 pb-2 z-10">
             Unrolled Execution
           </div>
           <div className="font-mono text-sm text-slate-700 dark:text-slate-300 flex flex-col gap-1">
@@ -143,7 +143,7 @@ export default function LoopUnrollerViz() {
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.2 }}
-                  className={`${line === '' ? 'h-2' : ''} ${line.startsWith('#') ? 'text-slate-400 italic' : ''}`}
+                  className={`${line === '' ? 'h-2' : ''} ${line.startsWith('#') ? 'text-app-muted italic' : ''}`}
                 >
                   {line}
                 </motion.div>
@@ -157,7 +157,7 @@ export default function LoopUnrollerViz() {
       {/* Controls */}
       <div className="p-4 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div className="flex gap-2">
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-xs font-medium text-app-muted">
             Step {stepIdx + 1} of {steps.length}
           </span>
         </div>
@@ -165,7 +165,7 @@ export default function LoopUnrollerViz() {
           <button
             onClick={() => setStepIdx(0)}
             disabled={stepIdx === 0}
-            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
+            className="p-2 rounded-lg text-app-muted hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
           >
             <RotateCcw className="w-5 h-5" />
           </button>
@@ -179,7 +179,7 @@ export default function LoopUnrollerViz() {
           <button
             onClick={() => setStepIdx(s => Math.min(steps.length - 1, s + 1))}
             disabled={stepIdx === steps.length - 1}
-            className="px-5 py-2 rounded-lg flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-50 transition-colors font-medium shadow-sm"
+            className="px-5 py-2 rounded-lg flex items-center gap-2 bg-app-accent text-app-on-accent disabled:opacity-50 transition-colors font-medium shadow-sm"
           >
             Next <ChevronRight className="w-4 h-4" />
           </button>

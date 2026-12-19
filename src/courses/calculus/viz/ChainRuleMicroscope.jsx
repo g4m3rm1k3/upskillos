@@ -109,7 +109,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
       gElement.append('text')
         .attr('x', graphW/2).attr('y', graphH - 14)
         .attr('text-anchor', 'middle')
-        .attr('fill', '#eab308')
+        .attr('fill', 'var(--app-chart-orange)')
         .attr('font-weight', 'bold')
         .attr('font-size', '12px')
         .text(`Slope m = ${m.toFixed(2)}`);
@@ -153,7 +153,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
          .attr('x', width/2).attr('y', 20)
          .attr('text-anchor', 'middle')
          .attr('font-weight', 'bold')
-         .attr('fill', '#000')
+         .attr('fill', 'var(--app-text)')
          .text(`Line 1 × Line 2 = Line 3  (${mTotal.toFixed(2)})`);
     }
 

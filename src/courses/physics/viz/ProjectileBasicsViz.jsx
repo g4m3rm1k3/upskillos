@@ -49,25 +49,25 @@ export default function ProjectileBasicsViz(){
           <path d={pathStr} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           {/* launch angle indicator */}
           <path d={`M ${PL+30} ${PT+PH} A 30 30 0 0 1 ${PL+30*Math.cos(theta*Math.PI/180)} ${PT+PH-30*Math.sin(theta*Math.PI/180)}`} fill="none" stroke="#f59e0b" strokeWidth="1.5"/>
-          <text x={PL+36} y={PT+PH-8} fontSize="11" fill="#f59e0b">{theta}°</text>
+          <text x={PL+36} y={PT+PH-8} fontSize="11" fill="var(--app-chart-orange)">{theta}°</text>
           {/* landing */}
           <circle cx={lx} cy={ly} r="5" fill="#ef4444"/>
-          <text x={lx} y={ly+16} fontSize="11" fill="#ef4444" textAnchor="middle">R={R.toFixed(1)}m</text>
+          <text x={lx} y={ly+16} fontSize="11" fill="var(--app-chart-red)" textAnchor="middle">R={R.toFixed(1)}m</text>
           {/* peak */}
           {(() => {
             const [px,py]=toS(R/2,H_max);
-            return<text x={px} y={py-6} fontSize="10" fill="#10b981" textAnchor="middle">H={H_max.toFixed(1)}m</text>;
+            return<text x={px} y={py-6} fontSize="10" fill="var(--app-chart-teal)" textAnchor="middle">H={H_max.toFixed(1)}m</text>;
           })()}
         </svg>
       </div>
       <div className="space-y-2 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-14 text-violet-600">v₀ (m/s)</span>
+          <span className="text-sm font-mono w-14 text-app-chart-purple">v₀ (m/s)</span>
           <input type="range" min="5" max="40" step="1" value={v0} onChange={e=>setV0(parseInt(e.target.value))} className="flex-1 accent-violet-500"/>
           <span className="text-xs font-mono w-8 text-right">{v0}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-sm font-mono w-14 text-amber-500">θ (deg)</span>
+          <span className="text-sm font-mono w-14 text-app-chart-orange">θ (deg)</span>
           <input type="range" min="10" max="80" step="1" value={theta} onChange={e=>setTheta(parseInt(e.target.value))} className="flex-1 accent-amber-500"/>
           <span className="text-xs font-mono w-8 text-right">{theta}°</span>
         </div>

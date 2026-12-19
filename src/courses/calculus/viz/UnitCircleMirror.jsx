@@ -333,7 +333,7 @@ export default function UnitCircleMirror({ params }) {
         .attr('width', 140)
         .attr('height', 40)
         .attr('rx', 8)
-        .attr('fill', 'white')
+        .attr('fill', 'var(--app-panel)')
         .attr('fill-opacity', 0.98)
         .attr('stroke', '#1e293b')
         .attr('stroke-width', 2)
@@ -344,7 +344,7 @@ export default function UnitCircleMirror({ params }) {
         .attr('y', 0)
         .attr('text-anchor', 'middle')
         .attr('dominant-baseline', 'middle')
-        .attr('fill', '#1e293b')
+        .attr('fill', 'var(--app-chart-blue)')
         .attr('font-weight', 'bold')
         .attr('font-size', '14px')
         .text(coordText)
@@ -397,7 +397,7 @@ export default function UnitCircleMirror({ params }) {
                   value={solveQuery}
                   onChange={e => setSolveQuery(e.target.value)}
                 />
-                <div className="absolute right-3 top-2.5 text-indigo-400 group-hover:text-indigo-500 transition-colors">
+                <div className="absolute right-3 top-2.5 text-app-chart-blue group-hover:text-indigo-500 transition-colors">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                     <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708l-3-3zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207l6.5-6.5zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.499.499 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11l.178-.178z"/>
                   </svg>
@@ -408,18 +408,18 @@ export default function UnitCircleMirror({ params }) {
         
         <div className="w-full lg:w-80 space-y-6">
           <section>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">6-Function Dashboard</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-app-muted mb-3">6-Function Dashboard</h4>
             <div className="grid grid-cols-2 gap-2 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm font-mono">
               {[
-                { f: 'sin', c: 'text-amber-500', v: Math.sin(angle) },
-                { f: 'cos', c: 'text-emerald-500', v: Math.cos(angle) },
-                { f: 'tan', c: 'text-violet-500', v: Math.tan(angle) },
-                { f: 'cot', c: 'text-pink-500', v: 1/Math.tan(angle) },
-                { f: 'sec', c: 'text-indigo-500', v: 1/Math.cos(angle) },
-                { f: 'csc', c: 'text-rose-500', v: 1/Math.sin(angle) }
+                { f: 'sin', c: 'text-app-chart-orange', v: Math.sin(angle) },
+                { f: 'cos', c: 'text-app-chart-green', v: Math.cos(angle) },
+                { f: 'tan', c: 'text-app-chart-purple', v: Math.tan(angle) },
+                { f: 'cot', c: 'text-app-chart-red', v: 1/Math.tan(angle) },
+                { f: 'sec', c: 'text-app-chart-blue', v: 1/Math.cos(angle) },
+                { f: 'csc', c: 'text-app-chart-red', v: 1/Math.sin(angle) }
               ].map(x => (
                 <div key={x.f} className="flex flex-col p-1.5 border-b border-slate-50 dark:border-slate-800">
-                  <span className="text-[9px] uppercase font-bold text-slate-400">{x.f} θ</span>
+                  <span className="text-[9px] uppercase font-bold text-app-muted">{x.f} θ</span>
                   <span className={`text-xs font-bold ${x.c}`}>{getExact(x.v, x.f)}</span>
                 </div>
               ))}
@@ -427,7 +427,7 @@ export default function UnitCircleMirror({ params }) {
           </section>
 
           <section>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">View Perspective</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-app-muted mb-3">View Perspective</h4>
             <div className="grid grid-cols-2 gap-1 bg-slate-200 dark:bg-slate-800 p-1 rounded-lg">
                 {[
                   { id: 'both', label: '(X, Y)' },
@@ -469,7 +469,7 @@ export default function UnitCircleMirror({ params }) {
 
 
           <section>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Unit System</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-app-muted mb-3">Unit System</h4>
             <div className="flex gap-2">
                 <button 
                     onClick={() => setUnitMode('rad')}
@@ -487,12 +487,12 @@ export default function UnitCircleMirror({ params }) {
           </section>
 
           <section className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-1">Visualization Toggles</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-app-muted mb-1">Visualization Toggles</h4>
             
             <label className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-300 dark:border-indigo-700/50 transition-colors">
                 <div className="flex flex-col">
                     <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Mirror Mode</span>
-                    <span className="text-[10px] text-slate-500">Reflection path to Quadrant 1</span>
+                    <span className="text-[10px] text-app-muted">Reflection path to Quadrant 1</span>
                 </div>
                 <input type="checkbox" checked={mirrorMode} onChange={e => setMirrorMode(e.target.checked)} className="w-5 h-5 accent-indigo-600" />
             </label>
@@ -500,14 +500,14 @@ export default function UnitCircleMirror({ params }) {
             <label className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-300 dark:border-indigo-700/50 transition-colors">
                 <div className="flex flex-col">
                     <span className="text-sm font-bold text-slate-700 dark:text-slate-200">Show All Points</span>
-                    <span className="text-[10px] text-slate-500">Display labels for all families</span>
+                    <span className="text-[10px] text-app-muted">Display labels for all families</span>
                 </div>
                 <input type="checkbox" checked={showAll} onChange={e => setShowAll(e.target.checked)} className="w-5 h-5 accent-indigo-600" />
             </label>
           </section>
 
           <section>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-3">Quick Coordinate Lookup</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-app-muted mb-3">Quick Coordinate Lookup</h4>
             <div className="grid grid-cols-2 gap-2">
                 {Object.entries(COORDINATES).map(([label, coord]) => {
                     const target = NOTABLE_ANGLES.find(n => n.l === label).a

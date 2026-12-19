@@ -29,7 +29,7 @@ export default function UnitValidator() {
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-4 bg-white dark:bg-slate-800 p-4 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
           <div className="flex-shrink-0 flex items-center gap-2">
-            <span className="text-[10px] uppercase font-bold text-slate-400">Target:</span>
+            <span className="text-[10px] uppercase font-bold text-app-muted">Target:</span>
             <select 
               value={leftDimension}
               onChange={(e) => setLeftDimension(e.target.value)}

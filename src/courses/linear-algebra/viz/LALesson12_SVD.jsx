@@ -175,9 +175,9 @@ export default function LALesson12_SVD() {
           {(s.phase === 'VT') && (
             <>
               <Arrow x1={ox} y1={oy} x2={v1sx} y2={v1sy} color="#10b981" width={2.5} />
-              <text x={v1sx + 6} y={v1sy - 4} fontSize="11" fill="#10b981" fontWeight="600">v₁</text>
+              <text x={v1sx + 6} y={v1sy - 4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">v₁</text>
               <Arrow x1={ox} y1={oy} x2={v2sx} y2={v2sy} color="#10b981" width={2} dashed />
-              <text x={v2sx + 6} y={v2sy - 4} fontSize="11" fill="#10b981">v₂</text>
+              <text x={v2sx + 6} y={v2sy - 4} fontSize="11" fill="var(--app-chart-teal)">v₂</text>
             </>
           )}
 
@@ -185,9 +185,9 @@ export default function LALesson12_SVD() {
           {(s.phase === 'U' || s.phase === 'condition') && (
             <>
               <Arrow x1={ox} y1={oy} x2={u1sx} y2={u1sy} color="#ef4444" width={2.5} />
-              <text x={u1sx + 6} y={u1sy - 4} fontSize="11" fill="#ef4444" fontWeight="600">σ₁u₁</text>
+              <text x={u1sx + 6} y={u1sy - 4} fontSize="11" fill="var(--app-chart-red)" fontWeight="600">σ₁u₁</text>
               <Arrow x1={ox} y1={oy} x2={u2sx} y2={u2sy} color="#ef4444" width={2} dashed />
-              <text x={u2sx + 6} y={u2sy - 4} fontSize="11" fill="#ef4444">σ₂u₂</text>
+              <text x={u2sx + 6} y={u2sy - 4} fontSize="11" fill="var(--app-chart-red)">σ₂u₂</text>
             </>
           )}
 
@@ -195,11 +195,11 @@ export default function LALesson12_SVD() {
 
           {/* Legend */}
           <circle cx={14} cy={H - 42} r="4" fill="#6366f1" opacity="0.5" />
-          <text x={22} y={H - 38} fontSize="10" fill="#6366f1">unit circle</text>
+          <text x={22} y={H - 38} fontSize="10" fill="var(--app-chart-blue)">unit circle</text>
           <circle cx={14} cy={H - 28} r="4" fill="#ef4444" opacity="0.5" />
-          <text x={22} y={H - 24} fontSize="10" fill="#ef4444">M(circle) = ellipse</text>
+          <text x={22} y={H - 24} fontSize="10" fill="var(--app-chart-red)">M(circle) = ellipse</text>
           {s.phase === 'condition' && (
-            <text x={W - 10} y={H - 12} fontSize="11" textAnchor="end" fill="#f59e0b" fontWeight="600">
+            <text x={W - 10} y={H - 12} fontSize="11" textAnchor="end" fill="var(--app-chart-orange)" fontWeight="600">
               κ = σ₁/σ₂ ≈ {(sigma1 / sigma2).toFixed(1)}
             </text>
           )}

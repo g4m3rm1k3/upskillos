@@ -116,12 +116,12 @@ export default function RolleProofViz() {
       .append("g")
       .attr("transform", `translate(0,${xAxisY})`)
       .call(d3.axisBottom(xSc).ticks(7))
-      .attr("color", "#94a3b8");
+      .attr('color', 'var(--app-muted)');
     svg
       .append("g")
       .attr("transform", `translate(${yAxisX},0)`)
       .call(d3.axisLeft(ySc).ticks(6))
-      .attr("color", "#94a3b8");
+      .attr('color', 'var(--app-muted)');
 
     const lineFn = d3
       .line()
@@ -176,7 +176,7 @@ export default function RolleProofViz() {
         .attr("y", ySc(f(xv)) - 12)
         .attr("text-anchor", "middle")
         .attr("font-size", 12)
-        .attr("fill", "#f59e0b")
+        .attr('fill', 'var(--app-chart-orange)')
         .attr("font-weight", 700)
         .text(i === 0 ? "a" : "b");
     });
@@ -219,7 +219,7 @@ export default function RolleProofViz() {
         .attr("y", ySc(y0) + (y0 > endpointHeight ? 18 : -12))
         .attr("text-anchor", "middle")
         .attr("font-size", 12)
-        .attr("fill", "#10b981")
+        .attr('fill', 'var(--app-chart-teal)')
         .attr("font-weight", 700)
         .text(cPoints.length > 1 ? `c${idx + 1}` : "c");
     });
@@ -229,7 +229,7 @@ export default function RolleProofViz() {
       .attr("x", M.left + 4)
       .attr("y", M.top + 16)
       .attr("font-size", 12)
-      .attr("fill", "#4338ca")
+      .attr('fill', 'var(--app-chart-blue)')
       .attr("font-family", "monospace")
       .text(label);
 
@@ -239,7 +239,7 @@ export default function RolleProofViz() {
       .attr("y", M.top + 16)
       .attr("text-anchor", "end")
       .attr("font-size", 11)
-      .attr("fill", "#475569")
+      .attr('fill', 'var(--app-muted)')
       .text(endpointLabel);
 
     const cText = cPoints
@@ -255,7 +255,7 @@ export default function RolleProofViz() {
       .attr("y", H - M.bottom + 24)
       .attr("text-anchor", "middle")
       .attr("font-size", 11)
-      .attr("fill", "#10b981")
+      .attr('fill', 'var(--app-chart-teal)')
       .attr("font-family", "monospace")
       .text(`Rolle's Theorem guarantees f′(c) = 0 at ${cText}`);
   }, [f, a, b, domain, yDomain, endpointHeight, endpointLabel, cPoints, label]);
@@ -275,7 +275,7 @@ export default function RolleProofViz() {
               key={idx}
               type="button"
               onClick={() => setFnIdx(idx)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === idx ? "bg-brand-500 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === idx ? "bg-app-accent text-app-on-accent" : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300"}`}
             >
               {preset.label}
             </button>

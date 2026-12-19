@@ -71,7 +71,7 @@ export default function PigeonholeViz() {
                 ))}
               </div>
               {/* Box label */}
-              <div className={`absolute -bottom-6 text-xs font-bold ${isOverfilled ? 'text-red-500' : 'text-slate-400'}`}>
+              <div className={`absolute -bottom-6 text-xs font-bold ${isOverfilled ? 'text-app-chart-red' : 'text-app-muted'}`}>
                 {count > 1 ? `${count} items!` : count === 1 ? '1 item' : 'Empty'}
               </div>
             </div>
@@ -96,7 +96,7 @@ export default function PigeonholeViz() {
         <div className="flex justify-center gap-4 mt-6">
           <button 
             onClick={addPigeon}
-            className="px-6 py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-lg shadow-sm transition-colors"
+            className="px-6 py-2 bg-app-accent text-app-on-accent font-bold rounded-lg shadow-sm transition-colors"
           >
             Add Pigeon (Item)
           </button>

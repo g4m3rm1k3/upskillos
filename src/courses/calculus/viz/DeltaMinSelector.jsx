@@ -130,7 +130,7 @@ export default function DeltaMinSelector() {
              <button 
                 onClick={() => setSelectedDelta('left')}
                 className={`px-4 py-2 rounded-lg font-bold border-2 transition-all ${
-                   selectedDelta === 'left' ? 'bg-red-100 dark:bg-red-900/50 border-red-500 text-red-700 dark:text-red-300' : 'bg-white border-slate-300 text-slate-600 hover:border-brand-400'
+                   selectedDelta === 'left' ? 'bg-red-100 dark:bg-red-900/50 border-red-500 text-red-700 dark:text-red-300' : 'bg-white border-slate-300 text-app-muted hover:border-brand-400'
                 }`}
              >
                 Choose δ = 0.268 (The Larger One)
@@ -139,7 +139,7 @@ export default function DeltaMinSelector() {
              <button 
                 onClick={() => setSelectedDelta('right')}
                 className={`px-4 py-2 rounded-lg font-bold border-2 transition-all ${
-                   selectedDelta === 'right' ? 'bg-green-100 dark:bg-green-900/50 border-green-500 text-green-700 dark:text-green-300' : 'bg-white border-slate-300 text-slate-600 hover:border-brand-400'
+                   selectedDelta === 'right' ? 'bg-green-100 dark:bg-green-900/50 border-green-500 text-green-700 dark:text-green-300' : 'bg-white border-slate-300 text-app-muted hover:border-brand-400'
                 }`}
              >
                 Choose δ = 0.236 (The Smaller One)

@@ -310,7 +310,7 @@ export default function RolleProblemStepper({ params = {} }) {
               onClick={() => setStep(idx)}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                 idx === step
-                  ? "bg-brand-500 text-white"
+                  ? "bg-app-accent text-app-on-accent"
                   : "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200"
               }`}
             >
@@ -369,7 +369,7 @@ export default function RolleProblemStepper({ params = {} }) {
             onClick={() =>
               setStep((prev) => Math.min(prev + 1, STEPS.length - 1))
             }
-            className="rounded-full bg-brand-500 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-600"
+            className="rounded-full bg-app-accent px-3 py-2 text-xs font-semibold text-app-on-accent transition"
             disabled={step === STEPS.length - 1}
           >
             Next

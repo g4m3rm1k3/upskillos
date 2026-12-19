@@ -102,8 +102,8 @@ export default function MeanValueIntegralViz() {
     });
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', '#94a3b8');
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8');
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', 'var(--app-muted)');
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)');
 
     // Area under f(x) from a to b
     const N_AREA = 600;
@@ -143,29 +143,29 @@ export default function MeanValueIntegralViz() {
       .attr('r', 7).attr('fill', '#10b981').attr('stroke', 'white').attr('stroke-width', 1.5);
     svg.append('text')
       .attr('x', xSc(autoC)).attr('y', ySc(fn(autoC)) - 12)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#10b981')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-teal)')
       .text('c');
 
     // Labels
     svg.append('text')
       .attr('x', W - M.right - 4).attr('y', M.top + 2)
-      .attr('text-anchor', 'end').attr('font-size', 13).attr('fill', '#6470f1').attr('font-weight', 'bold')
+      .attr('text-anchor', 'end').attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
       .text(`f(x) = ${preset.fnTex}`);
     svg.append('text')
       .attr('x', xSc(a)).attr('y', ySc(0) + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
       .text('a');
     svg.append('text')
       .attr('x', xSc(b)).attr('y', ySc(0) + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', 'bold')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 'bold')
       .text('b');
     svg.append('text')
       .attr('x', (xSc(a) + xSc(b)) / 2).attr('y', ySc(avgValue) - 8)
-      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', '#f59e0b')
+      .attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', 'var(--app-chart-orange)')
       .text('Area = f(c)·(b-a)');
     svg.append('text')
       .attr('x', (xSc(a) + xSc(b)) / 2).attr('y', H - 12)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)')
       .text(`∫ₐᵇ f(x) dx ≈ ${integral.toFixed(4)}   |   f(c) ≈ ${fn(autoC).toFixed(4)}   |   c ≈ ${autoC.toFixed(3)}`);
   }, [presetIdx, a, b, c, domain, fn, avgValue, autoC, integral]);
 
@@ -198,7 +198,7 @@ export default function MeanValueIntegralViz() {
               onClick={() => setPresetIdx(i)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 i === presetIdx
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -207,7 +207,7 @@ export default function MeanValueIntegralViz() {
           ))}
         </div>
       </div>
-      <p className="text-xs text-center text-slate-500 mt-2 italic px-4">
+      <p className="text-xs text-center text-app-muted mt-2 italic px-4">
         The orange rectangle has the same area as the blue region: ∫ₐᵇ f(x) dx = f(c)·(b-a). The Mean Value Theorem for Integrals guarantees at least one c ∈ [a, b] where this is true.
       </p>
     </div>

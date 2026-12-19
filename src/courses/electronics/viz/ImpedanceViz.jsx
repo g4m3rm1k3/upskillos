@@ -80,7 +80,7 @@ export default function ImpedanceViz({ params = {} }) {
     <div style={{ padding: 18, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       {/* Header */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#0ea5e9' }}>AC Impedance</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-teal)" }}>AC Impedance</span>
         {MODES.map(m => (
           <button key={m} onClick={() => setMode(m)}
             style={{ padding: '4px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer',
@@ -119,7 +119,7 @@ export default function ImpedanceViz({ params = {} }) {
               stroke="#0ea5e9" strokeWidth={3} />
 
             {/* Labels */}
-            <text x={(originX + tipX) / 2} y={originY + 14} textAnchor="middle" fontSize={10} fill="#f87171" fontWeight={700}>
+            <text x={(originX + tipX) / 2} y={originY + 14} textAnchor="middle" fontSize={10} fill="var(--app-chart-red)" fontWeight={700}>
               R = {fmt(R, 'Ω')}
             </text>
             {!isResonant && (
@@ -130,7 +130,7 @@ export default function ImpedanceViz({ params = {} }) {
             {/* Z label along hypotenuse */}
             {Zx > 20 && (
               <text x={(originX + tipX) / 2 - 12} y={(originY + tipY) / 2 - 6}
-                fontSize={10} fill="#0ea5e9" fontWeight={700} transform={`rotate(${-Math.atan2(Xx, Rx) * 180 / Math.PI}, ${(originX + tipX) / 2}, ${(originY + tipY) / 2})`}>
+                fontSize={10} fill="var(--app-chart-teal)" fontWeight={700} transform={`rotate(${-Math.atan2(Xx, Rx) * 180 / Math.PI}, ${(originX + tipX) / 2}, ${(originY + tipY) / 2})`}>
                 Z = {fmt(Z, 'Ω')}
               </text>
             )}
@@ -140,13 +140,13 @@ export default function ImpedanceViz({ params = {} }) {
               <>
                 <path d={`M ${originX + 22} ${originY} A 22 22 0 0 ${isInductive ? 1 : 0} ${originX + 22 * Math.cos(-phiDeg * Math.PI / 180)} ${originY - 22 * Math.sin(-phiDeg * Math.PI / 180)}`}
                   fill="none" stroke="#a78bfa" strokeWidth={1.5} />
-                <text x={originX + 28} y={isInductive ? originY - 10 : originY + 14} fontSize={9} fill="#a78bfa" fontWeight={700}>
+                <text x={originX + 28} y={isInductive ? originY - 10 : originY + 14} fontSize={9} fill="var(--app-chart-purple)" fontWeight={700}>
                   φ={phiLabel}°
                 </text>
               </>
             )}
             {isResonant && (
-              <text x={originX + Rx / 2} y={originY - 14} textAnchor="middle" fontSize={10} fill="#10b981" fontWeight={700}>
+              <text x={originX + Rx / 2} y={originY - 14} textAnchor="middle" fontSize={10} fill="var(--app-chart-teal)" fontWeight={700}>
                 RESONANCE — X=0, Z=R
               </text>
             )}
@@ -178,13 +178,13 @@ export default function ImpedanceViz({ params = {} }) {
               </label>
             ))}
             <label style={{ fontSize: 12, color: t.text }}>
-              <span style={{ fontWeight: 700, color: '#a78bfa' }}>f: {f < 1000 ? f.toFixed(0) + 'Hz' : (f / 1000).toFixed(2) + 'kHz'}</span>
+              <span style={{ fontWeight: 700, color: "var(--app-chart-purple)" }}>f: {f < 1000 ? f.toFixed(0) + 'Hz' : (f / 1000).toFixed(2) + 'kHz'}</span>
               <input type="range" min={0} max={1000} value={logSlider(f, 1, 100000)}
                 onChange={e => setF(fromLogSlider(+e.target.value, 1, 100000))}
                 style={{ width: '100%', accentColor: '#a78bfa', marginTop: 4 }} />
             </label>
             <label style={{ fontSize: 12, color: t.text }}>
-              <span style={{ fontWeight: 700, color: '#fbbf24' }}>Vs: {Vs}V</span>
+              <span style={{ fontWeight: 700, color: "var(--app-chart-orange)" }}>Vs: {Vs}V</span>
               <input type="range" min={1} max={480} value={Vs} onChange={e => setVs(+e.target.value)}
                 style={{ width: '100%', accentColor: '#fbbf24', marginTop: 4 }} />
             </label>

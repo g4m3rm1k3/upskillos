@@ -170,7 +170,7 @@ export default function LogGraphViz({ params = {} }) {
       <svg ref={svgRef} className="w-full" />
       <div style={{ padding: '10px 2px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 'bold', color: '#38bdf8', minWidth: 16 }}>b</span>
+          <span style={{ fontSize: 13, fontWeight: 'bold', color: "var(--app-chart-teal)", minWidth: 16 }}>b</span>
           <input type="range" min={1.1} max={5} step={0.1} value={b} onChange={e => setB(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#38bdf8' }} />
           <span style={{ fontSize: 12, minWidth: 32, color: 'var(--app-muted)' }}>{b.toFixed(1)}</span>
           <span style={{ fontSize: 11, color: 'var(--app-muted)' }}>base</span>

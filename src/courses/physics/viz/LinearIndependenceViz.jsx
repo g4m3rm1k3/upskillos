@@ -190,7 +190,7 @@ export default function LinearIndependenceViz() {
           {/* v1 */}
           <Arrow x1={ox} y1={oy} x2={v1x} y2={v1y} color="#ef4444" w={2.5} />
           <circle cx={v1x} cy={v1y} r={7} fill="#ef4444" fillOpacity="0.2" stroke="#ef4444" strokeWidth="2" style={{ cursor: 'grab' }} />
-          <text x={v1x + 8} y={v1y - 5} fontSize="11" fontWeight="700" fill="#ef4444">v₁</text>
+          <text x={v1x + 8} y={v1y - 5} fontSize="11" fontWeight="700" fill="var(--app-chart-red)">v₁</text>
 
           {/* v2 (stage 1+) */}
           {step >= 1 && (
@@ -203,7 +203,7 @@ export default function LinearIndependenceViz() {
               {dependent12 && (
                 <g>
                   <rect x={8} y={8} width={200} height={22} rx={6} fill="#fff7ed" stroke="#f97316" strokeWidth="1.5" />
-                  <text x={16} y={23} fontSize="10" fontWeight="600" fill="#c2410c">⚠ Nearly dependent! Span collapses.</text>
+                  <text x={16} y={23} fontSize="10" fontWeight="600" fill="var(--app-chart-orange)">⚠ Nearly dependent! Span collapses.</text>
                 </g>
               )}
             </>
@@ -214,7 +214,7 @@ export default function LinearIndependenceViz() {
             <>
               <Arrow x1={ox} y1={oy} x2={v3x} y2={v3y} color="#22c55e" w={2.5} />
               <circle cx={v3x} cy={v3y} r={7} fill="#22c55e" fillOpacity="0.2" stroke="#22c55e" strokeWidth="2" style={{ cursor: 'grab' }} />
-              <text x={v3x + 8} y={v3y - 5} fontSize="11" fontWeight="700" fill="#22c55e">v₃</text>
+              <text x={v3x + 8} y={v3y - 5} fontSize="11" fontWeight="700" fill="var(--app-chart-green)">v₃</text>
             </>
           )}
 
@@ -234,7 +234,7 @@ export default function LinearIndependenceViz() {
         {step === 3 && <div className="text-rose-600 dark:text-rose-400 font-bold">
           In R²: max rank = 2. 3 vectors are always linearly dependent!
         </div>}
-        <div className="text-slate-400 italic">
+        <div className="text-app-muted italic">
           {step === 1 ? 'Try: make v₂ exactly parallel to v₁' : step === 2 ? 'Try: drag v₃ — it\'s always in the span of v₁,v₂ in R²' : step === 3 ? 'Try: can 3 vectors in R² ever be independent?' : 'Drag the vector tips to explore the span'}
         </div>
       </div>

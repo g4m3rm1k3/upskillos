@@ -415,7 +415,7 @@ export default function Ch6_TwoTanks({ params = {} }) {
             The harbor master wanted both tanks equalized before the tide. He
             didn't say when — he said it would happen automatically once the
             valve opened.{" "}
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> stood
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> stood
             in front of the tanks with a notebook.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Tank A is at 120 litres, filling at 8 per minute. Tank B is at
@@ -423,7 +423,7 @@ export default function Ch6_TwoTanks({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span>{" "}
             stared at the tanks.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Can't you just watch them?"
@@ -436,7 +436,7 @@ export default function Ch6_TwoTanks({ params = {} }) {
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             wrote two equations — one for each tank.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "At equilibrium, A = B. That's the third equation. Two equations

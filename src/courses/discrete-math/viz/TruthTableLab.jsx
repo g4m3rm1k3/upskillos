@@ -97,8 +97,8 @@ export default function TruthTableLab() {
       
       <div className="mb-6 text-center">
         <h3 className="font-bold text-xl text-brand-600 dark:text-brand-400">Dynamic Truth Table Constructor</h3>
-        <p className="text-sm text-slate-500 mt-1">Build up to 7 compound statements. Parentheses are recommended to be safe!</p>
-        <p className="text-xs text-slate-400 mt-1">Order of Operations: <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded">NOT</code> happens first, then <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded">AND / OR</code>, then <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded">-&gt; / &lt;-&gt;</code></p>
+        <p className="text-sm text-app-muted mt-1">Build up to 7 compound statements. Parentheses are recommended to be safe!</p>
+        <p className="text-xs text-app-muted mt-1">Order of Operations: <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded">NOT</code> happens first, then <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded">AND / OR</code>, then <code className="bg-slate-100 dark:bg-slate-800 px-1 rounded">-&gt; / &lt;-&gt;</code></p>
       </div>
 
       {/* Controls */}
@@ -110,13 +110,13 @@ export default function TruthTableLab() {
               <button
                 key={n}
                 onClick={() => setNumVars(n)}
-                className={`px-3 py-1 text-sm font-bold transition-colors ${numVars === n ? 'bg-brand-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'}`}
+                className={`px-3 py-1 text-sm font-bold transition-colors ${numVars === n ? 'bg-app-accent text-app-on-accent' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'}`}
               >
                 {n}
               </button>
             ))}
           </div>
-          <span className="text-xs text-slate-500">({numRows} rows)</span>
+          <span className="text-xs text-app-muted">({numRows} rows)</span>
         </div>
 
         <button 
@@ -135,7 +135,7 @@ export default function TruthTableLab() {
           return (
             <div key={s.id} className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <span className="w-8 text-center text-xs font-bold text-slate-400 dark:text-slate-500">S{idx + 1}</span>
+                <span className="w-8 text-center text-xs font-bold text-app-muted">S{idx + 1}</span>
                 <input 
                   type="text" 
                   value={s.text}
@@ -146,7 +146,7 @@ export default function TruthTableLab() {
                 
                 <button 
                   onClick={() => removeStatement(s.id)}
-                  className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/40 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded transition-colors"
+                  className="p-1.5 text-app-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/40 dark:bg-red-900/30 dark:hover:bg-red-900/30 rounded transition-colors"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
@@ -155,11 +155,11 @@ export default function TruthTableLab() {
               {/* Logic Strength Meter */}
               {strength && (
                 <div className="flex items-center gap-3 pl-10 pr-8">
-                  <span className="text-xs font-bold w-24 truncate text-right text-slate-500">{strength.label}</span>
+                  <span className="text-xs font-bold w-24 truncate text-right text-app-muted">{strength.label}</span>
                   <div className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                      <div className={`h-full transition-all duration-500 ${strength.color}`} style={{ width: `${strength.pct}%` }}></div>
                   </div>
-                  <span className="text-xs font-mono font-bold w-10 text-slate-500">{strength.pct}%</span>
+                  <span className="text-xs font-mono font-bold w-10 text-app-muted">{strength.pct}%</span>
                 </div>
               )}
             </div>
@@ -186,7 +186,7 @@ export default function TruthTableLab() {
             {rows.map((row, rIdx) => (
               <tr key={rIdx} className="border-b border-slate-200 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
                 {activeVars.map(v => (
-                  <td key={v} className={`p-2 border-r border-slate-200 dark:border-slate-800 text-center font-bold ${row[v] ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-600'}`}>
+                  <td key={v} className={`p-2 border-r border-slate-200 dark:border-slate-800 text-center font-bold ${row[v] ? 'text-emerald-600 dark:text-emerald-400' : 'text-app-muted'}`}>
                     {row[v] ? 'T' : 'F'}
                   </td>
                 ))}
@@ -194,8 +194,8 @@ export default function TruthTableLab() {
                   const val = evaluateExpression(s.text, row);
                   let colorClass = 'text-slate-800 dark:text-slate-200';
                   if (val === 'T') colorClass = 'text-emerald-600 dark:text-emerald-400 font-bold';
-                  if (val === 'F') colorClass = 'text-slate-400 dark:text-slate-500 font-bold opacity-80';
-                  if (val === 'Err') colorClass = 'text-red-500 font-bold bg-red-50 dark:bg-red-900/20';
+                  if (val === 'F') colorClass = 'text-app-muted font-bold opacity-80';
+                  if (val === 'Err') colorClass = 'text-app-chart-red font-bold bg-red-50 dark:bg-red-900/20';
 
                   return (
                     <td key={s.id} className={`p-2 border-r border-slate-200 dark:border-slate-800 text-center last:border-0 ${colorClass}`}>

@@ -173,10 +173,10 @@ const PolarCoordinateMorph = ({ width = 800, height = 500 }) => {
         <svg ref={svgRef} width="100%" height="100%" />
 
         {/* Floating Labels */}
-        <div className="absolute top-4 left-4 font-bold text-blue-500">
+        <div className="absolute top-4 left-4 font-bold text-app-chart-blue">
           Blue: Constant Radius ($r / y$)
         </div>
-        <div className="absolute top-10 left-4 font-bold text-purple-500">
+        <div className="absolute top-10 left-4 font-bold text-app-chart-purple">
           Purple: Constant Angle ($\theta / x$)
         </div>
       </div>

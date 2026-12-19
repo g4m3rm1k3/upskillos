@@ -133,8 +133,8 @@ export default function CurveSketchingBoard() {
     // Axes
     const xAxisY = Math.max(M.top, Math.min(topPlotH - M.bottom, ySc(0)))
     const yAxisX = Math.max(M.left, Math.min(W - M.right, xSc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // f(x) curve
     const pts = d3.range(domain[0], domain[1] + 0.001, (domain[1] - domain[0]) / 400).map((x) => [x, f(x)])
@@ -165,12 +165,12 @@ export default function CurveSketchingBoard() {
       svg.append('circle').attr('cx', xSc(c)).attr('cy', ySc(fc)).attr('r', 5)
         .attr('fill', 'none').attr('stroke', '#8b5cf6').attr('stroke-width', 2)
       svg.append('text').attr('x', xSc(c) + 6).attr('y', ySc(fc) - 6)
-        .attr('font-size', 9).attr('fill', '#8b5cf6').text('inflection')
+        .attr('font-size', 9).attr('fill', 'var(--app-chart-purple)').text('inflection')
     })
 
     // f label
     svg.append('text').attr('x', M.left + 6).attr('y', M.top + 14)
-      .attr('font-size', 12).attr('fill', '#6470f1').attr('font-weight', '600').text(`f(x) = ${preset.label}`)
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').attr('font-weight', '600').text(`f(x) = ${preset.label}`)
 
   }, [fnIdx, domain, yDomain, f, fp, fpp, preset])
 
@@ -219,13 +219,13 @@ export default function CurveSketchingBoard() {
     })
 
     // x-axis
-    svg.append('g').attr('transform', `translate(0,${zeroY})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${zeroY})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', 'var(--app-muted)')
 
     // Legend
     svg.append('text').attr('x', M.left + 6).attr('y', 12)
-      .attr('font-size', 10).attr('fill', '#f59e0b').text("f′(x)")
+      .attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text("f′(x)")
     svg.append('text').attr('x', M.left + 40).attr('y', 12)
-      .attr('font-size', 10).attr('fill', '#8b5cf6').text("f′′(x) dashed")
+      .attr('font-size', 10).attr('fill', 'var(--app-chart-purple)').text("f′′(x) dashed")
 
   }, [fnIdx, domain, fpDomain, fp, fpp])
 
@@ -238,7 +238,7 @@ export default function CurveSketchingBoard() {
           <button
             key={i}
             onClick={() => setFnIdx(i)}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
           >
             {p.label}
           </button>

@@ -53,7 +53,7 @@ export default function SineUnwrap({ params }) {
     svg.append('path').attr('d', arc()).attr('transform', `translate(${CIRCLE_CX},${CIRCLE_CY}) rotate(90)`)
       .attr('fill', 'none').attr('stroke', '#f59e0b').attr('stroke-width', 2)
     svg.append('text').attr('x', CIRCLE_CX + 30).attr('y', CIRCLE_CY - 8)
-      .attr('font-size', 12).attr('fill', '#f59e0b').text(`θ = ${(theta / Math.PI).toFixed(2)}π`)
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').text(`θ = ${(theta / Math.PI).toFixed(2)}π`)
 
     // Arc along the circle (the "unwrapping" arc)
     const arcPath = d3.arc().innerRadius(RADIUS).outerRadius(RADIUS).startAngle(0).endAngle(-theta)
@@ -73,7 +73,7 @@ export default function SineUnwrap({ params }) {
     svg.append('line').attr('x1', px).attr('x2', px)
       .attr('y1', CIRCLE_CY).attr('y2', py).attr('stroke', '#ef4444').attr('stroke-width', 2.5)
     svg.append('text').attr('x', px + 8).attr('y', (CIRCLE_CY + py) / 2)
-      .attr('font-size', 11).attr('fill', '#ef4444').text(`sin θ = ${Math.sin(theta).toFixed(3)}`)
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-red)').text(`sin θ = ${Math.sin(theta).toFixed(3)}`)
 
     // cos(θ) horizontal line
     svg.append('line').attr('x1', CIRCLE_CX).attr('x2', px)
@@ -81,7 +81,7 @@ export default function SineUnwrap({ params }) {
 
     // Labels on circle
     svg.append('text').attr('x', CIRCLE_CX).attr('y', CIRCLE_CY + RADIUS + 28).attr('text-anchor', 'middle')
-      .attr('font-size', 12).attr('fill', '#64748b').text('Unit Circle')
+      .attr('font-size', 12).attr('fill', 'var(--app-muted)').text('Unit Circle')
 
     // === CONNECTING LINE: Trace from circle point to wave ===
     const waveXSc = d3.scaleLinear().domain([0, 2 * Math.PI]).range([WAVE_LEFT, WAVE_RIGHT])
@@ -106,7 +106,7 @@ export default function SineUnwrap({ params }) {
       svg.append('line').attr('x1', waveXSc(val)).attr('x2', waveXSc(val))
         .attr('y1', waveYSc(0) - 4).attr('y2', waveYSc(0) + 4).attr('stroke', '#94a3b8')
       svg.append('text').attr('x', waveXSc(val)).attr('y', waveYSc(0) + 18)
-        .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#94a3b8').text(label)
+        .attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-muted)').text(label)
     })
 
     // y-axis ticks
@@ -114,7 +114,7 @@ export default function SineUnwrap({ params }) {
       svg.append('line').attr('x1', WAVE_LEFT - 4).attr('x2', WAVE_LEFT + 4)
         .attr('y1', waveYSc(v)).attr('y2', waveYSc(v)).attr('stroke', '#94a3b8')
       svg.append('text').attr('x', WAVE_LEFT - 10).attr('y', waveYSc(v) + 4)
-        .attr('text-anchor', 'end').attr('font-size', 10).attr('fill', '#94a3b8').text(v)
+        .attr('text-anchor', 'end').attr('font-size', 10).attr('fill', 'var(--app-muted)').text(v)
     })
 
     // Full sine wave (faded)
@@ -131,7 +131,7 @@ export default function SineUnwrap({ params }) {
 
     // Label
     svg.append('text').attr('x', (WAVE_LEFT + WAVE_RIGHT) / 2).attr('y', WAVE_BOTTOM + 30)
-      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#64748b').text('y = sin(θ)')
+      .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-muted)').text('y = sin(θ)')
 
   }, [theta])
 

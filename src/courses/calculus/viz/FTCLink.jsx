@@ -117,8 +117,8 @@ export default function FTCLink() {
     ySc_f.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', ySc_f(t)).attr('y2', ySc_f(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes top
-    svg.append('g').attr('transform', `translate(0,${ySc_f(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc_f).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc_f(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc_f).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Shaded area top — positive (green) / negative (red)
     const areaSteps = 500
@@ -158,7 +158,7 @@ export default function FTCLink() {
     svg.append('circle').attr('cx', xSc(xVal)).attr('cy', ySc_f(0)).attr('r', 5).attr('fill', '#f59e0b').attr('stroke', 'white').attr('stroke-width', 1.5)
 
     // f(x) label top panel
-    svg.append('text').attr('x', graphRight - 4).attr('y', TOP_TOP + 12).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#6470f1').attr('font-weight', 'bold').text(`f(x) = ${preset.fnTex}`)
+    svg.append('text').attr('x', graphRight - 4).attr('y', TOP_TOP + 12).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text(`f(x) = ${preset.fnTex}`)
 
     // ── DIVIDER ──
     svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', DIVIDER_Y).attr('y2', DIVIDER_Y).attr('stroke', '#cbd5e1').attr('stroke-width', 1)
@@ -182,8 +182,8 @@ export default function FTCLink() {
     ySc_A.ticks(4).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', ySc_A(t)).attr('y2', ySc_A(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
     // Axes bottom
-    svg.append('g').attr('transform', `translate(0,${ySc_A(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc_A).ticks(4)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc_A(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(ySc_A).ticks(4)).attr('color', 'var(--app-muted)')
 
     // A(x) curve up to xVal only
     const AupTo = AcurvePts.filter((d) => d.x <= xVal + (dMax - dMin) / N_A)
@@ -213,7 +213,7 @@ export default function FTCLink() {
       .attr('clip-path', `inset(${BOT_TOP}px 0px ${H - BOT_BOT}px 0px)`)
 
     // A(x) label
-    svg.append('text').attr('x', graphRight - 4).attr('y', BOT_TOP + 12).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#6470f1').attr('font-weight', 'bold').text(`A(x) = ${preset.ATex}`)
+    svg.append('text').attr('x', graphRight - 4).attr('y', BOT_TOP + 12).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text(`A(x) = ${preset.ATex}`)
 
     // ── RIGHT PANEL: readouts ──
     const rx = graphRight + 10, rw = M.right - 14
@@ -221,24 +221,24 @@ export default function FTCLink() {
       { label: `f(x)`, val: fAtX.toFixed(3), color: '#6470f1' },
       { label: `A(x)`, val: Ax.toFixed(3), color: '#6470f1' },
     ]
-    svg.append('text').attr('x', rx).attr('y', TOP_TOP + 18).attr('font-size', 11).attr('font-weight', 'bold').attr('fill', '#475569').text('Readout')
+    svg.append('text').attr('x', rx).attr('y', TOP_TOP + 18).attr('font-size', 11).attr('font-weight', 'bold').attr('fill', 'var(--app-muted)').text('Readout')
     readouts.forEach(({ label, val, color }, i) => {
-      svg.append('text').attr('x', rx).attr('y', TOP_TOP + 36 + i * 22).attr('font-size', 11).attr('fill', '#64748b').text(label + ' =')
+      svg.append('text').attr('x', rx).attr('y', TOP_TOP + 36 + i * 22).attr('font-size', 11).attr('fill', 'var(--app-muted)').text(label + ' =')
       svg.append('text').attr('x', rx).attr('y', TOP_TOP + 50 + i * 22).attr('font-size', 12).attr('font-weight', 'bold').attr('fill', color).text(val)
     })
 
     // A'(x) = f(x) highlight
     const thY = TOP_TOP + 100
     svg.append('rect').attr('x', rx - 2).attr('y', thY - 14).attr('width', rw).attr('height', 38).attr('rx', 4).attr('fill', '#dcfce7')
-    svg.append('text').attr('x', rx + 2).attr('y', thY).attr('font-size', 10).attr('fill', '#166534').text("A'(x) = f(x)")
-    svg.append('text').attr('x', rx + 2).attr('y', thY + 14).attr('font-size', 12).attr('font-weight', 'bold').attr('fill', '#166534').text(`= ${fAtX.toFixed(3)}`)
+    svg.append('text').attr('x', rx + 2).attr('y', thY).attr('font-size', 10).attr('fill', 'var(--app-chart-green)').text("A'(x) = f(x)")
+    svg.append('text').attr('x', rx + 2).attr('y', thY + 14).attr('font-size', 12).attr('font-weight', 'bold').attr('fill', 'var(--app-chart-green)').text(`= ${fAtX.toFixed(3)}`)
 
     // x value label bottom right panel
-    svg.append('text').attr('x', rx).attr('y', thY + 48).attr('font-size', 11).attr('fill', '#94a3b8').text(`x = ${xVal.toFixed(3)}`)
+    svg.append('text').attr('x', rx).attr('y', thY + 48).attr('font-size', 11).attr('fill', 'var(--app-muted)').text(`x = ${xVal.toFixed(3)}`)
 
     // Tangent slope note
-    svg.append('text').attr('x', rx).attr('y', BOT_TOP + 20).attr('font-size', 10).attr('fill', '#f59e0b').text('slope of')
-    svg.append('text').attr('x', rx).attr('y', BOT_TOP + 33).attr('font-size', 10).attr('fill', '#f59e0b').text('A(x) = f(x)')
+    svg.append('text').attr('x', rx).attr('y', BOT_TOP + 20).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text('slope of')
+    svg.append('text').attr('x', rx).attr('y', BOT_TOP + 33).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text('A(x) = f(x)')
 
   }, [presetIdx, xVal])
 
@@ -263,7 +263,7 @@ export default function FTCLink() {
                 onClick={() => setPresetIdx(i)}
                 className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                   i === presetIdx
-                    ? 'bg-brand-500 text-white border-brand-500'
+                    ? 'bg-app-accent text-app-on-accent border-app-accent'
                     : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
                 }`}
               >
@@ -283,7 +283,7 @@ export default function FTCLink() {
           </button>
         </div>
       </div>
-      <p className="text-xs text-center text-slate-500 mt-2 italic px-4">
+      <p className="text-xs text-center text-app-muted mt-2 italic px-4">
         As x moves right, the area A(x) accumulates. The slope of A(x) at any x equals f(x) — this is the Fundamental Theorem of Calculus, Part 1: d/dx[∫₀ˣ f(t)dt] = f(x).
       </p>
     </div>

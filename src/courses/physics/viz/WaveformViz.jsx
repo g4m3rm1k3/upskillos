@@ -49,14 +49,14 @@ export default function WaveformViz(){
           <line x1={PL} y1={PT+PH/2} x2={W-PR} y2={PT+PH/2} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={PL} y1={PT} x2={PL} y2={H-PB} stroke="#94a3b8" strokeWidth="1.5"/>
           <path d={isSnap?snapPts:histPts} fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-          <text x={W-PR-4} y={PT+12} fontSize="11" fill="#6366f1" textAnchor="end">{isSnap?`t = ${fixedT.toFixed(1)}s (fixed)`:`x = ${fixedX.toFixed(1)}m (fixed)`}</text>
-          <text x={PL+4} y={H-PB+16} fontSize="10" fill="#94a3b8">{isSnap?'→ x (m)':'→ t (s)'}</text>
-          <text x={PL+4} y={PT+12} fontSize="10" fill="#94a3b8">A={A}</text>
+          <text x={W-PR-4} y={PT+12} fontSize="11" fill="var(--app-chart-blue)" textAnchor="end">{isSnap?`t = ${fixedT.toFixed(1)}s (fixed)`:`x = ${fixedX.toFixed(1)}m (fixed)`}</text>
+          <text x={PL+4} y={H-PB+16} fontSize="10" fill="var(--app-muted)">{isSnap?'→ x (m)':'→ t (s)'}</text>
+          <text x={PL+4} y={PT+12} fontSize="10" fill="var(--app-muted)">A={A}</text>
         </svg>
       </div>
       <div className="space-y-2 px-1">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono w-16 text-violet-600">A (ampl)</span>
+          <span className="text-xs font-mono w-16 text-app-chart-purple">A (ampl)</span>
           <input type="range" min="0.3" max="1" step="0.1" value={A} onChange={e=>setA(parseFloat(e.target.value))} className="flex-1 accent-violet-500"/>
           <span className="text-xs font-mono w-6 text-right">{A}</span>
         </div>
@@ -66,17 +66,17 @@ export default function WaveformViz(){
           <span className="text-xs font-mono w-6 text-right">{lambda}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-mono w-16 text-amber-500">T (s)</span>
+          <span className="text-xs font-mono w-16 text-app-chart-orange">T (s)</span>
           <input type="range" min="0.5" max="4" step="0.25" value={T} onChange={e=>setT(parseFloat(e.target.value))} className="flex-1 accent-amber-500"/>
           <span className="text-xs font-mono w-6 text-right">{T}</span>
         </div>
         {isSnap&&<div className="flex items-center gap-3">
-          <span className="text-xs font-mono w-16 text-slate-500">t fixed</span>
+          <span className="text-xs font-mono w-16 text-app-muted">t fixed</span>
           <input type="range" min="0" max={T} step="0.1" value={fixedT} onChange={e=>setFixedT(parseFloat(e.target.value))} className="flex-1 accent-slate-500"/>
           <span className="text-xs font-mono w-8 text-right">{fixedT.toFixed(1)}</span>
         </div>}
         {!isSnap&&<div className="flex items-center gap-3">
-          <span className="text-xs font-mono w-16 text-slate-500">x fixed</span>
+          <span className="text-xs font-mono w-16 text-app-muted">x fixed</span>
           <input type="range" min="0" max={lambda} step="0.1" value={fixedX} onChange={e=>setFixedX(parseFloat(e.target.value))} className="flex-1 accent-slate-500"/>
           <span className="text-xs font-mono w-8 text-right">{fixedX.toFixed(1)}</span>
         </div>}

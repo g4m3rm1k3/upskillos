@@ -66,7 +66,7 @@ export default function SeriesConvergenceLab() {
             onClick={() => setMode(id)}
             className={`px-3 py-1 text-sm rounded-full border transition-colors ${
               mode === id
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-brand-400'
             }`}
           >
@@ -96,8 +96,8 @@ export default function SeriesConvergenceLab() {
           strokeWidth="2"
         />
 
-        <text x={56} y={18} fontSize="11" fill="#64748b">partial sums S_n</text>
-        {data.target !== null && <text x={56} y={y(data.target) - 6} fontSize="11" fill="#059669">exact sum</text>}
+        <text x={56} y={18} fontSize="11" fill="var(--app-muted)">partial sums S_n</text>
+        {data.target !== null && <text x={56} y={y(data.target) - 6} fontSize="11" fill="var(--app-chart-teal)">exact sum</text>}
       </svg>
 
       <div className="px-4 space-y-1">

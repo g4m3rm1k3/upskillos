@@ -55,9 +55,9 @@ export default function EpsilonDelta({ params }) {
       // Epsilon lines
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(L + epsilon)).attr('y2', ySc(L + epsilon)).attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,3')
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(L - epsilon)).attr('y2', ySc(L - epsilon)).attr('stroke', '#f59e0b').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,3')
-      svg.append('text').attr('x', M.left + 4).attr('y', ySc(L + epsilon) - 4).attr('font-size', 10).attr('fill', '#f59e0b').text(`L + ε = ${(L + epsilon).toFixed(2)}`)
-      svg.append('text').attr('x', M.left + 4).attr('y', ySc(L - epsilon) + 12).attr('font-size', 10).attr('fill', '#f59e0b').text(`L - ε = ${(L - epsilon).toFixed(2)}`)
-      svg.append('text').attr('x', W - M.right + 4).attr('y', ySc(L + epsilon / 2)).attr('font-size', 12).attr('fill', '#f59e0b').attr('dominant-baseline', 'middle').text(`ε=${epsilon.toFixed(2)}`)
+      svg.append('text').attr('x', M.left + 4).attr('y', ySc(L + epsilon) - 4).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text(`L + ε = ${(L + epsilon).toFixed(2)}`)
+      svg.append('text').attr('x', M.left + 4).attr('y', ySc(L - epsilon) + 12).attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').text(`L - ε = ${(L - epsilon).toFixed(2)}`)
+      svg.append('text').attr('x', W - M.right + 4).attr('y', ySc(L + epsilon / 2)).attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('dominant-baseline', 'middle').text(`ε=${epsilon.toFixed(2)}`)
     }
 
     if (showDelta) {
@@ -71,14 +71,14 @@ export default function EpsilonDelta({ params }) {
       // Delta lines
       svg.append('line').attr('x1', xSc(c - delta)).attr('x2', xSc(c - delta)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#6470f1').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,3')
       svg.append('line').attr('x1', xSc(c + delta)).attr('x2', xSc(c + delta)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#6470f1').attr('stroke-width', 1.5).attr('stroke-dasharray', '6,3')
-      svg.append('text').attr('x', xSc(c - delta)).attr('y', M.top - 8).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#6470f1').text(`c-δ`)
-      svg.append('text').attr('x', xSc(c + delta)).attr('y', M.top - 8).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', '#6470f1').text(`c+δ`)
-      svg.append('text').attr('x', xSc(c)).attr('y', M.top - 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#6470f1').text(`δ=${delta.toFixed(3)}`)
+      svg.append('text').attr('x', xSc(c - delta)).attr('y', M.top - 8).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-chart-blue)').text(`c-δ`)
+      svg.append('text').attr('x', xSc(c + delta)).attr('y', M.top - 8).attr('text-anchor', 'middle').attr('font-size', 10).attr('fill', 'var(--app-chart-blue)').text(`c+δ`)
+      svg.append('text').attr('x', xSc(c)).attr('y', M.top - 18).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').text(`δ=${delta.toFixed(3)}`)
     }
 
     // Axes
-    svg.append('g').attr('transform', `translate(0,${ySc(0) < M.top ? M.top : ySc(0) > H - M.bottom ? H - M.bottom : ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0) < M.left ? M.left : xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0) < M.top ? M.top : ySc(0) > H - M.bottom ? H - M.bottom : ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0) < M.left ? M.left : xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     // Curve
     const pts = d3.range(c - 3, c + 3.01, 0.02).filter((x) => Math.abs(x - c) > 1e-8).map((x) => {
@@ -105,12 +105,12 @@ export default function EpsilonDelta({ params }) {
     }
 
     // Labels
-    svg.append('text').attr('x', xSc(c)).attr('y', H - M.bottom + 28).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#6470f1').text(`c = ${c}`)
+    svg.append('text').attr('x', xSc(c)).attr('y', H - M.bottom + 28).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').text(`c = ${c}`)
     svg.append('line').attr('x1', M.left).attr('x2', xSc(c)).attr('y1', ySc(L)).attr('y2', ySc(L)).attr('stroke', '#f59e0b').attr('stroke-width', 1).attr('stroke-dasharray', '3,3')
-    svg.append('text').attr('x', M.left - 4).attr('y', ySc(L) + 4).attr('text-anchor', 'end').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', 600).text(`L=${L}`)
+    svg.append('text').attr('x', M.left - 4).attr('y', ySc(L) + 4).attr('text-anchor', 'end').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', 600).text(`L=${L}`)
 
     // Title
-    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b').text(`f(x) = ${fn}`)
+    svg.append('text').attr('x', W / 2).attr('y', 15).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)').text(`f(x) = ${fn}`)
 
   }, [fn, c, L, epsilon, delta, currentStep, isStepMode])
 

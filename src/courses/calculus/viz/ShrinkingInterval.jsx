@@ -99,7 +99,7 @@ export default function ShrinkingInterval() {
         .attr('y', innerB + 16)
         .attr('text-anchor', 'middle')
         .attr('font-size', 11)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text(tv.toFixed(1))
     })
 
@@ -109,7 +109,7 @@ export default function ShrinkingInterval() {
       .attr('y', SVG_H - 4)
       .attr('text-anchor', 'middle')
       .attr('font-size', 12)
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--app-muted)')
       .text('t (seconds)')
 
     // Y axis
@@ -129,7 +129,7 @@ export default function ShrinkingInterval() {
         .attr('y', yScaleFn(yv) + 4)
         .attr('text-anchor', 'end')
         .attr('font-size', 11)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text(yv)
     })
 
@@ -140,7 +140,7 @@ export default function ShrinkingInterval() {
       .attr('y', 14)
       .attr('text-anchor', 'middle')
       .attr('font-size', 12)
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--app-muted)')
       .text('h (feet)')
 
     // ── Main curve: h(t) = 80 - 16t² ─────────────────────────────────
@@ -170,7 +170,7 @@ export default function ShrinkingInterval() {
       .attr('y', yScaleFn(hFn(0.25)) - 10)
       .attr('font-size', 12)
       .attr('font-style', 'italic')
-      .attr('fill', '#6470f1')
+      .attr('fill', 'var(--app-chart-blue)')
       .text('h(t) = 80 − 16t²')
 
     // ── Tangent line at t0=1 ──────────────────────────────────────────
@@ -194,7 +194,7 @@ export default function ShrinkingInterval() {
       .attr('x', tScaleFn(T0 + tangentExtent) + 4)
       .attr('y', yScaleFn(tangentLine(T0 + tangentExtent)))
       .attr('font-size', 11)
-      .attr('fill', '#ef4444')
+      .attr('fill', 'var(--app-chart-red)')
       .text('tangent (slope = −32)')
 
     // ── Secant line ───────────────────────────────────────────────────
@@ -239,7 +239,7 @@ export default function ShrinkingInterval() {
       .attr('text-anchor', 'middle')
       .attr('font-size', 12)
       .attr('font-weight', 'bold')
-      .attr('fill', '#f59e0b')
+      .attr('fill', 'var(--app-chart-orange)')
       .text('A')
 
     svg
@@ -248,7 +248,7 @@ export default function ShrinkingInterval() {
       .attr('y', ay - 22)
       .attr('text-anchor', 'middle')
       .attr('font-size', 10)
-      .attr('fill', '#64748b')
+      .attr('fill', 'var(--app-muted)')
       .text(`(1, ${hFn(T0)})`)
 
     // ── Point B (movable, t0+h) ────────────────────────────────────────
@@ -274,7 +274,7 @@ export default function ShrinkingInterval() {
         .attr('text-anchor', 'middle')
         .attr('font-size', 12)
         .attr('font-weight', 'bold')
-        .attr('fill', '#10b981')
+        .attr('fill', 'var(--app-chart-teal)')
         .text('B')
 
       svg
@@ -283,7 +283,7 @@ export default function ShrinkingInterval() {
         .attr('y', by - 22)
         .attr('text-anchor', 'middle')
         .attr('font-size', 10)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text(`(${tB.toFixed(3)}, ${hFn(tB).toFixed(2)})`)
     }
 
@@ -318,7 +318,7 @@ export default function ShrinkingInterval() {
         .attr('y', ay + 14)
         .attr('text-anchor', 'middle')
         .attr('font-size', 11)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text(`Δt = ${h.toFixed(3)}`)
 
       // Δh label
@@ -329,7 +329,7 @@ export default function ShrinkingInterval() {
         .attr('y', (ay + by) / 2 + 4)
         .attr('text-anchor', 'start')
         .attr('font-size', 11)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text(`Δh = ${dhVal.toFixed(2)}`)
     }
   }, [h, innerL, innerR, innerT, innerB])
@@ -362,11 +362,11 @@ export default function ShrinkingInterval() {
 
       {/* Dynamic formula */}
       <div className="text-sm text-slate-700 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-800 px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
-        <span className="text-slate-500">Avg velocity = </span>
+        <span className="text-app-muted">Avg velocity = </span>
         <span className="text-slate-800 dark:text-slate-100">
           [h(1 + {h.toFixed(3)}) − h(1)] / {h.toFixed(3)}
         </span>
-        <span className="text-slate-500"> = </span>
+        <span className="text-app-muted"> = </span>
         <span
           className="font-bold"
           style={{
@@ -426,7 +426,7 @@ export default function ShrinkingInterval() {
             {/* Current h row */}
             {!TABLE_H_VALUES.some((hv) => Math.abs(hv - h) < 0.0005) && (
               <tr className="bg-brand-50 dark:bg-brand-900/20">
-                <td className="px-4 py-1.5 font-mono font-bold border border-slate-200 dark:border-slate-700" style={{ color: '#6470f1' }}>
+                <td className="px-4 py-1.5 font-mono font-bold border border-slate-200 dark:border-slate-700" style={{ color: "var(--app-chart-blue)" }}>
                   {h.toFixed(3)} ← current
                 </td>
                 <td

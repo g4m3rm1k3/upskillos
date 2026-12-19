@@ -156,16 +156,16 @@ function MatrixGrid({ data, highlight, highlightColor = 'bg-blue-50 dark:bg-blue
       <tbody>
         {data.map((row, i) => (
           <tr key={i}>
-            <td className="pr-1 text-slate-400 text-xs select-none">[</td>
+            <td className="pr-1 text-app-muted text-xs select-none">[</td>
             {row.map((v, j) => {
               const isHl = highlight && highlight(i, j);
               return (
-                <td key={j} className={`px-2 py-1 text-center min-w-[40px] ${isHl ? highlightColor : ''} ${v === null ? 'text-slate-300 dark:text-slate-600' : v === 0 ? 'text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>
+                <td key={j} className={`px-2 py-1 text-center min-w-[40px] ${isHl ? highlightColor : ''} ${v === null ? 'text-slate-300 dark:text-slate-600' : v === 0 ? 'text-app-muted' : 'text-slate-800 dark:text-slate-200'}`}>
                   {v === null ? nullChar : fmt(v)}
                 </td>
               );
             })}
-            <td className="pl-1 text-slate-400 text-xs select-none">]</td>
+            <td className="pl-1 text-app-muted text-xs select-none">]</td>
           </tr>
         ))}
       </tbody>
@@ -181,15 +181,15 @@ function AugGrid({ aug, n, pivotRow, elimRow }) {
           const bg = i === pivotRow ? 'bg-blue-50 dark:bg-blue-950/40' : i === elimRow ? 'bg-red-50 dark:bg-red-950/40' : '';
           return (
             <tr key={i} className={bg}>
-              <td className="pr-1 text-slate-400 text-xs select-none">[</td>
+              <td className="pr-1 text-app-muted text-xs select-none">[</td>
               {row.map((v, j) => (
                 <td key={j} className={`px-2 py-1 text-center min-w-[40px]
                   ${j === n - 1 ? 'border-r-2 border-slate-300 dark:border-slate-600' : ''}
-                  ${i === pivotRow ? 'text-blue-700 dark:text-blue-300 font-semibold' : i === elimRow ? 'text-red-600 dark:text-red-400' : v === 0 ? 'text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>
+                  ${i === pivotRow ? 'text-blue-700 dark:text-blue-300 font-semibold' : i === elimRow ? 'text-red-600 dark:text-red-400' : v === 0 ? 'text-app-muted' : 'text-slate-800 dark:text-slate-200'}`}>
                   {fmt(v)}
                 </td>
               ))}
-              <td className="pl-1 text-slate-400 text-xs select-none">]</td>
+              <td className="pl-1 text-app-muted text-xs select-none">]</td>
             </tr>
           );
         })}
@@ -216,12 +216,12 @@ function PracticeCard({ item, index }) {
     <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 p-4">
       <div className="flex items-center gap-2 mb-2">
         <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">{item.context}</span>
-        <span className="text-xs text-slate-400">Problem {index + 1}</span>
+        <span className="text-xs text-app-muted">Problem {index + 1}</span>
       </div>
       <p className="text-sm font-medium text-slate-800 dark:text-slate-200 mb-2">{item.q}</p>
       {item.data && <pre className="text-xs font-mono bg-slate-50 dark:bg-slate-900 rounded p-2 mb-3 text-slate-700 dark:text-slate-300 whitespace-pre-wrap">{item.data}</pre>}
       <div className="flex gap-2 flex-wrap">
-        {item.hint && <button onClick={() => setHint(h => !h)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800">{hint ? 'Hide hint' : 'Hint'}</button>}
+        {item.hint && <button onClick={() => setHint(h => !h)} className="text-xs px-3 py-1.5 rounded border border-slate-200 dark:border-slate-700 text-app-muted hover:bg-slate-50 dark:hover:bg-slate-800">{hint ? 'Hide hint' : 'Hint'}</button>}
         <button onClick={() => setShown(s => !s)} className="text-xs px-3 py-1.5 rounded border border-violet-300 dark:border-violet-700 text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-950/40">{shown ? 'Hide answer' : 'Show answer'}</button>
       </div>
       {hint && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded p-2">💡 {item.hint}</p>}
@@ -247,9 +247,9 @@ function ConceptPane() {
           ⚠ AB ≠ BA in general. Matrix multiplication is NOT commutative. This is one of the biggest traps.
         </div>
         <div className="font-mono text-xs bg-slate-50 dark:bg-slate-900 rounded p-3 space-y-1">
-          <div className="text-slate-400">C[i,j] = Σ A[i,k] × B[k,j]  (sum over k)</div>
+          <div className="text-app-muted">C[i,j] = Σ A[i,k] × B[k,j]  (sum over k)</div>
           <div>A (2×3) × B (3×2) = C (2×2)</div>
-          <div className="text-slate-400">inner dims must match ↑</div>
+          <div className="text-app-muted">inner dims must match ↑</div>
         </div>
       </div>
 
@@ -257,9 +257,9 @@ function ConceptPane() {
         <p className="font-semibold text-slate-800 dark:text-slate-200 mb-1">The inverse A⁻¹</p>
         <p className="mb-2">A is <span className="font-semibold">invertible</span> if AA⁻¹ = A⁻¹A = I. Find it by row-reducing [A | I] until the left side becomes I — right side is A⁻¹.</p>
         <div className="font-mono text-xs bg-slate-50 dark:bg-slate-900 rounded p-3">
-          <div className="text-slate-400 mb-1">2×2 shortcut:</div>
+          <div className="text-app-muted mb-1">2×2 shortcut:</div>
           <div>A = [a b; c d]  →  A⁻¹ = (1/(ad−bc)) × [d −b; −c a]</div>
-          <div className="text-slate-400 mt-1">If ad−bc = 0: singular, no inverse</div>
+          <div className="text-app-muted mt-1">If ad−bc = 0: singular, no inverse</div>
         </div>
         <div className="mt-2 space-y-1 text-xs">
           {['(AB)⁻¹ = B⁻¹A⁻¹  (order reverses)', '(Aᵀ)⁻¹ = (A⁻¹)ᵀ', '(A⁻¹)⁻¹ = A'].map(p => (
@@ -286,7 +286,7 @@ function ConceptPane() {
             <p>Substitute upward. Fast because U is triangular.</p>
           </div>
         </div>
-        <p className="text-xs text-slate-500 mt-2">Do LU once → solve for any number of b vectors cheaply. This is why FEA software can handle hundreds of load cases.</p>
+        <p className="text-xs text-app-muted mt-2">Do LU once → solve for any number of b vectors cheaply. This is why FEA software can handle hundreds of load cases.</p>
       </div>
     </div>
   );
@@ -315,14 +315,14 @@ function MultiplicationPane() {
       <div className="grid grid-cols-2 gap-3">
         {[['A', preset.A, cur.activeI, -1], ['B', preset.B, -1, cur.activeJ]].map(([label, mat, hlRow, hlCol]) => (
           <div key={label} className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-            <p className="text-xs font-semibold text-slate-500 text-center mb-2">Matrix {label}</p>
+            <p className="text-xs font-semibold text-app-muted text-center mb-2">Matrix {label}</p>
             <MatrixGrid data={mat} highlight={(r, c) => (label === 'A' ? r === hlRow : c === hlCol)} highlightColor="bg-blue-50 dark:bg-blue-950/40" />
           </div>
         ))}
       </div>
 
       <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-        <p className="text-xs text-center text-slate-400 mb-1">Step {si + 1} of {steps.length}: <span className="text-slate-700 dark:text-slate-300 font-medium">{cur.desc}</span></p>
+        <p className="text-xs text-center text-app-muted mb-1">Step {si + 1} of {steps.length}: <span className="text-slate-700 dark:text-slate-300 font-medium">{cur.desc}</span></p>
         <MatrixGrid data={cur.C} highlight={(r, c) => r === cur.activeI && c === cur.activeJ} highlightColor="bg-green-50 dark:bg-green-950/40" />
         {cur.terms && (
           <p className="text-xs font-mono text-center text-slate-500 dark:text-slate-400 mt-2 break-all">{cur.terms} = <span className="text-green-600 dark:text-green-400 font-semibold">{fmt(cur.val)}</span></p>
@@ -361,8 +361,8 @@ function InversePane() {
       <p className="text-xs text-slate-500 dark:text-slate-400">{preset.context}</p>
 
       <div className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-        <p className="text-xs text-center text-slate-400 mb-1">Step {si + 1} of {steps.length}: <span className="text-slate-700 dark:text-slate-300 font-medium">{cur.desc}</span></p>
-        <div className="text-xs text-center text-slate-400 mb-2">[A{cur.done ? '⁻¹' : ''} side | I side] — left half shown in <span className="text-blue-600 dark:text-blue-400">blue</span> rows (pivot), <span className="text-red-500">red</span> rows (being eliminated)</div>
+        <p className="text-xs text-center text-app-muted mb-1">Step {si + 1} of {steps.length}: <span className="text-slate-700 dark:text-slate-300 font-medium">{cur.desc}</span></p>
+        <div className="text-xs text-center text-app-muted mb-2">[A{cur.done ? '⁻¹' : ''} side | I side] — left half shown in <span className="text-blue-600 dark:text-blue-400">blue</span> rows (pivot), <span className="text-app-chart-red">red</span> rows (being eliminated)</div>
         <AugGrid aug={cur.aug} n={n} pivotRow={cur.pivotRow} elimRow={cur.elimRow} />
         {cur.op && <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 text-center">{cur.op}</p>}
       </div>

@@ -85,8 +85,8 @@ export default function LimitGeometric({ params = {} }) {
       .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
 
     // Axis labels
-    g.append('text').attr('x', w + 4).attr('y', h + 4).attr('font-size', 10).attr('fill', '#94a3b8').text('x')
-    g.append('text').attr('x', -12).attr('y', -8).attr('font-size', 10).attr('fill', '#94a3b8').text('y')
+    g.append('text').attr('x', w + 4).attr('y', h + 4).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('x')
+    g.append('text').attr('x', -12).attr('y', -8).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('y')
 
     // Grid
     g.append('g').selectAll('line').data(yScale.ticks(5)).join('line')
@@ -111,7 +111,7 @@ export default function LimitGeometric({ params = {} }) {
 
     // Label
     g.append('text').attr('x', w - 80).attr('y', 14)
-      .attr('font-size', 11).attr('fill', '#6366f1').attr('font-weight', 'bold')
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
       .text('f(x) = (x²−4)/(x−2)')
 
     // ── Step 0: Limit target line ─────────────────────────────────────────────
@@ -121,9 +121,9 @@ export default function LimitGeometric({ params = {} }) {
         .attr('y1', yScale(4)).attr('y2', yScale(4))
         .attr('stroke', '#f59e0b').attr('stroke-width', 1).attr('stroke-dasharray', '5,4').attr('opacity', 0.5)
       g.append('text').attr('x', -2).attr('y', yScale(4) - 4)
-        .attr('font-size', 10).attr('fill', '#f59e0b').attr('text-anchor', 'end').text('4')
+        .attr('font-size', 10).attr('fill', 'var(--app-chart-orange)').attr('text-anchor', 'end').text('4')
       g.append('text').attr('x', xScale(2) - 4).attr('y', h + 14)
-        .attr('font-size', 10).attr('fill', '#64748b').attr('text-anchor', 'middle').text('2')
+        .attr('font-size', 10).attr('fill', 'var(--app-muted)').attr('text-anchor', 'middle').text('2')
     }
 
     // ── Step 1: Left approach dot ─────────────────────────────────────────────
@@ -145,7 +145,7 @@ export default function LimitGeometric({ params = {} }) {
           .attr('marker-end', 'url(#arrL)')
       }
       g.append('text').attr('x', m.left + 4).attr('y', 14)
-        .attr('font-size', 10).attr('fill', '#ef4444').attr('font-weight', 'bold')
+        .attr('font-size', 10).attr('fill', 'var(--app-chart-red)').attr('font-weight', 'bold')
         .text(`x → 2⁻: f(x) → ${(leftX + 2).toFixed(3)}`)
     }
 
@@ -167,7 +167,7 @@ export default function LimitGeometric({ params = {} }) {
           .attr('marker-end', 'url(#arrR)')
       }
       g.append('text').attr('x', m.left + 4).attr('y', 26)
-        .attr('font-size', 10).attr('fill', '#3b82f6').attr('font-weight', 'bold')
+        .attr('font-size', 10).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold')
         .text(`x → 2⁺: f(x) → ${(rightX + 2).toFixed(3)}`)
     }
 
@@ -179,7 +179,7 @@ export default function LimitGeometric({ params = {} }) {
         .attr('width', 60).attr('height', 28)
         .attr('rx', 6).attr('fill', '#fef9c3').attr('stroke', '#f59e0b').attr('stroke-width', 2)
       g.append('text').attr('x', xScale(2)).attr('y', yScale(4) + 5)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 'bold').attr('fill', '#92400e')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', 'bold').attr('fill', 'var(--app-chart-orange)')
         .text('limit = 4')
     }
 
@@ -190,13 +190,13 @@ export default function LimitGeometric({ params = {} }) {
         .attr('width', 170).attr('height', 50).attr('rx', 7)
         .attr('fill', '#f0fdf4').attr('stroke', '#10b981').attr('stroke-width', 1.5)
       g.append('text').attr('x', xScale(2.1) + 8).attr('y', yScale(4) - 20)
-        .attr('font-size', 11).attr('fill', '#065f46').attr('font-weight', 'bold')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text('f(2) = undefined (hole)')
       g.append('text').attr('x', xScale(2.1) + 8).attr('y', yScale(4) - 6)
-        .attr('font-size', 11).attr('fill', '#065f46').attr('font-weight', 'bold')
+        .attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').attr('font-weight', 'bold')
         .text('but lim f(x) = 4 ✓')
       g.append('text').attr('x', xScale(2.1) + 8).attr('y', yScale(4) + 8)
-        .attr('font-size', 10).attr('fill', '#047857')
+        .attr('font-size', 10).attr('fill', 'var(--app-chart-teal)')
         .text('The limit ignores f(2) itself.')
     }
   }

@@ -92,7 +92,7 @@ export default function SlopeField({ params }) {
         <div className="flex gap-2 flex-wrap">
           {FUNCTIONS.map((f, i) => (
             <button key={i} onClick={() => setFnIdx(i)}
-              className={`px-3 py-1 text-xs rounded-full border transition-colors ${i === fnIdx ? 'bg-brand-500 text-white border-brand-500' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'}`}
+              className={`px-3 py-1 text-xs rounded-full border transition-colors ${i === fnIdx ? 'bg-app-accent text-app-on-accent border-app-accent' : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'}`}
             >{f.label}</button>
           ))}
         </div>

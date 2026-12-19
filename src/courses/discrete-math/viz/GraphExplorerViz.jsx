@@ -44,9 +44,9 @@ export default function GraphExplorerViz({ params = {} }) {
       deg[t] = (deg[t] || 0) + 1
     })
     const oddCount = Object.values(deg).filter(d => d % 2 !== 0).length
-    if (oddCount === 0) return { text: '✅ Euler Circuit exists (all vertices have even degree)', color: '#16a34a' }
-    if (oddCount === 2) return { text: '➡️ Euler Path exists (exactly 2 odd-degree vertices)', color: '#d97706' }
-    return { text: `❌ No Euler Path (${oddCount} odd-degree vertices — need 0 or 2)`, color: '#dc2626' }
+    if (oddCount === 0) return { text: '✅ Euler Circuit exists (all vertices have even degree)', color: 'var(--app-ok)' }
+    if (oddCount === 2) return { text: '➡️ Euler Path exists (exactly 2 odd-degree vertices)', color: 'var(--app-warn)' }
+    return { text: `❌ No Euler Path (${oddCount} odd-degree vertices — need 0 or 2)`, color: 'var(--app-error)' }
   }
 
   useEffect(() => {
@@ -193,7 +193,7 @@ export default function GraphExplorerViz({ params = {} }) {
         <button
           onClick={addEdge}
           style={{
-            padding: '7px 14px', background: '#10b981', color: 'white',
+            padding: '7px 14px', background: 'var(--app-accent)', color: 'var(--app-on-accent)',
             border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13, fontWeight: 600,
           }}
         >

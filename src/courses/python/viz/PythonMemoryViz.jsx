@@ -210,7 +210,7 @@ export default function PythonMemoryViz({ initialProps }) {
           <button
             onClick={() => setStepIdx(s => Math.min(steps.length - 1, s + 1))}
             disabled={stepIdx === steps.length - 1}
-            className="px-5 py-2 rounded-lg flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-50 transition-colors font-medium shadow-sm"
+            className="px-5 py-2 rounded-lg flex items-center gap-2 bg-app-accent text-app-on-accent disabled:opacity-50 transition-colors font-medium shadow-sm"
           >
             Next <ChevronRight className="w-4 h-4" />
           </button>

@@ -93,7 +93,7 @@ export default function CallStackViz() {
         
         {/* Left Side: Original Code */}
         <div className="w-1/2 p-6 border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/50 flex flex-col">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">
+          <div className="text-xs font-bold text-app-muted uppercase tracking-widest mb-4">
             Code Execution
           </div>
           <div className="font-mono text-sm leading-relaxed text-slate-600 dark:text-slate-300 relative">
@@ -110,7 +110,7 @@ export default function CallStackViz() {
 
         {/* Right Side: Call Stack */}
         <div className="w-1/2 p-6 flex flex-col bg-slate-200/50 dark:bg-slate-900 overflow-hidden relative justify-end pb-8">
-          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 absolute top-6 left-6 z-10">
+          <div className="text-xs font-bold text-app-muted uppercase tracking-widest mb-4 absolute top-6 left-6 z-10">
             The Call Stack
           </div>
           <div className="flex flex-col gap-3 justify-end h-full">
@@ -135,8 +135,8 @@ export default function CallStackViz() {
                   <div className="grid grid-cols-2 gap-2">
                     {Object.entries(frame.vars).map(([k, v]) => (
                       <div key={k} className="flex flex-col bg-slate-50 dark:bg-slate-900 rounded p-2 border border-slate-100 dark:border-slate-700">
-                        <span className="text-[10px] text-slate-400 font-mono">{k}</span>
-                        <span className={`text-sm font-mono font-bold ${k === 'return' ? 'text-emerald-500' : 'text-slate-700 dark:text-slate-200'}`}>
+                        <span className="text-[10px] text-app-muted font-mono">{k}</span>
+                        <span className={`text-sm font-mono font-bold ${k === 'return' ? 'text-app-chart-green' : 'text-slate-700 dark:text-slate-200'}`}>
                           {v}
                         </span>
                       </div>
@@ -153,7 +153,7 @@ export default function CallStackViz() {
       {/* Controls */}
       <div className="p-4 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div className="flex gap-2">
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-xs font-medium text-app-muted">
             Step {stepIdx + 1} of {steps.length}
           </span>
         </div>
@@ -161,7 +161,7 @@ export default function CallStackViz() {
           <button
             onClick={() => setStepIdx(0)}
             disabled={stepIdx === 0}
-            className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
+            className="p-2 rounded-lg text-app-muted hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 transition-colors"
           >
             <RotateCcw className="w-5 h-5" />
           </button>
@@ -175,7 +175,7 @@ export default function CallStackViz() {
           <button
             onClick={() => setStepIdx(s => Math.min(steps.length - 1, s + 1))}
             disabled={stepIdx === steps.length - 1}
-            className="px-5 py-2 rounded-lg flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-50 transition-colors font-medium shadow-sm"
+            className="px-5 py-2 rounded-lg flex items-center gap-2 bg-app-accent text-app-on-accent disabled:opacity-50 transition-colors font-medium shadow-sm"
           >
             Next <ChevronRight className="w-4 h-4" />
           </button>

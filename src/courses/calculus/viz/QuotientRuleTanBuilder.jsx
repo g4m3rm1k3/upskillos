@@ -68,7 +68,7 @@ export default function QuotientRuleTanBuilder() {
         </button>
         <button
           onClick={() => setStep((v) => Math.min(STEPS.length - 1, v + 1))}
-          className="px-3 py-1.5 rounded bg-brand-500 text-white text-sm"
+          className="px-3 py-1.5 rounded bg-app-accent text-app-on-accent text-sm"
           disabled={step === STEPS.length - 1}
         >
           Apply next move

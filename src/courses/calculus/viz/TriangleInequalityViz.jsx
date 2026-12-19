@@ -185,7 +185,7 @@ const TriangleInequalityViz = ({ width = 800, height = 300 }) => {
 
         <div className="flex items-center gap-6 bg-surface-alt p-4 rounded-lg">
           <div className="flex-1 flex flex-col">
-            <label className="text-sm font-semibold mb-1 flex justify-between text-blue-500">
+            <label className="text-sm font-semibold mb-1 flex justify-between text-app-chart-blue">
               <span>Value a</span>
               <span>{valA}</span>
             </label>
@@ -201,7 +201,7 @@ const TriangleInequalityViz = ({ width = 800, height = 300 }) => {
           </div>
 
           <div className="flex-1 flex flex-col">
-            <label className="text-sm font-semibold mb-1 flex justify-between text-red-500">
+            <label className="text-sm font-semibold mb-1 flex justify-between text-app-chart-red">
               <span>Value b</span>
               <span>{valB}</span>
             </label>

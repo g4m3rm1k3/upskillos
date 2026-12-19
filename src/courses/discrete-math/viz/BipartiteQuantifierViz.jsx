@@ -28,7 +28,7 @@ export default function BipartiteQuantifierViz() {
       <div className="flex bg-slate-800 rounded-md border border-slate-600 overflow-hidden mb-8 w-full max-w-sm">
         <button 
            onClick={() => setMode('AE')}
-           className={`flex-1 py-2 px-2 text-sm font-bold transition-colors ${mode === 'AE' ? 'bg-brand-600 text-white' : 'text-slate-400 hover:text-white'}`}
+           className={`flex-1 py-2 px-2 text-sm font-bold transition-colors ${mode === 'AE' ? 'bg-app-accent text-app-on-accent' : 'text-slate-400 hover:text-white'}`}
         >
           ∀x ∃y Loves(x,y)
         </button>

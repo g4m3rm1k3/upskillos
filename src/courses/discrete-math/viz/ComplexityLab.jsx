@@ -32,7 +32,7 @@ export default function ComplexityLab() {
           <button
             key={k}
             onClick={() => setSelected(k)}
-            className={`px-3 py-1 rounded text-sm ${selected === k ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}
+            className={`px-3 py-1 rounded text-sm ${selected === k ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700'}`}
           >
             {k}
           </button>
@@ -48,13 +48,13 @@ export default function ComplexityLab() {
           return (
             <g key={k}>
               <rect x={x} y={y} width="60" height={h} fill={active ? '#6366f1' : '#94a3b8'} opacity={active ? '1' : '0.55'} />
-              <text x={x + 30} y={242} textAnchor="middle" fontSize="10" fill="#334155">{k}</text>
+              <text x={x + 30} y={242} textAnchor="middle" fontSize="10" fill="var(--app-muted)">{k}</text>
             </g>
           )
         })}
       </svg>
 
-      <p className="text-xs text-slate-500 mt-3">
+      <p className="text-xs text-app-muted mt-3">
         Selected {selected} value at n={n}: {values[selected].toLocaleString(undefined, { maximumFractionDigits: 2 })}
       </p>
     </div>

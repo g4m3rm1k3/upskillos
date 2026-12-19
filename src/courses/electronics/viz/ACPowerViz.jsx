@@ -89,7 +89,7 @@ export default function ACPowerViz({ params = {} }) {
     <div style={{ padding: 18, fontFamily: 'system-ui, sans-serif', background: t.bg, color: t.text, borderRadius: 12, userSelect: 'none' }}>
       {/* Header */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: '#f59e0b' }}>AC Power Triangle</span>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--app-chart-orange)" }}>AC Power Triangle</span>
         <button onClick={() => setPfCorrect(c => !c)}
           style={{ padding: '4px 14px', borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: 'pointer',
             border: '2px solid', borderColor: pfCorrect ? '#10b981' : t.fence,
@@ -119,16 +119,16 @@ export default function ACPowerViz({ params = {} }) {
             <line x1={ox} y1={oy} x2={ox + Px} y2={oy - Qy} stroke="#0ea5e9" strokeWidth={3} />
 
             {/* Labels */}
-            <text x={ox + Px / 2} y={oy + 14} textAnchor="middle" fontSize={10} fill="#10b981" fontWeight={700}>
+            <text x={ox + Px / 2} y={oy + 14} textAnchor="middle" fontSize={10} fill="var(--app-chart-teal)" fontWeight={700}>
               P = {fmt(P, 'W')}
             </text>
             {!pfCorrect && (
-              <text x={ox + Px + 8} y={oy - Qy / 2 + 4} fontSize={10} fill="#f59e0b" fontWeight={700}>
+              <text x={ox + Px + 8} y={oy - Qy / 2 + 4} fontSize={10} fill="var(--app-chart-orange)" fontWeight={700}>
                 Q = {fmt(Q, 'VAr')}
               </text>
             )}
             <text x={(ox + ox + Px) / 2 - 12} y={(oy + oy - Qy) / 2 - 6}
-              fontSize={10} fill="#0ea5e9" fontWeight={700}
+              fontSize={10} fill="var(--app-chart-teal)" fontWeight={700}
               transform={`rotate(${-phiDeg}, ${(ox + ox + Px) / 2}, ${(oy + oy - Qy) / 2})`}>
               S = {fmt(S, 'VA')}
             </text>
@@ -138,11 +138,11 @@ export default function ACPowerViz({ params = {} }) {
               <>
                 <path d={`M ${ox + 26} ${oy} A 26 26 0 0 1 ${ox + 26 * Math.cos(phi)} ${oy - 26 * Math.sin(phi)}`}
                   fill="none" stroke="#a78bfa" strokeWidth={1.5} />
-                <text x={ox + 32} y={oy - 10} fontSize={9} fill="#a78bfa" fontWeight={700}>φ={phiDeg}°</text>
+                <text x={ox + 32} y={oy - 10} fontSize={9} fill="var(--app-chart-purple)" fontWeight={700}>φ={phiDeg}°</text>
               </>
             )}
             {pfCorrect && (
-              <text x={ox + Px / 2} y={oy - 12} textAnchor="middle" fontSize={9} fill="#10b981" fontWeight={700}>PF = 1.0 (unity)</text>
+              <text x={ox + Px / 2} y={oy - 12} textAnchor="middle" fontSize={9} fill="var(--app-chart-teal)" fontWeight={700}>PF = 1.0 (unity)</text>
             )}
 
             {/* Tip dot */}
@@ -191,9 +191,9 @@ export default function ACPowerViz({ params = {} }) {
             <circle cx={dotX} cy={iDotY} r={4} fill="#0ea5e9" />
             <circle cx={dotX} cy={pDotY} r={3} fill="#a78bfa" />
             {/* Legend */}
-            <text x={wPad + 4} y={wPad + 10} fontSize={9} fill="#f59e0b" fontWeight={700}>v(t)</text>
-            <text x={wPad + 4} y={wPad + 22} fontSize={9} fill="#0ea5e9" fontWeight={700}>i(t)</text>
-            <text x={wPad + 4} y={wPad + 34} fontSize={9} fill="#a78bfa" fontWeight={700}>p(t)</text>
+            <text x={wPad + 4} y={wPad + 10} fontSize={9} fill="var(--app-chart-orange)" fontWeight={700}>v(t)</text>
+            <text x={wPad + 4} y={wPad + 22} fontSize={9} fill="var(--app-chart-teal)" fontWeight={700}>i(t)</text>
+            <text x={wPad + 4} y={wPad + 34} fontSize={9} fill="var(--app-chart-purple)" fontWeight={700}>p(t)</text>
           </svg>
 
           {/* Controls */}
@@ -211,7 +211,7 @@ export default function ACPowerViz({ params = {} }) {
             ))}
             {!pfCorrect && (
               <label style={{ fontSize: 12, color: t.text, gridColumn: '1 / -1' }}>
-                <span style={{ fontWeight: 700, color: '#a78bfa' }}>Phase angle φ: {phiDeg}° (lagging)</span>
+                <span style={{ fontWeight: 700, color: "var(--app-chart-purple)" }}>Phase angle φ: {phiDeg}° (lagging)</span>
                 <input type="range" min={0} max={89} value={phiDeg}
                   onChange={e => setPhiDeg(+e.target.value)}
                   style={{ width: '100%', accentColor: '#a78bfa', marginTop: 4 }} />

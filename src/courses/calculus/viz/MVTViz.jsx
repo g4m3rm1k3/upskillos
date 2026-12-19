@@ -101,8 +101,8 @@ export default function MVTViz() {
     // Axes
     const xAxisY = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
     const yAxisX = Math.max(M.left, Math.min(W - M.right, xSc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     const lineFn = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y))
       .defined(([, y]) => isFinite(y) && y > yDomain[0] - 2 && y < yDomain[1] + 2)
@@ -121,9 +121,9 @@ export default function MVTViz() {
     svg.append('circle').attr('cx', xSc(a)).attr('cy', ySc(f(a))).attr('r', 7).attr('fill', '#f59e0b')
     svg.append('circle').attr('cx', xSc(b)).attr('cy', ySc(f(b))).attr('r', 7).attr('fill', '#f59e0b')
     svg.append('text').attr('x', xSc(a) - 4).attr('y', ySc(f(a)) - 10)
-      .attr('font-size', 11).attr('fill', '#f59e0b').attr('text-anchor', 'middle').text('a')
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').attr('text-anchor', 'middle').text('a')
     svg.append('text').attr('x', xSc(b) + 4).attr('y', ySc(f(b)) - 10)
-      .attr('font-size', 11).attr('fill', '#f59e0b').attr('text-anchor', 'middle').text('b')
+      .attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').attr('text-anchor', 'middle').text('b')
 
     // Tangent lines at each c in green
     cPoints.forEach((c, idx) => {
@@ -143,22 +143,22 @@ export default function MVTViz() {
 
       svg.append('circle').attr('cx', xSc(c)).attr('cy', ySc(fc)).attr('r', 6).attr('fill', '#10b981')
       svg.append('text').attr('x', xSc(c)).attr('y', H - M.bottom + 14)
-        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#10b981')
+        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-teal)')
         .text(`c${cPoints.length > 1 ? idx + 1 : ''} = ${c.toFixed(3)}`)
     })
 
     // Labels at top
     svg.append('text').attr('x', M.left + 6).attr('y', M.top + 16)
-      .attr('font-size', 12).attr('fill', '#6470f1').text(preset.label)
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').text(preset.label)
 
     const slopeText = `Secant slope = (f(b)−f(a))/(b−a) = ${secSlope.toFixed(4)}`
     svg.append('text').attr('x', W / 2).attr('y', H - M.bottom + 35)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#f59e0b').text(slopeText)
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text(slopeText)
 
     if (cPoints.length > 0) {
       const cText = cPoints.map((c, i) => `f'(c${cPoints.length > 1 ? i + 1 : ''}) = ${fPrime(c).toFixed(4)}`).join('  |  ')
       svg.append('text').attr('x', W / 2).attr('y', M.top + 16)
-        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#10b981').text(cText)
+        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').text(cText)
     }
 
   }, [fnIdx, a, b, cPoints, preset, domain, yDomain, f, fPrime, secSlope])
@@ -172,7 +172,7 @@ export default function MVTViz() {
             <button
               key={i}
               onClick={() => { setFnIdx(i); setAVal(p.defaultA); setBVal(p.defaultB) }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
             >
               {p.label}
             </button>

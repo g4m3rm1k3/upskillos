@@ -24,10 +24,10 @@ export default function Ch3_6_BridgeToCalculus({ params = {} }) {
       <div style={panel}>
         {hdr("Story", { background: "#eef2ff", color: "#3730a3" }, "The bridge to calculus")}
         <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> had three pages of notes in front of him. Limits. Continuity. The algebra for removing 0/0. The sine limit. All separate tools. <em style={{ color: "var(--app-muted)" }}>"They all point to the same thing."</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> looked at the notes. <em style={{ color: "var(--app-muted)" }}>"The derivative."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> had three pages of notes in front of him. Limits. Continuity. The algebra for removing 0/0. The sine limit. All separate tools. <em style={{ color: "var(--app-muted)" }}>"They all point to the same thing."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span> looked at the notes. <em style={{ color: "var(--app-muted)" }}>"The derivative."</em></p>
           <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"The instantaneous rate of change. The slope at a single point. The limit of the difference quotient."</em> Mic wrote it on the board. <em style={{ color: "var(--app-muted)" }}>"It's the same operation we've been building toward since Chapter 1.4."</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> looked at the board. <em style={{ color: "var(--app-muted)" }}>"And this tells me exactly how fast the cart was going at the fence?"</em> <em style={{ color: "var(--app-muted)" }}>"Exactly,"</em> Mic said. <em style={{ color: "var(--app-muted)" }}>"Not approximately. Exactly."</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> looked at the board. <em style={{ color: "var(--app-muted)" }}>"And this tells me exactly how fast the cart was going at the fence?"</em> <em style={{ color: "var(--app-muted)" }}>"Exactly,"</em> Mic said. <em style={{ color: "var(--app-muted)" }}>"Not approximately. Exactly."</em></p>
         </div>
       </div>
       <div style={panel}>

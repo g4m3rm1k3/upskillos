@@ -68,7 +68,7 @@ export default function PolarCurve({ params }) {
         .attr('x', CX + (R_MAX + 18) * Math.cos(a))
         .attr('y', CY - (R_MAX + 18) * Math.sin(a))
         .attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
-        .attr('font-size', 9).attr('fill', '#94a3b8')
+        .attr('font-size', 9).attr('fill', 'var(--app-muted)')
         .text(label)
     })
 
@@ -106,8 +106,8 @@ export default function PolarCurve({ params }) {
     svg.append('circle').attr('cx', CX).attr('cy', CY).attr('r', 3).attr('fill', '#334155')
 
     // Axes labels
-    svg.append('text').attr('x', CX + R_MAX + 4).attr('y', CY + 4).attr('font-size', 11).attr('fill', '#64748b').text('x')
-    svg.append('text').attr('x', CX + 4).attr('y', CY - R_MAX - 4).attr('font-size', 11).attr('fill', '#64748b').text('y')
+    svg.append('text').attr('x', CX + R_MAX + 4).attr('y', CY + 4).attr('font-size', 11).attr('fill', 'var(--app-muted)').text('x')
+    svg.append('text').attr('x', CX + 4).attr('y', CY - R_MAX - 4).attr('font-size', 11).attr('fill', 'var(--app-muted)').text('y')
 
   }, [curveKey, thetaMax, curve])
 
@@ -116,7 +116,7 @@ export default function PolarCurve({ params }) {
       <div className="flex flex-wrap gap-2 mb-3 px-2">
         {Object.keys(CURVES).map(k => (
           <button key={k} onClick={() => { setCurveKey(k); if (k === 'spiral') setThetaMax(6 * Math.PI) }}
-            className={`px-2 py-1 rounded text-xs transition-colors ${k === curveKey ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+            className={`px-2 py-1 rounded text-xs transition-colors ${k === curveKey ? 'bg-app-accent text-app-on-accent' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
           >{CURVES[k].label}</button>
         ))}
       </div>

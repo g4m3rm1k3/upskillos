@@ -97,7 +97,7 @@ export default function BrakeOrCrashSim() {
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setMode('average')} className={`px-3 py-1 rounded text-xs ${mode === 'average' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-800 border'}`}>Level 1: Average</button>
         <button onClick={() => setMode('instant')} className={`px-3 py-1 rounded text-xs ${mode === 'instant' ? 'bg-app-ok text-app-on-accent' : 'bg-white dark:bg-slate-800 border'}`}>Level 2: Instant</button>
-        <button onClick={() => setRunning((r) => !r)} className="px-3 py-1 rounded text-xs bg-brand-600 text-white">{running ? 'Brake/Pause' : 'Start'}</button>
+        <button onClick={() => setRunning((r) => !r)} className="px-3 py-1 rounded text-xs bg-app-accent text-app-on-accent">{running ? 'Brake/Pause' : 'Start'}</button>
         <button onClick={reset} className="px-3 py-1 rounded text-xs bg-slate-200 dark:bg-slate-700">Reset</button>
       </div>
 
@@ -108,7 +108,7 @@ export default function BrakeOrCrashSim() {
         {/* True car */}
         <div className="absolute top-5 h-10 w-10 bg-app-chart-blue rounded shadow" style={{ left: `${Math.min(92, (x / wall) * 100)}%` }} />
         <div className="absolute right-2 top-2 h-14 w-2 bg-app-chart-red" />
-        <div className="absolute left-2 top-1 text-[10px] text-slate-500">Ghost = stale computer estimate</div>
+        <div className="absolute left-2 top-1 text-[10px] text-app-muted">Ghost = stale computer estimate</div>
       </div>
 
       <div className="grid sm:grid-cols-4 gap-3 text-sm">
@@ -119,7 +119,7 @@ export default function BrakeOrCrashSim() {
       </div>
 
       <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-        <p className="text-xs text-slate-500 mb-2">Telemetry Overlay: True (smooth) vs Measured (stale/stepped)</p>
+        <p className="text-xs text-app-muted mb-2">Telemetry Overlay: True (smooth) vs Measured (stale/stepped)</p>
         <svg viewBox={`0 0 ${sparkW} ${sparkH}`} className="w-full h-20">
           <polyline fill="none" stroke="#06b6d4" strokeWidth="2.2" points={toPoints(trueTrace)} />
           <polyline fill="none" stroke="#f59e0b" strokeWidth="2.2" points={toPoints(measuredTrace, 'step')} />

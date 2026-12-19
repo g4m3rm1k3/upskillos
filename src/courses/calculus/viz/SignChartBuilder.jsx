@@ -48,7 +48,7 @@ function SignRow({ cuts, fn }) {
         const m = (l + r) / 2
         return (
           <div key={`${l}-${r}`} className="rounded border border-slate-300 px-2 py-1 bg-white dark:bg-slate-900 min-w-[74px] text-center">
-            <div className="text-slate-500">({l.toFixed(2)}, {r.toFixed(2)})</div>
+            <div className="text-app-muted">({l.toFixed(2)}, {r.toFixed(2)})</div>
             <div className="font-semibold">{signLabel(fn(m))}</div>
           </div>
         )
@@ -115,7 +115,7 @@ export default function SignChartBuilder() {
           return (
             <g key={`c-${x}`}>
               <circle cx={sx(x)} cy={sy(y, data.yMin, data.yMax)} r="4" fill="#ef4444" />
-              <text x={sx(x) + 6} y={sy(y, data.yMin, data.yMax) - 7} fontSize="11" fill="#7f1d1d">
+              <text x={sx(x) + 6} y={sy(y, data.yMin, data.yMax) - 7} fontSize="11" fill="var(--app-chart-red)">
                 c={x.toFixed(2)}
               </text>
             </g>
@@ -125,7 +125,7 @@ export default function SignChartBuilder() {
         {data.inflection !== null && data.inflection > X_MIN && data.inflection < X_MAX && (
           <g>
             <line x1={sx(data.inflection)} y1={30} x2={sx(data.inflection)} y2={H - 60} stroke="#10b981" strokeDasharray="4,4" />
-            <text x={sx(data.inflection) + 6} y={44} fontSize="11" fill="#065f46">
+            <text x={sx(data.inflection) + 6} y={44} fontSize="11" fill="var(--app-chart-teal)">
               inflection x={data.inflection.toFixed(2)}
             </text>
           </g>

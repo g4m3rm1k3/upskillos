@@ -53,7 +53,7 @@ export default function TreeTraversalAnimator() {
           <button
             key={key}
             onClick={() => handleModeChange(key)}
-            className={`px-2.5 py-1.5 rounded text-xs font-medium ${mode === key ? 'bg-brand-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
+            className={`px-2.5 py-1.5 rounded text-xs font-medium ${mode === key ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}
           >
             {o.label}
           </button>

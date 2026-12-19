@@ -154,9 +154,9 @@ export default function LALesson08_Eigen() {
           {(s.phase === 'random' || s.phase === 'both') && (
             <>
               <Arrow x1={ox} y1={oy} x2={rsx} y2={rsy} color="#6366f1" width={2.5} />
-              <text x={rsx + 6} y={rsy - 4} fontSize="11" fill="#6366f1" fontWeight="600">x</text>
+              <text x={rsx + 6} y={rsy - 4} fontSize="11" fill="var(--app-chart-blue)" fontWeight="600">x</text>
               <Arrow x1={ox} y1={oy} x2={mrsx} y2={mrsy} color="#f59e0b" width={2.5} />
-              <text x={mrsx + 6} y={mrsy - 4} fontSize="11" fill="#f59e0b" fontWeight="600">Mx</text>
+              <text x={mrsx + 6} y={mrsy - 4} fontSize="11" fill="var(--app-chart-orange)" fontWeight="600">Mx</text>
             </>
           )}
 
@@ -165,12 +165,12 @@ export default function LALesson08_Eigen() {
             <>
               <Arrow x1={ox} y1={oy} x2={rsx} y2={rsy} color="#6366f1" width={1.5} dashed opacity={0.5} />
               <Arrow x1={ox} y1={oy} x2={pvx} y2={pvy} color="#10b981" width={3} />
-              <text x={pvx + 6} y={pvy - 4} fontSize="11" fill="#10b981" fontWeight="600">Mⁿx</text>
+              <text x={pvx + 6} y={pvy - 4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">Mⁿx</text>
             </>
           )}
 
           <circle cx={ox} cy={oy} r="3" fill="#475569" />
-          <text x={10} y={H - 12} fontSize="10" fontFamily="monospace" fill="#94a3b8">M = [[2,1],[1,2]]   λ₁=3, λ₂=1</text>
+          <text x={10} y={H - 12} fontSize="10" fontFamily="monospace" fill="var(--app-muted)">M = [[2,1],[1,2]]   λ₁=3, λ₂=1</text>
         </svg>
       </div>
 
@@ -179,7 +179,7 @@ export default function LALesson08_Eigen() {
           <span className="text-sm font-mono w-16 text-violet-600 dark:text-violet-400">angle</span>
           <input type="range" min="0" max={Math.PI * 2} step="0.05" value={angle}
             onChange={e => setAngle(parseFloat(e.target.value))} className="flex-1 accent-violet-500" />
-          <span className="text-xs font-mono w-12 text-right text-slate-500">{(angle * 180 / Math.PI).toFixed(0)}°</span>
+          <span className="text-xs font-mono w-12 text-right text-app-muted">{(angle * 180 / Math.PI).toFixed(0)}°</span>
         </div>
       )}
       {s.phase === 'power' && (
@@ -187,7 +187,7 @@ export default function LALesson08_Eigen() {
           <span className="text-sm font-mono w-8 text-emerald-600 dark:text-emerald-400">n =</span>
           <input type="range" min="0" max="8" step="1" value={power}
             onChange={e => setPower(parseInt(e.target.value))} className="flex-1 accent-emerald-500" />
-          <span className="text-xs font-mono w-6 text-right text-slate-500">{power}</span>
+          <span className="text-xs font-mono w-6 text-right text-app-muted">{power}</span>
         </div>
       )}
 

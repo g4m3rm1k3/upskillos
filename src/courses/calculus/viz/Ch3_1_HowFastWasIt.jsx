@@ -312,14 +312,14 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
         >
           <p style={{ marginBottom: 12 }}>
             The cart's dent in the fence was impressive.{" "}
-            <span style={{ color: "#065f46", fontWeight: 500 }}>John</span> was
+            <span style={{ color: "var(--app-chart-green)", fontWeight: 500 }}>John</span> was
             proud.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "How fast do you think I was going?"
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> had
+            <span style={{ color: "var(--app-chart-blue)", fontWeight: 500 }}>Mic</span> had
             the position data — a table of distances at each second.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Average speed over the last second: 7 metres per second. But
@@ -331,7 +331,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
             <em style={{ color: "var(--app-muted)" }}>
               "So measure a shorter interval,"
             </em>{" "}
-            <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
+            <span style={{ color: "var(--app-chart-purple)", fontWeight: 500 }}>Albert</span>{" "}
             said.{" "}
             <em style={{ color: "var(--app-muted)" }}>
               "Half a second. A tenth of a second. A thousandth."

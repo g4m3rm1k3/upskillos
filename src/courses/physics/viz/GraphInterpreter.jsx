@@ -56,19 +56,19 @@ export default function GraphInterpreter() {
 
       <div className="grid md:grid-cols-2 gap-4">
         <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <p className="text-xs text-slate-500 mb-2">Point-Slope Meaning</p>
-          <label className="text-xs text-slate-500">Time t: {t.toFixed(2)} s</label>
+          <p className="text-xs text-app-muted mb-2">Point-Slope Meaning</p>
+          <label className="text-xs text-app-muted">Time t: {t.toFixed(2)} s</label>
           <input type="range" min="0" max="6" step="0.05" value={t} onChange={(e) => setT(Number(e.target.value))} className="w-full" />
           <p className="text-sm mt-2">x(t) = <strong>{values.xT.toFixed(3)}</strong> m</p>
           <p className="text-sm">v(t) = <strong>{values.vT.toFixed(3)}</strong> m/s</p>
-          <p className="text-xs text-slate-500 mt-2">Slope at one point corresponds to instantaneous velocity.</p>
+          <p className="text-xs text-app-muted mt-2">Slope at one point corresponds to instantaneous velocity.</p>
         </div>
 
         <div className="p-3 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <p className="text-xs text-slate-500 mb-2">Area-Accumulation Meaning</p>
+          <p className="text-xs text-app-muted mb-2">Area-Accumulation Meaning</p>
           <p className="text-sm">Approx. displacement from 0 to t:</p>
           <p className="text-lg font-semibold">{values.displacement.toFixed(3)} m</p>
-          <label className="text-xs text-slate-500 mt-2 block">Window start t0: {t0.toFixed(2)} s</label>
+          <label className="text-xs text-app-muted mt-2 block">Window start t0: {t0.toFixed(2)} s</label>
           <input type="range" min="0" max="5" step="0.1" value={t0} onChange={(e) => setT0(Number(e.target.value))} className="w-full" />
           <p className="text-sm mt-2">Average velocity on [t0, t0+1]: <strong>{values.avgV.toFixed(3)} m/s</strong></p>
         </div>

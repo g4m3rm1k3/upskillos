@@ -89,8 +89,8 @@ export default function TaylorApproximation({ params }) {
     // Axes
     const axY = Math.max(M.top, Math.min(ySc(0), H - M.bottom))
     const axX = Math.max(M.left, Math.min(xSc(0), W - M.right))
-    svg.append('g').attr('transform', `translate(0,${axY})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${axX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${axY})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${axX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     const line = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)).defined(([, y]) => y !== null && isFinite(y))
 
@@ -118,14 +118,14 @@ export default function TaylorApproximation({ params }) {
 
     // Legend
     const lg = svg.append('g').attr('transform', `translate(${W - M.right - 130}, ${M.top + 10})`)
-    lg.append('rect').attr('width', 125).attr('height', 24 + taylorCurves.length * 18).attr('fill', 'white').attr('fill-opacity', 0.9).attr('stroke', '#e2e8f0').attr('rx', 4)
+    lg.append('rect').attr('width', 125).attr('height', 24 + taylorCurves.length * 18).attr('fill', 'var(--app-panel)').attr('fill-opacity', 0.9).attr('stroke', 'var(--app-line)').attr('rx', 4)
     lg.append('line').attr('x1', 8).attr('x2', 28).attr('y1', 14).attr('y2', 14).attr('stroke', '#1e293b').attr('stroke-width', 3)
-    lg.append('text').attr('x', 32).attr('y', 18).attr('font-size', 10).attr('fill', '#334155').text(preset.label)
+    lg.append('text').attr('x', 32).attr('y', 18).attr('font-size', 10).attr('fill', 'var(--app-muted)').text(preset.label)
     taylorCurves.forEach((tc, i) => {
       const y = 32 + i * 18
       const color = COLORS[i % COLORS.length]
       lg.append('line').attr('x1', 8).attr('x2', 28).attr('y1', y).attr('y2', y).attr('stroke', color).attr('stroke-width', 1.5).attr('stroke-dasharray', i === taylorCurves.length - 1 ? null : '5,3')
-      lg.append('text').attr('x', 32).attr('y', y + 4).attr('font-size', 10).attr('fill', '#334155').text(`T${tc.degree}(x)`)
+      lg.append('text').attr('x', 32).attr('y', y + 4).attr('font-size', 10).attr('fill', 'var(--app-muted)').text(`T${tc.degree}(x)`)
     })
 
     // Center point marker
@@ -146,7 +146,7 @@ export default function TaylorApproximation({ params }) {
             onClick={() => setPresetKey(k)}
             className={`px-3 py-1 rounded text-xs font-mono transition-colors ${
               k === presetKey
-                ? 'bg-brand-500 text-white'
+                ? 'bg-app-accent text-app-on-accent'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >

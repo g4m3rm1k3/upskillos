@@ -50,7 +50,7 @@ export default function HashOutput({ params = {} }) {
             onClick={() => setAlgorithm(a)}
             className={`px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
               algorithm === a
-                ? 'bg-brand-500 text-white'
+                ? 'bg-app-accent text-app-on-accent'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             }`}
           >

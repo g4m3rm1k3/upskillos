@@ -114,7 +114,7 @@ export default function ChiSquaredDistViz() {
           return (
             <>
               <line x1={x} y1={PT} x2={x} y2={H - PB} stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 3" />
-              <text x={x + 4} y={PT + 12} fontSize="9" fill="#ef4444">χ²* = {critVal.toFixed(2)}</text>
+              <text x={x + 4} y={PT + 12} fontSize="9" fill="var(--app-chart-red)">χ²* = {critVal.toFixed(2)}</text>
             </>
           )
         })()}
@@ -126,12 +126,12 @@ export default function ChiSquaredDistViz() {
           return (
             <g key={val}>
               <line x1={x} y1={H - PB} x2={x} y2={H - PB + 4} stroke="#94a3b8" strokeWidth="1" />
-              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="#94a3b8">{val}</text>
+              <text x={x} y={H - PB + 14} textAnchor="middle" fontSize="9" fill="var(--app-muted)">{val}</text>
             </g>
           )
         })}
 
-        <text x={W / 2} y={H} textAnchor="middle" fontSize="9" fill="#94a3b8">χ² value</text>
+        <text x={W / 2} y={H} textAnchor="middle" fontSize="9" fill="var(--app-muted)">χ² value</text>
       </svg>
 
       <div className="grid grid-cols-2 gap-3 mb-3">
@@ -147,15 +147,15 @@ export default function ChiSquaredDistViz() {
 
       <div className="grid grid-cols-3 gap-2 text-xs">
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">df</div>
+          <div className="text-app-muted mb-1">df</div>
           <div className="font-mono font-semibold text-purple-600 dark:text-purple-400">{df}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Critical χ²</div>
+          <div className="text-app-muted mb-1">Critical χ²</div>
           <div className="font-mono font-semibold text-red-600 dark:text-red-400">{critVal.toFixed(3)}</div>
         </div>
         <div className="bg-white dark:bg-slate-800 rounded-lg p-2 text-center">
-          <div className="text-slate-500 mb-1">Mean / Variance</div>
+          <div className="text-app-muted mb-1">Mean / Variance</div>
           <div className="font-mono font-semibold text-slate-600 dark:text-slate-400">{df} / {2 * df}</div>
         </div>
       </div>

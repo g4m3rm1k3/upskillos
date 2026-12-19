@@ -96,11 +96,11 @@ export default function SetsAndFunctionsExplorer({ params = {} }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
             <div className="bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl">
               <strong>Union A ∪ B</strong><br />
-              {union.join(', ') || '—'} <span className="text-xs text-slate-400">({union.length} elements)</span>
+              {union.join(', ') || '—'} <span className="text-xs text-app-muted">({union.length} elements)</span>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl">
               <strong>Intersection A ∩ B</strong><br />
-              {intersection.join(', ') || '—'} <span className="text-xs text-slate-400">({intersection.length})</span>
+              {intersection.join(', ') || '—'} <span className="text-xs text-app-muted">({intersection.length})</span>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800 p-5 rounded-2xl">
               <strong>A − B</strong><br />
@@ -126,7 +126,7 @@ export default function SetsAndFunctionsExplorer({ params = {} }) {
             ))}
           </div>
 
-          <div className={`p-6 rounded-3xl text-center font-semibold text-lg ${isBijective ? 'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300' : isInjective ? 'bg-amber-100 dark:bg-amber-900 text-amber-700' : 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'}`}>
+          <div className={`p-6 rounded-3xl text-center font-semibold text-lg ${isBijective ? 'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300' : isInjective ? 'bg-amber-100 dark:bg-amber-900 text-app-chart-orange' : 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'}`}>
             {isBijective
               ? 'Bijective — perfect one-to-one correspondence'
               : isInjective

@@ -153,9 +153,9 @@ export default function RowReductionChallengeViz() {
     if (!checked) return null;
     const s = rowStatuses[r];
     if (s === 'ok') return <span className="ml-2 text-green-600 dark:text-green-400 text-xs font-bold">✓</span>;
-    if (s === 'needs-scale') return <span className="ml-2 text-red-500 text-xs">✗ needs pivot=1</span>;
-    if (s === 'needs-elim') return <span className="ml-2 text-amber-500 text-xs">⚠ not fully cleared</span>;
-    if (s === 'free') return <span className="ml-2 text-slate-400 text-xs">— zero row</span>;
+    if (s === 'needs-scale') return <span className="ml-2 text-app-chart-red text-xs">✗ needs pivot=1</span>;
+    if (s === 'needs-elim') return <span className="ml-2 text-app-chart-orange text-xs">⚠ not fully cleared</span>;
+    if (s === 'free') return <span className="ml-2 text-app-muted text-xs">— zero row</span>;
     return null;
   };
 
@@ -185,18 +185,18 @@ export default function RowReductionChallengeViz() {
           <div className="font-mono text-sm">
             {matrix.map((row, r) => (
               <div key={r} className={`flex items-center gap-1 rounded px-2 py-1 mb-1 transition-colors duration-300 ${rowBg(r)}`}>
-                <span className="text-[10px] text-slate-400 w-5">R{r+1}</span>
-                <span className="text-slate-400 mr-1">[</span>
+                <span className="text-[10px] text-app-muted w-5">R{r+1}</span>
+                <span className="text-app-muted mr-1">[</span>
                 {row.map((v, c) => (
                   <span key={c}>
                     <span className={`w-12 inline-block text-center ${cellColor(r, c)}`}>
                       {fraction(v)}
                     </span>
-                    {c === 2 && <span className="text-slate-400 mx-1">|</span>}
+                    {c === 2 && <span className="text-app-muted mx-1">|</span>}
                     {c < 3 && c !== 2 && <span className="text-slate-300 dark:text-slate-600 mx-0.5">,</span>}
                   </span>
                 ))}
-                <span className="text-slate-400 ml-1">]</span>
+                <span className="text-app-muted ml-1">]</span>
                 {statusIcon(r)}
               </div>
             ))}
@@ -204,7 +204,7 @@ export default function RowReductionChallengeViz() {
           {/* Pivot/free labels */}
           <div className="flex gap-2 mt-2 text-[9px]">
             <span className="text-green-600 dark:text-green-400">● pivot cols</span>
-            <span className="text-amber-500">● augment col</span>
+            <span className="text-app-chart-orange">● augment col</span>
           </div>
         </div>
       </div>
@@ -232,20 +232,20 @@ export default function RowReductionChallengeViz() {
             ))}
           </div>
           <div className="flex gap-2 items-center flex-wrap">
-            <label className="text-[10px] text-slate-500">Row i:</label>
+            <label className="text-[10px] text-app-muted">Row i:</label>
             <select value={ri} onChange={e => setRi(+e.target.value)}
               className="text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-1 py-0.5">
               {[0,1,2].map(r => <option key={r} value={r}>R{r+1}</option>)}
             </select>
             {opType !== 'scale' && <>
-              <label className="text-[10px] text-slate-500">Row j:</label>
+              <label className="text-[10px] text-app-muted">Row j:</label>
               <select value={rj} onChange={e => setRj(+e.target.value)}
                 className="text-xs rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 px-1 py-0.5">
                 {[0,1,2].map(r => <option key={r} value={r}>R{r+1}</option>)}
               </select>
             </>}
             {opType !== 'swap' && <>
-              <label className="text-[10px] text-slate-500">k =</label>
+              <label className="text-[10px] text-app-muted">k =</label>
               <input type="number" value={k} step="0.5" onChange={e => setK(e.target.value)}
                 className="w-16 text-center text-xs font-mono rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 py-0.5" />
             </>}
@@ -276,12 +276,12 @@ export default function RowReductionChallengeViz() {
       {/* Op history */}
       {history.length > 0 && (
         <div className="rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-600 px-3 py-2 mb-3 font-mono text-[9px] text-slate-500 dark:text-slate-400">
-          <span className="text-slate-400">History: </span>{history.join(' → ')}
+          <span className="text-app-muted">History: </span>{history.join(' → ')}
         </div>
       )}
 
       {/* Try prompts */}
-      <div className="text-[9px] text-slate-400 dark:text-slate-500 italic mb-3 space-y-0.5">
+      <div className="text-[9px] text-app-muted italic mb-3 space-y-0.5">
         <div>Try: divide R1 by 2 (scale, k=0.5)</div>
         <div>Try: swap rows first to get a simpler pivot</div>
         <div>Check RREF when you think you're done!</div>

@@ -105,8 +105,8 @@ export default function RolleViz() {
     // Axes
     const xAxisY = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
     const yAxisX = Math.max(M.left, Math.min(W - M.right, xSc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisY})`).call(d3.axisBottom(xSc).ticks(7)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisX},0)`).call(d3.axisLeft(ySc).ticks(6)).attr('color', 'var(--app-muted)')
 
     const lineFn = d3.line()
       .x(([x]) => xSc(x))
@@ -150,7 +150,7 @@ export default function RolleViz() {
       svg.append('circle').attr('cx', xSc(xv)).attr('cy', ySc(f(xv))).attr('r', 7).attr('fill', '#f59e0b')
       svg.append('text')
         .attr('x', xSc(xv)).attr('y', ySc(f(xv)) - 12)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#f59e0b').attr('font-weight', '700')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-orange)').attr('font-weight', '700')
         .text(label)
     })
 
@@ -179,7 +179,7 @@ export default function RolleViz() {
       const labelOffset = ySc(fc) < ySc(preset.endpointHeight) ? -14 : 14
       svg.append('text')
         .attr('x', xSc(c)).attr('y', ySc(fc) + labelOffset)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#10b981').attr('font-weight', '700')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').attr('font-weight', '700')
         .text(cLabel)
     })
 
@@ -214,13 +214,13 @@ export default function RolleViz() {
     // Top-left: function label
     svg.append('text')
       .attr('x', M.left + 4).attr('y', M.top + 15)
-      .attr('font-size', 12).attr('fill', '#6366f1').attr('font-family', 'monospace')
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').attr('font-family', 'monospace')
       .text(`${preset.label}  ${preset.sublabel}`)
 
     // Bottom: equal endpoints annotation
     svg.append('text')
       .attr('x', W / 2).attr('y', H - M.bottom + 18)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#f59e0b').attr('font-family', 'monospace')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').attr('font-family', 'monospace')
       .text(preset.endpointLabel)
 
     // Green label: c guaranty
@@ -231,7 +231,7 @@ export default function RolleViz() {
       }).join('   ')
       svg.append('text')
         .attr('x', W / 2).attr('y', H - M.bottom + 32)
-        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#10b981').attr('font-family', 'monospace')
+        .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').attr('font-family', 'monospace')
         .text(`f′(c) = 0  at  ${labels}`)
     }
 
@@ -251,7 +251,7 @@ export default function RolleViz() {
             <button
               key={i}
               onClick={() => handleFnChange(i)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
             >
               {p.label} {p.sublabel}
             </button>
@@ -268,8 +268,8 @@ export default function RolleViz() {
           format={(v) => v.toFixed(2)}
         />
         <p className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-          <span className="text-amber-500 font-semibold">Amber dashed line</span>: equal endpoint heights &mdash; f(a) = f(b).
-          {' '}<span className="text-emerald-500 font-semibold">Green</span>: guaranteed c where f′(c) = 0.
+          <span className="text-app-chart-orange font-semibold">Amber dashed line</span>: equal endpoint heights &mdash; f(a) = f(b).
+          {' '}<span className="text-app-chart-green font-semibold">Green</span>: guaranteed c where f′(c) = 0.
           {' '}Drag the probe to watch the slope go from positive to negative &mdash; it must cross zero somewhere (IVT on f′).
         </p>
       </div>

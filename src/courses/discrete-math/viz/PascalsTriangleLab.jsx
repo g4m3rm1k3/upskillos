@@ -45,7 +45,7 @@ export default function PascalsTriangleLab() {
                          onMouseLeave={() => setActiveCell(null)}
                          className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center mx-1 rounded-full font-bold cursor-pointer transition-all duration-300
                             ${isHovered ? 'bg-amber-500 text-amber-950 scale-125 shadow-[0_0_15px_#fbbf24] z-10' : 
-                              isLeftParent || isRightParent ? 'bg-brand-600 text-white scale-110 shadow-[0_0_10px_#2563eb]' : 
+                              isLeftParent || isRightParent ? 'bg-app-accent text-app-on-accent scale-110 shadow-[0_0_10px_#2563eb]' : 
                               'bg-slate-800 text-slate-300 hover:bg-slate-700'}
                          `}
                        >

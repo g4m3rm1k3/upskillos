@@ -21,7 +21,7 @@ export default function FunctionMachine() {
       <div className="flex items-center gap-6 flex-wrap justify-center">
         {/* Input */}
         <div className="flex flex-col items-center gap-2">
-          <span className="text-xs text-slate-500 font-medium uppercase tracking-wide">Input x</span>
+          <span className="text-xs text-app-muted font-medium uppercase tracking-wide">Input x</span>
           <input
             type="number"
             value={inputStr}
@@ -31,10 +31,10 @@ export default function FunctionMachine() {
         </div>
 
         {/* Arrow */}
-        <div className="text-2xl text-slate-400">→</div>
+        <div className="text-2xl text-app-muted">→</div>
 
         {/* Machine */}
-        <div className="bg-brand-500 dark:bg-brand-600 text-white rounded-2xl px-8 py-4 flex flex-col items-center shadow-lg min-w-[140px]">
+        <div className="bg-app-accent dark:bg-brand-600 text-app-on-accent rounded-2xl px-8 py-4 flex flex-col items-center shadow-lg min-w-[140px]">
           <span className="text-xs uppercase tracking-widest mb-1 opacity-75">f ( x ) =</span>
           <div className="text-xl font-medium">
             <KatexInline expr={fn.fn} />
@@ -42,11 +42,11 @@ export default function FunctionMachine() {
         </div>
 
         {/* Arrow */}
-        <div className="text-2xl text-slate-400">→</div>
+        <div className="text-2xl text-app-muted">→</div>
 
         {/* Output */}
         <div className="flex flex-col items-center gap-2">
-          <span className="text-xs text-slate-500 font-medium uppercase tracking-wide">Output f(x)</span>
+          <span className="text-xs text-app-muted font-medium uppercase tracking-wide">Output f(x)</span>
           <div className="w-20 text-center border-2 border-emerald-400 dark:border-emerald-600 rounded-lg p-2 font-mono text-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
             {outputStr}
           </div>
@@ -61,7 +61,7 @@ export default function FunctionMachine() {
             onClick={() => setFnIdx(i)}
             className={`px-3 py-1 rounded-full text-sm border transition-colors ${
               i === fnIdx
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-brand-400'
             }`}
           >

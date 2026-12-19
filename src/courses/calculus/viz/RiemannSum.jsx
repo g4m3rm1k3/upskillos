@@ -24,8 +24,8 @@ export default function RiemannSum() {
     xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
     ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
 
-    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${xSc(0)},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     const dx = (b - a) / n
     let approx = 0
@@ -59,7 +59,7 @@ export default function RiemannSum() {
 
     // Error display
     const error = approx - exact
-    svg.append('text').attr('x', W / 2).attr('y', M.top + 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b')
+    svg.append('text').attr('x', W / 2).attr('y', M.top + 10).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text(`Approx = ${approx.toFixed(4)}, Exact = ${exact.toFixed(4)}, Error = ${Math.abs(error).toFixed(4)}`)
 
   }, [n, type])
@@ -76,7 +76,7 @@ export default function RiemannSum() {
               onClick={() => setType(t)}
               className={`px-3 py-1 text-sm rounded-full border transition-colors ${
                 t === type
-                  ? 'bg-brand-500 text-white border-brand-500'
+                  ? 'bg-app-accent text-app-on-accent border-app-accent'
                   : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
               }`}
             >
@@ -85,7 +85,7 @@ export default function RiemannSum() {
           ))}
         </div>
       </div>
-      <p className="text-xs text-center text-slate-500 mt-2 italic">
+      <p className="text-xs text-center text-app-muted mt-2 italic">
         ∫₀² x² dx = 8/3 ≈ 2.6667. As n increases, the approximation approaches the exact value.
       </p>
     </div>

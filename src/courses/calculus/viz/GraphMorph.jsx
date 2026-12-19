@@ -121,7 +121,7 @@ export default function GraphMorph({ params, onParamChange }) {
     // label top-left
     const labelEl = g.append('text')
       .attr('x', 8).attr('y', 16)
-      .attr('fill', '#6470f1')
+      .attr('fill', 'var(--app-chart-blue)')
       .style('font-size', '13px')
       .style('font-weight', '600')
       .text(initFn.label)
@@ -150,7 +150,7 @@ export default function GraphMorph({ params, onParamChange }) {
     const arrowEl = clipG.append('text')
       .attr('x', xScale(arrowX) + 6)
       .attr('y', yScale(arrowY) - 8)
-      .attr('fill', '#6470f1')
+      .attr('fill', 'var(--app-chart-blue)')
       .style('font-size', '11px')
       .style('opacity', 0.85)
       .text('↗ ' + initFn.arrowText)
@@ -246,7 +246,7 @@ export default function GraphMorph({ params, onParamChange }) {
             onClick={() => setActiveFnId(f.id)}
             className={`px-4 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
               activeFnId === f.id
-                ? 'bg-brand-500 text-white border-brand-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-brand-400'
             }`}
           >

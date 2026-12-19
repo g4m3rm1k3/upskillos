@@ -61,7 +61,7 @@ export default function DFAChallengeGame() {
         </label>
         <button
           onClick={() => setReveal((r) => !r)}
-          className="px-3 py-1 rounded text-sm bg-brand-500 text-white"
+          className="px-3 py-1 rounded text-sm bg-app-accent text-app-on-accent"
         >
           {reveal ? 'Hide Trace' : 'Show Trace'}
         </button>
@@ -119,7 +119,7 @@ export default function DFAChallengeGame() {
       </svg>
 
       {!result.valid ? (
-        <p className="text-sm font-semibold text-red-500">Use only 0 and 1 in the input string.</p>
+        <p className="text-sm font-semibold text-app-chart-red">Use only 0 and 1 in the input string.</p>
       ) : (
         <div className="text-sm space-y-1 mb-3">
           <p>

@@ -25,10 +25,10 @@ export default function ExpLogBridgeLab() {
       </p>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        <button onClick={() => setMode('exp')} className={`px-3 py-1.5 rounded text-sm ${mode === 'exp' ? 'bg-brand-500 text-white' : 'border border-slate-300 dark:border-slate-600'}`}>
+        <button onClick={() => setMode('exp')} className={`px-3 py-1.5 rounded text-sm ${mode === 'exp' ? 'bg-app-accent text-app-on-accent' : 'border border-slate-300 dark:border-slate-600'}`}>
           e^x mode
         </button>
-        <button onClick={() => setMode('log')} className={`px-3 py-1.5 rounded text-sm ${mode === 'log' ? 'bg-brand-500 text-white' : 'border border-slate-300 dark:border-slate-600'}`}>
+        <button onClick={() => setMode('log')} className={`px-3 py-1.5 rounded text-sm ${mode === 'log' ? 'bg-app-accent text-app-on-accent' : 'border border-slate-300 dark:border-slate-600'}`}>
           ln(x) mode
         </button>
       </div>

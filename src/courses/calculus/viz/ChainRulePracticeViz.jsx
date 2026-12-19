@@ -186,12 +186,12 @@ export default function ChainRulePracticeViz({ params = {} }) {
       {/* Outer/inner identification */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
         <div style={{ ...card, border: '1.5px solid #38bdf8' }}>
-          <div style={{ fontSize: 11, color: '#38bdf8', fontWeight: 600, marginBottom: 4 }}>OUTER function f(□)</div>
+          <div style={{ fontSize: 11, color: "var(--app-chart-teal)", fontWeight: 600, marginBottom: 4 }}>OUTER function f(□)</div>
           <div style={{ fontSize: 18, fontFamily: 'Georgia, serif', color: 'var(--app-text)', fontWeight: 600 }}>{p.outer}</div>
           <div style={{ fontSize: 11, color: 'var(--app-muted)', marginTop: 4 }}>f'(□) = {p.outerDeriv}</div>
         </div>
         <div style={{ ...card, border: '1.5px solid #f472b6' }}>
-          <div style={{ fontSize: 11, color: '#f472b6', fontWeight: 600, marginBottom: 4 }}>INNER function g(x)</div>
+          <div style={{ fontSize: 11, color: "var(--app-chart-red)", fontWeight: 600, marginBottom: 4 }}>INNER function g(x)</div>
           <div style={{ fontSize: 18, fontFamily: 'Georgia, serif', color: 'var(--app-text)', fontWeight: 600 }}>{p.inner}</div>
           <div style={{ fontSize: 11, color: 'var(--app-muted)', marginTop: 4 }}>g'(x) = {p.innerDeriv}</div>
         </div>

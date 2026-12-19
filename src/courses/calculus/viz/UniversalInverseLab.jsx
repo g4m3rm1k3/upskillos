@@ -323,14 +323,14 @@ export default function UniversalInverseLab({ params = {} }) {
           <div style={{ fontWeight: 500, marginBottom: 6 }}>Why the notation (f⁻¹)′(b) = 1/f′(a) uses point A's x-coordinate:</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
-              <div style={{ fontSize: 11, color: '#d97706', fontWeight: 600, marginBottom: 3 }}>Point A (amber) — on f(x)</div>
+              <div style={{ fontSize: 11, color: "var(--app-chart-orange)", fontWeight: 600, marginBottom: 3 }}>Point A (amber) — on f(x)</div>
               <div style={{ fontSize: 12, color: 'var(--app-muted)' }}>
                 Coordinates: (a, b) = ({isFinite(dragX) ? dragX.toFixed(2) : '?'}, {slopes.m1 !== null ? evalFn(dragX)?.toFixed(2) : '?'})<br/>
                 Slope m₁ = f′(a) = {slopes.m1 !== null ? slopes.m1.toFixed(4) : '—'}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 11, color: '#db2777', fontWeight: 600, marginBottom: 3 }}>Point B (pink) — on f⁻¹(x)</div>
+              <div style={{ fontSize: 11, color: "var(--app-chart-red)", fontWeight: 600, marginBottom: 3 }}>Point B (pink) — on f⁻¹(x)</div>
               <div style={{ fontSize: 12, color: 'var(--app-muted)' }}>
                 Coordinates: (b, a) — swapped!<br/>
                 Slope m₂ = (f⁻¹)′(b) = 1/f′(a) = {slopes.m2 !== null ? slopes.m2.toFixed(4) : '—'}

@@ -140,7 +140,7 @@ export default function TransformationBuilderViz({ params = {} }) {
       <div style={{ padding: '10px 4px 4px' }}>
         {sliders.map(({ label, val, set, min, max, step, desc }) => (
           <div key={label} style={rowStyle}>
-            <span style={{ ...labelStyle, fontWeight: 'bold', color: '#38bdf8' }}>{label}</span>
+            <span style={{ ...labelStyle, fontWeight: 'bold', color: "var(--app-chart-teal)" }}>{label}</span>
             <input type="range" min={min} max={max} step={step} value={val}
               onChange={e => set(parseFloat(e.target.value))} style={sliderStyle} />
             <span style={valueStyle}>{val > 0 ? `+${val}` : val}</span>

@@ -80,8 +80,8 @@ export default function LinearApproximation() {
     // Axes
     const yAxisPos = Math.max(M.left, Math.min(W - M.right, xSc(0)))
     const xAxisPos = Math.max(M.top, Math.min(H - M.bottom, ySc(0)))
-    svg.append('g').attr('transform', `translate(0,${xAxisPos})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', '#94a3b8')
-    svg.append('g').attr('transform', `translate(${yAxisPos},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', '#94a3b8')
+    svg.append('g').attr('transform', `translate(0,${xAxisPos})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
+    svg.append('g').attr('transform', `translate(${yAxisPos},0)`).call(d3.axisLeft(ySc).ticks(5)).attr('color', 'var(--app-muted)')
 
     // Curve f(x) in blue
     const pts = d3.range(xMin, xMax + 0.001, (xMax - xMin) / 200).map((x) => {
@@ -100,20 +100,20 @@ export default function LinearApproximation() {
 
     // Labels
     svg.append('text').attr('x', M.left + 8).attr('y', M.top + 18)
-      .attr('font-size', 12).attr('fill', '#6470f1').text(`f(x) = ${fLabel}`)
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').text(`f(x) = ${fLabel}`)
     svg.append('text').attr('x', M.left + 8).attr('y', M.top + 34)
-      .attr('font-size', 12).attr('fill', '#f59e0b')
+      .attr('font-size', 12).attr('fill', 'var(--app-chart-orange)')
       .text(`L(x) = ${fa.toFixed(4)} + ${fpA.toFixed(4)}(x−${a})`)
 
     // Zoom indicator
     svg.append('text').attr('x', W / 2).attr('y', M.top - 8)
-      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#64748b')
+      .attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', 'var(--app-muted)')
       .text(`Zoom ×${zoomLevel}  |  x ∈ [${xMin.toFixed(3)}, ${xMax.toFixed(3)}]`)
 
     // Convergence note at high zoom
     if (zoomLevel >= 15) {
       svg.append('text').attr('x', W / 2).attr('y', H - M.bottom + 32)
-        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#10b981').attr('font-weight', '600')
+        .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-teal)').attr('font-weight', '600')
         .text('Curve and tangent line are indistinguishable — differentiability!')
     }
 
@@ -135,7 +135,7 @@ export default function LinearApproximation() {
             <button
               key={i}
               onClick={() => { setFnIdx(i); setZoomLevel(1) }}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-brand-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${fnIdx === i ? 'bg-app-accent text-app-on-accent' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}`}
             >
               {p.label}
             </button>
@@ -157,8 +157,8 @@ export default function LinearApproximation() {
             <tr className="bg-slate-100 dark:bg-slate-800">
               <th className="px-2 py-1 text-left text-slate-600 dark:text-slate-400">x</th>
               <th className="px-2 py-1 text-right text-indigo-600 dark:text-indigo-400">f(x) exact</th>
-              <th className="px-2 py-1 text-right text-amber-600">L(x) approx</th>
-              <th className="px-2 py-1 text-right text-slate-500">error</th>
+              <th className="px-2 py-1 text-right text-app-chart-orange">L(x) approx</th>
+              <th className="px-2 py-1 text-right text-app-muted">error</th>
             </tr>
           </thead>
           <tbody>
@@ -170,8 +170,8 @@ export default function LinearApproximation() {
                 <tr key={x} className="border-t border-slate-100 dark:border-slate-800">
                   <td className="px-2 py-0.5 font-mono">{x.toFixed(2)}</td>
                   <td className="px-2 py-0.5 text-right font-mono text-indigo-600 dark:text-indigo-400">{isFinite(exact) ? exact.toFixed(5) : 'undef'}</td>
-                  <td className="px-2 py-0.5 text-right font-mono text-amber-600">{approx.toFixed(5)}</td>
-                  <td className="px-2 py-0.5 text-right font-mono text-slate-500">{isFinite(err) ? err.toFixed(5) : '—'}</td>
+                  <td className="px-2 py-0.5 text-right font-mono text-app-chart-orange">{approx.toFixed(5)}</td>
+                  <td className="px-2 py-0.5 text-right font-mono text-app-muted">{isFinite(err) ? err.toFixed(5) : '—'}</td>
                 </tr>
               )
             })}

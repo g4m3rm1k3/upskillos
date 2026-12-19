@@ -52,7 +52,7 @@ export default function NumberLine({ params }) {
         .attr('x', x).attr('y', cy + 20)
         .attr('text-anchor', 'middle')
         .attr('font-size', 12)
-        .attr('fill', '#64748b')
+        .attr('fill', 'var(--app-muted)')
         .text(Number.isInteger(rounded) ? rounded : rounded.toFixed(1))
     }
 
@@ -70,7 +70,7 @@ export default function NumberLine({ params }) {
 
       NUMBER_SETS.forEach((s, idx) => {
         svg.append('circle').attr('cx', MARGIN.left).attr('cy', 14 + idx * 16).attr('r', 4).attr('fill', s.color)
-        svg.append('text').attr('x', MARGIN.left + 10).attr('y', 18 + idx * 16).attr('font-size', 10).attr('fill', '#64748b').text(s.label)
+        svg.append('text').attr('x', MARGIN.left + 10).attr('y', 18 + idx * 16).attr('font-size', 10).attr('fill', 'var(--app-muted)').text(s.label)
       })
     }
 
@@ -81,7 +81,7 @@ export default function NumberLine({ params }) {
       svg.append('rect').attr('x', a).attr('y', cy - 4).attr('width', b - a).attr('height', 8).attr('fill', '#6470f1').attr('opacity', 0.25)
       svg.append('circle').attr('cx', a).attr('cy', cy).attr('r', 5).attr('fill', intervalSpec.leftClosed ? '#6470f1' : 'white').attr('stroke', '#6470f1').attr('stroke-width', 2)
       svg.append('circle').attr('cx', b).attr('cy', cy).attr('r', 5).attr('fill', intervalSpec.rightClosed ? '#6470f1' : 'white').attr('stroke', '#6470f1').attr('stroke-width', 2)
-      svg.append('text').attr('x', (a + b) / 2).attr('y', cy - 16).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', '#6470f1').text(intervalSpec.label)
+      svg.append('text').attr('x', (a + b) / 2).attr('y', cy - 16).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--app-chart-blue)').text(intervalSpec.label)
     }
 
     for (const ray of rays) {
@@ -150,7 +150,7 @@ export default function NumberLine({ params }) {
           .attr('y', py)
           .attr('text-anchor', 'middle')
           .attr('font-size', 10)
-          .attr('fill', '#475569')
+          .attr('fill', 'var(--app-muted)')
           .text(p.label)
       }
     })
