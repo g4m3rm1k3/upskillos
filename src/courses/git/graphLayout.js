@@ -18,3 +18,12 @@ export function layoutGraph(git, commits, tips) {
   for (const [name, tip] of tips) if (tip) labelsOn.set(tip, [...(labelsOn.get(tip) ?? []), name])
   return { laneOf, labelsOn, maxLane: Math.max(0, ...laneOf.values()) }
 }
+
+/** The lines to draw between `commits`: from each one to its parent, and to the tip of the branch it merged. */
+export function graphEdges(commits) {
+  const rowOf = new Map(commits.map(({ hash }, row) => [hash, row]))
+  return commits.flatMap(({ hash, parent, mergeParent }, fromRow) => [
+    { key: hash, from: hash, to: parent, isMerge: false },
+    { key: `${hash}-merge`, from: hash, to: mergeParent, isMerge: true },
+  ].filter(({ to }) => rowOf.has(to)).map(edge => ({ ...edge, fromRow, toRow: rowOf.get(edge.to) })))
+}

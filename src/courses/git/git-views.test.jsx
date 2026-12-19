@@ -78,6 +78,55 @@ describe('the Git views', () => {
   })
 })
 
+describe('the files of the editor', () => {
+  const open = () => render(<GitWorkspace params={{ initialFiles: files }} />)
+  const textarea = () => document.querySelector('textarea')
+  const write = text => fireEvent.change(textarea(), { target: { value: text } })
+  const choose = (file, item) => {
+    fireEvent.contextMenu(screen.getAllByText(file)[0])
+    fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(item) }))
+  }
+  const rename = (from, to) => {
+    choose(from, 'Rename')
+    const input = screen.getByLabelText(`New name for ${from}`)
+    fireEvent.change(input, { target: { value: to } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+  }
+
+  it('saves the file whose button was pressed, and the open file with Ctrl+S', () => {
+    open()
+    write('changed a')
+    fireEvent.click(screen.getAllByText('b.txt')[0])
+    write('changed b')
+    fireEvent.click(screen.getByTitle('Save a.txt'))
+    expect(screen.queryByTitle('Save a.txt')).toBeNull()
+    expect(screen.getByTitle('Save b.txt')).toBeTruthy()
+    fireEvent.keyDown(document.body, { key: 's', ctrlKey: true })   // outside the editor: not its business
+    expect(screen.getByTitle('Save b.txt')).toBeTruthy()
+    fireEvent.keyDown(textarea(), { key: 's', ctrlKey: true })
+    expect(screen.queryByTitle('Save b.txt')).toBeNull()
+  })
+
+  it('gives back a deleted file that was never committed', () => {
+    open()
+    write('only here')
+    choose('a.txt', 'Delete')
+    expect(textarea().value).toBe('two')
+    fireEvent.click(screen.getByTitle('Restore file'))
+    fireEvent.click(screen.getAllByText('a.txt')[0])
+    expect(textarea().value).toBe('only here')
+  })
+
+  it('renames a file, but not over another one', () => {
+    open()
+    rename('a.txt', 'b.txt')
+    expect(screen.getByRole('alert').textContent).toContain('already a file called b.txt')
+    rename('a.txt', 'c.txt')
+    expect(screen.queryByText('a.txt')).toBeNull()
+    expect(textarea().value).toBe('one')
+  })
+})
+
 describe('the editor during a conflict', () => {
   it('marks the file with !, and can finish the merge', () => {
     const params = { practice: 'conflicts', showStaging: true, showBranching: true }
