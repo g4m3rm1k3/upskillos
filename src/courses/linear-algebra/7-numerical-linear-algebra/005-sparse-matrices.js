@@ -36,8 +36,8 @@ export default {
       '**Fill-in: the complication for direct solvers.** When you run Gaussian elimination on a sparse matrix, the $L$ and $U$ factors are generally denser than $A$ — new non-zeros appear in positions that were zero in $A$. A tridiagonal 1D problem has no fill. A 2D mesh problem fills within its bandwidth. A poorly ordered 3D problem can fill so densely that the direct solve is infeasible. This is why sparse direct solvers always reorder first.',
       ] },
       { type: 'image', src: fillinUrl,
-        alt: 'A tridiagonal 4x4 matrix before elimination next to its L+U factors after elimination, with new red-highlighted non-zero entries appearing where A had zeros',
-        caption: 'Elimination can manufacture new non-zeros (red) in spots that were zero in A — fill-in is the price of factoring sparse matrices directly.' },
+        alt: 'The 9 × 9 matrix of a 3 × 3 mesh has 33 non-zero entries in five diagonals. After elimination L and U have 49: the 16 new ones, in red, lie between the diagonals',
+        caption: 'Elimination can put numbers (red) where A had zeros. This is fill-in, the price of factoring a sparse matrix directly.' },
       { type: 'prose', paragraphs: [
       '**Reordering minimizes fill-in.** Permuting the rows and columns of $A$ (which does not change its solution) can dramatically reduce fill. The Cuthill-McKee ordering reduces bandwidth for banded matrices. AMD (Approximate Minimum Degree) works well for unstructured meshes. METIS partitions the graph to create a nested dissection ordering that gives optimal fill for 2D and 3D problems. NumPy and scipy.sparse support sparse operations natively; MATLAB has built-in sparse support since the 1980s.',
 

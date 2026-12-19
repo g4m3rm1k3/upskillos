@@ -22,7 +22,7 @@ export default {
       '**Key structural maps.** The **kernel** (or null space) of $T$ is $\\ker(T) = \\{\\mathbf{v} \\in V : T(\\mathbf{v}) = \\mathbf{0}_W\\}$ — the set of vectors that get mapped to zero. The **image** (or range) is $\\text{im}(T) = \\{T(\\mathbf{v}) : \\mathbf{v} \\in V\\} \\subseteq W$ — the set of all possible outputs. Both the kernel and image are subspaces (of $V$ and $W$ respectively).',
       ] },
       { type: 'image', src: kernelImageAbstractUrl,
-        alt: 'Domain box P3 with a small circle marked ker(D) equals P0, constants, dimension 1, an arrow D pointing to a codomain box P3 containing a large ellipse marked im(D) equals P2, degree at most 2, dimension 3, with a dashed line showing the kernel mapping to 0',
+        alt: 'Two boxes, both P₃. The derivative D takes x, x² and x³ to the polynomials of degree at most 2, of dimension 3. It sends the constants, the kernel of dimension 1, to 0',
         caption: 'dim ker(D) + dim im(D) = 1 + 3 = 4 = dim P₃ — rank-nullity holds for any linear map, not just matrices.' },
       { type: 'prose', paragraphs: [
       '**Rank-nullity for linear transformations.** $\\dim(\\ker T) + \\dim(\\text{im } T) = \\dim V$. This is the abstract version of the rank-nullity theorem. The "rank" of $T$ is $\\dim(\\text{im } T)$ and the "nullity" is $\\dim(\\ker T)$.',

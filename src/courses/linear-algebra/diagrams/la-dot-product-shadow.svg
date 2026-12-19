@@ -1,31 +1,25 @@
-<svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="420" height="240" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="sh-gray" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-muted)"/></marker>
-    <marker id="sh-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="sh-green" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-green)"/></marker>
-  </defs>
-
-  <!-- w along the x-axis from origin (50,190) to (340,190) -->
-  <line x1="50" y1="190" x2="340" y2="190" stroke="var(--app-muted)" stroke-width="3" marker-end="url(#sh-gray)"/>
-  <text x="345" y="195" font-size="14" fill="var(--app-muted)" font-weight="700">w</text>
-
-  <!-- v at an angle, from origin to (230,80) -->
-  <line x1="50" y1="190" x2="226" y2="82" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#sh-blue)"/>
-  <text x="230" y="76" font-size="14" fill="var(--app-chart-blue)" font-weight="700">v</text>
-
-  <!-- angle arc at origin -->
-  <path d="M 90 190 A 40 40 0 0 1 79 156" fill="none" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <text x="96" y="172" font-size="12" fill="var(--app-muted)">θ</text>
-
-  <!-- dashed perpendicular drop from tip of v down to the w-axis -->
-  <line x1="226" y1="82" x2="226" y2="190" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4,3"/>
-
-  <!-- the shadow segment itself, bold green, from origin to foot of perpendicular -->
-  <line x1="50" y1="190" x2="222" y2="190" stroke="var(--app-chart-green)" stroke-width="5" marker-end="url(#sh-green)"/>
-  <text x="100" y="212" font-size="13" fill="var(--app-chart-green)" font-weight="700">shadow of v onto w  =  ‖v‖cos θ</text>
-
-  <circle cx="50" cy="190" r="3" fill="var(--app-text)"/>
-
-  <text x="210" y="230" font-size="12" text-anchor="middle" fill="var(--app-muted)">w · v  =  (shadow length) × ‖w‖  =  ‖v‖‖w‖cos θ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 256" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="256" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The dot product: shadow times length</text>
+  <line x1="45.1" y1="176.7" x2="266.9" y2="176.7" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="268.9,176.7 259.7,180.9 259.7,172.6" fill="var(--app-chart-green)"/>
+  <line x1="45.1" y1="176.7" x2="193" y2="65.9" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="194.6,64.7 189.7,73.5 184.8,66.9" fill="var(--app-chart-blue)"/>
+  <line x1="193" y1="65.9" x2="193" y2="176.7" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="45.1" y1="187.1" x2="193" y2="187.1" stroke="var(--app-chart-orange)" stroke-width="5"/>
+  <polyline points="184,176.7 184,167.7 193,167.7" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="75.1,176.7 75,174.3 74.7,171.9 74.3,169.6 73.6,167.3 72.7,165 71.7,162.8 70.5,160.7 69.1,158.7" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="82.1" y="168.7" font-size="11" fill="var(--app-chart-purple)" font-weight="700">θ</text>
+  <text x="185" y="61.9" font-size="13" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">v</text>
+  <text x="266.9" y="167.7" font-size="13" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">w</text>
+  <text x="119" y="205.1" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">shadow of v: 4 long</text>
+  <rect x="304" y="42" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="59" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v = (4, 3), w = (6, 0)</text>
+  <text x="386" y="80" font-size="11" fill="var(--app-text)" text-anchor="middle">shadow = |v| cos θ</text>
+  <text x="386" y="99" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">= 5 · 0.8 = 4</text>
+  <rect x="304" y="134" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="151" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">w · v</text>
+  <text x="386" y="172" font-size="11" fill="var(--app-text)" text-anchor="middle">shadow × |w| = 4 · 6 = 24</text>
+  <text x="386" y="191" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">4·6 + 3·0 = 24</text>
+  <text x="240" y="247" font-size="11" fill="var(--app-muted)" text-anchor="middle">At 90° there is no shadow, so the dot product is 0.</text>
 </svg>

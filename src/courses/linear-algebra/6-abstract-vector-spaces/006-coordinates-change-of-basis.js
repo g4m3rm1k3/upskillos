@@ -21,7 +21,7 @@ export default {
       'Take $\\mathbf{v} = (5, 3)$ and two bases for $\\mathbb{R}^2$: standard $\\mathcal{E} = \\{(1,0),(0,1)\\}$ and $\\mathcal{B} = \\{(1,1),(1,-1)\\}$. In $\\mathcal{E}$, the coordinates are just $(5,3)$ — no work needed. In $\\mathcal{B}$, you need $c_1(1,1) + c_2(1,-1) = (5,3)$. That gives $c_1+c_2=5$ and $c_1-c_2=3$, so $c_1=4, c_2=1$. Check: $4(1,1)+1(1,-1)=(5,3)$ ✓. The **same vector**, two completely different lists of numbers — $(5,3)$ vs $(4,1)$. Coordinates depend on the basis.',
       ] },
       { type: 'image', src: coordinatesTwoBasesUrl,
-        alt: 'A single vector v drawn from the origin, with solid standard axes and dashed basis B axes at 45 degrees overlaid, labeled standard coordinates (5,3) and basis B coordinates (4,1)',
+        alt: 'The same arrow v on two grids. On the standard grid it is 5 steps across and 3 up. On the tilted grid of (1, 1) and (1, −1) it is 4 steps one way and 1 the other',
         caption: 'Same arrow, same point — only the ruler (basis) changes, and the numbers you read off change with it.' },
       { type: 'prose', paragraphs: [
       '**The change-of-basis matrix.** Given two ordered bases $\\mathcal{B}$ and $\\mathcal{B}\'$ for $V$, the **change-of-basis matrix from $\\mathcal{B}$ to $\\mathcal{B}\'$** is the matrix $P_{\\mathcal{B} \\to \\mathcal{B}\'} = [P]$ whose $j$-th column is $[\\mathbf{b}_j]_{\\mathcal{B}\'} =$ coordinates of the old basis vector $\\mathbf{b}_j$ in the new basis $\\mathcal{B}\'$. Then: $[\\mathbf{v}]_{\\mathcal{B}\'} = P_{\\mathcal{B} \\to \\mathcal{B}\'} \\cdot [\\mathbf{v}]_{\\mathcal{B}}$.',

@@ -26,7 +26,7 @@ export default {
       '**Concrete first: the rotation system.** Take $A = \\begin{bmatrix}0&-1\\\\1&0\\end{bmatrix}$. The characteristic polynomial is $\\lambda^2 + 1 = 0$, so $\\lambda = \\pm i$ (purely imaginary). The matrix exponential is $e^{At} = \\begin{bmatrix}\\cos t&-\\sin t\\\\\\sin t&\\cos t\\end{bmatrix}$ — a rotation matrix! Starting from $(1,0)^\\top$, the solution traces a perfect circle. Pure imaginary eigenvalues = perpetual oscillation, no growth or decay.',
       ] },
       { type: 'image', src: odeOrbitUrl,
-        alt: 'A phase portrait showing a perfect circular orbit starting at (1,0), traced by the solution of a system with purely imaginary eigenvalues',
+        alt: 'A circle through the start (1, 0), with small arrows along it pointing counter-clockwise, each at 90° to the radius',
         caption: 'Purely imaginary eigenvalues trace a closed circular orbit — the solution rotates forever, never growing or decaying.' },
       { type: 'prose', paragraphs: [
       '**Predict before reading on.** For $A = \\begin{bmatrix}-1&2\\\\0&-3\\end{bmatrix}$, the eigenvalues are $-1$ and $-3$ (both negative real). What does the solution $\\mathbf{x}(t)$ do as $t \\to \\infty$? Is the system stable, asymptotically stable, or unstable? Write your answer before reading further.',

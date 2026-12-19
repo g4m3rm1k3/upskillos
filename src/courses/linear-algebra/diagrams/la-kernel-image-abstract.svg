@@ -1,31 +1,27 @@
-<svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="460" height="220" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="ki-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-text)"/></marker>
-  </defs>
-
-  <!-- Domain: P3 -->
-  <rect x="12" y="24" width="208" height="180" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="116" y="42" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Domain: P₃ (dim 4)</text>
-  <circle cx="100" cy="160" r="32" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="100" y="156" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">ker(D) = P₀</text>
-  <text x="100" y="170" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">constants, dim 1</text>
-
-  <!-- Arrow D between boxes -->
-  <line x1="226" y1="100" x2="246" y2="100" stroke="var(--app-text)" stroke-width="2" marker-end="url(#ki-arrow)"/>
-  <text x="236" y="90" font-size="13" text-anchor="middle" font-weight="700" fill="var(--app-text)">D</text>
-
-  <!-- Codomain: P3, image is P2 -->
-  <rect x="252" y="24" width="208" height="180" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="356" y="42" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Codomain: P₃ (dim 4)</text>
-  <ellipse cx="356" cy="125" rx="92" ry="70" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="356" y="122" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">im(D) = P₂</text>
-  <text x="356" y="136" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">degree ≤ 2, dim 3</text>
-
-  <!-- dashed arrow showing kernel maps to 0 -->
-  <line x1="100" y1="160" x2="290" y2="178" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <circle cx="290" cy="178" r="3" fill="var(--app-text)"/>
-  <text x="296" y="182" font-size="9.5" fill="var(--app-chart-orange)">0</text>
-
-  <text x="230" y="212" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">dim ker(D) + dim im(D) = 1 + 3 = 4 = dim P₃ — rank-nullity, abstractly</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The derivative D on polynomials of degree ≤ 3</text>
+  <rect x="12" y="34" width="224" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Inputs: P₃, dimension 4</text>
+  <rect x="244" y="34" width="224" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Outputs: P₃, dimension 4</text>
+  <rect x="34" y="62" width="158" height="62" rx="10" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="113" y="88" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">x, x², x³</text>
+  <text x="113" y="108" font-size="12" fill="var(--app-muted)" text-anchor="middle">these survive</text>
+  <rect x="34" y="138" width="158" height="62" rx="10" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="113" y="159" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">ker D: constants</text>
+  <text x="113" y="179" font-size="12" fill="var(--app-text)" text-anchor="middle">dimension 1</text>
+  <rect x="294" y="62" width="160" height="74" rx="10" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="374" y="83" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">im D: degree ≤ 2</text>
+  <text x="374" y="102" font-size="12" fill="var(--app-text)" text-anchor="middle">1, 2x, 3x²</text>
+  <text x="374" y="121" font-size="12" fill="var(--app-text)" text-anchor="middle">dimension 3</text>
+  <line x1="196" y1="93" x2="290" y2="93" stroke="var(--app-chart-blue)" stroke-width="2.4"/>
+  <polygon points="292,93 283.2,97 283.2,89" fill="var(--app-chart-blue)"/>
+  <text x="218" y="84" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">D</text>
+  <line x1="196" y1="170" x2="300" y2="170" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="5 3"/>
+  <polygon points="302,170 293.8,173.7 293.8,166.3" fill="var(--app-chart-red)"/>
+  <circle cx="310" cy="170" r="5" fill="var(--app-chart-red)"/>
+  <text x="322" y="174" font-size="13" fill="var(--app-chart-red)" font-weight="700">0</text>
+  <text x="240" y="234" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">dim ker D + dim im D = 1 + 3 = 4 = dim P₃</text>
+  <text x="240" y="252" font-size="11" fill="var(--app-muted)" text-anchor="middle">What is lost and what comes out always add up to what went in.</text>
 </svg>

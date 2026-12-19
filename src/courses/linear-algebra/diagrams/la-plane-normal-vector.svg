@@ -1,28 +1,25 @@
-<svg viewBox="0 0 420 280" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="420" height="280" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="pn-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-orange)"/></marker>
-    <marker id="pn-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-green)"/></marker>
-  </defs>
-
-  <!-- the plane patch -->
-  <polygon points="160,210 290,185 320,95 190,120" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- P0 (origin of the plane) -->
-  <circle cx="160" cy="210" r="4" fill="var(--app-text)"/>
-  <text x="140" y="226" font-size="12" fill="var(--app-text)" font-weight="700">P₀</text>
-
-  <!-- x: another point in the plane -->
-  <circle cx="254" cy="159" r="4" fill="var(--app-chart-orange)"/>
-  <text x="262" y="155" font-size="12" fill="var(--app-chart-orange)" font-weight="700">x</text>
-
-  <!-- vector (x - P0), lying in the plane -->
-  <line x1="160" y1="210" x2="249" y2="162" stroke="var(--app-chart-orange)" stroke-width="3" marker-end="url(#pn-amber)"/>
-  <text x="160" y="245" font-size="12" fill="var(--app-chart-orange)" font-weight="700">x − P₀  (lies in the plane)</text>
-
-  <!-- normal vector n, straight up, perpendicular to the plane -->
-  <line x1="160" y1="210" x2="160" y2="42" stroke="var(--app-chart-green)" stroke-width="3.5" marker-end="url(#pn-green)"/>
-  <text x="168" y="50" font-size="12" fill="var(--app-chart-green)" font-weight="700">n — perpendicular to the plane</text>
-
-  <text x="210" y="266" font-size="12" text-anchor="middle" fill="var(--app-muted)">n · (x − P₀) = 0 — the defining equation of the plane</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">One arrow n fixes the whole plane</text>
+  <polygon points="126.8,119.6 291.4,138.7 192.2,202.7 27.6,183.6" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="150" y1="160" x2="150" y2="54" stroke="var(--app-chart-green)" stroke-width="3"/>
+  <polygon points="150,52 154.4,61.8 145.6,61.8" fill="var(--app-chart-green)"/>
+  <line x1="150" y1="160" x2="212.3" y2="183.8" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <polygon points="214.2,184.5 203.4,185.1 206.6,176.9" fill="var(--app-chart-orange)"/>
+  <circle cx="150" cy="160" r="4" fill="var(--app-text)"/>
+  <polyline points="150,147 162,148.5 162,161.5" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="160" y="58" font-size="14" fill="var(--app-chart-green)" font-weight="700">n</text>
+  <text x="140" y="158" font-size="12" fill="var(--app-text)" text-anchor="end" font-weight="700">P₀</text>
+  <text x="220.3" y="189.8" font-size="13" fill="var(--app-chart-orange)" font-weight="700">x</text>
+  <text x="180" y="162" font-size="11" fill="var(--app-chart-orange)" font-weight="700">x − P₀</text>
+  <rect x="304" y="44" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">n is perpendicular</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">to every arrow that</text>
+  <text x="386" y="99" font-size="11" fill="var(--app-text)" text-anchor="middle">lies in the plane,</text>
+  <text x="386" y="116" font-size="11" fill="var(--app-text)" text-anchor="middle">whichever x you pick.</text>
+  <rect x="304" y="146" width="164" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="163" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">So the plane is</text>
+  <text x="386" y="184" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">n · (x − P₀) = 0</text>
+  <text x="386" y="204" font-size="12" fill="var(--app-muted)" text-anchor="middle">a dot product of 0: 90°</text>
+  <text x="240" y="253" font-size="11" fill="var(--app-muted)" text-anchor="middle">A point is in the plane exactly when the arrow to it from P₀ makes 90° with n.</text>
 </svg>

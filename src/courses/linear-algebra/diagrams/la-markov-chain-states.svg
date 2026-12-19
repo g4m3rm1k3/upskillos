@@ -1,37 +1,34 @@
-<svg viewBox="0 0 360 221" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="360" height="221" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="mk-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="mk-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-orange)"/></marker>
-  </defs>
-
-  <text x="180" y="18" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">A transition diagram for P — columns sum to 1</text>
-
-  <!-- Sunny state -->
-  <circle cx="100" cy="100" r="42" fill="color-mix(in srgb, var(--app-chart-orange) 12%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <text x="100" y="96" font-size="13" fill="var(--app-chart-orange)" font-weight="700" text-anchor="middle">Sunny</text>
-  <text x="100" y="112" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">q = 2/3</text>
-
-  <!-- Rainy state -->
-  <circle cx="260" cy="100" r="42" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="260" y="96" font-size="13" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">Rainy</text>
-  <text x="260" y="112" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle">q = 1/3</text>
-
-  <!-- self loop: sunny stays sunny 0.8 -->
-  <path d="M 78 64 A 26 26 0 1 1 90 62" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" marker-end="url(#mk-amber)"/>
-  <text x="60" y="36" font-size="11" fill="var(--app-chart-orange)">0.8</text>
-
-  <!-- self loop: rainy stays rainy 0.6 -->
-  <path d="M 270 64 A 26 26 0 1 0 258 62" fill="none" stroke="var(--app-chart-blue)" stroke-width="2" marker-end="url(#mk-blue)"/>
-  <text x="280" y="36" font-size="11" fill="var(--app-chart-blue)">0.6</text>
-
-  <!-- sunny -> rainy 0.2 -->
-  <path d="M 138 112 Q 180 140 222 112" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" marker-end="url(#mk-amber)"/>
-  <text x="180" y="150" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle">0.2</text>
-
-  <!-- rainy -> sunny 0.4 -->
-  <path d="M 222 88 Q 180 60 138 88" fill="none" stroke="var(--app-chart-blue)" stroke-width="2" marker-end="url(#mk-blue)"/>
-  <text x="180" y="58" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle">0.4</text>
-
-  <text x="180" y="200" font-size="11" text-anchor="middle" fill="var(--app-muted)"><tspan x="180">Any starting mix converges here: steady state</tspan><tspan x="180" dy="14.3">q = [2/3, 1/3] — the eigenvector for λ = 1</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Tomorrow depends only on today</text>
+  <polyline points="91.6,93.6 92.9,92.1 94,90.6 95.1,89 95.9,87.3 96.7,85.5 97.3,83.7 97.7,81.8 97.9,79.9 98,78 97.9,76.1 97.7,74.2 97.3,72.3 96.7,70.5 95.9,68.7 95.1,67 94,65.4 92.9,63.9 91.6,62.4 90.1,61.1 88.6,60 87,58.9 85.3,58.1 83.5,57.3 81.7,56.7 79.8,56.3 77.9,56.1 76,56 74.1,56.1 72.2,56.3 70.3,56.7 68.5,57.3 66.7,58.1 65,58.9 63.4,60 61.9,61.1 60.4,62.4 59.1,63.9 58,65.4 56.9,67 56.1,68.7 55.3,70.5 54.7,72.3 54.3,74.2 54.1,76.1 54,78 54.1,79.9 54.3,81.8 54.7,83.7 55.3,85.5 56.1,87.3 56.9,89 58,90.6 59.1,92.1 60.4,93.6" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="87.9,102.6 89.5,93.8 95.6,98" fill="var(--app-chart-orange)"/>
+  <circle cx="76" cy="138" r="40" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <text x="76" y="135" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Sunny</text>
+  <text x="76" y="152" font-size="12" fill="var(--app-text)" text-anchor="middle">2/3</text>
+  <text x="76" y="82" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">0.8</text>
+  <polyline points="255.6,93.6 256.9,92.1 258,90.6 259.1,89 259.9,87.3 260.7,85.5 261.3,83.7 261.7,81.8 261.9,79.9 262,78 261.9,76.1 261.7,74.2 261.3,72.3 260.7,70.5 259.9,68.7 259.1,67 258,65.4 256.9,63.9 255.6,62.4 254.1,61.1 252.6,60 251,58.9 249.3,58.1 247.5,57.3 245.7,56.7 243.8,56.3 241.9,56.1 240,56 238.1,56.1 236.2,56.3 234.3,56.7 232.5,57.3 230.7,58.1 229,58.9 227.4,60 225.9,61.1 224.4,62.4 223.1,63.9 222,65.4 220.9,67 220.1,68.7 219.3,70.5 218.7,72.3 218.3,74.2 218.1,76.1 218,78 218.1,79.9 218.3,81.8 218.7,83.7 219.3,85.5 220.1,87.3 220.9,89 222,90.6 223.1,92.1 224.4,93.6" fill="none" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="251.9,102.6 253.5,93.8 259.6,98" fill="var(--app-chart-blue)"/>
+  <circle cx="240" cy="138" r="40" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <text x="240" y="135" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Rainy</text>
+  <text x="240" y="152" font-size="12" fill="var(--app-text)" text-anchor="middle">1/3</text>
+  <text x="240" y="82" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">0.6</text>
+  <line x1="119" y1="126" x2="194" y2="126" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="196,126 187.5,129.8 187.5,122.2" fill="var(--app-chart-orange)"/>
+  <text x="158" y="118" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">0.2</text>
+  <line x1="197" y1="152" x2="122" y2="152" stroke="var(--app-chart-blue)" stroke-width="2.2"/>
+  <polygon points="120,152 128.5,148.2 128.5,155.8" fill="var(--app-chart-blue)"/>
+  <text x="158" y="170" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">0.4</text>
+  <text x="158" y="206" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">arrows out of each state add up to 1</text>
+  <rect x="304" y="44" width="164" height="88" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">In the long run</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">sunny → rainy: ⅔ · 0.2</text>
+  <text x="386" y="99" font-size="11" fill="var(--app-text)" text-anchor="middle">rainy → sunny: ⅓ · 0.4</text>
+  <text x="386" y="116" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">both 0.133</text>
+  <rect x="304" y="140" width="164" height="88" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="157" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">So it stays there</text>
+  <text x="386" y="178" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Pq = q</text>
+  <text x="386" y="195" font-size="11" fill="var(--app-text)" text-anchor="middle">q is the eigenvector</text>
+  <text x="386" y="212" font-size="11" fill="var(--app-text)" text-anchor="middle">with eigenvalue 1</text>
+  <text x="240" y="253" font-size="11" fill="var(--app-muted)" text-anchor="middle">As much moves one way as the other, whatever the weather was at the start.</text>
 </svg>

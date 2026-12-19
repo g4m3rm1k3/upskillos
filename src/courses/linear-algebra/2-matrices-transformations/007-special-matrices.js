@@ -35,7 +35,7 @@ export default {
       '**Positive definite matrices:** A symmetric matrix $A$ is **positive definite** (SPD) if $\\mathbf{x}^\\top A \\mathbf{x} > 0$ for all nonzero $\\mathbf{x}$. This means the associated quadratic form $f(\\mathbf{x}) = \\mathbf{x}^\\top A \\mathbf{x}$ is like a bowl — it has a single minimum at the origin. SPD matrices have all positive eigenvalues, admit a Cholesky factorization $A = LL^\\top$, and are what optimization algorithms (gradient descent, conjugate gradient) require to guarantee convergence.',
       ] },
       { type: 'image', src: orthogonalPositiveDefiniteUrl,
-        alt: 'Left panel: two perpendicular unit vectors q1 and q2 forming the sides of a unit square, labeled QtQ equals I, lengths and angles preserved. Right panel: a bowl-shaped curve with a single marked minimum at the origin, labeled f(x) equals x transpose A x greater than zero everywhere else',
+        alt: 'Left: the unit square turned by 30°, its sides q₁ and q₂ still of length 1 and at 90°. Right: a bowl with a single lowest point at 0, the graph of xᵀAx',
         caption: "Orthogonal matrices move things rigidly; positive definite matrices' quadratic form has one clean bottom." },
       { type: 'prose', paragraphs: [
       '**Diagonal matrices** are the simplest: operations reduce to scalar operations on each diagonal entry. **Triangular matrices** (upper and lower) make linear systems trivially solvable by substitution. These are not just special cases — they are the targets of most matrix factorization algorithms (LU produces triangular matrices, Schur decomposition produces triangular, eigendecomposition of symmetric matrices produces diagonal).',

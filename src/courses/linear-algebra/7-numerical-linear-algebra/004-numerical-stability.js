@@ -26,8 +26,8 @@ export default {
       '**Catastrophic cancellation: the worst single-operation failure.** Compute $f(x) = (1 - \\cos x)/x^2$ at $x = 10^{-8}$. The true answer is $1/2$. On a computer: $\\cos(10^{-8})$ rounds to exactly $1.0000000000000000$ in double precision — all 16 significant digits are used for the integer part. So $1 - \\cos(10^{-8}) = 0$ exactly in floating-point, not $5 \\times 10^{-17}$. Division gives $0$, not $0.5$. The subtraction of two nearly equal numbers destroyed all 16 significant digits in a single operation. This is catastrophic cancellation.',
       ] },
       { type: 'image', src: cancellationUrl,
-        alt: 'Two nearly equal numbers 1.0000000000000000 and 0.9999999999999999 stacked, with their subtraction shown to give exactly 0 in floating point instead of the true tiny difference',
-        caption: 'When two numbers agree to 17 digits, the subtraction has nothing left to work with — the answer floors to 0.' },
+        alt: 'Two subtractions side by side for x = 0.00000001. With enough digits, 1 − cos x is 0.00000000000000005. In the computer, cos x has already rounded to 1, so the difference is 0',
+        caption: 'The digits that mattered were lost when cos x was rounded. The subtraction only brings that to light.' },
       { type: 'prose', paragraphs: [
       '**The fix: algebraic rewriting.** Often you can rearrange the formula to avoid cancellation. For $\\sqrt{x+1} - \\sqrt{x}$ with large $x$: multiply top and bottom by $\\sqrt{x+1}+\\sqrt{x}$ to get $1/(\\sqrt{x+1}+\\sqrt{x})$. No subtraction of nearly equal quantities. For the cosine example: use the identity $1 - \\cos x = 2\\sin^2(x/2)$, giving $f(x) = 2\\sin^2(x/2)/x^2$. Near $x=0$, $\\sin(x/2) \\approx x/2$, so $f \\approx 2(x/2)^2/x^2 = 1/2$ ✓. The key insight: find a mathematically equivalent form that avoids subtracting nearly equal quantities.',
 

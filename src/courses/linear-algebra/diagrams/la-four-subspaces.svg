@@ -1,36 +1,37 @@
-<svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="480" height="260" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="fs-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-text)"/></marker>
-  </defs>
-
-  <!-- Domain box -->
-  <rect x="12" y="24" width="216" height="212" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="120" y="42" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Domain ℝⁿ</text>
-  <circle cx="78" cy="100" r="48" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="78" y="96" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Row space</text>
-  <text x="78" y="110" font-size="9.5" fill="var(--app-chart-blue)" text-anchor="middle">C(Aᵗ), dim r</text>
-  <circle cx="165" cy="178" r="32" fill="color-mix(in srgb, var(--app-chart-orange) 16%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="165" y="176" font-size="9.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Null space</text>
-  <text x="165" y="189" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">N(A), dim n−r</text>
-  <text x="124" y="150" font-size="11" fill="var(--app-muted)">⊥</text>
-
-  <!-- Codomain box -->
-  <rect x="252" y="24" width="216" height="212" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="360" y="42" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Codomain ℝᵐ</text>
-  <circle cx="318" cy="100" r="48" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="318" y="96" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Column space</text>
-  <text x="318" y="110" font-size="9.5" fill="var(--app-chart-blue)" text-anchor="middle">C(A), dim r</text>
-  <circle cx="405" cy="178" r="32" fill="color-mix(in srgb, var(--app-muted) 16%, transparent)" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <text x="405" y="176" font-size="9.5" fill="var(--app-muted)" text-anchor="middle" font-weight="700">Left null space</text>
-  <text x="405" y="189" font-size="9" fill="var(--app-muted)" text-anchor="middle">N(Aᵗ), dim m−r</text>
-  <text x="364" y="150" font-size="11" fill="var(--app-muted)">⊥</text>
-
-  <!-- Arrows between domain and codomain -->
-  <line x1="126" y1="92" x2="270" y2="92" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#fs-arrow)"/>
-  <text x="198" y="84" font-size="9.5" fill="var(--app-chart-blue)" text-anchor="middle">A — bijective on this part</text>
-
-  <line x1="165" y1="210" x2="318" y2="210" stroke="var(--app-chart-orange)" stroke-width="2" marker-end="url(#fs-arrow)" stroke-dasharray="4,3"/>
-  <circle cx="318" cy="210" r="3" fill="var(--app-text)"/>
-  <text x="244" y="222" font-size="9.5" fill="var(--app-chart-orange)" text-anchor="middle">A sends the whole null space to 0</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="290" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The four subspaces of an m × n matrix A</text>
+  <rect x="12" y="34" width="224" height="214" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Inputs: ℝⁿ</text>
+  <rect x="244" y="34" width="224" height="214" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Outputs: ℝᵐ</text>
+  <rect x="46" y="62" width="146" height="68" rx="10" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="119" y="82" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Row space</text>
+  <text x="119" y="100" font-size="11.5" fill="var(--app-text)" text-anchor="middle">C(Aᵀ)</text>
+  <text x="119" y="118" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">dimension r</text>
+  <rect x="46" y="164" width="146" height="68" rx="10" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="119" y="184" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Null space</text>
+  <text x="119" y="202" font-size="11.5" fill="var(--app-text)" text-anchor="middle">N(A)</text>
+  <text x="119" y="220" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">dimension n − r</text>
+  <polyline points="128,142 128,133 119,133" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="136" y="151" font-size="10" fill="var(--app-muted)">90° apart</text>
+  <rect x="288" y="62" width="146" height="68" rx="10" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="361" y="82" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Column space</text>
+  <text x="361" y="100" font-size="11.5" fill="var(--app-text)" text-anchor="middle">C(A)</text>
+  <text x="361" y="118" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">dimension r</text>
+  <rect x="288" y="164" width="146" height="68" rx="10" fill="color-mix(in srgb, var(--app-chart-orange) 12%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <text x="361" y="184" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Left null space</text>
+  <text x="361" y="202" font-size="11.5" fill="var(--app-text)" text-anchor="middle">N(Aᵀ)</text>
+  <text x="361" y="220" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">dimension m − r</text>
+  <polyline points="370,142 370,133 361,133" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="378" y="151" font-size="10" fill="var(--app-muted)">90° apart</text>
+  <line x1="194" y1="96" x2="284" y2="96" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <polygon points="286,96 277,100 277,92" fill="var(--app-chart-blue)"/>
+  <line x1="194" y1="190" x2="268" y2="148" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="5 3"/>
+  <polygon points="269.7,147 264.4,154.3 260.8,147.9" fill="var(--app-chart-red)"/>
+  <circle cx="274" cy="146" r="4" fill="var(--app-chart-red)"/>
+  <text x="266" y="137" font-size="12" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">0</text>
+  <text x="218" y="88" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A</text>
+  <text x="240" y="266" font-size="11" fill="var(--app-muted)" text-anchor="middle">A matches the row space with the column space one to one.</text>
+  <text x="240" y="282" font-size="11" fill="var(--app-muted)" text-anchor="middle">It sends the whole null space to 0.</text>
 </svg>

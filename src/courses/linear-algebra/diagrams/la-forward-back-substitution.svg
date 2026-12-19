@@ -1,25 +1,51 @@
-<svg viewBox="0 0 460 210" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="460" height="210" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="fb-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="fb-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-orange)"/></marker>
-  </defs>
-
-  <!-- Panel 1: forward substitution -->
-  <rect x="12" y="20" width="216" height="178" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="120" y="40" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Forward: Ly = b</text>
-  <polygon points="55,65 55,155 145,155" fill="color-mix(in srgb, var(--app-chart-blue) 15%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="100" y="148" font-size="9" fill="var(--app-chart-blue)">L (lower triangular)</text>
-  <line x1="180" y1="75" x2="180" y2="145" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#fb-blue)"/>
-  <text x="180" y="68" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle">top → bottom</text>
-  <text x="180" y="170" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">y₁ → y₂ → y₃</text>
-
-  <!-- Panel 2: back substitution -->
-  <rect x="232" y="20" width="216" height="178" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="340" y="40" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Back: Ux = y</text>
-  <polygon points="295,155 385,155 385,65" fill="color-mix(in srgb, var(--app-chart-orange) 15%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="300" y="148" font-size="9" fill="var(--app-chart-orange)">U (upper triangular)</text>
-  <line x1="260" y1="145" x2="260" y2="75" stroke="var(--app-chart-orange)" stroke-width="2.5" marker-end="url(#fb-amber)"/>
-  <text x="260" y="170" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">bottom → top</text>
-  <text x="260" y="68" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">x₃ → x₂ → x₁</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Solve one unknown at a time</text>
+  <rect x="12" y="34" width="224" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Forward: Ly = b</text>
+  <rect x="244" y="34" width="224" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Back: Ux = y</text>
+  <rect x="34" y="62" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 34%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <rect x="64" y="62" width="30" height="30" rx="0" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="79" y="82" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <rect x="94" y="62" width="30" height="30" rx="0" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="109" y="82" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <text x="138" y="82" font-size="13" fill="var(--app-chart-blue)" font-weight="700">y₁</text>
+  <rect x="34" y="92" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <rect x="64" y="92" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 34%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <rect x="94" y="92" width="30" height="30" rx="0" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="109" y="112" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <text x="138" y="112" font-size="13" fill="var(--app-chart-blue)" font-weight="700">y₂</text>
+  <rect x="34" y="122" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <rect x="64" y="122" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <rect x="94" y="122" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 34%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="138" y="142" font-size="13" fill="var(--app-chart-blue)" font-weight="700">y₃</text>
+  <line x1="172" y1="72" x2="172" y2="142" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <polygon points="172,144 167.9,135 176.1,135" fill="var(--app-chart-blue)"/>
+  <text x="182" y="111" font-size="10" fill="var(--app-muted)">this way</text>
+  <text x="124" y="176" font-size="11" fill="var(--app-text)" text-anchor="middle">Row 1 has only y₁ in it.</text>
+  <text x="124" y="193" font-size="11" fill="var(--app-text)" text-anchor="middle">Put y₁ in row 2 and get y₂.</text>
+  <text x="124" y="210" font-size="11" fill="var(--app-text)" text-anchor="middle">Put both in row 3: y₃.</text>
+  <rect x="266" y="62" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 34%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <rect x="296" y="62" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <rect x="326" y="62" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="370" y="82" font-size="13" fill="var(--app-chart-orange)" font-weight="700">x₁</text>
+  <rect x="266" y="92" width="30" height="30" rx="0" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="281" y="112" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <rect x="296" y="92" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 34%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <rect x="326" y="92" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="370" y="112" font-size="13" fill="var(--app-chart-orange)" font-weight="700">x₂</text>
+  <rect x="266" y="122" width="30" height="30" rx="0" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="281" y="142" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <rect x="296" y="122" width="30" height="30" rx="0" fill="none" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="311" y="142" font-size="11" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <rect x="326" y="122" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 34%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="370" y="142" font-size="13" fill="var(--app-chart-orange)" font-weight="700">x₃</text>
+  <line x1="404" y1="142" x2="404" y2="72" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
+  <polygon points="404,70 408.1,79 399.9,79" fill="var(--app-chart-orange)"/>
+  <text x="414" y="111" font-size="10" fill="var(--app-muted)">this way</text>
+  <text x="356" y="176" font-size="11" fill="var(--app-text)" text-anchor="middle">Row 3 has only x₃ in it.</text>
+  <text x="356" y="193" font-size="11" fill="var(--app-text)" text-anchor="middle">Put x₃ in row 2 and get x₂.</text>
+  <text x="356" y="210" font-size="11" fill="var(--app-text)" text-anchor="middle">Put both in row 1: x₁.</text>
+  <text x="240" y="252" font-size="11" fill="var(--app-muted)" text-anchor="middle">Ax = b becomes two easy solves, because A = LU.</text>
 </svg>

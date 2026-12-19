@@ -26,7 +26,7 @@ export default {
       '**Left null space $N(A^\\top)$** lives in the output space $\\mathbb{R}^2$. Solve $A^\\top \\mathbf{y} = 0$. Dimension $= m - r = 2 - 2 = 0$, so the left null space is just $\\{\\mathbf{0}\\}$ — nothing to find. This happens because $A$ has full row rank, meaning every $\\mathbf{b}$ is reachable. If the matrix had dropped row rank (say rank 1 instead of 2), there would be a non-trivial left null space, and any $\\mathbf{b}$ with a component in that direction would make $A\\mathbf{x} = \\mathbf{b}$ unsolvable.',
       ] },
       { type: 'image', src: fourSubspacesUrl,
-        alt: 'Domain R^n box containing two perpendicular circles, row space and null space, with an arrow A mapping the row space bijectively to the column space circle in the codomain R^m box, and a dashed arrow showing the null space collapsing to the zero point, alongside the left null space circle perpendicular to the column space',
+        alt: 'Two boxes. The inputs hold the row space and, at 90° to it, the null space. The outputs hold the column space and, at 90° to it, the left null space. An arrow A joins the row space to the column space, and a dashed arrow sends the null space to 0',
         caption: "Strang's big picture: A is a perfect, invertible correspondence between row space and column space — everything else collapses to zero." },
       { type: 'prose', paragraphs: [
       '**Predict before reading on.** Let $A$ be a $5 \\times 7$ matrix with rank 3. Without computing anything, predict all four dimensions: $\\dim C(A)$, $\\dim N(A)$, $\\dim C(A^\\top)$, $\\dim N(A^\\top)$. Check that the first pair sums to $m=5$ and the second pair sums to $n=7$. Write your four numbers before continuing.',

@@ -1,28 +1,37 @@
-<svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="460" height="220" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="gs-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="gs-amber" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-orange)"/></marker>
-  </defs>
-
-  <!-- Panel 1: before -->
-  <rect x="12" y="20" width="216" height="186" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="120" y="38" font-size="11.5" fill="var(--app-muted)" text-anchor="middle" font-weight="700">Before: v₁, v₂ — tilted</text>
-  <line x1="115" y1="170" x2="163" y2="106" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#gs-blue)"/>
-  <text x="168" y="102" font-size="12" fill="var(--app-chart-blue)" font-weight="700">v₁</text>
-  <line x1="115" y1="170" x2="147" y2="170" stroke="var(--app-chart-orange)" stroke-width="2.5" marker-end="url(#gs-amber)"/>
-  <text x="152" y="174" font-size="12" fill="var(--app-chart-orange)" font-weight="700">v₂</text>
-  <circle cx="115" cy="170" r="3" fill="var(--app-text)"/>
-  <text x="120" y="195" font-size="9.5" fill="var(--app-muted)">not perpendicular</text>
-
-  <!-- Panel 2: after -->
-  <rect x="232" y="20" width="216" height="186" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="340" y="38" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">After: e₁, e₂ — orthonormal</text>
-  <line x1="345" y1="170" x2="387" y2="114" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#gs-blue)"/>
-  <text x="392" y="110" font-size="12" fill="var(--app-chart-blue)" font-weight="700">e₁</text>
-  <line x1="345" y1="170" x2="289" y2="128" stroke="var(--app-chart-orange)" stroke-width="2.5" marker-end="url(#gs-amber)"/>
-  <text x="262" y="122" font-size="12" fill="var(--app-chart-orange)" font-weight="700">e₂</text>
-  <circle cx="345" cy="170" r="3" fill="var(--app-text)"/>
-  <rect x="333" y="148" width="9" height="9" fill="none" stroke="var(--app-chart-green)" stroke-width="1.3" transform="rotate(-37 337.5 152.5)"/>
-  <text x="340" y="195" font-size="9.5" fill="var(--app-chart-green)">e₁ ⊥ e₂, both unit length</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Take away the part that points along the first</text>
+  <rect x="12" y="34" width="224" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Before: v₁ and v₂</text>
+  <rect x="244" y="34" width="224" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">After: e₁ and e₂</text>
+  <line x1="27.8" y1="164.9" x2="220.2" y2="164.9" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="222.2,164.9 214.8,168.2 214.8,161.6" fill="var(--app-muted)"/>
+  <line x1="66.3" y1="182" x2="66.3" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="66.3,56 69.6,63.4 62.9,63.4" fill="var(--app-muted)"/>
+  <line x1="66.3" y1="164.9" x2="194.6" y2="122.1" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="196.4,121.5 189.1,128.3 186.5,120.5" fill="var(--app-chart-blue)"/>
+  <line x1="66.3" y1="164.9" x2="109" y2="79.4" stroke="var(--app-chart-orange)" stroke-width="2.6"/>
+  <polygon points="109.9,77.6 109.5,87.6 102.1,83.9" fill="var(--app-chart-orange)"/>
+  <line x1="109" y1="79.4" x2="130.4" y2="143.5" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="4 3"/>
+  <polyline points="139,140.7 136.1,132.1 127.6,135" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="198.6" y="114.1" font-size="13" fill="var(--app-chart-blue)" font-weight="700">v₁</text>
+  <text x="99" y="79.4" font-size="13" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">v₂</text>
+  <text x="127.7" y="115.4" font-size="13" fill="var(--app-chart-red)" font-weight="700">u₂</text>
+  <text x="124" y="196" font-size="10.5" fill="var(--app-text)" text-anchor="middle">v₂ leans on v₁. u₂ is what is left</text>
+  <text x="124" y="212" font-size="10.5" fill="var(--app-text)" text-anchor="middle">after its shadow on v₁ is removed.</text>
+  <line x1="259.7" y1="166.6" x2="452.3" y2="166.6" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="454.3,166.6 446.9,169.9 446.9,163.3" fill="var(--app-muted)"/>
+  <line x1="329" y1="182" x2="329" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="329,56 332.4,63.4 325.7,63.4" fill="var(--app-muted)"/>
+  <line x1="329" y1="166.6" x2="402.1" y2="142.2" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="404,141.6 396.6,148.4 394,140.6" fill="var(--app-chart-blue)"/>
+  <line x1="329" y1="166.6" x2="304.7" y2="93.5" stroke="var(--app-chart-red)" stroke-width="2.6"/>
+  <polygon points="304.1,91.6 310.9,99 303,101.6" fill="var(--app-chart-red)"/>
+  <polyline points="337.6,163.8 334.7,155.2 326.2,158.1" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="388.1" y="128.2" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">e₁ = v₁ / |v₁|</text>
+  <text x="296.7" y="91.5" font-size="13" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">e₂</text>
+  <text x="356" y="196" font-size="11" fill="var(--app-text)" text-anchor="middle">e₂ = u₂ / |u₂|</text>
+  <text x="356" y="212" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">90° apart, both of length 1</text>
+  <text x="240" y="252" font-size="11" fill="var(--app-muted)" text-anchor="middle">Same plane as before, but now with a square set of axes.</text>
 </svg>

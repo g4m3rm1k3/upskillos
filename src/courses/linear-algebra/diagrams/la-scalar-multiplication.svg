@@ -1,42 +1,52 @@
-<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="400" height="320" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="sc-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="sc-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-green)"/></marker>
-    <marker id="sc-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-orange)"/></marker>
-    <marker id="sc-red" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-red)"/></marker>
-  </defs>
-
-  <!-- Grid -->
-  <line x1="40" y1="10" x2="40" y2="310" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="130" y1="10" x2="130" y2="310" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="190" y1="10" x2="190" y2="310" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="220" y1="10" x2="220" y2="310" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="280" y1="10" x2="280" y2="310" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="10" y1="260" x2="390" y2="260" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="10" y1="200" x2="390" y2="200" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="10" y1="140" x2="390" y2="140" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="10" y1="80" x2="390" y2="80" stroke-width="1" stroke="var(--app-line-strong)"/>
-
-  <!-- Axes through origin (160, 200) -->
-  <line x1="10" y1="200" x2="390" y2="200" stroke-width="2" stroke="var(--app-muted)"/>
-  <line x1="160" y1="310" x2="160" y2="10" stroke-width="2" stroke="var(--app-muted)"/>
-
-  <!-- v = [1, 2]: origin (160,200) to (190, 140) -->
-  <line x1="160" y1="200" x2="186" y2="146" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#sc-blue)"/>
-  <text x="196" y="138" font-size="13" fill="var(--app-chart-blue)" font-weight="700">v</text>
-
-  <!-- 2v = [2, 4]: origin to (220, 80) -->
-  <line x1="160" y1="200" x2="216" y2="86" stroke="var(--app-chart-green)" stroke-width="3" marker-end="url(#sc-green)"/>
-  <text x="222" y="80" font-size="13" fill="var(--app-chart-green)" font-weight="700">2v — stretched</text>
-
-  <!-- 0.5v = [0.5, 1]: origin to (175, 170) -->
-  <line x1="160" y1="200" x2="173" y2="173" stroke="var(--app-chart-orange)" stroke-width="3" marker-end="url(#sc-amber)"/>
-  <text x="160" y="232" font-size="12" fill="var(--app-chart-orange)" font-weight="700" text-anchor="end">0.5v — shrunk</text>
-
-  <!-- -1v = [-1, -2]: origin to (130, 260) -->
-  <line x1="160" y1="200" x2="134" y2="254" stroke="var(--app-chart-red)" stroke-width="3" marker-end="url(#sc-red)"/>
-  <text x="100" y="272" font-size="13" fill="var(--app-chart-red)" font-weight="700">-v — reversed</text>
-
-  <text x="200" y="305" font-size="12" text-anchor="middle" fill="var(--app-muted)">Same starting vector v, four different scalars c</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 256" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="256" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A number times a vector: same line, new length</text>
+  <line x1="30.4" y1="169.4" x2="277.6" y2="169.4" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="279.6,169.4 272.2,172.7 272.2,166" fill="var(--app-muted)"/>
+  <line x1="124.6" y1="240" x2="124.6" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="124.6,32 127.9,39.4 121.2,39.4" fill="var(--app-muted)"/>
+  <line x1="36.3" y1="240" x2="36.3" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="65.7" y1="240" x2="65.7" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="95.1" y1="240" x2="95.1" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="124.6" y1="240" x2="124.6" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="154" y1="240" x2="154" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="183.4" y1="240" x2="183.4" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="212.9" y1="240" x2="212.9" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="242.3" y1="240" x2="242.3" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="271.7" y1="240" x2="271.7" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="228.2" x2="277.6" y2="228.2" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="198.8" x2="277.6" y2="198.8" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="169.4" x2="277.6" y2="169.4" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="139.9" x2="277.6" y2="139.9" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="110.5" x2="277.6" y2="110.5" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="81.1" x2="277.6" y2="81.1" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="30.4" y1="51.7" x2="277.6" y2="51.7" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="90.7" y1="237.1" x2="190.8" y2="36.9" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4 4"/>
+  <line x1="124.6" y1="169.4" x2="154" y2="110.5" stroke="var(--app-chart-blue)" stroke-width="3"/>
+  <polygon points="154.9,108.7 154.5,119.5 146.6,115.5" fill="var(--app-chart-blue)"/>
+  <circle cx="124.6" cy="169.4" r="3" fill="var(--app-chart-blue)"/>
+  <line x1="154" y1="169.4" x2="212.9" y2="51.7" stroke="var(--app-chart-green)" stroke-width="3"/>
+  <polygon points="213.8,49.9 213.3,60.6 205.4,56.7" fill="var(--app-chart-green)"/>
+  <circle cx="154" cy="169.4" r="3" fill="var(--app-chart-green)"/>
+  <line x1="201.1" y1="169.4" x2="215.8" y2="139.9" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <polygon points="216.7,138.2 216.3,148.9 208.4,144.9" fill="var(--app-chart-orange)"/>
+  <circle cx="201.1" cy="169.4" r="3" fill="var(--app-chart-orange)"/>
+  <line x1="89.3" y1="169.4" x2="59.8" y2="228.2" stroke="var(--app-chart-red)" stroke-width="3"/>
+  <polygon points="58.9,230 59.4,219.3 67.3,223.2" fill="var(--app-chart-red)"/>
+  <circle cx="89.3" cy="169.4" r="3" fill="var(--app-chart-red)"/>
+  <text x="140" y="112.5" font-size="13" fill="var(--app-chart-blue)" font-weight="700">v</text>
+  <text x="220.9" y="57.7" font-size="13" fill="var(--app-chart-green)" font-weight="700">2v</text>
+  <text x="223.8" y="143.9" font-size="13" fill="var(--app-chart-orange)" font-weight="700">½v</text>
+  <text x="49.8" y="224.2" font-size="13" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">−v</text>
+  <rect x="304" y="40" width="164" height="108" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="57" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v = (1, 2)</text>
+  <text x="386" y="78" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">2v = (2, 4): longer</text>
+  <text x="386" y="96" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle">½v = (½, 1): shorter</text>
+  <text x="386" y="114" font-size="11" fill="var(--app-chart-red)" text-anchor="middle">−v = (−1, −2): reversed</text>
+  <text x="386" y="132" font-size="11" fill="var(--app-muted)" text-anchor="middle">0v = (0, 0): no arrow</text>
+  <rect x="304" y="156" width="164" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="173" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">What stays the same</text>
+  <text x="386" y="194" font-size="10.5" fill="var(--app-text)" text-anchor="middle">They are all parallel.</text>
+  <text x="386" y="210" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">Moved apart here only so</text>
+  <text x="386" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">that you can see each one.</text>
 </svg>

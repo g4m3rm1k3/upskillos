@@ -76,7 +76,7 @@ export default {
       {
         type: 'image',
         src: scalarMultiplicationUrl,
-        alt: 'One vector v shown alongside 2v (stretched), 0.5v (shrunk), and -v (reversed), all drawn from the same origin',
+        alt: 'The vector v = (1, 2) beside 2v, twice as long, ½v, half as long, and −v, which points the other way. All four are parallel, drawn from different points on the x-axis so that none hides another',
         caption: 'The same vector v under four scalars: stretch, shrink, reverse — and (not shown) collapse to 0 when c = 0.',
       },
       {

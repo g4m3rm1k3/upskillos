@@ -1,42 +1,28 @@
-<svg viewBox="0 0 380 230" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="380" height="230" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="sm-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-text)"/></marker>
-  </defs>
-
-  <text x="190" y="18" font-size="11" text-anchor="middle" fill="var(--app-muted)">The same map T, read in two different bases</text>
-
-  <!-- top-left: [v]_B -->
-  <rect x="40" y="34" width="90" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
-  <text x="85" y="56" font-size="12" text-anchor="middle" fill="var(--app-text)">[v]_B</text>
-
-  <!-- top-right: [Tv]_B -->
-  <rect x="250" y="34" width="90" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
-  <text x="295" y="56" font-size="12" text-anchor="middle" fill="var(--app-text)">[Tv]_B</text>
-
-  <!-- bottom-left: [v]_B' -->
-  <rect x="40" y="150" width="90" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
-  <text x="85" y="172" font-size="12" text-anchor="middle" fill="var(--app-text)">[v]_B'</text>
-
-  <!-- bottom-right: [Tv]_B' -->
-  <rect x="250" y="150" width="90" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
-  <text x="295" y="172" font-size="12" text-anchor="middle" fill="var(--app-text)">[Tv]_B'</text>
-
-  <!-- top arrow: A -->
-  <line x1="134" y1="52" x2="246" y2="52" stroke="var(--app-chart-blue)" stroke-width="2" marker-end="url(#sm-arrow)"/>
-  <text x="190" y="44" font-size="12" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">A</text>
-
-  <!-- bottom arrow: B = P^-1 A P -->
-  <line x1="134" y1="168" x2="246" y2="168" stroke="var(--app-chart-green)" stroke-width="2" marker-end="url(#sm-arrow)"/>
-  <text x="190" y="194" font-size="12" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">B = P⁻¹AP</text>
-
-  <!-- left vertical arrow: P -->
-  <line x1="85" y1="74" x2="85" y2="146" stroke="var(--app-chart-orange)" stroke-width="2" marker-end="url(#sm-arrow)"/>
-  <text x="65" y="112" font-size="12" fill="var(--app-chart-orange)" font-weight="700">P</text>
-
-  <!-- right vertical arrow: P -->
-  <line x1="295" y1="74" x2="295" y2="146" stroke="var(--app-chart-orange)" stroke-width="2" marker-end="url(#sm-arrow)"/>
-  <text x="305" y="112" font-size="12" fill="var(--app-chart-orange)" font-weight="700">P</text>
-
-  <text x="190" y="216" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">Either path around the square gives the same answer</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The same map T, written in two bases</text>
+  <rect x="54" y="48" width="120" height="42" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="114" y="74" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">[v] in B</text>
+  <rect x="306" y="48" width="120" height="42" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="366" y="74" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">[Tv] in B</text>
+  <rect x="54" y="160" width="120" height="42" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="114" y="186" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">[v] in B′</text>
+  <rect x="306" y="160" width="120" height="42" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="366" y="186" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">[Tv] in B′</text>
+  <line x1="178" y1="69" x2="300" y2="69" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="302,69 292.8,73.1 292.8,64.9" fill="var(--app-chart-blue)"/>
+  <text x="240" y="60" font-size="14" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A</text>
+  <line x1="114" y1="157" x2="114" y2="95" stroke="var(--app-chart-orange)" stroke-width="2.6"/>
+  <polygon points="114,93 118.1,102.2 109.9,102.2" fill="var(--app-chart-orange)"/>
+  <text x="102" y="130" font-size="14" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">P</text>
+  <line x1="366" y1="93" x2="366" y2="155" stroke="var(--app-chart-purple)" stroke-width="2.6"/>
+  <polygon points="366,157 361.9,147.8 370.1,147.8" fill="var(--app-chart-purple)"/>
+  <text x="378" y="130" font-size="14" fill="var(--app-chart-purple)" font-weight="700">P⁻¹</text>
+  <line x1="178" y1="181" x2="300" y2="181" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="302,181 292.8,185.1 292.8,176.9" fill="var(--app-chart-green)"/>
+  <text x="240" y="172" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">P⁻¹AP</text>
+  <text x="240" y="114" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle">1. change to B with P</text>
+  <text x="240" y="130" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle">2. apply A</text>
+  <text x="240" y="146" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle">3. change back with P⁻¹</text>
+  <text x="240" y="232" font-size="11" fill="var(--app-muted)" text-anchor="middle">Going round the top does the same job as the bottom arrow.</text>
 </svg>

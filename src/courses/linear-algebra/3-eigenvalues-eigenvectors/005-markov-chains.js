@@ -21,7 +21,7 @@ export default {
       'A simple weather model has two states: Sunny and Rainy. Transition matrix $P = \\begin{bmatrix}0.8&0.4\\\\0.2&0.6\\end{bmatrix}$ (columns sum to 1). Start with $\\mathbf{x}_0 = [1,0]^\\top$ (all Sunny). After one step: $P\\mathbf{x}_0 = [0.8, 0.2]^\\top$. After many steps, $P^k\\mathbf{x}_0 \\to \\mathbf{q}$. Solve $(P-I)\\mathbf{q} = \\mathbf{0}$ with $q_1+q_2=1$: $\\mathbf{q} = [2/3, 1/3]^\\top$. Long run: 67% sunny, 33% rainy — regardless of where you started.',
       ] },
       { type: 'image', src: markovChainStatesUrl,
-        alt: 'Two-state transition diagram with Sunny and Rainy circles, self-loop arrows labeled 0.8 and 0.6 for staying in the same state, and cross arrows labeled 0.2 and 0.4 for switching states, with the steady state q equals two thirds, one third labeled inside each circle',
+        alt: 'Sunny and Rainy circles. Each has a loop for staying, 0.8 and 0.6, and an arrow to the other, 0.2 and 0.4. In the long run Sunny holds 2/3 and Rainy 1/3, so as much moves one way as the other',
         caption: 'Any starting mix converges to the same steady state q — the eigenvector for λ = 1.' },
       { type: 'prose', paragraphs: [
       '**What is a Markov chain?** A Markov chain describes a system that jumps between states over time, where the probability of jumping from state $i$ to state $j$ depends only on the current state (not the history). This "memoryless" property is the Markov property. The transition probabilities are encoded in a matrix.',

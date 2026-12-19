@@ -1,29 +1,31 @@
-<svg viewBox="0 0 460 280" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="460" height="280" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="ei-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="ei-blue2" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M1,1 L1,8 L8,4.5 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="ei-gray" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-muted)"/></marker>
-    <marker id="ei-red" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M1,1 L1,8 L8,4.5 z" fill="var(--app-chart-red)"/></marker>
-  </defs>
-
-  <!-- eigen-line, dashed, the invariant direction -->
-  <line x1="50" y1="260" x2="350" y2="110" stroke="var(--app-chart-blue)" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.5"/>
-  <!-- v and Av, both on the eigen-line -->
-  <line x1="90" y1="240" x2="127" y2="221" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#ei-blue)"/>
-  <text x="100" y="214" font-size="11" fill="var(--app-chart-blue)" font-weight="700">v</text>
-  <line x1="90" y1="240" x2="284" y2="143" stroke="var(--app-chart-blue)" stroke-width="3.5" marker-end="url(#ei-blue2)"/>
-  <text x="288" y="138" font-size="12" fill="var(--app-chart-blue)" font-weight="700">Av = 5v — same line</text>
-
-  <!-- w's original ray (where it would land if not rotated), thin gray dashed -->
-  <line x1="90" y1="240" x2="183" y2="52" stroke="var(--app-muted)" stroke-width="1.3" stroke-dasharray="3,3"/>
-  <line x1="90" y1="240" x2="107" y2="202" stroke="var(--app-muted)" stroke-width="2.5" marker-end="url(#ei-gray)"/>
-  <text x="60" y="198" font-size="11" fill="var(--app-muted)">w</text>
-  <!-- Aw, rotated OFF the gray ray -->
-  <line x1="90" y1="240" x2="246" y2="103" stroke="var(--app-chart-red)" stroke-width="3" marker-end="url(#ei-red)"/>
-  <text x="250" y="98" font-size="12" fill="var(--app-chart-red)" font-weight="700">Aw — off its line</text>
-
-  <circle cx="90" cy="240" r="3" fill="var(--app-text)"/>
-
-  <text x="230" y="270" font-size="11" text-anchor="middle" fill="var(--app-muted)">v is an eigenvector (stays on its line) — w is not (it rotates)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Which arrows stay on their own line?</text>
+  <line x1="39.3" y1="219.4" x2="272.7" y2="219.4" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="274.7,219.4 267.3,222.7 267.3,216.1" fill="var(--app-muted)"/>
+  <line x1="66.7" y1="240" x2="66.7" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="66.7,32 70.1,39.4 63.4,39.4" fill="var(--app-muted)"/>
+  <line x1="46.1" y1="240" x2="252.1" y2="34" stroke="var(--app-chart-blue)" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="66.7" y1="219.4" x2="238.4" y2="47.7" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="239.8,46.3 236.3,55.7 230.4,49.9" fill="var(--app-chart-green)"/>
+  <line x1="66.7" y1="219.4" x2="101.1" y2="185.1" stroke="var(--app-chart-blue)" stroke-width="4.5"/>
+  <polygon points="102.5,183.7 97.7,196.2 90,188.4" fill="var(--app-chart-blue)"/>
+  <line x1="66.7" y1="219.4" x2="204.1" y2="150.7" stroke="var(--app-chart-red)" stroke-width="2.6"/>
+  <polygon points="205.9,149.8 199.5,157.6 195.8,150.2" fill="var(--app-chart-red)"/>
+  <line x1="66.7" y1="219.4" x2="101.1" y2="219.4" stroke="var(--app-chart-orange)" stroke-width="4.5"/>
+  <polygon points="103.1,219.4 90.9,224.9 90.9,213.9" fill="var(--app-chart-orange)"/>
+  <text x="91.1" y="181.1" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v</text>
+  <text x="224.4" y="47.7" font-size="13" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">Av</text>
+  <text x="101.1" y="237.4" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">w</text>
+  <text x="212.1" y="154.7" font-size="13" fill="var(--app-chart-red)" font-weight="700">Aw</text>
+  <rect x="304" y="40" width="164" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="57" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v is an eigenvector</text>
+  <text x="386" y="78" font-size="11" fill="var(--app-text)" text-anchor="middle">A = [4 1; 2 3],  v = (1, 1)</text>
+  <text x="386" y="96" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Av = (5, 5) = 5v</text>
+  <text x="386" y="114" font-size="11" fill="var(--app-muted)" text-anchor="middle">same line, 5 times longer</text>
+  <rect x="304" y="144" width="164" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="161" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">w is not</text>
+  <text x="386" y="182" font-size="11" fill="var(--app-text)" text-anchor="middle">w = (1, 0)</text>
+  <text x="386" y="200" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Aw = (4, 2)</text>
+  <text x="386" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">it points a new way</text>
 </svg>

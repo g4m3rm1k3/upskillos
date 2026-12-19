@@ -1,30 +1,23 @@
-<svg viewBox="0 0 380 260" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="380" height="260" rx="12" fill="var(--app-sunk)"/>
-
-  <!-- half-plane shading -->
-  <rect x="20" y="30" width="170" height="200" fill="color-mix(in srgb, var(--app-chart-green) 8%, transparent)"/>
-  <rect x="190" y="30" width="170" height="200" fill="color-mix(in srgb, var(--app-chart-red) 7%, transparent)"/>
-
-  <text x="105" y="46" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Re(λ) &lt; 0 — decays</text>
-  <text x="275" y="46" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Re(λ) &gt; 0 — grows</text>
-
-  <!-- axes -->
-  <line x1="20" y1="140" x2="360" y2="140" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="190" y1="230" x2="190" y2="30" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <text x="365" y="144" font-size="11" fill="var(--app-muted)">Re</text>
-  <text x="196" y="34" font-size="11" fill="var(--app-muted)">Im</text>
-
-  <!-- lambda1 = -2, real, decays -->
-  <circle cx="130" cy="140" r="4.5" fill="var(--app-chart-green)"/>
-  <text x="130" y="160" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle">λ = -2</text>
-
-  <!-- lambda2 = 1.5i, pure imaginary, oscillates -->
-  <circle cx="190" cy="95" r="4.5" fill="var(--app-chart-orange)"/>
-  <text x="222" y="99" font-size="10.5" fill="var(--app-chart-orange)">λ = 1.5i — oscillates</text>
-
-  <!-- lambda3 = 1.2+1.3i, right half, grows -->
-  <circle cx="226" cy="101" r="4.5" fill="var(--app-chart-red)"/>
-  <text x="232" y="86" font-size="10.5" fill="var(--app-chart-red)">λ = 1.2+1.3i</text>
-
-  <text x="190" y="250" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">Stable iff every eigenvalue of A lies strictly in the left half-plane</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 272" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="272" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Where is λ? It tells you what e^(λt) does</text>
+  <rect x="24" y="36" width="216" height="190" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 13%, transparent)"/>
+  <rect x="240" y="36" width="216" height="190" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 13%, transparent)"/>
+  <line x1="24" y1="131" x2="456" y2="131" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="458,131 450.6,134.3 450.6,127.7" fill="var(--app-muted)"/>
+  <line x1="240" y1="226" x2="240" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="240,34 243.3,41.4 236.7,41.4" fill="var(--app-muted)"/>
+  <text x="460" y="143" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">Re</text>
+  <text x="247" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">Im</text>
+  <text x="120" y="56" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Re λ &lt; 0: shrinks to 0</text>
+  <text x="368" y="56" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Re λ &gt; 0: grows</text>
+  <circle cx="96" cy="131" r="5.5" fill="var(--app-chart-green)"/>
+  <text x="96" y="151" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">λ = −2</text>
+  <circle cx="240" cy="71.6" r="5.5" fill="var(--app-chart-orange)"/>
+  <text x="250" y="75.6" font-size="11" fill="var(--app-chart-orange)" font-weight="700">λ = i: neither, it just goes round</text>
+  <circle cx="326.4" cy="101.3" r="5.5" fill="var(--app-chart-red)"/>
+  <text x="336.4" y="105.3" font-size="11" fill="var(--app-chart-red)" font-weight="700">λ = 1.2 + 0.5i</text>
+  <text x="234" y="145" font-size="11" fill="var(--app-muted)" text-anchor="end">0</text>
+  <text x="240" y="246" font-size="11" fill="var(--app-muted)" text-anchor="middle">Every solution of x′ = Ax dies out only if all eigenvalues are in the left half,</text>
+  <text x="240" y="262" font-size="11" fill="var(--app-muted)" text-anchor="middle">because |e^(λt)| = e^(Re λ · t).</text>
 </svg>

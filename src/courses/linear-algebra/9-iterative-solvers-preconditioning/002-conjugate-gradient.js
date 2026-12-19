@@ -25,10 +25,10 @@ export default {
       'CG fixes this by choosing directions that are **$A$-conjugate**: $\\mathbf{d}_i^\\top A \\mathbf{d}_j = 0$ for $i \\neq j$. The $A$-inner product $\\langle \\mathbf{u}, \\mathbf{v} \\rangle_A = \\mathbf{u}^\\top A \\mathbf{v}$ is the natural geometry for this problem — it measures angles in the energy norm $\\|\\mathbf{x}\\|_A = \\sqrt{\\mathbf{x}^\\top A \\mathbf{x}}$. If you have $n$ mutually $A$-conjugate directions, you can decompose the entire space into $n$ independent components and minimize each one independently, reaching the exact solution in exactly $n$ steps. The magic of CG is that you can build these conjugate directions on-the-fly, one per iteration, using only the previous residual and direction — no storage of all past vectors needed.',
       ] },
       { type: 'image', src: cgVsSteepestUrl,
-        alt: 'An elongated elliptical contour bowl with a red zig-zagging steepest-descent path taking many short bouncing steps, versus a blue conjugate-gradient path reaching the center directly in two steps',
+        alt: 'Level curves of x² + 9y², a long valley. From (9, 1) the red steepest-descent path zig-zags through many short steps, while the blue conjugate-gradient path reaches the lowest point in two',
         caption: 'Steepest descent keeps revisiting the same directions on an elongated bowl; CG never does — each step is conjugate to every step before it.' },
       { type: 'prose', paragraphs: [
-      'A concrete first step makes this tangible. Take $A = \\begin{bmatrix}4&1\\\\1&3\\end{bmatrix}$, $\\mathbf{b} = (9,7)^\\top$, start at $\\mathbf{x}_0 = (0,0)^\\top$. Residual $\\mathbf{r}_0 = (9,7)^\\top$. First direction $\\mathbf{d}_0 = \\mathbf{r}_0 = (9,7)^\\top$. Compute $A\\mathbf{d}_0 = (43,30)^\\top$. Optimal step: $\\alpha_0 = \\mathbf{r}_0^\\top\\mathbf{r}_0 / (\\mathbf{d}_0^\\top A\\mathbf{d}_0) = 130/597 \\approx 0.2178$. New iterate: $\\mathbf{x}_1 \\approx (1.960, 1.525)^\\top$. New residual: $\\mathbf{r}_1 = \\mathbf{r}_0 - \\alpha_0 A\\mathbf{d}_0 \\approx (-0.36, 0.47)^\\top$. Then CG constructs a new direction $\\mathbf{d}_1$ that is $A$-conjugate to $\\mathbf{d}_0$, and one more step reaches $\\mathbf{x}^* = (2, 5/3)^\\top$ exactly.',
+      'A concrete first step makes this tangible. Take $A = \\begin{bmatrix}4&1\\\\1&3\\end{bmatrix}$, $\\mathbf{b} = (9,7)^\\top$, start at $\\mathbf{x}_0 = (0,0)^\\top$. Residual $\\mathbf{r}_0 = (9,7)^\\top$. First direction $\\mathbf{d}_0 = \\mathbf{r}_0 = (9,7)^\\top$. Compute $A\\mathbf{d}_0 = (43,30)^\\top$. Optimal step: $\\alpha_0 = \\mathbf{r}_0^\\top\\mathbf{r}_0 / (\\mathbf{d}_0^\\top A\\mathbf{d}_0) = 130/597 \\approx 0.2178$. New iterate: $\\mathbf{x}_1 \\approx (1.960, 1.524)^\\top$. New residual: $\\mathbf{r}_1 = \\mathbf{r}_0 - \\alpha_0 A\\mathbf{d}_0 \\approx (-0.36, 0.47)^\\top$. Then CG constructs a new direction $\\mathbf{d}_1$ that is $A$-conjugate to $\\mathbf{d}_0$, and one more step reaches $\\mathbf{x}^* = (20/11, 19/11)^\\top \\approx (1.818, 1.727)^\\top$ exactly.',
       '**Predict before reading on:** In the 2×2 example, CG needed 2 steps for a $2 \\times 2$ system. Now suppose $A$ is $4 \\times 4$ with eigenvalues $\\{1, 1, 1, 100\\}$. Will CG need 4 steps (one per dimension), or something different? And what if the eigenvalues were $\\{1, 2, 3, 4\\}$ — four distinct values? What feature of the eigenvalue distribution controls the iteration count?',
       'The answer reveals CG\'s deepest property. CG converges in at most $m$ steps where $m$ is the number of **distinct eigenvalues** of $A$ — not the matrix size $n$. For the first case ($\\{1,1,1,100\\}$), there are only 2 distinct eigenvalues, so CG converges in 2 steps despite being a $4 \\times 4$ system. For $\\{1,2,3,4\\}$ with 4 distinct values, CG needs 4 steps. This explains why CG is so effective in practice: for matrices arising from discretizing smooth PDEs, eigenvalues naturally cluster, and CG exploits that clustering automatically. The search directions live in the **Krylov subspace** $\\mathcal{K}_k(A, \\mathbf{r}_0) = \\text{span}\\{\\mathbf{r}_0, A\\mathbf{r}_0, A^2\\mathbf{r}_0, \\ldots, A^{k-1}\\mathbf{r}_0\\}$ — the same subspace built by the Arnoldi process you will see in GMRES.',
       ] },
@@ -316,7 +316,7 @@ disp('sqrt(kappa) heuristic:')
       id: 'ex-la9-002-2',
       title: 'Full 2-step CG on a 2×2 system',
       problem: 'For $A = \\begin{bmatrix}4&1\\\\1&3\\end{bmatrix}$, $\\mathbf{b} = (9,7)^\\top$, $\\mathbf{x}_0 = (0,0)^\\top$: complete both CG steps and verify the exact solution is reached.',
-      solution: 'Step 1: $\\mathbf{r}_0 = (9,7)^\\top$, $\\mathbf{p}_0 = (9,7)^\\top$. $A\\mathbf{p}_0 = (43,30)^\\top$. $\\alpha_0 = 130/597$. $\\mathbf{x}_1 \\approx (1.960, 1.525)^\\top$, $\\mathbf{r}_1 = \\mathbf{r}_0 - \\alpha_0 A\\mathbf{p}_0 \\approx (-0.437, 0.583)^\\top$. Step 2: $\\beta_0 = \\|\\mathbf{r}_1\\|^2/\\|\\mathbf{r}_0\\|^2$, $\\mathbf{p}_1 = \\mathbf{r}_1 + \\beta_0 \\mathbf{p}_0$ ($A$-conjugate to $\\mathbf{p}_0$). After step 2: $\\mathbf{x}_2 = (2, 5/3)^\\top$ exactly. Two steps = two distinct eigenvalues of $A$.',
+      solution: 'Step 1: $\\mathbf{r}_0 = (9,7)^\\top$, $\\mathbf{p}_0 = (9,7)^\\top$. $A\\mathbf{p}_0 = (43,30)^\\top$. $\\alpha_0 = 130/597$. $\\mathbf{x}_1 \\approx (1.960, 1.524)^\\top$, $\\mathbf{r}_1 = \\mathbf{r}_0 - \\alpha_0 A\\mathbf{p}_0 \\approx (-0.363, 0.467)^\\top$. Step 2: $\\beta_0 = \\|\\mathbf{r}_1\\|^2/\\|\\mathbf{r}_0\\|^2 \\approx 0.0027$, $\\mathbf{p}_1 = \\mathbf{r}_1 + \\beta_0 \\mathbf{p}_0 \\approx (-0.339, 0.486)^\\top$ ($A$-conjugate to $\\mathbf{p}_0$), $\\alpha_1 \\approx 0.4175$. After step 2: $\\mathbf{x}_2 = (20/11, 19/11)^\\top \\approx (1.818, 1.727)^\\top$, and $4x+y=9$, $x+3y=7$ both hold. Two steps = two distinct eigenvalues of $A$.',
     },
     {
       id: 'ex-la9-002-3',
@@ -355,7 +355,7 @@ disp('sqrt(kappa) heuristic:')
         {
           label: 'Step 2: compute new direction $\\mathbf{p}^{(1)}$ (A-conjugate to $\\mathbf{p}^{(0)}$)',
           strategy: '$\\beta_0 = \\|\\mathbf{r}^{(1)}\\|^2/\\|\\mathbf{r}^{(0)}\\|^2$. Then $\\mathbf{p}^{(1)}=\\mathbf{r}^{(1)}+\\beta_0\\mathbf{p}^{(0)}$.',
-          explanation: '$\\|\\mathbf{r}^{(1)}\\|^2=(144+2304)/4225=2448/4225$. $\\beta_0 = 2448/(4225\\cdot17/65^2) = \\ldots$. After step 2, CG EXACTLY solves a 2×2 SPD system in at most 2 steps.',
+          explanation: '$\\|\\mathbf{r}^{(1)}\\|^2=(144+2304)/4225=2448/4225$. $\\beta_0 = \\frac{2448}{4225}/17 = \\frac{144}{4225}$. So $\\mathbf{p}^{(1)} = \\frac{204}{4225}[-1,16]^\\top$, and $\\alpha_1 = \\frac{65}{68}$. Then $\\mathbf{x}^{(2)} = [\\frac{68}{65},\\frac{17}{65}]^\\top + [-\\frac{3}{65},\\frac{48}{65}]^\\top = [1,1]^\\top$.',
           math: '\\mathbf{x}^{(2)} = \\begin{bmatrix}1\\\\1\\end{bmatrix} \\text{ (exact, in 2 steps)}',
           gotcha: 'CG solves an $n\\times n$ SPD system in at most $n$ steps exactly (in infinite precision). In practice, rounding errors force more iterations, and we stop when the residual is small enough.',
         },
@@ -370,7 +370,7 @@ disp('sqrt(kappa) heuristic:')
         {
           label: 'Steepest descent: zig-zag oscillation',
           strategy: 'In steepest descent, consecutive directions are always perpendicular ($\\mathbf{r}^{(k+1)} \\perp \\mathbf{r}^{(k)}$). For elongated ellipsoids, this causes slow zig-zagging.',
-          explanation: 'For $\\kappa(A) = \\kappa$ (condition number), steepest descent converges at rate $\\left(\\frac{\\kappa-1}{\\kappa+1}\\right)^2$ per step. For $\\kappa=100$: convergence factor $\\approx 0.96$ — very slow.',
+          explanation: 'For $\\kappa(A) = \\kappa$ (condition number), each steepest-descent step leaves up to $\\left(\\frac{\\kappa-1}{\\kappa+1}\\right)^2$ of the height above the minimum. For $\\kappa=100$ that is $0.96$, so a step may remove only 4% of it.',
           math: '\\text{SD rate} = \\left(\\frac{\\kappa-1}{\\kappa+1}\\right)^2 \\approx 1 \\text{ for large }\\kappa',
         },
         {
@@ -389,13 +389,13 @@ disp('sqrt(kappa) heuristic:')
       id: 'ch-la9-002-1',
       title: 'Steepest descent vs CG convergence rate',
       difficulty: 'medium',
-      problem: 'Compare the convergence factor of steepest descent to CG for $\\kappa = 100$. By how many iterations does CG beat steepest descent to reach error $10^{-6}$?',
+      problem: 'Compare the convergence factor of steepest descent to CG for $\\kappa = 100$. By how many iterations does CG beat steepest descent to cut the height above the minimum, $f(\\mathbf{x}_k)-f(\\mathbf{x}^*)$, by $10^{-6}$?',
       walkthrough: [
-        { expression: '\\text{Steepest descent factor: } \\rho_{SD} = \\left(\\frac{\\kappa-1}{\\kappa+1}\\right)^2 = \\left(\\frac{99}{101}\\right)^2 \\approx 0.9610', annotation: 'Steepest descent error reduces by factor $\\rho_{SD}$ per step; for $\\kappa=100$ this is close to 1 — very slow.' },
+        { expression: '\\text{Steepest descent factor: } \\rho_{SD} = \\left(\\frac{\\kappa-1}{\\kappa+1}\\right)^2 = \\left(\\frac{99}{101}\\right)^2 \\approx 0.9608', annotation: 'Each steepest-descent step multiplies that height by at most $\\rho_{SD}$. For $\\kappa=100$ this is close to 1, so progress is slow.' },
         { expression: '\\text{CG factor: } \\rho_{CG} = \\left(\\frac{\\sqrt{\\kappa}-1}{\\sqrt{\\kappa}+1}\\right)^2 = \\left(\\frac{9}{11}\\right)^2 \\approx 0.6694', annotation: 'CG uses $\\sqrt{\\kappa}$ in the formula — for $\\kappa=100$, $\\sqrt{\\kappa}=10$.' },
-        { expression: 'k_{SD} = \\log(10^{-6}/2)/\\log(0.9610) \\approx 370', annotation: 'Steepest descent needs about 370 iterations.' },
-        { expression: 'k_{CG} = \\log(10^{-6}/2)/\\log(0.6694) \\approx 34', annotation: 'CG needs only about 34 iterations. The $\\sqrt{\\kappa}$ vs $\\kappa$ difference is enormous.' },
-        { expression: '370 / 34 \\approx 11\\times \\text{ speedup}', annotation: 'CG is about 11 times faster for $\\kappa = 100$. As $\\kappa$ grows, CG advantage grows as $\\sqrt{\\kappa}$.' },
+        { expression: 'k_{SD} = \\log(10^{-6})/\\log(0.9608) \\approx 346', annotation: 'Steepest descent needs up to about 346 iterations.' },
+        { expression: 'k_{CG} = \\log(10^{-6}/4)/\\log(0.6694) \\approx 38', annotation: 'CG needs at most about 38. The 4 comes from the CG bound, which is $4\\rho_{CG}^k$. The big difference is $\\sqrt{\\kappa}$ in place of $\\kappa$.' },
+        { expression: '346 / 38 \\approx 9\\times \\text{ speedup}', annotation: 'CG is about 9 times faster for $\\kappa = 100$. As $\\kappa$ grows, CG advantage grows as $\\sqrt{\\kappa}$.' },
       ],
     },
     {
@@ -407,10 +407,10 @@ disp('sqrt(kappa) heuristic:')
         { expression: '\\mathbf{r}_0 = (9,7)^\\top,\\quad \\mathbf{d}_0 = (9,7)^\\top', annotation: 'Initial residual = initial direction.' },
         { expression: 'A\\mathbf{d}_0 = (4\\cdot9+1\\cdot7,\\ 1\\cdot9+3\\cdot7)^\\top = (43,30)^\\top', annotation: 'Matrix-vector product.' },
         { expression: '\\alpha_0 = \\frac{\\mathbf{r}_0^\\top\\mathbf{r}_0}{\\mathbf{d}_0^\\top A\\mathbf{d}_0} = \\frac{81+49}{9\\cdot43+7\\cdot30} = \\frac{130}{597}', annotation: 'Optimal step length.' },
-        { expression: '\\mathbf{r}_1 = \\mathbf{r}_0 - \\alpha_0 A\\mathbf{d}_0 = (9,7)^\\top - \\frac{130}{597}(43,30)^\\top \\approx (-0.366, 0.488)^\\top', annotation: 'New residual.' },
-        { expression: '\\beta_0 = \\frac{\\mathbf{r}_1^\\top\\mathbf{r}_1}{\\mathbf{r}_0^\\top\\mathbf{r}_0} \\approx \\frac{0.372}{130} \\approx 0.00286', annotation: 'Direction update coefficient.' },
-        { expression: '\\mathbf{d}_1 = \\mathbf{r}_1 + \\beta_0 \\mathbf{d}_0 \\approx (-0.340, 0.508)^\\top', annotation: 'New conjugate direction.' },
-        { expression: '\\mathbf{d}_1^\\top A\\mathbf{d}_0 = (-0.340)(43) + (0.508)(30) \\approx -14.62 + 15.24 \\approx 0 \\checkmark', annotation: '$A$-conjugacy verified — the correction via $\\beta_0$ exactly removes the $A$-component along $\\mathbf{d}_0$.' },
+        { expression: '\\mathbf{r}_1 = \\mathbf{r}_0 - \\alpha_0 A\\mathbf{d}_0 = (9,7)^\\top - \\frac{130}{597}(43,30)^\\top \\approx (-0.363, 0.467)^\\top', annotation: 'New residual.' },
+        { expression: '\\beta_0 = \\frac{\\mathbf{r}_1^\\top\\mathbf{r}_1}{\\mathbf{r}_0^\\top\\mathbf{r}_0} \\approx \\frac{0.3505}{130} \\approx 0.0027', annotation: 'Direction update coefficient.' },
+        { expression: '\\mathbf{d}_1 = \\mathbf{r}_1 + \\beta_0 \\mathbf{d}_0 \\approx (-0.339, 0.486)^\\top', annotation: 'New conjugate direction.' },
+        { expression: '\\mathbf{d}_1^\\top A\\mathbf{d}_0 = (-0.3392)(43) + (0.4862)(30) \\approx -14.586 + 14.586 = 0 \\checkmark', annotation: '$A$-conjugacy verified — the correction via $\\beta_0$ exactly removes the $A$-component along $\\mathbf{d}_0$.' },
       ],
     },
     {

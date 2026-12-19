@@ -1,25 +1,52 @@
-<svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="460" height="220" rx="10" fill="var(--app-sunk)"/>
-
-  <!-- Panel 1: W1 = {x+y=0}, a subspace -->
-  <rect x="12" y="20" width="216" height="186" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="120" y="38" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">W₁ = {x+y=0} — a subspace</text>
-  <line x1="60" y1="115" x2="180" y2="115" stroke-width="1.3" stroke="var(--app-line-strong)"/>
-  <line x1="120" y1="60" x2="120" y2="170" stroke-width="1.3" stroke="var(--app-line-strong)"/>
-  <line x1="60" y1="175" x2="180" y2="55" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <circle cx="120" cy="115" r="5" fill="var(--app-chart-green)"/>
-  <text x="128" y="112" font-size="10" fill="var(--app-chart-green)" font-weight="700">0 ∈ W₁</text>
-  <text x="120" y="190" font-size="9.5" fill="var(--app-chart-green)" text-anchor="middle">passes through the origin</text>
-
-  <!-- Panel 2: W2 = {x+y=1}, not a subspace -->
-  <rect x="232" y="20" width="216" height="186" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="340" y="38" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">W₂ = {x+y=1} — not a subspace</text>
-  <line x1="280" y1="115" x2="400" y2="115" stroke-width="1.3" stroke="var(--app-line-strong)"/>
-  <line x1="340" y1="60" x2="340" y2="170" stroke-width="1.3" stroke="var(--app-line-strong)"/>
-  <line x1="290" y1="145" x2="410" y2="55" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <circle cx="340" cy="115" r="5" fill="none" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="336" y1="111" x2="344" y2="119" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <line x1="344" y1="111" x2="336" y2="119" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="346" y="112" font-size="10" fill="var(--app-chart-red)" font-weight="700">0 ∉ W₂</text>
-  <text x="340" y="190" font-size="9.5" fill="var(--app-chart-red)" text-anchor="middle">misses the origin entirely</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">First test: does it contain 0?</text>
+  <rect x="12" y="34" width="224" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">x + y = 0: a subspace</text>
+  <rect x="244" y="34" width="224" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">x + y = 1: not a subspace</text>
+  <line x1="25.6" y1="131.7" x2="222.4" y2="131.7" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="224.4,131.7 217,135 217,128.3" fill="var(--app-muted)"/>
+  <line x1="124" y1="196" x2="124" y2="56" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="124,54 127.3,61.4 120.7,61.4" fill="var(--app-muted)"/>
+  <line x1="48.3" y1="196" x2="48.3" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="86.2" y1="196" x2="86.2" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="124" y1="196" x2="124" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="161.8" y1="196" x2="161.8" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="199.7" y1="196" x2="199.7" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="25.6" y1="169.5" x2="222.4" y2="169.5" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="25.6" y1="131.7" x2="222.4" y2="131.7" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="25.6" y1="93.8" x2="222.4" y2="93.8" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="25.6" y1="56" x2="222.4" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="52.1" y1="59.8" x2="184.5" y2="192.2" stroke="var(--app-chart-green)" stroke-width="2.8"/>
+  <line x1="124" y1="131.7" x2="86.2" y2="93.8" stroke="var(--app-chart-blue)" stroke-width="2.2"/>
+  <polygon points="84.7,92.4 93.5,95.7 88.1,101.2" fill="var(--app-chart-blue)"/>
+  <circle cx="124" cy="131.7" r="5" fill="var(--app-chart-green)"/>
+  <text x="134" y="125.7" font-size="10.5" fill="var(--app-chart-green)" font-weight="700">0 is on it</text>
+  <text x="78.2" y="101.8" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end">(−1, 1)</text>
+  <text x="124" y="216" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">sums and multiples stay on it</text>
+  <line x1="257.6" y1="131.7" x2="454.4" y2="131.7" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="456.4,131.7 449,135 449,128.3" fill="var(--app-muted)"/>
+  <line x1="356" y1="196" x2="356" y2="56" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="356,54 359.3,61.4 352.7,61.4" fill="var(--app-muted)"/>
+  <line x1="280.3" y1="196" x2="280.3" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="318.2" y1="196" x2="318.2" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="356" y1="196" x2="356" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="393.8" y1="196" x2="393.8" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="431.7" y1="196" x2="431.7" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="257.6" y1="169.5" x2="454.4" y2="169.5" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="257.6" y1="131.7" x2="454.4" y2="131.7" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="257.6" y1="93.8" x2="454.4" y2="93.8" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="257.6" y1="56" x2="454.4" y2="56" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="321.9" y1="59.8" x2="450.6" y2="188.4" stroke="var(--app-chart-red)" stroke-width="2.8"/>
+  <line x1="356" y1="131.7" x2="318.2" y2="56" stroke="var(--app-chart-blue)" stroke-width="2.2"/>
+  <polygon points="317.3,54.2 324.5,60.1 317.6,63.5" fill="var(--app-chart-blue)"/>
+  <circle cx="356" cy="131.7" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <line x1="356" y1="131.7" x2="412.8" y2="150.6" stroke="var(--app-chart-blue)" stroke-width="2.2"/>
+  <polygon points="414.7,151.2 405.4,152.2 407.8,144.9" fill="var(--app-chart-blue)"/>
+  <circle cx="374.9" cy="74.9" r="5" fill="var(--app-chart-orange)"/>
+  <text x="382.9" y="74.9" font-size="10" fill="var(--app-chart-orange)" font-weight="700">their sum is off</text>
+  <text x="382.9" y="86.9" font-size="10" fill="var(--app-chart-orange)" font-weight="700">the line</text>
+  <text x="356" y="216" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">0 is not on it</text>
+  <text x="240" y="252" font-size="11" fill="var(--app-muted)" text-anchor="middle">A subspace always holds 0, because 0 times any vector is 0.</text>
 </svg>

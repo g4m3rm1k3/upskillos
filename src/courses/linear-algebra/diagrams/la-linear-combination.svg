@@ -1,47 +1,38 @@
-<svg viewBox="0 0 453 260" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="453" height="260" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="lc-gray" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-muted)"/></marker>
-    <marker id="lc-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="lc-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-orange)"/></marker>
-    <marker id="lc-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-green)"/></marker>
-  </defs>
-
-  <!-- Grid: x in [-1,7], y in [-3,1], 45px/unit, origin at (85,85) -->
-  <line x1="40" y1="20" x2="40" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="130" y1="20" x2="130" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="175" y1="20" x2="175" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="220" y1="20" x2="220" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="265" y1="20" x2="265" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="310" y1="20" x2="310" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="400" y1="20" x2="400" y2="240" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="20" y1="40" x2="420" y2="40" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="20" y1="130" x2="420" y2="130" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="20" y1="175" x2="420" y2="175" stroke-width="1" stroke="var(--app-line-strong)"/>
-  <line x1="20" y1="220" x2="420" y2="220" stroke-width="1" stroke="var(--app-line-strong)"/>
-
-  <!-- Axes (x-axis at y=85, y-axis at x=85) -->
-  <line x1="20" y1="85" x2="420" y2="85" stroke-width="2" stroke="var(--app-muted)"/>
-  <line x1="85" y1="240" x2="85" y2="20" stroke-width="2" stroke="var(--app-muted)"/>
-  <polygon points="420,81 420,89 428,85" fill="var(--app-muted)"/>
-
-  <!-- Reference (unscaled) v1 = [2,0] and v2 = [0,1], dashed gray -->
-  <line x1="85" y1="85" x2="170" y2="85" stroke="var(--app-muted)" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#lc-gray)"/>
-  <text x="160" y="78" font-size="11" fill="var(--app-muted)">v₁</text>
-  <line x1="85" y1="85" x2="85" y2="44" stroke="var(--app-muted)" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#lc-gray)"/>
-  <text x="92" y="50" font-size="11" fill="var(--app-muted)">v₂</text>
-
-  <!-- 3v1 = [6,0]: origin to (355,85) -->
-  <line x1="85" y1="85" x2="349" y2="85" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#lc-blue)"/>
-  <text x="200" y="100" font-size="13" fill="var(--app-chart-blue)" font-weight="700">3v₁ = [6, 0]</text>
-
-  <!-- -2v2 = [0,-2] placed tip-to-tail at (355,85) to (355,175) -->
-  <line x1="355" y1="85" x2="355" y2="169" stroke="var(--app-chart-orange)" stroke-width="3" marker-end="url(#lc-amber)"/>
-  <text x="362" y="135" font-size="13" fill="var(--app-chart-orange)" font-weight="700">-2v₂ = [0, -2]</text>
-
-  <!-- Sum vector [6,-2]: origin straight to (355,175) -->
-  <line x1="85" y1="85" x2="350" y2="172" stroke="var(--app-chart-green)" stroke-width="3.5" marker-end="url(#lc-green)"/>
-  <text x="190" y="155" font-size="13" fill="var(--app-chart-green)" font-weight="700">3v₁ - 2v₂ = [6, -2]</text>
-
-  <text x="230" y="252" font-size="11" text-anchor="middle" fill="var(--app-muted)">Scale each vector, then place tip-to-tail — that is a linear combination</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 256" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="256" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Scale each vector, then put them tip to tail</text>
+  <line x1="54" y1="109.2" x2="426" y2="109.2" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="428,109.2 420.6,112.5 420.6,105.9" fill="var(--app-muted)"/>
+  <line x1="93.5" y1="224" x2="93.5" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="93.5,32 96.9,39.4 90.2,39.4" fill="var(--app-muted)"/>
+  <line x1="54" y1="224" x2="54" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="93.5" y1="224" x2="93.5" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="133.1" y1="224" x2="133.1" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="172.7" y1="224" x2="172.7" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="212.3" y1="224" x2="212.3" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="251.9" y1="224" x2="251.9" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="291.5" y1="224" x2="291.5" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="331" y1="224" x2="331" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="370.6" y1="224" x2="370.6" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="410.2" y1="224" x2="410.2" y2="34" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="54" y1="188.4" x2="426" y2="188.4" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="54" y1="148.8" x2="426" y2="148.8" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="54" y1="109.2" x2="426" y2="109.2" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="54" y1="69.6" x2="426" y2="69.6" stroke="var(--app-line-strong)" stroke-width="0.7"/>
+  <line x1="93.5" y1="109.2" x2="331" y2="109.2" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="333,109.2 323.9,113.3 323.9,105.1" fill="var(--app-chart-blue)"/>
+  <line x1="331" y1="109.2" x2="331" y2="188.4" stroke="var(--app-chart-orange)" stroke-width="2.6"/>
+  <polygon points="331,190.4 326.9,181.2 335.2,181.2" fill="var(--app-chart-orange)"/>
+  <line x1="93.5" y1="109.2" x2="331" y2="188.4" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="332.9,189 322.9,190 325.6,182.2" fill="var(--app-chart-green)"/>
+  <line x1="93.5" y1="109.2" x2="172.7" y2="109.2" stroke="var(--app-chart-blue)" stroke-width="6"/>
+  <line x1="93.5" y1="109.2" x2="93.5" y2="69.6" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <polygon points="93.5,67.6 98,77.4 89.1,77.4" fill="var(--app-chart-orange)"/>
+  <circle cx="93.5" cy="109.2" r="4" fill="var(--app-text)"/>
+  <text x="133.1" y="100.2" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">v₁ = (2, 0)</text>
+  <text x="101.5" y="69.6" font-size="11" fill="var(--app-chart-orange)" font-weight="700">v₂ = (0, 1)</text>
+  <text x="259.8" y="100.2" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">3v₁ = (6, 0)</text>
+  <text x="339" y="152.8" font-size="11" fill="var(--app-chart-orange)" font-weight="700">−2v₂ = (0, −2)</text>
+  <text x="196.5" y="178.6" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">3v₁ − 2v₂ = (6, −2)</text>
+  <text x="240" y="247" font-size="11" fill="var(--app-muted)" text-anchor="middle">The sum is the arrow from the start of the first to the tip of the last.</text>
 </svg>

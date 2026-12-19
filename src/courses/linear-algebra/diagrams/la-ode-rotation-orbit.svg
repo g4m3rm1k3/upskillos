@@ -1,21 +1,40 @@
-<svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="300" height="220" rx="12" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="orb-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
-  </defs>
-
-  <text x="150" y="16" font-size="11" text-anchor="middle" fill="var(--app-muted)">A = [[0,-1],[1,0]], λ = ±i — a perfect circle</text>
-
-  <line x1="40" y1="115" x2="260" y2="115" stroke-width="1.3" stroke="var(--app-muted)"/>
-  <line x1="150" y1="210" x2="150" y2="25" stroke-width="1.3" stroke="var(--app-muted)"/>
-
-  <circle cx="150" cy="115" r="65" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- direction arrowhead on the circle -->
-  <path d="M 150 50 L 162 56" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none" marker-end="url(#orb-blue)"/>
-
-  <circle cx="215" cy="115" r="4" fill="var(--app-text)"/>
-  <text x="222" y="112" font-size="11" fill="var(--app-text)" font-weight="700">x₀ = (1, 0)</text>
-
-  <text x="150" y="195" font-size="10" text-anchor="middle" fill="var(--app-muted)">purely imaginary eigenvalues → perpetual rotation</text>
-  <text x="150" y="208" font-size="10" text-anchor="middle" fill="var(--app-muted)">no growth, no decay — the orbit just repeats</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">x′ = Ax with A = [0 −1; 1 0]</text>
+  <line x1="25.5" y1="140" x2="286.5" y2="140" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="288.5,140 281.1,143.3 281.1,136.7" fill="var(--app-muted)"/>
+  <line x1="156" y1="246" x2="156" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="156,32 159.3,39.4 152.7,39.4" fill="var(--app-muted)"/>
+  <text x="290.5" y="152" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x₁</text>
+  <text x="163" y="40" font-size="11" fill="var(--app-muted)" font-style="italic">x₂</text>
+  <polygon points="237.5,140 237.4,135.7 237.1,131.5 236.5,127.2 235.8,123 234.8,118.9 233.5,114.8 232.1,110.8 230.5,106.8 228.7,103 226.6,99.2 224.4,95.6 222,92.1 219.4,88.7 216.6,85.4 213.7,82.3 210.6,79.4 207.3,76.6 203.9,74 200.4,71.6 196.8,69.4 193,67.3 189.2,65.5 185.2,63.9 181.2,62.5 177.1,61.2 173,60.2 168.8,59.5 164.5,58.9 160.3,58.6 156,58.5 151.7,58.6 147.5,58.9 143.2,59.5 139,60.2 134.9,61.2 130.8,62.5 126.8,63.9 122.8,65.5 119,67.3 115.2,69.4 111.6,71.6 108.1,74 104.7,76.6 101.4,79.4 98.3,82.3 95.4,85.4 92.6,88.7 90,92.1 87.6,95.6 85.4,99.2 83.3,103 81.5,106.8 79.9,110.8 78.5,114.8 77.2,118.9 76.2,123 75.5,127.2 74.9,131.5 74.6,135.7 74.5,140 74.6,144.3 74.9,148.5 75.5,152.8 76.2,157 77.2,161.1 78.5,165.2 79.9,169.2 81.5,173.2 83.3,177 85.4,180.8 87.6,184.4 90,187.9 92.6,191.3 95.4,194.6 98.3,197.7 101.4,200.6 104.7,203.4 108.1,206 111.6,208.4 115.2,210.6 119,212.7 122.8,214.5 126.8,216.1 130.8,217.5 134.9,218.8 139,219.8 143.2,220.5 147.5,221.1 151.7,221.4 156,221.5 160.3,221.4 164.5,221.1 168.8,220.5 173,219.8 177.1,218.8 181.2,217.5 185.2,216.1 189.2,214.5 193,212.7 196.8,210.6 200.4,208.4 203.9,206 207.3,203.4 210.6,200.6 213.7,197.7 216.6,194.6 219.4,191.3 222,187.9 224.4,184.4 226.6,180.8 228.7,177 230.5,173.2 232.1,169.2 233.5,165.2 234.8,161.1 235.8,157 236.5,152.8 237.1,148.5 237.4,144.3 237.5,140" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="237.5" y1="140" x2="237.5" y2="112.3" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="237.5,110.3 241.4,118.8 233.7,118.8" fill="var(--app-chart-orange)"/>
+  <line x1="213.7" y1="82.3" x2="194.1" y2="62.7" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="192.6,61.3 201.4,64.6 196,70.1" fill="var(--app-chart-orange)"/>
+  <line x1="156" y1="58.5" x2="128.3" y2="58.5" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="126.3,58.5 134.8,54.6 134.8,62.3" fill="var(--app-chart-orange)"/>
+  <line x1="98.3" y1="82.3" x2="78.7" y2="101.9" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="77.3,103.4 80.6,94.6 86.1,100" fill="var(--app-chart-orange)"/>
+  <line x1="74.5" y1="140" x2="74.5" y2="167.7" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="74.5,169.7 70.6,161.2 78.3,161.2" fill="var(--app-chart-orange)"/>
+  <line x1="98.3" y1="197.7" x2="117.9" y2="217.3" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="119.4,218.7 110.6,215.4 116,209.9" fill="var(--app-chart-orange)"/>
+  <line x1="156" y1="221.5" x2="183.7" y2="221.5" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="185.7,221.5 177.2,225.4 177.2,217.7" fill="var(--app-chart-orange)"/>
+  <line x1="213.7" y1="197.7" x2="233.3" y2="178.1" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <polygon points="234.7,176.6 231.4,185.4 225.9,180" fill="var(--app-chart-orange)"/>
+  <circle cx="237.5" cy="140" r="5" fill="var(--app-chart-red)"/>
+  <text x="231.5" y="156" font-size="11" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">start (1, 0)</text>
+  <text x="148" y="50.5" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">t = π/2</text>
+  <rect x="304" y="40" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="386" y="57" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">The speed x′</text>
+  <text x="386" y="78" font-size="11" fill="var(--app-text)" text-anchor="middle">at (1, 0) it is (0, 1),</text>
+  <text x="386" y="96" font-size="11" fill="var(--app-text)" text-anchor="middle">always at 90° to x,</text>
+  <text x="386" y="114" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">so x turns, never grows.</text>
+  <rect x="304" y="140" width="164" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="157" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">The solution</text>
+  <text x="386" y="178" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">(cos t, sin t)</text>
+  <text x="386" y="196" font-size="11.5" fill="var(--app-text)" text-anchor="middle">eigenvalues ±i:</text>
+  <text x="386" y="214" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">real part 0, so no decay</text>
 </svg>

@@ -1,35 +1,33 @@
-<svg viewBox="0 0 480 230" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="480" height="230" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="cn-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="cn-red" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-red)"/></marker>
-    <marker id="cn-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-text)"/></marker>
-  </defs>
-
-  <text x="240" y="16" font-size="11" text-anchor="middle" font-weight="700" fill="var(--app-text)">A = [1 2; 2 4] — rank 1: one direction survives, one is crushed</text>
-
-  <!-- Left panel: domain, with null space line -->
-  <rect x="12" y="24" width="208" height="190" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="116" y="42" font-size="10.5" fill="var(--app-muted)" text-anchor="middle" font-weight="700">Domain ℝ²</text>
-  <line x1="70" y1="172" x2="160" y2="128" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="92" y="190" font-size="9.5" fill="var(--app-chart-red)">null space: Ax = 0</text>
-  <line x1="116" y1="150" x2="148" y2="166" stroke="var(--app-chart-red)" stroke-width="2.5" marker-end="url(#cn-red)" opacity="0.7"/>
-  <text x="150" y="172" font-size="9.5" fill="var(--app-chart-red)">→ crushed to 0</text>
-  <line x1="116" y1="150" x2="134" y2="132" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#cn-blue)"/>
-  <text x="138" y="128" font-size="11" fill="var(--app-chart-blue)" font-weight="700">x</text>
-  <circle cx="116" cy="150" r="2.5" fill="var(--app-text)"/>
-
-  <!-- Arrow between panels -->
-  <line x1="226" y1="120" x2="254" y2="120" stroke="var(--app-text)" stroke-width="2" marker-end="url(#cn-arrow)"/>
-  <text x="240" y="110" font-size="12" text-anchor="middle" font-weight="700" fill="var(--app-text)">A</text>
-
-  <!-- Right panel: column space (1D line) -->
-  <rect x="260" y="24" width="208" height="190" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="364" y="42" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Column space ⊂ ℝ²</text>
-  <line x1="324" y1="192" x2="396" y2="78" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <text x="330" y="200" font-size="9.5" fill="var(--app-chart-green)">span{[1,2]}</text>
-  <circle cx="360" cy="150" r="3" fill="var(--app-text)"/>
-  <text x="330" y="168" font-size="9.5" fill="var(--app-text)">0 — crushed vectors land here</text>
-  <circle cx="414" cy="42" r="4" fill="var(--app-chart-blue)"/>
-  <text x="392" y="34" font-size="10.5" fill="var(--app-chart-blue)" font-weight="700">Ax</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 268" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="268" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A = [1 2; 2 4]: every x lands on one line</text>
+  <rect x="12" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Before: all of the plane</text>
+  <rect x="244" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">After: the column space</text>
+  <line x1="25.9" y1="141" x2="222.1" y2="141" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="224.1,141 216.7,144.3 216.7,137.7" fill="var(--app-muted)"/>
+  <line x1="124" y1="226" x2="124" y2="56" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="124,54 127.3,61.4 120.7,61.4" fill="var(--app-muted)"/>
+  <line x1="25.9" y1="92" x2="222.1" y2="190" stroke="var(--app-chart-red)" stroke-width="2.5"/>
+  <line x1="124" y1="141" x2="189.4" y2="173.7" stroke="var(--app-chart-red)" stroke-width="2.6"/>
+  <polygon points="191.2,174.6 181.1,174.2 184.8,166.8" fill="var(--app-chart-red)"/>
+  <line x1="124" y1="141" x2="156.7" y2="124.7" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="158.5,123.8 152.1,131.5 148.4,124.2" fill="var(--app-chart-blue)"/>
+  <text x="130.5" y="209.7" font-size="11" fill="var(--app-chart-red)" font-weight="700">n = (2, −1)</text>
+  <text x="162.7" y="120.7" font-size="11" fill="var(--app-chart-blue)" font-weight="700">x = (1, ½)</text>
+  <text x="31.2" y="83" font-size="11" fill="var(--app-chart-red)" font-weight="700">null space</text>
+  <line x1="259.4" y1="141" x2="452.6" y2="141" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="454.6,141 447.2,144.3 447.2,137.7" fill="var(--app-muted)"/>
+  <line x1="356" y1="226" x2="356" y2="56" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="356,54 359.3,61.4 352.7,61.4" fill="var(--app-muted)"/>
+  <line x1="313.5" y1="226" x2="398.5" y2="56" stroke="var(--app-chart-green)" stroke-width="2.5"/>
+  <line x1="356" y1="141" x2="394.6" y2="63.7" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="395.5,61.9 395.1,72 387.7,68.3" fill="var(--app-chart-blue)"/>
+  <circle cx="356" cy="141" r="5" fill="var(--app-chart-red)"/>
+  <text x="402.6" y="73.7" font-size="11" fill="var(--app-chart-blue)" font-weight="700">Ax = (2, 4)</text>
+  <text x="366" y="159" font-size="11" fill="var(--app-chart-red)" font-weight="700">An = (0, 0)</text>
+  <text x="311.3" y="206.7" font-size="10" fill="var(--app-chart-green)" text-anchor="end">multiples</text>
+  <text x="311.3" y="219.7" font-size="10" fill="var(--app-chart-green)" text-anchor="end">of (1, 2)</text>
+  <text x="240" y="258" font-size="11" fill="var(--app-muted)" text-anchor="middle">The null space is crushed to 0. The column space is everything A can reach.</text>
 </svg>
