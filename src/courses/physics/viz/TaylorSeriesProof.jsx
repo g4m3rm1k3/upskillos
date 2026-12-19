@@ -1,15 +1,9 @@
 /**
- * TaylorSeriesProof.jsx
- * src/components/viz/react/TaylorSeriesProof.jsx
- *
  * Problem: Derive eˣ = 1 + x + x²/2! + x³/3! + … with error bounds
  * Shows where every coefficient comes from, why the series converges,
  * and connects to Euler's formula e^(iπ) + 1 = 0
  */
-
-import { useState } from "react";
-import M from "../../../components/math/M.jsx";
-import { WhyPanel } from "../../../components/viz/panels.jsx";
+import SteppedProof from '../../../components/viz/SteppedProof.jsx'
 
 const PROOF = {
   title: "Taylor Series: eˣ = 1 + x + x²/2! + x³/3! + …",
@@ -18,8 +12,7 @@ const PROOF = {
   preamble: "A Taylor series approximates a function using an infinite polynomial. Every coefficient is determined by the derivatives of the function at a single point. We derive the series for eˣ from scratch, prove it converges everywhere, and show the connection to Euler's most beautiful formula.",
   steps: [
     {
-      id: 1, tag: "The Idea",
-      tc: { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
+      tag: "The Idea",
       instruction: "Suppose eˣ could be written as an infinite polynomial: eˣ = a₀ + a₁x + a₂x² + a₃x³ + … We want to find the coefficients aₙ.",
       math: "e^x = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \\cdots = \\sum_{n=0}^{\\infty} a_n x^n",
       note: "This is an assumption — we're guessing the form and will determine the coefficients. The proof that this representation actually works requires showing the series converges to eˣ (not just any value). We do that in Step 5.",
@@ -29,13 +22,11 @@ const PROOF = {
         why: {
           tag: "What's the difference between a Taylor polynomial and a Taylor series?",
           explanation: "A Taylor polynomial is a finite approximation: Tₙ(x) = a₀ + a₁x + … + aₙxⁿ. It's accurate near x = 0 but drifts away farther out. A Taylor series is the infinite limit: T(x) = lim_{n→∞} Tₙ(x). If this limit equals f(x), we say f is analytic. The series is exact, not approximate — at every x in the radius of convergence.",
-          why: null,
         },
       },
     },
     {
-      id: 2, tag: "Find the Coefficients",
-      tc: { bg: "#eff6ff", text: "#1e40af", border: "#bfdbfe" },
+      tag: "Find the Coefficients",
       instruction: "Differentiate both sides n times, then evaluate at x = 0. Each differentiation reveals one coefficient.",
       math: "f(x) = e^x \\implies f^{(n)}(0) = e^0 = 1 \\quad \\text{for all } n",
       note: "The special property of eˣ is that it equals its own derivative. So every derivative at x = 0 equals 1. This is what makes the Taylor series for eˣ so clean.",
@@ -60,14 +51,12 @@ const PROOF = {
               { text: "0! = 1, 1! = 1, 2! = 2, 3! = 6, 4! = 24, 5! = 120, 6! = 720" },
               { text: "n! appears in the denominator of Taylor series because differentiating xⁿ n times produces n! in the numerator, and we divide to isolate the coefficient aₙ." },
             ],
-            why: null,
           },
         },
       },
     },
     {
-      id: 3, tag: "Write the Series",
-      tc: { bg: "#faf5ff", text: "#6b21a8", border: "#e9d5ff" },
+      tag: "Write the Series",
       instruction: "Since aₙ = 1/n! for all n (because all derivatives of eˣ at 0 equal 1), write out the full series.",
       math: "e^x = 1 + x + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\frac{x^4}{4!} + \\cdots = \\sum_{n=0}^{\\infty}\\frac{x^n}{n!}",
       note: "The denominators 1, 1, 2, 6, 24, 120, … are the factorials. They grow so fast that they overwhelm any power of x — which is why this series converges for all x.",
@@ -83,12 +72,10 @@ const PROOF = {
           { text: "n=5: 1/5! ≈ 0.0083. Running sum: 2.7167" },
           { text: "n=10: sum ≈ 2.71828. Already accurate to 5 decimal places." },
         ],
-        why: null,
       },
     },
     {
-      id: 4, tag: "Integration by Substitution",
-      tc: { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
+      tag: "Integration by Substitution",
       instruction: "Verify by differentiation: if eˣ = Σ xⁿ/n!, then d/dx[eˣ] should equal eˣ itself.",
       math: "\\frac{d}{dx}\\sum_{n=0}^{\\infty}\\frac{x^n}{n!} = \\sum_{n=1}^{\\infty}\\frac{nx^{n-1}}{n!} = \\sum_{n=1}^{\\infty}\\frac{x^{n-1}}{(n-1)!} = \\sum_{m=0}^{\\infty}\\frac{x^m}{m!} = e^x \\checkmark",
       note: "The series is self-reproducing under differentiation — just like eˣ itself. This confirms the series representation is consistent.",
@@ -104,13 +91,11 @@ const PROOF = {
         why: {
           tag: "Can we differentiate a series term-by-term?",
           explanation: "Yes — for power series within their radius of convergence. This is a theorem: if Σ aₙxⁿ converges on (−R, R), then its derivative is Σ n·aₙxⁿ⁻¹, also convergent on (−R, R). The eˣ series converges for all x (R = ∞), so term-by-term differentiation is always valid.",
-          why: null,
         },
       },
     },
     {
-      id: 5, tag: "Convergence",
-      tc: { bg: "#ecfdf5", text: "#065f46", border: "#6ee7b7" },
+      tag: "Convergence",
       instruction: "Prove the series converges for all x using the Ratio Test.",
       math: "\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_n}\\right| = \\lim_{n\\to\\infty}\\frac{|x|^{n+1}/(n+1)!}{|x|^n/n!} = \\lim_{n\\to\\infty}\\frac{|x|}{n+1} = 0 < 1",
       note: "The Ratio Test: if the limit of |a_{n+1}/aₙ| < 1, the series converges absolutely. Since the limit is 0 < 1 for every fixed x, the eˣ series converges absolutely for all real x — and all complex x.",
@@ -124,13 +109,11 @@ const PROOF = {
             { text: "For x = 1000: the ratio |x|/(n+1) = 1000/(n+1). When n = 1000, ratio = 1000/1001 ≈ 1. When n = 2000, ratio = 1000/2001 ≈ 0.5. Eventually → 0." },
             { text: "For x = 10⁶: same story, just takes longer. n! wins eventually for any finite x." },
           ],
-          why: null,
         },
       },
     },
     {
-      id: 6, tag: "Euler's Formula",
-      tc: { bg: "#faf5ff", text: "#6b21a8", border: "#e9d5ff" },
+      tag: "Euler's Formula",
       instruction: "Substitute x = iθ (imaginary input) into the eˣ series. Use i² = −1 to separate real and imaginary parts.",
       math: "e^{i\\theta} = \\cos\\theta + i\\sin\\theta \\qquad \\Longrightarrow \\qquad e^{i\\pi} + 1 = 0",
       note: "This is Euler's formula — often called the most beautiful equation in mathematics. It connects e, i, π, 1, and 0 in a single identity. The proof is a direct consequence of the Taylor series for eˣ, sin x, and cos x.",
@@ -148,13 +131,11 @@ const PROOF = {
         why: {
           tag: "Why does the Taylor series work for complex inputs?",
           explanation: "The eˣ series Σ xⁿ/n! converges absolutely for all complex x by the same Ratio Test argument — |x| can be complex, but |xⁿ/n!| still goes to 0 as n→∞. The series defines eˣ for complex x consistently with all the algebraic properties of the real exponential.",
-          why: null,
         },
       },
     },
     {
-      id: 7, tag: "Conclusion",
-      tc: { bg: "#f0fdf4", text: "#14532d", border: "#86efac" },
+      tag: "Conclusion",
       instruction: "The Taylor series is both a computational tool and a bridge between areas of mathematics.",
       math: "e^x = \\sum_{n=0}^{\\infty}\\frac{x^n}{n!}, \\quad \\cos x = \\sum_{n=0}^{\\infty}\\frac{(-1)^n x^{2n}}{(2n)!}, \\quad \\sin x = \\sum_{n=0}^{\\infty}\\frac{(-1)^n x^{2n+1}}{(2n+1)!}",
       note: "These three series, combined through Euler's formula, reveal that exponentials and trig functions are secretly the same thing — just viewed from different angles (literally). This is one of the deepest unifications in all of mathematics.",
@@ -171,54 +152,11 @@ const PROOF = {
           { text: "↳ Euler's formula: substitute x = iθ, use i² = −1, group real/imaginary" },
           { text: "↳ Complex number arithmetic, field axioms, definition of convergence in ℂ" },
         ],
-        why: null,
       },
     },
   ],
-};
-
-function ProofStep({ step, idx, total }) {
-  const tc = step.tc;
-  return (
-    <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.04)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)" }}>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--app-text)", color: "var(--app-panel)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>{idx + 1}</div>
-        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "3px 10px", borderRadius: 20, background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}>{step.tag}</span>
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--app-muted)" }}>{idx + 1} of {total}</span>
-      </div>
-      <div style={{ padding: "18px 20px 0" }}>
-        <p style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.55, color: "var(--app-text)", marginBottom: 16 }}>{step.instruction}</p>
-        <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "20px 16px", textAlign: "center", overflowX: "auto", fontSize: 18, marginBottom: 12 }}>
-          <M t={step.math} display />
-        </div>
-        {step.note && <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6, fontStyle: "italic", paddingLeft: 12, borderLeft: "2px solid var(--app-line-strong)", marginBottom: 10 }}>{step.note}</p>}
-        <div style={{ paddingBottom: 18 }}><WhyPanel why={step.why} depth={0} /></div>
-      </div>
-    </div>
-  );
 }
 
-export default function TaylorSeriesProof({ params = {} }) {
-  const [step, setStep] = useState(0);
-  const steps = PROOF.steps;
-  return (
-    <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
-      <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 12, padding: "18px 22px", marginBottom: 20 }}>
-        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--app-muted)", marginBottom: 4 }}>Proof · Taylor Series</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>{PROOF.title}</div>
-        <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 14 }}>{PROOF.subtitle}</div>
-        <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 8, padding: "14px 16px", textAlign: "center", overflowX: "auto", marginBottom: 12 }}><M t={PROOF.problem} display /></div>
-        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>{PROOF.preamble}</p>
-      </div>
-      <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-        {steps.map((_, i) => (<div key={i} onClick={() => setStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i < step ? "var(--app-muted)" : i === step ? "var(--app-text)" : "var(--app-line)", transform: i === step ? "scaleY(1.4)" : "scaleY(1)", transition: "background .2s" }} />))}
-      </div>
-      <div style={{ marginBottom: 16 }}><ProofStep key={steps[step].id} step={steps[step]} idx={step} total={steps.length} /></div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ flex: 1 }}>← Previous step</button>
-        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 72, textAlign: "center" }}>Step {step + 1} / {steps.length}</span>
-        <button onClick={() => setStep(s => Math.min(steps.length - 1, s + 1))} disabled={step === steps.length - 1} style={{ flex: 1 }}>Next step →</button>
-      </div>
-    </div>
-  );
+export default function TaylorSeriesProof() {
+  return <SteppedProof kind="Proof · Taylor Series" proof={PROOF} />
 }

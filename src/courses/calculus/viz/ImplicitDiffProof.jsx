@@ -1,19 +1,11 @@
 /**
- * ImplicitDiffProof.jsx
- * src/components/viz/react/ImplicitDiffProof.jsx
- * Register: VizFrame.jsx → ImplicitDiffProof: lazy(() => import('./react/ImplicitDiffProof.jsx'))
- *
  * Problem: x² + y² = r²  →  prove dy/dx = −x/y
  * Pedagogical chain: implicit functions → chain rule → algebra of equations
  *   → geometric meaning (tangent ⊥ radius)
  * Every algebra manipulation goes back to a numerical example first.
  */
+import SteppedProof from '../../../components/viz/SteppedProof.jsx'
 
-import { useState } from "react";
-import M from "../../../components/math/M.jsx";
-import { WhyPanel } from "../../../components/viz/panels.jsx";
-
-// ─── Proof data ────────────────────────────────────────────────────────────
 const PROOF = {
   title: "Implicit Differentiation: x² + y² = r²",
   subtitle: "Prove that dy/dx = −x/y along the circle",
@@ -21,8 +13,7 @@ const PROOF = {
   preamble: "This equation defines a circle of radius r. Unlike y = f(x), we cannot easily solve for y first — y appears in a square root with a ±. Implicit differentiation lets us find dy/dx without solving for y at all. Every algebra step is shown with a number example first.",
   steps: [
     {
-      id: 1, tag: "Setup",
-      tagStyle: { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
+      tag: "Setup",
       instruction: "Understand what we're looking at. The equation x² + y² = r² does NOT give y as a function of x — it gives a relationship between x and y.",
       math: "x^2 + y^2 = r^2 \\qquad \\leftarrow \\text{a constraint, not a function}",
       note: "At any point (x, y) on the circle, y is secretly a function of x — but a two-valued one: y = +√(r²−x²) on top, y = −√(r²−x²) on bottom. Implicit differentiation works on either branch without us having to choose.",
@@ -32,14 +23,12 @@ const PROOF = {
         why: {
           tag: "Why can't we just solve for y?",
           explanation: "We can — but it creates two branches: y = +√(r²−x²) and y = −√(r²−x²). Differentiating each branch separately works, but is messier and only applies to that branch. Implicit differentiation handles both branches in one calculation and extends to curves where solving for y is impossible (like x³ + y³ = 6xy).",
-          why: null,
         },
       },
     },
 
     {
-      id: 2, tag: "Key Idea",
-      tagStyle: { bg: "#eff6ff", text: "#1e40af", border: "#bfdbfe" },
+      tag: "Key Idea",
       instruction: "Treat y as a function of x — write it as y(x) — even though we don't know its formula.",
       math: "x^2 + [y(x)]^2 = r^2",
       note: "This is the conceptual move that makes implicit differentiation work. y is not a constant — it changes with x. So [y(x)]² is a composite function: the outer function is u², the inner function is u = y(x).",
@@ -57,15 +46,13 @@ const PROOF = {
           why: {
             tag: "Wasn't the Chain Rule proved earlier?",
             explanation: "Yes — in the sin(x³) proof, the Chain Rule emerged from first principles: write (f∘g)(x)−(f∘g)(a) / (x−a), multiply by (g(x)−g(a))/(g(x)−g(a)), take the limit. Both factors become derivatives. Here we're applying that proven theorem, not re-proving it.",
-            why: null,
           },
         },
       },
     },
 
     {
-      id: 3, tag: "Differentiate Both Sides",
-      tagStyle: { bg: "#faf5ff", text: "#6b21a8", border: "#e9d5ff" },
+      tag: "Differentiate Both Sides",
       instruction: "Differentiate both sides of the equation with respect to x. This is legal because both sides are equal — doing the same operation to equals preserves equality.",
       math: "\\frac{d}{dx}\\left[x^2 + y^2\\right] = \\frac{d}{dx}\\left[r^2\\right]",
       note: "r is a constant (the radius doesn't change with x), so d/dx[r²] = 0. We differentiate term by term on the left.",
@@ -81,14 +68,12 @@ const PROOF = {
           tag: "Why does d/dx[r²] = 0?",
           explanation: "r is the radius of the circle — a fixed constant, not a function of x. The derivative of any constant is 0, because a constant doesn't change as x changes. Its rate of change is zero by definition.",
           math: "\\frac{d}{dx}[c] = \\lim_{h\\to 0}\\frac{c - c}{h} = \\lim_{h\\to 0}\\frac{0}{h} = 0",
-          why: null,
         },
       },
     },
 
     {
-      id: 4, tag: "Algebra",
-      tagStyle: { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
+      tag: "Algebra",
       instruction: "Apply the Sum Rule: differentiate x² and y² separately. Then apply the Chain Rule to y².",
       math: "\\frac{d}{dx}[x^2] + \\frac{d}{dx}[y^2] = 0 \\quad\\Longrightarrow\\quad 2x + 2y\\,\\frac{dy}{dx} = 0",
       note: "d/dx[x²] = 2x by the Power Rule. d/dx[y²] = 2y·(dy/dx) by the Chain Rule — y is a function of x, so its derivative brings the extra factor dy/dx.",
@@ -104,14 +89,12 @@ const PROOF = {
           tag: "Numerical example to make this concrete",
           explanation: "Let y = x³ (just as an example). Then y² = x⁶. d/dx[x⁶] = 6x⁵. Now use the formula: 2y·dy/dx = 2(x³)·(3x²) = 6x⁵. Same answer. The formula 2y·dy/dx is the Chain Rule working correctly.",
           math: "y = x^3 \\Rightarrow y^2 = x^6 \\Rightarrow \\frac{d}{dx}[y^2] = 6x^5 = 2y \\cdot \\frac{dy}{dx} = 2x^3 \\cdot 3x^2 \\checkmark",
-          why: null,
         },
       },
     },
 
     {
-      id: 5, tag: "Algebra",
-      tagStyle: { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
+      tag: "Algebra",
       instruction: "Isolate dy/dx. This is purely algebra — subtract 2x from both sides, then divide by 2y.",
       math: "2x + 2y\\,\\frac{dy}{dx} = 0 \\quad\\Longrightarrow\\quad 2y\\,\\frac{dy}{dx} = -2x \\quad\\Longrightarrow\\quad \\frac{dy}{dx} = -\\frac{x}{y}",
       note: "Treat dy/dx as a single unknown variable — the same way you'd solve 2x + 2y·m = 0 for m. The algebra is identical to linear equation solving.",
@@ -131,14 +114,12 @@ const PROOF = {
             { text: "Variable example: 4m = 12. Divide both sides by 4: m = 3. ✓" },
             { text: "Our case: 2y·(dy/dx) = −2x. Divide both sides by 2y: dy/dx = −x/y. ✓" },
           ],
-          why: null,
         },
       },
     },
 
     {
-      id: 6, tag: "Geometry",
-      tagStyle: { bg: "#ecfdf5", text: "#065f46", border: "#6ee7b7" },
+      tag: "Geometry",
       instruction: "Verify geometrically: the slope dy/dx = −x/y should be perpendicular to the radius at every point.",
       math: "\\text{Radius slope: } \\frac{y - 0}{x - 0} = \\frac{y}{x} \\qquad \\text{Tangent slope: } -\\frac{x}{y}",
       note: "Two lines are perpendicular when their slopes multiply to −1. Check: (y/x)·(−x/y) = −1. ✓ This is the geometric proof that our algebraic answer is correct.",
@@ -156,15 +137,13 @@ const PROOF = {
           why: {
             tag: "Why does rotating a vector 90° give (−y, x) from (x, y)?",
             explanation: "Rotation by 90° counterclockwise in the plane maps (x, y) → (−y, x). This comes from rotation matrices: [cos90 −sin90; sin90 cos90] = [0 −1; 1 0]. Applying to (x,y): new vector is (0·x + (−1)·y, 1·x + 0·y) = (−y, x). The slope of (−y, x) is x/(−y) = −x/y. This matches our tangent slope exactly.",
-            why: null,
           },
         },
       },
     },
 
     {
-      id: 7, tag: "Conclusion",
-      tagStyle: { bg: "#f0fdf4", text: "#14532d", border: "#86efac" },
+      tag: "Conclusion",
       instruction: "The answer: dy/dx = −x/y, valid at every point (x, y) on the circle except where y = 0.",
       math: "\\frac{d}{dx}\\left[x^2 + y^2\\right] = \\frac{d}{dx}[r^2] \\implies 2x + 2y\\frac{dy}{dx} = 0 \\implies \\frac{dy}{dx} = -\\frac{x}{y}",
       note: "At y = 0 (the points (r,0) and (−r,0)), the tangent is vertical — the slope is undefined, and −x/y would be ±r/0, which confirms this. The formula breaks exactly where geometry says it should.",
@@ -183,131 +162,12 @@ const PROOF = {
         why: {
           tag: "What does this teach us about implicit differentiation generally?",
           explanation: "The pattern for any implicit equation F(x, y) = 0: (1) differentiate both sides with respect to x, (2) whenever you differentiate a term with y, apply the Chain Rule and tag on a factor of dy/dx, (3) collect all dy/dx terms on one side, (4) factor out dy/dx and divide. This works even when solving for y explicitly is impossible — for example, x⁵ + y⁵ = 5xy has no closed-form solution for y, but implicit differentiation still gives dy/dx = (y − x⁴)/(y⁴ − x).",
-          why: null,
         },
       },
     },
   ],
-};
-
-function ProofStep({ step, idx, total }) {
-  const tc = step.tagStyle;
-  return (
-    <div style={{
-      background: "var(--app-panel)",
-      border: "0.5px solid var(--app-line)",
-      borderRadius: 12, overflow: "hidden",
-      boxShadow: "0 1px 3px rgba(0,0,0,.04)",
-    }}>
-      <div style={{
-        display: "flex", alignItems: "center", gap: 12,
-        padding: "12px 20px",
-        borderBottom: "0.5px solid var(--app-line)",
-        background: "var(--app-sunk)",
-      }}>
-        <div style={{
-          width: 32, height: 32, borderRadius: "50%",
-          background: "var(--app-text)", color: "var(--app-panel)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 13, fontWeight: 600, flexShrink: 0,
-        }}>{idx + 1}</div>
-        <span style={{
-          fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase",
-          padding: "3px 10px", borderRadius: 20,
-          background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}`,
-        }}>{step.tag}</span>
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--app-muted)" }}>
-          {idx + 1} of {total}
-        </span>
-      </div>
-      <div style={{ padding: "18px 20px 0" }}>
-        <p style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.55, color: "var(--app-text)", marginBottom: 16 }}>
-          {step.instruction}
-        </p>
-        <div style={{
-          background: "var(--app-sunk)",
-          border: "0.5px solid var(--app-line)",
-          borderRadius: 10, padding: "20px 16px",
-          textAlign: "center", overflowX: "auto", fontSize: 18, marginBottom: 12,
-        }}>
-          <M t={step.math} display />
-        </div>
-        {step.note && (
-          <p style={{
-            fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6,
-            fontStyle: "italic", paddingLeft: 12,
-            borderLeft: "2px solid var(--app-line-strong)", marginBottom: 10,
-          }}>{step.note}</p>
-        )}
-        <div style={{ paddingBottom: 18 }}>
-          <WhyPanel why={step.why} depth={0} />
-        </div>
-      </div>
-    </div>
-  );
 }
 
-export default function ImplicitDiffProof({ params = {} }) {
-  const [step, setStep] = useState(0);
-  const steps = PROOF.steps;
-
-  return (
-    <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
-
-      {/* Header */}
-      <div style={{
-        background: "var(--app-sunk)",
-        border: "0.5px solid var(--app-line)",
-        borderRadius: 12, padding: "18px 22px", marginBottom: 20,
-      }}>
-        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--app-muted)", marginBottom: 4 }}>
-          Proof · Implicit Differentiation
-        </div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>
-          {PROOF.title}
-        </div>
-        <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 14 }}>
-          {PROOF.subtitle}
-        </div>
-        <div style={{
-          background: "var(--app-panel)",
-          border: "0.5px solid var(--app-line)",
-          borderRadius: 8, padding: "14px 16px", textAlign: "center", overflowX: "auto", marginBottom: 12,
-        }}>
-          <M t={PROOF.problem} display />
-        </div>
-        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
-          {PROOF.preamble}
-        </p>
-      </div>
-
-      {/* Progress */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-        {steps.map((_, i) => (
-          <div key={i} onClick={() => setStep(i)} style={{
-            flex: 1, height: 5, borderRadius: 3, cursor: "pointer",
-            background: i < step ? "var(--app-muted)" : i === step ? "var(--app-text)" : "var(--app-line)",
-            transform: i === step ? "scaleY(1.4)" : "scaleY(1)",
-            transition: "background .2s",
-          }} />
-        ))}
-      </div>
-
-      <div style={{ marginBottom: 16 }}>
-        <ProofStep key={steps[step].id} step={steps[step]} idx={step} total={steps.length} />
-      </div>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ flex: 1 }}>
-          ← Previous step
-        </button>
-        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 72, textAlign: "center" }}>
-          Step {step + 1} / {steps.length}
-        </span>
-        <button onClick={() => setStep(s => Math.min(steps.length - 1, s + 1))} disabled={step === steps.length - 1} style={{ flex: 1 }}>
-          Next step →
-        </button>
-      </div>
-    </div>
-  );
+export default function ImplicitDiffProof() {
+  return <SteppedProof kind="Proof · Implicit Differentiation" proof={PROOF} />
 }

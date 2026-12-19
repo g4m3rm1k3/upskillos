@@ -8,7 +8,7 @@ const HUES = { blue: 'blue', amber: 'orange', orange: 'orange', green: 'green', 
 const toColor = color => HUES[color] ? chartColor(HUES[color]) : color
 
 const TEXT = { fontSize: 13, color: 'var(--app-muted)', lineHeight: 1.75, marginBottom: 10 }
-const NAV_BUTTON = { fontSize: 13, padding: '7px 18px', borderRadius: 8, border: '1px solid var(--app-line)' }
+export const NAV_BUTTON = { fontSize: 13, padding: '7px 18px', borderRadius: 8, border: '1px solid var(--app-line)' }
 
 /**
  * Shows one of `pages` at a time, with a button for each of `labels` and Back and Next below.

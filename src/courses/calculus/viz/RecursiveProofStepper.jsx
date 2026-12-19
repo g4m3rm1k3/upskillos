@@ -1,125 +1,18 @@
 /**
- * RecursiveProofStepper.jsx
- * Drop into: src/components/viz/react/RecursiveProofStepper.jsx
- * Register:  VizFrame.jsx → RecursiveProofStepper: lazy(() => import('./react/RecursiveProofStepper.jsx'))
- *
  * A GPS-style "step-by-step with infinite Why?" proof component.
  * Each step has an instruction, the math, and a recursive why chain
  * the student can drill into as deep as they need.
- *
  * Data shape:
  *   { id, tag, instruction, math, note?, why?: { title, explanation, math?, why?: {...} } }
  */
+import SteppedProof from '../../../components/viz/SteppedProof.jsx'
 
-import { useState } from "react";
-import M from "../../../components/math/M.jsx";
-import { WhyPanel } from "../../../components/viz/panels.jsx";
-
-// ─── Single top-level step ────────────────────────────────────────────────────
-function ProofStep({ step, index, total }) {
-  const tagColors = {
-    "Definition":   { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
-    "Algebra":      { bg: "#eff6ff", text: "#1e40af", border: "#bfdbfe" },
-    "Limit Law":    { bg: "#faf5ff", text: "#6b21a8", border: "#e9d5ff" },
-    "Recognition":  { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
-    "Substitution": { bg: "#fefce8", text: "#854d0e", border: "#fef08a" },
-    "Theorem":      { bg: "#f0f9ff", text: "#075985", border: "#bae6fd" },
-    "Conclusion":   { bg: "#f0fdf4", text: "#14532d", border: "#86efac" },
-  };
-  const tc = tagColors[step.tag] || tagColors["Algebra"];
-
-  return (
-    <div style={{
-      background: "var(--app-panel)",
-      border: "0.5px solid var(--app-line)",
-      borderRadius: 12,
-      overflow: "hidden",
-      boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
-    }}>
-      {/* Step header bar */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: 12,
-        padding: "12px 20px",
-        borderBottom: "0.5px solid var(--app-line)",
-        background: "var(--app-sunk)",
-      }}>
-        {/* Step number */}
-        <div style={{
-          width: 32, height: 32, borderRadius: "50%",
-          background: "var(--app-text)", color: "var(--app-panel)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 13, fontWeight: 600, flexShrink: 0,
-        }}>
-          {index + 1}
-        </div>
-        {/* Tag pill */}
-        <span style={{
-          fontSize: 11, fontWeight: 600, letterSpacing: "0.07em",
-          textTransform: "uppercase", padding: "3px 10px", borderRadius: 20,
-          background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}`,
-        }}>
-          {step.tag}
-        </span>
-        {/* Progress */}
-        <span style={{
-          marginLeft: "auto", fontSize: 12,
-          color: "var(--app-muted)",
-        }}>
-          {index + 1} of {total}
-        </span>
-      </div>
-
-      {/* Instruction */}
-      <div style={{ padding: "18px 20px 0" }}>
-        <p style={{
-          fontSize: 16, fontWeight: 500, lineHeight: 1.55,
-          color: "var(--app-text)", marginBottom: 16,
-        }}>
-          {step.instruction}
-        </p>
-
-        {/* Main math display */}
-        <div style={{
-          background: "var(--app-sunk)",
-          border: "0.5px solid var(--app-line)",
-          borderRadius: 10, padding: "20px 16px",
-          textAlign: "center", overflowX: "auto",
-          fontSize: 18,
-          marginBottom: 12,
-        }}>
-          <M t={step.math} display />
-        </div>
-
-        {/* Optional note */}
-        {step.note && (
-          <p style={{
-            fontSize: 13, color: "var(--app-muted)",
-            lineHeight: 1.6, fontStyle: "italic",
-            marginBottom: 10,
-            paddingLeft: 12,
-            borderLeft: "2px solid var(--app-line-strong)",
-          }}>
-            {step.note}
-          </p>
-        )}
-
-        {/* Why chain */}
-        <div style={{ paddingBottom: 18 }}>
-          <WhyPanel why={step.why} depth={0} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Proof data — h(x) = sin(x³), prove h′(a) = cos(a³)·3a² ─────────────────
 const PROOF = {
   title: "Differentiating h(x) = sin(x³) from First Principles",
   problem: "h'(a) = \\lim_{x \\to a} \\frac{\\sin(x^3) - \\sin(a^3)}{x - a} = \\ ?",
   preamble: "We will prove h′(a) = cos(a³)·3a² using only the definition of the derivative — no Chain Rule assumed. Each step introduces exactly one idea. Click Why? at any step to drill down.",
   steps: [
     {
-      id: 1,
       tag: "Definition",
       instruction: "Write h′(a) as a limit using the definition of the derivative.",
       math: "h'(a) = \\lim_{x \\to a} \\frac{h(x) - h(a)}{x - a} = \\lim_{x \\to a} \\frac{\\sin(x^3) - \\sin(a^3)}{x - a}",
@@ -138,14 +31,12 @@ const PROOF = {
             tag: "0/0 and Limits",
             title: "What does 0/0 actually mean?",
             explanation: "The expression 0/0 is called an indeterminate form — it doesn't have a fixed value. Depending on how the numerator and denominator approach 0, the ratio could approach any number, or even infinity, or fail to exist. The limit process examines the ratio's behavior near the point, bypassing the singularity at the point itself.",
-            why: null,
           },
         },
       },
     },
 
     {
-      id: 2,
       tag: "Algebra",
       instruction: "Multiply and divide by (x³ − a³) — a strategic form of the number 1.",
       math: "= \\lim_{x \\to a} \\frac{\\sin(x^3) - \\sin(a^3)}{x^3 - a^3} \\cdot \\frac{x^3 - a^3}{x - a}",
@@ -167,7 +58,6 @@ const PROOF = {
               tag: "ε-δ Proof Sketch",
               title: "How is the Product Law proved?",
               explanation: "Write f(x)g(x) − LM = f(x)(g(x)−M) + M(f(x)−L). Apply the triangle inequality: |f(x)g(x)−LM| ≤ |f(x)|·|g(x)−M| + |M|·|f(x)−L|. Since f is bounded near a (differentiability implies continuity implies boundedness), and both |g(x)−M| and |f(x)−L| can be made arbitrarily small, the whole expression can be made < ε.",
-              why: null,
             },
           },
         },
@@ -175,7 +65,6 @@ const PROOF = {
     },
 
     {
-      id: 3,
       tag: "Limit Law",
       instruction: "Apply the Limit Product Law to separate into two independent limits.",
       math: "= \\underbrace{\\lim_{x \\to a} \\frac{\\sin(x^3) - \\sin(a^3)}{x^3 - a^3}}_{\\text{Limit A}} \\cdot \\underbrace{\\lim_{x \\to a} \\frac{x^3 - a^3}{x - a}}_{\\text{Limit B}}",
@@ -188,13 +77,11 @@ const PROOF = {
           tag: "Why does this matter?",
           title: "What's wrong with skipping straight to the answer?",
           explanation: "If you write 'derivative of sin(x³) = cos(x³)·3x² by the Chain Rule' without proving it, you've assumed the conclusion. In rigorous mathematics — and in building real understanding — every equality sign must be justified by a named law or definition. Here, each = sign corresponds to a specific theorem.",
-          why: null,
         },
       },
     },
 
     {
-      id: 4,
       tag: "Recognition",
       instruction: "Recognize Limit B: it's the definition of d/dx[x³] evaluated at x = a.",
       math: "\\lim_{x \\to a} \\frac{x^3 - a^3}{x - a} = \\left.\\frac{d}{dx}\\, x^3\\right|_{x=a} = 3a^2",
@@ -218,14 +105,12 @@ const PROOF = {
             tag: "Combinatorics",
             title: "Why is C(3,1) = 3?",
             explanation: "C(n,k) = n! / (k!(n−k)!) counts the ways to choose k items from n without regard to order. C(3,1) = 3!/1!2! = 6/2 = 3. Concretely: when expanding (x+h)(x+h)(x+h), you can choose h from the 1st, 2nd, or 3rd factor — exactly 3 ways. That is why the coefficient of x²h is 3.",
-            why: null,
           },
         },
       },
     },
 
     {
-      id: 5,
       tag: "Substitution",
       instruction: "Evaluate Limit A using the substitution u = x³. As x→a, we have u→a³.",
       math: "\\lim_{x \\to a} \\frac{\\sin(x^3) - \\sin(a^3)}{x^3 - a^3} = \\lim_{u \\to a^3} \\frac{\\sin(u) - \\sin(a^3)}{u - a^3} = \\left.\\frac{d}{du}\\sin u\\right|_{u=a^3}",
@@ -238,13 +123,11 @@ const PROOF = {
           tag: "Continuity of Polynomials",
           title: "Why is x³ continuous?",
           explanation: "A polynomial p(x) = xⁿ is continuous at every point a because lim_{x→a} xⁿ = aⁿ. This follows from the ε-δ definition: |xⁿ − aⁿ| can be made arbitrarily small by making |x−a| small — the Binomial Theorem gives an explicit bound.",
-          why: null,
         },
       },
     },
 
     {
-      id: 6,
       tag: "Theorem",
       instruction: "Evaluate d/du[sin u] at u = a³. This requires the angle addition formula and the squeeze theorem.",
       math: "\\left.\\frac{d}{du}\\sin u\\right|_{u=a^3} = \\cos(a^3)",
@@ -287,7 +170,6 @@ const PROOF = {
                 tag: "Why Radians?",
                 title: "Why does the area argument require radians?",
                 explanation: "The sector area formula Area = ½r²θ = ½θ (for r=1) holds only when θ is measured in radians. By definition, one radian is the angle that subtends an arc of length 1 on a unit circle. If you used degrees, θ would need a factor of π/180, and you'd get lim(sin h/h) = π/180 instead of 1. All derivatives of trig functions would pick up this constant factor — which is why calculus always uses radians.",
-                why: null,
               },
             },
           },
@@ -296,7 +178,6 @@ const PROOF = {
     },
 
     {
-      id: 7,
       tag: "Conclusion",
       instruction: "Multiply the two limits together to produce the final answer.",
       math: "h'(a) = \\underbrace{\\cos(a^3)}_{\\text{Limit A}} \\cdot \\underbrace{3a^2}_{\\text{Limit B}} = \\cos(a^3) \\cdot 3a^2",
@@ -317,122 +198,12 @@ const PROOF = {
             { text: "Depends on: Squeeze Theorem, unit circle geometry, radian measure" },
             { text: "Depends on: Real number completeness, the ε-δ definition of limits, order axioms" },
           ],
-          why: null,
         },
       },
     },
   ],
-};
+}
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-export default function RecursiveProofStepper({ params = {} }) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const steps = PROOF.steps;
-  const total = steps.length;
-  const step = steps[currentStep];
-
-  return (
-    <div style={{ fontFamily: "inherit", padding: "0.5rem 0", maxWidth: 740 }}>
-
-      {/* ── Global style injection ── */}
-      <style>{`
-        @keyframes slideDown {
-          from { opacity: 0; transform: translateY(-6px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
-
-      {/* ── Problem statement header ── */}
-      <div style={{
-        background: "var(--app-sunk)",
-        border: "0.5px solid var(--app-line)",
-        borderRadius: 12, padding: "18px 22px", marginBottom: 20,
-      }}>
-        <div style={{
-          fontSize: 10, fontWeight: 600, textTransform: "uppercase",
-          letterSpacing: "0.1em", color: "var(--app-muted)",
-          marginBottom: 6,
-        }}>
-          Proof — First Principles
-        </div>
-        <div style={{
-          fontSize: 16, fontWeight: 500, color: "var(--app-text)",
-          marginBottom: 14, lineHeight: 1.45,
-        }}>
-          {PROOF.title}
-        </div>
-        <div style={{
-          background: "var(--app-panel)",
-          border: "0.5px solid var(--app-line)",
-          borderRadius: 8, padding: "14px 16px",
-          textAlign: "center", overflowX: "auto", marginBottom: 12,
-        }}>
-          <M t={PROOF.problem} display />
-        </div>
-        <p style={{
-          fontSize: 13, color: "var(--app-muted)",
-          lineHeight: 1.65, marginBottom: 0,
-        }}>
-          {PROOF.preamble}
-        </p>
-      </div>
-
-      {/* ── Progress bar ── */}
-      <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-        {steps.map((_, i) => (
-          <div
-            key={i}
-            onClick={() => setCurrentStep(i)}
-            style={{
-              flex: 1, height: 5, borderRadius: 3, cursor: "pointer",
-              background: i < currentStep
-                ? "var(--app-muted)"
-                : i === currentStep
-                  ? "var(--app-text)"
-                  : "var(--app-line)",
-              transition: "background 0.2s",
-              transform: i === currentStep ? "scaleY(1.4)" : "scaleY(1)",
-            }}
-          />
-        ))}
-      </div>
-
-      {/* ── Active step ── */}
-      <div style={{ marginBottom: 16 }}>
-        <ProofStep
-          key={step.id}
-          step={step}
-          index={currentStep}
-          total={total}
-        />
-      </div>
-
-      {/* ── Navigation ── */}
-      <div style={{
-        display: "flex", alignItems: "center", gap: 10,
-      }}>
-        <button
-          onClick={() => setCurrentStep(s => Math.max(0, s - 1))}
-          disabled={currentStep === 0}
-          style={{ flex: 1 }}
-        >
-          ← Previous step
-        </button>
-        <span style={{
-          fontSize: 12, color: "var(--app-muted)",
-          minWidth: 72, textAlign: "center",
-        }}>
-          Step {currentStep + 1} / {total}
-        </span>
-        <button
-          onClick={() => setCurrentStep(s => Math.min(total - 1, s + 1))}
-          disabled={currentStep === total - 1}
-          style={{ flex: 1 }}
-        >
-          Next step →
-        </button>
-      </div>
-
-    </div>
-  );
+export default function RecursiveProofStepper() {
+  return <SteppedProof kind="Proof from first principles" proof={PROOF} />
 }

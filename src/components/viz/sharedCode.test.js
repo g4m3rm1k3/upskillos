@@ -14,8 +14,8 @@ describe('the code of the visualizations', () => {
     expect(filesWith(/cdn[^'"]*katex|window\.katex/)).toEqual([])
   })
 
-  it('opens a deeper explanation with the WhyPanel of src/components/viz/panels.jsx', () => {
-    expect(filesWith(/(function|const) WhyPanel\b/)).toEqual([])
+  it('shows deeper explanations and proofs with WhyPanel and SteppedProof from src/components/viz', () => {
+    expect(filesWith(/(function|const) (WhyPanel|ProofStep)\b/)).toEqual([])
   })
 
   it('takes its pages, headings and boxes from src/components/viz/PagedViz.jsx', () => {

@@ -37,7 +37,7 @@ export function WhyPanel({ why, depth = 0, tag, children }) {
 function WhyBody({ why, depth }) {
   return (
     <>
-      <p style={{ color: 'var(--app-text)' }}>{why.explanation}</p>
+      <p style={{ color: 'var(--app-text)', whiteSpace: 'pre-line' }}>{why.explanation}</p>
       {why.math && <div style={{ ...mkMbox, background: 'var(--app-panel)' }}><M t={why.math} display /></div>}
       {why.steps?.length > 0 && (
         <ol style={{ listStyle: 'decimal', paddingLeft: 22, marginTop: 8 }}>

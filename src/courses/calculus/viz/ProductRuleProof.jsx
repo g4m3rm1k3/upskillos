@@ -1,17 +1,10 @@
 /**
- * ProductRuleProof.jsx
- * src/components/viz/react/ProductRuleProof.jsx
- * Register: VizFrame.jsx → ProductRuleProof: lazy(() => import('./react/ProductRuleProof.jsx'))
- *
  * Problem: Prove d/dx[f(x)·g(x)] = f′(x)·g(x) + f(x)·g′(x)
  * Demonstrated on: d/dx[x²·sin x]
  * Geometric interpretation: area of a growing rectangle
  * Every algebra trick is shown with numbers first.
  */
-
-import { useState } from "react";
-import M from "../../../components/math/M.jsx";
-import { WhyPanel } from "../../../components/viz/panels.jsx";
+import SteppedProof from '../../../components/viz/SteppedProof.jsx'
 
 const PROOF = {
   title: "The Product Rule: d/dx[f·g] = f′g + fg′",
@@ -20,8 +13,7 @@ const PROOF = {
   preamble: "The product rule is not obvious — in fact, the first guess (d/dx[f·g] = f′·g′) is wrong. We prove the correct formula from the limit definition, using the 'add a clever zero' algebraic trick. Then we verify geometrically using a growing rectangle.",
   steps: [
     {
-      id: 1, tag: "The Wrong Guess",
-      tc: { bg: "#fef2f2", text: "#991b1b", border: "#fecaca" },
+      tag: "The Wrong Guess",
       instruction: "First, let's see why the naive guess d/dx[f·g] = f′·g′ is wrong — so we know what we're actually proving.",
       math: "\\frac{d}{dx}[x^2 \\cdot x^3] \\stackrel{?}{=} 2x \\cdot 3x^2 = 6x^3 \\quad \\text{WRONG}",
       note: "The correct answer: d/dx[x⁵] = 5x⁴. The wrong formula gives 6x³. The product rule is not 'differentiate each part separately and multiply.' We need to prove what it actually is.",
@@ -31,13 +23,11 @@ const PROOF = {
         why: {
           tag: "Numerical demonstration",
           explanation: "Let f(x) = x² and g(x) = x³. Their product is h(x) = x⁵. At x = 1: h(1) = 1, h(1.001) ≈ 1.005. So h′(1) ≈ 5. But f′(1)·g′(1) = 2·3 = 6 ≠ 5. The correct rule gives f′g + fg′ = 2(1)(1) + (1)(3) = 5. ✓",
-          why: null,
         },
       },
     },
     {
-      id: 2, tag: "Definition",
-      tc: { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
+      tag: "Definition",
       instruction: "Write the derivative of h(x) = f(x)·g(x) using the limit definition.",
       math: "h'(x) = \\lim_{\\Delta x \\to 0} \\frac{f(x+\\Delta x)\\cdot g(x+\\Delta x) - f(x)\\cdot g(x)}{\\Delta x}",
       note: "We use Δx instead of h here to avoid confusion with the function h(x). This is identical to the limit definition — just different notation.",
@@ -47,13 +37,11 @@ const PROOF = {
         why: {
           tag: "What does h(x+Δx) mean exactly?",
           explanation: "It means: evaluate the function at the input x + Δx instead of x. If h(x) = f(x)·g(x), then h(x+Δx) = f(x+Δx)·g(x+Δx). Both f and g get evaluated at the shifted input x+Δx. Think of it as asking: what does the product equal when x moves a tiny bit to the right?",
-          why: null,
         },
       },
     },
     {
-      id: 3, tag: "Algebra Trick",
-      tc: { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
+      tag: "Algebra Trick",
       instruction: "Add and subtract f(x+Δx)·g(x) inside the numerator. This equals zero, so the value is unchanged — but it splits the expression into two recognisable pieces.",
       math: "= \\lim_{\\Delta x \\to 0} \\frac{f(x+\\Delta x)\\cdot g(x+\\Delta x) \\;\\mathbf{-\\; f(x+\\Delta x)\\cdot g(x) \\;+\\; f(x+\\Delta x)\\cdot g(x)} \\;-\\; f(x)\\cdot g(x)}{\\Delta x}",
       note: "The bolded terms sum to zero: −f(x+Δx)·g(x) + f(x+Δx)·g(x) = 0. Adding zero doesn't change the value. But now we can group differently.",
@@ -68,13 +56,11 @@ const PROOF = {
         why: {
           tag: "Is this always a valid algebra move?",
           explanation: "Yes. Adding and subtracting the same quantity is equivalent to adding zero: a + 0 = a. Adding zero is always valid by the additive identity axiom (a field axiom of the real numbers). The trick is choosing which zero to add so that the resulting expression can be factored usefully.",
-          why: null,
         },
       },
     },
     {
-      id: 4, tag: "Algebra",
-      tc: { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
+      tag: "Algebra",
       instruction: "Group into two fractions by factoring. Each fraction has Δx in the denominator.",
       math: "= \\lim_{\\Delta x \\to 0} \\left[ f(x+\\Delta x) \\cdot \\frac{g(x+\\Delta x) - g(x)}{\\Delta x} + g(x) \\cdot \\frac{f(x+\\Delta x) - f(x)}{\\Delta x} \\right]",
       note: "First group: f(x+Δx)·[g(x+Δx)−g(x)] / Δx. Second group: g(x)·[f(x+Δx)−f(x)] / Δx. These are not arbitrary — each fraction is a difference quotient in disguise.",
@@ -95,13 +81,11 @@ const PROOF = {
             { text: "Variable check: (3x + 6)/3 = 3x/3 + 6/3 = x + 2. ✓" },
             { text: "Our case: [A + B]/Δx = A/Δx + B/Δx where A and B are the two grouped terms. ✓" },
           ],
-          why: null,
         },
       },
     },
     {
-      id: 5, tag: "Recognition",
-      tc: { bg: "#fff7ed", text: "#9a3412", border: "#fed7aa" },
+      tag: "Recognition",
       instruction: "Recognise the two difference quotients. Each is a derivative definition.",
       math: "\\frac{g(x+\\Delta x) - g(x)}{\\Delta x} \\xrightarrow{\\Delta x \\to 0} g'(x) \\qquad \\frac{f(x+\\Delta x) - f(x)}{\\Delta x} \\xrightarrow{\\Delta x \\to 0} f'(x)",
       note: "The pattern [q(x+Δx) − q(x)] / Δx as Δx → 0 is the definition of q′(x). Both fractions match this pattern — one for g and one for f.",
@@ -115,14 +99,12 @@ const PROOF = {
             tag: "Prove: differentiability implies continuity",
             explanation: "If f′(x) exists, then: f(x+Δx) − f(x) = [f(x+Δx)−f(x)]/Δx · Δx → f′(x) · 0 = 0 as Δx→0. So f(x+Δx) → f(x). The function can't have a jump discontinuity at a point where it's differentiable — a jump would make the difference quotient blow up.",
             math: "f(x+\\Delta x) - f(x) = \\frac{f(x+\\Delta x)-f(x)}{\\Delta x} \\cdot \\Delta x \\to f'(x) \\cdot 0 = 0",
-            why: null,
           },
         },
       },
     },
     {
-      id: 6, tag: "Geometry",
-      tc: { bg: "#ecfdf5", text: "#065f46", border: "#6ee7b7" },
+      tag: "Geometry",
       instruction: "Understand the Product Rule geometrically using a rectangle whose sides are f(x) and g(x).",
       math: "\\Delta A = f(x+\\Delta x)\\cdot g(x+\\Delta x) - f(x)\\cdot g(x) \\approx f'(x)\\cdot g(x)\\cdot\\Delta x + f(x)\\cdot g'(x)\\cdot\\Delta x",
       note: "A rectangle with sides f and g has area A = f·g. When x increases by Δx, both sides grow. The new area minus the old area equals the three new strips — two large ones (the product rule terms) and one tiny corner (which vanishes in the limit).",
@@ -139,13 +121,11 @@ const PROOF = {
         why: {
           tag: "Why does the (Δx)² term vanish?",
           explanation: "The term f′·g′·(Δx)² divided by Δx gives f′·g′·Δx, which approaches 0 as Δx→0. In geometric terms: the tiny corner square of the rectangle has area proportional to (Δx)², which is second-order small. When you divide by Δx to get a rate, it becomes first-order small and disappears in the limit. Only the two strips (which are first-order in Δx) survive.",
-          why: null,
         },
       },
     },
     {
-      id: 7, tag: "Conclusion",
-      tc: { bg: "#f0fdf4", text: "#14532d", border: "#86efac" },
+      tag: "Conclusion",
       instruction: "Take the limit. Each piece converges separately. Write the final Product Rule.",
       math: "\\frac{d}{dx}[f \\cdot g] = \\lim_{\\Delta x\\to 0}f(x+\\Delta x)\\cdot g'(x) + g(x)\\cdot f'(x) = f'(x)\\cdot g(x) + f(x)\\cdot g'(x)",
       note: "Applied to our example: d/dx[x²·sin x] = 2x·sin x + x²·cos x. The first term is f′·g (derivative of x² times sin x), the second is f·g′ (x² times derivative of sin x).",
@@ -162,54 +142,11 @@ const PROOF = {
           { text: "↳ Differentiability implies continuity" },
           { text: "↳ Field axioms of real numbers" },
         ],
-        why: null,
       },
     },
   ],
-};
-
-function ProofStep({ step, idx, total }) {
-  const tc = step.tc;
-  return (
-    <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.04)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)" }}>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--app-text)", color: "var(--app-panel)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>{idx + 1}</div>
-        <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "3px 10px", borderRadius: 20, background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}>{step.tag}</span>
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--app-muted)" }}>{idx + 1} of {total}</span>
-      </div>
-      <div style={{ padding: "18px 20px 0" }}>
-        <p style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.55, color: "var(--app-text)", marginBottom: 16 }}>{step.instruction}</p>
-        <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "20px 16px", textAlign: "center", overflowX: "auto", fontSize: 18, marginBottom: 12 }}>
-          <M t={step.math} display />
-        </div>
-        {step.note && <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6, fontStyle: "italic", paddingLeft: 12, borderLeft: "2px solid var(--app-line-strong)", marginBottom: 10 }}>{step.note}</p>}
-        <div style={{ paddingBottom: 18 }}><WhyPanel why={step.why} depth={0} /></div>
-      </div>
-    </div>
-  );
 }
 
-export default function ProductRuleProof({ params = {} }) {
-  const [step, setStep] = useState(0);
-  const steps = PROOF.steps;
-  return (
-    <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
-      <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 12, padding: "18px 22px", marginBottom: 20 }}>
-        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--app-muted)", marginBottom: 4 }}>Proof · Product Rule</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>{PROOF.title}</div>
-        <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 14 }}>{PROOF.subtitle}</div>
-        <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 8, padding: "14px 16px", textAlign: "center", overflowX: "auto", marginBottom: 12 }}><M t={PROOF.problem} display /></div>
-        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>{PROOF.preamble}</p>
-      </div>
-      <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-        {steps.map((_, i) => (<div key={i} onClick={() => setStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i < step ? "var(--app-muted)" : i === step ? "var(--app-text)" : "var(--app-line)", transform: i === step ? "scaleY(1.4)" : "scaleY(1)", transition: "background .2s" }} />))}
-      </div>
-      <div style={{ marginBottom: 16 }}><ProofStep key={steps[step].id} step={steps[step]} idx={step} total={steps.length} /></div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ flex: 1 }}>← Previous step</button>
-        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 72, textAlign: "center" }}>Step {step + 1} / {steps.length}</span>
-        <button onClick={() => setStep(s => Math.min(steps.length - 1, s + 1))} disabled={step === steps.length - 1} style={{ flex: 1 }}>Next step →</button>
-      </div>
-    </div>
-  );
+export default function ProductRuleProof() {
+  return <SteppedProof kind="Proof · Product Rule" proof={PROOF} />
 }
