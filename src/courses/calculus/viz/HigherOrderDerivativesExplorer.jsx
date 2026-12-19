@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import * as d3 from 'd3';
-import katex from 'katex';
 import M from '../../../components/math/M.jsx';
 import { useIsDark } from '../../../utils/useIsDark.js';
+import { WhyPanel } from '../../../components/viz/panels.jsx';
 
 const lightColors = {
   bg: '#ffffff',
@@ -59,44 +59,6 @@ const darkColors = {
   redText: '#fecaca',
   redBg: 'rgba(239,68,68,0.15)',
 };
-
-const DL = ['Why?', 'But why?', 'Prove it'];
-function WhyPanel({ why, depth = 0, C }) {
-  const [open, setOpen] = useState(false);
-  if (!why) return null;
-  const DS = [
-    { border: C.indigoMain, bg: C.indigoBg, text: C.indigoText, panelBg: C.indigoBg },
-    { border: C.cyanMain, bg: C.cyanBg, text: C.cyanText, panelBg: C.cyanBg },
-    { border: C.greenMain, bg: C.greenBg, text: C.greenText, panelBg: C.greenBg },
-  ];
-  const d = DS[Math.min(depth, DS.length - 1)];
-  const lbl = why.tag || DL[Math.min(depth, DL.length - 1)];
-  return (
-    <div style={{ marginLeft: depth * 12, marginTop: 8 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: open ? d.bg : 'transparent', border: `1px solid ${d.border}`, borderRadius: 6, padding: '3px 10px', fontSize: 12, fontWeight: 500, color: d.border, cursor: 'pointer' }}>
-        <span style={{ width: 14, height: 14, borderRadius: '50%', background: d.border, color: C.bg, fontSize: 9, fontWeight: 700, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{open ? '−' : '?'}</span>
-        {open ? 'Close' : lbl}
-      </button>
-      {open && (
-        <div style={{ marginTop: 6, padding: '12px 14px', background: d.panelBg, border: `0.5px solid ${d.border}22`, borderLeft: `3px solid ${d.border}`, borderRadius: '0 8px 8px 0', animation: 'sd .16s ease-out' }}>
-          <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: '.07em', textTransform: 'uppercase', padding: '2px 7px', borderRadius: 4, marginBottom: 8, display: 'inline-block', background: d.bg, color: d.text }}>{lbl}</span>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: C.textMain, marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
-          {why.math && <div style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 6, padding: '10px 14px', textAlign: 'center', overflowX: 'auto', marginBottom: 6 }}><M t={why.math} display /></div>}
-          {why.steps && <div style={{ marginTop: 8 }}>{why.steps.map((st, i) => (
-            <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'flex-start' }}>
-              <div style={{ minWidth: 20, height: 20, borderRadius: '50%', background: d.border, color: C.bg, fontSize: 10, fontWeight: 700, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
-              <div>
-                <p style={{ fontSize: 12, lineHeight: 1.6, color: C.textMain, marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
-                {st.math && <div style={{ background: C.surface, borderRadius: 6, padding: '6px 10px', textAlign: 'center', overflowX: 'auto', marginTop: 3 }}><M t={st.math} display /></div>}
-              </div>
-            </div>
-          ))}</div>}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} C={C} />}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function HigherOrderDerivativesExplorer() {
   const isDark = useIsDark();
@@ -187,7 +149,7 @@ export default function HigherOrderDerivativesExplorer() {
           <div style={{ fontSize: 15, color: C.textMain, marginBottom: 10 }}>
             <M t={'f\' = \\frac{df}{dx}'} /> &nbsp; <M t={'f\'\' = \\frac{d^2f}{dx^2}'} /> &nbsp; <M t={'f\'\'\' = \\frac{d^3f}{dx^3}'} /> &nbsp; <M t={'f^{(n)} = \\frac{d^nf}{dx^n}'} />
           </div>
-          <WhyPanel C={C} why={{
+          <WhyPanel why={{
             tag: 'Why d²f/dx²?',
             explanation: 'It means apply d/dx twice. The numerator counts applications; the denominator tracks units. (d/dx)²f = d²f/dx².'
           }} />
@@ -199,7 +161,7 @@ export default function HigherOrderDerivativesExplorer() {
           <div style={{ fontSize: 15, color: C.textMain, marginBottom: 10 }}>
             <M t={'f\'\'(x) > 0 \\implies f \\text{ is concave up}'} /> &nbsp; <M t={'f\'\'(x) < 0 \\implies f \\text{ is concave down}'} />
           </div>
-          <WhyPanel C={C} why={{
+          <WhyPanel why={{
             tag: 'Why does f\'\' > 0 mean concave up?',
             explanation: 'Concave up means the slope is increasing. f\'\' = (f\')\' measures how quickly f\' changes. If f\'\' > 0, then f\' is increasing → the function is concave up.'
           }} />

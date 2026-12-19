@@ -1,60 +1,6 @@
 import { useState } from "react";
 import M from "../../../components/math/M.jsx";
-
-const DEPTH_STYLES = [
-  { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--app-sunk)" },
-  { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--app-bg)" },
-  { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--app-sunk)" },
-];
-const DEPTH_BTN_LABELS = ["Why?", "But why?", "Axioms"];
-
-function WhyPanel({ why, depth = 0 }) {
-  const [open, setOpen] = useState(false);
-  if (!why) return null;
-  const d = DEPTH_STYLES[Math.min(depth, DEPTH_STYLES.length - 1)];
-  const btnLabel = why.tag || DEPTH_BTN_LABELS[Math.min(depth, DEPTH_BTN_LABELS.length - 1)];
-
-  return (
-    <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button
-        onClick={() => setOpen(o => !o)}
-        style={{
-          display: "inline-flex", alignItems: "center", gap: 6,
-          background: open ? d.tagBg : "transparent",
-          border: `1px solid ${d.border}`,
-          borderRadius: 6, padding: "4px 12px",
-          fontSize: 12, fontWeight: 500, color: d.border,
-          cursor: "pointer",
-        }}
-      >
-        <span style={{
-          width: 15, height: 15, borderRadius: "50%", background: d.border,
-          color: "#fff", fontSize: 10, fontWeight: 700,
-          display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-        }}>{open ? "−" : "?"}</span>
-        {open ? "Close" : btnLabel}
-      </button>
-
-      {open && (
-        <div style={{
-          marginTop: 8, padding: "14px 16px",
-          background: d.panelBg,
-          border: `0.5px solid ${d.border}22`,
-          borderLeft: `3px solid ${d.border}`,
-          borderRadius: "0 8px 8px 0",
-        }}>
-          <p style={{ fontSize: 14, lineHeight: 1.7 }}>{why.explanation}</p>
-          {why.math && (
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px", textAlign: "center", marginTop: 8 }}>
-              <M t={why.math} display />
-            </div>
-          )}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
-        </div>
-      )}
-    </div>
-  );
-}
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 
 function ProofStep({ step, idx, total }) {
   return (

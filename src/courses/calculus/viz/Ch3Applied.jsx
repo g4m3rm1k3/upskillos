@@ -6,25 +6,7 @@
 import { useState, useEffect, useRef } from "react";
 import * as d3 from "d3";
 import M from "../../../components/math/M.jsx";
-
-function WhyPanel({ why }) {
-  const [open, setOpen] = useState(false);
-  if (!why) return null;
-  return (
-    <div style={{ marginTop: 8 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? "#eef2ff" : "transparent", border: "1px solid #6366f1", borderRadius: 6, padding: "3px 10px", fontSize: 12, fontWeight: 500, color: "#6366f1", cursor: "pointer" }}>
-        <span style={{ width: 14, height: 14, borderRadius: "50%", background: "#6366f1", color: "#fff", fontSize: 9, fontWeight: 700, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>{open ? "−" : "?"}</span>
-        {open ? "Close" : why.tag || "Why?"}
-      </button>
-      {open && (
-        <div style={{ marginTop: 6, padding: "12px 14px", background: "var(--app-sunk)", border: "0.5px solid #6366f122", borderLeft: "3px solid #6366f1", borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)" }}>{why.explanation}</p>
-          {why.math && <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px", textAlign: "center", overflowX: "auto", marginTop: 8 }}><M t={why.math} display /></div>}
-        </div>
-      )}
-    </div>
-  );
-}
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 
 // ── Marginal cost/revenue/profit interactive ─────────────────────────────────
 function MarginalViz() {

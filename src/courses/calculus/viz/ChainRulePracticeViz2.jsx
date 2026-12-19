@@ -15,71 +15,7 @@
 
 import { useState } from "react";
 import M from "../../../components/math/M.jsx";
-
-function WhyPanel({ why, depth = 0 }) {
-  const [open, setOpen] = useState(false);
-  if (!why) return null;
-  const STYLES = [
-    { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--app-sunk)" },
-    { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--app-panel)" },
-    { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--app-sunk)" },
-  ];
-  const LABELS = ["Why?", "But why?", "Prove it"];
-  const d = STYLES[Math.min(depth, STYLES.length - 1)];
-  const label = why.tag || LABELS[Math.min(depth, LABELS.length - 1)];
-
-  return (
-    <div style={{ marginLeft: depth * 12, marginTop: 8 }}>
-      <button onClick={() => setOpen(o => !o)} style={{
-        display: "inline-flex", alignItems: "center", gap: 6,
-        background: open ? d.tagBg : "transparent",
-        border: `1px solid ${d.border}`, borderRadius: 6, padding: "3px 10px",
-        fontSize: 12, fontWeight: 500, color: d.border, cursor: "pointer",
-      }}>
-        <span style={{
-          width: 14, height: 14, borderRadius: "50%", background: d.border,
-          color: "#fff", fontSize: 9, fontWeight: 700, flexShrink: 0,
-          display: "inline-flex", alignItems: "center", justifyContent: "center",
-        }}>{open ? "−" : "?"}</span>
-        {open ? "Close" : label}
-      </button>
-      {open && (
-        <div style={{
-          marginTop: 6, padding: "12px 14px",
-          background: d.panelBg, border: `0.5px solid ${d.border}22`,
-          borderLeft: `3px solid ${d.border}`, borderRadius: "0 8px 8px 0",
-          animation: "slideDown .16s ease-out",
-        }}>
-          <span style={{
-            fontSize: 10, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase",
-            padding: "2px 7px", borderRadius: 4, marginBottom: 8, display: "inline-block",
-            background: d.tagBg, color: d.tagText, border: `0.5px solid ${d.border}44`,
-          }}>{label}</span>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
-          {why.math && (
-            <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}>
-              <M t={why.math} display />
-            </div>
-          )}
-          {why.steps && (
-            <div style={{ marginTop: 8 }}>
-              {why.steps.map((st, i) => (
-                <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
-                  <div style={{ minWidth: 20, height: 20, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 10, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
-                  <div>
-                    <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--app-text)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
-                    {st.math && <div style={{ background: "var(--app-sunk)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display /></div>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
-        </div>
-      )}
-    </div>
-  );
-}
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 
 const PROBLEMS = [
   {

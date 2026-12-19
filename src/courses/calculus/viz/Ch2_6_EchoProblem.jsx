@@ -5,21 +5,7 @@
  */
 import { useState } from "react";
 import M from "../../../components/math/M.jsx";
-function WhyPanel({ depth = 0, tag, children }) {
-  const [open, setOpen] = useState(false);
-  const colors = [{ border: "#dc2626", bg: "#fef2f2", text: "#991b1b" }, { border: "#0891b2", bg: "#ecfeff", text: "#0e7490" }, { border: "#7c3aed", bg: "#ede9fe", text: "#5b21b6" }];
-  const c = colors[Math.min(depth, colors.length - 1)];
-  return (
-    <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? c.bg : "transparent", border: `1px solid ${c.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: c.border, cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ width: 15, height: 15, borderRadius: "50%", background: c.border, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{open ? "−" : "?"}</span>
-        {open ? "Close" : tag}
-      </button>
-      {open && <div style={{ marginTop: 8, padding: "12px 14px", background: "var(--app-sunk)", borderLeft: `3px solid ${c.border}`, borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>{children}</div>}
-    </div>
-  );
-}
-
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 export default function Ch2_6_EchoProblem({ params = {} }) {
   const [ratio, setRatio] = useState(0.65);
   const angleDeg = (Math.asin(ratio) * 180 / Math.PI).toFixed(2);
@@ -33,7 +19,6 @@ export default function Ch2_6_EchoProblem({ params = {} }) {
 
   return (
     <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
-      <style>{`@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px", borderRadius: 20, background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", fontSize: 11, fontWeight: 500, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 16 }}>Book 2 · Chapter 6</div>
       <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
         <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--app-muted)", marginBottom: 5 }}>The situation</div>

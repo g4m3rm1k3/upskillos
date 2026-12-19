@@ -1,36 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 
 import { useIsDark } from "../../../utils/useIsDark.js";
-function WhyPanel({ depth = 0, tag, children }) {
-  const [open, setOpen] = useState(false);
-  const isDark = useIsDark();
-  const colors = isDark ? [
-    { border: "#818cf8", bg: "#1e1b4b", text: "#c7d2fe" },
-    { border: "#22d3ee", bg: "#083344", text: "#a5f3fc" },
-    { border: "#34d399", bg: "#064e3b", text: "#a7f3d0" },
-    { border: "#fbbf24", bg: "#451a03", text: "#fde68a" },
-  ] : [
-    { border: "#4f46e5", bg: "#eef2ff", text: "#3730a3" },
-    { border: "#0891b2", bg: "#ecfeff", text: "#0e7490" },
-    { border: "#059669", bg: "#ecfdf5", text: "#047857" },
-    { border: "#d97706", bg: "#fffbeb", text: "#92400e" },
-  ];
-  const c = colors[Math.min(depth, colors.length - 1)];
-  return (
-    <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? c.bg : "transparent", border: `1px solid ${c.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: open ? c.text : c.border, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}>
-        <span style={{ width: 15, height: 15, borderRadius: "50%", background: c.border, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{open ? "−" : "?"}</span>
-        {open ? "Close" : tag}
-      </button>
-      {open && (
-        <div style={{ marginTop: 8, padding: "12px 14px", background: "var(--app-sunk)", borderLeft: `3px solid ${c.border}`, borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 function PostulateCanvas({ active, showParallel }) {
   const ref = useRef(null);
   const isDark = useIsDark();
@@ -144,7 +115,6 @@ export default function G1_1_FivePostulates({ params = {} }) {
 
   return (
     <div style={S}>
-      <style>{`@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px", borderRadius: 20, background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", fontSize: 11, fontWeight: 500, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 16 }}>Geometry · Book 1 · Chapter 1</div>
 
       <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
@@ -188,7 +158,7 @@ export default function G1_1_FivePostulates({ params = {} }) {
           )}
 
           <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "14px 16px", marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "#4f46e5", marginBottom: 6 }}>{p.title}</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-accent)", marginBottom: 6 }}>{p.title}</div>
             <p style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.65, marginBottom: 8 }}>{p.summary}</p>
             <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65, fontStyle: "italic" }}>{p.insight}</p>
           </div>
@@ -209,7 +179,7 @@ export default function G1_1_FivePostulates({ params = {} }) {
       </div>
 
       <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderTop: "2px solid #b45309", borderRadius: "0 0 10px 10px", padding: "12px 16px", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
-        <strong style={{ fontWeight: 500, color: "#b45309" }}>Coming next:</strong> Now that the system is defined, Albert starts proving things from it. First target: the angles around a point. John is certain vertical angles are equal — Albert makes him prove it. Chapter 2: <em>The Angles at a Point.</em>
+        <strong style={{ fontWeight: 500, color: "var(--app-chart-orange)" }}>Coming next:</strong> Now that the system is defined, Albert starts proving things from it. First target: the angles around a point. John is certain vertical angles are equal — Albert makes him prove it. Chapter 2: <em>The Angles at a Point.</em>
       </div>
     </div>
   );

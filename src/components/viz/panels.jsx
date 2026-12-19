@@ -5,21 +5,52 @@ import M from '../math/M.jsx'
 
 const LINE = '1px solid var(--app-line)'
 const WHY_COLORS = ['blue', 'teal', 'green', 'orange'].map(chartColor)   // one for each level of "why?"
+const WHY_LABELS = ['Why?', 'But why?', 'Prove it', 'From scratch']          // used when the panel has no title of its own
 const SMALL_CAPS = { fontSize: 11, fontWeight: 600, letterSpacing: '.08em', textTransform: 'uppercase' }
 
-/** A button that opens a deeper explanation. `depth` is how many of these it is inside. */
-export function WhyPanel({ depth = 0, tag, children }) {
+/**
+ * A button that opens a deeper explanation. `depth` is how many of these it is inside.
+ * Give it either children, or `why`: { tag, explanation, math, steps: [{ text, math }], why }.
+ * The `why` inside a `why` becomes a panel of its own, one level deeper.
+ */
+export function WhyPanel({ why, depth = 0, tag, children }) {
   const [open, setOpen] = useState(false)
+  if (!why && !children) return null
   const color = WHY_COLORS[Math.min(depth, WHY_COLORS.length - 1)]
+  const label = tag ?? why?.title ?? why?.tag ?? WHY_LABELS[Math.min(depth, WHY_LABELS.length - 1)]
   return (
     <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
       <button onClick={() => setOpen(!open)} aria-expanded={open}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: open ? tint(color, 12) : 'transparent', border: `1px solid ${color}`, borderRadius: 6, padding: '4px 12px', fontSize: 12, fontWeight: 500, color, cursor: 'pointer' }}>
-        <span style={{ fontWeight: 700 }}>{open ? '−' : '?'}</span>
-        {open ? 'Close' : tag}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: open ? tint(color, 12) : 'transparent', border: `1px solid ${color}`, borderRadius: 6, padding: '4px 12px', fontSize: 12, fontWeight: 500, textAlign: 'left', color, cursor: 'pointer' }}>
+        <span aria-hidden="true" style={{ fontWeight: 700 }}>{open ? '−' : '?'}</span>
+        {label}
       </button>
-      {open && <div style={{ marginTop: 8, padding: '12px 14px', background: 'var(--app-sunk)', borderLeft: `3px solid ${color}`, borderRadius: '0 8px 8px 0', fontSize: 13, color: 'var(--app-muted)', lineHeight: 1.65 }}>{children}</div>}
+      {open && (
+        <div style={{ marginTop: 8, padding: '12px 14px', background: 'var(--app-sunk)', borderLeft: `3px solid ${color}`, borderRadius: '0 8px 8px 0', fontSize: 13, color: 'var(--app-muted)', lineHeight: 1.65 }}>
+          {why ? <WhyBody why={why} depth={depth} /> : children}
+        </div>
+      )}
     </div>
+  )
+}
+
+function WhyBody({ why, depth }) {
+  return (
+    <>
+      <p style={{ color: 'var(--app-text)' }}>{why.explanation}</p>
+      {why.math && <div style={{ ...mkMbox, background: 'var(--app-panel)' }}><M t={why.math} display /></div>}
+      {why.steps?.length > 0 && (
+        <ol style={{ listStyle: 'decimal', paddingLeft: 22, marginTop: 8 }}>
+          {why.steps.map((step, i) => (
+            <li key={i} style={{ marginBottom: 8 }}>
+              {step.text}
+              {step.math && <div style={{ ...mkMbox, background: 'var(--app-panel)', margin: '4px 0 0' }}><M t={step.math} display /></div>}
+            </li>
+          ))}
+        </ol>
+      )}
+      <WhyPanel why={why.why} depth={depth + 1} />
+    </>
   )
 }
 

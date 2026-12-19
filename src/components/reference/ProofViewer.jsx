@@ -9,6 +9,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import katex from "katex";
+import { WhyPanel } from "../viz/panels.jsx";
 
 function M({ t, display = false }) {
   const ref = useRef(null);
@@ -25,115 +26,6 @@ function M({ t, display = false }) {
   }, [t, display]);
   if (!t) return null;
   return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
-// ─── Depth accent colours for WhyPanel (JS-driven, can't live in CSS) ─────────
-const DEPTH_ACCENTS = [
-  "#6366f1", // indigo
-  "#0891b2", // cyan
-  "#059669", // emerald
-  "#d97706", // amber
-  "#9ca3af", // slate
-];
-const DEPTH_LABELS = ["Why?", "But why?", "Prove it", "From scratch", "Axioms"];
-
-// ─── WhyPanel ──────────────────────────────────────────────────────────────────
-function WhyPanel({ why, depth = 0 }) {
-  const [open, setOpen] = useState(false);
-  if (!why) return null;
-
-  const color = DEPTH_ACCENTS[Math.min(depth, DEPTH_ACCENTS.length - 1)];
-  const label =
-    why.tag || DEPTH_LABELS[Math.min(depth, DEPTH_LABELS.length - 1)];
-
-  return (
-    <div style={{ marginLeft: depth * 14, marginTop: 12 }}>
-      <button
-        className="proof-why-btn"
-        onClick={() => setOpen((o) => !o)}
-        style={{
-          background: open ? `${color}22` : `${color}14`,
-          border: `1px solid ${color}`,
-          color: color,
-          boxShadow: open ? `0 0 16px ${color}2e` : "none",
-        }}
-      >
-        <span className="proof-why-dot" style={{ background: color }}>
-          {open ? "−" : "?"}
-        </span>
-        {open ? "CLOSE" : label.toUpperCase()}
-      </button>
-
-      {open && (
-        <div
-          className="proof-why-panel"
-          style={{ borderLeft: `4px solid ${color}` }}
-        >
-          <span className="proof-why-tag-badge" style={{ background: color }}>
-            {label}
-          </span>
-
-          <p className="proof-why-text">{why.explanation}</p>
-
-          {why.math && (
-            <div className="proof-well proof-well--compact">
-              <M t={why.math} display />
-            </div>
-          )}
-
-          {why.steps && (
-            <div style={{ marginTop: 10 }}>
-              {why.steps.map((st, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: "flex",
-                    gap: 14,
-                    marginBottom: 14,
-                    alignItems: "flex-start",
-                  }}
-                >
-                  <div
-                    style={{
-                      minWidth: 24,
-                      height: 24,
-                      borderRadius: 8,
-                      background: color,
-                      color: "#fff",
-                      fontSize: 12,
-                      fontWeight: 900,
-                      flexShrink: 0,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      boxShadow: `0 3px 10px ${color}44`,
-                    }}
-                  >
-                    {i + 1}
-                  </div>
-                  <div>
-                    <p className="proof-why-step-text">{st.text}</p>
-                    {st.math && (
-                      <div
-                        className="proof-well proof-well--compact"
-                        style={{ marginTop: 6 }}
-                      >
-                        <M t={st.math} display />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {why.why && (
-            <WhyPanel why={why.why} depth={depth + 1} />
-          )}
-        </div>
-      )}
-    </div>
-  );
 }
 
 // ─── Single proof step ─────────────────────────────────────────────────────────

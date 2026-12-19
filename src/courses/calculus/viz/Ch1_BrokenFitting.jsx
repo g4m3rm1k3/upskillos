@@ -9,6 +9,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import M from "../../../components/math/M.jsx";
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 
 function PolygonCanvas({ slices }) {
   const ref = useRef(null);
@@ -91,72 +92,6 @@ function PolygonCanvas({ slices }) {
   );
 }
 
-function WhyPanel({ depth = 0, tag, children }) {
-  const [open, setOpen] = useState(false);
-  const colors = [
-    { border: "#6366f1", bg: "#eef2ff", text: "#4338ca" },
-    { border: "#0891b2", bg: "#ecfeff", text: "#0e7490" },
-    { border: "#059669", bg: "#ecfdf5", text: "#047857" },
-  ];
-  const c = colors[Math.min(depth, colors.length - 1)];
-  return (
-    <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button
-        onClick={() => setOpen((o) => !o)}
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 6,
-          background: open ? c.bg : "transparent",
-          border: `1px solid ${c.border}`,
-          borderRadius: 6,
-          padding: "4px 12px",
-          fontSize: 12,
-          fontWeight: 500,
-          color: c.border,
-          cursor: "pointer",
-          fontFamily: "inherit",
-        }}
-      >
-        <span
-          style={{
-            width: 15,
-            height: 15,
-            borderRadius: "50%",
-            background: c.border,
-            color: "#fff",
-            fontSize: 10,
-            fontWeight: 700,
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          {open ? "−" : "?"}
-        </span>
-        {open ? "Close" : tag}
-      </button>
-      {open && (
-        <div
-          style={{
-            marginTop: 8,
-            padding: "12px 14px",
-            background: "var(--app-sunk)",
-            borderLeft: `3px solid ${c.border}`,
-            borderRadius: "0 8px 8px 0",
-            fontSize: 13,
-            color: "var(--app-muted)",
-            lineHeight: 1.65,
-          }}
-        >
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export default function Ch1_BrokenFitting({ params = {} }) {
   const [slices, setSlices] = useState(6);
   const apothem = (90 * Math.cos(Math.PI / slices)).toFixed(1);
@@ -235,7 +170,6 @@ export default function Ch1_BrokenFitting({ params = {} }) {
 
   return (
     <div style={s}>
-      <style>{`@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Badge */}
       <div

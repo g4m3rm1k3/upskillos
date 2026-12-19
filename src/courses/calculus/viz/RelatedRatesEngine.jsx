@@ -25,6 +25,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import M from "../../../components/math/M.jsx";
 import { useIsDark } from "../../../utils/useIsDark.js";
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
 const Ccard = { background:"var(--app-sunk)", borderRadius:"8px", padding:"12px 14px", border:"0.5px solid var(--app-line)", marginBottom:8 };
@@ -36,38 +37,6 @@ function makeC(dark) {
     info:   { borderLeft:"3px solid #0891b2", borderRadius:0, background: dark ? "#083344" : "#ecfeff" },
     purple: { borderLeft:"3px solid #7F77DD", borderRadius:0, background: dark ? "#1a1547" : "#EEEDFE" },
   };
-}
-
-// ── WhyPanel ──────────────────────────────────────────────────────────────────
-function WhyPanel({ why, depth = 0, dark }) {
-  const [open, setOpen] = useState(false);
-  if (!why) return null;
-  const DS = dark ? [
-    { border:"#818cf8", bg:"#1e1b4b", text:"#a5b4fc" },
-    { border:"#22d3ee", bg:"#083344", text:"#67e8f9" },
-    { border:"#34d399", bg:"#052e16", text:"#6ee7b7" },
-  ] : [
-    { border:"#6366f1", bg:"#eef2ff", text:"#4338ca" },
-    { border:"#0891b2", bg:"#ecfeff", text:"#0e7490" },
-    { border:"#059669", bg:"#ecfdf5", text:"#047857" },
-  ];
-  const d = DS[Math.min(depth, 2)];
-  const lbl = why.tag || ["Why?","But why?","Prove it"][Math.min(depth, 2)];
-  return (
-    <div style={{ marginLeft:depth*14, marginTop:8 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display:"inline-flex",alignItems:"center",gap:6,background:open?d.bg:"transparent",border:`1px solid ${d.border}`,borderRadius:6,padding:"3px 10px",fontSize:12,fontWeight:500,color:d.border,cursor:"pointer" }}>
-        <span style={{ width:14,height:14,borderRadius:"50%",background:d.border,color:"#fff",fontSize:9,fontWeight:700,flexShrink:0,display:"inline-flex",alignItems:"center",justifyContent:"center" }}>{open?"−":"?"}</span>
-        {open ? "Close" : lbl}
-      </button>
-      {open && (
-        <div style={{ marginTop:6,padding:"12px 14px",background:"var(--app-sunk)",borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
-          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--app-text)" }}>{why.explanation}</p>
-          {why.math && <div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:6,padding:"10px",textAlign:"center",overflowX:"auto",marginTop:8 }}><M t={why.math} display/></div>}
-          {why.why && <WhyPanel why={why.why} depth={depth+1}/>}
-        </div>
-      )}
-    </div>
-  );
 }
 
 // ════════════════════════════════════════════════════════════════════════════

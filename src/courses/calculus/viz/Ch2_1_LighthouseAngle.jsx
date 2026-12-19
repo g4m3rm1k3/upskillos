@@ -9,30 +9,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import M from "../../../components/math/M.jsx";
-
-function WhyPanel({ depth = 0, tag, children }) {
-  const [open, setOpen] = useState(false);
-  const colors = [
-    { border: "#0891b2", bg: "#ecfeff", text: "#0e7490" },
-    { border: "#7c3aed", bg: "#ede9fe", text: "#5b21b6" },
-    { border: "#059669", bg: "#ecfdf5", text: "#047857" },
-    { border: "#d97706", bg: "#fffbeb", text: "#92400e" },
-  ];
-  const c = colors[Math.min(depth, colors.length - 1)];
-  return (
-    <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? c.bg : "transparent", border: `1px solid ${c.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: c.border, cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ width: 15, height: 15, borderRadius: "50%", background: c.border, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{open ? "−" : "?"}</span>
-        {open ? "Close" : tag}
-      </button>
-      {open && (
-        <div style={{ marginTop: 8, padding: "12px 14px", background: "var(--app-sunk)", borderLeft: `3px solid ${c.border}`, borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
+import { WhyPanel } from "../../../components/viz/panels.jsx";
 
 function UnitCircleCanvas({ angleDeg }) {
   const ref = useRef(null);
@@ -135,7 +112,6 @@ export default function Ch2_1_LighthouseAngle({ params = {} }) {
 
   return (
     <div style={S}>
-      <style>{`@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px", borderRadius: 20, background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", fontSize: 11, fontWeight: 500, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 16 }}>Book 2 · Chapter 1</div>
 
       <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>

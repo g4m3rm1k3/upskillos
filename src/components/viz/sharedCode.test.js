@@ -14,6 +14,10 @@ describe('the code of the visualizations', () => {
     expect(filesWith(/cdn[^'"]*katex|window\.katex/)).toEqual([])
   })
 
+  it('opens a deeper explanation with the WhyPanel of src/components/viz/panels.jsx', () => {
+    expect(filesWith(/(function|const) WhyPanel\b/)).toEqual([])
+  })
+
   it('reads light or dark with src/utils/useIsDark.js', () => {
     expect(filesWith(/function use(Is)?Dark\b|const use(Is)?Dark =/)).toEqual([])
   })
