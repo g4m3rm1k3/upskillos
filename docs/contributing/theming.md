@@ -28,6 +28,10 @@ They are defined once, in `src/styles/theme-tokens.css`.
 
 Don't write a separate `.dark` version of these rules. The names already have the right value in dark themes.
 
+## In a lesson's diagram
+
+A file in `src/courses/<course>/diagrams/` is drawn into the page, so its shapes take the same names: `fill="var(--app-chart-blue)"`, `stroke="var(--app-muted)"`. For a soft area use `fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)"`, and put text in `--app-text` or `--app-muted` on it. Text on a solid colour is `--app-panel`. Don't put a `<style>` in the file: it would change every other diagram on the page. `src/courses/diagrams.test.js` checks this.
+
 ## In Tailwind classes
 
 The same names work as classes: `bg-app-panel`, `text-app-muted`, `border-app-line`, `bg-app-accent`. They need no `dark:` version. They don't take an opacity suffix such as `/50`; use `--app-accent-soft` for a tint. In a `style`, `tint(color, 20)` from `src/utils/themeTokens.js` makes a see-through version of any of them, and `chartColor('teal')` names a chart colour.

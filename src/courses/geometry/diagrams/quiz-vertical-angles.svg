@@ -1,38 +1,26 @@
 <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="300" height="160" rx="8" class="svg-bg"/>
+  <rect width="300" height="160" rx="8" fill="var(--app-sunk)"/>
 
   <!-- Two intersecting lines through (150, 80) -->
   <!-- Line 1: slightly tilted (30,130) to (270,30) -->
-  <line x1="30" y1="130" x2="270" y2="30" stroke="#94a3b8" stroke-width="2" class="svg-muted"/>
+  <line x1="30" y1="130" x2="270" y2="30" stroke="var(--app-muted)" stroke-width="2" fill="var(--app-muted)"/>
   <!-- Line 2: slightly tilted other way (30,30) to (270,130) -->
-  <line x1="30" y1="30" x2="270" y2="130" stroke="#94a3b8" stroke-width="2" class="svg-muted"/>
+  <line x1="30" y1="30" x2="270" y2="130" stroke="var(--app-muted)" stroke-width="2" fill="var(--app-muted)"/>
 
   <!-- Intersection point -->
-  <circle cx="150" cy="80" r="3.5" fill="#1e293b" class="svg-text"/>
+  <circle cx="150" cy="80" r="3.5" fill="var(--app-text)"/>
 
   <!-- Top angle label: 62° -->
-  <text x="150" y="44" font-size="13" fill="#1e3a5f" font-weight="700" text-anchor="middle">62°</text>
+  <text x="150" y="44" font-size="13" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">62°</text>
 
   <!-- Bottom angle label: x (vertical to top = 62°) -->
-  <text x="150" y="126" font-size="15" fill="#ef4444" font-weight="800" text-anchor="middle">x</text>
+  <text x="150" y="126" font-size="15" fill="var(--app-chart-red)" font-weight="800" text-anchor="middle">x</text>
 
   <!-- Left angle label: y -->
-  <text x="68" y="85" font-size="14" fill="#7c3aed" font-weight="700" text-anchor="middle">y</text>
+  <text x="68" y="85" font-size="14" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">y</text>
 
   <!-- Right angle label: z -->
-  <text x="232" y="85" font-size="14" fill="#7c3aed" font-weight="700" text-anchor="middle">z</text>
+  <text x="232" y="85" font-size="14" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">z</text>
 
-  <text x="150" y="150" font-size="9" class="svg-muted" text-anchor="middle">Two straight lines intersect. Find x, y, and z.</text>
+  <text x="150" y="150" font-size="9" text-anchor="middle" fill="var(--app-muted)">Two straight lines intersect. Find x, y, and z.</text>
 </svg>

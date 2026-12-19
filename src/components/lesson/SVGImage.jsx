@@ -1,12 +1,11 @@
 /**
- * SVGImage — fetches an SVG file and inlines it into the DOM so that the
- * page's `.dark` class propagates inside the SVG via CSS selectors.
+ * SVGImage — fetches an SVG file and puts it into the page itself, not into an
+ * <img>, because its colours are the theme's variables (docs/contributing/theming.md).
  *
  * In dev mode (devFsAvailable), hovering the SVG shows an "Edit SVG" button
  * that opens the full SVG source + visual editor overlay.
  */
 import { useState, useEffect, lazy, Suspense } from 'react'
-import { useIsDark } from '../../utils/useIsDark.js'
 import { useContributorMode } from '../../hooks/useContributorMode.js'
 
 const SvgSourceEditor = lazy(() => import('../lesson-builder/blocks/SvgSourceEditor.jsx'))
@@ -28,9 +27,9 @@ function srcToFilePath(src) {
 
 export default function SVGImage({ src, alt, caption, className }) {
   const [html, setHtml] = useState(cache[src] ?? null)
+  const [failed, setFailed] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [editing, setEditing] = useState(false)
-  const isDark = useIsDark()
   const { available: canEdit } = useContributorMode()
   const filePath = canEdit ? srcToFilePath(src) : null
 
@@ -40,7 +39,7 @@ export default function SVGImage({ src, alt, caption, className }) {
     fetch(src)
       .then(r => r.ok ? r.text() : Promise.reject())
       .then(text => { cache[src] = text; setHtml(text) })
-      .catch(() => setHtml(null))
+      .catch(() => setFailed(true))
   }, [src])
 
   // When SVG file is saved via the editor, bust the cache and reload
@@ -63,9 +62,7 @@ export default function SVGImage({ src, alt, caption, className }) {
     return () => window.removeEventListener('oc-svg-file-saved', handler)
   }, [src])
 
-  const wrapClass = `w-full max-w-2xl mx-auto rounded-xl border shadow-sm overflow-hidden ${
-    isDark ? 'dark border-slate-700 bg-slate-900' : 'border-slate-200 bg-white'
-  }`
+  const wrapClass = 'w-full max-w-2xl mx-auto rounded-xl border border-app-line bg-app-sunk shadow-sm overflow-hidden'
 
   return (
     <>
@@ -86,8 +83,8 @@ export default function SVGImage({ src, alt, caption, className }) {
             dangerouslySetInnerHTML={{ __html: html }}
           />
         ) : (
-          <div className={wrapClass} aria-label={alt ?? caption ?? ''}>
-            <img src={src} alt={alt ?? caption ?? ''} className="w-full" />
+          <div className={`${wrapClass} flex min-h-[12rem] items-center justify-center p-4 text-sm text-app-muted`}>
+            {failed && `The picture did not load. ${alt ?? ''}`}
           </div>
         )}
         {caption && (

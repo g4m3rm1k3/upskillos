@@ -1,42 +1,30 @@
 <svg viewBox="0 0 300 120" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="300" height="120" rx="8" class="svg-bg"/>
+  <rect width="300" height="120" rx="8" fill="var(--app-sunk)"/>
 
   <!-- Segment AC with midpoint M -->
-  <line x1="40" y1="65" x2="260" y2="65" stroke="#1e3a5f" stroke-width="2.5"/>
+  <line x1="40" y1="65" x2="260" y2="65" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
 
   <!-- Points -->
-  <circle cx="40" cy="65" r="5" fill="#1e3a5f" class="svg-text"/>
-  <circle cx="150" cy="65" r="5" fill="#10b981"/>
-  <circle cx="260" cy="65" r="5" fill="#1e3a5f" class="svg-text"/>
+  <circle cx="40" cy="65" r="5" fill="var(--app-text)"/>
+  <circle cx="150" cy="65" r="5" fill="var(--app-chart-green)"/>
+  <circle cx="260" cy="65" r="5" fill="var(--app-text)"/>
 
   <!-- Labels below -->
-  <text x="40" y="84" font-size="12" class="svg-text" font-weight="700" text-anchor="middle">A</text>
-  <text x="150" y="84" font-size="12" fill="#10b981" font-weight="700" text-anchor="middle">M</text>
-  <text x="260" y="84" font-size="12" class="svg-text" font-weight="700" text-anchor="middle">C</text>
+  <text x="40" y="84" font-size="12" font-weight="700" text-anchor="middle" fill="var(--app-text)">A</text>
+  <text x="150" y="84" font-size="12" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">M</text>
+  <text x="260" y="84" font-size="12" font-weight="700" text-anchor="middle" fill="var(--app-text)">C</text>
 
   <!-- Tick marks showing AM = MC -->
-  <line x1="94" y1="57" x2="90" y2="73" stroke="#10b981" stroke-width="2"/>
-  <line x1="100" y1="57" x2="96" y2="73" stroke="#10b981" stroke-width="2"/>
-  <line x1="208" y1="57" x2="204" y2="73" stroke="#10b981" stroke-width="2"/>
-  <line x1="214" y1="57" x2="210" y2="73" stroke="#10b981" stroke-width="2"/>
+  <line x1="94" y1="57" x2="90" y2="73" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="100" y1="57" x2="96" y2="73" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="208" y1="57" x2="204" y2="73" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="214" y1="57" x2="210" y2="73" stroke="var(--app-chart-green)" stroke-width="2"/>
 
   <!-- AM label: 3x+4 -->
-  <text x="95" y="52" font-size="12" fill="#1e3a5f" font-weight="700" text-anchor="middle">3x + 4</text>
+  <text x="95" y="52" font-size="12" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">3x + 4</text>
 
   <!-- MC label: x (unknown but with equation) -->
-  <text x="205" y="52" font-size="12" fill="#ef4444" font-weight="700" text-anchor="middle">5x − 6</text>
+  <text x="205" y="52" font-size="12" fill="var(--app-chart-red)" font-weight="700" text-anchor="middle">5x − 6</text>
 
-  <text x="150" y="108" font-size="9" class="svg-muted" text-anchor="middle">M is the midpoint of AC. Find x, then find AC.</text>
+  <text x="150" y="108" font-size="9" text-anchor="middle" fill="var(--app-muted)">M is the midpoint of AC. Find x, then find AC.</text>
 </svg>

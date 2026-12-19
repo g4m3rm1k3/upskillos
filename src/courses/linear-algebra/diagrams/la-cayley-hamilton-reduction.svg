@@ -1,39 +1,29 @@
 <svg viewBox="0 0 460 160" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-box   { fill: #ffffff; stroke: rgb(var(--tw-custom-slate-300)); }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-box   { fill: rgb(var(--tw-custom-slate-800)); stroke: rgb(var(--tw-custom-slate-600)); }
-  </style>
-  <rect width="460" height="160" rx="10" class="svg-bg"/>
+  <rect width="460" height="160" rx="10" fill="var(--app-sunk)"/>
   <defs>
-    <marker id="ch-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#1e293b"/></marker>
+    <marker id="ch-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-text)"/></marker>
   </defs>
 
-  <text x="230" y="18" font-size="11.5" class="svg-text" text-anchor="middle" font-weight="700">Every power of A collapses back to just A and I</text>
+  <text x="230" y="18" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Every power of A collapses back to just A and I</text>
 
-  <rect x="14" y="38" width="78" height="36" rx="6" class="svg-box" stroke-width="1.3"/>
-  <text x="53" y="61" font-size="12" class="svg-text" text-anchor="middle">A⁰ = I</text>
+  <rect x="14" y="38" width="78" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="53" y="61" font-size="12" text-anchor="middle" fill="var(--app-text)">A⁰ = I</text>
 
-  <line x1="92" y1="56" x2="112" y2="56" stroke="#1e293b" stroke-width="1.5" marker-end="url(#ch-arrow)"/>
+  <line x1="92" y1="56" x2="112" y2="56" stroke="var(--app-text)" stroke-width="1.5" marker-end="url(#ch-arrow)"/>
 
-  <rect x="116" y="38" width="78" height="36" rx="6" class="svg-box" stroke-width="1.3"/>
-  <text x="155" y="61" font-size="12" class="svg-text" text-anchor="middle">A¹ = A</text>
+  <rect x="116" y="38" width="78" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="155" y="61" font-size="12" text-anchor="middle" fill="var(--app-text)">A¹ = A</text>
 
-  <line x1="194" y1="56" x2="214" y2="56" stroke="#1e293b" stroke-width="1.5" marker-end="url(#ch-arrow)"/>
+  <line x1="194" y1="56" x2="214" y2="56" stroke="var(--app-text)" stroke-width="1.5" marker-end="url(#ch-arrow)"/>
 
-  <rect x="218" y="38" width="100" height="36" rx="6" class="svg-box" stroke-width="1.3"/>
-  <text x="268" y="61" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="700">A² = 5A − I</text>
+  <rect x="218" y="38" width="100" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="268" y="61" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A² = 5A − I</text>
 
-  <line x1="318" y1="56" x2="338" y2="56" stroke="#1e293b" stroke-width="1.5" marker-end="url(#ch-arrow)"/>
+  <line x1="318" y1="56" x2="338" y2="56" stroke="var(--app-text)" stroke-width="1.5" marker-end="url(#ch-arrow)"/>
 
-  <rect x="342" y="38" width="104" height="36" rx="6" class="svg-box" stroke-width="1.3"/>
-  <text x="394" y="61" font-size="12" fill="#10b981" text-anchor="middle" font-weight="700">A³ = 24A − 5I</text>
+  <rect x="342" y="38" width="104" height="36" rx="6" stroke-width="1.3" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="394" y="61" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A³ = 24A − 5I</text>
 
-  <text x="230" y="108" font-size="13" class="svg-text" text-anchor="middle" font-weight="700">Aᵏ = αₖ A + βₖ I  for every k</text>
-  <text x="230" y="130" font-size="10.5" class="svg-muted" text-anchor="middle">p(A) = A² − 5A + I = 0 is the recurrence that generates every αₖ, βₖ</text>
+  <text x="230" y="108" font-size="13" text-anchor="middle" font-weight="700" fill="var(--app-text)">Aᵏ = αₖ A + βₖ I  for every k</text>
+  <text x="230" y="130" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">p(A) = A² − 5A + I = 0 is the recurrence that generates every αₖ, βₖ</text>
 </svg>

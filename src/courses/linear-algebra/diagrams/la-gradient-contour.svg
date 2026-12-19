@@ -1,38 +1,30 @@
-<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .svg-ellipse { fill: none; stroke: #94a3b8; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .dark .svg-ellipse { stroke: #475569; }
-  </style>
-  <rect width="360" height="220" rx="10" class="svg-bg"/>
+<svg viewBox="-18 -15 429 235" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
+  <rect x="-18" y="-15" width="429" height="235" rx="10" fill="var(--app-sunk)"/>
   <defs>
-    <marker id="gc-red" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#dc2626"/></marker>
-    <marker id="gc-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#10b981"/></marker>
+    <marker id="gc-red" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-red)"/></marker>
+    <marker id="gc-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-green)"/></marker>
   </defs>
 
-  <text x="180" y="16" font-size="11.5" fill="#1e293b" text-anchor="middle" font-weight="700">∇f points uphill, perpendicular to the level curve — descent goes the other way</text>
+  <text x="180" y="1" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700"><tspan x="180">∇f points uphill, perpendicular to the</tspan><tspan x="180" dy="15">level curve — descent goes the other way</tspan></text>
 
   <!-- contour ellipses (level sets of f), centered on the minimum -->
-  <ellipse cx="170" cy="120" rx="40" ry="28" class="svg-ellipse" stroke-width="1.3"/>
-  <ellipse cx="170" cy="120" rx="70" ry="49" class="svg-ellipse" stroke-width="1.3"/>
-  <ellipse cx="170" cy="120" rx="100" ry="70" class="svg-ellipse" stroke-width="1.3"/>
-  <circle cx="170" cy="120" r="3" fill="#1e293b"/>
-  <text x="170" y="138" font-size="9.5" class="svg-muted" text-anchor="middle">minimum</text>
+  <ellipse cx="170" cy="120" rx="40" ry="28" stroke-width="1.3" fill="none" stroke="var(--app-muted)"/>
+  <ellipse cx="170" cy="120" rx="70" ry="49" stroke-width="1.3" fill="none" stroke="var(--app-muted)"/>
+  <ellipse cx="170" cy="120" rx="100" ry="70" stroke-width="1.3" fill="none" stroke="var(--app-muted)"/>
+  <circle cx="170" cy="120" r="3" fill="var(--app-text)"/>
+  <text x="170" y="138" font-size="9.5" text-anchor="middle" fill="var(--app-muted)">minimum</text>
 
   <!-- point P on the middle ellipse -->
-  <circle cx="240" cy="120" r="3.5" fill="#1e293b"/>
-  <text x="240" y="106" font-size="10" fill="#1e293b">P</text>
+  <circle cx="240" cy="120" r="3.5" fill="var(--app-text)"/>
+  <text x="240" y="106" font-size="10" fill="var(--app-text)">P</text>
 
   <!-- gradient: uphill, outward -->
-  <line x1="240" y1="120" x2="290" y2="120" stroke="#dc2626" stroke-width="3" marker-end="url(#gc-red)"/>
-  <text x="295" y="116" font-size="11" fill="#dc2626" font-weight="700">∇f (steepest ascent)</text>
+  <line x1="240" y1="120" x2="290" y2="120" stroke="var(--app-chart-red)" stroke-width="3" marker-end="url(#gc-red)"/>
+  <text x="295" y="116" font-size="11" fill="var(--app-chart-red)" font-weight="700">∇f (steepest ascent)</text>
 
   <!-- descent: inward -->
-  <line x1="240" y1="120" x2="195" y2="120" stroke="#10b981" stroke-width="3" marker-end="url(#gc-green)"/>
-  <text x="180" y="140" font-size="11" fill="#10b981" font-weight="700" text-anchor="middle">-∇f</text>
+  <line x1="240" y1="120" x2="195" y2="120" stroke="var(--app-chart-green)" stroke-width="3" marker-end="url(#gc-green)"/>
+  <text x="180" y="140" font-size="11" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">-∇f</text>
 
-  <text x="180" y="200" font-size="10.5" class="svg-muted" text-anchor="middle">Gradient descent always steps opposite the gradient, straight toward lower f</text>
+  <text x="180" y="200" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">Gradient descent always steps opposite the gradient, straight toward lower f</text>
 </svg>

@@ -1,37 +1,27 @@
 <svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; stroke: rgb(var(--tw-custom-slate-200)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-700)); }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); stroke: rgb(var(--tw-custom-slate-700)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-300)); }
-  </style>
-  <rect width="520" height="220" rx="12" class="svg-bg"/>
+  <rect width="520" height="220" rx="12" fill="var(--app-sunk)"/>
   <defs>
     <marker id="tp-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-      <path d="M1,1 L1,7 L7,4 z" fill="#2563eb"/>
+      <path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/>
     </marker>
   </defs>
 
   <!-- Panel 1: Physics -->
-  <rect x="16" y="16" width="152" height="188" rx="10" class="svg-panel" stroke-width="1.5"/>
-  <text x="92" y="38" font-size="12" fill="#2563eb" font-weight="700" text-anchor="middle">PHYSICS</text>
-  <line x1="60" y1="160" x2="120" y2="100" stroke="#2563eb" stroke-width="3" marker-end="url(#tp-arrow)"/>
-  <text x="92" y="186" font-size="11" class="svg-muted" text-anchor="middle">an arrow: length + direction</text>
+  <rect x="16" y="16" width="152" height="188" rx="10" stroke-width="1.5" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="92" y="38" font-size="12" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">PHYSICS</text>
+  <line x1="60" y1="160" x2="120" y2="100" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#tp-arrow)"/>
+  <text x="92" y="186" font-size="11" text-anchor="middle" fill="var(--app-muted)">an arrow: length + direction</text>
 
   <!-- Panel 2: Computer Science -->
-  <rect x="184" y="16" width="152" height="188" rx="10" class="svg-panel" stroke-width="1.5"/>
-  <text x="260" y="38" font-size="12" fill="#0891b2" font-weight="700" text-anchor="middle">COMPUTER SCIENCE</text>
-  <rect x="214" y="90" width="92" height="36" rx="6" fill="none" stroke="#0891b2" stroke-width="1.5"/>
-  <text x="260" y="113" font-size="15" fill="#0891b2" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">[3, 4]</text>
-  <text x="260" y="186" font-size="11" class="svg-muted" text-anchor="middle">an ordered list of numbers</text>
+  <rect x="184" y="16" width="152" height="188" rx="10" stroke-width="1.5" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="260" y="38" font-size="12" fill="var(--app-chart-teal)" font-weight="700" text-anchor="middle">COMPUTER SCIENCE</text>
+  <rect x="214" y="90" width="92" height="36" rx="6" fill="none" stroke="var(--app-chart-teal)" stroke-width="1.5"/>
+  <text x="260" y="113" font-size="15" fill="var(--app-chart-teal)" font-weight="700" text-anchor="middle" font-family="ui-monospace, monospace">[3, 4]</text>
+  <text x="260" y="186" font-size="11" text-anchor="middle" fill="var(--app-muted)">an ordered list of numbers</text>
 
   <!-- Panel 3: Math -->
-  <rect x="352" y="16" width="152" height="188" rx="10" class="svg-panel" stroke-width="1.5"/>
-  <text x="428" y="38" font-size="12" fill="#7c3aed" font-weight="700" text-anchor="middle">MATHEMATICS</text>
-  <text x="428" y="108" font-size="16" fill="#7c3aed" font-weight="700" text-anchor="middle">u + v   and   c·v</text>
-  <text x="428" y="186" font-size="11" class="svg-muted" text-anchor="middle">anything you can add &amp; scale</text>
+  <rect x="352" y="16" width="152" height="188" rx="10" stroke-width="1.5" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="428" y="38" font-size="12" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">MATHEMATICS</text>
+  <text x="428" y="108" font-size="16" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">u + v   and   c·v</text>
+  <text x="428" y="186" font-size="11" text-anchor="middle" fill="var(--app-muted)">anything you can add &amp; scale</text>
 </svg>

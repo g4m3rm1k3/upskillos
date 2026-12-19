@@ -1,45 +1,37 @@
 <svg viewBox="0 0 500 160" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-  </style>
-  <rect width="500" height="160" rx="10" class="svg-bg"/>
+  <rect width="500" height="160" rx="10" fill="var(--app-sunk)"/>
 
   <!-- Full segment AC -->
-  <line x1="60" y1="80" x2="440" y2="80" stroke="#94a3b8" stroke-width="2.5"/>
+  <line x1="60" y1="80" x2="440" y2="80" stroke="var(--app-muted)" stroke-width="2.5"/>
 
   <!-- AM segment (blue) -->
-  <line x1="60" y1="80" x2="250" y2="80" stroke="#6366f1" stroke-width="4" opacity="0.8"/>
+  <line x1="60" y1="80" x2="250" y2="80" stroke="var(--app-chart-blue)" stroke-width="4" opacity="0.8"/>
   <!-- MC segment (green) -->
-  <line x1="250" y1="80" x2="440" y2="80" stroke="#10b981" stroke-width="4" opacity="0.8"/>
+  <line x1="250" y1="80" x2="440" y2="80" stroke="var(--app-chart-green)" stroke-width="4" opacity="0.8"/>
 
   <!-- Points -->
-  <circle cx="60" cy="80" r="7" fill="#374151"/>
-  <text x="60" y="68" font-size="14" class="svg-text" text-anchor="middle" font-weight="700" font-style="italic">A</text>
+  <circle cx="60" cy="80" r="7" fill="var(--app-text)"/>
+  <text x="60" y="68" font-size="14" text-anchor="middle" font-weight="700" font-style="italic" fill="var(--app-text)">A</text>
 
-  <circle cx="250" cy="80" r="8" fill="#f59e0b" stroke="white" stroke-width="2"/>
-  <text x="250" y="68" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="700" font-style="italic">M</text>
+  <circle cx="250" cy="80" r="8" fill="var(--app-chart-orange)" stroke="var(--app-panel)" stroke-width="2"/>
+  <text x="250" y="68" font-size="14" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700" font-style="italic">M</text>
 
-  <circle cx="440" cy="80" r="7" fill="#374151"/>
-  <text x="440" y="68" font-size="14" class="svg-text" text-anchor="middle" font-weight="700" font-style="italic">C</text>
+  <circle cx="440" cy="80" r="7" fill="var(--app-text)"/>
+  <text x="440" y="68" font-size="14" text-anchor="middle" font-weight="700" font-style="italic" fill="var(--app-text)">C</text>
 
   <!-- Midpoint tick marks -->
-  <line x1="246" y1="72" x2="254" y2="88" stroke="#f59e0b" stroke-width="2.5"/>
+  <line x1="246" y1="72" x2="254" y2="88" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
 
   <!-- AM and MC labels -->
-  <text x="155" y="100" font-size="13" fill="#6366f1" text-anchor="middle" font-weight="700">AM</text>
-  <text x="345" y="100" font-size="13" fill="#10b981" text-anchor="middle" font-weight="700">MC</text>
+  <text x="155" y="100" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">AM</text>
+  <text x="345" y="100" font-size="13" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">MC</text>
 
   <!-- Equation -->
-  <text x="250" y="128" font-size="13" class="svg-text" text-anchor="middle">
-    <tspan fill="#6366f1" font-weight="700">AM</tspan>
+  <text x="250" y="128" font-size="13" text-anchor="middle" fill="var(--app-text)">
+    <tspan fill="var(--app-chart-blue)" font-weight="700">AM</tspan>
     <tspan> = </tspan>
-    <tspan fill="#10b981" font-weight="700">MC</tspan>
+    <tspan fill="var(--app-chart-green)" font-weight="700">MC</tspan>
     <tspan>  →  M is the midpoint of AC</tspan>
   </text>
-  <text x="250" y="148" font-size="12" class="svg-muted" text-anchor="middle">Midpoint Theorem: AM = AC/2  |  Segment Addition: AM + MC = AC</text>
+  <text x="250" y="148" font-size="12" text-anchor="middle" fill="var(--app-muted)">Midpoint Theorem: AM = AC/2  |  Segment Addition: AM + MC = AC</text>
 </svg>

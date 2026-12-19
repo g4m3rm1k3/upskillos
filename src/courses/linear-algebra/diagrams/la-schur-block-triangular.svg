@@ -1,41 +1,31 @@
 <svg viewBox="0 0 320 212" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-cell  { stroke: rgb(var(--tw-custom-slate-300)); fill: #ffffff; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-cell  { stroke: rgb(var(--tw-custom-slate-600)); fill: rgb(var(--tw-custom-slate-800)); }
-  </style>
-  <rect width="320" height="212" rx="10" class="svg-bg"/>
+  <rect width="320" height="212" rx="10" fill="var(--app-sunk)"/>
 
-  <text x="160" y="16" font-size="10.5" class="svg-text" text-anchor="middle" font-weight="700">Real Schur form</text>
-  <text x="160" y="29" font-size="9.5" class="svg-muted" text-anchor="middle">1×1 blocks for real λ, 2×2 for complex pairs</text>
+  <text x="160" y="16" font-size="10.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">Real Schur form</text>
+  <text x="160" y="29" font-size="9.5" text-anchor="middle" fill="var(--app-muted)">1×1 blocks for real λ, 2×2 for complex pairs</text>
 
   <!-- 4x4 grid: row/col 0 is 1x1 real block, rows/cols 1-2 are 2x2 complex block, row/col 3 is 1x1 real -->
   <g transform="translate(60,34)">
-    <rect x="0" y="0" width="36" height="36" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
-    <rect x="36" y="0" width="36" height="36" class="svg-cell" stroke-width="1"/>
-    <rect x="72" y="0" width="36" height="36" class="svg-cell" stroke-width="1"/>
-    <rect x="108" y="0" width="36" height="36" class="svg-cell" stroke-width="1"/>
+    <rect x="0" y="0" width="36" height="36" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+    <rect x="36" y="0" width="36" height="36" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+    <rect x="72" y="0" width="36" height="36" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+    <rect x="108" y="0" width="36" height="36" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
 
-    <rect x="0" y="36" width="36" height="36" fill="#94a3b8" opacity="0.12" stroke="#64748b" stroke-width="0.8"/>
-    <rect x="36" y="36" width="72" height="72" fill="rgba(217,119,6,0.16)" stroke="#d97706" stroke-width="1.8"/>
-    <rect x="108" y="36" width="36" height="72" class="svg-cell" stroke-width="1"/>
+    <rect x="0" y="36" width="36" height="36" fill="var(--app-muted)" opacity="0.12" stroke="var(--app-muted)" stroke-width="0.8"/>
+    <rect x="36" y="36" width="72" height="72" fill="color-mix(in srgb, var(--app-chart-orange) 16%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.8"/>
+    <rect x="108" y="36" width="36" height="72" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
 
-    <rect x="0" y="72" width="36" height="36" fill="#94a3b8" opacity="0.12" stroke="#64748b" stroke-width="0.8"/>
+    <rect x="0" y="72" width="36" height="36" fill="var(--app-muted)" opacity="0.12" stroke="var(--app-muted)" stroke-width="0.8"/>
 
-    <rect x="0" y="108" width="36" height="36" fill="#94a3b8" opacity="0.12" stroke="#64748b" stroke-width="0.8"/>
-    <rect x="36" y="108" width="72" height="36" fill="#94a3b8" opacity="0.12" stroke="#64748b" stroke-width="0.8"/>
-    <rect x="108" y="108" width="36" height="36" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
+    <rect x="0" y="108" width="36" height="36" fill="var(--app-muted)" opacity="0.12" stroke="var(--app-muted)" stroke-width="0.8"/>
+    <rect x="36" y="108" width="72" height="36" fill="var(--app-muted)" opacity="0.12" stroke="var(--app-muted)" stroke-width="0.8"/>
+    <rect x="108" y="108" width="36" height="36" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
 
-    <text x="18" y="23" font-size="13" fill="#10b981" font-weight="700" text-anchor="middle">λ₁</text>
-    <text x="72" y="78" font-size="10.5" fill="#d97706" font-weight="700" text-anchor="middle">α ± iβ</text>
-    <text x="126" y="131" font-size="13" fill="#10b981" font-weight="700" text-anchor="middle">λ₄</text>
+    <text x="18" y="23" font-size="13" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">λ₁</text>
+    <text x="72" y="78" font-size="10.5" fill="var(--app-chart-orange)" font-weight="700" text-anchor="middle">α ± iβ</text>
+    <text x="126" y="131" font-size="13" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">λ₄</text>
   </g>
 
-  <text x="160" y="186" font-size="9.5" class="svg-muted" text-anchor="middle">gray = forced zero below the block diagonal</text>
-  <text x="160" y="199" font-size="9.5" class="svg-muted" text-anchor="middle">— orthogonally similar to A, real arithmetic only</text>
+  <text x="160" y="186" font-size="9.5" text-anchor="middle" fill="var(--app-muted)">gray = forced zero below the block diagonal</text>
+  <text x="160" y="199" font-size="9.5" text-anchor="middle" fill="var(--app-muted)">— orthogonally similar to A, real arithmetic only</text>
 </svg>

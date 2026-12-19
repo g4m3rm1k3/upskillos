@@ -11,3 +11,13 @@ it('names each attribute once on every element of a diagram', () => {
     }))
   expect(wrong).toEqual([])
 })
+
+// Diagrams stand in the page itself, so a <style> in one would restyle every other diagram, and a
+// fixed colour would be unreadable in half of the themes.
+it('takes its colours from the theme', () => {
+  const wrong = globSync('src/courses/*/diagrams/*.svg').filter((file) => {
+    const code = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+    return /<style|(?:fill|stroke|stop-color)="(?!none|transparent|url\(|var\(--app-|color-mix\(in srgb, var\(--app-)/.test(code)
+  })
+  expect(wrong).toEqual([])
+})

@@ -1,37 +1,25 @@
 <svg viewBox="0 0 300 160" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="300" height="160" rx="8" class="svg-bg"/>
+  <rect width="300" height="160" rx="8" fill="var(--app-sunk)"/>
 
   <!-- Triangle: A(60,125), B(240,125), C(150,30) -->
-  <polygon points="60,125 240,125 150,30" fill="rgba(59,130,246,0.07)" stroke="#1e3a5f" stroke-width="2"/>
+  <polygon points="60,125 240,125 150,30" fill="color-mix(in srgb, var(--app-chart-blue) 7%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
 
   <!-- Vertex labels -->
-  <text x="48" y="138" font-size="11" class="svg-text" font-weight="700">A</text>
-  <text x="246" y="138" font-size="11" class="svg-text" font-weight="700">B</text>
-  <text x="144" y="22" font-size="11" class="svg-text" font-weight="700">C</text>
+  <text x="48" y="138" font-size="11" font-weight="700" fill="var(--app-text)">A</text>
+  <text x="246" y="138" font-size="11" font-weight="700" fill="var(--app-text)">B</text>
+  <text x="144" y="22" font-size="11" font-weight="700" fill="var(--app-text)">C</text>
 
   <!-- Angle at A: 47° -->
-  <path d="M 82 125 A 22 22 0 0 1 71 106" fill="rgba(30,58,95,0.12)" stroke="#1e3a5f" stroke-width="1.5"/>
-  <text x="86" y="116" font-size="12" fill="#1e3a5f" font-weight="700">47°</text>
+  <path d="M 82 125 A 22 22 0 0 1 71 106" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="86" y="116" font-size="12" fill="var(--app-chart-blue)" font-weight="700">47°</text>
 
   <!-- Angle at B: 65° -->
-  <path d="M 218 125 A 22 22 0 0 0 229 106" fill="rgba(30,58,95,0.12)" stroke="#1e3a5f" stroke-width="1.5"/>
-  <text x="196" y="116" font-size="12" fill="#1e3a5f" font-weight="700">65°</text>
+  <path d="M 218 125 A 22 22 0 0 0 229 106" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="196" y="116" font-size="12" fill="var(--app-chart-blue)" font-weight="700">65°</text>
 
   <!-- Angle at C: x (unknown) -->
-  <path d="M 139 46 A 18 18 0 0 1 161 46" fill="rgba(239,68,68,0.12)" stroke="#ef4444" stroke-width="1.5"/>
-  <text x="150" y="68" font-size="15" fill="#ef4444" font-weight="800" text-anchor="middle">x</text>
+  <path d="M 139 46 A 18 18 0 0 1 161 46" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="150" y="68" font-size="15" fill="var(--app-chart-red)" font-weight="800" text-anchor="middle">x</text>
 
-  <text x="150" y="150" font-size="9" class="svg-muted" text-anchor="middle">Find angle x at vertex C.</text>
+  <text x="150" y="150" font-size="9" text-anchor="middle" fill="var(--app-muted)">Find angle x at vertex C.</text>
 </svg>

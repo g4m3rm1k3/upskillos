@@ -1,39 +1,27 @@
 <svg viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="460" height="220" rx="10" class="svg-bg"/>
+  <rect width="460" height="220" rx="10" fill="var(--app-sunk)"/>
   <defs>
-    <marker id="bc-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="#2563eb"/></marker>
-    <marker id="bc-amber" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="#d97706"/></marker>
+    <marker id="bc-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/></marker>
+    <marker id="bc-amber" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-orange)"/></marker>
   </defs>
 
-  <text x="230" y="16" font-size="11" class="svg-muted" text-anchor="middle">Same polynomial, same dot — the ruler changes, not the point</text>
+  <text x="230" y="16" font-size="11" text-anchor="middle" fill="var(--app-muted)">Same polynomial, same dot — the ruler changes, not the point</text>
 
   <!-- Panel 1: standard basis -->
-  <rect x="12" y="24" width="216" height="182" rx="8" class="svg-panel svg-div" stroke-width="1"/>
-  <text x="120" y="42" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="700">Basis {1, x, x²}</text>
-  <line x1="60" y1="150" x2="190" y2="150" stroke="#2563eb" stroke-width="1.6" marker-end="url(#bc-blue)"/>
-  <line x1="60" y1="150" x2="60" y2="60" stroke="#2563eb" stroke-width="1.6" marker-end="url(#bc-blue)"/>
-  <circle cx="140" cy="100" r="5" fill="#1e293b"/>
-  <line x1="140" y1="150" x2="140" y2="100" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
-  <line x1="60" y1="100" x2="140" y2="100" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2"/>
-  <text x="120" y="180" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="700">coords: (3, 2, -5)</text>
+  <rect x="12" y="24" width="216" height="182" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
+  <text x="120" y="42" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Basis {1, x, x²}</text>
+  <line x1="60" y1="150" x2="190" y2="150" stroke="var(--app-chart-blue)" stroke-width="1.6" marker-end="url(#bc-blue)"/>
+  <line x1="60" y1="150" x2="60" y2="60" stroke="var(--app-chart-blue)" stroke-width="1.6" marker-end="url(#bc-blue)"/>
+  <circle cx="140" cy="100" r="5" fill="var(--app-text)"/>
+  <line x1="140" y1="150" x2="140" y2="100" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
+  <line x1="60" y1="100" x2="140" y2="100" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="120" y="180" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">coords: (3, 2, -5)</text>
 
   <!-- Panel 2: skewed basis, same dot -->
-  <rect x="232" y="24" width="216" height="182" rx="8" class="svg-panel svg-div" stroke-width="1"/>
-  <text x="340" y="42" font-size="11" fill="#d97706" text-anchor="middle" font-weight="700">Basis {1+x, 1-x, x²}</text>
-  <line x1="290" y1="150" x2="410" y2="120" stroke="#d97706" stroke-width="1.6" marker-end="url(#bc-amber)"/>
-  <line x1="290" y1="150" x2="320" y2="65" stroke="#d97706" stroke-width="1.6" marker-end="url(#bc-amber)"/>
-  <circle cx="360" cy="100" r="5" fill="#1e293b"/>
-  <text x="340" y="180" font-size="10.5" fill="#d97706" text-anchor="middle" font-weight="700">coords: (5/2, 1/2, -5)</text>
+  <rect x="232" y="24" width="216" height="182" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
+  <text x="340" y="42" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Basis {1+x, 1-x, x²}</text>
+  <line x1="290" y1="150" x2="410" y2="120" stroke="var(--app-chart-orange)" stroke-width="1.6" marker-end="url(#bc-amber)"/>
+  <line x1="290" y1="150" x2="320" y2="65" stroke="var(--app-chart-orange)" stroke-width="1.6" marker-end="url(#bc-amber)"/>
+  <circle cx="360" cy="100" r="5" fill="var(--app-text)"/>
+  <text x="340" y="180" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">coords: (5/2, 1/2, -5)</text>
 </svg>

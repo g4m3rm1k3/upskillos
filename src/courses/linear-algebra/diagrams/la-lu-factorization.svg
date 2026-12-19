@@ -1,55 +1,45 @@
-<svg viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-cell  { stroke: rgb(var(--tw-custom-slate-300)); fill: #ffffff; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-cell  { stroke: rgb(var(--tw-custom-slate-600)); fill: rgb(var(--tw-custom-slate-800)); }
-  </style>
-  <rect width="340" height="190" rx="10" class="svg-bg"/>
+<svg viewBox="-25 0 389 192" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
+  <rect x="-25" y="0" width="389" height="192" rx="10" fill="var(--app-sunk)"/>
 
-  <text x="170" y="20" font-size="12" class="svg-text" text-anchor="middle" font-weight="700">A = L × U — the elimination multiplier becomes an entry of L</text>
+  <text x="170" y="20" font-size="12" text-anchor="middle" font-weight="700" fill="var(--app-text)">A = L × U — the elimination multiplier becomes an entry of L</text>
 
   <!-- A grid -->
-  <rect x="20" y="40" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="54" y="40" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="20" y="74" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="54" y="74" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <text x="37" y="62" font-size="14" class="svg-text" text-anchor="middle">2</text>
-  <text x="71" y="62" font-size="14" class="svg-text" text-anchor="middle">1</text>
-  <text x="37" y="96" font-size="14" class="svg-text" text-anchor="middle">4</text>
-  <text x="71" y="96" font-size="14" class="svg-text" text-anchor="middle">3</text>
-  <text x="54" y="128" font-size="11" class="svg-muted" text-anchor="middle">A</text>
+  <rect x="20" y="40" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="54" y="40" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="20" y="74" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="54" y="74" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="37" y="62" font-size="14" text-anchor="middle" fill="var(--app-text)">2</text>
+  <text x="71" y="62" font-size="14" text-anchor="middle" fill="var(--app-text)">1</text>
+  <text x="37" y="96" font-size="14" text-anchor="middle" fill="var(--app-text)">4</text>
+  <text x="71" y="96" font-size="14" text-anchor="middle" fill="var(--app-text)">3</text>
+  <text x="54" y="128" font-size="11" text-anchor="middle" fill="var(--app-muted)">A</text>
 
-  <text x="104" y="65" font-size="16" class="svg-text" text-anchor="middle">=</text>
+  <text x="104" y="65" font-size="16" text-anchor="middle" fill="var(--app-text)">=</text>
 
   <!-- L grid -->
-  <rect x="120" y="40" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="154" y="40" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="120" y="74" width="34" height="34" fill="rgba(217,119,6,0.15)" stroke="#d97706" stroke-width="1.5"/>
-  <rect x="154" y="74" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <text x="137" y="62" font-size="14" fill="#2563eb" font-weight="700" text-anchor="middle">1</text>
-  <text x="171" y="62" font-size="14" class="svg-muted" text-anchor="middle">0</text>
-  <text x="137" y="96" font-size="14" fill="#d97706" font-weight="700" text-anchor="middle">2</text>
-  <text x="171" y="96" font-size="14" fill="#2563eb" font-weight="700" text-anchor="middle">1</text>
-  <text x="154" y="128" font-size="11" class="svg-muted" text-anchor="middle">L</text>
-  <text x="154" y="144" font-size="9.5" fill="#d97706" text-anchor="middle">multiplier m₂₁</text>
+  <rect x="120" y="40" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="154" y="40" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="120" y="74" width="34" height="34" fill="color-mix(in srgb, var(--app-chart-orange) 15%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <rect x="154" y="74" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="137" y="62" font-size="14" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">1</text>
+  <text x="171" y="62" font-size="14" text-anchor="middle" fill="var(--app-muted)">0</text>
+  <text x="137" y="96" font-size="14" fill="var(--app-chart-orange)" font-weight="700" text-anchor="middle">2</text>
+  <text x="171" y="96" font-size="14" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">1</text>
+  <text x="154" y="128" font-size="11" text-anchor="middle" fill="var(--app-muted)">L</text>
+  <text x="154" y="144" font-size="9.5" fill="var(--app-chart-orange)" text-anchor="middle">multiplier m₂₁</text>
 
-  <text x="204" y="65" font-size="16" class="svg-text" text-anchor="middle">×</text>
+  <text x="204" y="65" font-size="16" text-anchor="middle" fill="var(--app-text)">×</text>
 
   <!-- U grid -->
-  <rect x="220" y="40" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="254" y="40" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="220" y="74" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <rect x="254" y="74" width="34" height="34" class="svg-cell" stroke-width="1"/>
-  <text x="237" y="62" font-size="14" class="svg-text" text-anchor="middle">2</text>
-  <text x="271" y="62" font-size="14" class="svg-text" text-anchor="middle">1</text>
-  <text x="237" y="96" font-size="14" class="svg-muted" text-anchor="middle">0</text>
-  <text x="271" y="96" font-size="14" class="svg-text" text-anchor="middle">1</text>
-  <text x="254" y="128" font-size="11" class="svg-muted" text-anchor="middle">U</text>
+  <rect x="220" y="40" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="254" y="40" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="220" y="74" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <rect x="254" y="74" width="34" height="34" stroke-width="1" fill="var(--app-panel)" stroke="var(--app-line-strong)"/>
+  <text x="237" y="62" font-size="14" text-anchor="middle" fill="var(--app-text)">2</text>
+  <text x="271" y="62" font-size="14" text-anchor="middle" fill="var(--app-text)">1</text>
+  <text x="237" y="96" font-size="14" text-anchor="middle" fill="var(--app-muted)">0</text>
+  <text x="271" y="96" font-size="14" text-anchor="middle" fill="var(--app-text)">1</text>
+  <text x="254" y="128" font-size="11" text-anchor="middle" fill="var(--app-muted)">U</text>
 
-  <text x="170" y="172" font-size="10.5" class="svg-muted" text-anchor="middle">L stores every elimination multiplier below its diagonal of 1s; U is what elimination leaves behind</text>
+  <text x="170" y="172" font-size="10.5" text-anchor="middle" fill="var(--app-muted)"><tspan x="170">L stores every elimination multiplier below its</tspan><tspan x="170" dy="13.7">diagonal of 1s; U is what elimination leaves behind</tspan></text>
 </svg>

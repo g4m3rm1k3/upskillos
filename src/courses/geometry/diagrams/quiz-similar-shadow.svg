@@ -1,52 +1,40 @@
 <svg viewBox="0 0 380 170" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="380" height="170" rx="8" class="svg-bg"/>
+  <rect width="380" height="170" rx="8" fill="var(--app-sunk)"/>
 
   <!-- Ground line -->
-  <line x1="10" y1="140" x2="370" y2="140" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="10" y1="140" x2="370" y2="140" stroke="var(--app-muted)" stroke-width="1.5"/>
 
   <!-- Sun rays direction (top-right to bottom-left) -->
-  <line x1="360" y1="20" x2="40" y2="140" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5,3" opacity="0.6"/>
-  <text x="355" y="16" font-size="11" fill="#f59e0b">☀</text>
+  <line x1="360" y1="20" x2="40" y2="140" stroke="var(--app-chart-orange)" stroke-width="1.2" stroke-dasharray="5,3" opacity="0.6"/>
+  <text x="355" y="16" font-size="11" fill="var(--app-chart-orange)">☀</text>
 
   <!-- Pole: 6m tall -->
-  <line x1="80" y1="140" x2="80" y2="80" stroke="#1e3a5f" stroke-width="3"/>
-  <text x="65" y="112" font-size="11" fill="#1e3a5f" font-weight="700">6 m</text>
+  <line x1="80" y1="140" x2="80" y2="80" stroke="var(--app-chart-blue)" stroke-width="3"/>
+  <text x="65" y="112" font-size="11" fill="var(--app-chart-blue)" font-weight="700">6 m</text>
 
   <!-- Pole shadow: 4m -->
-  <line x1="40" y1="140" x2="80" y2="140" stroke="#1e3a5f" stroke-width="2.5"/>
-  <text x="60" y="155" font-size="10" fill="#1e3a5f" text-anchor="middle" font-weight="700">4 m</text>
+  <line x1="40" y1="140" x2="80" y2="140" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <text x="60" y="155" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">4 m</text>
 
   <!-- Hypotenuse of small triangle -->
-  <line x1="40" y1="140" x2="80" y2="80" stroke="#1e3a5f" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <line x1="40" y1="140" x2="80" y2="80" stroke="var(--app-chart-blue)" stroke-width="1.2" stroke-dasharray="4,2"/>
 
   <!-- Tree: tall (unknown height x) -->
   <!-- Tree trunk -->
-  <line x1="270" y1="140" x2="270" y2="30" stroke="#1a3a2a" stroke-width="3"/>
+  <line x1="270" y1="140" x2="270" y2="30" stroke="var(--app-chart-green)" stroke-width="3"/>
   <!-- Tree top (triangle shape) -->
-  <polygon points="270,15 250,55 290,55" fill="#1a3a2a" opacity="0.7"/>
-  <text x="284" y="78" font-size="13" fill="#dc2626" font-weight="700">x</text>
+  <polygon points="270,15 250,55 290,55" fill="var(--app-chart-green)" opacity="0.7"/>
+  <text x="284" y="78" font-size="13" fill="var(--app-chart-red)" font-weight="700">x</text>
 
   <!-- Tree shadow: 10m -->
-  <line x1="170" y1="140" x2="270" y2="140" stroke="#1a3a2a" stroke-width="2.5"/>
-  <text x="220" y="155" font-size="10" fill="#1a3a2a" text-anchor="middle" font-weight="700">10 m</text>
+  <line x1="170" y1="140" x2="270" y2="140" stroke="var(--app-chart-green)" stroke-width="2.5"/>
+  <text x="220" y="155" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">10 m</text>
 
   <!-- Hypotenuse of big triangle -->
-  <line x1="170" y1="140" x2="270" y2="30" stroke="#1a3a2a" stroke-width="1.2" stroke-dasharray="4,2"/>
+  <line x1="170" y1="140" x2="270" y2="30" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-dasharray="4,2"/>
 
   <!-- Similar triangle labels -->
-  <text x="200" y="100" font-size="9" class="svg-muted">∼ (AA)</text>
+  <text x="200" y="100" font-size="9" fill="var(--app-muted)">∼ (AA)</text>
 
-  <text x="190" y="165" font-size="9" class="svg-muted" text-anchor="middle">Same sun angle → similar triangles: 6/4 = x/10, find x</text>
+  <text x="190" y="165" font-size="9" text-anchor="middle" fill="var(--app-muted)">Same sun angle → similar triangles: 6/4 = x/10, find x</text>
 </svg>

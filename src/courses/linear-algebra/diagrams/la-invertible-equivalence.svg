@@ -1,41 +1,29 @@
 <svg viewBox="0 0 460 250" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="460" height="250" rx="10" class="svg-bg"/>
+  <rect width="460" height="250" rx="10" fill="var(--app-sunk)"/>
 
-  <text x="230" y="18" font-size="11.5" class="svg-text" text-anchor="middle" font-weight="700">All or nothing — every condition flips together</text>
+  <text x="230" y="18" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--app-text)">All or nothing — every condition flips together</text>
 
   <!-- Panel 1: invertible -->
-  <rect x="12" y="28" width="216" height="210" rx="8" class="svg-panel svg-div" stroke-width="1"/>
-  <text x="120" y="48" font-size="12" fill="#10b981" text-anchor="middle" font-weight="700">Invertible — all 12 hold</text>
-  <text x="28" y="74" font-size="11" fill="#10b981">✓ det(A) ≠ 0</text>
-  <text x="28" y="96" font-size="11" fill="#10b981">✓ rank(A) = n</text>
-  <text x="28" y="118" font-size="11" fill="#10b981">✓ RREF(A) = I</text>
-  <text x="28" y="140" font-size="11" fill="#10b981">✓ null space = {0}</text>
-  <text x="28" y="162" font-size="11" fill="#10b981">✓ columns independent &amp; span ℝⁿ</text>
-  <text x="28" y="184" font-size="11" fill="#10b981">✓ Ax = b has a unique solution</text>
-  <text x="28" y="206" font-size="11" fill="#10b981">✓ 0 is not an eigenvalue</text>
-  <text x="120" y="228" font-size="9.5" class="svg-muted" text-anchor="middle">checking ONE proves all twelve</text>
+  <rect x="12" y="28" width="216" height="210" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
+  <text x="120" y="48" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Invertible — all 12 hold</text>
+  <text x="28" y="74" font-size="11" fill="var(--app-chart-green)">✓ det(A) ≠ 0</text>
+  <text x="28" y="96" font-size="11" fill="var(--app-chart-green)">✓ rank(A) = n</text>
+  <text x="28" y="118" font-size="11" fill="var(--app-chart-green)">✓ RREF(A) = I</text>
+  <text x="28" y="140" font-size="11" fill="var(--app-chart-green)">✓ null space = {0}</text>
+  <text x="28" y="162" font-size="11" fill="var(--app-chart-green)">✓ columns independent &amp; span ℝⁿ</text>
+  <text x="28" y="184" font-size="11" fill="var(--app-chart-green)">✓ Ax = b has a unique solution</text>
+  <text x="28" y="206" font-size="11" fill="var(--app-chart-green)">✓ 0 is not an eigenvalue</text>
+  <text x="120" y="228" font-size="9.5" text-anchor="middle" fill="var(--app-muted)">checking ONE proves all twelve</text>
 
   <!-- Panel 2: singular -->
-  <rect x="232" y="28" width="216" height="210" rx="8" class="svg-panel svg-div" stroke-width="1"/>
-  <text x="340" y="48" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="700">Singular — all 12 fail</text>
-  <text x="248" y="74" font-size="11" fill="#dc2626">✗ det(A) = 0</text>
-  <text x="248" y="96" font-size="11" fill="#dc2626">✗ rank(A) &lt; n</text>
-  <text x="248" y="118" font-size="11" fill="#dc2626">✗ RREF(A) ≠ I</text>
-  <text x="248" y="140" font-size="11" fill="#dc2626">✗ null space ≠ {0}</text>
-  <text x="248" y="162" font-size="11" fill="#dc2626">✗ columns dependent, span &lt; ℝⁿ</text>
-  <text x="248" y="184" font-size="11" fill="#dc2626">✗ Ax = b: no solution or infinite</text>
-  <text x="248" y="206" font-size="11" fill="#dc2626">✗ 0 is an eigenvalue</text>
-  <text x="340" y="228" font-size="9.5" class="svg-muted" text-anchor="middle">failing ONE proves all twelve fail</text>
+  <rect x="232" y="28" width="216" height="210" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
+  <text x="340" y="48" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Singular — all 12 fail</text>
+  <text x="248" y="74" font-size="11" fill="var(--app-chart-red)">✗ det(A) = 0</text>
+  <text x="248" y="96" font-size="11" fill="var(--app-chart-red)">✗ rank(A) &lt; n</text>
+  <text x="248" y="118" font-size="11" fill="var(--app-chart-red)">✗ RREF(A) ≠ I</text>
+  <text x="248" y="140" font-size="11" fill="var(--app-chart-red)">✗ null space ≠ {0}</text>
+  <text x="248" y="162" font-size="11" fill="var(--app-chart-red)">✗ columns dependent, span &lt; ℝⁿ</text>
+  <text x="248" y="184" font-size="11" fill="var(--app-chart-red)">✗ Ax = b: no solution or infinite</text>
+  <text x="248" y="206" font-size="11" fill="var(--app-chart-red)">✗ 0 is an eigenvalue</text>
+  <text x="340" y="228" font-size="9.5" text-anchor="middle" fill="var(--app-muted)">failing ONE proves all twelve fail</text>
 </svg>

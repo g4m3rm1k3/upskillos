@@ -1,29 +1,21 @@
 <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-axis  { stroke: rgb(var(--tw-custom-slate-400)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-axis  { stroke: rgb(var(--tw-custom-slate-600)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-  </style>
-  <rect width="300" height="220" rx="12" class="svg-bg"/>
+  <rect width="300" height="220" rx="12" fill="var(--app-sunk)"/>
   <defs>
-    <marker id="orb-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#2563eb"/></marker>
+    <marker id="orb-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
   </defs>
 
-  <text x="150" y="16" font-size="11" class="svg-muted" text-anchor="middle">A = [[0,-1],[1,0]], λ = ±i — a perfect circle</text>
+  <text x="150" y="16" font-size="11" text-anchor="middle" fill="var(--app-muted)">A = [[0,-1],[1,0]], λ = ±i — a perfect circle</text>
 
-  <line x1="40" y1="115" x2="260" y2="115" class="svg-axis" stroke-width="1.3"/>
-  <line x1="150" y1="210" x2="150" y2="25" class="svg-axis" stroke-width="1.3"/>
+  <line x1="40" y1="115" x2="260" y2="115" stroke-width="1.3" stroke="var(--app-muted)"/>
+  <line x1="150" y1="210" x2="150" y2="25" stroke-width="1.3" stroke="var(--app-muted)"/>
 
-  <circle cx="150" cy="115" r="65" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+  <circle cx="150" cy="115" r="65" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
   <!-- direction arrowhead on the circle -->
-  <path d="M 150 50 L 162 56" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#orb-blue)"/>
+  <path d="M 150 50 L 162 56" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none" marker-end="url(#orb-blue)"/>
 
-  <circle cx="215" cy="115" r="4" fill="#1e293b"/>
-  <text x="222" y="112" font-size="11" fill="#1e293b" font-weight="700">x₀ = (1, 0)</text>
+  <circle cx="215" cy="115" r="4" fill="var(--app-text)"/>
+  <text x="222" y="112" font-size="11" fill="var(--app-text)" font-weight="700">x₀ = (1, 0)</text>
 
-  <text x="150" y="195" font-size="10" class="svg-muted" text-anchor="middle">purely imaginary eigenvalues → perpetual rotation</text>
-  <text x="150" y="208" font-size="10" class="svg-muted" text-anchor="middle">no growth, no decay — the orbit just repeats</text>
+  <text x="150" y="195" font-size="10" text-anchor="middle" fill="var(--app-muted)">purely imaginary eigenvalues → perpetual rotation</text>
+  <text x="150" y="208" font-size="10" text-anchor="middle" fill="var(--app-muted)">no growth, no decay — the orbit just repeats</text>
 </svg>

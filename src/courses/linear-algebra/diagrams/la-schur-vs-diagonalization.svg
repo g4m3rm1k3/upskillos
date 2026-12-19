@@ -1,41 +1,29 @@
 <svg viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-panel { fill: #ffffff; }
-    .svg-text  { fill: rgb(var(--tw-custom-slate-800)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-    .svg-div   { stroke: rgb(var(--tw-custom-slate-200)); fill: none; }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-panel { fill: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-text  { fill: rgb(var(--tw-custom-slate-200)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-div   { stroke: rgb(var(--tw-custom-slate-700)); }
-  </style>
-  <rect width="460" height="200" rx="10" class="svg-bg"/>
+  <rect width="460" height="200" rx="10" fill="var(--app-sunk)"/>
   <defs>
-    <marker id="sd-red" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="#dc2626"/></marker>
-    <marker id="sd-green" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="#10b981"/></marker>
+    <marker id="sd-red" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-red)"/></marker>
+    <marker id="sd-green" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-green)"/></marker>
   </defs>
 
   <!-- Panel 1: diagonalization, near-parallel eigenvectors -->
-  <rect x="12" y="20" width="216" height="166" rx="8" class="svg-panel svg-div" stroke-width="1"/>
-  <text x="120" y="38" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="700">A = PDP⁻¹: eigenvectors</text>
-  <line x1="60" y1="150" x2="170" y2="80" stroke="#dc2626" stroke-width="2.5" marker-end="url(#sd-red)"/>
-  <text x="172" y="78" font-size="11" fill="#dc2626" font-weight="700">p₁</text>
-  <line x1="60" y1="150" x2="175" y2="92" stroke="#dc2626" stroke-width="2.5" marker-end="url(#sd-red)" opacity="0.6"/>
-  <text x="178" y="98" font-size="11" fill="#dc2626" font-weight="700" opacity="0.8">p₂</text>
-  <circle cx="60" cy="150" r="3" fill="#1e293b"/>
-  <text x="120" y="170" font-size="10" fill="#dc2626" text-anchor="middle">nearly parallel → κ(P) huge</text>
+  <rect x="12" y="20" width="216" height="166" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
+  <text x="120" y="38" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">A = PDP⁻¹: eigenvectors</text>
+  <line x1="60" y1="150" x2="170" y2="80" stroke="var(--app-chart-red)" stroke-width="2.5" marker-end="url(#sd-red)"/>
+  <text x="172" y="78" font-size="11" fill="var(--app-chart-red)" font-weight="700">p₁</text>
+  <line x1="60" y1="150" x2="175" y2="92" stroke="var(--app-chart-red)" stroke-width="2.5" marker-end="url(#sd-red)" opacity="0.6"/>
+  <text x="178" y="98" font-size="11" fill="var(--app-chart-red)" font-weight="700" opacity="0.8">p₂</text>
+  <circle cx="60" cy="150" r="3" fill="var(--app-text)"/>
+  <text x="120" y="170" font-size="10" fill="var(--app-chart-red)" text-anchor="middle">nearly parallel → κ(P) huge</text>
 
   <!-- Panel 2: Schur, orthogonal columns -->
-  <rect x="232" y="20" width="216" height="166" rx="8" class="svg-panel svg-div" stroke-width="1"/>
-  <text x="340" y="38" font-size="11.5" fill="#10b981" text-anchor="middle" font-weight="700">A = QTQ*: Schur columns</text>
-  <line x1="290" y1="150" x2="380" y2="150" stroke="#10b981" stroke-width="2.5" marker-end="url(#sd-green)"/>
-  <text x="384" y="154" font-size="11" fill="#10b981" font-weight="700">q₁</text>
-  <line x1="290" y1="150" x2="290" y2="78" stroke="#10b981" stroke-width="2.5" marker-end="url(#sd-green)"/>
-  <text x="296" y="74" font-size="11" fill="#10b981" font-weight="700">q₂</text>
-  <rect x="290" y="140" width="10" height="10" fill="none" stroke="#64748b" stroke-width="1"/>
-  <text x="340" y="170" font-size="10" fill="#10b981" text-anchor="middle">always orthogonal → κ(Q) = 1</text>
+  <rect x="232" y="20" width="216" height="166" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
+  <text x="340" y="38" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A = QTQ*: Schur columns</text>
+  <line x1="290" y1="150" x2="380" y2="150" stroke="var(--app-chart-green)" stroke-width="2.5" marker-end="url(#sd-green)"/>
+  <text x="384" y="154" font-size="11" fill="var(--app-chart-green)" font-weight="700">q₁</text>
+  <line x1="290" y1="150" x2="290" y2="78" stroke="var(--app-chart-green)" stroke-width="2.5" marker-end="url(#sd-green)"/>
+  <text x="296" y="74" font-size="11" fill="var(--app-chart-green)" font-weight="700">q₂</text>
+  <rect x="290" y="140" width="10" height="10" fill="none" stroke="var(--app-muted)" stroke-width="1"/>
+  <text x="340" y="170" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">always orthogonal → κ(Q) = 1</text>
 
-  <text x="230" y="68" font-size="11" class="svg-muted" text-anchor="middle">vs</text>
+  <text x="230" y="68" font-size="11" text-anchor="middle" fill="var(--app-muted)">vs</text>
 </svg>

@@ -1,57 +1,47 @@
 <svg viewBox="0 0 400 305" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <style>
-    .svg-bg    { fill: rgb(var(--tw-custom-slate-50)); }
-    .svg-grid  { stroke: rgb(var(--tw-custom-slate-200)); }
-    .svg-axis  { stroke: rgb(var(--tw-custom-slate-400)); }
-    .svg-muted { fill: rgb(var(--tw-custom-slate-400)); }
-    .dark .svg-bg    { fill: rgb(var(--tw-custom-slate-900)); }
-    .dark .svg-grid  { stroke: rgb(var(--tw-custom-slate-800)); }
-    .dark .svg-axis  { stroke: rgb(var(--tw-custom-slate-600)); }
-    .dark .svg-muted { fill: rgb(var(--tw-custom-slate-500)); }
-  </style>
-  <rect width="400" height="305" rx="12" class="svg-bg"/>
+  <rect width="400" height="305" rx="12" fill="var(--app-sunk)"/>
   <defs>
-    <marker id="cl-gray" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="#94a3b8"/></marker>
-    <marker id="cl-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#2563eb"/></marker>
-    <marker id="cl-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#d97706"/></marker>
-    <marker id="cl-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="#10b981"/></marker>
+    <marker id="cl-gray" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-muted)"/></marker>
+    <marker id="cl-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-blue)"/></marker>
+    <marker id="cl-amber" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-orange)"/></marker>
+    <marker id="cl-green" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M1,1 L1,7 L7,4 z" fill="var(--app-chart-green)"/></marker>
   </defs>
 
   <!-- Grid: x in [-1,6], y in [-2,3], 45px/unit, origin (85,175) -->
-  <line x1="40" y1="20" x2="40" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="130" y1="20" x2="130" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="175" y1="20" x2="175" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="220" y1="20" x2="220" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="265" y1="20" x2="265" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="310" y1="20" x2="310" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="355" y1="20" x2="355" y2="265" class="svg-grid" stroke-width="1"/>
-  <line x1="20" y1="40" x2="380" y2="40" class="svg-grid" stroke-width="1"/>
-  <line x1="20" y1="85" x2="380" y2="85" class="svg-grid" stroke-width="1"/>
-  <line x1="20" y1="130" x2="380" y2="130" class="svg-grid" stroke-width="1"/>
-  <line x1="20" y1="220" x2="380" y2="220" class="svg-grid" stroke-width="1"/>
-  <line x1="20" y1="265" x2="380" y2="265" class="svg-grid" stroke-width="1"/>
+  <line x1="40" y1="20" x2="40" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="130" y1="20" x2="130" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="175" y1="20" x2="175" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="220" y1="20" x2="220" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="265" y1="20" x2="265" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="310" y1="20" x2="310" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="355" y1="20" x2="355" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="20" y1="40" x2="380" y2="40" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="20" y1="85" x2="380" y2="85" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="20" y1="130" x2="380" y2="130" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="20" y1="220" x2="380" y2="220" stroke-width="1" stroke="var(--app-line-strong)"/>
+  <line x1="20" y1="265" x2="380" y2="265" stroke-width="1" stroke="var(--app-line-strong)"/>
 
   <!-- Axes -->
-  <line x1="20" y1="175" x2="380" y2="175" class="svg-axis" stroke-width="2"/>
-  <line x1="85" y1="265" x2="85" y2="20" class="svg-axis" stroke-width="2"/>
+  <line x1="20" y1="175" x2="380" y2="175" stroke-width="2" stroke="var(--app-muted)"/>
+  <line x1="85" y1="265" x2="85" y2="20" stroke-width="2" stroke="var(--app-muted)"/>
 
   <!-- Reference (unscaled) columns a1=[2,1] and a2=[1,-1], dashed gray -->
-  <line x1="85" y1="175" x2="170" y2="130" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#cl-gray)"/>
-  <text x="174" y="126" font-size="11" class="svg-muted">a₁</text>
-  <line x1="85" y1="175" x2="126" y2="216" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#cl-gray)"/>
-  <text x="100" y="232" font-size="11" class="svg-muted">a₂</text>
+  <line x1="85" y1="175" x2="170" y2="130" stroke="var(--app-muted)" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#cl-gray)"/>
+  <text x="174" y="126" font-size="11" fill="var(--app-muted)">a₁</text>
+  <line x1="85" y1="175" x2="126" y2="216" stroke="var(--app-muted)" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#cl-gray)"/>
+  <text x="100" y="232" font-size="11" fill="var(--app-muted)">a₂</text>
 
   <!-- x*a1 = 2*[2,1] = [4,2]: origin to (265,85) -->
-  <line x1="85" y1="175" x2="259" y2="85" stroke="#2563eb" stroke-width="3" marker-end="url(#cl-blue)"/>
-  <text x="155" y="115" font-size="13" fill="#2563eb" font-weight="700">x·a₁ = 2[2,1]</text>
+  <line x1="85" y1="175" x2="259" y2="85" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#cl-blue)"/>
+  <text x="155" y="115" font-size="13" fill="var(--app-chart-blue)" font-weight="700">x·a₁ = 2[2,1]</text>
 
   <!-- y*a2 = 1*[1,-1] placed tip-to-tail at (265,85) to (310,130) -->
-  <line x1="265" y1="85" x2="304" y2="124" stroke="#d97706" stroke-width="3" marker-end="url(#cl-amber)"/>
-  <text x="305" y="108" font-size="13" fill="#d97706" font-weight="700">y·a₂ = 1[1,-1]</text>
+  <line x1="265" y1="85" x2="304" y2="124" stroke="var(--app-chart-orange)" stroke-width="3" marker-end="url(#cl-amber)"/>
+  <text x="305" y="108" font-size="13" fill="var(--app-chart-orange)" font-weight="700">y·a₂ = 1[1,-1]</text>
 
   <!-- Sum b = [5,1]: origin straight to (310,130) -->
-  <line x1="85" y1="175" x2="305" y2="131" stroke="#10b981" stroke-width="3.5" marker-end="url(#cl-green)"/>
-  <text x="150" y="160" font-size="13" fill="#10b981" font-weight="700">x·a₁ + y·a₂ = b = [5,1]</text>
+  <line x1="85" y1="175" x2="305" y2="131" stroke="var(--app-chart-green)" stroke-width="3.5" marker-end="url(#cl-green)"/>
+  <text x="150" y="160" font-size="13" fill="var(--app-chart-green)" font-weight="700">x·a₁ + y·a₂ = b = [5,1]</text>
 
-  <text x="200" y="290" font-size="11" class="svg-muted" text-anchor="middle">Solving Ax=b is asking: what combination of A's columns reaches b?</text>
+  <text x="200" y="290" font-size="11" text-anchor="middle" fill="var(--app-muted)">Solving Ax=b is asking: what combination of A's columns reaches b?</text>
 </svg>
