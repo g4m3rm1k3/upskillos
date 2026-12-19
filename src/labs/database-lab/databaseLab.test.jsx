@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { createDatabase, introspectSchema, runSqlScript, splitSqlStatements } from './dbEngine.js'
-import { SPRINTS } from './curriculum/sprints.js'
+import sprint1 from './curriculum/guided/sprint1.js'
 import {
   SAMPLE_SQL_CONNECTIONS,
   loadSqlResultIntoWorkbook,
@@ -51,36 +51,12 @@ describe('Database Design Lab — SQLite Engine', () => {
   })
 })
 
-describe('Database Design Lab — All 7 Sprints Curriculum Verification', () => {
-  for (const sprint of SPRINTS) {
-    it(`${sprint.id} (${sprint.title}): rescueSql passes all business consequence checks`, async () => {
-      const db = await createDatabase(sprint.seedSql || '')
-      try {
-        const res = runSqlScript(db, sprint.rescueSql)
-        expect(res.ok, res.error?.raw || '').toBe(true)
-
-        const highQIds = (sprint.stakeholder?.questions || [])
-          .filter((q) => q.quality === 'high')
-          .map((q) => q.id)
-        const checks = await sprint.checks(db, {
-          askedIds: highQIds,
-          simFlags: { acidPassed: true, sqliPassed: true, rbacPassed: true },
-        })
-        expect(checks.length).toBeGreaterThan(0)
-        for (const c of checks) {
-          expect(c.pass, `${sprint.id} check failed: ${c.label} — ${c.businessImpact}`).toBe(true)
-        }
-      } finally {
-        db.close()
-      }
-    })
-  }
-})
+// Every sprint's content is walked on the real engine in guided/guided.test.js.
 
 describe('Database Design Lab — Spreadsheet Bridge & SQL Connection', () => {
   it('converts a sprint messy spreadsheet into a Workbook and imports it back into SQLite', async () => {
-    const sprint1 = SPRINTS[0]
-    const wb = workbookFromSprintSheet(sprint1.spreadsheet)
+    const sheet = sprint1.stages[0].spreadsheet
+    const wb = workbookFromSprintSheet(sheet)
     expect(wb.sheets.length).toBe(1)
 
     const stagingSql = sqlFromWorkbookSheet(wb, wb.sheets[0].id, 'staging_customers')
@@ -91,14 +67,14 @@ describe('Database Design Lab — Spreadsheet Bridge & SQL Connection', () => {
       const schema = introspectSchema(db)
       const stg = schema.tables.find((t) => t.name === 'staging_customers')
       expect(stg).toBeTruthy()
-      expect(stg.rowCount).toBe(sprint1.spreadsheet.rows.length)
+      expect(stg.rowCount).toBe(sheet.rows.length)
     } finally {
       db.close()
     }
   })
 
   it('runs all Spreadsheet Lab sample SQL connections and loads query results into a sheet', async () => {
-    const wb = workbookFromSprintSheet(SPRINTS[0].spreadsheet)
+    const wb = workbookFromSprintSheet(sprint1.stages[0].spreadsheet)
     for (const sample of SAMPLE_SQL_CONNECTIONS) {
       const db = await createDatabase(sample.seedSql)
       try {
@@ -118,12 +94,13 @@ describe('Database Design Lab — Spreadsheet Bridge & SQL Connection', () => {
 })
 
 describe('Database Design Lab — Component Render', () => {
-  it('opens on Step 1: Learn with zero-prerequisite teaching and 4-step workflow stepper', () => {
+  it('opens Sprint 1 as a guided walk that starts from the owner’s request, not from SQL', () => {
     render(<DatabaseDesignLab />)
     expect(screen.getByText('Database Design Lab')).toBeTruthy()
     expect(screen.getAllByText('The Messy Customer Sheet').length).toBeGreaterThan(0)
-    expect(screen.getByText(/Step 1 · Learn the Concept/i)).toBeTruthy()
-    expect(screen.getByText(/SQL Decoded — Line by Line/i)).toBeTruthy()
-    expect(screen.getByText(/Start Step 2: Investigate/i)).toBeTruthy()
+    expect(screen.getByText(/From what the owner says to a table that refuses bad data/i)).toBeTruthy()
+    expect(screen.getByText(/Two customers called Alex Rivera/i)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Next: Sort it/i })).toBeTruthy()
+    expect(screen.queryByText(/CREATE TABLE/)).toBeNull()
   })
 })

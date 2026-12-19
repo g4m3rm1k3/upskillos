@@ -257,13 +257,13 @@ export const SPOTLIGHT = [
   {
     kind: 'lab',
     key: 'database-lab',
-    headline: 'Learn relational databases & SQL from requirements to 3NF as a live game',
+    headline: 'Design a database from the owner’s words to SQL that refuses bad data',
     description:
-      'Step into Harborline Craft Supply as a junior database architect. Interview stakeholders with a question budget, inspect messy spreadsheets, build live SQLite schemas synced to a draggable ERD, trigger real update and deletion anomalies, normalize to Third Normal Form, write business report views, and test ACID rollbacks, SQL injection defenses and RBAC.',
+      'Harborline Craft Supply keeps its orders in a spreadsheet. Sort what the owner says into requirements, build the tables by picking columns and keys, watch the design break on real rows, split it into normal form, and change it as new requests arrive. Then write the queries, constraints and permissions, and finish by designing a second database on your own.',
     highlights: [
-      'Real in-browser SQLite synced live to an interactive crow’s-foot ERD and Visual Table Builder',
-      'Iterative vertical slices — investigate, model, build, break, and normalize instead of endless lectures',
-      'Adaptive scaffolding: rescue when stuck, delegate repetitive boilerplate once you prove mastery',
+      'Starts at requirements, not at SQL: what the owner wants is not yet what the database enforces',
+      'Build tables by choosing columns, keys and links, then try to break them with real rows',
+      'Every step runs on a real SQLite database in the browser, with an ER diagram that follows along',
     ],
     bestFor: 'Learning practical database design, normalization (1NF–3NF) and SQL for school and work.',
   },

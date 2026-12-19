@@ -240,6 +240,21 @@ export function runSqlScript(db, sql) {
 }
 
 /**
+ * Run one statement with bound parameters (`?` placeholders): the values are sent to SQLite
+ * separately from the SQL text, so they can never change what the statement does.
+ * Returns the same shape as runSqlScript.
+ */
+export function runQuery(db, sql, params = []) {
+  try {
+    const execRes = db.exec(sql, params)
+    const results = execRes.map(r => ({ sql, columns: r.columns, values: r.values, rowCount: r.values.length }))
+    return { ok: true, results, statementsRun: 1, changes: 0, error: null }
+  } catch (err) {
+    return { ok: false, results: [], statementsRun: 0, changes: 0, failedSql: sql, error: explainSqlError(err?.message || String(err)) }
+  }
+}
+
+/**
  * Introspect all user tables, columns, primary keys, unique indexes,
  * foreign keys, row counts, and sample rows for the Live ERD and Data Inspector.
  */

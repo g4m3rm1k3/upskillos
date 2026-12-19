@@ -126,13 +126,15 @@ export default function ErdCanvas({
           <span className="db-pill-mini">UQ = UNIQUE</span>
           <span className="db-muted">Drag tables to arrange · Auto-synced with live SQLite</span>
         </div>
-        <button
-          type="button"
-          className="db-btn-accent"
-          onClick={() => setBuilderOpen((v) => !v)}
-        >
-          <Plus size={14} /> Visual Table Builder
-        </button>
+        {onRunGeneratedSql && (
+          <button
+            type="button"
+            className="db-btn-accent"
+            onClick={() => setBuilderOpen((v) => !v)}
+          >
+            <Plus size={14} /> Visual Table Builder
+          </button>
+        )}
       </div>
 
       {builderOpen && (

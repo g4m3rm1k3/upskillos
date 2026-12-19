@@ -6,7 +6,7 @@ export default {
   color: 'cyan',
   subject: 'Databases',
   kind: 'lab',
-  desc: 'Learn relational database design and SQL from requirements gathering to Third Normal Form (3NF) as an interactive consulting simulation. Interview stakeholders with a question budget, inspect messy spreadsheets, build live SQLite schemas synced to an interactive ERD, hit real data anomalies, normalize tables, write business reports, and test ACID transactions and SQL injection defenses.',
+  desc: 'Learn database design and SQL by building one for a small shop, a step at a time. Start from what the owner says, turn it into requirements the database can enforce, build tables by choosing columns and keys, break your own design with real data, normalize it, then query it, lock it down and extend it as new needs arrive. A real SQLite database checks every step.',
   tags: [
     'Databases',
     'SQL',
