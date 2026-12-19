@@ -57,8 +57,8 @@ export default function LimitApproach({ params }) {
     const ySc = d3.scaleLinear().domain([yMin - yPad, yMax + yPad]).range([H - M.bottom, M.top])
 
     // Grid
-    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
-    ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
+    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
+    ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
 
     // Axes
     const axY = Math.max(M.top, Math.min(ySc(0), H - M.bottom))
@@ -108,7 +108,7 @@ export default function LimitApproach({ params }) {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2">
         <SliderControl label="Approach width δ" min={0.05} max={2.5} step={0.05} value={delta} onChange={setDelta} />
       </div>

@@ -21,11 +21,11 @@ export default function SineCosineSlope({ params }) {
     // Grid
     xSc.ticks(8).forEach((t) =>
       svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
     ySc.ticks(5).forEach((t) =>
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
 
     // Axes
@@ -79,7 +79,7 @@ export default function SineCosineSlope({ params }) {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <SliderControl label="x position" min={-Math.PI} max={2 * Math.PI} step={0.05} value={xPos} onChange={setXPos} />
         <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 cursor-pointer">

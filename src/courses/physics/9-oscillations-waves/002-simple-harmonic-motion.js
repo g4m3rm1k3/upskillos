@@ -32,7 +32,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 2 of 4 — SHM: the motion that results from Hooke\'s Law',
         body:
-          '**Lesson 1:** F = −kx — the restoring force (Hooke\'s Law).\\n**This lesson:** x(t) = A cos(ωt + φ) — the motion that force produces.\\n**Next:** Wave properties — SHM in space, not just time.\\n**Chapter 9:** Thermodynamics — energy storage in molecular vibrations (quantum SHM).',
+          '**Lesson 1:** F = −kx — the restoring force (Hooke\'s Law).\n**This lesson:** x(t) = A cos(ωt + φ) — the motion that force produces.\n**Next:** Wave properties — SHM in space, not just time.\n**Chapter 9:** Thermodynamics — energy storage in molecular vibrations (quantum SHM).',
       },
       {
         type: 'theorem',
@@ -111,13 +111,13 @@ export default {
         type: 'insight',
         title: 'Solving any SHM problem',
         body:
-          '1. Identify the restoring force F = −κx (find κ).\\n2. Write ω = √(κ/m) and T = 2π/ω.\\n3. Apply initial conditions to find A and φ.\\n4. Use energy E = ½κA² to find speeds without solving ODE.',
+          '1. Identify the restoring force F = −κx (find κ).\n2. Write ω = √(κ/m) and T = 2π/ω.\n3. Apply initial conditions to find A and φ.\n4. Use energy E = ½κA² to find speeds without solving ODE.',
       },
       {
         type: 'mnemonic',
         title: 'The SHM recipe',
         body:
-          'Restoring force → find ω → find T → apply ICs → done.\\nEnergy shortcut: v_max = Aω; v(x) = ω√(A² − x²).',
+          'Restoring force → find ω → find T → apply ICs → done.\nEnergy shortcut: v_max = Aω; v(x) = ω√(A² − x²).',
       },
     ],
     visualizations: [

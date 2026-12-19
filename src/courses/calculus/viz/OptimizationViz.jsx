@@ -126,11 +126,11 @@ export default function OptimizationViz() {
     // Grid
     xSc.ticks(5).forEach((t) => {
       svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', M.top + gH)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
     ySc.ticks(4).forEach((t) => {
       svg.append('line').attr('x1', M.left).attr('x2', M.left + gW).attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Axes
@@ -169,8 +169,8 @@ export default function OptimizationViz() {
 
   return (
     <div>
-      <svg ref={boxRef} width="100%" viewBox={"0 0 " + W + " " + BOX_H} className="overflow-visible" />
-      <svg ref={graphRef} width="100%" viewBox={"0 0 " + W + " " + GRAPH_H} className="overflow-visible border-t border-slate-200 dark:border-slate-700" />
+      <svg ref={boxRef} width="100%" viewBox={"0 0 " + W + " " + BOX_H} className="viz-clip" />
+      <svg ref={graphRef} width="100%" viewBox={"0 0 " + W + " " + GRAPH_H} className="viz-clip border-t border-slate-200 dark:border-slate-700" />
       <div className="px-4 mt-2">
         <SliderControl
           label="Cut size x"

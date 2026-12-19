@@ -87,7 +87,7 @@ export default function SlopeField({ params }) {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <div className="flex gap-2 flex-wrap">
           {FUNCTIONS.map((f, i) => (

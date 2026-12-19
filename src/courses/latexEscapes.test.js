@@ -33,3 +33,30 @@ it('has no LaTeX command that lost its backslash', { timeout: 120_000 }, () => {
   }
   expect(faults).toEqual([])
 })
+
+// One backslash too many has the opposite effect: '\\n' is shown as a backslash and an n, not as a new line.
+const SHOWN_NEWLINE = /\\n(\\n|\*\*|\$|\\+\[|\d\.|[A-Z][a-z])/
+
+function* proseStrings(node) {
+  if (Array.isArray(node)) { for (const child of node) yield* proseStrings(child); return }
+  if (!node || typeof node !== 'object') return
+  if (node.type === 'ObjectProperty' && /^(body|realWorldContext)$/.test(node.key.name)) {
+    if (node.value.type === 'StringLiteral') yield node.value
+    if (node.value.type === 'TemplateLiteral') yield* node.value.quasis
+    return
+  }
+  for (const [key, child] of Object.entries(node)) if (key !== 'loc' && !key.endsWith('Comments')) yield* proseStrings(child)
+}
+
+it('has no line break that is shown as \\n', { timeout: 120_000 }, () => {
+  const faults = []
+  for (const file of FILES) {
+    const source = readFileSync(file, 'utf8')
+    if (!/\\\\n/.test(source)) continue
+    for (const node of proseStrings(parse(source, { sourceType: 'module', plugins: ['jsx'] }).program)) {
+      const text = (node.type === 'StringLiteral' ? node.value : node.value.cooked).replace(/`[^`]*`/g, '')
+      if (SHOWN_NEWLINE.test(text)) faults.push(`${file}:${node.loc.start.line}`)
+    }
+  }
+  expect(faults).toEqual([])
+})

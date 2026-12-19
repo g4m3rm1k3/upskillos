@@ -84,11 +84,11 @@ export default function CharacteristicPolynomialViz() {
             {/* Grid */}
             {[-2, 0, 2, 4].map(x => {
               const [px] = toPlot(x, 0);
-              return <line key={x} x1={px} y1={0} x2={px} y2={PLOT_H} stroke="#e2e8f0" strokeWidth="1" />;
+              return <line key={x} x1={px} y1={0} x2={px} y2={PLOT_H} stroke="var(--app-line)" strokeWidth="1" />;
             })}
             {[-4, 0, 4, 8].map(y => {
               const [, py] = toPlot(0, y);
-              return <line key={y} x1={0} y1={py} x2={PLOT_W} y2={py} stroke="#e2e8f0" strokeWidth="1" />;
+              return <line key={y} x1={0} y1={py} x2={PLOT_W} y2={py} stroke="var(--app-line)" strokeWidth="1" />;
             })}
 
             {/* Zero line */}

@@ -32,7 +32,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 3 of 4 — Waves: SHM in space',
         body:
-          '**Lessons 1–2:** Hooke\'s Law (F = −kx) and SHM (x = A cos(ωt + φ)).\\n**This lesson:** Wave properties — the same oscillation spreading through space.\\n**Next:** The wave equation — the PDE that governs wave propagation.\\n**Physics 2:** Interference, diffraction, standing waves, and the double-slit experiment.',
+          '**Lessons 1–2:** Hooke\'s Law (F = −kx) and SHM (x = A cos(ωt + φ)).\n**This lesson:** Wave properties — the same oscillation spreading through space.\n**Next:** The wave equation — the PDE that governs wave propagation.\n**Physics 2:** Interference, diffraction, standing waves, and the double-slit experiment.',
       },
       {
         type: 'theorem',

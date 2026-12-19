@@ -89,12 +89,12 @@ export default function FunctionPlotter({ params }) {
     const xTicks = xSc.ticks(8)
     xTicks.forEach((t) => {
       svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', MARGIN.top).attr('y2', H - MARGIN.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
     const yTicks = ySc.ticks(6)
     yTicks.forEach((t) => {
       svg.append('line').attr('x1', MARGIN.left).attr('x2', W - MARGIN.right).attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Curve — handle discontinuities by splitting at gaps
@@ -152,7 +152,7 @@ export default function FunctionPlotter({ params }) {
           ))}
         </div>
       )}
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
     </div>
   )
 }

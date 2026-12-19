@@ -133,7 +133,7 @@ const PoiseuilleBloodFlow = ({ width = 800, height = 300 }) => {
       <p className="text-sm text-text-muted mb-4 text-center">
         Blood moves fast in the center and sticks to the artery walls (v=0). 
         Calculus finds total flow by integrating consecutive concentric rings of fluid. 
-        Notice how increasing the radius $R$ expands the total Flow (Q) by $R^4$ - a 2x wider artery moves 16x more blood!
+        Notice how increasing the radius R raises the total flow Q by R⁴: an artery twice as wide moves 16 times as much blood.
       </p>
       
       <div className="w-full relative" style={{ height: height + 'px' }}>

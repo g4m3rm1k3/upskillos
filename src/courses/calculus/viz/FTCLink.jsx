@@ -113,8 +113,8 @@ export default function FTCLink() {
     const ySc_f = d3.scaleLinear().domain([fMin - fPad, fMax + fPad]).range([TOP_BOT, TOP_TOP])
 
     // Grid top
-    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', TOP_TOP).attr('y2', TOP_BOT).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
-    ySc_f.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', ySc_f(t)).attr('y2', ySc_f(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
+    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', TOP_TOP).attr('y2', TOP_BOT).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
+    ySc_f.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', ySc_f(t)).attr('y2', ySc_f(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
 
     // Axes top
     svg.append('g').attr('transform', `translate(0,${ySc_f(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
@@ -161,7 +161,7 @@ export default function FTCLink() {
     svg.append('text').attr('x', graphRight - 4).attr('y', TOP_TOP + 12).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 'bold').text(`f(x) = ${preset.fnTex}`)
 
     // ── DIVIDER ──
-    svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', DIVIDER_Y).attr('y2', DIVIDER_Y).attr('stroke', '#cbd5e1').attr('stroke-width', 1)
+    svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', DIVIDER_Y).attr('y2', DIVIDER_Y).attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1)
 
     // ── BOTTOM PANEL: A(x) ──
     // Compute A curve over full domain
@@ -178,8 +178,8 @@ export default function FTCLink() {
     const ySc_A = d3.scaleLinear().domain([aMin - aPad, aMax + aPad]).range([BOT_BOT, BOT_TOP])
 
     // Grid bottom
-    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', BOT_TOP).attr('y2', BOT_BOT).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
-    ySc_A.ticks(4).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', ySc_A(t)).attr('y2', ySc_A(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
+    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', BOT_TOP).attr('y2', BOT_BOT).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
+    ySc_A.ticks(4).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', graphRight).attr('y1', ySc_A(t)).attr('y2', ySc_A(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
 
     // Axes bottom
     svg.append('g').attr('transform', `translate(0,${ySc_A(0)})`).call(d3.axisBottom(xSc).ticks(6)).attr('color', 'var(--app-muted)')
@@ -244,7 +244,7 @@ export default function FTCLink() {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-1 space-y-3">
         <SliderControl
           label="x"
@@ -275,7 +275,7 @@ export default function FTCLink() {
             onClick={animating ? stopAnimation : startAnimation}
             className={`ml-auto px-4 py-1 text-sm rounded-full border transition-colors ${
               animating
-                ? 'bg-amber-500 text-white border-amber-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'border-brand-400 text-brand-600 dark:text-brand-400'
             }`}
           >

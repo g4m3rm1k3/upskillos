@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import * as d3 from 'd3';
+import M from '../../../components/math/M.jsx'
 
 const PolarCoordinateMorph = ({ width = 800, height = 500 }) => {
   const svgRef = useRef(null);
@@ -166,7 +167,7 @@ const PolarCoordinateMorph = ({ width = 800, height = 500 }) => {
     <div className="viz-container bg-surface rounded-lg border border-border p-4 my-6 flex flex-col items-center">
       <h3 className="text-lg font-bold mb-2 text-center text-text">The Coordinate Morph: Rectangular to Polar</h3>
       <p className="text-sm text-text-muted mb-4 max-w-2xl text-center">
-        This is why $dx \cdot dy$ corresponds to a wedge $r \cdot dr \cdot d\theta$. A perfect rectangle in $(r, \theta)$ space physically warps into a curved slice of pizza when mapped into physical $(x, y)$ space. The further away from the center, the wider the pizza slice gets.
+        This is why <M t="dx\,dy" /> corresponds to a wedge <M t="r\,dr\,d\theta" />. A perfect rectangle in (r, θ) space physically warps into a curved slice of pizza when mapped into physical (x, y) space. The further away from the center, the wider the pizza slice gets.
       </p>
       
       <div className="w-full relative" style={{ height: height + 'px' }}>
@@ -174,18 +175,18 @@ const PolarCoordinateMorph = ({ width = 800, height = 500 }) => {
 
         {/* Floating Labels */}
         <div className="absolute top-4 left-4 font-bold text-app-chart-blue">
-          Blue: Constant Radius ($r / y$)
+          Blue: Constant Radius (r)
         </div>
         <div className="absolute top-10 left-4 font-bold text-app-chart-purple">
-          Purple: Constant Angle ($\theta / x$)
+          Purple: Constant Angle (θ)
         </div>
       </div>
 
       <div className="w-full max-w-2xl mt-4 bg-surface-alt p-4 rounded-lg flex flex-col items-center">
         <label className="text-sm font-semibold mb-2 flex justify-between w-full text-slate-700 dark:text-slate-300">
-          <span>Abstract $(r, \theta)$ Graph</span>
+          <span>Abstract (r, θ) graph</span>
           <span className="text-brand-500">Warping...</span>
-          <span>Physical $(x, y)$ Space</span>
+          <span>Physical (x, y) space</span>
         </label>
         <input
           type="range"

@@ -31,7 +31,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 4 of 8 — Chapter 0: Orientation',
         body:
-          '**Previous (Lesson 3):** Variables and functions — x(t), evaluating, kinematic triple.\\n**This lesson:** Average vs instantaneous — secants, tangents, and the limit idea.\\n**Next (Lesson 5):** Graphs as physics — reading x–t and v–t graphs.\\n**Why it matters:** This distinction is why calculus was invented — every chapter uses it.',
+          '**Previous (Lesson 3):** Variables and functions — x(t), evaluating, kinematic triple.\n**This lesson:** Average vs instantaneous — secants, tangents, and the limit idea.\n**Next (Lesson 5):** Graphs as physics — reading x–t and v–t graphs.\n**Why it matters:** This distinction is why calculus was invented — every chapter uses it.',
       },
       {
         type: 'definition',

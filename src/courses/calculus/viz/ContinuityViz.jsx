@@ -54,8 +54,8 @@ export default function ContinuityViz({ params }) {
     const xSc = d3.scaleLinear().domain([xMin, xMax]).range([M.left, W - M.right])
     const ySc = d3.scaleLinear().domain([yMin, yMax]).range([H - M.bottom, M.top])
 
-    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
-    ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
+    xSc.ticks(6).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
+    ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
 
     const axY = Math.max(M.top, Math.min(ySc(0), H - M.bottom))
     const axX = Math.max(M.left, Math.min(xSc(0), W - M.right))
@@ -120,7 +120,7 @@ export default function ContinuityViz({ params }) {
           ))}
         </div>
       )}
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <p className="text-sm text-center text-slate-600 dark:text-slate-400 mt-2 italic">{disc.description}</p>
     </div>
   )

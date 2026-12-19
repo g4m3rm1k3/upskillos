@@ -266,7 +266,7 @@ export default function RolleProofViz() {
         ref={svgRef}
         width="100%"
         viewBox={`0 0 ${W} ${H}`}
-        className="overflow-visible"
+        className="viz-clip"
       />
       <div className="px-4 mt-3 space-y-3">
         <div className="flex gap-2 flex-wrap">

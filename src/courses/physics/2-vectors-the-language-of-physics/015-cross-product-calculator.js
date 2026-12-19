@@ -57,17 +57,17 @@ export default {
       {
         type: 'mnemonic',
         title: 'The sign pattern: +, −, +',
-        body: `$\\hat{i}$ component: $+(A_yB_z - A_zB_y)$\\n$\\hat{j}$ component: $-(A_xB_z - A_zB_x)$\\n$\\hat{k}$ component: $+(A_xB_y - A_yB_x)$\\n\\nAlternating plus-minus-plus. This is the cofactor expansion pattern for the first row of any 3×3 determinant.`,
+        body: `$\\hat{i}$ component: $+(A_yB_z - A_zB_y)$\n$\\hat{j}$ component: $-(A_xB_z - A_zB_x)$\n$\\hat{k}$ component: $+(A_xB_y - A_yB_x)$\n\nAlternating plus-minus-plus. This is the cofactor expansion pattern for the first row of any 3×3 determinant.`,
       },
       {
         type: 'warning',
         title: 'The minus on R_y — the most common error',
-        body: `The $\\hat{j}$ (y) component always has a negative sign in front of its minor. Write it EXPLICITLY before computing:\\n\\n$R_y = -(A_xB_z - A_zB_x)$\\n\\nDon't compute the minor first and then forget to negate it.`,
+        body: `The $\\hat{j}$ (y) component always has a negative sign in front of its minor. Write it EXPLICITLY before computing:\n\n$R_y = -(A_xB_z - A_zB_x)$\n\nDon't compute the minor first and then forget to negate it.`,
       },
       {
         type: 'insight',
         title: 'The "cover-column" technique',
-        body: `For each component, mentally cover the corresponding column in the 3×3 grid and compute the 2×2 determinant of what remains:\\n\\n$\\begin{vmatrix}a & b \\\\\\\\ c & d\\end{vmatrix} = ad - bc$\\n\\nCover column 1 → get $R_x$. Cover column 2 → get $R_y$ (then negate). Cover column 3 → get $R_z$.`,
+        body: `For each component, mentally cover the corresponding column in the 3×3 grid and compute the 2×2 determinant of what remains:\n\n$\\begin{vmatrix}a & b \\\\ c & d\\end{vmatrix} = ad - bc$\n\nCover column 1 → get $R_x$. Cover column 2 → get $R_y$ (then negate). Cover column 3 → get $R_z$.`,
       },
     ],
     visualizations: [
@@ -97,7 +97,7 @@ export default {
       {
         type: 'insight',
         title: 'Full component derivation',
-        body: `$R_x = A_yB_z - A_zB_y$ (minor of column 1, sign $+1$)\\n$R_y = -(A_xB_z - A_zB_x)$ (minor of column 2, sign $-1$)\\n$R_z = A_xB_y - A_yB_x$ (minor of column 3, sign $+1$)`,
+        body: `$R_x = A_yB_z - A_zB_y$ (minor of column 1, sign $+1$)\n$R_y = -(A_xB_z - A_zB_x)$ (minor of column 2, sign $-1$)\n$R_z = A_xB_y - A_yB_x$ (minor of column 3, sign $+1$)`,
       },
       {
         type: 'insight',

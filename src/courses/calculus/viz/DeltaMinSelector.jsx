@@ -78,8 +78,8 @@ export default function DeltaMinSelector() {
     }
 
     // Grid & Axes
-    xSc.ticks(5).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'));
-    ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'));
+    xSc.ticks(5).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'));
+    ySc.ticks(5).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'));
     svg.append('g').attr('transform', `translate(0,${ySc(0) < M.top ? M.top : ySc(0) > H - M.bottom ? H - M.bottom : ySc(0)})`).call(d3.axisBottom(xSc)).attr('color', '#94a3b8');
     svg.append('g').attr('transform', `translate(${xSc(0) < M.left ? M.left : xSc(0)},0)`).call(d3.axisLeft(ySc)).attr('color', '#94a3b8');
 
@@ -121,7 +121,7 @@ export default function DeltaMinSelector() {
 
   return (
     <div className="flex flex-col items-center">
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible mb-4" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip mb-4" />
       
       <div className="w-full bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
          <p className="text-center font-bold text-slate-700 dark:text-slate-300 mb-3">Which Delta should you choose to satisfy ε = 1.0?</p>

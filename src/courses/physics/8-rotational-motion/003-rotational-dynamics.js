@@ -87,7 +87,7 @@ export default {
         type: 'insight',
         title: 'The parallel axis theorem',
         body:
-          'I about any axis = I about center of mass + Md²\\\\\\(I = I_{\\text{cm}} + Md^2\\)\\\\where d = distance from cm to the new axis. Rotating about a non-center axis always increases I.',
+          'The moment of inertia about any axis is the one about the parallel axis through the center of mass, plus $Md^2$:\n\n$I = I_{\\text{cm}} + Md^2$\n\nHere $d$ is the distance from the center of mass to the new axis. Rotating about a non-center axis always increases I.',
       },
     ],
     visualizations: [

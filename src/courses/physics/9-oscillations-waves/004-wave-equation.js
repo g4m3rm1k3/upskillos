@@ -30,7 +30,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 4 of 4 — The wave equation closes Chapter 8',
         body:
-          '**Lessons 1–3:** Hooke\'s Law → SHM → wave properties.\\n**This lesson:** The wave equation — the PDE that governs all wave phenomena.\\n**Physics 2:** Interference, diffraction, EM waves, Maxwell\'s equations.\\n**Math connection:** This is the first PDE you\'ve seen — it opens the door to differential equations.',
+          '**Lessons 1–3:** Hooke\'s Law → SHM → wave properties.\n**This lesson:** The wave equation — the PDE that governs all wave phenomena.\n**Physics 2:** Interference, diffraction, EM waves, Maxwell\'s equations.\n**Math connection:** This is the first PDE you\'ve seen — it opens the door to differential equations.',
       },
       {
         type: 'theorem',

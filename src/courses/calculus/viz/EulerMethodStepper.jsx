@@ -1,6 +1,7 @@
 import * as d3 from "d3";
 import { useEffect, useRef, useState } from "react";
 import SliderControl from "./SliderControl.jsx";
+import M from '../../../components/math/M.jsx'
 
 const WIDTH = 660;
 const HEIGHT = 420;
@@ -174,8 +175,8 @@ export default function EulerMethodStepper() {
         <div className="rounded-xl bg-white p-4 border border-slate-200 dark:bg-slate-950 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300">
           <div className="font-semibold mb-2">Euler method insight</div>
           <p className="mb-2">
-            At each step n, Euler uses the current slope $y' = y_n$ at $(x_n,
-            y_n)$ and moves forward by $h$: $y_&#123;n + 1&#125; = y_n + h y_n$.
+            At each step n, Euler uses the current slope y′ = yₙ at (xₙ, yₙ) and
+            moves forward by h: <M t="y_{n+1} = y_n + h\,y_n" />.
             The green dashed approximation follows these tangent steps.
           </p>
           <p className="mb-2">

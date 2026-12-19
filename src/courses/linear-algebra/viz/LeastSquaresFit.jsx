@@ -53,7 +53,7 @@ export default function LeastSquaresFit(){
           className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 cursor-crosshair">
           {[0,2,4,6,8].map(v=>{
             const[,sy]=toS(0,v);const[sx]=toS(v,0);
-            return(<g key={v}><line x1={PL} y1={sy} x2={W-PR} y2={sy} stroke="#e2e8f0" strokeWidth="1"/>{v<=5&&<line x1={sx} y1={PT} x2={sx} y2={H-PB} stroke="#e2e8f0" strokeWidth="1"/>}</g>);
+            return(<g key={v}><line x1={PL} y1={sy} x2={W-PR} y2={sy} stroke="var(--app-line)" strokeWidth="1"/>{v<=5&&<line x1={sx} y1={PT} x2={sx} y2={H-PB} stroke="var(--app-line)" strokeWidth="1"/>}</g>);
           })}
           <line x1={PL} y1={PT} x2={PL} y2={H-PB} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={PL} y1={H-PB} x2={W-PR} y2={H-PB} stroke="#94a3b8" strokeWidth="1.5"/>

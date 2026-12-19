@@ -49,7 +49,7 @@ export default function PolarCurve({ params }) {
     gridR.forEach(r => {
       svg.append('circle')
         .attr('cx', CX).attr('cy', CY).attr('r', r * scale)
-        .attr('fill', 'none').attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('fill', 'none').attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Angle lines
@@ -57,7 +57,7 @@ export default function PolarCurve({ params }) {
       svg.append('line')
         .attr('x1', CX).attr('y1', CY)
         .attr('x2', CX + R_MAX * Math.cos(a)).attr('y2', CY - R_MAX * Math.sin(a))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     }
 
     // Angle labels
@@ -120,7 +120,7 @@ export default function PolarCurve({ params }) {
           >{CURVES[k].label}</button>
         ))}
       </div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2">
         <SliderControl
           label={`θ max: ${(thetaMax / Math.PI).toFixed(1)}π`}

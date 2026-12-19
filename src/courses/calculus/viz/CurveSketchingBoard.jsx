@@ -122,11 +122,11 @@ export default function CurveSketchingBoard() {
     // Grid
     xSc.ticks(8).forEach((t) => {
       svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', topPlotH - M.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
     ySc.ticks(6).forEach((t) => {
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Axes
@@ -191,7 +191,7 @@ export default function CurveSketchingBoard() {
     const zeroY = Math.max(14, Math.min(BOT_H - 8, ySc(0)))
     svg.append('line').attr('x1', M.left).attr('x2', W - M.right)
       .attr('y1', zeroY).attr('y2', zeroY)
-      .attr('stroke', '#cbd5e1').attr('stroke-dasharray', '4,2')
+      .attr('stroke', 'var(--app-line-strong)').attr('stroke-dasharray', '4,2')
 
     // f'(x) in amber
     const fpPts = d3.range(domain[0], domain[1] + 0.001, (domain[1] - domain[0]) / 300).map((x) => [x, fp(x)])
@@ -230,8 +230,8 @@ export default function CurveSketchingBoard() {
 
   return (
     <div>
-      <svg ref={topRef} width="100%" viewBox={"0 0 " + W + " " + TOP_H} className="overflow-visible" />
-      <svg ref={botRef} width="100%" viewBox={"0 0 " + W + " " + BOT_H} className="overflow-visible border-t border-slate-200 dark:border-slate-700" />
+      <svg ref={topRef} width="100%" viewBox={"0 0 " + W + " " + TOP_H} className="viz-clip" />
+      <svg ref={botRef} width="100%" viewBox={"0 0 " + W + " " + BOT_H} className="viz-clip border-t border-slate-200 dark:border-slate-700" />
       <div className="px-4 mt-2 flex gap-2 flex-wrap">
         {PRESETS.map((p, i) => (
           <button

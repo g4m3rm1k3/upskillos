@@ -46,12 +46,12 @@ export default {
       {
         type: 'definition',
         title: 'Scalar',
-        body: 'A quantity with **magnitude only**. Fully described by a single number and a unit.\\n\\nExamples: mass $m$ (kg), time $t$ (s), temperature $T$ (°C), speed $v$ (m/s), energy $E$ (J).',
+        body: 'A quantity with **magnitude only**. Fully described by a single number and a unit.\n\nExamples: mass $m$ (kg), time $t$ (s), temperature $T$ (°C), speed $v$ (m/s), energy $E$ (J).',
       },
       {
         type: 'definition',
         title: 'Vector',
-        body: 'A quantity with both **magnitude** and **direction**. Written with an arrow: $\\vec{A}$, or in bold: $\\mathbf{A}$.\\n\\nExamples: displacement $\\vec{d}$, velocity $\\vec{v}$, acceleration $\\vec{a}$, force $\\vec{F}$, momentum $\\vec{p}$.',
+        body: 'A quantity with both **magnitude** and **direction**. Written with an arrow: $\\vec{A}$, or in bold: $\\mathbf{A}$.\n\nExamples: displacement $\\vec{d}$, velocity $\\vec{v}$, acceleration $\\vec{a}$, force $\\vec{F}$, momentum $\\vec{p}$.',
       },
       {
         type: 'insight',
@@ -128,7 +128,7 @@ export default {
         type: 'mnemonic',
         title: 'SOH-CAH-TOA (the bridge between forms)',
         body:
-          `For angle $\\theta$ and hypotenuse $r = |\\vec{A}|$:\\n$\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}} = \\frac{A_y}{r}$ → $A_y = r\\sin\\theta$\\n$\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}} = \\frac{A_x}{r}$ → $A_x = r\\cos\\theta$\\n$\\tan\\theta = \\frac{\\text{opp}}{\\text{adj}} = \\frac{A_y}{A_x}$ → $\\theta = \\arctan(A_y/A_x)$`,
+          `For angle $\\theta$ and hypotenuse $r = |\\vec{A}|$:\n$\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}} = \\frac{A_y}{r}$ → $A_y = r\\sin\\theta$\n$\\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}} = \\frac{A_x}{r}$ → $A_x = r\\cos\\theta$\n$\\tan\\theta = \\frac{\\text{opp}}{\\text{adj}} = \\frac{A_y}{A_x}$ → $\\theta = \\arctan(A_y/A_x)$`,
       },
     ],
     visualizations: [

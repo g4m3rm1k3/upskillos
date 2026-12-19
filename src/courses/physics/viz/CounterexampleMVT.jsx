@@ -61,7 +61,7 @@ export default function CounterexampleMVT() {
       <div style={{ textAlign: 'center', color: DRAWING.muted, fontSize: 16, marginBottom: 12 }}>
         The Mean Value Theorem for Integrals requires <b>continuity</b>. Here, a step function is not continuous, and there may be no c where f(c) equals the average value.
       </div>
-      <svg width={W} height={H} style={{ overflow: 'visible', background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" style={{ maxWidth: W, background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
         {/* Area under f(x) */}
         <polygon points={polygonPoints} fill={DRAWING.red} opacity={0.18} />
         {/* Step function */}

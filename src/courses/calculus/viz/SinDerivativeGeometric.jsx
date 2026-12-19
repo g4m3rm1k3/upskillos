@@ -50,7 +50,7 @@ export default function SinDerivativeGeometric({ params = {} }) {
     svg.append('circle')
       .attr('cx', cx).attr('cy', cy).attr('r', R)
       .attr('fill', 'none')
-      .attr('stroke', '#cbd5e1').attr('stroke-width', 1.5)
+      .attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1.5)
 
     // Axes
     const ax = svg.append('g').attr('class', 'axes')

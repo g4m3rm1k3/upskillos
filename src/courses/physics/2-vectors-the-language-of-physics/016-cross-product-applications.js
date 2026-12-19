@@ -52,7 +52,7 @@ export default {
       {
         type: 'insight',
         title: 'The four great cross product applications',
-        body: `Torque: $\\vec{\\tau} = \\vec{r}\\times\\vec{F}$ (N·m)\\n\\nAngular momentum: $\\vec{L} = \\vec{r}\\times\\vec{p} = \\vec{r}\\times(m\\vec{v})$ (kg·m²/s)\\n\\nMagnetic force: $\\vec{F} = q\\vec{v}\\times\\vec{B}$ (N)\\n\\nParallelogram area: $|\\vec{A}\\times\\vec{B}|$; triangle area: $\\tfrac{1}{2}|\\vec{A}\\times\\vec{B}|$`,
+        body: `Torque: $\\vec{\\tau} = \\vec{r}\\times\\vec{F}$ (N·m)\n\nAngular momentum: $\\vec{L} = \\vec{r}\\times\\vec{p} = \\vec{r}\\times(m\\vec{v})$ (kg·m²/s)\n\nMagnetic force: $\\vec{F} = q\\vec{v}\\times\\vec{B}$ (N)\n\nParallelogram area: $|\\vec{A}\\times\\vec{B}|$; triangle area: $\\tfrac{1}{2}|\\vec{A}\\times\\vec{B}|$`,
       },
       {
         type: 'insight',
@@ -62,7 +62,7 @@ export default {
       {
         type: 'mnemonic',
         title: 'Right-hand rule for torque',
-        body: `For $\\vec{\\tau}=\\vec{r}\\times\\vec{F}$:\\n1. Point fingers along $\\vec{r}$ (from pivot to force application point).\\n2. Curl fingers toward $\\vec{F}$ (the force direction).\\n3. Thumb points along $\\vec{\\tau}$ (the rotation axis).\\n\\nThumb up: counterclockwise rotation when viewed from above. Thumb down: clockwise.`,
+        body: `For $\\vec{\\tau}=\\vec{r}\\times\\vec{F}$:\n1. Point fingers along $\\vec{r}$ (from pivot to force application point).\n2. Curl fingers toward $\\vec{F}$ (the force direction).\n3. Thumb points along $\\vec{\\tau}$ (the rotation axis).\n\nThumb up: counterclockwise rotation when viewed from above. Thumb down: clockwise.`,
       },
     ],
     visualizations: [

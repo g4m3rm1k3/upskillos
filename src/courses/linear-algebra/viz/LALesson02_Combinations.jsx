@@ -29,10 +29,10 @@ function Grid() {
   for (let i = -3; i <= 3; i++) {
     const [sx, sy] = toScreen(i, -3.5);
     const [ex, ey] = toScreen(i, 3.5);
-    lines.push(<line key={`v${i}`} x1={sx} y1={sy} x2={ex} y2={ey} stroke="#e2e8f0" strokeWidth="1" />);
+    lines.push(<line key={`v${i}`} x1={sx} y1={sy} x2={ex} y2={ey} stroke="var(--app-line)" strokeWidth="1" />);
     const [sx2, sy2] = toScreen(-3.5, i);
     const [ex2, ey2] = toScreen(3.5, i);
-    lines.push(<line key={`h${i}`} x1={sx2} y1={sy2} x2={ex2} y2={ey2} stroke="#e2e8f0" strokeWidth="1" />);
+    lines.push(<line key={`h${i}`} x1={sx2} y1={sy2} x2={ex2} y2={ey2} stroke="var(--app-line)" strokeWidth="1" />);
   }
   return <g>{lines}</g>;
 }

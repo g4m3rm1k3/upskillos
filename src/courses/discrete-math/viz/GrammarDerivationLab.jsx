@@ -32,7 +32,7 @@ function TreeNode({ node, revealed }) {
   if (!revealed) return <div className="w-10 h-10 rounded border-2 border-dashed border-slate-300 dark:border-slate-600" />
   if (typeof node === 'string') {
     return (
-      <div className="px-3 py-1.5 rounded bg-emerald-500 text-white text-sm font-mono font-bold">
+      <div className="px-3 py-1.5 rounded bg-app-ok text-app-on-accent text-sm font-mono font-bold">
         {node}
       </div>
     )

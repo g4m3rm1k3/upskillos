@@ -43,7 +43,7 @@ export default function UnitCircle({ params }) {
     svg.append('line').attr('x1', CX).attr('x2', CX).attr('y1', CY - R - 20).attr('y2', CY + R + 20).attr('stroke', '#94a3b8').attr('stroke-width', 1.5)
 
     // Unit circle
-    svg.append('circle').attr('cx', CX).attr('cy', CY).attr('r', R).attr('fill', 'none').attr('stroke', '#cbd5e1').attr('stroke-width', 1.5)
+    svg.append('circle').attr('cx', CX).attr('cy', CY).attr('r', R).attr('fill', 'none').attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1.5)
 
     // Notable angles (small dots)
     NOTABLE.forEach((n) => {

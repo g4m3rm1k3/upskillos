@@ -95,7 +95,7 @@ export default function BrakeOrCrashSim() {
       <p className="text-sm text-slate-600 dark:text-slate-300">Level 1 (Average telemetry) is stale. Level 2 (Instant telemetry) is responsive.</p>
 
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => setMode('average')} className={`px-3 py-1 rounded text-xs ${mode === 'average' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-800 border'}`}>Level 1: Average</button>
+        <button onClick={() => setMode('average')} className={`px-3 py-1 rounded text-xs ${mode === 'average' ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border'}`}>Level 1: Average</button>
         <button onClick={() => setMode('instant')} className={`px-3 py-1 rounded text-xs ${mode === 'instant' ? 'bg-app-ok text-app-on-accent' : 'bg-white dark:bg-slate-800 border'}`}>Level 2: Instant</button>
         <button onClick={() => setRunning((r) => !r)} className="px-3 py-1 rounded text-xs bg-app-accent text-app-on-accent">{running ? 'Brake/Pause' : 'Start'}</button>
         <button onClick={reset} className="px-3 py-1 rounded text-xs bg-slate-200 dark:bg-slate-700">Reset</button>

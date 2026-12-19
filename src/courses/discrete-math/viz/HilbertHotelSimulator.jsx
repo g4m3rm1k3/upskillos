@@ -66,7 +66,7 @@ export default function HilbertHotelSimulator() {
               guest === null
                 ? 'bg-slate-100 dark:bg-slate-950 border-dashed border-slate-300 dark:border-slate-700 text-slate-300 dark:text-slate-700'
                 : guest.startsWith('New') || guest.startsWith('Bus')
-                ? 'bg-amber-400 text-white border-amber-500'
+                ? 'bg-app-accent text-app-on-accent border-app-accent'
                 : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200'
             }`}
           >

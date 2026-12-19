@@ -135,13 +135,13 @@ export default function AreaBetweenCurves() {
       svg.append('line')
         .attr('x1', xSc(t)).attr('x2', xSc(t))
         .attr('y1', M.top).attr('y2', GRAPH_BOTTOM_PX - M.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
     ySc.ticks(6).forEach((y) =>
       svg.append('line')
         .attr('x1', M.left).attr('x2', W - M.right)
         .attr('y1', ySc(y)).attr('y2', ySc(y))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
 
     // ── axes ─────────────────────────────────────────────────────────────
@@ -306,7 +306,7 @@ export default function AreaBetweenCurves() {
         ref={svgRef}
         width="100%"
         viewBox={"0 0 " + W + " " + H}
-        className="overflow-visible cursor-crosshair"
+        className="viz-clip cursor-crosshair"
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       />

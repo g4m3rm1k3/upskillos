@@ -33,7 +33,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 3 of 8 — Chapter 0: Orientation',
         body:
-          '**Previous (Lesson 2):** Units and dimensions — SI units, dimensional analysis.\\n**This lesson:** Functions — what x(t) means, evaluating functions, the kinematic triple.\\n**Next (Lesson 4):** Average vs. instantaneous — what happens as Δt → 0.\\n**Why it matters:** Every physics equation is a function. Reading them correctly is the foundation of the course.',
+          '**Previous (Lesson 2):** Units and dimensions — SI units, dimensional analysis.\n**This lesson:** Functions — what x(t) means, evaluating functions, the kinematic triple.\n**Next (Lesson 4):** Average vs. instantaneous — what happens as Δt → 0.\n**Why it matters:** Every physics equation is a function. Reading them correctly is the foundation of the course.',
       },
       {
         type: 'definition',

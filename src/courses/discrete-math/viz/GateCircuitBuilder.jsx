@@ -98,7 +98,7 @@ export default function GateCircuitBuilder() {
               <input type="checkbox" checked={qLive} onChange={(e) => setQLive(e.target.checked)} className="w-4 h-4" />
               Q = {qLive ? '1' : '0'}
             </label>
-            <div className={`px-3 py-1 rounded font-mono font-bold text-sm ${liveOutput ? 'bg-emerald-500 text-white' : 'bg-slate-300 dark:bg-slate-600 text-slate-700 dark:text-slate-200'}`}>
+            <div className={`px-3 py-1 rounded font-mono font-bold text-sm ${liveOutput ? 'bg-app-ok text-app-on-accent' : 'bg-slate-300 dark:bg-slate-600 text-slate-700 dark:text-slate-200'}`}>
               P {GATES[gate].label} Q = {liveOutput ? '1' : '0'}
             </div>
           </div>

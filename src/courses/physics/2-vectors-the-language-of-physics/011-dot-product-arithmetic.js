@@ -87,13 +87,13 @@ export default {
         type: 'insight',
         title: 'Worked method — component table',
         body:
-          `| | $x$ | $y$ | $z$ |\\n|-|-----|-----|-----|\\n| $\\vec{A}$ | $A_x$ | $A_y$ | $A_z$ |\\n| $\\vec{B}$ | $B_x$ | $B_y$ | $B_z$ |\\n| Product | $A_xB_x$ | $A_yB_y$ | $A_zB_z$ |\\n\\n$\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z$`,
+          `| | $x$ | $y$ | $z$ |\n|-|-----|-----|-----|\n| $\\vec{A}$ | $A_x$ | $A_y$ | $A_z$ |\n| $\\vec{B}$ | $B_x$ | $B_y$ | $B_z$ |\n| Product | $A_xB_x$ | $A_yB_y$ | $A_zB_z$ |\n\n$\\vec{A}\\cdot\\vec{B} = A_xB_x + A_yB_y + A_zB_z$`,
       },
       {
         type: 'theorem',
         title: 'Distributive law (proved via components)',
         body:
-          `\\vec{A}\\cdot(\\vec{B}+\\vec{C}) = \\vec{A}\\cdot\\vec{B} + \\vec{A}\\cdot\\vec{C}\\n\\n\\text{Proof: } A_x(B_x+C_x)+A_y(B_y+C_y) = A_xB_x+A_yB_y + A_xC_x+A_yC_y`,
+          `$\\vec{A}\\cdot(\\vec{B}+\\vec{C}) = \\vec{A}\\cdot\\vec{B} + \\vec{A}\\cdot\\vec{C}$\n\n**Proof:** $A_x(B_x+C_x)+A_y(B_y+C_y) = A_xB_x+A_yB_y + A_xC_x+A_yC_y$`,
       },
     ],
     visualizations: [{

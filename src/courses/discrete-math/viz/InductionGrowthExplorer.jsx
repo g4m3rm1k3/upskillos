@@ -92,7 +92,7 @@ export default function InductionProofSimulator({ params = {} }) {
                 <div
                   key={i}
                   className={`w-5 h-5 rounded-lg flex items-center justify-center text-[10px] font-mono transition-colors ${
-                    i < step * 2 ? 'bg-emerald-400 text-white' : 'bg-slate-100 dark:bg-slate-700'
+                    i < step * 2 ? 'bg-app-ok text-app-on-accent' : 'bg-slate-100 dark:bg-slate-700'
                   }`}
                 >
                   R

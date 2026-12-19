@@ -72,8 +72,8 @@ export default function ComplexPlaneEigenvalueViz() {
             const [sx] = toScreen(v, 0); const [, sy] = toScreen(0, v);
             return (
               <g key={v}>
-                <line x1={sx} y1={10} x2={sx} y2={H - 10} stroke="#e2e8f0" strokeWidth="1" />
-                <line x1={10} y1={sy} x2={W - 10} y2={sy} stroke="#e2e8f0" strokeWidth="1" />
+                <line x1={sx} y1={10} x2={sx} y2={H - 10} stroke="var(--app-line)" strokeWidth="1" />
+                <line x1={10} y1={sy} x2={W - 10} y2={sy} stroke="var(--app-line)" strokeWidth="1" />
                 {v !== 0 && <text x={sx} y={CY + 14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{v}</text>}
               </g>
             );

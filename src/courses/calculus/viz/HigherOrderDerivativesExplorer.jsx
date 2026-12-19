@@ -52,7 +52,7 @@ export default function HigherOrderDerivativesExplorer() {
           <div style={{ marginBottom: 10, textAlign: 'center', color: DRAWING.muted, fontSize: 16 }}>
             Explore how position, velocity, and acceleration relate. Move t to see all three curves update in sync.
           </div>
-          <svg width={W} height={H} style={{ overflow: 'visible', background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
+          <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" style={{ maxWidth: W, background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
             {/* Position curve */}
             <polyline fill="none" stroke={DRAWING.purple} strokeWidth={2.5} points={tVals.map((x, i) => `${xSc(x)},${ySc(yVals[i])}`).join(' ')} />
             {/* Velocity curve */}

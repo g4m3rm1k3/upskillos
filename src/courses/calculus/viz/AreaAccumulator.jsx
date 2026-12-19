@@ -82,13 +82,13 @@ export default function AreaAccumulator() {
       svg.append('line')
         .attr('x1', xSc(t)).attr('x2', xSc(t))
         .attr('y1', M.top).attr('y2', GRAPH_H - M.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
     ySc.ticks(6).forEach((t) => {
       svg.append('line')
         .attr('x1', M.left).attr('x2', W - M.right)
         .attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Axes
@@ -220,7 +220,7 @@ export default function AreaAccumulator() {
     svg.append('rect')
       .attr('x', ibX - ibW).attr('y', ibY - ibH + 2)
       .attr('width', ibW).attr('height', ibH).attr('rx', 4)
-      .attr('fill', 'rgba(255,255,255,0.88)').attr('stroke', '#e2e8f0')
+      .attr('fill', 'rgba(255,255,255,0.88)').attr('stroke', 'var(--app-line)')
     infoLines.forEach((line, i) => {
       svg.append('text')
         .attr('x', ibX - ibW + 6).attr('y', ibY - ibH + 14 + i * 13)
@@ -234,7 +234,7 @@ export default function AreaAccumulator() {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-1 space-y-3">
         <SliderControl
           label={`b (right endpoint)`}

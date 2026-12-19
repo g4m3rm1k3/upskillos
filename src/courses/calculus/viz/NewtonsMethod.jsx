@@ -95,10 +95,10 @@ export default function NewtonsMethod() {
 
     // Grid
     xSc.ticks(8).forEach(t =>
-      svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+      svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
     ySc.ticks(6).forEach(t =>
-      svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+      svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
 
     // Axes
@@ -183,7 +183,7 @@ export default function NewtonsMethod() {
         ))}
       </div>
 
-      <svg ref={svgRef} width={W} height={H} className="w-full overflow-visible" />
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" />
 
       {/* Controls */}
       <div className="flex gap-2 items-center px-2 flex-wrap">
@@ -193,7 +193,7 @@ export default function NewtonsMethod() {
         <button
           onClick={() => setStep(s => Math.min(s + 1, MAX_STEPS))}
           disabled={step >= MAX_STEPS || autoRunning}
-          className="px-4 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-1.5 rounded-lg text-sm font-medium bg-app-accent text-app-on-accent hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next Step →
         </button>

@@ -97,7 +97,7 @@ export default function ChiSquaredDistViz() {
         Chi-Squared Distribution — χ²(df)
       </h3>
 
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-visible mb-3">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full viz-clip mb-3">
         <line x1={PL} y1={H - PB} x2={W - PR} y2={H - PB} stroke="#94a3b8" strokeWidth="1" />
 
         {/* Distribution fill */}

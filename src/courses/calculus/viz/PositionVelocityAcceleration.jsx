@@ -263,7 +263,7 @@ export default function PositionVelocityAcceleration({ params }) {
 
   return (
     <div className="bg-white dark:bg-slate-900 rounded-xl p-4 transition-colors">
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + TOTAL_H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + TOTAL_H} className="viz-clip" />
       <div className="flex flex-wrap items-center justify-center gap-2 mt-4 px-4">
         {!hasParams && PRESETS.map((p, i) => (
           <button

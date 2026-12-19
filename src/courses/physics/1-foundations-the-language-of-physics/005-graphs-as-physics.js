@@ -31,7 +31,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 5 of 8 — Chapter 0: Orientation',
         body:
-          '**Previous (Lesson 4):** Average vs instantaneous — slope of secant vs tangent.\\n**This lesson:** Graphs — reading x–t and v–t graphs for motion information.\\n**Next (Lesson 6):** Vectors vs scalars — direction matters.\\n**Why it matters:** Every kinematic problem in Ch. 1–2 has a graphical interpretation.',
+          '**Previous (Lesson 4):** Average vs instantaneous — slope of secant vs tangent.\n**This lesson:** Graphs — reading x–t and v–t graphs for motion information.\n**Next (Lesson 6):** Vectors vs scalars — direction matters.\n**Why it matters:** Every kinematic problem in Ch. 1–2 has a graphical interpretation.',
       },
       {
         type: 'theorem',

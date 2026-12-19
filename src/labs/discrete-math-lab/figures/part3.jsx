@@ -194,7 +194,7 @@ export function CantorDiagonalFig() {
   const antiDiag = diag.map(b => 1 - b)
 
   return <div className="qm-fig-body">
-    <p className="dm-fig-lead">Click bits in the table $s_i[j]$. The highlighted diagonal $s_i[i]$ is flipped to build $d[i] = 1 - s_i[i]$, which differs from every row $s_i$ at column $i$:</p>
+    <p className="dm-fig-lead">Click bits in the table sᵢ[j]. The highlighted diagonal sᵢ[i] is flipped to build d[i] = 1 − sᵢ[i], which differs from every row sᵢ at column i:</p>
     <table className="qm-mathcode dm-matrix-table">
       <thead>
         <tr><th>Row</th><th>Bit 0</th><th>Bit 1</th><th>Bit 2</th><th>Bit 3</th><th>Why d ≠ sᵢ</th></tr>

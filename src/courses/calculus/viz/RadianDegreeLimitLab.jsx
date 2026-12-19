@@ -107,7 +107,7 @@ export default function RadianDegreeLimitLab() {
         {/* Grid lines */}
         {yTicks.map(y => (
           <line key={y} x1={L} y1={sy(y)} x2={R} y2={sy(y)}
-            stroke="#e2e8f0" strokeWidth="0.8" />
+            stroke="var(--app-line)" strokeWidth="0.8" />
         ))}
 
         {/* Axes */}

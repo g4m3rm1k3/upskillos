@@ -213,7 +213,7 @@ export default function MotionTracer() {
         .attr('x2', tScaleFn(tv))
         .attr('y1', GRAPH_Y1 + MARGIN.top)
         .attr('y2', GRAPH_Y2 - MARGIN.bottom)
-        .attr('stroke', '#e2e8f0')
+        .attr('stroke', 'var(--app-line)')
         .attr('stroke-width', 1)
     })
 
@@ -224,7 +224,7 @@ export default function MotionTracer() {
         .attr('x2', SVG_W - MARGIN.right)
         .attr('y1', posScaleFn(pv))
         .attr('y2', posScaleFn(pv))
-        .attr('stroke', '#e2e8f0')
+        .attr('stroke', 'var(--app-line)')
         .attr('stroke-width', 1)
     })
 

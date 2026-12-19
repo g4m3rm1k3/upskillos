@@ -277,7 +277,7 @@ export default function TwoSidedLimit({ params, onParamChange }) {
 
   return (
     <div className="flex flex-col items-center gap-3 font-sans">
-      <svg ref={svgRef} width={W} height={H} className="overflow-visible" />
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" />
       <div className="flex gap-2 flex-wrap justify-center">
         {PRESETS.map(p => (
           <button

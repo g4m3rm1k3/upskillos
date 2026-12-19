@@ -33,7 +33,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 2 of 8 — Chapter 0: Orientation',
         body:
-          `**Previous (Lesson 1):** What physics is — the model-building cycle, Galileo, free fall.\\n**This lesson:** Units, dimensions, SI system, dimensional analysis, conversion.\\n**Next (Lesson 3):** Variables and functions — what x(t) really means.\\n**Why it matters:** Every equation in every future lesson carries units. Catch errors here.`,
+          `**Previous (Lesson 1):** What physics is — the model-building cycle, Galileo, free fall.\n**This lesson:** Units, dimensions, SI system, dimensional analysis, conversion.\n**Next (Lesson 3):** Variables and functions — what x(t) really means.\n**Why it matters:** Every equation in every future lesson carries units. Catch errors here.`,
       },
       {
         type: 'definition',

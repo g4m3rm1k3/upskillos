@@ -36,7 +36,7 @@ export default function SpringOscillation() {
   const svgRef = useRef(null)
   const rafRef = useRef(null)
   const historyRef = useRef([])  // { t, pos, vel, acc }[]
-  const startTimeRef = useRef(null)
+  const elapsedRef = useRef(0)  // seconds of motion so far, kept through a pause
 
   const [running, setRunning] = useState(true)
   const [amplitude, setAmplitude] = useState(1.0)
@@ -77,14 +77,14 @@ export default function SpringOscillation() {
       .attr('font-size', 10).attr('fill', 'var(--app-muted)').text('eq.')
 
     // Dynamic spring path (updated in loop)
-    svg.append('path').attr('id', 'spring-path').attr('fill', 'none').attr('stroke', '#6470f1').attr('stroke-width', 2.5).attr('stroke-linecap', 'round')
+    svg.append('path').attr('class', 'spring-path').attr('fill', 'none').attr('stroke', '#6470f1').attr('stroke-width', 2.5).attr('stroke-linecap', 'round')
 
     // Block (rect + text label)
-    svg.append('rect').attr('id', 'block-rect').attr('width', BLOCK_W).attr('height', BLOCK_H).attr('rx', 3).attr('fill', '#475569').attr('stroke', '#94a3b8').attr('stroke-width', 1.5)
-    svg.append('text').attr('id', 'block-label').attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').attr('font-size', 11).attr('fill', 'var(--app-chart-blue)').text('m')
+    svg.append('rect').attr('class', 'block-rect').attr('width', BLOCK_W).attr('height', BLOCK_H).attr('rx', 3).attr('fill', 'var(--app-panel)').attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1.5)
+    svg.append('text').attr('class', 'block-label').attr('text-anchor', 'middle').attr('dominant-baseline', 'middle').attr('font-size', 11).attr('fill', 'var(--app-text)').text('m')
 
     // Velocity arrow
-    svg.append('line').attr('id', 'vel-arrow').attr('stroke', '#f59e0b').attr('stroke-width', 2.5).attr('marker-end', 'url(#arrow-amber)')
+    svg.append('line').attr('class', 'vel-arrow').attr('stroke', '#f59e0b').attr('stroke-width', 2.5).attr('marker-end', 'url(#arrow-amber)')
 
     // Arrow marker def
     const defs = svg.append('defs')
@@ -93,9 +93,9 @@ export default function SpringOscillation() {
 
     // ── Graph panels ─────────────────────────────────────────────────────────
     const graphDefs = [
-      { id: 'pos',  label: 'x(t)', color: '#3b82f6', yDomain: [-2.5, 2.5], yOffset: SPRING_H + GRAPH_GAP },
-      { id: 'vel',  label: 'v(t)', color: '#f59e0b', yDomain: [-8, 8],     yOffset: SPRING_H + GRAPH_GAP + GRAPH_H + GRAPH_GAP },
-      { id: 'acc',  label: 'a(t)', color: '#ef4444', yDomain: [-8, 8],     yOffset: SPRING_H + GRAPH_GAP + 2 * (GRAPH_H + GRAPH_GAP) },
+      { id: 'pos',  label: 'x(t)', color: 'var(--app-chart-blue)', yDomain: [-2.5, 2.5], yOffset: SPRING_H + GRAPH_GAP },
+      { id: 'vel',  label: 'v(t)', color: 'var(--app-chart-orange)', yDomain: [-8, 8],     yOffset: SPRING_H + GRAPH_GAP + GRAPH_H + GRAPH_GAP },
+      { id: 'acc',  label: 'a(t)', color: 'var(--app-chart-red)', yDomain: [-8, 8],     yOffset: SPRING_H + GRAPH_GAP + 2 * (GRAPH_H + GRAPH_GAP) },
     ]
 
     graphDefs.forEach(g => {
@@ -104,22 +104,21 @@ export default function SpringOscillation() {
       svg.append('rect').attr('x', M.left).attr('y', yTop).attr('width', W - M.left - M.right).attr('height', GRAPH_H).attr('fill', 'var(--app-panel)').attr('rx', 3).attr('class', 'dark:fill-slate-800/60')
       // Zero line
       const midY = yTop + GRAPH_H / 2
-      svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', midY).attr('y2', midY).attr('stroke', '#e2e8f0').attr('stroke-width', 1)
+      svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', midY).attr('y2', midY).attr('stroke', 'var(--app-line)').attr('stroke-width', 1)
       // Label
       svg.append('text').attr('x', M.left - 4).attr('y', midY).attr('text-anchor', 'end').attr('dominant-baseline', 'middle').attr('font-size', 11).attr('fill', g.color).attr('font-weight', '600').text(g.label)
       // Path placeholder
-      svg.append('path').attr('id', `graph-${g.id}`).attr('fill', 'none').attr('stroke', g.color).attr('stroke-width', 1.8)
+      svg.append('path').attr('class', `graph-${g.id}`).attr('fill', 'none').attr('stroke', g.color).attr('stroke-width', 1.8)
       // Now-line placeholder
-      svg.append('line').attr('id', `now-${g.id}`).attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('stroke-dasharray', '3,3').attr('y1', yTop).attr('y2', yTop + GRAPH_H)
+      svg.append('line').attr('class', `now-${g.id}`).attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('stroke-dasharray', '3,3').attr('y1', yTop).attr('y2', yTop + GRAPH_H)
     })
 
     // ── Animation loop ───────────────────────────────────────────────────────
     const graphDefsMap = {}
     graphDefs.forEach(g => { graphDefsMap[g.id] = g })
 
-    function frame(ts) {
-      if (startTimeRef.current === null) startTimeRef.current = ts
-      const t = (ts - startTimeRef.current) / 1000  // seconds
+    function draw() {
+      const t = elapsedRef.current
 
       const A = amplitudeRef.current
       const w = omegaRef.current
@@ -140,16 +139,16 @@ export default function SpringOscillation() {
 
       // Spring
       const springEnd = blockLeft
-      d3.select('#spring-path').attr('d', buildZigzag(WALL_X, springEnd, SPRING_Y, SEGS))
+      svg.select('.spring-path').attr('d', buildZigzag(WALL_X, springEnd, SPRING_Y, SEGS))
 
       // Block
-      d3.select('#block-rect').attr('x', blockLeft).attr('y', SPRING_Y - BLOCK_H / 2)
-      d3.select('#block-label').attr('x', blockX).attr('y', SPRING_Y)
+      svg.select('.block-rect').attr('x', blockLeft).attr('y', SPRING_Y - BLOCK_H / 2)
+      svg.select('.block-label').attr('x', blockX).attr('y', SPRING_Y)
 
       // Velocity arrow
       const arrowLen = Math.min(Math.abs(vel) * 20, 60)
       const arrowDir = vel >= 0 ? 1 : -1
-      d3.select('#vel-arrow')
+      svg.select('.vel-arrow')
         .attr('x1', blockX).attr('y1', SPRING_Y)
         .attr('x2', blockX + arrowDir * arrowLen).attr('y2', SPRING_Y)
         .attr('opacity', Math.abs(vel) > 0.05 ? 1 : 0)
@@ -169,22 +168,23 @@ export default function SpringOscillation() {
         const yTop = gd.yOffset
         const ySc = d3.scaleLinear().domain(gd.yDomain).range([yTop + GRAPH_H - 4, yTop + 4])
         const line = d3.line().x(d => xSc(d[0])).y(d => ySc(d[1])).curve(d3.curveCatmullRom)
-        d3.select(`#graph-${id}`).attr('d', line(data))
-        d3.select(`#now-${id}`).attr('x1', nowX).attr('x2', nowX)
+        svg.select(`.graph-${id}`).attr('d', line(data))
+        svg.select(`.now-${id}`).attr('x1', nowX).attr('x2', nowX)
       })
+    }
 
+    let lastFrame = null
+    function frame(ts) {
+      if (lastFrame !== null) elapsedRef.current += (ts - lastFrame) / 1000
+      lastFrame = ts
+      draw()
       rafRef.current = requestAnimationFrame(frame)
     }
 
-    if (running) {
-      rafRef.current = requestAnimationFrame(frame)
-    }
+    draw() // so a paused spring still shows where it stopped
+    if (running) rafRef.current = requestAnimationFrame(frame)
 
-    return () => {
-      cancelAnimationFrame(rafRef.current)
-      startTimeRef.current = null
-      historyRef.current = []
-    }
+    return () => cancelAnimationFrame(rafRef.current)
   }, [running]) // restart loop when play/pause changes
 
   const handlePlayPause = () => {
@@ -193,7 +193,7 @@ export default function SpringOscillation() {
 
   return (
     <div className="flex flex-col gap-3">
-      <svg ref={svgRef} width={W} height={H} className="w-full overflow-visible" />
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" />
 
       <div className="px-2 flex flex-col gap-2">
         <SliderControl label="Amplitude A" min={0.5} max={2.0} step={0.1} value={amplitude} onChange={setAmplitude} />

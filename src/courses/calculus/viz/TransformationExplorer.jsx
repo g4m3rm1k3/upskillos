@@ -116,7 +116,7 @@ export default function TransformationExplorer({ params, onParamChange }) {
       <p className="text-sm font-mono text-slate-700 dark:text-slate-300 self-start ml-1">
         y = {aStr}·{fnLabel}({bStr}(x − ({cStr}))) + {dStr}
       </p>
-      <svg ref={svgRef} width={W} height={H} className="overflow-visible" />
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" />
 
       <div className="w-full max-w-[580px] flex flex-col gap-2 px-1">
         <SliderControl label="a — amplitude/stretch" min={-3} max={3} step={0.1} value={a} onChange={setA} />

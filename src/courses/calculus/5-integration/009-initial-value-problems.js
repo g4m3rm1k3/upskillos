@@ -88,27 +88,27 @@ export default {
       {
         type: 'sequencing',
         title: 'Where IVPs Fit in Chapter 4',
-        body: '**Previous (Lesson 4):** Indefinite integrals — antiderivatives, $+C$, the power rule, and the basic integration table.\\n**This lesson (Lesson 4b):** Initial value problems — using integration to solve DEs, fixing $C$ with initial conditions.\\n**Next (Lesson 5):** Applications of integration — area between curves, average value, net change.\\n**Why it matters:** IVPs are where integration meets physics, biology, economics, and engineering. Nearly every applied problem reduces to an IVP.',
+        body: '**Previous (Lesson 4):** Indefinite integrals — antiderivatives, $+C$, the power rule, and the basic integration table.\n**This lesson (Lesson 4b):** Initial value problems — using integration to solve DEs, fixing $C$ with initial conditions.\n**Next (Lesson 5):** Applications of integration — area between curves, average value, net change.\n**Why it matters:** IVPs are where integration meets physics, biology, economics, and engineering. Nearly every applied problem reduces to an IVP.',
       },
       {
         type: 'definition',
         title: 'Differential Equation',
-        body: `A **differential equation** is an equation relating an unknown function to its own derivatives.\\n\\n\\\\[\\\\frac{dy}{dx} = 2x \\\\quad \\\\text{(first-order)}\\\\]\\n\\\\[y'' - 3y' + 2y = 0 \\\\quad \\\\text{(second-order)}\\\\]\\n\\nThe **order** = highest derivative present. The **solution** is a function (not a number).`,
+        body: `A **differential equation** is an equation relating an unknown function to its own derivatives.\n\n\\[\\frac{dy}{dx} = 2x \\quad \\text{(first-order)}\\]\n\\[y'' - 3y' + 2y = 0 \\quad \\text{(second-order)}\\]\n\nThe **order** = highest derivative present. The **solution** is a function (not a number).`,
       },
       {
         type: 'definition',
         title: 'Initial Value Problem (IVP)',
-        body: `An IVP is a differential equation paired with enough conditions at a single starting point to determine all constants:\\n\\n\\\\[\\\\frac{dy}{dx} = f(x, y), \\\\quad y(x_0) = y_0\\\\]\\n\\nThe point $(x_0, y_0)$ is the **initial condition** — it selects the unique solution curve passing through that point.`,
+        body: `An IVP is a differential equation paired with enough conditions at a single starting point to determine all constants:\n\n\\[\\frac{dy}{dx} = f(x, y), \\quad y(x_0) = y_0\\]\n\nThe point $(x_0, y_0)$ is the **initial condition** — it selects the unique solution curve passing through that point.`,
       },
       {
         type: 'insight',
         title: 'Algebra vs Differential Equations — What You Are Solving For',
-        body: `**Algebra:** $x^2 + 3 = 7$ → solve for a **number**: $x = 2$\\n\\n**DE:** $y' = 2x$ → solve for a **function**: $y = x^2 + C$\\n\\n**IVP:** $y' = 2x$, $y(0) = 5$ → solve for the **specific function**: $y = x^2 + 5$\\n\\nThe solution to a DE is a curve. The initial condition picks which curve.`,
+        body: `**Algebra:** $x^2 + 3 = 7$ → solve for a **number**: $x = 2$\n\n**DE:** $y' = 2x$ → solve for a **function**: $y = x^2 + C$\n\n**IVP:** $y' = 2x$, $y(0) = 5$ → solve for the **specific function**: $y = x^2 + 5$\n\nThe solution to a DE is a curve. The initial condition picks which curve.`,
       },
       {
         type: 'theorem',
         title: 'Existence and Uniqueness (Picard–Lindelöf, informal)',
-        body: `For the IVP $y' = f(x,y)$, $y(x_0) = y_0$:\\nIf $f$ and $\\\\frac{\\\\partial f}{\\\\partial y}$ are **continuous** in a rectangle around $(x_0, y_0)$,\\nthen there exists a **unique** solution in some interval around $x_0$.\\n\\nTranslation: if the rate-of-change rule is smooth near the starting point, the IVP has exactly one answer.`,
+        body: `For the IVP $y' = f(x,y)$, $y(x_0) = y_0$:\nIf $f$ and $\\frac{\\partial f}{\\partial y}$ are **continuous** in a rectangle around $(x_0, y_0)$,\nthen there exists a **unique** solution in some interval around $x_0$.\n\nTranslation: if the rate-of-change rule is smooth near the starting point, the IVP has exactly one answer.`,
       },
     ],
     visualizations: [
@@ -180,17 +180,17 @@ export default {
       {
         type: 'insight',
         title: 'Why the Integrating Factor Comes From a DE, Not a Formula',
-        body: `We want $\\mu$ such that $\\frac{d}{dx}[\\mu y] = \\mu(y' + Py)$. Expanding by the product rule: $\\mu y' + \\mu' y = \\mu y' + \\mu P y$. This forces $\\mu' = \\mu P$ — a separable DE for $\\mu$. Solving it: $\\frac{d\\mu}{\\mu} = P\\,dx$ → $\\ln\\mu = \\int P\\,dx$ → $\\mu = e^{\\int P\\,dx}$.\\n\\nThe integrating factor is the solution to an auxiliary IVP. It is derived, not memorized.`,
+        body: `We want $\\mu$ such that $\\frac{d}{dx}[\\mu y] = \\mu(y' + Py)$. Expanding by the product rule: $\\mu y' + \\mu' y = \\mu y' + \\mu P y$. This forces $\\mu' = \\mu P$ — a separable DE for $\\mu$. Solving it: $\\frac{d\\mu}{\\mu} = P\\,dx$ → $\\ln\\mu = \\int P\\,dx$ → $\\mu = e^{\\int P\\,dx}$.\n\nThe integrating factor is the solution to an auxiliary IVP. It is derived, not memorized.`,
       },
       {
         type: 'real-world',
         title: 'Newton\'s Law of Cooling',
-        body: `$\\frac{dT}{dt} = -k(T - T_\\text{room})$, $T(0) = T_0$.\\n\\nSubstitute $u = T - T_\\text{room}$: $\\frac{du}{dt} = -ku$, which is separable.\\nSolution: $T(t) = T_\\text{room} + (T_0 - T_\\text{room})e^{-kt}$.\\n\\nThe temperature gap decays exponentially toward zero. The rate constant $k$ depends on the object\'s heat capacity and surface area. This is exactly how forensics estimates time of death from body temperature.`,
+        body: `$\\frac{dT}{dt} = -k(T - T_\\text{room})$, $T(0) = T_0$.\n\nSubstitute $u = T - T_\\text{room}$: $\\frac{du}{dt} = -ku$, which is separable.\nSolution: $T(t) = T_\\text{room} + (T_0 - T_\\text{room})e^{-kt}$.\n\nThe temperature gap decays exponentially toward zero. The rate constant $k$ depends on the object\'s heat capacity and surface area. This is exactly how forensics estimates time of death from body temperature.`,
       },
       {
         type: 'real-world',
         title: 'Radioactive Decay and Carbon Dating',
-        body: `$\\frac{dN}{dt} = -\\lambda N$, $N(0) = N_0$.\\nSolution: $N(t) = N_0 e^{-\\lambda t}$.\\n\\nHalf-life $t_{1/2}$: solve $N_0/2 = N_0 e^{-\\lambda t_{1/2}}$ → $t_{1/2} = \\ln 2 / \\lambda$.\\nFor carbon-14: $\\lambda \\approx 1.21 \\times 10^{-4}$ per year, giving $t_{1/2} \\approx 5730$ years.\\nThis IVP solution is the foundation of radiometric dating in archaeology and geology.`,
+        body: `$\\frac{dN}{dt} = -\\lambda N$, $N(0) = N_0$.\nSolution: $N(t) = N_0 e^{-\\lambda t}$.\n\nHalf-life $t_{1/2}$: solve $N_0/2 = N_0 e^{-\\lambda t_{1/2}}$ → $t_{1/2} = \\ln 2 / \\lambda$.\nFor carbon-14: $\\lambda \\approx 1.21 \\times 10^{-4}$ per year, giving $t_{1/2} \\approx 5730$ years.\nThis IVP solution is the foundation of radiometric dating in archaeology and geology.`,
       },
       {
         type: 'misconception',
@@ -200,7 +200,7 @@ export default {
       {
         type: 'prior-knowledge',
         title: 'Why $e^{rx}$ Derivatives Reproduce Themselves',
-        body: `$\\frac{d}{dx}[e^{rx}] = re^{rx}$ (chain rule). Differentiating twice: $\\frac{d^2}{dx^2}[e^{rx}] = r^2 e^{rx}$.\\n\\nSo substituting $y = e^{rx}$ into $ay'' + by' + cy$:\\n$= ar^2e^{rx} + bre^{rx} + ce^{rx} = (ar^2 + br + c)e^{rx}$\\n\\nSince $e^{rx} \\neq 0$, this is zero iff $ar^2 + br + c = 0$. The DE becomes a polynomial.`,
+        body: `$\\frac{d}{dx}[e^{rx}] = re^{rx}$ (chain rule). Differentiating twice: $\\frac{d^2}{dx^2}[e^{rx}] = r^2 e^{rx}$.\n\nSo substituting $y = e^{rx}$ into $ay'' + by' + cy$:\n$= ar^2e^{rx} + bre^{rx} + ce^{rx} = (ar^2 + br + c)e^{rx}$\n\nSince $e^{rx} \\neq 0$, this is zero iff $ar^2 + br + c = 0$. The DE becomes a polynomial.`,
       },
     ],
     visualizations: [

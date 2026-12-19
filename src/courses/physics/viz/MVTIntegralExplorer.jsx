@@ -107,7 +107,7 @@ export default function MVTIntegralExplorer() {
               <M t={'\\int_a^b f(x)\\,dx = f(c)(b-a)'} display />
               The area under <M t={'f'} /> equals the area of a rectangle at the average value.
             </div>
-            <svg width={W} height={H} style={{ overflow: 'visible', background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
+            <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" style={{ maxWidth: W, background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
               {/* Gridlines */}
               {xSc.ticks(7).map((t, i) => (
                 <line key={i} x1={xSc(t)} x2={xSc(t)} y1={margin.top} y2={H - margin.bottom} stroke={DRAWING.border} strokeDasharray="3,3" />

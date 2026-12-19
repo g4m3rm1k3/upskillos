@@ -44,7 +44,7 @@ export default function CeilingFunctionViz(){
         <svg width={W} height={H} className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
           {[-3,-2,-1,0,1,2,3].map(i=>{
             const[sx]=toS(i,0);const[,sy]=toS(0,i);
-            return(<g key={i}><line x1={sx} y1={PT} x2={sx} y2={H-PB} stroke="#e2e8f0" strokeWidth="1"/><line x1={PL} y1={sy} x2={W-PR} y2={sy} stroke="#e2e8f0" strokeWidth="1"/><text x={sx} y={H-PB+14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{i}</text><text x={PL-6} y={sy+4} fontSize="10" fill="var(--app-muted)" textAnchor="end">{i}</text></g>);
+            return(<g key={i}><line x1={sx} y1={PT} x2={sx} y2={H-PB} stroke="var(--app-line)" strokeWidth="1"/><line x1={PL} y1={sy} x2={W-PR} y2={sy} stroke="var(--app-line)" strokeWidth="1"/><text x={sx} y={H-PB+14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{i}</text><text x={PL-6} y={sy+4} fontSize="10" fill="var(--app-muted)" textAnchor="end">{i}</text></g>);
           })}
           <line x1={PL} y1={PT} x2={PL} y2={H-PB} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={PL} y1={H-PB-(4/(9))*PH} x2={W-PR} y2={H-PB-(4/(9))*PH} stroke="#94a3b8" strokeWidth="1.5"/>

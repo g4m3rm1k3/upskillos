@@ -33,7 +33,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 7 of 8 — Chapter 0: Orientation',
         body:
-          '**Previous (Lesson 6):** Vectors vs scalars — direction, components, adding vectors.\\n**This lesson:** Coordinate systems — origin, positive direction, sign conventions.\\n**Next (Lesson 8):** Algebra vs calculus — when to use each, how they connect.\\n**Why it matters:** Every kinematics problem starts with a coordinate system. Getting this wrong breaks every equation.',
+          '**Previous (Lesson 6):** Vectors vs scalars — direction, components, adding vectors.\n**This lesson:** Coordinate systems — origin, positive direction, sign conventions.\n**Next (Lesson 8):** Algebra vs calculus — when to use each, how they connect.\n**Why it matters:** Every kinematics problem starts with a coordinate system. Getting this wrong breaks every equation.',
       },
       {
         type: 'definition',

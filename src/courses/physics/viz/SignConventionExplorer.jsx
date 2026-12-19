@@ -85,7 +85,7 @@ export default function SignConventionExplorer() {
 
           {/* Physical axis line */}
           <line x1={axisX} y1={groundPx} x2={axisX} y2={20}
-            stroke="#cbd5e1" strokeWidth="1.5" />
+            stroke="var(--app-line-strong)" strokeWidth="1.5" />
 
           {/* Physical tick marks */}
           {ticks.map((m) => {

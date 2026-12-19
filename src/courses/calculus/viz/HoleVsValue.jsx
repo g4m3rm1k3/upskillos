@@ -246,7 +246,7 @@ export default function HoleVsValue({ params, onParamChange }) {
 
   return (
     <div className="flex flex-col items-center gap-3 font-sans">
-      <svg ref={svgRef} width={W} height={H} className="overflow-visible" />
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" />
 
       <div className="w-full max-w-[580px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-2.5">
         <p className="text-sm text-slate-700 dark:text-slate-300">

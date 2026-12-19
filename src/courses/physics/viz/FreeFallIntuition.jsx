@@ -137,7 +137,7 @@ export default function FreeFallIntuition({ params = {} }) {
             return <path d={traceD} fill="none" stroke="#818cf8" strokeWidth={2.5} />;
           })()}
 
-          <circle cx={dotX} cy={dotY} r={7} fill={curV > 0 ? "#10b981" : "#f43f5e"} stroke="#e2e8f0" strokeWidth={1.5} />
+          <circle cx={dotX} cy={dotY} r={7} fill={curV > 0 ? "#10b981" : "#f43f5e"} stroke="var(--app-line)" strokeWidth={1.5} />
 
           {/* Ball on right axis */}
           <circle cx={ballX} cy={ballY} r={8} fill={curV > 0 ? "#10b981" : "#f43f5e"} opacity={0.9} />

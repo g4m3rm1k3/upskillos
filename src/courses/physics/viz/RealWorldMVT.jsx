@@ -72,7 +72,7 @@ export default function RealWorldMVT() {
           <button key={i} onClick={() => { setFnIdx(i); setA(pr.domain[0]); setB(pr.domain[1]); }} style={{ padding: '4px 12px', borderRadius: 14, fontSize: 12, cursor: 'pointer', fontWeight: i === fnIdx ? 600 : 400, border: `0.5px solid ${i === fnIdx ? DRAWING.purple : DRAWING.border}`, background: i === fnIdx ? DRAWING.purpleSoft : 'transparent', color: i === fnIdx ? DRAWING.purple : DRAWING.muted }}>{pr.label}</button>
         ))}
       </div>
-      <svg width={W} height={H} style={{ overflow: 'visible', background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" style={{ maxWidth: W, background: DRAWING.surface, borderRadius: 8, border: `1px solid ${DRAWING.border}` }}>
         {/* Area under f(x) */}
         <polygon points={polygonPoints} fill={DRAWING.blue} opacity={0.22} />
         {/* Rectangle for mean value */}

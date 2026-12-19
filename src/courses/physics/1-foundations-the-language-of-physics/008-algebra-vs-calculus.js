@@ -33,7 +33,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 8 of 8 — Chapter 0: Complete',
         body:
-          '**This lesson:** Algebra vs calculus — what each does, when to use each, the bridge.\\n**After this lesson:** Chapter 1 begins — kinematics with calculus.\\n**The payoff:** Every tool from Lessons 1–7 reappears in Chapter 1 with full power.\\n**You are ready. **',
+          '**This lesson:** Algebra vs calculus — what each does, when to use each, the bridge.\n**After this lesson:** Chapter 1 begins — kinematics with calculus.\n**The payoff:** Every tool from Lessons 1–7 reappears in Chapter 1 with full power.\n**You are ready. **',
       },
       {
         type: 'definition',

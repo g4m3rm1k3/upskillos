@@ -98,8 +98,8 @@ export default function LeastSquaresProjectionViz() {
             const [, py] = toPlot(0, yMin + (yMax - yMin) * i / 4, xMin, xMax, yMin, yMax);
             return (
               <g key={i}>
-                <line x1={px} y1={PAD} x2={px} y2={H - PAD} stroke="#e2e8f0" strokeWidth="1" />
-                <line x1={PAD} y1={py} x2={W - PAD} y2={py} stroke="#e2e8f0" strokeWidth="1" />
+                <line x1={px} y1={PAD} x2={px} y2={H - PAD} stroke="var(--app-line)" strokeWidth="1" />
+                <line x1={PAD} y1={py} x2={W - PAD} y2={py} stroke="var(--app-line)" strokeWidth="1" />
               </g>
             );
           })}

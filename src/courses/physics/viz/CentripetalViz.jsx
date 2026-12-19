@@ -34,7 +34,7 @@ export default function CentripetalViz(){
       <p className="text-sm text-slate-600 dark:text-slate-300 mb-3">The acceleration always points toward the center (centripetal = "center-seeking"). Velocity is always perpendicular. ac = ω²r = v²/r.</p>
       <div className="flex justify-center mb-3">
         <svg width={W} height={H} className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
-          <circle cx={CX} cy={CY} r={r} fill="none" stroke="#e2e8f0" strokeWidth="2"/>
+          <circle cx={CX} cy={CY} r={r} fill="none" stroke="var(--app-line)" strokeWidth="2"/>
           <line x1={CX} y1={CY} x2={px} y2={py} stroke="#94a3b8" strokeWidth="1" strokeDasharray="4,3"/>
           <Arrow x1={px} y1={py} x2={vex} y2={vey} color="#10b981" width={2.5}/>
           <text x={vex+5} y={vey-4} fontSize="11" fill="var(--app-chart-teal)" fontWeight="600">v</text>

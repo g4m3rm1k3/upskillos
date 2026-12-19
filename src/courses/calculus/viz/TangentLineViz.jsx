@@ -38,7 +38,7 @@ export default function TangentLineViz({ params = {} }) {
       .attr('class', 'grid')
       .attr('transform', `translate(0,${INNER_H})`)
       .call(d3.axisBottom(xScale).tickSize(-INNER_H).tickFormat(''))
-      .selectAll('line').style('stroke', '#e2e8f0').style('stroke-width', 1)
+      .selectAll('line').style('stroke', 'var(--app-line)').style('stroke-width', 1)
 
     // Axes
     g.append('g').attr('transform', `translate(0,${INNER_H})`).call(d3.axisBottom(xScale))

@@ -237,7 +237,7 @@ export default function PythagoreanProof() {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <SliderControl label="a (leg)" min={1} max={5} step={0.5} value={a} onChange={setA} />
         <SliderControl label="b (leg)" min={1} max={5} step={0.5} value={b} onChange={setB} />

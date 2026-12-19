@@ -138,7 +138,7 @@ export default function SketchDerivativeGame() {
         ))}
         {/* Vertical guides at handle x-values */}
         {HANDLES_X.map(hx => (
-          <line key={hx} x1={toSX(hx)} y1={PAD.t} x2={toSX(hx)} y2={H - PAD.b} stroke="#f1f5f9" strokeWidth="1" />
+          <line key={hx} x1={toSX(hx)} y1={PAD.t} x2={toSX(hx)} y2={H - PAD.b} stroke="var(--app-line)" strokeWidth="1" />
         ))}
         {/* f curve */}
         <path d={splinePath(fCurve)} fill="none" stroke="#3b82f6" strokeWidth="2.5" />
@@ -176,7 +176,7 @@ export default function SketchDerivativeGame() {
         ))}
         {/* Vertical guides */}
         {HANDLES_X.map(hx => (
-          <line key={hx} x1={toSX(hx)} y1={PAD.t} x2={toSX(hx)} y2={H - PAD.b} stroke="#f1f5f9" strokeWidth="1" />
+          <line key={hx} x1={toSX(hx)} y1={PAD.t} x2={toSX(hx)} y2={H - PAD.b} stroke="var(--app-line)" strokeWidth="1" />
         ))}
         {/* x-axis labels */}
         {HANDLES_X.map(hx => (

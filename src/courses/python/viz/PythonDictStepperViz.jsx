@@ -124,7 +124,7 @@ export default function PythonDictStepperViz() {
         <button 
           onClick={() => setStepIdx(Math.min(STEPS.length - 1, stepIdx + 1))} 
           disabled={stepIdx === STEPS.length - 1}
-          className="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-40 transition-colors shadow-sm"
+          className="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-app-accent text-app-on-accent hover:opacity-90 disabled:opacity-40 transition-colors shadow-sm"
         >
           Next Step →
         </button>

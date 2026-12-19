@@ -13,7 +13,7 @@ export default {
     question: 'You need to integrate $\\frac{x^2}{x+1}$. It\'s currently impossible in this purely rational form. How do you "break" it into pieces you can actually handle?',
     realWorldContext:
       'Active Problem Priming: Polynomial division is your sledgehammer. Whenever you have a top-heavy fraction, you divide first. This transforms $\\frac{x^2}{x+1}$ into $(x - 1) + \\frac{1}{x+1}$, which you can immediately integrate using basic rules and logarithms. ' +
-      '\\n\\n**Future Self Alert:** You will absolutely need this in **Chapter 4 (Integration)** when we tackle Partial Fraction Decomposition. If you cannot synthetically divide, you will not be able to evaluate those integrals. Let\'s master it now.',
+      '\n\n**Future Self Alert:** You will absolutely need this in **Chapter 4 (Integration)** when we tackle Partial Fraction Decomposition. If you cannot synthetically divide, you will not be able to evaluate those integrals. Let\'s master it now.',
     previewVisualizationId: 'PolynomialScrubber',
   },
 

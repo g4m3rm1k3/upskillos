@@ -133,7 +133,7 @@ export default function RelationMatrixLab() {
             <button onClick={flipInverse} className="flex-1 text-[10px] py-2 rounded bg-purple-700 hover:bg-purple-600 text-white font-bold transition whitespace-nowrap px-2">Inverse Flip R⁻¹</button>
          </div>
          <div className="flex w-full gap-2 mt-2">
-            <button onClick={setEquivalence} className="w-full text-[10px] py-2 rounded bg-amber-600 hover:bg-amber-500 text-white font-bold transition uppercase tracking-wider">Load Perfect Class</button>
+            <button onClick={setEquivalence} className="w-full text-[10px] py-2 rounded bg-app-accent text-app-on-accent hover:opacity-90 font-bold transition uppercase tracking-wider">Load Perfect Class</button>
          </div>
       </div>
 

@@ -26,9 +26,9 @@ function Grid() {
   const oy = H / 2;
   for (let i = -3; i <= 3; i++) {
     const [sx] = toScreen(i, 0);
-    lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H - 10} stroke="#e2e8f0" strokeWidth="1" />);
+    lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H - 10} stroke="var(--app-line)" strokeWidth="1" />);
     const [, sy] = toScreen(0, i);
-    lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W - 10} y2={sy} stroke="#e2e8f0" strokeWidth="1" />);
+    lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W - 10} y2={sy} stroke="var(--app-line)" strokeWidth="1" />);
   }
   return <g>{lines}</g>;
 }

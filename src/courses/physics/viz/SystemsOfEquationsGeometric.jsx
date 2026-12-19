@@ -7,8 +7,8 @@ function Grid() {
   const lines = [];
   for (let i = -4; i <= 4; i++) {
     const [sx] = toScreen(i, 0); const [, sy] = toScreen(0, i);
-    lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H-10} stroke="#e2e8f0" strokeWidth="1"/>);
-    lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W-10} y2={sy} stroke="#e2e8f0" strokeWidth="1"/>);
+    lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H-10} stroke="var(--app-line)" strokeWidth="1"/>);
+    lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W-10} y2={sy} stroke="var(--app-line)" strokeWidth="1"/>);
     if (i !== 0) {
       lines.push(<text key={`lx${i}`} x={sx} y={CY+14} fontSize="10" fill="var(--app-muted)" textAnchor="middle">{i}</text>);
       lines.push(<text key={`ly${i}`} x={CX-8} y={sy+4} fontSize="10" fill="var(--app-muted)" textAnchor="end">{i}</text>);

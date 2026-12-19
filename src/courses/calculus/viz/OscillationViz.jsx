@@ -25,13 +25,13 @@ export default function OscillationViz() {
       svg.append('line')
         .attr('x1', xSc(t)).attr('x2', xSc(t))
         .attr('y1', M.top).attr('y2', H - M.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
     ySc.ticks(6).forEach(t =>
       svg.append('line')
         .attr('x1', M.left).attr('x2', W - M.right)
         .attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     )
 
     // Sample sin(1/x)
@@ -77,7 +77,7 @@ export default function OscillationViz() {
       svg.append('line')
         .attr('x1', M.left).attr('x2', W - M.right)
         .attr('y1', ySc(v)).attr('y2', ySc(v))
-        .attr('stroke', '#cbd5e1').attr('stroke-width', 1)
+        .attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1)
         .attr('stroke-dasharray', '4,4')
     )
   }, [zoom])
@@ -89,7 +89,7 @@ export default function OscillationViz() {
 
   return (
     <div className="flex flex-col gap-3">
-      <svg ref={svgRef} width={W} height={H} className="w-full overflow-visible" />
+      <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} width="100%" className="viz-clip" />
 
       <div className="px-2 flex flex-col gap-2">
         <SliderControl

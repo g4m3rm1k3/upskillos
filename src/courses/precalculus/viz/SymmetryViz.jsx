@@ -43,7 +43,7 @@ export default function SymmetryViz(){
         <svg width={W} height={H} className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
           {[-2,-1,1,2].map(i=>{
             const[sx]=toS(i,0);const[,sy]=toS(0,i);
-            return(<g key={i}><line x1={sx} y1={10} x2={sx} y2={H-10} stroke="#e2e8f0" strokeWidth="1"/><line x1={10} y1={sy} x2={W-10} y2={sy} stroke="#e2e8f0" strokeWidth="1"/></g>);
+            return(<g key={i}><line x1={sx} y1={10} x2={sx} y2={H-10} stroke="var(--app-line)" strokeWidth="1"/><line x1={10} y1={sy} x2={W-10} y2={sy} stroke="var(--app-line)" strokeWidth="1"/></g>);
           })}
           <line x1={CX} y1={10} x2={CX} y2={H-10} stroke="#94a3b8" strokeWidth="1.5"/>
           <line x1={10} y1={CY} x2={W-10} y2={CY} stroke="#94a3b8" strokeWidth="1.5"/>

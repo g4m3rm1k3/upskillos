@@ -151,7 +151,7 @@ export default function ChangeOfBasisViz() {
       <div className="flex justify-center mb-3">
         <svg width={W} height={H} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
           {/* Divider */}
-          <line x1={W/2} y1={0} x2={W/2} y2={H} stroke="#e2e8f0" strokeWidth="1" strokeDasharray="4,4" className="dark:stroke-slate-700"/>
+          <line x1={W/2} y1={0} x2={W/2} y2={H} stroke="var(--app-line)" strokeWidth="1" strokeDasharray="4,4" className="dark:stroke-slate-700"/>
           <text x={CX1} y={14} textAnchor="middle" fontSize="9" fill="var(--app-muted)" fontWeight="600">STANDARD BASIS</text>
           <text x={CX2} y={14} textAnchor="middle" fontSize="9" fill="var(--app-chart-purple)" fontWeight="600">NEW BASIS</text>
 

@@ -2768,6 +2768,12 @@
   }
 }
 
+/* A drawing whose curves stop at its edge. The small margin keeps axis labels that sit on it. */
+.viz-clip {
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+
 /* Star glow effect */
 @keyframes starGlow {
   0%, 100% { filter: drop-shadow(0 0 2px rgb(var(--tw-custom-brand-500))) drop-shadow(0 0 4px rgb(var(--tw-custom-brand-500) / 0.5)); transform: scale(1); }

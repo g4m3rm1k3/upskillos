@@ -20,11 +20,11 @@ export default function ExponentialGrowth({ params }) {
     // Grid
     xSc.ticks(6).forEach((t) => {
       svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
     ySc.ticks(6).forEach((t) => {
       svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Axes
@@ -38,8 +38,9 @@ export default function ExponentialGrowth({ params }) {
     const expLine = d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y))
     svg.append('path').datum(expPts).attr('fill', 'none').attr('stroke', '#6470f1').attr('stroke-width', 2.5).attr('d', expLine)
 
-    // Label
-    svg.append('text').attr('x', xSc(2.5)).attr('y', ySc(Math.min(8, Math.pow(base, 2.5))) - 8)
+    // Label, on the curve where it nears the top or the right edge
+    const labelX = base > 1 ? Math.min(2.5, Math.log(7.5) / Math.log(base)) : 2.5
+    svg.append('text').attr('x', xSc(labelX) - 8).attr('y', ySc(Math.pow(base, labelX)) - 4).attr('text-anchor', 'end')
       .attr('font-size', 13).attr('fill', 'var(--app-chart-blue)').attr('font-weight', 600)
       .text(base === Math.E ? 'eˣ' : `${base.toFixed(2)}ˣ`)
 
@@ -52,7 +53,7 @@ export default function ExponentialGrowth({ params }) {
       const idPts = [[-0.5, -0.5], [7, 7]]
       svg.append('path').datum(idPts).attr('fill', 'none').attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('stroke-dasharray', '3,3')
         .attr('d', d3.line().x(([x]) => xSc(x)).y(([, y]) => ySc(y)))
-      svg.append('text').attr('x', xSc(7)).attr('y', ySc(6)).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)')
+      svg.append('text').attr('x', xSc(2.9)).attr('y', ySc(Math.max(0, Math.min(7, Math.log(2.9) / Math.log(base)))) + 18).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', 'var(--app-chart-orange)')
         .text(base === Math.E ? 'ln(x)' : `log${base.toFixed(1)}(x)`)
     }
 
@@ -65,7 +66,7 @@ export default function ExponentialGrowth({ params }) {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <SliderControl label="Base b" min={0.1} max={4} step={0.05} value={base} onChange={setBase} />
         <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 cursor-pointer">

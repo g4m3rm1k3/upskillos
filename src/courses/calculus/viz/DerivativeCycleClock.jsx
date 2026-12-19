@@ -86,7 +86,7 @@ export default function DerivativeCycleClock({ params = {}, onParamChange }) {
         <div className="flex flex-col items-center gap-3">
           <svg viewBox="0 0 220 220" className="w-56 h-56">
             {/* Outer ring */}
-            <circle cx={cx} cy={cy} r={r} fill="none" stroke="#e2e8f0" strokeWidth="2" />
+            <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--app-line)" strokeWidth="2" />
             <circle cx={cx} cy={cy} r={r} fill="none" stroke={current.color} strokeWidth="2"
               strokeDasharray={`${2 * Math.PI * r}`}
               strokeDashoffset="0"

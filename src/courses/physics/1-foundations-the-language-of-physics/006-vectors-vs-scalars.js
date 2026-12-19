@@ -33,7 +33,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 6 of 8 — Chapter 0: Orientation',
         body:
-          '**Previous (Lesson 5):** Graphs as physics — reading x–t and v–t graphs.\\n**This lesson:** Vectors vs scalars — direction, arrows, components, adding vectors.\\n**Next (Lesson 7):** Coordinate systems — choosing x, y, origin.\\n**Why it matters:** Newton\'s laws and all of kinematics use vectors. Chapter 1 depends on this.',
+          '**Previous (Lesson 5):** Graphs as physics — reading x–t and v–t graphs.\n**This lesson:** Vectors vs scalars — direction, arrows, components, adding vectors.\n**Next (Lesson 7):** Coordinate systems — choosing x, y, origin.\n**Why it matters:** Newton\'s laws and all of kinematics use vectors. Chapter 1 depends on this.',
       },
       {
         type: 'definition',

@@ -58,7 +58,10 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
     const scaleY3 = d3.scaleLinear().domain(yDomain).range([graphH, 0]);
 
     // Draw Function helper
-    const drawGraph = (gElement, domainx, scalex, scaley, func, color, ptX, ptY, m, title, eqStr) => {
+    const drawGraph = (panel, domainx, scalex, scaley, func, color, ptX, ptY, m, title, eqStr) => {
+      // A nested svg cuts everything off at the panel's edge
+      const gElement = panel.append('svg').attr('width', graphW).attr('height', graphH);
+
       // Axes
       gElement.append('line').attr('x1', 0).attr('y1', scaley(0) || graphH/2).attr('x2', graphW).attr('y2', scaley(0) || graphH/2).attr('class', 'stroke-slate-300 dark:stroke-slate-700');
       gElement.append('line').attr('x1', scalex(0) || graphW/2).attr('y1', 0).attr('x2', scalex(0) || graphW/2).attr('y2', graphH).attr('class', 'stroke-slate-300 dark:stroke-slate-700');
@@ -97,7 +100,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
         .attr('fill', color);
 
       // Labels
-      gElement.append('text').attr('x', graphW/2).attr('y', -10).attr('text-anchor', 'middle').attr('font-weight', 'bold').attr('class', 'fill-slate-900 dark:fill-slate-100').text(title);
+      panel.append('text').attr('x', graphW/2).attr('y', -10).attr('text-anchor', 'middle').attr('font-weight', 'bold').attr('class', 'fill-slate-900 dark:fill-slate-100').text(title);
       
       // Slope readout bubble
       gElement.append('rect')
@@ -131,7 +134,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
        .attr('y', height/2)
        .attr('text-anchor', 'middle')
        .attr('font-size', '24px')
-       .attr('class', 'fill-slate-400 dark:fill-slate-500')
+       .attr('fill', 'var(--app-muted)')
        .text('×');
        
     svg.append('text')
@@ -139,7 +142,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
        .attr('y', height/2)
        .attr('text-anchor', 'middle')
        .attr('font-size', '24px')
-       .attr('class', 'fill-slate-400 dark:fill-slate-500')
+       .attr('fill', 'var(--app-muted)')
        .text('=');
 
     // Synthesis block
@@ -147,7 +150,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
        svg.append('rect')
          .attr('x', width/2 - 150).attr('y', 0)
          .attr('width', 300).attr('height', 30)
-         .attr('fill', '#eab308').attr('rx', 4);
+         .attr('fill', 'var(--app-accent-soft)').attr('rx', 4);
          
        svg.append('text')
          .attr('x', width/2).attr('y', 20)
@@ -165,16 +168,14 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
       <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 max-w-2xl text-center">
         As you increase the zoom, notice how the curves flatten into literal straight lines. 
         Once they are lines, geometry proves that feeding Line 1 (x → u) into Line 2 (u → y) 
-        creates a new line whose slope is exactly $m_1 \times m_2$.
+        creates a new line whose slope is exactly m₁ × m₂.
       </p>
       
-      <div className="w-full relative" style={{ height: height + 'px' }}>
-        <svg ref={svgRef} width="100%" height="100%" className="overflow-visible" />
-      </div>
+      <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} width="100%" className="viz-clip" />
 
       <div className="flex items-center gap-6 mt-4 w-full max-w-3xl bg-white dark:bg-slate-800 p-4 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
         <div className="flex-1 flex flex-col">
-          <label className="text-sm font-semibold mb-1 flex justify-between text-red-600 dark:text-red-400">
+          <label className="text-sm font-semibold mb-1 flex justify-between text-app-chart-red">
             <span>Position (x)</span>
             <span>{xVal.toFixed(2)}</span>
           </label>
@@ -190,7 +191,7 @@ const ChainRuleMicroscope = ({ width = 900, height = 500 }) => {
         </div>
 
         <div className="flex-1 flex flex-col">
-          <label className="text-sm font-semibold mb-1 flex justify-between text-yellow-600 dark:text-yellow-500">
+          <label className="text-sm font-semibold mb-1 flex justify-between text-app-chart-orange">
             <span>Microscope Zoom</span>
             <span>{zoomLevel.toFixed(1)}x</span>
           </label>

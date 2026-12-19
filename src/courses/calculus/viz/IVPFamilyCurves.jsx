@@ -2,6 +2,7 @@ import * as d3 from "d3";
 import { useEffect, useRef, useState } from "react";
 import SliderControl from "./SliderControl.jsx";
 import { useIsDark } from "../../../utils/useIsDark.js";
+import M from '../../../components/math/M.jsx'
 
 const WIDTH = 660;
 const HEIGHT = 420;
@@ -156,12 +157,12 @@ export default function IVPFamilyCurves() {
         <div className="rounded-xl bg-white p-4 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 shadow-sm transition-colors">
           <div className="font-bold mb-1 text-slate-900 dark:text-slate-100 uppercase text-xs tracking-wider">Current initial condition</div>
           <div className="font-mono text-lg">
-            $(x_0, y_0) = (${x0}, ${y0})$
+            <M t={`(x_0, y_0) = (${x0}, ${y0})`} />
           </div>
         </div>
         <div className="rounded-xl bg-white p-4 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 shadow-sm transition-colors">
           <div className="font-bold mb-1 text-slate-900 dark:text-slate-100 uppercase text-xs tracking-wider">Particular solution</div>
-          <div className="font-mono text-lg text-emerald-600 dark:text-emerald-400 font-bold">$y = x^2 + ${activeC}$</div>
+          <div className="font-mono text-lg text-emerald-600 dark:text-emerald-400 font-bold"><M t={`y = x^2 + ${activeC}`.replace('+ -', '- ')} /></div>
         </div>
         <div className="rounded-xl bg-blue-50/50 dark:bg-blue-900/20 p-4 border border-blue-100 dark:border-blue-900/50 shadow-sm transition-colors">
           <div className="font-bold mb-1 text-blue-900 dark:text-blue-200 uppercase text-xs tracking-wider">How it works</div>

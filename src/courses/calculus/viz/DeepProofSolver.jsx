@@ -1,7 +1,5 @@
 /**
  * DeepProofSolver — Dependency Hierarchy Proof Visualizer
- * Drop into open-calc as a viz component: src/components/viz/react/DeepProofSolver.jsx
- * Register in VizFrame.jsx: DeepProofSolver: lazy(() => import('./react/DeepProofSolver.jsx'))
  *
  * Problem: h(x) = sin(x³), prove h′(a) = cos(a³)·3a² from first principles
  * via the limit definition, showing every dependency down to algebra.
@@ -15,7 +13,7 @@ import M from "../../../components/math/M.jsx";
 const NODES = {
   theorem: {
     id: "theorem", tier: 0, tag: "Theorem",
-    color: "#7c3aed",
+    color: "var(--app-chart-purple)",
     title: "h′(a) = cos(a³)·3a²",
     subtitle: "The result we are proving",
     depends: ["chain", "power", "sindiff"],
@@ -55,7 +53,7 @@ const NODES = {
 
   chain: {
     id: "chain", tier: 1, tag: "Theorem",
-    color: "#0369a1",
+    color: "var(--app-chart-blue)",
     title: "Chain Rule",
     subtitle: "d/dx[f(g(x))] = f′(g(x))·g′(x)",
     depends: ["limitprod", "squeeze"],
@@ -89,7 +87,7 @@ const NODES = {
 
   sindiff: {
     id: "sindiff", tier: 1, tag: "Theorem",
-    color: "#0369a1",
+    color: "var(--app-chart-blue)",
     title: "d/du[sin u] = cos u",
     subtitle: "The sine derivative — proved from scratch",
     depends: ["angleadd", "squeeze"],
@@ -123,7 +121,7 @@ const NODES = {
 
   power: {
     id: "power", tier: 1, tag: "Theorem",
-    color: "#0369a1",
+    color: "var(--app-chart-blue)",
     title: "Power Rule: d/dx[x³] = 3x²",
     subtitle: "Proved via the binomial theorem",
     depends: ["binomial"],
@@ -157,7 +155,7 @@ const NODES = {
 
   angleadd: {
     id: "angleadd", tier: 2, tag: "Identity",
-    color: "#0f766e",
+    color: "var(--app-chart-teal)",
     title: "sin(u+h) = sin u cos h + cos u sin h",
     subtitle: "Angle addition identity — unit circle proof",
     depends: ["unitcirc"],
@@ -191,7 +189,7 @@ const NODES = {
 
   squeeze: {
     id: "squeeze", tier: 2, tag: "Theorem",
-    color: "#0f766e",
+    color: "var(--app-chart-teal)",
     title: "Squeeze Theorem + lim(sin h/h) = 1",
     subtitle: "The limit that makes trig calculus possible",
     depends: ["unitcirc"],
@@ -225,7 +223,7 @@ const NODES = {
 
   binomial: {
     id: "binomial", tier: 2, tag: "Identity",
-    color: "#0f766e",
+    color: "var(--app-chart-teal)",
     title: "Binomial Theorem",
     subtitle: "(a+b)ⁿ = Σ C(n,k) aⁿ⁻ᵏ bᵏ",
     depends: ["algebra"],
@@ -253,7 +251,7 @@ const NODES = {
 
   limitprod: {
     id: "limitprod", tier: 2, tag: "Law",
-    color: "#0f766e",
+    color: "var(--app-chart-teal)",
     title: "Limit Product Law",
     subtitle: "lim[f·g] = lim[f]·lim[g]",
     depends: ["algebra"],
@@ -287,7 +285,7 @@ const NODES = {
 
   unitcirc: {
     id: "unitcirc", tier: 3, tag: "Definition",
-    color: "#b45309",
+    color: "var(--app-chart-orange)",
     title: "Unit Circle & Radian Measure",
     subtitle: "sin θ, cos θ defined geometrically",
     depends: ["algebra"],
@@ -315,7 +313,7 @@ const NODES = {
 
   algebra: {
     id: "algebra", tier: 4, tag: "Axioms",
-    color: "#6b7280",
+    color: "var(--app-muted)",
     title: "Real Number Axioms",
     subtitle: "Field axioms, order, completeness",
     depends: [],
@@ -350,7 +348,7 @@ const TIERS = [
   { label: "Axioms", desc: "Ground truth" },
 ];
 
-const TIER_COLORS = ["#7c3aed", "#0369a1", "#0f766e", "#b45309", "#6b7280"];
+const TIER_COLORS = ["var(--app-chart-purple)", "var(--app-chart-blue)", "var(--app-chart-teal)", "var(--app-chart-orange)", "var(--app-muted)"];
 
 // ─── Layout config ─────────────────────────────────────────────────────────
 const LAYOUT = {
@@ -427,13 +425,13 @@ export default function DeepProofSolver({ params = {} }) {
         {/* Tier labels */}
         {ROW_Y.map((ry, i) => (
           <text key={i} x={8} y={ry + 5} fontSize={9} fill={TIER_COLORS[i]}
-            fontFamily="inherit" fontWeight={500} opacity={0.7}>
+            fontFamily="inherit" fontWeight={500}>
             {TIERS[i].label}
           </text>
         ))}
         {/* algebra tier label */}
         <text x={8} y={ROW_Y[3] + 60 + 5} fontSize={9} fill={TIER_COLORS[4]}
-          fontFamily="inherit" fontWeight={500} opacity={0.7}>
+          fontFamily="inherit" fontWeight={500}>
           Axioms
         </text>
 
@@ -462,21 +460,21 @@ export default function DeepProofSolver({ params = {} }) {
               />
               {/* tag pill */}
               <rect x={x + 4} y={y + 4} width={NODE_W - 8} height={12} rx={3}
-                fill={isActive ? "rgba(255,255,255,0.18)" : "transparent"}
+                fill={isActive ? "transparent" : "transparent"}
               />
               <text x={cx} y={y + 10} textAnchor="middle" fontSize={8}
-                fill={isActive ? "rgba(255,255,255,0.75)" : n.color}
+                fill={isActive ? "var(--app-bg)" : n.color}
                 fontFamily="inherit" fontWeight={500}
                 style={{ textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 {n.tag}
               </text>
               <text x={cx} y={y + 26} textAnchor="middle" fontSize={10}
-                fill={isActive ? "#fff" : "var(--app-text)"}
+                fill={isActive ? "var(--app-bg)" : "var(--app-text)"}
                 fontFamily="inherit" fontWeight={500}>
                 {n.title.length > 18 ? n.title.slice(0, 18) + "…" : n.title}
               </text>
               <text x={cx} y={y + 38} textAnchor="middle" fontSize={8.5}
-                fill={isActive ? "rgba(255,255,255,0.7)" : "var(--app-muted)"}
+                fill={isActive ? "var(--app-bg)" : "var(--app-muted)"}
                 fontFamily="inherit">
                 {n.subtitle.length > 22 ? n.subtitle.slice(0, 22) + "…" : n.subtitle}
               </text>
@@ -528,12 +526,12 @@ export default function DeepProofSolver({ params = {} }) {
           gap: 10,
         }}>
           <span style={{
-            fontSize: 10, fontWeight: 500, background: "rgba(255,255,255,0.2)",
-            color: "#fff", padding: "2px 8px", borderRadius: 4,
+            fontSize: 10, fontWeight: 500, border: "1px solid var(--app-bg)",
+            color: "var(--app-bg)", padding: "2px 8px", borderRadius: 4,
             textTransform: "uppercase", letterSpacing: "0.07em"
           }}>{node.tag}</span>
-          <span style={{ fontSize: 14, fontWeight: 500, color: "#fff" }}>{node.title}</span>
-          <span style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", marginLeft: 2 }}>
+          <span style={{ fontSize: 14, fontWeight: 500, color: "var(--app-bg)" }}>{node.title}</span>
+          <span style={{ fontSize: 12, color: "var(--app-bg)", marginLeft: 2 }}>
             — {node.subtitle}
           </span>
         </div>
@@ -685,7 +683,7 @@ export default function DeepProofSolver({ params = {} }) {
                 <span key={id} onClick={() => openNode(id)} style={{
                   fontSize: 11, padding: "3px 8px",
                   background: id === active ? n.color : "transparent",
-                  color: id === active ? "#fff" : n.color,
+                  color: id === active ? "var(--app-bg)" : n.color,
                   border: `0.5px solid ${n.color}`,
                   borderRadius: 4, cursor: "pointer",
                   fontFamily: "inherit",

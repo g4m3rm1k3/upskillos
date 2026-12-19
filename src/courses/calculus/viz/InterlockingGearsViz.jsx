@@ -121,7 +121,7 @@ export default function InterlockingGearsViz() {
       <div className="rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden">
         <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ display: 'block' }}>
           {/* Connecting line to show mesh */}
-          <line x1={xA} y1={cy} x2={xC} y2={cy} stroke="#e2e8f0" strokeWidth={1} strokeDasharray="4,3" />
+          <line x1={xA} y1={cy} x2={xC} y2={cy} stroke="var(--app-line)" strokeWidth={1} strokeDasharray="4,3" />
           <Gear x={xA} y={cy} r={r} angle={angles[0]} color={gearColors.a} label="Gear A" teeth={13} />
           <Gear x={xB} y={cy} r={r} angle={angles[1]} color={gearColors.b} label="Gear B" teeth={13} />
           <Gear x={xC} y={cy} r={r} angle={angles[2]} color={gearColors.c} label="Gear C" teeth={13} />

@@ -91,11 +91,11 @@ export default function LHopitalViz() {
     // Grid
     xSc.ticks(5).forEach((t) => {
       svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', M.top + plotH)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
     ySc.ticks(5).forEach((t) => {
       svg.append('line').attr('x1', M.left).attr('x2', M.left + plotW).attr('y1', ySc(t)).attr('y2', ySc(t))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     })
 
     // Axes
@@ -175,8 +175,8 @@ export default function LHopitalViz() {
   return (
     <div>
       <div className="flex gap-1">
-        <svg ref={leftRef} width="50%" viewBox={"0 0 " + HALF_W + " " + H} className="overflow-visible" />
-        <svg ref={rightRef} width="50%" viewBox={"0 0 " + HALF_W + " " + H} className="overflow-visible" />
+        <svg ref={leftRef} width="50%" viewBox={"0 0 " + HALF_W + " " + H} className="viz-clip" />
+        <svg ref={rightRef} width="50%" viewBox={"0 0 " + HALF_W + " " + H} className="viz-clip" />
       </div>
       <div className="px-4 mt-2 space-y-2">
         <div className="flex gap-2 flex-wrap">

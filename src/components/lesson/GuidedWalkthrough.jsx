@@ -248,7 +248,7 @@ function Step({ step, number }) {
       {/* Gotcha */}
       {step.gotcha && (
         <div className="mt-2 flex gap-2 text-xs bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-lg px-3 py-2 leading-snug">
-          <span className="font-bold text-rose-500 dark:text-rose-400 flex-shrink-0">⚡ Watch out:</span>
+          <span className="font-bold text-app-error flex-shrink-0">⚡ Watch out:</span>
           <span className="text-rose-700 dark:text-rose-300">{parseProse(step.gotcha)}</span>
         </div>
       )}
@@ -360,7 +360,7 @@ export default function GuidedWalkthrough({ walkthroughs = [] }) {
                 onClick={() => setWtIdx(i)}
                 className={`px-3 py-0.5 rounded-full text-xs font-semibold transition-colors ${
                   i === safeIdx
-                    ? 'bg-brand-500 text-white'
+                    ? 'bg-app-accent text-app-on-accent'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-brand-50 border border-brand-200 dark:border-brand-700'
                 }`}
               >

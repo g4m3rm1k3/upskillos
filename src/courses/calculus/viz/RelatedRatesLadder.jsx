@@ -80,13 +80,13 @@ export default function RelatedRatesLadder() {
       svg.append('line')
         .attr('x1', xSc(gx)).attr('x2', xSc(gx))
         .attr('y1', M.top).attr('y2', M.top + plotH)
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     }
     for (let gy = 0; gy <= 12; gy += 2) {
       svg.append('line')
         .attr('x1', M.left).attr('x2', M.left + plotW)
         .attr('y1', ySc(gy)).attr('y2', ySc(gy))
-        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+        .attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
     }
 
     // Wall (thick vertical at x=0)
@@ -210,7 +210,7 @@ export default function RelatedRatesLadder() {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <SliderControl
           label="Base position x"

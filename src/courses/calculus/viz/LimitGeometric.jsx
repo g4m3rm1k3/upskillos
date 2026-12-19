@@ -77,12 +77,12 @@ export default function LimitGeometric({ params = {} }) {
     // Axes
     g.append('g').attr('transform', `translate(0,${h})`).call(d3.axisBottom(xScale).ticks(5))
       .call(s => s.selectAll('text').attr('fill', '#94a3b8').attr('font-size', 10))
-      .call(s => s.select('.domain').attr('stroke', '#cbd5e1'))
-      .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
+      .call(s => s.select('.domain').attr('stroke', 'var(--app-line-strong)'))
+      .call(s => s.selectAll('.tick line').attr('stroke', 'var(--app-line)'))
     g.append('g').call(d3.axisLeft(yScale).ticks(5))
       .call(s => s.selectAll('text').attr('fill', '#94a3b8').attr('font-size', 10))
-      .call(s => s.select('.domain').attr('stroke', '#cbd5e1'))
-      .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
+      .call(s => s.select('.domain').attr('stroke', 'var(--app-line-strong)'))
+      .call(s => s.selectAll('.tick line').attr('stroke', 'var(--app-line)'))
 
     // Axis labels
     g.append('text').attr('x', w + 4).attr('y', h + 4).attr('font-size', 10).attr('fill', 'var(--app-muted)').text('x')
@@ -91,7 +91,7 @@ export default function LimitGeometric({ params = {} }) {
     // Grid
     g.append('g').selectAll('line').data(yScale.ticks(5)).join('line')
       .attr('x1', 0).attr('x2', w).attr('y1', d => yScale(d)).attr('y2', d => yScale(d))
-      .attr('stroke', '#f1f5f9').attr('stroke-width', 1)
+      .attr('stroke', 'var(--app-line)').attr('stroke-width', 1)
 
     // ── f(x) = x+2 curve (left branch: x < 2) ───────────────────────────────
     const pts = d3.range(0.05, 1.97, 0.05)

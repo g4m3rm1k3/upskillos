@@ -24,8 +24,8 @@ export default function SecantToTangent({ params }) {
     const ySc = d3.scaleLinear().domain([-0.5, 10]).range([H - M.bottom, M.top])
 
     // Grid
-    xSc.ticks(8).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
-    ySc.ticks(6).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3'))
+    xSc.ticks(8).forEach((t) => svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', H - M.bottom).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
+    ySc.ticks(6).forEach((t) => svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3'))
 
     // Axes
     svg.append('g').attr('transform', `translate(0,${ySc(0)})`).call(d3.axisBottom(xSc).ticks(8)).attr('color', 'var(--app-muted)')
@@ -47,7 +47,7 @@ export default function SecantToTangent({ params }) {
     const secLine = (x) => y0 + secSlope * (x - x0)
     const secPts = [[-0.5, secLine(-0.5)], [4, secLine(4)]]
     svg.append('path').datum(secPts).attr('fill', 'none').attr('stroke', snapZone ? '#10b981' : '#f59e0b').attr('stroke-width', snapZone ? 2.8 : 2).attr('stroke-dasharray', h < 0.2 ? '5,3' : 'none').attr('d', line)
-    svg.append('text').attr('x', xSc(3.5)).attr('y', ySc(secLine(3.5)) - 10).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text(`secant slope = ${secSlope.toFixed(3)}`)
+    svg.append('text').attr('x', xSc(0) + 12).attr('y', M.top + 18).attr('font-size', 11).attr('fill', 'var(--app-chart-orange)').text(`secant slope = ${secSlope.toFixed(3)}`)
 
     // h label
     svg.append('line').attr('x1', xSc(x0)).attr('x2', xSc(x1)).attr('y1', ySc(y0) + 20).attr('y2', ySc(y0) + 20).attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('marker-end', 'url(#arr)')
@@ -59,7 +59,7 @@ export default function SecantToTangent({ params }) {
       const tanLine = (x) => y0 + tanSlope * (x - x0)
       const tanPts = [[-0.5, tanLine(-0.5)], [4, tanLine(4)]]
       svg.append('path').datum(tanPts).attr('fill', 'none').attr('stroke', '#10b981').attr('stroke-width', 2.5).attr('d', line)
-      svg.append('text').attr('x', xSc(3.5)).attr('y', ySc(tanLine(3.5)) - 10).attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').text(`tangent slope = ${tanSlope.toFixed(3)}`)
+      svg.append('text').attr('x', xSc(0) + 12).attr('y', M.top + 34).attr('font-size', 11).attr('fill', 'var(--app-chart-teal)').text(`tangent slope = ${tanSlope.toFixed(3)}`)
     }
 
     // Points on curve
@@ -87,7 +87,7 @@ export default function SecantToTangent({ params }) {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <SliderControl
           label="Focus point x0"

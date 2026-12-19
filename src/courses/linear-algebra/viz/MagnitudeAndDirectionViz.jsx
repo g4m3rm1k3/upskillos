@@ -58,8 +58,8 @@ export default function MagnitudeAndDirectionViz() {
   const gridLines = [];
   for (let i = 0; i <= GRID_MAX; i++) {
     const [sx] = toScreen(i, 0); const [, sy] = toScreen(0, i);
-    gridLines.push(<line key={`v${i}`} x1={sx} y1={O} x2={sx} y2={H - O} stroke="#e2e8f0" strokeWidth="1" />);
-    gridLines.push(<line key={`h${i}`} x1={O} y1={sy} x2={W - 10} y2={sy} stroke="#e2e8f0" strokeWidth="1" />);
+    gridLines.push(<line key={`v${i}`} x1={sx} y1={O} x2={sx} y2={H - O} stroke="var(--app-line)" strokeWidth="1" />);
+    gridLines.push(<line key={`h${i}`} x1={O} y1={sy} x2={W - 10} y2={sy} stroke="var(--app-line)" strokeWidth="1" />);
     if (i > 0) {
       gridLines.push(<text key={`lx${i}`} x={sx} y={H - O + 14} fontSize="11" fill="var(--app-muted)" textAnchor="middle">{i}</text>);
       gridLines.push(<text key={`ly${i}`} x={O - 8} y={sy + 4} fontSize="11" fill="var(--app-muted)" textAnchor="end">{i}</text>);

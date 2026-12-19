@@ -71,8 +71,8 @@ export default function DerivativeFromFirstPrinciplesViz() {
           </g>
 
           {/* Axes */}
-          <line x1={scaleX(xMin)} y1={scaleY(0)} x2={scaleX(xMax)} y2={scaleY(0)} stroke="#cbd5e1" strokeWidth="2" />
-          <line x1={scaleX(0)} y1={scaleY(yMin)} x2={scaleX(0)} y2={scaleY(yMax)} stroke="#cbd5e1" strokeWidth="2" />
+          <line x1={scaleX(xMin)} y1={scaleY(0)} x2={scaleX(xMax)} y2={scaleY(0)} stroke="var(--app-line-strong)" strokeWidth="2" />
+          <line x1={scaleX(0)} y1={scaleY(yMin)} x2={scaleX(0)} y2={scaleY(yMax)} stroke="var(--app-line-strong)" strokeWidth="2" />
 
           {/* Curve */}
           <path d={curvePath} fill="none" stroke="#3b82f6" strokeWidth="4" strokeLinecap="round" 

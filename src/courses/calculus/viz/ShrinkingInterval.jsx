@@ -66,7 +66,7 @@ export default function ShrinkingInterval() {
         .attr('x2', tScaleFn(tv))
         .attr('y1', innerT)
         .attr('y2', innerB)
-        .attr('stroke', '#e2e8f0')
+        .attr('stroke', 'var(--app-line)')
         .attr('stroke-width', 1)
     })
 
@@ -77,7 +77,7 @@ export default function ShrinkingInterval() {
         .attr('x2', innerR)
         .attr('y1', yScaleFn(yv))
         .attr('y2', yScaleFn(yv))
-        .attr('stroke', '#e2e8f0')
+        .attr('stroke', 'var(--app-line)')
         .attr('stroke-width', 1)
     })
 

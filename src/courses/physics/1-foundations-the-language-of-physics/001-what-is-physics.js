@@ -34,7 +34,7 @@ export default {
         type: 'sequencing',
         title: 'Lesson 1 of 8 — Chapter 0: Orientation',
         body:
-          '**This lesson:** What physics is, how models work, the Galileo story.\\n**Next (Lesson 2):** Units and dimensions — the grammar of physics equations.\\n**Chapter 1:** Kinematics — using equations to describe and predict motion.\\n**The arc:** Every chapter after this builds on the model-building habit you\'re starting here.',
+          '**This lesson:** What physics is, how models work, the Galileo story.\n**Next (Lesson 2):** Units and dimensions — the grammar of physics equations.\n**Chapter 1:** Kinematics — using equations to describe and predict motion.\n**The arc:** Every chapter after this builds on the model-building habit you\'re starting here.',
       },
       {
         type: 'definition',
@@ -131,7 +131,7 @@ export default {
         type: 'mnemonic',
         title: 'The substitution checklist',
         body:
-          '1. Write the model equation.\\n2. List what you know (write down numbers and units).\\n3. Identify what you want to find.\\n4. Substitute known values for variables.\\n5. Compute the arithmetic.\\n6. Check the units in your answer.',
+          '1. Write the model equation.\n2. List what you know (write down numbers and units).\n3. Identify what you want to find.\n4. Substitute known values for variables.\n5. Compute the arithmetic.\n6. Check the units in your answer.',
       },
     ],
     visualizations: [

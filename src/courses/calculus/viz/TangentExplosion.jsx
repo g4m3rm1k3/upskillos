@@ -90,13 +90,13 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
           return map[v] ?? ''
         })
     ).call(s => s.selectAll('text').attr('fill', '#94a3b8').attr('font-size', 10))
-     .call(s => s.select('.domain').attr('stroke', '#e2e8f0'))
-     .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
+     .call(s => s.select('.domain').attr('stroke', 'var(--app-line)'))
+     .call(s => s.selectAll('.tick line').attr('stroke', 'var(--app-line)'))
 
     g.append('g').call(d3.axisLeft(yScale).ticks(4))
       .call(s => s.selectAll('text').attr('fill', '#94a3b8').attr('font-size', 10))
-      .call(s => s.select('.domain').attr('stroke', '#e2e8f0'))
-      .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
+      .call(s => s.select('.domain').attr('stroke', 'var(--app-line)'))
+      .call(s => s.selectAll('.tick line').attr('stroke', 'var(--app-line)'))
 
     // Grid
     g.append('g').selectAll('line')
@@ -104,7 +104,7 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
       .join('line')
       .attr('x1', 0).attr('x2', w)
       .attr('y1', d => yScale(d)).attr('y2', d => yScale(d))
-      .attr('stroke', '#f1f5f9').attr('stroke-width', 1)
+      .attr('stroke', 'var(--app-line)').attr('stroke-width', 1)
 
     const makeLine = (fn) => d3.line()
       .defined(d => isFinite(fn(d)))
@@ -184,13 +184,13 @@ export default function TangentExplosion({ params = {}, onParamChange }) {
           return map[v] ?? ''
         })
     ).call(s => s.selectAll('text').attr('fill', '#94a3b8').attr('font-size', 10))
-     .call(s => s.select('.domain').attr('stroke', '#e2e8f0'))
-     .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
+     .call(s => s.select('.domain').attr('stroke', 'var(--app-line)'))
+     .call(s => s.selectAll('.tick line').attr('stroke', 'var(--app-line)'))
 
     g.append('g').call(d3.axisLeft(yScale).ticks(5))
       .call(s => s.selectAll('text').attr('fill', '#94a3b8').attr('font-size', 10))
-      .call(s => s.select('.domain').attr('stroke', '#e2e8f0'))
-      .call(s => s.selectAll('.tick line').attr('stroke', '#e2e8f0'))
+      .call(s => s.select('.domain').attr('stroke', 'var(--app-line)'))
+      .call(s => s.selectAll('.tick line').attr('stroke', 'var(--app-line)'))
 
     // Asymptote lines
     const asymptotes = [-Math.PI / 2, Math.PI / 2]

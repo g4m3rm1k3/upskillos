@@ -199,7 +199,7 @@ export default function LimitRacingCar() {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="flex flex-wrap items-center justify-center gap-2 mt-3 px-4">
         {FN_PRESETS.map((p, i) => (
           <button

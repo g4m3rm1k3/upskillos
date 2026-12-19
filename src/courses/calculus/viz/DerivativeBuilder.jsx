@@ -51,10 +51,10 @@ function drawAxes(svg, xSc, ySc, h, ticks = 6) {
 
 function drawGrid(svg, xSc, ySc, h) {
   xSc.ticks(8).forEach(t =>
-    svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', h - M.bottom).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+    svg.append('line').attr('x1', xSc(t)).attr('x2', xSc(t)).attr('y1', M.top).attr('y2', h - M.bottom).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
   )
   ySc.ticks(6).forEach(t =>
-    svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '3,3')
+    svg.append('line').attr('x1', M.left).attr('x2', W - M.right).attr('y1', ySc(t)).attr('y2', ySc(t)).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '3,3')
   )
 }
 
@@ -178,7 +178,7 @@ export default function DerivativeBuilder() {
 
   return (
     <div className="flex flex-col gap-2">
-      <svg ref={topRef} width={W} height={HF} className="w-full overflow-visible" />
+      <svg ref={topRef} viewBox={`0 0 ${W} ${HF}`} width="100%" className="viz-clip" />
 
       <div className="px-2">
         <SliderControl
@@ -190,7 +190,7 @@ export default function DerivativeBuilder() {
         />
       </div>
 
-      <svg ref={botRef} width={W} height={HFP} className="w-full overflow-visible" />
+      <svg ref={botRef} viewBox={`0 0 ${W} ${HFP}`} width="100%" className="viz-clip" />
 
       {coversDomain && enoughTrace && (
         <p className="text-center text-sm font-semibold text-green-600 dark:text-green-400">

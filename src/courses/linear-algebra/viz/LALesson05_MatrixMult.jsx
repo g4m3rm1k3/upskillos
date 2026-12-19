@@ -25,8 +25,8 @@ function Grid() {
   const lines = [];
   for (let i = -3; i <= 3; i++) {
     const [sx] = toScreen(i, 0); const [, sy] = toScreen(0, i);
-    lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H - 10} stroke="#e2e8f0" strokeWidth="1" />);
-    lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W - 10} y2={sy} stroke="#e2e8f0" strokeWidth="1" />);
+    lines.push(<line key={`v${i}`} x1={sx} y1={10} x2={sx} y2={H - 10} stroke="var(--app-line)" strokeWidth="1" />);
+    lines.push(<line key={`h${i}`} x1={10} y1={sy} x2={W - 10} y2={sy} stroke="var(--app-line)" strokeWidth="1" />);
   }
   return <g>{lines}</g>;
 }
@@ -114,7 +114,7 @@ export default function LALesson05_MatrixMult() {
       <div className="flex gap-2 mb-3 flex-wrap">
         {VECTORS.map(([x, y], i) => (
           <button key={i} onClick={() => setVecIdx(i)}
-            className={`px-3 py-1 rounded text-xs font-mono ${i === vecIdx ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'}`}>
+            className={`px-3 py-1 rounded text-xs font-mono ${i === vecIdx ? 'bg-app-accent text-app-on-accent' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'}`}>
             x = [{x}, {y}]
           </button>
         ))}

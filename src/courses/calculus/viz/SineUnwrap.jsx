@@ -40,7 +40,7 @@ export default function SineUnwrap({ params }) {
     // === LEFT SIDE: Unit Circle ===
     // Circle outline
     svg.append('circle').attr('cx', CIRCLE_CX).attr('cy', CIRCLE_CY).attr('r', RADIUS)
-      .attr('fill', 'none').attr('stroke', '#cbd5e1').attr('stroke-width', 1.5)
+      .attr('fill', 'none').attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1.5)
 
     // Axes through circle center
     svg.append('line').attr('x1', CIRCLE_CX - RADIUS - 15).attr('x2', CIRCLE_CX + RADIUS + 15)
@@ -120,7 +120,7 @@ export default function SineUnwrap({ params }) {
     // Full sine wave (faded)
     const fullWave = d3.range(0, 2 * Math.PI + 0.02, 0.02).map((t) => [t, Math.sin(t)])
     const waveLine = d3.line().x(([t]) => waveXSc(t)).y(([, y]) => waveYSc(y))
-    svg.append('path').datum(fullWave).attr('fill', 'none').attr('stroke', '#cbd5e1').attr('stroke-width', 1.5).attr('d', waveLine)
+    svg.append('path').datum(fullWave).attr('fill', 'none').attr('stroke', 'var(--app-line-strong)').attr('stroke-width', 1.5).attr('d', waveLine)
 
     // Traced portion of sine wave (up to current θ)
     const tracedWave = d3.range(0, theta + 0.02, 0.02).filter((t) => t <= theta).map((t) => [t, Math.sin(t)])
@@ -137,7 +137,7 @@ export default function SineUnwrap({ params }) {
 
   return (
     <div>
-      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="overflow-visible" />
+      <svg ref={svgRef} width="100%" viewBox={"0 0 " + W + " " + H} className="viz-clip" />
       <div className="px-4 mt-2 space-y-2">
         <SliderControl label="Angle θ" min={0} max={6.28} step={0.02} value={theta} onChange={(v) => { setAnimate(false); setTheta(v) }} />
         <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 cursor-pointer">

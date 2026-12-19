@@ -36,7 +36,7 @@ export default function SetProofVisualizer() {
 
          {/* 3-Set SVG Venn Rendering */}
          <div className="relative w-64 h-64 sm:w-80 sm:h-80 mx-auto pointer-events-none">
-            <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible">
+            <svg viewBox="0 0 200 200" className="w-full h-full viz-clip">
                <defs>
                   
                   {/* Master Masks for precision overlaps */}

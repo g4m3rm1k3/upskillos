@@ -216,8 +216,8 @@ function VariablesVisual() {
       
       <div className="flex justify-around w-full relative">
         <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 0, top: '-30px' }}>
-          <path d="M 50% 0 L 25% 30" stroke="#cbd5e1" strokeWidth="2" fill="none" />
-          <path d="M 50% 0 L 75% 30" stroke="#cbd5e1" strokeWidth="2" fill="none" />
+          <path d="M 50% 0 L 25% 30" stroke="var(--app-line-strong)" strokeWidth="2" fill="none" />
+          <path d="M 50% 0 L 75% 30" stroke="var(--app-line-strong)" strokeWidth="2" fill="none" />
         </svg>
 
         <div className="bg-white dark:bg-slate-900 border-2 border-emerald-400 rounded-xl p-3 w-[45%] z-10 relative">

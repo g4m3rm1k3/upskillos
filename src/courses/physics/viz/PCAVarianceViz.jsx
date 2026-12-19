@@ -324,7 +324,7 @@ export default function PCAVarianceViz() {
       {/* Step 3 control */}
       {step === 3 && (
         <button onClick={() => setProjected(p => !p)}
-          className={`text-[10px] px-4 py-1.5 rounded-lg border transition-colors font-semibold ${projected ? "bg-amber-500 text-white border-amber-600" : "bg-slate-700 text-white border-slate-600 hover:bg-slate-600"}`}>
+          className={`text-[10px] px-4 py-1.5 rounded-lg border transition-colors font-semibold ${projected ? "bg-app-accent text-app-on-accent border-app-accent" : "bg-slate-700 text-white border-slate-600 hover:bg-slate-600"}`}>
           {projected ? "Showing 1D projection ✓" : "Project to 1D (PC1)"}
         </button>
       )}

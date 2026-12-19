@@ -82,7 +82,7 @@ export default function InverseSlopeReflectionLab() {
           {/* y = x reflection line */}
           <line
             x1={toX(0)} y1={toY(0)} x2={toX(5.2)} y2={toY(5.2)}
-            stroke="#e2e8f0" strokeWidth="1" strokeDasharray="6 4"
+            stroke="var(--app-line)" strokeWidth="1" strokeDasharray="6 4"
           />
           <text x={toX(4.2)} y={toY(4.5)} fontSize="9" fill="var(--app-muted)">y = x</text>
 

@@ -96,7 +96,7 @@ export default function UnitCircleMirror({ params }) {
     }
 
     // Background Circle & Axes
-    svg.append('circle').attr('cx', CX).attr('cy', CY).attr('r', R).attr('fill', 'none').attr('stroke', '#e2e8f0').attr('stroke-width', 2)
+    svg.append('circle').attr('cx', CX).attr('cy', CY).attr('r', R).attr('fill', 'none').attr('stroke', 'var(--app-line)').attr('stroke-width', 2)
     
     // Laser Beam (Equation Slicer)
     if (laserLine) {
@@ -113,9 +113,9 @@ export default function UnitCircleMirror({ params }) {
     // Help lines (The "Wall" and "Ceiling")
     if (viewMode === 'extended') {
       // The Wall: x = 1
-      svg.append('line').attr('x1', CX + R).attr('x2', CX + R).attr('y1', CY - R * 2).attr('y2', CY + R * 2).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '4,4')
+      svg.append('line').attr('x1', CX + R).attr('x2', CX + R).attr('y1', CY - R * 2).attr('y2', CY + R * 2).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '4,4')
       // The Ceiling: y = 1
-      svg.append('line').attr('x1', CX - R * 2).attr('x2', CX + R * 2).attr('y1', CY - R).attr('y2', CY - R).attr('stroke', '#e2e8f0').attr('stroke-dasharray', '4,4')
+      svg.append('line').attr('x1', CX - R * 2).attr('x2', CX + R * 2).attr('y1', CY - R).attr('y2', CY - R).attr('stroke', 'var(--app-line)').attr('stroke-dasharray', '4,4')
     }
 
     svg.append('line').attr('x1', CX - R - 30).attr('x2', CX + R + 30).attr('y1', CY).attr('y2', CY).attr('stroke', '#94a3b8').attr('stroke-width', 1).attr('stroke-dasharray', '2,2')
