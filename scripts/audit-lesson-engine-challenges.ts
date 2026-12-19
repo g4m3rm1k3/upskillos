@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { SERIES } from '../src/labs/lesson-engine/series'
 import { parseLesson } from '../src/engines/lesson-engine/parser'
-import { runTests, runSqlTests, runProgramOutputTest } from '../src/engines/lesson-engine/testRunner'
+import { gradeChallenge } from '../src/engines/lesson-engine/testRunner'
 import type { ExecutionResult, OutputLine } from '../src/engines/lesson-engine/types'
 import { runJSInline } from '../src/utils/inlineRunner.js'
 import { autoWrap } from '../src/utils/codeRunner.js'
@@ -93,12 +93,9 @@ for (const series of SERIES) {
       const lang = (step.challenge?.lang ?? lesson.lang).toLowerCase()
       const code = step.challenge?.code ?? ''
       if (['css', 'jsx', 'react', 'vue'].includes(lang)) { rows.push({ ...base, lang, verdict: 'skipped', passed: 0, total: 0, note: 'needs a browser page' }); continue }
-      const programLang = lang.endsWith('-program') ? lang.slice(0, -8) : null
       let results
       try {
-        results = lang === 'sql' || lang === 'sqlite' ? await runSqlTests(code, step.tests, executor)
-          : programLang ? await runProgramOutputTest(code, step.tests, programLang, executor)
-          : await runTests(code, step.tests, lang, executor)
+        results = await gradeChallenge(code, step.tests, lang, executor)
       } catch (e: any) {
         rows.push({ ...base, lang, verdict: 'crashed', passed: 0, total: 0, note: String(e?.message ?? e).slice(0, 300) }); continue
       }

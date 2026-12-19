@@ -4,7 +4,7 @@ import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import type { LessonStep, Executor, UiTheme, TestResult } from './types'
 import type { TraceEvent } from '../../labs/codelens/codelens/types'
-import { runTests, runCSSTests, runJSXTests, runSqlTests, runProgramOutputTest, buildTestHarness } from './testRunner'
+import { gradeChallenge, buildTestHarness } from './testRunner'
 import { runPython } from '../../labs/codelens/codelens/interpreter/pythonTracer'
 import { run as runJS } from '../js/interpreter/interpreter.js'
 
@@ -97,23 +97,11 @@ export default function ChallengeStep({ step, executor, ui, onTrace, onSeek, onR
       const isCSSChallenge = norm === 'css'
       const isJSXChallenge = norm === 'jsx' || norm === 'react'
       const isVueChallenge = norm === 'vue'
-      const isSqlChallenge = norm === 'sql' || norm === 'sqlite'
-      const programOutputLang = norm.endsWith('-program') ? norm.slice(0, -'-program'.length) : null
       const htmlStructure = isCSSChallenge
         ? (step.examples.find(e => e.lang.toLowerCase() === 'html')?.code ?? '')
         : ''
 
-      const testResults = isCSSChallenge
-        ? await runCSSTests(code, htmlStructure, tests)
-        : isJSXChallenge
-          ? await runJSXTests(code, tests, 'react')
-          : isVueChallenge
-            ? await runJSXTests(code, tests, 'vue')
-            : isSqlChallenge
-              ? await runSqlTests(code, tests, executor)
-              : programOutputLang
-                ? await runProgramOutputTest(code, tests, programOutputLang, executor)
-                : await runTests(code, tests, lang, executor)
+      const testResults = await gradeChallenge(code, tests, lang, executor, htmlStructure)
       if (onResults) onResults(testResults)
 
       // For CSS challenges: emit a live DOM preview so the DOM tab shows the result

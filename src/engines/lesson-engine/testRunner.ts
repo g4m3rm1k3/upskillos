@@ -331,6 +331,26 @@ export async function runSqlTests(
   return runTests(preamble, testCode, 'javascript', executor)
 }
 
+// Grades a challenge the way the lesson page does: the challenge fence's language picks the
+// runner. `html` is the step's html example, which CSS challenges style. Shared by
+// ChallengeStep.tsx, the course answer tests and scripts/audit-lesson-engine-challenges.ts,
+// so all three grade alike.
+export async function gradeChallenge(
+  code: string,
+  testCode: string,
+  lang: string,
+  executor: Executor,
+  html = '',
+): Promise<TestResult[]> {
+  const norm = lang.toLowerCase()
+  if (norm === 'css') return runCSSTests(code, html, testCode)
+  if (norm === 'jsx' || norm === 'react') return runJSXTests(code, testCode, 'react')
+  if (norm === 'vue') return runJSXTests(code, testCode, 'vue')
+  if (norm === 'sql' || norm === 'sqlite') return runSqlTests(code, testCode, executor)
+  if (norm.endsWith('-program')) return runProgramOutputTest(code, testCode, norm.slice(0, -'-program'.length), executor)
+  return runTests(code, testCode, lang, executor)
+}
+
 // ── JSX/React/Vue test runner ─────────────────────────────────────────────────
 // Transpiles JSX with @babel/standalone (runtime: classic → React.createElement),
 // injects React/Vue UMD from CDN, runs assertions via postMessage from the iframe.
