@@ -701,11 +701,11 @@ export default {
       options: [
         `$t = 6$ s`,
         `$t = 8$ s`,
-        `$t = 10$ s`,
+        `$t \\approx 10.5$ s`,
         `$t = 12$ s`
       ],
       answer: 2,
-      explanation: `For $t \\geq 4$: $x_A = 6t$ and $x_B = \\tfrac{1}{2}(3)(t-4)^2$. Setting equal: $1.5t^2 - 18t + 24 = 0 \\Rightarrow t^2 - 12t + 16 = 0 \\Rightarrow t = 6 \\pm \\sqrt{20}$. The root $t = 6 + \\sqrt{20} \\approx 10.47$ s is after B starts; $t = 6 - \\sqrt{20} \\approx 1.5$ s is before B starts (discard).`,
+      explanation: `For $t \\geq 4$: $x_A = 6t$ and $x_B = \\tfrac{1}{2}(3)(t-4)^2$. Setting equal: $1.5t^2 - 12t + 24 = 6t \\Rightarrow 1.5t^2 - 18t + 24 = 0 \\Rightarrow t^2 - 12t + 16 = 0 \\Rightarrow t = 6 \\pm \\sqrt{20}$. The root $t = 6 + \\sqrt{20} \\approx 10.47$ s is after B starts; $t = 6 - \\sqrt{20} \\approx 1.5$ s is before B starts (discard).`,
     },
     {
       id: 'p1-ch2-021-q8',

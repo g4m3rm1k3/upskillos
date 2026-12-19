@@ -515,10 +515,10 @@ print(f"Difference:              {abs(weighted_gpa - simple_gpa):.3f}")
       type: "choice",
       text: "For the data [2, 4, 4, 6, 8], what is the median?",
       options: ["4", "4.8", "5", "6"],
-      answer: "4.8",
+      answer: "4",
       hints: [
         "With n=5, the median is the middle (3rd) value when sorted.",
-        "Sorted: [2, 4, 4, 6, 8]. The 3rd value is 4.",
+        "Sorted: [2, 4, 4, 6, 8]. The 3rd value is 4. 4.8 is the mean: 24 / 5.",
       ],
       reviewSection: 'Intuition → "The median: the middle value" paragraph',
     },
