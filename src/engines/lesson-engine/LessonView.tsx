@@ -13,6 +13,7 @@ import ProjectStep from './ProjectStep'
 import DeltaTutor from './DeltaTutor'
 import { RAN_ON_EVENT } from './executor'
 import { CodeBlockPre, CodeBlockCode } from '../../components/math/CodeBlock.jsx'
+import { LessonPre } from './PredictOutput'
 import { getFontFamily, getFontSize, getLineHeight } from '../../context/ThemeContext.jsx'
 import styles from './LessonEngine.module.css'
 
@@ -339,7 +340,7 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
-                    pre: (({ children }: any) => <CodeBlockPre>{children}</CodeBlockPre>) as any,
+                    pre: LessonPre as any,
                     code: ({ className, children }: any) => (
                       <CodeBlockCode
                         className={className}

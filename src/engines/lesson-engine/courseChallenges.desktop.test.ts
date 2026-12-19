@@ -50,10 +50,11 @@ const TOOLCHAIN: Record<string, () => boolean> = {
   python: () => has('python', ['--version']),
 }
 
-// Each example and the ```text block right after it: the output the lesson promises.
+// Each example and the ```text or ```output block right after it: the output the lesson shows
+// (```output hides it until the learner has predicted it; PredictOutput.tsx).
 function examplesWithOutput(markdown: string, lang: string) {
   const pairs: { code: string; expected: string }[] = []
-  const fence = new RegExp('```' + lang + '\\r?\\n([\\s\\S]*?)```\\s*```text\\r?\\n([\\s\\S]*?)```', 'g')
+  const fence = new RegExp('```' + lang + '\\r?\\n([\\s\\S]*?)```\\s*```(?:text|output)\\r?\\n([\\s\\S]*?)```', 'g')
   for (const match of markdown.matchAll(fence)) pairs.push({ code: match[1], expected: match[2] })
   return pairs
 }
