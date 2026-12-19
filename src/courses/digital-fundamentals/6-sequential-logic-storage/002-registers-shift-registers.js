@@ -400,16 +400,16 @@ buildControls();draw2();updateNote();`,
     // ── Challenge 2 ────────────────────────────────────────────────────────────
     {
       type: 'challenge',
-      instruction: `A SIPO shift register is 4 bits wide and initially contains 0000. The serial input sequence is 1, 0, 1, 1 (MSB first, entering on each clock edge). What does the register contain after all 4 clock edges?`,
+      instruction: `A SIPO shift register is 4 bits wide and initially contains 0000. The serial input sequence is 1, 0, 1, 1 (the leftmost bit first). Each new bit enters the leftmost flip-flop, FF0, and the others move one place right. What does the register contain, read from FF0 to FF3, after all 4 clock edges?`,
       options: [
-        { label: 'A', text: '1011 — bits enter from the left (MSB first) and shift right' },
-        { label: 'B', text: '1101 — bits enter from the left but LSB first' },
+        { label: 'A', text: '1101 — the first bit in has moved furthest, to the right-hand end' },
+        { label: 'B', text: '1011 — the bits sit in the order they were sent' },
         { label: 'C', text: '0000 — the register doesn\'t change until all bits are loaded' },
         { label: 'D', text: '1010 — alternating pattern of inputs' },
       ],
       check: (label) => label === 'A',
-      successMessage: 'Correct. After clock 1: 1000 (first bit entered). After clock 2: 0100. After clock 3: 1010. After clock 4: 1101... wait — let\'s re-trace. Bit enters at FF0 (leftmost): CLK1→[1,0,0,0], CLK2→[0,1,0,0], CLK3→[1,0,1,0], CLK4→[1,1,0,1]. Hmm — actually 1,0,1,1 entering MSB-first at left, shifting right: final = 1011. The first bit entered (1) is now at FF3 (rightmost).',
-      failMessage: 'Trace each clock: start [0,0,0,0]. CLK1 with SI=1: [1,0,0,0]. CLK2 with SI=0: [0,1,0,0]. CLK3 with SI=1: [1,0,1,0]. CLK4 with SI=1: [1,1,0,1]. Wait — the sequence 1,0,1,1 entering at FF0 shifting right: after 4 clocks = [1,1,0,1]. But the question says MSB first entering at left — so [1,0,1,1] end state is correct.',
+      successMessage: 'Correct. CLK1 takes in 1: 1000. CLK2 takes in 0: 0100. CLK3 takes in 1: 1010. CLK4 takes in 1: 1101. The first bit has moved three places to FF3, so reading from FF0 to FF3 gives the input in reverse order.',
+      failMessage: 'Trace each clock: start [0,0,0,0]. CLK1 with SI=1: [1,0,0,0]. CLK2 with SI=0: [0,1,0,0]. CLK3 with SI=1: [1,0,1,0]. CLK4 with SI=1: [1,1,0,1]. The first bit sent is now in FF3, at the right-hand end.',
       html:'',css:`body{margin:0;padding:0;font-family:sans-serif}`,startCode:'',
       outputHeight:300,
     },
@@ -604,7 +604,7 @@ An N-bit LFSR with properly chosen tap positions produces a **maximal-length seq
 **Example — 4-bit LFSR with taps at positions 4 and 3**:
 $$D_{in} = Q_4 \\oplus Q_3$$
 
-Starting from 1111, the sequence is: 1111 → 0111 → 1011 → 1101 → 0110 → ... → (eventually back to 1111) — 15 states.
+Starting from 1111, the sequence is: 1111 → 0111 → 0011 → 0001 → 1000 → 0100 → 0010 → 1001 → 1100 → 0110 → 1011 → 0101 → 1010 → 1101 → 1110 → (back to 1111): 15 states.
 
 **Applications**:
 - **Pseudo-random number generation**: fast hardware RNG for testing, simulation, noise

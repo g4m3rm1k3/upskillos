@@ -483,11 +483,11 @@ disp('Factorized once, solved 10 RHS cheaply.')
         },
         {
           expression: '\\text{Reverse order: eliminate columns } n, n-1, \\ldots, 2 \\text{ first}',
-          annotation: 'Column $n$ has nonzeros only at $(n,n)$ and $(1,n)$. The only row below the diagonal in column $n$ is... none (column $n$ has no subdiagonal entries). Wait — the arrowhead has nonzeros in column 1 below the diagonal, but in columns $2, \\ldots, n$ only the first row and diagonal are nonzero. So eliminating column $k \\geq 2$ first: there is no nonzero below the diagonal, so no elimination step occurs at all.',
+          annotation: 'Row $n$ has nonzeros only in columns $1$ and $n$, and column $n$ only in rows $1$ and $n$. So eliminating $n$ first has one entry to clear, $(1,n)$, and subtracting a multiple of row $n$ from row $1$ changes only $(1,1)$, which is already nonzero. Nothing new is filled in, and the same is true for $n-1, \\ldots, 2$.',
         },
         {
           expression: '\\text{Fill-in (reverse)} = 0 \\quad \\text{(eliminating leaves creates nothing)}',
-          annotation: 'Leaves $n, n-1, \\ldots, 2$ each have one above-diagonal entry (in row 1) and one diagonal entry. No subdiagonal entries to create fill. Eliminating them in reverse order: zero fill-in until the very last step. Column 1 is eliminated last and it is already alone — zero fill-in for the whole factorization.',
+          annotation: 'Each leaf $n, n-1, \\ldots, 2$ is connected only to node 1, so its row has two nonzeros: the diagonal entry and one entry for node 1. Eliminating it updates only $(1,1)$. Node 1 is eliminated last, when nothing is left to fill. The whole factorization has zero fill-in.',
         },
         {
           expression: '\\text{Lesson: reordering transforms } O(n^2) \\to O(n) \\text{ fill-in on the same matrix}',

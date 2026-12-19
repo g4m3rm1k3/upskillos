@@ -390,10 +390,10 @@ export default {
       id: 'pc1-005-q5',
       type: 'input',
       text: 'Find $\\mathbf{u} \\cdot \\mathbf{v}$ for $\\mathbf{u} = \\langle 3, -1, 2 \\rangle$ and $\\mathbf{v} = \\langle 1, 4, -2 \\rangle$.',
-      answer: '-7',
+      answer: '-5',
       hints: [
         'Dot product: multiply matching components and sum.',
-        '$(3)(1) + (-1)(4) + (2)(-2) = 3 - 4 - 4 = -5$. Wait — recalculate: $3 - 4 - 4 = -5$.',
+        '$(3)(1) + (-1)(4) + (2)(-2) = 3 - 4 - 4 = -5$.',
       ],
       reviewSection: 'Math tab — dot product',
     },

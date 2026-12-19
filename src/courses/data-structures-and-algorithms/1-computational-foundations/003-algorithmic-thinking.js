@@ -579,7 +579,7 @@ document.getElementById('trace-log').textContent = 'Array: [' + ARR.join(', ') +
               {
                 type: 'challenge',
                 title: 'Invariant Check',
-                instruction: 'Insertion sort maintains this invariant: **arr[0..i-1] is sorted** at the start of each iteration i.\n\nAfter processing i=3 on the array `[5, 2, 8, 1, 9, 3]`, what is the state of arr[0..2]?',
+                instruction: 'Insertion sort maintains this invariant: **arr[0..i-1] is sorted** at the start of each iteration i.\n\nRun it on the array `[5, 2, 8, 1, 9, 3]`. At the **start** of iteration i=3, before the value 1 is inserted, what is arr[0..2]?',
                 html: '',
                 css: `body{margin:0;padding:12px;background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:13px}`,
                 startCode: '',
@@ -590,7 +590,7 @@ document.getElementById('trace-log').textContent = 'Array: [' + ARR.join(', ') +
                   { label: 'D', text: '[2, 8, 5] — partially sorted.' },
                 ],
                 check: label => label === 'B',
-                successMessage: '✓ Correct. After i=1: [2,5,8,...]. After i=2: [2,5,8,...]. After i=3 (inserting 1): [1,2,5,8,...] wait — arr[0..2] = [1,2,5]... actually let\'s be precise: [2,5,8] is the state at the START of i=3, before 1 is inserted. The invariant holds: arr[0..1]=[2,5] is sorted entering i=2, arr[0..2]=[2,5,8] entering i=3.',
+                successMessage: '✓ Correct. i=1 inserts 2 before 5, giving [2,5,8,1,9,3]. i=2 leaves 8 where it is. So iteration i=3 starts with arr[0..2] = [2,5,8], which is sorted, as the invariant promises. Iteration i=3 then inserts 1 and the first three values become [1,2,5].',
                 failMessage: '✗ Trace through: start=[5,2,8,1,9,3]. i=1: insert 2 before 5 → [2,5,8,1,9,3]. i=2: 8 is already in place → [2,5,8,...]. So at the start of i=3, arr[0..2]=[2,5,8].',
               },
 

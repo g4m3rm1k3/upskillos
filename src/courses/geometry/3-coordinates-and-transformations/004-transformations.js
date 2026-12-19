@@ -325,7 +325,7 @@ export default {
         type: 'viz',
         id: 'ScienceNotebook',
         props: { lesson: LESSON_GEO_3_4 },
-        mathBridge: 'In the playground, drag the triangle and select Rotation 90° CCW to see (x,y)→(-y,x) applied live. Then tick the composition checkbox and select a second transformation — notice the result changes when you swap the order. In the step calculator, apply "Reflect y-axis" then "Rotate 90° CCW" to the point (3,4) and verify you get (-1,-3)... wait, check it yourself!',
+        mathBridge: 'In the playground, drag the triangle and select Rotation 90° CCW to see (x,y)→(-y,x) applied live. Then tick the composition checkbox and select a second transformation — notice the result changes when you swap the order. In the step calculator, apply "Reflect y-axis" then "Rotate 90° CCW" to the point (3,4) and verify you get (-4,-3): the reflection gives (-3,4), and the rotation sends (x,y) to (-y,x).',
       },
     ],
   },

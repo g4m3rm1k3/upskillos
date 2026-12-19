@@ -307,8 +307,8 @@ export default {
       id: 'p6-002-q8',
       type: 'input',
       text: 'A force F(t) = 50t N acts from t = 0 to t = 4 s on a 10 kg object initially at rest. Find the final speed in m/s.',
-      answer: '4',
-      hints: ['J = ∫₀⁴ 50t dt = [25t²]₀⁴ = 400 N·s. Δv = J/m = 400/10 = 40 m/s. Wait: 400/10=40, not 4. Let me recheck: J = ∫₀⁴ 50t dt = 25(16) = 400 N·s. v = J/m = 400/10 = 40 m/s.'],
+      answer: '40',
+      hints: ['The force changes, so the impulse is an integral: J = ∫₀⁴ 50t dt = [25t²]₀⁴ = 25(16) = 400 N·s.', 'Δv = J/m = 400/10 = 40 m/s, and the object started from rest.'],
       reviewSection: 'Math — variable force impulse',
     },
     {

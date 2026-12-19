@@ -58,7 +58,7 @@ export default {
               {
                 type: 'js',
                 title: 'The Tree: LeetCode 337 Example 2',
-                instruction: 'This is the classic Example 2 tree: root 3, children 4 and 5, grandchildren 1, 3, and 1. The expected optimal loot is 9 (rob nodes 4, 5, and 1 — wait, check the trace below to see exactly which nodes.)',
+                instruction: 'This is the classic Example 2 tree: root 3, children 4 and 5, grandchildren 1, 3, and 1. The best loot is 9: rob nodes 4 and 5, the two children of the root. Taking the root and the three grandchildren gives only 3 + 1 + 3 + 1 = 8.',
                 html: `<div id="d" style="padding:12px;font-family:monospace;font-size:13px"></div>`,
                 css: `body{margin:0;background:#0f172a;color:#e2e8f0}`,
                 startCode: `const d = document.getElementById('d');

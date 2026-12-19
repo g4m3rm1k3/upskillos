@@ -79,7 +79,7 @@ print(np.round(check, 10))
 print(f"Is identity? {np.allclose(check, np.eye(3))}")
 
 # Express a linear functional f(x,y,z) = 2x - y + 3z in dual basis
-f_on_primal = np.array([2., -1., 3.])  # f(e1), f(e2), f(e3)... wait, these are coords
+f_on_primal = np.array([2., -1., 3.])  # the values f(e1), f(e2), f(e3)
 # f in coordinates: f(x,y,z) = 2x - y + 3z, so [2, -1, 3] is the covector
 f_row = np.array([2., -1., 3.])
 

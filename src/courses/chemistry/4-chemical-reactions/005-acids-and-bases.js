@@ -977,7 +977,7 @@ export default {
       type: 'choice',
       text: '"Buffer: weak acid + conjugate base. Effective within ±1 pH unit of pKa." Blood is buffered at pH 7.4 using carbonic acid (pKa ≈ 6.1). Is this an effective buffer for blood?',
       options: [
-        'Yes — pH 7.4 is within ±1 of pKa 6.1 (range 5.1–7.1). Wait — 7.4 is outside that range',
+        'Yes — pH 7.4 is within 1 unit of pKa 6.1',
         'No — blood pH 7.4 is more than 1 unit above pKa 6.1, so this buffer alone is not ideal; blood uses multiple coupled buffer systems',
         'Yes — any weak acid can buffer at any pH',
       ],

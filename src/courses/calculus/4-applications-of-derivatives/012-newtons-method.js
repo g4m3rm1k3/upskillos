@@ -351,14 +351,14 @@ print(f"{steps:>4}  {x:>18.10f}  {f(x):>14.6f}")`,
             {
               id: 4,
               challengeType: 'write',
-              challengeTitle: "Your Turn: Find all 3 roots of x³ - 6x² + 11x - 5",
+              challengeTitle: "Your Turn: Find all 3 roots of x³ - 6x² + 9x - 1",
               difficulty: 'hard',
-              prompt: 'The cubic f(x) = x³ - 6x² + 11x - 5 has three real roots.\n\nStrategy: evaluate f at integers 0-5 to find sign changes, then run Newton from 3 different starting points.',
-              hint: 'f(0)<0, f(1)>0, f(2)<0, f(5)>0. Try x0 = 0.5, x0 = 2.0, x0 = 4.5.',
+              prompt: 'The cubic f(x) = x³ - 6x² + 9x - 1 has three real roots.\n\nStrategy: evaluate f at integers 0-5 to find sign changes, then run Newton from 3 different starting points.',
+              hint: 'f(0)<0, f(1)>0, f(2)>0, f(3)<0, f(4)>0, so the sign changes three times. Try x0 = 0.5, x0 = 2.5, x0 = 3.5. Avoid 1 and 3: the slope is 0 there, so the step would divide by zero.',
               code: `import math
 
-f  = lambda x: x**3 - 6*x**2 + 11*x - 5
-df = lambda x: 3*x**2 - 12*x + 11
+f  = lambda x: x**3 - 6*x**2 + 9*x - 1
+df = lambda x: 3*x**2 - 12*x + 9
 
 # Step 1: sign survey
 print("Sign survey:")
@@ -885,16 +885,16 @@ Given: equation $f(x) = 0$, starting guess $x_0$.
     {
       id: 'ch3-060-ch1',
       difficulty: 'hard',
-      problem: "Use Newton's Method to find all real roots of $x^3 - 6x^2 + 11x - 5 = 0$ to 4 decimal places. You will need to choose different starting points for different roots.",
+      problem: "Use Newton's Method to find all real roots of $x^3 - 6x^2 + 9x - 1 = 0$ to 4 decimal places. You will need to choose different starting points for different roots.",
       hint: 'The signs of the function at integer points are your "treasure map." Before you fire the Newton laser, walk the x-axis to find where the function flips from positive to negative. Each flip is a target for a new Newton sequence.',
       walkthrough: [
-        { expression: "f(x) = x^3 - 6x^2 + 11x - 5, \\quad f'(x) = 3x^2 - 12x + 11", annotation: 'Set up the iteration.' },
-        { expression: 'f(0) = -5 < 0, \\; f(1) = 1 > 0, \\; f(2) = -1 < 0, \\; f(3) = -2 < 0, \\; f(5) = 10 > 0', annotation: 'Sign changes suggest roots near $x \\approx 0.6$, $x \\approx 1.3$, and $x \\approx 4.1$.' },
-        { expression: 'x_0 = 0.5: \\quad x_1 \\approx 0.5897, \\; x_2 \\approx 0.5858, \\; x_3 \\approx 0.5858', annotation: 'First root: $r_1 \\approx 0.5858$.' },
-        { expression: 'x_0 = 2: \\quad x_1 \\approx 1.3333, \\; x_2 \\approx 1.2964, \\; x_3 \\approx 1.2929, \\; x_4 \\approx 1.2929', annotation: 'Second root: $r_2 \\approx 1.2929$ (note: this is $3 - \\sqrt{3} \\approx 1.2679$... let me recompute).' },
-        { expression: 'x_0 = 4.5: \\quad x_1 \\approx 4.1667, \\; x_2 \\approx 4.1214, \\; x_3 \\approx 4.1213', annotation: 'Third root: $r_3 \\approx 4.1213$.' },
+        { expression: "f(x) = x^3 - 6x^2 + 9x - 1, \\quad f'(x) = 3x^2 - 12x + 9, \\quad x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}", annotation: 'Set up the iteration.' },
+        { expression: 'f(0) = -1, \\; f(1) = 3, \\; f(2) = 1, \\; f(3) = -1, \\; f(4) = 3', annotation: 'The sign changes between 0 and 1, between 2 and 3, and between 3 and 4. A cubic has at most three real roots, so there is exactly one in each interval.' },
+        { expression: 'x_0 = 0: \\quad x_1 \\approx 0.11111, \\; x_2 \\approx 0.12055, \\; x_3 \\approx 0.12061', annotation: 'First root: $r_1 \\approx 0.1206$.' },
+        { expression: 'x_0 = 2.5: \\quad x_1 \\approx 2.33333, \\; x_2 \\approx 2.34722, \\; x_3 \\approx 2.34730', annotation: 'Second root: $r_2 \\approx 2.3473$.' },
+        { expression: 'x_0 = 3.5: \\quad x_1 \\approx 3.53333, \\; x_2 \\approx 3.53209, \\; x_3 \\approx 3.53209', annotation: "Third root: $r_3 \\approx 3.5321$. Starting at 1 or 3 would not work: $f'(1) = f'(3) = 0$, so the tangent there is level and never meets the x-axis. As a check, the three roots add up to 6, the opposite of the $x^2$ coefficient." },
       ],
-      answer: "\\text{The three roots are approximately } r_1 \\approx 0.5858, \\; r_2 \\approx 1.2929, \\; r_3 \\approx 4.1213.",
+      answer: "\\text{The three roots are approximately } r_1 \\approx 0.1206, \\; r_2 \\approx 2.3473, \\; r_3 \\approx 3.5321.",
     },
     {
       id: 'ch3-060-ch2',

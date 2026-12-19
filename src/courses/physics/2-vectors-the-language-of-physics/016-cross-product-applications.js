@@ -378,7 +378,7 @@ v_vec = np.array([0, v, 0])
 B_vec = np.array([0, 0, B])
 F_vec = q * np.cross(v_vec, B_vec)
 print(f"\\nF = q(v × B) = {F_vec}")
-print(f"Force in -x direction (centripetal): {F_vec[0] < 0}")
+print(f"Force in +x direction, towards the centre: {F_vec[0] > 0}")
 
 # Plot the circular orbit
 theta = np.linspace(0, 2*np.pi, 500)
@@ -393,7 +393,7 @@ plt.tight_layout()
 plt.show()`,
           prose: [
             `The orbital radius $r = mv/(qB)$ comes from setting the magnetic force equal to the centripetal force: $qvB = mv^2/r$. This formula shows that a stronger field $B$ gives a tighter orbit (smaller $r$), and a faster particle gives a wider orbit. Mass spectrometers use this to separate isotopes by mass.`,
-            `At the starting position (v in +y, B in +z): \`np.cross([0,v,0], [0,0,B])\` gives $(vB, 0, 0)$ — wait, let's check: $R_x = v_y B_z - v_z B_y = v\\cdot B - 0 = vB$. Then $\\vec{F} = q\\cdot(vB, 0, 0)$. For a proton ($q > 0$), force is in $+x$... but we said centripetal force should be toward the center. Since the proton starts at the top of the circle and moves in $+y$, the center is to the $+x$ side — so $+x$ force IS centripetal here. The code checks this.`,
+            `At the starting position (v in +y, B in +z): \`np.cross([0,v,0], [0,0,B])\` gives $(vB, 0, 0)$, because $R_x = v_y B_z - v_z B_y = vB - 0$. For a proton ($q > 0$) the force $\\vec{F} = q(vB, 0, 0)$ points in $+x$. The force on an orbiting particle points at the centre, so the centre is on the $+x$ side: at this moment the proton is at the left-hand edge of its circle, moving up.`,
             `The key physical insight: the magnetic force is always perpendicular to velocity (confirmed by the cross product). Therefore it does no work — it changes direction but not speed. The proton orbits at constant speed $v$ indefinitely (ignoring radiation effects).`,
           ],
         },

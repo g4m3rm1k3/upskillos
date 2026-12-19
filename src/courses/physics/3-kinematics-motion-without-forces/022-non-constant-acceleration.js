@@ -444,12 +444,12 @@ export default {
       question: `For $v(t) = 1 + 4t - t^2$ (from $a = 4-2t$, $v_0 = 1$), at what time does $v = 0$?`,
       options: [
         `$t = 2$ s`,
-        `$t = 1 + \\sqrt{5}$ s $\\approx 3.24$ s`,
+        `$t = 2 + \\sqrt{5}$ s $\\approx 4.24$ s`,
         `$t = 4$ s`,
         `$v$ never reaches zero`,
       ],
       answer: 1,
-      explanation: `$0 = 1 + 4t - t^2 \\Rightarrow t^2 - 4t - 1 = 0 \\Rightarrow t = (4 \\pm \\sqrt{20})/2 = 2 \\pm \\sqrt{5}$. The positive root is $t = 2 + \\sqrt{5} \\approx 4.24$ s. Wait — let me recompute: $t = 2 \\pm \\sqrt{5}$; positive root $\\approx 4.24$ s.`,
+      explanation: `$0 = 1 + 4t - t^2 \\Rightarrow t^2 - 4t - 1 = 0 \\Rightarrow t = (4 \\pm \\sqrt{20})/2 = 2 \\pm \\sqrt{5}$. The positive root is $t = 2 + \\sqrt{5} \\approx 4.24$ s. The other root is negative, before the motion starts.`,
     },
     {
       id: 'p1-ch2-022-q6',

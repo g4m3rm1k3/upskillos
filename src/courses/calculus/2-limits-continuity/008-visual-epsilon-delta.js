@@ -388,7 +388,7 @@ export default {
       id: 'ch1-viz-ch2',
       difficulty: 'hard',
       problem: 'For the cubic f(x) = x³ − 2x, find δ such that |f(x) − 5| < 0.8 whenever |x − 2| < δ. Why might the two-sided delta be small?',
-      hint: 'f(2) = 8 − 4 = 4. Hmm, that\'s not 5. Try x = 2.something. Actually, solve x³ − 2x = 5 to find where the curve reaches y = 5. The curve is likely steep.',
+      hint: 'f(2) = 8 − 4 = 4, which is below 5, so the curve reaches 5 a little to the right of x = 2. Solve x³ − 2x = 5 first, then find how far x can move before f(x) leaves the band from 4.2 to 5.8. Where the curve is steep, a small move in x is a large move in y, so δ is small.',
       walkthrough: [
         { expression: '\\text{First: find where } f(x) = 5. \\quad x^3 - 2x = 5', annotation: 'Where does the curve reach y = 5?' },
         { expression: 'x^3 - 2x - 5 = 0. \\quad \\text{Testing: } x = 2 \\Rightarrow 8 - 4 - 5 = -1, \\quad x = 2.2 \\Rightarrow 10.648 - 4.4 - 5 = 1.248', annotation: 'Bisect to find root ≈ x ≈ 2.09.' },

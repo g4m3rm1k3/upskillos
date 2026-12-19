@@ -590,7 +590,7 @@ disp(['sum c_k^2 = ', num2str(sum(c.^2))])
     {
       falseBelief: 'All normed spaces are Hilbert spaces.',
       whyStudentsThinkIt: '$\\mathbb{R}^n$ with the Euclidean norm is the most familiar example, and it IS a Hilbert space. Students assume all vector spaces with norms work the same way.',
-      correctionExample: '$L^1[0,1]$ is a Banach space but NOT a Hilbert space. The $L^1$ norm does not satisfy the parallelogram law: take $f=1_{[0,1/2]}$ and $g=1_{[1/2,1]}$. $\\|f+g\\|_1^2+\\|f-g\\|_1^2 = 1+1=2$, but $2\\|f\\|_1^2+2\\|g\\|_1^2 = 2(1/4)+2(1/4) = 1 \\neq 2$. Wait — $\\|f\\|_1=1/2$ so $2(1/4)+2(1/4)=1$. And $\\|f+g\\|_1=1$, $\\|f-g\\|_1=1$. So $1+1=2\\neq 1$. Parallelogram law fails.',
+      correctionExample: '$L^1[0,1]$ is a Banach space but NOT a Hilbert space. The $L^1$ norm does not satisfy the parallelogram law: take $f=1_{[0,1/2]}$ and $g=1_{[1/2,1]}$. Each has $\\|f\\|_1=\\|g\\|_1=1/2$. The sum $f+g$ is 1 everywhere and $f-g$ is $\\pm 1$, so both have norm 1. The law asks for $\\|f+g\\|_1^2+\\|f-g\\|_1^2 = 2\\|f\\|_1^2+2\\|g\\|_1^2$, but the left side is $1+1=2$ and the right side is $2(1/4)+2(1/4)=1$.',
       contrastCase: 'Only $L^2$ among the $L^p$ spaces is a Hilbert space. The geometric structure (inner product, orthogonality, projections) is unique to $L^2$.',
     },
     {

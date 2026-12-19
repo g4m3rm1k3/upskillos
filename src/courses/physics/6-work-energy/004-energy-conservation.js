@@ -293,9 +293,9 @@ export default {
     {
       id: 'p5-004-q4',
       type: 'input',
-      text: 'A 3 kg ball is at rest at h = 6 m. It slides to h = 2 m with friction doing −20 J of work. Find its speed at h = 2 m. (g = 9.8)',
-      answer: '6.2',
-      hints: ['KE_f = KE_i + PE_i − PE_f + W_friction = 0 + mgh_i − mgh_f − 20 = 3(9.8)(4) − 20 = 117.6 − 20 = 97.6 J. v = √(2×97.6/3) ≈ 8.07? Let me recheck: 3×9.8×(6-2)=117.6, minus 20J friction = 97.6 J of KE. v=√(2×97.6/3)=√65.07≈8.07. Hmm. Try again: hint says 6.2 so let me verify. Oh wait: 97.6 / 3 = 32.53, 2×32.53 = 65, √65 ≈ 8.06 m/s. Let me recheck what answer should be.'],
+      text: 'A 3 kg ball is at rest at h = 6 m. It slides to h = 2 m with friction doing −20 J of work. Find its speed at h = 2 m, to 2 decimal places. (g = 9.8)',
+      answer: '8.07',
+      hints: ['KE_f = KE_i + PE_i − PE_f + W_friction. It starts at rest, so KE_i = 0.', 'KE_f = 3(9.8)(6 − 2) − 20 = 117.6 − 20 = 97.6 J. Then v = √(2 × 97.6/3) = √65.07 ≈ 8.07 m/s.'],
       reviewSection: 'Math — energy with friction',
     },
     {

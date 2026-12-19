@@ -629,7 +629,7 @@ A = np.array([[2., 0., 1.],
         },
         {
           expression: "C_{23} = (-1)^{2+3} M_{23} = (-1)^5 \\cdot 14 = -14",
-          annotation: "Position $(2,3)$: exponent $2+3 = 5$ is odd, so sign is $-1$. The cofactor is $C_{23} = (-1)(-14)$... wait — $C_{23} = (-1)^5 \\cdot M_{23} = (-1) \\cdot 14 = -14$.",
+          annotation: "Position $(2,3)$: exponent $2+3 = 5$ is odd, so sign is $-1$. The cofactor is $C_{23} = (-1)^5 \\cdot M_{23} = (-1) \\cdot 14 = -14$.",
           strategyTitle: "Apply the checkerboard sign",
           checkpoint: "What is the sign at position $(2,3)$ on the checkerboard?",
           hints: ["Checkerboard: $(1,1)$ is $+$, $(1,2)$ is $-$, $(2,1)$ is $-$, $(2,2)$ is $+$, $(2,3)$ is $-$. Exponent $2+3=5$ is odd, so sign is $-1$."],
@@ -948,7 +948,7 @@ A = np.array([[2., 0., 1.],
       type: 'choice',
       text: "You row-reduce a 3×3 matrix using two row replacements and one row swap. The upper triangular result has diagonal entries 2, −3, and 1. What is the determinant of the original matrix?",
       options: [
-        "−6 (two replacements change nothing; one swap flips sign; product of diagonal = 2×(−3)×1 = −6; one flip: −1 × −6 = +6... wait, the sign of the diagonal product is −6, then the swap multiplies by −1 again, giving +6)",
+        "12",
         "6",
         "−6",
         "−12"

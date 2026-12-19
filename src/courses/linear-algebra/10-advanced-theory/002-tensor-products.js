@@ -298,8 +298,8 @@ residual
       problem: 'Solve $AX + XB = C$ where $A = \\begin{pmatrix}2&0\\\\0&3\\end{pmatrix}$, $B = \\begin{pmatrix}1&0\\\\0&4\\end{pmatrix}$, $C = \\begin{pmatrix}3&7\\\\5&14\\end{pmatrix}$.',
       steps: [
         { explanation: 'Apply vec-Kronecker: $\\text{vec}(AX) = (I \\otimes A)\\text{vec}(X)$ and $\\text{vec}(XB) = (B^\\top \\otimes I)\\text{vec}(X)$. So the equation becomes $(I \\otimes A + B^\\top \\otimes I)\\text{vec}(X) = \\text{vec}(C)$.' },
-        { explanation: 'Since $A$ and $B$ are diagonal: $A=\\text{diag}(2,3)$, $B=\\text{diag}(1,4)$. The system $(I \\otimes A + B \\otimes I)\\text{vec}(X) = \\text{vec}(C)$ is diagonal with entries $a_{ii}+b_{jj}$ for each $(i,j)$.' },
-        { explanation: 'Diagonal entries: $(2+1, 2+4, 3+1, 3+4) = (3, 6, 4, 7)$. So $x_{11}=3/3=1$, $x_{12}=7/6$ (from $\\text{vec}(C)=(3,5,7,14)^\\top$... wait — vec stacks columns). $\\text{vec}(C) = (3,5,7,14)^\\top$ (column-major).' },
+        { explanation: 'Since $A$ and $B$ are diagonal: $A=\\text{diag}(2,3)$, $B=\\text{diag}(1,4)$. The system $(I \\otimes A + B \\otimes I)\\text{vec}(X) = \\text{vec}(C)$ is diagonal. The unknown $x_{ij}$ has the entry $a_{ii}+b_{jj}$, because row $i$ of $A$ scales it from the left and column $j$ of $B$ from the right.' },
+        { explanation: 'vec stacks the columns, so the unknowns come in the order $(x_{11}, x_{21}, x_{12}, x_{22})$ and $\\text{vec}(C) = (3,5,7,14)^\\top$. The diagonal entries in the same order are $(2+1, 3+1, 2+4, 3+4) = (3, 4, 6, 7)$.' },
         { explanation: 'Diagonal system: $3x_{11}=3 \\Rightarrow x_{11}=1$; $4x_{21}=5 \\Rightarrow x_{21}=5/4$; $6x_{12}=7 \\Rightarrow x_{12}=7/6$; $7x_{22}=14 \\Rightarrow x_{22}=2$. So $X = \\begin{pmatrix}1&7/6\\\\5/4&2\\end{pmatrix}$. Verify: $AX+XB = \\begin{pmatrix}2&7/3\\\\15/4&6\\end{pmatrix}+\\begin{pmatrix}1&14/6\\\\5/4&8\\end{pmatrix}$ — check $(1,1)$: $2+1=3$ ✓, $(2,2)$: $6+8=14$ ✓.' },
       ],
     },

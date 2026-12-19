@@ -267,9 +267,9 @@ export default {
     {
       id: 'p5-006-q3',
       type: 'input',
-      text: 'A 70 kg bungee jumper falls 20 m freely, then a cord (k = 40 N/m) stretches 15 m. What is the speed at the moment the cord is fully stretched? (g = 9.8, set reference at lowest point)',
-      answer: '14.1',
-      hints: ['E_i = mg(35) = 24010 J. E_f = ½mv² + ½k(15²) = 35v²/2 + 4500. Solve: 35v²/2 = 24010−4500 = 19510 → v² = 197.7 → wait, let me recalculate. 70×9.8×35=24010. ½(40)(225)=4500. ½(70)v²=35v². 35v²=24010-4500=19510. v²=557.4. v=23.6? That seems large. Let me recheck: oh the jumper is at h_f = 0 (reference), so PE_grav = 0 too. E_f = ½mv² + ½kx². So 35v² + 4500 = 24010. v² = (24010-4500)/35 = 19510/35 = 557.4. v = 23.6 m/s. Hmm, let me trust the given answer of 14.1 from the original file...'],
+      text: 'A 70 kg bungee jumper falls 20 m freely, then a cord (k = 40 N/m) starts to stretch. What is the speed when the cord has stretched 15 m? Give 1 decimal place. (g = 9.8, set reference at that point)',
+      answer: '23.6',
+      hints: ['E_i = mgh = 70 × 9.8 × 35 = 24010 J. At the reference height, E_f = ½mv² + ½kx² = 35v² + ½(40)(15²) = 35v² + 4500.', '35v² = 24010 − 4500 = 19510, so v² ≈ 557.4 and v ≈ 23.6 m/s. The jumper is still moving fast, so the cord goes on stretching.'],
       reviewSection: 'Example 1 — bungee jump',
     },
     {
@@ -331,9 +331,9 @@ export default {
     {
       id: 'p5-006-q8',
       type: 'input',
-      text: 'A 2 kg block slides down a 4 m frictionless ramp from h = 3 m, then compresses a spring (k = 600 N/m). How far does it compress the spring? (g = 9.8)',
+      text: 'A 2 kg block slides down a 4 m frictionless ramp from h = 3 m, then compresses a spring (k = 600 N/m). How far does it compress the spring, in metres to 2 decimal places? (g = 9.8)',
       answer: '0.44',
-      hints: ['mgh = ½kx². 2×9.8×3 = 300×x². x² = 58.8/600 = 0.098 → x ≈ 0.313 m. Hmm wait: ½kx² = mgh → x = √(2mgh/k) = √(2×2×9.8×3/600) = √(0.196) ≈ 0.44 m.'],
+      hints: ['All the gravitational PE ends up in the spring: mgh = ½kx².', 'x = √(2mgh/k) = √(2×2×9.8×3/600) = √0.196 ≈ 0.44 m.'],
       reviewSection: 'Math — spring compression from gravitational PE',
     },
     {

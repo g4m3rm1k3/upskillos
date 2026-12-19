@@ -185,7 +185,7 @@ export default {
       walkthrough: [
         { expression: 'x^2-4 = (x-2)(x+2)', annotation: 'Factor numerator.' },
         { expression: '\\text{Critical points: } x=-2, 1, 2', annotation: 'Zeros at $\\pm 2$, undefined at $1$.' },
-        { expression: '\\text{Signs: } (-\\infty,-2): +/- = - \\;|\\; (-2,1): -/- = + \\;|\\; (1,2): -/- = + \\text{ (wait: check)}', annotation: 'At $x=0$: $(0-2)(0+2)/(0-1) = (-4)/(-1) = 4 > 0$. At $x=1.5$: $(-.5)(3.5)/(0.5) < 0$.' },
+        { expression: '\\begin{array}{c|cccc} & (-\\infty,-2) & (-2,1) & (1,2) & (2,\\infty) \\\\ \\hline \\frac{x^2-4}{x-1} & - & + & - & + \\end{array}', annotation: 'Test one point in each interval. $x=-3$: $5/(-4) < 0$. $x=0$: $(-4)/(-1) > 0$. $x=1.5$: $(-1.75)/0.5 < 0$. $x=3$: $5/2 > 0$.' },
         { expression: 'x \\in (-2, 1) \\cup (2, \\infty)', annotation: 'Where the expression is positive. Verify each interval carefully.' },
       ],
       answer: 'x \\in (-2,1) \\cup (2,\\infty)',

@@ -31,6 +31,20 @@ describe('evaluateAnswer', () => {
     expect(evaluateAnswer('0.5', '1/2')).toBe(true)
     expect(evaluateAnswer('3', '4')).toBe(false)
   })
+  it('accepts a more precise value that rounds to the stored decimal', () => {
+    expect(evaluateAnswer('8.066', '8.07')).toBe(true)
+    expect(evaluateAnswer('sqrt(0.196)', '0.44')).toBe(true)
+    expect(evaluateAnswer('-29.41', '-29.4')).toBe(true)
+  })
+  it('rejects a value that rounds elsewhere, or is coarser than the stored one', () => {
+    expect(evaluateAnswer('8.06', '8.07')).toBe(false)
+    expect(evaluateAnswer('8.1', '8.07')).toBe(false)
+    expect(evaluateAnswer('0.52', '0.5')).toBe(false)
+  })
+  it('keeps whole-number answers exact', () => {
+    expect(evaluateAnswer('14.2', '14')).toBe(false)
+    expect(evaluateAnswer('14.0', '14')).toBe(true)
+  })
   it('rejects an empty answer', () => {
     expect(evaluateAnswer('  ', 'x')).toBe(false)
     expect(evaluateAnswer(null, 'x')).toBe(false)

@@ -228,12 +228,12 @@ export default {
     {
       id: 'ch4-vol-disk-ch3',
       difficulty: 'hard',
-      problem: 'A bullet profile is given by the curve x = (1/4)y² on the right, for y ∈ [−2, 2] (nose portion). Rotate this around the x-axis to form the bullet nose. Find the volume using the disk method integrated in y, and also set up (but do not evaluate) the disk integral in x.',
-      hint: 'For the y-integral: x = g(y) = y²/4, so V = π∫(y²/4)² ... wait — think carefully about which variable is which. The curve x = y²/4 rotated around the x-axis: at each x, the radius is y = √(4x) = 2√x. So for the x-integral: V = π∫[2√x]² dx = π∫4x dx.',
+      problem: 'The curve x = y²/4 for 0 ≤ y ≤ 2 is the profile of a bullet nose. Rotate the region between the curve, the x-axis and the line x = 1 around the x-axis. Find the volume with disks (an integral in x), then check it with shells (an integral in y).',
+      hint: 'Disks are cut across the axis of rotation, so slices at each x need the radius as a function of x. Solve x = y²/4 for y: the radius is y = 2√x. So V = π∫[2√x]² dx = π∫4x dx, with x from 0 to 1.',
       walkthrough: [
         { expression: '\\text{Express radius as function of } x: y = 2\\sqrt{x} \\text{ (from } x = y^2/4\\text{)}', annotation: 'The bullet nose: when y ranges from 0 to 2, x ranges from 0 to 1. Radius at x is 2√x.' },
         { expression: 'V = \\pi\\int_0^1[2\\sqrt{x}]^2\\,dx = 4\\pi\\int_0^1 x\\,dx = 4\\pi\\left[\\frac{x^2}{2}\\right]_0^1 = 2\\pi', annotation: 'Disk method in x, squaring 2√x = 4x.' },
-        { expression: '\\text{Verify in y: the solid sweeps } y\\in[0,2],\\text{ so integrate in } y \\text{ as shell radius}', annotation: 'Actually for disk around x-axis integrated in y, we would use the Shell method — this double-checks the setup.' },
+        { expression: 'V = \\int_0^2 2\\pi y\\left(1 - \\frac{y^2}{4}\\right)dy = 2\\pi\\left[\\frac{y^2}{2} - \\frac{y^4}{16}\\right]_0^2 = 2\\pi(2 - 1) = 2\\pi', annotation: 'Check with shells. At height y the shell has radius y and runs from the curve x = y²/4 to the flat end at x = 1, so its length is 1 − y²/4. The two methods agree.' },
         { expression: '\\text{Bullet nose volume } = 2\\pi \\approx 6.28 \\text{ cubic units.}', annotation: 'A compact but well-defined volume for the curved nose section.' },
       ],
       answer: 'V = 2\\pi',

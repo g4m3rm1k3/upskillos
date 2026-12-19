@@ -419,7 +419,7 @@ function update(deltaTime) {
 
   // ─── TODO: find the closest pin and colour it red ─────────────────────
   // Loop through pinMeshes.
-  // Use tempVec.getWorldPosition() — wait, use pin.getWorldPosition(tempVec)
+  // Use pin.getWorldPosition(tempVec) to read the pin's position in the world,
   // then tempVec.distanceTo(ballMesh.position)
   // Track closestDist and closestPin
   // After the loop: reset all to PIN_WHITE_HEX, then set closestPin to PIN_CLOSE_HEX

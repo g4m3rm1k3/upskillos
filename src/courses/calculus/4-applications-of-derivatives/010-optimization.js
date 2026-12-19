@@ -93,7 +93,7 @@ export default {
         id: "MaximaMinima",
         title: "Maxima and Minima",
         mathBridge:
-          "Classic fencing problem: you have 200 meters of fence and want to enclose a rectangle against a barn wall (so only 3 sides need fence). If the width is x, length is (200 − 2x)/1. Wait — draw it: width x, the two short sides cost 2x, the one long side costs 200 − 2x. Area = x(200 − 2x) = 200x − 2x². Take derivative: A'(x) = 200 − 4x. Set to zero: x = 50. Check: A(50) = 50·100 = 5000 m². Verify this is a maximum: A''(x) = −4 < 0. Drag the width slider to x = 50 and confirm maximum area.",
+          "Classic fencing problem: you have 200 meters of fence and want to enclose a rectangle against a barn wall (so only 3 sides need fence). The two sides that meet the barn each have length x, so together they use 2x of the fence. The side opposite the barn gets what is left: 200 − 2x. Area = x(200 − 2x) = 200x − 2x². Take derivative: A'(x) = 200 − 4x. Set to zero: x = 50. Check: A(50) = 50·100 = 5000 m². Verify this is a maximum: A''(x) = −4 < 0. Drag the width slider to x = 50 and confirm maximum area.",
         caption:
           "Optimization of rectangular area with 200 m of fence: critical point at x = 50 gives maximum area of 5000 m².",
       },

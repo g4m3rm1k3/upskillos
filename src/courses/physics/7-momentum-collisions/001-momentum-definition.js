@@ -305,7 +305,7 @@ export default {
       text: 'Units of momentum in SI are:',
       options: ['J (joules)', 'N·s = kg·m/s', 'N/m', 'kg/m/s²'],
       answer: 'N·s = kg·m/s',
-      hints: ['p = mv: kg × m/s = kg·m/s. Also: F × t = N × s = kg·m/s². Wait — N = kg·m/s², so N·s = kg·m/s. They match.'],
+      hints: ['p = mv: kg × m/s = kg·m/s. Also, N = kg·m/s², so N·s = (kg·m/s²) × s = kg·m/s. They match.'],
       reviewSection: 'Math — momentum units',
     },
     {

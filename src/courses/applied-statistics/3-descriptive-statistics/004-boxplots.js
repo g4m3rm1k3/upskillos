@@ -510,7 +510,7 @@ for label, data, _, _ in groups:
       {
         id: "stat3-004-assess-1",
         type: "choice",
-        text: "On a boxplot, the upper whisker extends to 80. Q3 = 65, IQR = 20. The value 90 would be displayed as:",
+        text: "On a boxplot, the upper whisker extends to 80. Q3 = 65, IQR = 20. A data value of 100 would be drawn as:",
         options: [
           "The tip of the upper whisker",
           "An outlier point beyond the whisker",
@@ -519,7 +519,7 @@ for label, data, _, _ in groups:
         ],
         answer: "An outlier point beyond the whisker",
         instructions:
-          'Upper fence = Q3 + 1.5×IQR = 65 + 30 = 95. Wait — 90 < 95, so 90 is actually below the fence. Upper whisker tip = 80 (largest value ≤ 95). Since 90 > 80 (the whisker tip) but ≤ 95 (the fence), 90 would be the new whisker tip if it is in the dataset. But since the whisker already ends at 80, 90 must lie above the whisker tip — it IS beyond the whisker and IS within the fence. Wait: re-read. If 90 is a data value and whisker already ends at 80, then 90 must be between 80 and 95 — it would BE the whisker tip (80 must not be the largest non-outlier). Or if 90 > 95... 90 < 95, so 90 is NOT an outlier by Tukey rule. The correct answer: it would be a point beyond the whisker at 80 but within the fence — redrawn as the whisker tip. However the answer as listed should be reconsidered. Since whisker extends to 80 (the current largest non-outlier) and 90 > 80, if 90 were added, the whisker would extend to 90 (since 90 ≤ 95 = upper fence). For the question as posed: 90 is beyond the current whisker at 80. The displayed answer "outlier point beyond the whisker" is what many introductory courses would say, since 90 > the whisker endpoint. Advanced answer: 90 is not a Tukey outlier — it would move the whisker tip to 90. This is a nuanced distinction worth discussing.',
+          'Upper fence = Q3 + 1.5×IQR = 65 + 30 = 95. The whisker stops at the largest value that is not above the fence, which is 80 here. 100 is above 95, so the whisker does not reach it and it is drawn as its own point. A value of 90 would be different: it is below the fence, so the whisker would extend to 90.',
       },
     ],
   },

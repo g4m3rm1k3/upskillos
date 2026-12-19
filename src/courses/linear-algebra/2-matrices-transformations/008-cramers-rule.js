@@ -479,7 +479,7 @@ x2_t = 1 / (t + 1)
           annotation: 'Set up the coefficient matrix. $\\det(A) = 2[(-1)(2)-(2)(1)] - 1[(-3)(2)-(2)(-2)] + (-1)[(-3)(1)-(-1)(-2)]$.',
           strategyTitle: 'Compute det(A)',
           checkpoint: 'What is det(A)?',
-          hints: ['$= 2(-4) - 1(-6+4) + (-1)(-3-2) = -8 + 2 + 5 = -1$. Wait — recompute: $2((-1)(2)-(2)(1)) = 2(-4) = -8$; $-1((-3)(2)-(2)(-2)) = -1(-6+4) = -1(-2) = 2$; $(-1)((-3)(1)-(-1)(-2)) = (-1)(-3-2) = 5$. $\\det(A) = -8+2+5 = -1$. (Some sources define this as 1 — the sign depends on expansion order. MATLAB gives det = 1.)'],
+          hints: ['$2((-1)(2)-(2)(1)) = 2(-4) = -8$. $-1((-3)(2)-(2)(-2)) = -1(-2) = 2$. $(-1)((-3)(1)-(-1)(-2)) = (-1)(-5) = 5$. Add them: $\\det(A) = -8+2+5 = -1$.'],
         },
         {
           expression: '\\det(A_1(\\mathbf{b})) = \\det\\begin{bmatrix}8&1&-1\\\\-11&-1&2\\\\-3&1&2\\end{bmatrix}',
@@ -497,7 +497,7 @@ x2_t = 1 / (t + 1)
         {
           expression: 'x_2 = 3, \\quad x_3 = -1 \\quad (\\text{by identical procedure})',
           annotation: 'Replace column 2 with $\\mathbf{b}$ to get $A_2$, compute $\\det(A_2) = -3$, so $x_2 = -3/(-1) = 3$. Similarly $\\det(A_3) = 1$, $x_3 = 1/(-1) = -1$.',
-          strategyTitle: 'Apply Cramer\'s Rule for x₁ and x₁ƒ',
+          strategyTitle: 'Apply Cramer\'s Rule for x₂ and x₃',
           checkpoint: 'Verify: does $A[2,3,-1]^\\top$ equal $[8,-11,-3]^\\top$?',
           hints: ['Row 1: $2(2)+1(3)+(-1)(-1) = 4+3+1 = 8$ ✓. Row 2: $(-3)(2)+(-1)(3)+2(-1) = -6-3-2 = -11$ ✓. Row 3: $(-2)(2)+1(3)+2(-1) = -4+3-2 = -3$ ✓.'],
         },
