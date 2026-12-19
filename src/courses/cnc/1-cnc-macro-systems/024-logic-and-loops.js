@@ -86,7 +86,7 @@ export default {
       {
         type: 'warning',
         title: 'Infinite loop: the counter must change inside the loop',
-        body: 'WHILE [#100 LT 6] DO1 with no #100 = #100 + 1 inside the block runs forever, freezing the machine. The controller has no timeout. You must power-cycle to recover. Always write the increment line immediately after the operation inside the loop.',
+        body: 'WHILE [#100 LT 6] DO1 with no #100 = #100 + 1 inside the block runs until somebody presses RESET. The controller does not notice that anything is wrong. Always write the increment line immediately after the operation inside the loop.',
       },
       {
         type: 'insight',
@@ -136,23 +136,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-logic-1',
-        type: 'choice',
-        text: 'Which operator stands for "Greater Than or Equal to"?',
-        options: ['GT', 'GE', 'LE', 'EQ'],
-        answer: 'GE',
-      },
-      {
-        id: 'cnc-logic-2',
-        type: 'input',
-        text: 'What is the matching command for WHILE? ',
-        answer: 'END',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-logic-loops-quiz-1',
+      type: 'choice',
+      text: 'What does IF [#100 GE 10] GOTO 900 do when #100 is 10?',
+      options: [
+        'It jumps to the line N900',
+        'It goes on with the next line',
+        'It jumps 900 lines ahead',
+        'It sets #100 to 900',
+      ],
+      answer: 'It jumps to the line N900',
+      hints: ['Read GE as two words.'],
+      explanation: 'GE means "greater than or equal to", and 10 is equal to 10, so the condition is true. GOTO looks for the label N900 and does not count lines.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-logic-loops-quiz-2',
+      type: 'choice',
+      text: 'In a WHILE loop, when is the condition checked?',
+      options: [
+        'After each round',
+        'Only once, at the start',
+        'All the time, also in the middle of a round',
+        'Before each round, and before the first one too',
+      ],
+      answer: 'Before each round, and before the first one too',
+      hints: ['What if it is false from the start?'],
+      explanation: 'If it is false at the beginning, the body is never carried out. If it becomes false in the middle, the round is still finished.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-logic-loops-quiz-3',
+      type: 'choice',
+      text: 'Which line belongs to WHILE [#1 LT 5] DO2?',
+      options: [
+        'END1',
+        'M99',
+        'END2',
+        'END5',
+      ],
+      answer: 'END2',
+      hints: ['DO and END carry the same number.'],
+      explanation: 'The number after DO and END must be the same, so that the controller knows which loop ends. It is a name, not a count.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-logic-loops-quiz-4',
+      type: 'choice',
+      text: 'Two loops, one inside the other: the outer runs 3 times, the inner 4 times each. How many holes are drilled?',
+      options: [
+        '7',
+        '12',
+        '4',
+        '3',
+      ],
+      answer: '12',
+      hints: ['Draw 3 rows with 4 holes.'],
+      explanation: 'For each of the 3 rows the inner loop drills 4 holes. Remember to set the inner counter back to 0 at the start of each row, or only the first row is drilled.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-logic-loops-quiz-5',
+      type: 'choice',
+      text: 'What is wrong with this nesting? DO1 ... DO2 ... END1 ... END2',
+      options: [
+        'The inner loop has to end before the outer one',
+        'Nothing',
+        'DO2 has to come before DO1',
+        'Both loops need the same number',
+      ],
+      answer: 'The inner loop has to end before the outer one',
+      hints: ['Close the box that you opened last.'],
+      explanation: 'Loops have to lie one inside the other, like boxes. Crossed loops give an alarm. The right order is DO1, DO2, END2, END1.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'IF = The Fork in the road',

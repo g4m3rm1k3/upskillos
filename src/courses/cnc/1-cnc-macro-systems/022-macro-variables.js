@@ -18,7 +18,7 @@ export default {
     rulesOfThumb: [
       'Think of #100 like a named box. You put a value in, and can retrieve it any time.',
       'Always start your macros by "defining" your inputs: #100 = 1.5 (DIAMETER).',
-      'If you don\'t define it, most machines treat an empty variable as "0".',
+      'Give every variable a value before you use it. An empty variable is not the same as 0.',
     ]
   },
 
@@ -92,7 +92,7 @@ export default {
       {
         type: 'warning',
         title: '#0 is null — uninitialized variables cause undefined behavior',
-        body: 'On Fanuc, a variable that has never been assigned has the value #0 (null/undefined). Using a null variable in a motion word (G1 X#100 when #100 = null) causes an alarm or unpredictable motion. Always initialize variables before using them.',
+        body: 'On Fanuc, a variable that has never been assigned has the value #0 (null/undefined). In a motion word, an empty variable makes the controller ignore that word: with #100 empty, G1 X#100 Y5.0 runs as G1 Y5.0, without an alarm and without moving X. In a sum or a product it counts as 0. Both are silent, so always give a variable a value before you use it.',
       },
     ],
     prose: [
@@ -110,7 +110,7 @@ export default {
       
       '**Order of Operations**: Just like algebra, multiplications and parentheses come first. \n `#1 = [10.0 + 5.0] * 2.0` (Result is 30.0)',
 
-      '**Built-in Trig**: \n `#101 = SIN[30]` (Result is 0.5) \n `#102 = ATAN[1.0]` (Result is 45.0)',
+      '**Built-in Trig**: \n `#101 = SIN[30]` (Result is 0.5) \n `#102 = ATAN[1.0]/[1.0]` (Result is 45.0)',
 
       '**Rounding**: \n `#1 = ROUND[1.5]` (Result is 2.0) \n `#1 = FIX[1.9]` (Result is 1.0, rounds down) \n `#1 = FUP[1.1]` (Result is 2.0, rounds up)',
     ],
@@ -140,23 +140,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-var-1',
-        type: 'choice',
-        text: 'In Fanuc, which range specifies Local variables?',
-        options: ['#1–#33', '#100–#199', '#500–#599', '#5000+'],
-        answer: '#1–#33',
-      },
-      {
-        id: 'cnc-var-2',
-        type: 'input',
-        text: 'If #100 = 5 and #101 = 10, what is the value of [#100 + #101]? ',
-        answer: '15',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-variables-quiz-1',
+      type: 'choice',
+      text: '#100 = 5 and #101 = 10. Where does G1 X[#100 + #101] go?',
+      options: [
+        'X510',
+        'X5',
+        'X15',
+        'X100',
+      ],
+      answer: 'X15',
+      hints: ['What is 5 + 10?'],
+      explanation: 'The brackets are worked out first, and then X gets the result.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-variables-quiz-2',
+      type: 'choice',
+      text: 'Why write #100 = 40 (WIDTH) at the top and X#100 below, and not simply X40 everywhere?',
+      options: [
+        'The machine runs faster',
+        'A new width then means changing one line',
+        'X40 is not allowed in a macro',
+        'Variables are more exact',
+      ],
+      answer: 'A new width then means changing one line',
+      hints: ['What has to be changed when the part becomes 50 wide?'],
+      explanation: 'One program can then make a whole family of parts. And you cannot forget one of the ten places where the 40 stood.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-variables-quiz-3',
+      type: 'choice',
+      text: 'On a Fanuc, #100 was never given a value. What does G1 X#100 Y5 do?',
+      options: [
+        'It moves to Y5 only: the X word is ignored, without an alarm',
+        'It moves to X0 Y5',
+        'It stops with an alarm',
+        'It moves to X100 Y5',
+      ],
+      answer: 'It moves to Y5 only: the X word is ignored, without an alarm',
+      hints: ['An empty box and a box with a 0 in it are not the same.'],
+      explanation: 'Empty is not 0. In a motion word an empty variable makes the controller act as if the word was not there. Nothing warns you, so give each variable a value first.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-variables-quiz-4',
+      type: 'choice',
+      text: 'What does #1 = [10 + 5] * 2 give?',
+      options: [
+        '20',
+        '25',
+        '15',
+        '30',
+      ],
+      answer: '30',
+      hints: ['Same rules as in algebra.'],
+      explanation: 'Brackets first: 15, then times 2. Without them the multiplication would come first: 10 + 10 = 20.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-variables-quiz-5',
+      type: 'choice',
+      text: 'You want a value that is still there after the machine was switched off. Which variable do you use on a Fanuc?',
+      options: [
+        '#1',
+        '#100',
+        '#500',
+        '#33',
+      ],
+      answer: '#500',
+      hints: ['There are three ranges. The highest lasts longest.'],
+      explanation: '#500 and up are kept when the power is off. #100 to #199 are lost then, and #1 to #33 already when the macro ends.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     '# = Memory Location',

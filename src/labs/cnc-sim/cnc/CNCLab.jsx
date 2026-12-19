@@ -248,7 +248,7 @@ M30`,
     {
       id: "O1001",
       name: "Okuma Basic Contour",
-      desc: "Okuma OSP syntax. Uses VCALL for subroutines.",
+      desc: "Okuma OSP syntax. Calls a subprogram with CALL O...",
       code: `O1001 (OKUMA BASIC CONTOUR)
 G15 H1
 BLK FORM 0.1 Z-30 X0 Y0

@@ -309,53 +309,83 @@ export default {
     }
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'units-q1',
-        type: 'choice',
-        text: 'Which G-code tells the machine that all coordinates are in Inches?',
-        options: ['G20', 'G21', 'G71', 'G90'],
-        answer: 'G20'
-      },
-      {
-        id: 'units-q2',
-        type: 'input',
-        text: 'If 1 inch equals 25.4mm exactly, how many mm are in 0.500 inches?',
-        answer: '12.7'
-      },
-      {
-        id: 'units-q3',
-        type: 'choice',
-        text: 'You run a metric program (G21) with a feedrate of F500.0. If you accidentally change it to G20, what happens to the tool speed?',
-        options: [
-          'It stays the same.',
-          'It slows down by 25.4 times.',
-          'It speeds up by 25.4 times (dangerous).',
-          'The machine alarms out.'
-        ],
-        answer: 'It speeds up by 25.4 times (dangerous).'
-      },
-      {
-        id: 'units-q4',
-        type: 'boolean',
-        text: 'Changing from G20 to G21 mid-program is a safe and common practice for high-precision machining.',
-        answer: false
-      },
-      {
-        id: 'units-q5',
-        type: 'choice',
-        text: 'What is the "Safety Header" and why does it include G20/G21?',
-        options: [
-          'It is a mechanical bar to stop crashes.',
-          'It is the first line of code that sets the modal state of the machine to a known safe value.',
-          'It is a message to the operator.',
-          'It is used only for NASA projects.'
-        ],
-        answer: 'It is the first line of code that sets the modal state of the machine to a known safe value.'
-      }
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-units-measurement-quiz-1',
+      type: 'choice',
+      text: 'Which code tells the machine that the numbers are in inches?',
+      options: [
+        'G21',
+        'G90',
+        'G54',
+        'G20',
+      ],
+      answer: 'G20',
+      hints: ['It is the smaller of the two unit codes.'],
+      explanation: 'G20 is inches and G21 is millimeters. Both are modal: the one you give stays until the other comes.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-units-measurement-quiz-2',
+      type: 'choice',
+      text: 'How many millimeters is 0.500 inch?',
+      options: [
+        '5.0 mm',
+        '50.8 mm',
+        '12.7 mm',
+        '0.0197 mm',
+      ],
+      answer: '12.7 mm',
+      hints: ['Half of 25.4.'],
+      explanation: '0.5 × 25.4 = 12.7. Going the other way you divide by 25.4.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-units-measurement-quiz-3',
+      type: 'choice',
+      text: 'A metric program with F500 runs by mistake in G20. What happens to the feed?',
+      options: [
+        'It stays 500 mm/min: F has no units',
+        'It is read as 500 inches per minute, 25.4 times too fast',
+        'It is read as 500 inches per hour',
+        'It becomes 25.4 times too slow',
+      ],
+      answer: 'It is read as 500 inches per minute, 25.4 times too fast',
+      hints: ['F is a speed. A speed has a length in it.'],
+      explanation: 'F is a distance per minute, so it changes with the units like every coordinate does. 500 inches per minute is 12,700 mm/min, or as fast as the machine is allowed to feed.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-units-measurement-quiz-4',
+      type: 'choice',
+      text: 'Why does G20 or G21 belong in the first lines of every program?',
+      options: [
+        'The machine keeps the setting of the job before, and that may be the other one',
+        'The controller forgets the units after each block',
+        'It makes the program run faster',
+        'Without it the spindle cannot start',
+      ],
+      answer: 'The machine keeps the setting of the job before, and that may be the other one',
+      hints: ['Who used the machine before you, and with which units?'],
+      explanation: 'Units are modal. What is active when your program starts depends on what ran before, and you cannot see that in your program. One word at the top makes it certain.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-units-measurement-quiz-5',
+      type: 'choice',
+      text: 'You convert a program from inches to millimeters. F10.0 becomes:',
+      options: [
+        'F10.0',
+        'F0.39',
+        'F25.4',
+        'F254.0',
+      ],
+      answer: 'F254.0',
+      hints: ['Convert the feed just as you convert a length.'],
+      explanation: '10 inches per minute × 25.4 = 254 mm per minute. People remember to convert the coordinates and forget the feed, and then the tool crawls.',
+      reviewSection: 'math',
+    },
+  ],
 
   mentalModel: [
     '25.4 = The Magic Number. Memorize it.',

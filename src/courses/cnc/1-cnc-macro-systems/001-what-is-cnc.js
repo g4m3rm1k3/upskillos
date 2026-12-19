@@ -551,145 +551,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-intro-1',
-        type: 'choice',
-        text: 'What is the role of the Post-Processor in the CAD→CAM→CNC chain?',
-        options: [
-          'It draws the 3D model',
-          'It translates generic toolpaths into G-code for a specific controller',
-          'It controls the servo motors directly',
-          'It measures the finished part',
-        ],
-        answer: 'It translates generic toolpaths into G-code for a specific controller',
-        explanation:
-          'The post-processor is a translator script. CAM software generates an internal generic toolpath. ' +
-          'The post converts that into the specific G-code dialect of the target controller — Fanuc, Siemens, ' +
-          'Haas, etc. Using the wrong post produces G-code that will either alarm immediately or, worse, ' +
-          'run with subtly wrong behavior.',
-      },
-      {
-        id: 'cnc-intro-2',
-        type: 'choice',
-        text: 'What makes a servo drive "closed-loop"?',
-        options: [
-          'It uses a program loop (WHILE)',
-          'An encoder reports actual motor position back to the controller for real-time correction',
-          'The toolpath loops back to the start',
-          'The operator checks the position manually after each move',
-        ],
-        answer:
-          'An encoder reports actual motor position back to the controller for real-time correction',
-        explanation:
-          'The encoder (rotary on the motor shaft, or linear on the axis) measures actual position ' +
-          'and sends it back to the controller. The controller computes following error (commanded minus actual) ' +
-          'and corrects it every interpolation cycle. If following error exceeds threshold, the machine alarms ' +
-          'and stops — the safe outcome when the servo cannot keep up with the commanded motion.',
-      },
-      {
-        id: 'cnc-intro-3',
-        type: 'input',
-        text: 'What does "CNC" stand for?',
-        answer: 'Computer Numerical Control',
-        explanation:
-          '"Numerical" because all motion is expressed as numbers — coordinates, feedrates, spindle speeds. ' +
-          'The first NC machines in the 1950s did not have an onboard computer; they used punched paper tape ' +
-          'read by a logic circuit. The "C" for Computer was added when microprocessors were embedded in ' +
-          'controllers in the mid-1970s.',
-      },
-      {
-        id: 'cnc-intro-4',
-        type: 'choice',
-        text: 'Which controller brand runs the majority of CNC machines worldwide?',
-        options: ['Siemens', 'Okuma', 'Fanuc', 'Haas'],
-        answer: 'Fanuc',
-        explanation:
-          'Fanuc (founded 1970, spun out of Fujitsu) holds roughly 50–60% of the world CNC controller market. ' +
-          'Haas uses a Fanuc-compatible dialect. Siemens 840D dominates European automotive. ' +
-          'If you learn Fanuc Macro B, you can read and adapt to any dialect.',
-      },
-      {
-        id: 'cnc-intro-5',
-        type: 'choice',
-        text:
-          'A CNC lathe program uses G96 S200. What does G96 do?',
-        options: [
-          'Sets spindle speed to 200 RPM',
-          'Sets constant surface speed — the controller adjusts RPM as diameter changes to maintain 200 SFM/m/min',
-          'Limits maximum spindle speed to 200 RPM',
-          'Sets feedrate to 200 mm/min',
-        ],
-        answer:
-          'Sets constant surface speed — the controller adjusts RPM as diameter changes to maintain 200 SFM/m/min',
-        explanation:
-          'G96 is CSS (Constant Surface Speed) mode, specific to turning. As the tool moves toward the ' +
-          'spindle centerline (smaller diameter), the RPM automatically increases to maintain a constant ' +
-          'surface speed (feet per minute or meters per minute). This keeps chip formation and tool wear ' +
-          'consistent across the entire facing or turning pass. G97 cancels CSS and restores direct RPM command.',
-      },
-      {
-        id: 'cnc-intro-6',
-        type: 'choice',
-        text:
-          'A program is loaded onto a Fanuc controller. The previous job left the machine in G21 (metric). ' +
-          'The new program was written in inches but has no G20 at the top. What is the most likely outcome?',
-        options: [
-          'The controller automatically detects inch coordinates and switches modes',
-          'The program alarms immediately on load',
-          'The machine executes all moves as if the inch values are millimeters — producing a part 25.4× smaller than intended',
-          'Nothing — the controller ignores the mismatch',
-        ],
-        answer:
-          'The machine executes all moves as if the inch values are millimeters — producing a part 25.4× smaller than intended',
-        explanation:
-          'The controller has no way to detect unit mismatch — it only knows the numbers. ' +
-          'A coordinate of X3.0 in G21 mode means 3mm, not 3 inches. The part will be machined at ' +
-          '1/25.4th of intended size, or — if the work offset is set for a different unit system — ' +
-          'the tool may rapid into the fixture.',
-      },
-      {
-        id: 'cnc-intro-7',
-        type: 'choice',
-        text: 'What is "following error" in a CNC servo system?',
-        options: [
-          'The difference between the programmed feedrate and the actual feedrate',
-          'The difference between commanded position and actual measured position on a servo axis',
-          'The number of blocks the controller has queued ahead of the current position',
-          'The delay between pressing CYCLE START and the spindle reaching programmed speed',
-        ],
-        answer:
-          'The difference between commanded position and actual measured position on a servo axis',
-        explanation:
-          'Following error is inherent in any servo system under motion — the axis is always ' +
-          'slightly behind the commanded position while accelerating or cutting. A small following ' +
-          'error is normal. A growing following error means the servo cannot keep up (overload, binding, ' +
-          'or aggressive cutting). When it exceeds the configured threshold, the controller triggers ' +
-          'Alarm 411 (Fanuc) and stops all motion — the designed safe behavior.',
-      },
-      {
-        id: 'cnc-intro-8',
-        type: 'choice',
-        text:
-          'What is the key difference between a 5-axis "positioning" (3+2) setup and true simultaneous 5-axis machining?',
-        options: [
-          'Positioning uses 3 axes; simultaneous uses all 5 at the same time',
-          'In positioning, the rotary axes are locked at a fixed angle during cutting; in simultaneous, all 5 axes move at once',
-          'Positioning is only for drilling; simultaneous is only for milling',
-          'There is no difference — the terms are interchangeable',
-        ],
-        answer:
-          'In positioning, the rotary axes are locked at a fixed angle during cutting; in simultaneous, all 5 axes move at once',
-        explanation:
-          '3+2 (positioning) means: rotate A and B to a fixed angle, lock them, then cut in 3 linear axes. ' +
-          'This gives access to multiple faces without re-fixturing but is much simpler to program. ' +
-          'True simultaneous 5-axis moves all five axes at once — required for swept surfaces on turbine ' +
-          'blades and impellers, but requires TCPM (Tool Center Point Management, G43.4 on Fanuc) to keep ' +
-          'the tool tip on the programmed path as the rotary axes move.',
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cnc-what-is-cnc-quiz-1',
+      type: 'choice',
+      text: 'What does the post-processor do, between CAM and the machine?',
+      options: [
+        'It draws the part from the toolpath',
+        'It turns the general toolpath into G-code for one particular controller',
+        'It measures the part after cutting',
+        'It moves the motors while the program runs',
+      ],
+      answer: 'It turns the general toolpath into G-code for one particular controller',
+      hints: ['Two machines from different makers need different G-code for the same part.'],
+      explanation: 'CAM works out where the tool should go. Each controller wants that written a little differently, and the post-processor writes it in that dialect. So the same CAM file with the wrong post gives a program the machine misreads.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-what-is-cnc-quiz-2',
+      type: 'choice',
+      text: 'What makes a servo drive "closed-loop"?',
+      options: [
+        'An encoder reports the real position back, and the controller corrects the difference',
+        'The motor is sealed against coolant',
+        'The program starts again when it ends',
+        'The motor counts its own steps and trusts the count',
+      ],
+      answer: 'An encoder reports the real position back, and the controller corrects the difference',
+      hints: ['Something has to travel back from the motor to the controller.'],
+      explanation: 'The loop goes: command, move, measure, correct, many times each second. A stepper without an encoder only gets commands, so if it loses steps nobody knows.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-what-is-cnc-quiz-3',
+      type: 'choice',
+      text: 'The last job left the machine in G21 (mm). The next program was written in inches and has no G20. What comes out?',
+      options: [
+        'A correct part: the controller sees that the values are inches',
+        'A part 25.4 times too big',
+        'Nothing: the controller refuses to run a program without units',
+        'A part 25.4 times too small: each inch value is read as millimeters',
+      ],
+      answer: 'A part 25.4 times too small: each inch value is read as millimeters',
+      hints: ['What does X2.0 mean to a machine that is in millimeters?'],
+      explanation: 'X2.0 was meant as 2 inches, which is 50.8 mm. In G21 the machine moves 2 mm. The controller cannot tell what you meant, so write G20 or G21 at the top of each program.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-what-is-cnc-quiz-4',
+      type: 'choice',
+      text: 'A machine stops with a following error alarm. What has happened?',
+      options: [
+        'The program has a spelling mistake',
+        'The next program in the list is missing',
+        'An axis is further behind its commanded position than is allowed',
+        'The tool has reached the end of its life',
+      ],
+      answer: 'An axis is further behind its commanded position than is allowed',
+      hints: ['One word of the name says which of two positions is late.'],
+      explanation: 'Following error is the distance between where the axis should be and where the encoder says it is. A little is normal. A lot means that something holds the axis back, such as a crash, so the machine stops itself.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-what-is-cnc-quiz-5',
+      type: 'choice',
+      text: 'What is the difference between 3+2 machining and full 5-axis machining?',
+      options: [
+        '3+2 uses five tools, full 5-axis uses one',
+        'In 3+2 the two rotary axes are locked while cutting; in full 5-axis all five move together',
+        '3+2 is done on two machines',
+        'In 3+2 only the rotary axes move',
+      ],
+      answer: 'In 3+2 the two rotary axes are locked while cutting; in full 5-axis all five move together',
+      hints: ['Read 3+2 as "three move, two are set".'],
+      explanation: '3+2 tilts the part, locks it, and then cuts as a 3-axis machine does. Full 5-axis changes the angle during the cut, which a turbine blade needs.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'CAD = What. CAM = How. G-code = Instructions. Controller = Reader. Machine = Hands.',

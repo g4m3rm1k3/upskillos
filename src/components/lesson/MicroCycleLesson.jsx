@@ -25,6 +25,7 @@ import SpiralLinks from "./SpiralLinks.jsx";
 import { parseProse } from "../math/parseProse.jsx";
 import MarkdownProse from "../math/MarkdownProse.jsx";
 import KatexBlock from "../math/KatexBlock.jsx";
+import { symbolKind } from "./symbolKind.js";
 import { useProgress } from "../../hooks/useProgress.js";
 import SVGImage from "./SVGImage.jsx";
 
@@ -385,7 +386,7 @@ function SemanticsBlock({ semantics }) {
             >
               <div className="flex-shrink-0 w-full flex justify-center mb-1">
                 <div className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono text-lg font-bold text-slate-800 dark:text-slate-200 shadow-sm w-full">
-                  <KatexBlock expr={item.symbol} />
+                  {symbolKind(item.symbol) === 'text' ? item.symbol : <KatexBlock expr={item.symbol} />}
                 </div>
               </div>
               <div className="flex-1 min-h-[2.5rem] text-[16px] text-slate-700 dark:text-slate-300 leading-relaxed text-center">

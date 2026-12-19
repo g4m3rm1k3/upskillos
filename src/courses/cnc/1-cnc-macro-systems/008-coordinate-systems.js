@@ -220,23 +220,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-offset-1',
-        type: 'choice',
-        text: 'Which code refers to the permanent factory home position?',
-        options: ['G53', 'G54', 'G90', 'G01'],
-        answer: 'G53',
-      },
-      {
-        id: 'cnc-offset-2',
-        type: 'input',
-        text: 'If G54 is the 1st work offset, what is the code for the 2nd? ',
-        answer: 'G55',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-coordinate-systems-quiz-1',
+      type: 'choice',
+      text: 'What is stored in G54?',
+      options: [
+        'Where the zero of the part is, measured from machine zero',
+        'The length of the tool',
+        'The size of the part',
+        'The last position of the spindle',
+      ],
+      answer: 'Where the zero of the part is, measured from machine zero',
+      hints: ['It connects two zeros.'],
+      explanation: 'You touch off the corner of the part once and store its machine position. From then on X0 Y0 in the program means that corner.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-coordinate-systems-quiz-2',
+      type: 'choice',
+      text: 'G54 X holds 150.0. The program says G90 G54 X30. To which machine position does the axis go?',
+      options: [
+        '30',
+        '120',
+        '150',
+        '180',
+      ],
+      answer: '180',
+      hints: ['Machine position = offset + program position.'],
+      explanation: 'The controller adds the offset to each coordinate: 150 + 30 = 180. The program does not change when the part is clamped somewhere else; only the 150 does.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-coordinate-systems-quiz-3',
+      type: 'choice',
+      text: 'Three equal parts are clamped on the table. What is the simplest way to cut all of them?',
+      options: [
+        'Write the program three times with different coordinates',
+        'Use G92 before each move',
+        'Run the same subprogram three times, with G54, then G55, then G56',
+        'Change the tool length for each part',
+      ],
+      answer: 'Run the same subprogram three times, with G54, then G55, then G56',
+      hints: ['What is different between the three parts, and where is that kept?'],
+      explanation: 'Each offset holds the zero of one part. The coordinates in the program are the same for all three, so a correction has to be made only once.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-coordinate-systems-quiz-4',
+      type: 'choice',
+      text: 'What does G53 in a block do?',
+      options: [
+        'It switches all work offsets off until the end',
+        'This block is read in machine coordinates, and the next one is not',
+        'It stores the current position as zero',
+        'It sends all the axes home',
+      ],
+      answer: 'This block is read in machine coordinates, and the next one is not',
+      hints: ['How long does it last?'],
+      explanation: 'G53 is not modal. It is handy for going to a fixed place such as the tool change position, whatever the part offsets are.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-coordinate-systems-quiz-5',
+      type: 'choice',
+      text: 'Why is G92 risky in a production program?',
+      options: [
+        'It shifts all the work offsets together, and the shift can still be there in the next job',
+        'It can only be used in inches',
+        'It moves the machine in rapid',
+        'It deletes the tool table',
+      ],
+      answer: 'It shifts all the work offsets together, and the shift can still be there in the next job',
+      hints: ['Who notices that it is still active?'],
+      explanation: 'The shift that G92 makes does not stand in the G54 table, so you may not see it. On many controls M30 does not remove it. Writing the values into G54 to G59 is visible and lasts as long as you want.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'G53 = World View',

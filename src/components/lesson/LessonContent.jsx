@@ -15,7 +15,7 @@ import SelfChecks from './SelfChecks.jsx'
 // empty box and PythonNotebook falls back to unrelated demo cells. Hundreds of
 // lessons name a notebook as the introduction preview without passing cells;
 // their notebook already appears, with its cells, in the lesson body below.
-const NOTEBOOK_IDS = new Set(['JSNotebook', 'PythonNotebook', 'OpenMatNotebook', 'GcodeNotebook', 'PySideNotebook'])
+const NOTEBOOK_IDS = new Set(['JSNotebook', 'ScienceNotebook', 'PythonNotebook', 'OpenMatNotebook', 'GcodeNotebook', 'PySideNotebook'])
 function isEmptyNotebookPreview(hook) {
   return NOTEBOOK_IDS.has(hook.previewVisualizationId) && !Object.keys(hook.previewVisualizationProps ?? {}).length
 }

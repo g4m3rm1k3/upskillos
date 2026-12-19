@@ -374,41 +374,83 @@ document.getElementById('btnReset').addEventListener('click', ()=>{
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-rapid-1',
-        type: 'choice',
-        text: 'You need to move from X0 Y0 to X100 Y20 at rapid speed. A clamp is at X50 Y15. Is this safe with G00?',
-        options: [
-          'Yes — G00 paths are straight so it avoids the clamp',
-          'No — G00 takes a dog-leg path that may pass through X50 Y15',
-          'Yes — G00 pauses and checks for obstacles automatically',
-          'Only if the rapid override is below 50%',
-        ],
-        answer: 'No — G00 takes a dog-leg path that may pass through X50 Y15',
-      },
-      {
-        id: 'cnc-rapid-2',
-        type: 'choice',
-        text: 'Which G-code guarantees a straight-line path between two points?',
-        options: ['G00', 'G01', 'G28', 'G53'],
-        answer: 'G01',
-      },
-      {
-        id: 'cnc-rapid-3',
-        type: 'choice',
-        text: 'What is the correct order of moves when positioning to a new cutting location with G00?',
-        options: [
-          'Rapid XY first, then retract Z, then plunge with G01',
-          'Retract Z to clearance plane, rapid XY, then plunge with G01',
-          'G00 XYZ all at once to the cutting start position',
-          'Use G01 at high feedrate instead of G00 for safety',
-        ],
-        answer: 'Retract Z to clearance plane, rapid XY, then plunge with G01',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-rapid-motion-quiz-1',
+      type: 'choice',
+      text: 'Which way does a G00 move from X0 Y0 to X100 Y20 go on many machines?',
+      options: [
+        'In a straight line, always',
+        'First all of X, then all of Y',
+        'First at an angle, then straight: each axis runs at full speed until it has arrived',
+        'In an arc',
+      ],
+      answer: 'First at an angle, then straight: each axis runs at full speed until it has arrived',
+      hints: ['Both axes start together. Which one arrives first?'],
+      explanation: 'Y has only 20 to go and arrives first. X goes on alone. The path has a bend, the "dog-leg", and a clamp beside the straight line can be in the way.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-rapid-motion-quiz-2',
+      type: 'choice',
+      text: 'What does F500 do in the block G00 X50 F500?',
+      options: [
+        'The rapid goes at 500 mm/min',
+        'It does not change the rapid; it is remembered for the next feed move',
+        'The controller gives an alarm',
+        'It limits the spindle speed',
+      ],
+      answer: 'It does not change the rapid; it is remembered for the next feed move',
+      hints: ['Who decides how fast a rapid is?'],
+      explanation: 'The speed of G00 is set in the machine, and the operator can only turn it down with the rapid override. F is for G01, G02 and G03, and it is modal, so it stays in memory.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-rapid-motion-quiz-3',
+      type: 'choice',
+      text: 'What is the right order when you go to the next pocket?',
+      options: [
+        'Z up, then X and Y, then Z down',
+        'X and Y, then Z up, then Z down',
+        'All axes in one G00',
+        'Z down, then X and Y',
+      ],
+      answer: 'Z up, then X and Y, then Z down',
+      hints: ['What could the tool hit on its way?'],
+      explanation: 'Sideways moves are made above everything that stands on the table. Going up with G00, across with G00, and down the last bit with G01 is the usual pattern.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-rapid-motion-quiz-4',
+      type: 'choice',
+      text: 'When may a G00 move touch the material?',
+      options: [
+        'In soft material',
+        'When the spindle runs fast enough',
+        'On the last pass',
+        'Never',
+      ],
+      answer: 'Never',
+      hints: ['How thick would a chip be at 20 meters a minute?'],
+      explanation: 'Rapid is many times faster than any feed a tool can bear. It breaks the tool and can throw the part out of the vise.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-rapid-motion-quiz-5',
+      type: 'choice',
+      text: 'You try a new program. Which setting makes a wrong rapid least harmful?',
+      options: [
+        'A high spindle speed',
+        'Optional stop on',
+        'A low rapid override, with your hand on feed hold',
+        'Coolant off',
+      ],
+      answer: 'A low rapid override, with your hand on feed hold',
+      hints: ['What gives you more time?'],
+      explanation: 'At 5 or 25% you see where the tool is going in time to stop it. Feed hold stops the axes while the spindle goes on turning.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'G00 = maximum speed, not straight line.',

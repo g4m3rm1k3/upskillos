@@ -440,100 +440,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-linear-1',
-        type: 'choice',
-        text: 'Which code should you use when the tool is in contact with the material?',
-        options: ['G00', 'G01', 'G04', 'M06'],
-        answer: 'G01',
-        explanation:
-          'G00 moves each axis at its own maximum speed with no coordination — the path is not ' +
-          'guaranteed to be straight, and the speed is uncontrolled. G01 coordinates all axes to ' +
-          'produce a straight line at the programmed feedrate F. Always use G01 when the tool is ' +
-          'engaged with the workpiece.',
-      },
-      {
-        id: 'cnc-linear-2',
-        type: 'input',
-        text: 'If G01 is active, which letter sets the cutting speed?',
-        answer: 'F',
-        explanation:
-          'F (feedrate) specifies the total vector speed of a G01, G02, or G03 move. ' +
-          'Units are IPM in G20 (inch) mode or mm/min in G21 (metric) mode. ' +
-          'F is modal — once programmed, it stays active for all subsequent cutting moves ' +
-          'until a new F value is programmed.',
-      },
-      {
-        id: 'cnc-linear-3',
-        type: 'choice',
-        text:
-          'A program contains: N10 G01 X5.0 F30 / N20 Y3.0 / N30 X0 F50. ' +
-          'At what feedrate does N20 execute?',
-        options: ['F0 — no feedrate on the line', 'F30 — carried over from N10', 'F50 — the next feedrate in the program', 'Maximum rapid — no F on the line means G00'],
-        answer: 'F30 — carried over from N10',
-        explanation:
-          'F is modal. F30 was set on N10 and remains active until explicitly changed. ' +
-          'N20 has no F word, so F30 carries over. N30 sets a new F50, which becomes modal ' +
-          'from that point forward. A missing F word never means "use maximum speed" — that is G00 territory.',
-      },
-      {
-        id: 'cnc-linear-4',
-        type: 'choice',
-        text:
-          'Why does a G00 rapid move follow a dog-leg (bent) path instead of a straight line?',
-        options: [
-          'The controller deliberately avoids straight lines to prevent collisions',
-          'Each axis runs at its own maximum speed independently — the shorter-travel axis finishes first',
-          'G00 uses circular interpolation internally',
-          'The feedrate F controls the axis ratio, and without F the path is undefined',
-        ],
-        answer:
-          'Each axis runs at its own maximum speed independently — the shorter-travel axis finishes first',
-        explanation:
-          'G00 coordinates nothing — it simply commands each axis to its maximum rapid rate. ' +
-          'The axis with less distance to travel reaches its target sooner and stops while the ' +
-          'other axis continues moving. This produces an L-shaped or diagonal-then-straight path, ' +
-          'not a straight line. Only G01 (with its velocity decomposition math) guarantees ' +
-          'a straight path.',
-      },
-      {
-        id: 'cnc-linear-5',
-        type: 'choice',
-        text:
-          'G01 commands X9.0 Y6.0 F60 from X1.0 Y1.0. ' +
-          'The total distance is approximately 9.43 inches. ' +
-          'What is the approximate X-axis velocity?',
-        options: ['60.0 ipm', '50.9 ipm', '37.9 ipm', '30.0 ipm'],
-        answer: '50.9 ipm',
-        explanation:
-          'Vx = F × (ΔX / D) = 60 × (8.0 / 9.434) = 60 × 0.848 ≈ 50.9 ipm. ' +
-          'The X axis moves at 50.9 ipm, the Y axis at 60 × (5/9.434) = 31.8 ipm. ' +
-          'The vector sum √(50.9² + 31.8²) ≈ 60 ipm — equal to the programmed feedrate.',
-      },
-      {
-        id: 'cnc-linear-6',
-        type: 'choice',
-        text:
-          'What is the difference between G61 and G64 motion modes?',
-        options: [
-          'G61 is for milling, G64 is for turning',
-          'G61 decelerates to zero at each block end (exact stop); G64 blends moves together for continuous smooth motion',
-          'G61 activates closed-loop servo control; G64 uses open-loop stepping',
-          'G61 is metric mode; G64 is inch mode',
-        ],
-        answer:
-          'G61 decelerates to zero at each block end (exact stop); G64 blends moves together for continuous smooth motion',
-        explanation:
-          'G61 (Exact Stop Check) decelerates the tool to zero at the end of every move before ' +
-          'starting the next. Corners are sharp but cycle time is slow. G64 (Cutting Mode / Lookahead) ' +
-          'reads blocks ahead and blends exit velocity into entry velocity — the tool never fully ' +
-          'stops at intermediate waypoints. G64 is the default on most machines and is correct for ' +
-          'most milling. G61 is used when corner accuracy is a specific print requirement.',
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cnc-linear-motion-quiz-1',
+      type: 'choice',
+      text: 'Which code do you use while the tool is cutting along a line?',
+      options: [
+        'G00',
+        'G04',
+        'G28',
+        'G01',
+      ],
+      answer: 'G01',
+      hints: ['You want to decide the speed.'],
+      explanation: 'G01 goes in a straight line at the speed F. G00 goes as fast as it can, and its path may have a bend.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-linear-motion-quiz-2',
+      type: 'choice',
+      text: 'N10 G01 X50 F300, N20 Y30, N30 X0 F500. How fast is N20?',
+      options: [
+        '500 mm/min',
+        'In rapid',
+        '300 mm/min',
+        '0: N20 has no F',
+      ],
+      answer: '300 mm/min',
+      hints: ['Which F was read last when N20 runs?'],
+      explanation: 'F is modal. N20 still uses the F300 of N10, and F500 starts to count in N30.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-linear-motion-quiz-3',
+      type: 'choice',
+      text: 'A G01 at F100 goes from X0 Y0 to X30 Y40. How fast does the X axis move?',
+      options: [
+        '100 mm/min',
+        '60 mm/min',
+        '30 mm/min',
+        '75 mm/min',
+      ],
+      answer: '60 mm/min',
+      hints: ['F belongs to the 50 mm long line. What share of that is X?'],
+      explanation: 'F is the speed along the line. The line is 50 long and X makes 30 of it, so X gets 30/50 of F: 60. Y gets 80, and √(60² + 80²) is 100 again.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-linear-motion-quiz-4',
+      type: 'choice',
+      text: 'What is the difference between G61 and G64?',
+      options: [
+        'G61 stops at the end of each block; G64 runs on and rounds the corners a little',
+        'G61 is for inches, G64 for millimeters',
+        'G61 is faster',
+        'G64 only works for arcs',
+      ],
+      answer: 'G61 stops at the end of each block; G64 runs on and rounds the corners a little',
+      hints: ['What does the tool do in the corner?'],
+      explanation: 'G64 keeps the tool moving, which gives a smooth surface and a shorter time. G61 gives sharp corners and costs time at every block.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-linear-motion-quiz-5',
+      type: 'choice',
+      text: 'A G01 stands in a program, but no F was ever given. What do you have to expect?',
+      options: [
+        'The machine uses 100 mm/min',
+        'The machine moves in rapid',
+        'The machine asks the operator for a value',
+        'An alarm on most controllers',
+      ],
+      answer: 'An alarm on most controllers',
+      hints: ['How should it know how fast?'],
+      explanation: 'The controller does not guess a feed. And if an F is still there from earlier, it uses that one, which may be worse. Write F with the first G01 of every tool.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'G00 = Highway speed, any path. G01 = Paintbrush, straight line at controlled speed.',

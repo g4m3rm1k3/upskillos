@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks that the Lesson Builder can open a lesson file, show what is in it, and save it
 // without an edit leaving the file exactly as it was. Also finds questions that nobody can
-// answer, because the answer is not one of the options.
+// answer, because the answer is not one of the options, and quizzes the page never shows.
 //
 //   node scripts/validate-lesson-schema.mjs                  # every lesson
 //   node scripts/validate-lesson-schema.mjs <file> [file...] # these lessons; CI passes a pull request's
@@ -35,6 +35,18 @@ function questionProblem(lesson) {
   return null
 }
 
+/** Where a quiz has slipped into another part of the lesson, such as a notebook cell. The page reads only `lesson.quiz`. */
+function lostQuiz(value, path = '') {
+  if (!value || typeof value !== 'object') return null
+  for (const [key, part] of Object.entries(value)) {
+    const here = path ? `${path}.${key}` : key
+    if (key === 'quiz' && path && Array.isArray(part)) return here
+    const deeper = lostQuiz(part, here)
+    if (deeper) return deeper
+  }
+  return null
+}
+
 /** What is wrong with a lesson file, or null. */
 async function problemWith(file) {
   let lesson
@@ -50,6 +62,8 @@ async function problemWith(file) {
     const state = lessonToState(lesson, '', '', source)
     if (state.sections.length === 0 && !state.hook.question) return 'It has no opening question and no section the lesson page can show.'
     if (lessonSource(state) !== source) return 'Saving it from the Lesson Builder without an edit would change it.'
+    const lost = lostQuiz(lesson)
+    if (lost) return `The quiz at ${lost} never reaches the page: put it at the top level of the lesson.`
     return questionProblem(lesson)
   } catch (error) {
     return `The Lesson Builder can't open it: ${error.message}`

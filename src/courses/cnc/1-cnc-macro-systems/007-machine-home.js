@@ -316,7 +316,7 @@ draw(toolX, toolY);
       },
     ],
     prose: [
-      '**Why the Machine Needs a Home**: CNC machines with incremental encoders lose their position reference the moment power is cut. The encoder knows how far each motor has rotated since the last reference event — but without a reference event, it has no idea where that puts it in physical space. Homing drives each axis until it hits a precision reference switch (or a Z-pulse from an absolute encoder). The controller then says: "OK — this switch position = (X-500, Y-400, Z-200) in machine coordinates." Everything else is relative to that.',
+      '**Why the Machine Needs a Home**: CNC machines with incremental encoders lose their position reference the moment power is cut. The encoder knows how far each motor has rotated since the last reference event — but without a reference event, it has no idea where that puts it in physical space. Homing drives each axis until it hits a precision reference switch (and then, for precision, the next marker pulse of the encoder, which comes once per turn). The controller then says: "OK — this switch position = (X-500, Y-400, Z-200) in machine coordinates." Everything else is relative to that.',
 
       '**G28 — The Two-Step Move**: G28 does NOT go directly to machine home. It first moves to the **intermediate point** you specify in the block, then moves from there to machine home. The reason: you need to lift the tool off the part (retract Z) before moving XY — otherwise the tool drags across your work. `G91 G28 Z0` means "move Z to a position 0 mm from here (i.e., stay in Z), then go to Z home." This is the safe retract pattern.',
 
@@ -373,47 +373,83 @@ draw(toolX, toolY);
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-home-1',
-        type: 'choice',
-        text: 'What does G28 do BEFORE moving to machine home?',
-        options: [
-          'Stops the spindle',
-          'Moves to an intermediate point specified in the block',
-          'Returns to the work offset origin',
-          'Executes an automatic tool change',
-        ],
-        answer: 'Moves to an intermediate point specified in the block',
-      },
-      {
-        id: 'cnc-home-2',
-        type: 'choice',
-        text: 'Why is G91 G28 Z0 safer than G90 G28 Z0 for a Z home return?',
-        options: [
-          'G91 makes the machine move faster',
-          'In G90, Z0 is work zero',
-          'G90 G28 cancels the work offset',
-          'G91 is required for the G28 command to work at all',
-        ],
-        explanation: 'The tool could try to move DOWN to Z=0 before retracting.',
-        answer: 'In G90, Z0 is work zero',
-      },
-      {
-        id: 'cnc-home-3',
-        type: 'choice',
-        text: 'What is G30 P2 most commonly used for?',
-        options: [
-          'Return to work zero',
-          'Return to a second part on the table',
-          'Return to the tool change position',
-          'Return to the part inspection position',
-        ],
-        answer: 'Return to the tool change position',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-machine-home-quiz-1',
+      type: 'choice',
+      text: 'What does G28 do before it goes home?',
+      options: [
+        'It stops the spindle',
+        'It cancels the tool length offset',
+        'It moves to X0 Y0 Z0 of the machine',
+        'It moves to the point that you give in the same block',
+      ],
+      answer: 'It moves to the point that you give in the same block',
+      hints: ['Why does G28 need coordinates at all?'],
+      explanation: 'G28 always makes two moves: to the point in the block, and from there home. The first one lets you go round a clamp, and it surprises people who did not know about it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-home-quiz-2',
+      type: 'choice',
+      text: 'What is the safe order to go home at the end of a program?',
+      options: [
+        'X and Y first, then Z',
+        'All three together',
+        'Z first, then X and Y',
+        'The order does not matter',
+      ],
+      answer: 'Z first, then X and Y',
+      hints: ['Where is the tool when the last cut ends?'],
+      explanation: 'As long as the tool is down in the part, any move in X or Y drags it through metal. First lift it out, then move sideways.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-home-quiz-3',
+      type: 'choice',
+      text: 'Why does a machine with incremental encoders have to be homed after it is switched on?',
+      options: [
+        'The motors have to warm up',
+        'The encoder only counts movement; without a reference it does not know where that started',
+        'The program is lost when the power goes',
+        'The tool changer has to be emptied',
+      ],
+      answer: 'The encoder only counts movement; without a reference it does not know where that started',
+      hints: ['The counter says 0 after power-on. Is the axis really at 0?'],
+      explanation: 'An incremental encoder says "moved by so much", never "I am here". Going to the reference switch gives it a known start. An absolute encoder keeps its position, so it does not need this.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-home-quiz-4',
+      type: 'choice',
+      text: 'What is the difference between G28 X0 and G53 X0?',
+      options: [
+        'G28 goes to home by way of a point; G53 makes one move to a machine coordinate',
+        'They are the same',
+        'G53 only works in inches',
+        'G28 ignores the work offset, G53 uses it',
+      ],
+      answer: 'G28 goes to home by way of a point; G53 makes one move to a machine coordinate',
+      hints: ['How many moves does each one make?'],
+      explanation: 'G53 means: read this block in machine coordinates. It can go to any place on the machine in one move. G28 goes to the reference point, and first to the point in the block, which is read in your work coordinates.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-machine-home-quiz-5',
+      type: 'choice',
+      text: 'G91 G28 Z0 is followed by X50 Y20. What was forgotten?',
+      options: [
+        'G28 a second time',
+        'G49',
+        'Nothing',
+        'G90, to go back to absolute coordinates',
+      ],
+      answer: 'G90, to go back to absolute coordinates',
+      hints: ['Which mode did the home move switch on, and who switches it off?'],
+      explanation: 'G91 is modal. Without G90, X50 Y20 means "50 and 20 further from here", and the tool goes to the wrong place.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'G28 = two-step home: intermediate point FIRST, then machine home.',

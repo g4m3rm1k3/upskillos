@@ -61,7 +61,7 @@ export default {
     rulesOfThumb: [
       'IJK points to the CENTER. If you are standing at the start, IJK is the map to where the "compass needle" is stuck.',
       'R-codes are for convenience; IJK is for precision. Use IJK for full 360° circles.',
-      'Inner vs. Outer: On internal arcs, the tool tip travels slower than the tool center. Compensation is required.',
+      'Inner vs. Outer: On the inside of a hole, the cutting edge travels a bigger circle than the tool center, so it moves faster than F. Lower F to make up for it. On the outside of a boss it is the other way round.',
       'Check your plane! G17 (XY) is default, but a G18 (ZX) arc can destroy a part if the machine expects a flat move.',
       'Start and End must be equidistant from the center. If the math doesn\'t match (usually > .0001"), the machine alarms.',
             'G02/G03 are modal! Don\'t forget to switch back to G01 for straight lines.',
@@ -271,8 +271,8 @@ export default {
       '### Physics of Curved Cutting',
       '**1. Feedrate Compensation on Arcs:**',
       'When a tool moves in a circle, the **Tool Center** and the **Tool Edge** travel different distances. ' +
-      'If you are cutting an internal hole, the edge of the tool is traveling a smaller circle ' +
-      'than the center of the tool. If you don’t adjust your feedrate, the tool edge will ' +
+      'If you are cutting an internal hole, the cutting edge travels a bigger circle ' +
+      'than the center of the tool, in the same time. F is the speed of the center, so without a lower F the edge will ' +
       'move too fast, causing heat and poor finish.',
       
       '**The Formula for Internal Arcs:**',
@@ -338,53 +338,83 @@ export default {
     }
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'arc-q1',
-        type: 'choice',
-        text: 'What happens if you try to program a 360-degree circle using the R-word?',
-        options: [
-          'The machine cuts a perfect circle.',
-          'The machine alarms or does nothing because the start and end are the same.',
-          'The machine cuts two half-circles.',
-          'The machine defaults to IJK.'
-        ],
-        answer: 'The machine alarms or does nothing because the start and end are the same.'
-      },
-      {
-        id: 'arc-q2',
-        type: 'choice',
-        text: 'In the G17 plane, which axis does the J vector represent?',
-        options: ['X', 'Y', 'Z', 'The Radius'],
-        answer: 'Y'
-      },
-      {
-        id: 'arc-q3',
-        type: 'input',
-        text: 'If you are at X2.0 Y2.0 and the center of your arc is at X2.0 Y5.0, what is the value of J?',
-        answer: '3'
-      },
-      {
-        id: 'arc-q4',
-        type: 'boolean',
-        text: 'IJK vectors are always incremental from the start point of the arc, regardless of G90/G91 mode.',
-        answer: true
-      },
-      {
-        id: 'arc-q5',
-        type: 'choice',
-        text: 'When milling the INSIDE of a circular pocket, how should the feedrate be adjusted?',
-        options: [
-          'Increased (faster)',
-          'Decreased (slower)',
-          'Stay the same',
-          'Switch to Rapid (G00)'
-        ],
-        answer: 'Decreased (slower)'
-      }
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-circular-motion-quiz-1',
+      type: 'choice',
+      text: 'The tool is at X20 Y20. The center of the arc is at X20 Y50. What are I and J?',
+      options: [
+        'I0 J30',
+        'I20 J50',
+        'I30 J0',
+        'I0 J-30',
+      ],
+      answer: 'I0 J30',
+      hints: ['Stand at the start and look toward the center.'],
+      explanation: 'I and J say how to get from the start point to the center: 0 in X, and 50 - 20 = 30 in Y. They are not the position of the center.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-circular-motion-quiz-2',
+      type: 'choice',
+      text: 'Why can a full circle not be written with R?',
+      options: [
+        'R only works in inches',
+        'R is always negative for a circle',
+        'The controller has no memory for it',
+        'Start and end are the same point, and endless many circles with that radius go through it',
+      ],
+      answer: 'Start and end are the same point, and endless many circles with that radius go through it',
+      hints: ['Put a coin on a table so that its rim touches a dot. How many ways are there?'],
+      explanation: 'Through one point you can draw circles of the same radius in every direction. I and J name the center, so just one circle is left.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-circular-motion-quiz-3',
+      type: 'choice',
+      text: 'You mill the inside of a hole, and the cutting edge should move at F. What do you do with the programmed feed?',
+      options: [
+        'Raise it, because the edge travels a smaller circle',
+        'Leave it: F is the speed of the edge',
+        'Lower it, because the edge travels a bigger circle than the tool center',
+        'Halve it, for any hole',
+      ],
+      answer: 'Lower it, because the edge travels a bigger circle than the tool center',
+      hints: ['Which of the two circles is longer?'],
+      explanation: 'F is the speed of the tool center. In a hole the edge is further out, so in the same time it goes further. A 20 mm hole with a 10 mm cutter: the center runs on a radius of 5 and the edge on 10, twice as fast.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-circular-motion-quiz-4',
+      type: 'choice',
+      text: 'Seen from above in G17, which way does G02 turn?',
+      options: [
+        'Counter-clockwise',
+        'Clockwise',
+        'It depends on the sign of J',
+        'Toward the center',
+      ],
+      answer: 'Clockwise',
+      hints: ['G02 goes like the hands of a clock.'],
+      explanation: 'G02 is clockwise and G03 counter-clockwise, seen from the plus side of the axis that is not in the plane: in G17, from +Z, looking down.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-circular-motion-quiz-5',
+      type: 'choice',
+      text: 'The controller gives an alarm because start and end of an arc have different radii. What does that mean?',
+      options: [
+        'The distance from the center to the start is not the same as to the end',
+        'The tool is too big for the arc',
+        'The feed is too high',
+        'The arc is longer than 180°',
+      ],
+      answer: 'The distance from the center to the start is not the same as to the end',
+      hints: ['What is true for every point on a circle?'],
+      explanation: 'All points of a circle are equally far from its center. If the numbers were rounded too much, or I or J is wrong, no circle fits, and beyond a small tolerance the controller refuses.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'IJK = "The Map to the Center."',

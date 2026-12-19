@@ -300,7 +300,7 @@ draw();
 
       '**Why Z Must Retract First**: The ATC arm needs physical clearance to reach the spindle. On most machines, the safe exchange position is Z machine home (or a defined second reference point). When the controller sees M06, it may auto-retract Z to home internally — but best practice is to always explicitly return Z to home in your program before M06. Never rely on the controller to do this silently; explicit code is safe code.',
 
-      '**G43 H_ — Length Compensation Activation**: Every tool is a different length. After a tool change, you must activate the new tool\'s stored length offset so that Z-axis depths are correct relative to the workpiece. `G43 H1` reads the length offset stored in offset register H1 and adds it to all subsequent Z moves. Forgetting G43 after M06 means the new tool operates as if it has zero length — almost certainly wrong, often dangerous.',
+      '**G43 H_ — Length Compensation Activation**: Every tool is a different length. After a tool change, you must activate the new tool\'s stored length offset so that Z-axis depths are correct relative to the workpiece. `G43 H1` reads the length offset stored in offset register H1 and adds it to all subsequent Z moves. If you forget G43 after M06, the controller goes on using the offset that was active before: the length of the previous tool. If a G49, or the tool-change macro of the machine, has cancelled it, there is no offset at all. Both are wrong for the new tool, and either can crash.',
 
       '**H-number and T-number**: There is no automatic link between T and H in the G-code standard — you must explicitly specify `G43 H[number]`. Convention is H matches T (T1 → G43 H1, T2 → G43 H2), and most shops follow this. Some controllers have a parameter to auto-apply H on M06, but never assume this on an unfamiliar machine.',
 
@@ -350,61 +350,83 @@ draw();
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-tc-1',
-        type: 'choice',
-        text: 'What does the T-word (e.g. T2) do on most ATCs?',
-        options: [
-          'Immediately swaps the tool in the spindle',
-          'Stages the tool in the ready position without swapping yet',
-          'Activates the tool length offset',
-          'Sets the spindle speed for the new tool',
-        ],
-        answer: 'Stages the tool in the ready position without swapping yet',
-      },
-      {
-        id: 'cnc-tc-2',
-        type: 'choice',
-        text: 'Which code executes the physical tool exchange?',
-        options: ['T2', 'M06', 'G43', 'M05'],
-        answer: 'M06',
-      },
-      {
-        id: 'cnc-tc-3',
-        type: 'choice',
-        text: 'What is the correct code to activate the length offset for tool 3?',
-        options: ['T3 M06', 'G43 H3', 'G49 H3', 'M06 H3'],
-        answer: 'G43 H3',
-      },
-      {
-        id: 'cnc-tc-4',
-        type: 'choice',
-        text: 'Why must Z be at machine home before M06 fires?',
-        options: [
-          'The controller requires Z home to reset the position counter',
-          'The ATC arm needs physical clearance to reach the spindle',
-          'G43 only works from Z home',
-          'M06 homes Z automatically — it does not matter',
-        ],
-        answer: 'The ATC arm needs physical clearance to reach the spindle',
-      },
-      {
-        id: 'cnc-tc-5',
-        type: 'choice',
-        text: 'What happens if you omit G43 H2 after a T2 M06 tool change?',
-        options: [
-          'The machine alarms out immediately',
-          'The controller uses the previous tool\'s offset',
-          'Z operates with zero length offset',
-          'G49 is automatically applied',
-        ],
-        explanation: 'The wrong tool tip depth.',
-        answer: 'Z operates with zero length offset',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-tool-changes-quiz-1',
+      type: 'choice',
+      text: 'What does T2 alone do on a machine with an arm changer?',
+      options: [
+        'It swaps tool 2 into the spindle',
+        'It uses the length of tool 2',
+        'It measures tool 2',
+        'It brings tool 2 to the waiting position; the spindle keeps its tool',
+      ],
+      answer: 'It brings tool 2 to the waiting position; the spindle keeps its tool',
+      hints: ['One code chooses, another one swaps.'],
+      explanation: 'Finding a tool in the magazine takes time. If you call T2 while T1 is still cutting, T2 is ready when M06 comes.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tool-changes-quiz-2',
+      type: 'choice',
+      text: 'Which code does the actual swap?',
+      options: [
+        'T06',
+        'G43',
+        'M06',
+        'M05',
+      ],
+      answer: 'M06',
+      hints: ['It is an M-code.'],
+      explanation: 'M06 exchanges the tool in the spindle for the one that T has made ready.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tool-changes-quiz-3',
+      type: 'choice',
+      text: 'Which line has to come after T3 M06, before the first Z move?',
+      options: [
+        'G49 H3',
+        'G43 H3',
+        'G54 T3',
+        'M03 H3',
+      ],
+      answer: 'G43 H3',
+      hints: ['The new tool has another length.'],
+      explanation: 'It switches to the length of the new tool. Without it the controller goes on with the old length, or with none.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tool-changes-quiz-4',
+      type: 'choice',
+      text: 'Why does Z go home before M06?',
+      options: [
+        'The changer arm needs the spindle at one exact height, and room to swing',
+        'The spindle has to cool down',
+        'The program counter starts again there',
+        'To measure the tool length',
+      ],
+      answer: 'The changer arm needs the spindle at one exact height, and room to swing',
+      hints: ['The arm cannot look for the tool.'],
+      explanation: 'The arm grips at a fixed height. Many machines go there by themselves in M06, but if yours does not, the arm swings into the tool or the part.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-tool-changes-quiz-5',
+      type: 'choice',
+      text: 'T1 cuts for two minutes, then T2 is needed. Where do you write T2 to save time?',
+      options: [
+        'In the block before G43',
+        'After M06',
+        'At the end of the program',
+        'Right after the change to T1',
+      ],
+      answer: 'Right after the change to T1',
+      hints: ['When does it not matter that the magazine needs time?'],
+      explanation: 'Then the magazine turns while T1 cuts, and nobody waits for it. At M06 only the swap is left to do.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'T_ = stage (pre-position carousel). M06 = execute swap.',

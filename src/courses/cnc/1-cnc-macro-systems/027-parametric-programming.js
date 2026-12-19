@@ -220,7 +220,7 @@ export default {
       '**Building the Macro — Step by Step**:\n\n' +
       '1. **Define parameters** at the top:\n' +
       '   ```\n' +
-      '   #100 = 0      (angle counter — starts at 0)\n' +
+      '   #100 = 0      (hole counter — starts at 0)\n' +
       '   #101 = 6      (number of holes)\n' +
       '   #102 = 40.    (radius mm)\n' +
       '   #103 = -15.   (drill depth)\n' +
@@ -313,61 +313,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-param-1',
-        type: 'choice',
-        text: 'In the bolt circle macro, what does #104 represent on each loop iteration?',
-        options: [
-          'The hole index (0, 1, 2, …)',
-          'The current hole angle in degrees',
-          'The X coordinate of the hole',
-          'The remaining number of holes',
-        ],
-        answer: 'The current hole angle in degrees',
-      },
-      {
-        id: 'cnc-param-2',
-        type: 'choice',
-        text: 'The WHILE loop exits when:',
-        options: [
-          '#100 equals zero',
-          '#100 is greater than or equal to #101',
-          'M30 is reached',
-          'G80 cancels the canned cycle',
-        ],
-        answer: '#100 is greater than or equal to #101',
-      },
-      {
-        id: 'cnc-param-3',
-        type: 'choice',
-        text: 'In Fanuc Macro B, what argument units does the COS[ ] function expect?',
-        options: ['Radians', 'Degrees', 'Gradians', 'Revolutions per minute'],
-        answer: 'Degrees',
-      },
-      {
-        id: 'cnc-param-4',
-        type: 'input',
-        text: 'For a 12-hole bolt circle, what angle (in degrees) separates adjacent holes?',
-        answer: '30',
-      },
-      {
-        id: 'cnc-param-5',
-        type: 'choice',
-        text: 'Which variable range survives a power cycle on Fanuc controls?',
-        options: ['#1–#33 (local)', '#100–#199 (common)', '#500–#999 (persistent common)', '#4001–#4022 (modal group)'],
-        answer: '#500–#999 (persistent common)',
-      },
-      {
-        id: 'cnc-param-6',
-        type: 'choice',
-        text: 'What is the maximum nesting depth of WHILE/DO/END loops in Fanuc Macro B?',
-        options: ['1 level', '2 levels', '3 levels', 'Unlimited'],
-        answer: '3 levels',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-parametric-programming-quiz-1',
+      type: 'choice',
+      text: 'What makes a program parametric?',
+      options: [
+        'It runs on every controller',
+        'It was written by CAM software',
+        'It contains no G-codes',
+        'Its sizes are variables at the top, and the moves are worked out from them',
+      ],
+      answer: 'Its sizes are variables at the top, and the moves are worked out from them',
+      hints: ['What do you change for a bigger part?'],
+      explanation: 'To make another part of the same family you change the values at the top. The lines that cut stay as they are.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-parametric-programming-quiz-2',
+      type: 'choice',
+      text: 'A bolt circle has 12 holes. What is the angle from one to the next?',
+      options: [
+        '12°',
+        '15°',
+        '30°',
+        '36°',
+      ],
+      answer: '30°',
+      hints: ['A full circle is shared by 12 holes.'],
+      explanation: '360 / 12 = 30. In the macro: angle = counter × 360 / number of holes.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-parametric-programming-quiz-3',
+      type: 'choice',
+      text: 'The radius is 50. Where is the hole at 90°?',
+      options: [
+        'X50 Y0',
+        'X0 Y50',
+        'X50 Y50',
+        'X35.4 Y35.4',
+      ],
+      answer: 'X0 Y50',
+      hints: ['X takes the cosine, Y the sine.'],
+      explanation: 'X = 50 × cos 90° = 0 and Y = 50 × sin 90° = 50. The hole at 0° is at X50 Y0, and the angle grows counter-clockwise from there.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-parametric-programming-quiz-4',
+      type: 'choice',
+      text: 'The macro counts from 0 and runs WHILE [#100 LT #101]. With #101 = 6, why are 6 holes drilled and not 7?',
+      options: [
+        'The counter takes the values 0 to 5',
+        'The last hole is drilled after the loop',
+        'LT also includes 6',
+        'The first round is skipped',
+      ],
+      answer: 'The counter takes the values 0 to 5',
+      hints: ['Write the counter values down.'],
+      explanation: '0, 1, 2, 3, 4, 5 are six values. With LE in place of LT there would be a seventh round, and it would drill the first hole again.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-parametric-programming-quiz-5',
+      type: 'choice',
+      text: 'What should a parametric macro do before its first move?',
+      options: [
+        'Set all variables to 0',
+        'Home all axes twice',
+        'Run the loop once without the tool',
+        'Check its inputs, and stop with #3000 if one makes no sense',
+      ],
+      answer: 'Check its inputs, and stop with #3000 if one makes no sense',
+      hints: ['What if the operator types 0 for the number of holes?'],
+      explanation: 'Nobody has tested the macro with the number that somebody types in tomorrow. 0 holes would mean a division by zero, and a positive depth would cut air or worse.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'Parametric = variables (#) instead of hard-coded numbers. Change variables, change the part.',

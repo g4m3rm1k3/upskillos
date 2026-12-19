@@ -15,15 +15,15 @@ export default {
     core: [
       {
         symbol: 'G61',
-        meaning: 'Exact Stop mode (modal). The machine decelerates to zero feedrate at the programmed endpoint of every block before starting the next. No path blending. Guarantees the tool reaches the exact programmed coordinate. Slow on multi-segment paths.',
+        meaning: 'Exact Stop mode (modal). At the end of every block the machine slows down and waits until each axis is inside a small in-position window. Only then does the next block start. No path blending. Guarantees the tool reaches the exact programmed coordinate. Slow on multi-segment paths.',
       },
       {
         symbol: 'G61.1',
-        meaning: 'Exact Stop Check mode (Fanuc, modal). A softer version of G61. The machine checks that the position error is within an in-position window before proceeding — it may not fully reach zero velocity, but it must be within the tolerance band. Faster than G61, still more accurate than G64.',
+        meaning: 'Not the same on every controller, so look it up. On Mazak and Mitsubishi controls it switches on a high-accuracy mode, which keeps the corners sharp without a full stop. On LinuxCNC it is the exact stop mode. The standard Fanuc list has G61 and no G61.1.',
       },
       {
         symbol: 'G09',
-        meaning: 'Exact Stop Check (non-modal, one-shot). Applies exact stop check behavior to a single block only. The next block returns to the previous modal mode (G61 or G64). Write G09 on the same line as a critical move: `G09 G01 X50.`',
+        meaning: 'Exact Stop Check (non-modal, one-shot). Does what G61 does, for the block it is written in and no other. The next block returns to the previous modal mode (G61 or G64). Write G09 on the same line as a critical move: `G09 G01 X50.`',
       },
       {
         symbol: 'G64',
@@ -43,7 +43,7 @@ export default {
       },
       {
         symbol: 'Kv (position loop gain)',
-        meaning: 'The servo amplifier\'s position loop gain coefficient. Units: (m/min) per mm of error — or equivalently, (1/min) × (1/1000). Higher Kv = less following error at the same feedrate, but more risk of instability. Typical values: 20–50 m/min/mm.',
+        meaning: 'The servo amplifier\'s position loop gain coefficient. Unit: 1/s. It says how fast the axis moves, in mm/s, for each mm it is behind. Higher Kv = less following error at the same feedrate, but more risk of instability. Typical values: 30–100 1/s.',
       },
       {
         symbol: 'Block cycle time (BCT)',
@@ -92,7 +92,7 @@ export default {
 <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap">
   <button id="btnG61" style="padding:7px 16px;border-radius:5px;border:none;background:#f87171;color:#0f172a;font:bold 12px monospace;cursor:pointer">G61 — Exact Stop</button>
   <button id="btnG64" style="padding:7px 16px;border-radius:5px;border:none;background:#38bdf8;color:#0f172a;font:bold 12px monospace;cursor:pointer">G64 — Continuous</button>
-  <button id="btnG641" style="padding:7px 16px;border-radius:5px;border:none;background:#a78bfa;color:#0f172a;font:bold 12px monospace;cursor:pointer">G61.1 — Check Mode</button>
+  <button id="btnG641" style="padding:7px 16px;border-radius:5px;border:none;background:#a78bfa;color:#0f172a;font:bold 12px monospace;cursor:pointer">G61.1 — High accuracy</button>
 </div>`,
                 css: `body{margin:0;background:#0f172a;padding:12px;font-family:monospace;display:flex;flex-direction:column;align-items:center}`,
                 startCode: `
@@ -128,7 +128,7 @@ let mode='G64', animId, frame=0;
 
 const MODES={
   G61: {color:'#f87171',label:'G61 EXACT STOP',sub:'Decelerates to 0 at every corner',vel:i=>0},
-  'G61.1':{color:'#a78bfa',label:'G61.1 EXACT STOP CHECK',sub:'Slows to near-0 within tolerance window',vel:i=>Math.max(0,0.08*(1-sh[i]))},
+  'G61.1':{color:'#a78bfa',label:'G61.1 HIGH ACCURACY (Mazak, Mitsubishi)',sub:'Slows at corners to hold them, without a full stop',vel:i=>Math.max(0,0.08*(1-sh[i]))},
   G64: {color:'#38bdf8',label:'G64 CONTINUOUS',sub:'Blends through corners — feedrate stays high',vel:i=>Math.max(0.22,1-sh[i]*0.62)},
 };
 
@@ -358,7 +358,7 @@ draw();
     <span id="fvVal" style="color:#38bdf8;min-width:42px">1000</span>
   </label>
   <label style="color:#94a3b8;font:11px monospace;display:flex;align-items:center;gap:6px">
-    Kv (m/min per mm): <input id="kv" type="range" min="10" max="60" step="2" value="30" style="width:110px">
+    Kv (1/s): <input id="kv" type="range" min="10" max="100" step="2" value="30" style="width:110px">
     <span id="kvVal" style="color:#fbbf24;min-width:24px">30</span>
   </label>
 </div>`,
@@ -373,11 +373,11 @@ const vfv=document.getElementById('fvVal'),vkv=document.getElementById('kvVal');
 
 function draw(){
   const F=parseFloat(sfv.value);   // mm/min
-  const Kv=parseFloat(skv.value);  // m/min per mm of error => effectively Kv [mm/min per mm]
+  const Kv=parseFloat(skv.value);  // 1/s: mm/s of speed for each mm of error
   vfv.textContent=F; vkv.textContent=Kv;
 
-  // Following error = (F mm/min) / (Kv * 1000 mm/min per mm) = F/(Kv*1000) mm
-  const E = F / (Kv * 1000); // mm
+  // Following error = (F/60 mm/s) / Kv
+  const E = F / (60 * Kv); // mm
 
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);
@@ -396,7 +396,7 @@ function draw(){
   ctx.fillText('Programmed path',cx+60,cy-30);
 
   // Actual path (with following error rounding the corner)
-  const eScale=Math.min(E*scale*40,30); // visual rounding radius
+  const eScale=Math.min(E*scale*10,60); // visual rounding radius
   const rounded=[
     {x:start.x,y:start.y},
     {x:corner.x-eScale*1.2,y:corner.y},
@@ -419,20 +419,20 @@ function draw(){
   ctx.beginPath();ctx.moveTo(corner.x,corner.y);ctx.lineTo(corner.x-eScale*0.3,corner.y-eScale*0.3);ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle='#fbbf24';ctx.textAlign='right';
-  ctx.fillText('Corner rounding ≈ E = '+E.toFixed(3)+' mm',corner.x-2,corner.y+20);
+  ctx.fillText('Lag E = '+E.toFixed(3)+' mm (the corner is rounded by a part of it)',corner.x-2,corner.y+20);
 
   // Formulas and readout
   const fy=H*0.72,lh=18;
   ctx.fillStyle='#1e293b';ctx.fillRect(20,fy,W-40,H*0.28-10);
   ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.strokeRect(20,fy,W-40,H*0.28-10);
   ctx.fillStyle='#94a3b8';ctx.font='9px monospace';ctx.textAlign='left';
-  ctx.fillText('Following Error formula:  E = F / (Kv × 1000)',30,fy+lh);
+  ctx.fillText('Following Error formula:  E = F / (60 × Kv)',30,fy+lh);
   ctx.fillStyle='#fbbf24';
-  ctx.fillText('E = '+F+' mm/min  /  ('+Kv+' × 1000) = '+E.toFixed(4)+' mm',30,fy+lh*2);
+  ctx.fillText('E = '+F+' mm/min  /  (60 × '+Kv+') = '+E.toFixed(4)+' mm',30,fy+lh*2);
   ctx.fillStyle='#94a3b8';
   ctx.fillText('At this feed, the servo lags '+E.toFixed(3)+'mm behind the commanded position.',30,fy+lh*3);
-  if(E>0.03){ctx.fillStyle='#f87171';ctx.fillText('⚠  E > 0.03mm — corner rounding likely visible. Reduce feed or increase Kv.',30,fy+lh*4);}
-  else{ctx.fillStyle='#4ade80';ctx.fillText('✓  E within typical tolerance for finish work.',30,fy+lh*4);}
+  if(E>0.1){ctx.fillStyle='#f87171';ctx.fillText('⚠  Sharp corners will be rounded. Lower the feed there, or use G09 or feed-forward.',30,fy+lh*4);}
+  else{ctx.fillStyle='#4ade80';ctx.fillText('✓  Small lag: the corner stays close to the programmed one.',30,fy+lh*4);}
 }
 draw();
                 `,
@@ -441,7 +441,7 @@ draw();
           },
         },
         title: 'G61/G64, Block Cycle Time, and Following Error',
-        caption: 'Three interactive animations: (1) velocity profiles for G61, G61.1, and G64 on the same multi-corner path; (2) the block cycle time bottleneck — how short CAM segments and slow controllers cap achievable feedrate; (3) following error (servo lag) — how feedrate and Kv combine to round every corner.',
+        caption: 'Three interactive animations: (1) velocity profiles for G61, G64 and the high-accuracy G61.1 of some controls, on the same multi-corner path; (2) the block cycle time bottleneck — how short CAM segments and slow controllers cap achievable feedrate; (3) following error (servo lag) — how feedrate and Kv combine to round every corner.',
       },
       {
         id: 'CNCLab',
@@ -508,7 +508,7 @@ draw();
       {
         type: 'insight',
         title: 'Following error rounds every corner at high speed',
-        body: 'Following error E = F / (Kv × 1000). At F=3000 mm/min and Kv=30: E = 0.1mm. The servo physically lags 0.1mm behind the commanded position at all times. At a 90° corner, the tool begins turning before fully reaching the corner — creating a visible radius even in G64. Higher Kv reduces this but risks servo oscillation.',
+        body: 'Following error E = F / (60 × Kv). At F=3000 mm/min and Kv=30 1/s: E = 3000 / 1800 = 1.67 mm. The axis runs 1.67 mm behind the commanded position. On a straight line nobody sees it: the tool is late, but on the line. At a 90° corner, the tool begins turning before fully reaching the corner — creating a visible radius even in G64. Higher Kv reduces this but risks servo oscillation.',
       },
     ],
     prose: [
@@ -520,11 +520,11 @@ draw();
 
       '**G61 — Exact Stop Mode**: In G61, the machine decelerates to zero and waits within the "in-position" window (a tight position tolerance, typically 0.001–0.005mm) at the endpoint of every block. Only when the axis is confirmed to be within tolerance does the next block begin executing. This is the correct mode for: probing (probe must be stationary at trigger), boring retract (tool must be centered before retracting to avoid scratching the bore wall), tapping (spindle-to-feed synchronization must be verified at depth), and any fixture probing or measurement cycle.',
 
-      '**G61.1 — Exact Stop Check Mode**: Smid distinguishes carefully between G61 and G61.1. G61 is "exact stop" — the machine actually touches zero velocity. G61.1 is "exact stop check" — the machine continues as soon as the position error falls within the in-position tolerance band, which may happen slightly before velocity reaches zero. G61.1 is faster than G61 for the same tolerance, and is the preferred mode for precision contouring where sharp corners must be exact but where demanding that velocity reach true zero is overkill.',
+      '**G61.1 — Ask the Manual**: This code means different things on different controllers. On Mazak and Mitsubishi it is a high-accuracy mode: the control looks ahead, slows down at each corner as much as the corner needs, and uses feed-forward to remove the lag, so the corner stays sharp without a full stop. On LinuxCNC it is the exact stop mode. A standard Fanuc does not have it, and reaches the same goal with AI contour control (G05.1 Q1). That is why a program with G61.1 in it cannot simply be moved to another machine.',
 
       '**G09 — The Precision Scalpel**: G09 is non-modal (one-shot). It applies exact stop check behavior to a single block, then the program reverts to whatever modal mode (G61 or G64) was active before. Write `G09 G01 X50. Y30.` to hit that specific point exactly within a otherwise-continuous G64 program. This is the cleanest way to guarantee a critical position — a pocket corner, a datum probe point, a thread start — without slowing the entire toolpath.',
 
-      '**Following Error: Why Every Corner Rounds at High Speed**: The servo drive uses a **position loop** to compare commanded position to actual encoder position. The difference — called **following error** or **position error** — is the input to the position controller. At steady-state, following error is always nonzero at any nonzero feedrate:\n```\nE = F / (Kv × 1000)\n```\nWhere F is feedrate in mm/min and Kv is the position loop gain in (m/min)/mm. At F = 3000 mm/min and Kv = 30, following error = 3000/(30×1000) = 0.1mm. The servo physically lags 0.1mm behind the commanded position. At a 90° corner, this lag means the tool begins turning the corner before it has fully reached the corner point — creating a visible radius even in G64. Higher Kv = less error, but too high and the servo oscillates (instability). This is a machine parameter set by the builder\'s service engineer.',
+      '**Following Error: Why Every Corner Rounds at High Speed**: The servo drive uses a **position loop** to compare commanded position to actual encoder position. The difference — called **following error** or **position error** — is the input to the position controller. At steady-state, following error is always nonzero at any nonzero feedrate:\n```\nE = F / (60 × Kv)\n```\nWhere F is feedrate in mm/min, the 60 turns it into mm/s, and Kv is the position loop gain in 1/s. At F = 3000 mm/min and Kv = 30, following error = 3000/1800 = 1.67 mm. The axis runs 1.67 mm behind the commanded position. On a straight line that does no harm: the tool is late, but on the line. At a 90° corner, this lag means the tool begins turning the corner before it has fully reached the corner point — creating a visible radius even in G64. Higher Kv = less error, but too high and the servo oscillates (instability). This is a machine parameter set by the builder\'s service engineer.',
 
       '**S-Curve Acceleration: Why Surface Finish Changes at High Feed**: Most shop-floor machines use trapezoidal velocity profiles: the feedrate ramps up linearly to the commanded value, holds, then ramps down linearly. The discontinuity in acceleration at the start and end of each ramp transmits an impulse to the machine structure. At high feedrates, this impulse excites resonant frequencies and causes micro-vibrations that show up as periodic surface marks. **S-curve acceleration** limits the rate of change of acceleration (jerk) so the velocity profile is smooth — no abrupt corners. This is standard on Fanuc 30i and Siemens 840D. On older machines with trapezoidal ramps, slightly reducing feed on finish passes (even if within BCT limits) often improves surface finish.',
 
@@ -542,12 +542,12 @@ draw();
       'Example: $L_{\\text{seg}} = 0.1$ mm, BCT = 4 ms (Fanuc 16i): $F_{\\text{max}} = 0.1 \\times 60{,}000 / 4 = 1500$ mm/min.',
       '',
       '**Following error (servo position error):**',
-      '$E = \\dfrac{F}{K_v \\times 1000}$ [mm]',
-      'Where $F$ is feedrate in mm/min and $K_v$ is the position loop gain in (m/min)/mm.',
-      'At F = 3000 mm/min, Kv = 30 (m/min)/mm: $E = 3000 / 30{,}000 = 0.1$ mm.',
-      'Doubling feedrate doubles following error and doubles corner rounding.',
+      '$E = \\dfrac{F}{60 \\times K_v}$ [mm]',
+      'Where $F$ is feedrate in mm/min and $K_v$ is the position loop gain in 1/s. Dividing by 60 turns mm/min into mm/s.',
+      'At F = 3000 mm/min, Kv = 30 1/s: $E = 3000 / 1800 = 1.67$ mm.',
+      'Doubling feedrate doubles following error, and the rounding of a sharp corner with it.',
       '',
-      '**Corner blend-through speed in G64:**',
+      '**Corner blend-through speed in G64** (a simple model: the real speed comes from the acceleration and the corner tolerance set in the control):',
       '$v_{\\text{corner}} = v_{\\text{max}} \\cdot \\cos\\!\\left(\\dfrac{\\Delta\\theta}{2}\\right)$',
       'At $\\Delta\\theta = 0°$ (collinear): $v_{\\text{corner}} = v_{\\text{max}}$ — no deceleration.',
       'At $\\Delta\\theta = 90°$: $v_{\\text{corner}} \\approx 0.707\\, v_{\\text{max}}$.',
@@ -561,7 +561,7 @@ draw();
 
   rigor: {
     prose: [
-      '**In-position check and G61 vs G61.1 precision**: The in-position band is a machine parameter (Fanuc parameter #1826). The default is typically 0.004–0.010mm. G61 requires the axis to be within this band *and* at near-zero velocity. G61.1 requires only that the position error is within the band. The practical difference is 5–40ms per corner — small on one corner, significant across thousands of corners in a complex program.',
+      '**What the in-position check costs**: The in-position window is a machine parameter (Fanuc parameter 1826), usually a few thousandths of a millimeter. At the end of a G61 or G09 block the control waits until the lag of every axis is smaller than that. The lag dies away at a speed set by Kv, so each check costs some tens of milliseconds. At one corner nobody notices. In a surface program with 100,000 blocks, 20 ms for each adds more than half an hour.',
 
       '**Fanuc lookahead depth by series**: Fanuc 0: ~4–8 blocks. Fanuc 16/18/21: ~16 blocks. Fanuc 30i/31i with AICC II: 200–2000 blocks depending on the option. Each generation roughly doubles the sustainable feedrate on a given CAM toolpath. This is why upgrading a controller (not just the machine) is a productivity investment.',
 
@@ -590,15 +590,15 @@ draw();
     {
       id: 'ex-la-following-error',
       title: 'Following Error on a Precision Corner',
-      problem: 'A die mold machine has Kv = 25 (m/min)/mm. A finish pass runs at F1500 mm/min. What is the corner rounding error, and should G61.1 be used?',
+      problem: 'A die mold machine has Kv = 50 1/s and no feed-forward. A finish pass runs at F1500 mm/min. How far does the axis lag, and what can you do at the sharp corners?',
       steps: [
-        { expression: 'E = F / (Kv × 1000)', annotation: 'Following error formula.' },
-        { expression: 'E = 1500 / (25 × 1000) = 0.060 mm', annotation: '60 microns of servo lag — visible on a precision mold.' },
-        { expression: 'G61.1 forces error to ≤ in-position band (≈ 0.005mm) at corners', annotation: 'G61.1 waits until the servo catches up before blending into the next move.' },
+        { expression: 'E = F / (60 × Kv)', annotation: 'Following error formula.' },
+        { expression: 'E = 1500 / (60 × 50) = 0.5 mm', annotation: 'Half a millimeter of lag. The corner is rounded by a part of that: still far too much for a mold.' },
+        { expression: 'G09 in the corner block brings the error down to the in-position window (≈ 0.005 mm)', annotation: 'The machine waits there until the axis has caught up, and only then starts the next move.' },
         { expression: 'Penalty: ~10–20ms per corner × 500 corners = ~5–10 seconds extra cycle time', annotation: 'Acceptable cost for a precision die or form tool.' },
         { expression: 'Alternative: feed-forward compensation reduces E without speed penalty', annotation: 'Machine parameter change, requires servo tuning by a Fanuc field engineer.' },
       ],
-      conclusion: 'For Kv = 25 and F1500, following error is 0.060mm — too large for die work. G61.1 at precision corners is the correct program-level fix. Feed-forward is the machine-level fix.',
+      conclusion: 'At Kv = 50 and F1500 the axis runs 0.5 mm behind. In the program, G09 at the sharp corners fixes it. In the machine, feed-forward does, without the waiting.',
     },
     {
       id: 'ex-la-g09',
@@ -614,108 +614,89 @@ draw();
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-la-1',
-        type: 'choice',
-        text: 'G61 mode causes the machine to:',
-        options: [
-          'Blend motion smoothly through corners at maximum speed',
-          'Decelerate to zero velocity at the endpoint of every block, then check position before starting the next',
-          'Skip short segments to avoid the block cycle time limit',
-          'Enable NURBS spline interpolation',
-        ],
-        answer: 'Decelerate to zero velocity at the endpoint of every block, then check position before starting the next',
-      },
-      {
-        id: 'cnc-la-2',
-        type: 'choice',
-        text: 'What is the key difference between G61 and G61.1?',
-        options: [
-          'G61 is modal; G61.1 is non-modal (one-shot)',
-          'G61 waits for true zero velocity; G61.1 continues once position error is within tolerance',
-          'G61 applies only to linear moves; G61.1 applies to arc moves',
-          'G61.1 is a Siemens code; G61 is Fanuc only',
-        ],
-        answer: 'G61 waits for true zero velocity; G61.1 continues once position error is within tolerance',
-      },
-      {
-        id: 'cnc-la-3',
-        type: 'choice',
-        text: 'G09 is:',
-        options: [
-          'Modal exact stop — stays active until G64 cancels it',
-          'Non-modal (one-shot) exact stop check — applies to the next block only',
-          'Equivalent to G61.1 but for arc moves only',
-          'A canned probing cycle requiring G80 to cancel',
-        ],
-        answer: 'Non-modal (one-shot) exact stop check — applies to the next block only',
-      },
-      {
-        id: 'cnc-la-4',
-        type: 'choice',
-        text: 'A Fanuc 16i has a block cycle time of 4ms. CAM generates 0.1mm segments. What is the maximum feedrate before the BCT bottleneck?',
-        options: ['750 mm/min', '1500 mm/min', '3000 mm/min', '6000 mm/min'],
-        answer: '1500 mm/min',
-      },
-      {
-        id: 'cnc-la-5',
-        type: 'choice',
-        text: 'Following error (servo lag) is proportional to:',
-        options: [
-          'Spindle RPM',
-          'Feedrate — higher feed = more lag',
-          'Corner angle — sharper corners = more lag',
-          'Tool length offset',
-        ],
-        answer: 'Feedrate — higher feed = more lag',
-      },
-      {
-        id: 'cnc-la-6',
-        type: 'choice',
-        text: 'At a 90° corner in G64, the blend-through speed is approximately:',
-        options: [
-          '100% of F_max (no deceleration)',
-          '70.7% of F_max',
-          '50% of F_max',
-          '0% — must stop at 90°',
-        ],
-        answer: '70.7% of F_max',
-      },
-      {
-        id: 'cnc-la-7',
-        type: 'choice',
-        text: 'Dwell marks on a contoured surface are caused by:',
-        options: [
-          'G64 tolerance band being set too small',
-          'G61 (or G61.1) causing the tool to pause at every corner while stationary',
-          'NURBS interpolation rounding the path',
-          'Feedrate overshoot at corners',
-        ],
-        answer: 'G61 (or G61.1) causing the tool to pause at every corner while stationary',
-      },
-      {
-        id: 'cnc-la-8',
-        type: 'choice',
-        text: 'What is the advantage of NURBS/spline interpolation over short-segment G01 toolpaths?',
-        options: [
-          'NURBS does not require the controller to have a lookahead buffer',
-          'The controller interpolates on a smooth mathematical curve',
-          'NURBS paths always run at exactly the programmed feedrate',
-          'NURBS works only in G61 mode',
-        ],
-        explanation: 'Eliminating segment-count limitations and producing genuine smooth motion with far fewer blocks.',
-        answer: 'The controller interpolates on a smooth mathematical curve',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-lookahead-smoothing-quiz-1',
+      type: 'choice',
+      text: 'What does G61 make the machine do at the end of each block?',
+      options: [
+        'Slow down and wait until the axes are in position',
+        'Keep its speed',
+        'Stop the spindle',
+        'Skip the next block if it is short',
+      ],
+      answer: 'Slow down and wait until the axes are in position',
+      hints: ['The name is "exact stop".'],
+      explanation: 'That gives exact corners and costs time in every block. G64 lets it run through and rounds the corners a little.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-lookahead-smoothing-quiz-2',
+      type: 'choice',
+      text: 'Your program runs in G64, and one corner has to be sharp. What is the simplest way?',
+      options: [
+        'Write G09 in the block after it',
+        'Use G61 for the whole program',
+        'Raise the feed',
+        'Write G09 in the block that ends at this corner',
+      ],
+      answer: 'Write G09 in the block that ends at this corner',
+      hints: ['Which block ends at the corner?'],
+      explanation: 'G09 is an exact stop for the block it is written in. The next block is back in G64, so you lose time at one corner only.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-lookahead-smoothing-quiz-3',
+      type: 'choice',
+      text: 'A control needs 4 ms for each block. The blocks are 0.1 mm long. What is the highest feed it can hold?',
+      options: [
+        '400 mm/min',
+        '2500 mm/min',
+        '1500 mm/min',
+        '15,000 mm/min',
+      ],
+      answer: '1500 mm/min',
+      hints: ['How many blocks can it read in a minute?'],
+      explanation: 'In 4 ms it can do 0.1 mm. In a minute there are 60,000 / 4 = 15,000 such steps, and 15,000 × 0.1 = 1500 mm. Program F5000 and it still runs at 1500 or stutters.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-lookahead-smoothing-quiz-4',
+      type: 'choice',
+      text: 'The feed is doubled. What happens to the distance by which the axes run behind?',
+      options: [
+        'It stays the same',
+        'It doubles too',
+        'It is halved',
+        'It becomes zero',
+      ],
+      answer: 'It doubles too',
+      hints: ['E = v / Kv.'],
+      explanation: 'The servo moves because there is a gap between where it is and where it should be. More speed needs a bigger gap: E = v / Kv. At a sharp corner that gap shows as rounding.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-lookahead-smoothing-quiz-5',
+      type: 'choice',
+      text: 'A curved surface shows small marks at regular distances. The program runs in G61. What is the likely cause?',
+      options: [
+        'The tool stops at the end of each short block and rubs there',
+        'The tool has too many flutes',
+        'The program has too few blocks',
+        'The coolant is too cold',
+      ],
+      answer: 'The tool stops at the end of each short block and rubs there',
+      hints: ['What does the tool do at the end of each block in G61?'],
+      explanation: 'In each stop the tool turns on the spot and leaves a mark. A curved surface made of short lines has thousands of them. G64 runs through.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
-    'G64 = continuous/blend. G61 = exact stop. G61.1 = exact stop check. G09 = one-shot exact stop check.',
+    'G64 = continuous/blend. G61 = exact stop in every block. G09 = exact stop in this block only.',
     'BCT bottleneck: F_max = (segment_length × 60,000) / BCT_ms. Short segments + slow controller = capped feedrate.',
-    'Following error: E = F / (Kv × 1000). More speed = more servo lag = more corner rounding.',
-    'Corner blend speed: v_corner = v_max × cos(Δθ/2). 90° → 70% speed. 180° → must stop.',
+    'Following error: E = F / (60 × Kv), with Kv in 1/s. More speed = more servo lag = more corner rounding.',
+    'The sharper the corner, the slower the machine goes through it in G64. At 180° it must stop.',
     'Dwell marks = G61 on contoured surfaces. Fix: use G64 with appropriate P tolerance.',
     'G09 on one line = exact stop on that move only. G64 continues after. The precision scalpel.',
     'NURBS (G5.1): smooth curve interpolation — eliminates the short-segment problem at the source.',

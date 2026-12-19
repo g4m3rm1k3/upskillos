@@ -172,23 +172,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-scope-1',
-        type: 'choice',
-        text: 'Which variables persist even after the machine is powered off?',
-        options: ['#1–#33', '#100–#149', '#500–#999', 'None of them'],
-        answer: '#500–#999',
-      },
-      {
-        id: 'cnc-scope-2',
-        type: 'input',
-        text: 'True or False: If a subprogram changes a Common variable, the main program sees the change? ',
-        answer: 'True',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-scopes-quiz-1',
+      type: 'choice',
+      text: 'Which variables belong to one macro call only?',
+      options: [
+        '#100 to #199',
+        '#1 to #33',
+        '#500 to #999',
+        'All of them',
+      ],
+      answer: '#1 to #33',
+      hints: ['The word is "local".'],
+      explanation: 'Each G65 gets a fresh set of these 33. The others are shared by every program on the control.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-scopes-quiz-2',
+      type: 'choice',
+      text: 'The main program has #1 = 10 and #100 = 5. It calls a macro with G65, which sets #1 = 20 and #100 = 25. What does the main program see afterwards?',
+      options: [
+        '#1 = 10 and #100 = 25',
+        '#1 = 20 and #100 = 25',
+        '#1 = 10 and #100 = 5',
+        '#1 = 20 and #100 = 5',
+      ],
+      answer: '#1 = 10 and #100 = 25',
+      hints: ['Which of the two exists twice?'],
+      explanation: 'The macro had its own #1, so the one of the caller was never touched. There is only one #100, and the macro changed it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-scopes-quiz-3',
+      type: 'choice',
+      text: 'How can a macro give a result back to the program that called it?',
+      options: [
+        'It stores it in #1',
+        'It writes it after M99',
+        'It cannot',
+        'It stores it in a common variable such as #100',
+      ],
+      answer: 'It stores it in a common variable such as #100',
+      hints: ['Which variables do both programs see?'],
+      explanation: 'Local variables are gone after M99. A common one stays, and the caller reads it. Write in a comment which one it is, so that no other macro uses it for something else.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-scopes-quiz-4',
+      type: 'choice',
+      text: 'The offset of your probe must be known again tomorrow. Where do you keep it?',
+      options: [
+        'In #1',
+        'In #100',
+        'In #500 or above',
+        'In a comment',
+      ],
+      answer: 'In #500 or above',
+      hints: ['The power is off at night.'],
+      explanation: '#500 and up survive switching off. #100 to #199 are empty again in the morning.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-scopes-quiz-5',
+      type: 'choice',
+      text: 'Two macros both use #110 as a counter, and one calls the other. What goes wrong?',
+      options: [
+        'Nothing: each macro has its own #110',
+        'The inner one changes the counter of the outer one, so its loop ends too early or never',
+        'The controller gives an alarm',
+        'The second macro is skipped',
+      ],
+      answer: 'The inner one changes the counter of the outer one, so its loop ends too early or never',
+      hints: ['How many boxes with the number 110 are there?'],
+      explanation: 'There is only one #110. That is why counters belong in local variables: they cannot get in the way of another macro.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'Local = Private Workspace',

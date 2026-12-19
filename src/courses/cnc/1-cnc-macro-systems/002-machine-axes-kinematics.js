@@ -338,87 +338,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'q1',
-        type: 'choice',
-        text: 'According to ISO standards, which axis is always associated with the spindle rotation?',
-        options: ['X', 'Y', 'Z', 'U'],
-        answer: 'Z'
-      },
-      {
-        id: 'q2',
-        type: 'choice',
-        text: 'In a "Table-Move" VMC, if you program G1 X5.0, which way does the table physically move?',
-        options: [
-          'To the right (+X)',
-          'To the left (-X)',
-          'Up (+Z)',
-          'Toward the operator (+Y)'
-        ],
-        answer: 'To the left (-X)'
-      },
-      {
-        id: 'q3',
-        type: 'input',
-        text: 'Using the Right-Hand Rule, if your thumb points in the +Y direction, your fingers curl in the positive direction of which rotary axis?',
-        answer: 'B'
-      },
-      {
-        id: 'q4',
-        type: 'boolean',
-        text: 'Thermal expansion can be ignored in CNC machining because the machines are made of heavy cast iron.',
-        answer: false
-      },
-      {
-        id: 'q5',
-        type: 'choice',
-        text: 'Which coordinate system is "fixed" to the machine hardware and cannot be moved by the operator?',
-        options: ['G54', 'G55', 'G53', 'G91'],
-        answer: 'G53'
-      },
-          {
-        id: 'cnc-axes-1',
-        type: 'choice',
-        text: 'On a vertical machining center (VMC), which axis is the spindle axis?',
-        options: ['X', 'Y', 'Z', 'A'],
-        answer: 'Z',
-      },
-      {
-        id: 'cnc-axes-2',
-        type: 'choice',
-        text: 'Positive Z always moves the tool in which direction?',
-        options: [
-          'Toward the part (plunge)',
-          'Away from the part (retract)',
-          'To the right',
-          'Away from the operator',
-        ],
-        answer: 'Away from the part (retract)',
-      },
-      {
-        id: 'cnc-axes-3',
-        type: 'choice',
-        text: 'On a CNC lathe, X2.0 means the part has a diameter of:',
-        options: ['1.0 inch', '2.0 inches', '4.0 inches', '0.5 inch'],
-        answer: '2.0 inches',
-      },
-      {
-        id: 'cnc-axes-4',
-        type: 'choice',
-        text: 'Which rotary axis rotates around the Z-axis?',
-        options: ['A', 'B', 'C', 'D'],
-        answer: 'C',
-      },
-      {
-        id: 'cnc-axes-5',
-        type: 'input',
-        text: 'A tool moves from X0 Y0 to X3.0 Y4.0. What is the total distance traveled (in units)? ',
-        answer: '5',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-machine-axes-masterclass-quiz-1',
+      type: 'choice',
+      text: 'Which direction is +Z on a milling machine?',
+      options: [
+        'Toward the part',
+        'Toward the operator',
+        'Away from the part',
+        'It depends on the program',
+      ],
+      answer: 'Away from the part',
+      hints: ['Think of the direction that cannot cause a crash.'],
+      explanation: 'Z runs along the spindle, and plus means that the tool moves away from the work. So when you want to be safe, go to a larger Z.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-axes-masterclass-quiz-2',
+      type: 'choice',
+      text: 'On a mill whose table moves in X, you program G1 X5.0. Which way does the table go?',
+      options: [
+        'To the right, because X5 is positive',
+        'To the left, so that the tool is at X5 as seen from the part',
+        'It does not move: the spindle does',
+        'Up, then to the right',
+      ],
+      answer: 'To the left, so that the tool is at X5 as seen from the part',
+      hints: ['The tool cannot go sideways on this machine. What has to move instead?'],
+      explanation: 'You always program as if the tool moves and the part stands still. To get the tool to the right of where it was on the part, the table has to carry the part to the left.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-axes-masterclass-quiz-3',
+      type: 'choice',
+      text: 'Your right thumb points along +Y. The fingers curl in the positive direction of which axis?',
+      options: [
+        'B',
+        'A',
+        'C',
+        'Z',
+      ],
+      answer: 'B',
+      hints: ['The letters go in pairs: A with X, and so on.'],
+      explanation: 'A turns around X, B around Y, and C around Z. The thumb is the straight axis and the fingers show which way is plus.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-axes-masterclass-quiz-4',
+      type: 'choice',
+      text: 'A lathe program says X50. What does it mean?',
+      options: [
+        'The tool is 50 mm from the center line',
+        'The part is 50 mm long',
+        'The spindle turns at 50 rpm',
+        'The tool is where it cuts a diameter of 50 mm',
+      ],
+      answer: 'The tool is where it cuts a diameter of 50 mm',
+      hints: ['What do you measure on a round part with a caliper?'],
+      explanation: 'Lathes are normally programmed in diameters, since that is what stands on the drawing and what you measure. The tool itself is 25 mm from the center line.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-machine-axes-masterclass-quiz-5',
+      type: 'choice',
+      text: 'A G1 move goes from X0 Y0 to X30 Y40, in millimeters. How far does the tool travel?',
+      options: [
+        '70 mm',
+        '35 mm',
+        '50 mm',
+        '40 mm',
+      ],
+      answer: '50 mm',
+      hints: ['Use Pythagoras.'],
+      explanation: 'It goes in a straight line, so the distance is the long side of a right triangle: √(30² + 40²) = √2500 = 50. Adding 30 and 40 would be right only for two separate moves.',
+      reviewSection: 'math',
+    },
+  ],
 
   mentalModel: [
     'The "Z-Safety" Anchor: Z+ is always away from the part.',

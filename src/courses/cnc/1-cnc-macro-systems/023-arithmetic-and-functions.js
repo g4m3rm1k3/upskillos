@@ -24,7 +24,7 @@ export default {
     ],
     rulesOfThumb: [
       'All trig functions in Fanuc Macro B use DEGREES. Python math.sin() uses radians. Never confuse these.',
-      'Always wrap expressions in [ ]: #1 = [#2 * 2], not #1 = #2 * 2.',
+      'Use [ ] wherever an expression is part of something else: X[#2 * 2], SIN[#4 + 10], IF [#1 GT 5]. After an = sign, #1 = #2 * 2 works without them.',
       'ATAN[y]/[x] (two-argument form) gives the full 0°-360° angle. Use this for angles in polar/Cartesian conversion.',
       'FIX always truncates toward zero — it is NOT the same as floor() for negative numbers.',
     ]
@@ -262,7 +262,7 @@ export default {
       {
         type: 'definition',
         title: 'Square brackets [ ] — Fanuc expression delimiter',
-        body: 'All arithmetic in Fanuc Macro B must be wrapped in square brackets. You cannot write #1 = #2 + #3 — you must write #1 = [#2 + #3]. Brackets can be nested: #1 = [[#2 + #3] * SIN[#4]]. The innermost brackets evaluate first.',
+        body: 'Square brackets do two jobs: they group, as parentheses do in algebra, and they mark where an expression starts and ends inside a word. X#2+1 does not mean X[#2 + 1]. After an = sign there is nothing to mark, so #1 = #2 + #3 and #1 = [#2 + #3] are the same. Round parentheses are no use here: they make a comment. Brackets can be nested: #1 = [[#2 + #3] * SIN[#4]]. The innermost brackets evaluate first.',
       },
       {
         type: 'definition',
@@ -281,7 +281,7 @@ export default {
       },
     ],
     prose: [
-      '**Square Brackets Are Required**: In Fanuc Macro B, all expressions must be wrapped in `[ ]`. You cannot write `#1 = #2 + #3` — you must write `#1 = [#2 + #3]`. The brackets tell the interpreter to evaluate the expression rather than treat it as a literal coordinate.',
+      '**When You Need Square Brackets**: Use `[ ]` when the expression stands in a word (`X[#1 + #2]`), in a function (`SIN[#4 + 10]`) or in a condition (`IF [#1 GT 5]`), and to group (`[#1 + #2] * 3`). After an `=` sign you may leave the outer pair away: `#1 = #2 + #3` and `#1 = [#2 + #3]` do the same. This course often writes them, because then every expression looks the same. Never use round parentheses for math: the controller takes `(...)` as a comment and skips it.',
 
       '**Nested Brackets**: Brackets can be nested to any depth. `#1 = [[#100 + #101] * SIN[#102]]`. The innermost brackets are evaluated first, exactly like parentheses in algebra.',
 
@@ -311,9 +311,9 @@ export default {
 
   rigor: {
     prose: [
-      '**Fanuc Float Precision**: Fanuc controllers use single-precision floating point (32-bit IEEE 754), not double-precision like Python. Maximum precision is approximately 6-7 significant digits. For the precision required in machining (±0.001mm), this is more than sufficient. But chaining many operations (computing many trig functions in a loop) can accumulate tiny rounding errors. Keep intermediate calculations simple.',
+      '**Fanuc Float Precision**: A macro variable holds a limited number of digits. How many depends on the control: older ones keep about 8, fewer than Python. That is enough for ±0.001 mm. Two things follow from it. Small errors add up when a loop adds the same step again and again, so compute each position from the counter (`#1 * 360 / #2`) and not from the last position. And do not compare two computed values with EQ: ask whether the difference is small, `IF [ABS[#1 - #2] LT 0.001]`.',
 
-      '**Undefined Variable Arithmetic**: In Fanuc, an unset variable has the value `#0` (null/undefined). Any arithmetic operation with `#0` returns `#0`. This can silently propagate errors. Always initialize all variables at the top of a macro program.',
+      '**Undefined Variable Arithmetic**: In Fanuc, an unset variable has the value `#0` (null/undefined). In a sum or a product it counts as 0, so a forgotten value gives a wrong number and no alarm. Copying it (`#2 = #1`) makes the copy empty too, and `IF [#1 EQ #0]` is the way to ask whether a value was given. Give every variable a value at the top of the macro.',
 
       '**MOD Operator**: `[#1 MOD #2]` computes the remainder of #1 divided by #2. Use it for cyclic patterns: `angle = [counter MOD 360]` keeps the angle in the 0-360 range regardless of how many times the loop runs. Available on Fanuc 15 and later; not on all Fanuc 0M variants.',
     ],
@@ -336,42 +336,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-arith-1',
-        type: 'choice',
-        text: 'In Fanuc Macro B, SIN[45] returns what value?',
-        options: ['0.707 (sin of 45°)', '0.0 (45 is treated as radians = 2578°)', '1.0', '45.0'],
-        answer: '0.707 (sin of 45°)',
-      },
-      {
-        id: 'cnc-arith-2',
-        type: 'choice',
-        text: 'What does FIX[-1.9] return in Fanuc Macro B?',
-        options: ['-2 (rounds away from zero)', '-1 (truncates toward zero)', '1', '2'],
-        answer: '-1 (truncates toward zero)',
-      },
-      {
-        id: 'cnc-arith-3',
-        type: 'input',
-        text: 'To compute #100 = (#200 + #201) * 3.0 in Fanuc Macro B, what is the exact line? (Hint: use [ ] for expressions) ',
-        answer: '#100 = [[#200 + #201] * 3.0]',
-      },
-      {
-        id: 'cnc-arith-4',
-        type: 'choice',
-        text: 'Why is the two-argument ATAN[y]/[x] preferred over single-argument ATAN[y] for computing angles around a circle?',
-        options: [
-          'It is more accurate',
-          'It returns angles in the full 0°-360° range (four-quadrant), not just -90° to +90°',
-          'It takes degrees instead of radians',
-          'It is faster to compute',
-        ],
-        answer: 'It returns angles in the full 0°-360° range (four-quadrant), not just -90° to +90°',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-arithmetic-functions-quiz-1',
+      type: 'choice',
+      text: 'What does SIN[30] give on a Fanuc?',
+      options: [
+        '-0.988',
+        '30',
+        '0.866',
+        '0.5',
+      ],
+      answer: '0.5',
+      hints: ['Degrees, not radians.'],
+      explanation: 'Fanuc works in degrees, and the sine of 30° is 0.5. The -0.988 is what you get if 30 is read as radians, as Python does.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-arithmetic-functions-quiz-2',
+      type: 'choice',
+      text: 'What does FIX[-1.9] give?',
+      options: [
+        '-2',
+        '1',
+        '-1',
+        '-1.9',
+      ],
+      answer: '-1',
+      hints: ['Cross out the .9.'],
+      explanation: 'FIX cuts off what stands behind the point, so it goes toward zero. FUP goes away from zero and gives -2.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-arithmetic-functions-quiz-3',
+      type: 'choice',
+      text: 'A pocket is 10 mm deep, and you cut at most 3 mm at a time. Which line gives the number of passes?',
+      options: [
+        '#1 = FIX[10 / 3]',
+        '#1 = FUP[10 / 3]',
+        '#1 = ROUND[10 / 3]',
+        '#1 = ABS[10 / 3]',
+      ],
+      answer: '#1 = FUP[10 / 3]',
+      hints: ['What happens to the last millimeter?'],
+      explanation: '10 / 3 is 3.33. Three passes are too few, so round up to 4. FIX and ROUND both give 3, and then the last pass would have to be deeper than allowed.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-arithmetic-functions-quiz-4',
+      type: 'choice',
+      text: 'Why use ATAN[y]/[x] and not a division first?',
+      options: [
+        'It keeps the signs of both values, so it finds the right quarter of the circle',
+        'Dividing is forbidden in a macro',
+        'It is faster',
+        'It gives radians',
+      ],
+      answer: 'It keeps the signs of both values, so it finds the right quarter of the circle',
+      hints: ['What does (-1) / (-1) give?'],
+      explanation: 'For x = -1, y = -1 the division gives 1, the same as for x = 1, y = 1. The angles are 225° and 45°. With both values the controller can tell them apart.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-arithmetic-functions-quiz-5',
+      type: 'choice',
+      text: 'Where are square brackets needed on a Fanuc?',
+      options: [
+        'In #3 = #1 + #2, because of the = sign',
+        'Nowhere: they only make it easier to read',
+        'In comments',
+        'In X[#1 + #2], because X takes one value and the sum has to be worked out first',
+      ],
+      answer: 'In X[#1 + #2], because X takes one value and the sum has to be worked out first',
+      hints: ['What would the controller make of X#1 + #2?'],
+      explanation: 'In a word the brackets show where the expression ends. After an = sign they are optional. Round parentheses would be read as a comment.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     '[ ] = expression delimiter. All math goes inside brackets.',

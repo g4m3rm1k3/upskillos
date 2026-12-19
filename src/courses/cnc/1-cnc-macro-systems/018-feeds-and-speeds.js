@@ -346,11 +346,11 @@ calc();
     prose: [
       '**Why You Scale from Chip Load, Not Feedrate**: If you copy a feedrate from a similar program and the diameter is different, the chip load changes. A feedrate of F200 means very different chip loads on a 6mm vs 25mm tool. Always recalculate from chip load for the actual tool in use.',
 
-      '**Radial Engagement Effects**: The formulas above apply to full-slot milling (50% radial engagement). For peripheral milling with less engagement (e.g., 25% radial), you can increase feedrate by a chip thinning factor: $K_{\\text{thinning}} = \\sqrt{D / (2 \\times a_e)}$. This is why finishing passes with small radial depths can run at much higher feedrates.',
+      '**Radial Engagement Effects**: The formulas above give the true chip thickness when the cutter is at least half its diameter wide in the material (50% radial engagement or more). For peripheral milling with less engagement (e.g., 25% radial), you can increase feedrate by a chip thinning factor: $K_{\\text{thinning}} = \\sqrt{D / (2 \\times a_e)}$. This is why finishing passes with small radial depths can run at much higher feedrates.',
 
       '**Built-Up Edge (BUE)**: Running too slow creates the opposite problem from overheating. The material welds onto the cutting edge (especially aluminum), ruining surface finish and geometry. BUE is common when running aluminum at steel speeds. Always use recommended cutting speeds and appropriate coolant/lubrication.',
 
-      '**Metric vs Imperial Tooling**: Many American shops mix metric and imperial tooling. A 1/2-inch end mill = 12.7mm. An 8mm end mill = 0.315 inch. The formulas work with either — just be consistent. Chip loads from metric catalogs are in mm/tooth; multiply by 25.4 to get in/tooth if needed.',
+      '**Metric vs Imperial Tooling**: Many American shops mix metric and imperial tooling. A 1/2-inch end mill = 12.7mm. An 8mm end mill = 0.315 inch. The formulas work with either — just be consistent. Chip loads from metric catalogs are in mm/tooth; divide by 25.4 to get in/tooth if needed.',
     ],
   },
 
@@ -385,47 +385,83 @@ calc();
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-fs-1',
-        type: 'choice',
-        text: 'A 10mm, 4-flute carbide end mill at 200 m/min cutting speed. RPM = ?',
-        options: ['6366 RPM', '3183 RPM', '12732 RPM', '2000 RPM'],
-        answer: '6366 RPM',
-      },
-      {
-        id: 'cnc-fs-2',
-        type: 'choice',
-        text: 'Feedrate formula for milling is:',
-        options: [
-          'F = RPM / (chip load × flutes)',
-          'F = RPM × chip load × flutes',
-          'F = cutting speed × diameter',
-          'F = chip load / flutes',
-        ],
-        answer: 'F = RPM × chip load × flutes',
-      },
-      {
-        id: 'cnc-fs-3',
-        type: 'choice',
-        text: 'What feedrate should you use when plunging straight down with an end mill?',
-        options: [
-          'Same as the cutting feedrate',
-          '200% of the cutting feedrate (plunging is faster)',
-          '25%–33% of the cutting feedrate',
-          'Always use F50 for plunging regardless of material',
-        ],
-        answer: '25%–33% of the cutting feedrate',
-      },
-      {
-        id: 'cnc-fs-4',
-        type: 'input',
-        text: 'RPM = (cutting speed × 12) / (π × D) is the imperial formula. What is D? ',
-        answer: 'tool diameter in inches',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-feeds-speeds-quiz-1',
+      type: 'choice',
+      text: 'A 10 mm carbide end mill should cut at 200 m/min. Which speed do you set?',
+      options: [
+        'About 637 rpm',
+        'About 2000 rpm',
+        'About 6370 rpm',
+        'About 20,000 rpm',
+      ],
+      answer: 'About 6370 rpm',
+      hints: ['rpm = cutting speed × 1000 / (π × D).'],
+      explanation: 'rpm = 200 × 1000 / (π × 10) = 6366.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-feeds-speeds-quiz-2',
+      type: 'choice',
+      text: 'That mill has 4 flutes and may take 0.05 mm with each. At 6000 rpm, what is the feed?',
+      options: [
+        '300 mm/min',
+        '1200 mm/min',
+        '240 mm/min',
+        '120 mm/min',
+      ],
+      answer: '1200 mm/min',
+      hints: ['How far does the tool move in one turn?'],
+      explanation: 'In each turn 4 teeth take 0.05 mm each: 0.2 mm. 6000 turns a minute make 1200 mm.',
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-feeds-speeds-quiz-3',
+      type: 'choice',
+      text: 'You lower the feed to a tenth "to be careful" and leave the rpm. What can happen?',
+      options: [
+        'The edge rubs and does not cut, and the tool gets hot and dull',
+        'The tool lasts ten times longer',
+        'The surface is always better',
+        'Nothing changes',
+      ],
+      answer: 'The edge rubs and does not cut, and the tool gets hot and dull',
+      hints: ['How thick is the chip of each tooth now?'],
+      explanation: 'An edge is not perfectly sharp. A chip thinner than that rounding is not cut, it is squeezed, and stainless steel gets harder from it.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-feeds-speeds-quiz-4',
+      type: 'choice',
+      text: 'You replace a 4-flute mill with a 2-flute one and keep rpm and feed. What happens to each tooth?',
+      options: [
+        'It takes half as much',
+        'Nothing changes',
+        'It turns twice as fast',
+        'It has to take twice as much',
+      ],
+      answer: 'It has to take twice as much',
+      hints: ['Feed = rpm × chip load × teeth. Which of these changed?'],
+      explanation: 'The same distance per minute is now shared by half as many teeth. To keep the chip load, halve the feed. That is why you work from chip load and do not copy a feed.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-feeds-speeds-quiz-5',
+      type: 'choice',
+      text: 'Why is the feed lower when an end mill plunges straight down?',
+      options: [
+        'Z motors are always weak',
+        'Gravity pulls the tool',
+        'Its center hardly cuts, and the chips have no way out',
+        'The spindle turns more slowly',
+      ],
+      answer: 'Its center hardly cuts, and the chips have no way out',
+      hints: ['How fast does the very middle of a turning tool move?'],
+      explanation: 'At the center the cutting speed is nearly zero, so the tool presses its way down. A quarter to a third of the feed is usual, and a ramp or a helix is better still.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'Cutting speed (SFM/m/min) → RPM. Look up from material/tool tables.',

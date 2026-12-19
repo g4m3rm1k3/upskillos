@@ -187,7 +187,7 @@ export default {
       'Group 12: G54, G55, G56, G57, G58, G59\n' +
       'Group 13: G61, G64 (exact stop / cutting mode)',
 
-      '**Two G-Codes from the Same Group in One Block**: This is illegal. The controller will generate an alarm. G00 and G01 cannot appear in the same block. G90 and G91 cannot appear in the same block. If you accidentally do this, the controller will alarm out before executing anything.',
+      '**Two G-Codes from the Same Group in One Block**: Never write G00 and G01, or G90 and G91, in the same block. What happens depends on the controller. A Fanuc uses the last one in the block and says nothing, so `G00 G01 X5.0` runs as a feed move. Some other controllers stop with an alarm. The silent case is the dangerous one: the machine does something, but not what the line seems to say.',
 
       '**G-Code Memory vs Program State**: The modal state persists between programs on some machines if they do not end with a proper reset. A program that ends with G91 (incremental mode) active will leave the controller in incremental mode for the next program. This is a notorious source of crashes when operators load a program expecting G90 (absolute) mode.',
     ],
@@ -227,60 +227,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-modal-1',
-        type: 'choice',
-        text: 'G00 and G01 are in the same modal group. What happens if you write both in one block?',
-        options: [
-          'The controller executes both sequentially',
-          'The controller uses the last one written',
-          'The controller triggers an alarm',
-          'G00 always takes priority',
-        ],
-        explanation: 'Two codes from the same group cannot be in one block.',
-        answer: 'The controller triggers an alarm',
-      },
-      {
-        id: 'cnc-modal-2',
-        type: 'choice',
-        text: 'After N30 G01 X5.0 F30, the next block is N40 X8.0. What mode does N40 execute in?',
-        options: [
-          'Rapid (G00) — no G-code means rapid is assumed',
-          'Linear feed (G01) at F30 — both are modal from N30',
-          'The block does nothing — no G-code was specified',
-          'Linear feed (G01) but feedrate is undefined',
-        ],
-        answer: 'Linear feed (G01) at F30 — both are modal from N30',
-      },
-      {
-        id: 'cnc-modal-3',
-        type: 'choice',
-        text: 'Which of these is a NON-modal (one-shot) code?',
-        options: ['G01', 'G21', 'G04', 'G90'],
-        answer: 'G04',
-      },
-      {
-        id: 'cnc-modal-4',
-        type: 'choice',
-        text: 'What is the purpose of the initialization block at the start of a program?',
-        options: [
-          'To set the tool number',
-          'To guarantee a known modal state regardless of the previous program\'s state',
-          'To set the spindle speed',
-          'To define the work offset',
-        ],
-        answer: 'To guarantee a known modal state regardless of the previous program\'s state',
-      },
-      {
-        id: 'cnc-modal-5',
-        type: 'input',
-        text: 'G90 (absolute mode) and G91 (incremental mode) are in the same modal group. If G90 is active and you command G91, what happens to G90? ',
-        answer: 'It is cancelled',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-modal-groups-quiz-1',
+      type: 'choice',
+      text: 'What does it mean that G01 is modal?',
+      options: [
+        'It works in its own block only',
+        'It stays active until another code of its group replaces it',
+        'It can only be used once in a program',
+        'It needs an M-code to start',
+      ],
+      answer: 'It stays active until another code of its group replaces it',
+      hints: ['Think of a light switch, and of a door bell.'],
+      explanation: 'After one G01, each following line with a coordinate is a feed move, until a G00, G02 or G03 comes. That makes programs short, and it is why you have to know what is still active.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-modal-groups-quiz-2',
+      type: 'choice',
+      text: 'G00 and G01 stand in the same block by mistake. What is true?',
+      options: [
+        'It depends on the controller: a Fanuc silently uses the last one, others give an alarm',
+        'The machine does both, one after the other',
+        'The first one always wins',
+        'The two cancel each other and nothing moves',
+      ],
+      answer: 'It depends on the controller: a Fanuc silently uses the last one, others give an alarm',
+      hints: ['Only one button of a column can be down. Does every machine complain when you press two?'],
+      explanation: 'They are in the same group, and only one of a group can be active. On a Fanuc the last one in the block counts and there is no message. So never write two of one group, and do not expect the machine to warn you.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-modal-groups-quiz-3',
+      type: 'choice',
+      text: 'Which of these works only in its own block?',
+      options: [
+        'G01',
+        'G90',
+        'G54',
+        'G04',
+      ],
+      answer: 'G04',
+      hints: ['Which one would make no sense if it stayed on?'],
+      explanation: 'G04 is a pause. It happens once, and the next line carries on as before. The other three stay active.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-modal-groups-quiz-4',
+      type: 'choice',
+      text: 'G90 and G01 are both active at the same time. Why is that allowed?',
+      options: [
+        'G90 is not a real G-code',
+        'G01 switches G90 off for a moment',
+        'They are in different groups',
+        "Modal codes never get in each other's way",
+      ],
+      answer: 'They are in different groups',
+      hints: ['Each of them answers a different question.'],
+      explanation: 'G90 belongs to the group that says how coordinates are read, and G01 to the group that says how to move. One code from each group is active at all times.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-modal-groups-quiz-5',
+      type: 'choice',
+      text: 'What is the safe start block at the top of a program for?',
+      options: [
+        'It homes the machine',
+        'It sets every important mode, whatever the program before has left behind',
+        'It checks the program for mistakes',
+        'It loads the first tool',
+      ],
+      answer: 'It sets every important mode, whatever the program before has left behind',
+      hints: ['What do you know about the machine when somebody else has just used it?'],
+      explanation: 'G21 G90 G17 G40 G49 G80 each choose or cancel one mode. After that block you know the state of the machine, because you have just set it.',
+      reviewSection: 'intuition',
+    },
+  ],
 
   mentalModel: [
     'Modal = sticky. Once set, stays set until changed.',

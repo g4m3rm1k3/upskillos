@@ -15,7 +15,7 @@ export default {
     ],
     rulesOfThumb: [
       'G65 is "Parametric"—you can pass data in. M98 is a simple jump with no data.',
-      'A Maps to #1, B to #2, C to #3... skipping G, L, N, O, P, Q, R by Fanuc standards.',
+      'A maps to #1, B to #2, C to #3. After that the order is not alphabetical: D is #7, I is #4. Look it up in the table. G, L, N, O and P cannot be used as arguments.',
       'Use subprograms for features you cut often (e.g. circles, pockets, bolt-patterns).',
     ]
   },
@@ -150,7 +150,7 @@ export default {
       {
         type: 'definition',
         title: 'G65 P_ — Macro Call with Arguments',
-        body: 'G65 P[number] calls the macro at that program number and maps letter arguments to local variables: A→#1, B→#2, C→#3, ..., Z→#26. The called macro has its own local variable scope (#1–#33). M99 returns execution to the line after the G65 call.',
+        body: 'G65 P[number] calls the macro at that program number and maps letter arguments to local variables: A→#1, B→#2, C→#3, then not in alphabetical order (I→#4, D→#7, Z→#26). The called macro has its own local variable scope (#1–#33). M99 returns execution to the line after the G65 call.',
       },
       {
         type: 'definition',
@@ -173,7 +173,7 @@ export default {
 
       '**Argument Passing**: Unlike a standard M98 jump, **G65** allows you to send data. In the lab above, `A1.0` is the data. The machine takes that "1.0", looks up the letter `A` in its internal table, and creates a local variable `#1`. Now the subprogram can use `#1` as its width.',
 
-      '**The "N" Number Target**: The `P` word (e.g. `P1000`) is the address. It tells the machine: "Go find the block that starts with N1000". This allows you to store your macros at the end of your main file or in a completely separate file on the controller hard drive.',
+      '**What P Points To**: On a real Fanuc, `P1000` means program number 1000: a separate program in the memory of the control, which starts with `O1000` and ends with `M99`. The simulator on this page also accepts a line `N1000` further down in the same text, so that the caller and the macro fit in one window. When you take a macro to a machine, give it its own O-number.',
     ],
   },
 
@@ -192,8 +192,12 @@ export default {
       '| E | #8 |',
       '| F | #9 |',
       '| H | #11 |',
+      '| M | #13 |',
+      '| Q, R, S, T | #17, #18, #19, #20 |',
+      '| U, V, W | #21, #22, #23 |',
+      '| X, Y, Z | #24, #25, #26 |',
       
-      'Notice that `G`, `L`, `N`, `O`, `P` are skipped because they have special G-code meanings.',
+      'Notice that `G`, `L`, `N`, `O`, `P` are missing: the G65 block needs them for itself. `P` says which program to call, and `L` how many times.',
     ],
   },
 
@@ -220,23 +224,83 @@ export default {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-sub-1',
-        type: 'choice',
-        text: 'Which letter maps to variable #1 in a G65 call?',
-        options: ['A', 'B', 'P', 'X'],
-        answer: 'A',
-      },
-      {
-        id: 'cnc-sub-2',
-        type: 'input',
-        text: 'What is the command to return from a subprogram? ',
-        answer: 'M99',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-subprograms-quiz-1',
+      type: 'choice',
+      text: 'G65 P1000 A20 B15 calls a macro. What is in #1 there?',
+      options: [
+        '20',
+        '1000',
+        '15',
+        '1',
+      ],
+      answer: '20',
+      hints: ['A is the first letter.'],
+      explanation: 'G65 puts each letter into its own local variable: A into #1, B into #2, C into #3. P says which program to call.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-subprograms-quiz-2',
+      type: 'choice',
+      text: 'What can G65 do that M98 cannot?',
+      options: [
+        'Come back with M99',
+        'Call a program more than once',
+        'Call a program from another program',
+        'Hand values over to the program it calls',
+      ],
+      answer: 'Hand values over to the program it calls',
+      hints: ['What stands behind P1000 in the question above?'],
+      explanation: 'M98 only jumps. With G65 you can call the same macro with other sizes each time, like a function with arguments.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-subprograms-quiz-3',
+      type: 'choice',
+      text: 'What does M99 do at the end of a subprogram?',
+      options: [
+        'It ends the whole program',
+        'It calls the subprogram again',
+        'It goes back to the caller, to the block after the call',
+        'It clears the common variables',
+      ],
+      answer: 'It goes back to the caller, to the block after the call',
+      hints: ['What do you want to happen after the subprogram is done?'],
+      explanation: 'M30 would end everything. M99 gives control back, and the caller goes on where it left off.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-subprograms-quiz-4',
+      type: 'choice',
+      text: 'The caller has #1 = 10. It calls a macro with G65, and the macro sets #1 = 5. What is #1 in the caller afterwards?',
+      options: [
+        '5',
+        '10',
+        '0',
+        'Empty',
+      ],
+      answer: '10',
+      hints: ['Do the two programs share the same box?'],
+      explanation: 'Each G65 gets its own set of #1 to #33. The macro wrote into its own #1, and that set is gone after M99.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cnc-subprograms-quiz-5',
+      type: 'choice',
+      text: 'In a G65 call, which variable does D go into?',
+      options: [
+        '#7',
+        '#4',
+        '#1',
+        '#3',
+      ],
+      answer: '#7',
+      hints: ['It is not #4. Who sits there?'],
+      explanation: 'After C the order is not alphabetical: I, J, K are #4 to #6, then D is #7. Look the letters up in the table; a wrong guess gives no alarm, only a wrong number.',
+      reviewSection: 'math',
+    },
+  ],
 
   mentalModel: [
     'G65 = The Function Call',

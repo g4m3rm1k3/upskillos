@@ -24,7 +24,7 @@ export default {
       'Every programming language ever built has: variables, arithmetic, IF, and WHILE. The syntax differs — the ideas are universal.',
       'Assignment (=) is an action, not equality. x = x + 1 is valid: "add 1 to x and store the result back in x."',
       'A condition is always True or False — nothing in between.',
-      'An infinite loop (WHILE True with no exit) hangs a CNC program permanently. The machine must be E-stopped.',
+      'An infinite loop (WHILE True with no exit) never ends by itself. Somebody has to press RESET.',
       'Fanuc trig (SIN/COS) takes DEGREES. Python math.sin() takes RADIANS. This is the single most common translation error.',
     ]
   },
@@ -545,7 +545,7 @@ draw();
                 'else:\n' +
                 '    # This block runs only if condition is False\n' +
                 '```\n\n' +
-                '**In Fanuc Macro B**, there is no direct "if-then-else" — only "if-then-goto":\n\n' +
+                '**In Fanuc Macro B**, there is no ELSE. You jump over the part you do not want:\n\n' +
                 '```\n' +
                 'IF [condition] GOTO label\n' +
                 '  (code for False case)\n' +
@@ -555,8 +555,8 @@ draw();
                 '```\n\n' +
                 'The concept is identical — a condition routes execution to one of two places. ' +
                 'Fanuc just uses GOTO (a jump instruction) rather than indented blocks. ' +
-                'In **Okuma OSP**, the IF syntax is much closer to Python:\n' +
-                '`IF VC100 GT 6.0 THEN ALARM ELSE G01 Z-VC100 ENDIF`\n\n' +
+                '**Okuma OSP** does the same, with a jump to a named line:\n' +
+                '`IF [VC100 GT 6.0] N100`\n\n' +
                 'Run the cell. Change `depth` to 3.0 and re-run to see the other branch.',
               code:
                 '# IF / ELSE decision — Python pseudocode\n' +
@@ -571,11 +571,11 @@ draw();
                 '#   N200 (continue)\n' +
                 '#\n' +
                 '# Okuma equivalent:\n' +
-                '#   IF VC100 GT VC101 THEN\n' +
-                '#     ALARM(1, "DEPTH TOO LARGE")\n' +
-                '#   ELSE\n' +
-                '#     G01 Z-VC100 F50\n' +
-                '#   ENDIF\n' +
+                '#   IF [VC100 GT VC101] N100       (if depth > max, jump to N100)\n' +
+                '#   G01 Z=-VC100 F50               (safe: cut to depth)\n' +
+                '#   GOTO N200\n' +
+                '#   N100 M00                       (stop: depth too large)\n' +
+                '#   N200 (continue)\n' +
                 '\n' +
                 'depth     = 8.0    # Try changing to 3.0 and re-running\n' +
                 'MAX_DEPTH = 6.0\n' +
@@ -602,7 +602,7 @@ draw();
                 'while condition:\n' +
                 '    # body — runs repeatedly while condition is True\n' +
                 '    # CRITICAL: the body must eventually make the condition False\n' +
-                '    # If it never does → infinite loop → machine hangs forever\n' +
+                '    # If it never does → infinite loop → runs until RESET\n' +
                 '```\n\n' +
                 'The loop has three parts that work together:\n' +
                 '1. **Initialize** — set the starting value before the loop (`x = 10`)\n' +
@@ -615,7 +615,7 @@ draw();
                 'END 1\n' +
                 '```\n' +
                 'The DO 1 / END 1 pairs mark the loop boundary. You can nest loops: DO 1 / DO 2 / END 2 / END 1.\n\n' +
-                '**In Okuma OSP:** `WHILE condition ... ENDWHILE` — nearly identical to Python.\n\n' +
+                '**In Okuma OSP** you build the loop from a label, an IF and a GOTO: test at the top, jump out when the work is done, jump back at the bottom. Cell 1.8 shows one. It does the same as a WHILE loop.\n\n' +
                 'Run the cell. It drills a row of 5 holes and prints each step explicitly.',
               code:
                 '# WHILE loop: drill 5 holes in a row\n' +
@@ -727,7 +727,7 @@ draw();
                 'This is the **single most common translation error** when moving from Python pseudocode to Fanuc Macro B.\n\n' +
                 '- Python\'s `math.sin()` and `math.cos()` take angles in **RADIANS**\n' +
                 '- Fanuc\'s `SIN[]` and `COS[]` take angles in **DEGREES**\n' +
-                '- Okuma\'s `SIN()` and `COS()` also take **DEGREES**\n' +
+                '- Okuma\'s `SIN[]` and `COS[]` also take **DEGREES**\n' +
                 '- Siemens\' `SIN()` and `COS()` take **DEGREES**\n\n' +
                 'When writing Python as pseudocode for CNC, you MUST add `math.radians()` to every angle before passing it to Python trig. ' +
                 'The Fanuc code does NOT need this conversion — you pass degrees directly.\n\n' +
@@ -775,7 +775,7 @@ draw();
                 'Notice three things as you read through this cell:\n' +
                 '1. The Python version is the "master logic" — everything else is a translation\n' +
                 '2. Fanuc uses `#variables` and `WHILE/DO/END`\n' +
-                '3. Okuma reads almost like Python — `WHILE ... ENDWHILE`, `VC` variables\n' +
+                '3. Okuma uses `VC` variables, and the loop is written with `IF` and `GOTO`\n' +
                 '4. The math (angle, X, Y) is identical in all three\n\n' +
                 'This is the key insight: **learn the logic once, translate the syntax as needed.** ' +
                 'The machine does not care what dialect you use — it executes the same tool motions.',
@@ -824,14 +824,14 @@ draw();
                 '        f"VC103 = {FEED}   ; FEED",\n' +
                 '        f"VC104 = 0     ; COUNTER",\n' +
                 '        f"T1 M06  S{RPM} M03  M08",\n' +
-                '        "WHILE VC104 < VC100",\n' +
+                '        "N10 IF [VC104 GE VC100] N20",\n' +
                 '        "  VC105 = 360.0 / VC100 * VC104",\n' +
-                '        "  VC106 = VC101 * COS(VC105)",\n' +
-                '        "  VC107 = VC101 * SIN(VC105)",\n' +
-                '        "  G99 G81 XVC106 YVC107 ZVC102 R2.0 FVC103",\n' +
+                '        "  VC106 = VC101 * COS[VC105]",\n' +
+                '        "  VC107 = VC101 * SIN[VC105]",\n' +
+                '        "  G99 G81 X=VC106 Y=VC107 Z=VC102 R2.0 F=VC103",\n' +
                 '        "  VC104 = VC104 + 1",\n' +
-                '        "ENDWHILE",\n' +
-                '        "G80  M09  M05  G28  M30"\n' +
+                '        "GOTO N10",\n' +
+                '        "N20 G80  M09  M05  G28  M30"\n' +
                 '    ]\n' +
                 '    return lines\n' +
                 '\n' +
@@ -857,8 +857,8 @@ draw();
               cellTitle: '1.9 — The Infinite Loop Problem (and How to Avoid It)',
               prose:
                 'An **infinite loop** is a loop whose condition never becomes False — so it runs forever. ' +
-                'On a computer, you can press Ctrl+C to escape. On a CNC machine, the program stalls permanently ' +
-                'and the only way out is an Emergency Stop or power cycle.\n\n' +
+                'On a computer, you can press Ctrl+C to escape. On a CNC machine, the program goes round until somebody presses RESET, ' +
+                'and if the loop moves an axis, the axis keeps moving until then.\n\n' +
                 'The three causes of infinite loops:\n' +
                 '1. **Missing increment**: you check `while counter < 10` but never change `counter`\n' +
                 '2. **Wrong increment direction**: you intended `counter += 1` but wrote `counter -= 1`\n' +
@@ -952,7 +952,7 @@ draw();
 
       '**Why Python Specifically?**: Python was chosen as the pseudolanguage for this course for three reasons. First, it runs directly in the browser — you can execute every cell and see the output immediately. Second, Python\'s syntax is the closest to plain English of any widely-used language: `while count < 6:` reads almost as a sentence. Third, the translation to Fanuc Macro B or Okuma OSP is mechanical — the same logic, different punctuation. The Python-to-Fanuc dictionary is a reference you can use forever.',
 
-      '**Okuma VC Variables as a Learning Aid**: Okuma\'s VC variable system deserves special attention as a learning bridge. While Fanuc uses `#100 = 5.0`, Okuma uses `VC100 = 5.0`. The VC prefix makes it look more like a variable name. More importantly, Okuma\'s loop syntax — `WHILE VC100 LT 6 ... ENDWHILE` — reads almost exactly like Python\'s `while x < 6:`. If you find Fanuc syntax difficult at first, reading an Okuma program can help you see the structure, then translate back.',
+      '**Okuma VC Variables as a Learning Aid**: Okuma\'s VC variable system deserves special attention as a learning bridge. While Fanuc uses `#100 = 5.0`, Okuma uses `VC100 = 5.0`. The VC prefix makes it look more like a variable name. The loop is where they differ. Fanuc has `WHILE [#100 LT 6] DO1`. In Okuma you write the test and the jump yourself: `N10 IF [VC100 GE 6] N20`, then the body, then `GOTO N10`. Notice that the test is turned round: a WHILE says when to go on, and this IF says when to leave.',
     ],
   },
 
@@ -962,7 +962,7 @@ draw();
       '$x_i = R \\cdot \\cos\\!\\left(\\frac{2\\pi i}{n}\\right), \\qquad y_i = R \\cdot \\sin\\!\\left(\\frac{2\\pi i}{n}\\right)$',
       'In degrees (as Fanuc requires): $\\theta_i = \\frac{360°}{n} \\cdot i$, so:',
       '$x_i = R \\cdot \\text{COS}[\\theta_i], \\qquad y_i = R \\cdot \\text{SIN}[\\theta_i]$',
-      'This is why the trig unit matters. Radians and degrees give the same answer only for $0°$ and multiples of $90°$. For any other angle, they diverge:',
+      'This is why the trig unit matters. The same number means a different angle in the two units, so the sine comes out different (0 is the exception):',
       '$\\sin(30_{\\text{radians}}) \\approx -0.988, \\qquad \\sin(30°) = 0.5$',
       'The two-argument arctangent gives the full four-quadrant angle and is critical for reversing this:',
       '$\\theta = \\text{ATAN}[y]/[x] \\in [0°, 360°]$',
@@ -974,9 +974,9 @@ draw();
     prose: [
       '**The Real Differences Between Python and Fanuc Macro B**: Python is a general-purpose language with lists, strings, dictionaries, functions, classes, and garbage collection. Fanuc Macro B has: numbered numeric variables, basic arithmetic, IF/GOTO, WHILE/DO/END, and a small set of math functions. That is the complete feature set. This is not a limitation — it is sufficient for every parametric machining problem. The constraint forces elegant, efficient code.',
 
-      '**Variable Persistence Between Programs**: In Python, all variables are destroyed when the script ends. In Fanuc: local variables (#1–#33) are destroyed when the subprogram returns; common variables (#100–#199) survive between programs but reset on power-down; permanent variables (#500–#999) survive power cycles. In Okuma: VC1–VC499 are common (reset on power), VC500–VC999 are permanent. This persistence is what allows a macro to "remember" a previous setting — a powerful tool for production automation.',
+      '**Variable Persistence Between Programs**: In Python, all variables are destroyed when the script ends. In Fanuc: local variables (#1–#33) are destroyed when the subprogram returns; common variables (#100–#199) survive between programs but reset on power-down; permanent variables (#500–#999) survive power cycles. Okuma draws the lines elsewhere: look in the manual of the control for how many VC variables it has, and which of them keep their value. This persistence is what allows a macro to "remember" a previous setting — a powerful tool for production automation.',
 
-      '**Okuma vs Fanuc — a Closer Look**: Okuma OSP (Open System Platform) was designed with programmability in mind from the start. Its macro language (called User Task 2) uses named keywords, WHILE/ENDWHILE/IF/ENDIF constructs, and even allows subroutine-like structures. Fanuc Macro B was designed to be backward-compatible with legacy systems, hence the older GOTO-based conditional syntax. If you learn on Okuma, Fanuc will seem old-fashioned. If you learn on Fanuc, Okuma will seem cleaner.',
+      '**Okuma vs Fanuc — a Closer Look**: Okuma OSP (Open System Platform) was designed with programmability in mind from the start. Its macro language (called User Task 2) lets you give local variables names of your own, and calls a subprogram with CALL. Conditions stand in square brackets, as in Fanuc, and a jump goes to a sequence name such as N100. Fanuc has numbers only (#1 to #33 for the local ones), but it has WHILE. Neither is better: they have the same three ideas with different tools for the loop.',
     ],
   },
 
@@ -990,10 +990,10 @@ draw();
         { expression: '#100 = 10', annotation: 'Initialize counter. Python: i = 10' },
         { expression: 'WHILE [#100 GE 1] DO 1', annotation: 'Condition: #100 >= 1. Python uses >=, Fanuc uses GE (greater-or-equal).' },
         { expression: '(#100 would be used in G-code here)', annotation: 'Python "print(i)" → in Fanuc you would use #100 in an axis command, e.g., G01 X#100' },
-        { expression: '#100 = [#100 - 1]', annotation: 'Decrement. Python: i = i - 1. Fanuc requires [ ] around the expression.' },
+        { expression: '#100 = [#100 - 1]', annotation: 'Decrement. Python: i = i - 1. The outer [ ] are optional here, and do no harm.' },
         { expression: 'END 1', annotation: 'Close the loop body. Python: end of indented block.' },
       ],
-      conclusion: 'The structure is a direct one-to-one translation. The only syntax changes: [ ] around expressions, GE instead of >=, DO 1 / END 1 instead of indentation.',
+      conclusion: 'The structure is a direct one-to-one translation. The only syntax changes: [ ] around the condition, GE instead of >=, DO 1 / END 1 instead of indentation.',
     },
     {
       id: 'ex-cnc-pseudo-translate-2',
@@ -1012,77 +1012,83 @@ draw();
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: 'cnc-pseudo-1',
-        type: 'choice',
-        text: 'In Fanuc Macro B, x = x + 1 becomes:',
-        options: [
-          'X = X + 1',
-          '#100 = [#100 + 1]',
-          'G01 X1.0',
-          'ADD #100 1',
-        ],
-        answer: '#100 = [#100 + 1]',
-      },
-      {
-        id: 'cnc-pseudo-2',
-        type: 'choice',
-        text: 'In Python pseudocode, you write math.sin(math.radians(45)) to match Fanuc\'s SIN[45]. If you accidentally write math.sin(45) instead, what is the output?',
-        options: [
-          '0.7071 — correct (same result)',
-          '1.0 — it clips to 1',
-          '0.8509 — sin of 45 radians (wrong angle unit)',
-          '0 — invalid input',
-        ],
-        answer: '0.8509 — sin of 45 radians (wrong angle unit)',
-      },
-      {
-        id: 'cnc-pseudo-3',
-        type: 'choice',
-        text: 'What causes an infinite loop in a Fanuc WHILE loop?',
-        options: [
-          'Using a large number of iterations',
-          'The variable inside the condition never changes to make the condition False',
-          'Using DO 1 instead of DO 2',
-          'Having more than one variable',
-        ],
-        answer: 'The variable inside the condition never changes to make the condition False',
-      },
-      {
-        id: 'cnc-pseudo-4',
-        type: 'choice',
-        text: 'Okuma uses VC100, Fanuc uses #100, Siemens uses R100. What do all three represent?',
-        options: [
-          'Different hardware registers with different capabilities',
-          'The same concept',
-          'Okuma is metric, Fanuc is imperial, Siemens is both',
-          'They store different types of data',
-        ],
-        explanation: 'Each is a numbered slot that holds a value. Only the way to write it differs.',
-        answer: 'The same concept',
-      },
-      {
-        id: 'cnc-pseudo-5',
-        type: 'choice',
-        text: 'The Python loop "for i in range(6):" has a direct Fanuc equivalent. What is the correct WHILE form?',
-        options: [
-          '#100 = 6\nWHILE [#100 GT 0] DO 1\n  #100 = [#100 - 1]\nEND 1',
-          '#100 = 0\nWHILE [#100 LT 6] DO 1\n  ...\n  #100 = [#100 + 1]\nEND 1',
-          'REPEAT 6 TIMES\n  ...\nENDREPEAT',
-          '#100 = 1\nWHILE [#100 NE 7] DO 1\n  #100 = [#100 + 1]\nEND 1',
-        ],
-        answer: '#100 = 0\nWHILE [#100 LT 6] DO 1\n  ...\n  #100 = [#100 + 1]\nEND 1',
-      },
-      {
-        id: 'cnc-pseudo-6',
-        type: 'input',
-        text: 'Fanuc: IF [#100 GT #101] GOTO 100. Python pseudocode: if ___ > ___: goto_100(). Fill in both blanks (write as Python variable names like "a, b"): ',
-        answer: '#100, #101',
-      },
-    ]
-  },
+  quiz: [
+    {
+      id: 'cnc-pseudolanguage-quiz-1',
+      type: 'choice',
+      text: 'What does x = x + 1 mean in a program?',
+      options: [
+        'x is equal to x + 1, which can never be true',
+        'Take the value of x, add 1, and store the result in x again',
+        'Compare x with x + 1',
+        'Make a second variable that is 1 larger',
+      ],
+      answer: 'Take the value of x, add 1, and store the result in x again',
+      hints: ['Which side of the = is done first?'],
+      explanation: 'The = sign is an order here, and not a statement. The right side is worked out first, then stored. In Fanuc: #100 = #100 + 1.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-pseudolanguage-quiz-2',
+      type: 'choice',
+      text: 'What does Python print for math.sin(45), if you wanted the sine of 45 degrees?',
+      options: [
+        '0.85, the sine of 45 radians',
+        '0.707, as you wanted',
+        'An error',
+        '45',
+      ],
+      answer: '0.85, the sine of 45 radians',
+      hints: ['Which unit does Python expect?'],
+      explanation: "Python reads angles in radians. Write math.sin(math.radians(45)) and you get 0.707. Fanuc's SIN[45] reads degrees.",
+      reviewSection: 'math',
+    },
+    {
+      id: 'cnc-pseudolanguage-quiz-3',
+      type: 'choice',
+      text: 'Why does this loop never end? #100 = 0, WHILE [#100 LT 6] DO1, G91 X10, END1',
+      options: [
+        'DO1 should be DO6',
+        '6 is too small',
+        'WHILE loops always need a GOTO',
+        'Nothing in the loop changes #100',
+      ],
+      answer: 'Nothing in the loop changes #100',
+      hints: ['What would have to happen for the condition to become false?'],
+      explanation: '#100 stays 0, and 0 is always less than 6. The line #100 = #100 + 1 is missing. On a machine, X would go on until it reaches its limit or somebody presses RESET.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-pseudolanguage-quiz-4',
+      type: 'choice',
+      text: 'How often does the body of this loop run? #100 = 0, WHILE [#100 LT 6] DO1, ..., #100 = #100 + 1, END1',
+      options: [
+        '5 times',
+        '7 times',
+        '6 times',
+        'Once',
+      ],
+      answer: '6 times',
+      hints: ['Count the values that are less than 6, and begin at 0.'],
+      explanation: '#100 is 0, 1, 2, 3, 4, 5 at the test: six times true. At 6 the test fails. It does the same as for i in range(6) in Python.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cnc-pseudolanguage-quiz-5',
+      type: 'choice',
+      text: '#100 in Fanuc, R100 in Siemens, VC100 in Okuma. What are they?',
+      options: [
+        'Three tool numbers',
+        'Three ways to write a numbered variable',
+        'Three work offsets',
+        'Feed, speed and depth',
+      ],
+      answer: 'Three ways to write a numbered variable',
+      hints: ['What do you do with each of them?'],
+      explanation: 'The idea is the same: a box with a number that holds a value. If you know what a loop has to do, you can look up how each controller writes it.',
+      reviewSection: 'rigor',
+    },
+  ],
 
   mentalModel: [
     'Every language has: variables, conditions, loops. Learn the concept once, translate the syntax.',
@@ -1091,6 +1097,6 @@ draw();
     'WHILE loop = check condition → body → increment → repeat. All three parts are required.',
     'math.sin(degrees) is WRONG. math.sin(math.radians(degrees)) = Fanuc SIN[degrees].',
     'Fanuc #100 = Okuma VC100 = Siemens R100. Same concept, different controller brand.',
-    'Infinite loop on a CNC = machine hangs. Requires E-stop. Always ensure the loop can exit.',
+    'Infinite loop on a CNC = it runs until somebody presses RESET. Always make sure the loop can end.',
   ],
 }
