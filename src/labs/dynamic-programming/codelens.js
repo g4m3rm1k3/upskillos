@@ -3,6 +3,7 @@
 // offers a way back (codelens_return_path), the same handoff Project Studio and the blog use.
 // The file gets one call at the bottom, solve(...) on the input in the Run box, so there is
 // something to step through.
+import { sendToCodeLens } from '../codelens/handoff.js'
 
 // A JSON value written as Python source: true/false/null become True/False/None.
 export function pyLiteral(value) {
@@ -22,8 +23,7 @@ export function traceProgram(code, language, args) {
     : `${body}\n\n\nconsole.log(solve(${args.map(a => JSON.stringify(a)).join(', ')}));\n`
 }
 
-export function handOffToCodeLens(code, language, args, { storage = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
-  storage.setItem('codelens-handoff', JSON.stringify({ code: traceProgram(code, language, args), lang: language === 'Python' ? 'py' : 'js', ts: Date.now() }))
-  session.setItem('codelens_return_path', '#/lab/dynamic-programming')
-  session.setItem('codelens_return_label', 'Back to the DP lab')
+export function handOffToCodeLens(code, language, args, { storage, session } = {}) {
+  sendToCodeLens(traceProgram(code, language, args), language === 'Python' ? 'py' : 'js',
+    { path: '#/lab/dynamic-programming', label: 'Back to the DP lab' }, { storage, session })
 }

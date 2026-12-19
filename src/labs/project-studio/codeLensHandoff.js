@@ -7,6 +7,7 @@
 // CodeLens compiles one file. A project's own headers (#include "x.h") are pasted in here,
 // as the preprocessor would, so a program split into a .cpp and its headers still traces.
 // Definitions that live in another .cpp file can't be traced this way.
+import { sendToCodeLens } from '../codelens/handoff.js';
 
 export const TRACEABLE_FILE = /\.(cpp|cc|cxx)$/i;
 // Python traces one .py file too (CodeLens runs it in its own environment, pygame-ce included),
@@ -60,8 +61,6 @@ export async function inlineLocalHeaders(code, file, readFile, seen = new Set())
   return out.join('\n');
 }
 
-export function handOffToCodeLens(code, { lang = 'cpp', storage = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
-  storage.setItem('codelens-handoff', JSON.stringify({ code, lang, ts: Date.now() }));
-  session.setItem('codelens_return_path', '#/lab/project-studio');
-  session.setItem('codelens_return_label', 'Back to Project Studio');
+export function handOffToCodeLens(code, { lang = 'cpp', storage, session } = {}) {
+  sendToCodeLens(code, lang, { path: '#/lab/project-studio', label: 'Back to Project Studio' }, { storage, session });
 }
