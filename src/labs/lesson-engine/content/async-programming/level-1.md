@@ -218,12 +218,13 @@ assert result.profile.url.includes('u1') && result.orders.data === 'ok' && resul
 
 // Profile failure: required, must throw
 let threw = false
+let message = ''
 const failProfile = async (url) => {
   if (url.includes('/users/')) throw new Error('user not found')
   return { url, data: 'ok' }
 }
-try { await loadDashboard('u1', failProfile) } catch(e) { threw = true; assert e.message === 'user not found' }
-assert threw
+try { await loadDashboard('u1', failProfile) } catch(e) { threw = true; message = e.message }
+assert threw && message === 'user not found'
 
 // Optional failures: return partial results, don't throw
 const failOrders = async (url) => {

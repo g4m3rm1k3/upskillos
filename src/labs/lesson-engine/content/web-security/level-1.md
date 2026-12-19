@@ -285,8 +285,9 @@ assert q2.sql.includes('status = ?') && q2.sql.includes('user_id = ?') && q2.par
 
 // buildSafeQuery: table name outside the whitelist is rejected, not interpolated
 let threw = false
-try { buildSafeQuery('system_secrets', {}) } catch(e) { threw = true; assert e.message.includes('Invalid table name') }
-assert threw
+let message = ''
+try { buildSafeQuery('system_secrets', {}) } catch(e) { threw = true; message = e.message }
+assert threw && message.includes('Invalid table name')
 
 // safeHtmlText: encodes dangerous characters
 const encoded = safeHtmlText('<script>alert("XSS")</script>')

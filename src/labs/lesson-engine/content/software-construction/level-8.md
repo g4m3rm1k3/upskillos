@@ -143,7 +143,8 @@ Signs of HIGH cohesion:
 Analyse this code and identify the coupling issues.
 
 ```challenge
-// payment-processor.js
+// payment-processor.js — read it; it is shown as a comment, so it is not run.
+/*
 import db from './database.js'
 import { currentUser } from './globals.js'
 import Stripe from 'stripe'
@@ -164,6 +165,7 @@ export async function processPayment(orderId, amount) {
 
   return charge.id
 }
+*/
 
 const couplingIssues = {
   // Name the THREE coupling problems in processPayment and what type each is

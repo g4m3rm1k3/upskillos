@@ -161,20 +161,23 @@ Work with binary and hex representations directly.
 ```challenge
 // Convert and manipulate without using parseInt or toString — use arithmetic or bitwise ops.
 
-// 1. What is 0b10110101 in decimal?
-const binary_to_decimal = 0b10110101
+// Replace each null. For 1 and 5, work the answer out first and write it as a plain value;
+// for 2 to 4, write the expression.
 
-// 2. What is 0xFF & 0b10110101 in decimal?  (& = bitwise AND — keeps only bits set in both)
-const and_result = 0xFF & 0b10110101
+// 1. What is 0b10110101 in decimal? (Add up the place values of the 1 bits.)
+const binary_to_decimal = null
+
+// 2. What is 0xFF & 0b10110101?  (& = bitwise AND — keeps only bits set in both)
+const and_result = null
 
 // 3. Extract the low 4 bits (rightmost nibble) of 0b10110101 using & and 0b00001111
-const low_nibble = 0b10110101 & 0b00001111
+const low_nibble = null
 
 // 4. Extract the high 4 bits of 0b10110101: shift right by 4, then mask with 0b00001111
-const high_nibble = (0b10110101 >> 4) & 0b00001111
+const high_nibble = null
 
-// 5. Is 0.1 + 0.2 === 0.3 in JavaScript?
-const floatEquality = 0.1 + 0.2 === 0.3
+// 5. Is 0.1 + 0.2 === 0.3 in JavaScript? Write true or false.
+const floatEquality = null
 ```
 
 ```test
