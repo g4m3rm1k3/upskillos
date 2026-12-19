@@ -87,7 +87,7 @@ After ref: 10
 `doubleIt_value(int x)` — `x` is a copy. Changing `x` does not affect `a` at the call site.
 `doubleIt_ref(int& x)` — `x` is an alias for the caller's variable. Changing `x` changes `b` at the call site.
 
-**Enable Debug and step into both calls.** In `doubleIt_value`, the variables panel shows `x` as a separate variable from `a`. In `doubleIt_ref`, `x` refers to the same address as `b` — watch `b` change in the outer frame as `x` is modified.
+**Step into both calls in CodeLens** (the **🔬 Trace in CodeLens** button above the example, in the desktop app). In `doubleIt_value`, `x` is a separate variable from `a`. In `doubleIt_ref`, `x` refers to the same address as `b` — watch `b` change in the caller's frame as `x` is modified.
 
 ## Returning Multiple Values via Reference Parameters
 
@@ -148,6 +148,8 @@ int main() {
 ```text
 18
 ```
+
+`string` (from `#include <string>`) is C++'s text type; Level 7 covers it in full. Here it stands for any object that is expensive to copy.
 
 `const string& s` — the function can read `s` but cannot modify it (attempting to assign to `s` is a compile error). No copy is made — the function operates directly on the caller's string in memory.
 

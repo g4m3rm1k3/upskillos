@@ -51,7 +51,7 @@ Conditions use comparison operators:
 !     logical NOT (negates)
 ```
 
-**CS lens:** In C++, any non-zero integer is truthy and `0` is falsy — the same rule as C. `if (n)` is true whenever `n` is not zero. This lets you write `if (pointer)` to check if a pointer is non-null, a pattern covered in Level 4.
+**CS lens:** In C++, any non-zero integer is truthy and `0` is falsy — the same rule as C. `if (n)` is true whenever `n` is not zero. You will see this written in real code, but `if (n != 0)` says what it means.
 
 ## while Loops
 
@@ -80,7 +80,7 @@ int main() {
 
 The while loop checks the condition before each iteration. When `count` reaches `6`, `count <= 5` is false and the loop stops.
 
-**Enable Debug and step through this.** Watch `count` increment in the variables panel on each iteration.
+**Step through this in CodeLens** (the **🔬 Trace in CodeLens** button above the example, in the desktop app). Watch `count` increase on each iteration.
 
 ## for Loops
 
@@ -137,7 +137,7 @@ int main() {
 3	6	9
 ```
 
-`"\t"` — a tab character (escape sequence from Level 0). Used for alignment.
+`"\t"` — a tab character. A backslash inside quotes starts an **escape sequence**: two characters in the source that stand for one character that is hard to type. `\t` is a tab, `\n` a newline, `\\` a backslash and `\"` a double quote. Used here for alignment.
 
 **CS lens:** Nested loops multiply complexity. If the outer loop runs `m` times and the inner loop runs `n` times, the body executes `m × n` times — O(m × n). For the 3×3 table: 9 iterations. For an n×n table: n² iterations. This is why nested loops over large data sets are often too slow.
 

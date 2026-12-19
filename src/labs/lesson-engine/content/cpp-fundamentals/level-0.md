@@ -72,7 +72,7 @@ A
 `bool` — true or false. Printed as `1` (true) or `0` (false) by `cout` unless formatted otherwise.
 `char` — a single character, stored as a 1-byte integer (the ASCII code). `'A'` is the char literal for A.
 
-**Enable Debug and step through this.** Watch each variable appear in the panel as its declaration line executes. Notice that `bool` shows as `1`, not `true`.
+**Step through this in CodeLens** (the **🔬 Trace in CodeLens** button above the example, in the desktop app). Watch each variable appear as its declaration line executes. The debugger shows `isActive` as `true`: it is `cout` that prints a `bool` as `1`.
 
 **CS lens:** The type determines memory size. `int` uses 4 bytes; `double` uses 8 bytes; `bool` uses 1 byte; `char` uses 1 byte. The compiler uses these sizes to calculate where each variable lives in memory (its **address**). Python hides all of this — every Python int is actually a heap-allocated object with 28+ bytes of overhead regardless of the value's size.
 

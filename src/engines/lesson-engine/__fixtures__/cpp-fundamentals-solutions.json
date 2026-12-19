@@ -1,0 +1,26 @@
+{
+  "level-0.md": {
+    "Challenge: circle_stats": "#include <iostream>\nusing namespace std;\n\nint main() {\n    const double PI = 3.14159;\n    double radius = 7.0;\n    cout << \"Area: \" << PI * radius * radius << endl;\n    cout << \"Circumference: \" << 2 * PI * radius << endl;\n    return 0;\n}\n"
+  },
+  "level-1.md": {
+    "Challenge: sum_of_odds": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int sum = 0;\n    for (int n = 1; n <= 100; n++) {\n        if (n % 2 != 0) {\n            sum += n;\n        }\n    }\n    cout << sum << endl;\n    return 0;\n}\n"
+  },
+  "level-2.md": {
+    "Challenge: is_prime": "bool isPrime(int n) {\n    if (n < 2) return false;\n    for (int divisor = 2; divisor < n; divisor++) {\n        if (n % divisor == 0) return false;\n    }\n    return true;\n}\n"
+  },
+  "level-3.md": {
+    "Challenge: array_max": "int arrayMax(int arr[], int size) {\n    int largest = arr[0];\n    for (int i = 1; i < size; i++) {\n        if (arr[i] > largest) largest = arr[i];\n    }\n    return largest;\n}\n"
+  },
+  "level-4.md": {
+    "Challenge: swap": "void swap(int& a, int& b) {\n    int old = a;\n    a = b;\n    b = old;\n}\n"
+  },
+  "level-5.md": {
+    "Challenge: temperature_stats": "struct TempRecord {\n    double high;\n    double low;\n};\n\nTempRecord weekStats(double highs[], double lows[], int days) {\n    TempRecord result;\n    result.high = highs[0];\n    result.low = lows[0];\n    for (int i = 1; i < days; i++) {\n        if (highs[i] > result.high) result.high = highs[i];\n        if (lows[i] < result.low) result.low = lows[i];\n    }\n    return result;\n}\n"
+  },
+  "level-6.md": {
+    "Challenge: counter": "class Counter {\nprivate:\n    int count;\n\npublic:\n    Counter() {\n        count = 0;\n    }\n\n    void increment() {\n        count++;\n    }\n\n    void decrement() {\n        if (count > 0) count--;\n    }\n\n    int getCount() {\n        return count;\n    }\n\n    void reset() {\n        count = 0;\n    }\n};\n"
+  },
+  "level-7.md": {
+    "Challenge: word_count": "int wordCount(const string& sentence) {\n    int words = 0;\n    bool inWord = false;\n    for (char c : sentence) {\n        if (c == ' ') {\n            inWord = false;\n        } else if (!inWord) {\n            inWord = true;\n            words++;\n        }\n    }\n    return words;\n}\n"
+  }
+}

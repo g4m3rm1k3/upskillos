@@ -7,7 +7,7 @@ lang: cpp
 
 # Arrays & Pointers
 
-An array in C++ is a fixed-size block of memory holding elements of the same type, stored contiguously — one after another, no gaps. A pointer is a variable that stores a memory address. These two concepts are inseparable: the name of an array is a pointer to its first element. Understanding pointers is the key to understanding C++ — and to understanding what higher-level languages hide from you.
+An array in C++ is a fixed-size block of memory holding elements of the same type, stored contiguously — one after another, no gaps. A pointer is a variable that stores a memory address. These two concepts are closely tied: when you use an array's name in an expression, it converts to a pointer to its first element. Understanding pointers is the key to understanding C++ — and to understanding what higher-level languages hide from you.
 
 ## Declaring and Using Arrays
 
@@ -84,11 +84,11 @@ int main() {
 `*ptr` — the **dereference** operator. Reads (or writes) the value at the address `ptr` holds.
 `*ptr = 30` — writes `30` to the address `ptr` points to. Since `ptr` holds `&temperature`, this changes `temperature`.
 
-**Enable Debug and step through this.** Watch `ptr` show a hex address, and watch `temperature` change to `30` when `*ptr = 30` executes.
+**Step through this in CodeLens** (the **🔬 Trace in CodeLens** button above the example, in the desktop app). Watch `ptr` hold a hex address, and watch `temperature` change to `30` when `*ptr = 30` executes.
 
-## Arrays Are Pointers
+## Arrays Decay to Pointers
 
-The name of an array is a pointer to its first element:
+An array is not a pointer, but its name converts (**decays**) to a pointer to its first element almost everywhere you use it:
 
 ```cpp
 #include <iostream>
@@ -151,7 +151,7 @@ int main() {
 
 `int arr[]` in the parameter is equivalent to `int* arr`. The size is passed separately because the pointer alone carries no length information — there is no `.length` property.
 
-**SE lens:** This is one of C++'s most common sources of bugs: passing an array without its size, or passing the wrong size. The standard library's `std::vector` (covered in Level 6) solves this by bundling the data and its size together. In modern C++, raw arrays are rarely used in new code.
+**SE lens:** This is one of C++'s most common sources of bugs: passing an array without its size, or passing the wrong size. The standard library's `std::vector` (covered in Level 7) solves this by bundling the data and its size together. In modern C++, raw arrays are rarely used in new code.
 
 ## Challenge: array_max
 
@@ -159,7 +159,8 @@ Write a function `int arrayMax(int arr[], int size)` that returns the largest el
 
 ```challenge
 int arrayMax(int arr[], int size) {
-    // TODO
+    // TODO: replace this placeholder
+    return 0;
 }
 ```
 

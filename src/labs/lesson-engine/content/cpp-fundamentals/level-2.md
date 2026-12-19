@@ -7,7 +7,7 @@ lang: cpp
 
 # Functions
 
-A function in C++ must declare its return type before the name, and each parameter's type before its name. This is the compiler's way of knowing the memory layout at every call site before the program runs — there is no dynamic dispatch over types. The return type and parameter types form the function's **signature**, which is checked at every call.
+A function in C++ must declare its return type before the name, and each parameter's type before its name. This is how the compiler knows, before the program runs, the type of every value passed in and returned at each call, and rejects a call that doesn't match. The return type and parameter types form the function's **signature**, which is checked at every call.
 
 ## Declaring and Calling Functions
 
@@ -174,7 +174,8 @@ A number `n` is prime if no integer from `2` to `n-1` divides it evenly. `n % di
 
 ```challenge
 bool isPrime(int n) {
-    // TODO
+    // TODO: replace this placeholder
+    return false;
 }
 ```
 

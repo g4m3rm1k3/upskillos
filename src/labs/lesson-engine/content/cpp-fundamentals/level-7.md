@@ -146,7 +146,8 @@ Use `string::find` and `string::substr` to scan through the sentence, or a range
 
 ```challenge
 int wordCount(const string& sentence) {
-    // TODO
+    // TODO: replace this placeholder
+    return -1;
 }
 ```
 

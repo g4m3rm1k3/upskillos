@@ -171,7 +171,7 @@ int main() {
 6, 2
 ```
 
-`p->x` is equivalent to `(*p).x` — dereference the pointer, then access the field. The `->` operator combines both steps. Pointers to structs arise constantly in data structures (linked lists, trees) and are covered further in Level 6.
+`p->x` is equivalent to `(*p).x` — dereference the pointer, then access the field. The `->` operator combines both steps. Pointers to structs arise constantly in data structures such as linked lists and trees, where each struct points to the next.
 
 **SE lens:** Choosing between `.` and `->` is just a question of whether you have the struct itself (`pt.x`) or a pointer to the struct (`p->x`). The compiler tells you if you use the wrong one — it is a type error.
 
@@ -186,7 +186,9 @@ struct TempRecord {
 };
 
 TempRecord weekStats(double highs[], double lows[], int days) {
-    // TODO
+    TempRecord result = {0.0, 0.0};
+    // TODO: find the highest high and the lowest low
+    return result;
 }
 ```
 
