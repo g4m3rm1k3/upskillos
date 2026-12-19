@@ -1,53 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 513 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="513" height="200" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">SOH–CAH–TOA: Trig Ratios from a Right Triangle</text>
-
-  <!-- Right triangle: vertices at (40,170), (200,170), (200,60) -->
-  <!-- Bottom side: horizontal -->
-  <line x1="40" y1="170" x2="200" y2="170" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <!-- Right side: vertical -->
-  <line x1="200" y1="60" x2="200" y2="170" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Hypotenuse -->
-  <line x1="40" y1="170" x2="200" y2="60" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-
-  <!-- Right angle marker -->
-  <path d="M 200,170 L 188,170 L 188,158 L 200,158" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-
-  <!-- Angle θ at bottom-left -->
-  <path d="M 72,170 A 32,32 0 0,0 51,150" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="74" y="163" font-size="12" fill="var(--app-chart-red)" font-weight="700">θ</text>
-
-  <!-- Side labels -->
-  <text x="118" y="185" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">adjacent (adj)</text>
-  <text x="214" y="120" font-size="9" fill="var(--app-chart-green)" font-weight="700">opposite</text>
-  <text x="215" y="130" font-size="9" fill="var(--app-chart-green)" font-weight="700">(opp)</text>
-  <text x="100" y="100" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">hypotenuse (hyp)</text>
-
-  <!-- Divider -->
-  <line x1="228" y1="30" x2="228" y2="192" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-
-  <!-- SOH -->
-  <rect x="240" y="28" width="232" height="46" rx="7" fill="color-mix(in srgb, var(--app-chart-red) 10%, transparent)" stroke="var(--app-chart-red)" stroke-width="1"/>
-  <text x="280" y="46" font-size="12" fill="var(--app-chart-red)" font-weight="800">SOH</text>
-  <text x="338" y="42" font-size="9" fill="var(--app-chart-red)">sin(θ) =</text>
-  <text x="390" y="42" font-size="10" fill="var(--app-chart-red)" font-weight="700">opp / hyp</text>
-  <text x="356" y="56" font-size="7.5" fill="var(--app-muted)">sine = opposite over hypotenuse</text>
-
-  <!-- CAH -->
-  <rect x="240" y="82" width="232" height="46" rx="7" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <text x="280" y="100" font-size="12" fill="var(--app-chart-blue)" font-weight="800">CAH</text>
-  <text x="338" y="96" font-size="9" fill="var(--app-chart-blue)">cos(θ) =</text>
-  <text x="390" y="96" font-size="10" fill="var(--app-chart-blue)" font-weight="700">adj / hyp</text>
-  <text x="356" y="110" font-size="7.5" fill="var(--app-muted)">cosine = adjacent over hypotenuse</text>
-
-  <!-- TOA -->
-  <rect x="240" y="136" width="232" height="46" rx="7" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="280" y="154" font-size="12" fill="var(--app-chart-green)" font-weight="800">TOA</text>
-  <text x="338" y="150" font-size="9" fill="var(--app-chart-green)">tan(θ) =</text>
-  <text x="390" y="150" font-size="10" fill="var(--app-chart-green)" font-weight="700">opp / adj</text>
-  <text x="356" y="164" font-size="7.5" fill="var(--app-muted)">tangent = opposite over adjacent</text>
-
-  <!-- Memory hint at bottom left -->
-  <text x="40" y="192" font-size="7.5" fill="var(--app-muted)">"Some Old Hippy Caught Another Hippy Tripping On Acid"</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 244" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="244" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">SOH · CAH · TOA</text>
+  <polygon points="34,186 222,186 222,64" fill="color-mix(in srgb, var(--app-chart-blue) 8%, transparent)"/>
+  <line x1="34" y1="186" x2="222" y2="64" stroke="var(--app-chart-orange)" stroke-width="2.8"/>
+  <line x1="222" y1="186" x2="222" y2="64" stroke="var(--app-chart-red)" stroke-width="2.8"/>
+  <line x1="34" y1="186" x2="222" y2="186" stroke="var(--app-chart-green)" stroke-width="2.8"/>
+  <polyline points="211,186 211,175 222,175" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="66,186 65.9,183.7 65.7,181.4 65.3,179.1 64.7,176.9 64,174.7 63.1,172.6 62,170.6 60.8,168.6" fill="none" stroke="var(--app-chart-purple)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="74" y="177" font-size="14" fill="var(--app-chart-purple)" font-weight="700" font-style="italic">θ</text>
+  <text x="120" y="116" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700" transform="rotate(-33.0 120 116)">hypotenuse</text>
+  <text x="216" y="130" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700" transform="rotate(-90 216 130)">opposite</text>
+  <text x="128" y="204" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">adjacent</text>
+  <text x="128" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">The names depend on which angle is θ.</text>
+  <rect x="248" y="40" width="220" height="56" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="262" y="73" font-size="15" fill="var(--app-chart-purple)" font-weight="700">SOH</text>
+  <text x="304" y="73" font-size="12" fill="var(--app-text)" font-weight="700">sin θ =</text>
+  <text x="408" y="64" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">opposite</text>
+  <line x1="368" y1="70" x2="448" y2="70" stroke="var(--app-text)" stroke-width="1.2"/>
+  <text x="408" y="85" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">hypotenuse</text>
+  <rect x="248" y="104" width="220" height="56" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="262" y="137" font-size="15" fill="var(--app-chart-purple)" font-weight="700">CAH</text>
+  <text x="304" y="137" font-size="12" fill="var(--app-text)" font-weight="700">cos θ =</text>
+  <text x="408" y="128" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">adjacent</text>
+  <line x1="368" y1="134" x2="448" y2="134" stroke="var(--app-text)" stroke-width="1.2"/>
+  <text x="408" y="149" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">hypotenuse</text>
+  <rect x="248" y="168" width="220" height="56" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="262" y="201" font-size="15" fill="var(--app-chart-purple)" font-weight="700">TOA</text>
+  <text x="304" y="201" font-size="12" fill="var(--app-text)" font-weight="700">tan θ =</text>
+  <text x="408" y="192" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">opposite</text>
+  <line x1="368" y1="198" x2="448" y2="198" stroke="var(--app-text)" stroke-width="1.2"/>
+  <text x="408" y="213" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">adjacent</text>
 </svg>

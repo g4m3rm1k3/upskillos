@@ -1,27 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Shell vs Disk — Choosing the Right Method</text>
-  <rect x="8" y="24" width="228" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="122" y="44" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">USE SHELLS WHEN:</text>
-  <rect x="16" y="50" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="122" y="66" font-size="8" fill="var(--app-text)" text-anchor="middle">Rotating around y-axis</text>
-  <rect x="16" y="78" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="122" y="94" font-size="8" fill="var(--app-text)" text-anchor="middle">Region given as y=f(x)</text>
-  <rect x="16" y="106" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="122" y="122" font-size="8" fill="var(--app-text)" text-anchor="middle">Solving for x from y is hard</text>
-  <rect x="16" y="134" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="122" y="150" font-size="8" fill="var(--app-text)" text-anchor="middle">e.g. ∫ y=x²−x from 0 to 1</text>
-  <text x="122" y="172" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">V = 2π ∫₀¹ x(x²−x) dx</text>
-
-  <rect x="244" y="24" width="228" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="358" y="44" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">USE DISKS/WASHERS WHEN:</text>
-  <rect x="252" y="50" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="358" y="66" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">Rotating around x-axis</text>
-  <rect x="252" y="78" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="358" y="94" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">Region given as y=f(x)</text>
-  <rect x="252" y="106" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="358" y="122" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">Simple to compute R and r</text>
-  <rect x="252" y="134" width="212" height="24" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="358" y="150" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">e.g. ∫ y=√x from 0 to 4</text>
-  <text x="358" y="172" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">V = π ∫₀⁴ (√x)² dx = 8π</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Shells or disks?</text>
+  <rect x="12" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Shells</text>
+  <rect x="244" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Disks and washers</text>
+  <text x="124" y="80" font-size="11.5" fill="var(--app-text)" text-anchor="middle">y = f(x), turned about the y-axis</text>
+  <text x="124" y="104" font-size="11.5" fill="var(--app-text)" text-anchor="middle">strips run beside the axis</text>
+  <text x="124" y="128" font-size="11.5" fill="var(--app-text)" text-anchor="middle">no need to solve for x</text>
+  <line x1="32" y1="148" x2="216" y2="148" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <text x="124" y="174" font-size="11" fill="var(--app-muted)" text-anchor="middle">y = x − x², 0 to 1, y-axis:</text>
+  <text x="124" y="198" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">2π ∫₀¹ x(x − x²) dx = π/6</text>
+  <text x="356" y="80" font-size="11.5" fill="var(--app-text)" text-anchor="middle">y = f(x), turned about the x-axis</text>
+  <text x="356" y="104" font-size="11.5" fill="var(--app-text)" text-anchor="middle">strips stand on the axis</text>
+  <text x="356" y="128" font-size="11.5" fill="var(--app-text)" text-anchor="middle">a hole makes it a washer</text>
+  <line x1="264" y1="148" x2="448" y2="148" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <text x="356" y="174" font-size="11" fill="var(--app-muted)" text-anchor="middle">y = √x, 0 to 4, x-axis:</text>
+  <text x="356" y="198" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">π ∫₀⁴ (√x)² dx = 8π</text>
 </svg>

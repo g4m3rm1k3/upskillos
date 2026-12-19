@@ -1,37 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">FTC Part 1 — Accumulation Function &amp; Its Derivative</text>
-  <rect x="8" y="22" width="270" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <line x1="28" y1="165" x2="270" y2="165" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="28" y1="28" x2="28" y2="169" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Shaded area from a to x -->
-  <path d="M 55,165 L 55,110 Q 80,84 110,66 Q 135,52 155,50 L 155,165 Z" fill="var(--app-chart-purple)" opacity="0.25"/>
-  <!-- Extended to x+h -->
-  <path d="M 155,165 L 155,50 Q 168,46 180,46 L 180,165 Z" fill="var(--app-chart-red)" opacity="0.3"/>
-  <!-- Curve -->
-  <path d="M 35,145 Q 55,120 80,94 Q 110,68 140,53 Q 165,42 195,40 Q 220,38 260,40" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Labels -->
-  <text x="55" y="182" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">a</text>
-  <text x="155" y="182" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">x</text>
-  <text x="180" y="182" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle">x+h</text>
-  <line x1="55" y1="160" x2="55" y2="169" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <line x1="155" y1="160" x2="155" y2="169" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <line x1="180" y1="160" x2="180" y2="169" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <!-- A(x) label -->
-  <text x="100" y="125" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">A(x)</text>
-  <!-- Thin strip -->
-  <text x="168" y="80" font-size="8.5" fill="var(--app-chart-red)">≈f(x)·h</text>
-  <!-- Right panel -->
-  <rect x="286" y="26" width="186" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="379" y="46" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">FTC Part 1</text>
-  <rect x="294" y="52" width="170" height="28" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="379" y="66" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">A(x) = ∫ₐˣ f(t) dt</text>
-  <text x="379" y="80" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">(accumulation function)</text>
-  <rect x="294" y="86" width="170" height="28" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="379" y="100" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A′(x) = f(x)</text>
-  <text x="379" y="114" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">(derivative of integral)</text>
-  <text x="379" y="136" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">Key idea: each extra</text>
-  <text x="379" y="150" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">thin strip A(x+h)−A(x)</text>
-  <text x="379" y="164" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">has height ≈ f(x)</text>
-  <text x="379" y="180" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">∴ d/dx[∫ₐˣ f(t) dt] = f(x)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The area grows at the rate f(x)</text>
+  <line x1="34" y1="220" x2="282" y2="220" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,220 276.6,223.3 276.6,216.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="220" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="232" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="66,143.4 67.5,142.1 69,140.8 70.5,139.5 72,138.2 73.5,136.9 75,135.7 76.5,134.4 78,133.2 79.5,132 81,130.8 82.5,129.6 84,128.4 85.5,127.2 87,126 88.5,124.9 90,123.7 91.5,122.6 93,121.4 94.5,120.3 96,119.2 97.5,118.1 99,117 100.5,116 102,114.9 103.5,113.9 105,112.8 106.5,111.8 108,110.8 109.5,109.8 111,108.8 112.5,107.8 114,106.8 115.5,105.9 117,104.9 118.5,104 120,103.1 121.5,102.1 123,101.2 124.5,100.3 126,99.5 127.5,98.6 129,97.7 130.5,96.9 132,96 133.5,95.2 135,94.4 136.5,93.6 138,92.8 139.5,92 141,91.2 142.5,90.5 144,89.7 145.5,89 147,88.2 148.5,87.5 150,86.8 151.5,86.1 153,85.4 154.5,84.8 156,84.1 157.5,83.5 159,82.8 160.5,82.2 162,81.6 163.5,80.9 165,80.4 166.5,79.8 168,79.2 169.5,78.6 171,78.1 172.5,77.5 174,77 174,220 172.5,220 171,220 169.5,220 168,220 166.5,220 165,220 163.5,220 162,220 160.5,220 159,220 157.5,220 156,220 154.5,220 153,220 151.5,220 150,220 148.5,220 147,220 145.5,220 144,220 142.5,220 141,220 139.5,220 138,220 136.5,220 135,220 133.5,220 132,220 130.5,220 129,220 127.5,220 126,220 124.5,220 123,220 121.5,220 120,220 118.5,220 117,220 115.5,220 114,220 112.5,220 111,220 109.5,220 108,220 106.5,220 105,220 103.5,220 102,220 100.5,220 99,220 97.5,220 96,220 94.5,220 93,220 91.5,220 90,220 88.5,220 87,220 85.5,220 84,220 82.5,220 81,220 79.5,220 78,220 76.5,220 75,220 73.5,220 72,220 70.5,220 69,220 67.5,220 66,220" fill="color-mix(in srgb, var(--app-chart-purple) 18%, transparent)"/>
+  <polygon points="174,77 174.4,76.9 174.8,76.7 175.2,76.6 175.6,76.5 175.9,76.3 176.3,76.2 176.7,76.1 177.1,75.9 177.5,75.8 177.9,75.7 178.3,75.5 178.7,75.4 179.1,75.3 179.4,75.2 179.8,75 180.2,74.9 180.6,74.8 181,74.7 181.4,74.5 181.8,74.4 182.2,74.3 182.6,74.2 182.9,74.1 183.3,73.9 183.7,73.8 184.1,73.7 184.5,73.6 184.9,73.5 185.3,73.4 185.7,73.2 186.1,73.1 186.4,73 186.8,72.9 187.2,72.8 187.6,72.7 188,72.6 188.4,72.5 188.8,72.3 189.2,72.2 189.6,72.1 189.9,72 190.3,71.9 190.7,71.8 191.1,71.7 191.5,71.6 191.9,71.5 192.3,71.4 192.7,71.3 193.1,71.2 193.4,71.1 193.8,71 194.2,70.9 194.6,70.8 195,70.7 195.4,70.6 195.8,70.5 196.2,70.4 196.6,70.3 196.9,70.2 197.3,70.1 197.7,70.1 198.1,70 198.5,69.9 198.9,69.8 199.3,69.7 199.7,69.6 200.1,69.5 200.4,69.4 200.8,69.3 201.2,69.3 201.6,69.2 202,69.1 202,220 201.6,220 201.2,220 200.8,220 200.4,220 200.1,220 199.7,220 199.3,220 198.9,220 198.5,220 198.1,220 197.7,220 197.3,220 196.9,220 196.6,220 196.2,220 195.8,220 195.4,220 195,220 194.6,220 194.2,220 193.8,220 193.4,220 193.1,220 192.7,220 192.3,220 191.9,220 191.5,220 191.1,220 190.7,220 190.3,220 189.9,220 189.6,220 189.2,220 188.8,220 188.4,220 188,220 187.6,220 187.2,220 186.8,220 186.4,220 186.1,220 185.7,220 185.3,220 184.9,220 184.5,220 184.1,220 183.7,220 183.3,220 182.9,220 182.6,220 182.2,220 181.8,220 181.4,220 181,220 180.6,220 180.2,220 179.8,220 179.4,220 179.1,220 178.7,220 178.3,220 177.9,220 177.5,220 177.1,220 176.7,220 176.3,220 175.9,220 175.6,220 175.2,220 174.8,220 174.4,220 174,220" fill="color-mix(in srgb, var(--app-chart-red) 28%, transparent)"/>
+  <polyline points="46,161.9 49.1,158.9 52.2,156 55.3,153 58.4,150.2 61.6,147.3 64.7,144.6 67.8,141.8 70.9,139.1 74,136.5 77.1,133.9 80.2,131.4 83.3,128.9 86.4,126.4 89.6,124 92.7,121.7 95.8,119.4 98.9,117.1 102,114.9 105.1,112.8 108.2,110.6 111.3,108.6 114.4,106.6 117.6,104.6 120.7,102.7 123.8,100.8 126.9,98.9 130,97.2 133.1,95.4 136.2,93.7 139.3,92.1 142.4,90.5 145.6,89 148.7,87.5 151.8,86 154.9,84.6 158,83.2 161.1,81.9 164.2,80.7 167.3,79.4 170.4,78.3 173.6,77.2 176.7,76.1 179.8,75.1 182.9,74.1 186,73.1 189.1,72.3 192.2,71.4 195.3,70.6 198.4,69.9 201.6,69.2 204.7,68.5 207.8,67.9 210.9,67.4 214,66.9 217.1,66.4 220.2,66 223.3,65.6 226.4,65.3 229.6,65.1 232.7,64.8 235.8,64.7 238.9,64.5 242,64.4 245.1,64.4 248.2,64.4 251.3,64.5 254.4,64.6 257.6,64.8 260.7,65 263.8,65.2 266.9,65.5 270,65.8" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="66" y1="220" x2="66" y2="143.4" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="174" y1="220" x2="174" y2="77" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <line x1="202" y1="220" x2="202" y2="69.1" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="66" y1="217" x2="66" y2="223" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="66" y="234" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="174" y1="217" x2="174" y2="223" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="174" y="234" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <line x1="202" y1="217" x2="202" y2="223" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="202" y="234" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x+h</text>
+  <text x="118" y="169.4" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">A(x)</text>
+  <text x="206" y="146.4" font-size="10.5" fill="var(--app-chart-red)" font-weight="700">about f(x) · h</text>
+  <text x="234" y="47.5" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">y = f(t)</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Area so far</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A(x) = ∫ₐˣ f(t) dt</text>
+  <text x="386" y="102" font-size="11" fill="var(--app-muted)" text-anchor="middle">a is fixed, x moves</text>
+  <rect x="304" y="138" width="164" height="96" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">One more strip</text>
+  <text x="386" y="176" font-size="10.5" fill="var(--app-text)" text-anchor="middle">A(x + h) − A(x) ≈ f(x) · h</text>
+  <text x="386" y="195" font-size="10.5" fill="var(--app-text)" text-anchor="middle">divide by h, let h → 0:</text>
+  <text x="386" y="214" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">A′(x) = f(x)</text>
 </svg>

@@ -1,71 +1,39 @@
-<svg viewBox="0 0 480 215" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="215" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Intermediate Value Theorem — Continuous Curves Cannot Jump</text>
-
-  <!-- LEFT: IVT main diagram -->
-  <!-- Axes: origin at (40, 170), scale 1 unit = 50px -->
-  <line x1="36" y1="170" x2="240" y2="170" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="36" y1="40" x2="36" y2="173" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <polygon points="238,166 246,170 238,174" fill="var(--app-muted)"/>
-
-  <!-- y=0 dashed line -->
-  <line x1="36" y1="120" x2="240" y2="120" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
-  <text x="28" y="124" font-size="8" text-anchor="end" fill="var(--app-muted)">0</text>
-
-  <!-- Tick marks -->
-  <line x1="86" y1="167" x2="86" y2="173" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="186" y1="167" x2="186" y2="173" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="86" y="183" font-size="9" text-anchor="middle" fill="var(--app-muted)">a</text>
-  <text x="186" y="183" font-size="9" text-anchor="middle" fill="var(--app-muted)">b</text>
-
-  <!-- f(a) < 0 marker -->
-  <line x1="33" y1="148" x2="39" y2="148" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="26" y="152" font-size="8" fill="var(--app-chart-red)" text-anchor="end">f(a)</text>
-
-  <!-- f(b) > 0 marker -->
-  <line x1="33" y1="62" x2="39" y2="62" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="26" y="66" font-size="8" fill="var(--app-chart-green)" text-anchor="end">f(b)</text>
-
-  <!-- Continuous curve from (86,148) to (186,62) — must cross y=0 -->
-  <path d="M 86,148 C 106,144 118,134 130,120 C 142,106 160,78 186,62" fill="none" stroke="var(--app-chart-purple)" stroke-width="3"/>
-
-  <!-- Crossing point at c -->
-  <circle cx="130" cy="120" r="5" fill="var(--app-chart-red)"/>
-  <line x1="130" y1="120" x2="130" y2="170" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="3,3"/>
-  <text x="130" y="183" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">c</text>
-  <text x="136" y="115" font-size="8.5" fill="var(--app-chart-red)">f(c) = 0</text>
-  <text x="136" y="126" font-size="8" fill="var(--app-chart-red)">guaranteed!</text>
-
-  <!-- Start point dot -->
-  <circle cx="86" cy="148" r="4" fill="var(--app-chart-red)"/>
-  <!-- End point dot -->
-  <circle cx="186" cy="62" r="4" fill="var(--app-chart-green)"/>
-
-  <!-- "Can't jump" annotation: broken version -->
-  <path d="M 86,148 C 100,148 108,170 118,170 M 125,80 C 135,62 155,62 186,62" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.4"/>
-  <text x="130" y="165" font-size="7.5" fill="var(--app-text)" text-anchor="middle" opacity="0.6">× jump not allowed</text>
-
-  <!-- DIVIDER -->
-  <line x1="252" y1="28" x2="252" y2="205" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Statement + applications -->
-  <text x="366" y="38" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">IVT Statement</text>
-
-  <rect x="260" y="44" width="212" height="56" rx="5" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1"/>
-  <text x="366" y="60" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">If f is continuous on [a, b] and</text>
-  <text x="366" y="74" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">N is any value between f(a) and f(b),</text>
-  <text x="366" y="88" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">then ∃ c ∈ (a,b) such that f(c) = N</text>
-
-  <!-- Root-finding use case -->
-  <text x="366" y="116" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Root-Finding Corollary</text>
-  <rect x="260" y="122" width="212" height="46" rx="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="366" y="138" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">If f(a) and f(b) have opposite signs</text>
-  <text x="366" y="152" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">→ f has at least one root in (a, b)</text>
-  <text x="366" y="162" font-size="8" text-anchor="middle" fill="var(--app-muted)">(sign change guarantees crossing)</text>
-
-  <!-- Example -->
-  <rect x="260" y="178" width="212" height="28" rx="5" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="color-mix(in srgb, var(--app-chart-orange) 50%, transparent)" stroke-width="1"/>
-  <text x="366" y="192" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle">f(x) = x³ − x − 1</text>
-  <text x="366" y="202" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">f(1)=−1 &lt; 0, f(2)=5 &gt; 0 → root in (1,2)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">No jumps: every height in between is reached</text>
+  <line x1="34" y1="226" x2="282" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,226 276.6,229.3 276.6,222.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="61.6,170.8 64.2,167.7 66.9,164.6 69.6,161.5 72.3,158.6 75,155.8 77.6,153 80.3,150.4 83,148 85.7,145.6 88.3,143.4 91,141.4 93.7,139.5 96.4,137.8 99.1,136.2 101.7,134.9 104.4,133.6 107.1,132.6 109.8,131.7 112.5,130.9 115.1,130.3 117.8,129.9 120.5,129.6 123.2,129.4 125.9,129.4 128.5,129.4 131.2,129.6 133.9,129.8 136.6,130.2 139.2,130.6 141.9,131 144.6,131.5 147.3,132 150,132.5 152.6,133 155.3,133.4 158,133.9 160.7,134.3 163.4,134.6 166,134.8 168.7,135 171.4,135.1 174.1,135 176.8,134.8 179.4,134.5 182.1,134.1 184.8,133.5 187.5,132.7 190.1,131.8 192.8,130.7 195.5,129.5 198.2,128.1 200.9,126.5 203.5,124.8 206.2,122.9 208.9,120.9 211.6,118.7 214.3,116.4 216.9,113.9 219.6,111.3 222.3,108.5 225,105.7 227.7,102.7 230.3,99.7 233,96.6 235.7,93.4 238.4,90.2 241,87 243.7,83.7 246.4,80.4 249.1,77.2 251.8,73.9 254.4,70.7" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="34" y1="118" x2="268.2" y2="118" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="212.3" y1="226" x2="212.3" y2="118" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <circle cx="212.3" cy="118" r="5" fill="var(--app-chart-purple)"/>
+  <circle cx="61.6" cy="170.8" r="5" fill="var(--app-chart-red)"/>
+  <line x1="61.6" y1="226" x2="61.6" y2="170.8" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="34" y1="170.8" x2="61.6" y2="170.8" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="61.6" y1="223" x2="61.6" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="61.6" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <text x="29" y="174.8" font-size="10.5" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">f(a)</text>
+  <circle cx="254.4" cy="70.7" r="5" fill="var(--app-chart-green)"/>
+  <line x1="254.4" y1="226" x2="254.4" y2="70.7" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="34" y1="70.7" x2="254.4" y2="70.7" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="254.4" y1="223" x2="254.4" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="254.4" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <text x="29" y="74.7" font-size="10.5" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">f(b)</text>
+  <text x="28" y="122" font-size="11" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">N</text>
+  <line x1="212.3" y1="223" x2="212.3" y2="229" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="212.3" y="240" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="middle">c</text>
+  <rect x="304" y="44" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">If f has no jumps</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">pick any height N</text>
+  <text x="386" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle">between f(a) and f(b):</text>
+  <text x="386" y="118" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">some c has f(c) = N</text>
+  <rect x="304" y="146" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="163" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Why</text>
+  <text x="386" y="184" font-size="10.5" fill="var(--app-text)" text-anchor="middle">To get from one height to</text>
+  <text x="386" y="200" font-size="10.5" fill="var(--app-text)" text-anchor="middle">the other without a jump, f</text>
+  <text x="386" y="216" font-size="10.5" fill="var(--app-text)" text-anchor="middle">has to cross the line.</text>
 </svg>

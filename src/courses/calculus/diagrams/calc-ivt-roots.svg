@@ -1,58 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Intermediate Value Theorem — Root Guarantee</text>
-
-  <!-- LEFT: IVT visual -->
-  <rect x="10" y="24" width="240" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-teal)" stroke-width="1.5"/>
-  <text x="130" y="42" font-size="9" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">If f is continuous on [a, b]...</text>
-
-  <!-- Axes -->
-  <line x1="28" y1="164" x2="240" y2="164" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="28" y1="44" x2="28" y2="172" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- Horizontal zero line -->
-  <line x1="28" y1="114" x2="240" y2="114" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="20" y="117" font-size="7.5" fill="var(--app-muted)" text-anchor="end">0</text>
-
-  <!-- f(a) negative: below zero (y > 114 in SVG) -->
-  <line x1="50" y1="164" x2="50" y2="140" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <text x="50" y="180" font-size="8" fill="var(--app-chart-teal)" text-anchor="middle">a</text>
-  <circle cx="50" cy="140" r="4" fill="var(--app-chart-red)"/>
-  <text x="38" y="137" font-size="7.5" fill="var(--app-chart-red)">f(a)&lt;0</text>
-
-  <!-- Curve crosses zero somewhere in (a,b) -->
-  <path d="M 50,140 Q 90,150 120,114 Q 150,78 200,60" fill="none" stroke="var(--app-chart-teal)" stroke-width="2.5"/>
-
-  <!-- f(b) positive: above zero (y < 114 in SVG) -->
-  <line x1="200" y1="164" x2="200" y2="60" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <text x="200" y="180" font-size="8" fill="var(--app-chart-teal)" text-anchor="middle">b</text>
-  <circle cx="200" cy="60" r="4" fill="var(--app-chart-green)"/>
-  <text x="214" y="57" font-size="7.5" fill="var(--app-chart-green)">f(b)&gt;0</text>
-
-  <!-- Root c where curve crosses zero -->
-  <circle cx="120" cy="114" r="5" fill="var(--app-chart-purple)"/>
-  <line x1="120" y1="114" x2="120" y2="164" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="3,2"/>
-  <text x="120" y="180" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">c</text>
-  <text x="126" y="108" font-size="7.5" fill="var(--app-chart-purple)" font-weight="700">f(c)=0</text>
-
-  <!-- IVT statement -->
-  <rect x="18" y="155" width="214" height="0" rx="0" fill="none"/>
-
-  <!-- RIGHT: formal statement -->
-  <rect x="258" y="24" width="212" height="168" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="364" y="44" font-size="9.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">IVT — Formal Statement</text>
-  <line x1="266" y1="50" x2="462" y2="50" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="270" y="68" font-size="8" fill="var(--app-text)">If f is continuous on [a, b]</text>
-  <text x="270" y="82" font-size="8" fill="var(--app-text)">and N is any number between</text>
-  <text x="270" y="96" font-size="8" fill="var(--app-text)">f(a) and f(b), then there</text>
-  <text x="270" y="110" font-size="8" fill="var(--app-text)">exists at least one c in (a, b)</text>
-  <text x="270" y="124" font-size="8" fill="var(--app-text)">such that f(c) = N.</text>
-
-  <line x1="266" y1="134" x2="462" y2="134" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="270" y="150" font-size="8.5" fill="var(--app-chart-blue)" font-weight="700">Root Corollary:</text>
-  <text x="270" y="163" font-size="8" fill="var(--app-text)">If f(a) &lt; 0 and f(b) &gt; 0</text>
-  <text x="270" y="176" font-size="8" fill="var(--app-text)">(or vice versa), then f has</text>
-  <text x="270" y="189" font-size="9" fill="var(--app-chart-green)" font-weight="700">at least one root in (a, b)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A change of sign means a zero</text>
+  <line x1="34" y1="171.7" x2="282" y2="171.7" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,171.7 276.6,175 276.6,168.4" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="183.7" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <line x1="34" y1="171.7" x2="267.4" y2="171.7" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polyline points="55.9,201.8 58.7,201.4 61.4,201.1 64.2,200.7 67,200.3 69.8,199.8 72.5,199.3 75.3,198.7 78.1,198.1 80.9,197.5 83.6,196.8 86.4,196.1 89.2,195.3 92,194.5 94.7,193.6 97.5,192.6 100.3,191.7 103.1,190.6 105.8,189.6 108.6,188.4 111.4,187.2 114.2,186 117,184.7 119.7,183.3 122.5,181.9 125.3,180.4 128.1,178.9 130.8,177.3 133.6,175.6 136.4,173.9 139.2,172.1 141.9,170.2 144.7,168.3 147.5,166.3 150.3,164.3 153,162.1 155.8,160 158.6,157.7 161.4,155.4 164.1,152.9 166.9,150.5 169.7,147.9 172.5,145.3 175.2,142.6 178,139.8 180.8,136.9 183.6,134 186.3,131 189.1,127.9 191.9,124.7 194.7,121.4 197.4,118.1 200.2,114.6 203,111.1 205.8,107.5 208.6,103.8 211.3,100 214.1,96.2 216.9,92.2 219.7,88.2 222.4,84 225.2,79.8 228,75.4 230.8,71 233.5,66.5 236.3,61.9 239.1,57.2 241.9,52.3 244.6,47.4 247.4,42.4 250.2,37.3" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="92.4" cy="194.3" r="5" fill="var(--app-chart-red)"/>
+  <text x="92.4" y="211.3" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f(1) = −1</text>
+  <line x1="92.4" y1="171.7" x2="92.4" y2="194.3" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="238.2" cy="58.6" r="5" fill="var(--app-chart-green)"/>
+  <text x="228.2" y="62.6" font-size="11" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">f(2) = 5</text>
+  <line x1="238.2" y1="171.7" x2="238.2" y2="58.6" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="238.2" y1="168.7" x2="238.2" y2="174.7" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="238.2" y="185.7" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">2</text>
+  <text x="92.4" y="165.7" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <circle cx="139.7" cy="171.7" r="5" fill="var(--app-chart-purple)"/>
+  <text x="145.7" y="188.7" font-size="11" fill="var(--app-chart-purple)" font-weight="700">c ≈ 1.325</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">f(x) = x³ − x − 1</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">below 0 at x = 1,</text>
+  <text x="386" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle">above 0 at x = 2</text>
+  <rect x="304" y="138" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">So f(c) = 0</text>
+  <text x="386" y="176" font-size="10.5" fill="var(--app-text)" text-anchor="middle">for some c between.</text>
+  <text x="386" y="194" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">Halve the interval again</text>
+  <text x="386" y="212" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">and again to find it.</text>
 </svg>

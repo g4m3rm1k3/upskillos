@@ -1,35 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Riemann Sums — Left vs Right Endpoints</text>
-  <!-- LEFT panel -->
-  <rect x="8" y="24" width="228" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="122" y="42" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">LEFT Endpoint Sum (Lₙ)</text>
-  <line x1="20" y1="162" x2="228" y2="162" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="20" y1="42" x2="20" y2="166" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Left rectangles under curve -->
-  <rect x="32" y="125" width="38" height="37" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <rect x="70" y="103" width="38" height="59" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <rect x="108" y="85" width="38" height="77" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <rect x="146" y="72" width="38" height="90" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <rect x="184" y="62" width="38" height="100" fill="var(--app-chart-blue)" opacity="0.3" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <!-- Curve -->
-  <path d="M 30,140 Q 55,115 80,95 Q 110,74 140,60 Q 165,50 195,44 Q 212,40 225,38" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <text x="122" y="178" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">height = f(left edge)</text>
-  <text x="122" y="188" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">overestimates decreasing f</text>
-
-  <!-- RIGHT panel -->
-  <rect x="244" y="24" width="228" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="358" y="42" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">RIGHT Endpoint Sum (Rₙ)</text>
-  <line x1="256" y1="162" x2="464" y2="162" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="256" y1="42" x2="256" y2="166" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Right rectangles under curve -->
-  <rect x="268" y="103" width="38" height="59" fill="var(--app-chart-red)" opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1"/>
-  <rect x="306" y="85" width="38" height="77" fill="var(--app-chart-red)" opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1"/>
-  <rect x="344" y="72" width="38" height="90" fill="var(--app-chart-red)" opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1"/>
-  <rect x="382" y="62" width="38" height="100" fill="var(--app-chart-red)" opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1"/>
-  <rect x="420" y="55" width="38" height="107" fill="var(--app-chart-red)" opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1"/>
-  <!-- Curve -->
-  <path d="M 266,140 Q 291,115 316,95 Q 346,74 376,60 Q 401,50 431,44 Q 448,40 461,38" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <text x="358" y="178" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">height = f(right edge)</text>
-  <text x="358" y="188" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">underestimates decreasing f</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Left ends or right ends</text>
+  <rect x="12" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Left ends: L₅</text>
+  <rect x="244" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Right ends: R₅</text>
+  <line x1="34" y1="180" x2="214" y2="180" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="216,180 208.6,183.3 208.6,176.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="180" x2="34" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,58 37.3,65.4 30.7,65.4" fill="var(--app-muted)"/>
+  <rect x="43.8" y="144.6" width="31.1" height="35.4" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="43.8" cy="144.6" r="3" fill="var(--app-chart-blue)"/>
+  <rect x="74.9" y="120.5" width="31.1" height="59.5" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="74.9" cy="120.5" r="3" fill="var(--app-chart-blue)"/>
+  <rect x="106" y="101.9" width="31.1" height="78.1" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="106" cy="101.9" r="3" fill="var(--app-chart-blue)"/>
+  <rect x="137.1" y="88.6" width="31.1" height="91.4" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="137.1" cy="88.6" r="3" fill="var(--app-chart-blue)"/>
+  <rect x="168.2" y="80.8" width="31.1" height="99.2" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="168.2" cy="80.8" r="3" fill="var(--app-chart-blue)"/>
+  <polyline points="37.3,150.4 39.6,148.3 42,146.2 44.4,144.1 46.7,142.1 49.1,140.1 51.5,138.2 53.8,136.3 56.2,134.4 58.5,132.5 60.9,130.7 63.3,128.9 65.6,127.1 68,125.4 70.4,123.7 72.7,122 75.1,120.4 77.5,118.8 79.8,117.2 82.2,115.7 84.5,114.2 86.9,112.7 89.3,111.2 91.6,109.8 94,108.4 96.4,107.1 98.7,105.7 101.1,104.4 103.5,103.2 105.8,101.9 108.2,100.7 110.5,99.6 112.9,98.4 115.3,97.3 117.6,96.3 120,95.2 122.4,94.2 124.7,93.2 127.1,92.3 129.5,91.4 131.8,90.5 134.2,89.6 136.5,88.8 138.9,88 141.3,87.2 143.6,86.5 146,85.8 148.4,85.1 150.7,84.5 153.1,83.9 155.5,83.3 157.8,82.8 160.2,82.3 162.5,81.8 164.9,81.3 167.3,80.9 169.6,80.5 172,80.2 174.4,79.9 176.7,79.6 179.1,79.3 181.5,79.1 183.8,78.9 186.2,78.7 188.5,78.6 190.9,78.5 193.3,78.4 195.6,78.3 198,78.3 200.4,78.4 202.7,78.4 205.1,78.5 207.5,78.6" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <text x="124" y="205" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">too small when f rises</text>
+  <text x="124" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">the other way round when f falls</text>
+  <line x1="266" y1="180" x2="446" y2="180" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="448,180 440.6,183.3 440.6,176.7" fill="var(--app-muted)"/>
+  <line x1="266" y1="180" x2="266" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="266,58 269.3,65.4 262.7,65.4" fill="var(--app-muted)"/>
+  <rect x="275.8" y="120.5" width="31.1" height="59.5" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 18%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <circle cx="306.9" cy="120.5" r="3" fill="var(--app-chart-red)"/>
+  <rect x="306.9" y="101.9" width="31.1" height="78.1" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 18%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <circle cx="338" cy="101.9" r="3" fill="var(--app-chart-red)"/>
+  <rect x="338" y="88.6" width="31.1" height="91.4" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 18%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <circle cx="369.1" cy="88.6" r="3" fill="var(--app-chart-red)"/>
+  <rect x="369.1" y="80.8" width="31.1" height="99.2" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 18%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <circle cx="400.2" cy="80.8" r="3" fill="var(--app-chart-red)"/>
+  <rect x="400.2" y="78.3" width="31.1" height="101.7" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 18%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <circle cx="431.3" cy="78.3" r="3" fill="var(--app-chart-red)"/>
+  <polyline points="269.3,150.4 271.6,148.3 274,146.2 276.4,144.1 278.7,142.1 281.1,140.1 283.5,138.2 285.8,136.3 288.2,134.4 290.5,132.5 292.9,130.7 295.3,128.9 297.6,127.1 300,125.4 302.4,123.7 304.7,122 307.1,120.4 309.5,118.8 311.8,117.2 314.2,115.7 316.5,114.2 318.9,112.7 321.3,111.2 323.6,109.8 326,108.4 328.4,107.1 330.7,105.7 333.1,104.4 335.5,103.2 337.8,101.9 340.2,100.7 342.5,99.6 344.9,98.4 347.3,97.3 349.6,96.3 352,95.2 354.4,94.2 356.7,93.2 359.1,92.3 361.5,91.4 363.8,90.5 366.2,89.6 368.5,88.8 370.9,88 373.3,87.2 375.6,86.5 378,85.8 380.4,85.1 382.7,84.5 385.1,83.9 387.5,83.3 389.8,82.8 392.2,82.3 394.5,81.8 396.9,81.3 399.3,80.9 401.6,80.5 404,80.2 406.4,79.9 408.7,79.6 411.1,79.3 413.5,79.1 415.8,78.9 418.2,78.7 420.5,78.6 422.9,78.5 425.3,78.4 427.6,78.3 430,78.3 432.4,78.4 434.7,78.4 437.1,78.5 439.5,78.6" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <text x="356" y="205" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">too big when f rises</text>
+  <text x="356" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">the other way round when f falls</text>
 </svg>

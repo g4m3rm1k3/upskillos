@@ -1,57 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">The Three Types of Discontinuity</text>
-
-  <!-- PANEL 1: Removable (hole) -->
-  <rect x="10" y="24" width="142" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="81" y="41" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">REMOVABLE</text>
-  <text x="81" y="53" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">(hole)</text>
-
-  <line x1="18" y1="155" x2="144" y2="155" stroke="var(--app-muted)" stroke-width="1"/>
-  <path d="M 20,145 Q 50,120 80,110 Q 110,100 140,80" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Hole at x=80, y=110 -->
-  <circle cx="80" cy="110" r="5" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <!-- Point elsewhere -->
-  <circle cx="80" cy="128" r="4" fill="var(--app-chart-purple)"/>
-
-  <text x="81" y="162" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">limit exists, but</text>
-  <text x="81" y="173" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">f(c) is wrong/missing</text>
-  <rect x="18" y="178" width="126" height="16" rx="4" fill="color-mix(in srgb, var(--app-chart-purple) 6%, transparent)"/>
-  <text x="81" y="189" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">can be "fixed" by redefining</text>
-
-  <!-- PANEL 2: Jump -->
-  <rect x="169" y="24" width="142" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="240" y="41" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">JUMP</text>
-  <text x="240" y="53" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">(one-sided limits differ)</text>
-
-  <line x1="177" y1="155" x2="303" y2="155" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Left piece -->
-  <line x1="178" y1="142" x2="234" y2="118" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <circle cx="234" cy="118" r="5" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <!-- Right piece (higher) -->
-  <line x1="246" y1="86" x2="298" y2="70" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <circle cx="246" cy="86" r="4" fill="var(--app-chart-orange)"/>
-  <!-- Jump arrow -->
-  <line x1="240" y1="118" x2="240" y2="86" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-
-  <text x="240" y="162" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">left lim ≠ right lim</text>
-  <text x="240" y="173" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">limit simply DNE</text>
-  <rect x="177" y="178" width="126" height="16" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="240" y="189" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">cannot be fixed by redefining</text>
-
-  <!-- PANEL 3: Infinite -->
-  <rect x="328" y="24" width="142" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="399" y="41" font-size="9" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">INFINITE</text>
-  <text x="399" y="53" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">(vertical asymptote)</text>
-
-  <line x1="336" y1="155" x2="462" y2="155" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="399" y1="32" x2="399" y2="168" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <!-- Curve branches: 1/x shape -->
-  <path d="M 336,150 Q 370,148 385,140 Q 393,130 397,40" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <path d="M 462,158 Q 430,157 415,150 Q 405,140 401,40" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-
-  <text x="399" y="162" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">f(x) → ±∞ as x → c</text>
-  <text x="399" y="173" font-size="7.5" text-anchor="middle" fill="var(--app-muted)">function unbounded</text>
-  <rect x="336" y="178" width="126" height="16" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 14%, transparent)"/>
-  <text x="399" y="189" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">cannot be fixed; domain gap</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Three kinds of break</text>
+  <rect x="10" y="34" width="150" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Hole</text>
+  <rect x="165" y="34" width="150" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Jump</text>
+  <rect x="320" y="34" width="150" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Runs away</text>
+  <line x1="26" y1="176" x2="142" y2="176" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="144,176 136.6,179.3 136.6,172.7" fill="var(--app-muted)"/>
+  <line x1="26" y1="176" x2="26" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="26,58 29.3,65.4 22.7,65.4" fill="var(--app-muted)"/>
+  <line x1="84" y1="173" x2="84" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="84" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">c</text>
+  <polyline points="28.9,139.9 30.4,139.2 31.9,138.5 33.4,137.8 34.9,137.1 36.4,136.3 37.8,135.6 39.3,134.8 40.8,134.1 42.3,133.3 43.8,132.5 45.3,131.7 46.8,131 48.3,130.2 49.8,129.3 51.3,128.5 52.7,127.7 54.2,126.8 55.7,126 57.2,125.1 58.7,124.3 60.2,123.4 61.7,122.5 63.2,121.6 64.7,120.7 66.2,119.8 67.6,118.9 69.1,117.9 70.6,117 72.1,116 73.6,115.1 75.1,114.1 76.6,113.1 78.1,112.2 79.6,111.2 81.1,110.2 82.5,109.1 84,108.1 85.5,107.1 87,106 88.5,105 90,103.9 91.5,102.9 93,101.8 94.5,100.7 96,99.6 97.5,98.5 98.9,97.4 100.4,96.2 101.9,95.1 103.4,94 104.9,92.8 106.4,91.7 107.9,90.5 109.4,89.3 110.9,88.1 112.4,86.9 113.8,85.7 115.3,84.5 116.8,83.3 118.3,82 119.8,80.8 121.3,79.5 122.8,78.3 124.3,77 125.8,75.7 127.3,74.4 128.7,73.1 130.2,71.8 131.7,70.5 133.2,69.2 134.7,67.8 136.2,66.5" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="84" cy="108.1" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <text x="85" y="208" font-size="11" fill="var(--app-text)" text-anchor="middle">both sides go to L</text>
+  <text x="85" y="226" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">put a dot at L: mended</text>
+  <line x1="181" y1="176" x2="297" y2="176" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="299,176 291.6,179.3 291.6,172.7" fill="var(--app-muted)"/>
+  <line x1="181" y1="176" x2="181" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="181,58 184.3,65.4 177.7,65.4" fill="var(--app-muted)"/>
+  <line x1="239" y1="173" x2="239" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="239" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">c</text>
+  <polyline points="183.9,152.1 184.7,151.9 185.4,151.7 186.2,151.5 187,151.3 187.7,151.1 188.5,150.9 189.3,150.7 190,150.5 190.8,150.4 191.6,150.2 192.3,150 193.1,149.8 193.8,149.6 194.6,149.4 195.4,149.2 196.1,149 196.9,148.8 197.7,148.6 198.4,148.4 199.2,148.2 200,148.1 200.7,147.9 201.5,147.7 202.3,147.5 203,147.3 203.8,147.1 204.6,146.9 205.3,146.7 206.1,146.5 206.9,146.3 207.6,146.1 208.4,146 209.2,145.8 209.9,145.6 210.7,145.4 211.4,145.2 212.2,145 213,144.8 213.7,144.6 214.5,144.4 215.3,144.2 216,144 216.8,143.8 217.6,143.7 218.3,143.5 219.1,143.3 219.9,143.1 220.6,142.9 221.4,142.7 222.2,142.5 222.9,142.3 223.7,142.1 224.5,141.9 225.2,141.7 226,141.6 226.8,141.4 227.5,141.2 228.3,141 229.1,140.8 229.8,140.6 230.6,140.4 231.3,140.2 232.1,140 232.9,139.8 233.6,139.6 234.4,139.4 235.2,139.3 235.9,139.1 236.7,138.9 237.5,138.7 238.2,138.5 239,138.3" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="239,91.9 239.7,91.7 240.4,91.5 241.2,91.4 241.9,91.2 242.6,91 243.3,90.8 244.1,90.6 244.8,90.4 245.5,90.3 246.2,90.1 247,89.9 247.7,89.7 248.4,89.5 249.2,89.4 249.9,89.2 250.6,89 251.3,88.8 252.1,88.6 252.8,88.5 253.5,88.3 254.2,88.1 254.9,87.9 255.7,87.7 256.4,87.6 257.1,87.4 257.9,87.2 258.6,87 259.3,86.8 260,86.6 260.8,86.5 261.5,86.3 262.2,86.1 262.9,85.9 263.6,85.7 264.4,85.6 265.1,85.4 265.8,85.2 266.6,85 267.3,84.8 268,84.7 268.7,84.5 269.4,84.3 270.2,84.1 270.9,83.9 271.6,83.7 272.4,83.6 273.1,83.4 273.8,83.2 274.5,83 275.2,82.8 276,82.7 276.7,82.5 277.4,82.3 278.1,82.1 278.9,81.9 279.6,81.8 280.3,81.6 281.1,81.4 281.8,81.2 282.5,81 283.2,80.8 283.9,80.7 284.7,80.5 285.4,80.3 286.1,80.1 286.8,79.9 287.6,79.8 288.3,79.6 289,79.4 289.8,79.2 290.5,79 291.2,78.9" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="239" cy="138.3" r="4" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <circle cx="239" cy="91.9" r="4" fill="var(--app-chart-orange)"/>
+  <text x="240" y="208" font-size="11" fill="var(--app-text)" text-anchor="middle">left and right differ</text>
+  <text x="240" y="226" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">no dot can mend it</text>
+  <line x1="336" y1="176" x2="452" y2="176" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="454,176 446.6,179.3 446.6,172.7" fill="var(--app-muted)"/>
+  <line x1="336" y1="176" x2="336" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="336,58 339.3,65.4 332.7,65.4" fill="var(--app-muted)"/>
+  <line x1="394" y1="173" x2="394" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="394" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">c</text>
+  <line x1="394" y1="176" x2="394" y2="62.9" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polyline points="338.9,157.9 339.5,157.8 340.1,157.7 340.8,157.6 341.4,157.5 342,157.4 342.6,157.3 343.2,157.2 343.9,157.1 344.5,157 345.1,156.9 345.7,156.8 346.3,156.7 347,156.5 347.6,156.4 348.2,156.3 348.8,156.1 349.4,156 350.1,155.8 350.7,155.7 351.3,155.5 351.9,155.3 352.5,155.1 353.2,154.9 353.8,154.7 354.4,154.5 355,154.3 355.6,154 356.3,153.8 356.9,153.5 357.5,153.3 358.1,153 358.7,152.7 359.4,152.3 360,152 360.6,151.7 361.2,151.3 361.9,150.9 362.5,150.5 363.1,150 363.7,149.5 364.3,149 365,148.5 365.6,147.9 366.2,147.3 366.8,146.7 367.4,146 368.1,145.2 368.7,144.4 369.3,143.5 369.9,142.6 370.5,141.6 371.2,140.5 371.8,139.3 372.4,138 373,136.6 373.6,135 374.3,133.3 374.9,131.5 375.5,129.4 376.1,127.2 376.7,124.7 377.4,121.9 378,118.7 378.6,115.2 379.2,111.3 379.8,106.8 380.5,101.6 381.1,95.8 381.7,89 382.3,81.1 382.9,71.8 383.6,60.8" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="404.4,60.8 405,71.1 405.6,79.9 406.2,87.5 406.8,94.1 407.3,99.8 407.9,104.9 408.5,109.3 409.1,113.2 409.7,116.7 410.2,119.9 410.8,122.7 411.4,125.2 412,127.6 412.6,129.6 413.1,131.5 413.7,133.3 414.3,134.9 414.9,136.3 415.5,137.7 416,138.9 416.6,140.1 417.2,141.1 417.8,142.1 418.4,143 418.9,143.9 419.5,144.6 420.1,145.4 420.7,146.1 421.3,146.7 421.8,147.3 422.4,147.9 423,148.4 423.6,149 424.2,149.4 424.7,149.9 425.3,150.3 425.9,150.7 426.5,151.1 427.1,151.5 427.6,151.8 428.2,152.1 428.8,152.4 429.4,152.7 430,153 430.5,153.3 431.1,153.5 431.7,153.8 432.3,154 432.9,154.2 433.4,154.4 434,154.6 434.6,154.8 435.2,155 435.8,155.2 436.3,155.4 436.9,155.5 437.5,155.7 438.1,155.9 438.7,156 439.2,156.1 439.8,156.3 440.4,156.4 441,156.5 441.6,156.6 442.1,156.8 442.7,156.9 443.3,157 443.9,157.1 444.5,157.2 445,157.3 445.6,157.4 446.2,157.5" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="395" y="208" font-size="11" fill="var(--app-text)" text-anchor="middle">no finite height</text>
+  <text x="395" y="226" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">no dot can mend it</text>
 </svg>

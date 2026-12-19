@@ -1,37 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Mean Value Theorem — Tangent Parallel to Secant</text>
-  <rect x="8" y="22" width="464" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Axes -->
-  <line x1="30" y1="170" x2="460" y2="170" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="30" y1="28" x2="30" y2="174" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Curve -->
-  <path d="M 60,150 Q 90,130 130,100 Q 170,70 210,55 Q 250,43 290,48 Q 330,55 370,80 Q 400,100 430,140" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Endpoints a, b -->
-  <circle cx="60" cy="150" r="5" fill="var(--app-chart-blue)"/>
-  <circle cx="430" cy="140" r="5" fill="var(--app-chart-blue)"/>
-  <line x1="60" y1="165" x2="60" y2="175" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <line x1="430" y1="165" x2="430" y2="175" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="60" y="187" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">a</text>
-  <text x="430" y="187" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">b</text>
-  <!-- Secant line through (a,f(a)) and (b,f(b)) -->
-  <line x1="50" y1="153" x2="440" y2="137" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="5 3"/>
-  <text x="248" y="180" font-size="8" fill="var(--app-muted)" text-anchor="middle">secant slope = [f(b)−f(a)] / (b−a)</text>
-  <!-- Point c on curve -->
-  <circle cx="250" cy="43" r="6" fill="var(--app-chart-red)"/>
-  <line x1="250" y1="165" x2="250" y2="172" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="3 2"/>
-  <text x="250" y="187" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">c</text>
-  <!-- Tangent at c (parallel to secant) -->
-  <line x1="200" y1="45" x2="300" y2="41" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <!-- Parallel arrows -->
-  <text x="306" y="38" font-size="8" fill="var(--app-chart-red)" font-weight="700">f ′(c)</text>
-  <!-- Parallel symbol indicator -->
-  <line x1="88" y1="129" x2="108" y2="128" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="6 0"/>
-  <text x="118" y="122" font-size="7.5" fill="var(--app-chart-red)">parallel!</text>
-  <!-- MVT formula box -->
-  <rect x="310" y="60" width="148" height="60" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="384" y="80" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">MVT Formula</text>
-  <text x="384" y="97" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">f ′(c) = f(b) − f(a)</text>
-  <text x="384" y="112" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">          b − a</text>
-  <line x1="318" y1="104" x2="452" y2="104" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Somewhere the tangent is parallel to the secant</text>
+  <line x1="34" y1="226" x2="314" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="316,226 308.6,229.3 308.6,222.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="318" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="43.3,172.6 46.8,168.3 50.3,164 53.8,159.9 57.3,155.8 60.8,151.8 64.3,147.9 67.8,144.1 71.3,140.4 74.8,136.8 78.3,133.3 81.8,129.9 85.3,126.5 88.8,123.3 92.3,120.2 95.8,117.1 99.3,114.1 102.8,111.3 106.3,108.5 109.8,105.8 113.3,103.2 116.8,100.7 120.3,98.3 123.8,96 127.3,93.8 130.8,91.7 134.3,89.7 137.8,87.7 141.3,85.9 144.8,84.1 148.3,82.5 151.8,80.9 155.3,79.5 158.8,78.1 162.3,76.8 165.8,75.6 169.3,74.5 172.8,73.5 176.3,72.6 179.8,71.8 183.3,71 186.8,70.4 190.3,69.8 193.8,69.4 197.3,69 200.8,68.8 204.3,68.6 207.8,68.5 211.3,68.5 214.8,68.7 218.3,68.9 221.8,69.2 225.3,69.5 228.8,70 232.3,70.6 235.8,71.3 239.3,72 242.8,72.9 246.3,73.8 249.8,74.9 253.3,76 256.8,77.2 260.3,78.5 263.8,79.9 267.3,81.4 270.8,83 274.3,84.7 277.8,86.5 281.3,88.4 284.8,90.3 288.3,92.4 291.8,94.6 295.3,96.8" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="43.3,156.8 46.8,155.6 50.2,154.5 53.6,153.3 57.1,152.2 60.5,151 63.9,149.8 67.4,148.7 70.8,147.5 74.2,146.4 77.7,145.2 81.1,144.1 84.6,142.9 88,141.8 91.4,140.6 94.9,139.4 98.3,138.3 101.7,137.1 105.2,136 108.6,134.8 112,133.7 115.5,132.5 118.9,131.4 122.3,130.2 125.8,129 129.2,127.9 132.6,126.7 136.1,125.6 139.5,124.4 143,123.3 146.4,122.1 149.8,121 153.3,119.8 156.7,118.6 160.1,117.5 163.6,116.3 167,115.2 170.4,114 173.9,112.9 177.3,111.7 180.7,110.6 184.2,109.4 187.6,108.2 191,107.1 194.5,105.9 197.9,104.8 201.4,103.6 204.8,102.5 208.2,101.3 211.7,100.2 215.1,99 218.5,97.8 222,96.7 225.4,95.5 228.8,94.4 232.3,93.2 235.7,92.1 239.1,90.9 242.6,89.8 246,88.6 249.4,87.5 252.9,86.3 256.3,85.1 259.8,84 263.2,82.8 266.6,81.7 270.1,80.5 273.5,79.4 276.9,78.2 280.4,77.1 283.8,75.9 287.2,74.7 290.7,73.6" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <polyline points="90,101.1 92.1,100.4 94.1,99.7 96.2,99 98.3,98.3 100.4,97.6 102.4,96.9 104.5,96.2 106.6,95.5 108.7,94.8 110.7,94.1 112.8,93.4 114.9,92.7 117,92 119,91.3 121.1,90.6 123.2,89.9 125.3,89.2 127.3,88.5 129.4,87.8 131.5,87.1 133.6,86.4 135.6,85.7 137.7,85.1 139.8,84.4 141.9,83.7 143.9,83 146,82.3 148.1,81.6 150.1,80.9 152.2,80.2 154.3,79.5 156.4,78.8 158.4,78.1 160.5,77.4 162.6,76.7 164.7,76 166.7,75.3 168.8,74.6 170.9,73.9 173,73.2 175,72.5 177.1,71.8 179.2,71.1 181.3,70.4 183.3,69.7 185.4,69 187.5,68.3 189.6,67.6 191.6,66.9 193.7,66.2 195.8,65.5 197.9,64.8 199.9,64.1 202,63.4 204.1,62.7 206.1,62 208.2,61.3 210.3,60.6 212.4,59.9 214.4,59.2 216.5,58.5 218.6,57.8 220.7,57.1 222.7,56.5 224.8,55.8 226.9,55.1 229,54.4 231,53.7 233.1,53 235.2,52.3 237.3,51.6 239.3,50.9" fill="none" stroke="var(--app-chart-red)" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="62" cy="150.5" r="4" fill="var(--app-chart-orange)"/>
+  <circle cx="267.3" cy="81.4" r="4" fill="var(--app-chart-orange)"/>
+  <circle cx="164.7" cy="76" r="5" fill="var(--app-chart-red)"/>
+  <line x1="164.7" y1="226" x2="164.7" y2="76" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="62" y1="223" x2="62" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="62" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="267.3" y1="223" x2="267.3" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="267.3" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <line x1="164.7" y1="223" x2="164.7" y2="229" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="164.7" y="240" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle">c</text>
+  <text x="96" y="68" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">slope f ′(c)</text>
+  <text x="202" y="145" font-size="11" fill="var(--app-chart-orange)" font-weight="700">secant</text>
+  <rect x="330" y="44" width="138" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="399" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Mean value theorem</text>
+  <text x="399" y="82" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f ′(c) =</text>
+  <text x="399" y="102" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">(f(b) − f(a)) / (b − a)</text>
+  <rect x="330" y="146" width="138" height="88" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="399" y="163" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">As a journey</text>
+  <text x="399" y="184" font-size="10.5" fill="var(--app-text)" text-anchor="middle">At some moment your</text>
+  <text x="399" y="201" font-size="10.5" fill="var(--app-text)" text-anchor="middle">speed was exactly your</text>
+  <text x="399" y="218" font-size="10.5" fill="var(--app-text)" text-anchor="middle">average speed.</text>
 </svg>

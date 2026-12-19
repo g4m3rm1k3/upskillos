@@ -1,38 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Critical Points — Where f ′(x) = 0 or DNE</text>
-  <!-- Left panel: graph with critical points -->
-  <rect x="8" y="22" width="250" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <line x1="26" y1="168" x2="250" y2="168" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="26" y1="28" x2="26" y2="172" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Curve with local max, local min, and cusp -->
-  <path d="M 36,150 Q 60,130 85,95 Q 100,78 118,88 Q 140,100 155,140 Q 162,158 175,148 Q 190,136 208,120 Q 225,108 240,110" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Critical point 1: local max (f'=0) -->
-  <circle cx="85" cy="95" r="6" fill="var(--app-chart-red)"/>
-  <line x1="65" y1="95" x2="105" y2="95" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="85" y="85" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">f ′=0 (max)</text>
-  <!-- Critical point 2: local min (f'=0) -->
-  <circle cx="155" cy="140" r="6" fill="var(--app-chart-green)"/>
-  <line x1="135" y1="140" x2="175" y2="140" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="155" y="156" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">f ′=0 (min)</text>
-  <!-- Critical point 3: inflection-ish with horizontal tangent -->
-  <circle cx="208" cy="120" r="6" fill="var(--app-chart-orange)"/>
-  <line x1="190" y1="120" x2="226" y2="120" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <text x="208" y="112" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">f ′=0 (neither)</text>
-  <!-- Right panel: types table -->
-  <rect x="266" y="22" width="206" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="369" y="40" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Types of Critical Points</text>
-  <!-- f'=0 row -->
-  <rect x="274" y="48" width="190" height="34" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 10%, transparent)"/>
-  <text x="369" y="63" font-size="8" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f ′(c) = 0</text>
-  <text x="369" y="78" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">stationary point (tangent horizontal)</text>
-  <!-- f' DNE row -->
-  <rect x="274" y="88" width="190" height="34" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="369" y="103" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">f ′(c) = DNE</text>
-  <text x="369" y="118" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">corner, cusp, or vertical tangent</text>
-  <!-- Note -->
-  <rect x="274" y="128" width="190" height="56" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="369" y="144" font-size="8" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Not all CPs are extrema!</text>
-  <text x="369" y="160" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">Use First Derivative Test</text>
-  <text x="369" y="175" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">to classify each one</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Critical points: slope 0, or no slope</text>
+  <line x1="34" y1="222" x2="282" y2="222" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,222 276.6,225.3 276.6,218.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="222" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="234" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="37.1,116.3 38.6,113.9 40.1,111.5 41.6,109.3 43.1,107.1 44.6,105 46.1,103 47.6,101 49.2,99.1 50.7,97.4 52.2,95.7 53.7,94 55.2,92.5 56.7,91 58.2,89.6 59.7,88.3 61.2,87.1 62.7,85.9 64.2,84.9 65.7,83.9 67.2,83 68.7,82.2 70.3,81.4 71.8,80.7 73.3,80.2 74.8,79.6 76.3,79.2 77.8,78.9 79.3,78.6 80.8,78.4 82.3,78.3 83.8,78.3 85.3,78.3 86.8,78.5 88.3,78.7 89.8,79 91.3,79.3 92.9,79.8 94.4,80.3 95.9,80.9 97.4,81.6 98.9,82.4 100.4,83.2 101.9,84.2 103.4,85.2 104.9,86.3 106.4,87.4 107.9,88.7 109.4,90 110.9,91.4 112.4,92.9 114,94.5 115.5,96.1 117,97.9 118.5,99.7 120,101.6 121.5,103.5 123,105.6 124.5,107.7 126,109.9 127.5,112.2 129,114.6 130.5,117 132,119.6 133.5,122.2 135.1,124.9 136.6,127.6 138.1,130.5 139.6,133.4 141.1,136.4 142.6,139.5 144.1,142.7 145.6,145.9" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="145.6,145.9 147.3,143.2 149,140.6 150.8,138.1 152.5,135.8 154.2,133.7 155.9,131.7 157.7,129.8 159.4,128 161.1,126.4 162.8,124.8 164.5,123.4 166.3,122.1 168,120.9 169.7,119.8 171.4,118.8 173.2,117.9 174.9,117.1 176.6,116.3 178.3,115.7 180,115.1 181.8,114.5 183.5,114.1 185.2,113.7 186.9,113.3 188.7,113.1 190.4,112.8 192.1,112.6 193.8,112.5 195.5,112.3 197.3,112.2 199,112.2 200.7,112.1 202.4,112.1 204.2,112.1 205.9,112.1 207.6,112.1 209.3,112.1 211,112.1 212.8,112.1 214.5,112 216.2,112 217.9,111.9 219.7,111.8 221.4,111.7 223.1,111.6 224.8,111.4 226.5,111.1 228.3,110.8 230,110.5 231.7,110.1 233.4,109.6 235.2,109.1 236.9,108.5 238.6,107.9 240.3,107.1 242,106.3 243.8,105.4 245.5,104.4 247.2,103.3 248.9,102.1 250.7,100.8 252.4,99.4 254.1,97.8 255.8,96.2 257.5,94.4 259.3,92.5 261,90.5 262.7,88.3 264.4,86 266.2,83.6 267.9,81 269.6,78.3" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="65" y1="78.3" x2="102.2" y2="78.3" stroke="var(--app-chart-red)" stroke-width="2.2"/>
+  <line x1="189" y1="112.1" x2="226.2" y2="112.1" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <circle cx="83.6" cy="78.3" r="5" fill="var(--app-chart-red)"/>
+  <circle cx="145.6" cy="145.9" r="5" fill="var(--app-chart-purple)"/>
+  <circle cx="207.6" cy="112.1" r="5" fill="var(--app-chart-orange)"/>
+  <text x="83.6" y="68.3" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">max: f ′ = 0</text>
+  <text x="145.6" y="163.9" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">min: a corner,</text>
+  <text x="145.6" y="176.9" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">no f ′</text>
+  <text x="207.6" y="132.1" font-size="10.5" fill="var(--app-chart-orange)" font-weight="700">neither: f ′ = 0</text>
+  <rect x="304" y="44" width="164" height="82" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Critical point</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">f ′(c) = 0, or</text>
+  <text x="386" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle">f ′(c) does not exist</text>
+  <rect x="304" y="136" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="386" y="153" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Not always a peak</text>
+  <text x="386" y="174" font-size="10.5" fill="var(--app-text)" text-anchor="middle">At the orange point f</text>
+  <text x="386" y="192" font-size="10.5" fill="var(--app-text)" text-anchor="middle">goes flat, then keeps rising.</text>
+  <text x="386" y="210" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Check the sign of f ′.</text>
 </svg>

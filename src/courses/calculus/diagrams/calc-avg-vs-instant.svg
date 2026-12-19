@@ -1,66 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Average vs Instantaneous Rate of Change</text>
-
-  <!-- LEFT: Average rate -->
-  <rect x="10" y="24" width="218" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="119" y="42" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">AVERAGE Rate of Change</text>
-
-  <!-- Mini axes -->
-  <line x1="28" y1="170" x2="218" y2="170" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="28" y1="50" x2="28" y2="174" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- Curve -->
-  <path d="M 36,162 Q 80,148 120,118 Q 155,92 200,66" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-
-  <!-- Two points: A at (70,140) and B at (190,70) -->
-  <circle cx="70" cy="140" r="4" fill="var(--app-chart-purple)"/>
-  <circle cx="190" cy="70" r="4" fill="var(--app-chart-purple)"/>
-
-  <!-- Secant line through A and B, extended -->
-  <line x1="30" y1="156" x2="210" y2="56" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="5,3"/>
-
-  <!-- Rise/run dashes -->
-  <line x1="70" y1="140" x2="190" y2="140" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3,2"/>
-  <line x1="190" y1="70" x2="190" y2="140" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3,2"/>
-
-  <!-- Labels -->
-  <text x="50" y="138" font-size="7.5" fill="var(--app-chart-purple)">a</text>
-  <text x="192" y="138" font-size="7.5" fill="var(--app-chart-purple)">b</text>
-  <text x="130" y="154" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">b−a</text>
-  <text x="202" y="108" font-size="7.5" fill="var(--app-chart-green)">f(b)−f(a)</text>
-
-  <!-- Formula -->
-  <rect x="18" y="152" width="202" height="20" rx="5" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="119" y="165" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">avg = [f(b)−f(a)] / (b−a)</text>
-
-  <!-- RIGHT: Instantaneous rate -->
-  <rect x="252" y="24" width="218" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="361" y="42" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">INSTANTANEOUS Rate of Change</text>
-
-  <!-- Mini axes -->
-  <line x1="270" y1="170" x2="460" y2="170" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="270" y1="50" x2="270" y2="174" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- Same curve, shifted -->
-  <path d="M 278,162 Q 322,148 362,118 Q 397,92 442,66" fill="none" stroke="var(--app-chart-green)" stroke-width="2"/>
-
-  <!-- Single point at c ≈ (362, 118) -->
-  <circle cx="362" cy="118" r="4" fill="var(--app-chart-green)"/>
-  <text x="370" y="116" font-size="7.5" fill="var(--app-chart-green)">c</text>
-
-  <!-- Tangent line at the point -->
-  <line x1="290" y1="156" x2="432" y2="68" stroke="var(--app-chart-orange)" stroke-width="2"/>
-
-  <!-- Tiny h arrow showing h→0 -->
-  <circle cx="390" cy="96" r="2.5" fill="var(--app-chart-purple)" opacity="0.6"/>
-  <line x1="390" y1="96" x2="364" y2="117" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="2,2" opacity="0.6"/>
-  <text x="394" y="88" font-size="6.5" fill="var(--app-chart-purple)" opacity="0.8">h → 0</text>
-
-  <!-- Formula -->
-  <rect x="260" y="152" width="202" height="20" rx="5" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="361" y="165" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">inst = lim [f(c+h)−f(c)] / h</text>
-
-  <!-- Connection note at very bottom -->
-  <text x="240" y="198" font-size="0" fill="transparent">spacer</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Average speed and speed right now</text>
+  <rect x="12" y="34" width="224" height="200" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Average: 1 to 3 s</text>
+  <line x1="38" y1="176" x2="214" y2="176" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="216,176 208.6,179.3 208.6,172.7" fill="var(--app-muted)"/>
+  <line x1="38" y1="176" x2="38" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="38,58 41.3,65.4 34.7,65.4" fill="var(--app-muted)"/>
+  <text x="218" y="188" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <text x="45" y="66" font-size="11" fill="var(--app-muted)" font-style="italic">s</text>
+  <polyline points="38,176 40.2,176 42.4,175.9 44.6,175.8 46.7,175.7 48.9,175.5 51.1,175.2 53.3,174.9 55.5,174.6 57.7,174.3 59.9,173.8 62.1,173.4 64.2,172.9 66.4,172.4 68.6,171.8 70.8,171.1 73,170.5 75.2,169.8 77.4,169 79.6,168.2 81.7,167.4 83.9,166.5 86.1,165.6 88.3,164.6 90.5,163.6 92.7,162.5 94.9,161.4 97.1,160.3 99.2,159.1 101.4,157.9 103.6,156.6 105.8,155.3 108,153.9 110.2,152.5 112.4,151.1 114.5,149.6 116.7,148.1 118.9,146.5 121.1,144.9 123.3,143.2 125.5,141.5 127.7,139.8 129.9,138 132,136.1 134.2,134.3 136.4,132.3 138.6,130.4 140.8,128.4 143,126.3 145.2,124.2 147.4,122.1 149.5,119.9 151.7,117.7 153.9,115.4 156.1,113.1 158.3,110.8 160.5,108.4 162.7,106 164.9,103.5 167,101 169.2,98.4 171.4,95.8 173.6,93.1 175.8,90.4 178,87.7 180.2,84.9 182.4,82.1 184.5,79.2 186.7,76.3 188.9,73.4 191.1,70.4 193.3,67.3 195.5,64.3" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="75.1,174.1 76.8,172.6 78.5,171.2 80.3,169.7 82,168.3 83.7,166.8 85.5,165.4 87.2,163.9 88.9,162.5 90.7,161 92.4,159.6 94.2,158.1 95.9,156.7 97.6,155.2 99.4,153.8 101.1,152.3 102.8,150.9 104.6,149.4 106.3,148 108.1,146.5 109.8,145.1 111.5,143.6 113.3,142.2 115,140.7 116.7,139.3 118.5,137.8 120.2,136.4 121.9,134.9 123.7,133.5 125.4,132 127.2,130.6 128.9,129.1 130.6,127.7 132.4,126.2 134.1,124.8 135.8,123.3 137.6,121.9 139.3,120.4 141.1,119 142.8,117.5 144.5,116.1 146.3,114.6 148,113.2 149.7,111.7 151.5,110.3 153.2,108.8 154.9,107.4 156.7,105.9 158.4,104.5 160.2,103 161.9,101.6 163.6,100.1 165.4,98.7 167.1,97.2 168.8,95.8 170.6,94.3 172.3,92.9 174.1,91.4 175.8,90 177.5,88.5 179.3,87.1 181,85.6 182.7,84.2 184.5,82.7 186.2,81.3 187.9,79.8 189.7,78.4 191.4,76.9 193.2,75.5 194.9,74 196.6,72.6 198.4,71.1 200.1,69.7" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="84.3" cy="166.3" r="4" fill="var(--app-chart-orange)"/>
+  <circle cx="176.9" cy="89" r="4" fill="var(--app-chart-orange)"/>
+  <line x1="84.3" y1="166.3" x2="176.9" y2="166.3" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="176.9" y1="166.3" x2="176.9" y2="89" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="84.3" y1="173" x2="84.3" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="84.3" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <line x1="130.6" y1="173" x2="130.6" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="130.6" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">2</text>
+  <line x1="176.9" y1="173" x2="176.9" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="176.9" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="124" y="206" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">(4.5 − 0.5) / (3 − 1) = 2 m/s</text>
+  <text x="124" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">slope of the line through 2 points</text>
+  <rect x="244" y="34" width="224" height="200" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Right now: at 2 s</text>
+  <line x1="270" y1="176" x2="446" y2="176" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="448,176 440.6,179.3 440.6,172.7" fill="var(--app-muted)"/>
+  <line x1="270" y1="176" x2="270" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="270,58 273.3,65.4 266.7,65.4" fill="var(--app-muted)"/>
+  <text x="450" y="188" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <text x="277" y="66" font-size="11" fill="var(--app-muted)" font-style="italic">s</text>
+  <polyline points="270,176 272.2,176 274.4,175.9 276.6,175.8 278.7,175.7 280.9,175.5 283.1,175.2 285.3,174.9 287.5,174.6 289.7,174.3 291.9,173.8 294.1,173.4 296.2,172.9 298.4,172.4 300.6,171.8 302.8,171.1 305,170.5 307.2,169.8 309.4,169 311.6,168.2 313.7,167.4 315.9,166.5 318.1,165.6 320.3,164.6 322.5,163.6 324.7,162.5 326.9,161.4 329.1,160.3 331.2,159.1 333.4,157.9 335.6,156.6 337.8,155.3 340,153.9 342.2,152.5 344.4,151.1 346.5,149.6 348.7,148.1 350.9,146.5 353.1,144.9 355.3,143.2 357.5,141.5 359.7,139.8 361.9,138 364,136.1 366.2,134.3 368.4,132.3 370.6,130.4 372.8,128.4 375,126.3 377.2,124.2 379.4,122.1 381.5,119.9 383.7,117.7 385.9,115.4 388.1,113.1 390.3,110.8 392.5,108.4 394.7,106 396.9,103.5 399,101 401.2,98.4 403.4,95.8 405.6,93.1 407.8,90.4 410,87.7 412.2,84.9 414.4,82.1 416.5,79.2 418.7,76.3 420.9,73.4 423.1,70.4 425.3,67.3 427.5,64.3" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="318.6,174.1 320.2,172.8 321.8,171.4 323.4,170.1 324.9,168.8 326.5,167.5 328.1,166.2 329.7,164.9 331.2,163.5 332.8,162.2 334.4,160.9 336,159.6 337.5,158.3 339.1,157 340.7,155.6 342.3,154.3 343.8,153 345.4,151.7 347,150.4 348.6,149.1 350.2,147.8 351.7,146.4 353.3,145.1 354.9,143.8 356.5,142.5 358,141.2 359.6,139.9 361.2,138.5 362.8,137.2 364.3,135.9 365.9,134.6 367.5,133.3 369.1,132 370.6,130.6 372.2,129.3 373.8,128 375.4,126.7 376.9,125.4 378.5,124.1 380.1,122.8 381.7,121.4 383.2,120.1 384.8,118.8 386.4,117.5 388,116.2 389.6,114.9 391.1,113.5 392.7,112.2 394.3,110.9 395.9,109.6 397.4,108.3 399,107 400.6,105.6 402.2,104.3 403.7,103 405.3,101.7 406.9,100.4 408.5,99.1 410,97.8 411.6,96.4 413.2,95.1 414.8,93.8 416.3,92.5 417.9,91.2 419.5,89.9 421.1,88.5 422.6,87.2 424.2,85.9 425.8,84.6 427.4,83.3 429,82 430.5,80.6 432.1,79.3" fill="none" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="362.6" cy="137.3" r="5" fill="var(--app-chart-green)"/>
+  <line x1="316.3" y1="173" x2="316.3" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="316.3" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <line x1="362.6" y1="173" x2="362.6" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="362.6" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">2</text>
+  <line x1="408.9" y1="173" x2="408.9" y2="179" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="408.9" y="190" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="356" y="206" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">s′(2) = 2 m/s</text>
+  <text x="356" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">slope of the tangent at 1 point</text>
 </svg>

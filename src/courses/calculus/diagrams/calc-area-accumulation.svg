@@ -1,35 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Area as Accumulation — Building the Integral</text>
-  <rect x="8" y="22" width="300" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <line x1="28" y1="166" x2="300" y2="166" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="28" y1="28" x2="28" y2="170" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Shaded area under curve -->
-  <path d="M 50,166 L 50,108 Q 80,82 110,66 Q 140,52 170,46 Q 200,42 230,46 Q 255,50 270,60 L 270,166 Z" fill="var(--app-chart-purple)" opacity="0.2"/>
-  <!-- Curve on top -->
-  <path d="M 35,140 Q 50,120 80,92 Q 110,66 140,52 Q 170,40 200,38 Q 230,38 260,48 Q 280,58 295,72" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Shading stripes for emphasis -->
-  <line x1="50" y1="108" x2="50" y2="166" stroke="var(--app-chart-purple)" stroke-width="1.5" opacity="0.5"/>
-  <line x1="270" y1="60" x2="270" y2="166" stroke="var(--app-chart-purple)" stroke-width="1.5" opacity="0.5"/>
-  <!-- a and b markers -->
-  <line x1="50" y1="161" x2="50" y2="170" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <line x1="270" y1="161" x2="270" y2="170" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="50" y="182" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">a</text>
-  <text x="270" y="182" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">b</text>
-  <!-- Area label -->
-  <text x="160" y="130" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">A</text>
-  <!-- Integral symbol -->
-  <text x="160" y="150" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">= ∫ₐᵇ f(x) dx</text>
-  <!-- Right panel: accumulation idea -->
-  <rect x="315" y="26" width="157" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="393" y="46" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Accumulation Idea</text>
-  <text x="393" y="64" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">Slice area into thin strips</text>
-  <text x="393" y="78" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">Each strip ≈ f(x) · dx</text>
-  <rect x="323" y="86" width="140" height="26" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="393" y="103" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A = lim Σ f(xᵢ)·Δx</text>
-  <text x="393" y="130" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">As Δx → 0,</text>
-  <text x="393" y="144" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">sum → integral</text>
-  <rect x="323" y="152" width="140" height="36" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="393" y="168" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">∫ₐᵇ f(x) dx</text>
-  <text x="393" y="182" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">exact accumulated area</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="240" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Area builds up as x moves right</text>
+  <line x1="34" y1="212" x2="282" y2="212" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,212 276.6,215.3 276.6,208.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="212" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="224" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="66,138.7 67.6,137.4 69.1,136.1 70.7,134.8 72.2,133.6 73.8,132.3 75.3,131.1 76.9,129.8 78.4,128.6 80,127.4 81.6,126.2 83.1,125 84.7,123.8 86.2,122.7 87.8,121.5 89.3,120.4 90.9,119.2 92.4,118.1 94,117 95.6,115.9 97.1,114.8 98.7,113.8 100.2,112.7 101.8,111.6 103.3,110.6 104.9,109.6 106.4,108.5 108,107.5 109.6,106.5 111.1,105.6 112.7,104.6 114.2,103.6 115.8,102.7 117.3,101.7 118.9,100.8 120.4,99.9 122,99 123.6,98.1 125.1,97.2 126.7,96.3 128.2,95.5 129.8,94.6 131.3,93.8 132.9,93 134.4,92.1 136,91.3 137.6,90.5 139.1,89.8 140.7,89 142.2,88.2 143.8,87.5 145.3,86.8 146.9,86 148.4,85.3 150,84.6 151.6,83.9 153.1,83.2 154.7,82.6 156.2,81.9 157.8,81.3 159.3,80.6 160.9,80 162.4,79.4 164,78.8 165.6,78.2 167.1,77.6 168.7,77.1 170.2,76.5 171.8,76 173.3,75.4 174.9,74.9 176.4,74.4 178,73.9 178,212 176.4,212 174.9,212 173.3,212 171.8,212 170.2,212 168.7,212 167.1,212 165.6,212 164,212 162.4,212 160.9,212 159.3,212 157.8,212 156.2,212 154.7,212 153.1,212 151.6,212 150,212 148.4,212 146.9,212 145.3,212 143.8,212 142.2,212 140.7,212 139.1,212 137.6,212 136,212 134.4,212 132.9,212 131.3,212 129.8,212 128.2,212 126.7,212 125.1,212 123.6,212 122,212 120.4,212 118.9,212 117.3,212 115.8,212 114.2,212 112.7,212 111.1,212 109.6,212 108,212 106.4,212 104.9,212 103.3,212 101.8,212 100.2,212 98.7,212 97.1,212 95.6,212 94,212 92.4,212 90.9,212 89.3,212 87.8,212 86.2,212 84.7,212 83.1,212 81.6,212 80,212 78.4,212 76.9,212 75.3,212 73.8,212 72.2,212 70.7,212 69.1,212 67.6,212 66,212" fill="color-mix(in srgb, var(--app-chart-purple) 20%, transparent)"/>
+  <polygon points="178,73.9 178.3,73.8 178.6,73.7 178.8,73.6 179.1,73.6 179.4,73.5 179.7,73.4 179.9,73.3 180.2,73.2 180.5,73.1 180.8,73 181.1,73 181.3,72.9 181.6,72.8 181.9,72.7 182.2,72.6 182.4,72.5 182.7,72.5 183,72.4 183.3,72.3 183.6,72.2 183.8,72.1 184.1,72.1 184.4,72 184.7,71.9 184.9,71.8 185.2,71.7 185.5,71.7 185.8,71.6 186.1,71.5 186.3,71.4 186.6,71.4 186.9,71.3 187.2,71.2 187.4,71.1 187.7,71.1 188,71 188.3,70.9 188.6,70.8 188.8,70.8 189.1,70.7 189.4,70.6 189.7,70.5 189.9,70.5 190.2,70.4 190.5,70.3 190.8,70.2 191.1,70.2 191.3,70.1 191.6,70 191.9,70 192.2,69.9 192.4,69.8 192.7,69.8 193,69.7 193.3,69.6 193.6,69.5 193.8,69.5 194.1,69.4 194.4,69.3 194.7,69.3 194.9,69.2 195.2,69.1 195.5,69.1 195.8,69 196.1,69 196.3,68.9 196.6,68.8 196.9,68.8 197.2,68.7 197.4,68.6 197.7,68.6 198,68.5 198,212 197.7,212 197.4,212 197.2,212 196.9,212 196.6,212 196.3,212 196.1,212 195.8,212 195.5,212 195.2,212 194.9,212 194.7,212 194.4,212 194.1,212 193.8,212 193.6,212 193.3,212 193,212 192.7,212 192.4,212 192.2,212 191.9,212 191.6,212 191.3,212 191.1,212 190.8,212 190.5,212 190.2,212 189.9,212 189.7,212 189.4,212 189.1,212 188.8,212 188.6,212 188.3,212 188,212 187.7,212 187.4,212 187.2,212 186.9,212 186.6,212 186.3,212 186.1,212 185.8,212 185.5,212 185.2,212 184.9,212 184.7,212 184.4,212 184.1,212 183.8,212 183.6,212 183.3,212 183,212 182.7,212 182.4,212 182.2,212 181.9,212 181.6,212 181.3,212 181.1,212 180.8,212 180.5,212 180.2,212 179.9,212 179.7,212 179.4,212 179.1,212 178.8,212 178.6,212 178.3,212 178,212" fill="color-mix(in srgb, var(--app-chart-red) 30%, transparent)"/>
+  <polyline points="46,156.5 49.1,153.6 52.2,150.7 55.3,147.9 58.4,145.2 61.6,142.5 64.7,139.8 67.8,137.2 70.9,134.7 74,132.1 77.1,129.7 80.2,127.2 83.3,124.8 86.4,122.5 89.6,120.2 92.7,118 95.8,115.8 98.9,113.6 102,111.5 105.1,109.4 108.2,107.4 111.3,105.4 114.4,103.5 117.6,101.6 120.7,99.8 123.8,98 126.9,96.2 130,94.5 133.1,92.8 136.2,91.2 139.3,89.7 142.4,88.1 145.6,86.6 148.7,85.2 151.8,83.8 154.9,82.5 158,81.2 161.1,79.9 164.2,78.7 167.3,77.6 170.4,76.4 173.6,75.4 176.7,74.3 179.8,73.4 182.9,72.4 186,71.5 189.1,70.7 192.2,69.9 195.3,69.1 198.4,68.4 201.6,67.7 204.7,67.1 207.8,66.5 210.9,66 214,65.5 217.1,65.1 220.2,64.7 223.3,64.4 226.4,64 229.6,63.8 232.7,63.6 235.8,63.4 238.9,63.3 242,63.2 245.1,63.2 248.2,63.2 251.3,63.2 254.4,63.4 257.6,63.5 260.7,63.7 263.8,63.9 266.9,64.2 270,64.5" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="66" y1="212" x2="66" y2="138.7" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="178" y1="212" x2="178" y2="73.9" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="66" y1="209" x2="66" y2="215" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="66" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="178" y1="209" x2="178" y2="215" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="178" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <text x="204" y="226" font-size="10.5" fill="var(--app-chart-red)">x + dx</text>
+  <text x="122" y="163.6" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">A(x)</text>
+  <text x="242" y="49.2" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">y = f(x)</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">The next thin strip</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">height f(x), width dx</text>
+  <text x="386" y="102" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">area f(x) dx</text>
+  <rect x="304" y="138" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">All the strips so far</text>
+  <text x="386" y="176" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A(x) = ∫ₐˣ f(t) dt</text>
+  <text x="386" y="194" font-size="11" fill="var(--app-muted)" text-anchor="middle">It grows at the rate</text>
+  <text x="386" y="212" font-size="11" fill="var(--app-muted)" text-anchor="middle">f(x), its edge height.</text>
 </svg>

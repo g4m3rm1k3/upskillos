@@ -1,50 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Synthetic Division — Fast Polynomial Division by (x−c)</text>
-  <text x="240" y="36" font-size="8.5" fill="var(--app-text)" text-anchor="middle">(2x³ − 3x² + 4x − 5) ÷ (x − 2)  →  c = 2</text>
-  <!-- Synthetic layout -->
-  <rect x="8" y="44" width="350" height="110" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <!-- c value -->
-  <text x="28" y="68" font-size="11" fill="var(--app-chart-red)" font-weight="700">2 |</text>
-  <!-- Coefficients row -->
-  <text x="75" y="68" font-size="10" fill="var(--app-text)" text-anchor="middle">2</text>
-  <text x="135" y="68" font-size="10" fill="var(--app-text)" text-anchor="middle">−3</text>
-  <text x="195" y="68" font-size="10" fill="var(--app-text)" text-anchor="middle">4</text>
-  <text x="255" y="68" font-size="10" fill="var(--app-text)" text-anchor="middle">−5</text>
-  <line x1="55" y1="74" x2="280" y2="74" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <!-- Bring down 2 -->
-  <text x="75" y="92" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">2</text>
-  <!-- 2*2=4 -->
-  <text x="135" y="84" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">4</text>
-  <text x="135" y="92" font-size="10" fill="var(--app-text)" text-anchor="middle">1</text>
-  <!-- 1*2=2 -->
-  <text x="195" y="84" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">2</text>
-  <text x="195" y="92" font-size="10" fill="var(--app-text)" text-anchor="middle">6</text>
-  <!-- 6*2=12 -->
-  <text x="255" y="84" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">12</text>
-  <text x="255" y="92" font-size="10" fill="var(--app-text)" text-anchor="middle">7</text>
-  <!-- Arrows indicating multiply -->
-  <text x="105" y="78" font-size="7" fill="var(--app-chart-purple)" text-anchor="middle">×2↓</text>
-  <text x="165" y="78" font-size="7" fill="var(--app-chart-purple)" text-anchor="middle">×2↓</text>
-  <text x="225" y="78" font-size="7" fill="var(--app-chart-purple)" text-anchor="middle">×2↓</text>
-  <!-- Labels bottom -->
-  <text x="75" y="112" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">2x²</text>
-  <text x="135" y="112" font-size="7.5" fill="var(--app-text)" text-anchor="middle">x</text>
-  <text x="195" y="112" font-size="7.5" fill="var(--app-text)" text-anchor="middle">const</text>
-  <text x="255" y="112" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">R</text>
-  <!-- Answer -->
-  <text x="168" y="144" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">Quotient: 2x² + x + 6  Remainder: 7</text>
-  <!-- Right panel -->
-  <rect x="366" y="44" width="106" height="110" rx="6" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="419" y="63" font-size="8" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Why Use It?</text>
-  <text x="419" y="79" font-size="7.5" fill="var(--app-text)" text-anchor="middle">Only works when</text>
-  <text x="419" y="91" font-size="7.5" fill="var(--app-text)" text-anchor="middle">divisor = (x − c)</text>
-  <text x="419" y="107" font-size="7.5" fill="var(--app-text)" text-anchor="middle">Much faster than</text>
-  <text x="419" y="119" font-size="7.5" fill="var(--app-text)" text-anchor="middle">long division</text>
-  <text x="419" y="135" font-size="7.5" fill="var(--app-text)" text-anchor="middle">Remainder = f(c)</text>
-  <text x="419" y="147" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">(Remainder Thm)</text>
-  <!-- Footer -->
-  <rect x="8" y="160" width="464" height="34" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="240" y="176" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Remainder Theorem: f(c) = remainder when f(x) is divided by (x − c)</text>
-  <text x="240" y="190" font-size="8" fill="var(--app-text)" text-anchor="middle">If remainder = 0, then (x − c) is a factor and c is a root of f</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">(2x³ − 3x² + 4x − 5) ÷ (x − 2)</text>
+  <rect x="12" y="34" width="290" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="40" y="80" font-size="18" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">2</text>
+  <line x1="60" y1="58" x2="60" y2="122" stroke="var(--app-text)" stroke-width="1.5"/>
+  <line x1="60" y1="122" x2="284" y2="122" stroke="var(--app-text)" stroke-width="1.5"/>
+  <text x="90" y="80" font-size="16" fill="var(--app-text)" text-anchor="middle" font-weight="700">2</text>
+  <text x="90" y="148" font-size="17" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">2</text>
+  <line x1="102" y1="138" x2="132" y2="114" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <polygon points="133.6,112.8 129.9,120 125.7,114.8" fill="var(--app-chart-orange)"/>
+  <text x="146" y="80" font-size="16" fill="var(--app-text)" text-anchor="middle" font-weight="700">−3</text>
+  <text x="146" y="112" font-size="15" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">4</text>
+  <text x="146" y="148" font-size="17" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">1</text>
+  <line x1="158" y1="138" x2="188" y2="114" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <polygon points="189.6,112.8 185.9,120 181.7,114.8" fill="var(--app-chart-orange)"/>
+  <text x="202" y="80" font-size="16" fill="var(--app-text)" text-anchor="middle" font-weight="700">4</text>
+  <text x="202" y="112" font-size="15" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">2</text>
+  <text x="202" y="148" font-size="17" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">6</text>
+  <line x1="214" y1="138" x2="248" y2="114" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <polygon points="249.6,112.8 245.5,119.8 241.7,114.4" fill="var(--app-chart-orange)"/>
+  <text x="262" y="80" font-size="16" fill="var(--app-text)" text-anchor="middle" font-weight="700">−5</text>
+  <text x="262" y="112" font-size="15" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">12</text>
+  <text x="262" y="148" font-size="17" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">7</text>
+  <text x="146" y="182" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">2x² + x + 6</text>
+  <text x="262" y="182" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">left over: 7</text>
+  <text x="157" y="208" font-size="11" fill="var(--app-text)" text-anchor="middle">Bring 2 down. Multiply by 2 (orange), add, repeat.</text>
+  <text x="157" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">The left 2 comes from x − 2 = 0.</text>
+  <rect x="314" y="44" width="154" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="391" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Check</text>
+  <text x="391" y="82" font-size="10.5" fill="var(--app-text)" text-anchor="middle">p(2) = 16 − 12 + 8 − 5</text>
+  <text x="391" y="101" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">= 7, the remainder</text>
+  <text x="391" y="120" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">always: p(c) = remainder</text>
+  <rect x="314" y="146" width="154" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="391" y="163" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Only for x − c</text>
+  <text x="391" y="184" font-size="11" fill="var(--app-text)" text-anchor="middle">Remainder 0 means</text>
+  <text x="391" y="202" font-size="11" fill="var(--app-text)" text-anchor="middle">x − c is a factor</text>
+  <text x="391" y="220" font-size="11" fill="var(--app-text)" text-anchor="middle">and c is a zero.</text>
 </svg>

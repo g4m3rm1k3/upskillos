@@ -1,42 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Exponentials — Growth, Decay &amp; e</text>
-  <!-- Left: graph panel -->
-  <rect x="8" y="24" width="220" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="118" y="40" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">y = aˣ curves</text>
-  <!-- Axes -->
-  <line x1="50" y1="30" x2="50" y2="188" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <line x1="14" y1="145" x2="222" y2="145" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <text x="220" y="148" font-size="8" fill="var(--app-muted)">x</text>
-  <text x="54" y="35" font-size="8" fill="var(--app-muted)">y</text>
-  <!-- Growth curve: y = 2^x, passes through (0,1) at y=145, x=50 -->
-  <!-- (−3,1/8),(−2,1/4),(−1,1/2),(0,1),(1,2),(2,4),(3,8) -->
-  <!-- Scale: x unit = 28px, y unit = 18px upward from 145 -->
-  <path d="M 14,143 C 22,142 30,140 50,138 C 70,133 85,120 112,100 C 138,78 155,55 190,32" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Decay: y = (1/2)^x -->
-  <path d="M 14,32 C 50,55 65,78 90,100 C 115,120 130,133 150,138 C 170,140 190,142 222,143" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <!-- Labels -->
-  <text x="175" y="44" font-size="8" fill="var(--app-chart-purple)">2ˣ (growth)</text>
-  <text x="155" y="136" font-size="8" fill="var(--app-chart-red)">(1/2)ˣ decay</text>
-  <!-- Asymptote -->
-  <line x1="14" y1="145" x2="222" y2="145" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="55" y="157" font-size="7.5" fill="var(--app-muted)">y=0 horizontal asymptote</text>
-  <!-- y-intercept -->
-  <circle cx="50" cy="138" r="4" fill="var(--app-text)"/>
-  <text x="55" y="132" font-size="7.5" fill="var(--app-text)">(0,1)</text>
-  <!-- Right panel -->
-  <rect x="236" y="24" width="236" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <text x="354" y="40" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">The Number e ≈ 2.71828</text>
-  <rect x="244" y="48" width="220" height="32" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="354" y="62" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">e = lim (1+1/n)ⁿ as n→∞</text>
-  <text x="354" y="76" font-size="8" fill="var(--app-text)" text-anchor="middle">natural base for calculus</text>
-  <rect x="244" y="84" width="220" height="32" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="354" y="98" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">d/dx[eˣ] = eˣ  ← unique!</text>
-  <text x="354" y="112" font-size="8" fill="var(--app-text)" text-anchor="middle">only function equal to its own derivative</text>
-  <rect x="244" y="120" width="220" height="32" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="354" y="134" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Growth/Decay Model</text>
-  <text x="354" y="148" font-size="8" fill="var(--app-text)" text-anchor="middle">A(t) = A₀ · eᵏᵗ (k&gt;0: growth, k&lt;0: decay)</text>
-  <rect x="244" y="156" width="220" height="34" rx="4" fill="var(--app-sunk)"/>
-  <text x="354" y="170" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">∫eˣ dx = eˣ + C</text>
-  <text x="354" y="184" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">∫eᵏˣ dx = (1/k)eᵏˣ + C</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Growth and decay</text>
+  <line x1="34" y1="226" x2="282" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,226 276.6,229.3 276.6,222.7" fill="var(--app-muted)"/>
+  <line x1="158" y1="226" x2="158" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="158,34 161.3,41.4 154.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="165" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="36.6,219.1 40,218.8 43.3,218.4 46.7,218.1 50.1,217.7 53.4,217.3 56.8,216.9 60.2,216.5 63.6,216.1 66.9,215.6 70.3,215.1 73.7,214.6 77.1,214.1 80.4,213.6 83.8,213 87.2,212.4 90.5,211.8 93.9,211.1 97.3,210.4 100.7,209.7 104,208.9 107.4,208.2 110.8,207.3 114.2,206.5 117.5,205.6 120.9,204.6 124.3,203.6 127.6,202.6 131,201.5 134.4,200.4 137.8,199.2 141.1,197.9 144.5,196.6 147.9,195.3 151.3,193.9 154.6,192.4 158,190.8 161.4,189.2 164.7,187.5 168.1,185.7 171.5,183.8 174.9,181.9 178.2,179.8 181.6,177.7 185,175.5 188.4,173.1 191.7,170.7 195.1,168.1 198.5,165.4 201.8,162.6 205.2,159.7 208.6,156.6 212,153.4 215.3,150.1 218.7,146.6 222.1,142.9 225.5,139 228.8,135 232.2,130.8 235.6,126.4 238.9,121.8 242.3,117 245.7,111.9 249.1,106.6 252.4,101.1 255.8,95.3 259.2,89.3 262.6,82.9 265.9,76.3 269.3,69.4 272.7,62.1 276,54.6 279.4,46.6" fill="none" stroke="var(--app-chart-green)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="36.6,46.6 40,54.6 43.3,62.1 46.7,69.4 50.1,76.3 53.4,82.9 56.8,89.3 60.2,95.3 63.6,101.1 66.9,106.6 70.3,111.9 73.7,117 77.1,121.8 80.4,126.4 83.8,130.8 87.2,135 90.5,139 93.9,142.9 97.3,146.6 100.7,150.1 104,153.4 107.4,156.6 110.8,159.7 114.2,162.6 117.5,165.4 120.9,168.1 124.3,170.7 127.6,173.1 131,175.5 134.4,177.7 137.8,179.8 141.1,181.9 144.5,183.8 147.9,185.7 151.3,187.5 154.6,189.2 158,190.8 161.4,192.4 164.7,193.9 168.1,195.3 171.5,196.6 174.9,197.9 178.2,199.2 181.6,200.4 185,201.5 188.4,202.6 191.7,203.6 195.1,204.6 198.5,205.6 201.8,206.5 205.2,207.3 208.6,208.2 212,208.9 215.3,209.7 218.7,210.4 222.1,211.1 225.5,211.8 228.8,212.4 232.2,213 235.6,213.6 238.9,214.1 242.3,214.6 245.7,215.1 249.1,215.6 252.4,216.1 255.8,216.5 259.2,216.9 262.6,217.3 265.9,217.7 269.3,218.1 272.7,218.4 276,218.8 279.4,219.1" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="158" cy="190.8" r="4" fill="var(--app-text)"/>
+  <text x="154" y="210.8" font-size="10.5" fill="var(--app-text)" text-anchor="end">(0, 1)</text>
+  <text x="248.2" y="64.1" font-size="13" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">2ˣ</text>
+  <text x="67.8" y="64.1" font-size="13" fill="var(--app-chart-orange)" font-weight="700">(1/2)ˣ</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Step 1 to the right</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">2ˣ: twice as high</text>
+  <text x="386" y="101" font-size="11" fill="var(--app-text)" text-anchor="middle">(1/2)ˣ: half as high</text>
+  <rect x="304" y="138" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">In continuous time</text>
+  <text x="386" y="176" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">A(t) = A₀ · eᵏᵗ</text>
+  <text x="386" y="194" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">k &gt; 0 grows, k &lt; 0 shrinks</text>
+  <text x="386" y="212" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">the x-axis is never reached</text>
 </svg>

@@ -1,65 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">(a+b)² ≠ a²+b²  —  The #1 Algebra Error</text>
-
-  <!-- LEFT: WRONG -->
-  <rect x="10" y="26" width="138" height="166" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="79" y="46" font-size="10" fill="var(--app-chart-red)" text-anchor="middle" font-weight="800">✗ WRONG</text>
-
-  <!-- Simple two squares -->
-  <rect x="24" y="54" width="52" height="52" rx="3" fill="color-mix(in srgb, var(--app-chart-red) 14%, transparent)"/>
-  <text x="50" y="85" font-size="13" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">a²</text>
-
-  <rect x="86" y="54" width="52" height="52" rx="3" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="112" y="85" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">b²</text>
-
-  <text x="79" y="124" font-size="18" fill="var(--app-chart-red)" text-anchor="middle" font-weight="800">+</text>
-  <text x="79" y="148" font-size="10" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">a² + b²</text>
-  <text x="79" y="164" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle">Missing the 2ab term!</text>
-  <rect x="20" y="168" width="118" height="18" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 14%, transparent)"/>
-  <text x="79" y="181" font-size="9" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">(a+b)² ≠ a² + b²</text>
-
-  <!-- CENTER DIVIDER -->
-  <text x="163" y="110" font-size="22" fill="var(--app-muted)" text-anchor="middle">→</text>
-
-  <!-- RIGHT: CORRECT — square diagram -->
-  <rect x="182" y="26" width="290" height="166" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="327" y="46" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="800">✓ CORRECT — Area Model</text>
-
-  <!-- Big square (a+b) × (a+b) -->
-  <!-- Outer square: x=198 to 432, y=56 to 176 (W=234, H=120) -->
-  <!-- Split at a-proportion: x=198+160=358, y=56+80=136 (a≈68%, b≈32%) -->
-
-  <!-- Top-left: a² -->
-  <rect x="198" y="56" width="152" height="88" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="274" y="106" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">a²</text>
-
-  <!-- Top-right: ab -->
-  <rect x="350" y="56" width="76" height="88" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="388" y="106" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">ab</text>
-
-  <!-- Bottom-left: ab -->
-  <rect x="198" y="144" width="152" height="38" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="274" y="167" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">ab</text>
-
-  <!-- Bottom-right: b² -->
-  <rect x="350" y="144" width="76" height="38" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 14%, transparent)"/>
-  <text x="388" y="167" font-size="10" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">b²</text>
-
-  <!-- Outer border -->
-  <rect x="198" y="56" width="228" height="126" fill="none" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Inner dividing lines -->
-  <line x1="350" y1="56" x2="350" y2="182" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <line x1="198" y1="144" x2="426" y2="144" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-
-  <!-- Labels on edges -->
-  <text x="274" y="52" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">a</text>
-  <text x="388" y="52" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle">b</text>
-  <text x="192" y="103" font-size="8.5" fill="var(--app-chart-green)" text-anchor="end">a</text>
-  <text x="192" y="165" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="end">b</text>
-
-  <!-- Formula -->
-  <rect x="190" y="150" width="236" height="0" rx="0" fill="none"/>
-  <text x="327" y="192" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">(a+b)² = a² + 2ab + b²</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="236" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">(a + b)² is four pieces, not two</text>
+  <rect x="50" y="58" width="92" height="92" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 16%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="96" y="109" font-size="14" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">a²</text>
+  <rect x="142" y="58" width="46" height="92" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 16%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <text x="165" y="109" font-size="14" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">ab</text>
+  <rect x="50" y="150" width="92" height="46" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 16%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <text x="96" y="178" font-size="14" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">ab</text>
+  <rect x="142" y="150" width="46" height="46" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 16%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="165" y="178" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">b²</text>
+  <text x="96" y="51" font-size="13" fill="var(--app-text)" text-anchor="middle" font-style="italic">a</text>
+  <text x="165" y="51" font-size="13" fill="var(--app-text)" text-anchor="middle" font-style="italic">b</text>
+  <text x="40" y="108" font-size="13" fill="var(--app-text)" text-anchor="end" font-style="italic">a</text>
+  <text x="40" y="177" font-size="13" fill="var(--app-text)" text-anchor="end" font-style="italic">b</text>
+  <text x="119" y="218" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a square with side a + b</text>
+  <rect x="234" y="44" width="234" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="351" y="61" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">All of the area</text>
+  <text x="351" y="82" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">(a + b)²</text>
+  <text x="351" y="102" font-size="13" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">= a² + 2ab + b²</text>
+  <rect x="234" y="138" width="234" height="86" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="351" y="155" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Try it with a = 3, b = 2</text>
+  <text x="351" y="176" font-size="11" fill="var(--app-text)" text-anchor="middle">(3 + 2)² = 25</text>
+  <text x="351" y="193" font-size="11" fill="var(--app-text)" text-anchor="middle">9 + 12 + 4 = 25</text>
+  <text x="351" y="210" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">3² + 2² = 13: 12 is missing</text>
 </svg>

@@ -1,42 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Differentials — dy vs Δy</text>
-  <rect x="8" y="22" width="290" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Axes -->
-  <line x1="30" y1="168" x2="290" y2="168" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="30" y1="28" x2="30" y2="172" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Curve -->
-  <path d="M 45,160 Q 80,140 120,108 Q 155,78 185,54 Q 210,35 240,24 Q 255,18 280,14" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Base point at x=120 -->
-  <circle cx="120" cy="108" r="5" fill="var(--app-chart-green)"/>
-  <line x1="120" y1="163" x2="120" y2="172" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="120" y="183" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">x</text>
-  <!-- Point at x+dx=185 -->
-  <circle cx="185" cy="54" r="5" fill="var(--app-chart-blue)"/>
-  <line x1="185" y1="163" x2="185" y2="172" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="185" y="183" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">x+dx</text>
-  <!-- Tangent line at x=120 -->
-  <line x1="60" y1="150" x2="220" y2="40" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-dasharray="4 3"/>
-  <!-- dy = differential (on tangent line) -->
-  <line x1="185" y1="54" x2="185" y2="76" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <text x="192" y="68" font-size="8.5" fill="var(--app-chart-red)" font-weight="700">dy</text>
-  <!-- Δy = actual change -->
-  <line x1="195" y1="54" x2="195" y2="108" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <text x="202" y="82" font-size="8.5" fill="var(--app-chart-purple)" font-weight="700">Δy</text>
-  <!-- dx arrow -->
-  <line x1="120" y1="155" x2="185" y2="155" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="152" y="148" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">dx</text>
-  <!-- Key: tangent point on curve -->
-  <circle cx="185" cy="76" r="3" fill="var(--app-chart-red)" opacity="0.6"/>
-  <!-- Formula panel -->
-  <rect x="305" y="26" width="167" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="388" y="46" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Differential Formulas</text>
-  <text x="388" y="66" font-size="8" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">dy = f ′(x) · dx</text>
-  <text x="388" y="84" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">(along tangent line)</text>
-  <text x="388" y="104" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Δy = f(x+Δx) − f(x)</text>
-  <text x="388" y="122" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">(actual change)</text>
-  <line x1="315" y1="134" x2="462" y2="134" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <text x="388" y="152" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">When dx is small:</text>
-  <text x="388" y="170" font-size="8" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">dy ≈ Δy</text>
-  <text x="388" y="186" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">(differentials approximate)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">dy follows the tangent, Δy follows the curve</text>
+  <line x1="34" y1="226" x2="282" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,226 276.6,229.3 276.6,222.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="34,207 37,207 40.1,206.9 43.1,206.7 46.1,206.5 49.1,206.2 52.2,205.9 55.2,205.5 58.2,205 61.3,204.5 64.3,203.9 67.3,203.2 70.4,202.5 73.4,201.7 76.4,200.8 79.4,199.9 82.5,199 85.5,197.9 88.5,196.8 91.6,195.7 94.6,194.4 97.6,193.1 100.7,191.8 103.7,190.4 106.7,188.9 109.7,187.4 112.8,185.8 115.8,184.1 118.8,182.4 121.9,180.6 124.9,178.7 127.9,176.8 131,174.8 134,172.8 137,170.7 140,168.5 143.1,166.3 146.1,164 149.1,161.6 152.2,159.2 155.2,156.7 158.2,154.2 161.3,151.6 164.3,148.9 167.3,146.2 170.3,143.4 173.4,140.5 176.4,137.6 179.4,134.6 182.5,131.6 185.5,128.4 188.5,125.3 191.6,122 194.6,118.7 197.6,115.4 200.6,111.9 203.7,108.5 206.7,104.9 209.7,101.3 212.8,97.6 215.8,93.9 218.8,90.1 221.8,86.2 224.9,82.3 227.9,78.3 230.9,74.2 234,70.1 237,65.9 240,61.7 243.1,57.4 246.1,53 249.1,48.6 252.1,44.1" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="52.4,224.3 55.3,222.5 58.2,220.6 61.2,218.8 64.1,216.9 67,215.1 70,213.3 72.9,211.4 75.8,209.6 78.8,207.7 81.7,205.9 84.6,204 87.6,202.2 90.5,200.3 93.4,198.5 96.4,196.7 99.3,194.8 102.3,193 105.2,191.1 108.1,189.3 111.1,187.4 114,185.6 116.9,183.7 119.9,181.9 122.8,180 125.7,178.2 128.7,176.4 131.6,174.5 134.5,172.7 137.5,170.8 140.4,169 143.3,167.1 146.3,165.3 149.2,163.4 152.1,161.6 155.1,159.7 158,157.9 160.9,156.1 163.9,154.2 166.8,152.4 169.7,150.5 172.7,148.7 175.6,146.8 178.5,145 181.5,143.1 184.4,141.3 187.3,139.5 190.3,137.6 193.2,135.8 196.1,133.9 199.1,132.1 202,130.2 204.9,128.4 207.9,126.5 210.8,124.7 213.7,122.8 216.7,121 219.6,119.2 222.6,117.3 225.5,115.5 228.4,113.6 231.4,111.8 234.3,109.9 237.2,108.1 240.2,106.2 243.1,104.4 246,102.6 249,100.7 251.9,98.9 254.8,97 257.8,95.2 260.7,93.3 263.6,91.5" fill="none" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="125.9" cy="178.1" r="5" fill="var(--app-chart-green)"/>
+  <line x1="125.9" y1="178.1" x2="226.9" y2="178.1" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="226.9" y1="178.1" x2="226.9" y2="114.6" stroke="var(--app-chart-red)" stroke-width="3"/>
+  <circle cx="226.9" cy="79.6" r="4" fill="var(--app-chart-blue)"/>
+  <line x1="238.9" y1="178.1" x2="238.9" y2="79.6" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="238.9,77.6 242.6,85.8 235.2,85.8" fill="var(--app-chart-blue)"/>
+  <polygon points="238.9,180.1 235.2,171.9 242.6,171.9" fill="var(--app-chart-blue)"/>
+  <text x="220.9" y="150.4" font-size="13" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">dy</text>
+  <text x="244.9" y="122.9" font-size="13" fill="var(--app-chart-blue)" font-weight="700">Δy</text>
+  <text x="176.4" y="192.1" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">dx</text>
+  <line x1="125.9" y1="223" x2="125.9" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="125.9" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <line x1="226.9" y1="223" x2="226.9" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="226.9" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x + dx</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Two changes</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">dy = f ′(x) · dx</text>
+  <text x="386" y="103" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Δy = f(x + dx) − f(x)</text>
+  <rect x="304" y="138" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">For a small dx</text>
+  <text x="386" y="176" font-size="10.5" fill="var(--app-text)" text-anchor="middle">dy is close to Δy,</text>
+  <text x="386" y="194" font-size="10.5" fill="var(--app-text)" text-anchor="middle">and easier to work out.</text>
+  <text x="386" y="212" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">√25.1 ≈ 5 + 0.1/10 = 5.01</text>
 </svg>

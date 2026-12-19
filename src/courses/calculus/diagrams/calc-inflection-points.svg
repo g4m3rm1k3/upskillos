@@ -1,36 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Inflection Points — Where Concavity Changes</text>
-  <rect x="8" y="22" width="464" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Main curve (S-curve) -->
-  <line x1="28" y1="168" x2="460" y2="168" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="28" y1="28" x2="28" y2="172" stroke="var(--app-muted)" stroke-width="1"/>
-  <path d="M 50,155 Q 80,150 110,138 Q 140,125 160,105 Q 180,82 200,65 Q 220,50 240,45 Q 260,42 280,46 Q 300,52 320,65 Q 350,82 380,100 Q 410,118 440,130" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Concave up region (left) -->
-  <path d="M 50,155 Q 90,158 110,138" fill="none" stroke="var(--app-chart-green)" stroke-width="4" opacity="0.4"/>
-  <text x="75" y="148" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">concave up</text>
-  <text x="75" y="159" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">f ′′ &gt; 0</text>
-  <!-- Concave down region (middle) -->
-  <path d="M 140,125 Q 190,60 290,46" fill="none" stroke="var(--app-chart-red)" stroke-width="4" opacity="0.4"/>
-  <text x="210" y="35" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">concave down</text>
-  <text x="210" y="46" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">f ′′ &lt; 0</text>
-  <!-- Concave up region (right) -->
-  <path d="M 300,52 Q 370,78 440,130" fill="none" stroke="var(--app-chart-green)" stroke-width="4" opacity="0.4"/>
-  <text x="390" y="98" font-size="8" fill="var(--app-chart-green)" text-anchor="right">concave up</text>
-  <text x="390" y="109" font-size="7.5" fill="var(--app-chart-green)" text-anchor="right">f ′′ &gt; 0</text>
-  <!-- Inflection point 1 -->
-  <circle cx="125" cy="118" r="7" fill="var(--app-chart-orange)"/>
-  <text x="125" y="110" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">IP</text>
-  <line x1="125" y1="163" x2="125" y2="172" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="3 2"/>
-  <text x="125" y="185" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">x₁</text>
-  <!-- Inflection point 2 -->
-  <circle cx="298" cy="50" r="7" fill="var(--app-chart-orange)"/>
-  <text x="298" y="42" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">IP</text>
-  <line x1="298" y1="163" x2="298" y2="172" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="3 2"/>
-  <text x="298" y="185" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">x₂</text>
-  <!-- Sign chart -->
-  <rect x="30" y="30" width="128" height="40" rx="5" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="94" y="45" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Inflection Point Rule:</text>
-  <text x="94" y="58" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">f ′′(c) = 0 and sign of f ′′</text>
-  <text x="94" y="70" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">changes at x = c</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Inflection: where the bend changes over</text>
+  <line x1="34" y1="212" x2="324" y2="212" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="326,212 318.6,215.3 318.6,208.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="212" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="328" y="224" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="34,182.7 34.9,182.7 35.9,182.6 36.8,182.5 37.8,182.4 38.7,182.3 39.7,182.2 40.6,182 41.6,181.8 42.5,181.5 43.5,181.3 44.4,181 45.4,180.7 46.3,180.3 47.3,180 48.2,179.6 49.1,179.1 50.1,178.7 51,178.2 52,177.7 52.9,177.2 53.9,176.6 54.8,176 55.8,175.4 56.7,174.8 57.7,174.2 58.6,173.5 59.6,172.8 60.5,172.1 61.5,171.3 62.4,170.5 63.3,169.8 64.3,168.9 65.2,168.1 66.2,167.3 67.1,166.4 68.1,165.5 69,164.6 70,163.6 70.9,162.7 71.9,161.7 72.8,160.7 73.8,159.7 74.7,158.7 75.7,157.6 76.6,156.6 77.5,155.5 78.5,154.4 79.4,153.3 80.4,152.2 81.3,151.1 82.3,149.9 83.2,148.8 84.2,147.6 85.1,146.5 86.1,145.3 87,144.1 88,142.9 88.9,141.6 89.9,140.4 90.8,139.2 91.7,137.9 92.7,136.7 93.6,135.4 94.6,134.2 95.5,132.9 96.5,131.7 97.4,130.4 98.4,129.1 99.3,127.8 100.3,126.6 101.2,125.3 102.2,124" fill="none" stroke="var(--app-chart-green)" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="102.2,124 104.1,121.4 105.9,118.9 107.8,116.3 109.7,113.8 111.6,111.3 113.5,108.8 115.4,106.4 117.3,103.9 119.2,101.5 121.1,99.2 123,96.9 124.9,94.7 126.8,92.5 128.7,90.4 130.6,88.3 132.5,86.3 134.3,84.4 136.2,82.5 138.1,80.7 140,79.1 141.9,77.5 143.8,75.9 145.7,74.5 147.6,73.2 149.5,72 151.4,70.8 153.3,69.8 155.2,68.9 157.1,68 159,67.3 160.9,66.7 162.7,66.2 164.6,65.8 166.5,65.6 168.4,65.4 170.3,65.3 172.2,65.4 174.1,65.6 176,65.8 177.9,66.2 179.8,66.7 181.7,67.3 183.6,68 185.5,68.9 187.4,69.8 189.3,70.8 191.1,72 193,73.2 194.9,74.5 196.8,75.9 198.7,77.5 200.6,79.1 202.5,80.7 204.4,82.5 206.3,84.4 208.2,86.3 210.1,88.3 212,90.4 213.9,92.5 215.8,94.7 217.7,96.9 219.5,99.2 221.4,101.5 223.3,103.9 225.2,106.4 227.1,108.8 229,111.3 230.9,113.8 232.8,116.3 234.7,118.9 236.6,121.4 238.5,124" fill="none" stroke="var(--app-chart-red)" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="238.5,124 239.4,125.3 240.4,126.6 241.3,127.8 242.3,129.1 243.2,130.4 244.2,131.7 245.1,132.9 246.1,134.2 247,135.4 247.9,136.7 248.9,137.9 249.8,139.2 250.8,140.4 251.7,141.6 252.7,142.9 253.6,144.1 254.6,145.3 255.5,146.5 256.5,147.6 257.4,148.8 258.4,149.9 259.3,151.1 260.3,152.2 261.2,153.3 262.1,154.4 263.1,155.5 264,156.6 265,157.6 265.9,158.7 266.9,159.7 267.8,160.7 268.8,161.7 269.7,162.7 270.7,163.6 271.6,164.6 272.6,165.5 273.5,166.4 274.5,167.3 275.4,168.1 276.3,168.9 277.3,169.8 278.2,170.5 279.2,171.3 280.1,172.1 281.1,172.8 282,173.5 283,174.2 283.9,174.8 284.9,175.4 285.8,176 286.8,176.6 287.7,177.2 288.7,177.7 289.6,178.2 290.5,178.7 291.5,179.1 292.4,179.6 293.4,180 294.3,180.3 295.3,180.7 296.2,181 297.2,181.3 298.1,181.5 299.1,181.8 300,182 301,182.2 301.9,182.3 302.9,182.4 303.8,182.5 304.7,182.6 305.7,182.7 306.6,182.7" fill="none" stroke="var(--app-chart-green)" stroke-width="3" stroke-linejoin="round"/>
+  <polyline points="63.1,176.8 64.2,175.3 65.3,173.9 66.4,172.4 67.4,170.9 68.5,169.5 69.6,168 70.7,166.5 71.8,165.1 72.9,163.6 74,162.1 75,160.7 76.1,159.2 77.2,157.7 78.3,156.3 79.4,154.8 80.5,153.3 81.5,151.9 82.6,150.4 83.7,148.9 84.8,147.5 85.9,146 87,144.5 88.1,143.1 89.1,141.6 90.2,140.1 91.3,138.7 92.4,137.2 93.5,135.7 94.6,134.3 95.7,132.8 96.7,131.3 97.8,129.9 98.9,128.4 100,126.9 101.1,125.5 102.2,124 103.2,122.5 104.3,121.1 105.4,119.6 106.5,118.1 107.6,116.7 108.7,115.2 109.8,113.7 110.8,112.3 111.9,110.8 113,109.3 114.1,107.9 115.2,106.4 116.3,104.9 117.3,103.5 118.4,102 119.5,100.5 120.6,99.1 121.7,97.6 122.8,96.1 123.9,94.7 124.9,93.2 126,91.7 127.1,90.3 128.2,88.8 129.3,87.3 130.4,85.9 131.5,84.4 132.5,82.9 133.6,81.5 134.7,80 135.8,78.5 136.9,77.1 138,75.6 139,74.1 140.1,72.7 141.2,71.2" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+  <circle cx="102.2" cy="124" r="5" fill="var(--app-chart-purple)"/>
+  <line x1="102.2" y1="212" x2="102.2" y2="124" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <polyline points="199.4,71.2 200.5,72.7 201.6,74.1 202.7,75.6 203.8,77.1 204.9,78.5 205.9,80 207,81.5 208.1,82.9 209.2,84.4 210.3,85.9 211.4,87.3 212.4,88.8 213.5,90.3 214.6,91.7 215.7,93.2 216.8,94.7 217.9,96.1 219,97.6 220,99.1 221.1,100.5 222.2,102 223.3,103.5 224.4,104.9 225.5,106.4 226.5,107.9 227.6,109.3 228.7,110.8 229.8,112.3 230.9,113.7 232,115.2 233.1,116.7 234.1,118.1 235.2,119.6 236.3,121.1 237.4,122.5 238.5,124 239.6,125.5 240.7,126.9 241.7,128.4 242.8,129.9 243.9,131.3 245,132.8 246.1,134.3 247.2,135.7 248.2,137.2 249.3,138.7 250.4,140.1 251.5,141.6 252.6,143.1 253.7,144.5 254.8,146 255.8,147.5 256.9,148.9 258,150.4 259.1,151.9 260.2,153.3 261.3,154.8 262.3,156.3 263.4,157.7 264.5,159.2 265.6,160.7 266.7,162.1 267.8,163.6 268.9,165.1 269.9,166.5 271,168 272.1,169.5 273.2,170.9 274.3,172.4 275.4,173.9 276.5,175.3 277.5,176.8" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+  <circle cx="238.5" cy="124" r="5" fill="var(--app-chart-purple)"/>
+  <line x1="238.5" y1="212" x2="238.5" y2="124" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="102.2" y1="209" x2="102.2" y2="215" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="102.2" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x₁</text>
+  <line x1="238.5" y1="209" x2="238.5" y2="215" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="238.5" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x₂</text>
+  <text x="170.3" y="55.3" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f ″ &lt; 0</text>
+  <text x="170.3" y="99.6" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle">bends down</text>
+  <text x="44.8" y="138.7" font-size="10.5" fill="var(--app-chart-green)" font-weight="700">f ″ &gt; 0</text>
+  <text x="289.3" y="138.7" font-size="10.5" fill="var(--app-chart-green)" font-weight="700">f ″ &gt; 0</text>
+  <rect x="336" y="44" width="134" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="403" y="61" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">The test</text>
+  <text x="403" y="82" font-size="10.5" fill="var(--app-text)" text-anchor="middle">f ″ changes sign</text>
+  <text x="403" y="101" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">zero is not enough</text>
+  <rect x="336" y="134" width="134" height="96" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="403" y="151" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Careful: x⁴</text>
+  <text x="403" y="172" font-size="10.5" fill="var(--app-text)" text-anchor="middle">f ″(0) = 0, but</text>
+  <text x="403" y="190" font-size="10.5" fill="var(--app-text)" text-anchor="middle">f ″ ≥ 0 on both sides:</text>
+  <text x="403" y="208" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">no inflection at 0</text>
 </svg>

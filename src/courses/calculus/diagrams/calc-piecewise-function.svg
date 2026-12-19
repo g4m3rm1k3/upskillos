@@ -1,70 +1,38 @@
-<svg viewBox="0 0 480 215" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="215" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Piecewise Functions — Different Rules for Different Regions</text>
-
-  <!-- LEFT: Graph of a piecewise function -->
-  <!-- Axes: origin at (40, 155), scale = 40px per unit -->
-  <line x1="36" y1="155" x2="240" y2="155" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="36" y1="36" x2="36" y2="158" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <polygon points="238,151 246,155 238,159" fill="var(--app-muted)"/>
-
-  <!-- Tick marks at x=1,2,3,4; y=1,2,3 -->
-  <line x1="76" y1="152" x2="76" y2="158" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="116" y1="152" x2="116" y2="158" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="156" y1="152" x2="156" y2="158" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="196" y1="152" x2="196" y2="158" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="76" y="168" font-size="8" text-anchor="middle" fill="var(--app-muted)">1</text>
-  <text x="116" y="168" font-size="8" text-anchor="middle" fill="var(--app-muted)">2</text>
-  <text x="156" y="168" font-size="8" text-anchor="middle" fill="var(--app-muted)">3</text>
-  <text x="196" y="168" font-size="8" text-anchor="middle" fill="var(--app-muted)">4</text>
-  <line x1="33" y1="115" x2="39" y2="115" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="33" y1="75" x2="39" y2="75" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="26" y="119" font-size="8" text-anchor="end" fill="var(--app-muted)">1</text>
-  <text x="26" y="79" font-size="8" text-anchor="end" fill="var(--app-muted)">2</text>
-
-  <!-- Piece 1: x < 2: f(x) = x+1 (line) from x=0 to x=2 -->
-  <!-- at x=0: y=1; at x=2: y=3. SVG: (36,115) to (116, 35) -->
-  <path d="M 36,115 L 116,35" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <circle cx="116" cy="35" r="4" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="2"/> <!-- open at x=2 -->
-  <text x="50" y="90" font-size="8.5" fill="var(--app-chart-purple)">x + 1</text>
-
-  <!-- Piece 2: x = 2: f(2) = 1 (isolated point) -->
-  <circle cx="116" cy="115" r="4" fill="var(--app-chart-red)"/>
-  <text x="120" y="113" font-size="8" fill="var(--app-chart-red)">f(2)=1</text>
-
-  <!-- Piece 3: x > 2: f(x) = (x-2)² + 0.5 → at x=2: 0.5; at x=4: 4.5 (too high) -->
-  <!-- Let's do f(x) = -(x-4)² + 2: at x=2: -(−2)²+2=−2, too low -->
-  <!-- Instead: f(x) = 0.5(x-2)² at x=2: 0; at x=4: 2. SVG y = 155 - 40*f(x) -->
-  <!-- at x=2(116,155): y=155; at x=3(156,135): y=155-20=135; at x=4(196,75): y=155-80=75 -->
-  <path d="M 116,155 C 130,145 145,135 156,127 C 168,118 182,95 196,75" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <circle cx="116" cy="155" r="4" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="2"/> <!-- open at x=2+ -->
-  <text x="170" y="118" font-size="8.5" fill="var(--app-chart-green)">0.5(x−2)²</text>
-
-  <!-- Discontinuity annotation at x=2 -->
-  <line x1="116" y1="40" x2="116" y2="155" stroke="var(--app-chart-red)" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>
-  <text x="116" y="185" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">x = 2</text>
-  <text x="116" y="197" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">jump disc.</text>
-
-  <!-- DIVIDER -->
-  <line x1="258" y1="28" x2="258" y2="205" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Formula and limit check -->
-  <text x="368" y="36" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Limit Check at Breakpoints</text>
-
-  <!-- Formula box -->
-  <rect x="266" y="44" width="206" height="60" rx="5" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1"/>
-  <text x="369" y="60" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">f(x) = { x+1  if x &lt; 2</text>
-  <text x="369" y="76" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle">         1     if x = 2</text>
-  <text x="369" y="92" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">         0.5(x−2)²  if x &gt; 2</text>
-
-  <!-- Limit check table -->
-  <text x="369" y="118" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">At x = 2:</text>
-
-  <rect x="266" y="124" width="206" height="74" rx="5" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <text x="272" y="140" font-size="8.5" fill="var(--app-chart-purple)">lim⁻ (x→2⁻): x+1 → 3</text>
-  <text x="272" y="156" font-size="8.5" fill="var(--app-chart-green)">lim⁺ (x→2⁺): 0.5(0)² → 0</text>
-  <text x="272" y="172" font-size="8.5" fill="var(--app-chart-red)">f(2) = 1</text>
-  <rect x="266" y="180" width="206" height="16" rx="3" fill="var(--app-sunk)"/>
-  <text x="369" y="192" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle">3 ≠ 0 ≠ 1 → jump discontinuity</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">One function, three rules</text>
+  <line x1="34" y1="226" x2="282" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,226 276.6,229.3 276.6,222.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="34,177.3 35.4,175.9 36.9,174.6 38.3,173.2 39.7,171.9 41.2,170.5 42.6,169.2 44,167.8 45.5,166.5 46.9,165.1 48.4,163.7 49.8,162.4 51.2,161 52.7,159.7 54.1,158.3 55.5,157 57,155.6 58.4,154.3 59.8,152.9 61.3,151.6 62.7,150.2 64.1,148.9 65.6,147.5 67,146.2 68.4,144.8 69.9,143.5 71.3,142.1 72.8,140.7 74.2,139.4 75.6,138 77.1,136.7 78.5,135.3 79.9,134 81.4,132.6 82.8,131.3 84.2,129.9 85.7,128.6 87.1,127.2 88.5,125.9 90,124.5 91.4,123.2 92.8,121.8 94.3,120.4 95.7,119.1 97.1,117.7 98.6,116.4 100,115 101.5,113.7 102.9,112.3 104.3,111 105.8,109.6 107.2,108.3 108.6,106.9 110.1,105.6 111.5,104.2 112.9,102.9 114.4,101.5 115.8,100.1 117.2,98.8 118.7,97.4 120.1,96.1 121.5,94.7 123,93.4 124.4,92 125.9,90.7 127.3,89.3 128.7,88 130.2,86.6 131.6,85.3 133,83.9 134.5,82.6 135.9,81.2 137.3,79.8" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="137.3,226 139.2,226 141.1,225.9 142.9,225.7 144.8,225.5 146.7,225.2 148.5,224.9 150.4,224.4 152.3,224 154.1,223.4 156,222.8 157.9,222.2 159.7,221.4 161.6,220.6 163.5,219.8 165.3,218.9 167.2,217.9 169.1,216.8 170.9,215.7 172.8,214.5 174.6,213.3 176.5,212 178.4,210.6 180.2,209.2 182.1,207.7 184,206.1 185.8,204.5 187.7,202.8 189.6,201.1 191.4,199.3 193.3,197.4 195.2,195.5 197,193.5 198.9,191.4 200.8,189.3 202.6,187.1 204.5,184.8 206.4,182.5 208.2,180.1 210.1,177.7 212,175.2 213.8,172.6 215.7,170 217.6,167.3 219.4,164.5 221.3,161.7 223.2,158.8 225,155.8 226.9,152.8 228.8,149.7 230.6,146.6 232.5,143.4 234.4,140.1 236.2,136.8 238.1,133.4 239.9,129.9 241.8,126.4 243.7,122.8 245.5,119.1 247.4,115.4 249.3,111.6 251.1,107.8 253,103.9 254.9,99.9 256.7,95.9 258.6,91.8 260.5,87.6 262.3,83.4 264.2,79.1 266.1,74.8 267.9,70.4 269.8,65.9 271.7,61.3" fill="none" stroke="var(--app-chart-green)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="137.3" y1="226" x2="137.3" y2="79.8" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="137.3" cy="79.8" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <circle cx="137.3" cy="226" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <circle cx="137.3" cy="177.3" r="5" fill="var(--app-chart-red)"/>
+  <line x1="137.3" y1="223" x2="137.3" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="137.3" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">2</text>
+  <line x1="31" y1="177.3" x2="37" y2="177.3" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="28" y="180.8" font-size="10.5" fill="var(--app-muted)" text-anchor="end">1</text>
+  <line x1="31" y1="79.8" x2="37" y2="79.8" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="28" y="83.3" font-size="10.5" fill="var(--app-muted)" text-anchor="end">3</text>
+  <text x="93.7" y="140.6" font-size="11" fill="var(--app-chart-blue)" font-weight="700">x + 1</text>
+  <text x="146.3" y="181.3" font-size="11" fill="var(--app-chart-red)" font-weight="700">f(2) = 1</text>
+  <text x="232.7" y="124.6" font-size="11" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">½(x − 2)²</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">The rules</text>
+  <text x="316" y="82" font-size="11.5" fill="var(--app-chart-blue)" font-weight="700">x + 1</text>
+  <text x="396" y="82" font-size="11" fill="var(--app-text)">if x &lt; 2</text>
+  <text x="316" y="100" font-size="11.5" fill="var(--app-chart-red)" font-weight="700">1</text>
+  <text x="396" y="100" font-size="11" fill="var(--app-text)">if x = 2</text>
+  <text x="316" y="118" font-size="11.5" fill="var(--app-chart-green)" font-weight="700">½(x − 2)²</text>
+  <text x="396" y="118" font-size="11" fill="var(--app-text)">if x &gt; 2</text>
+  <rect x="304" y="138" width="164" height="100" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">At the join, x = 2</text>
+  <text x="386" y="176" font-size="11" fill="var(--app-text)" text-anchor="middle">from the left: 3</text>
+  <text x="386" y="195" font-size="11" fill="var(--app-text)" text-anchor="middle">from the right: 0</text>
+  <text x="386" y="214" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">3 ≠ 0: a jump, no limit</text>
 </svg>

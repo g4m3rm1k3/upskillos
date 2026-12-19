@@ -1,51 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Trig Substitution — Reference Triangles</text>
-  <!-- Case 1: √(a²−x²) -->
-  <rect x="8" y="24" width="146" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="81" y="42" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">√(a²−x²)</text>
-  <text x="81" y="56" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">x = a sin θ</text>
-  <!-- Right triangle -->
-  <polygon points="26,160 118,160 26,90" fill="none" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <rect x="26" y="152" width="8" height="8" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <!-- Labels -->
-  <text x="72" y="175" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">a cos θ</text>
-  <text x="16" y="128" font-size="8" fill="var(--app-chart-blue)" text-anchor="end">x</text>
-  <text x="78" y="118" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">a</text>
-  <text x="107" y="158" font-size="8" fill="var(--app-chart-blue)">θ</text>
-  <!-- Result -->
-  <rect x="16" y="166" width="122" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="77" y="180" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">dx = a cos θ dθ</text>
-
-  <!-- Case 2: √(a²+x²) -->
-  <rect x="166" y="24" width="148" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="240" y="42" font-size="8" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">√(a²+x²)</text>
-  <text x="240" y="56" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">x = a tan θ</text>
-  <!-- Right triangle -->
-  <polygon points="180,160 272,160 272,90" fill="none" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <rect x="264" y="152" width="8" height="8" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <!-- Labels -->
-  <text x="226" y="175" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">a</text>
-  <text x="278" y="128" font-size="8" fill="var(--app-chart-green)">x</text>
-  <text x="223" y="118" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">√(a²+x²)</text>
-  <text x="192" y="158" font-size="8" fill="var(--app-chart-green)">θ</text>
-  <!-- Result -->
-  <rect x="174" y="166" width="132" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="240" y="180" font-size="8" fill="var(--app-text)" text-anchor="middle">dx = a sec²θ dθ</text>
-
-  <!-- Case 3: √(x²−a²) -->
-  <rect x="326" y="24" width="146" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <text x="399" y="42" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">√(x²−a²)</text>
-  <text x="399" y="56" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">x = a sec θ</text>
-  <!-- Right triangle -->
-  <polygon points="340,160 432,160 432,90" fill="none" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <rect x="424" y="152" width="8" height="8" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <!-- Labels -->
-  <text x="386" y="175" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">a</text>
-  <text x="438" y="128" font-size="8" fill="var(--app-chart-orange)">√(x²−a²)</text>
-  <text x="383" y="118" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">x</text>
-  <text x="352" y="158" font-size="8" fill="var(--app-chart-orange)">θ</text>
-  <!-- Result -->
-  <rect x="334" y="166" width="130" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="399" y="180" font-size="8" fill="var(--app-text)" text-anchor="middle">dx = a sec θ tan θ dθ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="240" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Trig substitution: one right triangle each</text>
+  <rect x="10" y="34" width="150" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">√(a² − x²)</text>
+  <rect x="165" y="34" width="150" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">√(a² + x²)</text>
+  <rect x="320" y="34" width="150" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">√(x² − a²)</text>
+  <polygon points="32,154 122,154 122,84" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="113,154 113,145 122,145" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="52,154 51.9,152.3 51.7,150.7 51.4,149.1 50.9,147.5 50.3,146 49.6,144.5 48.7,143.1 47.8,141.7" fill="none" stroke="var(--app-text)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="57" y="148" font-size="10.5" fill="var(--app-text)" font-weight="700" font-style="italic">θ</text>
+  <text x="72" y="115" font-size="10.5" fill="var(--app-text)" text-anchor="end" font-weight="700">a</text>
+  <text x="128" y="120" font-size="10.5" fill="var(--app-text)" font-weight="700">x</text>
+  <text x="77" y="169" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">√(a² − x²)</text>
+  <text x="85" y="194" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">x = a sin θ</text>
+  <text x="85" y="213" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">dx = a cos θ dθ</text>
+  <polygon points="187,154 277,154 277,84" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="268,154 268,145 277,145" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="207,154 206.9,152.3 206.7,150.7 206.4,149.1 205.9,147.5 205.3,146 204.6,144.5 203.7,143.1 202.8,141.7" fill="none" stroke="var(--app-text)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="212" y="148" font-size="10.5" fill="var(--app-text)" font-weight="700" font-style="italic">θ</text>
+  <text x="228" y="112" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700" transform="rotate(-37.9 228 112)">√(a² + x²)</text>
+  <text x="283" y="120" font-size="10.5" fill="var(--app-text)" font-weight="700">x</text>
+  <text x="232" y="169" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">a</text>
+  <text x="240" y="194" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">x = a tan θ</text>
+  <text x="240" y="213" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">dx = a sec² θ dθ</text>
+  <polygon points="342,154 432,154 432,84" fill="color-mix(in srgb, var(--app-chart-orange) 10%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="423,154 423,145 432,145" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="362,154 361.9,152.3 361.7,150.7 361.4,149.1 360.9,147.5 360.3,146 359.6,144.5 358.7,143.1 357.8,141.7" fill="none" stroke="var(--app-text)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="367" y="148" font-size="10.5" fill="var(--app-text)" font-weight="700" font-style="italic">θ</text>
+  <text x="382" y="115" font-size="10.5" fill="var(--app-text)" text-anchor="end" font-weight="700">x</text>
+  <text x="446" y="120" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700" transform="rotate(-90 446 120)">√(x² − a²)</text>
+  <text x="387" y="169" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">a</text>
+  <text x="395" y="194" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">x = a sec θ</text>
+  <text x="395" y="213" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">dx = a sec θ tan θ dθ</text>
 </svg>

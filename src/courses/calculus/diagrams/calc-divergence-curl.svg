@@ -1,38 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Divergence and Curl (Preview)</text>
-  <!-- Divergence -->
-  <rect x="8" y="24" width="228" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="122" y="42" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Divergence</text>
-  <rect x="16" y="48" width="212" height="20" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="122" y="62" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">div F = ∂P/∂x + ∂Q/∂y + ∂R/∂z</text>
-  <text x="122" y="80" font-size="8" fill="var(--app-text)" text-anchor="middle">Measures net outflow from a point</text>
-  <!-- Arrows spreading out (positive div) -->
-  <circle cx="122" cy="120" r="4" fill="var(--app-chart-purple)"/>
-  <line x1="122" y1="120" x2="142" y2="104" stroke="var(--app-chart-purple)" stroke-width="2"/><polygon points="142,104 134,110 137,118" fill="var(--app-chart-purple)"/>
-  <line x1="122" y1="120" x2="145" y2="120" stroke="var(--app-chart-purple)" stroke-width="2"/><polygon points="145,120 135,115 135,125" fill="var(--app-chart-purple)"/>
-  <line x1="122" y1="120" x2="142" y2="136" stroke="var(--app-chart-purple)" stroke-width="2"/><polygon points="142,136 134,122 137,130" fill="var(--app-chart-purple)"/>
-  <line x1="122" y1="120" x2="102" y2="104" stroke="var(--app-chart-purple)" stroke-width="2"/><polygon points="102,104 110,110 107,118" fill="var(--app-chart-purple)"/>
-  <line x1="122" y1="120" x2="99" y2="120" stroke="var(--app-chart-purple)" stroke-width="2"/><polygon points="99,120 109,115 109,125" fill="var(--app-chart-purple)"/>
-  <line x1="122" y1="120" x2="102" y2="136" stroke="var(--app-chart-purple)" stroke-width="2"/><polygon points="102,136 110,122 107,130" fill="var(--app-chart-purple)"/>
-  <text x="122" y="158" font-size="7.5" fill="var(--app-text)" text-anchor="middle">div F &gt; 0: source</text>
-  <text x="122" y="170" font-size="7.5" fill="var(--app-text)" text-anchor="middle">div F &lt; 0: sink</text>
-  <text x="122" y="184" font-size="7.5" fill="var(--app-text)" text-anchor="middle">div F = 0: incompressible</text>
-  <!-- Curl -->
-  <rect x="244" y="24" width="228" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="358" y="42" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Curl</text>
-  <rect x="252" y="48" width="212" height="20" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="358" y="62" font-size="8" fill="var(--app-text)" text-anchor="middle">curl F = ∇ × F  (3D vector)</text>
-  <text x="358" y="80" font-size="8" fill="var(--app-text)" text-anchor="middle">Measures rotational tendency at a point</text>
-  <!-- Circular flow arrows -->
-  <circle cx="358" cy="120" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="358" cy="120" r="28" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5" stroke-dasharray="4 2"/>
-  <!-- Rotation arrows along circle -->
-  <line x1="358" y1="92" x2="368" y2="92" stroke="var(--app-chart-green)" stroke-width="2"/><polygon points="368,92 360,88 360,96" fill="var(--app-chart-green)"/>
-  <line x1="386" y1="120" x2="386" y2="130" stroke="var(--app-chart-green)" stroke-width="2"/><polygon points="386,130 382,122 390,122" fill="var(--app-chart-green)"/>
-  <line x1="358" y1="148" x2="348" y2="148" stroke="var(--app-chart-green)" stroke-width="2"/><polygon points="348,148 356,144 356,152" fill="var(--app-chart-green)"/>
-  <line x1="330" y1="120" x2="330" y2="110" stroke="var(--app-chart-green)" stroke-width="2"/><polygon points="330,110 326,118 334,118" fill="var(--app-chart-green)"/>
-  <text x="358" y="158" font-size="7.5" fill="var(--app-text)" text-anchor="middle">curl F ≠ 0: rotational field</text>
-  <text x="358" y="170" font-size="7.5" fill="var(--app-text)" text-anchor="middle">curl F = 0: conservative field</text>
-  <text x="358" y="184" font-size="7.5" fill="var(--app-text)" text-anchor="middle">(∮F·dr = 0 by Stokes' thm)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Divergence and curl</text>
+  <rect x="12" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Divergence: does it spread out?</text>
+  <rect x="244" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Curl: does it spin?</text>
+  <line x1="158" y1="122" x2="173" y2="122" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="175,122 166.8,125.7 166.8,118.3" fill="var(--app-chart-blue)"/>
+  <line x1="153.4" y1="105" x2="166.4" y2="97.5" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="168.2,96.5 162.9,103.8 159.2,97.4" fill="var(--app-chart-blue)"/>
+  <line x1="141" y1="92.6" x2="148.5" y2="79.6" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="149.5,77.8 148.6,86.8 142.2,83.1" fill="var(--app-chart-blue)"/>
+  <line x1="124" y1="88" x2="124" y2="73" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="124,71 127.7,79.2 120.3,79.2" fill="var(--app-chart-blue)"/>
+  <line x1="107" y1="92.6" x2="99.5" y2="79.6" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="98.5,77.8 105.8,83.1 99.4,86.8" fill="var(--app-chart-blue)"/>
+  <line x1="94.6" y1="105" x2="81.6" y2="97.5" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="79.8,96.5 88.8,97.4 85.1,103.8" fill="var(--app-chart-blue)"/>
+  <line x1="90" y1="122" x2="75" y2="122" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="73,122 81.2,118.3 81.2,125.7" fill="var(--app-chart-blue)"/>
+  <line x1="94.6" y1="139" x2="81.6" y2="146.5" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="79.8,147.5 85.1,140.2 88.8,146.6" fill="var(--app-chart-blue)"/>
+  <line x1="107" y1="151.4" x2="99.5" y2="164.4" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="98.5,166.2 99.4,157.2 105.8,160.9" fill="var(--app-chart-blue)"/>
+  <line x1="124" y1="156" x2="124" y2="171" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="124,173 120.3,164.8 127.7,164.8" fill="var(--app-chart-blue)"/>
+  <line x1="141" y1="151.4" x2="148.5" y2="164.4" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="149.5,166.2 142.2,160.9 148.6,157.2" fill="var(--app-chart-blue)"/>
+  <line x1="153.4" y1="139" x2="166.4" y2="146.5" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="168.2,147.5 159.2,146.6 162.9,140.2" fill="var(--app-chart-blue)"/>
+  <line x1="138" y1="122" x2="144" y2="122" stroke="var(--app-chart-blue)" stroke-width="1.6"/>
+  <polygon points="146,122 138.4,125.4 138.4,118.6" fill="var(--app-chart-blue)"/>
+  <line x1="131" y1="109.9" x2="134" y2="104.7" stroke="var(--app-chart-blue)" stroke-width="1.6"/>
+  <polygon points="135,102.9 134.2,111.2 128.3,107.8" fill="var(--app-chart-blue)"/>
+  <line x1="117" y1="109.9" x2="114" y2="104.7" stroke="var(--app-chart-blue)" stroke-width="1.6"/>
+  <polygon points="113,102.9 119.7,107.8 113.8,111.2" fill="var(--app-chart-blue)"/>
+  <line x1="110" y1="122" x2="104" y2="122" stroke="var(--app-chart-blue)" stroke-width="1.6"/>
+  <polygon points="102,122 109.6,118.6 109.6,125.4" fill="var(--app-chart-blue)"/>
+  <line x1="117" y1="134.1" x2="114" y2="139.3" stroke="var(--app-chart-blue)" stroke-width="1.6"/>
+  <polygon points="113,141.1 113.8,132.8 119.7,136.2" fill="var(--app-chart-blue)"/>
+  <line x1="131" y1="134.1" x2="134" y2="139.3" stroke="var(--app-chart-blue)" stroke-width="1.6"/>
+  <polygon points="135,141.1 128.3,136.2 134.2,132.8" fill="var(--app-chart-blue)"/>
+  <text x="124" y="200" font-size="11" fill="var(--app-text)" text-anchor="middle">F = (x, y): div = 1 + 1 = 2</text>
+  <text x="124" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">more flows out than in</text>
+  <line x1="390" y1="130" x2="390" y2="114" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="390,112 393.7,120.2 386.3,120.2" fill="var(--app-chart-green)"/>
+  <line x1="389.4" y1="111.9" x2="381.4" y2="98.1" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="380.4,96.3 387.7,101.6 381.3,105.3" fill="var(--app-chart-green)"/>
+  <line x1="379.9" y1="96.6" x2="366.1" y2="88.6" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="364.3,87.6 373.3,88.5 369.6,94.9" fill="var(--app-chart-green)"/>
+  <line x1="364" y1="88" x2="348" y2="88" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="346,88 354.2,84.3 354.2,91.7" fill="var(--app-chart-green)"/>
+  <line x1="345.9" y1="88.6" x2="332.1" y2="96.6" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="330.3,97.6 335.6,90.3 339.3,96.7" fill="var(--app-chart-green)"/>
+  <line x1="330.6" y1="98.1" x2="322.6" y2="111.9" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="321.6,113.7 322.5,104.7 328.9,108.4" fill="var(--app-chart-green)"/>
+  <line x1="322" y1="114" x2="322" y2="130" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="322,132 318.3,123.8 325.7,123.8" fill="var(--app-chart-green)"/>
+  <line x1="322.6" y1="132.1" x2="330.6" y2="145.9" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="331.6,147.7 324.3,142.4 330.7,138.7" fill="var(--app-chart-green)"/>
+  <line x1="332.1" y1="147.4" x2="345.9" y2="155.4" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="347.7,156.4 338.7,155.5 342.4,149.1" fill="var(--app-chart-green)"/>
+  <line x1="348" y1="156" x2="364" y2="156" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="366,156 357.8,159.7 357.8,152.3" fill="var(--app-chart-green)"/>
+  <line x1="366.1" y1="155.4" x2="379.9" y2="147.4" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="381.7,146.4 376.4,153.7 372.7,147.3" fill="var(--app-chart-green)"/>
+  <line x1="381.4" y1="145.9" x2="389.4" y2="132.1" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="390.4,130.3 389.5,139.3 383.1,135.6" fill="var(--app-chart-green)"/>
+  <line x1="370" y1="126" x2="370" y2="119" stroke="var(--app-chart-green)" stroke-width="1.6"/>
+  <polygon points="370,117 373.4,124.6 366.6,124.6" fill="var(--app-chart-green)"/>
+  <line x1="366.5" y1="111.9" x2="360.4" y2="108.4" stroke="var(--app-chart-green)" stroke-width="1.6"/>
+  <polygon points="358.7,107.4 366.9,108.2 363.5,114.1" fill="var(--app-chart-green)"/>
+  <line x1="352.5" y1="107.9" x2="346.4" y2="111.4" stroke="var(--app-chart-green)" stroke-width="1.6"/>
+  <polygon points="344.7,112.4 349.5,105.6 352.9,111.5" fill="var(--app-chart-green)"/>
+  <line x1="342" y1="118" x2="342" y2="125" stroke="var(--app-chart-green)" stroke-width="1.6"/>
+  <polygon points="342,127 338.6,119.4 345.4,119.4" fill="var(--app-chart-green)"/>
+  <line x1="345.5" y1="132.1" x2="351.6" y2="135.6" stroke="var(--app-chart-green)" stroke-width="1.6"/>
+  <polygon points="353.3,136.6 345.1,135.8 348.5,129.9" fill="var(--app-chart-green)"/>
+  <line x1="359.5" y1="136.1" x2="365.6" y2="132.6" stroke="var(--app-chart-green)" stroke-width="1.6"/>
+  <polygon points="367.3,131.6 362.5,138.4 359.1,132.5" fill="var(--app-chart-green)"/>
+  <text x="356" y="200" font-size="11" fill="var(--app-text)" text-anchor="middle">F = (−y, x): curl = 1 + 1 = 2</text>
+  <text x="356" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">a paddle wheel here would turn</text>
 </svg>

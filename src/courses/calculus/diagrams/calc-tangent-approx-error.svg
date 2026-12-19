@@ -1,39 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Linear Approximation — Accuracy vs Distance</text>
-  <rect x="8" y="22" width="464" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Axes -->
-  <line x1="30" y1="170" x2="460" y2="170" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="30" y1="30" x2="30" y2="174" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Curve (parabola-ish) -->
-  <path d="M 40,165 Q 100,145 160,115 Q 200,96 240,82 Q 280,70 320,62 Q 360,56 420,52" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Tangent line at a=240 -->
-  <line x1="60" y1="120" x2="430" y2="52" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="5 3"/>
-  <!-- Contact point -->
-  <circle cx="240" cy="82" r="7" fill="var(--app-chart-green)"/>
-  <line x1="240" y1="165" x2="240" y2="175" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="240" y="188" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">a</text>
-  <!-- Zone annotations -->
-  <rect x="160" y="30" width="160" height="16" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" opacity="0.8"/>
-  <text x="240" y="41" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">GOOD — close to a</text>
-  <!-- Error arrows at x1 -->
-  <circle cx="320" cy="62" r="4" fill="var(--app-chart-blue)"/>
-  <circle cx="320" cy="56" r="4" fill="var(--app-chart-red)"/>
-  <line x1="314" y1="56" x2="314" y2="62" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <text x="328" y="52" font-size="7.5" fill="var(--app-chart-red)">L(x₁)</text>
-  <text x="328" y="66" font-size="7.5" fill="var(--app-chart-blue)">f(x₁)</text>
-  <text x="292" y="80" font-size="7" fill="var(--app-chart-orange)">small error</text>
-  <!-- Error arrows at x2 -->
-  <circle cx="420" cy="52" r="4" fill="var(--app-chart-blue)"/>
-  <circle cx="420" cy="38" r="4" fill="var(--app-chart-red)"/>
-  <line x1="414" y1="38" x2="414" y2="52" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <text x="428" y="38" font-size="7.5" fill="var(--app-chart-red)">L(x₂)</text>
-  <text x="428" y="56" font-size="7.5" fill="var(--app-chart-blue)">f(x₂)</text>
-  <text x="392" y="78" font-size="7" fill="var(--app-chart-red)">BIG error</text>
-  <!-- Key insight box -->
-  <rect x="38" y="100" width="148" height="60" rx="5" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="112" y="118" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Key Insight</text>
-  <text x="112" y="132" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">Error grows as |x−a|</text>
-  <text x="112" y="146" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">increases — tangent line</text>
-  <text x="112" y="158" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">drifts from curve</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Near a the tangent is good. Far away it is not</text>
+  <line x1="34" y1="226" x2="282" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,226 276.6,229.3 276.6,222.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="34,226 34.8,217.3 35.6,213.7 36.4,211 37.2,208.7 38,206.6 38.8,204.8 39.6,203.1 40.4,201.5 41.3,200 42.1,198.6 42.9,197.3 43.7,196 44.5,194.8 45.3,193.6 46.1,192.4 46.9,191.3 47.7,190.3 48.5,189.2 49.3,188.2 50.1,187.2 50.9,186.3 51.7,185.4 52.5,184.4 53.3,183.5 54.2,182.7 55,181.8 55.8,181 56.6,180.1 57.4,179.3 58.2,178.5 59,177.8 59.8,177 60.6,176.2 61.4,175.5 62.2,174.7 63,174 63.8,173.3 64.6,172.6 65.4,171.9 66.2,171.2 67,170.5 67.9,169.8 68.7,169.2 69.5,168.5 70.3,167.9 71.1,167.2 71.9,166.6 72.7,166 73.5,165.3 74.3,164.7 75.1,164.1 75.9,163.5 76.7,162.9 77.5,162.3 78.3,161.7 79.1,161.2 79.9,160.6 80.7,160 81.6,159.4 82.4,158.9 83.2,158.3 84,157.8 84.8,157.2 85.6,156.7 86.4,156.1 87.2,155.6 88,155.1 88.8,154.5 89.6,154 90.4,153.5 91.2,153 92,152.5 92.8,152 93.6,151.5 94.4,151 95.3,150.5 96.1,150 96.9,149.5 97.7,149 98.5,148.5 99.3,148 100.1,147.5 100.9,147.1 101.7,146.6 102.5,146.1 103.3,145.6 104.1,145.2 104.9,144.7 105.7,144.3 106.5,143.8 107.3,143.3 108.2,142.9 109,142.4 109.8,142 110.6,141.5 111.4,141.1 112.2,140.7 113,140.2 113.8,139.8 114.6,139.3 115.4,138.9 116.2,138.5 117,138.1 117.8,137.6 118.6,137.2 119.4,136.8 120.2,136.4 121,135.9 121.9,135.5 122.7,135.1 123.5,134.7 124.3,134.3 125.1,133.9 125.9,133.5 126.7,133.1 127.5,132.7 128.3,132.3 129.1,131.9 129.9,131.5 130.7,131.1 131.5,130.7 132.3,130.3 133.1,129.9 133.9,129.5 134.8,129.1 135.6,128.7 136.4,128.3 137.2,128 138,127.6 138.8,127.2 139.6,126.8 140.4,126.4 141.2,126.1 142,125.7 142.8,125.3 143.6,124.9 144.4,124.6 145.2,124.2 146,123.8 146.8,123.5 147.6,123.1 148.5,122.7 149.3,122.4 150.1,122 150.9,121.7 151.7,121.3 152.5,120.9 153.3,120.6 154.1,120.2 154.9,119.9 155.7,119.5 156.5,119.2 157.3,118.8 158.1,118.5 158.9,118.1 159.7,117.8 160.5,117.4 161.3,117.1 162.2,116.7 163,116.4 163.8,116 164.6,115.7 165.4,115.4 166.2,115 167,114.7 167.8,114.4 168.6,114 169.4,113.7 170.2,113.4 171,113 171.8,112.7 172.6,112.4 173.4,112 174.2,111.7 175,111.4 175.9,111 176.7,110.7 177.5,110.4 178.3,110.1 179.1,109.7 179.9,109.4 180.7,109.1 181.5,108.8 182.3,108.5 183.1,108.1 183.9,107.8 184.7,107.5 185.5,107.2 186.3,106.9 187.1,106.6 187.9,106.2 188.8,105.9 189.6,105.6 190.4,105.3 191.2,105 192,104.7 192.8,104.4 193.6,104.1 194.4,103.8 195.2,103.5 196,103.1 196.8,102.8 197.6,102.5 198.4,102.2 199.2,101.9 200,101.6 200.8,101.3 201.6,101 202.5,100.7 203.3,100.4 204.1,100.1 204.9,99.8 205.7,99.5 206.5,99.2 207.3,98.9 208.1,98.6 208.9,98.4 209.7,98.1 210.5,97.8 211.3,97.5 212.1,97.2 212.9,96.9 213.7,96.6 214.5,96.3 215.3,96 216.2,95.7 217,95.4 217.8,95.2 218.6,94.9 219.4,94.6 220.2,94.3 221,94 221.8,93.7 222.6,93.4 223.4,93.2 224.2,92.9 225,92.6 225.8,92.3 226.6,92 227.4,91.8 228.2,91.5 229.1,91.2 229.9,90.9 230.7,90.6 231.5,90.4 232.3,90.1 233.1,89.8 233.9,89.5 234.7,89.3 235.5,89 236.3,88.7 237.1,88.4 237.9,88.2 238.7,87.9 239.5,87.6 240.3,87.4 241.1,87.1 241.9,86.8 242.8,86.5 243.6,86.3 244.4,86 245.2,85.7 246,85.5 246.8,85.2 247.6,84.9 248.4,84.7 249.2,84.4 250,84.1 250.8,83.9 251.6,83.6 252.4,83.4 253.2,83.1 254,82.8 254.8,82.6 255.7,82.3 256.5,82 257.3,81.8 258.1,81.5 258.9,81.3 259.7,81 260.5,80.7 261.3,80.5 262.1,80.2 262.9,80 263.7,79.7 264.5,79.5 265.3,79.2 266.1,78.9 266.9,78.7 267.7,78.4 268.5,78.2 269.4,77.9 270.2,77.7 271,77.4 271.8,77.2 272.6,76.9 273.4,76.7 274.2,76.4 275,76.2 275.8,75.9" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="34,188 37.3,186 40.5,184 43.8,182 47.1,180 50.4,178 53.6,176 56.9,174 60.2,172 63.4,169.9 66.7,167.9 70,165.9 73.3,163.9 76.5,161.9 79.8,159.9 83.1,157.9 86.4,155.9 89.6,153.9 92.9,151.9 96.2,149.9 99.4,147.9 102.7,145.9 106,143.9 109.3,141.9 112.5,139.9 115.8,137.9 119.1,135.9 122.3,133.9 125.6,131.8 128.9,129.8 132.2,127.8 135.4,125.8 138.7,123.8 142,121.8 145.3,119.8 148.5,117.8 151.8,115.8 155.1,113.8 158.3,111.8 161.6,109.8 164.9,107.8 168.2,105.8 171.4,103.8 174.7,101.8 178,99.8 181.2,97.8 184.5,95.7 187.8,93.7 191.1,91.7 194.3,89.7 197.6,87.7 200.9,85.7 204.2,83.7 207.4,81.7 210.7,79.7 214,77.7 217.2,75.7 220.5,73.7 223.8,71.7 227.1,69.7 230.3,67.7 233.6,65.7 236.9,63.7 240.1,61.7 243.4,59.6 246.7,57.6 250,55.6 253.2,53.6 256.5,51.6 259.8,49.6 263.1,47.6 266.3,45.6 269.6,43.6" fill="none" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <circle cx="96" cy="150" r="5" fill="var(--app-chart-green)"/>
+  <line x1="96" y1="223" x2="96" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="96" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a = 4</text>
+  <line x1="127" y1="132.9" x2="127" y2="131" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <line x1="127" y1="223" x2="127" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="127" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">6</text>
+  <line x1="173.5" y1="112" x2="173.5" y2="102.5" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <line x1="173.5" y1="223" x2="173.5" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="173.5" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">9</text>
+  <line x1="251" y1="83.8" x2="251" y2="55" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <line x1="251" y1="223" x2="251" y2="229" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="251" y="240" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">14</text>
+  <text x="246" y="74.1" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">gap 0.76</text>
+  <text x="171.5" y="87" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">0.25</text>
+  <text x="127" y="124" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">0.05</text>
+  <rect x="304" y="44" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">The error</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">2 away from a: 0.05</text>
+  <text x="386" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle">5 away: 0.25</text>
+  <text x="386" y="118" font-size="11" fill="var(--app-text)" text-anchor="middle">10 away: 0.76</text>
+  <rect x="304" y="146" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="163" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Roughly</text>
+  <text x="386" y="184" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">½ · |f ″(a)| · (x − a)²</text>
+  <text x="386" y="204" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">twice as far: 4 times the error</text>
 </svg>

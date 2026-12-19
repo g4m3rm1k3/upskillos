@@ -1,56 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Position → Velocity → Acceleration (Physics Chain)</text>
-
-  <!-- Three columns: s, v, a -->
-  <rect x="6" y="22" width="148" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="80" y="40" font-size="9.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">s(t) — Position</text>
-  <text x="80" y="58" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">1st primitive</text>
-
-  <!-- Position curve -->
-  <line x1="16" y1="158" x2="144" y2="158" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="16" y1="68" x2="16" y2="162" stroke="var(--app-muted)" stroke-width="1"/>
-  <path d="M 20,158 Q 50,130 70,100 Q 88,76 100,68 Q 112,64 125,70 Q 136,80 142,98" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <text x="80" y="168" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">where object IS</text>
-  <text x="80" y="180" font-size="8" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">s(t) = t³ − 3t + 1</text>
-
-  <!-- Arrow 1 -->
-  <rect x="156" y="88" width="60" height="24" rx="4" fill="var(--app-chart-purple)"/>
-  <text x="186" y="100" font-size="8" fill="var(--app-panel)" text-anchor="middle">d/dt →</text>
-  <text x="186" y="110" font-size="7" fill="var(--app-panel)" text-anchor="middle">take deriv</text>
-
-  <rect x="170" y="56" width="32" height="16" rx="3" fill="var(--app-chart-purple)"/>
-  <text x="186" y="67" font-size="7" fill="var(--app-panel)" text-anchor="middle">1st deriv</text>
-
-  <rect x="162" y="128" width="48" height="14" rx="3" fill="var(--app-chart-purple)"/>
-  <text x="186" y="138" font-size="7" fill="var(--app-panel)" text-anchor="middle">velocity</text>
-
-  <rect x="166" y="148" width="38" height="26" rx="3" fill="var(--app-text)"/>
-  <text x="185" y="161" font-size="7" fill="var(--app-panel)" text-anchor="middle">v = s′</text>
-  <text x="185" y="171" font-size="6.5" fill="var(--app-panel)" text-anchor="middle">= 3t²−3</text>
-
-  <rect x="166" y="178" width="38" height="16" rx="3" fill="var(--app-text)"/>
-  <text x="185" y="189" font-size="6.5" fill="var(--app-panel)" text-anchor="middle">a = v′=s″</text>
-
-  <rect x="222" y="22" width="148" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="296" y="40" font-size="9.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">v(t) — Velocity</text>
-  <text x="296" y="58" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">s′(t) = v(t)</text>
-
-  <!-- Velocity curve: parabola-like -->
-  <line x1="232" y1="130" x2="360" y2="130" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="232" y1="68" x2="232" y2="134" stroke="var(--app-muted)" stroke-width="1"/>
-  <path d="M 234,68 Q 255,90 276,116 Q 286,128 296,130 Q 306,128 316,116 Q 336,90 358,68" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <circle cx="296" cy="130" r="3.5" fill="var(--app-chart-orange)"/>
-  <text x="296" y="148" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">v=0: object reverses</text>
-  <text x="296" y="162" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">v(t) = 3t² − 3</text>
-  <text x="296" y="176" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">speed vs velocity:</text>
-  <text x="296" y="188" font-size="7.5" fill="var(--app-muted)" text-anchor="middle">speed = |v(t)|, direction matters</text>
-
-  <!-- Arrow 2 -->
-  <rect x="372" y="88" width="60" height="24" rx="4" fill="var(--app-chart-purple)"/>
-  <text x="402" y="100" font-size="8" fill="var(--app-panel)" text-anchor="middle">d/dt →</text>
-  <text x="402" y="110" font-size="7" fill="var(--app-panel)" text-anchor="middle">take deriv</text>
-
-  <rect x="436" y="22" width="38" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="455" y="52" font-size="7.5" fill="var(--app-panel)" text-anchor="middle" transform="rotate(-90, 455, 108)">a(t) — Accel. = v′ = s″ = 6t</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">One motion, three graphs: s = t³ − 6t² + 9t</text>
+  <rect x="10" y="34" width="150" height="186" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">position s</text>
+  <rect x="165" y="34" width="150" height="186" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">velocity v = s′</text>
+  <rect x="320" y="34" width="150" height="186" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">acceleration a = v′</text>
+  <line x1="26" y1="151.3" x2="144" y2="151.3" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="146,151.3 138.6,154.7 138.6,148" fill="var(--app-muted)"/>
+  <line x1="26" y1="170" x2="26" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="26,56 29.3,63.4 22.7,63.4" fill="var(--app-muted)"/>
+  <text x="148" y="163.3" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <polyline points="26,151.3 27.5,142.3 29,134 30.5,126.4 32,119.3 33.4,112.9 34.9,107.1 36.4,101.8 37.9,97.2 39.4,93 40.9,89.4 42.4,86.2 43.9,83.6 45.4,81.4 46.9,79.6 48.3,78.3 49.8,77.4 51.3,76.8 52.8,76.7 54.3,76.8 55.8,77.3 57.3,78.1 58.8,79.2 60.3,80.6 61.8,82.2 63.2,84 64.7,86.1 66.2,88.3 67.7,90.7 69.2,93.3 70.7,96 72.2,98.8 73.7,101.8 75.2,104.8 76.7,107.8 78.1,110.9 79.6,114 81.1,117.1 82.6,120.2 84.1,123.2 85.6,126.2 87.1,129.2 88.6,132 90.1,134.7 91.6,137.3 93,139.7 94.5,141.9 96,144 97.5,145.8 99,147.4 100.5,148.8 102,149.9 103.5,150.7 105,151.2 106.5,151.3 107.9,151.2 109.4,150.6 110.9,149.7 112.4,148.4 113.9,146.6 115.4,144.4 116.9,141.8 118.4,138.6 119.9,135 121.4,130.8 122.8,126.2 124.3,120.9 125.8,115.1 127.3,108.7 128.8,101.6 130.3,94 131.8,85.7 133.3,76.7" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="52.8" cy="76.7" r="3.5" fill="var(--app-chart-red)"/>
+  <line x1="52.8" y1="170" x2="52.8" y2="65.5" stroke="var(--app-line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="52.8" y="181" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <circle cx="106.5" cy="151.3" r="3.5" fill="var(--app-chart-red)"/>
+  <line x1="106.5" y1="170" x2="106.5" y2="65.5" stroke="var(--app-line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="106.5" y="181" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="85" y="196" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">s = t³ − 6t² + 9t</text>
+  <text x="85" y="212" font-size="10" fill="var(--app-muted)" text-anchor="middle">where it is</text>
+  <line x1="181" y1="138" x2="299" y2="138" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="301,138 293.6,141.3 293.6,134.7" fill="var(--app-muted)"/>
+  <line x1="181" y1="170" x2="181" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="181,56 184.3,63.4 177.7,63.4" fill="var(--app-muted)"/>
+  <text x="303" y="150" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <polyline points="181,66 182.5,71.3 184,76.4 185.5,81.3 187,86.1 188.4,90.8 189.9,95.3 191.4,99.7 192.9,103.9 194.4,108 195.9,111.9 197.4,115.7 198.9,119.3 200.4,122.8 201.9,126.1 203.3,129.3 204.8,132.4 206.3,135.3 207.8,138 209.3,140.6 210.8,143 212.3,145.3 213.8,147.5 215.3,149.5 216.8,151.3 218.2,153 219.7,154.6 221.2,156 222.7,157.3 224.2,158.4 225.7,159.3 227.2,160.1 228.7,160.8 230.2,161.3 231.7,161.7 233.1,161.9 234.6,162 236.1,161.9 237.6,161.7 239.1,161.3 240.6,160.8 242.1,160.1 243.6,159.3 245.1,158.4 246.6,157.3 248,156 249.5,154.6 251,153 252.5,151.3 254,149.5 255.5,147.5 257,145.3 258.5,143 260,140.6 261.5,138 262.9,135.3 264.4,132.4 265.9,129.3 267.4,126.1 268.9,122.8 270.4,119.3 271.9,115.7 273.4,111.9 274.9,108 276.4,103.9 277.8,99.7 279.3,95.3 280.8,90.8 282.3,86.1 283.8,81.3 285.3,76.4 286.8,71.3 288.3,66" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="207.8" cy="138" r="3.5" fill="var(--app-chart-red)"/>
+  <line x1="207.8" y1="170" x2="207.8" y2="64.4" stroke="var(--app-line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="207.8" y="181" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <circle cx="261.5" cy="138" r="3.5" fill="var(--app-chart-red)"/>
+  <line x1="261.5" y1="170" x2="261.5" y2="64.4" stroke="var(--app-line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="261.5" y="181" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="240" y="196" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">v = 3t² − 12t + 9</text>
+  <text x="240" y="212" font-size="10" fill="var(--app-muted)" text-anchor="middle">how fast, and which way</text>
+  <line x1="336" y1="114" x2="454" y2="114" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="456,114 448.6,117.3 448.6,110.7" fill="var(--app-muted)"/>
+  <line x1="336" y1="170" x2="336" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="336,56 339.3,63.4 332.7,63.4" fill="var(--app-muted)"/>
+  <text x="458" y="126" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <polyline points="336,165.7 337.5,164.3 339,162.8 340.5,161.4 342,159.9 343.4,158.5 344.9,157.1 346.4,155.6 347.9,154.2 349.4,152.8 350.9,151.3 352.4,149.9 353.9,148.5 355.4,147 356.9,145.6 358.3,144.2 359.8,142.7 361.3,141.3 362.8,139.8 364.3,138.4 365.8,137 367.3,135.5 368.8,134.1 370.3,132.7 371.8,131.2 373.2,129.8 374.7,128.4 376.2,126.9 377.7,125.5 379.2,124.1 380.7,122.6 382.2,121.2 383.7,119.7 385.2,118.3 386.7,116.9 388.1,115.4 389.6,114 391.1,112.6 392.6,111.1 394.1,109.7 395.6,108.3 397.1,106.8 398.6,105.4 400.1,103.9 401.6,102.5 403,101.1 404.5,99.6 406,98.2 407.5,96.8 409,95.3 410.5,93.9 412,92.5 413.5,91 415,89.6 416.5,88.2 417.9,86.7 419.4,85.3 420.9,83.8 422.4,82.4 423.9,81 425.4,79.5 426.9,78.1 428.4,76.7 429.9,75.2 431.4,73.8 432.8,72.4 434.3,70.9 435.8,69.5 437.3,68.1 438.8,66.6 440.3,65.2 441.8,63.7 443.3,62.3" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="362.8" y1="170" x2="362.8" y2="62.5" stroke="var(--app-line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="362.8" y="181" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <line x1="416.5" y1="170" x2="416.5" y2="62.5" stroke="var(--app-line-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="416.5" y="181" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="395" y="196" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">a = 6t − 12</text>
+  <text x="395" y="212" font-size="10" fill="var(--app-muted)" text-anchor="middle">how the velocity changes</text>
+  <text x="240" y="238" font-size="11.5" fill="var(--app-text)" text-anchor="middle">At t = 1 and t = 3 the velocity is 0: the object stops and turns round.</text>
+  <text x="240" y="254" font-size="11" fill="var(--app-muted)" text-anchor="middle">The derivative of the acceleration is called jerk. Here it is always 6.</text>
 </svg>

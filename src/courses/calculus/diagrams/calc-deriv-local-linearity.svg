@@ -1,68 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Local Linearity — Zoom In Far Enough and Any Curve Looks Straight</text>
-
-  <!-- PANEL 1: Far away — clearly curved -->
-  <rect x="10" y="24" width="138" height="134" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-teal)" stroke-width="1.5"/>
-  <text x="79" y="39" font-size="8.5" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">Far Away</text>
-  <text x="79" y="50" font-size="7.5" fill="var(--app-muted)" text-anchor="middle">clearly curved</text>
-
-  <!-- S-curve (visibly curved) -->
-  <path d="M 18,148 Q 30,148 55,112 Q 80,76 105,60 Q 125,48 140,44" fill="none" stroke="var(--app-chart-teal)" stroke-width="2.5"/>
-
-  <!-- Red dot at inflection -->
-  <circle cx="80" cy="86" r="4" fill="var(--app-chart-red)"/>
-
-  <!-- Zoom box indicator -->
-  <rect x="64" y="70" width="32" height="32" rx="3" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,2"/>
-  <text x="79" y="164" font-size="8" text-anchor="middle" fill="var(--app-muted)">f(x) = full view</text>
-
-  <!-- Arrow 1 -->
-  <defs>
-    <marker id="z1" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto">
-      <polygon points="0,0 8,3.5 0,7" fill="var(--app-chart-red)"/>
-    </marker>
-  </defs>
-  <line x1="152" y1="91" x2="172" y2="91" stroke="var(--app-chart-red)" stroke-width="1.5" marker-end="url(#z1)"/>
-  <text x="162" y="83" font-size="7" fill="var(--app-chart-red)" text-anchor="middle">zoom</text>
-
-  <!-- PANEL 2: Closer — still slightly curved -->
-  <rect x="175" y="24" width="130" height="134" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="240" y="39" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Closer</text>
-  <text x="240" y="50" font-size="7.5" fill="var(--app-muted)" text-anchor="middle">slightly curved</text>
-
-  <!-- Gently curved path -->
-  <path d="M 183,148 Q 210,130 240,86 Q 258,62 297,44" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-
-  <!-- Red dot -->
-  <circle cx="240" cy="86" r="4" fill="var(--app-chart-red)"/>
-  <rect x="224" y="70" width="32" height="32" rx="3" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,2"/>
-  <text x="240" y="164" font-size="8" text-anchor="middle" fill="var(--app-muted)">zoomed ×10</text>
-
-  <!-- Arrow 2 -->
-  <defs>
-    <marker id="z2" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto">
-      <polygon points="0,0 8,3.5 0,7" fill="var(--app-chart-red)"/>
-    </marker>
-  </defs>
-  <line x1="309" y1="91" x2="328" y2="91" stroke="var(--app-chart-red)" stroke-width="1.5" marker-end="url(#z2)"/>
-  <text x="319" y="83" font-size="7" fill="var(--app-chart-red)" text-anchor="middle">zoom</text>
-
-  <!-- PANEL 3: Very close — looks linear -->
-  <rect x="332" y="24" width="138" height="134" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="401" y="39" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Very Close</text>
-  <text x="401" y="50" font-size="7.5" fill="var(--app-muted)" text-anchor="middle">looks linear!</text>
-
-  <!-- Almost straight line -->
-  <path d="M 340,148 Q 370,120 401,86 Q 420,65 462,44" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-
-  <!-- Red dot -->
-  <circle cx="401" cy="86" r="4" fill="var(--app-chart-red)"/>
-  <text x="401" y="164" font-size="8" text-anchor="middle" fill="var(--app-muted)">zoomed ×100</text>
-
-  <!-- Formula at bottom -->
-  <rect x="100" y="162" width="280" height="30" rx="6" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="240" y="174" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">At the zoomed-in point, the tangent line IS the curve:</text>
-  <text x="240" y="187" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f(x+h) ≈ f(x) + f′(x)·h  for small h</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="236" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Zoom in, and the curve becomes its tangent: y = x² at x = 1</text>
+  <rect x="10" y="34" width="150" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">from 0 to 2</text>
+  <rect x="165" y="34" width="150" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">from 0.8 to 1.2</text>
+  <rect x="320" y="34" width="150" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">from 0.98 to 1.02</text>
+  <rect x="25" y="58" width="120" height="120" rx="0" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <polyline points="25,178 26.7,176.3 28.3,174.7 30,173 31.7,171.3 33.3,169.7 35,168 36.7,166.3 38.3,164.7 40,163 41.7,161.3 43.3,159.7 45,158 46.7,156.3 48.3,154.7 50,153 51.7,151.3 53.3,149.7 55,148 56.7,146.3 58.3,144.7 60,143 61.7,141.3 63.3,139.7 65,138 66.7,136.3 68.3,134.7 70,133 71.7,131.3 73.3,129.7 75,128 76.7,126.3 78.3,124.7 80,123 81.7,121.3 83.3,119.7 85,118 86.7,116.3 88.3,114.7 90,113 91.7,111.3 93.3,109.7 95,108 96.7,106.3 98.3,104.7 100,103 101.7,101.3 103.3,99.7 105,98 106.7,96.3 108.3,94.7 110,93 111.7,91.3 113.3,89.7 115,88 116.7,86.3 118.3,84.7 120,83 121.7,81.3 123.3,79.7 125,78 126.7,76.3 128.3,74.7 130,73 131.7,71.3 133.3,69.7 135,68 136.7,66.3 138.3,64.7 140,63 141.7,61.3 143.3,59.7 145,58" fill="none" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <polyline points="25,148 26.7,148 28.3,147.9 30,147.8 31.7,147.6 33.3,147.4 35,147.2 36.7,146.9 38.3,146.5 40,146.1 41.7,145.7 43.3,145.2 45,144.7 46.7,144.1 48.3,143.5 50,142.8 51.7,142.1 53.3,141.3 55,140.5 56.7,139.6 58.3,138.7 60,137.8 61.7,136.8 63.3,135.8 65,134.7 66.7,133.5 68.3,132.4 70,131.1 71.7,129.9 73.3,128.5 75,127.2 76.7,125.8 78.3,124.3 80,122.8 81.7,121.2 83.3,119.6 85,118 86.7,116.3 88.3,114.6 90,112.8 91.7,111 93.3,109.1 95,107.2 96.7,105.2 98.3,103.2 100,101.1 101.7,99 103.3,96.9 105,94.7 106.7,92.4 108.3,90.1 110,87.8 111.7,85.4 113.3,83 115,80.5 116.7,78 118.3,75.4 120,72.8 121.7,70.1 123.3,67.4 125,64.7 126.7,61.9 128.3,59" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="85" cy="118" r="4" fill="var(--app-chart-red)"/>
+  <text x="85" y="198" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">clearly bent</text>
+  <text x="85" y="214" font-size="10" fill="var(--app-muted)" text-anchor="middle">gap at the edge: 1</text>
+  <rect x="180" y="58" width="120" height="120" rx="0" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <polyline points="180,178 181.7,176.3 183.3,174.7 185,173 186.7,171.3 188.3,169.7 190,168 191.7,166.3 193.3,164.7 195,163 196.7,161.3 198.3,159.7 200,158 201.7,156.3 203.3,154.7 205,153 206.7,151.3 208.3,149.7 210,148 211.7,146.3 213.3,144.7 215,143 216.7,141.3 218.3,139.7 220,138 221.7,136.3 223.3,134.7 225,133 226.7,131.3 228.3,129.7 230,128 231.7,126.3 233.3,124.7 235,123 236.7,121.3 238.3,119.7 240,118 241.7,116.3 243.3,114.7 245,113 246.7,111.3 248.3,109.7 250,108 251.7,106.3 253.3,104.7 255,103 256.7,101.3 258.3,99.7 260,98 261.7,96.3 263.3,94.7 265,93 266.7,91.3 268.3,89.7 270,88 271.7,86.3 273.3,84.7 275,83 276.7,81.3 278.3,79.7 280,78 281.7,76.3 283.3,74.7 285,73 286.7,71.3 288.3,69.7 290,68 291.7,66.3 293.3,64.7 295,63 296.7,61.3 298.3,59.7 300,58" fill="none" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <polyline points="180,172 181.7,170.7 183.3,169.3 185,168 186.7,166.6 188.3,165.2 190,163.8 191.7,162.4 193.3,161 195,159.6 196.7,158.2 198.3,156.8 200,155.3 201.7,153.9 203.3,152.4 205,151 206.7,149.5 208.3,148 210,146.5 211.7,145 213.3,143.5 215,142 216.7,140.4 218.3,138.9 220,137.3 221.7,135.8 223.3,134.2 225,132.6 226.7,131 228.3,129.4 230,127.8 231.7,126.2 233.3,124.6 235,123 236.7,121.3 238.3,119.7 240,118 241.7,116.3 243.3,114.6 245,113 246.7,111.3 248.3,109.6 250,107.8 251.7,106.1 253.3,104.4 255,102.6 256.7,100.9 258.3,99.1 260,97.3 261.7,95.6 263.3,93.8 265,92 266.7,90.1 268.3,88.3 270,86.5 271.7,84.7 273.3,82.8 275,81 276.7,79.1 278.3,77.2 280,75.3 281.7,73.4 283.3,71.5 285,69.6 286.7,67.7 288.3,65.8 290,63.8 291.7,61.9 293.3,59.9" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="240" cy="118" r="4" fill="var(--app-chart-red)"/>
+  <text x="240" y="198" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">nearly straight</text>
+  <text x="240" y="214" font-size="10" fill="var(--app-muted)" text-anchor="middle">gap at the edge: 0.04</text>
+  <rect x="335" y="58" width="120" height="120" rx="0" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <polyline points="335,178 336.7,176.3 338.3,174.7 340,173 341.7,171.3 343.3,169.7 345,168 346.7,166.3 348.3,164.7 350,163 351.7,161.3 353.3,159.7 355,158 356.7,156.3 358.3,154.7 360,153 361.7,151.3 363.3,149.7 365,148 366.7,146.3 368.3,144.7 370,143 371.7,141.3 373.3,139.7 375,138 376.7,136.3 378.3,134.7 380,133 381.7,131.3 383.3,129.7 385,128 386.7,126.3 388.3,124.7 390,123 391.7,121.3 393.3,119.7 395,118 396.7,116.3 398.3,114.7 400,113 401.7,111.3 403.3,109.7 405,108 406.7,106.3 408.3,104.7 410,103 411.7,101.3 413.3,99.7 415,98 416.7,96.3 418.3,94.7 420,93 421.7,91.3 423.3,89.7 425,88 426.7,86.3 428.3,84.7 430,83 431.7,81.3 433.3,79.7 435,78 436.7,76.3 438.3,74.7 440,73 441.7,71.3 443.3,69.7 445,68 446.7,66.3 448.3,64.7 450,63 451.7,61.3 453.3,59.7 455,58" fill="none" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <polyline points="335,177.4 336.7,175.8 338.3,174.1 340,172.5 341.7,170.9 343.3,169.2 345,167.6 346.7,165.9 348.3,164.3 350,162.7 351.7,161 353.3,159.4 355,157.7 356.7,156.1 358.3,154.4 360,152.8 361.7,151.1 363.3,149.5 365,147.9 366.7,146.2 368.3,144.5 370,142.9 371.7,141.2 373.3,139.6 375,137.9 376.7,136.3 378.3,134.6 380,133 381.7,131.3 383.3,129.6 385,128 386.7,126.3 388.3,124.7 390,123 391.7,121.3 393.3,119.7 395,118 396.7,116.3 398.3,114.7 400,113 401.7,111.3 403.3,109.7 405,108 406.7,106.3 408.3,104.6 410,103 411.7,101.3 413.3,99.6 415,97.9 416.7,96.3 418.3,94.6 420,92.9 421.7,91.2 423.3,89.5 425,87.9 426.7,86.2 428.3,84.5 430,82.8 431.7,81.1 433.3,79.4 435,77.7 436.7,76 438.3,74.4 440,72.7 441.7,71 443.3,69.3 445,67.6 446.7,65.9 448.3,64.2 450,62.5 451.7,60.8 453.3,59.1" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="395" cy="118" r="4" fill="var(--app-chart-red)"/>
+  <text x="395" y="198" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">looks like the line</text>
+  <text x="395" y="214" font-size="10" fill="var(--app-muted)" text-anchor="middle">gap at the edge: 0.0004</text>
 </svg>

@@ -42,7 +42,7 @@ export default {
       '**Rational numbers ℚ = {p/q : p, q ∈ ℤ, q ≠ 0}** — all fractions. These include 1/2, −3/7, 5 (which equals 5/1), and 0.333… (which equals 1/3). The key test: a decimal is rational if and only if it terminates (like 0.25 = 1/4) or eventually repeats in a cycle (like 0.142857142857… = 1/7). The ℚ comes from "quotient."',
         ],
       },
-      { type: 'image', src: realNumberTypesUrl, alt: 'Nested ellipses showing natural numbers inside integers inside rationals inside reals', caption: 'The number system nests: every natural number is an integer, every integer is rational, and rationals plus irrationals fill the real line completely.' },
+      { type: 'image', src: realNumberTypesUrl, alt: 'Nested boxes: counting numbers inside whole numbers inside rationals inside the reals, with the irrationals in a box of their own', caption: 'The number system nests: every natural number is an integer, every integer is rational, and rationals plus irrationals fill the real line completely.' },
       {
         type: 'prose',
         paragraphs: [

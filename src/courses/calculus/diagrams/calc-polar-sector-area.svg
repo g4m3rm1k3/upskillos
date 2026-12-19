@@ -1,35 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Polar Area — Sector Slicing</text>
-  <rect x="8" y="24" width="464" height="34" rx="6" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="240" y="40" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A = ½ ∫ₐᵝ [r(θ)]² dθ</text>
-  <text x="240" y="56" font-size="8" fill="var(--app-text)" text-anchor="middle">Each infinitesimal wedge has area ≈ ½r²dθ (sector of circle, angle dθ)</text>
-  <!-- Left: sector diagram -->
-  <rect x="8" y="66" width="230" height="128" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Polar curve (cardioid-like) -->
-  <path d="M 100,120 C 115,95 145,82 165,88 C 185,94 200,108 200,120 C 200,132 185,148 165,154 C 145,160 115,148 100,120 Z" fill="var(--app-chart-purple)" opacity="0.15" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <!-- Pole (origin) -->
-  <circle cx="100" cy="120" r="3" fill="var(--app-text)"/>
-  <text x="92" y="130" font-size="7.5" fill="var(--app-text)">O</text>
-  <!-- Two radii bounding a sector slice -->
-  <line x1="100" y1="120" x2="170" y2="86" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="100" y1="120" x2="178" y2="93" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Sector fill -->
-  <path d="M 100,120 L 170,86 A 72,72 0 0,1 178,93 Z" fill="var(--app-chart-green)" opacity="0.3"/>
-  <!-- dθ arc -->
-  <text x="140" y="108" font-size="8" fill="var(--app-text)" text-anchor="middle">dθ</text>
-  <!-- r label -->
-  <text x="128" y="98" font-size="8.5" fill="var(--app-chart-purple)">r(θ)</text>
-  <!-- Area formula for wedge -->
-  <text x="118" y="170" font-size="7.5" fill="var(--app-text)" text-anchor="middle">dA = ½r²dθ  →  integrate over [α,β]</text>
-  <!-- Right panel: example -->
-  <rect x="246" y="66" width="226" height="128" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="359" y="84" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Example: r = 2 cos θ</text>
-  <text x="359" y="100" font-size="8" fill="var(--app-text)" text-anchor="middle">(circle of radius 1, centered at (1,0))</text>
-  <rect x="254" y="106" width="210" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="359" y="122" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">A = ½∫_{−π/2}^{π/2} (2cosθ)² dθ</text>
-  <rect x="254" y="132" width="210" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="359" y="148" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">= 2∫₀^{π/2} cos²θ dθ = 2·π/4 = π/2</text>
-  <text x="359" y="172" font-size="8" fill="var(--app-text)" text-anchor="middle">Check: area of circle r=1 is π(1)² = π</text>
-  <text x="359" y="185" font-size="8" fill="var(--app-text)" text-anchor="middle">Half = π/2 ✓ (traced for θ∈[−π/2,π/2])</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Area in polar: add thin pie slices</text>
+  <line x1="24" y1="136" x2="282" y2="136" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,136 276.6,139.3 276.6,132.7" fill="var(--app-muted)"/>
+  <line x1="56.8" y1="236" x2="56.8" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="56.8,34 60.2,41.4 53.5,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="148" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="63.8" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <circle cx="150.7" cy="136" r="93.8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2.8"/>
+  <polygon points="56.8,136 203.1,58.2 199.7,56 196.1,54 192.5,52 188.8,50.3 185,48.7 181.2,47.3 177.3,46.1 173.4,45" fill="color-mix(in srgb, var(--app-chart-red) 34%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="137.3" y="69.2" font-size="13" fill="var(--app-chart-red)" font-weight="700" font-style="italic">r</text>
+  <polyline points="97.5,114.4 97,113.5 96.5,112.7 96,111.8 95.4,110.9 94.9,110.1 94.3,109.3 93.7,108.5 93.1,107.7" fill="none" stroke="var(--app-text)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="111.6" y="117.4" font-size="10.5" fill="var(--app-text)" font-weight="700">dθ</text>
+  <text x="164.7" y="173.5" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">r = 2 cos θ</text>
+  <rect x="304" y="44" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">One slice</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">nearly a triangle:</text>
+  <text x="386" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle">base r dθ, height r</text>
+  <text x="386" y="118" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">area ½ r² dθ</text>
+  <rect x="304" y="146" width="164" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="163" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">All of them</text>
+  <text x="386" y="184" font-size="11" fill="var(--app-text)" text-anchor="middle">∫ ½ (2 cos θ)² dθ</text>
+  <text x="386" y="202" font-size="11" fill="var(--app-text)" text-anchor="middle">from −π/2 to π/2</text>
+  <text x="386" y="220" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">= π, a circle of radius 1</text>
 </svg>

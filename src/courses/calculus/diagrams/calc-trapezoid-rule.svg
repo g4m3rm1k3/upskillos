@@ -1,39 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Trapezoid Rule — Numerical Integration</text>
-  <rect x="8" y="22" width="260" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <line x1="26" y1="165" x2="260" y2="165" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="26" y1="28" x2="26" y2="169" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- 4 trapezoids under curve -->
-  <!-- Curve -->
-  <path d="M 40,155 Q 70,130 100,100 Q 130,72 160,55 Q 185,42 215,40 Q 235,40 250,44" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Trapezoid 1 -->
-  <polygon points="40,165 40,155 95,105 95,165" fill="var(--app-chart-blue)" opacity="0.2" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <!-- Trapezoid 2 -->
-  <polygon points="95,165 95,105 150,62 150,165" fill="var(--app-chart-blue)" opacity="0.2" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <!-- Trapezoid 3 -->
-  <polygon points="150,165 150,62 205,42 205,165" fill="var(--app-chart-blue)" opacity="0.2" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <!-- Trapezoid 4 -->
-  <polygon points="205,165 205,42 250,44 250,165" fill="var(--app-chart-blue)" opacity="0.2" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <!-- Slant tops -->
-  <line x1="40" y1="155" x2="95" y2="105" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <line x1="95" y1="105" x2="150" y2="62" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <line x1="150" y1="62" x2="205" y2="42" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <line x1="205" y1="42" x2="250" y2="44" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <!-- h label -->
-  <line x1="40" y1="180" x2="95" y2="180" stroke="var(--app-muted)" stroke-width="1"/>
-  <text x="68" y="192" font-size="7.5" fill="var(--app-muted)" text-anchor="middle">h=Δx</text>
-  <!-- Right panel -->
-  <rect x="276" y="26" width="196" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="374" y="46" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Trapezoid Rule</text>
-  <rect x="284" y="52" width="180" height="36" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="374" y="66" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Tₙ = (h/2)[f(x₀)+2f(x₁)+</text>
-  <text x="374" y="80" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">…+2f(xₙ₋₁)+f(xₙ)]</text>
-  <text x="374" y="102" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">h = (b−a)/n = step size</text>
-  <text x="374" y="116" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">Endpoints count once</text>
-  <text x="374" y="130" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">Interior points count twice</text>
-  <line x1="284" y1="140" x2="460" y2="140" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <text x="374" y="156" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Error bound:</text>
-  <text x="374" y="170" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">|Eₜ| ≤ K₂(b−a)³/(12n²)</text>
-  <text x="374" y="184" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">K₂ = max|f ′′| on [a,b]</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Trapezoids: straight tops instead of flat ones</text>
+  <line x1="34" y1="204" x2="282" y2="204" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,204 276.6,207.3 276.6,200.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="204" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="216" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="54.7,204 54.7,155.9 106.3,96.8 158,76.3 209.7,105 261.3,159.7 261.3,204" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="44.3,169.4 47.5,165.3 50.6,161.2 53.8,157 57,152.9 60.1,148.8 63.3,144.8 66.4,140.7 69.6,136.7 72.8,132.8 75.9,128.9 79.1,125.1 82.2,121.4 85.4,117.8 88.5,114.3 91.7,110.9 94.9,107.6 98,104.4 101.2,101.4 104.3,98.5 107.5,95.8 110.6,93.2 113.8,90.8 117,88.6 120.1,86.5 123.3,84.6 126.4,82.9 129.6,81.4 132.7,80 135.9,78.9 139.1,77.9 142.2,77.2 145.4,76.6 148.5,76.2 151.7,76.1 154.8,76.1 158,76.3 161.2,76.8 164.3,77.4 167.5,78.2 170.6,79.2 173.8,80.3 176.9,81.7 180.1,83.2 183.3,84.9 186.4,86.8 189.6,88.8 192.7,91 195.9,93.3 199,95.8 202.2,98.4 205.4,101.1 208.5,103.9 211.7,106.9 214.8,109.9 218,113 221.1,116.2 224.3,119.5 227.5,122.8 230.6,126.2 233.8,129.6 236.9,133.1 240.1,136.6 243.2,140.1 246.4,143.5 249.6,147 252.7,150.5 255.9,153.9 259,157.3 262.2,160.6 265.4,163.9 268.5,167.1 271.7,170.2" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="54.7" y1="204" x2="54.7" y2="155.9" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="54.7" cy="155.9" r="3.5" fill="var(--app-chart-purple)"/>
+  <text x="54.7" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₀</text>
+  <text x="54.7" y="234" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">1</text>
+  <line x1="106.3" y1="204" x2="106.3" y2="96.8" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="106.3" cy="96.8" r="3.5" fill="var(--app-chart-purple)"/>
+  <text x="106.3" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₁</text>
+  <text x="106.3" y="234" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">2</text>
+  <line x1="158" y1="204" x2="158" y2="76.3" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="158" cy="76.3" r="3.5" fill="var(--app-chart-purple)"/>
+  <text x="158" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₂</text>
+  <text x="158" y="234" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">2</text>
+  <line x1="209.7" y1="204" x2="209.7" y2="105" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="209.7" cy="105" r="3.5" fill="var(--app-chart-purple)"/>
+  <text x="209.7" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₃</text>
+  <text x="209.7" y="234" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">2</text>
+  <line x1="261.3" y1="204" x2="261.3" y2="159.7" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <circle cx="261.3" cy="159.7" r="3.5" fill="var(--app-chart-purple)"/>
+  <text x="261.3" y="218" font-size="11" fill="var(--app-muted)" text-anchor="middle">x₄</text>
+  <text x="261.3" y="234" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">1</text>
+  <rect x="304" y="44" width="164" height="96" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">The rule</text>
+  <text x="386" y="82" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">(h/2) · (1, 2, 2, 2, 1)</text>
+  <text x="386" y="101" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">times the heights, added up</text>
+  <text x="386" y="120" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">h: width of one strip</text>
+  <rect x="304" y="150" width="164" height="88" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="167" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">How close?</text>
+  <text x="386" y="188" font-size="10.5" fill="var(--app-text)" text-anchor="middle">here: 8.8237</text>
+  <text x="386" y="206" font-size="10.5" fill="var(--app-text)" text-anchor="middle">true area: 9.0620</text>
+  <text x="386" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">twice the strips: 1/4 the error</text>
 </svg>

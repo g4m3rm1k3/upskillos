@@ -1,52 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">The Tangent Line — Slope at a Single Point</text>
-
-  <!-- LEFT: secant → tangent limit -->
-  <rect x="8" y="22" width="220" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <text x="118" y="40" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Secant → Tangent as h → 0</text>
-
-  <!-- Axes -->
-  <line x1="24" y1="168" x2="218" y2="168" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="54" y1="32" x2="54" y2="172" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- Curve y=x² (rough) -->
-  <path d="M 24,168 Q 54,140 90,100 Q 120,68 158,44" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-
-  <!-- Tangent point at x=1 → approx (90, 100) in SVG coords -->
-  <circle cx="90" cy="100" r="4" fill="var(--app-chart-purple)"/>
-  <text x="96" y="98" font-size="7.5" fill="var(--app-chart-purple)">(a, f(a))</text>
-
-  <!-- Secant 1: through (90,100) and (140, 68) -->
-  <line x1="40" y1="138" x2="200" y2="46" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.7"/>
-
-  <!-- Secant 2: tighter -->
-  <line x1="50" y1="124" x2="180" y2="62" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.5"/>
-
-  <!-- Tangent: final -->
-  <line x1="30" y1="128" x2="180" y2="56" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="166" y="52" font-size="8" fill="var(--app-chart-red)">tangent</text>
-  <text x="36" y="142" font-size="8" fill="var(--app-text)" opacity="0.8">secants</text>
-
-  <!-- h arrow -->
-  <line x1="90" y1="176" x2="138" y2="176" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="114" y="188" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">h → 0</text>
-
-  <!-- RIGHT: slope formula -->
-  <rect x="236" y="22" width="236" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="354" y="40" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Tangent Slope = Derivative</text>
-  <line x1="244" y1="46" x2="464" y2="46" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="248" y="64" font-size="8" fill="var(--app-muted)">Secant slope (average):</text>
-  <rect x="246" y="70" width="216" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="354" y="84" font-size="9.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">m = [f(a+h) − f(a)] / h</text>
-
-  <text x="248" y="106" font-size="8" fill="var(--app-muted)">Tangent slope (instantaneous):</text>
-  <rect x="246" y="112" width="216" height="22" rx="4" fill="var(--app-chart-purple)"/>
-  <text x="354" y="126" font-size="10" fill="var(--app-panel)" text-anchor="middle" font-weight="700">f ′(a) = lim [f(a+h)−f(a)] / h</text>
-  <text x="354" y="140" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">h → 0</text>
-
-  <text x="248" y="158" font-size="8" fill="var(--app-muted)">The tangent line at (a, f(a)):</text>
-  <rect x="246" y="164" width="216" height="20" rx="4" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="354" y="177" font-size="9" fill="var(--app-text)" text-anchor="middle" font-weight="700">y − f(a) = f ′(a)(x − a)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The tangent line to y = x² at x = 1</text>
+  <line x1="34" y1="189.1" x2="282" y2="189.1" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,189.1 276.6,192.5 276.6,185.8" fill="var(--app-muted)"/>
+  <line x1="75.3" y1="232" x2="75.3" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="75.3,34 78.7,41.4 72,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="201.1" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="82.3" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="34,178.1 36.7,179.5 39.4,180.8 42,182 44.7,183.1 47.4,184.1 50.1,185 52.8,185.8 55.4,186.6 58.1,187.2 60.8,187.8 63.5,188.2 66.1,188.6 68.8,188.9 71.5,189 74.2,189.1 76.9,189.1 79.5,189 82.2,188.8 84.9,188.5 87.6,188.2 90.3,187.7 92.9,187.1 95.6,186.5 98.3,185.7 101,184.9 103.7,183.9 106.3,182.9 109,181.8 111.7,180.6 114.4,179.3 117,177.9 119.7,176.4 122.4,174.8 125.1,173.2 127.8,171.4 130.4,169.5 133.1,167.6 135.8,165.5 138.5,163.4 141.2,161.2 143.8,158.8 146.5,156.4 149.2,153.9 151.9,151.3 154.6,148.6 157.2,145.8 159.9,143 162.6,140 165.3,136.9 168,133.8 170.6,130.5 173.3,127.2 176,123.7 178.7,120.2 181.3,116.6 184,112.9 186.7,109.1 189.4,105.2 192.1,101.2 194.7,97.1 197.4,92.9 200.1,88.7 202.8,84.3 205.5,79.9 208.1,75.3 210.8,70.7 213.5,65.9 216.2,61.1 218.9,56.2 221.5,51.2 224.2,46.1 226.9,40.9" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="61.6,232 64.5,229.4 67.5,226.7 70.5,224.1 73.4,221.5 76.4,218.8 79.4,216.2 82.3,213.5 85.3,210.9 88.2,208.3 91.2,205.6 94.2,203 97.1,200.4 100.1,197.7 103.1,195.1 106,192.4 109,189.8 112,187.2 114.9,184.5 117.9,181.9 120.9,179.3 123.8,176.6 126.8,174 129.8,171.3 132.7,168.7 135.7,166.1 138.7,163.4 141.6,160.8 144.6,158.2 147.6,155.5 150.5,152.9 153.5,150.2 156.5,147.6 159.4,145 162.4,142.3 165.4,139.7 168.3,137.1 171.3,134.4 174.3,131.8 177.2,129.2 180.2,126.5 183.2,123.9 186.1,121.2 189.1,118.6 192.1,116 195,113.3 198,110.7 201,108.1 203.9,105.4 206.9,102.8 209.9,100.1 212.8,97.5 215.8,94.9 218.8,92.2 221.7,89.6 224.7,87 227.7,84.3 230.6,81.7 233.6,79 236.6,76.4 239.5,73.8 242.5,71.1 245.5,68.5 248.4,65.9 251.4,63.2 254.3,60.6 257.3,57.9 260.3,55.3 263.2,52.7 266.2,50 269.2,47.4 272.1,44.8 275.1,42.1" fill="none" stroke="var(--app-chart-green)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="92.6,227.4 94.5,224.8 96.5,222.2 98.4,219.6 100.4,216.9 102.4,214.3 104.3,211.7 106.3,209.1 108.2,206.5 110.2,203.9 112.2,201.2 114.1,198.6 116.1,196 118.1,193.4 120,190.8 122,188.2 123.9,185.6 125.9,182.9 127.9,180.3 129.8,177.7 131.8,175.1 133.7,172.5 135.7,169.9 137.7,167.2 139.6,164.6 141.6,162 143.6,159.4 145.5,156.8 147.5,154.2 149.4,151.5 151.4,148.9 153.4,146.3 155.3,143.7 157.3,141.1 159.2,138.5 161.2,135.9 163.2,133.2 165.1,130.6 167.1,128 169.1,125.4 171,122.8 173,120.2 174.9,117.5 176.9,114.9 178.9,112.3 180.8,109.7 182.8,107.1 184.7,104.5 186.7,101.8 188.7,99.2 190.6,96.6 192.6,94 194.5,91.4 196.5,88.8 198.5,86.1 200.4,83.5 202.4,80.9 204.4,78.3 206.3,75.7 208.3,73.1 210.2,70.5 212.2,67.8 214.2,65.2 216.1,62.6 218.1,60 220,57.4 222,54.8 224,52.1 225.9,49.5 227.9,46.9 229.9,44.3 231.8,41.7 233.8,39.1" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <circle cx="213.1" cy="66.6" r="4" fill="var(--app-chart-orange)"/>
+  <circle cx="144.2" cy="158.5" r="5" fill="var(--app-chart-green)"/>
+  <text x="152.2" y="172.5" font-size="11" fill="var(--app-chart-green)" font-weight="700">(1, 1)</text>
+  <text x="204.1" y="68.6" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">h = 1: slope 3</text>
+  <text x="262.8" y="75.3" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">slope 2</text>
+  <rect x="304" y="44" width="164" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Slope at the point</text>
+  <text x="386" y="82" font-size="11.5" fill="var(--app-text)" text-anchor="middle">((1 + h)² − 1) / h</text>
+  <text x="386" y="101" font-size="11.5" fill="var(--app-text)" text-anchor="middle">= 2 + h</text>
+  <text x="386" y="120" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">→ 2 as h → 0</text>
+  <rect x="304" y="148" width="164" height="90" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="165" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">The line</text>
+  <text x="386" y="186" font-size="11" fill="var(--app-text)" text-anchor="middle">y − f(a) = f ′(a)(x − a)</text>
+  <text x="386" y="204" font-size="11" fill="var(--app-text)" text-anchor="middle">y − 1 = 2(x − 1)</text>
+  <text x="386" y="222" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">y = 2x − 1</text>
 </svg>

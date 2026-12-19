@@ -1,49 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Exponential Derivatives — eˣ and aˣ</text>
-
-  <!-- LEFT: eˣ is its own derivative -->
-  <rect x="8" y="22" width="228" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="122" y="40" font-size="9.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">The Special Property of eˣ</text>
-
-  <rect x="18" y="46" width="208" height="22" rx="5" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="122" y="61" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">d/dx [eˣ] = eˣ</text>
-
-  <text x="18" y="82" font-size="8" fill="var(--app-chart-green)">eˣ is the ONLY function that is its own</text>
-  <text x="18" y="96" font-size="8" fill="var(--app-chart-green)">derivative. This is what defines e ≈ 2.718.</text>
-
-  <!-- Graph: eˣ -->
-  <line x1="18" y1="168" x2="228" y2="168" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="90" y1="108" x2="90" y2="172" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- eˣ curve from (-2, e^-2) to (2, e^2) -->
-  <!-- x range: 18→228, centered at 90. Scale: 50px/unit. y: 168 is x-axis, amplitude ~50 -->
-  <path d="M 18,166 Q 50,162 70,155 Q 80,148 90,138 Q 100,124 112,105" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <!-- tangent at x=0 (90,138): slope = e^0 = 1 -->
-  <line x1="50" y1="178" x2="140" y2="98" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <circle cx="90" cy="138" r="4" fill="var(--app-chart-green)"/>
-  <text x="96" y="126" font-size="7.5" fill="var(--app-chart-green)" font-weight="700">y = eˣ</text>
-  <text x="96" y="136" font-size="7" fill="var(--app-muted)">slope = eˣ too!</text>
-
-  <rect x="18" y="152" width="208" height="12" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="122" y="161" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">Tangent slope at (x, eˣ) = eˣ exactly</text>
-
-  <!-- RIGHT: aˣ formula -->
-  <rect x="244" y="22" width="228" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="358" y="40" font-size="9.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">General Base aˣ</text>
-
-  <rect x="254" y="46" width="208" height="22" rx="5" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="358" y="61" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">d/dx [aˣ] = aˣ · ln(a)</text>
-
-  <text x="254" y="82" font-size="8" fill="var(--app-chart-orange)">Because aˣ = e^(x·ln a):</text>
-  <text x="254" y="96" font-size="8" fill="var(--app-chart-orange)">  d/dx [e^(x·ln a)] = e^(x·ln a) · ln(a)</text>
-  <text x="254" y="110" font-size="8" fill="var(--app-chart-orange)">                   = aˣ · ln(a)  ✓</text>
-
-  <line x1="254" y1="118" x2="462" y2="118" stroke="color-mix(in srgb, var(--app-chart-orange) 50%, transparent)" stroke-width="1"/>
-
-  <text x="254" y="134" font-size="8.5" fill="var(--app-chart-orange)" font-weight="700">Examples:</text>
-  <text x="254" y="150" font-size="8.5" fill="var(--app-chart-orange)">d/dx [2ˣ] = 2ˣ · ln(2)  ≈ 2ˣ · 0.693</text>
-  <text x="254" y="166" font-size="8.5" fill="var(--app-chart-orange)">d/dx [10ˣ] = 10ˣ · ln(10) ≈ 10ˣ · 2.303</text>
-
-  <rect x="254" y="176" width="208" height="14" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="358" y="186" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">When a = e: ln(e) = 1, so d/dx [eˣ] = eˣ ·1 = eˣ ✓</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">eˣ: its height is its slope</text>
+  <line x1="34" y1="226" x2="282" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,226 276.6,229.3 276.6,222.7" fill="var(--app-muted)"/>
+  <line x1="166.3" y1="226" x2="166.3" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="166.3,34 169.6,41.4 162.9,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="238" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="173.3" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="34,222.8 37.1,222.6 40.2,222.4 43.3,222.2 46.4,222 49.5,221.8 52.6,221.5 55.8,221.3 58.9,221 62,220.7 65.1,220.4 68.2,220.1 71.3,219.7 74.4,219.4 77.5,219 80.6,218.6 83.7,218.1 86.8,217.7 89.9,217.2 93,216.7 96.2,216.1 99.3,215.6 102.4,215 105.5,214.3 108.6,213.6 111.7,212.9 114.8,212.2 117.9,211.4 121,210.5 124.1,209.6 127.2,208.7 130.3,207.7 133.4,206.6 136.6,205.5 139.7,204.3 142.8,203 145.9,201.7 149,200.3 152.1,198.8 155.2,197.2 158.3,195.5 161.4,193.8 164.5,191.9 167.6,189.9 170.7,187.8 173.8,185.6 177,183.3 180.1,180.8 183.2,178.2 186.3,175.4 189.4,172.5 192.5,169.4 195.6,166.1 198.7,162.6 201.8,158.9 204.9,155 208,150.9 211.1,146.6 214.2,142 217.4,137.1 220.5,131.9 223.6,126.5 226.7,120.7 229.8,114.6 232.9,108.1 236,101.3 239.1,94.1 242.2,86.4 245.3,78.3 248.4,69.7 251.5,60.7 254.6,51.1 257.8,41" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="124.9,217.2 126.1,216.5 127.2,215.7 128.4,215 129.5,214.3 130.7,213.5 131.8,212.8 133,212.1 134.1,211.3 135.3,210.6 136.4,209.9 137.6,209.1 138.7,208.4 139.9,207.7 141,206.9 142.2,206.2 143.3,205.5 144.5,204.7 145.6,204 146.7,203.3 147.9,202.5 149,201.8 150.2,201.1 151.3,200.3 152.5,199.6 153.6,198.9 154.8,198.1 155.9,197.4 157.1,196.7 158.2,195.9 159.4,195.2 160.5,194.5 161.7,193.7 162.8,193 164,192.3 165.1,191.5 166.3,190.8 167.4,190.1 168.6,189.3 169.7,188.6 170.9,187.9 172,187.1 173.2,186.4 174.3,185.7 175.5,185 176.6,184.2 177.7,183.5 178.9,182.8 180,182 181.2,181.3 182.3,180.6 183.5,179.8 184.6,179.1 185.8,178.4 186.9,177.6 188.1,176.9 189.2,176.2 190.4,175.4 191.5,174.7 192.7,174 193.8,173.2 195,172.5 196.1,171.8 197.3,171 198.4,170.3 199.6,169.6 200.7,168.8 201.9,168.1 203,167.4 204.2,166.6 205.3,165.9 206.5,165.2 207.6,164.4" fill="none" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="166.3" cy="190.8" r="5" fill="var(--app-chart-green)"/>
+  <text x="175.3" y="203.8" font-size="10.5" fill="var(--app-chart-green)" font-weight="700">height 1, slope 1</text>
+  <polyline points="180,202.1 181.1,200.2 182.2,198.4 183.3,196.5 184.3,194.7 185.4,192.8 186.5,190.9 187.5,189.1 188.6,187.2 189.7,185.4 190.8,183.5 191.8,181.6 192.9,179.8 194,177.9 195,176.1 196.1,174.2 197.2,172.3 198.3,170.5 199.3,168.6 200.4,166.8 201.5,164.9 202.5,163 203.6,161.2 204.7,159.3 205.8,157.5 206.8,155.6 207.9,153.7 209,151.9 210,150 211.1,148.2 212.2,146.3 213.3,144.4 214.3,142.6 215.4,140.7 216.5,138.9 217.6,137 218.6,135.1 219.7,133.3 220.8,131.4 221.8,129.6 222.9,127.7 224,125.8 225.1,124 226.1,122.1 227.2,120.3 228.3,118.4 229.3,116.5 230.4,114.7 231.5,112.8 232.6,111 233.6,109.1 234.7,107.2 235.8,105.4 236.8,103.5 237.9,101.7 239,99.8 240.1,97.9 241.1,96.1 242.2,94.2 243.3,92.4 244.3,90.5 245.4,88.6 246.5,86.8 247.6,84.9 248.6,83.1 249.7,81.2 250.8,79.3 251.8,77.5 252.9,75.6 254,73.8 255.1,71.9 256.1,70 257.2,68.2" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="221.4" cy="130.4" r="5" fill="var(--app-chart-orange)"/>
+  <text x="230.4" y="143.4" font-size="10.5" fill="var(--app-chart-orange)" font-weight="700">height e, slope e</text>
+  <rect x="304" y="44" width="164" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Base e</text>
+  <text x="386" y="82" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">(eˣ)′ = eˣ</text>
+  <text x="386" y="102" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">the curve is its own slope</text>
+  <rect x="304" y="134" width="164" height="96" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="151" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Any other base</text>
+  <text x="386" y="172" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">(aˣ)′ = aˣ · ln a</text>
+  <text x="386" y="191" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">because aˣ = e^(x ln a)</text>
+  <text x="386" y="210" font-size="11.5" fill="var(--app-text)" text-anchor="middle">(2ˣ)′ ≈ 0.693 · 2ˣ</text>
 </svg>

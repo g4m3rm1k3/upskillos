@@ -1,29 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Net Change Theorem — ∫ₐᵇ f ′(x) dx = f(b) − f(a)</text>
-  <rect x="8" y="24" width="464" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Rate graph (velocity) -->
-  <text x="140" y="40" font-size="8.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Rate (velocity v(t))</text>
-  <line x1="18" y1="130" x2="280" y2="130" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="18" y1="36" x2="18" y2="134" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Velocity curve - positive then negative -->
-  <path d="M 30,130 Q 60,100 90,78 Q 115,62 135,58 Q 155,56 170,65 Q 190,80 210,105 Q 230,125 250,132 Q 265,134 275,130" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Positive area (above axis) -->
-  <path d="M 30,130 Q 60,100 90,78 Q 115,62 135,58 Q 155,56 170,65 Q 185,75 200,98 L 200,130 Z" fill="var(--app-chart-green)" opacity="0.2"/>
-  <!-- Negative area -->
-  <path d="M 200,130 Q 210,108 225,125 Q 240,130 255,130 Z" fill="var(--app-chart-red)" opacity="0.2"/>
-  <text x="105" y="110" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">+ (moving right)</text>
-  <text x="225" y="124" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">−</text>
-  <!-- Right panel: formula -->
-  <rect x="295" y="36" width="168" height="150" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="379" y="56" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Net Change Theorem</text>
-  <rect x="303" y="62" width="152" height="28" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="379" y="76" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">∫ₐᵇ v(t) dt = s(b) − s(a)</text>
-  <text x="379" y="92" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">= net displacement</text>
-  <text x="379" y="112" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">Integrating the rate of</text>
-  <text x="379" y="126" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">change gives the NET</text>
-  <text x="379" y="140" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">change in quantity</text>
-  <rect x="303" y="152" width="152" height="28" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="379" y="164" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">+ area → moved right</text>
-  <text x="379" y="178" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">− area → moved left</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Add up a rate and you get the total change</text>
+  <line x1="34" y1="155.2" x2="282" y2="155.2" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,155.2 276.6,158.5 276.6,151.9" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="167.2" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">v</text>
+  <polygon points="34,155.2 36,150.4 37.9,145.6 39.9,140.9 41.9,136.3 43.8,131.8 45.8,127.3 47.8,123 49.7,118.8 51.7,114.8 53.7,110.8 55.7,107 57.6,103.3 59.6,99.8 61.6,96.4 63.5,93.2 65.5,90.1 67.5,87.2 69.4,84.5 71.4,81.9 73.4,79.5 75.3,77.3 77.3,75.3 79.3,73.4 81.2,71.8 83.2,70.3 85.2,68.9 87.1,67.8 89.1,66.9 91.1,66.1 93,65.5 95,65.1 97,64.9 99,64.8 100.9,65 102.9,65.3 104.9,65.7 106.8,66.4 108.8,67.2 110.8,68.1 112.7,69.2 114.7,70.5 116.7,71.9 118.6,73.5 120.6,75.2 122.6,77 124.5,79 126.5,81 128.5,83.2 130.4,85.6 132.4,88 134.4,90.5 136.3,93.1 138.3,95.8 140.3,98.6 142.3,101.4 144.2,104.4 146.2,107.4 148.2,110.4 150.1,113.5 152.1,116.6 154.1,119.8 156,123 158,126.2 160,129.5 161.9,132.7 163.9,136 165.9,139.2 167.8,142.5 169.8,145.7 171.8,148.9 173.7,152.1 175.7,155.2 175.7,155.2 173.7,155.2 171.8,155.2 169.8,155.2 167.8,155.2 165.9,155.2 163.9,155.2 161.9,155.2 160,155.2 158,155.2 156,155.2 154.1,155.2 152.1,155.2 150.1,155.2 148.2,155.2 146.2,155.2 144.2,155.2 142.3,155.2 140.3,155.2 138.3,155.2 136.3,155.2 134.4,155.2 132.4,155.2 130.4,155.2 128.5,155.2 126.5,155.2 124.5,155.2 122.6,155.2 120.6,155.2 118.6,155.2 116.7,155.2 114.7,155.2 112.7,155.2 110.8,155.2 108.8,155.2 106.8,155.2 104.9,155.2 102.9,155.2 100.9,155.2 99,155.2 97,155.2 95,155.2 93,155.2 91.1,155.2 89.1,155.2 87.1,155.2 85.2,155.2 83.2,155.2 81.2,155.2 79.3,155.2 77.3,155.2 75.3,155.2 73.4,155.2 71.4,155.2 69.4,155.2 67.5,155.2 65.5,155.2 63.5,155.2 61.6,155.2 59.6,155.2 57.6,155.2 55.7,155.2 53.7,155.2 51.7,155.2 49.7,155.2 47.8,155.2 45.8,155.2 43.8,155.2 41.9,155.2 39.9,155.2 37.9,155.2 36,155.2 34,155.2" fill="color-mix(in srgb, var(--app-chart-green) 24%, transparent)"/>
+  <polygon points="175.7,155.2 177,157.2 178.3,159.2 179.6,161.2 180.8,163.2 182.1,165.1 183.4,167.1 184.7,169 185.9,170.8 187.2,172.7 188.5,174.5 189.8,176.3 191.1,178 192.3,179.7 193.6,181.4 194.9,183.1 196.2,184.7 197.5,186.3 198.7,187.8 200,189.3 201.3,190.8 202.6,192.2 203.9,193.5 205.1,194.9 206.4,196.2 207.7,197.4 209,198.6 210.3,199.8 211.5,200.9 212.8,202 214.1,203 215.4,204 216.7,204.9 217.9,205.8 219.2,206.6 220.5,207.4 221.8,208.1 223.1,208.8 224.3,209.4 225.6,210 226.9,210.5 228.2,211 229.4,211.5 230.7,211.8 232,212.2 233.3,212.5 234.6,212.7 235.8,212.9 237.1,213 238.4,213.1 239.7,213.2 241,213.2 242.2,213.1 243.5,213 244.8,212.9 246.1,212.7 247.4,212.4 248.6,212.2 249.9,211.8 251.2,211.5 252.5,211.1 253.8,210.6 255,210.1 256.3,209.6 257.6,209 258.9,208.4 260.2,207.7 261.4,207 262.7,206.3 264,205.5 265.3,204.7 266.5,203.9 267.8,203 267.8,155.2 266.5,155.2 265.3,155.2 264,155.2 262.7,155.2 261.4,155.2 260.2,155.2 258.9,155.2 257.6,155.2 256.3,155.2 255,155.2 253.8,155.2 252.5,155.2 251.2,155.2 249.9,155.2 248.6,155.2 247.4,155.2 246.1,155.2 244.8,155.2 243.5,155.2 242.2,155.2 241,155.2 239.7,155.2 238.4,155.2 237.1,155.2 235.8,155.2 234.6,155.2 233.3,155.2 232,155.2 230.7,155.2 229.4,155.2 228.2,155.2 226.9,155.2 225.6,155.2 224.3,155.2 223.1,155.2 221.8,155.2 220.5,155.2 219.2,155.2 217.9,155.2 216.7,155.2 215.4,155.2 214.1,155.2 212.8,155.2 211.5,155.2 210.3,155.2 209,155.2 207.7,155.2 206.4,155.2 205.1,155.2 203.9,155.2 202.6,155.2 201.3,155.2 200,155.2 198.7,155.2 197.5,155.2 196.2,155.2 194.9,155.2 193.6,155.2 192.3,155.2 191.1,155.2 189.8,155.2 188.5,155.2 187.2,155.2 185.9,155.2 184.7,155.2 183.4,155.2 182.1,155.2 180.8,155.2 179.6,155.2 178.3,155.2 177,155.2 175.7,155.2" fill="color-mix(in srgb, var(--app-chart-red) 24%, transparent)"/>
+  <polyline points="34,155.2 37.2,147.3 40.5,139.5 43.7,132 47,124.7 50.2,117.8 53.5,111.2 56.7,105 60,99.1 63.2,93.7 66.5,88.7 69.7,84.1 73,80 76.2,76.4 79.5,73.3 82.7,70.6 86,68.5 89.2,66.8 92.5,65.7 95.7,65 99,64.8 102.2,65.1 105.4,65.9 108.7,67.1 111.9,68.8 115.2,70.8 118.4,73.3 121.7,76.2 124.9,79.4 128.2,82.9 131.4,86.8 134.7,90.9 137.9,95.3 141.2,99.9 144.4,104.7 147.7,109.6 150.9,114.7 154.2,120 157.4,125.3 160.7,130.6 163.9,136 167.2,141.3 170.4,146.7 173.6,151.9 176.9,157.1 180.1,162.1 183.4,167.1 186.6,171.8 189.9,176.4 193.1,180.8 196.4,184.9 199.6,188.8 202.9,192.5 206.1,195.9 209.4,199 212.6,201.8 215.9,204.3 219.1,206.5 222.4,208.4 225.6,210 228.9,211.3 232.1,212.2 235.4,212.8 238.6,213.1 241.8,213.1 245.1,212.8 248.3,212.2 251.6,211.4 254.8,210.2 258.1,208.8 261.3,207.1 264.6,205.2 267.8,203" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <text x="104.9" y="118" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">forward</text>
+  <text x="225.3" y="177.6" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">back</text>
+  <text x="26" y="167.2" font-size="11" fill="var(--app-muted)" text-anchor="end">a</text>
+  <text x="267.8" y="149.2" font-size="11" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <text x="116.5" y="48.6" font-size="11" fill="var(--app-chart-blue)" font-weight="700">v(t) = s′(t)</text>
+  <rect x="304" y="44" width="164" height="86" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Net change</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">∫ₐᵇ s′(t) dt = s(b) − s(a)</text>
+  <text x="386" y="102" font-size="11" fill="var(--app-muted)" text-anchor="middle">rate · time, added up</text>
+  <rect x="304" y="140" width="164" height="90" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="157" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Works for any rate</text>
+  <text x="386" y="178" font-size="10.5" fill="var(--app-text)" text-anchor="middle">litres per minute → litres</text>
+  <text x="386" y="196" font-size="10.5" fill="var(--app-text)" text-anchor="middle">people per year → people</text>
+  <text x="386" y="214" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">area below 0 counts as minus</text>
 </svg>

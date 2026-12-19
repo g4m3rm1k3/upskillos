@@ -1,71 +1,29 @@
-<svg viewBox="0 0 512 215" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="512" height="215" rx="12" fill="var(--app-sunk)"/>
-
-  <defs>
-    <marker id="wArr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--app-chart-purple)"/>
-    </marker>
-  </defs>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Work = Force × Distance (When Force Varies, Integrate)</text>
-
-  <!-- LEFT: F(x) curve with area = total work -->
-  <!-- Axes: x=position, F=force -->
-  <line x1="32" y1="165" x2="240" y2="165" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="32" y1="36" x2="32" y2="168" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <polygon points="238,161 246,165 238,169" fill="var(--app-muted)"/>
-  <text x="248" y="169" font-size="9" fill="var(--app-muted)">x</text>
-  <text x="24" y="34" font-size="9" fill="var(--app-muted)">F</text>
-
-  <!-- a and b marks -->
-  <line x1="52" y1="162" x2="52" y2="168" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="210" y1="162" x2="210" y2="168" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="52" y="180" font-size="9" text-anchor="middle" fill="var(--app-muted)">a</text>
-  <text x="210" y="180" font-size="9" text-anchor="middle" fill="var(--app-muted)">b</text>
-
-  <!-- Varying force curve F(x): like a spring force kx, rises then drops -->
-  <path d="M 52,165 C 70,145 90,110 115,80 C 140,53 170,48 200,65 L 210,70" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-
-  <!-- Shade area = work -->
-  <path d="M 52,165 C 70,145 90,110 115,80 C 140,53 170,48 200,65 L 210,70 L 210,165 Z" fill="var(--app-chart-purple)" fill-opacity="0.12"/>
-
-  <!-- One strip: F(x₀)·Δx rectangle -->
-  <rect x="130" y="72" width="22" height="93" fill="var(--app-chart-red)" fill-opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="141" y="120" font-size="8.5" fill="var(--app-text)" text-anchor="middle" transform="rotate(-90,141,120)">F(xᵢ)·Δx</text>
-
-  <!-- Δx label -->
-  <line x1="130" y1="172" x2="152" y2="172" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="2,1"/>
-  <text x="141" y="183" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">Δx</text>
-
-  <!-- Force arrows: several vertical arrows at different x positions -->
-  <line x1="72" y1="145" x2="72" y2="165" stroke="var(--app-chart-purple)" stroke-width="2" marker-end="url(#wArr)"/>
-  <line x1="95" y1="112" x2="95" y2="165" stroke="var(--app-chart-purple)" stroke-width="2" marker-end="url(#wArr)"/>
-  <line x1="120" y1="82" x2="120" y2="165" stroke="var(--app-chart-purple)" stroke-width="2" marker-end="url(#wArr)"/>
-  <line x1="175" y1="50" x2="175" y2="165" stroke="var(--app-chart-purple)" stroke-width="2" marker-end="url(#wArr)"/>
-
-  <text x="130" y="200" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">Area under F(x) curve = total work done</text>
-
-  <!-- DIVIDER -->
-  <line x1="258" y1="28" x2="258" y2="205" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Key formulas and examples -->
-  <text x="368" y="36" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Work Formulas</text>
-
-  <!-- Constant force -->
-  <rect x="266" y="44" width="206" height="28" rx="4" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1"/>
-  <text x="369" y="58" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Constant force: W = F · d</text>
-  <text x="369" y="70" font-size="8" text-anchor="middle" fill="var(--app-muted)">(just multiplication)</text>
-
-  <!-- Variable force -->
-  <rect x="266" y="78" width="206" height="34" rx="4" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="369" y="93" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Variable force:</text>
-  <text x="369" y="107" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">W = ∫ₐᵇ F(x) dx</text>
-
-  <!-- Hooke's law example -->
-  <text x="369" y="129" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Example: Spring (Hooke's Law)</text>
-  <rect x="266" y="134" width="206" height="52" rx="5" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="color-mix(in srgb, var(--app-chart-orange) 50%, transparent)" stroke-width="1"/>
-  <text x="272" y="150" font-size="8.5" fill="var(--app-chart-orange)">F(x) = kx  (force = spring constant × stretch)</text>
-  <text x="272" y="164" font-size="8.5" fill="var(--app-chart-orange)">W = ∫₀ᵈ kx dx = ½kd²</text>
-  <text x="272" y="178" font-size="8" fill="var(--app-muted)">Stretch a spring 0.1m with k=500 N/m:</text>
-  <text x="272" y="190" font-size="8" fill="var(--app-muted)">W = ½(500)(0.01) = 2.5 joules</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Work when the force changes</text>
+  <line x1="34" y1="220" x2="282" y2="220" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,220 276.6,223.3 276.6,216.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="220" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="232" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">F</text>
+  <polygon points="57,168.4 59.7,165.7 62.4,163 65.2,160.4 67.9,157.8 70.7,155.2 73.4,152.7 76.2,150.2 78.9,147.8 81.6,145.3 84.4,143 87.1,140.6 89.9,138.3 92.6,136.1 95.4,133.8 98.1,131.6 100.8,129.5 103.6,127.3 106.3,125.3 109.1,123.2 111.8,121.2 114.6,119.2 117.3,117.3 120,115.4 122.8,113.5 125.5,111.7 128.3,109.9 131,108.1 133.8,106.4 136.5,104.7 139.2,103 142,101.4 144.7,99.8 147.5,98.3 150.2,96.8 153,95.3 155.7,93.8 158.4,92.4 161.2,91.1 163.9,89.7 166.7,88.5 169.4,87.2 172.2,86 174.9,84.8 177.6,83.6 180.4,82.5 183.1,81.4 185.9,80.4 188.6,79.4 191.4,78.4 194.1,77.5 196.8,76.6 199.6,75.7 202.3,74.9 205.1,74.1 207.8,73.4 210.6,72.7 213.3,72 216,71.3 218.8,70.7 221.5,70.2 224.3,69.6 227,69.1 229.8,68.7 232.5,68.2 235.2,67.8 238,67.5 240.7,67.2 243.5,66.9 246.2,66.6 249,66.4 251.7,66.2 254.4,66.1 254.4,220 251.7,220 249,220 246.2,220 243.5,220 240.7,220 238,220 235.2,220 232.5,220 229.8,220 227,220 224.3,220 221.5,220 218.8,220 216,220 213.3,220 210.6,220 207.8,220 205.1,220 202.3,220 199.6,220 196.8,220 194.1,220 191.4,220 188.6,220 185.9,220 183.1,220 180.4,220 177.6,220 174.9,220 172.2,220 169.4,220 166.7,220 163.9,220 161.2,220 158.4,220 155.7,220 153,220 150.2,220 147.5,220 144.7,220 142,220 139.2,220 136.5,220 133.8,220 131,220 128.3,220 125.5,220 122.8,220 120,220 117.3,220 114.6,220 111.8,220 109.1,220 106.3,220 103.6,220 100.8,220 98.1,220 95.4,220 92.6,220 89.9,220 87.1,220 84.4,220 81.6,220 78.9,220 76.2,220 73.4,220 70.7,220 67.9,220 65.2,220 62.4,220 59.7,220 57,220" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
+  <polyline points="43.2,182.5 46.3,179.2 49.4,176 52.6,172.8 55.7,169.6 58.8,166.5 61.9,163.5 65.1,160.5 68.2,157.5 71.3,154.6 74.4,151.8 77.6,149 80.7,146.2 83.8,143.5 86.9,140.8 90.1,138.2 93.2,135.6 96.3,133.1 99.4,130.6 102.6,128.1 105.7,125.7 108.8,123.4 111.9,121.1 115.1,118.8 118.2,116.6 121.3,114.5 124.4,112.4 127.6,110.3 130.7,108.3 133.8,106.3 137,104.4 140.1,102.5 143.2,100.7 146.3,98.9 149.5,97.2 152.6,95.5 155.7,93.8 158.8,92.2 162,90.7 165.1,89.2 168.2,87.7 171.3,86.3 174.5,85 177.6,83.7 180.7,82.4 183.8,81.2 187,80 190.1,78.9 193.2,77.8 196.3,76.8 199.5,75.8 202.6,74.8 205.7,73.9 208.8,73.1 212,72.3 215.1,71.6 218.2,70.8 221.3,70.2 224.5,69.6 227.6,69 230.7,68.5 233.8,68 237,67.6 240.1,67.2 243.2,66.9 246.3,66.6 249.5,66.4 252.6,66.2 255.7,66.1 258.8,66 262,65.9 265.1,65.9 268.2,66" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="148.8" y="92.7" width="18.4" height="127.3" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 28%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="57" y1="217" x2="57" y2="223" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="57" y="234" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="254.4" y1="217" x2="254.4" y2="223" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="254.4" y="234" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <text x="158" y="234" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Δx</text>
+  <text x="173" y="164.8" font-size="11" fill="var(--app-chart-red)" font-weight="700">F(x)</text>
+  <text x="89.1" y="82" font-size="11" fill="var(--app-chart-blue)" font-weight="700">force</text>
+  <rect x="304" y="44" width="164" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">One short step</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">the force hardly changes:</text>
+  <text x="386" y="102" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">work ≈ F(x) · Δx</text>
+  <rect x="304" y="138" width="164" height="100" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="155" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">All the steps</text>
+  <text x="386" y="176" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">W = ∫ₐᵇ F(x) dx</text>
+  <text x="386" y="196" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Spring, F = 500x, to 0.1 m:</text>
+  <text x="386" y="216" font-size="10.5" fill="var(--app-text)" text-anchor="middle">½ · 500 · 0.1² = 2.5 J</text>
 </svg>

@@ -1,38 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Conic Sections — Circle, Ellipse, Hyperbola</text>
-  <!-- Circle -->
-  <rect x="8" y="24" width="142" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="79" y="40" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Circle</text>
-  <circle cx="79" cy="100" r="48" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <line x1="79" y1="100" x2="127" y2="100" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="103" y="96" font-size="8" fill="var(--app-chart-blue)">r</text>
-  <text x="79" y="162" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">x²+y²=r²</text>
-  <text x="79" y="178" font-size="7.5" fill="var(--app-text)" text-anchor="middle">all sides equal</text>
-  <!-- Ellipse -->
-  <rect x="158" y="24" width="164" height="170" rx="6" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="240" y="40" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Ellipse</text>
-  <ellipse cx="240" cy="100" rx="68" ry="40" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <line x1="240" y1="100" x2="308" y2="100" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="274" y="96" font-size="8" fill="var(--app-chart-green)">a</text>
-  <line x1="240" y1="100" x2="240" y2="60" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="244" y="82" font-size="8" fill="var(--app-chart-green)">b</text>
-  <!-- Foci -->
-  <circle cx="200" cy="100" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="280" cy="100" r="3" fill="var(--app-chart-red)"/>
-  <text x="240" y="157" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">x²/a² + y²/b² = 1</text>
-  <text x="240" y="172" font-size="7.5" fill="var(--app-text)" text-anchor="middle">a&gt;b; foci along major axis</text>
-  <text x="240" y="185" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">● foci</text>
-  <!-- Hyperbola -->
-  <rect x="330" y="24" width="142" height="170" rx="6" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="401" y="40" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Hyperbola</text>
-  <!-- Two hyperbola branches (simplified arcs) -->
-  <path d="M 345,155 Q 360,100 345,45" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <path d="M 457,155 Q 442,100 457,45" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <!-- Asymptotes -->
-  <line x1="338" y1="45" x2="464" y2="155" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="4,3"/>
-  <line x1="338" y1="155" x2="464" y2="45" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="401" y="157" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">x²/a²−y²/b²=1</text>
-  <text x="401" y="172" font-size="7.5" fill="var(--app-text)" text-anchor="middle">two branches; asymptotes</text>
-  <text x="401" y="185" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">y = ±(b/a)x</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Circle, ellipse, hyperbola</text>
+  <rect x="10" y="34" width="150" height="200" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Circle</text>
+  <rect x="165" y="34" width="150" height="200" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Ellipse</text>
+  <rect x="320" y="34" width="150" height="200" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Hyperbola</text>
+  <line x1="22" y1="113" x2="148" y2="113" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="150,113 142.6,116.3 142.6,109.7" fill="var(--app-muted)"/>
+  <line x1="85" y1="168" x2="85" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="85,56 88.3,63.4 81.7,63.4" fill="var(--app-muted)"/>
+  <polygon points="129.5,113 129.4,110.7 129.2,108.3 128.9,106 128.5,103.7 128,101.5 127.3,99.2 126.5,97 125.6,94.9 124.6,92.8 123.5,90.7 122.3,88.7 121,86.8 119.6,84.9 118,83.2 116.4,81.5 114.8,79.9 113,78.3 111.1,76.9 109.2,75.6 107.2,74.4 105.2,73.3 103.1,72.3 100.9,71.4 98.7,70.6 96.5,69.9 94.2,69.4 92,69 89.6,68.6 87.3,68.5 85,68.4 82.7,68.5 80.4,68.6 78,69 75.8,69.4 73.5,69.9 71.3,70.6 69.1,71.4 66.9,72.3 64.8,73.3 62.8,74.4 60.8,75.6 58.9,76.9 57,78.3 55.2,79.9 53.6,81.5 52,83.2 50.4,84.9 49,86.8 47.7,88.7 46.5,90.7 45.4,92.8 44.4,94.9 43.5,97 42.7,99.2 42,101.5 41.5,103.7 41.1,106 40.8,108.3 40.6,110.7 40.5,113 40.6,115.3 40.8,117.7 41.1,120 41.5,122.3 42,124.5 42.7,126.8 43.5,129 44.4,131.1 45.4,133.2 46.5,135.3 47.7,137.3 49,139.2 50.4,141.1 52,142.8 53.6,144.5 55.2,146.1 57,147.7 58.9,149.1 60.8,150.4 62.8,151.6 64.8,152.7 66.9,153.7 69.1,154.6 71.3,155.4 73.5,156.1 75.8,156.6 78,157 80.4,157.4 82.7,157.5 85,157.6 87.3,157.5 89.6,157.4 92,157 94.2,156.6 96.5,156.1 98.7,155.4 100.9,154.6 103.1,153.7 105.2,152.7 107.2,151.6 109.2,150.4 111.1,149.1 113,147.7 114.8,146.1 116.4,144.5 118,142.8 119.6,141.1 121,139.2 122.3,137.3 123.5,135.3 124.6,133.2 125.6,131.1 126.5,129 127.3,126.8 128,124.5 128.5,122.3 128.9,120 129.2,117.7 129.4,115.3 129.5,113" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="85" y1="113" x2="119" y2="84.3" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <text x="99.8" y="94.4" font-size="11" fill="var(--app-chart-red)" text-anchor="end" font-weight="700" font-style="italic">r</text>
+  <text x="85" y="200" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">x² + y² = r²</text>
+  <text x="85" y="220" font-size="10" fill="var(--app-muted)" text-anchor="middle">always r from the centre</text>
+  <line x1="177" y1="113" x2="303" y2="113" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="305,113 297.6,116.3 297.6,109.7" fill="var(--app-muted)"/>
+  <line x1="240" y1="168" x2="240" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="240,56 243.3,63.4 236.7,63.4" fill="var(--app-muted)"/>
+  <polygon points="295.6,113 295.5,111.2 295.3,109.5 294.9,107.8 294.4,106 293.7,104.3 292.9,102.7 291.9,101 290.8,99.4 289.5,97.8 288.1,96.3 286.6,94.8 285,93.3 283.2,92 281.3,90.6 279.3,89.4 277.2,88.1 275,87 272.7,85.9 270.3,84.9 267.8,84 265.2,83.2 262.6,82.4 259.9,81.8 257.2,81.2 254.4,80.7 251.6,80.3 248.7,80 245.8,79.7 242.9,79.6 240,79.6 237.1,79.6 234.2,79.7 231.3,80 228.4,80.3 225.6,80.7 222.8,81.2 220.1,81.8 217.4,82.4 214.8,83.2 212.2,84 209.7,84.9 207.3,85.9 205,87 202.8,88.1 200.7,89.4 198.7,90.6 196.8,92 195,93.3 193.4,94.8 191.9,96.3 190.5,97.8 189.2,99.4 188.1,101 187.1,102.7 186.3,104.3 185.6,106 185.1,107.8 184.7,109.5 184.5,111.2 184.4,113 184.5,114.8 184.7,116.5 185.1,118.2 185.6,120 186.3,121.7 187.1,123.3 188.1,125 189.2,126.6 190.5,128.2 191.9,129.7 193.4,131.2 195,132.7 196.8,134 198.7,135.4 200.7,136.6 202.8,137.9 205,139 207.3,140.1 209.7,141.1 212.2,142 214.8,142.8 217.4,143.6 220.1,144.2 222.8,144.8 225.6,145.3 228.4,145.7 231.3,146 234.2,146.3 237.1,146.4 240,146.4 242.9,146.4 245.8,146.3 248.7,146 251.6,145.7 254.4,145.3 257.2,144.8 259.9,144.2 262.6,143.6 265.2,142.8 267.8,142 270.3,141.1 272.7,140.1 275,139 277.2,137.9 279.3,136.6 281.3,135.4 283.2,134 285,132.7 286.6,131.2 288.1,129.7 289.5,128.2 290.8,126.6 291.9,125 292.9,123.3 293.7,121.7 294.4,120 294.9,118.2 295.3,116.5 295.5,114.8 295.6,113" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="240" y1="113" x2="295.6" y2="113" stroke="var(--app-chart-red)" stroke-width="2.5"/>
+  <line x1="240" y1="113" x2="240" y2="79.6" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
+  <text x="267.8" y="126" font-size="11" fill="var(--app-chart-red)" font-weight="700" font-style="italic">a</text>
+  <text x="246" y="98.3" font-size="11" fill="var(--app-chart-purple)" font-weight="700" font-style="italic">b</text>
+  <text x="240" y="200" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">x²/a² + y²/b² = 1</text>
+  <text x="240" y="220" font-size="10" fill="var(--app-muted)" text-anchor="middle">a circle stretched by a and b</text>
+  <line x1="332" y1="113" x2="458" y2="113" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="460,113 452.6,116.3 452.6,109.7" fill="var(--app-muted)"/>
+  <line x1="395" y1="168" x2="395" y2="58" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="395,56 398.3,63.4 391.7,63.4" fill="var(--app-muted)"/>
+  <polyline points="334,152.6 335.3,151.5 336.7,150.4 338,149.4 339.2,148.4 340.4,147.4 341.6,146.4 342.8,145.5 343.9,144.6 345,143.7 346,142.8 347,141.9 348,141 349,140.2 349.9,139.4 350.8,138.6 351.7,137.8 352.6,137.1 353.4,136.3 354.2,135.6 355,134.8 355.7,134.1 356.4,133.4 357.1,132.7 357.8,132.1 358.5,131.4 359.1,130.8 359.7,130.1 360.3,129.5 360.9,128.9 361.4,128.3 361.9,127.7 362.4,127.1 362.9,126.5 363.4,125.9 363.8,125.4 364.2,124.8 364.7,124.3 365,123.7 365.4,123.2 365.7,122.7 366.1,122.2 366.4,121.6 366.7,121.1 367,120.6 367.2,120.1 367.5,119.6 367.7,119.1 367.9,118.7 368.1,118.2 368.2,117.7 368.4,117.2 368.5,116.7 368.7,116.3 368.8,115.8 368.9,115.3 368.9,114.9 369,114.4 369,113.9 369.1,113.5 369.1,113 369.1,112.5 369,112.1 369,111.6 368.9,111.1 368.9,110.7 368.8,110.2 368.7,109.7 368.5,109.3 368.4,108.8 368.2,108.3 368.1,107.8 367.9,107.3 367.7,106.9 367.5,106.4 367.2,105.9 367,105.4 366.7,104.9 366.4,104.4 366.1,103.8 365.7,103.3 365.4,102.8 365,102.3 364.7,101.7 364.2,101.2 363.8,100.6 363.4,100.1 362.9,99.5 362.4,98.9 361.9,98.3 361.4,97.7 360.9,97.1 360.3,96.5 359.7,95.9 359.1,95.2 358.5,94.6 357.8,93.9 357.1,93.3 356.4,92.6 355.7,91.9 355,91.2 354.2,90.4 353.4,89.7 352.6,88.9 351.7,88.2 350.8,87.4 349.9,86.6 349,85.8 348,85 347,84.1 346,83.2 345,82.3 343.9,81.4 342.8,80.5 341.6,79.6 340.4,78.6 339.2,77.6 338,76.6 336.7,75.6 335.3,74.5 334,73.4" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="335.7" y1="70.5" x2="454.3" y2="155.5" stroke="var(--app-muted)" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <polyline points="456,152.6 454.7,151.5 453.3,150.4 452,149.4 450.8,148.4 449.6,147.4 448.4,146.4 447.2,145.5 446.1,144.6 445,143.7 444,142.8 443,141.9 442,141 441,140.2 440.1,139.4 439.2,138.6 438.3,137.8 437.4,137.1 436.6,136.3 435.8,135.6 435,134.8 434.3,134.1 433.6,133.4 432.9,132.7 432.2,132.1 431.5,131.4 430.9,130.8 430.3,130.1 429.7,129.5 429.1,128.9 428.6,128.3 428.1,127.7 427.6,127.1 427.1,126.5 426.6,125.9 426.2,125.4 425.8,124.8 425.3,124.3 425,123.7 424.6,123.2 424.3,122.7 423.9,122.2 423.6,121.6 423.3,121.1 423,120.6 422.8,120.1 422.5,119.6 422.3,119.1 422.1,118.7 421.9,118.2 421.8,117.7 421.6,117.2 421.5,116.7 421.3,116.3 421.2,115.8 421.1,115.3 421.1,114.9 421,114.4 421,113.9 420.9,113.5 420.9,113 420.9,112.5 421,112.1 421,111.6 421.1,111.1 421.1,110.7 421.2,110.2 421.3,109.7 421.5,109.3 421.6,108.8 421.8,108.3 421.9,107.8 422.1,107.3 422.3,106.9 422.5,106.4 422.8,105.9 423,105.4 423.3,104.9 423.6,104.4 423.9,103.8 424.3,103.3 424.6,102.8 425,102.3 425.3,101.7 425.8,101.2 426.2,100.6 426.6,100.1 427.1,99.5 427.6,98.9 428.1,98.3 428.6,97.7 429.1,97.1 429.7,96.5 430.3,95.9 430.9,95.2 431.5,94.6 432.2,93.9 432.9,93.3 433.6,92.6 434.3,91.9 435,91.2 435.8,90.4 436.6,89.7 437.4,88.9 438.3,88.2 439.2,87.4 440.1,86.6 441,85.8 442,85 443,84.1 444,83.2 445,82.3 446.1,81.4 447.2,80.5 448.4,79.6 449.6,78.6 450.8,77.6 452,76.6 453.3,75.6 454.7,74.5 456,73.4" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="335.7" y1="155.5" x2="454.3" y2="70.5" stroke="var(--app-muted)" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <line x1="395" y1="113" x2="420.9" y2="113" stroke="var(--app-chart-red)" stroke-width="2.5"/>
+  <text x="408" y="126" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700" font-style="italic">a</text>
+  <text x="395" y="200" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">x²/a² − y²/b² = 1</text>
+  <text x="395" y="220" font-size="10" fill="var(--app-muted)" text-anchor="middle">runs towards y = ±(b/a)x</text>
 </svg>

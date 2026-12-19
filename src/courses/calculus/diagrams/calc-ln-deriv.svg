@@ -1,51 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Logarithm Derivatives — ln(x) and logₐ(x)</text>
-
-  <!-- LEFT: ln(x) -->
-  <rect x="8" y="22" width="228" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-teal)" stroke-width="1.5"/>
-  <text x="122" y="40" font-size="9.5" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">Natural Log: ln(x)</text>
-
-  <rect x="18" y="46" width="208" height="22" rx="5" fill="color-mix(in srgb, var(--app-chart-teal) 14%, transparent)"/>
-  <text x="122" y="61" font-size="11" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">d/dx [ln x] = 1/x</text>
-
-  <!-- Graph of ln(x) -->
-  <line x1="18" y1="160" x2="228" y2="160" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="60" y1="76" x2="60" y2="164" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- ln curve: starts near x=0 (very negative y), through (1,0), increases slowly -->
-  <!-- SVG: x-axis at y=160, x at 60=x_0. Scale: x: 55px/unit. At x=1: (115, 160). At x=2: (170, 115) -->
-  <path d="M 63,160 Q 90,152 115,140 Q 140,128 170,115 Q 200,104 222,96" fill="none" stroke="var(--app-chart-teal)" stroke-width="2.5"/>
-  <!-- Extend to x<1 going negative -->
-  <path d="M 63,160 Q 60,168 58,178" fill="none" stroke="var(--app-chart-teal)" stroke-width="2.5" stroke-dasharray="3,2"/>
-  <circle cx="115" cy="140" r="4" fill="var(--app-chart-teal)"/>
-  <text x="120" y="138" font-size="7.5" fill="var(--app-chart-teal)">(1, 0)</text>
-  <!-- tangent at x=1: slope = 1/1 = 1 -->
-  <line x1="75" y1="180" x2="155" y2="100" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="96" y="118" font-size="7.5" fill="var(--app-chart-orange)">slope=1/x=1 at x=1</text>
-
-  <text x="18" y="80" font-size="8" fill="var(--app-chart-teal)">Domain: x &gt; 0 only</text>
-  <rect x="18" y="84" width="208" height="11" rx="3" fill="color-mix(in srgb, var(--app-chart-teal) 10%, transparent)"/>
-  <text x="122" y="93" font-size="7.5" fill="var(--app-chart-teal)" text-anchor="middle">ln grows very slowly: slope 1/x → 0 as x→∞</text>
-
-  <!-- RIGHT: logₐ(x) -->
-  <rect x="244" y="22" width="228" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="358" y="40" font-size="9.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">General Log: logₐ(x)</text>
-
-  <rect x="254" y="46" width="208" height="22" rx="5" fill="color-mix(in srgb, var(--app-chart-purple) 10%, transparent)"/>
-  <text x="358" y="61" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">d/dx [logₐ x] = 1/(x · ln a)</text>
-
-  <text x="254" y="82" font-size="8" fill="var(--app-chart-purple)">Proof: logₐ x = ln x / ln a</text>
-  <text x="254" y="96" font-size="8" fill="var(--app-chart-purple)">  d/dx [ln x / ln a] = (1/x) / ln a</text>
-  <text x="254" y="110" font-size="8" fill="var(--app-chart-purple)">                   = 1 / (x · ln a) ✓</text>
-
-  <line x1="254" y1="118" x2="462" y2="118" stroke="color-mix(in srgb, var(--app-chart-purple) 50%, transparent)" stroke-width="1"/>
-
-  <text x="254" y="134" font-size="8.5" fill="var(--app-chart-purple)" font-weight="700">Chain Rule version:</text>
-  <rect x="254" y="138" width="208" height="20" rx="4" fill="color-mix(in srgb, var(--app-chart-purple) 6%, transparent)"/>
-  <text x="358" y="151" font-size="9.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">d/dx [ln|g(x)|] = g′(x)/g(x)</text>
-
-  <text x="254" y="172" font-size="8" fill="var(--app-chart-purple)">Example: d/dx [ln(x²+1)] = 2x/(x²+1)</text>
-
-  <rect x="254" y="178" width="208" height="12" rx="3" fill="var(--app-sunk)"/>
-  <text x="358" y="187" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">When a = e: ln(e) = 1, so = 1/x ✓</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 246" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="246" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">ln x: its slope is 1/x</text>
+  <line x1="34" y1="127.2" x2="282" y2="127.2" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,127.2 276.6,130.5 276.6,123.9" fill="var(--app-muted)"/>
+  <line x1="34" y1="226" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="139.2" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="37.8,223.2 38.6,216.1 39.4,210.1 40.2,205 40.9,200.4 41.7,196.4 42.5,192.7 43.3,189.4 44.1,186.3 44.9,183.4 45.6,180.8 46.4,178.3 47.2,176 48,173.8 48.8,171.8 49.5,169.8 50.3,167.9 51.1,166.1 51.9,164.5 52.7,162.8 53.5,161.3 54.2,159.8 55,158.3 55.8,156.9 56.6,155.6 57.4,154.3 58.2,153.1 58.9,151.8 59.7,150.7 60.5,149.5 61.3,148.4 62.1,147.4 62.8,146.3 63.6,145.3 64.4,144.3 65.2,143.3 66,142.4 66.8,141.5 67.5,140.6 68.3,139.7 69.1,138.8 69.9,138 70.7,137.2 71.4,136.4 72.2,135.6 73,134.8 73.8,134.1 74.6,133.3 75.4,132.6 76.1,131.9 76.9,131.2 77.7,130.5 78.5,129.8 79.3,129.2 80.1,128.5 80.8,127.9 81.6,127.3 82.4,126.6 83.2,126 84,125.4 84.7,124.8 85.5,124.3 86.3,123.7 87.1,123.1 87.9,122.6 88.7,122 89.4,121.5 90.2,120.9 91,120.4 91.8,119.9 92.6,119.4 93.3,118.9 94.1,118.4 94.9,117.9 95.7,117.4 96.5,116.9 97.3,116.5 98,116 98.8,115.5 99.6,115.1 100.4,114.6 101.2,114.2 102,113.7 102.7,113.3 103.5,112.9 104.3,112.5 105.1,112 105.9,111.6 106.6,111.2 107.4,110.8 108.2,110.4 109,110 109.8,109.6 110.6,109.2 111.3,108.8 112.1,108.4 112.9,108.1 113.7,107.7 114.5,107.3 115.2,107 116,106.6 116.8,106.2 117.6,105.9 118.4,105.5 119.2,105.2 119.9,104.8 120.7,104.5 121.5,104.1 122.3,103.8 123.1,103.5 123.9,103.1 124.6,102.8 125.4,102.5 126.2,102.2 127,101.8 127.8,101.5 128.5,101.2 129.3,100.9 130.1,100.6 130.9,100.3 131.7,100 132.5,99.7 133.2,99.4 134,99.1 134.8,98.8 135.6,98.5 136.4,98.2 137.1,97.9 137.9,97.6 138.7,97.3 139.5,97 140.3,96.8 141.1,96.5 141.8,96.2 142.6,95.9 143.4,95.6 144.2,95.4 145,95.1 145.8,94.8 146.5,94.6 147.3,94.3 148.1,94.1 148.9,93.8 149.7,93.5 150.4,93.3 151.2,93 152,92.8 152.8,92.5 153.6,92.3 154.4,92 155.1,91.8 155.9,91.5 156.7,91.3 157.5,91 158.3,90.8 159,90.6 159.8,90.3 160.6,90.1 161.4,89.9 162.2,89.6 163,89.4 163.7,89.2 164.5,88.9 165.3,88.7 166.1,88.5 166.9,88.3 167.7,88 168.4,87.8 169.2,87.6 170,87.4 170.8,87.2 171.6,86.9 172.3,86.7 173.1,86.5 173.9,86.3 174.7,86.1 175.5,85.9 176.3,85.7 177,85.5 177.8,85.3 178.6,85 179.4,84.8 180.2,84.6 180.9,84.4 181.7,84.2 182.5,84 183.3,83.8 184.1,83.6 184.9,83.4 185.6,83.2 186.4,83 187.2,82.9 188,82.7 188.8,82.5 189.6,82.3 190.3,82.1 191.1,81.9 191.9,81.7 192.7,81.5 193.5,81.3 194.2,81.1 195,81 195.8,80.8 196.6,80.6 197.4,80.4 198.2,80.2 198.9,80 199.7,79.9 200.5,79.7 201.3,79.5 202.1,79.3 202.8,79.2 203.6,79 204.4,78.8 205.2,78.6 206,78.5 206.8,78.3 207.5,78.1 208.3,77.9 209.1,77.8 209.9,77.6 210.7,77.4 211.5,77.3 212.2,77.1 213,76.9 213.8,76.8 214.6,76.6 215.4,76.4 216.1,76.3 216.9,76.1 217.7,76 218.5,75.8 219.3,75.6 220.1,75.5 220.8,75.3 221.6,75.2 222.4,75 223.2,74.8 224,74.7 224.8,74.5 225.5,74.4 226.3,74.2 227.1,74.1 227.9,73.9 228.7,73.8 229.4,73.6 230.2,73.4 231,73.3 231.8,73.1 232.6,73 233.4,72.8 234.1,72.7 234.9,72.6 235.7,72.4 236.5,72.3 237.3,72.1 238,72 238.8,71.8 239.6,71.7 240.4,71.5 241.2,71.4 242,71.2 242.7,71.1 243.5,71 244.3,70.8 245.1,70.7 245.9,70.5 246.7,70.4 247.4,70.3 248.2,70.1 249,70 249.8,69.8 250.6,69.7 251.3,69.6 252.1,69.4 252.9,69.3 253.7,69.2 254.5,69 255.3,68.9 256,68.8 256.8,68.6 257.6,68.5 258.4,68.4 259.2,68.2 259.9,68.1 260.7,68 261.5,67.8 262.3,67.7 263.1,67.6 263.9,67.4 264.6,67.3 265.4,67.2 266.2,67.1 267,66.9 267.8,66.8 268.6,66.7 269.3,66.5 270.1,66.4 270.9,66.3 271.7,66.2 272.5,66" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <polyline points="43.5,176.3 43.9,175.7 44.3,175.1 44.7,174.4 45.1,173.8 45.5,173.2 45.9,172.5 46.3,171.9 46.7,171.3 47.1,170.6 47.5,170 47.9,169.4 48.3,168.7 48.7,168.1 49.1,167.5 49.5,166.8 49.9,166.2 50.3,165.6 50.7,164.9 51.1,164.3 51.5,163.7 51.9,163 52.3,162.4 52.7,161.8 53.1,161.1 53.5,160.5 53.9,159.9 54.3,159.2 54.7,158.6 55.1,158 55.5,157.3 55.9,156.7 56.3,156.1 56.7,155.4 57.1,154.8 57.4,154.2 57.8,153.5 58.2,152.9 58.6,152.3 59,151.6 59.4,151 59.8,150.4 60.2,149.7 60.6,149.1 61,148.5 61.4,147.8 61.8,147.2 62.2,146.6 62.6,145.9 63,145.3 63.4,144.7 63.8,144 64.2,143.4 64.6,142.8 65,142.1 65.4,141.5 65.8,140.9 66.2,140.2 66.6,139.6 67,139 67.4,138.3 67.8,137.7 68.2,137.1 68.6,136.4 69,135.8 69.4,135.2 69.8,134.5 70.2,133.9 70.6,133.3 71,132.6 71.4,132 71.8,131.4 72.2,130.7" fill="none" stroke="var(--app-chart-red)" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="57.8" cy="153.5" r="4" fill="var(--app-chart-red)"/>
+  <text x="66.8" y="168.5" font-size="10.5" fill="var(--app-chart-red)" font-weight="700">slope 2</text>
+  <line x1="57.8" y1="127.2" x2="57.8" y2="153.5" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <polyline points="53.1,150 53.9,149.4 54.7,148.7 55.5,148.1 56.3,147.5 57.1,146.8 57.8,146.2 58.6,145.6 59.4,144.9 60.2,144.3 61,143.7 61.8,143 62.6,142.4 63.4,141.8 64.2,141.1 65,140.5 65.8,139.9 66.6,139.2 67.4,138.6 68.2,138 69,137.3 69.8,136.7 70.6,136.1 71.4,135.4 72.2,134.8 72.9,134.2 73.7,133.5 74.5,132.9 75.3,132.3 76.1,131.6 76.9,131 77.7,130.4 78.5,129.7 79.3,129.1 80.1,128.5 80.9,127.8 81.7,127.2 82.5,126.6 83.3,125.9 84.1,125.3 84.9,124.7 85.7,124 86.5,123.4 87.3,122.8 88.1,122.1 88.8,121.5 89.6,120.9 90.4,120.2 91.2,119.6 92,119 92.8,118.3 93.6,117.7 94.4,117.1 95.2,116.4 96,115.8 96.8,115.2 97.6,114.5 98.4,113.9 99.2,113.3 100,112.6 100.8,112 101.6,111.4 102.4,110.7 103.2,110.1 103.9,109.5 104.7,108.8 105.5,108.2 106.3,107.6 107.1,106.9 107.9,106.3 108.7,105.7 109.5,105 110.3,104.4" fill="none" stroke="var(--app-chart-red)" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="81.7" cy="127.2" r="4" fill="var(--app-chart-red)"/>
+  <text x="90.7" y="142.2" font-size="10.5" fill="var(--app-chart-red)" font-weight="700">slope 1</text>
+  <line x1="81.7" y1="127.2" x2="81.7" y2="127.2" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <polyline points="148.5,93.1 149.5,92.8 150.6,92.5 151.6,92.2 152.7,91.9 153.8,91.6 154.8,91.4 155.9,91.1 156.9,90.8 158,90.5 159.1,90.2 160.1,90 161.2,89.7 162.2,89.4 163.3,89.1 164.4,88.8 165.4,88.5 166.5,88.3 167.5,88 168.6,87.7 169.7,87.4 170.7,87.1 171.8,86.9 172.8,86.6 173.9,86.3 175,86 176,85.7 177.1,85.5 178.1,85.2 179.2,84.9 180.3,84.6 181.3,84.3 182.4,84 183.4,83.8 184.5,83.5 185.6,83.2 186.6,82.9 187.7,82.6 188.7,82.4 189.8,82.1 190.9,81.8 191.9,81.5 193,81.2 194,80.9 195.1,80.7 196.2,80.4 197.2,80.1 198.3,79.8 199.3,79.5 200.4,79.3 201.5,79 202.5,78.7 203.6,78.4 204.6,78.1 205.7,77.9 206.8,77.6 207.8,77.3 208.9,77 209.9,76.7 211,76.4 212.1,76.2 213.1,75.9 214.2,75.6 215.2,75.3 216.3,75 217.4,74.8 218.4,74.5 219.5,74.2 220.5,73.9 221.6,73.6 222.6,73.3 223.7,73.1 224.8,72.8" fill="none" stroke="var(--app-chart-red)" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="177.1" cy="85.5" r="4" fill="var(--app-chart-red)"/>
+  <text x="186.1" y="100.5" font-size="10.5" fill="var(--app-chart-red)" font-weight="700">slope 1/3</text>
+  <line x1="177.1" y1="127.2" x2="177.1" y2="85.5" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="75.7" y="121.2" font-size="10.5" fill="var(--app-muted)">1</text>
+  <line x1="177.1" y1="124.2" x2="177.1" y2="130.2" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="177.1" y="141.2" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <text x="253.4" y="58.6" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">ln x</text>
+  <rect x="304" y="44" width="164" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Natural log</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">(ln x)′ = 1/x,  x &gt; 0</text>
+  <text x="386" y="102" font-size="11" fill="var(--app-muted)" text-anchor="middle">always rising, ever slower</text>
+  <rect x="304" y="134" width="164" height="96" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="151" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Other bases, g(x)</text>
+  <text x="386" y="172" font-size="10.5" fill="var(--app-text)" text-anchor="middle">(logₐ x)′ = 1 / (x ln a)</text>
+  <text x="386" y="191" font-size="10.5" fill="var(--app-text)" text-anchor="middle">(ln g(x))′ = g′(x) / g(x)</text>
+  <text x="386" y="210" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">(ln(x² + 1))′ = 2x / (x² + 1)</text>
 </svg>

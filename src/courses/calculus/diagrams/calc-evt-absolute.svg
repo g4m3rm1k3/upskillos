@@ -1,34 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Extreme Value Theorem — Absolute vs Local Extrema</text>
-  <rect x="8" y="22" width="464" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Axes -->
-  <line x1="30" y1="170" x2="462" y2="170" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="30" y1="30" x2="30" y2="174" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Closed interval markers -->
-  <line x1="60" y1="165" x2="60" y2="175" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <line x1="440" y1="165" x2="440" y2="175" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="60" y="186" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">[a</text>
-  <text x="440" y="186" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">b]</text>
-  <text x="250" y="186" font-size="8" fill="var(--app-muted)" text-anchor="middle">closed interval [a, b]</text>
-  <!-- Curve with bumps -->
-  <path d="M 60,140 Q 90,120 120,90 Q 140,68 160,80 Q 180,92 200,120 Q 220,148 250,110 Q 270,80 300,60 Q 330,40 360,55 Q 390,70 420,110 Q 432,128 440,145" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <!-- Absolute max at x≈300, y≈60 -->
-  <circle cx="300" cy="60" r="6" fill="var(--app-chart-red)"/>
-  <text x="306" y="50" font-size="8" fill="var(--app-chart-red)" font-weight="700">ABS MAX</text>
-  <!-- Absolute min at endpoint a: x=60, y=140 -->
-  <circle cx="60" cy="140" r="6" fill="var(--app-chart-green)"/>
-  <text x="14" y="138" font-size="8" fill="var(--app-chart-green)" font-weight="700">ABS MIN</text>
-  <!-- Local max at x≈120, y≈90 -->
-  <circle cx="120" cy="90" r="5" fill="var(--app-chart-orange)"/>
-  <text x="126" y="84" font-size="7.5" fill="var(--app-chart-orange)">local max</text>
-  <!-- Local min at x≈200, y≈120 -->
-  <circle cx="200" cy="120" r="5" fill="var(--app-chart-purple)"/>
-  <text x="204" y="130" font-size="7.5" fill="var(--app-chart-purple)">local min</text>
-  <!-- EVT box -->
-  <rect x="340" y="110" width="116" height="54" rx="5" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="398" y="126" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">EVT Guarantees:</text>
-  <text x="398" y="140" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">f continuous on [a,b]</text>
-  <text x="398" y="152" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">→ abs max AND abs min</text>
-  <text x="398" y="162" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">both exist on [a,b]</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">On a closed interval there is a highest and a lowest point</text>
+  <line x1="34" y1="194" x2="464" y2="194" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="466,194 458.6,197.3 458.6,190.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="194" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="468" y="206" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="55.5,126.6 57.4,125 59.2,123.3 61.1,121.6 63,120 64.9,118.3 66.7,116.6 68.6,114.9 70.5,113.2 72.3,111.5 74.2,109.8 76.1,108.2 77.9,106.5 79.8,104.9 81.7,103.3 83.6,101.7 85.4,100.2 87.3,98.7 89.2,97.2 91,95.8 92.9,94.4 94.8,93.1 96.7,91.8 98.5,90.6 100.4,89.4 102.3,88.3 104.1,87.2 106,86.3 107.9,85.3 109.7,84.5 111.6,83.7 113.5,83 115.4,82.4 117.2,81.8 119.1,81.3 121,80.9 122.8,80.6 124.7,80.3 126.6,80.1 128.4,80 130.3,80 132.2,80.1 134.1,80.2 135.9,80.4 137.8,80.7 139.7,81 141.5,81.4 143.4,81.9 145.3,82.5 147.2,83.1 149,83.8 150.9,84.6 152.8,85.4 154.6,86.3 156.5,87.2 158.4,88.2 160.2,89.3 162.1,90.4 164,91.5 165.9,92.7 167.7,93.9 169.6,95.1 171.5,96.4 173.3,97.7 175.2,99.1 177.1,100.4 179,101.8 180.8,103.2 182.7,104.6 184.6,105.9 186.4,107.3 188.3,108.7 190.2,110.1 192,111.5 193.9,112.9 195.8,114.2 197.7,115.5 199.5,116.8 201.4,118.1 203.3,119.3 205.1,120.5 207,121.7 208.9,122.8 210.8,123.9 212.6,124.9 214.5,125.9 216.4,126.8 218.2,127.7 220.1,128.5 222,129.2 223.8,129.9 225.7,130.5 227.6,131 229.5,131.5 231.3,131.9 233.2,132.2 235.1,132.4 236.9,132.6 238.8,132.7 240.7,132.7 242.5,132.7 244.4,132.5 246.3,132.3 248.2,132 250,131.7 251.9,131.2 253.8,130.7 255.6,130.1 257.5,129.5 259.4,128.7 261.3,127.9 263.1,127 265,126.1 266.9,125.1 268.7,124 270.6,122.9 272.5,121.7 274.3,120.4 276.2,119.1 278.1,117.8 280,116.4 281.8,114.9 283.7,113.4 285.6,111.9 287.4,110.4 289.3,108.8 291.2,107.2 293.1,105.5 294.9,103.9 296.8,102.2 298.7,100.5 300.5,98.8 302.4,97.1 304.3,95.5 306.1,93.8 308,92.1 309.9,90.4 311.8,88.7 313.6,87.1 315.5,85.5 317.4,83.9 319.2,82.3 321.1,80.8 323,79.3 324.9,77.9 326.7,76.5 328.6,75.1 330.5,73.8 332.3,72.5 334.2,71.3 336.1,70.2 337.9,69.1 339.8,68.1 341.7,67.1 343.6,66.2 345.4,65.4 347.3,64.6 349.2,64 351,63.4 352.9,62.8 354.8,62.4 356.7,62 358.5,61.7 360.4,61.5 362.3,61.3 364.1,61.2 366,61.2 367.9,61.3 369.7,61.5 371.6,61.7 373.5,62 375.4,62.4 377.2,62.9 379.1,63.4 381,64 382.8,64.6 384.7,65.4 386.6,66.1 388.4,67 390.3,67.9 392.2,68.9 394.1,69.9 395.9,70.9 397.8,72 399.7,73.2 401.5,74.4 403.4,75.6 405.3,76.9 407.2,78.2 409,79.5 410.9,80.8 412.8,82.2 414.6,83.6 416.5,84.9 418.4,86.3 420.2,87.7 422.1,89.1 424,90.5 425.9,91.9 427.7,93.3 429.6,94.6" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.8" stroke-linejoin="round"/>
+  <circle cx="55.5" cy="126.6" r="5" fill="var(--app-chart-purple)"/>
+  <text x="62.5" y="144.6" font-size="11" fill="var(--app-chart-purple)" font-weight="700">end point</text>
+  <circle cx="130" cy="80" r="5" fill="var(--app-chart-purple)"/>
+  <text x="130" y="69" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">local max</text>
+  <circle cx="240.2" cy="132.7" r="5" fill="var(--app-chart-green)"/>
+  <text x="240.2" y="150.7" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">lowest</text>
+  <circle cx="364.9" cy="61.2" r="5" fill="var(--app-chart-red)"/>
+  <text x="364.9" y="50.2" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">highest</text>
+  <circle cx="429.6" cy="94.6" r="5" fill="var(--app-chart-purple)"/>
+  <text x="422.6" y="112.6" font-size="11" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">end point</text>
+  <line x1="55.5" y1="194" x2="55.5" y2="126.6" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="55.5" y1="191" x2="55.5" y2="197" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="55.5" y="208" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="429.6" y1="194" x2="429.6" y2="94.6" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="429.6" y1="191" x2="429.6" y2="197" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="429.6" y="208" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <text x="240" y="226" font-size="11.5" fill="var(--app-text)" text-anchor="middle">No jumps on [a, b]: f reaches both. Check critical points and the two ends.</text>
+  <text x="240" y="243" font-size="11" fill="var(--app-muted)" text-anchor="middle">Without an end point, or with a jump, there may be no highest point.</text>
 </svg>

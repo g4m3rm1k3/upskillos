@@ -1,60 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Secant → Tangent: The Limit Process</text>
-
-  <!-- LEFT PANEL: Secant Line -->
-  <rect x="10" y="24" width="196" height="166" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="108" y="41" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">SECANT (two points)</text>
-
-  <!-- Curve (approximate parabola going up-right in SVG coords) -->
-  <path d="M 22,176 Q 80,148 108,112 Q 136,76 192,44" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-
-  <!-- Two points on curve -->
-  <circle cx="65" cy="152" r="4" fill="var(--app-chart-purple)"/>
-  <circle cx="152" cy="76" r="4" fill="var(--app-chart-purple)"/>
-
-  <!-- Secant line (dashed red, through both points, extended) -->
-  <line x1="18" y1="178" x2="198" y2="56" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="6,3"/>
-
-  <!-- Rise/Run guide lines -->
-  <line x1="65" y1="152" x2="152" y2="152" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3,2"/>
-  <line x1="152" y1="76" x2="152" y2="152" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3,2"/>
-  <text x="105" y="164" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">run = h</text>
-  <text x="160" y="118" font-size="7.5" fill="var(--app-chart-green)">rise</text>
-
-  <!-- Point labels -->
-  <text x="22" y="148" font-size="7" fill="var(--app-text)">(x, f(x))</text>
-  <text x="105" y="72" font-size="7" fill="var(--app-text)">(x+h, f(x+h))</text>
-
-  <!-- Formula box -->
-  <rect x="18" y="164" width="180" height="18" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)"/>
-  <text x="108" y="176" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">slope = [f(x+h)−f(x)] / h</text>
-
-  <!-- CENTER: h→0 arrow -->
-  <text x="238" y="98" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">h → 0</text>
-  <defs>
-    <marker id="arr" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto">
-      <polygon points="0,0 8,3.5 0,7" fill="var(--app-chart-green)"/>
-    </marker>
-  </defs>
-  <line x1="212" y1="106" x2="264" y2="106" stroke="var(--app-chart-green)" stroke-width="2" marker-end="url(#arr)"/>
-
-  <!-- RIGHT PANEL: Tangent Line -->
-  <rect x="270" y="24" width="200" height="166" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="370" y="41" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">TANGENT (one point)</text>
-
-  <!-- Curve (same shape, shifted right) -->
-  <path d="M 282,176 Q 340,148 368,112 Q 396,76 452,44" fill="none" stroke="var(--app-chart-green)" stroke-width="2"/>
-
-  <!-- Single tangent point -->
-  <circle cx="368" cy="112" r="4" fill="var(--app-chart-green)"/>
-  <text x="340" y="130" font-size="7" fill="var(--app-text)">(x, f(x))</text>
-
-  <!-- Tangent line (solid, just touches curve at one point) -->
-  <line x1="278" y1="160" x2="460" y2="52" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-
-  <!-- Formula box -->
-  <rect x="278" y="164" width="184" height="18" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)"/>
-  <text x="370" y="176" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f′(x) = instantaneous rate</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">From two points to one</text>
+  <rect x="12" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Two points: secant</text>
+  <line x1="38" y1="182" x2="214" y2="182" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="216,182 208.6,185.3 208.6,178.7" fill="var(--app-muted)"/>
+  <line x1="38" y1="182" x2="38" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="38,58 41.3,65.4 34.7,65.4" fill="var(--app-muted)"/>
+  <polyline points="38,169.8 40.3,169.8 42.6,169.7 45,169.6 47.3,169.5 49.6,169.4 51.9,169.2 54.3,168.9 56.6,168.7 58.9,168.4 61.2,168 63.5,167.7 65.9,167.3 68.2,166.8 70.5,166.3 72.8,165.8 75.2,165.3 77.5,164.7 79.8,164.1 82.1,163.4 84.4,162.7 86.8,162 89.1,161.2 91.4,160.5 93.7,159.6 96.1,158.8 98.4,157.9 100.7,156.9 103,155.9 105.3,154.9 107.7,153.9 110,152.8 112.3,151.7 114.6,150.6 117,149.4 119.3,148.2 121.6,146.9 123.9,145.6 126.2,144.3 128.6,142.9 130.9,141.5 133.2,140.1 135.5,138.6 137.9,137.1 140.2,135.6 142.5,134 144.8,132.4 147.1,130.8 149.5,129.1 151.8,127.4 154.1,125.6 156.4,123.8 158.8,122 161.1,120.2 163.4,118.3 165.7,116.3 168,114.4 170.4,112.4 172.7,110.4 175,108.3 177.3,106.2 179.7,104 182,101.9 184.3,99.7 186.6,97.4 188.9,95.1 191.3,92.8 193.6,90.5 195.9,88.1 198.2,85.7 200.6,83.2 202.9,80.7 205.2,78.2" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="90.8" y1="179" x2="90.8" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="90.8" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <polyline points="57.6,181.7 59.8,180.4 61.9,179 64,177.6 66.2,176.3 68.3,174.9 70.5,173.6 72.6,172.2 74.7,170.9 76.9,169.5 79,168.1 81.1,166.8 83.3,165.4 85.4,164.1 87.6,162.7 89.7,161.4 91.8,160 94,158.6 96.1,157.3 98.3,155.9 100.4,154.6 102.5,153.2 104.7,151.9 106.8,150.5 109,149.2 111.1,147.8 113.2,146.4 115.4,145.1 117.5,143.7 119.6,142.4 121.8,141 123.9,139.7 126.1,138.3 128.2,136.9 130.3,135.6 132.5,134.2 134.6,132.9 136.8,131.5 138.9,130.2 141,128.8 143.2,127.4 145.3,126.1 147.4,124.7 149.6,123.4 151.7,122 153.9,120.7 156,119.3 158.1,117.9 160.3,116.6 162.4,115.2 164.6,113.9 166.7,112.5 168.8,111.2 171,109.8 173.1,108.4 175.3,107.1 177.4,105.7 179.5,104.4 181.7,103 183.8,101.7 185.9,100.3 188.1,98.9 190.2,97.6 192.4,96.2 194.5,94.9 196.6,93.5 198.8,92.2 200.9,90.8 203.1,89.4 205.2,88.1" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="90.8" y1="160.7" x2="178.8" y2="160.7" stroke="var(--app-muted)" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <line x1="178.8" y1="160.7" x2="178.8" y2="104.8" stroke="var(--app-muted)" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <text x="134.8" y="173.7" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700" font-style="italic">h</text>
+  <text x="183.8" y="133.2" font-size="10.5" fill="var(--app-text)">rise</text>
+  <circle cx="178.8" cy="104.8" r="4" fill="var(--app-chart-orange)"/>
+  <line x1="178.8" y1="179" x2="178.8" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="178.8" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x + h</text>
+  <circle cx="90.8" cy="160.7" r="4" fill="var(--app-chart-orange)"/>
+  <text x="124" y="212" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">[f(x + h) − f(x)] / h</text>
+  <text x="124" y="229" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">rise over run</text>
+  <rect x="244" y="34" width="224" height="204" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">One point: tangent</text>
+  <line x1="270" y1="182" x2="446" y2="182" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="448,182 440.6,185.3 440.6,178.7" fill="var(--app-muted)"/>
+  <line x1="270" y1="182" x2="270" y2="60" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="270,58 273.3,65.4 266.7,65.4" fill="var(--app-muted)"/>
+  <polyline points="270,169.8 272.3,169.8 274.6,169.7 277,169.6 279.3,169.5 281.6,169.4 283.9,169.2 286.3,168.9 288.6,168.7 290.9,168.4 293.2,168 295.5,167.7 297.9,167.3 300.2,166.8 302.5,166.3 304.8,165.8 307.2,165.3 309.5,164.7 311.8,164.1 314.1,163.4 316.4,162.7 318.8,162 321.1,161.2 323.4,160.5 325.7,159.6 328.1,158.8 330.4,157.9 332.7,156.9 335,155.9 337.3,154.9 339.7,153.9 342,152.8 344.3,151.7 346.6,150.6 349,149.4 351.3,148.2 353.6,146.9 355.9,145.6 358.2,144.3 360.6,142.9 362.9,141.5 365.2,140.1 367.5,138.6 369.9,137.1 372.2,135.6 374.5,134 376.8,132.4 379.1,130.8 381.5,129.1 383.8,127.4 386.1,125.6 388.4,123.8 390.8,122 393.1,120.2 395.4,118.3 397.7,116.3 400,114.4 402.4,112.4 404.7,110.4 407,108.3 409.3,106.2 411.7,104 414,101.9 416.3,99.7 418.6,97.4 420.9,95.1 423.3,92.8 425.6,90.5 427.9,88.1 430.2,85.7 432.6,83.2 434.9,80.7 437.2,78.2" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="322.8" y1="179" x2="322.8" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="322.8" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <polyline points="283.2,174.4 285.3,173.6 287.5,172.9 289.6,172.1 291.8,171.4 293.9,170.7 296,169.9 298.2,169.2 300.3,168.4 302.4,167.7 304.6,167 306.7,166.2 308.9,165.5 311,164.7 313.1,164 315.3,163.3 317.4,162.5 319.6,161.8 321.7,161 323.8,160.3 326,159.6 328.1,158.8 330.3,158.1 332.4,157.3 334.5,156.6 336.7,155.9 338.8,155.1 340.9,154.4 343.1,153.6 345.2,152.9 347.4,152.2 349.5,151.4 351.6,150.7 353.8,149.9 355.9,149.2 358.1,148.5 360.2,147.7 362.3,147 364.5,146.2 366.6,145.5 368.8,144.8 370.9,144 373,143.3 375.2,142.5 377.3,141.8 379.4,141.1 381.6,140.3 383.7,139.6 385.9,138.8 388,138.1 390.1,137.4 392.3,136.6 394.4,135.9 396.6,135.1 398.7,134.4 400.8,133.7 403,132.9 405.1,132.2 407.3,131.4 409.4,130.7 411.5,130 413.7,129.2 415.8,128.5 417.9,127.7 420.1,127 422.2,126.3 424.4,125.5 426.5,124.8 428.6,124 430.8,123.3 432.9,122.6 435.1,121.8 437.2,121.1" fill="none" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="322.8" cy="160.7" r="4" fill="var(--app-chart-green)"/>
+  <text x="356" y="212" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f ′(x) = lim as h → 0</text>
+  <text x="356" y="229" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">the slope at that point</text>
 </svg>

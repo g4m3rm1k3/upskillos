@@ -1,33 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Average Value — Equal-Area Rectangle</text>
-  <rect x="8" y="22" width="290" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <line x1="28" y1="165" x2="290" y2="165" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="28" y1="28" x2="28" y2="169" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Shaded integral area under wavy curve -->
-  <path d="M 50,165 L 50,100 Q 70,72 95,60 Q 120,50 145,55 Q 165,62 180,80 Q 198,100 215,115 Q 235,130 255,135 L 255,165 Z" fill="var(--app-chart-purple)" opacity="0.15"/>
-  <!-- Curve -->
-  <path d="M 35,150 Q 55,125 80,100 Q 105,78 130,68 Q 155,58 175,64 Q 195,74 212,92 Q 232,110 252,128 Q 266,140 280,148" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Average value line -->
-  <line x1="50" y1="97" x2="255" y2="97" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="4 2"/>
-  <!-- Average height rectangle -->
-  <rect x="50" y="97" width="205" height="68" fill="var(--app-chart-orange)" opacity="0.15" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4 2"/>
-  <!-- Labels -->
-  <text x="26" y="100" font-size="8" fill="var(--app-chart-orange)" text-anchor="end">f_avg</text>
-  <text x="50" y="182" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">a</text>
-  <text x="255" y="182" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">b</text>
-  <text x="152" y="140" font-size="9" fill="var(--app-text)" text-anchor="middle">rectangle area = integral</text>
-  <!-- Right panel -->
-  <rect x="306" y="26" width="166" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="389" y="46" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Average Value Formula</text>
-  <rect x="314" y="52" width="150" height="30" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="389" y="66" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">f_avg = 1/(b−a) ∫ₐᵇ f(x) dx</text>
-  <text x="389" y="82" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">= integral ÷ interval length</text>
-  <text x="389" y="102" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">Example: f(x) = x² on [0,3]</text>
-  <text x="389" y="118" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">∫₀³ x² dx = 9</text>
-  <text x="389" y="132" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">f_avg = 9/(3−0) = 3</text>
-  <rect x="314" y="142" width="150" height="44" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="389" y="158" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">MVT guarantees some c</text>
-  <text x="389" y="172" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">in (a,b) where</text>
-  <text x="389" y="186" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f(c) = f_avg</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="240" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Average value: level the area off</text>
+  <line x1="34" y1="212" x2="282" y2="212" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="284,212 276.6,215.3 276.6,208.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="212" x2="34" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,34 37.3,41.4 30.7,41.4" fill="var(--app-muted)"/>
+  <text x="286" y="224" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="41" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="34,212 36.9,212 39.7,211.9 42.6,211.7 45.5,211.5 48.4,211.2 51.2,210.9 54.1,210.5 57,210 59.8,209.5 62.7,208.9 65.6,208.3 68.4,207.6 71.3,206.8 74.2,206 77.1,205.1 79.9,204.2 82.8,203.2 85.7,202.1 88.5,201 91.4,199.8 94.3,198.5 97.1,197.2 100,195.8 102.9,194.4 105.8,192.9 108.6,191.3 111.5,189.7 114.4,188 117.2,186.3 120.1,184.5 123,182.6 125.9,180.7 128.7,178.7 131.6,176.7 134.5,174.6 137.3,172.4 140.2,170.2 143.1,167.9 145.9,165.5 148.8,163.1 151.7,160.6 154.6,158.1 157.4,155.5 160.3,152.8 163.2,150.1 166,147.3 168.9,144.5 171.8,141.6 174.6,138.6 177.5,135.6 180.4,132.5 183.3,129.4 186.1,126.2 189,122.9 191.9,119.6 194.7,116.2 197.6,112.7 200.5,109.2 203.4,105.6 206.2,102 209.1,98.3 212,94.5 214.8,90.7 217.7,86.8 220.6,82.9 223.4,78.9 226.3,74.8 229.2,70.7 232.1,66.5 234.9,62.3 237.8,58 240.7,53.6 240.7,212 237.8,212 234.9,212 232.1,212 229.2,212 226.3,212 223.4,212 220.6,212 217.7,212 214.8,212 212,212 209.1,212 206.2,212 203.4,212 200.5,212 197.6,212 194.7,212 191.9,212 189,212 186.1,212 183.3,212 180.4,212 177.5,212 174.6,212 171.8,212 168.9,212 166,212 163.2,212 160.3,212 157.4,212 154.6,212 151.7,212 148.8,212 145.9,212 143.1,212 140.2,212 137.3,212 134.5,212 131.6,212 128.7,212 125.9,212 123,212 120.1,212 117.2,212 114.4,212 111.5,212 108.6,212 105.8,212 102.9,212 100,212 97.1,212 94.3,212 91.4,212 88.5,212 85.7,212 82.8,212 79.9,212 77.1,212 74.2,212 71.3,212 68.4,212 65.6,212 62.7,212 59.8,212 57,212 54.1,212 51.2,212 48.4,212 45.5,212 42.6,212 39.7,212 36.9,212 34,212" fill="color-mix(in srgb, var(--app-chart-purple) 16%, transparent)"/>
+  <rect x="34" y="159.2" width="206.7" height="52.8" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 12%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <polyline points="34,212 36.9,212 39.7,211.9 42.6,211.7 45.5,211.5 48.4,211.2 51.2,210.9 54.1,210.5 57,210 59.8,209.5 62.7,208.9 65.6,208.3 68.4,207.6 71.3,206.8 74.2,206 77.1,205.1 79.9,204.2 82.8,203.2 85.7,202.1 88.5,201 91.4,199.8 94.3,198.5 97.1,197.2 100,195.8 102.9,194.4 105.8,192.9 108.6,191.3 111.5,189.7 114.4,188 117.2,186.3 120.1,184.5 123,182.6 125.9,180.7 128.7,178.7 131.6,176.7 134.5,174.6 137.3,172.4 140.2,170.2 143.1,167.9 145.9,165.5 148.8,163.1 151.7,160.6 154.6,158.1 157.4,155.5 160.3,152.8 163.2,150.1 166,147.3 168.9,144.5 171.8,141.6 174.6,138.6 177.5,135.6 180.4,132.5 183.3,129.4 186.1,126.2 189,122.9 191.9,119.6 194.7,116.2 197.6,112.7 200.5,109.2 203.4,105.6 206.2,102 209.1,98.3 212,94.5 214.8,90.7 217.7,86.8 220.6,82.9 223.4,78.9 226.3,74.8 229.2,70.7 232.1,66.5 234.9,62.3 237.8,58 240.7,53.6" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.8" stroke-linejoin="round"/>
+  <line x1="240.7" y1="212" x2="240.7" y2="53.6" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <circle cx="153.3" cy="159.2" r="5" fill="var(--app-chart-orange)"/>
+  <line x1="153.3" y1="212" x2="153.3" y2="159.2" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="153.3" y1="209" x2="153.3" y2="215" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="153.3" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">c = √3</text>
+  <line x1="240.7" y1="209" x2="240.7" y2="215" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="240.7" y="226" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <line x1="31" y1="159.2" x2="37" y2="159.2" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="28" y="162.7" font-size="10.5" fill="var(--app-muted)" text-anchor="end">3</text>
+  <line x1="31" y1="53.6" x2="37" y2="53.6" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="28" y="57.1" font-size="10.5" fill="var(--app-muted)" text-anchor="end">9</text>
+  <text x="192.4" y="88.8" font-size="11" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">y = x²</text>
+  <rect x="304" y="44" width="164" height="96" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">f(x) = x² on [0, 3]</text>
+  <text x="386" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">area ∫₀³ x² dx = 9</text>
+  <text x="386" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle">width 3</text>
+  <text x="386" y="118" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">average = 9 / 3 = 3</text>
+  <rect x="304" y="150" width="164" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="386" y="167" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">What it means</text>
+  <text x="386" y="188" font-size="11" fill="var(--app-text)" text-anchor="middle">The orange box has</text>
+  <text x="386" y="206" font-size="11" fill="var(--app-text)" text-anchor="middle">the same area: 3 · 3 = 9</text>
 </svg>
