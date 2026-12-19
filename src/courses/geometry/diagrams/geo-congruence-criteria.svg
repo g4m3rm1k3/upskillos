@@ -1,65 +1,53 @@
-<svg viewBox="0 0 540 210" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="540" height="210" rx="10" fill="var(--app-sunk)"/>
-
-  <!-- Panel 1: SSS -->
-  <rect x="8" y="8" width="160" height="194" rx="7" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="88" y="26" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">SSS  ✓ Valid</text>
-  <text x="88" y="39" font-size="10" text-anchor="middle" fill="var(--app-muted)">Side-Side-Side</text>
-  <!-- Triangle 1 -->
-  <polygon points="25,120 110,120 65,75" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Tick marks on all 3 sides -->
-  <line x1="56" y1="95" x2="64" y2="103" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="80" y1="103" x2="88" y2="95" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="55" y1="122" x2="60" y2="114" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="75" y1="114" x2="80" y2="122" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="62" y1="122" x2="68" y2="114" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Triangle 2 (≅) -->
-  <polygon points="25,175 110,175 65,132" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="56" y1="151" x2="64" y2="159" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="80" y1="159" x2="88" y2="151" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="55" y1="177" x2="60" y2="169" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="75" y1="169" x2="80" y2="177" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="62" y1="177" x2="68" y2="169" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="88" y="148" font-size="13" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">≅</text>
-  <text x="88" y="195" font-size="10" text-anchor="middle" fill="var(--app-muted)">all 3 sides match</text>
-
-  <!-- Panel 2: SAS -->
-  <rect x="190" y="8" width="160" height="194" rx="7" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="270" y="26" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">SAS  ✓ Valid</text>
-  <text x="270" y="39" font-size="10" text-anchor="middle" fill="var(--app-muted)">Side-Angle-Side</text>
-  <!-- Triangle 1 -->
-  <polygon points="207,120 292,120 247,75" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <!-- Tick marks on 2 sides, angle arc -->
-  <line x1="224" y1="122" x2="227" y2="114" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <line x1="236" y1="95" x2="242" y2="101" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <path d="M 224,120 A 16,16 0 0,1 222,104" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <!-- Triangle 2 -->
-  <polygon points="207,175 292,175 247,132" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <line x1="224" y1="177" x2="227" y2="169" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <line x1="236" y1="150" x2="242" y2="156" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <path d="M 224,175 A 16,16 0 0,1 222,159" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="270" y="148" font-size="13" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">≅</text>
-  <text x="270" y="195" font-size="10" text-anchor="middle" fill="var(--app-muted)">2 sides + included ∠</text>
-
-  <!-- Panel 3: SSA invalid + AAA invalid -->
-  <rect x="372" y="8" width="160" height="194" rx="7" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="452" y="26" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">SSA ✗  AAA ✗</text>
-  <text x="452" y="39" font-size="10" text-anchor="middle" fill="var(--app-muted)">NOT valid criteria</text>
-  <!-- SSA ambiguous: two triangles from same data -->
-  <line x1="385" y1="145" x2="460" y2="145" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="385" y1="145" x2="415" y2="88" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <!-- First position of C -->
-  <line x1="415" y1="88" x2="460" y2="145" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <!-- Second position of C (ambiguous) -->
-  <line x1="450" y1="98" x2="460" y2="145" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.7"/>
-  <circle cx="450" cy="98" r="3.5" fill="var(--app-chart-red)" opacity="0.7"/>
-  <circle cx="415" cy="88" r="3.5" fill="var(--app-chart-red)"/>
-  <text x="456" y="86" font-size="10" fill="var(--app-text)" opacity="0.7">C₂</text>
-  <text x="408" y="80" font-size="10" fill="var(--app-chart-red)">C₁</text>
-  <!-- Arc showing angle at A -->
-  <path d="M 406,145 A 20,20 0 0,1 397,126" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="384" y="122" font-size="9" fill="var(--app-chart-red)">∠A</text>
-  <text x="452" y="172" font-size="10" fill="var(--app-chart-red)" text-anchor="middle">same SSA → 2 triangles!</text>
-  <text x="452" y="185" font-size="10" text-anchor="middle" fill="var(--app-muted)">AAA → similar, not ≅</text>
-  <text x="452" y="198" font-size="10" text-anchor="middle" fill="var(--app-muted)">size can differ</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 266" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="266" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">What is enough to fix a triangle?</text>
+  <rect x="10" y="34" width="150" height="186" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">SSS: enough</text>
+  <rect x="165" y="34" width="150" height="186" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">SAS: enough</text>
+  <rect x="320" y="34" width="150" height="186" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">SSA: not enough</text>
+  <polygon points="32,118 138,118 70,70" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="85" y1="123" x2="85" y2="113" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="53.7" y1="98.7" x2="45.8" y2="92.5" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="56.2" y1="95.5" x2="48.3" y2="89.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="110.2" y1="92.2" x2="104.4" y2="100.4" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="106.9" y1="89.9" x2="101.1" y2="98.1" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="103.6" y1="87.6" x2="97.8" y2="95.8" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <polygon points="32,180 138,180 70,132" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="85" y1="185" x2="85" y2="175" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="53.7" y1="160.7" x2="45.8" y2="154.5" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="56.2" y1="157.5" x2="48.3" y2="151.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="110.2" y1="154.2" x2="104.4" y2="162.4" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="106.9" y1="151.9" x2="101.1" y2="160.1" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="103.6" y1="149.6" x2="97.8" y2="157.8" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <polygon points="187,118 293,118 225,70" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="240" y1="123" x2="240" y2="113" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="208.7" y1="98.7" x2="200.8" y2="92.5" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="211.2" y1="95.5" x2="203.3" y2="89.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <polygon points="187,118 205,118 204.9,116.4 204.7,114.8 204.3,113.2 203.8,111.7 203.2,110.2 202.4,108.7 201.5,107.4 200.5,106.1 199.4,104.9 198.2,103.9" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="187,180 293,180 225,132" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="240" y1="185" x2="240" y2="175" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="208.7" y1="160.7" x2="200.8" y2="154.5" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="211.2" y1="157.5" x2="203.3" y2="151.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <polygon points="187,180 205,180 204.9,178.4 204.7,176.8 204.3,175.2 203.8,173.7 203.2,172.2 202.4,170.7 201.5,169.4 200.5,168.1 199.4,166.9 198.2,165.9" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="85" y="200" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Three matching sides</text>
+  <text x="85" y="215" font-size="10.5" fill="var(--app-text)" text-anchor="middle">leave no freedom.</text>
+  <text x="240" y="200" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Two sides and the angle</text>
+  <text x="240" y="215" font-size="10.5" fill="var(--app-text)" text-anchor="middle">between them fix the third.</text>
+  <polygon points="332,168 414.6,168 382.1,108.2" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="382.1" y1="108.2" x2="349.7" y2="168" stroke="var(--app-chart-red)" stroke-width="2.2"/>
+  <polyline points="330,152 334.1,156.3 338.4,160.3 343.1,164 348.1,167.1 353.4,169.9 358.9,172.1 364.5,173.9 370.3,175.2 376.2,176 382.1,176.2 388.1,176 393.9,175.2 399.7,173.9 405.4,172.1 410.9,169.9 416.1,167.1 421.1,164 425.8,160.3 430.2,156.3 434.2,152 437.8,147.3" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <polygon points="332,168 344,168 344,167 343.8,165.9 343.6,164.9 343.3,163.9 342.9,162.9 342.4,162 341.8,161.1 341.2,160.3 340.5,159.5 339.7,158.8" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="360.9" y1="141.3" x2="353.2" y2="134.9" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="362.5" y1="134" x2="371.3" y2="138.8" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="360.6" y1="137.5" x2="369.3" y2="142.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="393" y1="138.8" x2="401.8" y2="134" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <line x1="394.9" y1="142.3" x2="403.7" y2="137.5" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="349.7" y="187" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">B₁</text>
+  <text x="414.6" y="187" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">B₂</text>
+  <text x="395" y="201" font-size="10.5" fill="var(--app-text)" text-anchor="middle">The last side can swing</text>
+  <text x="395" y="215" font-size="10.5" fill="var(--app-text)" text-anchor="middle">to two places.</text>
+  <text x="240" y="241" font-size="11" fill="var(--app-muted)" text-anchor="middle">AAA is not enough either: it fixes the shape, but not the size.</text>
+  <text x="240" y="256" font-size="11" fill="var(--app-muted)" text-anchor="middle">ASA and AAS are enough: two angles give the third, and a side fixes the size.</text>
 </svg>

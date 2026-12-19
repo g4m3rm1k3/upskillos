@@ -1,50 +1,45 @@
-<svg viewBox="0 0 480 280" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="480" height="280" rx="10" fill="var(--app-sunk)"/>
-  <text x="240" y="24" font-size="12" font-weight="700" fill="var(--app-text)" text-anchor="middle">The Seven Bridges of K&#246;nigsberg &#8594; a Graph</text>
-
-  <!-- Left: physical map -->
-  <g>
-    <text x="120" y="44" font-size="10" font-weight="700" fill="var(--app-text)" text-anchor="middle">The physical layout</text>
-    <!-- River -->
-    <rect x="20" y="60" width="200" height="160" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-    <!-- Landmasses -->
-    <ellipse cx="120" cy="90" rx="55" ry="20" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-    <text x="120" y="94" font-size="9" font-weight="700" fill="var(--app-text)" text-anchor="middle">North Bank (B)</text>
-    <ellipse cx="120" cy="190" rx="55" ry="20" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-    <text x="120" y="194" font-size="9" font-weight="700" fill="var(--app-text)" text-anchor="middle">South Bank (D)</text>
-    <ellipse cx="70" cy="140" rx="32" ry="20" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-    <text x="70" y="144" font-size="9" font-weight="700" fill="var(--app-text)" text-anchor="middle">Island A</text>
-    <ellipse cx="170" cy="140" rx="32" ry="20" fill="color-mix(in srgb, var(--app-chart-red) 14%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-    <text x="170" y="144" font-size="9" font-weight="700" fill="var(--app-chart-red)" text-anchor="middle">Island C</text>
-    <!-- Bridges as thick lines -->
-    <line x1="90" y1="105" x2="105" y2="122" stroke="var(--app-chart-orange)" stroke-width="3"/>
-    <line x1="55" y1="105" x2="80" y2="123" stroke="var(--app-chart-orange)" stroke-width="3"/>
-    <line x1="70" y1="160" x2="100" y2="178" stroke="var(--app-chart-orange)" stroke-width="3"/>
-    <line x1="150" y1="122" x2="130" y2="105" stroke="var(--app-chart-red)" stroke-width="3"/>
-    <line x1="185" y1="122" x2="150" y2="100" stroke="var(--app-chart-red)" stroke-width="3"/>
-    <line x1="170" y1="160" x2="140" y2="178" stroke="var(--app-chart-red)" stroke-width="3"/>
-    <line x1="100" y1="140" x2="140" y2="140" stroke="var(--app-muted)" stroke-width="3"/>
-  </g>
-
-  <!-- Right: graph abstraction -->
-  <g>
-    <text x="360" y="44" font-size="10" font-weight="700" fill="var(--app-text)" text-anchor="middle">As a graph — degrees matter</text>
-    <line x1="360" y1="80" x2="290" y2="140" stroke="var(--app-muted)" stroke-width="2"/>
-    <line x1="360" y1="80" x2="290" y2="140" stroke="var(--app-muted)" stroke-width="2" transform="translate(4,4)"/>
-    <line x1="360" y1="80" x2="430" y2="140" stroke="var(--app-muted)" stroke-width="2"/>
-    <line x1="360" y1="80" x2="430" y2="140" stroke="var(--app-muted)" stroke-width="2" transform="translate(-4,4)"/>
-    <line x1="290" y1="140" x2="360" y2="200" stroke="var(--app-muted)" stroke-width="2"/>
-    <line x1="430" y1="140" x2="360" y2="200" stroke="var(--app-muted)" stroke-width="2"/>
-    <line x1="290" y1="140" x2="430" y2="140" stroke="var(--app-muted)" stroke-width="2"/>
-    <circle cx="360" cy="80" r="16" fill="var(--app-chart-orange)"/><text x="360" y="85" font-size="11" font-weight="700" fill="var(--app-panel)" text-anchor="middle">B</text>
-    <text x="360" y="60" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle">deg 3</text>
-    <circle cx="290" cy="140" r="16" fill="var(--app-chart-blue)"/><text x="290" y="145" font-size="11" font-weight="700" fill="var(--app-panel)" text-anchor="middle">A</text>
-    <text x="270" y="140" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">deg 3</text>
-    <circle cx="430" cy="140" r="16" fill="var(--app-chart-red)"/><text x="430" y="145" font-size="11" font-weight="700" fill="var(--app-panel)" text-anchor="middle">C</text>
-    <text x="452" y="140" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">deg 3</text>
-    <circle cx="360" cy="200" r="16" fill="var(--app-chart-green)"/><text x="360" y="205" font-size="11" font-weight="700" fill="var(--app-panel)" text-anchor="middle">D</text>
-    <text x="360" y="225" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">deg 5</text>
-  </g>
-
-  <text x="240" y="255" font-size="9.5" fill="var(--app-text)" text-anchor="middle"><tspan x="240">All four vertices have odd degree — by Euler's theorem, no Euler</tspan><tspan x="240" dy="12.3">path can exist. Euler proved this without ever walking the bridges.</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 292" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="292" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Seven bridges become seven edges</text>
+  <rect x="12" y="34" width="224" height="222" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">The city</text>
+  <rect x="244" y="34" width="224" height="222" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">The graph</text>
+  <rect x="20" y="60" width="208" height="186" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 22%, transparent)"/>
+  <polygon points="20,60 228,60 228,88 162,92 20,92" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="86" y="80" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">North</text>
+  <polygon points="20,246 228,246 228,218 162,214 20,214" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="86" y="235" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">South</text>
+  <polygon points="46,128 128,128 128,178 46,178" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="87" y="158" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">Island</text>
+  <polygon points="170,126 228,116 228,190 170,180" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="202" y="158" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">East</text>
+  <line x1="64" y1="90" x2="64" y2="130" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <line x1="110" y1="90" x2="110" y2="130" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <line x1="64" y1="176" x2="64" y2="216" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <line x1="110" y1="176" x2="110" y2="216" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <line x1="126" y1="153" x2="172" y2="153" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <line x1="198" y1="88" x2="198" y2="124" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <line x1="198" y1="182" x2="198" y2="218" stroke="var(--app-chart-red)" stroke-width="5"/>
+  <polyline points="314,154 311.2,150.4 308.4,146.8 305.8,143.2 303.4,139.6 301.3,136 299.4,132.4 298,128.8 296.9,125.2 296.2,121.6 296,118 296.2,114.4 296.9,110.8 298,107.2 299.4,103.6 301.3,100 303.4,96.4 305.8,92.8 308.4,89.2 311.2,85.6 314,82" fill="none" stroke="var(--app-chart-red)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="314,154 316.8,150.4 319.6,146.8 322.2,143.2 324.6,139.6 326.7,136 328.6,132.4 330,128.8 331.1,125.2 331.8,121.6 332,118 331.8,114.4 331.1,110.8 330,107.2 328.6,103.6 326.7,100 324.6,96.4 322.2,92.8 319.6,89.2 316.8,85.6 314,82" fill="none" stroke="var(--app-chart-red)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="314,154 311.2,157.6 308.4,161.2 305.8,164.8 303.4,168.4 301.3,172 299.4,175.6 298,179.2 296.9,182.8 296.2,186.4 296,190 296.2,193.6 296.9,197.2 298,200.8 299.4,204.4 301.3,208 303.4,211.6 305.8,215.2 308.4,218.8 311.2,222.4 314,226" fill="none" stroke="var(--app-chart-red)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="314,154 316.8,157.6 319.6,161.2 322.2,164.8 324.6,168.4 326.7,172 328.6,175.6 330,179.2 331.1,182.8 331.8,186.4 332,190 331.8,193.6 331.1,197.2 330,200.8 328.6,204.4 326.7,208 324.6,211.6 322.2,215.2 319.6,218.8 316.8,222.4 314,226" fill="none" stroke="var(--app-chart-red)" stroke-width="2.4" stroke-linejoin="round"/>
+  <line x1="314" y1="154" x2="420" y2="154" stroke="var(--app-chart-red)" stroke-width="2.4"/>
+  <line x1="314" y1="82" x2="420" y2="154" stroke="var(--app-chart-red)" stroke-width="2.4"/>
+  <line x1="314" y1="226" x2="420" y2="154" stroke="var(--app-chart-red)" stroke-width="2.4"/>
+  <circle cx="314" cy="82" r="14" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="314" y="86" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">N</text>
+  <text x="292" y="86" font-size="13" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">3</text>
+  <circle cx="314" cy="154" r="14" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="314" y="158" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">I</text>
+  <text x="292" y="158" font-size="13" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">5</text>
+  <circle cx="314" cy="226" r="14" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="314" y="230" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">S</text>
+  <text x="292" y="230" font-size="13" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">3</text>
+  <circle cx="420" cy="154" r="14" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="420" y="158" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">E</text>
+  <text x="438" y="158" font-size="13" fill="var(--app-chart-orange)" font-weight="700">3</text>
+  <text x="240" y="270" font-size="11" fill="var(--app-muted)" text-anchor="middle">Orange: how many bridges touch each piece of land. Passing through uses up two,</text>
+  <text x="240" y="285" font-size="11" fill="var(--app-muted)" text-anchor="middle">so only a start or an end can be odd. Here all four are: no such walk exists.</text>
 </svg>

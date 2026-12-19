@@ -1,39 +1,35 @@
-<svg viewBox="0 0 550 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="550" height="220" rx="10" fill="var(--app-sunk)"/>
-  <text x="240" y="24" font-size="12" font-weight="700" fill="var(--app-text)" text-anchor="middle">The Induction Ladder: Two Facts, Infinitely Many Rungs</text>
-
-  <!-- Base rung -->
-  <rect x="30" y="160" width="90" height="40" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="75" y="184" font-size="11" font-weight="700" fill="var(--app-chart-green)" text-anchor="middle">P(1)</text>
-  <text x="75" y="210" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">Base Case</text>
-
-  <!-- Arrow up -->
-  <path d="M120 175 L165 145" stroke="var(--app-muted)" stroke-width="2" marker-end="url(#arrow1)"/>
-
-  <rect x="170" y="120" width="90" height="40" rx="8" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="215" y="144" font-size="11" font-weight="700" fill="var(--app-chart-blue)" text-anchor="middle">P(2)</text>
-
-  <path d="M260 135 L305 105" stroke="var(--app-muted)" stroke-width="2" marker-end="url(#arrow1)"/>
-
-  <rect x="310" y="80" width="90" height="40" rx="8" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="355" y="104" font-size="11" font-weight="700" fill="var(--app-chart-blue)" text-anchor="middle">P(3)</text>
-
-  <path d="M400 95 L440 65" stroke="var(--app-muted)" stroke-width="2" marker-end="url(#arrow1)"/>
-  <text x="450" y="55" font-size="18" fill="var(--app-muted)" text-anchor="middle">&#8734;</text>
-
-  <!-- Step labels -->
-  <text x="142" y="153" font-size="8" fill="var(--app-text)" text-anchor="middle" transform="rotate(-32 142 153)">P(k) &#8658; P(k+1)</text>
-  <text x="282" y="113" font-size="8" fill="var(--app-text)" text-anchor="middle" transform="rotate(-32 282 113)">P(k) &#8658; P(k+1)</text>
-
-  <text x="240" y="35" font-size="9" fill="var(--app-muted)" text-anchor="middle"></text>
-  <rect x="240" y="30" width="0" height="0"/>
-
-  <text x="80" y="60" font-size="9.5" fill="var(--app-text)" text-anchor="middle" width="140">Prove P(1) once, directly.</text>
-  <text x="350" y="35" font-size="9.5" fill="var(--app-text)" text-anchor="middle">Prove "P(k) &#8658; P(k+1)" once, for an arbitrary k — then it applies at every rung, forever.</text>
-
-  <defs>
-    <marker id="arrow1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="var(--app-muted)"/>
-    </marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Two facts let you climb for ever</text>
+  <line x1="62" y1="40" x2="62" y2="234" stroke="var(--app-muted)" stroke-width="4"/>
+  <line x1="142" y1="40" x2="142" y2="234" stroke="var(--app-muted)" stroke-width="4"/>
+  <line x1="62" y1="222" x2="142" y2="222" stroke="var(--app-chart-green)" stroke-width="4"/>
+  <text x="102" y="215" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">P(1)</text>
+  <line x1="62" y1="182" x2="142" y2="182" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <text x="102" y="175" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">P(2)</text>
+  <line x1="62" y1="142" x2="142" y2="142" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <text x="102" y="135" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">P(3)</text>
+  <line x1="62" y1="102" x2="142" y2="102" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <text x="102" y="95" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">P(4)</text>
+  <line x1="62" y1="62" x2="142" y2="62" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <text x="102" y="55" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">…</text>
+  <polyline points="148.8,217.8 150.1,217.5 151.5,217 152.8,216.5 154,215.9 155.2,215.1 156.3,214.3 157.3,213.3 158.3,212.3 159.1,211.2 159.9,210 160.5,208.8 161,207.5 161.5,206.1 161.8,204.8 161.9,203.4 162,202 161.9,200.6 161.8,199.2 161.5,197.9 161,196.5 160.5,195.2 159.9,194 159.1,192.8 158.3,191.7 157.3,190.7 156.3,189.7 155.2,188.9 154,188.1 152.8,187.5 151.5,187" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="148.2,184.1 157.2,184.5 153.9,191.1" fill="var(--app-chart-orange)"/>
+  <polyline points="148.8,177.8 150.1,177.5 151.5,177 152.8,176.5 154,175.9 155.2,175.1 156.3,174.3 157.3,173.3 158.3,172.3 159.1,171.2 159.9,170 160.5,168.8 161,167.5 161.5,166.1 161.8,164.8 161.9,163.4 162,162 161.9,160.6 161.8,159.2 161.5,157.9 161,156.5 160.5,155.2 159.9,154 159.1,152.8 158.3,151.7 157.3,150.7 156.3,149.7 155.2,148.9 154,148.1 152.8,147.5 151.5,147" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="148.2,144.1 157.2,144.5 153.9,151.1" fill="var(--app-chart-orange)"/>
+  <polyline points="148.8,137.8 150.1,137.5 151.5,137 152.8,136.5 154,135.9 155.2,135.1 156.3,134.3 157.3,133.3 158.3,132.3 159.1,131.2 159.9,130 160.5,128.8 161,127.5 161.5,126.1 161.8,124.8 161.9,123.4 162,122 161.9,120.6 161.8,119.2 161.5,117.9 161,116.5 160.5,115.2 159.9,114 159.1,112.8 158.3,111.7 157.3,110.7 156.3,109.7 155.2,108.9 154,108.1 152.8,107.5 151.5,107" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="148.2,104.1 157.2,104.5 153.9,111.1" fill="var(--app-chart-orange)"/>
+  <polyline points="148.8,97.8 150.1,97.5 151.5,97 152.8,96.5 154,95.9 155.2,95.1 156.3,94.3 157.3,93.3 158.3,92.3 159.1,91.2 159.9,90 160.5,88.8 161,87.5 161.5,86.1 161.8,84.8 161.9,83.4 162,82 161.9,80.6 161.8,79.2 161.5,77.9 161,76.5 160.5,75.2 159.9,74 159.1,72.8 158.3,71.7 157.3,70.7 156.3,69.7 155.2,68.9 154,68.1 152.8,67.5 151.5,67" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="148.2,64.1 157.2,64.5 153.9,71.1" fill="var(--app-chart-orange)"/>
+  <text x="170" y="146" font-size="11" fill="var(--app-chart-orange)" font-weight="700">step</text>
+  <rect x="224" y="42" width="244" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="346" y="59" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">1. The base: P(1) is true</text>
+  <text x="346" y="80" font-size="11.5" fill="var(--app-text)" text-anchor="middle">Check it directly.</text>
+  <text x="346" y="98" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">You are on the first rung.</text>
+  <rect x="224" y="134" width="244" height="98" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="346" y="151" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">2. The step: P(k) gives P(k + 1)</text>
+  <text x="346" y="172" font-size="11.5" fill="var(--app-text)" text-anchor="middle">Prove it once, for a k you don’t choose.</text>
+  <text x="346" y="190" font-size="11.5" fill="var(--app-text)" text-anchor="middle">Then it works from every rung</text>
+  <text x="346" y="208" font-size="11.5" fill="var(--app-text)" text-anchor="middle">to the next one.</text>
+  <text x="240" y="252" font-size="11" fill="var(--app-muted)" text-anchor="middle">P(1), so P(2), so P(3)… Every rung is reached.</text>
 </svg>

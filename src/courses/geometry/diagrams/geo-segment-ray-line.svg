@@ -1,44 +1,43 @@
-<svg viewBox="0 0 630 200" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="630" height="200" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="rarr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
-      <path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-teal)"/>
-    </marker>
-    <marker id="larr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
-      <path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-green)"/>
-    </marker>
-    <marker id="barr" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
-      <path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/>
-    </marker>
-  </defs>
-
-  <!-- ROW 1: Line Segment -->
-  <text x="18" y="28" font-size="12" fill="var(--app-chart-blue)" font-weight="700">Segment  AB̄</text>
-  <!-- Endpoints with solid dots, no arrows -->
-  <circle cx="110" cy="52" r="5.5" fill="var(--app-chart-blue)"/>
-  <circle cx="260" cy="52" r="5.5" fill="var(--app-chart-blue)"/>
-  <line x1="110" y1="52" x2="260" y2="52" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <text x="110" y="38" font-size="13" fill="var(--app-chart-blue)" font-weight="700" font-style="italic" text-anchor="middle">A</text>
-  <text x="260" y="38" font-size="13" fill="var(--app-chart-blue)" font-weight="700" font-style="italic" text-anchor="middle">B</text>
-  <text x="300" y="57" font-size="11" fill="var(--app-muted)">two endpoints, finite length</text>
-
-  <!-- ROW 2: Ray -->
-  <text x="18" y="98" font-size="12" fill="var(--app-chart-teal)" font-weight="700">Ray  AB⃗</text>
-  <!-- One endpoint, one arrow -->
-  <circle cx="110" cy="122" r="5.5" fill="var(--app-chart-teal)"/>
-  <line x1="110" y1="122" x2="390" y2="122" stroke="var(--app-chart-teal)" stroke-width="2.5" marker-end="url(#rarr)"/>
-  <text x="110" y="108" font-size="13" fill="var(--app-chart-teal)" font-weight="700" font-style="italic" text-anchor="middle">A</text>
-  <text x="220" y="108" font-size="13" fill="var(--app-chart-teal)" font-weight="700" font-style="italic" text-anchor="middle">B</text>
-  <circle cx="220" cy="122" r="4" fill="var(--app-chart-teal)" stroke="var(--app-panel)" stroke-width="1.5" opacity="0.7"/>
-  <text x="300" y="127" font-size="11" fill="var(--app-muted)">one endpoint A, extends through B forever →</text>
-
-  <!-- ROW 3: Line -->
-  <text x="18" y="166" font-size="12" fill="var(--app-chart-green)" font-weight="700">Line  ↔AB  or  ℓ</text>
-  <!-- Two arrows (both directions) -->
-  <line x1="30" y1="185" x2="420" y2="185" stroke="var(--app-chart-green)" stroke-width="2.5" marker-start="url(#larr)" marker-end="url(#larr)"/>
-  <circle cx="150" cy="185" r="4.5" fill="var(--app-chart-green)" stroke="var(--app-panel)" stroke-width="1.5"/>
-  <text x="150" y="174" font-size="13" fill="var(--app-chart-green)" font-weight="700" font-style="italic" text-anchor="middle">A</text>
-  <circle cx="290" cy="185" r="4.5" fill="var(--app-chart-green)" stroke="var(--app-panel)" stroke-width="1.5"/>
-  <text x="290" y="174" font-size="13" fill="var(--app-chart-green)" font-weight="700" font-style="italic" text-anchor="middle">B</text>
-  <text x="430" y="190" font-size="11" fill="var(--app-muted)">←→ no endpoints, infinite both ways</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Segment, ray, line</text>
+  <rect x="12" y="38" width="456" height="62" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="28" y="65" font-size="14" fill="var(--app-chart-blue)" font-weight="700">Segment</text>
+  <text x="28" y="86" font-size="11" fill="var(--app-muted)">two ends: you can measure it</text>
+  <line x1="258" y1="74" x2="372" y2="74" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <circle cx="258" cy="74" r="4" fill="var(--app-text)"/>
+  <text x="258" y="63" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="372" cy="74" r="4" fill="var(--app-text)"/>
+  <text x="372" y="63" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="444" y="80" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">AB</text>
+  <line x1="435" y1="65" x2="453" y2="65" stroke="var(--app-chart-blue)" stroke-width="1.3"/>
+  <rect x="12" y="106" width="456" height="62" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="28" y="133" font-size="14" fill="var(--app-chart-orange)" font-weight="700">Ray</text>
+  <text x="28" y="154" font-size="11" fill="var(--app-muted)">starts at A, goes on past B</text>
+  <line x1="258" y1="142" x2="372" y2="142" stroke="var(--app-chart-orange)" stroke-width="2.6"/>
+  <line x1="372" y1="142" x2="412" y2="142" stroke="var(--app-chart-orange)" stroke-width="2.6"/>
+  <polygon points="414,142 404.8,146.1 404.8,137.9" fill="var(--app-chart-orange)"/>
+  <circle cx="258" cy="142" r="4" fill="var(--app-text)"/>
+  <text x="258" y="131" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="372" cy="142" r="4" fill="var(--app-text)"/>
+  <text x="372" y="131" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="444" y="148" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">AB</text>
+  <line x1="435" y1="133" x2="453" y2="133" stroke="var(--app-chart-orange)" stroke-width="1.3"/>
+  <polyline points="450,130 454,133 450,136" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.2" stroke-linejoin="round"/>
+  <rect x="12" y="174" width="456" height="62" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="28" y="201" font-size="14" fill="var(--app-chart-green)" font-weight="700">Line</text>
+  <text x="28" y="222" font-size="11" fill="var(--app-muted)">no ends: goes on both ways</text>
+  <line x1="258" y1="210" x2="372" y2="210" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <line x1="372" y1="210" x2="412" y2="210" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="414,210 404.8,214.1 404.8,205.9" fill="var(--app-chart-green)"/>
+  <line x1="258" y1="210" x2="222" y2="210" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="220,210 229.2,205.9 229.2,214.1" fill="var(--app-chart-green)"/>
+  <circle cx="258" cy="210" r="4" fill="var(--app-text)"/>
+  <text x="258" y="199" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="372" cy="210" r="4" fill="var(--app-text)"/>
+  <text x="372" y="199" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="444" y="216" font-size="13" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">AB</text>
+  <line x1="435" y1="201" x2="453" y2="201" stroke="var(--app-chart-green)" stroke-width="1.3"/>
+  <polyline points="450,198 454,201 450,204" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="438,198 434,201 438,204" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>

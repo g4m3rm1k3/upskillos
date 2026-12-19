@@ -1,58 +1,23 @@
-<svg viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="480" height="240" rx="10" fill="var(--app-sunk)"/>
-
-  <!-- Title -->
-  <text x="240" y="22" font-size="12" text-anchor="middle" font-weight="700" fill="var(--app-text)">Propositions vs Non-Propositions</text>
-
-  <!-- Left column header: IS a proposition -->
-  <rect x="12" y="30" width="220" height="200" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 8%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="12" y="30" width="220" height="26" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)"/>
-  <rect x="12" y="44" width="220" height="12" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)"/>
-  <text x="122" y="47" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">✓  IS a Proposition</text>
-
-  <!-- Right column header: NOT a proposition -->
-  <rect x="248" y="30" width="220" height="200" rx="8" fill="color-mix(in srgb, var(--app-chart-red) 7%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="248" y="30" width="220" height="26" rx="8" fill="color-mix(in srgb, var(--app-chart-red) 15%, transparent)"/>
-  <rect x="248" y="44" width="220" height="12" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 15%, transparent)"/>
-  <text x="358" y="47" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">✗  NOT a Proposition</text>
-
-  <!-- Left items -->
-  <!-- Item 1 -->
-  <rect x="20" y="62" width="204" height="38" rx="5" stroke-width="0.8" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="28" y="77" font-size="10" fill="var(--app-text)">"5 is an even number."</text>
-  <text x="28" y="91" font-size="9" fill="var(--app-muted)">False, but has a definite truth value.</text>
-
-  <!-- Item 2 -->
-  <rect x="20" y="106" width="204" height="38" rx="5" stroke-width="0.8" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="28" y="121" font-size="10" fill="var(--app-text)">"∠A + ∠B + ∠C = 180°."</text>
-  <text x="28" y="135" font-size="9" fill="var(--app-muted)">A geometric claim — true in Euclidean geometry.</text>
-
-  <!-- Item 3 -->
-  <rect x="20" y="150" width="204" height="38" rx="5" stroke-width="0.8" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="28" y="165" font-size="10" fill="var(--app-text)">"If AB ∥ CD, alt. int. angles are equal."</text>
-  <text x="28" y="179" font-size="9" fill="var(--app-muted)">Conditional statement — definitely true or false.</text>
-
-  <!-- Item 4 (truth value) tag -->
-  <rect x="20" y="194" width="204" height="28" rx="5" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="0.8"/>
-  <text x="122" y="212" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="600">Every proposition has truth value T or F</text>
-
-  <!-- Right items -->
-  <!-- Item 1 -->
-  <rect x="256" y="62" width="204" height="38" rx="5" stroke-width="0.8" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="264" y="77" font-size="10" fill="var(--app-text)">"Construct the midpoint of AB."</text>
-  <text x="264" y="91" font-size="9" fill="var(--app-muted)">A command — cannot be true or false.</text>
-
-  <!-- Item 2 -->
-  <rect x="256" y="106" width="204" height="38" rx="5" stroke-width="0.8" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="264" y="121" font-size="10" fill="var(--app-text)">"Is AB parallel to CD?"</text>
-  <text x="264" y="135" font-size="9" fill="var(--app-muted)">A question — invites answers, makes no claim.</text>
-
-  <!-- Item 3 -->
-  <rect x="256" y="150" width="204" height="38" rx="5" stroke-width="0.8" fill="none" stroke="var(--app-line-strong)"/>
-  <text x="264" y="165" font-size="10" fill="var(--app-text)">"x &gt; 3."</text>
-  <text x="264" y="179" font-size="9" fill="var(--app-muted)">A predicate — no truth value without knowing x.</text>
-
-  <!-- Item 4 (non-prop types) tag -->
-  <rect x="256" y="194" width="204" height="28" rx="5" fill="color-mix(in srgb, var(--app-chart-red) 8%, transparent)" stroke="var(--app-chart-red)" stroke-width="0.8"/>
-  <text x="358" y="212" font-size="9" fill="var(--app-chart-red)" text-anchor="middle" font-weight="600">Commands · Questions · Predicates · Paradoxes</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="290" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Is it true or false? Then it is a proposition</text>
+  <rect x="12" y="34" width="224" height="226" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="124" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A proposition</text>
+  <rect x="244" y="34" width="224" height="226" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="356" y="51" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Not a proposition</text>
+  <text x="24" y="78" font-size="11" fill="var(--app-text)" font-weight="700">“5 is an even number.”</text>
+  <text x="24" y="95" font-size="10.5" fill="var(--app-muted)">False, but that is an answer.</text>
+  <text x="24" y="130" font-size="11" fill="var(--app-text)" font-weight="700">“∠A + ∠B + ∠C = 180°.”</text>
+  <text x="24" y="147" font-size="10.5" fill="var(--app-muted)">True for every flat triangle.</text>
+  <text x="24" y="182" font-size="11" fill="var(--app-text)" font-weight="700">“If AB ∥ CD, the alternate</text>
+  <text x="24" y="199" font-size="11" fill="var(--app-text)" font-weight="700">angles are equal.”</text>
+  <text x="24" y="216" font-size="10.5" fill="var(--app-muted)">An if-then can be true or false too.</text>
+  <text x="256" y="78" font-size="11" fill="var(--app-text)" font-weight="700">“Construct the midpoint of AB.”</text>
+  <text x="256" y="95" font-size="10.5" fill="var(--app-muted)">A command. You can’t call it false.</text>
+  <text x="256" y="130" font-size="11" fill="var(--app-text)" font-weight="700">“Is AB parallel to CD?”</text>
+  <text x="256" y="147" font-size="10.5" fill="var(--app-muted)">A question. It claims nothing.</text>
+  <text x="256" y="182" font-size="11" fill="var(--app-text)" font-weight="700">“x &gt; 3.”</text>
+  <text x="256" y="199" font-size="10.5" fill="var(--app-muted)">Depends on x. Say what x is,</text>
+  <text x="256" y="216" font-size="10.5" fill="var(--app-muted)">and it becomes a proposition.</text>
+  <text x="240" y="280" font-size="11" fill="var(--app-muted)" text-anchor="middle">The test: can you, at least in principle, answer “true” or “false”?</text>
 </svg>

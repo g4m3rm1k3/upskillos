@@ -1,69 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="Georgia, serif">
-
-  <rect width="720" height="380" fill="var(--app-sunk)"/>
-
-  <!-- Title -->
-  <text x="360" y="22" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">Composite Figures: Add and Subtract</text>
-
-  <!-- ===== Example 1: L-shape (add rectangles) ===== -->
-  <text x="120" y="46" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Example 1: L-shape</text>
-
-  <!-- L-shape outline -->
-  <polygon points="30,60 180,60 180,120 100,120 100,200 30,200" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <!-- Dashed split line -->
-  <line x1="30" y1="120" x2="180" y2="120" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="5,4" fill="none"/>
-  <!-- Rect A label -->
-  <text x="105" y="96" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="bold">A</text>
-  <text x="105" y="110" font-size="11" fill="var(--app-chart-red)" text-anchor="middle">150×60</text>
-  <!-- Rect B label -->
-  <text x="65" y="167" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="bold">B</text>
-  <text x="65" y="181" font-size="11" fill="var(--app-chart-red)" text-anchor="middle">70×80</text>
-  <!-- Dimension labels -->
-  <text x="9" y="134" font-size="11" text-anchor="middle" fill="var(--app-muted)">80</text>
-  <text x="105" y="218" font-size="11" text-anchor="middle" fill="var(--app-muted)">150</text>
-  <text x="192" y="90" font-size="11" text-anchor="middle" fill="var(--app-muted)">60</text>
-  <!-- Formula -->
-  <rect x="8" y="228" width="224" height="42" rx="6" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="120" y="244" font-size="12" text-anchor="middle" font-weight="bold" fill="var(--app-chart-blue)">Area = A + B</text>
-  <text x="120" y="260" font-size="12" text-anchor="middle" fill="var(--app-text)">= 150×60 + 70×80 = 14,600</text>
-
-  <!-- ===== Example 2: Rectangle minus circle ===== -->
-  <text x="358" y="46" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Example 2: Rectangle − circle</text>
-
-  <rect x="250" y="60" width="220" height="150" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <circle cx="360" cy="135" r="50" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="6,3"/>
-  <!-- Labels -->
-  <text x="360" y="200" font-size="11" text-anchor="middle" fill="var(--app-muted)">220</text>
-  <text x="236" y="140" font-size="11" text-anchor="middle" fill="var(--app-muted)">150</text>
-  <line x1="360" y1="135" x2="410" y2="135" stroke="var(--app-chart-red)" stroke-width="1.5" fill="none"/>
-  <text x="385" y="129" font-size="12" fill="var(--app-chart-red)">r=50</text>
-  <!-- Formula -->
-  <rect x="248" y="228" width="224" height="42" rx="6" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-green)"/>
-  <text x="360" y="244" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="bold">Area = Rectangle − Circle</text>
-  <text x="360" y="260" font-size="12" text-anchor="middle" fill="var(--app-text)">= 220×150 − π(50)² ≈ 25,143</text>
-
-  <!-- ===== Example 3: Stadium / compound curved ===== -->
-  <text x="607" y="46" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Example 3: Stadium</text>
-
-  <!-- Rectangle in center -->
-  <rect x="530" y="95" width="140" height="90" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <!-- Semicircle left -->
-  <path d="M 530 95 A 45 45 0 0 0 530 185" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <!-- Semicircle right -->
-  <path d="M 670 95 A 45 45 0 0 1 670 185" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <!-- Labels -->
-  <text x="600" y="145" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle">140</text>
-  <text x="600" y="158" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle">r=45</text>
-  <!-- Formula -->
-  <rect x="518" y="228" width="184" height="42" rx="6" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-orange)"/>
-  <text x="610" y="244" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="bold">Area = Rect + Full circle</text>
-  <text x="610" y="260" font-size="12" text-anchor="middle" fill="var(--app-text)">= 140×90 + π(45)² ≈ 18,962</text>
-
-  <!-- ===== Method strip ===== -->
-  <rect x="10" y="285" width="700" height="80" rx="8" stroke-width="1.5" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="303" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">Strategy for Composite Figures</text>
-  <text x="20" y="320" font-size="12" fill="var(--app-text)">1. Identify each simple region (rectangle, triangle, circle, semicircle, trapezoid, etc.)</text>
-  <text x="20" y="337" font-size="12" fill="var(--app-text)">2. Add regions that make up the figure; subtract regions that are cut out (holes)</text>
-  <text x="20" y="354" font-size="12" fill="var(--app-text)">3. Find each sub-area using the standard formula; sum with correct ± sign</text>
-  <text x="20" y="371" font-size="12" fill="var(--app-text)">4. Include only the boundary that is part of the OUTER perimeter (no interior partition lines)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="300" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Add the parts, take away the holes</text>
+  <rect x="10" y="34" width="150" height="172" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">L-shape: add</text>
+  <rect x="165" y="34" width="150" height="172" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Hole: take away</text>
+  <rect x="320" y="34" width="150" height="172" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="395" y="51" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Stadium: add</text>
+  <polygon points="31,62 139,62 139,105 81,105 81,163 31,163" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="31" y1="105" x2="81" y2="105" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="85" y="88" font-size="10.5" fill="var(--app-text)" text-anchor="middle">150 × 60</text>
+  <text x="56" y="132" font-size="10.5" fill="var(--app-text)" text-anchor="middle">70</text>
+  <text x="56" y="144" font-size="10.5" fill="var(--app-text)" text-anchor="middle">× 80</text>
+  <text x="85" y="183" font-size="11" fill="var(--app-text)" text-anchor="middle">9,000 + 5,600</text>
+  <text x="85" y="198" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">= 14,600</text>
+  <rect x="175" y="64" width="130" height="88.6" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <circle cx="240" cy="108.3" r="29.5" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="2" stroke-dasharray="4 3"/>
+  <line x1="240" y1="108.3" x2="269.5" y2="108.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="253" y="104" font-size="10" fill="var(--app-chart-red)" text-anchor="middle">50</text>
+  <text x="179" y="148" font-size="10" fill="var(--app-text)">220 × 150</text>
+  <text x="240" y="183" font-size="11" fill="var(--app-text)" text-anchor="middle">33,000 − π · 50²</text>
+  <text x="240" y="198" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">≈ 25,146</text>
+  <polygon points="354.4,82 435.6,82 435.6,82 438.3,82.1 441,82.6 443.7,83.3 446.2,84.3 448.6,85.5 450.9,87 453.1,88.7 455,90.6 456.7,92.8 458.2,95 459.4,97.5 460.4,100 461.1,102.7 461.6,105.4 461.7,108.1 461.6,110.8 461.1,113.5 460.4,116.2 459.4,118.7 458.2,121.1 456.7,123.4 455,125.6 453.1,127.5 450.9,129.2 448.6,130.7 446.2,131.9 443.7,132.9 441,133.6 438.3,134.1 435.6,134.2 354.4,134.2 354.4,134.2 351.7,134.1 349,133.6 346.3,132.9 343.8,131.9 341.3,130.7 339.1,129.2 336.9,127.5 335,125.6 333.3,123.4 331.8,121.1 330.6,118.7 329.6,116.2 328.9,113.5 328.4,110.8 328.3,108.1 328.4,105.4 328.9,102.7 329.6,100 330.6,97.5 331.8,95 333.3,92.8 335,90.6 336.9,88.7 339.1,87 341.3,85.5 343.8,84.3 346.3,83.3 349,82.6 351.7,82.1 354.4,82" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="354.4" y1="82" x2="354.4" y2="134.2" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="435.6" y1="82" x2="435.6" y2="134.2" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="395" y="112.1" font-size="10" fill="var(--app-text)" text-anchor="middle">140 × 90</text>
+  <text x="447.6" y="112.1" font-size="10" fill="var(--app-chart-red)" text-anchor="middle">45</text>
+  <text x="395" y="168" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">two ends make one circle</text>
+  <text x="395" y="183" font-size="10.5" fill="var(--app-text)" text-anchor="middle">12,600 + π · 45²</text>
+  <text x="395" y="198" font-size="10.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">≈ 18,962</text>
+  <rect x="10" y="214" width="460" height="76" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="240" y="231" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Three steps</text>
+  <text x="240" y="249" font-size="11" fill="var(--app-text)" text-anchor="middle">1. Cut it into shapes you know.   2. Find each area.</text>
+  <text x="240" y="265" font-size="11" fill="var(--app-text)" text-anchor="middle">3. Add the parts and take away the holes.</text>
+  <text x="240" y="281" font-size="11" fill="var(--app-muted)" text-anchor="middle">For the perimeter, the dashed cuts don’t count: they are inside.</text>
 </svg>

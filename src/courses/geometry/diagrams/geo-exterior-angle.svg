@@ -1,49 +1,27 @@
-<svg viewBox="0 0 500 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="500" height="220" rx="10" fill="var(--app-sunk)"/>
-
-  <!-- Triangle A(80,170) B(330,170) C(180,60) -->
-  <polygon points="80,170 330,170 180,60" fill="color-mix(in srgb, var(--app-chart-blue) 7%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-
-  <!-- Extension of AB beyond B -->
-  <line x1="330" y1="170" x2="440" y2="170" stroke="var(--app-chart-red)" stroke-width="2.5" stroke-dasharray="8 4"/>
-  <polygon points="440,167 440,173 448,170" fill="var(--app-chart-red)"/>
-
-  <!-- Vertices -->
-  <circle cx="80" cy="170" r="5" fill="var(--app-chart-blue)"/>
-  <circle cx="330" cy="170" r="5" fill="var(--app-chart-blue)"/>
-  <circle cx="180" cy="60" r="5" fill="var(--app-chart-blue)"/>
-
-  <!-- Labels -->
-  <text x="68" y="187" font-size="15" fill="var(--app-chart-blue)" font-weight="700" font-style="italic">A</text>
-  <text x="335" y="187" font-size="15" fill="var(--app-chart-blue)" font-weight="700" font-style="italic">B</text>
-  <text x="180" y="48" font-size="15" fill="var(--app-chart-blue)" font-weight="700" font-style="italic" text-anchor="middle">C</text>
-
-  <!-- ∠A arc -->
-  <path d="M 112,170 A 32,32 0 0,1 99,142" fill="color-mix(in srgb, var(--app-chart-blue) 15%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
-  <text x="122" y="154" font-size="13" fill="var(--app-chart-blue)" font-weight="700">∠A</text>
-  <text x="138" y="168" font-size="11" fill="var(--app-chart-blue)">52°</text>
-
-  <!-- ∠C arc -->
-  <path d="M 160,76 A 26,26 0 0,1 200,76" fill="color-mix(in srgb, var(--app-chart-green) 15%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.8"/>
-  <text x="180" y="100" font-size="13" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">∠C</text>
-  <text x="180" y="115" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">73°</text>
-
-  <!-- ∠B interior arc (small) -->
-  <path d="M 305,170 A 26,26 0 0,1 315,149" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="297" y="154" font-size="11" fill="var(--app-chart-blue)">55°</text>
-
-  <!-- Exterior angle arc -->
-  <path d="M 343,148 A 26,26 0 0,1 355,170" fill="color-mix(in srgb, var(--app-chart-red) 20%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="362" y="158" font-size="13" fill="var(--app-chart-red)" font-weight="700">ext</text>
-  <text x="362" y="172" font-size="11" fill="var(--app-chart-red)">125°</text>
-
-  <!-- Equation -->
-  <text x="250" y="200" font-size="13" text-anchor="middle" fill="var(--app-text)">
-    <tspan fill="var(--app-chart-red)" font-weight="700">ext∠ = 125°</tspan>
-    <tspan> = </tspan>
-    <tspan fill="var(--app-chart-blue)" font-weight="700">∠A (52°)</tspan>
-    <tspan> + </tspan>
-    <tspan fill="var(--app-chart-green)" font-weight="700">∠C (73°)</tspan>
-  </text>
-  <text x="250" y="216" font-size="11" text-anchor="middle" fill="var(--app-muted)">Exterior Angle Theorem: ext∠ = sum of the two remote interior angles</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The outside angle is the two far ones together</text>
+  <polygon points="40,186 195,186 121.7,81.4" fill="color-mix(in srgb, var(--app-chart-blue) 6%, transparent)" stroke="var(--app-text)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="195" y1="186" x2="272" y2="186" stroke="var(--app-text)" stroke-width="2"/>
+  <polygon points="274,186 265.8,189.7 265.8,182.3" fill="var(--app-text)"/>
+  <polygon points="40,186 70,186 69.9,183.3 69.5,180.6 68.9,177.9 68,175.3 67,172.8 65.7,170.5 64.1,168.2 62.4,166.1 60.5,164.1 58.5,162.4" fill="color-mix(in srgb, var(--app-chart-blue) 20%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="121.7,81.4 105.7,101.9 107.7,103.2 109.7,104.4 111.9,105.4 114.1,106.2 116.4,106.8 118.7,107.2 121.1,107.4 123.4,107.3 125.8,107.1 128.1,106.6 130.4,105.9 132.6,105 134.7,103.9 136.7,102.7" fill="color-mix(in srgb, var(--app-chart-green) 20%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="195,186 221,186 220.9,183.7 220.6,181.5 220.1,179.3 219.4,177.1 218.6,175 217.5,173 216.3,171.1 214.9,169.3 213.4,167.6 211.7,166.1 209.9,164.7 208,163.5 206,162.4 203.9,161.6 201.7,160.9 199.5,160.4 197.3,160.1 195,160 192.7,160.1 190.5,160.4 188.3,160.9 186.1,161.6 184,162.4 182,163.5 180.1,164.7" fill="color-mix(in srgb, var(--app-chart-red) 20%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="32" y="200" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <text x="195" y="204" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="121.7" y="73.4" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">C</text>
+  <text x="76" y="178" font-size="11" fill="var(--app-chart-blue)" font-weight="700">52°</text>
+  <text x="123.7" y="123.4" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">73°</text>
+  <text x="217" y="160" font-size="12" fill="var(--app-chart-red)" font-weight="700">125°</text>
+  <rect x="304" y="44" width="164" height="80" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="386" y="61" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">The result</text>
+  <text x="386" y="82" font-size="12.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">125° = 52° + 73°</text>
+  <text x="386" y="102" font-size="12.5" fill="var(--app-muted)" text-anchor="middle">A and C, not B</text>
+  <rect x="304" y="134" width="164" height="98" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="386" y="151" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Why</text>
+  <text x="386" y="172" font-size="11" fill="var(--app-text)" text-anchor="middle">outside + B = 180°</text>
+  <text x="386" y="188" font-size="11" fill="var(--app-text)" text-anchor="middle">A + C + B = 180°</text>
+  <text x="386" y="204" font-size="11" fill="var(--app-muted)" text-anchor="middle">Same B, same 180°,</text>
+  <text x="386" y="220" font-size="11" fill="var(--app-muted)" text-anchor="middle">so the rest matches.</text>
+  <text x="240" y="253" font-size="11" fill="var(--app-muted)" text-anchor="middle">Extend one side of a triangle. The angle outside equals the two far angles added.</text>
 </svg>

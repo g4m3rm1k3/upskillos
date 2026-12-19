@@ -1,18 +1,17 @@
-<svg viewBox="0 0 340 260" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="340" height="260" rx="10" fill="var(--app-sunk)"/>
-  <text x="170" y="20" font-size="12" font-weight="700" fill="var(--app-text)" text-anchor="middle">The Chomsky Hierarchy — Nested Language Classes</text>
-
-  <ellipse cx="170" cy="150" rx="150" ry="90" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="170" y="70" font-size="10" font-weight="700" fill="var(--app-chart-orange)" text-anchor="middle">Recursively Enumerable (Turing Machines)</text>
-
-  <ellipse cx="170" cy="160" rx="115" ry="68" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="170" y="102" font-size="10" font-weight="700" fill="var(--app-chart-red)" text-anchor="middle">Context-Sensitive</text>
-
-  <ellipse cx="170" cy="170" rx="80" ry="48" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="170" y="132" font-size="10" font-weight="700" fill="var(--app-chart-blue)" text-anchor="middle">Context-Free (PDA)</text>
-
-  <ellipse cx="170" cy="185" rx="45" ry="28" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="170" y="190" font-size="9.5" font-weight="700" fill="var(--app-text)" text-anchor="middle">Regular (DFA)</text>
-
-  <text x="170" y="245" font-size="9.5" fill="var(--app-text)" text-anchor="middle">Regular &#8834; Context-Free &#8834; Context-Sensitive &#8834; Recursively Enumerable</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 292" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="292" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Each kind of language contains the one inside it</text>
+  <polygon points="460,146 458.8,134.7 455.2,123.5 449.2,112.6 441,102.1 430.5,92 418,82.5 403.5,73.7 387.2,65.7 369.3,58.6 350,52.5 329.5,47.3 308,43.3 285.7,40.4 263,38.6 240,38 217,38.6 194.3,40.4 172,43.3 150.5,47.3 130,52.5 110.7,58.6 92.8,65.7 76.5,73.7 62,82.5 49.5,92 39,102.1 30.8,112.6 24.8,123.5 21.2,134.7 20,146 21.2,157.3 24.8,168.5 30.8,179.4 39,189.9 49.5,200 62,209.5 76.5,218.3 92.8,226.3 110.7,233.4 130,239.5 150.5,244.7 172,248.7 194.3,251.6 217,253.4 240,254 263,253.4 285.7,251.6 308,248.7 329.5,244.7 350,239.5 369.3,233.4 387.2,226.3 403.5,218.3 418,209.5 430.5,200 441,189.9 449.2,179.4 455.2,168.5 458.8,157.3 460,146" fill="color-mix(in srgb, var(--app-chart-red) 5%, transparent)" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="240" y="55" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Recursively enumerable</text>
+  <text x="240" y="68" font-size="10" fill="var(--app-text)" text-anchor="middle">a Turing machine</text>
+  <polygon points="412,169 411.1,160.4 408.2,152 403.6,143.7 397.1,135.6 389,128 379.2,120.8 367.8,114.1 355.1,108.1 341.1,102.7 326,98 310,94.1 293.2,91 275.8,88.8 258,87.4 240,87 222,87.4 204.2,88.8 186.8,91 170,94.1 154,98 138.9,102.7 124.9,108.1 112.2,114.1 100.8,120.8 91,128 82.9,135.6 76.4,143.7 71.8,152 68.9,160.4 68,169 68.9,177.6 71.8,186 76.4,194.3 82.9,202.4 91,210 100.8,217.2 112.2,223.9 124.9,229.9 138.9,235.3 154,240 170,243.9 186.8,247 204.2,249.2 222,250.6 240,251 258,250.6 275.8,249.2 293.2,247 310,243.9 326,240 341.1,235.3 355.1,229.9 367.8,223.9 379.2,217.2 389,210 397.1,202.4 403.6,194.3 408.2,186 411.1,177.6 412,169" fill="color-mix(in srgb, var(--app-chart-orange) 5%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="240" y="104" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Context-sensitive</text>
+  <text x="240" y="117" font-size="10" fill="var(--app-text)" text-anchor="middle">a machine with limited tape</text>
+  <polygon points="364,192 363.3,186.1 361.3,180.4 357.9,174.7 353.3,169.2 347.4,164 340.3,159.1 332.1,154.5 323,150.4 312.9,146.7 302,143.5 290.4,140.8 278.3,138.7 265.8,137.2 253,136.3 240,136 227,136.3 214.2,137.2 201.7,138.7 189.6,140.8 178,143.5 167.1,146.7 157,150.4 147.9,154.5 139.7,159.1 132.6,164 126.7,169.2 122.1,174.7 118.7,180.4 116.7,186.1 116,192 116.7,197.9 118.7,203.6 122.1,209.3 126.7,214.8 132.6,220 139.7,224.9 147.9,229.5 157,233.6 167.1,237.3 178,240.5 189.6,243.2 201.7,245.3 214.2,246.8 227,247.7 240,248 253,247.7 265.8,246.8 278.3,245.3 290.4,243.2 302,240.5 312.9,237.3 323,233.6 332.1,229.5 340.3,224.9 347.4,220 353.3,214.8 357.9,209.3 361.3,203.6 363.3,197.9 364,192" fill="color-mix(in srgb, var(--app-chart-blue) 5%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="240" y="153" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Context-free</text>
+  <text x="240" y="166" font-size="10" fill="var(--app-text)" text-anchor="middle">a machine with a stack</text>
+  <polygon points="316,217 315.6,214.1 314.3,211.2 312.3,208.3 309.4,205.6 305.8,203 301.5,200.5 296.5,198.3 290.9,196.2 284.7,194.3 278,192.8 270.9,191.4 263.5,190.4 255.8,189.6 247.9,189.2 240,189 232.1,189.2 224.2,189.6 216.5,190.4 209.1,191.4 202,192.8 195.3,194.3 189.1,196.2 183.5,198.3 178.5,200.5 174.2,203 170.6,205.6 167.7,208.3 165.7,211.2 164.4,214.1 164,217 164.4,219.9 165.7,222.8 167.7,225.7 170.6,228.4 174.2,231 178.5,233.5 183.5,235.7 189.1,237.8 195.3,239.7 202,241.2 209.1,242.6 216.5,243.6 224.2,244.4 232.1,244.8 240,245 247.9,244.8 255.8,244.4 263.5,243.6 270.9,242.6 278,241.2 284.7,239.7 290.9,237.8 296.5,235.7 301.5,233.5 305.8,231 309.4,228.4 312.3,225.7 314.3,222.8 315.6,219.9 316,217" fill="color-mix(in srgb, var(--app-chart-green) 5%, transparent)" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="240" y="216" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Regular</text>
+  <text x="240" y="229" font-size="10" fill="var(--app-text)" text-anchor="middle">a finite-state machine</text>
+  <text x="240" y="280" font-size="11" fill="var(--app-muted)" text-anchor="middle">Further out: more languages, and a stronger machine needed to recognise them.</text>
 </svg>
