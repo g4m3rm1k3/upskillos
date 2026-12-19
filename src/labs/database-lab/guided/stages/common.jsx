@@ -1,5 +1,17 @@
 // Pieces every guided stage uses.
 
+// Content lists the right answer wherever it was easiest to write, often first. Shown in that
+// order, "pick the top one" wins. This orders a list by a hash of the seed and each item's
+// text: mixed, but the same on every visit.
+export function shuffled(list, seed, text = x => String(x.label ?? x.text ?? x)) {
+  const hash = s => {
+    let h = 2166136261
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+    return h >>> 0
+  }
+  return list.map(x => [hash(`${seed}|${text(x)}`), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x)
+}
+
 // One question with several labelled answers; once picked, shows right or wrong and why.
 export function Choice({ options, picked, onPick, why }) {
   const pickedOption = options.find(o => o.id === picked)

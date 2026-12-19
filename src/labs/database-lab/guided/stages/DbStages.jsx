@@ -6,7 +6,7 @@ import { CheckCircle2, Database, Lightbulb, Play, XCircle } from 'lucide-react'
 import GuidedTableBuilder from '../GuidedTableBuilder.jsx'
 import { checkTable, createTableSql } from '../tableDesign.js'
 import { lastResult } from '../sqlChecks.js'
-import { Requirements, ResultTable, Teach } from './common.jsx'
+import { Requirements, ResultTable, Teach, shuffled } from './common.jsx'
 
 // { kind: 'build', prompt, tables: [{ design, pool }], keys: { customers: 'customer_id', ... } }
 export function BuildStage({ stage, answers, save, requirements, db, base }) {
@@ -170,7 +170,7 @@ export function ProveStage({ stage, answers, save, db, base }) {
       {stage.attempts.map((a, i) => {
         const predicted = predictions[i]
         const result = results[i]
-        const options = a.options || [{ id: 'accepted', label: 'Accepted' }, { id: 'refused', label: 'Refused' }]
+        const options = a.options ? shuffled(a.options, `${stage.id}/${i}`) : [{ id: 'accepted', label: 'Accepted' }, { id: 'refused', label: 'Refused' }]
         const right = a.options ? a.answer : a.expect
         const actual = a.options ? a.answer : result?.outcome
         return (

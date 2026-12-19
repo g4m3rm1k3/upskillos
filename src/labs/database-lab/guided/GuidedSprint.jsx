@@ -1,4 +1,4 @@
-// A sprint as a guided walk: a list of stages, each one kind (message, classify, choose, build,
+// A sprint as a guided walk: a list of stages, each one kind (message, classify, choose, fd, build,
 // sql, prove, injection), done in order. The content is in curriculum/guided/; this file runs it.
 //
 // The database belongs to the lab and reaches the stages as `db`:
@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react'
 import ErdCanvas from '../ErdCanvas.jsx'
 import { ChooseStage, ClassifyStage, MessageStage } from './stages/TalkStages.jsx'
 import { BuildStage, InjectionStage, ProveStage, SqlStage } from './stages/DbStages.jsx'
+import { FdStage } from './stages/FdStage.jsx'
 
 const KINDS = {
   message: MessageStage,
@@ -19,6 +20,7 @@ const KINDS = {
   sql: SqlStage,
   prove: ProveStage,
   injection: InjectionStage,
+  fd: FdStage,
 }
 
 export function isStageDone(stage, answers) {

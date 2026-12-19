@@ -77,7 +77,7 @@ export default {
     },
     {
       id: 'translate', label: 'Requirements', kind: 'choose',
-      showRequirements: 'PulseFit requirements, version 1',
+      showRequirements: 'PulseFit requirements',
       items: [
         {
           id: 'p3', req: 'P3', quote: 'Each row is an appointment: which patient, which therapist…',

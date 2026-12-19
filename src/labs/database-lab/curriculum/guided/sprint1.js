@@ -8,7 +8,7 @@ export default {
   accent: '#0891b2',
   skills: ['requirements', 'keys'],
   headline: 'From what the owner says to a table that refuses bad data',
-  intro: 'Maya Chen runs Harborline Craft Supply from one spreadsheet. She will not tell you what tables to build: owners describe their business and their problems, in their own words. Turning that into database requirements is your job, and the requirements you write today are version 1. They will change as the business tells you more.',
+  intro: 'Maya Chen runs Harborline Craft Supply from one spreadsheet. She will not tell you what tables to build: owners describe their business and their problems, in their own words. Turning that into database requirements is your job, and the first requirements you write (R1 to R5) cover only what Maya has asked for so far. They will grow as the business tells you more.',
   seedSql: '',
   requirements: [
     { id: 'R1', text: 'Each customer has an identifier that never repeats and never changes.' },
@@ -68,7 +68,7 @@ export default {
     },
     {
       id: 'translate', label: 'Requirements', kind: 'choose',
-      showRequirements: 'Requirements, version 1',
+      showRequirements: 'The first requirements: R1 to R5',
       prompt: 'Turn each data sentence into a database requirement: a precise statement about what every row must, may or must not hold. Pick the one that says exactly what Maya said, no more and no less.',
       items: [
         {
@@ -114,11 +114,14 @@ export default {
     },
     {
       id: 'model', label: 'Model', kind: 'classify', compact: true,
-      prompt: 'Which of these words is a thing the business keeps many of and tells apart (an entity, which becomes a table)? Which are facts about one of those things (attributes, which become columns)? And which aren’t part of version 1?',
+      teach: [
+        'Design only what the requirements ask for today: R1 to R5, which are all about customers. Words Maya used that no requirement needs yet wait for a later sprint; you add them when a requirement does.',
+      ],
+      prompt: 'Which of these words is a thing the business keeps many of and tells apart (an entity, which becomes a table)? Which are facts about one of those things (attributes, which become columns)? And which does no requirement need yet?',
       categories: [
         { id: 'entity', label: 'Entity' },
         { id: 'attribute', label: 'Attribute' },
-        { id: 'notnow', label: 'Not in version 1' },
+        { id: 'notnow', label: 'Not needed yet' },
       ],
       wrongHint: 'Not quite: does the business keep many of these and tell them apart, or is it one fact about something?',
       items: [
@@ -127,8 +130,8 @@ export default {
         { id: 'email', text: 'email', correct: 'attribute', why: 'A fact about one customer (R3), even though it’s unique.' },
         { id: 'phone', text: 'phone', correct: 'attribute', why: 'A fact about one customer that may be missing (R4).' },
         { id: 'city', text: 'city', correct: 'attribute', why: 'A fact about one customer that may be missing (R5).' },
-        { id: 'order', text: 'order', correct: 'notnow', why: 'An entity in its own right, with its own facts, but nothing in version 1 stores one. It arrives with the next requirements.' },
-        { id: 'invoice', text: 'invoice', correct: 'notnow', why: 'Also a thing of its own (a customer gets many), and also not in version 1.' },
+        { id: 'order', text: 'order', correct: 'notnow', why: 'An entity in its own right, with its own facts, but R1 to R5 never mention one. It arrives in Sprint 2, when Maya asks about orders.' },
+        { id: 'invoice', text: 'invoice', correct: 'notnow', why: 'Also a thing of its own (a customer gets many), and no requirement asks for one yet.' },
         { id: 'teal', text: 'teal', correct: 'notnow', why: 'Not data at all: it’s about the app’s look.' },
       ],
       closing: 'Notice what isn’t on the list: an identifier. Maya never said “customer number”; R1 only says one is needed. Designers add the key themselves. Here it will be customer_id.',
@@ -149,7 +152,7 @@ export default {
             city: { type: 'TEXT', req: 'R5', notPk: 'Many customers share a city, and it can be missing.' },
           },
           distractors: {
-            items_ordered: { type: 'TEXT', why: 'Orders aren’t in version 1, and a list of items in one cell is exactly the spreadsheet’s problem (Sprint 3 shows why).' },
+            items_ordered: { type: 'TEXT', why: 'No requirement asks for orders yet, and a list of items in one cell is exactly the spreadsheet’s problem (Sprint 3 shows why).' },
             portal_colour: { type: 'TEXT', why: 'That’s about the app’s look, not a fact about a customer.' },
             invoice_number: { type: 'TEXT', why: 'A customer has many invoices over time, and one column holds one value. Invoices will be a table of their own.' },
           },
@@ -214,7 +217,7 @@ export default {
           { text: 'A new orders table, where each order points back to its customer.', correct: true, why: 'Right. Many orders, each pointing to one customer, is a one-to-many relationship, and the pointer is a foreign key. That’s Sprint 2.' },
         ],
       }],
-      closing: 'Version 1 wasn’t wrong: it was right for what you knew. Requirements grow as the business tells you more, and the design grows with them. That’s how every real database is built.',
+      closing: 'R1 to R5 weren’t wrong: they were right for what you knew. Requirements grow as the business tells you more, and the design grows with them. That’s how every real database is built.',
     },
   ],
 }

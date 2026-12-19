@@ -6,8 +6,10 @@ import { createDatabase, runQuery, runSqlScript } from '../dbEngine.js'
 import { checkTable, createTableSql, correctBuild, newColumn } from './tableDesign.js'
 import { lastResult } from './sqlChecks.js'
 import { GUIDED_SPRINTS } from '../curriculum/guided/index.js'
+import { candidateKeys, checkKey, closure, decompose, parseFds, verdictOf } from './fd.js'
+import { shuffled } from './stages/common.jsx'
 
-const KINDS = ['message', 'classify', 'choose', 'build', 'sql', 'prove', 'injection']
+const KINDS = ['message', 'classify', 'choose', 'fd', 'build', 'sql', 'prove', 'injection']
 
 async function freshDb(sql) {
   const db = await createDatabase()
@@ -79,6 +81,34 @@ for (const sprint of GUIDED_SPRINTS) {
             expect(item.why?.length, `${stage.id} ${item.id}`).toBeGreaterThan(10)
           }
           expect(stage.wrongHint || stage.items.every(i => i.hint), stage.id).toBeTruthy()
+        }
+        if (stage.kind === 'fd') {
+          for (const p of stage.problems) {
+            const at = `${stage.id} ${p.id}`
+            const fds = parseFds(p.fds)
+            for (const fd of fds) for (const c of [...fd.from, ...fd.to]) expect(p.columns, at).toContain(c)
+            // Every column but the key's is reached by exactly one arrow, so "what decides it" has one answer.
+            const keys = candidateKeys(p.columns, fds)
+            expect(keys, `${at}: one candidate key`).toHaveLength(1)
+            expect(checkKey(keys[0], p.columns, fds), at).toBeNull()
+            for (const c of p.columns.filter(c => !keys[0].includes(c))) expect(fds.filter(f => f.to.includes(c)), `${at} ${c}`).toHaveLength(1)
+            // The sample rows obey the dependencies.
+            for (const fd of fds) {
+              const seen = new Map()
+              for (const r of p.rows) {
+                const val = col => r[p.columns.indexOf(col)]
+                const k = fd.from.map(val).join('|'), v = fd.to.map(val).join('|')
+                if (seen.has(k)) expect(seen.get(k), `${at}: rows break ${fd.from} → ${fd.to}`).toBe(v)
+                seen.set(k, v)
+              }
+              expect(p.rows.every(r => r.length === p.columns.length), at).toBe(true)
+            }
+            // Every table of the split has a name, and every column lands somewhere.
+            const tables = decompose(p.columns, keys[0], fds)
+            for (const t of tables) expect(p.names?.[t.key.join(',')], `${at}: name for ${t.key}`).toBeTruthy()
+            for (const c of p.columns) expect(tables.some(t => t.columns.includes(c)), `${at} ${c}`).toBe(true)
+          }
+          expect(stage.problems.some(p => p.columns.filter(c => !candidateKeys(p.columns, parseFds(p.fds))[0].includes(c)).every(c => verdictOf(c, candidateKeys(p.columns, parseFds(p.fds))[0], parseFds(p.fds)) === 'whole')), `${stage.id}: one problem needs no split`).toBe(true)
         }
         if (stage.kind === 'choose') {
           for (const item of stage.items) {
@@ -154,3 +184,41 @@ for (const sprint of GUIDED_SPRINTS) {
     })
   })
 }
+
+describe('answers are not given away by their position', () => {
+  it('the right answer is not usually the first one shown', () => {
+    let first = 0, total = 0
+    for (const sprint of GUIDED_SPRINTS) for (const stage of sprint.stages) {
+      if (stage.kind !== 'choose') continue
+      for (const it of stage.items) {
+        const shown = shuffled(it.options.map((o, i) => ({ id: i, label: o.text, correct: o.correct })), `${stage.id}/${it.id}`)
+        total++
+        if (shown[0].correct) first++
+      }
+    }
+    expect(first / total).toBeLessThan(0.5)
+  })
+})
+
+describe('functional dependencies', () => {
+  const fds = parseFds(['(a, b) → c', 'a → d', 'd → e'])
+  const cols = ['a', 'b', 'c', 'd', 'e']
+  it('follows arrows through other columns', () => {
+    expect([...closure(['a'], fds)].sort()).toEqual(['a', 'd', 'e'])
+    expect(candidateKeys(cols, fds)).toEqual([['a', 'b']])
+  })
+  it('explains a key that falls short or has a spare column', () => {
+    expect(checkKey(['a'], cols, fds)).toMatch(/doesn’t decide b, c/)
+    expect(checkKey(['a', 'b', 'd'], cols, fds)).toMatch(/without d/)
+  })
+  it('names the broken rule and splits on it', () => {
+    expect(verdictOf('c', ['a', 'b'], fds)).toBe('whole')
+    expect(verdictOf('d', ['a', 'b'], fds)).toBe('part')
+    expect(verdictOf('e', ['a', 'b'], fds)).toBe('nonkey')
+    expect(decompose(cols, ['a', 'b'], fds)).toEqual([
+      { key: ['a', 'b'], columns: ['a', 'b', 'c'], foreign: ['a'] },
+      { key: ['a'], columns: ['a', 'd'], foreign: ['d'] },
+      { key: ['d'], columns: ['d', 'e'], foreign: [] },
+    ])
+  })
+})

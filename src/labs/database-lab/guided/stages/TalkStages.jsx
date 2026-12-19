@@ -1,7 +1,7 @@
 // The stages without a database: a message from the business, sorting things into groups,
 // and choosing the right answer to each of several questions.
 import { MessageSquareQuote } from 'lucide-react'
-import { Choice, Requirements, Sheet, Teach } from './common.jsx'
+import { Choice, Requirements, Sheet, Teach, shuffled } from './common.jsx'
 
 // { kind: 'message', from, paragraphs, spreadsheet?, newRequirements?: ['R6', ...], closing? }
 export function MessageStage({ stage, requirements }) {
@@ -73,7 +73,7 @@ export function ChooseStage({ stage, answers, save, requirements }) {
             {it.question && <p className="db-gquote"><strong>{it.question}</strong></p>}
             {it.code && <pre className="db-gsql">{it.code}</pre>}
             <Choice
-              options={it.options.map((o, i) => ({ id: i, label: o.text, correct: o.correct }))}
+              options={shuffled(it.options.map((o, i) => ({ id: i, label: o.text, correct: o.correct })), `${stage.id}/${it.id}`)}
               picked={picked}
               onPick={i => pick(it.id, i)}
               why={picked !== undefined ? it.options[picked].why : null}

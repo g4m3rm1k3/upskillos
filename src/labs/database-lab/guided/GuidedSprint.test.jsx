@@ -154,6 +154,39 @@ describe('Database Design Lab, guided', () => {
     expect(nextButton().disabled).toBe(true)
   })
 
+  it('Sprint 4: normalisation is worked out from the dependencies, and the split follows', async () => {
+    const s4 = getGuidedSprint('sprint-4')
+    const stage = s4.stages.find(s => s.id === 'normal-forms')
+    render(<Harness sprint={s4} saved={savedAt(s4, 'normal-forms')} />)
+    const panel = stagePanel(stage.label)
+    // The worked example is filled in; the next problem is Harborline's own.
+    expect(within(panel).getByText(/Split on each: Borrower, Book and Branch/)).toBeTruthy()
+    fireEvent.click(within(panel).getByRole('tab', { name: /Harborline order lines/ }))
+    const chip = name => within(panel).getAllByRole('button', { name }).find(b => b.classList.contains('db-gchip'))
+
+    fireEvent.click(chip('order_id'))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Check the key' }))
+    expect(within(panel).getByText(/doesn’t decide sku, product_name, supplier_name, supplier_country, quantity/)).toBeTruthy()
+    fireEvent.click(chip('sku'))
+    fireEvent.click(within(panel).getByRole('button', { name: 'Check the key' }))
+    expect(within(panel).getByText(/A composite key/)).toBeTruthy()
+
+    const answer = { order_date: ['order_id', 'part'], customer_email: ['order_id', 'part'], customer_city: ['customer_email', 'nonkey'],
+      product_name: ['sku', 'part'], supplier_name: ['sku', 'part'], supplier_country: ['supplier_name', 'nonkey'], quantity: ['order_id,sku', 'whole'] }
+    // A wrong verdict explains itself from the dependency.
+    fireEvent.change(within(panel).getByRole('combobox', { name: 'customer_city is decided by' }), { target: { value: 'customer_email' } })
+    fireEvent.click(within(within(panel).getByRole('group', { name: 'customer_city: which normal form' })).getByRole('button', { name: /Part of the key/ }))
+    expect(within(panel).getByText(/customer_email isn’t in the key at all/)).toBeTruthy()
+    for (const [col, [det, verdict]] of Object.entries(answer)) {
+      fireEvent.change(within(panel).getByRole('combobox', { name: `${col} is decided by` }), { target: { value: det } })
+      const label = { whole: /The whole key/, part: /Part of the key/, nonkey: /A non-key column/ }[verdict]
+      fireEvent.click(within(within(panel).getByRole('group', { name: `${col}: which normal form` })).getByRole('button', { name: label }))
+    }
+    expect(within(panel).getByText(/suppliers\(supplier_name PK, supplier_country\)/)).toBeTruthy()
+    expect(within(panel).getByText(/order_items\(order_id FK, sku FK, quantity\)/)).toBeTruthy()
+    expect(within(panel).getByRole('button', { name: /Next problem: Course enrolment/ })).toBeTruthy()
+  })
+
   it('Sprint 5: a prediction about what a view returns, checked against the real view', async () => {
     const s5 = getGuidedSprint('sprint-5')
     const stage = s5.stages.find(s => s.id === 'live')
