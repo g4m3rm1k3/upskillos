@@ -1,35 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Absolute Value — Graph &amp; Definition</text>
-  <!-- Left: graph panel -->
-  <rect x="8" y="24" width="220" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <!-- Axes -->
-  <line x1="118" y1="30" x2="118" y2="188" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <line x1="14" y1="145" x2="222" y2="145" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <text x="220" y="148" font-size="8" fill="var(--app-muted)">x</text>
-  <text x="122" y="35" font-size="8" fill="var(--app-muted)">y</text>
-  <!-- y = |x|: V shape -->
-  <polyline points="14,188 118,145 222,188" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- vertex dot -->
-  <circle cx="118" cy="145" r="5" fill="var(--app-chart-red)"/>
-  <text x="126" y="143" font-size="8" fill="var(--app-chart-red)">corner (not differentiable)</text>
-  <!-- Slope labels -->
-  <text x="50" y="165" font-size="8" fill="var(--app-chart-green)">slope = −1</text>
-  <text x="155" y="165" font-size="8" fill="var(--app-chart-green)">slope = +1</text>
-  <!-- x labels -->
-  <text x="63" y="155" font-size="8" fill="var(--app-text)">−3</text>
-  <text x="170" y="155" font-size="8" fill="var(--app-text)">3</text>
-  <text x="118" y="158" font-size="8" fill="var(--app-text)" text-anchor="middle">0</text>
-  <text x="118" y="192" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">y = |x|</text>
-  <!-- Right: definition panel -->
-  <rect x="236" y="24" width="236" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <text x="354" y="42" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Piecewise Definition</text>
-  <rect x="244" y="50" width="220" height="50" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="354" y="66" font-size="9" fill="var(--app-text)" text-anchor="middle">|x| = x    if x ≥ 0</text>
-  <text x="354" y="84" font-size="9" fill="var(--app-text)" text-anchor="middle">|x| = −x   if x &lt; 0</text>
-  <text x="354" y="118" font-size="8.5" fill="var(--app-text)" text-anchor="middle">|distance| from origin on number line</text>
-  <text x="354" y="136" font-size="8.5" fill="var(--app-text)" text-anchor="middle">Always non-negative: |x| ≥ 0</text>
-  <rect x="244" y="148" width="220" height="40" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="354" y="164" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Triangle inequality:</text>
-  <text x="354" y="180" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle">|a + b| ≤ |a| + |b|</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="230" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Absolute value: y = |x|</text>
+  <line x1="20" y1="180.7" x2="230" y2="180.7" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="232,180.7 224.6,184 224.6,177.3" fill="var(--app-muted)"/>
+  <line x1="125" y1="210" x2="125" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="125,32 128.3,39.4 121.7,39.4" fill="var(--app-muted)"/>
+  <text x="234" y="192.7" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="132" y="40" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="20,63.3 22.6,66.3 25.3,69.2 27.9,72.1 30.5,75.1 33.1,78 35.8,80.9 38.4,83.9 41,86.8 43.6,89.7 46.2,92.7 48.9,95.6 51.5,98.5 54.1,101.5 56.8,104.4 59.4,107.3 62,110.3 64.6,113.2 67.2,116.1 69.9,119.1 72.5,122 75.1,124.9 77.8,127.9 80.4,130.8 83,133.7 85.6,136.7 88.2,139.6 90.9,142.5 93.5,145.5 96.1,148.4 98.8,151.3 101.4,154.3 104,157.2 106.6,160.1 109.2,163.1 111.9,166 114.5,168.9 117.1,171.9 119.8,174.8 122.4,177.7 125,180.7 127.6,177.7 130.2,174.8 132.9,171.9 135.5,168.9 138.1,166 140.8,163.1 143.4,160.1 146,157.2 148.6,154.3 151.2,151.3 153.9,148.4 156.5,145.5 159.1,142.5 161.8,139.6 164.4,136.7 167,133.7 169.6,130.8 172.2,127.9 174.9,124.9 177.5,122 180.1,119.1 182.8,116.1 185.4,113.2 188,110.3 190.6,107.3 193.2,104.4 195.9,101.5 198.5,98.5 201.1,95.6 203.8,92.7 206.4,89.7 209,86.8 211.6,83.9 214.2,80.9 216.9,78 219.5,75.1 222.1,72.1 224.8,69.2 227.4,66.3 230,63.3" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="46.2" y1="177.7" x2="46.2" y2="183.7" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="46.2" y="194.7" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">−3</text>
+  <line x1="46.2" y1="180.7" x2="46.2" y2="92.7" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="46.2" cy="92.7" r="4" fill="var(--app-chart-blue)"/>
+  <line x1="203.8" y1="177.7" x2="203.8" y2="183.7" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="203.8" y="194.7" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">3</text>
+  <line x1="203.8" y1="180.7" x2="203.8" y2="92.7" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="203.8" cy="92.7" r="4" fill="var(--app-chart-blue)"/>
+  <text x="56.2" y="90.7" font-size="11" fill="var(--app-chart-blue)">(−3, 3)</text>
+  <text x="193.8" y="90.7" font-size="11" fill="var(--app-chart-blue)" text-anchor="end">(3, 3)</text>
+  <circle cx="125" cy="180.7" r="4" fill="var(--app-chart-red)"/>
+  <text x="134" y="200.7" font-size="11" fill="var(--app-chart-red)">corner</text>
+  <text x="52.5" y="148" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle">slope −1</text>
+  <text x="197.5" y="148" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle">slope +1</text>
+  <rect x="250" y="34" width="214" height="66" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="357" y="51" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Two rules, one for each side</text>
+  <text x="262" y="70" font-size="11.5" fill="var(--app-text)">|x| = x     when x ≥ 0</text>
+  <text x="262" y="88" font-size="11.5" fill="var(--app-text)">|x| = −x   when x &lt; 0</text>
+  <rect x="250" y="108" width="214" height="50" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="357" y="125" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">A distance, so never negative</text>
+  <text x="357" y="144" font-size="11" fill="var(--app-text)" text-anchor="middle">|x| is how far x is from 0</text>
+  <rect x="250" y="166" width="214" height="48" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="357" y="183" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Triangle inequality</text>
+  <text x="357" y="202" font-size="11.5" fill="var(--app-text)" text-anchor="middle">|a + b| ≤ |a| + |b|</text>
 </svg>

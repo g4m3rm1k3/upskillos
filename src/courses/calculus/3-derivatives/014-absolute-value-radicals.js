@@ -1,5 +1,4 @@
 import cornerCuspUrl from '../diagrams/calc-corner-cusp.svg?url';
-import continuityUrl from '../diagrams/calc-continuity.svg?url';
 import radicalDerivUrl from '../diagrams/calc-radical-deriv.svg?url';
 export default {
   id: 'ch2-009',
@@ -34,7 +33,6 @@ export default {
       'When both sides have absolute value, $|f(x)| = |g(x)|$, the two cases are $f(x) = g(x)$ or $f(x) = -g(x)$. Solve each separately, check both answers. Extraneous solutions do not appear for absolute value equations (unlike radical equations) — but always verify anyway.',
         ],
       },
-      { type: 'image', src: continuityUrl, alt: 'Continuous functions that fail differentiability at specific points', caption: 'Continuity is necessary but not sufficient for differentiability.' },
       {
         type: 'prose',
         paragraphs: [

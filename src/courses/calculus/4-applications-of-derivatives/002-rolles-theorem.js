@@ -1,4 +1,3 @@
-import mvtUrl from '../diagrams/calc-mvt.svg?url';
 import rolleHorizontalUrl from '../diagrams/calc-rolle-horizontal.svg?url';
 import rolleConditionsUrl from '../diagrams/calc-rolle-conditions.svg?url';
 // FILE: src/content/chapter-3/02a-rolles-theorem.js
@@ -38,7 +37,6 @@ export default {
       "**The core idea, in plain language.** Rolle's Theorem makes a beautifully simple claim: if a function starts and ends at the same height on some interval, and if the function is smooth enough (continuous on the closed interval, differentiable on the open interval), then somewhere in between there must be a point where the tangent line is perfectly horizontal — the derivative is zero at that point.",
         ],
       },
-      { type: 'image', src: mvtUrl, alt: 'Curve from A to B at the same height with a horizontal tangent at c', caption: 'Rolle\'s theorem: if f(a) = f(b), the function must have a horizontal tangent somewhere between a and b.' },
       {
         type: 'prose',
         paragraphs: [

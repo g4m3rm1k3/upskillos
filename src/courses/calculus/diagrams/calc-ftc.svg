@@ -1,73 +1,44 @@
-<svg viewBox="0 0 517 240" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="517" height="240" rx="12" fill="var(--app-sunk)"/>
-
-  <!-- Divider -->
-  <line x1="240" y1="10" x2="240" y2="220" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- ===== LEFT PANEL: FTC Part 1 ===== -->
-  <text x="115" y="22" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">FTC Part 1</text>
-  <text x="115" y="35" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">d/dx ∫ₐˣ f(t) dt = f(x)</text>
-
-  <!-- Axes left -->
-  <line x1="28" y1="185" x2="228" y2="185" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="28" y1="30" x2="28" y2="188" stroke-width="1.5" stroke="var(--app-muted)"/>
-
-  <!-- Curve f(t) on left -->
-  <path d="M 28,185 C 60,185 80,100 110,90 C 140,80 160,120 200,115 C 215,113 228,130 228,185" fill="var(--app-chart-blue)" fill-opacity="0.12" stroke="var(--app-chart-blue)" stroke-width="2"/>
-
-  <!-- Shaded area from a to x -->
-  <path d="M 50,185 C 60,185 80,100 110,90 C 130,83 145,105 162,108 L 162,185 Z" fill="var(--app-chart-blue)" opacity="0.25"/>
-
-  <!-- a, x markers -->
-  <line x1="50" y1="185" x2="50" y2="192" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="162" y1="185" x2="162" y2="192" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="50" y="200" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle">a</text>
-  <text x="162" y="200" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle">x</text>
-
-  <!-- F(x) label on area -->
-  <text x="108" y="155" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A(x)</text>
-  <text x="108" y="168" font-size="8" fill="var(--app-text)" text-anchor="middle">= ∫ₐˣ f(t) dt</text>
-
-  <!-- f(x) label on curve -->
-  <text x="196" y="108" font-size="9" fill="var(--app-chart-blue)">f(t)</text>
-
-  <!-- Key insight left -->
-  <text x="115" y="214" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">Rate of change of area = height of curve</text>
-
-  <!-- ===== RIGHT PANEL: FTC Part 2 ===== -->
-  <text x="360" y="22" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">FTC Part 2</text>
-  <text x="360" y="35" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">∫ₐᵇ f(x) dx = F(b) − F(a)</text>
-
-  <!-- Axes right -->
-  <line x1="256" y1="185" x2="468" y2="185" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="256" y1="30" x2="256" y2="188" stroke-width="1.5" stroke="var(--app-muted)"/>
-
-  <!-- Curve f(x) on right -->
-  <path d="M 256,185 C 275,185 290,80 320,70 C 350,60 370,90 400,85 C 430,80 455,140 468,185" fill="var(--app-chart-green)" fill-opacity="0.12" stroke="var(--app-chart-green)" stroke-width="2"/>
-
-  <!-- Shaded area a to b -->
-  <path d="M 280,185 C 290,185 290,80 320,70 C 350,60 370,90 400,85 L 420,185 Z" fill="var(--app-chart-green)" opacity="0.25"/>
-
-  <!-- a, b markers -->
-  <line x1="280" y1="185" x2="280" y2="192" stroke-width="1" stroke="var(--app-muted)"/>
-  <line x1="420" y1="185" x2="420" y2="192" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="280" y="200" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">a</text>
-  <text x="420" y="200" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">b</text>
-
-  <!-- F(b)-F(a) on y-axis -->
-  <!-- F(a) at y≈160, F(b) at y≈75 -->
-  <line x1="248" y1="160" x2="264" y2="160" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <line x1="248" y1="75" x2="264" y2="75" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <line x1="253" y1="75" x2="253" y2="160" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="236" y="164" font-size="9" fill="var(--app-chart-green)" text-anchor="end">F(a)</text>
-  <text x="236" y="79" font-size="9" fill="var(--app-chart-green)" text-anchor="end">F(b)</text>
-  <text x="236" y="120" font-size="10" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">F(b)−F(a)</text>
-
-  <!-- Area label -->
-  <text x="350" y="148" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">area</text>
-  <text x="350" y="162" font-size="8" fill="var(--app-text)" text-anchor="middle">= F(b) − F(a)</text>
-
-  <text x="360" y="214" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">Just evaluate the antiderivative at endpoints and subtract</text>
-
-  <text x="240" y="232" font-size="9" text-anchor="middle" fill="var(--app-muted)">FTC links differentiation and integration — they are inverse operations</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The two parts of the fundamental theorem</text>
+  <rect x="14" y="32" width="220" height="218" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="49" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Part 1</text>
+  <line x1="32" y1="182" x2="212" y2="182" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="214,182 206.6,185.3 206.6,178.7" fill="var(--app-muted)"/>
+  <line x1="32" y1="182" x2="32" y2="78" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="32,76 35.3,83.4 28.7,83.4" fill="var(--app-muted)"/>
+  <text x="216" y="194" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <polygon points="57.2,106.2 58.6,105.1 60.1,104.1 61.5,103.1 63,102.2 64.5,101.3 65.9,100.5 67.3,99.7 68.8,99 70.2,98.4 71.7,97.8 73.2,97.2 74.6,96.8 76,96.4 77.5,96 79,95.7 80.4,95.5 81.8,95.4 83.3,95.3 84.8,95.2 86.2,95.3 87.7,95.3 89.1,95.5 90.5,95.7 92,96 93.5,96.3 94.9,96.7 96.4,97.1 97.8,97.7 99.2,98.2 100.7,98.8 102.1,99.5 103.6,100.2 105.1,100.9 106.5,101.7 108,102.6 109.4,103.5 110.9,104.4 112.3,105.4 113.8,106.4 115.2,107.4 116.7,108.4 118.1,109.5 119.5,110.6 121,111.8 122.5,112.9 123.9,114.1 125.4,115.2 126.8,116.4 128.2,117.6 129.7,118.8 131.1,120 132.6,121.2 134.1,122.4 135.5,123.6 136.9,124.8 138.4,125.9 139.9,127.1 141.3,128.2 142.8,129.3 144.2,130.4 145.7,131.4 147.1,132.4 148.6,133.4 150,134.4 151.4,135.3 152.9,136.2 154.3,137 155.8,137.8 157.2,138.6 158.7,139.3 160.2,139.9 161.6,140.5 161.6,182 160.2,182 158.7,182 157.2,182 155.8,182 154.3,182 152.9,182 151.4,182 150,182 148.6,182 147.1,182 145.7,182 144.2,182 142.8,182 141.3,182 139.9,182 138.4,182 136.9,182 135.5,182 134.1,182 132.6,182 131.1,182 129.7,182 128.2,182 126.8,182 125.4,182 123.9,182 122.5,182 121,182 119.5,182 118.1,182 116.7,182 115.2,182 113.8,182 112.3,182 110.9,182 109.4,182 108,182 106.5,182 105.1,182 103.6,182 102.1,182 100.7,182 99.2,182 97.8,182 96.4,182 94.9,182 93.5,182 92,182 90.5,182 89.1,182 87.7,182 86.2,182 84.8,182 83.3,182 81.8,182 80.4,182 79,182 77.5,182 76,182 74.6,182 73.2,182 71.7,182 70.2,182 68.8,182 67.3,182 65.9,182 64.5,182 63,182 61.5,182 60.1,182 58.6,182 57.2,182" fill="color-mix(in srgb, var(--app-chart-blue) 22%, transparent)"/>
+  <polyline points="35.6,126.3 38,123.8 40.3,121.4 42.7,119.1 45,116.8 47.4,114.6 49.7,112.4 52,110.3 54.4,108.4 56.8,106.5 59.1,104.8 61.4,103.2 63.8,101.7 66.2,100.4 68.5,99.2 70.8,98.1 73.2,97.2 75.6,96.5 77.9,95.9 80.2,95.5 82.6,95.3 85,95.2 87.3,95.3 89.7,95.6 92,96 94.3,96.5 96.7,97.3 99.1,98.1 101.4,99.1 103.8,100.3 106.1,101.5 108.5,102.9 110.8,104.4 113.2,105.9 115.5,107.6 117.9,109.3 120.2,111.1 122.6,113 124.9,114.9 127.2,116.8 129.6,118.7 131.9,120.7 134.3,122.6 136.7,124.5 139,126.4 141.4,128.2 143.7,130 146.1,131.7 148.4,133.3 150.8,134.9 153.1,136.3 155.5,137.6 157.8,138.9 160.2,139.9 162.5,140.9 164.8,141.7 167.2,142.4 169.6,142.9 171.9,143.2 174.2,143.4 176.6,143.5 178.9,143.3 181.3,143 183.7,142.6 186,141.9 188.3,141.2 190.7,140.2 193.1,139.1 195.4,137.9 197.7,136.5 200.1,134.9 202.4,133.3 204.8,131.5" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="57.2" y1="182" x2="57.2" y2="106.2" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <line x1="161.6" y1="182" x2="161.6" y2="140.5" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <line x1="57.2" y1="179" x2="57.2" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="57.2" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="161.6" y1="179" x2="161.6" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="161.6" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <text x="203" y="125.9" font-size="11" fill="var(--app-chart-blue)" text-anchor="end" font-style="italic">f</text>
+  <text x="107.6" y="152.8" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">A(x)</text>
+  <text x="124" y="64" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">d/dx ∫ₐˣ f(t) dt = f(x)</text>
+  <text x="124" y="216" font-size="10.5" fill="var(--app-text)" text-anchor="middle">The area grows as fast as</text>
+  <text x="124" y="231" font-size="10.5" fill="var(--app-text)" text-anchor="middle">the curve is high at x.</text>
+  <rect x="246" y="32" width="220" height="218" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="49" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Part 2</text>
+  <line x1="264" y1="182" x2="444" y2="182" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="446,182 438.6,185.3 438.6,178.7" fill="var(--app-muted)"/>
+  <line x1="264" y1="182" x2="264" y2="78" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="264,76 267.3,83.4 260.7,83.4" fill="var(--app-muted)"/>
+  <text x="448" y="194" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">t</text>
+  <polygon points="289.2,106.2 290.6,105.1 292.1,104.1 293.6,103.1 295,102.2 296.4,101.3 297.9,100.5 299.4,99.7 300.8,99 302.2,98.4 303.7,97.8 305.1,97.2 306.6,96.8 308.1,96.4 309.5,96 310.9,95.7 312.4,95.5 313.9,95.4 315.3,95.3 316.8,95.2 318.2,95.3 319.6,95.3 321.1,95.5 322.6,95.7 324,96 325.4,96.3 326.9,96.7 328.4,97.1 329.8,97.7 331.2,98.2 332.7,98.8 334.1,99.5 335.6,100.2 337.1,100.9 338.5,101.7 340,102.6 341.4,103.5 342.9,104.4 344.3,105.4 345.8,106.4 347.2,107.4 348.7,108.4 350.1,109.5 351.6,110.6 353,111.8 354.5,112.9 355.9,114.1 357.4,115.2 358.8,116.4 360.2,117.6 361.7,118.8 363.1,120 364.6,121.2 366.1,122.4 367.5,123.6 368.9,124.8 370.4,125.9 371.9,127.1 373.3,128.2 374.8,129.3 376.2,130.4 377.7,131.4 379.1,132.4 380.6,133.4 382,134.4 383.4,135.3 384.9,136.2 386.4,137 387.8,137.8 389.2,138.6 390.7,139.3 392.1,139.9 393.6,140.5 393.6,182 392.1,182 390.7,182 389.2,182 387.8,182 386.4,182 384.9,182 383.4,182 382,182 380.6,182 379.1,182 377.7,182 376.2,182 374.8,182 373.3,182 371.9,182 370.4,182 368.9,182 367.5,182 366.1,182 364.6,182 363.1,182 361.7,182 360.2,182 358.8,182 357.4,182 355.9,182 354.5,182 353,182 351.6,182 350.1,182 348.7,182 347.2,182 345.8,182 344.3,182 342.9,182 341.4,182 340,182 338.5,182 337.1,182 335.6,182 334.1,182 332.7,182 331.2,182 329.8,182 328.4,182 326.9,182 325.4,182 324,182 322.6,182 321.1,182 319.6,182 318.2,182 316.8,182 315.3,182 313.9,182 312.4,182 310.9,182 309.5,182 308.1,182 306.6,182 305.1,182 303.7,182 302.2,182 300.8,182 299.4,182 297.9,182 296.4,182 295,182 293.6,182 292.1,182 290.6,182 289.2,182" fill="color-mix(in srgb, var(--app-chart-green) 22%, transparent)"/>
+  <polyline points="267.6,126.3 269.9,123.8 272.3,121.4 274.6,119.1 277,116.8 279.4,114.6 281.7,112.4 284.1,110.3 286.4,108.4 288.8,106.5 291.1,104.8 293.4,103.2 295.8,101.7 298.1,100.4 300.5,99.2 302.9,98.1 305.2,97.2 307.6,96.5 309.9,95.9 312.2,95.5 314.6,95.3 316.9,95.2 319.3,95.3 321.6,95.6 324,96 326.4,96.5 328.7,97.3 331.1,98.1 333.4,99.1 335.8,100.3 338.1,101.5 340.5,102.9 342.8,104.4 345.1,105.9 347.5,107.6 349.9,109.3 352.2,111.1 354.6,113 356.9,114.9 359.2,116.8 361.6,118.7 363.9,120.7 366.3,122.6 368.6,124.5 371,126.4 373.4,128.2 375.7,130 378.1,131.7 380.4,133.3 382.8,134.9 385.1,136.3 387.5,137.6 389.8,138.9 392.1,139.9 394.5,140.9 396.9,141.7 399.2,142.4 401.6,142.9 403.9,143.2 406.2,143.4 408.6,143.5 410.9,143.3 413.3,143 415.6,142.6 418,141.9 420.3,141.2 422.7,140.2 425.1,139.1 427.4,137.9 429.8,136.5 432.1,134.9 434.4,133.3 436.8,131.5" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="289.2" y1="182" x2="289.2" y2="106.2" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <line x1="393.6" y1="182" x2="393.6" y2="140.5" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <line x1="289.2" y1="179" x2="289.2" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="289.2" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">a</text>
+  <line x1="393.6" y1="179" x2="393.6" y2="185" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="393.6" y="196" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">b</text>
+  <text x="435" y="125.9" font-size="11" fill="var(--app-chart-green)" text-anchor="end" font-style="italic">f</text>
+  <text x="339.6" y="152.8" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">area</text>
+  <text x="356" y="64" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">∫ₐᵇ f(t) dt = F(b) − F(a)</text>
+  <text x="356" y="216" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Find any F with F ′ = f, and</text>
+  <text x="356" y="231" font-size="10.5" fill="var(--app-text)" text-anchor="middle">subtract its two end values.</text>
 </svg>

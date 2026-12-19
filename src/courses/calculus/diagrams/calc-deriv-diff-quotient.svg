@@ -1,45 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">The Difference Quotient — Anatomy</text>
-
-  <!-- Curve -->
-  <path d="M 30,170 Q 120,155 200,110 Q 280,65 380,36" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-
-  <!-- x point -->
-  <line x1="140" y1="130" x2="140" y2="185" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <circle cx="140" cy="130" r="5" fill="var(--app-chart-purple)"/>
-  <text x="133" y="196" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">x</text>
-
-  <!-- x+h point -->
-  <line x1="270" y1="72" x2="270" y2="185" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <circle cx="270" cy="72" r="5" fill="var(--app-chart-red)"/>
-  <text x="263" y="196" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle">x+h</text>
-
-  <!-- Horizontal span: h -->
-  <line x1="140" y1="182" x2="270" y2="182" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <line x1="140" y1="178" x2="140" y2="186" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <line x1="270" y1="178" x2="270" y2="186" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="205" y="196" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">h (run)</text>
-
-  <!-- Vertical span: f(x+h)-f(x) -->
-  <line x1="280" y1="72" x2="280" y2="130" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <line x1="276" y1="72" x2="284" y2="72" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <line x1="276" y1="130" x2="284" y2="130" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="298" y="105" font-size="8" fill="var(--app-chart-red)" font-weight="700">f(x+h)−f(x)</text>
-  <text x="298" y="116" font-size="7.5" fill="var(--app-chart-red)">(rise)</text>
-
-  <!-- Secant line -->
-  <line x1="70" y1="162" x2="370" y2="36" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5,3"/>
-
-  <!-- f(x) label -->
-  <text x="80" y="127" font-size="8" fill="var(--app-chart-purple)">f(x)</text>
-  <!-- f(x+h) label -->
-  <text x="208" y="68" font-size="8" fill="var(--app-chart-red)">f(x+h)</text>
-
-  <!-- Formula box at bottom -->
-  <rect x="100" y="152" width="280" height="40" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)" opacity="0.9"/>
-  <text x="240" y="169" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Difference Quotient</text>
-  <text x="240" y="185" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">f′(x) = lim  [f(x+h) − f(x)] / h</text>
-  <text x="295" y="185" font-size="7.5" fill="var(--app-chart-blue)">h→0</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">The difference quotient</text>
+  <line x1="30" y1="240" x2="292" y2="240" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="294,240 286.6,243.3 286.6,236.7" fill="var(--app-muted)"/>
+  <line x1="30" y1="240" x2="30" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="30,32 33.3,39.4 26.7,39.4" fill="var(--app-muted)"/>
+  <text x="296" y="252" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="37" y="40" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="35.2,215.2 38.4,215 41.6,214.8 44.7,214.6 47.9,214.2 51.1,213.8 54.2,213.3 57.4,212.8 60.6,212.2 63.7,211.5 66.9,210.8 70.1,210 73.2,209.1 76.4,208.2 79.6,207.2 82.7,206.1 85.9,205 89.1,203.8 92.2,202.5 95.4,201.2 98.6,199.8 101.7,198.3 104.9,196.8 108.1,195.2 111.2,193.5 114.4,191.8 117.6,190 120.7,188.1 123.9,186.2 127,184.2 130.2,182.1 133.4,180 136.5,177.8 139.7,175.5 142.9,173.2 146,170.8 149.2,168.4 152.4,165.8 155.5,163.3 158.7,160.6 161.9,157.9 165,155.1 168.2,152.2 171.4,149.3 174.5,146.3 177.7,143.3 180.9,140.1 184,137 187.2,133.7 190.4,130.4 193.5,127 196.7,123.5 199.9,120 203,116.4 206.2,112.8 209.4,109.1 212.5,105.3 215.7,101.5 218.9,97.5 222,93.6 225.2,89.5 228.4,85.4 231.5,81.2 234.7,77 237.9,72.7 241,68.3 244.2,63.8 247.4,59.3 250.5,54.8 253.7,50.1 256.8,45.4 260,40.6 263.2,35.8" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="54.5,239.8 57.4,237.3 60.3,234.8 63.2,232.3 66.1,229.7 69,227.2 71.9,224.7 74.8,222.2 77.7,219.7 80.7,217.2 83.6,214.6 86.5,212.1 89.4,209.6 92.3,207.1 95.2,204.6 98.1,202 101,199.5 103.9,197 106.9,194.5 109.8,192 112.7,189.5 115.6,186.9 118.5,184.4 121.4,181.9 124.3,179.4 127.2,176.9 130.1,174.4 133.1,171.8 136,169.3 138.9,166.8 141.8,164.3 144.7,161.8 147.6,159.2 150.5,156.7 153.4,154.2 156.3,151.7 159.3,149.2 162.2,146.7 165.1,144.1 168,141.6 170.9,139.1 173.8,136.6 176.7,134.1 179.6,131.5 182.5,129 185.5,126.5 188.4,124 191.3,121.5 194.2,119 197.1,116.4 200,113.9 202.9,111.4 205.8,108.9 208.7,106.4 211.7,103.9 214.6,101.3 217.5,98.8 220.4,96.3 223.3,93.8 226.2,91.3 229.1,88.7 232,86.2 234.9,83.7 237.9,81.2 240.8,78.7 243.7,76.2 246.6,73.6 249.5,71.1 252.4,68.6 255.3,66.1" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="6 4"/>
+  <line x1="103.4" y1="197.5" x2="218.6" y2="197.5" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="218.6" y1="197.5" x2="218.6" y2="97.8" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <line x1="103.4" y1="240" x2="103.4" y2="197.5" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="218.6" y1="240" x2="218.6" y2="197.5" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <circle cx="103.4" cy="197.5" r="4" fill="var(--app-chart-purple)"/>
+  <circle cx="218.6" cy="97.8" r="4" fill="var(--app-chart-purple)"/>
+  <text x="97.4" y="189.5" font-size="11" fill="var(--app-chart-purple)" text-anchor="end">f(x)</text>
+  <text x="212.6" y="88.8" font-size="11" fill="var(--app-chart-purple)" text-anchor="end">f(x+h)</text>
+  <text x="161" y="212.5" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">run = h</text>
+  <text x="225.6" y="152.2" font-size="11" fill="var(--app-chart-red)" font-weight="700">rise</text>
+  <line x1="103.4" y1="237" x2="103.4" y2="243" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="103.4" y="254" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x</text>
+  <line x1="218.6" y1="237" x2="218.6" y2="243" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="218.6" y="254" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x+h</text>
+  <rect x="310" y="50" width="156" height="82" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="388" y="67" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Slope of the secant</text>
+  <text x="388" y="88" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">f(x+h) − f(x)</text>
+  <text x="388" y="108" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">h</text>
+  <line x1="340" y1="94" x2="436" y2="94" stroke="var(--app-text)" stroke-width="1.2"/>
+  <rect x="310" y="142" width="156" height="88" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="388" y="159" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Let h → 0</text>
+  <text x="388" y="178" font-size="11" fill="var(--app-muted)" text-anchor="middle">the two points meet</text>
+  <text x="388" y="195" font-size="11" fill="var(--app-muted)" text-anchor="middle">the secant becomes</text>
+  <text x="388" y="212" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">the tangent: f ′(x)</text>
 </svg>

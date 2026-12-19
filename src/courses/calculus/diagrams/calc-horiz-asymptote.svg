@@ -1,55 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Limits at Infinity — Horizontal Asymptotes</text>
-
-  <!-- Main graph -->
-  <rect x="10" y="24" width="280" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-
-  <!-- x axis -->
-  <line x1="150" y1="180" x2="280" y2="180" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="10" y1="180" x2="142" y2="180" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <!-- y axis at center -->
-  <line x1="150" y1="30" x2="150" y2="186" stroke="var(--app-muted)" stroke-width="1.5"/>
-
-  <!-- Horizontal asymptote y=2 → SVG y = 180-80 = 100 -->
-  <line x1="18" y1="100" x2="282" y2="100" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="8,4"/>
-  <text x="12" y="96" font-size="8.5" fill="var(--app-chart-red)" text-anchor="start">y = 2</text>
-
-  <!-- x-axis labels -->
-  <text x="150" y="192" font-size="8" text-anchor="middle" fill="var(--app-muted)">0</text>
-  <text x="264" y="192" font-size="7.5" fill="var(--app-muted)">+∞</text>
-  <text x="28" y="192" font-size="7.5" fill="var(--app-muted)">−∞</text>
-
-  <!-- Curve: approaches y=2 from below as x→+∞, from above as x→-∞ -->
-  <!-- Right branch (x>0): starts at 180 (y=0 at x=0) and curves to 100 (y=2) -->
-  <path d="M 152,180 Q 172,130 200,112 Q 230,105 264,102" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Left branch (x<0): comes from y=2 from above -->
-  <path d="M 148,120 Q 126,105 95,101 Q 65,99 30,100" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-
-  <!-- Labels -->
-  <text x="216" y="125" font-size="7.5" fill="var(--app-chart-purple)">f(x) → 2</text>
-  <text x="216" y="134" font-size="7.5" fill="var(--app-chart-purple)">as x → +∞</text>
-  <text x="30" y="92" font-size="7.5" fill="var(--app-chart-purple)">f(x) → 2</text>
-  <text x="30" y="100" font-size="7" fill="var(--app-chart-purple)">as x → −∞</text>
-
-  <!-- Right: Rules for horizontal asymptotes of rational functions -->
-  <rect x="298" y="24" width="174" height="168" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="385" y="42" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">HA Rules (p/q rational)</text>
-  <line x1="306" y1="48" x2="464" y2="48" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="308" y="65" font-size="8" fill="var(--app-chart-blue)" font-weight="700">deg(p) &lt; deg(q):</text>
-  <text x="308" y="78" font-size="9" fill="var(--app-chart-green)" font-weight="700">HA: y = 0</text>
-  <text x="308" y="89" font-size="7.5" fill="var(--app-muted)">bottom wins → shrinks to 0</text>
-
-  <line x1="306" y1="95" x2="464" y2="95" stroke="var(--app-text)" stroke-width="1"/>
-
-  <text x="308" y="112" font-size="8" fill="var(--app-chart-blue)" font-weight="700">deg(p) = deg(q):</text>
-  <text x="308" y="125" font-size="9" fill="var(--app-chart-green)" font-weight="700">HA: y = (lead coeff ratio)</text>
-  <text x="308" y="136" font-size="7.5" fill="var(--app-muted)">e.g. 3x²/5x² → y=3/5</text>
-
-  <line x1="306" y1="142" x2="464" y2="142" stroke="var(--app-text)" stroke-width="1"/>
-
-  <text x="308" y="159" font-size="8" fill="var(--app-chart-blue)" font-weight="700">deg(p) &gt; deg(q):</text>
-  <text x="308" y="172" font-size="9" fill="var(--app-chart-red)" font-weight="700">no HA (→ ±∞)</text>
-  <text x="308" y="185" font-size="7.5" fill="var(--app-muted)">top wins → blows up</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 248" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="248" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Limits at infinity</text>
+  <line x1="18" y1="199.3" x2="274" y2="199.3" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="276,199.3 268.6,202.7 268.6,196" fill="var(--app-muted)"/>
+  <line x1="146" y1="232" x2="146" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="146,34 149.3,41.4 142.7,41.4" fill="var(--app-muted)"/>
+  <text x="278" y="211.3" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="153" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <line x1="18" y1="134" x2="274" y2="134" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <polyline points="21.2,146.7 23.3,146.9 25.4,147.1 27.4,147.3 29.5,147.6 31.6,147.8 33.7,148.1 35.8,148.3 37.8,148.6 39.9,148.8 42,149.1 44.1,149.4 46.2,149.7 48.2,150.1 50.3,150.4 52.4,150.7 54.5,151.1 56.6,151.5 58.6,151.8 60.7,152.3 62.8,152.7 64.9,153.1 67,153.6 69,154.1 71.1,154.6 73.2,155.1 75.3,155.6 77.4,156.2 79.4,156.8 81.5,157.4 83.6,158.1 85.7,158.8 87.8,159.5 89.8,160.3 91.9,161.1 94,162 96.1,162.8 98.2,163.8 100.2,164.7 102.3,165.8 104.4,166.8 106.5,167.9 108.6,169 110.6,170.2 112.7,171.4 114.8,172.6 116.9,173.7 119,174.8 121,175.9 123.1,176.7 125.2,177.4 127.3,177.7 129.4,177.7 131.4,177.1 133.5,175.8 135.6,173.8 137.7,170.8 139.8,166.9 141.8,162.1 143.9,156.5 146,150.3 148.1,143.9 150.2,137.5 152.2,131.4 154.3,125.9 156.4,121.2 158.5,117.2 160.6,114 162.6,111.5 164.7,109.7 166.8,108.3 168.9,107.4 171,106.9 173,106.6 175.1,106.6 177.2,106.7 179.3,106.9 181.4,107.3 183.4,107.7 185.5,108.2 187.6,108.6 189.7,109.2 191.8,109.7 193.8,110.2 195.9,110.7 198,111.2 200.1,111.8 202.2,112.3 204.2,112.8 206.3,113.2 208.4,113.7 210.5,114.1 212.6,114.6 214.6,115 216.7,115.4 218.8,115.8 220.9,116.2 223,116.5 225,116.9 227.1,117.2 229.2,117.6 231.3,117.9 233.4,118.2 235.4,118.5 237.5,118.8 239.6,119.1 241.7,119.3 243.8,119.6 245.8,119.9 247.9,120.1 250,120.3 252.1,120.6 254.2,120.8 256.2,121 258.3,121.2 260.4,121.4 262.5,121.6 264.6,121.8 266.6,122 268.7,122.2 270.8,122.4" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="18" y="127" font-size="11" fill="var(--app-chart-red)" font-weight="700">y = 2</text>
+  <text x="270.8" y="96.4" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="end">as x → +∞, f(x) → 2</text>
+  <text x="21.2" y="186.7" font-size="10.5" fill="var(--app-chart-purple)">as x → −∞, f(x) → 2</text>
+  <text x="146" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">f(x) = (2x² + 3x + 3) / (x² + 2)</text>
+  <rect x="288" y="36" width="178" height="60" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="377" y="53" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">top degree smaller</text>
+  <text x="377" y="69" font-size="10.5" fill="var(--app-text)" text-anchor="middle">asymptote y = 0</text>
+  <text x="377" y="84" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">3x / (x² + 1) → 0</text>
+  <rect x="288" y="104" width="178" height="60" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="377" y="121" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">degrees equal</text>
+  <text x="377" y="137" font-size="10.5" fill="var(--app-text)" text-anchor="middle">y = ratio of the leading numbers</text>
+  <text x="377" y="152" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">2x² / x² → 2</text>
+  <rect x="288" y="172" width="178" height="60" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="377" y="189" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">top degree larger</text>
+  <text x="377" y="205" font-size="10.5" fill="var(--app-text)" text-anchor="middle">no horizontal asymptote</text>
+  <text x="377" y="220" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x³ / x² grows without end</text>
 </svg>

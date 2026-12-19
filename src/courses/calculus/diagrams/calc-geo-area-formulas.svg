@@ -1,45 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Area &amp; Perimeter Formulas</text>
-  <!-- Rectangle -->
-  <rect x="8" y="24" width="140" height="80" rx="6" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <rect x="18" y="40" width="100" height="54" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="68" y="60" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">l</text>
-  <text x="130" y="68" font-size="8" fill="var(--app-chart-blue)">w</text>
-  <text x="78" y="83" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">A = l · w</text>
-  <text x="78" y="96" font-size="8" fill="var(--app-text)" text-anchor="middle">P = 2l + 2w</text>
-  <text x="78" y="34" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Rectangle</text>
-  <!-- Triangle -->
-  <rect x="156" y="24" width="130" height="80" rx="6" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <polygon points="221,35 176,90 266,90" fill="none" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="221" y1="35" x2="221" y2="90" stroke="var(--app-chart-green)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="235" y="66" font-size="8" fill="var(--app-text)">h</text>
-  <text x="221" y="100" font-size="8" fill="var(--app-text)" text-anchor="middle">b</text>
-  <text x="221" y="86" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A = ½bh</text>
-  <text x="221" y="34" font-size="8" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Triangle</text>
-  <!-- Circle -->
-  <rect x="294" y="24" width="130" height="80" rx="6" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <circle cx="359" cy="66" r="28" fill="none" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <line x1="359" y1="66" x2="387" y2="66" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="373" y="62" font-size="8" fill="var(--app-chart-orange)">r</text>
-  <text x="359" y="100" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">A = πr²</text>
-  <text x="359" y="34" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Circle: C = 2πr</text>
-  <!-- Trapezoid -->
-  <rect x="8" y="112" width="225" height="80" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <polygon points="40,178 80,130 190,130 220,178" fill="none" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="135" y1="130" x2="135" y2="178" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="138" y="158" font-size="8" fill="var(--app-text)">h</text>
-  <text x="135" y="128" font-size="8" fill="var(--app-text)" text-anchor="middle">b₁</text>
-  <text x="130" y="192" font-size="8" fill="var(--app-text)" text-anchor="middle">b₂</text>
-  <text x="117" y="124" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Trapezoid: A = ½h(b₁+b₂)</text>
-  <!-- Pythagorean theorem -->
-  <rect x="241" y="112" width="231" height="80" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <polygon points="260,185 260,135 320,185" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <rect x="260" y="175" width="10" height="10" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="248" y="162" font-size="8" fill="var(--app-chart-purple)">a</text>
-  <text x="285" y="195" font-size="8" fill="var(--app-chart-purple)">b</text>
-  <text x="293" y="156" font-size="8" fill="var(--app-chart-purple)">c</text>
-  <text x="370" y="148" font-size="10" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">a² + b² = c²</text>
-  <text x="370" y="166" font-size="8" fill="var(--app-text)" text-anchor="middle">Pythagorean Theorem</text>
-  <text x="370" y="182" font-size="8" fill="var(--app-text)" text-anchor="middle">Calculus uses this for arc length</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 268" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="268" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Area formulas</text>
+  <rect x="12" y="32" width="146" height="108" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="85" y="49" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Rectangle</text>
+  <rect x="34" y="58" width="90" height="48" rx="0" fill="color-mix(in srgb, var(--app-chart-purple) 14%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <text x="79" y="120" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">l</text>
+  <text x="130" y="86" font-size="11" fill="var(--app-text)" font-style="italic">w</text>
+  <text x="85" y="134" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A = l · w</text>
+  <rect x="167" y="32" width="146" height="108" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="49" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Triangle</text>
+  <polygon points="192,106 288,106 226,56" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="226" y1="106" x2="226" y2="58" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <polyline points="233,106 233,99 226,99" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="231" y="92" font-size="11" fill="var(--app-text)" font-style="italic">h</text>
+  <text x="240" y="120" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">b</text>
+  <text x="240" y="134" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A = ½ · b · h</text>
+  <rect x="322" y="32" width="146" height="108" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="395" y="49" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Circle</text>
+  <circle cx="395" cy="82" r="27" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <line x1="395" y1="82" x2="422" y2="82" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <text x="408" y="78" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">r</text>
+  <text x="395" y="122" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">C = 2πr</text>
+  <text x="395" y="135" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A = πr²</text>
+  <rect x="12" y="150" width="224" height="106" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="124" y="167" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Trapezoid</text>
+  <polygon points="54,224 194,224 162,182 88,182" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="125" y1="224" x2="125" y2="184" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="130" y="207" font-size="11" fill="var(--app-text)" font-style="italic">h</text>
+  <text x="146" y="179" font-size="11" fill="var(--app-text)" font-style="italic">b₁</text>
+  <text x="168" y="237" font-size="11" fill="var(--app-text)" font-style="italic">b₂</text>
+  <text x="124" y="250" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">A = ½ · (b₁ + b₂) · h</text>
+  <rect x="244" y="150" width="224" height="106" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="356" y="167" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Right triangle</text>
+  <polygon points="268,232 340,232 268,178" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="276,232 276,224 268,224" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="262" y="208" font-size="11" fill="var(--app-text)" text-anchor="end" font-style="italic">a</text>
+  <text x="304" y="246" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">b</text>
+  <text x="310" y="200" font-size="11" fill="var(--app-text)" font-style="italic">c</text>
+  <text x="402" y="202" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">a² + b² = c²</text>
+  <text x="402" y="220" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">gives distances</text>
+  <text x="402" y="234" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">and arc length</text>
 </svg>

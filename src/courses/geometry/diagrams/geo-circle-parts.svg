@@ -1,72 +1,45 @@
-<svg viewBox="0 0 480 200" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="480" height="200" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Main circle: center (200, 100), r=80 -->
-  <circle cx="200" cy="100" r="80" fill="color-mix(in srgb, var(--app-chart-blue) 5%, transparent)" stroke="var(--app-muted)" stroke-width="1.5"/>
-
-  <!-- Center point -->
-  <circle cx="200" cy="100" r="3.5" fill="var(--app-chart-blue)"/>
-  <text x="205" y="97" font-size="10" fill="var(--app-chart-blue)" font-weight="700">O</text>
-
-  <!-- RADIUS: center to point A on circle (top-right, ~45°) -->
-  <!-- A at (200+80cos45, 100-80sin45) ≈ (257, 43) -->
-  <line x1="200" y1="100" x2="257" y2="43" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <circle cx="257" cy="43" r="3.5" fill="var(--app-chart-red)"/>
-  <text x="262" y="40" font-size="10" fill="var(--app-chart-red)" font-weight="700">A</text>
-  <text x="220" y="60" font-size="10" fill="var(--app-chart-red)" font-weight="700">radius</text>
-
-  <!-- CHORD: B to C (two points on circle) -->
-  <!-- B at ~200°: (200+80cos200, 100-80sin200) = (200-75, 100+27) = (125, 127) -->
-  <!-- C at ~340°: (200+80cos340, 100-80sin340) = (200+75, 100+27) = (275, 127) -->
-  <line x1="125" y1="127" x2="275" y2="127" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <circle cx="125" cy="127" r="3.5" fill="var(--app-chart-green)"/>
-  <circle cx="275" cy="127" r="3.5" fill="var(--app-chart-green)"/>
-  <text x="110" y="124" font-size="10" fill="var(--app-chart-green)">B</text>
-  <text x="278" y="124" font-size="10" fill="var(--app-chart-green)">C</text>
-  <text x="200" y="143" font-size="10" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">chord BC</text>
-
-  <!-- ARC: from A to D (D at top-left: ~135°: (200-57, 100-57) = (143, 43)) -->
-  <path d="M 257 43 A 80 80 0 0 0 143 43" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <circle cx="143" cy="43" r="3.5" fill="var(--app-chart-purple)"/>
-  <text x="130" y="40" font-size="10" fill="var(--app-chart-purple)" font-weight="700">D</text>
-  <text x="200" y="24" font-size="10" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">arc AD</text>
-
-  <!-- CENTRAL ANGLE: angle AOD at center -->
-  <line x1="200" y1="100" x2="143" y2="43" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="4,2"/>
-  <path d="M 257 43 A 80 80 0 0 0 143 43" fill="none" stroke="none"/>
-  <!-- Mark central angle -->
-  <path d="M 230 74 A 30 30 0 0 0 170 74" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="200" y="88" font-size="10" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">central ∠</text>
-
-  <!-- SECTOR: shaded pie slice for sector AOD -->
-  <path d="M 200 100 L 257 43 A 80 80 0 0 0 143 43 Z" fill="color-mix(in srgb, var(--app-chart-purple) 10%, transparent)" stroke="none"/>
-
-  <!-- INSCRIBED ANGLE: from point E on circle looking at arc AD -->
-  <!-- E at bottom: (200, 180) -->
-  <circle cx="200" cy="180" r="3.5" fill="var(--app-chart-orange)"/>
-  <text x="206" y="184" font-size="10" fill="var(--app-chart-orange)">E</text>
-  <line x1="200" y1="180" x2="257" y2="43" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,2" opacity="0.7"/>
-  <line x1="200" y1="180" x2="143" y2="43" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,2" opacity="0.7"/>
-
-  <!-- Legend on right -->
-  <rect x="300" y="20" width="172" height="160" rx="7" fill="color-mix(in srgb, var(--app-chart-blue) 4%, transparent)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
-  <text x="386" y="40" font-size="10" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">Key Relationships</text>
-
-  <line x1="312" y1="58" x2="322" y2="58" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="328" y="62" font-size="9" fill="var(--app-text)">Radius: center to edge</text>
-
-  <line x1="312" y1="76" x2="322" y2="76" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="328" y="80" font-size="9" fill="var(--app-text)">Chord: two circle points</text>
-
-  <line x1="312" y1="94" x2="322" y2="94" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="328" y="98" font-size="9" fill="var(--app-text)">Arc: curve portion</text>
-
-  <rect x="312" y="107" width="10" height="10" fill="color-mix(in srgb, var(--app-chart-purple) 20%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1"/>
-  <text x="328" y="117" font-size="9" fill="var(--app-text)">Sector: pie slice</text>
-
-  <line x1="312" y1="130" x2="322" y2="130" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="3,2"/>
-  <text x="328" y="134" font-size="9" fill="var(--app-text)">Inscribed ∠: on circle</text>
-
-  <text x="386" y="155" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Inscribed ∠ = ½ central ∠</text>
-  <text x="386" y="169" font-size="8" text-anchor="middle" fill="var(--app-muted)">∠AED = ½ ∠AOD</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 264" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="264" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Parts of a circle</text>
+  <circle cx="144" cy="146" r="92" fill="color-mix(in srgb, var(--app-chart-blue) 6%, transparent)" stroke="var(--app-muted)" stroke-width="2"/>
+  <polygon points="144,146 209.1,80.9 203.1,75.5 196.8,70.6 190,66.3 182.9,62.6 175.5,59.5 167.8,57.1 160,55.4 152,54.4 144,54 136,54.4 128,55.4 120.2,57.1 112.5,59.5 105.1,62.6 98,66.3 91.2,70.6 84.9,75.5 78.9,80.9" fill="color-mix(in srgb, var(--app-chart-purple) 16%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polyline points="209.1,80.9 203.1,75.5 196.8,70.6 190,66.3 182.9,62.6 175.5,59.5 167.8,57.1 160,55.4 152,54.4 144,54 136,54.4 128,55.4 120.2,57.1 112.5,59.5 105.1,62.6 98,66.3 91.2,70.6 84.9,75.5 78.9,80.9" fill="none" stroke="var(--app-chart-purple)" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="144" y1="146" x2="209.1" y2="80.9" stroke="var(--app-chart-red)" stroke-width="2.5"/>
+  <line x1="57.5" y1="177.5" x2="230.5" y2="177.5" stroke="var(--app-chart-green)" stroke-width="2.5"/>
+  <line x1="144" y1="238" x2="209.1" y2="80.9" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="144" y1="238" x2="78.9" y2="80.9" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polyline points="158.1,131.9 156.9,130.7 155.5,129.6 154,128.7 152.5,127.9 150.8,127.2 149.2,126.7 147.5,126.3 145.7,126.1 144,126 142.3,126.1 140.5,126.3 138.8,126.7 137.2,127.2 135.5,127.9 134,128.7 132.5,129.6 131.1,130.7 129.9,131.9" fill="none" stroke="var(--app-chart-purple)" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="153.2,215.8 151.2,215.1 149.2,214.6 147.1,214.2 145,214 143,214 140.9,214.2 138.8,214.6 136.8,215.1 134.8,215.8" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="144" cy="146" r="3.5" fill="var(--app-text)"/>
+  <text x="156" y="152" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">O</text>
+  <circle cx="209.1" cy="80.9" r="3.5" fill="var(--app-chart-red)"/>
+  <text x="217.1" y="78.9" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="78.9" cy="80.9" r="3.5" fill="var(--app-chart-purple)"/>
+  <text x="69.9" y="78.9" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">D</text>
+  <circle cx="57.5" cy="177.5" r="3.5" fill="var(--app-chart-green)"/>
+  <text x="46.5" y="182.5" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">B</text>
+  <circle cx="230.5" cy="177.5" r="3.5" fill="var(--app-chart-green)"/>
+  <text x="241.5" y="182.5" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">C</text>
+  <circle cx="144" cy="238" r="3.5" fill="var(--app-chart-orange)"/>
+  <text x="144" y="255" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">E</text>
+  <text x="144" y="46" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">arc</text>
+  <text x="144" y="92" font-size="10.5" fill="var(--app-text)" text-anchor="middle">sector</text>
+  <text x="184" y="124" font-size="10.5" fill="var(--app-chart-red)" font-weight="700">radius</text>
+  <text x="92" y="190" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">chord</text>
+  <text x="144" y="120" font-size="10" fill="var(--app-text)" text-anchor="middle">90°</text>
+  <text x="144" y="206" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">45°</text>
+  <rect x="270" y="40" width="196" height="122" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="368" y="57" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">The words</text>
+  <text x="282" y="78" font-size="11.5" fill="var(--app-chart-red)" font-weight="700">radius</text>
+  <text x="330" y="78" font-size="11" fill="var(--app-text)">centre to the edge</text>
+  <text x="282" y="99" font-size="11.5" fill="var(--app-chart-green)" font-weight="700">chord</text>
+  <text x="330" y="99" font-size="11" fill="var(--app-text)">edge to edge, straight</text>
+  <text x="282" y="120" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">arc</text>
+  <text x="330" y="120" font-size="11" fill="var(--app-text)">a piece of the edge</text>
+  <text x="282" y="141" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">sector</text>
+  <text x="330" y="141" font-size="11" fill="var(--app-text)">a pie slice</text>
+  <rect x="270" y="172" width="196" height="74" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="368" y="189" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Angle at E is half the one at O</text>
+  <text x="368" y="210" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">∠AED = ½ ∠AOD</text>
+  <text x="368" y="229" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">Both look at the same arc AD.</text>
 </svg>

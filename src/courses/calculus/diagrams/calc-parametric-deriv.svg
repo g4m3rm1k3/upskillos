@@ -1,33 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Parametric Derivatives</text>
-  <rect x="8" y="24" width="464" height="36" rx="6" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="240" y="40" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">dy/dx = (dy/dt) / (dx/dt)  and  d²y/dx² = (d/dt[dy/dx]) / (dx/dt)</text>
-  <text x="240" y="56" font-size="8" fill="var(--app-text)" text-anchor="middle">Chain rule: dy/dx = (dy/dt)·(dt/dx) — the parameter t cancels</text>
-  <!-- Left: curve with tangent -->
-  <rect x="8" y="68" width="230" height="126" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <line x1="20" y1="160" x2="228" y2="160" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="20" y1="80" x2="20" y2="164" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Ellipse parametric curve -->
-  <ellipse cx="124" cy="130" rx="80" ry="44" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <!-- Point on curve -->
-  <circle cx="164" cy="90" r="5" fill="var(--app-chart-red)"/>
-  <!-- Tangent at point -->
-  <line x1="130" y1="108" x2="200" y2="72" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="205" y="80" font-size="7.5" fill="var(--app-chart-red)">slope = dy/dx</text>
-  <!-- Labels -->
-  <text x="124" y="156" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">x=a cos t, y=b sin t</text>
-  <text x="124" y="170" font-size="7.5" fill="var(--app-text)" text-anchor="middle">dx/dt=−a sin t, dy/dt=b cos t</text>
-  <text x="124" y="184" font-size="7.5" fill="var(--app-text)" text-anchor="middle">dy/dx = −(b/a) cot t</text>
-  <!-- Right panel: second derivative -->
-  <rect x="246" y="68" width="226" height="126" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="359" y="86" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Concavity via d²y/dx²</text>
-  <rect x="254" y="92" width="210" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="359" y="104" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">d²y/dx² = (d/dt[dy/dx]) / (dx/dt)</text>
-  <text x="359" y="120" font-size="8" fill="var(--app-text)" text-anchor="middle">d²y/dx² &gt; 0 → concave up</text>
-  <text x="359" y="134" font-size="8" fill="var(--app-text)" text-anchor="middle">d²y/dx² &lt; 0 → concave down</text>
-  <rect x="254" y="142" width="210" height="46" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="359" y="158" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">Horizontal tangent: dy/dt = 0</text>
-  <text x="359" y="172" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">Vertical tangent: dx/dt = 0</text>
-  <text x="359" y="186" font-size="7.5" fill="var(--app-text)" text-anchor="middle">(Check both simultaneously for cusps)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 244" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="244" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Slope of a parametric curve</text>
+  <line x1="18" y1="120" x2="238" y2="120" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="240,120 232.6,123.3 232.6,116.7" fill="var(--app-muted)"/>
+  <line x1="128" y1="200" x2="128" y2="40" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="128,38 131.3,45.4 124.7,45.4" fill="var(--app-muted)"/>
+  <text x="242" y="132" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="135" y="46" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="219.7,120 219.5,117 219.2,114.1 218.5,111.1 217.7,108.2 216.5,105.3 215.2,102.5 213.6,99.7 211.7,97 209.7,94.3 207.4,91.7 204.9,89.1 202.2,86.7 199.2,84.3 196.1,82.1 192.8,79.9 189.3,77.9 185.7,76 181.9,74.2 177.9,72.5 173.8,70.9 169.6,69.5 165.3,68.2 160.9,67.1 156.3,66.1 151.7,65.3 147.1,64.6 142.3,64 137.6,63.6 132.8,63.4 128,63.3 123.2,63.4 118.4,63.6 113.7,64 108.9,64.6 104.3,65.3 99.7,66.1 95.1,67.1 90.7,68.2 86.4,69.5 82.2,70.9 78.1,72.5 74.1,74.2 70.3,76 66.7,77.9 63.2,79.9 59.9,82.1 56.8,84.3 53.8,86.7 51.1,89.1 48.6,91.7 46.3,94.3 44.3,97 42.4,99.7 40.8,102.5 39.5,105.3 38.3,108.2 37.5,111.1 36.8,114.1 36.5,117 36.3,120 36.5,123 36.8,125.9 37.5,128.9 38.3,131.8 39.5,134.7 40.8,137.5 42.4,140.3 44.3,143 46.3,145.7 48.6,148.3 51.1,150.9 53.8,153.3 56.8,155.7 59.9,157.9 63.2,160.1 66.7,162.1 70.3,164 74.1,165.8 78.1,167.5 82.2,169.1 86.4,170.5 90.7,171.8 95.1,172.9 99.7,173.9 104.3,174.7 108.9,175.4 113.7,176 118.4,176.4 123.2,176.6 128,176.7 132.8,176.6 137.6,176.4 142.3,176 147.1,175.4 151.7,174.7 156.3,173.9 160.9,172.9 165.3,171.8 169.6,170.5 173.8,169.1 177.9,167.5 181.9,165.8 185.7,164 189.3,162.1 192.8,160.1 196.1,157.9 199.2,155.7 202.2,153.3 204.9,150.9 207.4,148.3 209.7,145.7 211.7,143 213.6,140.3 215.2,137.5 216.5,134.7 217.7,131.8 218.5,128.9 219.2,125.9 219.5,123 219.7,120" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="137.4,53.4 138.8,54 140.1,54.6 141.5,55.3 142.8,55.9 144.2,56.5 145.5,57.2 146.9,57.8 148.2,58.4 149.6,59.1 151,59.7 152.3,60.3 153.7,61 155,61.6 156.4,62.2 157.7,62.9 159.1,63.5 160.4,64.1 161.8,64.8 163.1,65.4 164.5,66 165.9,66.7 167.2,67.3 168.6,67.9 169.9,68.6 171.3,69.2 172.6,69.8 174,70.5 175.3,71.1 176.7,71.7 178,72.4 179.4,73 180.8,73.6 182.1,74.3 183.5,74.9 184.8,75.5 186.2,76.1 187.5,76.8 188.9,77.4 190.2,78 191.6,78.7 192.9,79.3 194.3,79.9 195.7,80.6 197,81.2 198.4,81.8 199.7,82.5 201.1,83.1 202.4,83.7 203.8,84.4 205.1,85 206.5,85.6 207.9,86.3 209.2,86.9 210.6,87.5 211.9,88.2 213.3,88.8 214.6,89.4 216,90.1 217.3,90.7 218.7,91.3 220,92 221.4,92.6 222.8,93.2 224.1,93.9 225.5,94.5 226.8,95.1 228.2,95.8 229.5,96.4 230.9,97 232.2,97.7 233.6,98.3 234.9,98.9" fill="none" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="183.2" cy="74.8" r="4" fill="var(--app-chart-red)"/>
+  <text x="187.2" y="65.8" font-size="10.5" fill="var(--app-chart-red)">(x(t), y(t))</text>
+  <line x1="128" y1="120" x2="183.2" y2="74.8" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="128" y="216" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">x = a cos t,  y = b sin t</text>
+  <text x="128" y="233" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">dy/dx = −(b/a) · cos t / sin t</text>
+  <rect x="252" y="36" width="214" height="70" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="359" y="53" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">First derivative</text>
+  <text x="359" y="74" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">dy/dx = (dy/dt) / (dx/dt)</text>
+  <text x="359" y="92" font-size="12" fill="var(--app-muted)" text-anchor="middle">needs dx/dt ≠ 0</text>
+  <rect x="252" y="114" width="214" height="52" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="359" y="131" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Second derivative</text>
+  <text x="359" y="152" font-size="11.5" fill="var(--app-text)" text-anchor="middle">d²y/dx² = (d/dt [dy/dx]) / (dx/dt)</text>
+  <rect x="252" y="174" width="214" height="58" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="359" y="191" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Tangent lines</text>
+  <text x="359" y="208" font-size="11" fill="var(--app-text)" text-anchor="middle">flat where dy/dt = 0</text>
+  <text x="359" y="223" font-size="11" fill="var(--app-text)" text-anchor="middle">upright where dx/dt = 0</text>
 </svg>

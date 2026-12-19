@@ -1,35 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Optimization — Classic Box Problem</text>
-  <!-- Box diagram panel -->
-  <rect x="8" y="24" width="210" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <text x="113" y="43" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Square cut from corners</text>
-  <!-- Flat sheet -->
-  <rect x="22" y="52" width="184" height="130" rx="2" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <!-- Cut corner squares -->
-  <rect x="22" y="52" width="26" height="26" rx="2" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="180" y="52" width="26" height="26" rx="2" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="22" y="156" width="26" height="26" rx="2" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="180" y="156" width="26" height="26" rx="2" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <!-- x label on corners -->
-  <text x="35" y="68" font-size="8" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">x</text>
-  <!-- Dimensions -->
-  <text x="113" y="148" font-size="8" fill="var(--app-text)" text-anchor="middle">(10−2x)</text>
-  <text x="220" y="118" font-size="8" fill="var(--app-chart-orange)" transform="rotate(90,220,118)">(8−2x)</text>
-
-  <!-- Solution panel -->
-  <rect x="226" y="24" width="246" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="349" y="43" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Solution</text>
-  <rect x="234" y="50" width="230" height="26" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="349" y="65" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">V(x) = x(10−2x)(8−2x)</text>
-  <text x="349" y="78" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">0 &lt; x &lt; 4   (constraint)</text>
-  <rect x="234" y="84" width="230" height="26" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="349" y="99" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">V ′(x) = (expand and diff)</text>
-  <text x="349" y="112" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle">= 12x² − 72x + 80</text>
-  <rect x="234" y="116" width="230" height="26" rx="4" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="349" y="131" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">Set V ′(x) = 0</text>
-  <text x="349" y="144" font-size="7.5" fill="var(--app-chart-orange)" text-anchor="middle">x = (72±√(72²−4·12·80))/(24)</text>
-  <rect x="234" y="148" width="230" height="40" rx="4" fill="var(--app-sunk)"/>
-  <text x="349" y="163" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">x ≈ 1.53 (valid) or 4.47 (out)</text>
-  <text x="349" y="178" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Max V ≈ 52.5 at x ≈ 1.53</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">An open box from a 10 × 8 sheet</text>
+  <rect x="34" y="62" width="180" height="144" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <rect x="34" y="62" width="26.5" height="26.5" rx="0" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="34" y="179.5" width="26.5" height="26.5" rx="0" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="187.5" y="62" width="26.5" height="26.5" rx="0" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="187.5" y="179.5" width="26.5" height="26.5" rx="0" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="60.5" y="88.5" width="127.1" height="91.1" rx="0" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="47.2" y="79.2" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700" font-style="italic">x</text>
+  <text x="124" y="138" font-size="11" fill="var(--app-text)" text-anchor="middle">base of the box</text>
+  <text x="124" y="54" font-size="11" fill="var(--app-muted)" text-anchor="middle">10</text>
+  <text x="26" y="138" font-size="11" fill="var(--app-muted)" text-anchor="end">8</text>
+  <text x="124" y="198" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">10 − 2x</text>
+  <text x="200.8" y="138" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700" transform="rotate(-90 200.8 138)">8 − 2x</text>
+  <text x="124" y="224" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">Cut the four corners, fold up the sides.</text>
+  <rect x="236" y="36" width="230" height="70" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="351" y="53" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Volume = length · width · height</text>
+  <text x="351" y="74" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">V = (10 − 2x)(8 − 2x) · x</text>
+  <text x="351" y="92" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">0 &lt; x &lt; 4: the width is 8 − 2x</text>
+  <rect x="236" y="114" width="230" height="122" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="351" y="131" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Where is V largest?</text>
+  <text x="351" y="150" font-size="11.5" fill="var(--app-text)" text-anchor="middle">V = 4x³ − 36x² + 80x</text>
+  <text x="351" y="170" font-size="11.5" fill="var(--app-text)" text-anchor="middle">V ′ = 12x² − 72x + 80 = 0</text>
+  <text x="351" y="190" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">x ≈ 1.47 or 4.53 (too big)</text>
+  <text x="351" y="210" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">V(1.47) ≈ 52.5</text>
 </svg>

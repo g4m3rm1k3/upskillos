@@ -1,66 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Similar Triangles — The Scaling Law</text>
-
-  <!-- Small triangle: vertices (30,170), (130,170), (80,70) -->
-  <polygon points="30,170 130,170 80,70" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-
-  <!-- Label sides of small triangle -->
-  <!-- Bottom (a): 30→130 = 100px  -->
-  <text x="80" y="185" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">a = 5</text>
-  <!-- Left (b): 30,170→80,70 length = √(50²+100²)=√12500≈112 -->
-  <text x="42" y="120" font-size="9" fill="var(--app-chart-blue)" font-weight="700">b = 6</text>
-  <!-- Right (c): 130,170→80,70 -->
-  <text x="118" y="120" font-size="9" fill="var(--app-chart-blue)" font-weight="700">c = 7</text>
-
-  <!-- Angle marks (same angles) -->
-  <text x="36" y="168" font-size="11" fill="var(--app-chart-red)">∠A</text>
-  <text x="115" y="168" font-size="11" fill="var(--app-chart-red)">∠B</text>
-  <text x="75" y="82" font-size="11" fill="var(--app-chart-red)">∠C</text>
-
-  <!-- Scale factor label -->
-  <rect x="148" y="95" width="56" height="30" rx="6" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="176" y="108" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">scale</text>
-  <text x="176" y="119" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="800">k = 1.6</text>
-  <defs>
-    <marker id="arr3" markerWidth="8" markerHeight="7" refX="7" refY="3.5" orient="auto">
-      <polygon points="0,0 8,3.5 0,7" fill="var(--app-chart-orange)"/>
-    </marker>
-  </defs>
-  <line x1="204" y1="110" x2="222" y2="110" stroke="var(--app-chart-orange)" stroke-width="1.5" marker-end="url(#arr3)"/>
-
-  <!-- Large triangle: scaled by 1.6 from (230,170) to (390,170) -->
-  <!-- Base = 160, height = 160, left vertex at (310,10)... but that's off screen -->
-  <!-- Let me use scale 1.4: base=140, height=140 -->
-  <!-- vertices: (226,178), (366,178), (296,18) -->
-  <polygon points="226,178 366,178 296,50" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-
-  <!-- Label sides of large triangle -->
-  <text x="296" y="194" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">a′ = 8</text>
-  <text x="233" y="116" font-size="9" fill="var(--app-chart-green)" font-weight="700">b′ = 9.6</text>
-  <text x="355" y="116" font-size="9" fill="var(--app-chart-green)" font-weight="700">c′ = 11.2</text>
-
-  <!-- Same angle marks -->
-  <text x="230" y="176" font-size="11" fill="var(--app-chart-red)">∠A</text>
-  <text x="346" y="176" font-size="11" fill="var(--app-chart-red)">∠B</text>
-  <text x="288" y="62" font-size="11" fill="var(--app-chart-red)">∠C</text>
-
-  <!-- Same shape -->
-  <text x="296" y="34" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">same angles ↑</text>
-
-  <!-- Proportion equations on right -->
-  <rect x="380" y="40" width="92" height="110" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-teal)" stroke-width="1.5"/>
-  <text x="426" y="58" font-size="8.5" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">Ratios Equal</text>
-  <line x1="384" y1="64" x2="468" y2="64" stroke="color-mix(in srgb, var(--app-chart-teal) 50%, transparent)" stroke-width="1"/>
-  <text x="426" y="78" font-size="8.5" fill="var(--app-chart-teal)" text-anchor="middle">a/a′ = 5/8</text>
-  <text x="426" y="92" font-size="8.5" fill="var(--app-chart-teal)" text-anchor="middle">b/b′ = 6/9.6</text>
-  <text x="426" y="106" font-size="8.5" fill="var(--app-chart-teal)" text-anchor="middle">c/c′ = 7/11.2</text>
-  <line x1="384" y1="112" x2="468" y2="112" stroke="color-mix(in srgb, var(--app-chart-teal) 50%, transparent)" stroke-width="1"/>
-  <text x="426" y="126" font-size="8.5" fill="var(--app-chart-teal)" text-anchor="middle" font-weight="700">all = 1/k</text>
-
-  <!-- Bottom formula -->
-  <rect x="10" y="170" width="210" height="26" rx="6" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="115" y="182" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">Areas: if sides scale by k,</text>
-  <text x="115" y="193" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">area scales by k²</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Similar triangles: same angles, sides in one ratio</text>
+  <polygon points="44,164 109,164 59.6,87.6" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="76.5" y="180" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">5</text>
+  <text x="44.8" y="125.8" font-size="11" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">6</text>
+  <text x="91.3" y="125.8" font-size="11" fill="var(--app-chart-blue)" font-weight="700">7</text>
+  <polyline points="57,164 56.9,162.8 56.8,161.6 56.5,160.5 56.1,159.4 55.7,158.3 55.1,157.2 54.4,156.2 53.7,155.3 52.9,154.5 51.9,153.7 51,153 49.9,152.4 48.9,151.9 47.8,151.6 46.6,151.3" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polyline points="101.9,153.1 101,153.8 100.1,154.5 99.3,155.4 98.5,156.3 97.9,157.3 97.3,158.3 96.8,159.4 96.5,160.5 96.2,161.7 96.1,162.8 96,164" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="192,164 296,164 217,41.7" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="244" y="180" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">8</text>
+  <text x="197.5" y="102.9" font-size="11" fill="var(--app-chart-green)" text-anchor="end" font-weight="700">9.6</text>
+  <text x="263.5" y="102.9" font-size="11" fill="var(--app-chart-green)" font-weight="700">11.2</text>
+  <polyline points="205,164 204.9,162.8 204.8,161.6 204.5,160.5 204.1,159.4 203.7,158.3 203.1,157.2 202.4,156.2 201.7,155.3 200.9,154.5 199.9,153.7 199,153 197.9,152.4 196.9,151.9 195.8,151.6 194.6,151.3" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polyline points="288.9,153.1 288,153.8 287.1,154.5 286.3,155.4 285.5,156.3 284.9,157.3 284.3,158.3 283.8,159.4 283.5,160.5 283.2,161.7 283.1,162.8 283,164" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <line x1="140" y1="112" x2="172" y2="112" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <polygon points="174,112 165.8,115.7 165.8,108.3" fill="var(--app-chart-purple)"/>
+  <text x="156" y="102" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">× 1.6</text>
+  <rect x="330" y="40" width="136" height="124" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="398" y="57" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">One ratio</text>
+  <text x="398" y="78" font-size="12" fill="var(--app-text)" text-anchor="middle">8 / 5 = 1.6</text>
+  <text x="398" y="99" font-size="12" fill="var(--app-text)" text-anchor="middle">9.6 / 6 = 1.6</text>
+  <text x="398" y="120" font-size="12" fill="var(--app-text)" text-anchor="middle">11.2 / 7 = 1.6</text>
+  <text x="398" y="141" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">k = 1.6</text>
+  <rect x="44" y="196" width="422" height="42" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="255" y="222" font-size="11.5" fill="var(--app-text)" text-anchor="middle">Sides scale by k and areas by k²: here 1.6² = 2.56 times the area</text>
 </svg>

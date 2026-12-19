@@ -265,7 +265,7 @@ export default {
       {
         type: 'image',
         src: geoAreaFormulasUrl,
-        alt: 'Area formula derivations: rectangle A=bh, parallelogram (shear keeps same area), triangle (half parallelogram), circle (limit of regular polygon = πr²), trapezoid A=½(a+b)h, sector A=½r²θ, Heron\'s formula.',
+        alt: 'Six shapes with their area formulas: rectangle A = b·h, parallelogram A = b·h, triangle A = ½·b·h, trapezoid A = ½(a + b)·h, circle A = πr², and sector A = ½r²θ with θ in radians. Each says how it comes from the rectangle.',
         caption: 'One formula, all shapes: A = b×h is the seed. Shear → parallelogram. Diagonal → triangle. Average base → trapezoid. Unrolled sectors → circle πr².',
       },
       {

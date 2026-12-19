@@ -1,22 +1,33 @@
-<svg viewBox="0 0 280 240" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 12px;">
-  <rect width="280" height="240" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="140" y="16" font-size="10.5" text-anchor="middle" fill="var(--app-muted)">No coordinates needed — just an integral</text>
-
-  <!-- axes -->
-  <line x1="40" y1="200" x2="240" y2="200" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="40" y1="200" x2="40" y2="20" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <text x="244" y="204" font-size="10" fill="var(--app-muted)">x</text>
-  <text x="20" y="196" font-size="10" fill="var(--app-muted)">0</text>
-  <text x="216" y="216" font-size="10" fill="var(--app-muted)">1</text>
-
-  <!-- f(x) = x -->
-  <line x1="40" y1="200" x2="220" y2="20" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <text x="225" y="20" font-size="12" fill="var(--app-chart-blue)" font-weight="700">f(x) = x</text>
-
-  <!-- g(x) = x^2 -->
-  <path d="M 40 200 Q 130 200 220 20" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <text x="225" y="42" font-size="12" fill="var(--app-chart-orange)" font-weight="700">g(x) = x²</text>
-
-  <text x="140" y="222" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">⟨f,g⟩ = ∫₀¹ f(x)g(x) dx = 1/4 → θ ≈ 15°</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">A dot product for functions</text>
+  <line x1="34" y1="230" x2="244" y2="230" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="246,230 238.6,233.3 238.6,226.7" fill="var(--app-muted)"/>
+  <line x1="34" y1="230" x2="34" y2="40" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="34,38 37.3,45.4 30.7,45.4" fill="var(--app-muted)"/>
+  <text x="248" y="242" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <polygon points="34,230 36.6,230 39.2,230 41.8,230 44.4,230 47,229.9 49.6,229.9 52.2,229.8 54.8,229.8 57.4,229.7 60,229.5 62.6,229.4 65.2,229.2 67.9,229 70.5,228.8 73.1,228.5 75.7,228.1 78.3,227.8 80.9,227.3 83.5,226.9 86.1,226.4 88.7,225.8 91.3,225.2 93.9,224.5 96.5,223.7 99.1,222.9 101.7,222 104.3,221.1 106.9,220 109.5,218.9 112.1,217.7 114.7,216.5 117.3,215.1 119.9,213.7 122.5,212.1 125.1,210.5 127.8,208.8 130.4,207 133,205.1 135.6,203 138.2,200.9 140.8,198.7 143.4,196.3 146,193.9 148.6,191.3 151.2,188.6 153.8,185.8 156.4,182.8 159,179.7 161.6,176.5 164.2,173.2 166.8,169.7 169.4,166.1 172,162.3 174.6,158.4 177.2,154.4 179.8,150.2 182.4,145.8 185,141.3 187.6,136.7 190.2,131.8 192.9,126.8 195.5,121.7 198.1,116.4 200.7,110.9 203.3,105.2 205.9,99.3 208.5,93.3 211.1,87.1 213.7,80.7 216.3,74.1 218.9,67.3 221.5,60.4 221.5,230 218.9,230 216.3,230 213.7,230 211.1,230 208.5,230 205.9,230 203.3,230 200.7,230 198.1,230 195.5,230 192.9,230 190.2,230 187.6,230 185,230 182.4,230 179.8,230 177.2,230 174.6,230 172,230 169.4,230 166.8,230 164.2,230 161.6,230 159,230 156.4,230 153.8,230 151.2,230 148.6,230 146,230 143.4,230 140.8,230 138.2,230 135.6,230 133,230 130.4,230 127.8,230 125.1,230 122.5,230 119.9,230 117.3,230 114.7,230 112.1,230 109.5,230 106.9,230 104.3,230 101.7,230 99.1,230 96.5,230 93.9,230 91.3,230 88.7,230 86.1,230 83.5,230 80.9,230 78.3,230 75.7,230 73.1,230 70.5,230 67.9,230 65.2,230 62.6,230 60,230 57.4,230 54.8,230 52.2,230 49.6,230 47,230 44.4,230 41.8,230 39.2,230 36.6,230 34,230" fill="color-mix(in srgb, var(--app-chart-purple) 20%, transparent)"/>
+  <polyline points="34,230 36.6,227.6 39.2,225.3 41.8,222.9 44.4,220.6 47,218.2 49.6,215.9 52.2,213.5 54.8,211.2 57.4,208.8 60,206.4 62.6,204.1 65.2,201.7 67.9,199.4 70.5,197 73.1,194.7 75.7,192.3 78.3,189.9 80.9,187.6 83.5,185.2 86.1,182.9 88.7,180.5 91.3,178.2 93.9,175.8 96.5,173.5 99.1,171.1 101.7,168.7 104.3,166.4 106.9,164 109.5,161.7 112.1,159.3 114.7,157 117.3,154.6 119.9,152.2 122.5,149.9 125.1,147.5 127.8,145.2 130.4,142.8 133,140.5 135.6,138.1 138.2,135.8 140.8,133.4 143.4,131 146,128.7 148.6,126.3 151.2,124 153.8,121.6 156.4,119.3 159,116.9 161.6,114.5 164.2,112.2 166.8,109.8 169.4,107.5 172,105.1 174.6,102.8 177.2,100.4 179.8,98.1 182.4,95.7 185,93.3 187.6,91 190.2,88.6 192.9,86.3 195.5,83.9 198.1,81.6 200.7,79.2 203.3,76.9 205.9,74.5 208.5,72.1 211.1,69.8 213.7,67.4 216.3,65.1 218.9,62.7 221.5,60.4" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="34,230 36.6,230 39.2,229.9 41.8,229.7 44.4,229.5 47,229.2 49.6,228.8 52.2,228.4 54.8,227.9 57.4,227.3 60,226.7 62.6,226 65.2,225.3 67.9,224.5 70.5,223.6 73.1,222.6 75.7,221.6 78.3,220.5 80.9,219.4 83.5,218.2 86.1,216.9 88.7,215.6 91.3,214.2 93.9,212.7 96.5,211.2 99.1,209.5 101.7,207.9 104.3,206.1 106.9,204.3 109.5,202.5 112.1,200.5 114.7,198.6 117.3,196.5 119.9,194.4 122.5,192.2 125.1,189.9 127.8,187.6 130.4,185.2 133,182.7 135.6,180.2 138.2,177.6 140.8,175 143.4,172.3 146,169.5 148.6,166.6 151.2,163.7 153.8,160.8 156.4,157.7 159,154.6 161.6,151.4 164.2,148.2 166.8,144.9 169.4,141.5 172,138.1 174.6,134.6 177.2,131 179.8,127.4 182.4,123.7 185,119.9 187.6,116.1 190.2,112.2 192.9,108.2 195.5,104.2 198.1,100.1 200.7,96 203.3,91.7 205.9,87.5 208.5,83.1 211.1,78.7 213.7,74.2 216.3,69.7 218.9,65 221.5,60.4" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="34,230 36.6,230 39.2,230 41.8,230 44.4,230 47,229.9 49.6,229.9 52.2,229.8 54.8,229.8 57.4,229.7 60,229.5 62.6,229.4 65.2,229.2 67.9,229 70.5,228.8 73.1,228.5 75.7,228.1 78.3,227.8 80.9,227.3 83.5,226.9 86.1,226.4 88.7,225.8 91.3,225.2 93.9,224.5 96.5,223.7 99.1,222.9 101.7,222 104.3,221.1 106.9,220 109.5,218.9 112.1,217.7 114.7,216.5 117.3,215.1 119.9,213.7 122.5,212.1 125.1,210.5 127.8,208.8 130.4,207 133,205.1 135.6,203 138.2,200.9 140.8,198.7 143.4,196.3 146,193.9 148.6,191.3 151.2,188.6 153.8,185.8 156.4,182.8 159,179.7 161.6,176.5 164.2,173.2 166.8,169.7 169.4,166.1 172,162.3 174.6,158.4 177.2,154.4 179.8,150.2 182.4,145.8 185,141.3 187.6,136.7 190.2,131.8 192.9,126.8 195.5,121.7 198.1,116.4 200.7,110.9 203.3,105.2 205.9,99.3 208.5,93.3 211.1,87.1 213.7,80.7 216.3,74.1 218.9,67.3 221.5,60.4" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="4 3"/>
+  <line x1="221.5" y1="230" x2="221.5" y2="60.4" stroke="var(--app-line-strong)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <line x1="221.5" y1="227" x2="221.5" y2="233" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="221.5" y="244" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">1</text>
+  <line x1="31" y1="60.4" x2="37" y2="60.4" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="28" y="63.9" font-size="10.5" fill="var(--app-muted)" text-anchor="end">1</text>
+  <text x="24" y="242" font-size="10.5" fill="var(--app-muted)">0</text>
+  <text x="121.8" y="139.2" font-size="11" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">f(x) = x</text>
+  <text x="217.5" y="208.1" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">area = ¼</text>
+  <text x="165.5" y="52.4" font-size="10.5" fill="var(--app-chart-orange)" font-weight="700">g(x) = x²</text>
+  <rect x="262" y="40" width="204" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="364" y="57" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Multiply, then add up over x</text>
+  <text x="364" y="78" font-size="11.5" fill="var(--app-text)" text-anchor="middle">⟨f, g⟩ = ∫₀¹ f(x) · g(x) dx</text>
+  <text x="364" y="97" font-size="11.5" fill="var(--app-text)" text-anchor="middle">= ∫₀¹ x³ dx</text>
+  <text x="364" y="116" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">= 1/4</text>
+  <rect x="262" y="142" width="204" height="104" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="364" y="159" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">So there is an angle</text>
+  <text x="364" y="180" font-size="11" fill="var(--app-text)" text-anchor="middle">‖f‖ = √(1/3),  ‖g‖ = √(1/5)</text>
+  <text x="364" y="198" font-size="11" fill="var(--app-text)" text-anchor="middle">cos θ = ¼ / (‖f‖ · ‖g‖) ≈ 0.968</text>
+  <text x="364" y="216" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">θ ≈ 14.5°</text>
+  <text x="364" y="234" font-size="11" fill="var(--app-muted)" text-anchor="middle">nearly the same direction</text>
 </svg>

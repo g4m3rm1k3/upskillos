@@ -1,37 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">First Derivative Test — Finding Local Extrema</text>
-  <!-- Local MIN panel -->
-  <rect x="8" y="26" width="224" height="168" rx="8" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="120" y="46" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">LOCAL MINIMUM</text>
-  <text x="120" y="60" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">f ′ changes − → +</text>
-  <!-- Number line -->
-  <line x1="20" y1="78" x2="224" y2="78" stroke="var(--app-text)" stroke-width="1.5"/>
-  <circle cx="120" cy="78" r="5" fill="var(--app-chart-green)"/>
-  <text x="120" y="96" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">c</text>
-  <text x="65" y="73" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">f ′ &lt; 0</text>
-  <text x="175" y="73" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">f ′ &gt; 0</text>
-  <text x="55" y="88" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">decr ↓</text>
-  <text x="178" y="88" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">incr ↑</text>
-  <!-- U-shape curve -->
-  <path d="M 30,165 Q 70,145 120,120 Q 145,108 165,120 Q 195,138 220,165" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <circle cx="120" cy="118" r="5" fill="var(--app-chart-green)"/>
-  <text x="120" y="112" font-size="7.5" fill="var(--app-chart-green)" text-anchor="middle" dy="-2">min</text>
-
-  <!-- Local MAX panel -->
-  <rect x="248" y="26" width="224" height="168" rx="8" fill="color-mix(in srgb, var(--app-chart-red) 10%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="360" y="46" font-size="9" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">LOCAL MAXIMUM</text>
-  <text x="360" y="60" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">f ′ changes + → −</text>
-  <!-- Number line -->
-  <line x1="258" y1="78" x2="462" y2="78" stroke="var(--app-text)" stroke-width="1.5"/>
-  <circle cx="360" cy="78" r="5" fill="var(--app-chart-red)"/>
-  <text x="360" y="96" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">c</text>
-  <text x="305" y="73" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">f ′ &gt; 0</text>
-  <text x="415" y="73" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">f ′ &lt; 0</text>
-  <text x="298" y="88" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">incr ↑</text>
-  <text x="415" y="88" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">decr ↓</text>
-  <!-- Hill curve -->
-  <path d="M 268,165 Q 300,140 340,115 Q 360,102 380,115 Q 410,138 452,165" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5"/>
-  <circle cx="360" cy="102" r="5" fill="var(--app-chart-red)"/>
-  <text x="360" y="96" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle" dy="-2">max</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="236" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">First derivative test</text>
+  <rect x="14" y="32" width="220" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="124" y="49" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Local minimum</text>
+  <polyline points="34,120 36.5,124.2 39,128.2 41.5,132.1 44,136 46.5,139.6 49,143.2 51.5,146.7 54,150 56.5,153.2 59,156.4 61.5,159.3 64,162.2 66.5,165 69,167.6 71.5,170.1 74,172.5 76.5,174.8 79,177 81.5,179.1 84,181 86.5,182.8 89,184.5 91.5,186.1 94,187.6 96.5,188.9 99,190.1 101.5,191.2 104,192.2 106.5,193.1 109,193.9 111.5,194.5 114,195.1 116.5,195.5 119,195.8 121.5,195.9 124,196 126.5,195.9 129,195.8 131.5,195.5 134,195.1 136.5,194.5 139,193.9 141.5,193.1 144,192.2 146.5,191.2 149,190.1 151.5,188.9 154,187.6 156.5,186.1 159,184.5 161.5,182.8 164,181 166.5,179.1 169,177 171.5,174.8 174,172.5 176.5,170.1 179,167.6 181.5,165 184,162.2 186.5,159.3 189,156.4 191.5,153.2 194,150 196.5,146.7 199,143.2 201.5,139.6 204,136 206.5,132.1 209,128.2 211.5,124.2 214,120" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="124" cy="196" r="4" fill="var(--app-chart-green)"/>
+  <text x="124" y="185" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">min</text>
+  <line x1="34" y1="82" x2="214" y2="82" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <circle cx="124" cy="82" r="4" fill="var(--app-chart-green)"/>
+  <text x="124" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">c</text>
+  <text x="74" y="72" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f ′ &lt; 0</text>
+  <text x="74" y="100" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">down ↘</text>
+  <text x="174" y="72" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f ′ &gt; 0</text>
+  <text x="174" y="100" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">up ↗</text>
+  <text x="124" y="214" font-size="11" fill="var(--app-text)" text-anchor="middle">f ′ changes − to +</text>
+  <rect x="246" y="32" width="220" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="356" y="49" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Local maximum</text>
+  <polyline points="266,196 268.5,191.8 271,187.8 273.5,183.9 276,180 278.5,176.4 281,172.8 283.5,169.3 286,166 288.5,162.8 291,159.6 293.5,156.7 296,153.8 298.5,151 301,148.4 303.5,145.9 306,143.5 308.5,141.2 311,139 313.5,136.9 316,135 318.5,133.2 321,131.5 323.5,129.9 326,128.4 328.5,127.1 331,125.9 333.5,124.8 336,123.8 338.5,122.9 341,122.1 343.5,121.5 346,120.9 348.5,120.5 351,120.2 353.5,120.1 356,120 358.5,120.1 361,120.2 363.5,120.5 366,120.9 368.5,121.5 371,122.1 373.5,122.9 376,123.8 378.5,124.8 381,125.9 383.5,127.1 386,128.4 388.5,129.9 391,131.5 393.5,133.2 396,135 398.5,136.9 401,139 403.5,141.2 406,143.5 408.5,145.9 411,148.4 413.5,151 416,153.8 418.5,156.7 421,159.6 423.5,162.8 426,166 428.5,169.3 431,172.8 433.5,176.4 436,180 438.5,183.9 441,187.8 443.5,191.8 446,196" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="356" cy="120" r="4" fill="var(--app-chart-red)"/>
+  <text x="356" y="111" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">max</text>
+  <line x1="266" y1="82" x2="446" y2="82" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <circle cx="356" cy="82" r="4" fill="var(--app-chart-red)"/>
+  <text x="356" y="100" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">c</text>
+  <text x="306" y="72" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f ′ &gt; 0</text>
+  <text x="306" y="100" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">up ↗</text>
+  <text x="406" y="72" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">f ′ &lt; 0</text>
+  <text x="406" y="100" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">down ↘</text>
+  <text x="356" y="214" font-size="11" fill="var(--app-text)" text-anchor="middle">f ′ changes + to −</text>
 </svg>

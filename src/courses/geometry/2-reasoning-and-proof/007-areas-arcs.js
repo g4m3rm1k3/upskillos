@@ -652,7 +652,7 @@ export default {
       {
         type: 'image',
         src: geoAreaFormulasUrl,
-        alt: 'Area formula derivations: rectangle A=bh, parallelogram (shear), triangle (half parallelogram), circle (limit of regular polygon), trapezoid, sector A=½r²θ, Heron\'s formula.',
+        alt: 'Six shapes with their area formulas: rectangle A = b·h, parallelogram A = b·h, triangle A = ½·b·h, trapezoid A = ½(a + b)·h, circle A = πr², and sector A = ½r²θ with θ in radians. Each says how it comes from the rectangle.',
         caption: 'Every formula is a rearrangement of A = b×h. Height always means perpendicular distance, never slant length.',
       },
       {

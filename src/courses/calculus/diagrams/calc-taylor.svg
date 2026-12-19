@@ -1,68 +1,34 @@
-<svg viewBox="0 0 488 230" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="488" height="230" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Taylor Polynomials Converging to sin(x)</text>
-
-  <!-- Axes -->
-  <line x1="40" y1="120" x2="360" y2="120" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <line x1="40" y1="20" x2="40" y2="185" stroke-width="1.5" stroke="var(--app-muted)"/>
-  <polygon points="356,116 356,124 366,120" fill="var(--app-muted)"/>
-  <polygon points="36,20 44,20 40,12" fill="var(--app-muted)"/>
-  <text x="368" y="124" font-size="10" font-style="italic" fill="var(--app-muted)">x</text>
-  <text x="28" y="18" font-size="10" font-style="italic" fill="var(--app-muted)">y</text>
-
-  <!-- x-axis labels: -π at x≈40, 0 at x=200, π at x=360 -->
-  <text x="40" y="133" font-size="9" text-anchor="middle" fill="var(--app-muted)">−π</text>
-  <text x="200" y="133" font-size="9" text-anchor="middle" fill="var(--app-muted)">0</text>
-  <text x="360" y="133" font-size="9" text-anchor="middle" fill="var(--app-muted)">π</text>
-
-  <!-- 0 line -->
-  <line x1="38" y1="120" x2="45" y2="120" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="33" y="124" font-size="9" text-anchor="end" fill="var(--app-muted)">0</text>
-  <line x1="38" y1="40" x2="45" y2="40" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="33" y="44" font-size="9" text-anchor="end" fill="var(--app-muted)">1</text>
-  <line x1="38" y1="200" x2="45" y2="200" stroke-width="1" stroke="var(--app-muted)"/>
-  <text x="33" y="204" font-size="9" text-anchor="end" fill="var(--app-muted)">−1</text>
-
-  <!-- T1(x) = x: line through (−π, −π) → (π, π) scaled -->
-  <!-- x ∈ [−π, π] maps to SVG x ∈ [40, 360], y: sin ∈ [−1,1] maps to SVG y ∈ [200, 40] (inverted) -->
-  <!-- T1: y = x, so at x=−π: T1=−π≈−3.14, SVG_y = 120 + 3.14*80 = 371 (clamp to 200) -->
-  <!-- Let's plot T1 from x=-1.5 to 1.5: T1(−1.5)=−1.5, T1(1.5)=1.5 -->
-  <!-- SVGx = 40 + (x+π)/(2π) * 320; SVGy = 120 − y*80 -->
-  <!-- x=−1.5: SVGx=40+(1.642/6.283)*320=123, SVGy=120+120=240(clip)→200 -->
-  <!-- x=1.5: SVGx=40+(4.642/6.283)*320=277, SVGy=120-120=0(clip)→20 -->
-  <line x1="80" y1="200" x2="320" y2="40" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="5,3"/>
-
-  <!-- T3(x) = x - x³/6 -->
-  <!-- Key points computed: at x=±π/2 (SVGx=120,280): T3≈0.924, sin≈1 close -->
-  <!-- Approximate path for T3 -->
-  <path d="M 40,115 C 70,175 100,200 120,196 C 140,192 160,155 200,120 C 240,85 260,48 280,44 C 300,40 330,65 360,125" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="6,3"/>
-
-  <!-- sin(x) — true function -->
-  <path d="M 40,120 C 70,185 110,200 160,160 C 190,138 200,120 200,120 C 200,120 210,102 240,80 C 290,40 330,55 360,120" fill="none" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-
-  <!-- T5(x) very close to sin(x) in middle range -->
-  <path d="M 40,121 C 70,183 110,199 155,160 C 185,137 200,120 200,120 C 215,103 240,82 285,42 C 310,35 340,62 360,120" fill="none" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-dasharray="4,2"/>
-
-  <!-- Legend -->
-  <rect x="370" y="30" width="102" height="98" rx="6" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <line x1="378" y1="50" x2="405" y2="50" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <text x="410" y="54" font-size="9" fill="var(--app-muted)">T₁(x) = x</text>
-  <line x1="378" y1="68" x2="405" y2="68" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="6,3"/>
-  <text x="410" y="72" font-size="9" fill="var(--app-chart-orange)">T₃(x)</text>
-  <line x1="378" y1="86" x2="405" y2="86" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-dasharray="4,2"/>
-  <text x="410" y="90" font-size="9" fill="var(--app-chart-green)">T₅(x)</text>
-  <line x1="378" y1="104" x2="405" y2="104" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <text x="410" y="108" font-size="9" fill="var(--app-chart-blue)">sin(x)</text>
-
-  <!-- Formula panel -->
-  <rect x="370" y="136" width="102" height="80" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1"/>
-  <text x="421" y="150" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">sin(x) = Σ</text>
-  <text x="421" y="163" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">(−1)ⁿ x²ⁿ⁺¹</text>
-  <line x1="385" y1="167" x2="463" y2="167" stroke="var(--app-chart-blue)" stroke-width="0.8"/>
-  <text x="421" y="178" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">(2n+1)!</text>
-  <text x="421" y="193" font-size="8" fill="var(--app-chart-blue)" text-anchor="middle">= x − x³/3! + x⁵/5! − ···</text>
-  <text x="421" y="207" font-size="7" text-anchor="middle" fill="var(--app-muted)">converges for all x</text>
-
-  <text x="195" y="220" font-size="8.5" text-anchor="middle" fill="var(--app-muted)">More terms → polynomial matches sin(x) over a wider range</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Taylor polynomials of sin x</text>
+  <line x1="18" y1="142" x2="318" y2="142" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="320,142 312.6,145.3 312.6,138.7" fill="var(--app-muted)"/>
+  <line x1="168" y1="248" x2="168" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="168,34 171.3,41.4 164.7,41.4" fill="var(--app-muted)"/>
+  <text x="322" y="154" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="175" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="20.9,101.1 23.3,99.8 25.8,98.9 28.2,98.2 30.7,97.9 33.1,97.9 35.6,98.2 38,98.8 40.5,99.7 43,100.9 45.4,102.5 47.9,104.3 50.3,106.4 52.8,108.7 55.2,111.3 57.7,114.1 60.1,117.1 62.6,120.3 65,123.7 67.5,127.1 69.9,130.7 72.4,134.4 74.8,138.1 77.3,141.8 79.7,145.6 82.2,149.3 84.6,153 87.1,156.6 89.5,160.1 92,163.4 94.4,166.6 96.9,169.7 99.3,172.5 101.8,175.1 104.3,177.4 106.7,179.6 109.2,181.4 111.6,182.9 114.1,184.2 116.5,185.2 119,185.8 121.4,186.1 123.9,186.1 126.3,185.8 128.8,185.2 131.2,184.2 133.7,183 136.1,181.5 138.6,179.6 141,177.5 143.5,175.2 145.9,172.6 148.4,169.8 150.8,166.8 153.3,163.6 155.7,160.2 158.2,156.7 160.6,153.1 163.1,149.5 165.5,145.7 168,142 170.5,138.3 172.9,134.5 175.4,130.9 177.8,127.3 180.3,123.8 182.7,120.4 185.2,117.2 187.6,114.2 190.1,111.4 192.5,108.8 195,106.5 197.4,104.4 199.9,102.5 202.3,101 204.8,99.8 207.2,98.8 209.7,98.2 212.1,97.9 214.6,97.9 217,98.2 219.5,98.8 221.9,99.8 224.4,101.1 226.8,102.6 229.3,104.4 231.8,106.6 234.2,108.9 236.7,111.5 239.1,114.3 241.6,117.4 244,120.6 246.5,123.9 248.9,127.4 251.4,131 253.8,134.7 256.3,138.4 258.7,142.2 261.2,145.9 263.6,149.6 266.1,153.3 268.5,156.9 271,160.3 273.4,163.7 275.9,166.9 278.3,169.9 280.8,172.7 283.2,175.3 285.7,177.6 288.1,179.7 290.6,181.5 293,183.1 295.5,184.3 298,185.2 300.4,185.8 302.9,186.1 305.3,186.1 307.8,185.8 310.2,185.1 312.7,184.2 315.1,182.9" fill="none" stroke="var(--app-chart-blue)" stroke-width="4" stroke-linejoin="round"/>
+  <polyline points="100.5,245.3 102.4,242.5 104.3,239.6 106.1,236.7 108,233.9 109.9,231 111.8,228.1 113.6,225.3 115.5,222.4 117.4,219.5 119.2,216.6 121.1,213.8 123,210.9 124.9,208 126.8,205.2 128.6,202.3 130.5,199.4 132.4,196.5 134.2,193.7 136.1,190.8 138,187.9 139.9,185.1 141.8,182.2 143.6,179.3 145.5,176.4 147.4,173.6 149.2,170.7 151.1,167.8 153,165 154.9,162.1 156.8,159.2 158.6,156.4 160.5,153.5 162.4,150.6 164.2,147.7 166.1,144.9 168,142 169.9,139.1 171.8,136.3 173.6,133.4 175.5,130.5 177.4,127.6 179.2,124.8 181.1,121.9 183,119 184.9,116.2 186.8,113.3 188.6,110.4 190.5,107.5 192.4,104.7 194.2,101.8 196.1,98.9 198,96.1 199.9,93.2 201.8,90.3 203.6,87.5 205.5,84.6 207.4,81.7 209.2,78.8 211.1,76 213,73.1 214.9,70.2 216.8,67.4 218.6,64.5 220.5,61.6 222.4,58.7 224.2,55.9 226.1,53 228,50.1 229.9,47.3 231.8,44.4 233.6,41.5 235.5,38.6" fill="none" stroke="var(--app-muted)" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <polyline points="75,37.7 76.5,47.2 78,56.2 79.5,64.9 81,73.3 82.5,81.2 84,88.8 85.5,96.1 87,103 88.5,109.6 90,115.9 91.5,121.8 93,127.5 94.5,132.8 96,137.8 97.5,142.5 99,146.9 100.5,151 102,154.9 103.5,158.5 105,161.8 106.5,164.8 108,167.6 109.5,170.2 111,172.5 112.5,174.5 114,176.4 115.5,178 117,179.4 118.5,180.6 120,181.6 121.5,182.4 123,183 124.5,183.4 126,183.6 127.5,183.6 129,183.5 130.5,183.2 132,182.8 133.5,182.2 135,181.5 136.5,180.6 138,179.7 139.5,178.5 141,177.3 142.5,176 144,174.5 145.5,173 147,171.3 148.5,169.6 150,167.8 151.5,165.9 153,163.9 154.5,161.9 156,159.8 157.5,157.7 159,155.6 160.5,153.4 162,151.1 163.5,148.9 165,146.6 166.5,144.3 168,142 169.5,139.7 171,137.4 172.5,135.1 174,132.9 175.5,130.6 177,128.4 178.5,126.3 180,124.2 181.5,122.1 183,120.1 184.5,118.1 186,116.2 187.5,114.4 189,112.7 190.5,111 192,109.5 193.5,108 195,106.7 196.5,105.5 198,104.3 199.5,103.4 201,102.5 202.5,101.8 204,101.2 205.5,100.8 207,100.5 208.5,100.4 210,100.4 211.5,100.6 213,101 214.5,101.6 216,102.4 217.5,103.4 219,104.6 220.5,106 222,107.6 223.5,109.5 225,111.5 226.5,113.8 228,116.4 229.5,119.2 231,122.2 232.5,125.5 234,129.1 235.5,133 237,137.1 238.5,141.5 240,146.2 241.5,151.2 243,156.5 244.5,162.2 246,168.1 247.5,174.4 249,181 250.5,187.9 252,195.2 253.5,202.8 255,210.7 256.5,219.1 258,227.8 259.5,236.8 261,246.3" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="49.5,243.7 51,234 52.5,225.1 54,217 55.5,209.7 57,203.1 58.5,197.1 60,191.8 61.5,187.1 63,182.9 64.5,179.3 66,176.2 67.5,173.5 69,171.3 70.5,169.4 72,167.9 73.5,166.8 75,165.9 76.5,165.4 78,165 79.5,165 81,165.1 82.5,165.4 84,165.9 85.5,166.5 87,167.3 88.5,168.2 90,169.1 91.5,170.1 93,171.2 94.5,172.3 96,173.4 97.5,174.6 99,175.7 100.5,176.9 102,178 103.5,179 105,180.1 106.5,181 108,182 109.5,182.8 111,183.6 112.5,184.3 114,184.9 115.5,185.4 117,185.8 118.5,186.1 120,186.3 121.5,186.4 123,186.4 124.5,186.2 126,186 127.5,185.6 129,185.2 130.5,184.6 132,183.9 133.5,183.1 135,182.2 136.5,181.2 138,180.1 139.5,178.9 141,177.6 142.5,176.2 144,174.7 145.5,173.1 147,171.4 148.5,169.6 150,167.8 151.5,165.9 153,163.9 154.5,161.9 156,159.8 157.5,157.7 159,155.6 160.5,153.4 162,151.1 163.5,148.9 165,146.6 166.5,144.3 168,142 169.5,139.7 171,137.4 172.5,135.1 174,132.9 175.5,130.6 177,128.4 178.5,126.3 180,124.2 181.5,122.1 183,120.1 184.5,118.1 186,116.2 187.5,114.4 189,112.6 190.5,110.9 192,109.3 193.5,107.8 195,106.4 196.5,105.1 198,103.9 199.5,102.8 201,101.8 202.5,100.9 204,100.1 205.5,99.4 207,98.8 208.5,98.4 210,98 211.5,97.8 213,97.6 214.5,97.6 216,97.7 217.5,97.9 219,98.2 220.5,98.6 222,99.1 223.5,99.7 225,100.4 226.5,101.2 228,102 229.5,103 231,103.9 232.5,105 234,106 235.5,107.1 237,108.3 238.5,109.4 240,110.6 241.5,111.7 243,112.8 244.5,113.9 246,114.9 247.5,115.8 249,116.7 250.5,117.5 252,118.1 253.5,118.6 255,118.9 256.5,119 258,119 259.5,118.6 261,118.1 262.5,117.2 264,116.1 265.5,114.6 267,112.7 268.5,110.5 270,107.8 271.5,104.7 273,101.1 274.5,96.9 276,92.2 277.5,86.9 279,80.9 280.5,74.3 282,67 283.5,58.9 285,50 286.5,40.3" fill="none" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="77.4" cy="142" r="3" fill="var(--app-chart-blue)"/>
+  <text x="63.4" y="156" font-size="11" fill="var(--app-text)" text-anchor="middle">−π</text>
+  <circle cx="258.6" cy="142" r="3" fill="var(--app-chart-blue)"/>
+  <text x="270.6" y="136" font-size="11" fill="var(--app-text)" text-anchor="middle">π</text>
+  <line x1="165" y1="97.8" x2="171" y2="97.8" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="162" y="101.3" font-size="10.5" fill="var(--app-muted)" text-anchor="end">1</text>
+  <rect x="330" y="36" width="138" height="108" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <line x1="340" y1="56" x2="362" y2="56" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <text x="369" y="60" font-size="11" fill="var(--app-text)">sin x</text>
+  <line x1="340" y1="80" x2="362" y2="80" stroke="var(--app-muted)" stroke-width="1.8" stroke-dasharray="5 4"/>
+  <text x="369" y="84" font-size="11" fill="var(--app-text)">T₁ = x</text>
+  <line x1="340" y1="104" x2="362" y2="104" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <text x="369" y="108" font-size="11" fill="var(--app-text)">T₃ = T₁ − x³/6</text>
+  <line x1="340" y1="128" x2="362" y2="128" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <text x="369" y="132" font-size="11" fill="var(--app-text)">T₅ = T₃ + x⁵/120</text>
+  <rect x="330" y="154" width="138" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="399" y="171" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">More terms</text>
+  <text x="399" y="190" font-size="10.5" fill="var(--app-text)" text-anchor="middle">follow sin x further out.</text>
+  <text x="399" y="208" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Near 0 even T₁ is close:</text>
+  <text x="399" y="226" font-size="10.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">sin x ≈ x</text>
 </svg>

@@ -1,48 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Implicit Differentiation on a Circle x² + y² = 25</text>
-
-  <!-- Circle graph -->
-  <rect x="8" y="22" width="230" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-
-  <!-- Axes -->
-  <line x1="18" y1="108" x2="228" y2="108" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="123" y1="28" x2="123" y2="186" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- Circle: center (123,108), radius 68 -->
-  <circle cx="123" cy="108" r="68" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <text x="123" y="185" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">x² + y² = 25  (r=5 units)</text>
-
-  <!-- Point on circle: (3,4) → x=3, y=4 → SVG: (123+3*13.6, 108-4*13.6) = (164, 63) -->
-  <circle cx="164" cy="63" r="5" fill="var(--app-chart-red)"/>
-  <text x="172" y="60" font-size="8" fill="var(--app-chart-red)">(3, 4)</text>
-
-  <!-- Tangent line at (3,4): slope = -x/y = -3/4. Through (164,63) -->
-  <!-- y - 63 = -3/4 (x - 164) → SVG slope: rise/run=−3/4 → dy/dx in SVG coords (y flipped) = +3/4 -->
-  <line x1="100" y1="95" x2="228" y2="2" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="215" y="14" font-size="8" fill="var(--app-chart-red)">tangent: slope=−3/4</text>
-
-  <!-- Radius from center to point -->
-  <line x1="123" y1="108" x2="164" y2="63" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="3,2"/>
-  <text x="126" y="90" font-size="7.5" fill="var(--app-muted)">radius</text>
-
-  <!-- RIGHT: the algebra -->
-  <rect x="246" y="22" width="226" height="172" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="359" y="40" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Step-by-Step: d/dx both sides</text>
-  <line x1="254" y1="46" x2="464" y2="46" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="256" y="62" font-size="8" fill="var(--app-muted)">Given: x² + y² = 25</text>
-  <text x="256" y="78" font-size="8" fill="var(--app-muted)">Differentiate both sides w.r.t. x:</text>
-  <rect x="254" y="82" width="208" height="18" rx="4" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="358" y="94" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">2x + 2y·(dy/dx) = 0</text>
-  <text x="256" y="108" font-size="7.5" fill="var(--app-muted)">  (chain rule on y²: 2y·dy/dx)</text>
-
-  <text x="256" y="126" font-size="8" fill="var(--app-muted)">Solve for dy/dx:</text>
-  <rect x="254" y="130" width="208" height="18" rx="4" fill="var(--app-chart-purple)"/>
-  <text x="358" y="142" font-size="10" fill="var(--app-panel)" text-anchor="middle" font-weight="700">dy/dx = −x / y</text>
-
-  <line x1="254" y1="154" x2="464" y2="154" stroke="var(--app-chart-purple)" stroke-width="1"/>
-  <text x="256" y="170" font-size="8" fill="var(--app-muted)">At point (3, 4):</text>
-  <text x="256" y="184" font-size="9" fill="var(--app-chart-green)" font-weight="700">dy/dx = −3/4  ✓</text>
-  <text x="256" y="196" font-size="7.5" fill="var(--app-muted)">tangent line: y−4 = −3/4·(x−3)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Implicit differentiation on x² + y² = 25</text>
+  <line x1="14" y1="141" x2="228" y2="141" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="230,141 222.6,144.3 222.6,137.7" fill="var(--app-muted)"/>
+  <line x1="121" y1="248" x2="121" y2="34" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="121,32 124.3,39.4 117.7,39.4" fill="var(--app-muted)"/>
+  <text x="232" y="153" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="128" y="40" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <circle cx="121" cy="141" r="81.1" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
+  <polyline points="116.1,36 117.6,37.2 119.2,38.3 120.7,39.4 122.2,40.6 123.7,41.7 125.2,42.8 126.7,43.9 128.2,45.1 129.7,46.2 131.2,47.3 132.7,48.5 134.2,49.6 135.7,50.7 137.3,51.9 138.8,53 140.3,54.1 141.8,55.3 143.3,56.4 144.8,57.5 146.3,58.7 147.8,59.8 149.3,60.9 150.8,62.1 152.3,63.2 153.9,64.3 155.4,65.4 156.9,66.6 158.4,67.7 159.9,68.8 161.4,70 162.9,71.1 164.4,72.2 165.9,73.4 167.4,74.5 168.9,75.6 170.4,76.8 172,77.9 173.5,79 175,80.2 176.5,81.3 178,82.4 179.5,83.5 181,84.7 182.5,85.8 184,86.9 185.5,88.1 187,89.2 188.6,90.3 190.1,91.5 191.6,92.6 193.1,93.7 194.6,94.9 196.1,96 197.6,97.1 199.1,98.3 200.6,99.4 202.1,100.5 203.6,101.7 205.1,102.8 206.7,103.9 208.2,105 209.7,106.2 211.2,107.3 212.7,108.4 214.2,109.6 215.7,110.7 217.2,111.8 218.7,113 220.2,114.1 221.7,115.2 223.2,116.4 224.8,117.5" fill="none" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="121" y1="141" x2="169.6" y2="76.2" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="148.5" y="123.1" font-size="10.5" fill="var(--app-muted)">radius</text>
+  <circle cx="169.6" cy="76.2" r="4" fill="var(--app-chart-red)"/>
+  <text x="177.6" y="71.2" font-size="11" fill="var(--app-chart-red)" font-weight="700">(3, 4)</text>
+  <text x="234.8" y="77.5" font-size="10.5" fill="var(--app-chart-red)" text-anchor="end">slope −3/4</text>
+  <line x1="202.1" y1="138" x2="202.1" y2="144" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="202.1" y="155" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">5</text>
+  <line x1="118" y1="59.9" x2="124" y2="59.9" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="115" y="63.4" font-size="10.5" fill="var(--app-muted)" text-anchor="end">5</text>
+  <rect x="244" y="34" width="222" height="112" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="355" y="51" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Differentiate both sides by x</text>
+  <text x="256" y="70" font-size="11.5" fill="var(--app-muted)">x² + y² = 25</text>
+  <text x="256" y="89" font-size="11.5" fill="var(--app-chart-blue)" font-weight="700">2x + 2y · dy/dx = 0</text>
+  <text x="256" y="108" font-size="11.5" fill="var(--app-muted)">the chain rule gives y² its dy/dx</text>
+  <text x="256" y="127" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">dy/dx = −x / y</text>
+  <rect x="244" y="154" width="222" height="94" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="355" y="171" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">At the point (3, 4)</text>
+  <text x="256" y="190" font-size="11" fill="var(--app-chart-green)" font-weight="700">dy/dx = −3/4</text>
+  <text x="256" y="208" font-size="11" fill="var(--app-text)">tangent: y − 4 = −3/4 · (x − 3)</text>
+  <text x="256" y="226" font-size="11" fill="var(--app-muted)">the radius has slope 4/3: they are ⊥</text>
 </svg>

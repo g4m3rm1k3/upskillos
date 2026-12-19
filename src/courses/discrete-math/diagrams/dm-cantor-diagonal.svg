@@ -1,32 +1,67 @@
-<svg viewBox="0 0 460 240" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="460" height="240" rx="10" fill="var(--app-sunk)"/>
-  <text x="230" y="20" font-size="12" font-weight="700" fill="var(--app-text)" text-anchor="middle">Cantor's Diagonal: Building a Number Not on Any List</text>
-
-  <g font-family="monospace" font-size="13">
-    <text x="30" y="48" fill="var(--app-text)">x&#8321; = 0.</text>
-    <text x="80" y="48" fill="var(--app-chart-red)" font-weight="700">2</text><text x="98" y="48" fill="var(--app-text)">7 1 8 2 8 ...</text>
-
-    <text x="30" y="74" fill="var(--app-text)">x&#8322; = 0.</text>
-    <text x="80" y="74" fill="var(--app-text)">3</text><text x="98" y="74" fill="var(--app-chart-red)" font-weight="700">1</text><text x="112" y="74" fill="var(--app-text)">4 1 5 9 ...</text>
-
-    <text x="30" y="100" fill="var(--app-text)">x&#8323; = 0.</text>
-    <text x="80" y="100" fill="var(--app-text)">5</text><text x="98" y="100" fill="var(--app-text)">7</text><text x="112" y="100" fill="var(--app-chart-red)" font-weight="700">7</text><text x="126" y="100" fill="var(--app-text)">2 1 6 ...</text>
-
-    <text x="30" y="126" fill="var(--app-text)">x&#8324; = 0.</text>
-    <text x="80" y="126" fill="var(--app-text)">1</text><text x="98" y="126" fill="var(--app-text)">4</text><text x="112" y="126" fill="var(--app-text)">1</text><text x="126" y="126" fill="var(--app-chart-red)" font-weight="700">4</text><text x="140" y="126" fill="var(--app-text)">2 1 ...</text>
-
-    <text x="30" y="152" fill="var(--app-muted)">x&#8325; = 0.</text>
-    <text x="80" y="152" fill="var(--app-muted)">...</text>
-  </g>
-
-  <!-- diagonal box highlight -->
-  <rect x="74" y="36" width="14" height="18" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="92" y="62" width="14" height="18" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="106" y="88" width="14" height="18" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <rect x="120" y="114" width="14" height="18" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-
-  <text x="230" y="165" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Take the diagonal digits (2,1,7,4,...), change each one (e.g. +1), and build a new number:</text>
-  <text x="230" y="183" font-size="12" font-family="monospace" font-weight="700" fill="var(--app-chart-purple)" text-anchor="middle">y = 0.3285...</text>
-  <text x="230" y="204" font-size="10" fill="var(--app-text)" text-anchor="middle">y differs from every xₙ in at least the nth digit — so y cannot be anywhere on the list.</text>
-  <text x="230" y="220" font-size="10" fill="var(--app-text)" text-anchor="middle">Any supposed complete list of reals is provably incomplete. &#8477; is uncountable.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 276" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="440" height="276" rx="12" fill="var(--app-sunk)"/>
+  <text x="220" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Cantor’s diagonal: a number that is not on the list</text>
+  <text x="70" y="62" font-size="14" fill="var(--app-text)" text-anchor="end">x₁ = 0.</text>
+  <rect x="75" y="46" width="22" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="86" y="62" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">2</text>
+  <text x="113" y="62" font-size="14" fill="var(--app-text)" text-anchor="middle">7</text>
+  <text x="140" y="62" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="167" y="62" font-size="14" fill="var(--app-text)" text-anchor="middle">8</text>
+  <text x="194" y="62" font-size="14" fill="var(--app-text)" text-anchor="middle">2</text>
+  <text x="221" y="62" font-size="14" fill="var(--app-text)" text-anchor="middle">8</text>
+  <text x="248" y="62" font-size="14" fill="var(--app-muted)">…</text>
+  <text x="70" y="89" font-size="14" fill="var(--app-text)" text-anchor="end">x₂ = 0.</text>
+  <text x="86" y="89" font-size="14" fill="var(--app-text)" text-anchor="middle">3</text>
+  <rect x="102" y="73" width="22" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="113" y="89" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">1</text>
+  <text x="140" y="89" font-size="14" fill="var(--app-text)" text-anchor="middle">4</text>
+  <text x="167" y="89" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="194" y="89" font-size="14" fill="var(--app-text)" text-anchor="middle">5</text>
+  <text x="221" y="89" font-size="14" fill="var(--app-text)" text-anchor="middle">9</text>
+  <text x="248" y="89" font-size="14" fill="var(--app-muted)">…</text>
+  <text x="70" y="116" font-size="14" fill="var(--app-text)" text-anchor="end">x₃ = 0.</text>
+  <text x="86" y="116" font-size="14" fill="var(--app-text)" text-anchor="middle">5</text>
+  <text x="113" y="116" font-size="14" fill="var(--app-text)" text-anchor="middle">7</text>
+  <rect x="129" y="100" width="22" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="140" y="116" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">7</text>
+  <text x="167" y="116" font-size="14" fill="var(--app-text)" text-anchor="middle">2</text>
+  <text x="194" y="116" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="221" y="116" font-size="14" fill="var(--app-text)" text-anchor="middle">6</text>
+  <text x="248" y="116" font-size="14" fill="var(--app-muted)">…</text>
+  <text x="70" y="143" font-size="14" fill="var(--app-text)" text-anchor="end">x₄ = 0.</text>
+  <text x="86" y="143" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="113" y="143" font-size="14" fill="var(--app-text)" text-anchor="middle">4</text>
+  <text x="140" y="143" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <rect x="156" y="127" width="22" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="167" y="143" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">4</text>
+  <text x="194" y="143" font-size="14" fill="var(--app-text)" text-anchor="middle">2</text>
+  <text x="221" y="143" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <text x="248" y="143" font-size="14" fill="var(--app-muted)">…</text>
+  <text x="70" y="170" font-size="14" fill="var(--app-text)" text-anchor="end">x₅ = 0.</text>
+  <text x="86" y="170" font-size="14" fill="var(--app-text)" text-anchor="middle">6</text>
+  <text x="113" y="170" font-size="14" fill="var(--app-text)" text-anchor="middle">9</text>
+  <text x="140" y="170" font-size="14" fill="var(--app-text)" text-anchor="middle">3</text>
+  <text x="167" y="170" font-size="14" fill="var(--app-text)" text-anchor="middle">1</text>
+  <rect x="183" y="154" width="22" height="22" rx="4" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="194" y="170" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">4</text>
+  <text x="221" y="170" font-size="14" fill="var(--app-text)" text-anchor="middle">7</text>
+  <text x="248" y="170" font-size="14" fill="var(--app-muted)">…</text>
+  <line x1="24" y1="182" x2="252" y2="182" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="70" y="206" font-size="14" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">y = 0.</text>
+  <text x="86" y="206" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">3</text>
+  <text x="113" y="206" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">2</text>
+  <text x="140" y="206" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">8</text>
+  <text x="167" y="206" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">5</text>
+  <text x="194" y="206" font-size="14" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">5</text>
+  <text x="221" y="206" font-size="14" fill="var(--app-chart-purple)">…</text>
+  <rect x="276" y="44" width="152" height="164" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="352" y="61" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">How y is made</text>
+  <text x="288" y="82" font-size="11" fill="var(--app-text)">Digit 1: x₁ has 2, take 3</text>
+  <text x="288" y="102" font-size="11" fill="var(--app-text)">Digit 2: x₂ has 1, take 2</text>
+  <text x="288" y="122" font-size="11" fill="var(--app-text)">Digit 3: x₃ has 7, take 8</text>
+  <text x="288" y="142" font-size="11" fill="var(--app-text)">Digit 4: x₄ has 4, take 5</text>
+  <text x="288" y="162" font-size="11" fill="var(--app-text)">Digit 5: x₅ has 4, take 5</text>
+  <text x="288" y="182" font-size="11" fill="var(--app-muted)">and so on, down the list</text>
+  <text x="220" y="236" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">y differs from every xₙ in digit n, so y is nowhere on the list.</text>
+  <text x="220" y="258" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">Any list of real numbers misses some: ℝ is uncountable.</text>
 </svg>

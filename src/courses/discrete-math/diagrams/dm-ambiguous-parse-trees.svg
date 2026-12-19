@@ -1,48 +1,50 @@
-<svg viewBox="0 0 420 228" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="420" height="228" rx="10" fill="var(--app-sunk)"/>
-  <text x="210" y="20" font-size="12" font-weight="700" fill="var(--app-text)" text-anchor="middle">Two Parse Trees for "id + id * id" — Ambiguous Grammar</text>
-
-  <!-- Tree 1: (id + id) * id -->
-  <g>
-    <text x="105" y="38" font-size="9.5" fill="var(--app-text)" text-anchor="middle">Tree 1: groups + first</text>
-    <line x1="105" y1="45" x2="65" y2="80" stroke="var(--app-muted)" stroke-width="1.3"/>
-    <line x1="105" y1="45" x2="105" y2="80" stroke="var(--app-muted)" stroke-width="1.3"/>
-    <line x1="105" y1="45" x2="145" y2="80" stroke="var(--app-muted)" stroke-width="1.3"/>
-    <circle cx="105" cy="45" r="13" fill="var(--app-chart-blue)"/><text x="105" y="49" font-size="9" font-weight="700" fill="var(--app-panel)" text-anchor="middle">E</text>
-    <circle cx="65" cy="90" r="11" fill="var(--app-chart-green)"/><text x="65" y="94" font-size="8" font-weight="700" fill="var(--app-panel)" text-anchor="middle">E</text>
-    <text x="105" y="85" font-size="10" fill="var(--app-chart-red)" text-anchor="middle">*</text>
-    <circle cx="145" cy="90" r="11" fill="var(--app-chart-green)"/><text x="145" y="94" font-size="8" font-weight="700" fill="var(--app-panel)" text-anchor="middle">id</text>
-
-    <line x1="65" y1="101" x2="40" y2="130" stroke="var(--app-muted)" stroke-width="1.1"/>
-    <line x1="65" y1="101" x2="90" y2="130" stroke="var(--app-muted)" stroke-width="1.1"/>
-    <text x="65" y="118" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">+</text>
-    <circle cx="40" cy="140" r="10" fill="var(--app-chart-orange)"/><text x="40" y="144" font-size="7.5" font-weight="700" fill="var(--app-panel)" text-anchor="middle">id</text>
-    <circle cx="90" cy="140" r="10" fill="var(--app-chart-orange)"/><text x="90" y="144" font-size="7.5" font-weight="700" fill="var(--app-panel)" text-anchor="middle">id</text>
-
-    <text x="105" y="175" font-size="9.5" fill="var(--app-text)" text-anchor="middle">= (id + id) &#215; id</text>
-  </g>
-
-  <line x1="215" y1="30" x2="215" y2="190" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- Tree 2: id + (id * id) -->
-  <g transform="translate(100,0)">
-    <text x="215" y="38" font-size="9.5" fill="var(--app-text)" text-anchor="middle">Tree 2: groups &#215; first</text>
-    <line x1="215" y1="45" x2="175" y2="80" stroke="var(--app-muted)" stroke-width="1.3"/>
-    <line x1="215" y1="45" x2="215" y2="80" stroke="var(--app-muted)" stroke-width="1.3"/>
-    <line x1="215" y1="45" x2="255" y2="80" stroke="var(--app-muted)" stroke-width="1.3"/>
-    <circle cx="215" cy="45" r="13" fill="var(--app-chart-blue)"/><text x="215" y="49" font-size="9" font-weight="700" fill="var(--app-panel)" text-anchor="middle">E</text>
-    <circle cx="175" cy="90" r="11" fill="var(--app-chart-green)"/><text x="175" y="94" font-size="8" font-weight="700" fill="var(--app-panel)" text-anchor="middle">id</text>
-    <text x="215" y="85" font-size="10" fill="var(--app-chart-red)" text-anchor="middle">+</text>
-    <circle cx="255" cy="90" r="11" fill="var(--app-chart-green)"/><text x="255" y="94" font-size="8" font-weight="700" fill="var(--app-panel)" text-anchor="middle">E</text>
-
-    <line x1="255" y1="101" x2="230" y2="130" stroke="var(--app-muted)" stroke-width="1.1"/>
-    <line x1="255" y1="101" x2="280" y2="130" stroke="var(--app-muted)" stroke-width="1.1"/>
-    <text x="255" y="118" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">*</text>
-    <circle cx="230" cy="140" r="10" fill="var(--app-chart-orange)"/><text x="230" y="144" font-size="7.5" font-weight="700" fill="var(--app-panel)" text-anchor="middle">id</text>
-    <circle cx="280" cy="140" r="10" fill="var(--app-chart-orange)"/><text x="280" y="144" font-size="7.5" font-weight="700" fill="var(--app-panel)" text-anchor="middle">id</text>
-
-    <text x="215" y="175" font-size="9.5" fill="var(--app-text)" text-anchor="middle">= id + (id &#215; id)</text>
-  </g>
-
-  <text x="210" y="210" font-size="9.5" fill="var(--app-text)" text-anchor="middle"><tspan x="210">Same string, two structurally different trees,</tspan><tspan x="210" dy="12.3">two different meanings — this is exactly what "ambiguous" means.</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 256" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="440" height="256" rx="12" fill="var(--app-sunk)"/>
+  <text x="220" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">id + id * id: two parse trees, so the grammar is ambiguous</text>
+  <line x1="116" y1="74" x2="70" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="116" y1="74" x2="116" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="116" y1="74" x2="162" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="70" y1="126" x2="38" y2="178" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="70" y1="126" x2="70" y2="178" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="70" y1="126" x2="102" y2="178" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <circle cx="116" cy="74" r="13" fill="var(--app-chart-blue)"/>
+  <text x="116" y="78" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">E</text>
+  <circle cx="70" cy="126" r="13" fill="var(--app-chart-blue)"/>
+  <text x="70" y="130" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">E</text>
+  <circle cx="116" cy="126" r="13" fill="var(--app-chart-red)"/>
+  <text x="116" y="130" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">*</text>
+  <circle cx="162" cy="126" r="13" fill="var(--app-chart-green)"/>
+  <text x="162" y="130" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">id</text>
+  <circle cx="38" cy="178" r="13" fill="var(--app-chart-green)"/>
+  <text x="38" y="182" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">id</text>
+  <circle cx="70" cy="178" r="13" fill="var(--app-chart-red)"/>
+  <text x="70" y="182" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">+</text>
+  <circle cx="102" cy="178" r="13" fill="var(--app-chart-green)"/>
+  <text x="102" y="182" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">id</text>
+  <text x="116" y="48" font-size="11" fill="var(--app-muted)" text-anchor="middle">adds first</text>
+  <text x="116" y="216" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">(id + id) * id</text>
+  <line x1="324" y1="74" x2="370" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="324" y1="74" x2="324" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="324" y1="74" x2="278" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="370" y1="126" x2="338" y2="178" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="370" y1="126" x2="370" y2="178" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="370" y1="126" x2="402" y2="178" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <circle cx="324" cy="74" r="13" fill="var(--app-chart-blue)"/>
+  <text x="324" y="78" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">E</text>
+  <circle cx="370" cy="126" r="13" fill="var(--app-chart-blue)"/>
+  <text x="370" y="130" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">E</text>
+  <circle cx="324" cy="126" r="13" fill="var(--app-chart-red)"/>
+  <text x="324" y="130" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">+</text>
+  <circle cx="278" cy="126" r="13" fill="var(--app-chart-green)"/>
+  <text x="278" y="130" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">id</text>
+  <circle cx="338" cy="178" r="13" fill="var(--app-chart-green)"/>
+  <text x="338" y="182" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">id</text>
+  <circle cx="370" cy="178" r="13" fill="var(--app-chart-red)"/>
+  <text x="370" y="182" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">*</text>
+  <circle cx="402" cy="178" r="13" fill="var(--app-chart-green)"/>
+  <text x="402" y="182" font-size="11" fill="var(--app-panel)" text-anchor="middle" font-weight="700">id</text>
+  <text x="324" y="48" font-size="11" fill="var(--app-muted)" text-anchor="middle">multiplies first</text>
+  <text x="324" y="216" font-size="12.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">id + (id * id)</text>
+  <line x1="220" y1="40" x2="220" y2="222" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <text x="220" y="244" font-size="11" fill="var(--app-muted)" text-anchor="middle">The same string has two meanings. With 2 + 3 * 4 they give 20 and 14.</text>
 </svg>

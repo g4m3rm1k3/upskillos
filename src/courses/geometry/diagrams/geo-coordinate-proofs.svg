@@ -1,96 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 380" font-family="Georgia, serif">
-
-  <rect width="739" height="380" fill="var(--app-sunk)"/>
-
-  <!-- ===== Left: Parallelogram on axes ===== -->
-  <text x="178" y="22" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">Prove: ABCD is a Parallelogram</text>
-
-  <!-- Axes -->
-  <line x1="30" y1="210" x2="345" y2="210" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <line x1="50" y1="330" x2="50" y2="40" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <text x="348" y="214" font-size="11" fill="var(--app-muted)">x</text>
-  <text x="52" y="36" font-size="11" fill="var(--app-muted)">y</text>
-
-  <!-- Parallelogram: A=(0,0) B=(6,0) C=(8,4) D=(2,4) -->
-  <!-- Scale: origin=(50,210), unit=32 -->
-  <!-- A=(50,210) B=(242,210) C=(306,82) D=(114,82) -->
-  <polygon points="50,210 242,210 306,82 114,82" fill="color-mix(in srgb, var(--app-chart-blue) 7%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <circle cx="50" cy="210" r="5" fill="var(--app-chart-red)"/>
-  <circle cx="242" cy="210" r="5" fill="var(--app-chart-green)"/>
-  <circle cx="306" cy="82" r="5" fill="var(--app-chart-orange)"/>
-  <circle cx="114" cy="82" r="5" fill="var(--app-chart-purple)"/>
-  <text x="30" y="226" font-size="13" fill="var(--app-chart-red)" font-weight="bold">A(0,0)</text>
-  <text x="244" y="226" font-size="13" fill="var(--app-chart-green)" font-weight="bold">B(6,0)</text>
-  <text x="308" y="78" font-size="13" fill="var(--app-chart-orange)" font-weight="bold">C(8,4)</text>
-  <text x="64" y="78" font-size="13" fill="var(--app-chart-purple)" font-weight="bold">D(2,4)</text>
-
-  <!-- Midpoint of diagonals — prove both diagonals bisect each other -->
-  <!-- AC: midpoint = (4,2) → (178,146); BD: midpoint = ((6+2)/2,(0+4)/2)=(4,2) ✓ -->
-  <line x1="50" y1="210" x2="306" y2="82" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="5,4" fill="none"/>
-  <line x1="242" y1="210" x2="114" y2="82" stroke="var(--app-chart-purple)" stroke-width="1.2" stroke-dasharray="5,4" fill="none"/>
-  <circle cx="178" cy="146" r="6" fill="var(--app-text)"/>
-  <text x="182" y="142" font-size="12" font-weight="bold" fill="var(--app-text)">M(4,2)</text>
-
-  <!-- Proof steps box -->
-  <rect x="20" y="260" width="330" height="108" rx="8" stroke-width="1.5" fill="var(--app-sunk)" stroke="var(--app-chart-orange)"/>
-  <text x="185" y="278" font-size="13" fill="var(--app-chart-orange)" font-weight="bold" text-anchor="middle">Coordinate Proof Strategy</text>
-  <text x="30" y="297" font-size="12" fill="var(--app-text)">1. Midpoints of both diagonals = (4,2) ✓</text>
-  <text x="30" y="313" font-size="12" fill="var(--app-text)">   → diagonals bisect each other ⟹ ▱</text>
-  <text x="30" y="330" font-size="12" fill="var(--app-text)">OR: slope AB = slope DC = 0 (parallel)</text>
-  <text x="30" y="346" font-size="12" fill="var(--app-text)">    slope AD = slope BC = 2 (parallel)</text>
-  <text x="30" y="362" font-size="12" fill="var(--app-text)">    |AB|=|DC|=6, |AD|=|BC|=√8 ✓</text>
-
-  <!-- Divider -->
-  <line x1="365" y1="30" x2="365" y2="375" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- ===== Right: Rectangle / rhombus ===== -->
-  <text x="544" y="22" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">Prove: Rectangle vs Rhombus</text>
-
-  <!-- Axes -->
-  <line x1="380" y1="230" x2="710" y2="230" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <line x1="400" y1="360" x2="400" y2="40" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-
-  <!-- Rectangle: A=(0,0) B=(6,0) C=(6,4) D=(0,4) → scale: origin=(400,230),unit=28 -->
-  <!-- A=(400,230) B=(568,230) C=(568,118) D=(400,118) -->
-  <polygon points="400,230 568,230 568,118 400,118" fill="var(--app-chart-green)" fill-opacity="0.08" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <circle cx="400" cy="230" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="568" cy="230" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="568" cy="118" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="400" cy="118" r="4" fill="var(--app-chart-green)"/>
-  <text x="376" y="246" font-size="12" fill="var(--app-chart-green)">A</text>
-  <text x="570" y="246" font-size="12" fill="var(--app-chart-green)">B(6,0)</text>
-  <text x="570" y="115" font-size="12" fill="var(--app-chart-green)">C(6,4)</text>
-  <text x="376" y="115" font-size="12" fill="var(--app-chart-green)">D</text>
-  <!-- Right angle marks -->
-  <rect x="400" y="218" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="556" y="218" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="556" y="118" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="400" y="118" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="481" y="250" font-size="12" fill="var(--app-chart-green)" text-anchor="middle">slope AB=0</text>
-  <text x="376" y="176" font-size="12" fill="var(--app-chart-green)">slope AD=∞</text>
-  <text x="381" y="194" font-size="12" fill="var(--app-chart-green)">→ ⊥ ✓</text>
-
-  <!-- Rhombus: A=(0,3) B=(4,0) C=(8,3) D=(4,6) → origin=(400,230),unit=28 -->
-  <!-- A=(400,146) B=(512,230) C=(624,146) D=(512,62) -->
-  <polygon points="400,146 512,230 624,146 512,62" fill="var(--app-chart-purple)" fill-opacity="0.08" stroke="var(--app-chart-purple)" stroke-width="2" stroke-dasharray="7,4"/>
-  <circle cx="400" cy="146" r="4" fill="var(--app-chart-purple)"/>
-  <circle cx="512" cy="230" r="4" fill="var(--app-chart-purple)"/>
-  <circle cx="624" cy="146" r="4" fill="var(--app-chart-purple)"/>
-  <circle cx="512" cy="62" r="4" fill="var(--app-chart-purple)"/>
-  <text x="376" y="142" font-size="12" fill="var(--app-chart-purple)">A'</text>
-  <text x="512" y="246" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle">B'(4,0)</text>
-  <text x="626" y="142" font-size="12" fill="var(--app-chart-purple)">C'(8,3)</text>
-  <text x="512" y="55" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle">D'(4,6)</text>
-  <!-- All sides = 5 (3-4-5) -->
-  <text x="440" y="198" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle">|A'B'|=5</text>
-  <text x="584" y="198" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle">|B'C'|=5</text>
-
-  <!-- Tool-tip strip -->
-  <rect x="370" y="260" width="340" height="108" rx="8" stroke-width="1.5" fill="var(--app-sunk)" stroke="var(--app-chart-green)"/>
-  <text x="540" y="278" font-size="13" fill="var(--app-chart-green)" font-weight="bold" text-anchor="middle">What to Use</text>
-  <text x="380" y="296" font-size="12" fill="var(--app-text)">Rectangle: slopes of adjacent sides are negative</text>
-  <text x="380" y="312" font-size="12" fill="var(--app-text)">  reciprocals (product = −1) → perpendicular</text>
-  <text x="380" y="330" font-size="12" fill="var(--app-text)">Rhombus: all four side lengths equal</text>
-  <text x="380" y="348" font-size="12" fill="var(--app-text)">Square: rectangle AND rhombus (both conditions)</text>
-  <text x="380" y="366" font-size="12" fill="var(--app-text)">Parallelogram: opp sides || and equal OR midpoints match</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 292" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="292" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Proving shapes with coordinates</text>
+  <rect x="12" y="32" width="224" height="248" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="124" y="49" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Is ABCD a parallelogram?</text>
+  <line x1="28" y1="145.3" x2="218" y2="145.3" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="220,145.3 212.6,148.7 212.6,142" fill="var(--app-muted)"/>
+  <line x1="42.9" y1="162" x2="42.9" y2="62" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="42.9,60 46.2,67.4 39.6,67.4" fill="var(--app-muted)"/>
+  <text x="222" y="157.3" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="49.9" y="68" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="42.9,145.3 154.7,145.3 191.9,71.3 80.2,71.3" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="42.9" y1="145.3" x2="191.9" y2="71.3" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="154.7" y1="145.3" x2="80.2" y2="71.3" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="42.9" cy="145.3" r="3.5" fill="var(--app-chart-blue)"/>
+  <text x="46.9" y="159.3" font-size="10" fill="var(--app-text)">A(0, 0)</text>
+  <circle cx="154.7" cy="145.3" r="3.5" fill="var(--app-chart-blue)"/>
+  <text x="154.7" y="159.3" font-size="10" fill="var(--app-text)" text-anchor="middle">B(6, 0)</text>
+  <circle cx="191.9" cy="71.3" r="3.5" fill="var(--app-chart-blue)"/>
+  <text x="191.9" y="64.3" font-size="10" fill="var(--app-text)" text-anchor="middle">C(8, 4)</text>
+  <circle cx="80.2" cy="71.3" r="3.5" fill="var(--app-chart-blue)"/>
+  <text x="82.2" y="64.3" font-size="10" fill="var(--app-text)">D(2, 4)</text>
+  <circle cx="117.4" cy="108.3" r="3.5" fill="var(--app-chart-red)"/>
+  <text x="117.4" y="100.3" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">M</text>
+  <text x="26" y="196" font-size="10.5" fill="var(--app-text)">Midpoint of AC: (4, 2)</text>
+  <text x="26" y="214" font-size="10.5" fill="var(--app-text)">Midpoint of BD: (4, 2)</text>
+  <text x="26" y="232" font-size="10.5" fill="var(--app-muted)">The diagonals cut each other in half,</text>
+  <text x="26" y="250" font-size="10.5" fill="var(--app-chart-orange)" font-weight="700">so ABCD is a parallelogram.</text>
+  <text x="26" y="268" font-size="10.5" fill="var(--app-muted)">Or: slopes AB = DC = 0, AD = BC = 2</text>
+  <rect x="244" y="32" width="224" height="248" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="49" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Which shape is it?</text>
+  <line x1="262" y1="145.3" x2="450" y2="145.3" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="452,145.3 444.6,148.7 444.6,142" fill="var(--app-muted)"/>
+  <line x1="276.7" y1="162" x2="276.7" y2="62" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="276.7,60 280.1,67.4 273.4,67.4" fill="var(--app-muted)"/>
+  <polygon points="284.1,126.8 339.4,126.8 339.4,89.8 284.1,89.8" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="394.7,137.9 424.2,108.3 394.7,78.7 365.2,108.3" fill="color-mix(in srgb, var(--app-chart-purple) 14%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="290.1,126.8 290.1,120.8 284.1,120.8" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="333.4,126.8 333.4,120.8 339.4,120.8" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="333.4,89.8 333.4,95.8 339.4,95.8" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polyline points="290.1,89.8 290.1,95.8 284.1,95.8" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round"/>
+  <line x1="413" y1="126.6" x2="405.9" y2="119.6" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="413" y1="90" x2="405.9" y2="97" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="376.4" y1="90" x2="383.5" y2="97" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="376.4" y1="126.6" x2="383.5" y2="119.6" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <text x="311.8" y="82.4" font-size="10.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">rectangle</text>
+  <text x="394.7" y="71.3" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">rhombus</text>
+  <text x="258" y="196" font-size="10.5" fill="var(--app-muted)">First show it is a parallelogram. Then:</text>
+  <text x="258" y="214" font-size="10.5" fill="var(--app-text)">Rectangle: slopes of two touching</text>
+  <text x="258" y="232" font-size="10.5" fill="var(--app-text)">sides multiply to −1 (a right angle).</text>
+  <text x="258" y="250" font-size="10.5" fill="var(--app-text)">Rhombus: two touching sides equal.</text>
+  <text x="258" y="268" font-size="10.5" fill="var(--app-chart-green)" font-weight="700">Square: both of these.</text>
 </svg>

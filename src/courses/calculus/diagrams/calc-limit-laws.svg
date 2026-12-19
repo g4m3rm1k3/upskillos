@@ -1,76 +1,36 @@
-<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="220" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Limit Laws — Arithmetic on Limits</text>
-
-  <!-- Header -->
-  <rect x="12" y="26" width="456" height="18" rx="4" fill="var(--app-sunk)"/>
-  <text x="240" y="39" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">If lim f(x) = L and lim g(x) = M (both exist and are finite), then:</text>
-  <text x="380" y="39" font-size="8" text-anchor="middle" fill="var(--app-muted)">  (as x→a)</text>
-
-  <!-- Two-column layout -->
-  <!-- Left column: basic arithmetic laws -->
-  <!-- Right column: power/root/constant laws -->
-
-  <!-- Left column header -->
-  <text x="10" y="60" font-size="9" fill="var(--app-chart-purple)" font-weight="700">Law</text>
-  <text x="200" y="60" font-size="9" fill="var(--app-chart-green)" font-weight="700">Rule</text>
-
-  <!-- Row 1: Sum -->
-  <rect x="10" y="64" width="220" height="18" rx="3" fill="var(--app-sunk)"/>
-  <text x="15" y="77" font-size="9" fill="var(--app-chart-purple)">Sum</text>
-  <text x="80" y="77" font-size="9" fill="var(--app-text)">lim [f + g] = L + M</text>
-
-  <!-- Row 2: Difference -->
-  <text x="15" y="97" font-size="9" fill="var(--app-chart-purple)">Difference</text>
-  <text x="80" y="97" font-size="9" fill="var(--app-text)">lim [f − g] = L − M</text>
-  <line x1="10" y1="102" x2="230" y2="102" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- Row 3: Product -->
-  <rect x="10" y="104" width="220" height="18" rx="3" fill="var(--app-sunk)"/>
-  <text x="15" y="117" font-size="9" fill="var(--app-chart-purple)">Product</text>
-  <text x="80" y="117" font-size="9" fill="var(--app-text)">lim [f · g] = L · M</text>
-
-  <!-- Row 4: Quotient -->
-  <text x="15" y="137" font-size="9" fill="var(--app-chart-purple)">Quotient</text>
-  <text x="80" y="137" font-size="9" fill="var(--app-text)">lim [f / g] = L / M  (M ≠ 0)</text>
-  <line x1="10" y1="142" x2="230" y2="142" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- Row 5: Constant multiple -->
-  <rect x="10" y="144" width="220" height="18" rx="3" fill="var(--app-sunk)"/>
-  <text x="15" y="157" font-size="9" fill="var(--app-chart-purple)">Const ×</text>
-  <text x="80" y="157" font-size="9" fill="var(--app-text)">lim [c·f] = c · L</text>
-
-  <!-- Row 6: Power -->
-  <text x="15" y="177" font-size="9" fill="var(--app-chart-purple)">Power</text>
-  <text x="80" y="177" font-size="9" fill="var(--app-text)">lim [fⁿ] = Lⁿ</text>
-  <line x1="10" y1="182" x2="230" y2="182" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- Row 7: Root -->
-  <rect x="10" y="184" width="220" height="18" rx="3" fill="var(--app-sunk)"/>
-  <text x="15" y="197" font-size="9" fill="var(--app-chart-purple)">Root</text>
-  <text x="80" y="197" font-size="9" fill="var(--app-text)">lim [ⁿ√f] = ⁿ√L  (if defined)</text>
-
-  <!-- DIVIDER -->
-  <line x1="244" y1="44" x2="244" y2="210" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- Right side: What this enables + key examples -->
-  <text x="362" y="60" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Why It Matters</text>
-
-  <!-- Box: Direct substitution theorem -->
-  <rect x="252" y="66" width="220" height="48" rx="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="362" y="82" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Direct Substitution</text>
-  <text x="258" y="97" font-size="8.5" fill="var(--app-chart-green)">If f is a polynomial or rational function</text>
-  <text x="258" y="109" font-size="8.5" fill="var(--app-chart-green)">and a is in the domain: lim f(x) = f(a)</text>
-  <text x="362" y="97" font-size="0" text-anchor="middle" fill="var(--app-text)"/>
-
-  <!-- Example 1 -->
-  <rect x="252" y="122" width="220" height="36" rx="5" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1"/>
-  <text x="362" y="136" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Example: lim (x²+3x) as x→2</text>
-  <text x="258" y="151" font-size="9" fill="var(--app-chart-purple)">= lim x² + lim 3x = 4 + 6 = 10</text>
-
-  <!-- Example 2 -->
-  <rect x="252" y="166" width="220" height="36" rx="5" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="color-mix(in srgb, var(--app-chart-orange) 50%, transparent)" stroke-width="1"/>
-  <text x="362" y="180" font-size="9" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Watch for: 0/0 forms</text>
-  <text x="258" y="195" font-size="8.5" fill="var(--app-chart-orange)">Laws break when M=0 in quotient — factor!</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 256" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="256" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Limit laws</text>
+  <text x="240" y="40" font-size="11" fill="var(--app-muted)" text-anchor="middle">If lim f(x) = L and lim g(x) = M as x → a, and both are numbers:</text>
+  <rect x="12" y="50" width="252" height="194" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="24" y="72" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Sum</text>
+  <text x="96" y="72" font-size="11.5" fill="var(--app-text)">lim (f + g) = L + M</text>
+  <text x="24" y="98" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Difference</text>
+  <text x="96" y="98" font-size="11.5" fill="var(--app-text)">lim (f − g) = L − M</text>
+  <line x1="24" y1="81" x2="252" y2="81" stroke="var(--app-line)" stroke-width="1"/>
+  <text x="24" y="124" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Product</text>
+  <text x="96" y="124" font-size="11.5" fill="var(--app-text)">lim (f · g) = L · M</text>
+  <line x1="24" y1="107" x2="252" y2="107" stroke="var(--app-line)" stroke-width="1"/>
+  <text x="24" y="150" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Quotient</text>
+  <text x="96" y="150" font-size="11.5" fill="var(--app-text)">lim (f / g) = L / M,  M ≠ 0</text>
+  <line x1="24" y1="133" x2="252" y2="133" stroke="var(--app-line)" stroke-width="1"/>
+  <text x="24" y="176" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Constant</text>
+  <text x="96" y="176" font-size="11.5" fill="var(--app-text)">lim (k · f) = k · L</text>
+  <line x1="24" y1="159" x2="252" y2="159" stroke="var(--app-line)" stroke-width="1"/>
+  <text x="24" y="202" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Power</text>
+  <text x="96" y="202" font-size="11.5" fill="var(--app-text)">lim fⁿ = Lⁿ</text>
+  <line x1="24" y1="185" x2="252" y2="185" stroke="var(--app-line)" stroke-width="1"/>
+  <text x="24" y="228" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">Root</text>
+  <text x="96" y="228" font-size="11.5" fill="var(--app-text)">lim ⁿ√f = ⁿ√L,  if it exists</text>
+  <line x1="24" y1="211" x2="252" y2="211" stroke="var(--app-line)" stroke-width="1"/>
+  <rect x="274" y="50" width="194" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="371" y="67" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">What they give you</text>
+  <text x="371" y="86" font-size="11" fill="var(--app-text)" text-anchor="middle">For a polynomial, just put a in:</text>
+  <text x="371" y="104" font-size="11" fill="var(--app-text)" text-anchor="middle">lim (x² + 3x) as x → 2</text>
+  <text x="371" y="122" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">= 4 + 6 = 10</text>
+  <rect x="274" y="152" width="194" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="371" y="169" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Where they stop</text>
+  <text x="371" y="188" font-size="11" fill="var(--app-text)" text-anchor="middle">If M = 0 the quotient law says</text>
+  <text x="371" y="205" font-size="11" fill="var(--app-text)" text-anchor="middle">nothing. With 0/0, factor or</text>
+  <text x="371" y="222" font-size="11" fill="var(--app-text)" text-anchor="middle">simplify first, then try again.</text>
 </svg>

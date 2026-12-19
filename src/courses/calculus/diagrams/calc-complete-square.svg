@@ -1,35 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Completing the Square — Visual &amp; Algebraic</text>
-  <!-- Geometric intuition (left) -->
-  <rect x="8" y="24" width="200" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="108" y="40" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Geometric Intuition</text>
-  <!-- x² box -->
-  <rect x="24" y="48" width="80" height="80" fill="var(--app-chart-purple)" opacity="0.4" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="64" y="92" font-size="10" fill="var(--app-text)" text-anchor="middle">x²</text>
-  <text x="64" y="44" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">x</text>
-  <text x="14" y="90" font-size="8" fill="var(--app-chart-purple)">x</text>
-  <!-- Two bx/2 rectangles -->
-  <rect x="104" y="48" width="36" height="80" fill="var(--app-chart-green)" opacity="0.4" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="122" y="92" font-size="8" fill="var(--app-text)" text-anchor="middle">bx/2</text>
-  <rect x="24" y="128" width="80" height="36" fill="var(--app-chart-green)" opacity="0.4" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="64" y="150" font-size="8" fill="var(--app-text)" text-anchor="middle">bx/2</text>
-  <!-- Missing corner -->
-  <rect x="104" y="128" width="36" height="36" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="4,3"/>
-  <text x="122" y="150" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">(b/2)²</text>
-  <text x="108" y="185" font-size="8" fill="var(--app-text)" text-anchor="middle">Add missing corner to complete!</text>
-  <!-- Algebraic steps (right) -->
-  <rect x="216" y="24" width="256" height="170" rx="6" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <text x="344" y="40" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Algorithm: x² + bx + c</text>
-  <rect x="224" y="48" width="240" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="344" y="63" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle">Step 1: Take half of b → (b/2)</text>
-  <rect x="224" y="74" width="240" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="344" y="89" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle">Step 2: Square it → (b/2)²</text>
-  <rect x="224" y="100" width="240" height="22" rx="3" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)"/>
-  <text x="344" y="115" font-size="8.5" fill="var(--app-chart-orange)" text-anchor="middle">Step 3: Add and subtract (b/2)²</text>
-  <rect x="224" y="126" width="240" height="22" rx="3" fill="var(--app-sunk)"/>
-  <text x="344" y="141" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle">Result: (x + b/2)² + (c − (b/2)²)</text>
-  <rect x="224" y="154" width="240" height="34" rx="4" fill="var(--app-sunk)"/>
-  <text x="344" y="168" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Example: x²+6x+5</text>
-  <text x="344" y="182" font-size="8.5" fill="var(--app-text)" text-anchor="middle">= (x+3)² + 5−9 = (x+3)² − 4</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="236" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Completing the square</text>
+  <rect x="44" y="58" width="104" height="104" rx="0" fill="color-mix(in srgb, var(--app-chart-purple) 18%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <rect x="148" y="58" width="42" height="104" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <rect x="44" y="162" width="104" height="42" rx="0" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <rect x="148" y="162" width="42" height="42" rx="0" fill="color-mix(in srgb, var(--app-chart-orange) 10%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="96" y="115" font-size="15" fill="var(--app-text)" text-anchor="middle" font-weight="700">x²</text>
+  <text x="169" y="114" font-size="10" fill="var(--app-text)" text-anchor="middle">(b/2)x</text>
+  <text x="96" y="187" font-size="10" fill="var(--app-text)" text-anchor="middle">(b/2)x</text>
+  <text x="169" y="187" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">(b/2)²</text>
+  <text x="96" y="51" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-style="italic">x</text>
+  <text x="169" y="51" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">b/2</text>
+  <text x="36" y="114" font-size="11" fill="var(--app-chart-purple)" text-anchor="end" font-style="italic">x</text>
+  <text x="38" y="187" font-size="11" fill="var(--app-chart-green)" text-anchor="end">b/2</text>
+  <text x="117" y="222" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">x² + bx, and the missing corner</text>
+  <rect x="224" y="40" width="242" height="88" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="345" y="57" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">The steps</text>
+  <text x="236" y="76" font-size="11.5" fill="var(--app-text)">1. Take half of b: b/2</text>
+  <text x="236" y="94" font-size="11.5" fill="var(--app-text)">2. Square it: (b/2)²</text>
+  <text x="236" y="112" font-size="11.5" fill="var(--app-text)">3. Add it, and subtract it again</text>
+  <rect x="224" y="138" width="242" height="84" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="345" y="155" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">x² + 6x + 5</text>
+  <text x="236" y="174" font-size="11.5" fill="var(--app-muted)">half of 6 is 3, and 3² = 9</text>
+  <text x="236" y="191" font-size="11.5" fill="var(--app-text)">= (x² + 6x + 9) − 9 + 5</text>
+  <text x="236" y="208" font-size="11.5" fill="var(--app-chart-green)" font-weight="700">= (x + 3)² − 4</text>
 </svg>

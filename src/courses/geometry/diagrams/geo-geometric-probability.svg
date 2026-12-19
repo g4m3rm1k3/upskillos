@@ -1,77 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="Georgia, serif">
-
-  <rect width="720" height="380" fill="var(--app-sunk)"/>
-
-  <!-- Title -->
-  <text x="360" y="22" font-size="15" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">Geometric Probability</text>
-
-  <!-- Core formula -->
-  <rect x="220" y="28" width="280" height="32" rx="8" stroke-width="1.5" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="49" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">P(event) = Favorable measure / Total measure</text>
-
-  <!-- ===== Example 1: Point in circle inside square ===== -->
-  <text x="120" y="82" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Area model: point in circle?</text>
-
-  <rect x="30" y="90" width="180" height="180" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <circle cx="120" cy="180" r="72" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Random dots -->
-  <circle cx="95" cy="160" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="140" cy="190" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="55" cy="108" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="170" cy="252" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="115" cy="210" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="148" cy="148" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="48" cy="200" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="188" cy="130" r="3" fill="var(--app-chart-red)"/>
-  <!-- Labels -->
-  <text x="120" y="180" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="bold">r = 72</text>
-  <text x="120" y="284" font-size="12" text-anchor="middle" fill="var(--app-text)">Square side = 180</text>
-  <!-- Formula box -->
-  <rect x="8" y="296" width="224" height="60" rx="6" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-green)"/>
-  <text x="120" y="312" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="bold">P(in circle)</text>
-  <text x="120" y="328" font-size="12" text-anchor="middle" fill="var(--app-text)">= π(72)² / 180²</text>
-  <text x="120" y="344" font-size="12" text-anchor="middle" fill="var(--app-text)">= 5184π / 32400 ≈ 0.5027</text>
-  <text x="120" y="360" font-size="12" fill="var(--app-chart-green)" text-anchor="middle">≈ 50.3%</text>
-
-  <!-- ===== Example 2: Length model — chord on segment ===== -->
-  <text x="370" y="82" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Length model: bus arrives in time?</text>
-
-  <!-- Number line 0 to 60 minutes -->
-  <line x1="242" y1="130" x2="512" y2="130" stroke="var(--app-muted)" stroke-width="2" fill="none"/>
-  <text x="242" y="146" font-size="11" text-anchor="middle" fill="var(--app-muted)">0</text>
-  <text x="512" y="146" font-size="11" text-anchor="middle" fill="var(--app-muted)">60 min</text>
-  <!-- Bus arrives uniformly in [0,60] -->
-  <rect x="242" y="113" width="270" height="17" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="1" opacity="0.8"/>
-  <!-- Favorable: arrive in [10,30] -->
-  <rect x="287" y="113" width="90" height="17" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="287" y="108" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">10</text>
-  <text x="377" y="108" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">30</text>
-  <text x="332" y="124" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">favorable</text>
-  <text x="370" y="162" font-size="12" text-anchor="middle" fill="var(--app-text)">P(bus in [10,30]) = 20/60 = 1/3 ≈ 33.3%</text>
-
-  <!-- ===== Example 3: Monte Carlo dart board ===== -->
-  <text x="630" y="82" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Monte Carlo π estimate</text>
-
-  <rect x="546" y="90" width="160" height="160" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <circle cx="626" cy="170" r="80" fill="color-mix(in srgb, var(--app-chart-orange) 4%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <!-- Some random dots -->
-  <circle cx="600" cy="140" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="660" cy="180" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="580" cy="200" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="650" cy="130" r="3" fill="var(--app-chart-green)"/>
-  <circle cx="556" cy="108" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="700" cy="250" r="3" fill="var(--app-chart-red)"/>
-  <circle cx="560" cy="240" r="3" fill="var(--app-chart-red)"/>
-  <text x="626" y="170" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle">r=80</text>
-  <!-- Formula -->
-  <rect x="538" y="264" width="176" height="60" rx="6" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-orange)"/>
-  <text x="626" y="280" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="bold">P(in circle) = π/4</text>
-  <text x="626" y="296" font-size="12" text-anchor="middle" fill="var(--app-text)">π ≈ 4 × (hits / total)</text>
-  <text x="626" y="312" font-size="12" text-anchor="middle" fill="var(--app-muted)">Monte Carlo simulation!</text>
-  <text x="626" y="328" font-size="11" text-anchor="middle" fill="var(--app-muted)">(unit square, r=1)</text>
-
-  <!-- Method strip -->
-  <rect x="10" y="340" width="700" height="32" rx="6" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="353" font-size="11" text-anchor="middle" fill="var(--app-chart-blue)">Three models: Area (region/total area) · Length (interval/total length) · Angle (sector/360°)</text>
-  <text x="360" y="368" font-size="11" text-anchor="middle" fill="var(--app-text)">Assume uniform distribution — every point/position equally likely</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 282" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="282" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Probability = good part / whole</text>
+  <rect x="12" y="32" width="148" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="86" y="49" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Area</text>
+  <rect x="38" y="58" width="96" height="96" rx="0" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <circle cx="86" cy="106" r="38.4" fill="color-mix(in srgb, var(--app-chart-green) 16%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <circle cx="70" cy="92" r="2.5" fill="var(--app-chart-green)"/>
+  <circle cx="96" cy="120" r="2.5" fill="var(--app-chart-green)"/>
+  <circle cx="100" cy="88" r="2.5" fill="var(--app-chart-green)"/>
+  <circle cx="78" cy="126" r="2.5" fill="var(--app-chart-green)"/>
+  <circle cx="46" cy="66" r="2.5" fill="var(--app-chart-red)"/>
+  <circle cx="126" cy="72" r="2.5" fill="var(--app-chart-red)"/>
+  <circle cx="44" cy="146" r="2.5" fill="var(--app-chart-red)"/>
+  <circle cx="128" cy="148" r="2.5" fill="var(--app-chart-red)"/>
+  <line x1="86" y1="106" x2="124.4" y2="106" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="106" y="102" font-size="10" fill="var(--app-text)" text-anchor="middle">72</text>
+  <text x="86" y="172" font-size="11" fill="var(--app-muted)" text-anchor="middle">square 180 by 180</text>
+  <text x="86" y="189" font-size="11" fill="var(--app-text)" text-anchor="middle">π·72² / 180²</text>
+  <text x="86" y="206" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">≈ 0.503</text>
+  <rect x="166" y="32" width="148" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="240" y="49" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Length</text>
+  <rect x="180" y="94" width="120" height="18" rx="0" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <rect x="200" y="94" width="40" height="18" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 22%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <line x1="180" y1="112" x2="180" y2="117" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="180" y="129" font-size="10" fill="var(--app-muted)" text-anchor="middle">0</text>
+  <line x1="200" y1="112" x2="200" y2="117" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="200" y="129" font-size="10" fill="var(--app-muted)" text-anchor="middle">10</text>
+  <line x1="240" y1="112" x2="240" y2="117" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="240" y="129" font-size="10" fill="var(--app-muted)" text-anchor="middle">30</text>
+  <line x1="300" y1="112" x2="300" y2="117" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="300" y="129" font-size="10" fill="var(--app-muted)" text-anchor="middle">60</text>
+  <text x="240" y="80" font-size="10" fill="var(--app-text)" text-anchor="middle">bus arrives in minute 10–30</text>
+  <text x="240" y="172" font-size="11" fill="var(--app-muted)" text-anchor="middle">out of 60 minutes</text>
+  <text x="240" y="189" font-size="11" fill="var(--app-text)" text-anchor="middle">20 / 60</text>
+  <text x="240" y="206" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">≈ 0.333</text>
+  <rect x="320" y="32" width="148" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="394" y="49" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Angle</text>
+  <circle cx="394" cy="106" r="44" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="2"/>
+  <polygon points="394,106 438,106 437.8,102.2 437.3,98.4 436.5,94.6 435.3,91 433.9,87.4 432.1,84 430,80.8 427.7,77.7 425.1,74.9 422.3,72.3 419.2,70 416,67.9 412.6,66.1 409,64.7 405.4,63.5 401.6,62.7 397.8,62.2 394,62 390.2,62.2 386.4,62.7 382.6,63.5 379,64.7 375.4,66.1 372,67.9" fill="color-mix(in srgb, var(--app-chart-purple) 22%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="406,106 406,105 405.8,103.9 405.6,102.9 405.3,101.9 404.9,100.9 404.4,100 403.8,99.1 403.2,98.3 402.5,97.5 401.7,96.8 400.9,96.2 400,95.6 399.1,95.1 398.1,94.7 397.1,94.4 396.1,94.2 395,94 394,94 393,94 391.9,94.2 390.9,94.4 389.9,94.7 388.9,95.1 388,95.6" fill="none" stroke="var(--app-text)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="402" y="90" font-size="10.5" fill="var(--app-text)">120°</text>
+  <text x="394" y="172" font-size="11" fill="var(--app-muted)" text-anchor="middle">a spinner</text>
+  <text x="394" y="189" font-size="11" fill="var(--app-text)" text-anchor="middle">120° / 360°</text>
+  <text x="394" y="206" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">≈ 0.333</text>
+  <text x="240" y="244" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Every point must be equally likely. Then only the size of the part matters.</text>
+  <text x="240" y="263" font-size="11" fill="var(--app-muted)" text-anchor="middle">Random darts give π: circle in a square, 4 · hits / throws ≈ 4 · π/4 = π</text>
 </svg>

@@ -1,65 +1,37 @@
-<svg viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="220" rx="12" fill="var(--app-sunk)"/>
-
-  <defs>
-    <marker id="arrp" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--app-chart-purple)"/>
-    </marker>
-  </defs>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Parametric Equations — One Parameter, Two Coordinates</text>
-
-  <!-- LEFT: Parametric idea diagram -->
-  <text x="120" y="36" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">x = cos(t),  y = sin(t)</text>
-
-  <!-- Axes left -->
-  <line x1="30" y1="125" x2="230" y2="125" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <line x1="130" y1="35" x2="130" y2="190" stroke-width="1.2" stroke="var(--app-muted)"/>
-  <text x="232" y="129" font-size="9" fill="var(--app-muted)">x</text>
-  <text x="120" y="34" font-size="9" fill="var(--app-muted)">y</text>
-
-  <!-- Unit circle -->
-  <circle cx="130" cy="125" r="70" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-
-  <!-- Direction arrows on circle (CCW) -->
-  <line x1="200" y1="118" x2="198" y2="108" stroke="var(--app-chart-purple)" stroke-width="1.5" marker-end="url(#arrp)"/>
-  <line x1="130" y1="55" x2="140" y2="56" stroke="var(--app-chart-purple)" stroke-width="1.5" marker-end="url(#arrp)"/>
-
-  <!-- Key points -->
-  <circle cx="200" cy="125" r="4" fill="var(--app-chart-green)"/>
-  <text x="204" y="122" font-size="8" fill="var(--app-chart-green)">t=0: (1,0)</text>
-  <circle cx="130" cy="55" r="4" fill="var(--app-chart-green)"/>
-  <text x="132" y="50" font-size="8" fill="var(--app-chart-green)">t=π/2: (0,1)</text>
-  <circle cx="60" cy="125" r="4" fill="var(--app-chart-green)"/>
-  <text x="18" y="122" font-size="8" fill="var(--app-chart-green)">t=π: (−1,0)</text>
-  <circle cx="130" cy="195" r="4" fill="var(--app-chart-green)"/>
-  <!-- label too close to edge, skip -->
-
-  <!-- r labels -->
-  <line x1="130" y1="125" x2="168" y2="75" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="160" y="98" font-size="8" fill="var(--app-chart-orange)">r=1</text>
-
-  <!-- DIVIDER -->
-  <line x1="248" y1="28" x2="248" y2="210" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Why parametric? -->
-  <text x="365" y="36" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Why Use Parametric?</text>
-
-  <!-- Fails vertical line test -->
-  <rect x="256" y="48" width="215" height="44" rx="5" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-red) 50%, transparent)" stroke-width="1"/>
-  <text x="363" y="63" font-size="8.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">y = f(x) fails for closed curves</text>
-  <text x="263" y="78" font-size="8" fill="var(--app-text)">A circle x²+y²=1 is TWO functions:</text>
-  <text x="263" y="90" font-size="8" fill="var(--app-chart-purple)">y = +√(1−x²) and y = −√(1−x²)</text>
-
-  <!-- Parametric advantage -->
-  <rect x="256" y="100" width="215" height="44" rx="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="363" y="116" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Parametric: one clean expression</text>
-  <text x="263" y="130" font-size="8" fill="var(--app-text)">x = cos t,  y = sin t  describes the</text>
-  <text x="263" y="142" font-size="8" fill="var(--app-text)">entire circle — direction and speed too</text>
-
-  <!-- Slope formula -->
-  <rect x="256" y="152" width="215" height="44" rx="5" fill="var(--app-sunk)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1"/>
-  <text x="363" y="168" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Slope of parametric curve</text>
-  <text x="363" y="182" font-size="9" fill="var(--app-chart-purple)" text-anchor="middle">dy/dx = (dy/dt) ÷ (dx/dt)</text>
-  <text x="363" y="194" font-size="8" fill="var(--app-muted)" text-anchor="middle">chain rule: dy/dx = (dy/dt)·(dt/dx)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">x = cos t,  y = sin t</text>
+  <line x1="34" y1="136" x2="234" y2="136" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="236,136 228.6,139.3 228.6,132.7" fill="var(--app-muted)"/>
+  <line x1="134" y1="236" x2="134" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="134,34 137.3,41.4 130.7,41.4" fill="var(--app-muted)"/>
+  <text x="238" y="148" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="141" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="203,136 202.9,132.4 202.6,128.8 202.1,125.2 201.5,121.7 200.6,118.2 199.6,114.7 198.4,111.3 197,107.9 195.4,104.7 193.7,101.5 191.8,98.4 189.8,95.5 187.6,92.6 185.3,89.9 182.8,87.2 180.1,84.7 177.4,82.4 174.5,80.2 171.6,78.2 168.5,76.3 165.3,74.6 162.1,73 158.7,71.6 155.3,70.4 151.8,69.4 148.3,68.5 144.8,67.9 141.2,67.4 137.6,67.1 134,67 130.4,67.1 126.8,67.4 123.2,67.9 119.7,68.5 116.2,69.4 112.7,70.4 109.3,71.6 105.9,73 102.7,74.6 99.5,76.3 96.4,78.2 93.5,80.2 90.6,82.4 87.9,84.7 85.2,87.2 82.7,89.9 80.4,92.6 78.2,95.5 76.2,98.4 74.3,101.5 72.6,104.7 71,107.9 69.6,111.3 68.4,114.7 67.4,118.2 66.5,121.7 65.9,125.2 65.4,128.8 65.1,132.4 65,136 65.1,139.6 65.4,143.2 65.9,146.8 66.5,150.3 67.4,153.8 68.4,157.3 69.6,160.7 71,164.1 72.6,167.3 74.3,170.5 76.2,173.6 78.2,176.5 80.4,179.4 82.7,182.1 85.2,184.8 87.9,187.3 90.6,189.6 93.5,191.8 96.4,193.8 99.5,195.7 102.7,197.4 105.9,199 109.3,200.4 112.7,201.6 116.2,202.6 119.7,203.5 123.2,204.1 126.8,204.6 130.4,204.9 134,205 137.6,204.9 141.2,204.6 144.8,204.1 148.3,203.5 151.8,202.6 155.3,201.6 158.7,200.4 162.1,199 165.3,197.4 168.5,195.7 171.6,193.8 174.5,191.8 177.4,189.6 180.1,187.3 182.8,184.8 185.3,182.1 187.6,179.4 189.8,176.5 191.8,173.6 193.7,170.5 195.4,167.3 197,164.1 198.4,160.7 199.6,157.3 200.6,153.8 201.5,150.3 202.1,146.8 202.6,143.2 202.9,139.6 203,136" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="203" cy="136" r="4" fill="var(--app-chart-green)"/>
+  <text x="211" y="128" font-size="10.5" fill="var(--app-chart-green)">t = 0</text>
+  <circle cx="134" cy="67" r="4" fill="var(--app-chart-green)"/>
+  <text x="142" y="59" font-size="10.5" fill="var(--app-chart-green)">t = π/2</text>
+  <circle cx="65" cy="136" r="4" fill="var(--app-chart-green)"/>
+  <text x="59" y="128" font-size="10.5" fill="var(--app-chart-green)" text-anchor="end">t = π</text>
+  <circle cx="134" cy="205" r="4" fill="var(--app-chart-green)"/>
+  <text x="142" y="221" font-size="10.5" fill="var(--app-chart-green)">t = 3π/2</text>
+  <line x1="134" y1="136" x2="174.1" y2="79.9" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <circle cx="174.1" cy="79.9" r="4" fill="var(--app-chart-orange)"/>
+  <polyline points="156,136 155.9,133.9 155.6,131.8 155.1,129.8 154.4,127.8 153.6,125.9 152.5,124.1 151.3,122.4 149.9,120.8 148.4,119.4 146.8,118.1" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="160.7" y="127.7" font-size="11" fill="var(--app-chart-orange)" font-weight="700" font-style="italic">t</text>
+  <polygon points="81.8,90.9 85.1,81.6 90.9,87.2" fill="var(--app-chart-purple)"/>
+  <polygon points="184.3,183.3 180.6,192.4 175,186.6" fill="var(--app-chart-purple)"/>
+  <rect x="252" y="36" width="214" height="62" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="359" y="53" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">One formula y = f(x) can’t do it</text>
+  <text x="359" y="72" font-size="10.5" fill="var(--app-text)" text-anchor="middle">Most x on the circle have two y:</text>
+  <text x="359" y="88" font-size="10.5" fill="var(--app-text)" text-anchor="middle">y = √(1 − x²) and y = −√(1 − x²)</text>
+  <rect x="252" y="106" width="214" height="62" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="359" y="123" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">The parameter t can</text>
+  <text x="359" y="142" font-size="11" fill="var(--app-text)" text-anchor="middle">t says where the point is, and</text>
+  <text x="359" y="158" font-size="11" fill="var(--app-text)" text-anchor="middle">also which way and how fast.</text>
+  <rect x="252" y="176" width="214" height="62" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="359" y="193" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Slope</text>
+  <text x="359" y="212" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">dy/dx = cos t / (−sin t)</text>
+  <text x="359" y="228" font-size="11.5" fill="var(--app-muted)" text-anchor="middle">flat at t = π/2 and 3π/2</text>
 </svg>

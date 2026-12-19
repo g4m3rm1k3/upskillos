@@ -1,29 +1,23 @@
-<svg viewBox="0 0 340 130" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="340" height="130" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Left panel: Collinear -->
-  <rect x="8" y="8" width="150" height="114" rx="6" fill="color-mix(in srgb, var(--app-chart-green) 7%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
-  <text x="83" y="24" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Collinear</text>
-  <!-- Line through A B C -->
-  <line x1="20" y1="70" x2="145" y2="70" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
-  <circle cx="35" cy="70" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="83" cy="70" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="131" cy="70" r="4" fill="var(--app-chart-green)"/>
-  <text x="35" y="60" font-size="11" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">A</text>
-  <text x="83" y="60" font-size="11" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">B</text>
-  <text x="131" y="60" font-size="11" fill="var(--app-chart-green)" font-weight="700" text-anchor="middle">C</text>
-  <text x="83" y="108" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">A, B, C all on one line</text>
-
-  <!-- Right panel: Non-collinear -->
-  <rect x="182" y="8" width="150" height="114" rx="6" fill="color-mix(in srgb, var(--app-chart-red) 7%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
-  <text x="257" y="24" font-size="10" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Non-collinear</text>
-  <!-- Triangle P Q R -->
-  <polygon points="257,35 200,100 314,100" fill="color-mix(in srgb, var(--app-chart-red) 8%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <circle cx="257" cy="35" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="200" cy="100" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="314" cy="100" r="4" fill="var(--app-chart-red)"/>
-  <text x="257" y="28" font-size="11" fill="var(--app-chart-red)" font-weight="700" text-anchor="middle">P</text>
-  <text x="190" y="98" font-size="11" fill="var(--app-chart-red)" font-weight="700">Q</text>
-  <text x="316" y="98" font-size="11" fill="var(--app-chart-red)" font-weight="700">R</text>
-  <text x="257" y="118" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">P, Q, R not on one line</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 170" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="400" height="170" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="12" width="184" height="146" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="104" y="29" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Collinear</text>
+  <line x1="28" y1="110" x2="180" y2="64" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <circle cx="50.8" cy="103.1" r="5" fill="var(--app-chart-green)"/>
+  <text x="48.8" y="92.1" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="104" cy="87" r="5" fill="var(--app-chart-green)"/>
+  <text x="102" y="76" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">B</text>
+  <circle cx="157.2" cy="70.9" r="5" fill="var(--app-chart-green)"/>
+  <text x="155.2" y="59.9" font-size="14" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">C</text>
+  <text x="104" y="144" font-size="11.5" fill="var(--app-text)" text-anchor="middle">one line through all three</text>
+  <rect x="204" y="12" width="184" height="146" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="296" y="29" font-size="11.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Not collinear</text>
+  <polygon points="296,56 244,114 350,114" fill="color-mix(in srgb, var(--app-chart-red) 10%, transparent)" stroke="var(--app-chart-red)" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="296" cy="56" r="5" fill="var(--app-chart-red)"/>
+  <text x="310" y="58" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">P</text>
+  <circle cx="244" cy="114" r="5" fill="var(--app-chart-red)"/>
+  <text x="231" y="118" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Q</text>
+  <circle cx="350" cy="114" r="5" fill="var(--app-chart-red)"/>
+  <text x="363" y="118" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">R</text>
+  <text x="296" y="144" font-size="11.5" fill="var(--app-text)" text-anchor="middle">no line through all three</text>
 </svg>

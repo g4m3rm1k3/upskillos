@@ -28,7 +28,7 @@ export default {
       'For alternating series satisfying AST conditions, the first omitted term bounds the error. This is a gift: fast, reliable, and easy to compute by hand.',
         ],
       },
-      { type: 'image', src: taylorUrl, alt: 'Taylor series approximation used to evaluate a difficult integral', caption: 'Taylor series let you integrate and differentiate functions that have no elementary antiderivative.' },
+      { type: 'image', src: taylorUrl, alt: 'sin x with its Taylor polynomials T₁, T₃ and T₅: each one stays close to the curve further from 0', caption: 'Near 0 a polynomial can stand in for the function. Polynomials are easy to integrate, so this works even when the function itself has no simple antiderivative.' },
       {
         type: 'prose',
         paragraphs: [

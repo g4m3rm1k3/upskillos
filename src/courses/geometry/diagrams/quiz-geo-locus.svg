@@ -1,73 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, serif">
-
-  <rect width="720" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Q1–Q5: Perp bisector / circle locus problems -->
-  <text x="178" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: Identify or find the locus</text>
-
-  <!-- Grid -->
-  <line x1="20" y1="165" x2="338" y2="165" stroke="var(--app-line-strong)" stroke-width="1" fill="none"/>
-  <line x1="178" y1="25" x2="178" y2="285" stroke="var(--app-line-strong)" stroke-width="1" fill="none"/>
-  <text x="340" y="169" font-size="10" fill="var(--app-muted)">x</text>
-  <text x="180" y="22" font-size="10" fill="var(--app-muted)">y</text>
-
-  <!-- Two points A=(1,2) and B=(7,2), origin=(18,165), unit=40 -->
-  <!-- A→(58,85) B→(298,85) -->
-  <circle cx="58" cy="85" r="6" fill="var(--app-chart-red)"/>
-  <circle cx="298" cy="85" r="6" fill="var(--app-chart-green)"/>
-  <text x="36" y="78" font-size="13" fill="var(--app-chart-red)" font-weight="bold">A(1,2)</text>
-  <text x="300" y="78" font-size="13" fill="var(--app-chart-green)" font-weight="bold">B(7,2)</text>
-
-  <!-- Perpendicular bisector shown as dashed — student must identify -->
-  <line x1="178" y1="30" x2="178" y2="270" stroke="var(--app-chart-purple)" stroke-width="2" stroke-dasharray="6,4" fill="none"/>
-  <text x="182" y="275" font-size="12" fill="var(--app-chart-purple)" font-weight="bold">Locus = ?</text>
-
-  <!-- Example circle (distance r=3 from point P=(4,2)→(178,85)) -->
-  <circle cx="178" cy="85" r="5" fill="var(--app-chart-orange)"/>
-  <text x="183" y="80" font-size="11" fill="var(--app-chart-orange)">P(4,2)</text>
-  <circle cx="178" cy="85" r="120" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="5,4"/>
-  <text x="178" y="210" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle">all pts 3 units from P</text>
-
-  <!-- Tick marks on AB -->
-  <line x1="105" y1="79" x2="113" y2="91" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-  <line x1="109" y1="77" x2="117" y2="89" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-  <line x1="243" y1="79" x2="251" y2="91" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-  <line x1="247" y1="77" x2="255" y2="89" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-
-  <!-- Divider -->
-  <line x1="355" y1="20" x2="355" y2="285" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Q6–Q10: angle bisector locus -->
-  <text x="540" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Angle bisector locus</text>
-
-  <!-- Two intersecting lines at V=(540,165) -->
-  <line x1="390" y1="285" x2="690" y2="45" stroke="var(--app-chart-red)" stroke-width="2" fill="none"/>
-  <line x1="390" y1="45" x2="690" y2="285" stroke="var(--app-chart-green)" stroke-width="2" fill="none"/>
-  <text x="374" y="285" font-size="13" fill="var(--app-chart-red)">ℓ₁</text>
-  <text x="374" y="48" font-size="13" fill="var(--app-chart-green)">ℓ₂</text>
-
-  <!-- The two angle bisectors -->
-  <line x1="378" y1="165" x2="702" y2="165" stroke="var(--app-chart-purple)" stroke-width="2" stroke-dasharray="5,4" fill="none"/>
-  <line x1="540" y1="28" x2="540" y2="285" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="5,4" fill="none"/>
-  <text x="700" y="162" font-size="11" fill="var(--app-chart-purple)">b₁</text>
-  <text x="543" y="288" font-size="11" fill="var(--app-chart-orange)">b₂</text>
-
-  <!-- V -->
-  <circle cx="540" cy="165" r="4" fill="var(--app-text)" stroke="none"/>
-  <text x="544" y="161" font-size="11" fill="var(--app-text)">V</text>
-
-  <!-- Sample P on b₁ with perp distance indicators to ℓ₁, ℓ₂ -->
-  <circle cx="620" cy="165" r="5" fill="var(--app-chart-purple)"/>
-  <text x="623" y="160" font-size="11" fill="var(--app-chart-purple)">P</text>
-  <!-- perp to ℓ₁ (rough) -->
-  <line x1="620" y1="165" x2="648" y2="125" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="3,3" fill="none"/>
-  <!-- perp to ℓ₂ -->
-  <line x1="620" y1="165" x2="648" y2="205" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-dasharray="3,3" fill="none"/>
-  <text x="652" y="122" font-size="10" fill="var(--app-chart-red)">d₁</text>
-  <text x="652" y="207" font-size="10" fill="var(--app-chart-green)">d₂</text>
-  <text x="540" y="248" font-size="12" text-anchor="middle" fill="var(--app-text)">d₁ = d₂ on both bisectors</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="275" width="700" height="22" rx="5" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="290" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">Equidist. from 2 pts → perp bisector · From 1 pt → circle · From 2 lines → angle bisectors</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="180" rx="12" fill="var(--app-sunk)"/>
+  <rect x="8" y="12" width="152" height="156" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="84" y="29" font-size="10" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Same distance to A and B</text>
+  <rect x="164" y="12" width="152" height="156" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="240" y="29" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Same distance to one point</text>
+  <rect x="320" y="12" width="152" height="156" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="396" y="29" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Same distance to two lines</text>
+  <line x1="34" y1="104" x2="84" y2="64" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="134" y1="104" x2="84" y2="64" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="62.1" y1="87.9" x2="55.9" y2="80.1" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="112.1" y1="80.1" x2="105.9" y2="87.9" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <circle cx="84" cy="64" r="4" fill="var(--app-chart-purple)"/>
+  <text x="84" y="56" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">P</text>
+  <line x1="34" y1="104" x2="84" y2="134" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="134" y1="104" x2="84" y2="134" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="56.4" y1="123.3" x2="61.6" y2="114.7" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <line x1="106.4" y1="114.7" x2="111.6" y2="123.3" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <circle cx="84" cy="134" r="4" fill="var(--app-chart-purple)"/>
+  <text x="84" y="150" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">P</text>
+  <circle cx="34" cy="104" r="4" fill="var(--app-chart-red)"/>
+  <text x="34" y="121" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="134" cy="104" r="4" fill="var(--app-chart-red)"/>
+  <text x="134" y="121" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">B</text>
+  <circle cx="240" cy="104" r="4" fill="var(--app-chart-red)"/>
+  <text x="240" y="121" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">O</text>
+  <line x1="240" y1="104" x2="287" y2="86.9" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="287" cy="86.9" r="4" fill="var(--app-chart-orange)"/>
+  <text x="263.5" y="91.4" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">r</text>
+  <text x="296" y="81.9" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">P</text>
+  <line x1="240" y1="104" x2="231.3" y2="54.8" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="231.3" cy="54.8" r="4" fill="var(--app-chart-orange)"/>
+  <text x="243.7" y="75.4" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">r</text>
+  <text x="221.3" y="49.8" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">P</text>
+  <line x1="240" y1="104" x2="191.7" y2="91.1" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="191.7" cy="91.1" r="4" fill="var(--app-chart-orange)"/>
+  <text x="215.9" y="93.5" font-size="11" fill="var(--app-text)" text-anchor="middle" font-style="italic">r</text>
+  <text x="181.7" y="86.1" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">P</text>
+  <line x1="337.7" y1="135" x2="454.3" y2="73" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <text x="450.3" y="68" font-size="11" fill="var(--app-chart-green)" font-style="italic">ℓ₁</text>
+  <line x1="337.7" y1="73" x2="454.3" y2="135" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <text x="450.3" y="149" font-size="11" fill="var(--app-chart-blue)" font-style="italic">ℓ₂</text>
+  <line x1="444" y1="104" x2="433.4" y2="84.1" stroke="var(--app-text)" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="442" y="95" font-size="10" fill="var(--app-text)" font-style="italic">d</text>
+  <line x1="444" y1="104" x2="433.4" y2="123.9" stroke="var(--app-text)" stroke-width="1.5" stroke-dasharray="3 2"/>
+  <text x="442" y="121" font-size="10" fill="var(--app-text)" font-style="italic">d</text>
+  <circle cx="444" cy="104" r="4" fill="var(--app-chart-red)"/>
+  <text x="452" y="108" font-size="11" fill="var(--app-chart-red)" font-weight="700">P</text>
 </svg>

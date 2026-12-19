@@ -1,55 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 280" font-family="Georgia, serif">
-
-  <rect width="720" height="280" fill="var(--app-sunk)"/>
-
-  <!-- Left: Area and length probability -->
-  <text x="178" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: Area and length models</text>
-
-  <!-- Square with inscribed circle -->
-  <rect x="20" y="28" width="140" height="140" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <circle cx="90" cy="98" r="70" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="90" y="98" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="bold">r=70</text>
-  <text x="90" y="178" font-size="11" text-anchor="middle" fill="var(--app-text)">Square 140×140</text>
-  <text x="90" y="194" font-size="11" text-anchor="middle" fill="var(--app-muted)">P(point in circle) = ?</text>
-
-  <!-- Length model: [0,10] segment, favorable [3,7] -->
-  <line x1="20" y1="234" x2="310" y2="234" stroke="var(--app-muted)" stroke-width="2" fill="none"/>
-  <rect x="20" y="220" width="290" height="14" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="1" opacity="0.7"/>
-  <rect x="107" y="220" width="116" height="14" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="20" y="250" font-size="11" fill="var(--app-muted)">0</text>
-  <text x="305" y="250" font-size="11" fill="var(--app-muted)">10</text>
-  <text x="107" y="260" font-size="11" fill="var(--app-chart-green)">3</text>
-  <text x="223" y="260" font-size="11" fill="var(--app-chart-green)">7</text>
-  <text x="175" y="275" font-size="11" text-anchor="middle" fill="var(--app-text)">P(uniform on [0,10] lands in [3,7]) = ?</text>
-
-  <!-- Divider -->
-  <line x1="330" y1="10" x2="330" y2="268" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Right: Dartboard / angle probability -->
-  <text x="525" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Sectors and compound</text>
-
-  <!-- Dartboard: ring target -->
-  <circle cx="440" cy="128" r="90" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <circle cx="440" cy="128" r="60" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <circle cx="440" cy="128" r="30" fill="var(--app-chart-red)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <text x="440" y="132" font-size="10" fill="var(--app-panel)" text-anchor="middle">r=30</text>
-  <text x="440" y="172" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">r=60</text>
-  <text x="440" y="210" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">r=90</text>
-  <text x="440" y="232" font-size="11" text-anchor="middle" fill="var(--app-text)">P(bullseye | hits board) = ?</text>
-  <text x="440" y="248" font-size="11" text-anchor="middle" fill="var(--app-muted)">P(yellow ring | hits board) = ?</text>
-
-  <!-- Sector angle model -->
-  <path d="M 600 140 L 600 50 A 90 90 0 0 1 690 140 Z" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <path d="M 600 140 L 690 140 A 90 90 0 0 1 600 230 Z" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <path d="M 600 140 L 600 230 A 90 90 0 0 1 510 140 Z" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <path d="M 600 140 L 510 140 A 90 90 0 0 1 600 50 Z" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="640" y="105" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">90°</text>
-  <text x="640" y="178" font-size="10" text-anchor="middle" fill="var(--app-chart-blue)">90°</text>
-  <text x="558" y="192" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">90°</text>
-  <text x="558" y="112" font-size="10" fill="var(--app-chart-purple)" text-anchor="middle">90°</text>
-  <text x="600" y="258" font-size="11" text-anchor="middle" fill="var(--app-text)">P(land on green) = ?</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="255" width="700" height="20" rx="4" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="269" font-size="11" text-anchor="middle" fill="var(--app-chart-blue)">P = favorable area / total area · P = favorable length / total length · P = sector angle / 360°</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 220" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="440" height="220" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="12" width="132" height="118" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="78" y="29" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Square, circle</text>
+  <rect x="43" y="38" width="70" height="70" rx="0" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <circle cx="78" cy="73" r="35" fill="color-mix(in srgb, var(--app-chart-green) 16%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="78" y1="73" x2="113" y2="73" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="95" y="69" font-size="10" fill="var(--app-text)" text-anchor="middle">70</text>
+  <text x="78" y="122" font-size="10.5" fill="var(--app-text)" text-anchor="middle">side 140</text>
+  <rect x="154" y="12" width="132" height="118" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="220" y="29" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Dartboard</text>
+  <circle cx="220" cy="78" r="42" fill="var(--app-sunk)" stroke="var(--app-muted)" stroke-width="2"/>
+  <circle cx="220" cy="78" r="14" fill="color-mix(in srgb, var(--app-chart-red) 30%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <line x1="220" y1="78" x2="254.4" y2="102.1" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="220" y="60" font-size="10" fill="var(--app-text)" text-anchor="middle" font-weight="700">30</text>
+  <text x="247" y="88" font-size="10" fill="var(--app-text)" text-anchor="middle">90</text>
+  <rect x="296" y="12" width="132" height="118" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="362" y="29" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Spinner</text>
+  <polygon points="362,78 404,78 403.8,74.3 403.4,70.7 402.6,67.1 401.5,63.6 400.1,60.3 398.4,57 396.4,53.9 394.2,51 391.7,48.3 389,45.8 386.1,43.6 383,41.6 379.7,39.9 376.4,38.5 372.9,37.4 369.3,36.6 365.7,36.2 362,36" fill="color-mix(in srgb, var(--app-chart-green) 18%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="379" y="65" font-size="10" fill="var(--app-text)" text-anchor="middle">90°</text>
+  <polygon points="362,78 362,36 358.3,36.2 354.7,36.6 351.1,37.4 347.6,38.5 344.3,39.9 341,41.6 337.9,43.6 335,45.8 332.3,48.3 329.8,51 327.6,53.9 325.6,57 323.9,60.3 322.5,63.6 321.4,67.1 320.6,70.7 320.2,74.3 320,78" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="345" y="65" font-size="10" fill="var(--app-text)" text-anchor="middle">90°</text>
+  <polygon points="362,78 320,78 320.2,81.7 320.6,85.3 321.4,88.9 322.5,92.4 323.9,95.7 325.6,99 327.6,102.1 329.8,105 332.3,107.7 335,110.2 337.9,112.4 341,114.4 344.3,116.1 347.6,117.5 351.1,118.6 354.7,119.4 358.3,119.8 362,120" fill="color-mix(in srgb, var(--app-chart-orange) 18%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="345" y="99" font-size="10" fill="var(--app-text)" text-anchor="middle">90°</text>
+  <polygon points="362,78 362,120 365.7,119.8 369.3,119.4 372.9,118.6 376.4,117.5 379.7,116.1 383,114.4 386.1,112.4 389,110.2 391.7,107.7 394.2,105 396.4,102.1 398.4,99 400.1,95.7 401.5,92.4 402.6,88.9 403.4,85.3 403.8,81.7 404,78" fill="color-mix(in srgb, var(--app-chart-purple) 18%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="379" y="99" font-size="10" fill="var(--app-text)" text-anchor="middle">90°</text>
+  <rect x="12" y="140" width="416" height="68" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="220" y="157" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">A number from 0 to 10</text>
+  <line x1="60" y1="180" x2="380" y2="180" stroke="var(--app-muted)" stroke-width="2"/>
+  <line x1="156" y1="180" x2="284" y2="180" stroke="var(--app-chart-green)" stroke-width="7"/>
+  <line x1="60" y1="176" x2="60" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="60" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">0</text>
+  <line x1="92" y1="176" x2="92" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="92" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">1</text>
+  <line x1="124" y1="176" x2="124" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="124" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">2</text>
+  <line x1="156" y1="176" x2="156" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="156" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">3</text>
+  <line x1="188" y1="176" x2="188" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="188" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">4</text>
+  <line x1="220" y1="176" x2="220" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="220" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">5</text>
+  <line x1="252" y1="176" x2="252" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="252" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">6</text>
+  <line x1="284" y1="176" x2="284" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="284" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">7</text>
+  <line x1="316" y1="176" x2="316" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="316" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">8</text>
+  <line x1="348" y1="176" x2="348" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="348" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">9</text>
+  <line x1="380" y1="176" x2="380" y2="184" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <text x="380" y="198" font-size="10" fill="var(--app-text)" text-anchor="middle">10</text>
 </svg>

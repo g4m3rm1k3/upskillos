@@ -1,4 +1,3 @@
-import uSubUrl from '../diagrams/calc-u-sub.svg?url';
 import partialFractionsUrl from '../diagrams/calc-partial-fractions.svg?url';
 import pfDecompositionUrl from '../diagrams/calc-pf-decomposition.svg?url';
 // FILE: src/content/chapter-4/10-partial-fractions-integration.js
@@ -27,7 +26,6 @@ export default {
       'The method works because rational functions (polynomial over polynomial) can always be decomposed into a polynomial part (if the degree of the numerator is $\\geq$ the degree of the denominator) plus a sum of "partial fractions" — terms of the form $A/(x-a)^k$ for real roots and $(Bx+C)/(x^2+bx+c)^k$ for irreducible quadratic factors. Each type has a known antiderivative.',
         ],
       },
-      { type: 'image', src: uSubUrl, alt: 'Integration pipeline showing partial fraction decomposition before integration', caption: 'Decompose a rational function into simple fractions, then integrate each term with known rules.' },
       {
         type: 'prose',
         paragraphs: [

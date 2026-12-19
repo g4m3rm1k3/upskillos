@@ -1,4 +1,3 @@
-import taylorUrl from '../diagrams/calc-taylor.svg?url';
 import pascalsTriangleUrl from '../diagrams/calc-pascals-triangle.svg?url';
 import binomialExpansionUrl from '../diagrams/calc-binomial-expansion.svg?url';
 export default {
@@ -37,7 +36,6 @@ export default {
       },
       { type: 'image', src: binomialExpansionUrl, alt: 'Expanded forms for n=1 through 4 with calculus connection to derivative and Taylor series', caption: 'The binomial theorem connects to calculus twice: in the limit definition of the power rule, and in Taylor series for (1+x)ⁿ.' },
       { type: 'viz', id: 'VideoEmbed', title: 'Binomial Theorem Introduction', props: { url: "" } },
-      { type: 'image', src: taylorUrl, alt: 'Taylor polynomial approximations showing polynomial expansion pattern', caption: 'The binomial theorem is a special case of polynomial expansion — a preview of Taylor series.' },
     ],
   },
 

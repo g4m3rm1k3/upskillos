@@ -261,7 +261,7 @@ export default {
       {
         type: 'image',
         src: geoLawCosinesUrl,
-        alt: 'Triangle ABC with altitude h from C showing the proof: h²=b²-d² and h²=a²-(c-d)², combined to give a²=b²+c²-2bc·cosA. Formula box: a²=b²+c²-2bc·cosA and its rearrangement cosA=(b²+c²-a²)/(2bc). Special case when C=90° reducing to Pythagorean theorem. When-to-use box: SAS and SSS.',
+        alt: 'Triangle ABC with the height h from C splitting side c into d and c − d. Boxes show the three forms of the law, the case C = 90° where it becomes c² = a² + b², and the proof: Pythagoras on both right triangles gives a² = b² + c² − 2cd, and d = b cos A.',
         caption: 'Law of Cosines: a² = b²+c²−2bc·cosA. The correction term −2bc·cosA adjusts for the angle. At 90°, it vanishes. For obtuse angles, cosC < 0 so the term adds — making c² larger than a²+b².',
       },
       {

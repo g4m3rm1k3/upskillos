@@ -1,52 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Inverse Functions — Derivative via Reflection</text>
-
-  <!-- Graph: f and f⁻¹ reflected over y=x -->
-  <rect x="8" y="22" width="250" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-
-  <!-- Axes -->
-  <line x1="20" y1="182" x2="248" y2="182" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="20" y1="28" x2="20" y2="186" stroke="var(--app-muted)" stroke-width="1"/>
-
-  <!-- y=x reflection line -->
-  <line x1="20" y1="182" x2="248" y2="28" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,3"/>
-  <text x="210" y="46" font-size="7.5" fill="var(--app-muted)">y = x</text>
-
-  <!-- f(x) = eˣ curve (bottom-right area) -->
-  <path d="M 20,178 Q 60,168 90,148 Q 130,118 168,72 Q 196,44 240,30" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <text x="200" y="42" font-size="8" fill="var(--app-chart-purple)" font-weight="700">f(x)=eˣ</text>
-
-  <!-- f⁻¹(x) = ln(x) curve (reflected) -->
-  <path d="M 22,182 Q 52,178 92,148 Q 122,118 148,90 Q 172,60 186,28" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5"/>
-  <text x="188" y="26" font-size="8" fill="var(--app-chart-orange)" font-weight="700">f⁻¹(x)=ln x</text>
-
-  <!-- Reflection point -->
-  <circle cx="110" cy="110" r="4" fill="var(--app-chart-red)"/>
-  <text x="114" y="108" font-size="7" fill="var(--app-chart-red)">(a, b)</text>
-  <circle cx="110" cy="110" r="14" fill="none" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="2,2"/>
-
-  <!-- Reflected point -->
-  <line x1="110" y1="110" x2="110" y2="110" stroke="none"/>
-  <text x="64" y="100" font-size="7.5" fill="var(--app-chart-green)">slope = 1/f ′(b)</text>
-
-  <!-- RIGHT: formula box -->
-  <rect x="266" y="22" width="206" height="172" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="369" y="40" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Inverse Derivative Formula</text>
-  <line x1="274" y1="46" x2="464" y2="46" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="274" y="62" font-size="8" fill="var(--app-muted)">If y = f(x) and f is invertible:</text>
-
-  <rect x="274" y="66" width="184" height="22" rx="4" fill="var(--app-chart-purple)"/>
-  <text x="366" y="81" font-size="10" fill="var(--app-panel)" text-anchor="middle" font-weight="700">(f⁻¹)′(b) = 1 / f ′(a)</text>
-  <text x="366" y="94" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">where f(a) = b</text>
-
-  <line x1="274" y1="100" x2="464" y2="100" stroke="var(--app-chart-purple)" stroke-width="1"/>
-  <text x="274" y="116" font-size="8" fill="var(--app-muted)">Why: if f ′(a) = m (slope of f),</text>
-  <text x="274" y="130" font-size="8" fill="var(--app-muted)">then f⁻¹ has slope 1/m there</text>
-  <text x="274" y="144" font-size="8" fill="var(--app-muted)">(reflection flips Δx and Δy)</text>
-
-  <line x1="274" y1="150" x2="464" y2="150" stroke="var(--app-chart-purple)" stroke-width="1"/>
-  <text x="274" y="166" font-size="8" fill="var(--app-muted)">Example: d/dx[ln x]</text>
-  <text x="274" y="180" font-size="8.5" fill="var(--app-chart-green)" font-weight="700">= 1 / eˣ|_{x=ln(a)} = 1/a ✓</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 266" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="266" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">An inverse function is a reflection in y = x</text>
+  <line x1="18" y1="169.4" x2="234" y2="169.4" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="236,169.4 228.6,172.7 228.6,166.1" fill="var(--app-muted)"/>
+  <line x1="100.6" y1="252" x2="100.6" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="100.6,34 103.9,41.4 97.3,41.4" fill="var(--app-muted)"/>
+  <text x="238" y="181.4" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="107.6" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <line x1="21.2" y1="248.8" x2="230.8" y2="39.2" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polyline points="18,167.1 19.8,166.9 21.6,166.8 23.3,166.6 25.1,166.5 26.9,166.3 28.7,166.1 30.4,165.9 32.2,165.7 34,165.5 35.8,165.3 37.6,165 39.3,164.8 41.1,164.5 42.9,164.2 44.7,163.9 46.4,163.6 48.2,163.3 50,163 51.8,162.6 53.6,162.2 55.3,161.8 57.1,161.3 58.9,160.9 60.7,160.4 62.4,159.9 64.2,159.3 66,158.7 67.8,158.1 69.6,157.5 71.3,156.8 73.1,156 74.9,155.3 76.7,154.5 78.5,153.6 80.2,152.7 82,151.7 83.8,150.7 85.6,149.6 87.3,148.5 89.1,147.3 90.9,146 92.7,144.7 94.5,143.2 96.2,141.7 98,140.1 99.8,138.4 101.6,136.7 103.3,134.8 105.1,132.8 106.9,130.7 108.7,128.4 110.5,126.1 112.2,123.6 114,120.9 115.8,118.2 117.6,115.2 119.3,112.1 121.1,108.8 122.9,105.3 124.7,101.6 126.5,97.7 128.2,93.6 130,89.2 131.8,84.6 133.6,79.7 135.3,74.5 137.1,69.1 138.9,63.3 140.7,57.2 142.5,50.7 144.2,43.9 146,36.7" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="103,251.7 103.8,242.3 104.6,235.1 105.4,229.2 106.2,224.2 107.1,219.9 107.9,216.1 108.7,212.8 109.5,209.7 110.3,206.9 111.2,204.4 112,202 112.8,199.8 113.6,197.7 114.4,195.8 115.3,194 116.1,192.2 116.9,190.6 117.7,189 118.5,187.6 119.3,186.1 120.2,184.8 121,183.5 121.8,182.2 122.6,181 123.4,179.9 124.3,178.7 125.1,177.7 125.9,176.6 126.7,175.6 127.5,174.6 128.4,173.7 129.2,172.8 130,171.9 130.8,171 131.6,170.1 132.5,169.3 133.3,168.5 134.1,167.7 134.9,167 135.7,166.2 136.5,165.5 137.4,164.8 138.2,164.1 139,163.4 139.8,162.7 140.6,162 141.5,161.4 142.3,160.8 143.1,160.2 143.9,159.5 144.7,159 145.6,158.4 146.4,157.8 147.2,157.2 148,156.7 148.8,156.1 149.6,155.6 150.5,155.1 151.3,154.6 152.1,154.1 152.9,153.5 153.7,153.1 154.6,152.6 155.4,152.1 156.2,151.6 157,151.2 157.8,150.7 158.7,150.2 159.5,149.8 160.3,149.4 161.1,148.9 161.9,148.5 162.8,148.1 163.6,147.7 164.4,147.3 165.2,146.9 166,146.5 166.8,146.1 167.7,145.7 168.5,145.3 169.3,144.9 170.1,144.5 170.9,144.2 171.8,143.8 172.6,143.4 173.4,143.1 174.2,142.7 175,142.4 175.9,142 176.7,141.7 177.5,141.3 178.3,141 179.1,140.7 180,140.3 180.8,140 181.6,139.7 182.4,139.4 183.2,139 184,138.7 184.9,138.4 185.7,138.1 186.5,137.8 187.3,137.5 188.1,137.2 189,136.9 189.8,136.6 190.6,136.3 191.4,136 192.2,135.8 193.1,135.5 193.9,135.2 194.7,134.9 195.5,134.6 196.3,134.4 197.1,134.1 198,133.8 198.8,133.6 199.6,133.3 200.4,133 201.2,132.8 202.1,132.5 202.9,132.3 203.7,132 204.5,131.8 205.3,131.5 206.2,131.3 207,131 207.8,130.8 208.6,130.5 209.4,130.3 210.3,130.1 211.1,129.8 211.9,129.6 212.7,129.3 213.5,129.1 214.3,128.9 215.2,128.7 216,128.4 216.8,128.2 217.6,128 218.4,127.8 219.3,127.5 220.1,127.3 220.9,127.1 221.7,126.9 222.5,126.7 223.4,126.5 224.2,126.3 225,126 225.8,125.8 226.6,125.6 227.4,125.4 228.3,125.2 229.1,125 229.9,124.8 230.7,124.6 231.5,124.4 232.4,124.2 233.2,124 234,123.8" fill="none" stroke="var(--app-chart-orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="136.5" y="52.9" font-size="12.5" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">eˣ</text>
+  <text x="230.8" y="141.6" font-size="12.5" fill="var(--app-chart-orange)" text-anchor="end" font-weight="700">ln x</text>
+  <text x="196.2" y="58.8" font-size="10.5" fill="var(--app-muted)" text-anchor="end">y = x</text>
+  <circle cx="100.6" cy="137.6" r="4" fill="var(--app-chart-purple)"/>
+  <circle cx="132.4" cy="169.4" r="4" fill="var(--app-chart-orange)"/>
+  <circle cx="126" cy="98.7" r="4" fill="var(--app-chart-purple)"/>
+  <circle cx="171.3" cy="144" r="4" fill="var(--app-chart-orange)"/>
+  <line x1="126" y1="98.7" x2="171.3" y2="144" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="2 3"/>
+  <polyline points="106.9,141.1 107.5,140 108,138.8 108.5,137.6 109.1,136.4 109.6,135.2 110.1,134.1 110.6,132.9 111.2,131.7 111.7,130.5 112.2,129.4 112.8,128.2 113.3,127 113.8,125.8 114.4,124.6 114.9,123.5 115.4,122.3 115.9,121.1 116.5,119.9 117,118.7 117.5,117.6 118.1,116.4 118.6,115.2 119.1,114 119.6,112.9 120.2,111.7 120.7,110.5 121.2,109.3 121.8,108.1 122.3,107 122.8,105.8 123.4,104.6 123.9,103.4 124.4,102.3 124.9,101.1 125.5,99.9 126,98.7 126.5,97.5 127.1,96.4 127.6,95.2 128.1,94 128.6,92.8 129.2,91.6 129.7,90.5 130.2,89.3 130.8,88.1 131.3,86.9 131.8,85.8 132.4,84.6 132.9,83.4 133.4,82.2 133.9,81 134.5,79.9 135,78.7 135.5,77.5 136.1,76.3 136.6,75.2 137.1,74 137.6,72.8 138.2,71.6 138.7,70.4 139.2,69.3 139.8,68.1 140.3,66.9 140.8,65.7 141.4,64.5 141.9,63.4 142.4,62.2 142.9,61 143.5,59.8 144,58.7 144.5,57.5 145.1,56.3" fill="none" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="139.5,158.3 140.4,157.9 141.3,157.5 142.2,157.1 143,156.7 143.9,156.3 144.8,155.9 145.7,155.5 146.6,155.1 147.5,154.7 148.3,154.3 149.2,153.9 150.1,153.5 151,153.1 151.9,152.7 152.8,152.3 153.6,151.9 154.5,151.5 155.4,151.1 156.3,150.7 157.2,150.3 158,149.9 158.9,149.6 159.8,149.2 160.7,148.8 161.6,148.4 162.5,148 163.3,147.6 164.2,147.2 165.1,146.8 166,146.4 166.9,146 167.8,145.6 168.6,145.2 169.5,144.8 170.4,144.4 171.3,144 172.2,143.6 173,143.2 173.9,142.8 174.8,142.4 175.7,142 176.6,141.6 177.5,141.2 178.3,140.8 179.2,140.4 180.1,140 181,139.6 181.9,139.2 182.8,138.8 183.6,138.4 184.5,138.1 185.4,137.7 186.3,137.3 187.2,136.9 188,136.5 188.9,136.1 189.8,135.7 190.7,135.3 191.6,134.9 192.5,134.5 193.3,134.1 194.2,133.7 195.1,133.3 196,132.9 196.9,132.5 197.8,132.1 198.6,131.7 199.5,131.3 200.4,130.9 201.3,130.5 202.2,130.1 203,129.7" fill="none" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-linejoin="round"/>
+  <text x="117" y="98.7" font-size="10.5" fill="var(--app-chart-purple)" text-anchor="end">(a, b)</text>
+  <text x="175.3" y="160" font-size="10.5" fill="var(--app-chart-orange)">(b, a)</text>
+  <rect x="250" y="40" width="216" height="100" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="358" y="57" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Swapping x and y</text>
+  <text x="262" y="76" font-size="11.5" fill="var(--app-muted)">rise and run change places,</text>
+  <text x="262" y="94" font-size="11.5" fill="var(--app-muted)">so slope m becomes 1/m.</text>
+  <text x="262" y="112" font-size="11.5" fill="var(--app-chart-green)" font-weight="700">(f⁻¹)′(b) = 1 / f ′(a)</text>
+  <text x="262" y="130" font-size="11.5" fill="var(--app-muted)">where b = f(a)</text>
+  <rect x="250" y="150" width="216" height="100" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="358" y="167" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">For f(x) = eˣ</text>
+  <text x="262" y="186" font-size="11.5" fill="var(--app-muted)">f ′(a) = eᵃ, and eᵃ is b</text>
+  <text x="262" y="205" font-size="11.5" fill="var(--app-text)">so the slope of ln at b is 1/b</text>
+  <text x="262" y="224" font-size="11.5" fill="var(--app-chart-orange)" font-weight="700">d/dx [ln x] = 1/x</text>
 </svg>

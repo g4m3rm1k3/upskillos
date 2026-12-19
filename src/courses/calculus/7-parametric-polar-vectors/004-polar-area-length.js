@@ -29,7 +29,7 @@ export default {
       'A circular sector of radius $r$ spanned by a tiny angle $d\\theta$ has an area of exactly $\\frac{1}{2} r^2 \\,d\\theta$. As $d\\theta$ shrinks to an infinitesimal width, this discrete approximation becomes mathematically exact, birthing the polar area integral.',
         ],
       },
-      { type: 'image', src: polarUrl, alt: 'Polar curve with sector slices for area calculation', caption: 'Polar area = ½∫r² dθ, summing infinitely thin sector slices rather than rectangular strips.' },
+      { type: 'image', src: polarUrl, alt: 'The cardioid r = 1 + cos θ on a polar grid, with the radius drawn at θ = π/3', caption: 'As θ turns, the orange radius sweeps over the inside of the curve. Area in polar adds up those thin slices.' },
       {
         type: 'prose',
         paragraphs: [

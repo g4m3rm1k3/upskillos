@@ -1,61 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="17" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">ε–δ Definition: The Box Visualization</text>
-
-  <!-- Main coordinate area -->
-  <rect x="10" y="22" width="280" height="170" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-
-  <!-- Axes -->
-  <line x1="50" y1="180" x2="280" y2="180" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <line x1="50" y1="30" x2="50" y2="180" stroke="var(--app-muted)" stroke-width="1.5"/>
-
-  <!-- Curve: smooth S-ish shape -->
-  <path d="M 60,170 Q 110,160 150,130 Q 180,108 200,90 Q 225,68 270,48" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-
-  <!-- Point c on x-axis and L on y-axis -->
-  <line x1="170" y1="180" x2="170" y2="30" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <line x1="50" y1="112" x2="280" y2="112" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="3,2"/>
-  <text x="170" y="192" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">c</text>
-  <text x="40" y="115" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700">L</text>
-
-  <!-- Point on curve at (c, L) ≈ (170, 112) -->
-  <circle cx="170" cy="112" r="4" fill="var(--app-chart-purple)"/>
-
-  <!-- δ bracket on x-axis -->
-  <rect x="138" y="174" width="64" height="10" rx="0" fill="var(--app-chart-green)" opacity="0.2"/>
-  <line x1="138" y1="178" x2="202" y2="178" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <line x1="138" y1="174" x2="138" y2="182" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <line x1="202" y1="174" x2="202" y2="182" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="170" y="194" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">← δ →</text>
-
-  <!-- ε bracket on y-axis -->
-  <rect x="44" y="82" width="10" height="60" rx="0" fill="var(--app-chart-red)" opacity="0.2"/>
-  <line x1="48" y1="82" x2="48" y2="142" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="44" y1="82" x2="52" y2="82" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <line x1="44" y1="142" x2="52" y2="142" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="36" y="115" font-size="7.5" fill="var(--app-chart-red)" text-anchor="middle">ε</text>
-
-  <!-- The ε-δ box -->
-  <rect x="138" y="82" width="64" height="60" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="5,3"/>
-  <text x="175" y="118" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">box</text>
-
-  <!-- Curve stays inside box in this region (visual) -->
-
-  <!-- Right: Definition and interpretation -->
-  <rect x="298" y="22" width="174" height="170" rx="8" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)"/>
-  <text x="385" y="40" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">ε–δ Definition</text>
-  <line x1="306" y1="46" x2="464" y2="46" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="308" y="62" font-size="8" fill="var(--app-text)">For every ε &gt; 0</text>
-  <text x="308" y="76" font-size="8" fill="var(--app-text)">there exists δ &gt; 0 such that:</text>
-  <text x="308" y="96" font-size="8.5" fill="var(--app-chart-blue)" font-weight="700">|x − c| &lt; δ</text>
-  <text x="308" y="110" font-size="8" fill="var(--app-text)">⟹  |f(x) − L| &lt; ε</text>
-
-  <line x1="306" y1="120" x2="464" y2="120" stroke="var(--app-chart-purple)" stroke-width="1"/>
-
-  <text x="308" y="136" font-size="8" fill="var(--app-muted)">In the box diagram:</text>
-  <text x="308" y="150" font-size="8" fill="var(--app-chart-green)">← δ →  controls x-width</text>
-  <text x="308" y="164" font-size="8" fill="var(--app-chart-red)">↕ ε ↕  controls y-height</text>
-  <text x="308" y="182" font-size="7.5" fill="var(--app-chart-orange)">If curve stays in the box,</text>
-  <text x="308" y="190" font-size="7.5" fill="var(--app-chart-orange)">the limit is proven!</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 272" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="272" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">ε–δ: the box that the graph has to pass through</text>
+  <line x1="44" y1="240" x2="290" y2="240" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="292,240 284.6,243.3 284.6,236.7" fill="var(--app-muted)"/>
+  <line x1="44" y1="240" x2="44" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="44,34 47.3,41.4 40.7,41.4" fill="var(--app-muted)"/>
+  <text x="294" y="252" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="51" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <rect x="44" y="109.4" width="246" height="57.1" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)"/>
+  <rect x="132.2" y="36" width="69.7" height="204" rx="0" fill="color-mix(in srgb, var(--app-chart-red) 10%, transparent)"/>
+  <line x1="44" y1="166.6" x2="290" y2="166.6" stroke="var(--app-chart-blue)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="44" y1="109.4" x2="290" y2="109.4" stroke="var(--app-chart-blue)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="132.2" y1="240" x2="132.2" y2="36" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="201.9" y1="240" x2="201.9" y2="36" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect x="132.2" y="109.4" width="69.7" height="57.1" rx="0" fill="none" stroke="var(--app-chart-green)" stroke-width="2.2"/>
+  <polyline points="48.1,211.4 51.4,209.3 54.7,207.3 58,205.2 61.3,203.2 64.6,201.2 67.9,199.1 71.2,197.1 74.5,195.1 77.8,193 81.1,191 84.4,188.9 87.7,186.9 91,184.9 94.3,182.8 97.6,180.8 100.9,178.8 104.2,176.7 107.6,174.7 110.9,172.6 114.2,170.6 117.5,168.6 120.8,166.5 124.1,164.5 127.4,162.5 130.7,160.4 134,158.4 137.3,156.3 140.6,154.3 143.9,152.3 147.2,150.2 150.5,148.2 153.8,146.2 157.1,144.1 160.4,142.1 163.7,140 167,138 170.3,136 173.6,133.9 176.9,131.9 180.2,129.8 183.5,127.8 186.8,125.8 190.1,123.7 193.4,121.7 196.7,119.7 200,117.6 203.3,115.6 206.6,113.5 209.9,111.5 213.2,109.5 216.5,107.4 219.8,105.4 223.1,103.4 226.5,101.3 229.8,99.3 233.1,97.2 236.4,95.2 239.7,93.2 243,91.1 246.3,89.1 249.6,87.1 252.9,85 256.2,83 259.5,80.9 262.8,78.9 266.1,76.9 269.4,74.8 272.7,72.8 276,70.8 279.3,68.7 282.6,66.7 285.9,64.6" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="167" cy="138" r="4" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <text x="275.6" y="64.2" font-size="11" fill="var(--app-chart-purple)" text-anchor="end" font-weight="700" font-style="italic">f</text>
+  <line x1="41" y1="138" x2="47" y2="138" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="38" y="141.5" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end">L</text>
+  <line x1="41" y1="109.4" x2="47" y2="109.4" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="38" y="112.9" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end">L+ε</text>
+  <line x1="41" y1="166.6" x2="47" y2="166.6" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="38" y="170.1" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end">L−ε</text>
+  <line x1="167" y1="237" x2="167" y2="243" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="167" y="254" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle">c</text>
+  <line x1="132.2" y1="237" x2="132.2" y2="243" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="132.2" y="254" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle">c−δ</text>
+  <line x1="201.9" y1="237" x2="201.9" y2="243" stroke="var(--app-chart-red)" stroke-width="1.2"/>
+  <text x="201.9" y="254" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle">c+δ</text>
+  <rect x="306" y="40" width="160" height="104" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="386" y="57" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">What it says</text>
+  <text x="316" y="76" font-size="11" fill="var(--app-chart-blue)" font-weight="700">For every ε &gt; 0</text>
+  <text x="316" y="94" font-size="11" fill="var(--app-text)">there is a δ &gt; 0 so that</text>
+  <text x="316" y="112" font-size="11" fill="var(--app-chart-red)" font-weight="700">0 &lt; |x − c| &lt; δ  gives</text>
+  <text x="316" y="130" font-size="11" fill="var(--app-chart-blue)" font-weight="700">|f(x) − L| &lt; ε</text>
+  <rect x="306" y="154" width="160" height="86" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="386" y="171" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">In the picture</text>
+  <text x="316" y="190" font-size="10.5" fill="var(--app-text)">ε is the box’s half height</text>
+  <text x="316" y="207" font-size="10.5" fill="var(--app-text)">δ is its half width</text>
+  <text x="316" y="224" font-size="10.5" fill="var(--app-text)">f leaves only by the sides</text>
 </svg>

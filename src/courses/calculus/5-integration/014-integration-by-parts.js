@@ -1,4 +1,3 @@
-import uSubUrl from '../diagrams/calc-u-sub.svg?url';
 import ibpFormulaUrl from '../diagrams/calc-ibp-formula.svg?url';
 import ibpLiateUrl from '../diagrams/calc-ibp-liate.svg?url';
 // FILE: src/content/chapter-4/07-integration-by-parts.js
@@ -27,7 +26,6 @@ export default {
       'Think of it as a strategic trade. You start with a product of two functions that you cannot integrate directly. You "differentiate one factor and integrate the other." If differentiating the first factor makes it simpler while integrating the second factor does not make it worse, you win: the new integral is easier. The classic example is $\\int x \\cdot e^x\\,dx$: differentiating $x$ gives 1 (simpler!), and integrating $e^x$ gives $e^x$ (no worse). So the new integral $\\int 1 \\cdot e^x\\,dx = e^x$ is trivial.',
         ],
       },
-      { type: 'image', src: uSubUrl, alt: 'Integration strategy pipeline showing parts vs. substitution choice', caption: 'Integration by parts reverses the product rule: ∫u dv = uv − ∫v du. Choose u to simplify on integration.' },
       {
         type: 'prose',
         paragraphs: [

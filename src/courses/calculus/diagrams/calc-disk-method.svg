@@ -1,34 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Disk Method — Volumes of Revolution</text>
-  <rect x="8" y="22" width="256" height="172" rx="8" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <!-- Rotation axis -->
-  <line x1="28" y1="110" x2="256" y2="110" stroke="var(--app-muted)" stroke-width="2" stroke-dasharray="6 3"/>
-  <text x="256" y="106" font-size="8" fill="var(--app-muted)">axis</text>
-  <!-- Curve above axis -->
-  <path d="M 45,110 Q 70,94 100,78 Q 130,62 155,52 Q 180,44 205,44 Q 222,44 236,48" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5"/>
-  <!-- Disk at x=155 -->
-  <ellipse cx="155" cy="80" rx="6" ry="30" fill="var(--app-chart-purple)" opacity="0.15" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <ellipse cx="155" cy="80" rx="6" ry="30" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <!-- Disk at x=155, pointing down to axis -->
-  <line x1="155" y1="50" x2="155" y2="110" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="160" y="82" font-size="8.5" fill="var(--app-text)">r = f(x)</text>
-  <!-- Thin disk width dx -->
-  <rect x="148" y="50" width="14" height="60" fill="var(--app-chart-purple)" opacity="0.3" stroke="var(--app-chart-purple)" stroke-width="1"/>
-  <text x="155" y="125" font-size="7.5" fill="var(--app-chart-purple)" text-anchor="middle">dx</text>
-  <!-- Volume strip annotation -->
-  <text x="155" y="145" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">dV = π[f(x)]²dx</text>
-  <!-- Right panel -->
-  <rect x="272" y="26" width="200" height="168" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="372" y="46" font-size="8.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Disk Method Formula</text>
-  <rect x="280" y="52" width="184" height="30" rx="4" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)"/>
-  <text x="372" y="66" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">V = π ∫ₐᵇ [f(x)]² dx</text>
-  <text x="372" y="82" font-size="7.5" fill="var(--app-chart-blue)" text-anchor="middle">rotate around x-axis</text>
-  <text x="372" y="102" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">Each disk has:</text>
-  <text x="372" y="116" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">• radius = f(x)</text>
-  <text x="372" y="130" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">• area = π·r² = π[f(x)]²</text>
-  <text x="372" y="144" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">• thickness = dx</text>
-  <rect x="280" y="152" width="184" height="36" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)"/>
-  <text x="372" y="166" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">Example: f(x)=√x, [0,4]</text>
-  <text x="372" y="180" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">V = π∫₀⁴ x dx = 8π</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 232" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="232" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Disk method</text>
+  <line x1="24" y1="126" x2="244" y2="126" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="246,126 238.6,129.3 238.6,122.7" fill="var(--app-muted)"/>
+  <line x1="37.5" y1="216" x2="37.5" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="37.5,34 40.8,41.4 34.1,41.4" fill="var(--app-muted)"/>
+  <text x="248" y="138" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="44.5" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="37.5,126 40,117.2 42.5,113.5 45,110.7 47.4,108.3 49.9,106.2 52.4,104.3 54.9,102.6 57.4,101 59.9,99.5 62.4,98 64.9,96.7 67.4,95.4 69.9,94.1 72.4,92.9 74.9,91.8 77.4,90.6 79.9,89.6 82.4,88.5 84.9,87.5 87.4,86.5 89.9,85.5 92.3,84.5 94.8,83.6 97.3,82.7 99.8,81.8 102.3,80.9 104.8,80.1 107.3,79.2 109.8,78.4 112.3,77.6 114.8,76.8 117.3,76 119.8,75.2 122.3,74.5 124.8,73.7 127.3,73 129.8,72.2 132.3,71.5 134.7,70.8 137.2,70.1 139.7,69.4 142.2,68.7 144.7,68 147.2,67.4 149.7,66.7 152.2,66.1 154.7,65.4 157.2,64.8 159.7,64.1 162.2,63.5 164.7,62.9 167.2,62.3 169.7,61.7 172.2,61 174.7,60.4 177.2,59.9 179.6,59.3 182.1,58.7 184.6,58.1 187.1,57.5 189.6,57 192.1,56.4 194.6,55.8 197.1,55.3 199.6,54.7 202.1,54.2 204.6,53.7 207.1,53.1 209.6,52.6 212.1,52 214.6,51.5 217.1,51 217.1,201 214.6,200.5 212.1,200 209.6,199.4 207.1,198.9 204.6,198.3 202.1,197.8 199.6,197.3 197.1,196.7 194.6,196.2 192.1,195.6 189.6,195 187.1,194.5 184.6,193.9 182.1,193.3 179.6,192.7 177.2,192.1 174.7,191.6 172.2,191 169.7,190.3 167.2,189.7 164.7,189.1 162.2,188.5 159.7,187.9 157.2,187.2 154.7,186.6 152.2,185.9 149.7,185.3 147.2,184.6 144.7,184 142.2,183.3 139.7,182.6 137.2,181.9 134.7,181.2 132.3,180.5 129.8,179.8 127.3,179 124.8,178.3 122.3,177.5 119.8,176.8 117.3,176 114.8,175.2 112.3,174.4 109.8,173.6 107.3,172.8 104.8,171.9 102.3,171.1 99.8,170.2 97.3,169.3 94.8,168.4 92.3,167.5 89.9,166.5 87.4,165.5 84.9,164.5 82.4,163.5 79.9,162.4 77.4,161.4 74.9,160.2 72.4,159.1 69.9,157.9 67.4,156.6 64.9,155.3 62.4,154 59.9,152.5 57.4,151 54.9,149.4 52.4,147.7 49.9,145.8 47.4,143.7 45,141.3 42.5,138.5 40,134.8 37.5,126" fill="color-mix(in srgb, var(--app-chart-purple) 10%, transparent)"/>
+  <polyline points="37.5,126 38.8,119.6 40.1,116.9 41.4,114.9 42.7,113.2 44.1,111.6 45.4,110.3 46.7,109 48,107.8 49.3,106.7 50.6,105.7 52,104.7 53.3,103.8 54.6,102.8 55.9,102 57.2,101.1 58.5,100.3 59.9,99.5 61.2,98.8 62.5,98 63.8,97.3 65.1,96.6 66.4,95.9 67.8,95.2 69.1,94.5 70.4,93.9 71.7,93.3 73,92.6 74.3,92 75.7,91.4 77,90.8 78.3,90.2 79.6,89.7 80.9,89.1 82.2,88.6 83.6,88 84.9,87.5 86.2,86.9 87.5,86.4 88.8,85.9 90.1,85.4 91.5,84.9 92.8,84.4 94.1,83.9 95.4,83.4 96.7,82.9 98.1,82.4 99.4,82 100.7,81.5 102,81 103.3,80.6 104.6,80.1 106,79.7 107.3,79.2 108.6,78.8 109.9,78.4 111.2,77.9 112.5,77.5 113.9,77.1 115.2,76.7 116.5,76.3 117.8,75.8 119.1,75.4 120.4,75 121.8,74.6 123.1,74.2 124.4,73.8 125.7,73.4 127,73 128.3,72.6 129.7,72.3 131,71.9 132.3,71.5 133.6,71.1 134.9,70.8 136.2,70.4 137.6,70 138.9,69.6 140.2,69.3 141.5,68.9 142.8,68.6 144.1,68.2 145.5,67.8 146.8,67.5 148.1,67.1 149.4,66.8 150.7,66.4 152,66.1 153.4,65.8 154.7,65.4 156,65.1 157.3,64.7 158.6,64.4 160,64.1 161.3,63.7 162.6,63.4 163.9,63.1 165.2,62.7 166.5,62.4 167.9,62.1 169.2,61.8 170.5,61.5 171.8,61.1 173.1,60.8 174.4,60.5 175.8,60.2 177.1,59.9 178.4,59.6 179.7,59.3 181,58.9 182.3,58.6 183.7,58.3 185,58 186.3,57.7 187.6,57.4 188.9,57.1 190.2,56.8 191.6,56.5 192.9,56.2 194.2,55.9 195.5,55.6 196.8,55.4 198.1,55.1 199.5,54.8 200.8,54.5 202.1,54.2 203.4,53.9 204.7,53.6 206,53.3 207.4,53.1 208.7,52.8 210,52.5 211.3,52.2 212.6,51.9 213.9,51.7 215.3,51.4 216.6,51.1 217.9,50.8 219.2,50.6 220.5,50.3 221.9,50 223.2,49.7 224.5,49.5 225.8,49.2 227.1,48.9 228.4,48.7 229.8,48.4 231.1,48.1 232.4,47.9 233.7,47.6 235,47.3" fill="none" stroke="var(--app-chart-purple)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="37.5,126 38.8,132.4 40.1,135.1 41.4,137.1 42.7,138.8 44.1,140.4 45.4,141.7 46.7,143 48,144.2 49.3,145.3 50.6,146.3 52,147.3 53.3,148.2 54.6,149.2 55.9,150 57.2,150.9 58.5,151.7 59.9,152.5 61.2,153.2 62.5,154 63.8,154.7 65.1,155.4 66.4,156.1 67.8,156.8 69.1,157.5 70.4,158.1 71.7,158.7 73,159.4 74.3,160 75.7,160.6 77,161.2 78.3,161.8 79.6,162.3 80.9,162.9 82.2,163.4 83.6,164 84.9,164.5 86.2,165.1 87.5,165.6 88.8,166.1 90.1,166.6 91.5,167.1 92.8,167.6 94.1,168.1 95.4,168.6 96.7,169.1 98.1,169.6 99.4,170 100.7,170.5 102,171 103.3,171.4 104.6,171.9 106,172.3 107.3,172.8 108.6,173.2 109.9,173.6 111.2,174.1 112.5,174.5 113.9,174.9 115.2,175.3 116.5,175.7 117.8,176.2 119.1,176.6 120.4,177 121.8,177.4 123.1,177.8 124.4,178.2 125.7,178.6 127,179 128.3,179.4 129.7,179.7 131,180.1 132.3,180.5 133.6,180.9 134.9,181.2 136.2,181.6 137.6,182 138.9,182.4 140.2,182.7 141.5,183.1 142.8,183.4 144.1,183.8 145.5,184.2 146.8,184.5 148.1,184.9 149.4,185.2 150.7,185.6 152,185.9 153.4,186.2 154.7,186.6 156,186.9 157.3,187.3 158.6,187.6 160,187.9 161.3,188.3 162.6,188.6 163.9,188.9 165.2,189.3 166.5,189.6 167.9,189.9 169.2,190.2 170.5,190.5 171.8,190.9 173.1,191.2 174.4,191.5 175.8,191.8 177.1,192.1 178.4,192.4 179.7,192.7 181,193.1 182.3,193.4 183.7,193.7 185,194 186.3,194.3 187.6,194.6 188.9,194.9 190.2,195.2 191.6,195.5 192.9,195.8 194.2,196.1 195.5,196.4 196.8,196.6 198.1,196.9 199.5,197.2 200.8,197.5 202.1,197.8 203.4,198.1 204.7,198.4 206,198.7 207.4,198.9 208.7,199.2 210,199.5 211.3,199.8 212.6,200.1 213.9,200.3 215.3,200.6 216.6,200.9 217.9,201.2 219.2,201.4 220.5,201.7 221.9,202 223.2,202.3 224.5,202.5 225.8,202.8 227.1,203.1 228.4,203.3 229.8,203.6 231.1,203.9 232.4,204.1 233.7,204.4 235,204.7" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+  <rect x="145.2" y="67.9" width="11.7" height="116.2" rx="2" fill="color-mix(in srgb, var(--app-chart-orange) 24%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
+  <line x1="151.1" y1="126" x2="151.1" y2="67.9" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <text x="139.2" y="92.5" font-size="11" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">r = f(x)</text>
+  <text x="151.1" y="198.1" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">dx</text>
+  <line x1="217.1" y1="123" x2="217.1" y2="129" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <text x="217.1" y="140" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">4</text>
+  <rect x="262" y="40" width="204" height="92" rx="8" fill="var(--app-panel)" stroke="var(--app-line-strong)" stroke-width="1.2"/>
+  <text x="364" y="57" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">Add up thin disks</text>
+  <text x="274" y="76" font-size="11.5" fill="var(--app-muted)">one disk: π · radius² · thickness</text>
+  <text x="274" y="95" font-size="11.5" fill="var(--app-text)">dV = π [f(x)]² dx</text>
+  <text x="274" y="114" font-size="11.5" fill="var(--app-chart-purple)" font-weight="700">V = π ∫ₐᵇ [f(x)]² dx</text>
+  <rect x="262" y="142" width="204" height="74" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="364" y="159" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">f(x) = √x from 0 to 4</text>
+  <text x="274" y="178" font-size="11.5" fill="var(--app-text)">V = π ∫₀⁴ x dx</text>
+  <text x="274" y="197" font-size="11.5" fill="var(--app-chart-green)" font-weight="700">   = π · 16/2 = 8π</text>
 </svg>

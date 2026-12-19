@@ -1,82 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, serif">
-
-  <rect width="720" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Left: Quadrilateral for classification -->
-  <text x="178" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: Classify and prove</text>
-
-  <!-- Axes -->
-  <line x1="20" y1="180" x2="345" y2="180" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <line x1="45" y1="275" x2="45" y2="30" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <text x="347" y="184" font-size="10" fill="var(--app-muted)">x</text>
-  <text x="47" y="26" font-size="10" fill="var(--app-muted)">y</text>
-
-  <!-- A=(1,1)(5,1)(6,4)(2,4): parallelogram? origin=(45,180),unit=32 -->
-  <!-- A=(77,148) B=(205,148) C=(237,84) D=(109,84) -->
-  <polygon points="77,148 205,148 237,84 109,84" fill="color-mix(in srgb, var(--app-chart-blue) 7%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <circle cx="77" cy="148" r="5" fill="var(--app-chart-red)"/>
-  <circle cx="205" cy="148" r="5" fill="var(--app-chart-green)"/>
-  <circle cx="237" cy="84" r="5" fill="var(--app-chart-orange)"/>
-  <circle cx="109" cy="84" r="5" fill="var(--app-chart-purple)"/>
-  <text x="57" y="163" font-size="12" fill="var(--app-chart-red)">A(1,1)</text>
-  <text x="207" y="163" font-size="12" fill="var(--app-chart-green)">B(5,1)</text>
-  <text x="239" y="80" font-size="12" fill="var(--app-chart-orange)">C(6,4)</text>
-  <text x="55" y="80" font-size="12" fill="var(--app-chart-purple)">D(2,4)</text>
-  <!-- Diagonals -->
-  <line x1="77" y1="148" x2="237" y2="84" stroke="var(--app-chart-red)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
-  <line x1="205" y1="148" x2="109" y2="84" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
-  <text x="178" y="250" font-size="12" text-anchor="middle" fill="var(--app-text)">What type of quadrilateral is ABCD?</text>
-
-  <!-- Axis labels -->
-  <text x="77" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">1</text>
-  <text x="109" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">2</text>
-  <text x="141" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">3</text>
-  <text x="173" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">4</text>
-  <text x="205" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">5</text>
-  <text x="237" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">6</text>
-  <text x="37" y="148" font-size="9" text-anchor="right" fill="var(--app-muted)">1</text>
-  <text x="37" y="116" font-size="9" fill="var(--app-muted)">2</text>
-  <text x="37" y="84" font-size="9" fill="var(--app-muted)">3</text>
-
-  <!-- Divider -->
-  <line x1="360" y1="15" x2="360" y2="285" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Right: Rectangle verification -->
-  <text x="540" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Rectangle / rhombus</text>
-
-  <!-- Axes -->
-  <line x1="375" y1="200" x2="710" y2="200" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <line x1="395" y1="280" x2="395" y2="30" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-
-  <!-- Rectangle: A=(0,0)(4,0)(4,3)(0,3) → origin=(395,200),unit=36 -->
-  <!-- A=(395,200) B=(539,200) C=(539,92) D=(395,92) -->
-  <polygon points="395,200 539,200 539,92 395,92" fill="var(--app-chart-green)" fill-opacity="0.1" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <circle cx="395" cy="200" r="5" fill="var(--app-chart-green)"/>
-  <circle cx="539" cy="200" r="5" fill="var(--app-chart-green)"/>
-  <circle cx="539" cy="92" r="5" fill="var(--app-chart-green)"/>
-  <circle cx="395" cy="92" r="5" fill="var(--app-chart-green)"/>
-  <text x="375" y="216" font-size="12" fill="var(--app-chart-green)">A(0,0)</text>
-  <text x="541" y="216" font-size="12" fill="var(--app-chart-green)">B(4,0)</text>
-  <text x="541" y="89" font-size="12" fill="var(--app-chart-green)">C(4,3)</text>
-  <text x="375" y="89" font-size="12" fill="var(--app-chart-green)">D(0,3)</text>
-  <!-- Right angle markers -->
-  <rect x="395" y="188" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="527" y="188" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="527" y="92" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <rect x="395" y="92" width="12" height="12" fill="none" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <!-- Diagonals -->
-  <line x1="395" y1="200" x2="539" y2="92" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="4,3" fill="none"/>
-  <line x1="539" y1="200" x2="395" y2="92" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="4,3" fill="none"/>
-  <text x="467" y="218" font-size="12" fill="var(--app-chart-red)" text-anchor="middle">diag = 5</text>
-
-  <!-- y labels -->
-  <text x="384" y="200" font-size="9" fill="var(--app-muted)">0</text>
-  <text x="384" y="164" font-size="9" fill="var(--app-muted)">1</text>
-  <text x="384" y="128" font-size="9" fill="var(--app-muted)">2</text>
-  <text x="384" y="92" font-size="9" fill="var(--app-muted)">3</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="270" width="700" height="26" rx="5" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="283" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">Parallelogram: opp sides equal &amp; || · Rectangle: right angles (slopes ⊥) · Rhombus: all sides equal · Square: both</text>
-  <text x="360" y="295" font-size="11" text-anchor="middle" fill="var(--app-muted)">Slope test: m₁×m₂=−1 → perpendicular · distance = √((Δx)²+(Δy)²)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 220" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="440" height="220" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="12" width="204" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="114" y="29" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A shape to name</text>
+  <line x1="34" y1="170.2" x2="194" y2="170.2" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="196,170.2 188.6,173.6 188.6,166.9" fill="var(--app-muted)"/>
+  <line x1="51.8" y1="188" x2="51.8" y2="44" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="51.8,42 55.1,49.4 48.4,49.4" fill="var(--app-muted)"/>
+  <text x="198" y="182.2" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="58.8" y="50" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polygon points="66,156 140.7,141.8 169.1,70.7 94.4,84.9" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="66" y1="156" x2="169.1" y2="70.7" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="140.7" y1="141.8" x2="94.4" y2="84.9" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="66" cy="156" r="4" fill="var(--app-chart-blue)"/>
+  <text x="57" y="159" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="140.7" cy="141.8" r="4" fill="var(--app-chart-blue)"/>
+  <text x="150.7" y="149.8" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">B</text>
+  <circle cx="169.1" cy="70.7" r="4" fill="var(--app-chart-blue)"/>
+  <text x="179.1" y="70.7" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">C</text>
+  <circle cx="94.4" cy="84.9" r="4" fill="var(--app-chart-blue)"/>
+  <text x="86.4" y="80.9" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">D</text>
+  <rect x="224" y="12" width="204" height="196" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="326" y="29" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">What you can measure</text>
+  <text x="236" y="62" font-size="11" fill="var(--app-muted)">slope of a side</text>
+  <text x="236" y="80" font-size="11.5" fill="var(--app-text)" font-weight="700">(y₂ − y₁) / (x₂ − x₁)</text>
+  <text x="236" y="110" font-size="11" fill="var(--app-muted)">length of a side</text>
+  <text x="236" y="128" font-size="11.5" fill="var(--app-text)" font-weight="700">√((x₂ − x₁)² + (y₂ − y₁)²)</text>
+  <text x="236" y="158" font-size="11" fill="var(--app-muted)">middle of a diagonal</text>
+  <text x="236" y="176" font-size="11.5" fill="var(--app-text)" font-weight="700">((x₁ + x₂)/2, (y₁ + y₂)/2)</text>
 </svg>

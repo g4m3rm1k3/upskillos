@@ -1,90 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 300" font-family="Georgia, serif">
-
-  <rect width="736" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Q1–Q4: Midpoint problems -->
-  <text x="175" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q4: Midpoint</text>
-
-  <!-- Axes -->
-  <line x1="20" y1="165" x2="330" y2="165" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <line x1="40" y1="265" x2="40" y2="40" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <text x="333" y="169" font-size="10" fill="var(--app-muted)">x</text>
-  <text x="42" y="36" font-size="10" fill="var(--app-muted)">y</text>
-
-  <!-- A=(1,4)→(70,85), B=(7,2)→(190,125), M=? -->
-  <!-- Scale: 1unit=20px, origin=(40,165) -->
-  <!-- A=(1,4): (40+20,165-80)=(60,85), B=(7,2): (40+140,165-40)=(180,125) -->
-  <!-- M=(4,3): (40+80,165-60)=(120,105) -->
-  <line x1="60" y1="85" x2="180" y2="125" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <circle cx="60" cy="85" r="6" fill="var(--app-chart-red)"/>
-  <circle cx="180" cy="125" r="6" fill="var(--app-chart-green)"/>
-  <circle cx="120" cy="105" r="6" fill="var(--app-chart-purple)" stroke-dasharray="3,2" stroke="var(--app-chart-purple)" fill-opacity="0.3"/>
-  <text x="38" y="78" font-size="13" fill="var(--app-chart-red)" font-weight="bold">A(1, 4)</text>
-  <text x="183" y="122" font-size="13" fill="var(--app-chart-green)" font-weight="bold">B(7, 2)</text>
-  <text x="124" y="100" font-size="13" fill="var(--app-chart-purple)" font-weight="bold">M=?</text>
-
-  <!-- Q3: find endpoint when M given -->
-  <!-- A=(2,5): (80,65), M=(5,3): (140,105), find B -->
-  <line x1="80" y1="65" x2="200" y2="145" stroke="var(--app-chart-orange)" stroke-width="2" stroke-dasharray="5,3" fill="none"/>
-  <circle cx="80" cy="65" r="5" fill="var(--app-chart-red)"/>
-  <circle cx="140" cy="105" r="5" fill="var(--app-chart-orange)"/>
-  <circle cx="200" cy="145" r="5" fill="var(--app-chart-red)" fill-opacity="0.3" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="50" y="58" font-size="11" fill="var(--app-chart-red)">A(2,5)</text>
-  <text x="143" y="100" font-size="11" fill="var(--app-chart-orange)">M(5,3)</text>
-  <text x="202" y="148" font-size="11" fill="var(--app-text)">B=?</text>
-
-  <!-- Grid lines -->
-  <line x1="40" y1="165" x2="330" y2="165" stroke="var(--app-line-strong)" stroke-width="0.8" fill="none"/>
-  <!-- x tick marks -->
-  <text x="60" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">1</text>
-  <text x="80" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">2</text>
-  <text x="100" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">3</text>
-  <text x="120" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">4</text>
-  <text x="140" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">5</text>
-  <text x="160" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">6</text>
-  <text x="180" y="175" font-size="9" text-anchor="middle" fill="var(--app-muted)">7</text>
-
-  <!-- Divider -->
-  <line x1="355" y1="20" x2="355" y2="280" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Q5–Q10: Section formula + centroid -->
-  <text x="540" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q5–Q10: Section &amp; centroid</text>
-
-  <!-- Axes -->
-  <line x1="375" y1="165" x2="710" y2="165" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-  <line x1="395" y1="265" x2="395" y2="40" stroke="var(--app-muted)" stroke-width="1.5" fill="none"/>
-
-  <!-- A=(1,5)→(415,65), B=(7,2)→(535,125), P divides 2:1 -->
-  <!-- P = ((2*7+1*1)/3,(2*2+1*5)/3)=(5,3)→(495,105) -->
-  <line x1="415" y1="65" x2="535" y2="125" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <circle cx="415" cy="65" r="6" fill="var(--app-chart-red)"/>
-  <circle cx="535" cy="125" r="6" fill="var(--app-chart-green)"/>
-  <circle cx="495" cy="105" r="6" fill="var(--app-chart-orange)"/>
-  <text x="388" y="58" font-size="13" fill="var(--app-chart-red)" font-weight="bold">A(1,5)</text>
-  <text x="538" y="122" font-size="13" fill="var(--app-chart-green)" font-weight="bold">B(7,2)</text>
-  <text x="498" y="99" font-size="13" fill="var(--app-chart-orange)" font-weight="bold">P=?</text>
-  <text x="445" y="82" font-size="11" fill="var(--app-chart-orange)" font-style="italic">2 parts</text>
-  <text x="508" y="122" font-size="11" fill="var(--app-chart-orange)" font-style="italic">1 part</text>
-  <text x="540" y="150" font-size="12" fill="var(--app-text)">P divides AB in ratio 2:1 from A</text>
-
-  <!-- Triangle centroid Q8-Q10 -->
-  <!-- Vertices: A=(1,5)→(415,65), B=(5,1)→(495,145), C=(7,5)→(535,65) -->
-  <!-- G=((1+5+7)/3,(5+1+5)/3)=(13/3,11/3)≈(4.3,3.7)→(481,91) -->
-  <polygon points="415,65 495,145 535,65" fill="color-mix(in srgb, var(--app-chart-purple) 13%, transparent)" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="5,3"/>
-  <circle cx="415" cy="65" r="4" fill="var(--app-chart-purple)" fill-opacity="0.7"/>
-  <circle cx="495" cy="145" r="4" fill="var(--app-chart-purple)" fill-opacity="0.7"/>
-  <circle cx="535" cy="65" r="4" fill="var(--app-chart-purple)" fill-opacity="0.7"/>
-  <text x="390" y="62" font-size="10" fill="var(--app-chart-purple)">A(1,5)</text>
-  <text x="497" y="158" font-size="10" fill="var(--app-chart-purple)">B(5,1)</text>
-  <text x="537" y="62" font-size="10" fill="var(--app-chart-purple)">C(7,5)</text>
-  <!-- Medians -->
-  <line x1="415" y1="65" x2="515" y2="105" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
-  <line x1="495" y1="145" x2="475" y2="65" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
-  <!-- centroid G -->
-  <circle cx="482" cy="92" r="5" fill="var(--app-chart-purple)"/>
-  <text x="488" y="90" font-size="11" fill="var(--app-chart-purple)" font-weight="bold">G=?</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="272" width="700" height="22" rx="5" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="287" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">M=((x₁+x₂)/2,(y₁+y₂)/2) · P=(mx₂+nx₁)/(m+n),(my₂+ny₁)/(m+n)) · G=((x₁+x₂+x₃)/3,(y₁+y₂+y₃)/3)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="180" rx="12" fill="var(--app-sunk)"/>
+  <rect x="8" y="12" width="152" height="156" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="84" y="29" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Midpoint</text>
+  <rect x="164" y="12" width="152" height="156" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="240" y="29" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Parts m to n</text>
+  <rect x="320" y="12" width="152" height="156" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="396" y="29" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Centroid</text>
+  <line x1="30" y1="70" x2="138" y2="130" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <line x1="54.6" y1="89.4" x2="59.4" y2="80.6" stroke="var(--app-text)" stroke-width="1.5"/>
+  <line x1="108.6" y1="119.4" x2="113.4" y2="110.6" stroke="var(--app-text)" stroke-width="1.5"/>
+  <circle cx="84" cy="100" r="5" fill="var(--app-chart-purple)"/>
+  <text x="90" y="92" font-size="11" fill="var(--app-chart-purple)" font-weight="700">M</text>
+  <circle cx="30" cy="70" r="4" fill="var(--app-chart-red)"/>
+  <text x="28" y="61" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="138" cy="130" r="4" fill="var(--app-chart-red)"/>
+  <text x="136" y="121" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">B</text>
+  <line x1="186" y1="70" x2="253" y2="107.2" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
+  <line x1="253" y1="107.2" x2="294" y2="130" stroke="var(--app-chart-green)" stroke-width="2.5"/>
+  <circle cx="253" cy="107.2" r="5" fill="var(--app-chart-orange)"/>
+  <text x="258" y="98.2" font-size="11" fill="var(--app-chart-orange)" font-weight="700">P</text>
+  <text x="212.5" y="102.6" font-size="11" fill="var(--app-chart-blue)" font-weight="700" font-style="italic">m</text>
+  <text x="266.5" y="132.6" font-size="11" fill="var(--app-chart-green)" font-weight="700" font-style="italic">n</text>
+  <circle cx="186" cy="70" r="4" fill="var(--app-chart-red)"/>
+  <text x="184" y="61" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="294" cy="130" r="4" fill="var(--app-chart-red)"/>
+  <text x="292" y="121" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">B</text>
+  <polygon points="344,140 448,124 384,58" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="344" y1="140" x2="416" y2="91" stroke="var(--app-chart-purple)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="344" cy="140" r="3.5" fill="var(--app-chart-green)"/>
+  <text x="336" y="148" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A</text>
+  <line x1="448" y1="124" x2="364" y2="99" stroke="var(--app-chart-purple)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="448" cy="124" r="3.5" fill="var(--app-chart-green)"/>
+  <text x="456" y="134" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">B</text>
+  <line x1="384" y1="58" x2="396" y2="132" stroke="var(--app-chart-purple)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="384" cy="58" r="3.5" fill="var(--app-chart-green)"/>
+  <text x="384" y="50" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">C</text>
+  <circle cx="392" cy="107.3" r="5" fill="var(--app-chart-orange)"/>
+  <text x="401" y="101.3" font-size="11" fill="var(--app-chart-orange)" font-weight="700">G</text>
 </svg>

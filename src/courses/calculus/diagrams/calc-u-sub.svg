@@ -1,60 +1,28 @@
-<svg viewBox="0 0 488 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="488" height="220" rx="12" fill="var(--app-sunk)"/>
-
-  <defs>
-    <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-teal)"/>
-    </marker>
-    <marker id="arr-rose" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-red)"/>
-    </marker>
-    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
-      <path d="M0,0 L8,4 L0,8 Z" fill="var(--app-chart-green)"/>
-    </marker>
-  </defs>
-
-  <text x="240" y="20" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">U-Substitution — Chain Rule Reversed</text>
-
-  <!-- Step 1 box: original integral -->
-  <rect x="16" y="38" width="180" height="48" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="106" y="57" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">∫ f(g(x))·g′(x) dx</text>
-  <text x="106" y="75" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle">original integral</text>
-
-  <!-- Arrow 1: substitute -->
-  <line x1="196" y1="62" x2="238" y2="62" stroke="var(--app-chart-teal)" stroke-width="2" marker-end="url(#arr-blue)"/>
-  <text x="217" y="56" font-size="8" fill="var(--app-chart-teal)" text-anchor="middle">u = g(x)</text>
-  <text x="217" y="72" font-size="8" fill="var(--app-chart-teal)" text-anchor="middle">du = g′(x)dx</text>
-
-  <!-- Step 2 box: in u -->
-  <rect x="242" y="38" width="130" height="48" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="307" y="57" font-size="11" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">∫ f(u) du</text>
-  <text x="307" y="75" font-size="9" fill="var(--app-chart-green)" text-anchor="middle">simpler integral</text>
-
-  <!-- Arrow 2: integrate -->
-  <line x1="372" y1="62" x2="414" y2="62" stroke="var(--app-chart-green)" stroke-width="2" marker-end="url(#arr-green)"/>
-  <text x="393" y="56" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">integrate</text>
-  <text x="393" y="72" font-size="8" fill="var(--app-chart-green)" text-anchor="middle">in u</text>
-
-  <!-- Step 3 box: F(u) -->
-  <rect x="418" y="38" width="50" height="48" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.5"/>
-  <text x="443" y="57" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">F(u)+C</text>
-  <text x="443" y="73" font-size="8" fill="var(--app-chart-orange)" text-anchor="middle">antideriv</text>
-
-  <!-- Back-substitute arrow curving back -->
-  <path d="M 443,90 C 443,115 350,130 280,130 C 200,130 106,118 106,105" fill="none" stroke="var(--app-chart-red)" stroke-width="2" marker-end="url(#arr-rose)" stroke-dasharray="5,3"/>
-  <text x="275" y="145" font-size="9" fill="var(--app-chart-red)" text-anchor="middle">back-substitute: replace u with g(x)</text>
-
-  <!-- Final result -->
-  <rect x="16" y="152" width="180" height="38" rx="8" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
-  <text x="106" y="169" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">F(g(x)) + C</text>
-  <text x="106" y="183" font-size="8" fill="var(--app-chart-purple)" text-anchor="middle">final answer (in x)</text>
-
-  <!-- 4-step guide -->
-  <rect x="242" y="105" width="230" height="100" rx="6" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <text x="357" y="120" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">4-Step Method</text>
-  <text x="252" y="134" font-size="8.5" fill="var(--app-text)">1. Choose u = g(x)  (inner function)</text>
-  <text x="252" y="148" font-size="8.5" fill="var(--app-text)">2. Compute du = g′(x) dx</text>
-  <text x="252" y="162" font-size="8.5" fill="var(--app-text)">3. Rewrite ∫ entirely in u and du</text>
-  <text x="252" y="176" font-size="8.5" fill="var(--app-text)">4. Integrate → back-substitute u = g(x)</text>
-  <text x="252" y="196" font-size="8" fill="var(--app-muted)">For definite integrals: also update the limits!</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 232" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="232" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Substitution: the chain rule, backwards</text>
+  <rect x="14" y="42" width="174" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="101" y="63" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">∫ f(g(x)) · g′(x) dx</text>
+  <text x="101" y="79" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">in x</text>
+  <rect x="292" y="42" width="174" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="379" y="63" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">∫ f(u) du</text>
+  <text x="379" y="79" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">in u</text>
+  <rect x="292" y="132" width="174" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
+  <text x="379" y="153" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">F(u) + C</text>
+  <text x="379" y="169" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">an antiderivative</text>
+  <rect x="14" y="132" width="174" height="46" rx="6" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.5"/>
+  <text x="101" y="153" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">F(g(x)) + C</text>
+  <text x="101" y="169" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">the answer, in x</text>
+  <line x1="192" y1="65" x2="284" y2="65" stroke="var(--app-chart-blue)" stroke-width="2"/>
+  <polygon points="286,65 277.8,68.7 277.8,61.3" fill="var(--app-chart-blue)"/>
+  <text x="238" y="56" font-size="11" fill="var(--app-text)" text-anchor="middle">u = g(x)</text>
+  <text x="238" y="82" font-size="11" fill="var(--app-text)" text-anchor="middle">du = g′(x) dx</text>
+  <line x1="379" y1="92" x2="379" y2="124" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <polygon points="379,126 375.3,117.8 382.7,117.8" fill="var(--app-chart-green)"/>
+  <text x="388" y="114" font-size="11" fill="var(--app-text)">integrate</text>
+  <line x1="288" y1="155" x2="196" y2="155" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <polygon points="194,155 202.2,151.3 202.2,158.7" fill="var(--app-chart-purple)"/>
+  <text x="240" y="146" font-size="11" fill="var(--app-text)" text-anchor="middle">put g(x) back</text>
+  <text x="240" y="204" font-size="11.5" fill="var(--app-text)" text-anchor="middle" font-weight="700">∫ 2x · cos(x²) dx:  u = x²,  du = 2x dx,  ∫ cos u du = sin u + C = sin(x²) + C</text>
+  <text x="240" y="222" font-size="10.5" fill="var(--app-muted)" text-anchor="middle">With limits, change them too: x from a to b becomes u from g(a) to g(b).</text>
 </svg>

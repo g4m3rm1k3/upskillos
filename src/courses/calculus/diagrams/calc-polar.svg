@@ -1,91 +1,47 @@
-<svg viewBox="-7 -2 487 244" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect x="-7" y="-2" width="487" height="244" rx="12" fill="var(--app-sunk)"/>
-
-  <text x="240" y="18" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Polar Coordinates — Cardioid r = 1 + cos(θ)</text>
-
-  <!-- LEFT: Polar grid with cardioid -->
-  <!-- Center at (130, 120), scale = 55 -->
-  <g transform="translate(130,120)">
-    <!-- Polar grid circles -->
-    <circle cx="0" cy="0" r="28" fill="none" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <circle cx="0" cy="0" r="55" fill="none" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <circle cx="0" cy="0" r="82" fill="none" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <circle cx="0" cy="0" r="110" fill="none" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <!-- Grid radii -->
-    <line x1="-110" y1="0" x2="110" y2="0" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <line x1="0" y1="-110" x2="0" y2="110" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <line x1="-78" y1="-78" x2="78" y2="78" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-    <line x1="78" y1="-78" x2="-78" y2="78" stroke="var(--app-line-strong)" stroke-width="0.8"/>
-
-    <!-- Axes labels -->
-    <text x="112" y="4" font-size="9" fill="var(--app-muted)">0</text>
-    <text x="-5" y="-112" font-size="9" text-anchor="middle" fill="var(--app-muted)">π/2</text>
-    <text x="-126" y="4" font-size="9" text-anchor="end" fill="var(--app-muted)">π</text>
-    <text x="-5" y="118" font-size="9" text-anchor="middle" fill="var(--app-muted)">3π/2</text>
-
-    <!-- Cardioid r = 1 + cos(θ), scale = 55 -->
-    <!-- Computed points: r(0)=2, r(π/6)=1.866, r(π/4)=1.707, r(π/3)=1.5, r(π/2)=1,
-         r(2π/3)=0.5, r(5π/6)=0.134, r(π)=0, r(3π/2)=1 -->
-    <path d="
-      M 110,0
-      C 104,-28 88,-55 77,-64
-      C 58,-83 28,-82 0,-55
-      C -14,-41 -22,-14 -22,0
-      C -22,14 -14,41 0,55
-      C 28,82 58,83 77,64
-      C 88,55 104,28 110,0 Z" fill="var(--app-chart-blue)" fill-opacity="0.12" stroke="var(--app-chart-blue)" stroke-width="2"/>
-
-    <!-- Key point annotations -->
-    <circle cx="110" cy="0" r="3" fill="var(--app-chart-blue)"/>
-    <text x="114" y="-4" font-size="8" fill="var(--app-chart-blue)">θ=0, r=2</text>
-
-    <circle cx="0" cy="-55" r="3" fill="var(--app-chart-blue)"/>
-    <text x="6" y="-56" font-size="8" fill="var(--app-chart-blue)">θ=π/2, r=1</text>
-
-    <circle cx="-22" cy="0" r="3" fill="var(--app-chart-blue)"/>
-    <text x="-26" y="-4" font-size="8" fill="var(--app-chart-blue)" text-anchor="end">θ=π, r=0</text>
-
-    <!-- r arrow for one point -->
-    <line x1="0" y1="0" x2="77" y2="-64" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrf)"/>
-    <text x="30" y="-38" font-size="8" fill="var(--app-chart-orange)">r = 1+cos(θ)</text>
-  </g>
-
-  <!-- Divider -->
-  <line x1="265" y1="28" x2="265" y2="215" stroke="var(--app-line-strong)" stroke-width="1"/>
-
-  <!-- RIGHT: Comparison table -->
-  <text x="375" y="38" font-size="9" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Cartesian vs. Polar</text>
-
-  <rect x="272" y="48" width="195" height="22" rx="3" fill="var(--app-sunk)"/>
-  <text x="369" y="63" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Curve — Cartesian — Polar</text>
-
-  <text x="278" y="82" font-size="8.5" fill="var(--app-text)">Circle r=a</text>
-  <text x="380" y="82" font-size="8" fill="var(--app-chart-blue)">x²+y²=a²</text>
-  <text x="450" y="82" font-size="8.5" fill="var(--app-chart-green)" text-anchor="end">r = a</text>
-
-  <text x="278" y="100" font-size="8.5" fill="var(--app-text)">Cardioid</text>
-  <text x="380" y="100" font-size="8" fill="var(--app-chart-blue)">complex implicit</text>
-  <text x="450" y="100" font-size="8.5" fill="var(--app-chart-green)" text-anchor="end">r = 1+cos θ</text>
-
-  <text x="278" y="118" font-size="8.5" fill="var(--app-text)">Rose (4 petals)</text>
-  <text x="380" y="118" font-size="8" fill="var(--app-chart-blue)">very complex</text>
-  <text x="450" y="118" font-size="8.5" fill="var(--app-chart-green)" text-anchor="end">r = cos 2θ</text>
-
-  <text x="278" y="136" font-size="8.5" fill="var(--app-text)">Spiral</text>
-  <text x="380" y="136" font-size="8" fill="var(--app-chart-blue)">not a function!</text>
-  <text x="450" y="136" font-size="8.5" fill="var(--app-chart-green)" text-anchor="end">r = θ</text>
-
-  <!-- Conversion formulas -->
-  <rect x="272" y="148" width="195" height="54" rx="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1"/>
-  <text x="369" y="162" font-size="8.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Conversion</text>
-  <text x="278" y="177" font-size="8.5" fill="var(--app-text)">x = r cos θ,   y = r sin θ</text>
-  <text x="278" y="190" font-size="8.5" fill="var(--app-text)">r = √(x²+y²),  tan θ = y/x</text>
-
-  <text x="369" y="212" font-size="8" text-anchor="middle" fill="var(--app-muted)">Polar shines when distance from origin is key</text>
-
-  <defs>
-    <marker id="arrf" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-      <path d="M0,0 L6,3 L0,6 Z" fill="var(--app-chart-orange)"/>
-    </marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 276" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="276" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Polar coordinates: r = 1 + cos θ</text>
+  <circle cx="84.4" cy="148" r="29.7" fill="none" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <circle cx="84.4" cy="148" r="59.5" fill="none" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <circle cx="84.4" cy="148" r="89.2" fill="none" stroke="var(--app-line-strong)" stroke-width="1"/>
+  <line x1="84.4" y1="148" x2="188.5" y2="148" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="174.6" y2="95.9" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="136.5" y2="57.8" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="84.4" y2="43.9" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="32.4" y2="57.8" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="-5.7" y2="95.9" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="-19.7" y2="148" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="-5.7" y2="200.1" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="32.4" y2="238.2" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="84.4" y2="252.1" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="136.5" y2="238.2" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="174.6" y2="200.1" stroke="var(--app-line-strong)" stroke-width="0.8"/>
+  <line x1="84.4" y1="148" x2="239.1" y2="148" stroke="var(--app-muted)" stroke-width="1.2"/>
+  <polygon points="203.4,148 203.1,141.8 202.4,135.6 201.2,129.5 199.5,123.5 197.4,117.7 194.8,112.1 191.8,106.8 188.4,101.7 184.6,96.9 180.5,92.5 176.1,88.4 171.5,84.7 166.6,81.5 161.5,78.6 156.2,76.2 150.8,74.2 145.4,72.7 139.9,71.6 134.5,70.9 129,70.7 123.7,70.9 118.4,71.5 113.4,72.5 108.5,73.9 103.8,75.6 99.3,77.7 95.2,80 91.3,82.6 87.7,85.5 84.4,88.5 81.5,91.7 78.8,95 76.6,98.4 74.6,101.9 73,105.4 71.7,108.9 70.7,112.4 70.1,115.8 69.7,119.1 69.5,122.2 69.7,125.3 70,128.2 70.5,130.9 71.2,133.4 72.1,135.7 73.1,137.8 74.1,139.7 75.2,141.3 76.4,142.8 77.5,144 78.6,145.1 79.7,145.9 80.7,146.6 81.6,147.1 82.5,147.5 83.1,147.7 83.7,147.9 84.1,148 84.3,148 84.4,148 84.3,148 84.1,148 83.7,148.1 83.1,148.3 82.5,148.5 81.6,148.9 80.7,149.4 79.7,150.1 78.6,150.9 77.5,152 76.4,153.2 75.2,154.7 74.1,156.3 73.1,158.2 72.1,160.3 71.2,162.6 70.5,165.1 70,167.8 69.7,170.7 69.5,173.8 69.7,176.9 70.1,180.2 70.7,183.6 71.7,187.1 73,190.6 74.6,194.1 76.6,197.6 78.8,201 81.5,204.3 84.4,207.5 87.7,210.5 91.3,213.4 95.2,216 99.3,218.3 103.8,220.4 108.5,222.1 113.4,223.5 118.4,224.5 123.7,225.1 129,225.3 134.5,225.1 139.9,224.4 145.4,223.3 150.8,221.8 156.2,219.8 161.5,217.4 166.6,214.5 171.5,211.3 176.1,207.6 180.5,203.5 184.6,199.1 188.4,194.3 191.8,189.2 194.8,183.9 197.4,178.3 199.5,172.5 201.2,166.5 202.4,160.4 203.1,154.2 203.4,148" fill="color-mix(in srgb, var(--app-chart-blue) 14%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="84.4" y1="148" x2="129" y2="70.7" stroke="var(--app-chart-orange)" stroke-width="2.2"/>
+  <circle cx="129" cy="70.7" r="4" fill="var(--app-chart-orange)"/>
+  <polyline points="108.4,148 108.3,145.9 108,143.8 107.6,141.8 107,139.8 106.2,137.9 105.2,136 104.1,134.2 102.8,132.6 101.4,131 99.8,129.6 98.2,128.3 96.4,127.2" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="109.4" y="139.7" font-size="11" fill="var(--app-chart-orange)" font-weight="700" font-style="italic">θ</text>
+  <text x="135" y="62.7" font-size="11" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">θ = π/3, r = 1.5</text>
+  <circle cx="203.4" cy="148" r="4" fill="var(--app-chart-blue)"/>
+  <text x="209.4" y="166" font-size="10.5" fill="var(--app-chart-blue)">r = 2</text>
+  <circle cx="84.4" cy="88.5" r="4" fill="var(--app-chart-blue)"/>
+  <text x="78.4" y="82.5" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end">θ = π/2, r = 1</text>
+  <circle cx="84.4" cy="148" r="4" fill="var(--app-chart-blue)"/>
+  <text x="72.4" y="166" font-size="10.5" fill="var(--app-chart-blue)" text-anchor="end">r = 0</text>
+  <rect x="264" y="40" width="202" height="122" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="365" y="57" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Short in polar</text>
+  <text x="276" y="78" font-size="11" fill="var(--app-muted)">circle</text>
+  <text x="454" y="78" font-size="11.5" fill="var(--app-text)" text-anchor="end" font-weight="700">r = a</text>
+  <text x="276" y="99" font-size="11" fill="var(--app-muted)">cardioid</text>
+  <text x="454" y="99" font-size="11.5" fill="var(--app-text)" text-anchor="end" font-weight="700">r = 1 + cos θ</text>
+  <text x="276" y="120" font-size="11" fill="var(--app-muted)">rose, 4 petals</text>
+  <text x="454" y="120" font-size="11.5" fill="var(--app-text)" text-anchor="end" font-weight="700">r = cos 2θ</text>
+  <text x="276" y="141" font-size="11" fill="var(--app-muted)">spiral</text>
+  <text x="454" y="141" font-size="11.5" fill="var(--app-text)" text-anchor="end" font-weight="700">r = θ</text>
+  <rect x="264" y="172" width="202" height="90" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="365" y="189" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Changing over</text>
+  <text x="365" y="208" font-size="11.5" fill="var(--app-text)" text-anchor="middle">x = r cos θ,   y = r sin θ</text>
+  <text x="365" y="226" font-size="11.5" fill="var(--app-text)" text-anchor="middle">r = √(x² + y²)</text>
+  <text x="365" y="244" font-size="11.5" fill="var(--app-text)" text-anchor="middle">tan θ = y / x</text>
 </svg>

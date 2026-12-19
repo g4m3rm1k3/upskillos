@@ -1,38 +1,37 @@
-<svg viewBox="0 0 547 220" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 10px;">
-  <rect width="547" height="220" rx="10" fill="var(--app-sunk)"/>
-  <defs>
-    <marker id="dg-blue" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-blue)"/></marker>
-    <marker id="dg-amber" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-orange)"/></marker>
-    <marker id="dg-gray" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-muted)"/></marker>
-    <marker id="dg-green" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto"><path d="M1,1 L1,6 L6,3.5 z" fill="var(--app-chart-green)"/></marker>
-  </defs>
-
-  <text x="270" y="16" font-size="11" text-anchor="middle" font-weight="700" fill="var(--app-text)">Every genuinely new direction adds one dimension to the span</text>
-
-  <!-- Panel 1: 1 vector -> line -->
-  <rect x="12" y="24" width="160" height="178" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <line x1="92" y1="100" x2="92" y2="190" stroke-width="1" stroke-dasharray="3,3" fill="none" stroke="var(--app-line-strong)"/>
-  <line x1="92" y1="160" x2="92" y2="60" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#dg-blue)"/>
-  <circle cx="92" cy="160" r="2.5" fill="var(--app-muted)"/>
-  <text x="92" y="195" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle">1 vector — span = a line</text>
-
-  <!-- Panel 2: 2 independent vectors -> plane -->
-  <rect x="187" y="24" width="160" height="178" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <rect x="199" y="36" width="136" height="120" fill="color-mix(in srgb, var(--app-chart-green) 8%, transparent)"/>
-  <line x1="267" y1="156" x2="318" y2="96" stroke="var(--app-chart-blue)" stroke-width="3" marker-end="url(#dg-blue)"/>
-  <line x1="267" y1="156" x2="232" y2="106" stroke="var(--app-chart-orange)" stroke-width="3" marker-end="url(#dg-amber)"/>
-  <circle cx="267" cy="156" r="2.5" fill="var(--app-muted)"/>
-  <text x="267" y="195" font-size="10" fill="var(--app-chart-green)" text-anchor="middle">2 independent — span = a plane</text>
-
-  <!-- Panel 3: third vector — dependent (flat) vs independent (pops out) -->
-  <rect x="362" y="24" width="160" height="178" rx="8" stroke-width="1" fill="none" stroke="var(--app-line-strong)"/>
-  <polygon points="442,180 492,162 505,118 455,136" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="442" y1="180" x2="486" y2="164" stroke="var(--app-chart-blue)" stroke-width="2.5" marker-end="url(#dg-blue)"/>
-  <line x1="442" y1="180" x2="460" y2="140" stroke="var(--app-chart-orange)" stroke-width="2.5" marker-end="url(#dg-amber)"/>
-  <line x1="442" y1="180" x2="412" y2="152" stroke="var(--app-muted)" stroke-width="2.5" stroke-dasharray="4,3" marker-end="url(#dg-gray)"/>
-  <line x1="442" y1="180" x2="442" y2="42" stroke="var(--app-chart-green)" stroke-width="3" marker-end="url(#dg-green)"/>
-  <circle cx="442" cy="180" r="2.5" fill="var(--app-muted)"/>
-  <text x="442" y="158" font-size="9" fill="var(--app-muted)">dependent</text>
-  <text x="448" y="55" font-size="9" fill="var(--app-chart-green)" font-weight="700">independent</text>
-  <text x="442" y="195" font-size="9.5" fill="var(--app-muted)" text-anchor="middle">flat = redundant · upward = new dimension</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 236" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="236" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Each new direction adds one dimension</text>
+  <rect x="10" y="34" width="148" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="84" y="51" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">1 vector</text>
+  <text x="84" y="212" font-size="10.5" fill="var(--app-text)" text-anchor="middle">multiples of it: a line</text>
+  <rect x="166" y="34" width="148" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="51" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">2 directions</text>
+  <text x="240" y="212" font-size="10.5" fill="var(--app-text)" text-anchor="middle">their sums: a plane</text>
+  <rect x="322" y="34" width="148" height="190" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="396" y="51" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">A third vector</text>
+  <text x="396" y="212" font-size="10.5" fill="var(--app-text)" text-anchor="middle"></text>
+  <line x1="32" y1="178" x2="136" y2="74" stroke="var(--app-chart-blue)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="70" y1="140" x2="104" y2="106" stroke="var(--app-chart-blue)" stroke-width="3"/>
+  <polygon points="105.4,104.6 101.6,114.6 95.4,108.4" fill="var(--app-chart-blue)"/>
+  <circle cx="70" cy="140" r="3" fill="var(--app-text)"/>
+  <polygon points="178,156 266,156 302,104 214,104" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1" stroke-linejoin="round"/>
+  <line x1="226" y1="144" x2="278" y2="142" stroke="var(--app-chart-blue)" stroke-width="3"/>
+  <polygon points="280,141.9 270.4,146.7 270,137.9" fill="var(--app-chart-blue)"/>
+  <line x1="226" y1="144" x2="246" y2="114" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <polygon points="247.1,112.3 245.3,122.9 238,118" fill="var(--app-chart-orange)"/>
+  <circle cx="226" cy="144" r="3" fill="var(--app-text)"/>
+  <polygon points="334,172 422,172 458,120 370,120" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1" stroke-linejoin="round"/>
+  <line x1="382" y1="160" x2="434" y2="158" stroke="var(--app-chart-blue)" stroke-width="3"/>
+  <polygon points="436,157.9 426.4,162.7 426,153.9" fill="var(--app-chart-blue)"/>
+  <line x1="382" y1="160" x2="402" y2="130" stroke="var(--app-chart-orange)" stroke-width="3"/>
+  <polygon points="403.1,128.3 401.3,138.9 394,134" fill="var(--app-chart-orange)"/>
+  <line x1="382" y1="160" x2="424" y2="136" stroke="var(--app-muted)" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <polygon points="425.7,135 420.2,142.6 416.4,135.9" fill="var(--app-muted)"/>
+  <line x1="382" y1="160" x2="382" y2="70" stroke="var(--app-chart-purple)" stroke-width="3"/>
+  <polygon points="382,68 386.4,77.8 377.6,77.8" fill="var(--app-chart-purple)"/>
+  <circle cx="382" cy="160" r="3" fill="var(--app-text)"/>
+  <text x="392" y="78" font-size="10" fill="var(--app-chart-purple)">out of plane:</text>
+  <text x="392" y="91" font-size="10" fill="var(--app-chart-purple)" font-weight="700">all of space</text>
+  <text x="396" y="198" font-size="10" fill="var(--app-muted)" text-anchor="middle">stays in the plane (dashed):</text>
+  <text x="396" y="212" font-size="10.5" fill="var(--app-text)" text-anchor="middle">adds nothing</text>
 </svg>

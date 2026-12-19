@@ -1,39 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-monospace, monospace; border-radius: 12px;">
-  <rect width="480" height="200" rx="12" fill="var(--app-sunk)"/>
-  <text x="240" y="16" font-size="11" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Quadratic Inequality — Sign Chart Method</text>
-  <!-- Step 1: equation -->
-  <rect x="8" y="24" width="464" height="26" rx="4" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="240" y="36" font-size="8.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Solve: x² − x − 6 &gt; 0  →  factor: (x−3)(x+2) &gt; 0  →  roots at x=3, x=−2</text>
-  <text x="240" y="48" font-size="8" fill="var(--app-text)" text-anchor="middle">Step 1: factor &amp; find roots (critical points)</text>
-  <!-- Sign chart -->
-  <rect x="8" y="56" width="464" height="70" rx="6" fill="var(--app-sunk)" stroke="var(--app-line-strong)" stroke-width="1.5"/>
-  <text x="240" y="72" font-size="9" fill="var(--app-text)" text-anchor="middle" font-weight="700">Sign Chart — test each region</text>
-  <!-- Dividers -->
-  <line x1="8" y1="78" x2="472" y2="78" stroke="var(--app-line-strong)" stroke-width="1"/>
-  <!-- Column headers -->
-  <text x="70" y="94" font-size="8" fill="var(--app-text)" text-anchor="middle">x &lt; −2</text>
-  <text x="240" y="94" font-size="8" fill="var(--app-text)" text-anchor="middle">−2 &lt; x &lt; 3</text>
-  <text x="400" y="94" font-size="8" fill="var(--app-text)" text-anchor="middle">x &gt; 3</text>
-  <!-- Vertical lines -->
-  <line x1="160" y1="56" x2="160" y2="126" stroke="var(--app-muted)" stroke-width="1"/>
-  <line x1="320" y1="56" x2="320" y2="126" stroke="var(--app-muted)" stroke-width="1"/>
-  <!-- Critical point markers -->
-  <text x="160" y="76" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">−2</text>
-  <text x="320" y="76" font-size="8" fill="var(--app-chart-red)" text-anchor="middle">3</text>
-  <!-- Signs -->
-  <text x="70" y="116" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">+</text>
-  <text x="240" y="116" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">−</text>
-  <text x="400" y="116" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">+</text>
-  <!-- Solution visualization -->
-  <rect x="8" y="132" width="464" height="30" rx="4" fill="var(--app-sunk)"/>
-  <line x1="30" y1="147" x2="450" y2="147" stroke="var(--app-muted)" stroke-width="1.5"/>
-  <line x1="180" y1="147" x2="30" y2="147" stroke="var(--app-chart-green)" stroke-width="5" stroke-linecap="round"/>
-  <line x1="330" y1="147" x2="450" y2="147" stroke="var(--app-chart-green)" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="180" cy="147" r="5" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <circle cx="330" cy="147" r="5" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <text x="180" y="158" font-size="8" fill="var(--app-text)" text-anchor="middle">−2</text>
-  <text x="330" y="158" font-size="8" fill="var(--app-text)" text-anchor="middle">3</text>
-  <!-- Solution -->
-  <rect x="8" y="168" width="464" height="26" rx="4" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.5"/>
-  <text x="240" y="183" font-size="9" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Solution: x ∈ (−∞, −2) ∪ (3, ∞) — where parabola is ABOVE x-axis</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 262" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="262" rx="12" fill="var(--app-sunk)"/>
+  <text x="240" y="20" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">Solve x² − x − 6 &gt; 0</text>
+  <line x1="24" y1="125.2" x2="274" y2="125.2" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="276,125.2 268.6,128.5 268.6,121.9" fill="var(--app-muted)"/>
+  <line x1="136.2" y1="186" x2="136.2" y2="36" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <polygon points="136.2,34 139.6,41.4 132.9,41.4" fill="var(--app-muted)"/>
+  <text x="278" y="137.2" font-size="11" fill="var(--app-muted)" text-anchor="end" font-style="italic">x</text>
+  <text x="143.2" y="42" font-size="11" fill="var(--app-muted)" font-style="italic">y</text>
+  <polyline points="43.1,36.2 43.7,37.8 44.3,39.3 44.9,40.8 45.5,42.3 46.1,43.8 46.6,45.3 47.2,46.8 47.8,48.3 48.4,49.8 49,51.2 49.6,52.7 50.1,54.1 50.7,55.6 51.3,57 51.9,58.4 52.5,59.8 53.1,61.2 53.7,62.6 54.2,64 54.8,65.4 55.4,66.7 56,68.1 56.6,69.4 57.2,70.8 57.7,72.1 58.3,73.4 58.9,74.8 59.5,76.1 60.1,77.4 60.7,78.7 61.3,79.9 61.8,81.2 62.4,82.5 63,83.7 63.6,85 64.2,86.2 64.8,87.5 65.3,88.7 65.9,89.9 66.5,91.1 67.1,92.3 67.7,93.5 68.3,94.7 68.9,95.8 69.4,97 70,98.2 70.6,99.3 71.2,100.4 71.8,101.6 72.4,102.7 72.9,103.8 73.5,104.9 74.1,106 74.7,107.1 75.3,108.2 75.9,109.2 76.5,110.3 77,111.3 77.6,112.4 78.2,113.4 78.8,114.5 79.4,115.5 80,116.5 80.5,117.5 81.1,118.5 81.7,119.5 82.3,120.4 82.9,121.4 83.5,122.4 84.1,123.3 84.6,124.3 85.2,125.2" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="85.2,125.2 87,128 88.8,130.7 90.5,133.3 92.3,135.8 94.1,138.3 95.9,140.7 97.6,143 99.4,145.2 101.2,147.4 102.9,149.4 104.7,151.4 106.5,153.3 108.3,155.2 110,156.9 111.8,158.6 113.6,160.2 115.3,161.7 117.1,163.2 118.9,164.6 120.7,165.9 122.4,167.1 124.2,168.2 126,169.3 127.7,170.2 129.5,171.1 131.3,172 133.1,172.7 134.8,173.4 136.6,173.9 138.4,174.5 140.1,174.9 141.9,175.2 143.7,175.5 145.5,175.7 147.2,175.8 149,175.9 150.8,175.8 152.5,175.7 154.3,175.5 156.1,175.2 157.9,174.9 159.6,174.5 161.4,173.9 163.2,173.4 164.9,172.7 166.7,172 168.5,171.1 170.3,170.2 172,169.3 173.8,168.2 175.6,167.1 177.3,165.9 179.1,164.6 180.9,163.2 182.7,161.7 184.4,160.2 186.2,158.6 188,156.9 189.7,155.2 191.5,153.3 193.3,151.4 195.1,149.4 196.8,147.4 198.6,145.2 200.4,143 202.1,140.7 203.9,138.3 205.7,135.8 207.5,133.3 209.2,130.7 211,128 212.8,125.2" fill="none" stroke="var(--app-chart-red)" stroke-width="2.5" stroke-linejoin="round"/>
+  <polyline points="212.8,125.2 213.4,124.3 213.9,123.3 214.5,122.4 215.1,121.4 215.7,120.4 216.3,119.5 216.9,118.5 217.5,117.5 218,116.5 218.6,115.5 219.2,114.5 219.8,113.4 220.4,112.4 221,111.3 221.5,110.3 222.1,109.2 222.7,108.2 223.3,107.1 223.9,106 224.5,104.9 225.1,103.8 225.6,102.7 226.2,101.6 226.8,100.4 227.4,99.3 228,98.2 228.6,97 229.1,95.8 229.7,94.7 230.3,93.5 230.9,92.3 231.5,91.1 232.1,89.9 232.7,88.7 233.2,87.5 233.8,86.2 234.4,85 235,83.7 235.6,82.5 236.2,81.2 236.7,79.9 237.3,78.7 237.9,77.4 238.5,76.1 239.1,74.8 239.7,73.4 240.3,72.1 240.8,70.8 241.4,69.4 242,68.1 242.6,66.7 243.2,65.4 243.8,64 244.3,62.6 244.9,61.2 245.5,59.8 246.1,58.4 246.7,57 247.3,55.6 247.9,54.1 248.4,52.7 249,51.2 249.6,49.8 250.2,48.3 250.8,46.8 251.4,45.3 251.9,43.8 252.5,42.3 253.1,40.8 253.7,39.3 254.3,37.8 254.9,36.2" fill="none" stroke="var(--app-chart-green)" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="85.2" cy="125.2" r="4" fill="var(--app-sunk)" stroke="var(--app-text)" stroke-width="2"/>
+  <circle cx="212.8" cy="125.2" r="4" fill="var(--app-sunk)" stroke="var(--app-text)" stroke-width="2"/>
+  <text x="77.2" y="140.2" font-size="11" fill="var(--app-text)" text-anchor="end">−2</text>
+  <text x="221.8" y="140.2" font-size="11" fill="var(--app-text)">3</text>
+  <text x="174.5" y="154.4" font-size="11" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">below 0</text>
+  <text x="73.7" y="60.3" font-size="11" fill="var(--app-chart-green)" font-weight="700">above 0</text>
+  <line x1="24" y1="226" x2="274" y2="226" stroke="var(--app-muted)" stroke-width="1.5"/>
+  <line x1="85.2" y1="226" x2="26" y2="226" stroke="var(--app-chart-green)" stroke-width="4"/>
+  <polygon points="24,226 35.4,220.9 35.4,231.1" fill="var(--app-chart-green)"/>
+  <line x1="212.8" y1="226" x2="270" y2="226" stroke="var(--app-chart-green)" stroke-width="4"/>
+  <polygon points="272,226 260.6,231.1 260.6,220.9" fill="var(--app-chart-green)"/>
+  <circle cx="85.2" cy="226" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <text x="85.2" y="246" font-size="11" fill="var(--app-text)" text-anchor="middle">−2</text>
+  <circle cx="212.8" cy="226" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <text x="212.8" y="246" font-size="11" fill="var(--app-text)" text-anchor="middle">3</text>
+  <text x="54.6" y="214" font-size="15" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">+</text>
+  <text x="149" y="214" font-size="15" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">−</text>
+  <text x="243.4" y="214" font-size="15" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">+</text>
+  <rect x="290" y="36" width="176" height="128" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="378" y="53" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Steps</text>
+  <text x="302" y="72" font-size="11" fill="var(--app-text)">1. Factor: (x − 3)(x + 2)</text>
+  <text x="302" y="91" font-size="11" fill="var(--app-text)">2. Roots: 3 and −2</text>
+  <text x="302" y="110" font-size="11" fill="var(--app-text)">3. Test a number in each</text>
+  <text x="302" y="129" font-size="11" fill="var(--app-text)">    part: −3, 0 and 4</text>
+  <text x="302" y="148" font-size="11" fill="var(--app-text)">4. Keep the + parts</text>
+  <rect x="290" y="174" width="176" height="72" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="378" y="191" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Answer</text>
+  <text x="378" y="210" font-size="12" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">x &lt; −2  or  x &gt; 3</text>
+  <text x="378" y="230" font-size="12" fill="var(--app-text)" text-anchor="middle">(−∞, −2) ∪ (3, ∞)</text>
 </svg>

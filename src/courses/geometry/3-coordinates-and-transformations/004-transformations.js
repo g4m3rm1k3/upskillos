@@ -306,7 +306,7 @@ export default {
       {
         type: 'image',
         src: geoTransformUrl,
-        alt: 'Four panels on a grid background. Translation: triangle slid right by (+60,0), dashed image. Reflection over x=330: original and mirror-image triangle, orientation flipped. Rotation 90° CCW about origin: triangle and rotated image with 90° arc. Dilation scale k=2 from origin: original small triangle and doubled image with ray lines from O.',
+        alt: 'Four panels, each with a grey triangle and its coloured image. Translation slides it 3 right and 1 up. Reflection flips it over the line x = 3.5. Rotation turns it 90° counter-clockwise about the origin. Dilation doubles every distance from the origin.',
         caption: 'All four transformations on a coordinate grid. Rigid motions preserve size; dilation scales it. The coordinate rules are formulas you can apply to every vertex.',
       },
       {
