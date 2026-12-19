@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { runCommandLine, splitWords } from './commands'
+import { runCommandLine } from './commands'
+import { splitWords } from './commands/words'
 import { GitRepository } from './repository'
 
 // Each scenario runs twice: in the practice repository and in real Git, in a temporary folder.

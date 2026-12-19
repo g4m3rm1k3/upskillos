@@ -6,7 +6,7 @@ import { PRACTICES } from '../practices/index.js'
 import { useGitRepository } from '../useGitRepository.js'
 
 /**
- * A practice terminal. The commands are in src/engines/git/commands.ts.
+ * A practice terminal. The commands are in src/engines/git/commands/.
  * With `practice`, it opens one of PRACTICES and shows its goals above the terminal.
  */
 export default function GitTerminal({ params = {} }) {
