@@ -15,11 +15,9 @@ export default {
     previewVisualizationProps: { type: 'free-body-diagram' },
   },
 
-  videos: [{
-    title: 'Physics 1 – Vectors (11 of 21) Adding Force Vectors Numerically',
-    embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-    placement: 'intuition',
-  }],
+  videos: [
+    { title: 'Physics 1 - Vectors (11 of 21) Adding Force Vectors Numerically', url: 'https://www.youtube.com/embed/LbaT06YlJSA' },
+  ],
 
   intuition: {
     prose: [

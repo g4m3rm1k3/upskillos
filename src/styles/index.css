@@ -518,6 +518,17 @@
   overflow-y: hidden;
 }
 
+/* Inside something that already has a frame (a visualization, a card), a formula has no
+   frame of its own. */
+.math-bare .katex-display {
+  margin: 0 !important;
+  padding: 0.25rem;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 .katex-inline {
   display: inline-block;
   margin: 0 0.15em;

@@ -9,6 +9,10 @@ export default {
   title: 'Inequalities & Interval Notation',
   subtitle: 'The toolkit for epsilon-delta and optimization',
   tags: ['inequalities', 'linear inequalities', 'polynomial inequalities', 'rational inequalities', 'sign chart', 'sign analysis', 'absolute value', 'interval notation', 'number line', 'critical points', 'test points', 'epsilon-delta', 'quadratic inequalities'],
+  videos: [
+    { title: 'Polynomial Inequalities', url: 'https://www.youtube.com/embed/0N1dFJl9oAI' },
+    { title: 'Rational Inequalities', url: 'https://www.youtube.com/embed/mS1y9wa95b4' },
+  ],
 
   hook: {
     question: 'When an engineer designs a bridge to hold "at least 10,000 kg," how do they express that mathematically?',
@@ -30,10 +34,8 @@ export default {
       { type: 'prose', paragraphs: ['**Polynomial inequalities** like $x^2 - 4x + 3 > 0$ require a different strategy. You cannot just "solve for x" because the expression changes sign at different points. The strategy is: (1) factor, (2) find the **critical points** (zeros of each factor), (3) make a **sign chart** showing the sign of each factor in each interval, (4) combine to determine where the product is positive or negative.', 'The sign chart method is like a detective investigation. You mark the critical points on a number line, dividing it into intervals. In each interval, every factor has a constant sign (positive or negative). Multiply the signs together to get the sign of the whole expression. It is systematic and works every time.'] },
       { type: 'callout', callout: { type: 'technique', title: 'The Sign Chart Method', body: '1. Move everything to one side (compare to 0). 2. Factor completely. 3. Find all zeros and undefined points. 4. Mark them on a number line. 5. Test the sign of each factor in each interval. 6. Multiply signs to get the overall sign.' } },
       { type: 'image', src: quadraticInequalityUrl, alt: 'Sign chart for a quadratic inequality showing positive and negative regions', caption: 'The sign chart method: factor, mark critical points, test each region — wherever the sign is positive is the solution when solving > 0.' },
-      { type: 'viz', id: 'VideoEmbed', title: 'Polynomial Inequalities', props: { url: "" } },
       { type: 'prose', paragraphs: ['**Rational inequalities** like $\\frac{x+1}{x-2} \\leq 0$ use the same sign chart method, but with an extra caution: you must never multiply both sides by an expression that could be zero or negative (since you do not know its sign). Instead, move everything to one side, get a common denominator, and apply sign analysis. Also, exclude values where the denominator is zero — these are never in the solution set.'] },
       { type: 'callout', callout: { type: 'misconception', title: 'Never Multiply by an Unknown-Sign Expression', body: 'When solving (x+1)/(x−2) ≤ 0, do NOT multiply both sides by (x−2). You do not know if (x−2) is positive or negative, so you do not know whether to flip the sign. Instead, use a sign chart.' } },
-      { type: 'viz', id: 'VideoEmbed', title: 'Rational Inequalities', props: { url: "" } },
       { type: 'prose', paragraphs: ['**Absolute value inequalities** connect to distance on the number line. $|x - a| < r$ means "x is within distance r of a," which gives the interval $(a-r, a+r)$. $|x - a| > r$ means "x is more than distance r from a," giving two rays: $(-\\infty, a-r) \\cup (a+r, \\infty)$. Master this geometric interpretation and absolute value inequalities become intuitive.'] },
       { type: 'image', src: compoundInequalityUrl, alt: 'Two number line panels showing AND inequality (connected interval) vs OR inequality (two rays)', caption: 'AND inequalities produce a single connected interval; OR inequalities produce a union of two separate rays.' },
       { type: 'callout', callout: { type: 'tip', title: 'Open vs. Closed at Critical Points', body: 'For strict inequalities (< or >), critical points are excluded (open circles). For non-strict (≤ or ≥), zeros of the numerator are included (filled circles), but zeros of the denominator are ALWAYS excluded.' } },

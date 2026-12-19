@@ -16,11 +16,9 @@ export default {
     previewVisualizationProps: { type: 'dot-product-projection' },
   },
 
-  videos: [{
-    title: 'Physics 1 – Vectors (13 of 21) Dot Product: Component and Algebraic Form',
-    embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-    placement: 'intuition',
-  }],
+  videos: [
+    { title: 'Physics 1 - Vectors (13 of 21) Product Of Vectors: Dot Product: Example 1', url: 'https://www.youtube.com/embed/ffAzfVYgDII' },
+  ],
 
   intuition: {
     prose: [

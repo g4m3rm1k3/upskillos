@@ -17,16 +17,7 @@ export default {
   },
 
   videos: [
-    {
-      title: 'Physics 1 – Vectors (16 of 21) Product of Vectors: Cross Product: Vector Product',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
-    {
-      title: 'Physics 1 – Vectors (17 of 21) Cross Product: Right Hand Rule',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'math',
-    },
+    { title: 'Physics 1 - Vectors (16 of 21) Product Of Vectors: Cross Product: Vector Product', url: 'https://www.youtube.com/embed/C2nHuDNUW5o' },
   ],
 
   intuition: {

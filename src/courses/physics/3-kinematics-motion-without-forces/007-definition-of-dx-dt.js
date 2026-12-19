@@ -18,11 +18,7 @@ export default {
   },
 
   videos: [
-    {
-      title: "Physics 2 – Motion in One Dimension (7 of 22) Definition of dx/dt",
-      embedCode: `<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>`,
-      placement: "intuition",
-    },
+    { title: 'Physics 2 - Motion In One-Dimension (7 of 22) Definition of dx/dt', url: 'https://www.youtube.com/embed/R50pjSK4yZg' },
   ],
 
   intuition: {

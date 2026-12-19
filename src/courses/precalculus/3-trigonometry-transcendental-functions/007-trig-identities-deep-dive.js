@@ -6,6 +6,19 @@ export default {
   title: 'Trig Identities: Where They Come From',
   subtitle: 'From the unit circle to the identities you actually use in calculus',
   tags: ['trigonometry', 'identities', 'unit circle', 'pythagorean identity', 'angle addition'],
+  videos: [
+    { title: 'TR-32 — Dennis F. Davis', url: 'https://www.youtube.com/embed/8F3zdi_a-PM' },
+    { title: 'Precalculus 5.1 Using Fundamental Identities', url: 'https://www.youtube.com/embed/3qNicTqwGRA' },
+    { title: 'TR-33 — Pythagorean Trig Identities', url: 'https://www.youtube.com/embed/N-LP9O81yn4' },
+    { title: 'TR-33Z — All 6 Trig Functions on the Unit Circle', url: 'https://www.youtube.com/embed/LNBZ0bP4SHk' },
+    { title: 'TR-35 — Conjugate Identities', url: 'https://www.youtube.com/embed/db0GxUtyqjA' },
+    { title: 'TR-36 — Even & Odd Trig Functions', url: 'https://www.youtube.com/embed/q5tuzPASVaY' },
+    { title: 'TR-37 — More Trig Reflections', url: 'https://www.youtube.com/embed/RgusdNG5Luo' },
+    { title: 'TR-38 — Angle Sum & Difference', url: 'https://www.youtube.com/embed/lw7UJRNJIzc' },
+    { title: 'TR-39 — Using Sum/Diff Identities', url: 'https://www.youtube.com/embed/Xoen_m4KUgs' },
+    { title: 'TR-40 — Double Angle Identities', url: 'https://www.youtube.com/embed/DCr6yqJfYiY' },
+    { title: 'TR-41 — Half Angle Identities', url: 'https://www.youtube.com/embed/Hxox4DpW4wc' },
+  ],
   aliases: 'sin cos tan trig identities precalc double angle half angle',
 
   hook: {
@@ -70,32 +83,6 @@ export default {
         title: 'Unit Circle — Identities as Geometry',
         mathBridge: 'Drag the angle $\\theta$ and watch $\\sin^2\\theta + \\cos^2\\theta$ stay exactly 1. The right triangle IS the Pythagorean theorem.',
         caption: 'Every trig value is a length on or inside the unit circle.',
-      },
-                              { id: 'VideoCarousel', title: 'Intro to Trig Identities & Proofs', props: { videos: [
-          { url: "", title: 'TR-32 — Dennis F. Davis' },
-          { url: "", title: 'Fundamental Identities — Kim' },
-        ]},
-      },
-      { id: 'VideoCarousel', title: 'Pythagorean Trig Identities', props: { videos: [
-          { url: "", title: 'TR-33 — Pythagorean Identities' },
-          { url: "", title: 'TR-33Z — All 6 Functions on the Unit Circle' },
-        ]},
-      },
-            { id: 'VideoCarousel', title: 'Symmetry, Conjugates & Reflections', props: { videos: [
-          { url: "", title: 'TR-35 — Conjugate Identities' },
-          { url: "", title: 'TR-36 — Even & Odd Trig Functions' },
-          { url: "", title: 'TR-37 — More Trig Reflections' },
-        ]},
-      },
-      { id: 'VideoCarousel', title: 'Sum & Difference Identities', props: { videos: [
-          { url: "", title: 'TR-38 — Angle Sum & Difference' },
-          { url: "", title: 'TR-39 — Using Sum/Diff Identities' },
-        ]},
-      },
-      { id: 'VideoCarousel', title: 'Double & Half Angle Identities', props: { videos: [
-          { url: "", title: 'TR-40 — Double Angle Identities' },
-          { url: "", title: 'TR-41 — Half Angle Identities' },
-        ]},
       },
     ],
   },

@@ -6,6 +6,15 @@ export default {
   title: 'Graphing All Six Trig Functions',
   subtitle: 'Period, amplitude, asymptotes, domain and range — and why the graphs look exactly the way they do',
   tags: ['graphing', 'sine', 'cosine', 'tangent', 'cotangent', 'secant', 'cosecant', 'period', 'asymptotes', 'domain', 'range'],
+  videos: [
+    { title: 'TR-16 — Trig Functions on a Calculator', url: 'https://www.youtube.com/embed/-kXIfRLNlUw' },
+    { title: 'TR-17 — Most Common Use of Trigonometry', url: 'https://www.youtube.com/embed/Z3PB_l2PRjc' },
+    { title: 'TR-19 — Graphing Tangent & Cotangent', url: 'https://www.youtube.com/embed/p14y-9xPVgk' },
+    { title: 'TR-20 — Graphing Secant & Cosecant', url: 'https://www.youtube.com/embed/UZA34UL_mUE' },
+    { title: 'TR-42 — Trig Graph Variations 1', url: 'https://www.youtube.com/embed/mFmPAL_5I4E' },
+    { title: 'TR-43 — Trig Graph Variations 2', url: 'https://www.youtube.com/embed/RdIiaGH-KtQ' },
+    { title: 'TR-44 — Trig Graph Variations 3', url: 'https://www.youtube.com/embed/LESdCLdTHVg' },
+  ],
   aliases: 'graph sine cosine tangent cotangent secant cosecant period amplitude asymptote domain range periodic',
 
   hook: {
@@ -65,22 +74,6 @@ export default {
         title: 'All Six Trig Functions — Toggle and Compare',
         mathBridge: 'Toggle each function on/off. See asymptotes, period markers, and the connection between reciprocal pairs. Drag the x-line to read values.',
         caption: "Sec and csc are defined exactly where cos and sin are nonzero — their asymptotes are each other's zeros.",
-      },
-      { id: 'VideoCarousel', title: 'Using Trig Functions Practically', props: { videos: [
-          { url: "", title: 'TR-16 — Trig Functions on a Calculator' },
-          { url: "", title: 'TR-17 — Most Common Use of Trigonometry' },
-        ]},
-      },
-            { id: 'VideoCarousel', title: 'Graphing Tan, Cot, Sec, Csc', props: { videos: [
-          { url: "", title: 'TR-19 — Graphing Tangent & Cotangent' },
-          { url: "", title: 'TR-20 — Graphing Secant & Cosecant' },
-        ]},
-      },
-            { id: 'VideoCarousel', title: 'Trig Graph Variations', props: { videos: [
-          { url: "", title: 'TR-42 — Trig Graph Variations 1' },
-          { url: "", title: 'TR-43 — Trig Graph Variations 2' },
-          { url: "", title: 'TR-44 — Trig Graph Variations 3' },
-        ]},
       },
     ],
   },

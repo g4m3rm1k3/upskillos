@@ -14,12 +14,7 @@ export default {
     previewVisualizationId: 'SVGDiagram',
   },
   videos: [
-    {
-      title: "Physics 2 – Motion in One Dimension (12 of 22) Free Fall: Basics",
-      embedCode:
-        '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: "intuition",
-    },
+    { title: 'Physics 2 - Motion In One-Dimension (12 of 22) Free Fall: Basics', url: 'https://www.youtube.com/embed/JXphzQd_f9U' },
   ],
   intuition: {
     prose: [

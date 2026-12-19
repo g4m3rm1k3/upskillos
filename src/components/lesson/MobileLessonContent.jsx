@@ -167,7 +167,7 @@ function extractLabVizzes(section) {
 // Vizzes that work well on phone — render directly without a tap-to-expand wrapper
 const PHONE_OK_VIZ_IDS = new Set([
   "PythonNotebook", "OpenMatNotebook", "JSNotebook", "SQLNotebook",
-  "ScienceNotebook", "GcodeNotebook", "VideoEmbed", "VideoCarousel",
+  "ScienceNotebook", "GcodeNotebook", "VideoEmbed",
 ]);
 
 function MobileVizCard({ viz, borderColor = "border-slate-200 dark:border-slate-700" }) {

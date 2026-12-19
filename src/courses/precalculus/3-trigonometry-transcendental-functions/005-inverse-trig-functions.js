@@ -6,6 +6,13 @@ export default {
   title: 'Inverse Trig Functions: Undoing the Circle',
   subtitle: 'Why domain restriction is not a technicality — it is the only way inverse trig can exist',
   tags: ['inverse trig', 'arcsin', 'arccos', 'arctan', 'domain restriction', 'principal value', 'inverse functions'],
+  videos: [
+    { title: 'TR-23 — Dennis F. Davis', url: 'https://www.youtube.com/embed/qNhoMj8DYaU' },
+    { title: 'TR-23X — Extended version', url: 'https://www.youtube.com/embed/GzfoE-u5BsU' },
+    { title: 'TR-25 — Calculator Methods', url: 'https://www.youtube.com/embed/em9vMyfBMzU' },
+    { title: 'Evaluating Inverse Trigonometric Functions', url: 'https://www.youtube.com/embed/7t_pZGGxMdE' },
+    { title: 'Evaluating Inverse Trigonometric Functions Full Length', url: 'https://www.youtube.com/embed/hxjmtDXXCzU' },
+  ],
   aliases: 'arcsin arccos arctan inverse sine cosine tangent domain restriction principal value arcsec arccsc arccot',
 
   hook: {
@@ -77,17 +84,6 @@ export default {
         title: 'e^x and ln(x) — Slope Reciprocity',
         mathBridge: 'The slope of e^x at any point equals its y-value. Drag the amber point to see how this flips to give ln(x) a slope of 1/x.',
         caption: 'The most famous inverse pair shows slope reciprocity most clearly.',
-      },
-            { id: 'VideoCarousel', title: 'Inverse Sine & Cosine Functions', props: { videos: [
-          { url: "", title: 'TR-23 — Dennis F. Davis' },
-          { url: "", title: 'TR-23X — Extended version' },
-        ]},
-      },
-            { id: 'VideoCarousel', title: 'Evaluating Inverse Trig Functions', props: { videos: [
-          { url: "", title: 'TR-25 — Calculator Methods' },
-          { url: "", title: 'Evaluating Inverse Trig — Kim' },
-          { url: "", title: 'Evaluating Inverse Trig — Kim (Extended)' },
-        ]},
       },
     ],
   },

@@ -339,6 +339,18 @@ It moves a notebook entry's `cells:` into `props: { initialCells: }`. It
 deliberately **does not reindent** — cell bodies are template literals holding
 Python, and shifting them two spaces is an `IndentationError`.
 
+## Videos
+
+A lesson names its videos in a top-level list, and the video window shows them first, under "For this lesson":
+
+```js
+videos: [
+  { title: 'TR-11 — Distance in a Plane', url: 'https://www.youtube.com/embed/Cy90jWCrPfo' },
+],
+```
+
+Write one video a line, as above: `src/courses/videoCatalog.test.js` checks each line. Videos for the whole course go in the course's `videos.json`.
+
 ## Checklist for a new interactive block
 
 - [ ] The entry has an `id`, and it matches a registered component

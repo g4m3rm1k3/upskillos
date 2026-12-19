@@ -8,6 +8,9 @@ export default {
   title: 'The Binomial Expansion',
   subtitle: 'Expanding powers without losing your mind',
   tags: ['algebra', 'binomial theorem', 'pascal\'s triangle', 'expansion', 'powers'],
+  videos: [
+    { title: 'Binomial Theorem Introduction', url: 'https://www.youtube.com/embed/G8dHmjgzVFM' },
+  ],
 
   hook: {
     question: "If I ask you to compute $(x+3)^2$, you just FOIL it. But what if I need you to compute $(x+h)^5$? Multiplying five polynomials by hand is a punishment, not math. Luckily, there is a perfect geometric symmetry that does it for us in a matter of seconds.",
@@ -35,7 +38,6 @@ export default {
         caption: 'Drag the slider to build larger polynomials. Pay extremely close attention to the second block of the output. The coefficient is ALWAYS exactly the power $n$.',
       },
       { type: 'image', src: binomialExpansionUrl, alt: 'Expanded forms for n=1 through 4 with calculus connection to derivative and Taylor series', caption: 'The binomial theorem connects to calculus twice: in the limit definition of the power rule, and in Taylor series for (1+x)ⁿ.' },
-      { type: 'viz', id: 'VideoEmbed', title: 'Binomial Theorem Introduction', props: { url: "" } },
     ],
   },
 

@@ -6,6 +6,13 @@ export default {
   title: 'Solving Triangles: Law of Sines, Law of Cosines, and the Ambiguous Case',
   subtitle: 'Every triangle can be solved — if you know which law to use and when',
   tags: ['law of sines', 'law of cosines', 'solving triangles', 'SSA', 'ambiguous case', 'AAS', 'ASA', 'SAS', 'SSS', 'oblique triangles'],
+  videos: [
+    { title: 'TR-28 — Dennis F. Davis', url: 'https://www.youtube.com/embed/TzsKsxLuwgo' },
+    { title: 'Oblique Triangles — Kim', url: 'https://www.youtube.com/embed/FtYbQ8X7U_w' },
+    { title: 'TR-29 — Dennis F. Davis', url: 'https://www.youtube.com/embed/4yo5nlTtjB8' },
+    { title: 'TR-29Z — Proof of Law of Cosines', url: 'https://www.youtube.com/embed/tlmH_kY9DHg' },
+    { title: 'Law of Cosines — Kim', url: 'https://www.youtube.com/embed/07w-wk8kRRE' },
+  ],
   aliases: 'law sines cosines SSA ambiguous case oblique triangle solve AAS ASA SAS SSS right triangle solving',
 
   hook: {
@@ -65,17 +72,6 @@ export default {
         title: 'Law of Sines — Drag the Triangle',
         mathBridge: 'Drag any vertex. All three ratios $a/\\sin A$, $b/\\sin B$, $c/\\sin C$ update and stay equal. Watch how they all equal $2R$.',
         caption: 'The constant ratio is the diameter of the circumscribed circle — true for every triangle.',
-      },
-                  { id: 'VideoCarousel', title: 'The Law of Sines', props: { videos: [
-          { url: "", title: 'TR-28 — Dennis F. Davis' },
-          { url: "", title: 'Oblique Triangles — Kim' },
-        ]},
-      },
-      { id: 'VideoCarousel', title: 'The Law of Cosines', props: { videos: [
-          { url: "", title: 'TR-29 — Dennis F. Davis' },
-          { url: "", title: 'TR-29Z — Proof of Law of Cosines' },
-          { url: "", title: 'Law of Cosines — Kim' },
-        ]},
       },
                       ],
   },

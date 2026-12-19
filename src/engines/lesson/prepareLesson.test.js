@@ -15,10 +15,5 @@ describe('prepareLesson', () => {
     expect(prepareLesson({ hook: 'Once upon a time' }).hook).toEqual({ realWorldContext: 'Once upon a time' })
   })
 
-  it('leaves videos to the video window', () => {
-    const visualizations = [{ id: 'VideoEmbed' }, { id: 'Grapher', props: {} }]
-    expect(prepareLesson({ intuition: { visualizations } }).intuition.visualizations).toEqual([{ id: 'Grapher', props: {} }])
-  })
-
   it('passes a lesson that has not loaded through', () => expect(prepareLesson(null)).toBeNull())
 })

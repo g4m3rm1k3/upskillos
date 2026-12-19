@@ -270,7 +270,7 @@ function getSectionVizzes(section) {
     const norm = normalizeViz(v);
     if (norm) vizzes.push(norm);
   }
-  // De-duplicate by ID + props (allows multiple VideoEmbed with different URLs)
+  // De-duplicate by ID + props
   const seen = new Set();
   return vizzes.filter((v) => {
     const key = `${v.id}:${JSON.stringify(v.initialProps ?? v.props ?? {})}`;
@@ -385,7 +385,7 @@ function SemanticsBlock({ semantics }) {
               className="flex flex-col items-stretch gap-3 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200"
             >
               <div className="flex-shrink-0 w-full flex justify-center mb-1">
-                <div className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono text-lg font-bold text-slate-800 dark:text-slate-200 shadow-sm w-full">
+                <div className="math-bare p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono text-lg font-bold text-slate-800 dark:text-slate-200 shadow-sm w-full">
                   {symbolKind(item.symbol) === 'text' ? item.symbol : <KatexBlock expr={item.symbol} />}
                 </div>
               </div>

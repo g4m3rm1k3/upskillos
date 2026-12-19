@@ -6,6 +6,14 @@ export default {
   title: 'Triangle Geometry: The Foundation Everything Else Stands On',
   subtitle: "Thales' theorem, similar triangles, the Pythagorean theorem proved, and Pythagorean triples",
   tags: ['triangles', 'similar triangles', 'congruent triangles', 'Pythagorean theorem', 'Pythagorean triples', "Thales' theorem", 'triangle sum', 'distance formula 3D'],
+  videos: [
+    { title: 'TR-07 — Geometry Review of Triangles', url: 'https://www.youtube.com/embed/mRqMtR1D4KE' },
+    { title: 'TR-07Z — Thales\' Theorem Proof', url: 'https://www.youtube.com/embed/hfr2Sp8W1uU' },
+    { title: 'TR-09 — The Pythagorean Theorem', url: 'https://www.youtube.com/embed/4A9iNamXuZk' },
+    { title: 'TR-09Z — Proof of Pythagorean Theorem', url: 'https://www.youtube.com/embed/0M2aTzmhjXM' },
+    { title: 'TR-11 — Distance in a Plane', url: 'https://www.youtube.com/embed/Cy90jWCrPfo' },
+    { title: 'TR-12 — Distance in Space', url: 'https://www.youtube.com/embed/7br1PvhFedQ' },
+  ],
   aliases: "triangle angle sum similar congruent Pythagorean theorem proof triples 3-4-5 Thales theorem distance 3D space",
 
   hook: {
@@ -78,26 +86,11 @@ export default {
         mathBridge: 'Before interacting, observe the three triangles shown and note their angles are marked. Step 1: Drag any vertex of the main triangle and watch the angle sum display stay locked at 180°. Step 2: Switch to "Similar Triangles" mode and scale the triangle — notice the ratios of corresponding sides remain constant. Step 3: Switch to "Thales" mode, drag point C along the semicircle, and confirm that the angle at C is always 90°. The key lesson: similar triangles guarantee trig ratios are scale-free; Thales guarantees the unit circle connects to right triangles.',
         caption: 'Every trig ratio is secretly a similar-triangle relationship.',
       },
-      { id: 'VideoCarousel', title: "Triangle Geometry & Thales' Theorem", props: { videos: [
-          { url: "", title: 'TR-07 — Geometry Review of Triangles' },
-          { url: "", title: "TR-07Z — Thales' Theorem Proof" },
-        ]},
-      },
-            { id: 'VideoCarousel', title: 'The Pythagorean Theorem', props: { videos: [
-          { url: "", title: 'TR-09 — The Pythagorean Theorem' },
-          { url: "", title: 'TR-09Z — Proof of Pythagorean Theorem' },
-        ]},
-      },
             {
         id: 'ImplicitDiffProof',
         title: 'Proof: x² + y² = r²  →  dy/dx = −x/y',
         mathBridge: 'The circle $x^2 + y^2 = r^2$ is the Pythagorean theorem applied to every point on the circle. When calculus arrives, differentiating this equation implicitly reveals that the tangent at any point is perpendicular to the radius — a fact that geometry predicts and calculus confirms.',
         caption: 'A calculus preview: see how the Pythagorean circle equation yields the slope formula dy/dx = −x/y.',
-      },
-      { id: 'VideoCarousel', title: 'Distance Between Points', props: { videos: [
-          { url: "", title: 'TR-11 — Distance in a Plane' },
-          { url: "", title: 'TR-12 — Distance in Space' },
-        ]},
       },
     ],
   },

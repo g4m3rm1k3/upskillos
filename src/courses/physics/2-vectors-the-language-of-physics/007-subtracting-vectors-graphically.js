@@ -16,11 +16,7 @@ export default {
   },
 
   videos: [
-    {
-      title: 'Physics 1 – Vectors (9 of 21) Subtracting Vectors Graphically',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
+    { title: 'Physics 1 - Vectors (9 of 21) Subtracting Vectors Graphically', url: 'https://www.youtube.com/embed/hh2nPsiDP5M' },
   ],
 
   intuition: {

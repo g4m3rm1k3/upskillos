@@ -17,11 +17,7 @@ export default {
   },
 
   videos: [
-    {
-      title: 'Physics 2 – Motion in One Dimension (1 of 22) Definition',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
+    { title: 'Physics 2 - Motion In One-Dimension (1 of 22) Definition', url: 'https://www.youtube.com/embed/ARzuEKUTx7Y' },
   ],
 
   intuition: {

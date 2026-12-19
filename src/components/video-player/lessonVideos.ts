@@ -1,4 +1,5 @@
 // Which videos go with a lesson, and how one is found. No React here.
+import { youTubeId } from './youTube'
 
 export type Video = {
   id: string
@@ -10,6 +11,8 @@ export type Video = {
   chapter?: number | null
   isMusic?: boolean
 }
+/** What a lesson file says about its videos: its own list, and the tags that find related ones. */
+export type LessonInfo = { tags: string[]; videos: { title: string; url: string }[] }
 export type VideoSection = { title: string; videos: Video[] }
 
 const RELATED_LIMIT = 20
@@ -45,28 +48,36 @@ export function rankByKeywords(videos: Video[], keywords: string[]): Video[] {
     .map(({ video }) => video)
 }
 
+/** The course list's entry for a video the lesson names, so both share one id and one "watched" mark. */
+function inCourse({ title, url }: LessonInfo['videos'][number], courseVideos: Video[]): Video {
+  const id = youTubeId(url)
+  return courseVideos.find(video => youTubeId(video.url) === id) ?? { id: `youtube-${id}`, title, url }
+}
+
 /**
- * A lesson's videos, most relevant group first: the learner's own, then the ones listed for its
- * chapter, then those from the same course that share its tags. Other courses are left out: they
+ * A lesson's videos, most relevant group first: the learner's own, then the ones its file lists,
+ * then the rest of its chapter's, then those from the same course that share its tags. Other courses are left out: they
  * matched on chance words and outranked the lesson's own.
  *
- * `tags` is null until the lesson file has loaded. There are no related videos before that, because
+ * `lesson` is null until the lesson file has loaded. There are no related videos before that, because
  * matching on the course name alone would give every lesson the same ones.
  */
-export function lessonVideoSections({ lessonKey, ownVideos, courseVideos, tags }: {
+export function lessonVideoSections({ lessonKey, ownVideos, courseVideos, lesson }: {
   lessonKey: string | null
   ownVideos: Video[]
   courseVideos: Video[]
-  tags: string[] | null
+  lesson: LessonInfo | null
 }): VideoSection[] {
-  const lesson = parseLessonKey(lessonKey)
-  if (!lesson) return []
-  const fromChapter = courseVideos.filter(video => video.chapter === lesson.chapter)
-  const related = tags === null ? [] : rankByKeywords(courseVideos, [...tags, lesson.course])
+  const place = parseLessonKey(lessonKey)
+  if (!place) return []
+  const forLesson = (lesson?.videos ?? []).map(listed => inCourse(listed, courseVideos))
+  const fromChapter = courseVideos.filter(video => video.chapter === place.chapter && !forLesson.includes(video))
+  const related = lesson === null ? [] : rankByKeywords(courseVideos, [...lesson.tags, place.course])
     .slice(0, RELATED_LIMIT)
-    .filter(video => !fromChapter.includes(video))
+    .filter(video => !fromChapter.includes(video) && !forLesson.includes(video))
   return [
     { title: 'Your videos', videos: ownVideos },
+    { title: 'For this lesson', videos: forLesson },
     { title: 'From this chapter', videos: fromChapter },
     { title: 'Related', videos: related },
   ].filter(section => section.videos.length > 0)

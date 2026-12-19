@@ -87,7 +87,6 @@ const PHONE_OK = new Set([
   "ScienceNotebook",
   "SimNotebook",
   "VideoEmbed",
-  "VideoCarousel",
 ]);
 
 function VizSkeleton() {
@@ -182,7 +181,7 @@ export default function VizFrame({ id, initialProps = {}, title }) {
   const ownPanel = PHONE_OK.has(id);
   const frameClass = isExpanded
     ? "fixed inset-0 z-[100] m-0 flex h-full max-h-none w-full max-w-none flex-col overflow-hidden border-0 bg-app-bg p-0 text-app-text"
-    : `viz-frame relative w-full max-w-full ${ownPanel ? "overflow-hidden" : "overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-900"}`;
+    : `viz-frame relative w-full max-w-full ${ownPanel ? "overflow-hidden" : "math-bare overflow-x-auto rounded-xl bg-slate-50 dark:bg-slate-900"}`;
 
   // Only classes change between the two sizes. The viz stays where it is on the page, so it keeps
   // what the learner typed. The `popover` attribute lets the browser draw it above everything else.

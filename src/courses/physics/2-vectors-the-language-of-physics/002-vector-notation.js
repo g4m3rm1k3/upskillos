@@ -20,18 +20,8 @@ export default {
 
   // ── YouTube ─────────────────────────────────────────────────────────────
   videos: [
-    {
-      title: 'Physics 1 – Vectors (2 of 21) Vector Notation',
-      embedCode:
-        '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
-    {
-      title: 'Physics 1 – Vectors (3 of 21) Components and Magnitudes of a Vector',
-      embedCode:
-        '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'math',
-    },
+    { title: 'Physics 1 - Vectors (2 of 21) Vector Notation', url: 'https://www.youtube.com/embed/iG-UyKjSaMI' },
+    { title: 'Physics 1 - Vectors (3 of 21) Components And Magnitudes Of A Vector', url: 'https://www.youtube.com/embed/f5Mj3_qjyg0' },
   ],
 
   // ── Intuition ────────────────────────────────────────────────────────────

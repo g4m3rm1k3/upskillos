@@ -15,6 +15,9 @@ export default {
     "completing the square",
     "limits",
   ],
+  videos: [
+    { title: 'Calc I 0.0 — Review of Factoring', url: 'https://www.youtube.com/embed/LmFz8H6FrD0' },
+  ],
 
   hook: {
     question:
@@ -74,12 +77,6 @@ export default {
         },
       },
       { type: 'image', src: factoringPatternsUrl, alt: 'Table of six factoring patterns from GCF to sum of cubes with examples', caption: 'Always factor out the GCF first; then look for difference of squares, perfect squares, or cubes — these patterns appear in every limit and integral simplification.' },
-      {
-        type: "viz",
-        id: "VideoEmbed",
-        title: "Calc I 0.0 — Review of Factoring",
-        props: { url: "" },
-      },
       {
         type: "viz",
         id: "FunctionPlotter",

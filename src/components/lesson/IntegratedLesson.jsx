@@ -82,7 +82,7 @@ function extractVizzes(lesson) {
   extractFromSection(lesson.math);
   extractFromSection(lesson.rigor);
 
-  // De-duplicate by ID + props (allows multiple VideoEmbed with different URLs)
+  // De-duplicate by ID + props
   const unique = [];
   const seen = new Set();
   for (const v of vizzes) {

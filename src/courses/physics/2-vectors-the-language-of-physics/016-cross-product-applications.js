@@ -21,11 +21,7 @@ export default {
 
   // ── Videos ──────────────────────────────────────────────────────────────
   videos: [
-    {
-      title: 'Physics 1 – Vectors (18 of 21) Cross Product: Applications — Torque, Area, Magnetic Force',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
+    { title: 'Physics 1 - Vectors (18 of 21) Product Of Vectors: Cross Product: Example 2', url: 'https://www.youtube.com/embed/2sxUDTw98e4' },
   ],
 
   // ── Intuition ────────────────────────────────────────────────────────────

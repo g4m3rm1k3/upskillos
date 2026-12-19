@@ -16,13 +16,7 @@ export default {
     previewVisualizationId: 'SVGDiagram',
   },
   videos: [
-    {
-      title:
-        "Physics 2 – Motion in One Dimension (22 of 22) Acceleration Not Constant",
-      embedCode:
-        '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: "intuition",
-    },
+    { title: 'Physics 2 - Motion In One-Dimension (22 of 22) Acceleration Not Constant', url: 'https://www.youtube.com/embed/ZJTtyYKKsuI' },
   ],
   intuition: {
     prose: [

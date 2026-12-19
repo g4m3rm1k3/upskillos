@@ -6,6 +6,12 @@ export default {
   title: 'Trig Ratios: Six Functions From One Triangle',
   subtitle: 'SOH-CAH-TOA is a memory aid, not a definition — here is the real story behind all six trig functions',
   tags: ['trig ratios', 'SOH-CAH-TOA', 'sine', 'cosine', 'tangent', 'cosecant', 'secant', 'cotangent', 'unit circle', 'exact values', '30-45-60'],
+  videos: [
+    { title: 'TR-13 — The Trigonometric Ratios', url: 'https://www.youtube.com/embed/LvMScE93T6I' },
+    { title: 'TR-13Z — How the Co- Functions Got Their Names', url: 'https://www.youtube.com/embed/J5KWXgKx0MM' },
+    { title: 'TR-15 — Common Angle Values', url: 'https://www.youtube.com/embed/4TFLcKKmfao' },
+    { title: 'TR-15Z — Proof of Common Values', url: 'https://www.youtube.com/embed/i9ahDcV-bVg' },
+  ],
   aliases: 'sine cosine tangent SOH CAH TOA six trig functions unit circle 30 45 60 degrees exact values right triangle ratio',
 
   hook: {
@@ -72,16 +78,6 @@ export default {
         title: 'All Six Ratios — One Draggable Triangle',
         mathBridge: 'Before interacting, note that all six trig values are displayed alongside a right triangle. Step 1: Drag the angle slider from 0° to 90° and observe how all six ratios change simultaneously. Step 2: Now drag the triangle size slider to make the triangle larger or smaller — notice the ratios do NOT change, proving they depend only on the angle. Step 3: Hover over each ratio to see which sides of the triangle it corresponds to. The key lesson: trig ratios are properties of the angle, not the triangle — this is the similar-triangle argument made visible.',
         caption: 'The ratio is the number. The triangle size is irrelevant.',
-      },
-      { id: 'VideoCarousel', title: 'Trigonometric Ratios', props: { videos: [
-          { url: "", title: 'TR-13 — The Trigonometric Ratios' },
-          { url: "", title: 'TR-13Z — How the Co- Functions Got Their Names' },
-        ]},
-      },
-            { id: 'VideoCarousel', title: 'Sine & Cosine of Common Angles', props: { videos: [
-          { url: "", title: 'TR-15 — Sine & Cosine of Common Angles' },
-          { url: "", title: 'TR-15Z — Proof of Common Values' },
-        ]},
       },
     ],
   },

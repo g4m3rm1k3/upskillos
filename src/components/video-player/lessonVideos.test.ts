@@ -22,14 +22,20 @@ describe('rankByKeywords', () => {
 
 describe('lessonVideoSections', () => {
   const courseVideos = [video('other', { chapter: 5, tags: ['limits'] }), video('here', { chapter: 2 }), video('unrelated', { chapter: 5, title: 'Waves' })]
-  const sections = (more = {}) => lessonVideoSections({ lessonKey: 'calculus-2/limit-laws', ownVideos: [], courseVideos, tags: ['limits'], ...more })
+  const sections = (more = {}) => lessonVideoSections({ lessonKey: 'calculus-2/limit-laws', ownVideos: [], courseVideos, lesson: { tags: ['limits'], videos: [] }, ...more })
     .map(s => [s.title, s.videos.map(v => v.id)])
 
   it('lists the learner’s own first, then the chapter’s, then those sharing a tag', () => {
     expect(sections({ ownVideos: [video('mine')] })).toEqual([['Your videos', ['mine']], ['From this chapter', ['here']], ['Related', ['other']]])
   })
-  it('leaves out related videos until the tags are known', () => {
-    expect(sections({ tags: null })).toEqual([['From this chapter', ['here']]])
+  it('puts the videos the lesson names before the chapter’s, under their id in the course list', () => {
+    const videos = [{ title: 'Other', url: 'https://youtu.be/abcdef1' }, { title: 'New', url: 'https://youtu.be/abcdef2' }]
+    const listed = [...courseVideos, video('known', { chapter: 2, url: 'https://www.youtube.com/embed/abcdef1' })]
+    expect(sections({ courseVideos: listed, lesson: { tags: [], videos } })).toEqual([
+      ['For this lesson', ['known', 'youtube-abcdef2']], ['From this chapter', ['here']]])
+  })
+  it('leaves out related videos until the lesson has loaded', () => {
+    expect(sections({ lesson: null })).toEqual([['From this chapter', ['here']]])
   })
   it('never lists a video twice', () => {
     expect(sections({ courseVideos: [video('here', { chapter: 2, tags: ['limits'] })] })).toEqual([['From this chapter', ['here']]])

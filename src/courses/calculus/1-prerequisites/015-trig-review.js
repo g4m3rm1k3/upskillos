@@ -19,6 +19,29 @@ export default {
     "identities",
     "inverse trig",
   ],
+  videos: [
+    { title: 'Calc I — 0.4.1 Review of Trig Functions', url: 'https://www.youtube.com/embed/wwykal6Ms_g' },
+    { title: 'TR-13 — The Trigonometric Ratios', url: 'https://www.youtube.com/embed/LvMScE93T6I' },
+    { title: 'TR-14 — The Unit Circle', url: 'https://www.youtube.com/embed/oJgBJfstOOU' },
+    { title: 'TR-15 — Common Angle Values', url: 'https://www.youtube.com/embed/4TFLcKKmfao' },
+    { title: 'Calc I — 0.4.3 Graphs of Trig Functions', url: 'https://www.youtube.com/embed/dJ2dl9KQ-B0' },
+    { title: 'TR-18 — Graphing Sine & Cosine', url: 'https://www.youtube.com/embed/f99P31SAsek' },
+    { title: 'TR-19 — Graphing Tangent & Cotangent', url: 'https://www.youtube.com/embed/p14y-9xPVgk' },
+    { title: 'TR-20 — Graphing Secant & Cosecant', url: 'https://www.youtube.com/embed/UZA34UL_mUE' },
+    { title: 'Unit Circle Part 1 — Reference Angles', url: 'https://www.youtube.com/embed/j5SoWzBSUmY' },
+    { title: 'Unit Circle Part 2 — Exact Values', url: 'https://www.youtube.com/embed/FaZ7frx8nd8' },
+    { title: 'TR-33Z — All 6 Trig Functions on the Unit Circle', url: 'https://www.youtube.com/embed/LNBZ0bP4SHk' },
+    { title: 'Fundamental Trig Identities — Kim', url: 'https://www.youtube.com/embed/W6GbAtk08Vo' },
+    { title: 'TR-33 — Pythagorean Trig Identities', url: 'https://www.youtube.com/embed/N-LP9O81yn4' },
+    { title: 'TR-34 — Using Pythagorean Identities', url: 'https://www.youtube.com/embed/B3JOQxj_MGs' },
+    { title: 'TR-38 — Angle Sum & Difference', url: 'https://www.youtube.com/embed/lw7UJRNJIzc' },
+    { title: 'Sum & Difference — Kim (5 examples)', url: 'https://www.youtube.com/embed/YHgjEac9nl4' },
+    { title: 'TR-40 — Double Angle Identities', url: 'https://www.youtube.com/embed/DCr6yqJfYiY' },
+    { title: 'Double & Half Angle — Kim (9 examples)', url: 'https://www.youtube.com/embed/4FELR35CovM' },
+    { title: 'Calc I — 0.4.2 Solving Trig Equations', url: 'https://www.youtube.com/embed/SSsu_24dss4' },
+    { title: 'Calc I — 5.7.1 Inverse Trig Functions', url: 'https://www.youtube.com/embed/OMOBHc7Ct_Y' },
+    { title: 'TR-21 — Domain & Range of Trig Functions', url: 'https://www.youtube.com/embed/NEoG0esRWFo' },
+  ],
 
   hook: {
     question: "Why is the height of a point on a Ferris wheel a sine wave?",
@@ -53,31 +76,6 @@ export default {
           "Narrative bridge from lengths to angle information before formal trig identities.",
       },
       // Unit circle definition — Calc I overview alongside the full Dennis series unit circle
-      {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "The Unit Circle — Trig Ratios & Definitions",
-        props: {
-          videos: [
-            {
-              url: "https://www.youtube.com/embed/S263O-YJ0yU",
-              title: "Calc I — 0.4.1 Review of Trig Functions",
-            },
-            {
-              url: "https://www.youtube.com/embed/yv_Y71lW5-s",
-              title: "TR-13 — The Trigonometric Ratios",
-            },
-            {
-              url: "https://www.youtube.com/embed/oJgBJfstOOU",
-              title: "TR-14 — The Unit Circle",
-            },
-            {
-              url: "https://www.youtube.com/embed/SOf-o9T_Q8Q",
-              title: "TR-15 — Common Angle Values",
-            },
-          ],
-        },
-      },
       {
         type: "viz",
         id: "UnitCircle",
@@ -127,31 +125,6 @@ export default {
         body: "d/dx[sin x] = cos x only when x is in radians. In degrees, you get an ugly factor of π/180.",
       },
       // Graphing trig — Calc I + Dennis graphing series covering same topic
-      {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "Graphing Trigonometric Functions",
-        props: {
-          videos: [
-            {
-              url: "https://www.youtube.com/embed/pCndfXjCidM",
-              title: "Calc I — 0.4.3 Graphs of Trig Functions",
-            },
-            {
-              url: "https://www.youtube.com/embed/f99P31SAsek",
-              title: "TR-18 — Graphing Sine & Cosine",
-            },
-            {
-              url: "https://www.youtube.com/embed/kYj2u0i7H4Y",
-              title: "TR-19 — Graphing Tangent & Cotangent",
-            },
-            {
-              url: "https://www.youtube.com/embed/Vv88YvMh8Bw",
-              title: "TR-20 — Graphing Secant & Cosecant",
-            },
-          ],
-        },
-      },
       {
         type: "viz",
         id: "SineUnwrap",
@@ -224,27 +197,6 @@ export default {
       // Unit circle setup videos — right after the definitions, all covering same topic
       {
         type: "viz",
-        id: "VideoCarousel",
-        title: "Setting Up the Unit Circle & All Six Functions",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "Unit Circle Part 1 — Reference Angles",
-            },
-            {
-              url: "",
-              title: "Unit Circle Part 2 — Exact Values",
-            },
-            {
-              url: "",
-              title: "TR-33Z — All 6 Trig Functions on the Unit Circle",
-            },
-          ],
-        },
-      },
-      {
-        type: "viz",
         id: "UnitCircle",
         props: { showTable: true },
         title: "Unit Circle Reference Table",
@@ -265,27 +217,6 @@ export default {
       },
       // Pythagorean identities — Kim + Dennis covering same topic
       {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "Pythagorean Identities",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "Fundamental Trig Identities — Kim",
-            },
-            {
-              url: "",
-              title: "TR-33 — Pythagorean Trig Identities",
-            },
-            {
-              url: "",
-              title: "TR-34 — Using Pythagorean Identities",
-            },
-          ],
-        },
-      },
-      {
         type: "prose",
         paragraphs: [
           "The **even/odd identities**: cos(−θ) = cos θ (cosine is even), sin(−θ) = −sin θ (sine is odd).",
@@ -305,31 +236,6 @@ export default {
         body: "\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta \\\\ \\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta = 1 - 2\\sin^2\\theta = 2\\cos^2\\theta - 1",
       },
       // Angle addition + double angle — covered in the callouts above, two instructors each
-      {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "Angle Addition & Double Angle Identities",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "TR-38 — Angle Sum & Difference",
-            },
-            {
-              url: "",
-              title: "Sum & Difference — Kim (5 examples)",
-            },
-            {
-              url: "",
-              title: "TR-40 — Double Angle Identities",
-            },
-            {
-              url: "",
-              title: "Double & Half Angle — Kim (9 examples)",
-            },
-          ],
-        },
-      },
       {
         type: "callout",
         type: "insight",
@@ -385,27 +291,6 @@ export default {
           "Step through the full implicit differentiation proof. Every step is justified from first principles.",
       },
       // Solving trig equations + inverse trig — both covered in this lesson
-      {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "Solving Trig Equations & Inverse Trig Functions",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "Calc I — 0.4.2 Solving Trig Equations",
-            },
-            {
-              url: "",
-              title: "Calc I — 5.7.1 Inverse Trig Functions",
-            },
-            {
-              url: "",
-              title: "TR-21 — Domain & Range of Trig Functions",
-            },
-          ],
-        },
-      },
       {
         type: "prose",
         paragraphs: [

@@ -6,6 +6,17 @@ export default {
   title: 'Logarithms: Why $\\ln$ Is Everywhere in Calculus',
   subtitle: 'Log laws from geometry, the natural log as an area, and why $e$ is the right base',
   tags: ['logarithms', 'natural log', 'ln', 'exponentials', 'log laws', 'integration'],
+  videos: [
+    { title: 'Logarithm Introduction', url: 'https://www.youtube.com/embed/UpUjJQGSlDY' },
+    { title: 'Graphing Logarithms', url: 'https://www.youtube.com/embed/GT6AYjgoFco' },
+    { title: 'Graphing Log Functions with Transformations', url: 'https://www.youtube.com/embed/Y-yonLqEdzU' },
+    { title: 'Change of Base Formula Logarithms', url: 'https://www.youtube.com/embed/-YdDWWokOqQ' },
+    { title: 'Solving Log Equations Pt 1', url: 'https://www.youtube.com/embed/fO06womr41k' },
+    { title: 'Solving Log Equations Pt 2', url: 'https://www.youtube.com/embed/NRjfc_u-vyQ' },
+    { title: 'Solving Log Equations Pt 3', url: 'https://www.youtube.com/embed/UZS2__IgFuw' },
+    { title: 'Log Equations with Different Bases', url: 'https://www.youtube.com/embed/KNS75J5XpnE' },
+    { title: 'Solving Natural Exponential Functions 3 Examples with Natural Logarithms', url: 'https://www.youtube.com/embed/Hm2DV0iruJk' },
+  ],
   aliases: 'ln log natural log e exponential log rules calculus integral 1/x',
 
   hook: {
@@ -17,7 +28,6 @@ export default {
   intuition: {
     blocks: [
       { type: 'prose', paragraphs: ['A logarithm answers the question: what exponent do I need? $\\log_b(x) = y$ means $b^y = x$. But this framing hides why logarithms are useful in calculus.'] },
-      { type: 'viz', id: 'VideoEmbed', title: 'Logarithm Introduction', props: { url: "" } },
       { type: 'prose', paragraphs: ['The deeper view: $\\ln(x)$ is defined as the area under the curve $y = 1/t$ from $t=1$ to $t=x$. This is not a coincidence of notation — it is the actual definition that makes $\\frac{d}{dx}\\ln x = \\frac{1}{x}$ obvious rather than mysterious.'] },
       { type: 'prose', paragraphs: ['**The Multiplier to Slider**: Logarithms are the ultimate translators. They turn the complex operation of multiplication into the simpler world of addition. If you multiply two huge numbers, you are effectively adding their "Logarithmic Heights." This is why logs are the hidden engine of historical engineering and modern data science.'] },
       { type: 'prose', paragraphs: ['**The Growth Scale**: In the physical world, our senses are logarithmic. To hear a sound as "twice as loud," the physical energy must increase tenfold. Logarithms allow us to map these exponential physical realities into a linear human experience.'] },
@@ -33,12 +43,6 @@ export default {
       { type: 'callout', callout: { type: 'insight', title: 'Physical Learner: The Growth Scale', body: '\\text{The Richter scale for earthquakes and the Decibel scale for sound are logarithmic.} \\\\ \\text{Each step on the scale (1 to 2) represents a 10x jump in physical intensity. We use logs to keep massive physical forces within a "Human Scale."}' } },
       { type: 'callout', callout: { type: 'insight', title: 'Visual Learner: The Hyperbolic Area', body: '\\text{Picture the curve } y = 1/x \\text{ plunging toward the axis.} \\\\ \\text{The area trapped under this curve is the unique source of all log properties. The natural log is the geometric "Signature" of this specific hyperbolic shape.}' } },
       { type: 'prose', paragraphs: ['This area definition also makes the log laws geometric. $\\ln(ab) = \\ln(a) + \\ln(b)$ because the area from 1 to $ab$ equals the area from 1 to $a$ plus a scaled copy of the area from 1 to $b$.'] },
-      { type: 'viz', id: 'VideoCarousel', title: 'Graphing Logarithms',
-        props: { videos: [
-          { url: "", title: 'Graphing Logarithms' },
-          { url: "", title: 'Graphing Log Functions with Transformations' },
-        ]},
-      },
     ],
   },
 
@@ -50,13 +54,6 @@ export default {
         mathBridge: 'See why $\\ln(ab) = \\ln(a) + \\ln(b)$ is an area decomposition, not an algebraic coincidence.',
         caption: 'The area from 1 to $ab$ splits cleanly into two pieces corresponding to $\\ln a$ and $\\ln b$.',
       },
-      { type: 'viz', id: 'VideoCarousel', title: 'Log Laws: Expand, Condense & Change of Base',
-        props: { videos: [
-          { url: "", title: 'Expanding Logarithms' },
-          { url: "", title: 'Condensing Logarithms' },
-          { url: "", title: 'Change of Base Formula' },
-        ]},
-      },
       { type: 'callout', callout: { type: 'theorem', title: 'Change of Base', body: '\\log_b(x) = \\frac{\\ln x}{\\ln b} \\qquad \\text{All logs are just scaled versions of } \\ln.' } },
       { type: 'prose', paragraphs: ['In calculus, the chain rule version of $\\frac{d}{dx}\\ln x = \\frac{1}{x}$ is the one you actually use: $\\frac{d}{dx}\\ln(f(x)) = \\frac{f\'(x)}{f(x)}$. This is called logarithmic differentiation and it\'s powerful.'] },
       { type: 'callout', callout: { type: 'theorem', title: 'Calculus with $\\ln$ and $e^x$', body: '\\frac{d}{dx}\\ln x = \\frac{1}{x} \\qquad \\frac{d}{dx}\\ln(f(x)) = \\frac{f\'(x)}{f(x)} \\qquad \\frac{d}{dx}e^x = e^x \\qquad \\int \\frac{1}{x}\\,dx = \\ln|x| + C' } },
@@ -66,15 +63,6 @@ export default {
       { type: 'prose', paragraphs: ['Solving logarithmic and exponential equations: isolate the log or exponential, apply the inverse operation, and check for extraneous solutions (log requires positive argument).'] },
       { type: 'callout', callout: { type: 'theorem', title: 'The Unit Conversion for Logs', body: '\\log_b(x) = \\frac{\\ln x}{\\ln b}. \\\\ \\text{This is effectively a Change of Units. It proves that all logarithms are just scaled versions of the natural log.}' } },
       { type: 'callout', callout: { type: 'theorem', title: 'The Limit Definition of e', body: 'e = \\lim_{n \\to \\infty} \\left(1 + \\frac{1}{n}\\right)^n. \\\\ \\text{This algebraic limit links the geometry of logs to the physical reality of continuous interest and growth.}' } },
-      { type: 'viz', id: 'VideoCarousel', title: 'Solving Logarithmic Equations',
-        props: { videos: [
-          { url: "", title: 'Solving Log Equations Pt 1' },
-          { url: "", title: 'Solving Log Equations Pt 2' },
-          { url: "", title: 'Solving Log Equations Pt 3' },
-          { url: "", title: 'Log Equations with Different Bases' },
-          { url: "", title: 'Solving Natural Exponential Equations' },
-        ]},
-      },
     ],
   },
 

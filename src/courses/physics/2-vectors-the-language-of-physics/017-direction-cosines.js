@@ -21,16 +21,7 @@ export default {
 
   // ── Videos ──────────────────────────────────────────────────────────────
   videos: [
-    {
-      title: 'Physics 1 – Vectors (19 of 21) Finding the Direction Cosine',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
-    {
-      title: 'Physics 1 – Vectors (20 of 21) Direction Angles',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'math',
-    },
+    { title: 'Physics 1 - Vectors (19 of 21) Finding The Direction Cosine', url: 'https://www.youtube.com/embed/AKjmeZWy034' },
   ],
 
   // ── Intuition ────────────────────────────────────────────────────────────

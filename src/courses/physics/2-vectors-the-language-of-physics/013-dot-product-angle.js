@@ -16,11 +16,9 @@ export default {
     previewVisualizationProps: { type: 'dot-product-projection' },
   },
 
-  videos: [{
-    title: 'Physics 1 – Vectors (15 of 21) Dot Product: Angle Between the Two Vectors',
-    embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-    placement: 'intuition',
-  }],
+  videos: [
+    { title: 'Physics 1 - Vectors (15 of 21) Product Of Vectors: Dot Product: Finding the Angle', url: 'https://www.youtube.com/embed/chZrh8-Un5A' },
+  ],
 
   intuition: {
     prose: [

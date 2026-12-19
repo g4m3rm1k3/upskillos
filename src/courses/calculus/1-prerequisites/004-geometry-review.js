@@ -26,6 +26,19 @@ export default {
     "slope-intercept",
     "standard form",
   ],
+  videos: [
+    { title: 'TR-09 — The Pythagorean Theorem', url: 'https://www.youtube.com/embed/4A9iNamXuZk' },
+    { title: 'TR-09Z — Proof of Pythagorean Theorem', url: 'https://www.youtube.com/embed/0M2aTzmhjXM' },
+    { title: 'TR-11 — Distance in a Plane', url: 'https://www.youtube.com/embed/Cy90jWCrPfo' },
+    { title: 'TR-12 — Distance in Space', url: 'https://www.youtube.com/embed/7br1PvhFedQ' },
+    { title: 'Calc I 0.2 — Linear Models & Rates of Change', url: 'https://www.youtube.com/embed/AnJlHSVOXTk' },
+    { title: 'Equations of Lines', url: 'https://www.youtube.com/embed/Wmi1EysOHUQ' },
+    { title: 'Graphing Lines', url: 'https://www.youtube.com/embed/5N3d1RdbADQ' },
+    { title: 'Parallel & Perpendicular Lines', url: 'https://www.youtube.com/embed/tYVWG8_inA4' },
+    { title: 'TR-07 — Geometry Review of Triangles', url: 'https://www.youtube.com/embed/mRqMtR1D4KE' },
+    { title: 'TR-07Z — Thales\' Theorem Proof', url: 'https://www.youtube.com/embed/hfr2Sp8W1uU' },
+    { title: 'TR-08 — Similar & Congruent Triangles', url: 'https://www.youtube.com/embed/lNd-ubyTkg4' },
+  ],
 
   hook: {
     question:
@@ -77,31 +90,6 @@ export default {
         caption: "Watch the squares rearrange to prove a² + b² = c².",
       },
       {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "The Pythagorean Theorem & Distance Formula",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "TR-09 — The Pythagorean Theorem",
-            },
-            {
-              url: "",
-              title: "TR-09Z — Proof of Pythagorean Theorem",
-            },
-            {
-              url: "",
-              title: "TR-11 — Distance in a Plane",
-            },
-            {
-              url: "",
-              title: "TR-12 — Distance in Space",
-            },
-          ],
-        },
-      },
-      {
         type: "prose",
         paragraphs: [
           "The **midpoint** between two points is simply the average of their coordinates: $M = \\left(\\frac{x_1 + x_2}{2}, \\frac{y_1 + y_2}{2}\\right)$. Think of it as meeting your friend halfway — you average your positions.",
@@ -136,31 +124,6 @@ export default {
         },
       },
       {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "Lines: Equations, Graphing & Slope Relationships",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "Calc I 0.2 — Linear Models & Rates of Change",
-            },
-            {
-              url: "",
-              title: "Equations of Lines",
-            },
-            {
-              url: "",
-              title: "Graphing Lines",
-            },
-            {
-              url: "",
-              title: "Parallel & Perpendicular Lines",
-            },
-          ],
-        },
-      },
-      {
         type: "prose",
         paragraphs: [
           "A **circle** is the set of all points at a fixed distance (the radius $r$) from a fixed point (the center $(h, k)$). Using the distance formula directly: $\\sqrt{(x-h)^2 + (y-k)^2} = r$, which squares to $(x-h)^2 + (y-k)^2 = r^2$. This is the standard equation of a circle. Every term in this equation has a geometric meaning.",
@@ -181,27 +144,6 @@ export default {
         ],
       },
       { type: 'image', src: geoAreaFormulasUrl, alt: 'Area formulas for rectangle, triangle, circle, trapezoid, and Pythagorean theorem', caption: 'These five formulas appear throughout calculus — in surface area integrals, arc length, and optimization problems.' },
-      {
-        type: "viz",
-        id: "VideoCarousel",
-        title: "Triangles: Geometry, Similarity & Congruence",
-        props: {
-          videos: [
-            {
-              url: "",
-              title: "TR-07 — Geometry Review of Triangles",
-            },
-            {
-              url: "",
-              title: "TR-07Z — Thales' Theorem Proof",
-            },
-            {
-              url: "",
-              title: "TR-08 — Similar & Congruent Triangles",
-            },
-          ],
-        },
-      },
       {
         type: "viz",
         id: "TriangleAreaProof",

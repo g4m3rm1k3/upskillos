@@ -6,6 +6,15 @@ export default {
   title: 'Angles: The Foundation of Trigonometry',
   subtitle: 'What an angle actually is, how we measure it two different ways, and why radians are the natural choice for calculus',
   tags: ['angles', 'degrees', 'radians', 'complementary', 'supplementary', 'acute', 'obtuse', 'reflex', 'angle measurement'],
+  videos: [
+    { title: 'TR-01 — Introduction to Angles', url: 'https://www.youtube.com/embed/OFK1SRVbkaA' },
+    { title: 'TR-02 — Types of Angles', url: 'https://www.youtube.com/embed/fqm95DcmJaQ' },
+    { title: 'TR-03 — Angle Relationships', url: 'https://www.youtube.com/embed/ZjAWq2AnZkQ' },
+    { title: 'TR-04 — Angle Measurement in Degrees', url: 'https://www.youtube.com/embed/gYKig6D3_Ck' },
+    { title: 'TR-04Z — Degrees, Minutes & Seconds', url: 'https://www.youtube.com/embed/eR_KZQtMvx0' },
+    { title: 'TR-05 — Introduction to Radians', url: 'https://www.youtube.com/embed/oJ-BbwvwQg0' },
+    { title: 'TR-06 — Angle Measurement in Radians', url: 'https://www.youtube.com/embed/pQya8y6YC0U' },
+  ],
   aliases: 'angle degree radian convert complementary supplementary vertical acute right obtuse straight reflex degrees minutes seconds arc length',
 
   hook: {
@@ -78,22 +87,6 @@ export default {
         title: 'Angle Measurement — Degrees and Radians Live',
         mathBridge: 'Before interacting, notice that the arc on the circle is highlighted alongside the angle indicator. Step 1: Drag the angle slider slowly from 0° to 360° and watch how degrees and radians update simultaneously. Step 2: Pause near 57° (approximately 1 radian) — observe that the arc length at that angle exactly equals the radius of the circle. Step 3: Continue dragging and compare the degree and radian readouts at 90°, 180°, and 270°. The key lesson: the radian is not an arbitrary unit — it is defined by the arc length equaling the radius, making it the natural measure for circular geometry.',
         caption: 'One radian is the angle where the arc length equals the radius. Drag to feel it.',
-      },
-            { id: 'VideoCarousel', title: 'Introduction to Angles', props: { videos: [
-          { url: "", title: 'TR-01 — Introduction to Angles' },
-          { url: "", title: 'TR-02 — Types of Angles' },
-          { url: "", title: 'TR-03 — Angle Relationships' },
-        ]},
-      },
-      { id: 'VideoCarousel', title: 'Angle Measurement in Degrees', props: { videos: [
-          { url: "", title: 'TR-04 — Angle Measurement in Degrees' },
-          { url: "", title: 'TR-04Z — Degrees, Minutes & Seconds' },
-        ]},
-      },
-      { id: 'VideoCarousel', title: 'Introduction to Radians', props: { videos: [
-          { url: "", title: 'TR-05 — Introduction to Radians' },
-          { url: "", title: 'TR-06 — Angle Measurement in Radians' },
-        ]},
       },
     ],
   },

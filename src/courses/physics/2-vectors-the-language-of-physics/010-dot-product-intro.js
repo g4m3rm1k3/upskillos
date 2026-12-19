@@ -16,11 +16,9 @@ export default {
     previewVisualizationProps: { type: 'dot-product-projection' },
   },
 
-  videos: [{
-    title: 'Physics 1 – Vectors (12 of 21) Product of Vectors: Dot Product: Scalar Product',
-    embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-    placement: 'intuition',
-  }],
+  videos: [
+    { title: 'Physics 1 - Vectors (12 of 21) Product Of Vectors: Dot Product', url: 'https://www.youtube.com/embed/hho9a0_y7KY' },
+  ],
 
   intuition: {
     prose: [

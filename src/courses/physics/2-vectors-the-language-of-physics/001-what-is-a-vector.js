@@ -20,16 +20,8 @@ export default {
 
   // ── Videos ──────────────────────────────────────────────────────────────
   videos: [
-    {
-      title: 'Physics 1 – Vectors (1 of 21) What Is A Vector?',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
-    {
-      title: 'Physics 1 – Vectors (2 of 21) Vector Notation',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'math',
-    },
+    { title: 'Physics 1 - Vectors (1 of 21) What Is A Vector?', url: 'https://www.youtube.com/embed/FkO6vyMqo8E' },
+    { title: 'Physics 1 - Vectors (2 of 21) Vector Notation', url: 'https://www.youtube.com/embed/iG-UyKjSaMI' },
   ],
 
   // ── Intuition ────────────────────────────────────────────────────────────

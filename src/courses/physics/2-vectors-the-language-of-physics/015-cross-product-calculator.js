@@ -21,11 +21,7 @@ export default {
 
   // ── Videos ──────────────────────────────────────────────────────────────
   videos: [
-    {
-      title: 'Physics 1 – Vectors (17 of 21) Cross Product: Determinant Form',
-      embedCode: '<iframe width="560" height="315" src="" frameborder="0" allowfullscreen></iframe>',
-      placement: 'intuition',
-    },
+    { title: 'Physics 1 - Vectors (17 of 21) Product Of Vectors: Cross Product: Example 1', url: 'https://www.youtube.com/embed/hU7Qlu92GGE' },
   ],
 
   // ── Intuition ────────────────────────────────────────────────────────────
