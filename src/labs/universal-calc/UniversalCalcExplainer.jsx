@@ -5,11 +5,11 @@ import { parseProse } from '../../components/math/parseProse.jsx'
 import OpenInGrapher from '../../components/lesson/OpenInGrapher.jsx'
 
 const DEPTH_STYLES = [
-  { border: '#6366f1', tagBg: '#eef2ff', tagText: '#4338ca', panelBg: 'var(--color-background-secondary)' },
-  { border: '#0891b2', tagBg: '#ecfeff', tagText: '#0e7490', panelBg: 'var(--color-background-primary)' },
-  { border: '#059669', tagBg: '#ecfdf5', tagText: '#047857', panelBg: 'var(--color-background-secondary)' },
-  { border: '#d97706', tagBg: '#fffbeb', tagText: '#b45309', panelBg: 'var(--color-background-primary)' },
-  { border: '#9ca3af', tagBg: '#f9fafb', tagText: '#6b7280', panelBg: 'var(--color-background-secondary)' },
+  { border: '#6366f1', tagBg: '#eef2ff', tagText: '#4338ca', panelBg: 'var(--app-sunk)' },
+  { border: '#0891b2', tagBg: '#ecfeff', tagText: '#0e7490', panelBg: 'var(--app-panel)' },
+  { border: '#059669', tagBg: '#ecfdf5', tagText: '#047857', panelBg: 'var(--app-sunk)' },
+  { border: '#d97706', tagBg: '#fffbeb', tagText: '#b45309', panelBg: 'var(--app-panel)' },
+  { border: '#9ca3af', tagBg: '#f9fafb', tagText: '#6b7280', panelBg: 'var(--app-sunk)' },
 ]
 
 const DEPTH_BTN_LABELS = ['Why?', 'But why?', 'Prove it', 'From scratch', 'Axioms']
@@ -1840,7 +1840,7 @@ function WhyPanel({ why, depth = 0 }) {
           border: `1px solid ${d.border}`,
           borderRadius: 6, padding: '4px 12px',
           fontSize: 12, fontWeight: 500, color: d.border,
-          cursor: 'pointer', fontFamily: 'var(--font-sans)',
+          cursor: 'pointer', fontFamily: 'inherit',
         }}
       >
         <span style={{
@@ -1869,14 +1869,14 @@ function WhyPanel({ why, depth = 0 }) {
             {why.tag || DEPTH_BTN_LABELS[Math.min(depth, DEPTH_BTN_LABELS.length - 1)]}
           </span>
 
-          <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--color-text-primary)', marginBottom: why.math || why.steps ? 12 : 0 }}>
+          <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--app-text)', marginBottom: why.math || why.steps ? 12 : 0 }}>
             {why.explanation}
           </p>
 
           {why.math && (
             <div style={{
-              background: 'var(--color-background-primary)',
-              border: '0.5px solid var(--color-border-tertiary)',
+              background: 'var(--app-panel)',
+              border: '0.5px solid var(--app-line)',
               borderRadius: 8, padding: '12px 16px',
               textAlign: 'center', overflowX: 'auto', marginBottom: 8,
             }}>
@@ -1894,12 +1894,12 @@ function WhyPanel({ why, depth = 0 }) {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}>{i + 1}</div>
                   <div>
-                    <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--color-text-primary)', marginBottom: st.math ? 5 : 0 }}>
+                    <p style={{ fontSize: 13, lineHeight: 1.65, color: 'var(--app-text)', marginBottom: st.math ? 5 : 0 }}>
                       {st.text}
                     </p>
                     {st.math && (
                       <div style={{
-                        background: 'var(--color-background-secondary)',
+                        background: 'var(--app-sunk)',
                         borderRadius: 6, padding: '8px 12px',
                         textAlign: 'center', overflowX: 'auto', marginTop: 4,
                       }}>

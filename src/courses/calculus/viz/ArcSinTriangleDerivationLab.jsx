@@ -1,34 +1,7 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, ChevronLeft, Info, HelpCircle, AlertTriangle, CheckCircle2, RotateCcw } from 'lucide-react';
-
-// KaTeX Bridge for internal use
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ tex, display = false, ready }) {
-  const ref = React.useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !tex) return;
-    try { window.katex.render(tex, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = tex; }
-  }, [tex, display, ready]);
-  if (!tex) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from '../../../components/math/M.jsx';
 
 const DATA = {
   id: 'ArcSinTriangleDerivationLab',
@@ -122,7 +95,6 @@ export default function ArcSinTriangleDerivationLab() {
   const [showInvalid, setShowInvalid] = useState(false);
   const [highlightTarget, setHighlightTarget] = useState(null);
   const [viewMode, setViewMode] = useState('triangle'); // 'triangle' | 'graph'
-  const isMathReady = useMath();
 
   const model = useMemo(() => {
     const safeX = showInvalid ? x : Math.max(-0.999, Math.min(0.999, x));
@@ -413,7 +385,7 @@ export default function ArcSinTriangleDerivationLab() {
               <div className="p-6 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/50 min-h-[140px] flex flex-col justify-center">
                 <h4 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{step.label}</h4>
                 <div className="text-2xl font-mono text-indigo-600 dark:text-indigo-400 font-bold mb-4">
-                  <M tex={step.formula} ready={isMathReady} display />
+                  <M t={step.formula} display />
                 </div>
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed border-l-2 border-indigo-500/30 pl-4 py-1">
                   {getNarrative()}

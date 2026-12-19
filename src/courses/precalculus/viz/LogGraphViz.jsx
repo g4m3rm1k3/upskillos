@@ -157,9 +157,9 @@ export default function LogGraphViz({ params = {} }) {
     return () => ro.disconnect()
   }, [mode, b, a, h, k, params.currentStep])
 
-  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -172,8 +172,8 @@ export default function LogGraphViz({ params = {} }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
           <span style={{ fontSize: 13, fontWeight: 'bold', color: '#38bdf8', minWidth: 16 }}>b</span>
           <input type="range" min={1.1} max={5} step={0.1} value={b} onChange={e => setB(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#38bdf8' }} />
-          <span style={{ fontSize: 12, minWidth: 32, color: 'var(--color-text-secondary)' }}>{b.toFixed(1)}</span>
-          <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>base</span>
+          <span style={{ fontSize: 12, minWidth: 32, color: 'var(--app-muted)' }}>{b.toFixed(1)}</span>
+          <span style={{ fontSize: 11, color: 'var(--app-muted)' }}>base</span>
         </div>
         {mode === 'transform' && [
           { label: 'a', val: a, set: setA, min: -3, max: 3, step: 0.5, color: '#f472b6', desc: 'vertical stretch/reflect' },
@@ -183,8 +183,8 @@ export default function LogGraphViz({ params = {} }) {
           <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
             <span style={{ fontSize: 13, fontWeight: 'bold', color, minWidth: 16 }}>{label}</span>
             <input type="range" min={min} max={max} step={step} value={val} onChange={e => set(parseFloat(e.target.value))} style={{ flex: 1, accentColor: color }} />
-            <span style={{ fontSize: 12, minWidth: 32, color: 'var(--color-text-secondary)' }}>{val}</span>
-            <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)', minWidth: 160 }}>{desc}</span>
+            <span style={{ fontSize: 12, minWidth: 32, color: 'var(--app-muted)' }}>{val}</span>
+            <span style={{ fontSize: 11, color: 'var(--app-muted)', minWidth: 160 }}>{desc}</span>
           </div>
         ))}
       </div>

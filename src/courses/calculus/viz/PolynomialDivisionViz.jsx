@@ -41,19 +41,19 @@ export default function PolynomialDivisionViz({ params = {} }) {
     }
   }
 
-  const card = { background: 'var(--color-background-secondary)', borderRadius: 'var(--border-radius-md)', padding: '10px 14px', marginBottom: 8, border: '0.5px solid var(--color-border-tertiary)' }
+  const card = { background: 'var(--app-sunk)', borderRadius: '8px', padding: '10px 14px', marginBottom: 8, border: '0.5px solid var(--app-line)' }
   const cell = (val, highlight, label) => ({
     display: 'inline-block', minWidth: 48, textAlign: 'center', padding: '6px 4px',
     borderRadius: 6, margin: 2,
-    background: highlight === 'coeff' ? 'var(--color-background-info)' :
-                highlight === 'mult'  ? 'var(--color-background-warning)' :
-                highlight === 'result'? 'var(--color-background-success)' :
-                highlight === 'rem'   ? 'var(--color-background-danger)' : 'var(--color-background-primary)',
-    color: highlight === 'coeff' ? 'var(--color-text-info)' :
-           highlight === 'mult'  ? 'var(--color-text-warning)' :
-           highlight === 'result'? 'var(--color-text-success)' :
-           highlight === 'rem'   ? 'var(--color-text-danger)' : 'var(--color-text-secondary)',
-    fontWeight: 600, fontSize: 14, border: '0.5px solid var(--color-border-secondary)',
+    background: highlight === 'coeff' ? 'var(--app-accent-soft)' :
+                highlight === 'mult'  ? 'color-mix(in srgb, var(--app-warn) 12%, transparent)' :
+                highlight === 'result'? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' :
+                highlight === 'rem'   ? 'color-mix(in srgb, var(--app-error) 12%, transparent)' : 'var(--app-panel)',
+    color: highlight === 'coeff' ? 'var(--app-accent)' :
+           highlight === 'mult'  ? 'var(--app-warn)' :
+           highlight === 'result'? 'var(--app-ok)' :
+           highlight === 'rem'   ? 'var(--app-error)' : 'var(--app-muted)',
+    fontWeight: 600, fontSize: 14, border: '0.5px solid var(--app-line-strong)',
   })
 
   const fmtNum = n => n === null ? '' : Number.isInteger(n) ? String(n) : n.toFixed(2)
@@ -73,9 +73,9 @@ export default function PolynomialDivisionViz({ params = {} }) {
       <div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
           <div style={{ ...card, padding: '6px 12px', marginBottom: 0 }}>
-            <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>Dividing by </span>
-            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text-info)' }}>(x − {fmtNum(c)})</span>
-            <span style={{ fontSize: 13, color: 'var(--color-text-tertiary)' }}>, c = {fmtNum(c)}</span>
+            <span style={{ fontSize: 13, color: 'var(--app-muted)' }}>Dividing by </span>
+            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--app-accent)' }}>(x − {fmtNum(c)})</span>
+            <span style={{ fontSize: 13, color: 'var(--app-muted)' }}>, c = {fmtNum(c)}</span>
           </div>
         </div>
 
@@ -86,7 +86,7 @@ export default function PolynomialDivisionViz({ params = {} }) {
               {/* Row 1: c | original coefficients */}
               <tr>
                 <td style={{ ...cell(c, 'coeff'), fontSize: 13 }}>{fmtNum(c)}</td>
-                <td style={{ width: 4, borderRight: '1.5px solid var(--color-border-primary)' }}></td>
+                <td style={{ width: 4, borderRight: '1.5px solid var(--app-line-strong)' }}></td>
                 {coeffs.map((v, i) => (
                   <td key={i}><span style={cell(v, step >= 0 ? 'coeff' : '')}>{fmtNum(v)}</span></td>
                 ))}
@@ -95,9 +95,9 @@ export default function PolynomialDivisionViz({ params = {} }) {
               {/* Row 2: multiply values */}
               <tr>
                 <td></td>
-                <td style={{ borderRight: '1.5px solid var(--color-border-primary)', borderBottom: '1.5px solid var(--color-border-primary)' }}></td>
+                <td style={{ borderRight: '1.5px solid var(--app-line-strong)', borderBottom: '1.5px solid var(--app-line-strong)' }}></td>
                 {mult.map((v, i) => (
-                  <td key={i} style={{ borderBottom: '1.5px solid var(--color-border-primary)' }}>
+                  <td key={i} style={{ borderBottom: '1.5px solid var(--app-line-strong)' }}>
                     <span style={cell(v, i > 0 && step >= i ? 'mult' : '')}>
                       {i === 0 ? '' : (step >= i ? fmtNum(v) : '·')}
                     </span>
@@ -108,7 +108,7 @@ export default function PolynomialDivisionViz({ params = {} }) {
               {/* Row 3: quotient + remainder */}
               <tr>
                 <td></td>
-                <td style={{ borderRight: '1.5px solid var(--color-border-primary)' }}></td>
+                <td style={{ borderRight: '1.5px solid var(--app-line-strong)' }}></td>
                 {bottom.map((v, i) => (
                   <td key={i}>
                     <span style={cell(v,
@@ -125,9 +125,9 @@ export default function PolynomialDivisionViz({ params = {} }) {
         </div>
 
         {/* Step annotation */}
-        <div style={{ ...card, borderLeft: '3px solid var(--color-border-info)', borderRadius: 0, marginBottom: 10 }}>
-          <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginBottom: 3 }}>Step {step} of {totalSteps}</div>
-          <div style={{ fontSize: 13, color: 'var(--color-text-primary)', fontWeight: 500 }}>
+        <div style={{ ...card, borderLeft: '3px solid var(--app-accent)', borderRadius: 0, marginBottom: 10 }}>
+          <div style={{ fontSize: 12, color: 'var(--app-muted)', marginBottom: 3 }}>Step {step} of {totalSteps}</div>
+          <div style={{ fontSize: 13, color: 'var(--app-text)', fontWeight: 500 }}>
             {step === 0 && 'Write the coefficients. Write c to the left.'}
             {step === 1 && `Bring down the first coefficient: ${fmtNum(bottom[0])}`}
             {step > 1 && step <= n - 1 && `Multiply ${fmtNum(bottom[step-2])} × ${fmtNum(c)} = ${fmtNum(mult[step-1])}. Add to ${fmtNum(coeffs[step-1])}: get ${fmtNum(bottom[step-1])}.`}
@@ -138,11 +138,11 @@ export default function PolynomialDivisionViz({ params = {} }) {
         {/* Result */}
         {step === totalSteps && (
           <div>
-            <div style={{ ...card, background: Math.abs(bottom[n-1]) < 0.001 ? 'var(--color-background-success)' : 'var(--color-background-secondary)' }}>
-              <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>
+            <div style={{ ...card, background: Math.abs(bottom[n-1]) < 0.001 ? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' : 'var(--app-sunk)' }}>
+              <div style={{ fontSize: 12, color: 'var(--app-muted)', marginBottom: 4 }}>
                 {Math.abs(bottom[n-1]) < 0.001 ? `✓ Remainder = 0 — x = ${fmtNum(c)} is a root, (x − ${fmtNum(c)}) is a factor` : `Remainder = ${fmtNum(bottom[n-1])} = f(${fmtNum(c)}) — not a root`}
               </div>
-              <div style={{ fontSize: 13, fontFamily: 'var(--font-serif)', color: 'var(--color-text-primary)' }}>
+              <div style={{ fontSize: 13, fontFamily: 'Georgia, serif', color: 'var(--app-text)' }}>
                 Quotient: {bottom.slice(0, n-1).map((v, i) => {
                   const deg = n - 2 - i
                   const s = fmtNum(v)
@@ -155,8 +155,8 @@ export default function PolynomialDivisionViz({ params = {} }) {
 
             {/* Verify f(c) */}
             <div style={{ ...card }}>
-              <div style={{ fontSize: 12, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Remainder Theorem check: f({fmtNum(c)}) = ?</div>
-              <div style={{ fontSize: 13, fontFamily: 'var(--font-serif)', color: 'var(--color-text-primary)' }}>
+              <div style={{ fontSize: 12, color: 'var(--app-muted)', marginBottom: 4 }}>Remainder Theorem check: f({fmtNum(c)}) = ?</div>
+              <div style={{ fontSize: 13, fontFamily: 'Georgia, serif', color: 'var(--app-text)' }}>
                 {(() => {
                   let val = 0
                   coeffs.forEach(coef => { val = val * c + coef })
@@ -169,30 +169,30 @@ export default function PolynomialDivisionViz({ params = {} }) {
 
         {/* Controls */}
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-          <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ padding: '6px 16px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-secondary)', cursor: step === 0 ? 'not-allowed' : 'pointer', opacity: step === 0 ? 0.4 : 1 }}>← Back</button>
-          <button onClick={() => setStep(s => Math.min(totalSteps, s + 1))} disabled={step === totalSteps} style={{ padding: '6px 16px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-info)', background: 'var(--color-background-info)', color: 'var(--color-text-info)', cursor: step === totalSteps ? 'not-allowed' : 'pointer', opacity: step === totalSteps ? 0.4 : 1, fontWeight: 500 }}>Next →</button>
-          <button onClick={() => setStep(0)} style={{ padding: '6px 12px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-tertiary)', cursor: 'pointer', fontSize: 12 }}>Reset</button>
+          <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ padding: '6px 16px', borderRadius: '8px', border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: step === 0 ? 'not-allowed' : 'pointer', opacity: step === 0 ? 0.4 : 1 }}>← Back</button>
+          <button onClick={() => setStep(s => Math.min(totalSteps, s + 1))} disabled={step === totalSteps} style={{ padding: '6px 16px', borderRadius: '8px', border: '0.5px solid var(--app-accent)', background: 'var(--app-accent-soft)', color: 'var(--app-accent)', cursor: step === totalSteps ? 'not-allowed' : 'pointer', opacity: step === totalSteps ? 0.4 : 1, fontWeight: 500 }}>Next →</button>
+          <button onClick={() => setStep(0)} style={{ padding: '6px 12px', borderRadius: '8px', border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: 'pointer', fontSize: 12 }}>Reset</button>
         </div>
       </div>
     )
   }
 
   return (
-    <div style={{ fontFamily: 'var(--font-sans)', padding: '4px 0' }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0' }}>
       <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div style={{ flex: 2, minWidth: 180 }}>
-          <label style={{ fontSize: 12, color: 'var(--color-text-tertiary)', display: 'block', marginBottom: 4 }}>Coefficients (comma-separated, include 0 for missing terms)</label>
-          <input value={coeffInput} onChange={e => setCoeffInput(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-secondary)', background: 'var(--color-background-primary)', color: 'var(--color-text-primary)', fontSize: 13 }} placeholder="e.g. 2, -3, 0, 5" />
+          <label style={{ fontSize: 12, color: 'var(--app-muted)', display: 'block', marginBottom: 4 }}>Coefficients (comma-separated, include 0 for missing terms)</label>
+          <input value={coeffInput} onChange={e => setCoeffInput(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '0.5px solid var(--app-line-strong)', background: 'var(--app-panel)', color: 'var(--app-text)', fontSize: 13 }} placeholder="e.g. 2, -3, 0, 5" />
         </div>
         <div style={{ flex: 1, minWidth: 80 }}>
-          <label style={{ fontSize: 12, color: 'var(--color-text-tertiary)', display: 'block', marginBottom: 4 }}>c (divisor x − c)</label>
-          <input value={cInput} onChange={e => setCInput(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-secondary)', background: 'var(--color-background-primary)', color: 'var(--color-text-primary)', fontSize: 13 }} placeholder="e.g. 3" />
+          <label style={{ fontSize: 12, color: 'var(--app-muted)', display: 'block', marginBottom: 4 }}>c (divisor x − c)</label>
+          <input value={cInput} onChange={e => setCInput(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: '8px', border: '0.5px solid var(--app-line-strong)', background: 'var(--app-panel)', color: 'var(--app-text)', fontSize: 13 }} placeholder="e.g. 3" />
         </div>
-        <button onClick={compute} style={{ padding: '7px 20px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-info)', background: 'var(--color-background-info)', color: 'var(--color-text-info)', cursor: 'pointer', fontWeight: 500, fontSize: 13, alignSelf: 'flex-end' }}>Run</button>
+        <button onClick={compute} style={{ padding: '7px 20px', borderRadius: '8px', border: '0.5px solid var(--app-accent)', background: 'var(--app-accent-soft)', color: 'var(--app-accent)', cursor: 'pointer', fontWeight: 500, fontSize: 13, alignSelf: 'flex-end' }}>Run</button>
       </div>
-      {error && <div style={{ color: 'var(--color-text-danger)', fontSize: 12, marginBottom: 8 }}>{error}</div>}
+      {error && <div style={{ color: 'var(--app-error)', fontSize: 12, marginBottom: 8 }}>{error}</div>}
       {computed ? renderTable() : (
-        <div style={{ ...card, textAlign: 'center', color: 'var(--color-text-tertiary)', fontSize: 13, padding: '20px' }}>
+        <div style={{ ...card, textAlign: 'center', color: 'var(--app-muted)', fontSize: 13, padding: '20px' }}>
           Enter coefficients and c, then click Run to see synthetic division step by step.
           <div style={{ fontSize: 11, marginTop: 6 }}>Default example: 2x⁴ − 3x³ − 8x² + 3x + 6 ÷ (x − 3)</div>
         </div>

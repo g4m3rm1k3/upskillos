@@ -6,7 +6,7 @@
  * that opens the full SVG source + visual editor overlay.
  */
 import { useState, useEffect, lazy, Suspense } from 'react'
-import { useIsDark } from '../../hooks/useIsDark.js'
+import { useIsDark } from '../../utils/useIsDark.js'
 import { useContributorMode } from '../../hooks/useContributorMode.js'
 
 const SvgSourceEditor = lazy(() => import('../lesson-builder/blocks/SvgSourceEditor.jsx'))

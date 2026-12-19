@@ -1,40 +1,14 @@
-import { useState, useEffect, useRef } from "react";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import { useState } from "react";
+import M from "../../../components/math/M.jsx";
 
 const DEPTH_STYLES = [
-  { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--color-bg-sidebar, #f8fafc)" },
-  { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--color-bg-base, #ffffff)" },
-  { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--color-bg-sidebar, #f8fafc)" },
+  { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--app-sunk)" },
+  { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--app-bg)" },
+  { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--app-sunk)" },
 ];
 const DEPTH_BTN_LABELS = ["Why?", "But why?", "Axioms"];
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = DEPTH_STYLES[Math.min(depth, DEPTH_STYLES.length - 1)];
@@ -72,17 +46,17 @@ function WhyPanel({ why, depth = 0, ready }) {
           <p style={{ fontSize: 14, lineHeight: 1.7 }}>{why.explanation}</p>
           {why.math && (
             <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 8, padding: "12px", textAlign: "center", marginTop: 8 }}>
-              <M t={why.math} display ready={ready} />
+              <M t={why.math} display />
             </div>
           )}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} ready={ready} />}
+          {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
         </div>
       )}
     </div>
   );
 }
 
-function ProofStep({ step, idx, total, ready }) {
+function ProofStep({ step, idx, total }) {
   return (
     <div style={{
       background: "#fff",
@@ -108,10 +82,10 @@ function ProofStep({ step, idx, total, ready }) {
       <div style={{ padding: "20px" }}>
         <p style={{ fontSize: 16, fontWeight: 500, marginBottom: 12 }}>{step.instruction}</p>
         <div style={{ background: "#f1f5f9", borderRadius: 10, padding: "20px", textAlign: "center", marginBottom: 12 }}>
-          <M t={step.math} display ready={ready} />
+          <M t={step.math} display />
         </div>
         {step.note && <p style={{ fontSize: 13, color: "#64748b", fontStyle: "italic", marginBottom: 12 }}>{step.note}</p>}
-        <WhyPanel why={step.why} ready={ready} />
+        <WhyPanel why={step.why} />
       </div>
     </div>
   );
@@ -119,7 +93,6 @@ function ProofStep({ step, idx, total, ready }) {
 
 export default function StepByStepMathViz({ solution }) {
   const [step, setStep] = useState(0);
-  const ready = useMath();
   const steps = solution?.steps || [];
 
   if (!solution) return null;
@@ -142,7 +115,7 @@ export default function StepByStepMathViz({ solution }) {
             ))}
           </div>
 
-          <ProofStep step={steps[step]} idx={step} total={steps.length} ready={ready} />
+          <ProofStep step={steps[step]} idx={step} total={steps.length} />
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0}>← Previous</button>

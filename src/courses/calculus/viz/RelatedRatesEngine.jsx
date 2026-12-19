@@ -23,46 +23,11 @@
  * Register: RelatedRatesEngine: lazy(() => import('./react/RelatedRatesEngine.jsx'))
  */
 import { useState, useEffect, useRef, useCallback } from "react";
-
-// ── KaTeX ─────────────────────────────────────────────────────────────────────
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(l);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
-// ── Theme hook ────────────────────────────────────────────────────────────────
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(isDark);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import M from "../../../components/math/M.jsx";
+import { useIsDark } from "../../../utils/useIsDark.js";
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
-const Ccard = { background:"var(--color-background-secondary)", borderRadius:"var(--border-radius-md,8px)", padding:"12px 14px", border:"0.5px solid var(--color-border-tertiary)", marginBottom:8 };
+const Ccard = { background:"var(--app-sunk)", borderRadius:"8px", padding:"12px 14px", border:"0.5px solid var(--app-line)", marginBottom:8 };
 function makeC(dark) {
   return {
     card:   Ccard,
@@ -74,7 +39,7 @@ function makeC(dark) {
 }
 
 // ── WhyPanel ──────────────────────────────────────────────────────────────────
-function WhyPanel({ why, depth = 0, ready, dark }) {
+function WhyPanel({ why, depth = 0, dark }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const DS = dark ? [
@@ -95,10 +60,10 @@ function WhyPanel({ why, depth = 0, ready, dark }) {
         {open ? "Close" : lbl}
       </button>
       {open && (
-        <div style={{ marginTop:6,padding:"12px 14px",background:"var(--color-background-secondary)",borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
-          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--color-text-primary)" }}>{why.explanation}</p>
-          {why.math && <div style={{ background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,padding:"10px",textAlign:"center",overflowX:"auto",marginTop:8 }}><M t={why.math} display ready={ready}/></div>}
-          {why.why && <WhyPanel why={why.why} depth={depth+1} ready={ready}/>}
+        <div style={{ marginTop:6,padding:"12px 14px",background:"var(--app-sunk)",borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
+          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--app-text)" }}>{why.explanation}</p>
+          {why.math && <div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:6,padding:"10px",textAlign:"center",overflowX:"auto",marginTop:8 }}><M t={why.math} display/></div>}
+          {why.why && <WhyPanel why={why.why} depth={depth+1}/>}
         </div>
       )}
     </div>
@@ -108,7 +73,7 @@ function WhyPanel({ why, depth = 0, ready, dark }) {
 // ════════════════════════════════════════════════════════════════════════════
 // TAB 1: THE MACHINE — animated gear canvas
 // ════════════════════════════════════════════════════════════════════════════
-function MachineTab({ ready, dark }) {
+function MachineTab({ dark }) {
   const canvasRef = useRef(null);
   const cWrap     = useRef(null);
   const animRef   = useRef(null);
@@ -239,8 +204,8 @@ function MachineTab({ ready, dark }) {
   return (
     <div>
       <div style={{ ...C.card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
-          Every related rates problem is this machine. Two quantities are <strong style={{color:"var(--color-text-primary)"}}>locked together</strong> by a geometric equation — so when one moves, the other is forced to move too.
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
+          Every related rates problem is this machine. Two quantities are <strong style={{color:"var(--app-text)"}}>locked together</strong> by a geometric equation — so when one moves, the other is forced to move too.
           The Chain Rule is the <strong style={{color:"#7c3aed"}}>connecting gear</strong>: it transmits the rate from the one you know to the one you want.
           Drag the slider to change the given rate — watch the wanted rate respond.
         </p>
@@ -249,7 +214,7 @@ function MachineTab({ ready, dark }) {
         <canvas ref={canvasRef} style={{ width:"100%", display:"block", borderRadius:8 }}/>
       </div>
       <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:14 }}>
-        <span style={{ fontSize:12, color:"var(--color-text-secondary)", minWidth:72 }}>Given rate</span>
+        <span style={{ fontSize:12, color:"var(--app-muted)", minWidth:72 }}>Given rate</span>
         <input type="range" min={0.5} max={10} step={0.1} value={givenRate}
           onChange={e => { const v = parseFloat(e.target.value); setGivenRate(v); stateRef.current.givenRate = v; }}
           style={{ flex:1, accentColor:"#0284c7" }}/>
@@ -261,10 +226,10 @@ function MachineTab({ ready, dark }) {
           { label:"Chain Rule ratio", val:"×" + (52/44).toFixed(3), col:"#7c3aed", sub:"from the geometry" },
           { label:"Wanted rate", val:gearState.wanted.toFixed(4), col:"#059669", sub:"what you find" },
         ].map(({ label, val, col, sub }) => (
-          <div key={label} style={{ ...C.card, background:"var(--color-background-primary)", textAlign:"center" }}>
-            <div style={{ fontSize:10, color:"var(--color-text-tertiary)", marginBottom:3 }}>{label}</div>
+          <div key={label} style={{ ...C.card, background:"var(--app-panel)", textAlign:"center" }}>
+            <div style={{ fontSize:10, color:"var(--app-muted)", marginBottom:3 }}>{label}</div>
             <div style={{ fontSize:18, fontWeight:500, color:col }}>{val}</div>
-            <div style={{ fontSize:10, color:"var(--color-text-tertiary)", marginTop:2 }}>{sub}</div>
+            <div style={{ fontSize:10, color:"var(--app-muted)", marginTop:2 }}>{sub}</div>
           </div>
         ))}
       </div>
@@ -338,7 +303,7 @@ const STEP_DARK = [
   { bg:"#052e16", text:"#6ee7b7" },
 ];
 
-function AnatomyTab({ ready, dark }) {
+function AnatomyTab({ dark }) {
   const [activeStep, setActiveStep] = useState(0);
   const step = ANATOMY_STEPS[activeStep];
   const C = makeC(dark);
@@ -348,19 +313,19 @@ function AnatomyTab({ ready, dark }) {
   return (
     <div>
       <div style={{ ...C.card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
           Strip away every specific example. Every related rates problem is built from the same three-layer structure.
           Click each layer to see what it looks like across four different problem types simultaneously.
         </p>
       </div>
       {/* Layer selector */}
-      <div style={{ display:"flex", gap:0, marginBottom:14, borderRadius:8, overflow:"hidden", border:"0.5px solid var(--color-border-tertiary)" }}>
+      <div style={{ display:"flex", gap:0, marginBottom:14, borderRadius:8, overflow:"hidden", border:"0.5px solid var(--app-line)" }}>
         {ANATOMY_STEPS.map((s, i) => {
           const sBg   = dark ? STEP_DARK[i].bg   : s.bg;
           const sText = dark ? STEP_DARK[i].text : s.text;
           return (
-            <button key={s.id} onClick={() => setActiveStep(i)} style={{ flex:1, padding:"10px 8px", border:"none", borderRight:i<2?"0.5px solid var(--color-border-tertiary)":"none", background:activeStep===i ? sBg : "var(--color-background-secondary)", color:activeStep===i ? sText : "var(--color-text-secondary)", fontSize:12, fontWeight:activeStep===i?600:400, cursor:"pointer", lineHeight:1.4 }}>
-              <div style={{ fontSize:10, fontWeight:600, letterSpacing:".07em", textTransform:"uppercase", marginBottom:3, color:activeStep===i?s.color:"var(--color-text-tertiary)" }}>{i+1}</div>
+            <button key={s.id} onClick={() => setActiveStep(i)} style={{ flex:1, padding:"10px 8px", border:"none", borderRight:i<2?"0.5px solid var(--app-line)":"none", background:activeStep===i ? sBg : "var(--app-sunk)", color:activeStep===i ? sText : "var(--app-muted)", fontSize:12, fontWeight:activeStep===i?600:400, cursor:"pointer", lineHeight:1.4 }}>
+              <div style={{ fontSize:10, fontWeight:600, letterSpacing:".07em", textTransform:"uppercase", marginBottom:3, color:activeStep===i?s.color:"var(--app-muted)" }}>{i+1}</div>
               {s.label}
             </button>
           );
@@ -373,14 +338,14 @@ function AnatomyTab({ ready, dark }) {
           <div style={{ fontSize:13, color:stepText, lineHeight:1.75, opacity:0.85 }}>{step.prose}</div>
         </div>
         {/* Four examples side by side */}
-        <div style={{ fontSize:11, fontWeight:600, color:"var(--color-text-tertiary)", letterSpacing:".07em", textTransform:"uppercase", marginBottom:8 }}>
+        <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", letterSpacing:".07em", textTransform:"uppercase", marginBottom:8 }}>
           Same step, four different problems
         </div>
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
           {step.examples.map(({ context, eq }) => (
-            <div key={context} style={{ ...C.card, background:"var(--color-background-primary)" }}>
+            <div key={context} style={{ ...C.card, background:"var(--app-panel)" }}>
               <div style={{ fontSize:11, color:step.color, fontWeight:600, marginBottom:6 }}>{context}</div>
-              <M t={eq} display ready={ready}/>
+              <M t={eq} display/>
             </div>
           ))}
         </div>
@@ -476,7 +441,7 @@ const SCENARIOS = [
   },
 ];
 
-function ScenariosTab({ ready, dark }) {
+function ScenariosTab({ dark }) {
   const [idx, setIdx] = useState(1); // default to plane (your idea)
   const sc = SCENARIOS[idx];
   const C = makeC(dark);
@@ -484,7 +449,7 @@ function ScenariosTab({ ready, dark }) {
   return (
     <div>
       <div style={{ ...C.card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
           Five completely different physical situations. Every one follows the same three-step structure.
           The only thing that changes is which geometric equation you start with.
         </p>
@@ -492,7 +457,7 @@ function ScenariosTab({ ready, dark }) {
       {/* Scenario selector */}
       <div style={{ display:"flex", gap:6, marginBottom:14, flexWrap:"wrap" }}>
         {SCENARIOS.map((s, i) => (
-          <button key={s.name} onClick={() => setIdx(i)} style={{ display:"flex", alignItems:"center", gap:6, padding:"5px 12px", borderRadius:16, fontSize:12, cursor:"pointer", fontWeight:i===idx?600:400, border:`0.5px solid ${i===idx ? s.iconColor : "var(--color-border-secondary)"}`, background:i===idx ? s.iconColor+"18" : "transparent", color:i===idx ? s.iconColor : "var(--color-text-secondary)" }}>
+          <button key={s.name} onClick={() => setIdx(i)} style={{ display:"flex", alignItems:"center", gap:6, padding:"5px 12px", borderRadius:16, fontSize:12, cursor:"pointer", fontWeight:i===idx?600:400, border:`0.5px solid ${i===idx ? s.iconColor : "var(--app-line-strong)"}`, background:i===idx ? s.iconColor+"18" : "transparent", color:i===idx ? s.iconColor : "var(--app-muted)" }}>
             <span style={{ fontSize:14 }}>{s.icon}</span>
             {s.name}
             {s.yourIdea && <span style={{ fontSize:9, fontWeight:700, padding:"1px 5px", borderRadius:6, background:s.iconColor, color:"#fff" }}>yours</span>}
@@ -504,27 +469,27 @@ function ScenariosTab({ ready, dark }) {
         {/* Situation */}
         <div style={{ ...C.card, borderLeft:`3px solid ${sc.iconColor}`, borderRadius:0, background:sc.iconColor+"12", marginBottom:10 }}>
           <div style={{ fontSize:11, fontWeight:600, color:sc.iconColor, letterSpacing:".07em", textTransform:"uppercase", marginBottom:4 }}>The situation</div>
-          <div style={{ fontSize:14, color:"var(--color-text-primary)", lineHeight:1.7 }}>{sc.situation}</div>
+          <div style={{ fontSize:14, color:"var(--app-text)", lineHeight:1.7 }}>{sc.situation}</div>
         </div>
         {/* Three-column structure */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, marginBottom:10 }}>
-          <div style={{ ...C.card, background:"var(--color-background-primary)" }}>
+          <div style={{ ...C.card, background:"var(--app-panel)" }}>
             <div style={{ fontSize:10, fontWeight:600, color:"#d97706", letterSpacing:".07em", textTransform:"uppercase", marginBottom:6 }}>Step 1 — Geometric equation</div>
-            <M t={sc.geometry} display ready={ready}/>
-            <div style={{ fontSize:11, color:"var(--color-text-tertiary)", marginTop:6, lineHeight:1.5 }}>{sc.geoNote}</div>
+            <M t={sc.geometry} display/>
+            <div style={{ fontSize:11, color:"var(--app-muted)", marginTop:6, lineHeight:1.5 }}>{sc.geoNote}</div>
           </div>
-          <div style={{ ...C.card, background:"var(--color-background-primary)" }}>
+          <div style={{ ...C.card, background:"var(--app-panel)" }}>
             <div style={{ fontSize:10, fontWeight:600, color:"#7c3aed", letterSpacing:".07em", textTransform:"uppercase", marginBottom:6 }}>Step 2 — Rates equation (after d/dt)</div>
-            <M t={sc.rates} display ready={ready}/>
-            <div style={{ fontSize:11, color:"var(--color-text-tertiary)", marginTop:6, lineHeight:1.5 }}>{sc.ratesNote}</div>
+            <M t={sc.rates} display/>
+            <div style={{ fontSize:11, color:"var(--app-muted)", marginTop:6, lineHeight:1.5 }}>{sc.ratesNote}</div>
           </div>
-          <div style={{ ...C.card, background:"var(--color-background-primary)" }}>
+          <div style={{ ...C.card, background:"var(--app-panel)" }}>
             <div style={{ fontSize:10, fontWeight:600, color:"#0891b2", letterSpacing:".07em", textTransform:"uppercase", marginBottom:6 }}>What's given</div>
-            <div style={{ fontSize:13, color:"var(--color-text-primary)" }}>{sc.given}</div>
+            <div style={{ fontSize:13, color:"var(--app-text)" }}>{sc.given}</div>
           </div>
-          <div style={{ ...C.card, background:"var(--color-background-primary)" }}>
+          <div style={{ ...C.card, background:"var(--app-panel)" }}>
             <div style={{ fontSize:10, fontWeight:600, color:"#059669", letterSpacing:".07em", textTransform:"uppercase", marginBottom:6 }}>What you want</div>
-            <div style={{ fontSize:13, color:"var(--color-text-primary)" }}>{sc.want}</div>
+            <div style={{ fontSize:13, color:"var(--app-text)" }}>{sc.want}</div>
           </div>
         </div>
         <div style={{ ...C.card, ...C.ok }}>
@@ -532,10 +497,10 @@ function ScenariosTab({ ready, dark }) {
           <div style={{ fontSize:13, lineHeight:1.65 }}>{sc.insight}</div>
         </div>
         <div style={{ ...C.card, marginTop:4 }}>
-          <div style={{ fontSize:11, fontWeight:600, color:"var(--color-text-tertiary)", marginBottom:4, textTransform:"uppercase", letterSpacing:".06em" }}>Pattern type</div>
-          <div style={{ fontSize:13, color:"var(--color-text-secondary)" }}>{sc.pattern}</div>
+          <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", marginBottom:4, textTransform:"uppercase", letterSpacing:".06em" }}>Pattern type</div>
+          <div style={{ fontSize:13, color:"var(--app-muted)" }}>{sc.pattern}</div>
         </div>
-        <WhyPanel why={{ tag:"Why does the plane problem use the Pythagorean theorem?", explanation:"The observer is on the ground. The plane is at altitude h. The horizontal distance is x. These three lengths form a right triangle: D² = x² + h². D is the direct-line distance from observer to plane. As the plane moves, x changes, h stays fixed, and D changes. Differentiating D² = x² + h² gives 2D·(dD/dt) = 2x·(dx/dt). So dD/dt = (x/D)·(dx/dt). When x is large, D ≈ x and dD/dt ≈ dx/dt — the distance changes at nearly the plane's speed. When x=0 (directly overhead), dD/dt = 0 — at that instant the distance is momentarily not changing.", math:"D^2 = x^2 + h^2 \\Rightarrow 2D\\frac{dD}{dt} = 2x\\frac{dx}{dt} \\Rightarrow \\frac{dD}{dt} = \\frac{x}{D}\\cdot\\frac{dx}{dt}", why:null }} depth={0} ready={ready} dark={dark}/>
+        <WhyPanel why={{ tag:"Why does the plane problem use the Pythagorean theorem?", explanation:"The observer is on the ground. The plane is at altitude h. The horizontal distance is x. These three lengths form a right triangle: D² = x² + h². D is the direct-line distance from observer to plane. As the plane moves, x changes, h stays fixed, and D changes. Differentiating D² = x² + h² gives 2D·(dD/dt) = 2x·(dx/dt). So dD/dt = (x/D)·(dx/dt). When x is large, D ≈ x and dD/dt ≈ dx/dt — the distance changes at nearly the plane's speed. When x=0 (directly overhead), dD/dt = 0 — at that instant the distance is momentarily not changing.", math:"D^2 = x^2 + h^2 \\Rightarrow 2D\\frac{dD}{dt} = 2x\\frac{dx}{dt} \\Rightarrow \\frac{dD}{dt} = \\frac{x}{D}\\cdot\\frac{dx}{dt}", why:null }} depth={0} dark={dark}/>
       </div>
     </div>
   );
@@ -544,7 +509,7 @@ function ScenariosTab({ ready, dark }) {
 // ════════════════════════════════════════════════════════════════════════════
 // TAB 4: DECISION GUIDE — how to choose the geometric equation
 // ════════════════════════════════════════════════════════════════════════════
-function DecisionTab({ ready, dark }) {
+function DecisionTab({ dark }) {
   const [q1, setQ1] = useState(null);
   const [q2, setQ2] = useState(null);
   const C = makeC(dark);
@@ -564,29 +529,29 @@ function DecisionTab({ ready, dark }) {
   return (
     <div>
       <div style={{ ...C.card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
           The hardest part of related rates is often identifying which geometric equation to start with.
           Answer two questions about the problem to find the right type.
         </p>
       </div>
-      <div style={{ fontSize:12, fontWeight:600, color:"var(--color-text-primary)", marginBottom:8 }}>
+      <div style={{ fontSize:12, fontWeight:600, color:"var(--app-text)", marginBottom:8 }}>
         Question 1: Are the two changing quantities part of the <em>same object</em> or <em>different objects/positions</em>?
       </div>
       <div style={{ display:"flex", gap:8, marginBottom:16 }}>
         {[["same","Same object (radius & volume of one balloon)"],["diff","Different positions (plane & observer)"]].map(([v,l]) => (
-          <button key={v} onClick={() => { setQ1(v); setQ2(null); }} style={{ flex:1, padding:"10px 12px", borderRadius:8, border:`0.5px solid ${q1===v?"#7c3aed":"var(--color-border-secondary)"}`, background:q1===v?(dark?"#1a1547":"#eef2ff"):"transparent", color:q1===v?(dark?"#c4b5fd":"#3730a3"):"var(--color-text-secondary)", fontSize:13, cursor:"pointer", textAlign:"left" }}>
+          <button key={v} onClick={() => { setQ1(v); setQ2(null); }} style={{ flex:1, padding:"10px 12px", borderRadius:8, border:`0.5px solid ${q1===v?"#7c3aed":"var(--app-line-strong)"}`, background:q1===v?(dark?"#1a1547":"#eef2ff"):"transparent", color:q1===v?(dark?"#c4b5fd":"#3730a3"):"var(--app-muted)", fontSize:13, cursor:"pointer", textAlign:"left" }}>
             {l}
           </button>
         ))}
       </div>
       {q1 && (
         <>
-          <div style={{ fontSize:12, fontWeight:600, color:"var(--color-text-primary)", marginBottom:8 }}>
+          <div style={{ fontSize:12, fontWeight:600, color:"var(--app-text)", marginBottom:8 }}>
             Question 2: Does the diagram have a <em>constraint that eliminates a variable</em> (like similar triangles or a fixed ratio)?
           </div>
           <div style={{ display:"flex", gap:8, marginBottom:16 }}>
             {[["same","No — all variables appear directly"],["diff","Yes — there's a proportional relationship or fixed ratio"]].map(([v,l]) => (
-              <button key={v} onClick={() => setQ2(v)} style={{ flex:1, padding:"10px 12px", borderRadius:8, border:`0.5px solid ${q2===v?"#059669":"var(--color-border-secondary)"}`, background:q2===v?(dark?"#052e16":"#ecfdf5"):"transparent", color:q2===v?(dark?"#6ee7b7":"#065f46"):"var(--color-text-secondary)", fontSize:13, cursor:"pointer", textAlign:"left" }}>
+              <button key={v} onClick={() => setQ2(v)} style={{ flex:1, padding:"10px 12px", borderRadius:8, border:`0.5px solid ${q2===v?"#059669":"var(--app-line-strong)"}`, background:q2===v?(dark?"#052e16":"#ecfdf5"):"transparent", color:q2===v?(dark?"#6ee7b7":"#065f46"):"var(--app-muted)", fontSize:13, cursor:"pointer", textAlign:"left" }}>
                 {l}
               </button>
             ))}
@@ -597,19 +562,19 @@ function DecisionTab({ ready, dark }) {
         <div key={key} style={{ animation:"sd .18s ease-out" }}>
           <div style={{ ...C.card, ...C.ok, marginBottom:8 }}>
             <div style={{ fontSize:11, fontWeight:600, color:"#059669", marginBottom:6, textTransform:"uppercase", letterSpacing:".06em" }}>Geometric equation type</div>
-            <M t={result.eq} display ready={ready}/>
-            <div style={{ fontSize:13, color:"var(--color-text-secondary)", marginTop:8, lineHeight:1.6 }}>{result.note}</div>
+            <M t={result.eq} display/>
+            <div style={{ fontSize:13, color:"var(--app-muted)", marginTop:8, lineHeight:1.6 }}>{result.note}</div>
           </div>
           <div style={{ ...C.card }}>
-            <div style={{ fontSize:11, fontWeight:600, color:"var(--color-text-tertiary)", marginBottom:6, textTransform:"uppercase", letterSpacing:".06em" }}>Classic problems of this type</div>
+            <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", marginBottom:6, textTransform:"uppercase", letterSpacing:".06em" }}>Classic problems of this type</div>
             {result.examples.map((ex, i) => (
               <div key={i} style={{ display:"flex", gap:8, marginBottom:4 }}>
                 <span style={{ color:"#059669", flexShrink:0 }}>▸</span>
-                <span style={{ fontSize:13, color:"var(--color-text-secondary)" }}>{ex}</span>
+                <span style={{ fontSize:13, color:"var(--app-muted)" }}>{ex}</span>
               </div>
             ))}
           </div>
-          <button onClick={reset} style={{ marginTop:4, padding:"4px 12px", borderRadius:8, border:"0.5px solid var(--color-border-secondary)", background:"transparent", color:"var(--color-text-secondary)", cursor:"pointer", fontSize:12 }}>← Start over</button>
+          <button onClick={reset} style={{ marginTop:4, padding:"4px 12px", borderRadius:8, border:"0.5px solid var(--app-line-strong)", background:"transparent", color:"var(--app-muted)", cursor:"pointer", fontSize:12 }}>← Start over</button>
         </div>
       )}
       <div style={{ ...C.card, ...C.purple, marginTop:12 }}>
@@ -628,7 +593,6 @@ function DecisionTab({ ready, dark }) {
 // MAIN
 // ════════════════════════════════════════════════════════════════════════════
 export default function RelatedRatesEngine({ params = {} }) {
-  const ready = useMath();
   const dark = useIsDark();
   const [tab, setTab] = useState("machine");
   const C = makeC(dark);
@@ -641,7 +605,7 @@ export default function RelatedRatesEngine({ params = {} }) {
   ];
 
   return (
-    <div style={{ fontFamily:"var(--font-sans,system-ui)", padding:"4px 0" }}>
+    <div style={{ fontFamily:"inherit", padding:"4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...C.card, borderLeft:"3px solid #7c3aed", borderRadius:0, background:dark?"#1a1547":"#eef2ff", marginBottom:14 }}>
@@ -655,14 +619,14 @@ export default function RelatedRatesEngine({ params = {} }) {
 
       <div style={{ display:"flex", flexWrap:"wrap", gap:5, marginBottom:14 }}>
         {TABS.map(([k,l,c]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ padding:"5px 13px", borderRadius:20, fontSize:12, cursor:"pointer", fontWeight:tab===k?500:400, border:`0.5px solid ${tab===k?c:"var(--color-border-secondary)"}`, background:tab===k?c+"22":"transparent", color:tab===k?c:"var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ padding:"5px 13px", borderRadius:20, fontSize:12, cursor:"pointer", fontWeight:tab===k?500:400, border:`0.5px solid ${tab===k?c:"var(--app-line-strong)"}`, background:tab===k?c+"22":"transparent", color:tab===k?c:"var(--app-muted)" }}>{l}</button>
         ))}
       </div>
 
-      {tab === "machine"   && <div style={{animation:"sd .2s ease-out"}}><MachineTab  ready={ready} dark={dark}/></div>}
-      {tab === "anatomy"   && <div style={{animation:"sd .2s ease-out"}}><AnatomyTab  ready={ready} dark={dark}/></div>}
-      {tab === "scenarios" && <div style={{animation:"sd .2s ease-out"}}><ScenariosTab ready={ready} dark={dark}/></div>}
-      {tab === "decision"  && <div style={{animation:"sd .2s ease-out"}}><DecisionTab  ready={ready} dark={dark}/></div>}
+      {tab === "machine"   && <div style={{animation:"sd .2s ease-out"}}><MachineTab dark={dark}/></div>}
+      {tab === "anatomy"   && <div style={{animation:"sd .2s ease-out"}}><AnatomyTab dark={dark}/></div>}
+      {tab === "scenarios" && <div style={{animation:"sd .2s ease-out"}}><ScenariosTab dark={dark}/></div>}
+      {tab === "decision"  && <div style={{animation:"sd .2s ease-out"}}><DecisionTab dark={dark}/></div>}
     </div>
   );
 }

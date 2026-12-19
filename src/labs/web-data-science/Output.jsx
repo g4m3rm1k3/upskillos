@@ -1,17 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useIsDark } from '../../utils/useIsDark.js'
 import { runCode } from './runtime.js'
-
-// Whether the app is in dark mode. The app toggles a `dark` class on <html>.
-export function useIsDark() {
-  const read = () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(read)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(read()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
 
 const LEVEL_CLASS = {
   log: 'text-slate-700 dark:text-slate-200',

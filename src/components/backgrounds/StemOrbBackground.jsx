@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useIsDark } from '../../utils/useIsDark.js'
 
 const THEME = {
   dark: {
@@ -35,17 +36,6 @@ const THEME = {
     emissiveIntensity: 0.12,
     wireOpacity: 0.05,
   },
-}
-
-function useIsDark() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  useEffect(() => {
-    const el = document.documentElement
-    const obs = new MutationObserver(() => setDark(el.classList.contains('dark')))
-    obs.observe(el, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
 }
 
 const NODE_COLORS = [

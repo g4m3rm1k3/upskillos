@@ -40,9 +40,9 @@ function M({ t, display = false }) {
 }
 
 const DS = [
-  { border: "var(--ds-0-border)", bg: "var(--ds-0-bg)", text: "var(--ds-0-text)", panelBg: "var(--color-background-secondary)" },
-  { border: "var(--ds-1-border)", bg: "var(--ds-1-bg)", text: "var(--ds-1-text)", panelBg: "var(--color-background-primary)" },
-  { border: "var(--trap-text-emerald-solid)", bg: "var(--trap-bg-emerald-light)", text: "#047857", panelBg: "var(--color-background-secondary)" },
+  { border: "var(--ds-0-border)", bg: "var(--ds-0-bg)", text: "var(--ds-0-text)", panelBg: "var(--app-sunk)" },
+  { border: "var(--ds-1-border)", bg: "var(--ds-1-bg)", text: "var(--ds-1-text)", panelBg: "var(--app-panel)" },
+  { border: "var(--trap-text-emerald-solid)", bg: "var(--trap-bg-emerald-light)", text: "#047857", panelBg: "var(--app-sunk)" },
 ];
 const DL = ["Why?", "But why?", "Prove it"];
 
@@ -60,14 +60,14 @@ function WhyPanel({ why, depth = 0, ready }) {
       {open && (
         <div style={{ marginTop: 6, padding: "12px 14px", background: d.panelBg, border: `0.5px solid ${d.border}22`, borderLeft: `3px solid ${d.border}`, borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
           <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 7px", borderRadius: 4, marginBottom: 8, display: "inline-block", background: d.bg, color: d.text }}>{lbl}</span>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--color-text-primary)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
-          {why.math && <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}><M t={why.math} display ready={ready} /></div>}
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
+          {why.math && <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}><M t={why.math} display ready={ready} /></div>}
           {why.steps && <div style={{ marginTop: 8 }}>{why.steps.map((st, i) => (
             <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
               <div style={{ minWidth: 20, height: 20, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 10, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
               <div>
-                <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--color-text-primary)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
-                {st.math && <div style={{ background: "var(--color-background-secondary)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display ready={ready} /></div>}
+                <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--app-text)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
+                {st.math && <div style={{ background: "var(--app-sunk)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display ready={ready} /></div>}
               </div>
             </div>
           ))}</div>}
@@ -148,8 +148,8 @@ function ParseTree({ problem, ready }) {
     right: "#f472b6",
     chain: "#34d399",
     wrong: "var(--trap-bg-red-solid)",
-    bg:    "var(--color-background-secondary)",
-    border:"var(--color-border-tertiary)",
+    bg:    "var(--app-sunk)",
+    border:"var(--app-line)",
   };
 
   const box = (label, color, width = 140) => ({
@@ -174,7 +174,7 @@ function ParseTree({ problem, ready }) {
         <div style={{ ...box("u′·v", c.left).style }}>
           <span style={{ color: c.left }}><M t={"u' \\cdot v"} ready={ready} /></span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", fontSize: 20, color: "var(--color-text-secondary)", padding: "0 4px" }}>+</div>
+        <div style={{ display: "flex", alignItems: "center", fontSize: 20, color: "var(--app-muted)", padding: "0 4px" }}>+</div>
         <div style={{ ...box("u·v′", c.right).style }}>
           <span style={{ color: c.right }}><M t={"u \\cdot v'"} ready={ready} /></span>
         </div>
@@ -188,19 +188,19 @@ function ParseTree({ problem, ready }) {
       <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
         <div style={{ textAlign: "center", maxWidth: 160 }}>
           <div style={{ ...box(null, c.left, 150).style, flexDirection: "column", gap: 4 }}>
-            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>u = </div>
+            <div style={{ fontSize: 11, color: "var(--app-muted)" }}>u = </div>
             <M t={problem.u} ready={ready} />
             <div style={{ borderTop: `1px solid ${c.left}44`, width: "100%", margin: "4px 0" }} />
-            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>u′ = direct rule</div>
+            <div style={{ fontSize: 11, color: "var(--app-muted)" }}>u′ = direct rule</div>
             <M t={problem.uPrime} ready={ready} />
           </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", padding: "0 4px", color: "var(--color-text-tertiary)", fontSize: 18 }}>vs</div>
+        <div style={{ display: "flex", alignItems: "center", padding: "0 4px", color: "var(--app-muted)", fontSize: 18 }}>vs</div>
 
         <div style={{ textAlign: "center", maxWidth: 200 }}>
           <div style={{ ...box(null, c.right, 190).style, flexDirection: "column", gap: 4 }}>
-            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>v = </div>
+            <div style={{ fontSize: 11, color: "var(--app-muted)" }}>v = </div>
             <M t={problem.v} ready={ready} />
             <div style={{ borderTop: `1px solid ${c.right}44`, width: "100%", margin: "4px 0" }} />
             <div style={{ fontSize: 11, color: c.chain, fontWeight: 600 }}>v′ = chain rule INLINE</div>
@@ -255,16 +255,16 @@ export default function ProductRuleChainTrap({ params = {} }) {
     setShowCheck(false);
   };
 
-  const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "10px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+  const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "10px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
   const sectionBtn = (key, label, color) => ({
     padding: "6px 14px", borderRadius: 20, fontSize: 13, cursor: "pointer", fontWeight: section === key ? 500 : 400,
-    border: `0.5px solid ${section === key ? color : "var(--color-border-secondary)"}`,
+    border: `0.5px solid ${section === key ? color : "var(--app-line-strong)"}`,
     background: section === key ? color + "22" : "transparent",
-    color: section === key ? color : "var(--color-text-secondary)",
+    color: section === key ? color : "var(--app-muted)",
   });
 
   return (
-    <div className="trap-viz-container" style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div className="trap-viz-container" style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`
   @keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
   .trap-viz-container {
@@ -346,14 +346,14 @@ export default function ProductRuleChainTrap({ params = {} }) {
       {/* Problem selector */}
       <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
         {PROBLEMS.map((pr, i) => (
-          <button key={i} onClick={() => resetProblem(i)} style={{ padding: "4px 12px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === probIdx ? 600 : 400, border: `0.5px solid ${i === probIdx ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: i === probIdx ? "var(--color-background-info)" : "transparent", color: i === probIdx ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>
+          <button key={i} onClick={() => resetProblem(i)} style={{ padding: "4px 12px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === probIdx ? 600 : 400, border: `0.5px solid ${i === probIdx ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: i === probIdx ? "var(--app-accent-soft)" : "transparent", color: i === probIdx ? "var(--app-accent)" : "var(--app-muted)" }}>
             {pr.label}
           </button>
         ))}
       </div>
 
       {/* Expression */}
-      <div style={{ ...card, textAlign: "center", fontSize: 20, marginBottom: 14, background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-secondary)" }}>
+      <div style={{ ...card, textAlign: "center", fontSize: 20, marginBottom: 14, background: "var(--app-panel)", border: "0.5px solid var(--app-line-strong)" }}>
         <M t={"h(x) = " + p.expression} display ready={ready} />
       </div>
 
@@ -366,24 +366,24 @@ export default function ProductRuleChainTrap({ params = {} }) {
             </div>
           </div>
 
-          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 8 }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 8 }}>
             What the trap looks like in practice
           </div>
 
           {/* Wrong step 1 */}
-          <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 10, overflow: "hidden", marginBottom: 8 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "var(--color-background-secondary)", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
+          <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 10, overflow: "hidden", marginBottom: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "var(--app-sunk)", borderBottom: "0.5px solid var(--app-line)" }}>
               <div style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--trap-bg-red-solid)", color: "#fff", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>1</div>
               <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 8px", borderRadius: 16, background: "var(--trap-bg-red-soft)", color: "var(--trap-text-red-dark)" }}>Apply product rule</span>
             </div>
             <div style={{ padding: "14px 16px" }}>
-              <p style={{ fontSize: 14, color: "var(--color-text-primary)", marginBottom: 10 }}>
+              <p style={{ fontSize: 14, color: "var(--app-text)", marginBottom: 10 }}>
                 Set u = {p.u} and v = {p.v}. Write the product rule blueprint:
               </p>
-              <div style={{ background: "var(--color-background-secondary)", borderRadius: 8, padding: "12px", textAlign: "center", overflowX: "auto", marginBottom: 10 }}>
+              <div style={{ background: "var(--app-sunk)", borderRadius: 8, padding: "12px", textAlign: "center", overflowX: "auto", marginBottom: 10 }}>
                 <M t={"h'(x) = u'v + uv' = \\underbrace{(" + p.uPrime + ")(" + p.v + ")}_{\\text{first term}} + \\underbrace{(" + p.u + ")v'}_{\\text{second term}}"} display ready={ready} />
               </div>
-              <p style={{ fontSize: 13, color: "var(--color-text-secondary)", fontStyle: "italic", lineHeight: 1.6 }}>
+              <p style={{ fontSize: 13, color: "var(--app-muted)", fontStyle: "italic", lineHeight: 1.6 }}>
                 So far so good — the blueprint is correct. The problem comes in the next step.
               </p>
               <WhyPanel why={{ tag: "Why is the blueprint correct here?", explanation: "Product rule: d/dx[u·v] = u′v + uv′. We correctly identified u = " + p.u + " and v = " + p.v + ", and u′ = " + p.uPrime + " (direct power rule). The blueprint is written correctly. The trap comes in finding v′.", why: null }} depth={0} ready={ready} />
@@ -391,7 +391,7 @@ export default function ProductRuleChainTrap({ params = {} }) {
           </div>
 
           {/* Wrong step 2 — THE TRAP */}
-          <div style={{ background: "var(--color-background-primary)", border: "1.5px solid var(--trap-border-red)", borderRadius: 10, overflow: "hidden", marginBottom: 8 }}>
+          <div style={{ background: "var(--app-panel)", border: "1.5px solid var(--trap-border-red)", borderRadius: 10, overflow: "hidden", marginBottom: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "var(--trap-bg-red-soft)", borderBottom: "1.5px solid var(--trap-border-red)" }}>
               <div style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--trap-bg-red-solid)", color: "#fff", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center" }}>2</div>
               <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 8px", borderRadius: 16, background: "var(--trap-bg-red-trans)", color: "var(--trap-text-red-dark)" }}>THE TRAP — incomplete v′</span>
@@ -459,12 +459,12 @@ export default function ProductRuleChainTrap({ params = {} }) {
                   <div style={{ width: 24, height: 24, borderRadius: 6, background: ing.color, color: "#fff", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                     {ing.easy ? "✓" : "⚙"}
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", fontWeight: 600 }}>{ing.label}</div>
+                  <div style={{ fontSize: 11, color: "var(--app-muted)", fontWeight: 600 }}>{ing.label}</div>
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 600, color: ing.color, marginBottom: 4 }}>
                   <M t={ing.item + " = " + ing.value} ready={ready} />
                 </div>
-                <div style={{ fontSize: 11, color: "var(--color-text-secondary)", fontStyle: "italic" }}>{ing.note}</div>
+                <div style={{ fontSize: 11, color: "var(--app-muted)", fontStyle: "italic" }}>{ing.note}</div>
               </div>
             ))}
           </div>
@@ -514,7 +514,7 @@ export default function ProductRuleChainTrap({ params = {} }) {
           </div>
           <ParseTree problem={p} ready={ready} />
           <div style={{ ...card, marginTop: 10 }}>
-            <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+            <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
               Notice: the chain rule multiplier (green) is computed <em>inside</em> the right branch, as part of finding v′.
               It is never applied after the branches are merged. Once v′ is fully computed, the tree "zooms out" and the
               product rule assembly happens at the root — which is pure arithmetic/algebra, not calculus.
@@ -576,8 +576,8 @@ export default function ProductRuleChainTrap({ params = {} }) {
             {showCheck ? "▼" : "▶"} Numeric verification — why the wrong answer is provably wrong
           </button>
           {showCheck && (
-            <div style={{ padding: "12px 14px", borderLeft: "3px solid #059669", borderRadius: "0 8px 8px 0", background: "var(--color-background-success)", animation: "sd .16s ease-out" }}>
-              {p.numCheck.note && <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 8 }}>{p.numCheck.note}</div>}
+            <div style={{ padding: "12px 14px", borderLeft: "3px solid #059669", borderRadius: "0 8px 8px 0", background: "color-mix(in srgb, var(--app-ok) 12%, transparent)", animation: "sd .16s ease-out" }}>
+              {p.numCheck.note && <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 8 }}>{p.numCheck.note}</div>}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
                 <div style={{ padding: "8px 10px", background: "var(--trap-bg-red-soft)", borderRadius: 6 }}>
                   <div style={{ fontSize: 11, color: "var(--trap-text-red-dark)", fontWeight: 600, marginBottom: 4 }}>Wrong answer gives:</div>
@@ -593,8 +593,8 @@ export default function ProductRuleChainTrap({ params = {} }) {
           )}
 
           {/* The final rule */}
-          <div style={{ marginTop: 12, padding: "14px 16px", borderLeft: "3px solid var(--trap-border-amber)", borderRadius: "0 8px 8px 0", background: "var(--color-background-warning)" }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+          <div style={{ marginTop: 12, padding: "14px 16px", borderLeft: "3px solid var(--trap-border-amber)", borderRadius: "0 8px 8px 0", background: "color-mix(in srgb, var(--app-warn) 12%, transparent)" }}>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-text)", lineHeight: 1.7 }}>
               The rule to internalise: once you write down the product rule blueprint
               (<M t={"u'v + uv'"} ready={ready} />), the calculus is over.
               Every term in that blueprint must be a fully evaluated expression — not a work-in-progress.

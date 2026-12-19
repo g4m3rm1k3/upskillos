@@ -1,23 +1,11 @@
 ﻿import { useState, useRef, useEffect, useCallback } from "react";
 import footballBackground from "../../assets/football-background.jpg";
+import { useIsDark } from "../../utils/useIsDark.js";
 
 // NFL-style fonts
 const FONT_HEADER = "'Bebas Neue', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif";
 const FONT_BODY   = "'Inter', 'Segoe UI', 'Trebuchet MS', Arial, sans-serif";
 const FONT_MONO   = "'JetBrains Mono', 'Consolas', 'Courier New', monospace";
-
-function useIsDark() {
-  const [dark, setDark] = useState(
-    () => window.matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = (e) => setDark(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-  return dark;
-}
 
 // --- Canvas & Camera ----------------------------------------------------------
 // Field coords: x in [0..100] yd (playing field), y in [-26.5..26.5] yd wide.

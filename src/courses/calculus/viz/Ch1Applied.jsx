@@ -6,30 +6,7 @@
  */
 import { useState, useEffect, useRef } from "react";
 import * as d3 from "d3";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(l);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 // ── Demand curve: how transformations shift real economics ──────────────────
 function DemandViz() {
@@ -69,7 +46,7 @@ function DemandViz() {
       svg.append("line").attr("x1", xS(0)).attr("y1", yS(supply(0))).attr("x2", xS(qd[1])).attr("y2", yS(supply(qd[1]))).attr("stroke", C.sup).attr("stroke-width", 2.5);
       // Equilibrium point
       if (qEq > 0 && qEq < qd[1]) {
-        svg.append("circle").attr("cx", xS(qEq)).attr("cy", yS(pEq)).attr("r", 6).attr("fill", C.eq).attr("stroke", "var(--color-background-primary)").attr("stroke-width", 2);
+        svg.append("circle").attr("cx", xS(qEq)).attr("cy", yS(pEq)).attr("r", 6).attr("fill", C.eq).attr("stroke", "var(--app-panel)").attr("stroke-width", 2);
         svg.append("line").attr("x1", 40).attr("y1", yS(pEq)).attr("x2", xS(qEq)).attr("y2", yS(pEq)).attr("stroke", C.eq).attr("stroke-width", 1).attr("stroke-dasharray", "4,3");
         svg.append("line").attr("x1", xS(qEq)).attr("y1", H - 24).attr("x2", xS(qEq)).attr("y2", yS(pEq)).attr("stroke", C.eq).attr("stroke-width", 1).attr("stroke-dasharray", "4,3");
         svg.append("text").attr("x", xS(qEq) + 6).attr("y", yS(pEq) - 6).attr("fill", C.eq).attr("font-size", 10).text(`Eq: (${pEq.toFixed(1)}, q=${qEq.toFixed(1)})`);
@@ -85,16 +62,16 @@ function DemandViz() {
     <div ref={cRef}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 10 }}>
         <div>
-          <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 4 }}>Advertising boost (vertical shift +{shift})</div>
+          <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 4 }}>Advertising boost (vertical shift +{shift})</div>
           <input type="range" min={-10} max={20} step={1} value={shift} onChange={e => setShift(parseInt(e.target.value))} style={{ width: "100%", accentColor: "#0284c7" }} />
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 4 }}>Income effect (horizontal stretch ×{stretch.toFixed(1)})</div>
+          <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 4 }}>Income effect (horizontal stretch ×{stretch.toFixed(1)})</div>
           <input type="range" min={0.5} max={2} step={0.1} value={stretch} onChange={e => setStretch(parseFloat(e.target.value))} style={{ width: "100%", accentColor: "#059669" }} />
         </div>
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
-      <p style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
+      <p style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>
         Advertising shifts demand UP (vertical shift — consumers willing to pay more at every quantity). Rising incomes stretch it RIGHT (horizontal stretch — consumers buy more at every price). Both are function transformations from Ch1.
       </p>
     </div>
@@ -144,19 +121,18 @@ const PROBLEMS = [
   },
 ];
 
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
 export default function Ch1Applied({ params = {} }) {
-  const ready = useMath();
   const [tab, setTab] = useState("demand");
   const [probIdx, setProbIdx] = useState(0);
   const [reveal, setReveal] = useState(0);
   const p = PROBLEMS[probIdx];
 
-  const tabBtn = (key, label, color) => ({ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === key ? 500 : 400, border: `0.5px solid ${tab === key ? color : "var(--color-border-secondary)"}`, background: tab === key ? color + "22" : "transparent", color: tab === key ? color : "var(--color-text-secondary)" });
+  const tabBtn = (key, label, color) => ({ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === key ? 500 : 400, border: `0.5px solid ${tab === key ? color : "var(--app-line-strong)"}`, background: tab === key ? color + "22" : "transparent", color: tab === key ? color : "var(--app-muted)" });
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "#EEEDFE", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#534AB7", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 1 — Applied Problems</div>
@@ -173,7 +149,7 @@ export default function Ch1Applied({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ ...card, marginBottom: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6 }}>Function transformations in economics</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7, marginBottom: 10 }}>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7, marginBottom: 10 }}>
               Demand: p = 50 − 2q. Supply: p = 5 + 1.5q. These are linear functions. The equilibrium point is where they intersect — set equal and solve. Drag the sliders to see how real-world events (advertising, income changes) transform the demand function and shift the equilibrium.
             </div>
             <DemandViz />
@@ -185,10 +161,10 @@ export default function Ch1Applied({ params = {} }) {
               { transform: "Horizontal stretch (×c)", econ: "Rising incomes — consumers buy more at every price level", math: "p = 50 - (2/c)q" },
               { transform: "Vertical shift down (−k)", econ: "Competitor enters market — price consumers will pay drops", math: "p = (50-k) - 2q" },
             ].map((row, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#7F77DD", marginBottom: 3 }}>{row.transform}</div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 4 }}>{row.econ}</div>
-                <M t={row.math} ready={ready} />
+                <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 4 }}>{row.econ}</div>
+                <M t={row.math} />
               </div>
             ))}
           </div>
@@ -199,14 +175,14 @@ export default function Ch1Applied({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 12, flexWrap: "wrap" }}>
             {PROBLEMS.map((pr, i) => (
-              <button key={i} onClick={() => { setProbIdx(i); setReveal(0); }} style={{ padding: "4px 11px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === probIdx ? 600 : 400, border: `0.5px solid ${i === probIdx ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: i === probIdx ? "var(--color-background-info)" : "transparent", color: i === probIdx ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>
+              <button key={i} onClick={() => { setProbIdx(i); setReveal(0); }} style={{ padding: "4px 11px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === probIdx ? 600 : 400, border: `0.5px solid ${i === probIdx ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: i === probIdx ? "var(--app-accent-soft)" : "transparent", color: i === probIdx ? "var(--app-accent)" : "var(--app-muted)" }}>
                 {["Domain", "Composition", "Piecewise"][i]}
               </button>
             ))}
           </div>
           <div style={{ fontSize: 14, fontWeight: 500, marginBottom: 4 }}>{p.title}</div>
-          <div style={{ fontSize: 13, color: "var(--color-text-secondary)", fontStyle: "italic", marginBottom: 8 }}>{p.context}</div>
-          <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginBottom: 8 }}><M t={p.setup} display ready={ready} /></div>
+          <div style={{ fontSize: 13, color: "var(--app-muted)", fontStyle: "italic", marginBottom: 8 }}>{p.context}</div>
+          <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginBottom: 8 }}><M t={p.setup} display /></div>
           <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, marginBottom: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 500 }}>Question: {p.question}</div>
           </div>
@@ -214,25 +190,25 @@ export default function Ch1Applied({ params = {} }) {
             if (i > reveal) return null;
             return (
               <div key={i} style={{ ...card, borderLeft: `3px solid ${i === p.steps.length - 1 ? "#1D9E75" : "#7F77DD"}`, borderRadius: 0, animation: "sd .16s ease-out" }}>
-                <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 3 }}>{st.label}</div>
-                <M t={st.math} display ready={ready} />
+                <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 3 }}>{st.label}</div>
+                <M t={st.math} display />
               </div>
             );
           })}
-          {reveal < p.steps.length - 1 && <button onClick={() => setReveal(r => r + 1)} style={{ width: "100%", padding: 10, borderRadius: 8, border: "0.5px solid var(--color-border-info)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontSize: 13, fontWeight: 500, marginTop: 4 }}>▶ Next step</button>}
+          {reveal < p.steps.length - 1 && <button onClick={() => setReveal(r => r + 1)} style={{ width: "100%", padding: 10, borderRadius: 8, border: "0.5px solid var(--app-accent)", background: "var(--app-accent-soft)", color: "var(--app-accent)", cursor: "pointer", fontSize: 13, fontWeight: 500, marginTop: 4 }}>▶ Next step</button>}
           {reveal === p.steps.length - 1 && (
             <>
-              <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "var(--color-background-success)", marginTop: 6 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-success)", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>Answer</div>
-                <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{p.answer}</div>
+              <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, var(--app-ok) 12%, transparent)", marginTop: 6 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-ok)", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>Answer</div>
+                <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.6 }}>{p.answer}</div>
               </div>
-              <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "var(--color-background-warning)" }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-warning)", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>Watch out for</div>
+              <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "color-mix(in srgb, var(--app-warn) 12%, transparent)" }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-warn)", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>Watch out for</div>
                 <div style={{ fontSize: 13 }}>{p.watchFor}</div>
               </div>
             </>
           )}
-          {reveal > 0 && <button onClick={() => setReveal(0)} style={{ marginTop: 8, padding: "4px 12px", borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "transparent", color: "var(--color-text-secondary)", cursor: "pointer", fontSize: 12 }}>← Reset</button>}
+          {reveal > 0 && <button onClick={() => setReveal(0)} style={{ marginTop: 8, padding: "4px 12px", borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "transparent", color: "var(--app-muted)", cursor: "pointer", fontSize: 12 }}>← Reset</button>}
         </div>
       )}
     </div>

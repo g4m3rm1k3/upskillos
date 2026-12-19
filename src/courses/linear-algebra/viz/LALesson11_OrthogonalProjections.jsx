@@ -4,7 +4,7 @@ import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Grid, TransformControls, Html, Line } from "@react-three/drei";
 import Katex from "katex-react";
 import 'katex/dist/katex.min.css';
-import { useIsDark } from "../../../hooks/useIsDark.js";
+import { useIsDark } from "../../../utils/useIsDark.js";
 import { card, mutedText, divider, overlayPanel, getSceneColors } from "./styles.js";
 
 // --- Vector Helper Component ---

@@ -1,20 +1,9 @@
-import { useState, useEffect, useRef } from "react";
-import { 
-  useMath, 
-  useIsDark,
-  WhyPanel, 
-  mkPanel, 
-  mkHdr, 
-  mkBody, 
-  mkInsight, 
-  mkBadge, 
-  mkHook, 
-  mkSeed, 
-} from "./GeometryHelpers.jsx";
+import { useState } from "react";
+import { WhyPanel, mkPanel, mkHdr, mkBody, mkInsight, mkBadge, mkHook, mkSeed } from "../../../components/viz/panels.jsx";
+import { useIsDark } from "../../../utils/useIsDark.js";
 
 export default function G1_5_Congruence({ params = {} }) {
   const [criterion, setCriterion] = useState("SSS");
-  const ready = useMath();
   const isDark = useIsDark();
   const storyTagStyle = isDark ? { background: "#2e1065", color: "#c084fc" } : { background: "#ede9fe", color: "#4f46e5" };
 
@@ -29,14 +18,14 @@ export default function G1_5_Congruence({ params = {} }) {
   const c = criteria[criterion];
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: ".5rem 0", maxWidth: 740 }}>
-      {mkBadge(5)}
+    <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
+      {mkBadge("Geometry · Chapter 5")}
       {mkHook("Mic needs to cut two identical triangular braces for the boat hull. How many measurements does he need to ensure they're identical? Albert says three — but not any three. Two triangles are congruent (identical) only when the right combination of sides and angles match.")}
       <div style={mkPanel}>
         {mkHdr("Story", storyTagStyle, "Congruence")}
-        <div style={{ ...mkBody, fontSize: 14, lineHeight: 1.8, color: "var(--color-text-primary)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: isDark ? "#60a5fa" : "#1e40af", fontWeight: 500 }}>Mic</span> had six measurements for a triangle: three sides and three angles. <em style={{ color: "var(--color-text-secondary)" }}>"I only need to give the factory three of these to guarantee a matching piece?"</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: isDark ? "#c084fc" : "#6b21a8", fontWeight: 500 }}>Albert</span> nodded. <em style={{ color: "var(--color-text-secondary)" }}>"Three — if they're the right three. And two of the six combinations don't work at all. One gives infinitely many non-matching triangles. One gives zero, one, or two possibilities. You need to know which combinations are safe."</em></p>
+        <div style={{ ...mkBody, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
+          <p style={{ marginBottom: 12 }}><span style={{ color: isDark ? "#60a5fa" : "#1e40af", fontWeight: 500 }}>Mic</span> had six measurements for a triangle: three sides and three angles. <em style={{ color: "var(--app-muted)" }}>"I only need to give the factory three of these to guarantee a matching piece?"</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: isDark ? "#c084fc" : "#6b21a8", fontWeight: 500 }}>Albert</span> nodded. <em style={{ color: "var(--app-muted)" }}>"Three — if they're the right three. And two of the six combinations don't work at all. One gives infinitely many non-matching triangles. One gives zero, one, or two possibilities. You need to know which combinations are safe."</em></p>
         </div>
       </div>
       <div style={mkPanel}>
@@ -51,7 +40,7 @@ export default function G1_5_Congruence({ params = {} }) {
               const activeBdr = isDark ? (works ? "#059669" : "#dc2626") : (works ? "#059669" : "#dc2626");
               
               return (
-                <button key={key} onClick={() => setCriterion(key)} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "var(--font-sans)", border: `1px solid ${isActive ? activeBdr : "var(--color-border-tertiary)"}`, background: isActive ? activeBg : "transparent", color: isActive ? activeText : "var(--color-text-secondary)", transition: "all 0.2s" }}>
+                <button key={key} onClick={() => setCriterion(key)} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${isActive ? activeBdr : "var(--app-line)"}`, background: isActive ? activeBg : "transparent", color: isActive ? activeText : "var(--app-muted)", transition: "all 0.2s" }}>
                   {key}
                 </button>
               );
@@ -59,10 +48,10 @@ export default function G1_5_Congruence({ params = {} }) {
           </div>
           <div style={{ background: isDark ? (c.works ? "#064e3b33" : "#450a0a33") : (c.works ? "#ecfdf5" : "#fef2f2"), border: `1px solid ${c.works ? (isDark ? "#059669" : "#6ee7b7") : (isDark ? "#dc2626" : "#fca5a5")}`, borderRadius: 10, padding: "14px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 14, fontWeight: 500, color: c.works ? (isDark ? "#34d399" : "#065f46") : (isDark ? "#f87171" : "#991b1b"), marginBottom: 6 }}>{criterion}: {c.desc} — {c.works ? "✓ Guarantees congruence" : "✗ Does NOT guarantee congruence"}</div>
-            <p style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.65, marginBottom: 6 }}>{c.why}</p>
-            <p style={{ fontSize: 12, color: "var(--color-text-secondary)", fontStyle: "italic" }}>Example: {c.example}</p>
+            <p style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.65, marginBottom: 6 }}>{c.why}</p>
+            <p style={{ fontSize: 12, color: "var(--app-muted)", fontStyle: "italic" }}>Example: {c.example}</p>
           </div>
-          <div style={mkInsight(c.works ? "#059669" : "#dc2626")}><strong style={{ fontWeight: 500, color: "var(--color-text-primary)" }}>The working criteria are SSS, SAS, ASA, AAS.</strong> SSA fails because the angle is not between the two known sides — the triangle can swing to two positions. AAA fails because it gives shape without scale. For Mic's factory order: specify two sides and the included angle (SAS), or all three sides (SSS), and the piece will match exactly.</div>
+          <div style={mkInsight(c.works ? "#059669" : "#dc2626")}><strong style={{ fontWeight: 500, color: "var(--app-text)" }}>The working criteria are SSS, SAS, ASA, AAS.</strong> SSA fails because the angle is not between the two known sides — the triangle can swing to two positions. AAA fails because it gives shape without scale. For Mic's factory order: specify two sides and the included angle (SAS), or all three sides (SSS), and the piece will match exactly.</div>
           <WhyPanel tag="Why does SSS guarantee uniqueness? Prove it." depth={0}>
             <p style={{ marginBottom: 8 }}>Given three side lengths a, b, c: fix side a along a baseline. The second vertex is at distance b from one end — a circle. The third vertex is at distance c from the other end — another circle. Two circles intersect in at most two points (one on each side of the baseline, giving a triangle and its reflection). Both are congruent. So SSS gives a unique triangle up to reflection.</p>
             <p>This is a constructive proof — we showed exactly one triangle can be built, by construction. It also explains why compass-and-straightedge can construct any triangle given SSS: draw the two circles and find the intersection.</p>

@@ -108,66 +108,66 @@ export default function ChainRuleLimitBridgeViz({ params = {} }) {
 
   const s = steps[step]
 
-  const card = { background: 'var(--color-background-secondary)', borderRadius: 'var(--border-radius-lg)', padding: '14px 16px', marginBottom: 10, border: '0.5px solid var(--color-border-tertiary)' }
-  const exprStyle = { fontFamily: 'var(--font-serif)', fontSize: 14, color: 'var(--color-text-primary)', lineHeight: 1.9, background: 'var(--color-background-primary)', padding: '12px 16px', borderRadius: 8, border: '0.5px solid var(--color-border-secondary)', whiteSpace: 'pre-wrap', marginBottom: 10 }
+  const card = { background: 'var(--app-sunk)', borderRadius: '12px', padding: '14px 16px', marginBottom: 10, border: '0.5px solid var(--app-line)' }
+  const exprStyle = { fontFamily: 'Georgia, serif', fontSize: 14, color: 'var(--app-text)', lineHeight: 1.9, background: 'var(--app-panel)', padding: '12px 16px', borderRadius: 8, border: '0.5px solid var(--app-line-strong)', whiteSpace: 'pre-wrap', marginBottom: 10 }
 
   return (
-    <div style={{ fontFamily: 'var(--font-sans)', padding: '4px 0' }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0' }}>
       {/* Step indicators */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 14, flexWrap: 'wrap' }}>
         {steps.map((st, i) => (
-          <button key={i} onClick={() => { setStep(i); setShowPrereq(null) }} style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', fontWeight: i === step ? 600 : 400, border: `0.5px solid ${i === step ? 'var(--color-border-info)' : 'var(--color-border-secondary)'}`, background: i === step ? 'var(--color-background-info)' : i < step ? 'var(--color-background-success)' : 'transparent', color: i === step ? 'var(--color-text-info)' : i < step ? 'var(--color-text-success)' : 'var(--color-text-secondary)' }}>
+          <button key={i} onClick={() => { setStep(i); setShowPrereq(null) }} style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', fontWeight: i === step ? 600 : 400, border: `0.5px solid ${i === step ? 'var(--app-accent)' : 'var(--app-line-strong)'}`, background: i === step ? 'var(--app-accent-soft)' : i < step ? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' : 'transparent', color: i === step ? 'var(--app-accent)' : i < step ? 'var(--app-ok)' : 'var(--app-muted)' }}>
             {i < step ? '✓' : i + 1}
           </button>
         ))}
-        <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)', alignSelf: 'center', marginLeft: 4 }}>Step {step + 1} of {steps.length}</span>
+        <span style={{ fontSize: 11, color: 'var(--app-muted)', alignSelf: 'center', marginLeft: 4 }}>Step {step + 1} of {steps.length}</span>
       </div>
 
       {/* Main step content */}
-      <div style={{ ...card, borderLeft: '3px solid var(--color-border-info)', borderRadius: 0 }}>
-        <div style={{ fontSize: 13, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Step {step + 1}</div>
-        <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--color-text-primary)' }}>{s.heading}</div>
+      <div style={{ ...card, borderLeft: '3px solid var(--app-accent)', borderRadius: 0 }}>
+        <div style={{ fontSize: 13, color: 'var(--app-muted)', marginBottom: 4 }}>Step {step + 1}</div>
+        <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--app-text)' }}>{s.heading}</div>
       </div>
 
       <div style={exprStyle}>{s.expr}</div>
 
-      <div style={{ ...card, borderLeft: '3px solid var(--color-border-success)', borderRadius: 0, marginBottom: 8 }}>
-        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>What is happening</div>
-        <div style={{ fontSize: 13, color: 'var(--color-text-primary)', lineHeight: 1.6 }}>{s.plain}</div>
+      <div style={{ ...card, borderLeft: '3px solid var(--app-ok)', borderRadius: 0, marginBottom: 8 }}>
+        <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>What is happening</div>
+        <div style={{ fontSize: 13, color: 'var(--app-text)', lineHeight: 1.6 }}>{s.plain}</div>
       </div>
 
-      <div style={{ ...card, borderLeft: '3px solid var(--color-border-warning)', borderRadius: 0, marginBottom: 8 }}>
-        <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Why this is valid</div>
-        <div style={{ fontSize: 13, color: 'var(--color-text-primary)', lineHeight: 1.6 }}>{s.why}</div>
+      <div style={{ ...card, borderLeft: '3px solid var(--app-warn)', borderRadius: 0, marginBottom: 8 }}>
+        <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>Why this is valid</div>
+        <div style={{ fontSize: 13, color: 'var(--app-text)', lineHeight: 1.6 }}>{s.why}</div>
       </div>
 
       {s.note && (
-        <div style={{ ...card, borderLeft: '3px solid var(--color-border-danger)', borderRadius: 0, marginBottom: 8, background: 'var(--color-background-danger)' }}>
-          <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Key insight — easy to miss</div>
-          <div style={{ fontSize: 13, color: 'var(--color-text-primary)', lineHeight: 1.6 }}>{s.note}</div>
+        <div style={{ ...card, borderLeft: '3px solid var(--app-error)', borderRadius: 0, marginBottom: 8, background: 'color-mix(in srgb, var(--app-error) 12%, transparent)' }}>
+          <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>Key insight — easy to miss</div>
+          <div style={{ fontSize: 13, color: 'var(--app-text)', lineHeight: 1.6 }}>{s.note}</div>
         </div>
       )}
 
       {/* Prerequisite drawer */}
       {s.prereq && (
-        <button onClick={() => setShowPrereq(showPrereq === s.prereq ? null : s.prereq)} style={{ padding: '6px 14px', borderRadius: 8, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-info)', marginBottom: 8 }}>
+        <button onClick={() => setShowPrereq(showPrereq === s.prereq ? null : s.prereq)} style={{ padding: '6px 14px', borderRadius: 8, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-accent)', marginBottom: 8 }}>
           {showPrereq === s.prereq ? '▼' : '▶'} Prerequisite: {s.prereqLabel}
         </button>
       )}
 
       {showPrereq && prereqs[showPrereq] && (
-        <div style={{ ...card, background: 'var(--color-background-info)', borderColor: 'var(--color-border-info)', marginBottom: 8 }}>
-          <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--color-text-info)', marginBottom: 6 }}>{prereqs[showPrereq].title}</div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-primary)', lineHeight: 1.7, whiteSpace: 'pre-line' }}>{prereqs[showPrereq].body}</div>
+        <div style={{ ...card, background: 'var(--app-accent-soft)', borderColor: 'var(--app-accent)', marginBottom: 8 }}>
+          <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--app-accent)', marginBottom: 6 }}>{prereqs[showPrereq].title}</div>
+          <div style={{ fontSize: 12, color: 'var(--app-text)', lineHeight: 1.7, whiteSpace: 'pre-line' }}>{prereqs[showPrereq].body}</div>
         </div>
       )}
 
       {/* Navigation */}
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-        <button onClick={() => { setStep(s => Math.max(0, s - 1)); setShowPrereq(null) }} disabled={step === 0} style={{ padding: '7px 18px', borderRadius: 8, border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-secondary)', cursor: step === 0 ? 'not-allowed' : 'pointer', opacity: step === 0 ? 0.4 : 1 }}>← Back</button>
-        <button onClick={() => { setStep(s => Math.min(steps.length - 1, s + 1)); setShowPrereq(null) }} disabled={step === steps.length - 1} style={{ padding: '7px 18px', borderRadius: 8, border: '0.5px solid var(--color-border-info)', background: 'var(--color-background-info)', color: 'var(--color-text-info)', cursor: step === steps.length - 1 ? 'not-allowed' : 'pointer', opacity: step === steps.length - 1 ? 0.4 : 1, fontWeight: 500 }}>Next →</button>
+        <button onClick={() => { setStep(s => Math.max(0, s - 1)); setShowPrereq(null) }} disabled={step === 0} style={{ padding: '7px 18px', borderRadius: 8, border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: step === 0 ? 'not-allowed' : 'pointer', opacity: step === 0 ? 0.4 : 1 }}>← Back</button>
+        <button onClick={() => { setStep(s => Math.min(steps.length - 1, s + 1)); setShowPrereq(null) }} disabled={step === steps.length - 1} style={{ padding: '7px 18px', borderRadius: 8, border: '0.5px solid var(--app-accent)', background: 'var(--app-accent-soft)', color: 'var(--app-accent)', cursor: step === steps.length - 1 ? 'not-allowed' : 'pointer', opacity: step === steps.length - 1 ? 0.4 : 1, fontWeight: 500 }}>Next →</button>
         {step === steps.length - 1 && (
-          <button onClick={() => { setStep(0); setShowPrereq(null) }} style={{ padding: '7px 18px', borderRadius: 8, border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-tertiary)', cursor: 'pointer', fontSize: 12 }}>Start over</button>
+          <button onClick={() => { setStep(0); setShowPrereq(null) }} style={{ padding: '7px 18px', borderRadius: 8, border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: 'pointer', fontSize: 12 }}>Start over</button>
         )}
       </div>
     </div>

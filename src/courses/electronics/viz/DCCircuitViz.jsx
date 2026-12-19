@@ -1,17 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
-
+import { useIsDark } from '../../../utils/useIsDark.js';
 function makeT(dark) {
   return {
     ...makeCircuitTokens(dark),
@@ -29,7 +19,7 @@ const COLORS = ['#f87171', '#34d399', '#60a5fa', '#fbbf24'];
 
 export default function DCCircuitViz({ params = {} }) {
   const mode = params.mode ?? 'series'; // 'series' | 'parallel'
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
 
   const [topology, setTopology] = useState(mode);

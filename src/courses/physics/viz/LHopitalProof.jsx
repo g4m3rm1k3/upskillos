@@ -7,61 +7,35 @@
  * and explains why they agree.
  */
 
-import { useState, useEffect, useRef } from "react";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import { useState } from "react";
+import M from "../../../components/math/M.jsx";
 
 const DEPTHS = [
-  { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--color-background-secondary)" },
-  { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--color-background-primary)" },
-  { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--color-background-secondary)" },
-  { border: "#d97706", tagBg: "#fffbeb", tagText: "#b45309", panelBg: "var(--color-background-primary)" },
-  { border: "#9ca3af", tagBg: "#f9fafb", tagText: "#6b7280", panelBg: "var(--color-background-secondary)" },
+  { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--app-sunk)" },
+  { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--app-panel)" },
+  { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--app-sunk)" },
+  { border: "#d97706", tagBg: "#fffbeb", tagText: "#b45309", panelBg: "var(--app-panel)" },
+  { border: "#9ca3af", tagBg: "#f9fafb", tagText: "#6b7280", panelBg: "var(--app-sunk)" },
 ];
 const DLABELS = ["Why?", "But why?", "Prove it", "From scratch", "Axioms"];
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = DEPTHS[Math.min(depth, DEPTHS.length - 1)];
   return (
     <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? d.tagBg : "transparent", border: `1px solid ${d.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: d.border, cursor: "pointer", fontFamily: "var(--font-sans)" }}>
+      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? d.tagBg : "transparent", border: `1px solid ${d.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: d.border, cursor: "pointer", fontFamily: "inherit" }}>
         <span style={{ width: 15, height: 15, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{open ? "−" : "?"}</span>
         {open ? "Close" : (why.tag || DLABELS[Math.min(depth, DLABELS.length - 1)])}
       </button>
       {open && (
         <div style={{ marginTop: 8, padding: "14px 16px", background: d.panelBg, border: `0.5px solid ${d.border}22`, borderLeft: `3px solid ${d.border}`, borderRadius: "0 8px 8px 0", animation: "slideDown .18s ease-out" }}>
           <span style={{ display: "inline-block", fontSize: 10, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", padding: "2px 8px", borderRadius: 4, marginBottom: 10, background: d.tagBg, color: d.tagText, border: `0.5px solid ${d.border}44` }}>{why.tag || DLABELS[Math.min(depth, DLABELS.length - 1)]}</span>
-          <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--color-text-primary)", marginBottom: why.math || why.steps ? 12 : 0 }}>{why.explanation}</p>
-          {why.math && <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 8, padding: "12px 16px", textAlign: "center", overflowX: "auto", marginBottom: 8 }}><M t={why.math} display ready={ready} /></div>}
-          {why.steps && <div style={{ marginTop: 10 }}>{why.steps.map((st, i) => (<div key={i} style={{ display: "flex", gap: 10, marginBottom: 10, alignItems: "flex-start" }}><div style={{ minWidth: 22, height: 22, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 11, fontWeight: 700, flexShrink: 0, marginTop: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div><div><p style={{ fontSize: 13, lineHeight: 1.65, color: "var(--color-text-primary)", marginBottom: st.math ? 5 : 0 }}>{st.text}</p>{st.math && <div style={{ background: "var(--color-background-secondary)", borderRadius: 6, padding: "8px 12px", textAlign: "center", overflowX: "auto", marginTop: 4 }}><M t={st.math} display ready={ready} /></div>}</div></div>))}</div>}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} ready={ready} />}
+          <p style={{ fontSize: 14, lineHeight: 1.7, color: "var(--app-text)", marginBottom: why.math || why.steps ? 12 : 0 }}>{why.explanation}</p>
+          {why.math && <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 8, padding: "12px 16px", textAlign: "center", overflowX: "auto", marginBottom: 8 }}><M t={why.math} display /></div>}
+          {why.steps && <div style={{ marginTop: 10 }}>{why.steps.map((st, i) => (<div key={i} style={{ display: "flex", gap: 10, marginBottom: 10, alignItems: "flex-start" }}><div style={{ minWidth: 22, height: 22, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 11, fontWeight: 700, flexShrink: 0, marginTop: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div><div><p style={{ fontSize: 13, lineHeight: 1.65, color: "var(--app-text)", marginBottom: st.math ? 5 : 0 }}>{st.text}</p>{st.math && <div style={{ background: "var(--app-sunk)", borderRadius: 6, padding: "8px 12px", textAlign: "center", overflowX: "auto", marginTop: 4 }}><M t={st.math} display /></div>}</div></div>))}</div>}
+          {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
         </div>
       )}
     </div>
@@ -216,22 +190,22 @@ const PROOF = {
   ],
 };
 
-function ProofStep({ step, idx, total, ready }) {
+function ProofStep({ step, idx, total }) {
   const tc = step.tc;
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.04)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)" }}>
-        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--color-text-primary)", color: "var(--color-background-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>{idx + 1}</div>
+    <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,.04)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 20px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)" }}>
+        <div style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--app-text)", color: "var(--app-panel)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>{idx + 1}</div>
         <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "3px 10px", borderRadius: 20, background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}>{step.tag}</span>
-        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--color-text-tertiary)" }}>{idx + 1} of {total}</span>
+        <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--app-muted)" }}>{idx + 1} of {total}</span>
       </div>
       <div style={{ padding: "18px 20px 0" }}>
-        <p style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.55, color: "var(--color-text-primary)", marginBottom: 16 }}>{step.instruction}</p>
-        <div style={{ background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 10, padding: "20px 16px", textAlign: "center", overflowX: "auto", fontSize: 18, marginBottom: 12 }}>
-          <M t={step.math} display ready={ready} />
+        <p style={{ fontSize: 16, fontWeight: 500, lineHeight: 1.55, color: "var(--app-text)", marginBottom: 16 }}>{step.instruction}</p>
+        <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "20px 16px", textAlign: "center", overflowX: "auto", fontSize: 18, marginBottom: 12 }}>
+          <M t={step.math} display />
         </div>
-        {step.note && <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6, fontStyle: "italic", paddingLeft: 12, borderLeft: "2px solid var(--color-border-secondary)", marginBottom: 10 }}>{step.note}</p>}
-        <div style={{ paddingBottom: 18 }}><WhyPanel why={step.why} depth={0} ready={ready} /></div>
+        {step.note && <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6, fontStyle: "italic", paddingLeft: 12, borderLeft: "2px solid var(--app-line-strong)", marginBottom: 10 }}>{step.note}</p>}
+        <div style={{ paddingBottom: 18 }}><WhyPanel why={step.why} depth={0} /></div>
       </div>
     </div>
   );
@@ -239,25 +213,24 @@ function ProofStep({ step, idx, total, ready }) {
 
 export default function LHopitalProof({ params = {} }) {
   const [step, setStep] = useState(0);
-  const ready = useMath();
   const steps = PROOF.steps;
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: ".5rem 0", maxWidth: 740 }}>
+    <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
       <style>{`@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}`}</style>
-      <div style={{ background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, padding: "18px 22px", marginBottom: 20 }}>
-        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--color-text-tertiary)", marginBottom: 4 }}>Proof · L'Hôpital's Rule</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 4 }}>{PROOF.title}</div>
-        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", marginBottom: 14 }}>{PROOF.subtitle}</div>
-        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 8, padding: "14px 16px", textAlign: "center", overflowX: "auto", marginBottom: 12 }}><M t={PROOF.problem} display ready={ready} /></div>
-        <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>{PROOF.preamble}</p>
+      <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 12, padding: "18px 22px", marginBottom: 20 }}>
+        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em", color: "var(--app-muted)", marginBottom: 4 }}>Proof · L'Hôpital's Rule</div>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>{PROOF.title}</div>
+        <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 14 }}>{PROOF.subtitle}</div>
+        <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 8, padding: "14px 16px", textAlign: "center", overflowX: "auto", marginBottom: 12 }}><M t={PROOF.problem} display /></div>
+        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>{PROOF.preamble}</p>
       </div>
       <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-        {steps.map((_, i) => (<div key={i} onClick={() => setStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i < step ? "var(--color-text-tertiary)" : i === step ? "var(--color-text-primary)" : "var(--color-border-tertiary)", transform: i === step ? "scaleY(1.4)" : "scaleY(1)", transition: "background .2s" }} />))}
+        {steps.map((_, i) => (<div key={i} onClick={() => setStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i < step ? "var(--app-muted)" : i === step ? "var(--app-text)" : "var(--app-line)", transform: i === step ? "scaleY(1.4)" : "scaleY(1)", transition: "background .2s" }} />))}
       </div>
-      <div style={{ marginBottom: 16 }}><ProofStep key={steps[step].id} step={steps[step]} idx={step} total={steps.length} ready={ready} /></div>
+      <div style={{ marginBottom: 16 }}><ProofStep key={steps[step].id} step={steps[step]} idx={step} total={steps.length} /></div>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ flex: 1 }}>← Previous step</button>
-        <span style={{ fontSize: 12, color: "var(--color-text-tertiary)", minWidth: 72, textAlign: "center" }}>Step {step + 1} / {steps.length}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 72, textAlign: "center" }}>Step {step + 1} / {steps.length}</span>
         <button onClick={() => setStep(s => Math.min(steps.length - 1, s + 1))} disabled={step === steps.length - 1} style={{ flex: 1 }}>Next step →</button>
       </div>
     </div>

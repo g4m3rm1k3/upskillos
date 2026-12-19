@@ -16,49 +16,14 @@
  * Register: RelatedRatesBalloon: lazy(() => import('./react/RelatedRatesBalloon.jsx'))
  */
 import { useState, useEffect, useRef, useCallback } from "react";
-
-// ── KaTeX ─────────────────────────────────────────────────────────────────────
-function useMath() {
-    const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-    useEffect(() => {
-        if (window.katex) { setReady(true); return; }
-        const l = document.createElement("link"); l.rel = "stylesheet";
-        l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-        document.head.appendChild(l);
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-        s.onload = () => setReady(true); document.head.appendChild(s);
-    }, []);
-    return ready;
-}
-function M({ t, display = false, ready }) {
-    const ref = useRef(null);
-    useEffect(() => {
-        if (!ready || !ref.current || !t) return;
-        try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-        catch (_) { if (ref.current) ref.current.textContent = t; }
-    }, [t, display, ready]);
-    if (!t) return null;
-    return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
-// ── Theme hook ────────────────────────────────────────────────────────────────
-function useIsDark() {
-    const isDark = () => document.documentElement.classList.contains('dark');
-    const [dark, setDark] = useState(isDark);
-    useEffect(() => {
-        const obs = new MutationObserver(() => setDark(isDark()));
-        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-        return () => obs.disconnect();
-    }, []);
-    return dark;
-}
+import M from "../../../components/math/M.jsx";
+import { useIsDark } from "../../../utils/useIsDark.js";
 
 // ── Shared style tokens ───────────────────────────────────────────────────────
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md,8px)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 const warn = (dark) => ({ borderLeft: "3px solid #d97706", borderRadius: 0, background: dark ? "#1c0a00" : "#fffbeb" });
 const ok = (dark) => ({ borderLeft: "3px solid #059669", borderRadius: 0, background: dark ? "#052e16" : "#ecfdf5" });
-const prose = { fontSize: 14, lineHeight: 1.75, color: "var(--color-text-secondary)" };
+const prose = { fontSize: 14, lineHeight: 1.75, color: "var(--app-muted)" };
 
 // ── WhyPanel ──────────────────────────────────────────────────────────────────
 function makeDS(dark) {
@@ -72,7 +37,7 @@ function makeDS(dark) {
         { border: "#059669", bg: "#ecfdf5", text: "#047857" },
     ];
 }
-function WhyPanel({ why, depth = 0, ready, dark }) {
+function WhyPanel({ why, depth = 0, dark }) {
     const [open, setOpen] = useState(false);
     if (!why) return null;
     const DS = makeDS(dark);
@@ -85,11 +50,11 @@ function WhyPanel({ why, depth = 0, ready, dark }) {
                 {open ? "Close" : lbl}
             </button>
             {open && (
-                <div style={{ marginTop: 6, padding: "12px 14px", background: "var(--color-background-secondary)", borderLeft: `3px solid ${d.border}`, borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
+                <div style={{ marginTop: 6, padding: "12px 14px", background: "var(--app-sunk)", borderLeft: `3px solid ${d.border}`, borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
                     <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 7px", borderRadius: 4, marginBottom: 8, display: "inline-block", background: d.bg, color: d.text }}>{lbl}</span>
-                    <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--color-text-primary)", marginTop: 6 }}>{why.explanation}</p>
-                    {why.math && <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginTop: 8 }}><M t={why.math} display ready={ready} /></div>}
-                    {why.why && <WhyPanel why={why.why} depth={depth + 1} ready={ready} />}
+                    <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)", marginTop: 6 }}>{why.explanation}</p>
+                    {why.math && <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginTop: 8 }}><M t={why.math} display /></div>}
+                    {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
                 </div>
             )}
         </div>
@@ -144,7 +109,7 @@ function BalloonCanvas({ r, dvRate, dark }) {
     }, [r, dvRate, dark]);
 
     useEffect(() => { draw(); }, [draw]);
-    return <canvas ref={ref} width={220} height={220} style={{ width: "100%", maxWidth: 220, display: "block", borderRadius: 8, background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)" }} />;
+    return <canvas ref={ref} width={220} height={220} style={{ width: "100%", maxWidth: 220, display: "block", borderRadius: 8, background: "var(--app-sunk)", border: "0.5px solid var(--app-line)" }} />;
 }
 
 // ── Rate graph canvas ─────────────────────────────────────────────────────────
@@ -212,7 +177,7 @@ function RateGraph({ dvRate, dark }) {
 
     return (
         <div ref={cRef}>
-            <canvas ref={ref} width={480} height={180} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)" }} />
+            <canvas ref={ref} width={480} height={180} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)", border: "0.5px solid var(--app-line)" }} />
         </div>
     );
 }
@@ -221,16 +186,16 @@ function RateGraph({ dvRate, dark }) {
 function StepItem({ num, title, desc, numColor, numBg, children }) {
     const [open, setOpen] = useState(false);
     return (
-        <div style={{ padding: "10px 8px", borderBottom: "0.5px solid var(--color-border-tertiary)", cursor: "pointer", borderRadius: 6 }}
+        <div style={{ padding: "10px 8px", borderBottom: "0.5px solid var(--app-line)", cursor: "pointer", borderRadius: 6 }}
             onClick={() => setOpen(o => !o)}>
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <div style={{ width: 26, height: 26, borderRadius: "50%", background: numBg, color: numColor, border: `1px solid ${numColor}`, fontSize: 12, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>{num}</div>
                 <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{title}</div>
-                    <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>{desc}</div>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)" }}>{title}</div>
+                    <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 2 }}>{desc}</div>
                     {open && <div style={{ animation: "sd .16s ease-out" }}>{children}</div>}
                 </div>
-                <span style={{ fontSize: 12, color: "var(--color-text-tertiary)", flexShrink: 0, marginTop: 4 }}>{open ? "▲" : "▼"}</span>
+                <span style={{ fontSize: 12, color: "var(--app-muted)", flexShrink: 0, marginTop: 4 }}>{open ? "▲" : "▼"}</span>
             </div>
         </div>
     );
@@ -238,7 +203,6 @@ function StepItem({ num, title, desc, numColor, numBg, children }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function RelatedRatesBalloon({ params = {} }) {
-    const ready = useMath();
     const dark = useIsDark();
     const [tab, setTab] = useState("intuition");
     const [r, setR] = useState(5);
@@ -253,12 +217,12 @@ export default function RelatedRatesBalloon({ params = {} }) {
 
     const tabBtn = (key, label, color) => ({
         padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === key ? 500 : 400,
-        border: `0.5px solid ${tab === key ? color : "var(--color-border-secondary)"}`,
-        background: tab === key ? color + "22" : "transparent", color: tab === key ? color : "var(--color-text-secondary)",
+        border: `0.5px solid ${tab === key ? color : "var(--app-line-strong)"}`,
+        background: tab === key ? color + "22" : "transparent", color: tab === key ? color : "var(--app-muted)",
     });
 
     return (
-        <div style={{ fontFamily: "var(--font-sans,system-ui)", padding: "4px 0" }}>
+        <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
             <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
             {/* Header */}
@@ -282,8 +246,8 @@ export default function RelatedRatesBalloon({ params = {} }) {
             {tab === "intuition" && (
                 <div style={{ animation: "sd .2s ease-out" }}>
                     <div style={{ ...card, marginBottom: 12 }}>
-                        <div style={{ fontSize: 13, lineHeight: 1.7, color: "var(--color-text-secondary)", marginBottom: 10 }}>
-                            Most people's first instinct: the radius grows at a constant rate. <strong style={{ color: "var(--color-text-primary)" }}>It doesn't.</strong> As the balloon gets bigger,
+                        <div style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-muted)", marginBottom: 10 }}>
+                            Most people's first instinct: the radius grows at a constant rate. <strong style={{ color: "var(--app-text)" }}>It doesn't.</strong> As the balloon gets bigger,
                             that same 2 cm³ of air has to spread over more and more inner surface — so the radius slows down.
                             Drag the sliders to see this happen live.
                         </div>
@@ -292,44 +256,44 @@ export default function RelatedRatesBalloon({ params = {} }) {
                                 <BalloonCanvas r={r} dvRate={dvRate} dark={dark} />
                                 <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 8 }}>
                                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 60 }}>Radius r</span>
+                                        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 60 }}>Radius r</span>
                                         <input type="range" min={1} max={10} step={0.1} value={r} onChange={e => setR(parseFloat(e.target.value))} style={{ flex: 1, accentColor: "#fbbf24" }} />
                                         <span style={{ fontSize: 12, fontWeight: 500, minWidth: 48, textAlign: "right" }}>{r.toFixed(1)} cm</span>
                                     </div>
                                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                                        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 60 }}>dV/dt</span>
+                                        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 60 }}>dV/dt</span>
                                         <input type="range" min={1} max={20} step={1} value={dvRate} onChange={e => setDvRate(parseInt(e.target.value))} style={{ flex: 1, accentColor: "#0891b2" }} />
                                         <span style={{ fontSize: 12, fontWeight: 500, minWidth: 48, textAlign: "right" }}>{dvRate} cm³/s</span>
                                     </div>
                                 </div>
                             </div>
                             <div style={{ flex: 1, minWidth: 160, display: "flex", flexDirection: "column", gap: 8 }}>
-                                <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>Surface area 4πr²</div>
+                                <div style={{ ...card, background: "var(--app-panel)" }}>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>Surface area 4πr²</div>
                                     <div style={{ fontSize: 20, fontWeight: 500 }}>{sa.toFixed(1)} cm²</div>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>the "spreading surface"</div>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)" }}>the "spreading surface"</div>
                                 </div>
-                                <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>dr/dt (radius speed)</div>
+                                <div style={{ ...card, background: "var(--app-panel)" }}>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>dr/dt (radius speed)</div>
                                     <div style={{ fontSize: 20, fontWeight: 500, color: "#059669" }}>{drNow.toFixed(5)} cm/s</div>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>= dV/dt ÷ surface area</div>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)" }}>= dV/dt ÷ surface area</div>
                                 </div>
-                                <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>vs r = 1 cm</div>
+                                <div style={{ ...card, background: "var(--app-panel)" }}>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>vs r = 1 cm</div>
                                     <div style={{ fontSize: 20, fontWeight: 500, color: "#d97706" }}>{r === 1 ? "baseline" : `${slowerFactor}× slower`}</div>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>radius grows slower as balloon grows</div>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)" }}>radius grows slower as balloon grows</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div style={{ ...card, ...ok(dark) }}>
                         <div style={{ fontSize: 12, fontWeight: 600, color: "#059669", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>The swimming pool analogy</div>
-                        <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+                        <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
                             Pour a cup of water into a tall thin glass — the level rises fast. Pour the same cup into a swimming pool — barely moves.
                             Same volume rate, very different level rate. The balloon is the same: as r grows, dr/dt falls — always proportional to 1/r².
                         </div>
                     </div>
-                    <WhyPanel why={{ tag: "Why exactly 1/r²?", explanation: "dr/dt = dV/dt ÷ 4πr². With dV/dt fixed, dr/dt = constant / r². That's an inverse-square relationship. Double r → one-quarter the radius speed. Triple r → one-ninth. The surface area (4πr²) grows as r², so the rate shrinks as 1/r².", math: "\\frac{dr}{dt} = \\frac{dV/dt}{4\\pi r^2} \\propto \\frac{1}{r^2}", why: null }} depth={0} ready={ready} dark={dark} />
+                    <WhyPanel why={{ tag: "Why exactly 1/r²?", explanation: "dr/dt = dV/dt ÷ 4πr². With dV/dt fixed, dr/dt = constant / r². That's an inverse-square relationship. Double r → one-quarter the radius speed. Triple r → one-ninth. The surface area (4πr²) grows as r², so the rate shrinks as 1/r².", math: "\\frac{dr}{dt} = \\frac{dV/dt}{4\\pi r^2} \\propto \\frac{1}{r^2}", why: null }} depth={0} dark={dark} />
                 </div>
             )}
 
@@ -342,15 +306,15 @@ export default function RelatedRatesBalloon({ params = {} }) {
                             V and r are linked by geometry. Because both change with time, their <em>rates of change</em> are also linked — by the Chain Rule. Differentiating both sides with respect to t is the bridge.
                         </div>
                     </div>
-                    <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginBottom: 10 }}>
-                        <M t={"V = \\tfrac{4}{3}\\pi r^3 \\quad\\xrightarrow{\\frac{d}{dt}\\text{ both sides}}\\quad \\frac{dV}{dt} = 4\\pi r^2 \\cdot \\frac{dr}{dt}"} display ready={ready} />
-                        <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 6 }}>static geometry → dynamic rates (Chain Rule applied to both sides)</div>
+                    <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginBottom: 10 }}>
+                        <M t={"V = \\tfrac{4}{3}\\pi r^3 \\quad\\xrightarrow{\\frac{d}{dt}\\text{ both sides}}\\quad \\frac{dV}{dt} = 4\\pi r^2 \\cdot \\frac{dr}{dt}"} display />
+                        <div style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 6 }}>static geometry → dynamic rates (Chain Rule applied to both sides)</div>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
                         {[{ q: "dV/dt", a: "The pump speed — given as 2. Constant." }, { q: "dr/dt", a: "What we want. Depends on current r." }, { q: "4πr²", a: "Surface area — the denominator. Gets bigger as balloon grows." }, { q: "The equation", a: "dr/dt = dV/dt ÷ 4πr². Radius speed = pump speed ÷ surface area." }].map(({ q, a }, i) => (
-                            <div key={i} style={{ ...card, background: "var(--color-background-primary)" }}>
-                                <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}><M t={q} ready={ready} /></div>
-                                <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{a}</div>
+                            <div key={i} style={{ ...card, background: "var(--app-panel)" }}>
+                                <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}><M t={q} /></div>
+                                <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.6 }}>{a}</div>
                             </div>
                         ))}
                     </div>
@@ -361,14 +325,14 @@ export default function RelatedRatesBalloon({ params = {} }) {
                         </div>
                         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                             {[{ l: "Implicit diff", items: ["Variable: x", "Dependent: y", "Tag: dy/dx", "Goal: slope"] }, { l: "Related rates", items: ["Variable: t (time)", "Dependent: r, V, h…", "Tag: dr/dt", "Goal: speed"] }].map(({ l, items }, i) => (
-                                <div key={i} style={{ ...card, background: "var(--color-background-primary)" }}>
-                                    <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", marginBottom: 6 }}>{l}</div>
-                                    {items.map((it, j) => <div key={j} style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{it}</div>)}
+                                <div key={i} style={{ ...card, background: "var(--app-panel)" }}>
+                                    <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", marginBottom: 6 }}>{l}</div>
+                                    {items.map((it, j) => <div key={j} style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.6 }}>{it}</div>)}
                                 </div>
                             ))}
                         </div>
                     </div>
-                    <WhyPanel why={{ tag: "Why does differentiating r³ give two 'r' terms?", explanation: "Chain Rule: d/dt[r³] = 3r² · dr/dt. The '3r²' is the outer derivative (power rule on r³). The 'dr/dt' is the inner derivative — because r itself is a function of t, the chain rule forces you to multiply by dr/dt. So you get two pieces, both containing r. One gets a number substituted (25 when r=5), the other stays as the unknown dr/dt.", math: "\\frac{d}{dt}[r^3] = \\underbrace{3r^2}_{\\text{outer: power rule}} \\cdot \\underbrace{\\frac{dr}{dt}}_{\\text{inner: r depends on t}}", why: null }} depth={0} ready={ready} dark={dark} />
+                    <WhyPanel why={{ tag: "Why does differentiating r³ give two 'r' terms?", explanation: "Chain Rule: d/dt[r³] = 3r² · dr/dt. The '3r²' is the outer derivative (power rule on r³). The 'dr/dt' is the inner derivative — because r itself is a function of t, the chain rule forces you to multiply by dr/dt. So you get two pieces, both containing r. One gets a number substituted (25 when r=5), the other stays as the unknown dr/dt.", math: "\\frac{d}{dt}[r^3] = \\underbrace{3r^2}_{\\text{outer: power rule}} \\cdot \\underbrace{\\frac{dr}{dt}}_{\\text{inner: r depends on t}}", why: null }} depth={0} dark={dark} />
                 </div>
             )}
 
@@ -376,64 +340,64 @@ export default function RelatedRatesBalloon({ params = {} }) {
             {tab === "solution" && (
                 <div style={{ animation: "sd .2s ease-out" }}>
                     <div style={{ ...card, marginBottom: 12 }}>
-                        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+                        <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
                             Given: dV/dt = 2 cm³/s. Find dr/dt when r = 5 cm. Click each step to expand.
                         </div>
                     </div>
-                    <div style={{ border: "0.5px solid var(--color-border-tertiary)", borderRadius: 8, overflow: "hidden" }}>
+                    <div style={{ border: "0.5px solid var(--app-line)", borderRadius: 8, overflow: "hidden" }}>
                         <StepItem num={1} title="Write the static geometric relationship" desc="What equation connects V and r at any frozen moment?" numColor={dark?"#93c5fd":"#0c447c"} numBg={dark?"#1e2d47":"#e6f1fb"}>
-                            <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginTop: 10 }}>
-                                <M t={"V = \\frac{4}{3}\\pi r^3"} display ready={ready} />
+                            <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginTop: 10 }}>
+                                <M t={"V = \\frac{4}{3}\\pi r^3"} display />
                             </div>
                             <p style={{ ...prose, fontSize: 13 }}>This is just the sphere volume formula — nothing calculus yet. It is the <em>static</em> relationship, true at any single frozen moment.</p>
-                            <WhyPanel why={{ tag: "Why do we need a geometric equation?", explanation: "Related rates problems always start with a relationship between the variables — before either of them is changing. That's the 'static' equation. Calculus (the Chain Rule) then converts it into a relationship between their rates. You cannot skip straight to rates — you need the geometry first.", why: null }} depth={0} ready={ready} dark={dark} />
+                            <WhyPanel why={{ tag: "Why do we need a geometric equation?", explanation: "Related rates problems always start with a relationship between the variables — before either of them is changing. That's the 'static' equation. Calculus (the Chain Rule) then converts it into a relationship between their rates. You cannot skip straight to rates — you need the geometry first.", why: null }} depth={0} dark={dark} />
                         </StepItem>
 
                         <StepItem num={2} title="Differentiate both sides with respect to t" desc="Both V and r change with time — apply d/dt to every term" numColor={dark?"#93c5fd":"#0c447c"} numBg={dark?"#1e2d47":"#e6f1fb"}>
-                            <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginTop: 10 }}>
-                                <M t={"\\frac{d}{dt}[V] = \\frac{d}{dt}\\!\\left[\\frac{4}{3}\\pi r^3\\right]"} display ready={ready} />
-                                <M t={"\\frac{dV}{dt} = 4\\pi r^2 \\cdot \\frac{dr}{dt}"} display ready={ready} />
+                            <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginTop: 10 }}>
+                                <M t={"\\frac{d}{dt}[V] = \\frac{d}{dt}\\!\\left[\\frac{4}{3}\\pi r^3\\right]"} display />
+                                <M t={"\\frac{dV}{dt} = 4\\pi r^2 \\cdot \\frac{dr}{dt}"} display />
                             </div>
                             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
                                 <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0 }}>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 3 }}>Outer: differentiate r³</div>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 3 }}>Outer: differentiate r³</div>
                                     <div style={{ fontSize: 13 }}>→ 3r² (power rule)</div>
                                 </div>
                                 <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0 }}>
-                                    <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 3 }}>Inner: r depends on t</div>
+                                    <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 3 }}>Inner: r depends on t</div>
                                     <div style={{ fontSize: 13 }}>→ multiply by dr/dt</div>
                                 </div>
                             </div>
-                            <WhyPanel why={{ tag: "Why does the chain rule force a dr/dt here?", explanation: "When you differentiate r³ with respect to t, r is not the independent variable — t is. So r is a composition: r(t). The chain rule says: d/dt[f(r(t))] = f′(r(t)) · r′(t). Here f(r) = r³, so f′(r) = 3r², and r′(t) = dr/dt. Multiplying them: d/dt[r³] = 3r² · dr/dt. Without the dr/dt, you'd be treating r as a constant — which it's not.", math: "\\frac{d}{dt}[r^3] = 3r^2 \\cdot \\frac{dr}{dt}", why: null }} depth={0} ready={ready} dark={dark} />
+                            <WhyPanel why={{ tag: "Why does the chain rule force a dr/dt here?", explanation: "When you differentiate r³ with respect to t, r is not the independent variable — t is. So r is a composition: r(t). The chain rule says: d/dt[f(r(t))] = f′(r(t)) · r′(t). Here f(r) = r³, so f′(r) = 3r², and r′(t) = dr/dt. Multiplying them: d/dt[r³] = 3r² · dr/dt. Without the dr/dt, you'd be treating r as a constant — which it's not.", math: "\\frac{d}{dt}[r^3] = 3r^2 \\cdot \\frac{dr}{dt}", why: null }} depth={0} dark={dark} />
                         </StepItem>
 
                         <StepItem num={3} title="Substitute what you know at r = 5" desc="Plug in dV/dt = 2 and r = 5 — now it's one equation, one unknown" numColor={dark?"#93c5fd":"#0c447c"} numBg={dark?"#1e2d47":"#e6f1fb"}>
-                            <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginTop: 10 }}>
-                                <M t={"2 = 4\\pi \\cdot (5)^2 \\cdot \\frac{dr}{dt}"} display ready={ready} />
-                                <M t={"2 = 4\\pi \\cdot 25 \\cdot \\frac{dr}{dt}"} display ready={ready} />
-                                <M t={"2 = 100\\pi \\cdot \\frac{dr}{dt}"} display ready={ready} />
+                            <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginTop: 10 }}>
+                                <M t={"2 = 4\\pi \\cdot (5)^2 \\cdot \\frac{dr}{dt}"} display />
+                                <M t={"2 = 4\\pi \\cdot 25 \\cdot \\frac{dr}{dt}"} display />
+                                <M t={"2 = 100\\pi \\cdot \\frac{dr}{dt}"} display />
                             </div>
                             <div style={{ ...card, ...warn(dark), marginTop: 8 }}>
                                 <div style={{ fontSize: 12, fontWeight: 600, color: "#d97706", marginBottom: 4 }}>The "disappearing r" explained</div>
-                                <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+                                <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
                                     The r² term became 25 because you substituted r = 5. The dr/dt term stayed symbolic because it's the unknown you're solving for.
                                     One r "disappeared" by becoming a constant — the other stays until the last step.
                                 </div>
                             </div>
-                            <WhyPanel why={{ tag: "Why must we substitute AFTER differentiating?", explanation: "If you plug r=5 into V = (4/3)πr³ first, you get V = 500π/3 — a constant. Its derivative is 0. You'd end up with 2 = 0, which is nonsense. The substitution can only happen after differentiation because differentiation is what produced the dr/dt term. Always: differentiate first, substitute second.", why: null }} depth={0} ready={ready} dark={dark} />
+                            <WhyPanel why={{ tag: "Why must we substitute AFTER differentiating?", explanation: "If you plug r=5 into V = (4/3)πr³ first, you get V = 500π/3 — a constant. Its derivative is 0. You'd end up with 2 = 0, which is nonsense. The substitution can only happen after differentiation because differentiation is what produced the dr/dt term. Always: differentiate first, substitute second.", why: null }} depth={0} dark={dark} />
                         </StepItem>
 
                         <StepItem num={4} title="Solve for dr/dt — pure algebra" desc="Divide both sides by 100π" numColor={dark?"#6ee7b7":"#085041"} numBg={dark?"#1a3829":"#e1f5ee"}>
-                            <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginTop: 10 }}>
-                                <M t={"\\frac{dr}{dt} = \\frac{2}{100\\pi} = \\frac{1}{50\\pi} \\approx 0.00637 \\text{ cm/sec}"} display ready={ready} />
+                            <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginTop: 10 }}>
+                                <M t={"\\frac{dr}{dt} = \\frac{2}{100\\pi} = \\frac{1}{50\\pi} \\approx 0.00637 \\text{ cm/sec}"} display />
                             </div>
                             <div style={{ ...card, ...ok(dark), marginTop: 8 }}>
                                 <div style={{ fontSize: 12, fontWeight: 600, color: "#059669", marginBottom: 4 }}>Units check</div>
-                                <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+                                <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
                                     dV/dt has units cm³/s. 4πr² has units cm². Dividing: cm³/s ÷ cm² = cm/s. That's the correct unit for dr/dt — speed of the radius expanding outward. ✓
                                 </div>
                             </div>
-                            <WhyPanel why={{ tag: "What does the textbook's r′(t) notation mean vs dr/dt?", explanation: "They mean exactly the same thing: r′(t) is Lagrange's notation, dr/dt is Leibniz's notation. The textbook uses r′(t) because it's compact. Leibniz's notation (dr/dt) is often preferred in related rates problems because it explicitly reminds you what is changing relative to what — r relative to t.", why: null }} depth={0} ready={ready} dark={dark} />
+                            <WhyPanel why={{ tag: "What does the textbook's r′(t) notation mean vs dr/dt?", explanation: "They mean exactly the same thing: r′(t) is Lagrange's notation, dr/dt is Leibniz's notation. The textbook uses r′(t) because it's compact. Leibniz's notation (dr/dt) is often preferred in related rates problems because it explicitly reminds you what is changing relative to what — r relative to t.", why: null }} depth={0} dark={dark} />
                         </StepItem>
                     </div>
                 </div>
@@ -443,33 +407,33 @@ export default function RelatedRatesBalloon({ params = {} }) {
             {tab === "graph" && (
                 <div style={{ animation: "sd .2s ease-out" }}>
                     <div style={{ ...card, marginBottom: 12 }}>
-                        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
-                            With dV/dt fixed, dr/dt = dV/dt ÷ 4πr² is <strong style={{ color: "var(--color-text-primary)" }}>inversely proportional to r²</strong>.
+                        <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
+                            With dV/dt fixed, dr/dt = dV/dt ÷ 4πr² is <strong style={{ color: "var(--app-text)" }}>inversely proportional to r²</strong>.
                             Double the radius → one-quarter the radius speed. The yellow dot marks r = 5 cm.
                             Change the pump speed — the curve scales up or down, but the shape never changes.
                         </div>
                     </div>
                     <RateGraph dvRate={dvGraph} dark={dark} />
                     <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, marginBottom: 12 }}>
-                        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 60 }}>dV/dt</span>
+                        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 60 }}>dV/dt</span>
                         <input type="range" min={1} max={20} step={1} value={dvGraph} onChange={e => setDvGraph(parseInt(e.target.value))} style={{ flex: 1, accentColor: "#BA7517" }} />
                         <span style={{ fontSize: 12, fontWeight: 500, minWidth: 52, textAlign: "right" }}>{dvGraph} cm³/s</span>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                        <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>dr/dt at r = 1</div>
+                        <div style={{ ...card, background: "var(--app-panel)" }}>
+                            <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>dr/dt at r = 1</div>
                             <div style={{ fontSize: 17, fontWeight: 500 }}>{(dvGraph / (4 * PI)).toFixed(5)}</div>
                         </div>
-                        <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>dr/dt at r = 5</div>
+                        <div style={{ ...card, background: "var(--app-panel)" }}>
+                            <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>dr/dt at r = 5</div>
                             <div style={{ fontSize: 17, fontWeight: 500, color: "#d97706" }}>{(dvGraph / (4 * PI * 25)).toFixed(5)}</div>
                         </div>
-                        <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>dr/dt at r = 10</div>
+                        <div style={{ ...card, background: "var(--app-panel)" }}>
+                            <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>dr/dt at r = 10</div>
                             <div style={{ fontSize: 17, fontWeight: 500 }}>{(dvGraph / (4 * PI * 100)).toFixed(5)}</div>
                         </div>
-                        <div style={{ ...card, background: "var(--color-background-primary)" }}>
-                            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 4 }}>r=10 vs r=1</div>
+                        <div style={{ ...card, background: "var(--app-panel)" }}>
+                            <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 4 }}>r=10 vs r=1</div>
                             <div style={{ fontSize: 17, fontWeight: 500, color: "#A32D2D" }}>100× slower</div>
                         </div>
                     </div>
@@ -489,23 +453,23 @@ export default function RelatedRatesBalloon({ params = {} }) {
                         { n: 3, c: dark?"#93c5fd":"#0c447c", bg: dark?"#1e2d47":"#e6f1fb", title: "Differentiate both sides with respect to t.", desc: "Chain rule every variable that depends on t. Each one gets a d(var)/dt multiplier. This is the 'rates equation.'" },
                         { n: 4, c: dark?"#6ee7b7":"#085041", bg: dark?"#1a3829":"#e1f5ee", title: "Substitute known values. Solve algebraically.", desc: "Plug in every known rate and every known instantaneous value. The calculus is done — from here it's algebra only." },
                     ].map(({ n, c, bg, title, desc, note }) => (
-                        <div key={n} style={{ display: "flex", gap: 12, padding: "10px 0", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
+                        <div key={n} style={{ display: "flex", gap: 12, padding: "10px 0", borderBottom: "0.5px solid var(--app-line)" }}>
                             <div style={{ width: 26, height: 26, borderRadius: "50%", background: bg, color: c, border: `1px solid ${c}`, fontSize: 12, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1 }}>{n}</div>
                             <div>
-                                <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 3 }}>{title}</div>
-                                <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{desc}</div>
+                                <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)", marginBottom: 3 }}>{title}</div>
+                                <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6 }}>{desc}</div>
                                 {note && <div style={{ fontSize: 12, color: "#d97706", marginTop: 4, fontStyle: "italic" }}>{note}</div>}
                             </div>
                         </div>
                     ))}
                     <div style={{ ...card, ...warn(dark), marginTop: 10 }}>
                         <div style={{ fontSize: 12, fontWeight: 600, color: "#d97706", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>The most common mistake</div>
-                        <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+                        <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
                             Substituting the known values BEFORE differentiating. If you plug r=5 into V = ⅓πr³ first, you get a constant — and its derivative is zero.
                             The unknown rate disappears before you can find it. <strong>Always differentiate first, substitute second.</strong>
                         </div>
                     </div>
-                    <WhyPanel why={{ tag: "What geometric equations should I know for common related rates problems?", explanation: "Sphere: V = (4/3)πr³, SA = 4πr². Cone: V = (1/3)πr²h. Cylinder: V = πr²h. Pythagorean theorem: a²+b²=c². Similar triangles (ratios of sides). Trig: sin=opp/hyp, tan=opp/adj. You don't need calculus to find these — they're geometry. The calculus only happens in step 3.", why: null }} depth={0} ready={ready} dark={dark} />
+                    <WhyPanel why={{ tag: "What geometric equations should I know for common related rates problems?", explanation: "Sphere: V = (4/3)πr³, SA = 4πr². Cone: V = (1/3)πr²h. Cylinder: V = πr²h. Pythagorean theorem: a²+b²=c². Similar triangles (ratios of sides). Trig: sin=opp/hyp, tan=opp/adj. You don't need calculus to find these — they're geometry. The calculus only happens in step 3.", why: null }} depth={0} dark={dark} />
                 </div>
             )}
         </div>

@@ -367,8 +367,8 @@ export default function InverseFunctionExplorer({ params = {} }) {
     () => ({
       width: '100%',
       boxSizing: 'border-box',
-      background: 'var(--color-background-primary)',
-      color: 'var(--color-text-primary)',
+      background: 'var(--app-panel)',
+      color: 'var(--app-text)',
       border: '1px solid rgba(148,163,184,0.45)',
       borderRadius: 8,
       padding: '6px 8px',
@@ -381,8 +381,8 @@ export default function InverseFunctionExplorer({ params = {} }) {
     () => ({
       fontSize: 11,
       border: '1px solid rgba(148,163,184,0.45)',
-      background: 'var(--color-background-primary)',
-      color: 'var(--color-text-primary)',
+      background: 'var(--app-panel)',
+      color: 'var(--app-text)',
       borderRadius: 7,
       padding: '4px 8px',
       cursor: 'pointer',
@@ -397,8 +397,8 @@ export default function InverseFunctionExplorer({ params = {} }) {
       minHeight: 46,
       border: '1px solid rgba(148,163,184,0.45)',
       borderRadius: 10,
-      background: 'var(--color-background-primary)',
-      color: 'var(--color-text-primary)',
+      background: 'var(--app-panel)',
+      color: 'var(--app-text)',
       fontSize: 14,
       fontWeight: 600,
       display: 'flex',
@@ -874,10 +874,10 @@ export default function InverseFunctionExplorer({ params = {} }) {
       `}</style>
 
       <div className="inverse-layout">
-        <div style={{ border: '1px solid #33415533', borderRadius: 12, padding: 10, background: 'var(--color-background-primary)' }}>
+        <div style={{ border: '1px solid #33415533', borderRadius: 12, padding: 10, background: 'var(--app-panel)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
             <strong>Inverse Calculus Stage</strong>
-            <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>Mirror line: y = x</div>
+            <div style={{ fontSize: 12, color: 'var(--app-muted)' }}>Mirror line: y = x</div>
           </div>
 
           <div style={{ position: 'relative' }}>
@@ -970,7 +970,7 @@ export default function InverseFunctionExplorer({ params = {} }) {
             </div>
           </div>
 
-          <div style={{ borderLeft: '3px solid #10b981', background: 'var(--color-background-secondary)', padding: '10px 12px', borderRadius: '0 8px 8px 0', marginTop: 10, lineHeight: 1.6 }}>
+          <div style={{ borderLeft: '3px solid #10b981', background: 'var(--app-sunk)', padding: '10px 12px', borderRadius: '0 8px 8px 0', marginTop: 10, lineHeight: 1.6 }}>
             <div><strong>Rigorous inverse rule:</strong></div>
             <KatexBlock expr={`\\left(f^{-1}\\right)'\\big(f(x_0)\\big)=\\frac{1}{f'(x_0)}`} />
             <div style={{ fontSize: 13 }}>
@@ -978,7 +978,7 @@ export default function InverseFunctionExplorer({ params = {} }) {
             </div>
           </div>
 
-          <div style={{ marginTop: 10, border: '1px solid rgba(148,163,184,0.28)', borderRadius: 10, padding: '10px 12px', background: 'var(--color-background-secondary)' }}>
+          <div style={{ marginTop: 10, border: '1px solid rgba(148,163,184,0.28)', borderRadius: 10, padding: '10px 12px', background: 'var(--app-sunk)' }}>
             <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 8 }}>Graph Legend</div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px,1fr))', gap: 8, fontSize: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 22, height: 2, background: '#6366f1', display: 'inline-block' }} /> f(x) curve</div>
@@ -989,7 +989,7 @@ export default function InverseFunctionExplorer({ params = {} }) {
           </div>
         </div>
 
-        <div className="inverse-right-panel" style={{ border: '1px solid #33415533', borderRadius: 12, padding: 10, background: 'var(--color-background-secondary)', display: 'grid', gap: 10, alignContent: 'start', minWidth: 0 }}>
+        <div className="inverse-right-panel" style={{ border: '1px solid #33415533', borderRadius: 12, padding: 10, background: 'var(--app-sunk)', display: 'grid', gap: 10, alignContent: 'start', minWidth: 0 }}>
           <div>
             <label style={{ fontSize: 12, fontWeight: 700, display: 'block', marginBottom: 4 }}>f(x)</label>
             <input
@@ -1079,7 +1079,7 @@ export default function InverseFunctionExplorer({ params = {} }) {
                 Reset
               </button>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2.8fr 1fr', gap: 8, padding: 10, borderRadius: 10, border: '1px solid rgba(148,163,184,0.28)', background: 'var(--color-background-primary)', width: '100%', alignItems: 'stretch' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2.8fr 1fr', gap: 8, padding: 10, borderRadius: 10, border: '1px solid rgba(148,163,184,0.28)', background: 'var(--app-panel)', width: '100%', alignItems: 'stretch' }}>
                 <button onClick={() => panY(0.15)} style={{ ...dpadButtonStyle, gridColumn: '2', gridRow: '1' }}>Up</button>
 
                 <button onClick={() => panX(-0.15)} style={{ ...dpadButtonStyle, gridColumn: '1', gridRow: '2', fontSize: 12 }}>Left</button>
@@ -1094,7 +1094,7 @@ export default function InverseFunctionExplorer({ params = {} }) {
               Verify Triangle Flip
             </button>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }} className="inverse-help-tip-parent">
-              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+              <div style={{ fontSize: 12, color: 'var(--app-muted)' }}>
                 Triangle Flip
               </div>
               <HelpTip

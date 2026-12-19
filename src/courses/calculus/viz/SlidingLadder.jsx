@@ -1,16 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import * as d3 from 'd3';
-
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(isDark);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { useIsDark } from '../../../utils/useIsDark.js';
 
 export default function SlidingLadder({ params = {} }) {
   const dark = useIsDark();
@@ -225,9 +215,9 @@ export default function SlidingLadder({ params = {} }) {
       ref={containerRef}
       style={{
         padding: '16px',
-        background: 'var(--color-surface)',
+        background: 'var(--app-panel)',
         borderRadius: '12px',
-        border: '1px solid var(--color-border)',
+        border: '1px solid var(--app-line)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
       }}
     >
@@ -249,7 +239,7 @@ export default function SlidingLadder({ params = {} }) {
         </button>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, minWidth: '220px' }}>
-          <span style={{ color: 'var(--color-text-muted)', fontSize: '13px', whiteSpace: 'nowrap' }}>
+          <span style={{ color: 'var(--app-muted)', fontSize: '13px', whiteSpace: 'nowrap' }}>
             Bottom speed (dx/dt):
           </span>
           <input
@@ -282,7 +272,7 @@ export default function SlidingLadder({ params = {} }) {
             padding: '6px 12px',
             borderRadius: '6px',
             background: dark ? '#334155' : '#e2e8f0',
-            color: 'var(--color-text-muted)',
+            color: 'var(--app-muted)',
             border: 'none',
             cursor: 'pointer',
             fontSize: '12px'
@@ -305,7 +295,7 @@ export default function SlidingLadder({ params = {} }) {
       <div style={{ 
         marginTop: '14px', 
         fontSize: '13px', 
-        color: 'var(--color-text-muted)', 
+        color: 'var(--app-muted)', 
         lineHeight: '1.4',
         padding: '10px 12px',
         background: dark ? '#1e293b' : '#f1f5f9',

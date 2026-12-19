@@ -1,17 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
-
+import { useIsDark } from '../../../utils/useIsDark.js';
 function makeT(dark) {
   return {
     ...makeCircuitTokens(dark),
@@ -54,7 +44,7 @@ function Slider({ label, unit, value, min, max, log, onChange, color }) {
 }
 
 export default function OhmViz() {
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
   const [locked, setLocked] = useState('R'); // which value is computed
   const [V, setV] = useState(12);

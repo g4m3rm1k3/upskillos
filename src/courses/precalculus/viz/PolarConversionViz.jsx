@@ -218,9 +218,9 @@ export default function PolarConversionViz({ params = {} }) {
     return () => ro.disconnect()
   }, [mode, px, py, equationKey, proofStep])
 
-  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -233,7 +233,7 @@ export default function PolarConversionViz({ params = {} }) {
       {mode === 'convert' && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
           {Object.entries(equations).map(([key, { label }]) => (
-            <button key={key} onClick={() => setEquationKey(key)} style={{ ...btnBase, background: equationKey === key ? 'var(--color-background-success)' : 'transparent', color: equationKey === key ? 'var(--color-text-success)' : 'var(--color-text-secondary)' }}>
+            <button key={key} onClick={() => setEquationKey(key)} style={{ ...btnBase, background: equationKey === key ? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' : 'transparent', color: equationKey === key ? 'var(--app-ok)' : 'var(--app-muted)' }}>
               {label.split('(')[0].trim()}
             </button>
           ))}

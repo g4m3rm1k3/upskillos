@@ -3,7 +3,7 @@ import Editor from "@monaco-editor/react";
 import { getPyodide } from "../../utils/pyodideRuntime.js";
 import { executeScript } from "../../engines/openmat/openmatEngine.js";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
-import { useIsDark } from "../../hooks/useIsDark.js";
+import { useIsDark } from "../../utils/useIsDark.js";
 import { MatrixInput } from "./MatrixInputFix";
 import { MatrixVisualizer, EigenExplorer } from "./MatrixVisualizer";
 

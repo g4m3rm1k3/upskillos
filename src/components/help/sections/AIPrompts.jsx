@@ -230,9 +230,11 @@ import { useThemeColors } from '../../../hooks/useThemeColors'
 ═══════════════════════════════════════════════
 CSS VARIABLES (defined in the app — safe to use)
 ═══════════════════════════════════════════════
-var(--color-surface)     // #ffffff light / #0f172a dark — card background
-var(--color-border)      // #e2e8f0 light / #334155 dark — borders
-var(--color-text-muted)  // #64748b light / #94a3b8 dark — captions
+var(--app-panel)   // card background      var(--app-sunk)    // wells and toolbars
+var(--app-line)    // borders              var(--app-text)    // text
+var(--app-muted)   // captions             var(--app-accent)  // the main button, links
+var(--app-ok)  var(--app-warn)  var(--app-error)
+var(--app-chart-teal|orange|purple|red|blue|green)   // series in a chart
 
 ═══════════════════════════════════════════════
 CANVAS PATTERN — for math graphs, geometry, animations
@@ -267,7 +269,7 @@ export default function MyComponent({ params = {} }) {
       <input type="range" min={0} max={10} step={0.1} value={value}
         onChange={e => setValue(+e.target.value)} style={{ width: '100%', accentColor: C.blue }} />
       <svg ref={svgRef} style={{ width: '100%', display: 'block', borderRadius: 8,
-        background: 'var(--color-surface)', border: '1px solid var(--color-border)' }} />
+        background: 'var(--app-panel)', border: '1px solid var(--app-line)' }} />
     </div>
   );
 }

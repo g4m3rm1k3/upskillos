@@ -8,44 +8,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-
-function useMath() {
-  const [ready, setReady] = useState(
-    typeof window !== "undefined" && !!window.katex,
-  );
-  useEffect(() => {
-    if (window.katex) {
-      setReady(true);
-      return;
-    }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try {
-      window.katex.render(t, ref.current, {
-        throwOnError: false,
-        displayMode: display,
-      });
-    } catch (_) {
-      if (ref.current) ref.current.textContent = t;
-    }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 function WhyPanel({ depth = 0, tag, children }) {
   const [open, setOpen] = useState(false);
@@ -71,7 +34,7 @@ function WhyPanel({ depth = 0, tag, children }) {
           fontWeight: 500,
           color: c.border,
           cursor: "pointer",
-          fontFamily: "var(--font-sans)",
+          fontFamily: "inherit",
         }}
       >
         <span
@@ -98,11 +61,11 @@ function WhyPanel({ depth = 0, tag, children }) {
           style={{
             marginTop: 8,
             padding: "12px 14px",
-            background: "var(--color-background-secondary)",
+            background: "var(--app-sunk)",
             borderLeft: `3px solid ${c.border}`,
             borderRadius: "0 8px 8px 0",
             fontSize: 13,
-            color: "var(--color-text-secondary)",
+            color: "var(--app-muted)",
             lineHeight: 1.65,
           }}
         >
@@ -160,12 +123,12 @@ function TriangleCanvas({ angleDeg, hypotenuse = 130 }) {
     ctx.stroke();
 
     ctx.fillStyle = isDark ? "#c4b5fd" : "#5b21b6";
-    ctx.font = "bold 13px var(--font-sans, sans-serif)";
+    ctx.font = "bold 13px sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(angleDeg + "°", ox + 34, oy - 8);
 
     ctx.fillStyle = isDark ? "#e2e8f0" : "#374151";
-    ctx.font = "12px var(--font-sans, sans-serif)";
+    ctx.font = "12px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("adjacent = " + adj.toFixed(1), ox + ps / 2, oy + 18);
     ctx.fillText("opposite = " + opp.toFixed(1), ox + ps + 52, oy - po / 2);
@@ -188,7 +151,6 @@ function TriangleCanvas({ angleDeg, hypotenuse = 130 }) {
 
 export default function Ch3_MissingAngle({ params = {} }) {
   const [angle, setAngle] = useState(52);
-  const ready = useMath();
   const rad = (angle * Math.PI) / 180;
   const h = 130;
   const opp = (h * Math.sin(rad)).toFixed(1);
@@ -197,8 +159,8 @@ export default function Ch3_MissingAngle({ params = {} }) {
   const beamLen = (parseFloat(opp) / parseFloat(sinVal)).toFixed(1);
 
   const panel = {
-    background: "var(--color-background-primary)",
-    border: "0.5px solid var(--color-border-tertiary)",
+    background: "var(--app-panel)",
+    border: "0.5px solid var(--app-line)",
     borderRadius: 12,
     overflow: "hidden",
     marginBottom: 14,
@@ -207,8 +169,8 @@ export default function Ch3_MissingAngle({ params = {} }) {
     <div
       style={{
         padding: "10px 18px",
-        borderBottom: "0.5px solid var(--color-border-tertiary)",
-        background: "var(--color-background-secondary)",
+        borderBottom: "0.5px solid var(--app-line)",
+        background: "var(--app-sunk)",
         display: "flex",
         alignItems: "center",
         gap: 10,
@@ -231,7 +193,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
         style={{
           fontSize: 14,
           fontWeight: 500,
-          color: "var(--color-text-primary)",
+          color: "var(--app-text)",
         }}
       >
         {title}
@@ -242,16 +204,16 @@ export default function Ch3_MissingAngle({ params = {} }) {
   const insight = {
     padding: "12px 14px",
     borderLeft: "3px solid #7c3aed",
-    background: "var(--color-background-secondary)",
+    background: "var(--app-sunk)",
     borderRadius: "0 8px 8px 0",
     fontSize: 13,
-    color: "var(--color-text-secondary)",
+    color: "var(--app-muted)",
     lineHeight: 1.65,
     margin: "10px 0",
   };
   const mbox = {
-    background: "var(--color-background-secondary)",
-    border: "0.5px solid var(--color-border-tertiary)",
+    background: "var(--app-sunk)",
+    border: "0.5px solid var(--app-line)",
     borderRadius: 8,
     padding: "12px 16px",
     textAlign: "center",
@@ -285,7 +247,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
   return (
     <div
       style={{
-        fontFamily: "var(--font-sans)",
+        fontFamily: "inherit",
         padding: ".5rem 0",
         maxWidth: 740,
       }}
@@ -299,11 +261,11 @@ export default function Ch3_MissingAngle({ params = {} }) {
           gap: 8,
           padding: "4px 12px",
           borderRadius: 20,
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           fontSize: 11,
           fontWeight: 500,
-          color: "var(--color-text-tertiary)",
+          color: "var(--app-muted)",
           textTransform: "uppercase",
           letterSpacing: ".08em",
           marginBottom: 16,
@@ -314,8 +276,8 @@ export default function Ch3_MissingAngle({ params = {} }) {
 
       <div
         style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderRadius: 10,
           padding: "14px 16px",
           marginBottom: 14,
@@ -327,7 +289,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
             fontWeight: 600,
             textTransform: "uppercase",
             letterSpacing: ".08em",
-            color: "var(--color-text-tertiary)",
+            color: "var(--app-muted)",
             marginBottom: 5,
           }}
         >
@@ -337,7 +299,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
           style={{
             fontSize: 15,
             fontWeight: 500,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
             lineHeight: 1.45,
           }}
         >
@@ -359,14 +321,14 @@ export default function Ch3_MissingAngle({ params = {} }) {
             ...body,
             fontSize: 14,
             lineHeight: 1.8,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
           }}
         >
           <p style={{ marginBottom: 12 }}>
             The protractor had snapped in half.{" "}
             <span style={{ color: "#065f46", fontWeight: 500 }}>John</span> held
             the two pieces up sadly.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Well. That happened."
             </em>
           </p>
@@ -375,7 +337,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
             examined the beam spec. The angle had to be exactly{" "}
             <span
               style={{
-                background: "var(--color-background-secondary)",
+                background: "var(--app-sunk)",
                 padding: "2px 6px",
                 borderRadius: 4,
                 fontFamily: "monospace",
@@ -389,7 +351,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
           <p style={{ marginBottom: 12 }}>
             <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
             was looking at his notebook.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "You don't need a protractor. You need three lengths. Every angle
               corresponds to exactly one ratio of sides — the ratio IS the
               angle, just written differently."
@@ -398,18 +360,18 @@ export default function Ch3_MissingAngle({ params = {} }) {
           <p style={{ marginBottom: 12 }}>
             <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span>{" "}
             looked up.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "So if we set up the right triangle with the right sides, the beam
               will automatically be at the right angle. No protractor needed."
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Exactly. But first,"
             </em>{" "}
             <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
             said,{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "you need to understand what an unknown actually is."
             </em>
           </p>
@@ -426,7 +388,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
           <p
             style={{
               fontSize: 13,
-              color: "var(--color-text-secondary)",
+              color: "var(--app-muted)",
               lineHeight: 1.65,
               marginBottom: 14,
             }}
@@ -439,7 +401,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
 
           <div
             style={{
-              background: "var(--color-background-secondary)",
+              background: "var(--app-sunk)",
               borderRadius: 8,
               marginBottom: 12,
             }}
@@ -456,7 +418,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
             }}
           >
             <span
-              style={{ fontSize: 13, color: "var(--color-text-secondary)" }}
+              style={{ fontSize: 13, color: "var(--app-muted)" }}
             >
               Target angle
             </span>
@@ -475,20 +437,17 @@ export default function Ch3_MissingAngle({ params = {} }) {
           </div>
 
           <div style={mbox}>
-            {ready && (
-              <M
+            <M
                 t={`\\sin(${angle}°) = \\frac{\\text{opposite}}{\\text{hypotenuse}} = \\frac{${opp}}{${h}} = ${sinVal}`}
                 display
-                ready={ready}
               />
-            )}
           </div>
 
           <div
             style={{
               fontSize: 13,
               fontWeight: 500,
-              color: "var(--color-text-primary)",
+              color: "var(--app-text)",
               margin: "14px 0 8px",
             }}
           >
@@ -499,8 +458,8 @@ export default function Ch3_MissingAngle({ params = {} }) {
             <div
               key={i}
               style={{
-                background: "var(--color-background-primary)",
-                border: "0.5px solid var(--color-border-tertiary)",
+                background: "var(--app-panel)",
+                border: "0.5px solid var(--app-line)",
                 borderRadius: 10,
                 padding: "12px 14px",
                 marginBottom: 8,
@@ -534,7 +493,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
                   style={{
                     fontSize: 12,
                     fontWeight: 500,
-                    color: "var(--color-text-primary)",
+                    color: "var(--app-text)",
                   }}
                 >
                   {step.label}
@@ -542,7 +501,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
               </div>
               <div
                 style={{
-                  background: "var(--color-background-secondary)",
+                  background: "var(--app-sunk)",
                   borderRadius: 6,
                   padding: 10,
                   textAlign: "center",
@@ -550,10 +509,10 @@ export default function Ch3_MissingAngle({ params = {} }) {
                   marginBottom: 6,
                 }}
               >
-                {ready && <M t={step.tex} display ready={ready} />}
+                <M t={step.tex} display />
               </div>
               <div
-                style={{ fontSize: 12, color: "var(--color-text-secondary)" }}
+                style={{ fontSize: 12, color: "var(--app-muted)" }}
               >
                 {step.note}
               </div>
@@ -562,7 +521,7 @@ export default function Ch3_MissingAngle({ params = {} }) {
 
           <div style={insight}>
             <strong
-              style={{ fontWeight: 500, color: "var(--color-text-primary)" }}
+              style={{ fontWeight: 500, color: "var(--app-text)" }}
             >
               The key idea:
             </strong>{" "}
@@ -617,13 +576,13 @@ export default function Ch3_MissingAngle({ params = {} }) {
 
       <div
         style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderTop: "2px solid #b45309",
           borderRadius: "0 0 10px 10px",
           padding: "12px 16px",
           fontSize: 13,
-          color: "var(--color-text-secondary)",
+          color: "var(--app-muted)",
           lineHeight: 1.65,
         }}
       >

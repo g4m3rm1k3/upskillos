@@ -9,7 +9,7 @@ import type { Recording } from '../../../engines/mesh/core/recorder';
 import { getPyodide } from '../../../utils/pyodideRuntime';
 import { CODE_SPEEDS, usePlaybackTicker } from '../../../utils/playback';
 import { Btn, C, useEditorVersion } from '../../../engines/mesh/ui/kit';
-import { useIsDark } from '../../../hooks/useIsDark.js';
+import { useIsDark } from '../../../utils/useIsDark.js';
 
 // Type declarations so the editor autocompletes the scene API.
 const API_DTS = `

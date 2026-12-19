@@ -11,48 +11,21 @@
  *   { id, tag, instruction, math, note?, why?: { title, explanation, math?, why?: {...} } }
  */
 
-import { useState, useEffect, useRef, useCallback } from "react";
-
-// ─── KaTeX ────────────────────────────────────────────────────────────────────
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function MathRenderer({ tex, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !tex) return;
-    try { window.katex.render(tex, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = tex; }
-  }, [tex, display, ready]);
-  if (!tex) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import { useState } from "react";
+import M from "../../../components/math/M.jsx";
 
 // ─── Recursive Why Panel ──────────────────────────────────────────────────────
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
 
   const indent = depth * 16;
   const hues = [
-    { bg: "var(--color-background-secondary)", border: "#6366f1", tag: "#6366f1", tagBg: "#eef2ff" },
-    { bg: "var(--color-background-primary)",   border: "#0891b2", tag: "#0891b2", tagBg: "#ecfeff" },
-    { bg: "var(--color-background-secondary)", border: "#059669", tag: "#059669", tagBg: "#ecfdf5" },
-    { bg: "var(--color-background-primary)",   border: "#d97706", tag: "#d97706", tagBg: "#fffbeb" },
-    { bg: "var(--color-background-secondary)", border: "#9ca3af", tag: "#6b7280", tagBg: "#f9fafb" },
+    { bg: "var(--app-sunk)", border: "#6366f1", tag: "#6366f1", tagBg: "#eef2ff" },
+    { bg: "var(--app-panel)",   border: "#0891b2", tag: "#0891b2", tagBg: "#ecfeff" },
+    { bg: "var(--app-sunk)", border: "#059669", tag: "#059669", tagBg: "#ecfdf5" },
+    { bg: "var(--app-panel)",   border: "#d97706", tag: "#d97706", tagBg: "#fffbeb" },
+    { bg: "var(--app-sunk)", border: "#9ca3af", tag: "#6b7280", tagBg: "#f9fafb" },
   ];
   const h = hues[Math.min(depth, hues.length - 1)];
   const depthLabels = ["Why?", "But why?", "Prove it", "From scratch", "Axioms"];
@@ -69,7 +42,7 @@ function WhyPanel({ why, depth = 0, ready }) {
           borderRadius: 6, padding: "4px 12px",
           fontSize: 12, fontWeight: 500,
           color: h.border, cursor: "pointer",
-          fontFamily: "var(--font-sans)",
+          fontFamily: "inherit",
           transition: "all 0.15s",
         }}
       >
@@ -109,7 +82,7 @@ function WhyPanel({ why, depth = 0, ready }) {
           {/* Explanation text */}
           <p style={{
             fontSize: 14, lineHeight: 1.7,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
             marginBottom: why.math ? 12 : 0,
           }}>
             {why.explanation}
@@ -118,13 +91,13 @@ function WhyPanel({ why, depth = 0, ready }) {
           {/* Optional math for this level */}
           {why.math && (
             <div style={{
-              background: "var(--color-background-primary)",
-              border: "0.5px solid var(--color-border-tertiary)",
+              background: "var(--app-panel)",
+              border: "0.5px solid var(--app-line)",
               borderRadius: 8, padding: "12px 16px",
               textAlign: "center", overflowX: "auto",
               marginTop: 10, marginBottom: 2,
             }}>
-              <MathRenderer tex={why.math} display ready={ready} />
+              <M t={why.math} display />
             </div>
           )}
 
@@ -144,16 +117,16 @@ function WhyPanel({ why, depth = 0, ready }) {
                     flexShrink: 0, marginTop: 1,
                   }}>{i + 1}</div>
                   <div>
-                    <p style={{ fontSize: 13, lineHeight: 1.65, color: "var(--color-text-primary)", marginBottom: st.math ? 6 : 0 }}>
+                    <p style={{ fontSize: 13, lineHeight: 1.65, color: "var(--app-text)", marginBottom: st.math ? 6 : 0 }}>
                       {st.text}
                     </p>
                     {st.math && (
                       <div style={{
-                        background: "var(--color-background-secondary)",
+                        background: "var(--app-sunk)",
                         borderRadius: 6, padding: "8px 12px",
                         textAlign: "center", overflowX: "auto", marginTop: 4,
                       }}>
-                        <MathRenderer tex={st.math} display ready={ready} />
+                        <M t={st.math} display />
                       </div>
                     )}
                   </div>
@@ -164,7 +137,7 @@ function WhyPanel({ why, depth = 0, ready }) {
 
           {/* Recurse */}
           {why.why && (
-            <WhyPanel why={why.why} depth={depth + 1} ready={ready} />
+            <WhyPanel why={why.why} depth={depth + 1} />
           )}
         </div>
       )}
@@ -173,7 +146,7 @@ function WhyPanel({ why, depth = 0, ready }) {
 }
 
 // ─── Single top-level step ────────────────────────────────────────────────────
-function ProofStep({ step, index, total, ready }) {
+function ProofStep({ step, index, total }) {
   const tagColors = {
     "Definition":   { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
     "Algebra":      { bg: "#eff6ff", text: "#1e40af", border: "#bfdbfe" },
@@ -187,8 +160,8 @@ function ProofStep({ step, index, total, ready }) {
 
   return (
     <div style={{
-      background: "var(--color-background-primary)",
-      border: "0.5px solid var(--color-border-tertiary)",
+      background: "var(--app-panel)",
+      border: "0.5px solid var(--app-line)",
       borderRadius: 12,
       overflow: "hidden",
       boxShadow: "0 1px 3px rgba(0,0,0,0.04)",
@@ -197,13 +170,13 @@ function ProofStep({ step, index, total, ready }) {
       <div style={{
         display: "flex", alignItems: "center", gap: 12,
         padding: "12px 20px",
-        borderBottom: "0.5px solid var(--color-border-tertiary)",
-        background: "var(--color-background-secondary)",
+        borderBottom: "0.5px solid var(--app-line)",
+        background: "var(--app-sunk)",
       }}>
         {/* Step number */}
         <div style={{
           width: 32, height: 32, borderRadius: "50%",
-          background: "var(--color-text-primary)", color: "var(--color-background-primary)",
+          background: "var(--app-text)", color: "var(--app-panel)",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 13, fontWeight: 600, flexShrink: 0,
         }}>
@@ -220,7 +193,7 @@ function ProofStep({ step, index, total, ready }) {
         {/* Progress */}
         <span style={{
           marginLeft: "auto", fontSize: 12,
-          color: "var(--color-text-tertiary)",
+          color: "var(--app-muted)",
         }}>
           {index + 1} of {total}
         </span>
@@ -230,31 +203,31 @@ function ProofStep({ step, index, total, ready }) {
       <div style={{ padding: "18px 20px 0" }}>
         <p style={{
           fontSize: 16, fontWeight: 500, lineHeight: 1.55,
-          color: "var(--color-text-primary)", marginBottom: 16,
+          color: "var(--app-text)", marginBottom: 16,
         }}>
           {step.instruction}
         </p>
 
         {/* Main math display */}
         <div style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderRadius: 10, padding: "20px 16px",
           textAlign: "center", overflowX: "auto",
           fontSize: 18,
           marginBottom: 12,
         }}>
-          <MathRenderer tex={step.math} display ready={ready} />
+          <M t={step.math} display />
         </div>
 
         {/* Optional note */}
         {step.note && (
           <p style={{
-            fontSize: 13, color: "var(--color-text-secondary)",
+            fontSize: 13, color: "var(--app-muted)",
             lineHeight: 1.6, fontStyle: "italic",
             marginBottom: 10,
             paddingLeft: 12,
-            borderLeft: "2px solid var(--color-border-secondary)",
+            borderLeft: "2px solid var(--app-line-strong)",
           }}>
             {step.note}
           </p>
@@ -262,7 +235,7 @@ function ProofStep({ step, index, total, ready }) {
 
         {/* Why chain */}
         <div style={{ paddingBottom: 18 }}>
-          <WhyPanel why={step.why} depth={0} ready={ready} />
+          <WhyPanel why={step.why} depth={0} />
         </div>
       </div>
     </div>
@@ -484,13 +457,12 @@ const PROOF = {
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function RecursiveProofStepper({ params = {} }) {
   const [currentStep, setCurrentStep] = useState(0);
-  const ready = useMath();
   const steps = PROOF.steps;
   const total = steps.length;
   const step = steps[currentStep];
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "0.5rem 0", maxWidth: 740 }}>
+    <div style={{ fontFamily: "inherit", padding: "0.5rem 0", maxWidth: 740 }}>
 
       {/* ── Global style injection ── */}
       <style>{`
@@ -502,33 +474,33 @@ export default function RecursiveProofStepper({ params = {} }) {
 
       {/* ── Problem statement header ── */}
       <div style={{
-        background: "var(--color-background-secondary)",
-        border: "0.5px solid var(--color-border-tertiary)",
+        background: "var(--app-sunk)",
+        border: "0.5px solid var(--app-line)",
         borderRadius: 12, padding: "18px 22px", marginBottom: 20,
       }}>
         <div style={{
           fontSize: 10, fontWeight: 600, textTransform: "uppercase",
-          letterSpacing: "0.1em", color: "var(--color-text-tertiary)",
+          letterSpacing: "0.1em", color: "var(--app-muted)",
           marginBottom: 6,
         }}>
           Proof — First Principles
         </div>
         <div style={{
-          fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)",
+          fontSize: 16, fontWeight: 500, color: "var(--app-text)",
           marginBottom: 14, lineHeight: 1.45,
         }}>
           {PROOF.title}
         </div>
         <div style={{
-          background: "var(--color-background-primary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-panel)",
+          border: "0.5px solid var(--app-line)",
           borderRadius: 8, padding: "14px 16px",
           textAlign: "center", overflowX: "auto", marginBottom: 12,
         }}>
-          <MathRenderer tex={PROOF.problem} display ready={ready} />
+          <M t={PROOF.problem} display />
         </div>
         <p style={{
-          fontSize: 13, color: "var(--color-text-secondary)",
+          fontSize: 13, color: "var(--app-muted)",
           lineHeight: 1.65, marginBottom: 0,
         }}>
           {PROOF.preamble}
@@ -544,10 +516,10 @@ export default function RecursiveProofStepper({ params = {} }) {
             style={{
               flex: 1, height: 5, borderRadius: 3, cursor: "pointer",
               background: i < currentStep
-                ? "var(--color-text-tertiary)"
+                ? "var(--app-muted)"
                 : i === currentStep
-                  ? "var(--color-text-primary)"
-                  : "var(--color-border-tertiary)",
+                  ? "var(--app-text)"
+                  : "var(--app-line)",
               transition: "background 0.2s",
               transform: i === currentStep ? "scaleY(1.4)" : "scaleY(1)",
             }}
@@ -562,7 +534,6 @@ export default function RecursiveProofStepper({ params = {} }) {
           step={step}
           index={currentStep}
           total={total}
-          ready={ready}
         />
       </div>
 
@@ -578,7 +549,7 @@ export default function RecursiveProofStepper({ params = {} }) {
           ← Previous step
         </button>
         <span style={{
-          fontSize: 12, color: "var(--color-text-tertiary)",
+          fontSize: 12, color: "var(--app-muted)",
           minWidth: 72, textAlign: "center",
         }}>
           Step {currentStep + 1} / {total}

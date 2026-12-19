@@ -189,7 +189,7 @@ export default function ComplexPlaneViz({ params = {} }) {
   return (
     <div ref={containerRef} className="w-full">
       <svg ref={svgRef} className="w-full" />
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '6px 0 0', textAlign: 'center' }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '6px 0 0', textAlign: 'center' }}>
         Drag the blue (z₁) and purple (z₂) points — the green product updates live
       </p>
     </div>

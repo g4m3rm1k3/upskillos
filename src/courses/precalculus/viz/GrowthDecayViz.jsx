@@ -120,9 +120,9 @@ export default function GrowthDecayViz({ params = {} }) {
     return () => ro.disconnect()
   }, [P, r, mode, tMax, params.currentStep])
 
-  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const activeBtn = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactiveBtn = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const activeBtn = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactiveBtn = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -142,11 +142,11 @@ export default function GrowthDecayViz({ params = {} }) {
             <input type="range" min={min} max={max} step={step} value={val}
               onChange={e => set(parseFloat(e.target.value))}
               style={{ flex: 1, accentColor: color }} />
-            <span style={{ fontSize: 12, minWidth: 52, textAlign: 'right', color: 'var(--color-text-secondary)' }}>{fmt(val)}</span>
+            <span style={{ fontSize: 12, minWidth: 52, textAlign: 'right', color: 'var(--app-muted)' }}>{fmt(val)}</span>
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '6px 0 0' }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '6px 0 0' }}>
         Blue = continuous · Pink dashed = monthly · Gold dashed = annual · Green marker = doubling time or half-life
       </p>
     </div>

@@ -17,44 +17,18 @@
  *   - Semantic color coding
  */
 
-import { useState, useEffect, useRef } from "react";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const lnk = document.createElement("link");
-    lnk.rel = "stylesheet";
-    lnk.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(lnk);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import { useState } from "react";
+import M from "../../../components/math/M.jsx";
 
 const DS = [
-  { border: "#6366f1", bg: "#eef2ff", text: "#4338ca", panelBg: "var(--color-background-secondary)" },
-  { border: "#0891b2", bg: "#ecfeff", text: "#0e7490", panelBg: "var(--color-background-primary)" },
-  { border: "#059669", bg: "#ecfdf5", text: "#047857", panelBg: "var(--color-background-secondary)" },
-  { border: "#d97706", bg: "#fffbeb", text: "#b45309", panelBg: "var(--color-background-primary)" },
+  { border: "#6366f1", bg: "#eef2ff", text: "#4338ca", panelBg: "var(--app-sunk)" },
+  { border: "#0891b2", bg: "#ecfeff", text: "#0e7490", panelBg: "var(--app-panel)" },
+  { border: "#059669", bg: "#ecfdf5", text: "#047857", panelBg: "var(--app-sunk)" },
+  { border: "#d97706", bg: "#fffbeb", text: "#b45309", panelBg: "var(--app-panel)" },
 ];
 const DL = ["Why?", "But why?", "Prove it", "From scratch"];
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = DS[Math.min(depth, DS.length - 1)];
@@ -68,18 +42,18 @@ function WhyPanel({ why, depth = 0, ready }) {
       {open && (
         <div style={{ marginTop: 6, padding: "12px 14px", background: d.panelBg, border: `0.5px solid ${d.border}22`, borderLeft: `3px solid ${d.border}`, borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
           <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 7px", borderRadius: 4, marginBottom: 8, display: "inline-block", background: d.bg, color: d.text }}>{lbl}</span>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--color-text-primary)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
-          {why.math && <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}><M t={why.math} display ready={ready} /></div>}
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
+          {why.math && <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}><M t={why.math} display /></div>}
           {why.steps && <div style={{ marginTop: 8 }}>{why.steps.map((st, i) => (
             <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
               <div style={{ minWidth: 20, height: 20, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 10, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
               <div>
-                <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--color-text-primary)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
-                {st.math && <div style={{ background: "var(--color-background-secondary)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display ready={ready} /></div>}
+                <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--app-text)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
+                {st.math && <div style={{ background: "var(--app-sunk)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display /></div>}
               </div>
             </div>
           ))}</div>}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} ready={ready} />}
+          {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
         </div>
       )}
     </div>
@@ -883,20 +857,19 @@ export default function CombinedDerivativeSolver({ params = {} }) {
   const [selProblem, setSelProblem] = useState(0);
   const [revealStep, setRevealStep] = useState(0);
   const [showVerify, setShowVerify] = useState(false);
-  const ready = useMath();
 
   const p = PROBLEMS[selProblem];
 
-  const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "10px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+  const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "10px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
         {[["framework", "Decision framework"], ["problems", "Problem solver (15 problems)"], ["strategy", "Strategy guide"]].map(([key, label]) => (
-          <button key={key} onClick={() => setTab(key)} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 13, cursor: "pointer", fontWeight: tab === key ? 500 : 400, border: `0.5px solid ${tab === key ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: tab === key ? "var(--color-background-info)" : "transparent", color: tab === key ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>
+          <button key={key} onClick={() => setTab(key)} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 13, cursor: "pointer", fontWeight: tab === key ? 500 : 400, border: `0.5px solid ${tab === key ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: tab === key ? "var(--app-accent-soft)" : "transparent", color: tab === key ? "var(--app-accent)" : "var(--app-muted)" }}>
             {label}
           </button>
         ))}
@@ -914,17 +887,17 @@ export default function CombinedDerivativeSolver({ params = {} }) {
             <div key={i} style={{ ...card, borderLeft: `3px solid ${h.color}`, borderRadius: 0, marginBottom: 10 }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 8 }}>
                 <div style={{ width: 26, height: 26, borderRadius: "50%", background: h.color, color: "#fff", fontSize: 13, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{h.level}</div>
-                <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{h.label}</div>
+                <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)" }}>{h.label}</div>
               </div>
-              <p style={{ fontSize: 13, color: "var(--color-text-secondary)", marginBottom: 10, lineHeight: 1.6, paddingLeft: 36 }}>{h.rule}</p>
+              <p style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 10, lineHeight: 1.6, paddingLeft: 36 }}>{h.rule}</p>
               <div style={{ paddingLeft: 36 }}>
                 {h.questions.map((q, j) => (
                   <div key={j} style={{ display: "flex", gap: 8, marginBottom: 6, fontSize: 13 }}>
                     <span style={{ color: h.color, fontWeight: 500, flexShrink: 0 }}>→</span>
-                    <div><span style={{ color: "var(--color-text-primary)" }}>{q.q}</span><span style={{ color: "var(--color-text-secondary)" }}> {q.a}</span></div>
+                    <div><span style={{ color: "var(--app-text)" }}>{q.q}</span><span style={{ color: "var(--app-muted)" }}> {q.a}</span></div>
                   </div>
                 ))}
-                <WhyPanel why={h.why} depth={0} ready={ready} />
+                <WhyPanel why={h.why} depth={0} />
               </div>
             </div>
           ))}
@@ -936,17 +909,17 @@ export default function CombinedDerivativeSolver({ params = {} }) {
         <div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
             {PROBLEMS.map((prob, i) => (
-              <button key={i} onClick={() => { setSelProblem(i); setRevealStep(0); setShowVerify(false); }} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === selProblem ? 600 : 400, border: `0.5px solid ${i === selProblem ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: i === selProblem ? "var(--color-background-info)" : "transparent", color: i === selProblem ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>
+              <button key={i} onClick={() => { setSelProblem(i); setRevealStep(0); setShowVerify(false); }} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === selProblem ? 600 : 400, border: `0.5px solid ${i === selProblem ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: i === selProblem ? "var(--app-accent-soft)" : "transparent", color: i === selProblem ? "var(--app-accent)" : "var(--app-muted)" }}>
                 {prob.label}
               </button>
             ))}
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "var(--font-serif)", color: "var(--color-text-primary)" }}>
-              d/dx [<span style={{ color: "var(--color-text-info)" }}>{p.label}</span>]
+            <div style={{ fontSize: 20, fontWeight: 700, fontFamily: "Georgia, serif", color: "var(--app-text)" }}>
+              d/dx [<span style={{ color: "var(--app-accent)" }}>{p.label}</span>]
             </div>
-            <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "var(--color-background-secondary)", color: "var(--color-text-secondary)", border: "0.5px solid var(--color-border-secondary)" }}>
+            <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "var(--app-sunk)", color: "var(--app-muted)", border: "0.5px solid var(--app-line-strong)" }}>
               {p.difficulty}
             </span>
           </div>
@@ -961,49 +934,49 @@ export default function CombinedDerivativeSolver({ params = {} }) {
             const isFinal = i === p.steps.length - 1;
             const tc = st.tagStyle;
             return (
-              <div key={i} style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, overflow: "hidden", marginBottom: 8, boxShadow: "0 1px 3px rgba(0,0,0,.04)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 18px", borderBottom: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)" }}>
-                  <div style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--color-text-primary)", color: "var(--color-background-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{i + 1}</div>
+              <div key={i} style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden", marginBottom: 8, boxShadow: "0 1px 3px rgba(0,0,0,.04)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 18px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)" }}>
+                  <div style={{ width: 28, height: 28, borderRadius: "50%", background: "var(--app-text)", color: "var(--app-panel)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{i + 1}</div>
                   <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "3px 9px", borderRadius: 20, background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}>{st.tag}</span>
                 </div>
                 <div style={{ padding: "14px 18px 0" }}>
-                  <p style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.55, color: "var(--color-text-primary)", marginBottom: 12 }}>{st.instruction}</p>
-                  <div style={{ background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 8, padding: "16px 14px", textAlign: "center", overflowX: "auto", fontSize: 16, marginBottom: 10 }}>
-                    <M t={st.math} display ready={ready} />
+                  <p style={{ fontSize: 15, fontWeight: 500, lineHeight: 1.55, color: "var(--app-text)", marginBottom: 12 }}>{st.instruction}</p>
+                  <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 8, padding: "16px 14px", textAlign: "center", overflowX: "auto", fontSize: 16, marginBottom: 10 }}>
+                    <M t={st.math} display />
                   </div>
-                  {st.note && <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6, fontStyle: "italic", paddingLeft: 10, borderLeft: "2px solid var(--color-border-secondary)", marginBottom: 8 }}>{st.note}</p>}
-                  <div style={{ paddingBottom: 14 }}><WhyPanel why={st.why} depth={0} ready={ready} /></div>
+                  {st.note && <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.6, fontStyle: "italic", paddingLeft: 10, borderLeft: "2px solid var(--app-line-strong)", marginBottom: 8 }}>{st.note}</p>}
+                  <div style={{ paddingBottom: 14 }}><WhyPanel why={st.why} depth={0} /></div>
                 </div>
               </div>
             );
           })}
 
           {revealStep < p.steps.length - 1 && (
-            <button onClick={() => setRevealStep(s => s + 1)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: "0.5px solid var(--color-border-info)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", textAlign: "left", fontSize: 13, marginBottom: 8, fontWeight: 500 }}>
+            <button onClick={() => setRevealStep(s => s + 1)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: "0.5px solid var(--app-accent)", background: "var(--app-accent-soft)", color: "var(--app-accent)", cursor: "pointer", textAlign: "left", fontSize: 13, marginBottom: 8, fontWeight: 500 }}>
               ▶ Next step
             </button>
           )}
 
           {revealStep === p.steps.length - 1 && (
             <div>
-              <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "var(--color-background-warning)", marginBottom: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-warning)", marginBottom: 4, letterSpacing: ".06em", textTransform: "uppercase" }}>Watch out for</div>
-                <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{p.watchFor}</div>
+              <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "color-mix(in srgb, var(--app-warn) 12%, transparent)", marginBottom: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-warn)", marginBottom: 4, letterSpacing: ".06em", textTransform: "uppercase" }}>Watch out for</div>
+                <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.6 }}>{p.watchFor}</div>
               </div>
               <button onClick={() => setShowVerify(v => !v)} style={{ padding: "5px 14px", borderRadius: 8, border: "0.5px solid #059669", background: showVerify ? "#ecfdf5" : "transparent", color: "#059669", cursor: "pointer", fontSize: 12, fontWeight: 500, marginBottom: 8 }}>
                 {showVerify ? "▼" : "▶"} Final answer + verify
               </button>
               {showVerify && (
-                <div style={{ padding: "12px 14px", borderLeft: "3px solid #059669", borderRadius: "0 8px 8px 0", background: "var(--color-background-success)", animation: "sd .16s ease-out" }}>
+                <div style={{ padding: "12px 14px", borderLeft: "3px solid #059669", borderRadius: "0 8px 8px 0", background: "color-mix(in srgb, var(--app-ok) 12%, transparent)", animation: "sd .16s ease-out" }}>
                   <div style={{ fontSize: 11, color: "#047857", fontWeight: 600, marginBottom: 6, textTransform: "uppercase", letterSpacing: ".06em" }}>Answer</div>
-                  <div style={{ overflowX: "auto" }}><M t={p.answer} display ready={ready} /></div>
+                  <div style={{ overflowX: "auto" }}><M t={p.answer} display /></div>
                 </div>
               )}
             </div>
           )}
 
           {revealStep > 0 && (
-            <button onClick={() => { setRevealStep(0); setShowVerify(false); }} style={{ marginTop: 8, padding: "5px 14px", borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "transparent", color: "var(--color-text-secondary)", cursor: "pointer", fontSize: 12 }}>
+            <button onClick={() => { setRevealStep(0); setShowVerify(false); }} style={{ marginTop: 8, padding: "5px 14px", borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "transparent", color: "var(--app-muted)", cursor: "pointer", fontSize: 12 }}>
               ← Reset steps
             </button>
           )}
@@ -1018,9 +991,9 @@ export default function CombinedDerivativeSolver({ params = {} }) {
           </div>
           {STRATEGIES.map((s, i) => (
             <div key={i} style={{ ...card, borderLeft: `3px solid ${s.color}`, borderRadius: 0, marginBottom: 10 }}>
-              <div style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 6 }}>{i + 1}. {s.title}</div>
-              <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6, marginBottom: 8 }}>{s.body}</p>
-              <div style={{ background: s.bg, borderRadius: 6, padding: "8px 12px", fontSize: 12, color: s.color, fontFamily: "var(--font-mono)" }}>{s.example}</div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-text)", marginBottom: 6 }}>{i + 1}. {s.title}</div>
+              <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6, marginBottom: 8 }}>{s.body}</p>
+              <div style={{ background: s.bg, borderRadius: 6, padding: "8px 12px", fontSize: 12, color: s.color, fontFamily: "ui-monospace, monospace" }}>{s.example}</div>
             </div>
           ))}
         </div>

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { useIsDark } from '../../utils/useIsDark.js'
 
 const THEME = {
   dark: {
@@ -27,17 +28,6 @@ const THEME = {
     spotLight2: { color: '#c8e8ff', intensity: 0.8 },
     dustColor: '#c8a060',
   },
-}
-
-function useIsDark() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  useEffect(() => {
-    const el = document.documentElement
-    const obs = new MutationObserver(() => setDark(el.classList.contains('dark')))
-    obs.observe(el, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
 }
 
 const BOOK_COLORS = ['#264653', '#2a9d8f', '#e9c46a', '#f4a261', '#e76f51', '#4a4e69', '#8ecae6', '#b5838d']

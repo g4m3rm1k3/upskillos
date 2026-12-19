@@ -1,18 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import * as d3 from 'd3'
 import SliderControl from './SliderControl.jsx'
-
-function useIsDark() {
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    const update = () => setIsDark(document.documentElement.classList.contains('dark'));
-    update();
-    const ob = new MutationObserver(update);
-    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => ob.disconnect();
-  }, []);
-  return isDark;
-}
+import { useIsDark } from '../../../utils/useIsDark.js'
 
 const SVG_W = 580
 const SVG_H = 400

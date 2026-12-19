@@ -53,7 +53,7 @@ function EpsilonDeltaViz() {
       svg.append("text").attr("x", W - 10).attr("y", yS(L + eps) + 12).attr("text-anchor", "end").attr("fill", C.eps).attr("font-size", 10).text(`ε = ${eps.toFixed(2)}`);
       svg.append("text").attr("x", xS(a + delta) + 3).attr("y", H - 12).attr("fill", C.delta).attr("font-size", 10).text(`δ = ${delta.toFixed(2)}`);
       // Open circle at (a, L)
-      svg.append("circle").attr("cx", xS(a)).attr("cy", yS(L)).attr("r", 6).attr("fill", "var(--color-background-primary)").attr("stroke", C.pt).attr("stroke-width", 2);
+      svg.append("circle").attr("cx", xS(a)).attr("cy", yS(L)).attr("r", 6).attr("fill", "var(--app-panel)").attr("stroke", C.pt).attr("stroke-width", 2);
     };
     const ro = new ResizeObserver(draw); if (cRef.current) ro.observe(cRef.current); draw(); return () => ro.disconnect();
   }, [eps]);
@@ -61,11 +61,11 @@ function EpsilonDeltaViz() {
   return (
     <div ref={cRef}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 60 }}>ε = {eps.toFixed(2)}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 60 }}>ε = {eps.toFixed(2)}</span>
         <input type="range" min={0.1} max={1.5} step={0.05} value={eps} onChange={e => setEps(parseFloat(e.target.value))} style={{ flex: 1, accentColor: "#34d399" }} />
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
-      <p style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
+      <p style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>
         Green band = ε tolerance on the output. Gold band = δ response on the input. ε-δ definition: for any ε{'>'}0, find δ{'>'}0 so that when x is within δ of a, f(x) is within ε of L. The limit IS the L that makes this work for every ε.
       </p>
     </div>
@@ -94,7 +94,7 @@ function DiffQuotientViz() {
       const tanSlope = fp(x0);
       svg.append("line").attr("x1", xS(0.5)).attr("y1", yS(f(x0) + slope * (0.5 - x0))).attr("x2", xS(3)).attr("y2", yS(f(x0) + slope * (3 - x0))).attr("stroke", C.sec).attr("stroke-width", 2).attr("stroke-dasharray", "5,3");
       svg.append("line").attr("x1", xS(0.5)).attr("y1", yS(f(x0) + tanSlope * (0.5 - x0))).attr("x2", xS(3)).attr("y2", yS(f(x0) + tanSlope * (3 - x0))).attr("stroke", C.tan).attr("stroke-width", h < 0.15 ? 2.5 : 1.5).attr("opacity", Math.max(0.3, 1 - h * 0.5));
-      [x0, x0 + h].forEach((x, i) => svg.append("circle").attr("cx", xS(x)).attr("cy", yS(f(x))).attr("r", 5).attr("fill", i === 0 ? C.pt : C.sec).attr("stroke", "var(--color-background-primary)").attr("stroke-width", 2));
+      [x0, x0 + h].forEach((x, i) => svg.append("circle").attr("cx", xS(x)).attr("cy", yS(f(x))).attr("r", 5).attr("fill", i === 0 ? C.pt : C.sec).attr("stroke", "var(--app-panel)").attr("stroke-width", 2));
       svg.append("text").attr("x", W - 10).attr("y", 16).attr("text-anchor", "end").attr("fill", C.sec).attr("font-size", 11).text(`[f(x+h)−f(x)]/h = ${slope.toFixed(4)}`);
       svg.append("text").attr("x", W - 10).attr("y", 30).attr("text-anchor", "end").attr("fill", C.tan).attr("font-size", 11).text(`f′(${x0}) = ${tanSlope} ← as h→0`);
     };
@@ -104,11 +104,11 @@ function DiffQuotientViz() {
   return (
     <div ref={cRef}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 60 }}>h = {h.toFixed(3)}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 60 }}>h = {h.toFixed(3)}</span>
         <input type="range" min={0.005} max={1.5} step={0.005} value={h} onChange={e => setH(parseFloat(e.target.value))} style={{ flex: 1, accentColor: "#fbbf24" }} />
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
-      <p style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
+      <p style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>
         The difference quotient [f(x+h)−f(x)]/h is a limit calculation — a Chapter 2 tool being used to define the derivative. Shrink h→0 and the secant (gold) collapses to the tangent (green). That limit IS f′(x).
       </p>
     </div>
@@ -123,27 +123,27 @@ const TECHNIQUES = [
   { name: "L'Hôpital's Rule", when: "0/0 or ∞/∞ forms (CHAPTER 4)", example: "lim(x→0)(sin x)/x — previewed here", formula: "\\lim\\frac{f}{g} = \\lim\\frac{f'}{g'} \\quad (\\text{Ch 4})" },
 ];
 
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
 export default function Ch2Review({ params = {} }) {
   const [tab, setTab] = useState("map");
   const [techIdx, setTechIdx] = useState(0);
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
-      <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", marginBottom: 14 }}>
+      <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#1D9E75", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 2 Review</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 4 }}>Limits</div>
-        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>Limits</div>
+        <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
           Limits are the engine of calculus. Every derivative is a limit. Every integral is a limit. The ε-δ definition makes "approaching" rigorous. Chapter 2 asks: what value does f(x) approach as x approaches a?
         </div>
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
         {[["map", "Chapter map"], ["epsdelta", "ε-δ definition"], ["techniques", "Limit techniques"], ["bridge", "Bridge → Ch 3: Derivatives"]].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#1D9E75" : "var(--color-border-secondary)"}`, background: tab === k ? "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))" : "transparent", color: tab === k ? "#085041" : "var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#1D9E75" : "var(--app-line-strong)"}`, background: tab === k ? "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))" : "transparent", color: tab === k ? "#085041" : "var(--app-muted)" }}>{l}</button>
         ))}
       </div>
 
@@ -156,17 +156,17 @@ export default function Ch2Review({ params = {} }) {
               { sec: "2.4", topic: "Continuity", key: "f continuous at a iff: f(a) defined, limit exists, and they're equal. IVT: continuous on [a,b] → hits every value between f(a) and f(b).", color: "#0891b2" },
               { sec: "2.5", topic: "ε-δ definition", key: "For any ε>0, there exists δ>0 such that 0<|x−a|<δ → |f(x)−L|<ε. Makes 'approaching' precise.", color: "#BA7517" },
             ].map((row, i) => (
-              <div key={i} style={{ display: "flex", gap: 12, padding: "8px 0", borderBottom: i < 3 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ display: "flex", gap: 12, padding: "8px 0", borderBottom: i < 3 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ minWidth: 36, fontSize: 11, fontWeight: 600, color: row.color, paddingTop: 2 }}>{row.sec}</div>
                 <div style={{ minWidth: 130, fontSize: 13, fontWeight: 500 }}>{row.topic}</div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{row.key}</div>
+                <div style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.6 }}>{row.key}</div>
               </div>
             ))}
           </div>
           <div style={{ ...card }}>
             <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 8 }}>The three special limits to memorise cold</div>
             {["\\lim_{x\\to 0}\\frac{\\sin x}{x} = 1", "\\lim_{x\\to 0}\\frac{1-\\cos x}{x} = 0", "\\lim_{x\\to 0}(1+x)^{1/x} = e"].map((f, i) => (
-              <div key={i} style={{ background: "var(--color-background-primary)", borderRadius: 6, padding: "8px 12px", marginBottom: 4, textAlign: "center" }}>
+              <div key={i} style={{ background: "var(--app-panel)", borderRadius: 6, padding: "8px 12px", marginBottom: 4, textAlign: "center" }}>
                 <M t={f} display />
               </div>
             ))}
@@ -176,10 +176,10 @@ export default function Ch2Review({ params = {} }) {
 
       {tab === "epsdelta" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #BA7517", borderRadius: 0, background: "color-mix(in srgb, #BA7517 14%, var(--color-background-secondary))", marginBottom: 12 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 6 }}>The ε-δ definition — what it actually says</div>
+          <div style={{ ...card, borderLeft: "3px solid #BA7517", borderRadius: 0, background: "color-mix(in srgb, #BA7517 14%, var(--app-sunk))", marginBottom: 12 }}>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-text)", marginBottom: 6 }}>The ε-δ definition — what it actually says</div>
             <M t={"\\lim_{x\\to a}f(x) = L \\iff \\forall\\,\\varepsilon>0,\\;\\exists\\,\\delta>0: \\; 0<|x-a|<\\delta \\Rightarrow |f(x)-L|<\\varepsilon"} display />
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7, marginTop: 8 }}>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7, marginTop: 8 }}>
               Translation: You name any tolerance ε on the output. I can find a window δ on the input so that all x within δ of a produce f(x) within ε of L. This works for every ε you could possibly name.
             </div>
           </div>
@@ -191,7 +191,7 @@ export default function Ch2Review({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 10, flexWrap: "wrap" }}>
             {TECHNIQUES.map((t, i) => (
-              <button key={i} onClick={() => setTechIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === techIdx ? 600 : 400, border: `0.5px solid ${i === techIdx ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: i === techIdx ? "var(--color-background-info)" : "transparent", color: i === techIdx ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>
+              <button key={i} onClick={() => setTechIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === techIdx ? 600 : 400, border: `0.5px solid ${i === techIdx ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: i === techIdx ? "var(--app-accent-soft)" : "transparent", color: i === techIdx ? "var(--app-accent)" : "var(--app-muted)" }}>
                 {t.name.split(" ")[0]}
               </button>
             ))}
@@ -200,12 +200,12 @@ export default function Ch2Review({ params = {} }) {
             const t = TECHNIQUES[techIdx];
             return (
               <div style={{ animation: "sd .16s ease-out" }}>
-                <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))" }}>
-                  <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 4 }}>{t.name}</div>
-                  <div style={{ fontSize: 13, color: "var(--color-text-secondary)", marginBottom: 4 }}><strong>When to use:</strong> {t.when}</div>
-                  <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{t.example}</div>
+                <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))" }}>
+                  <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>{t.name}</div>
+                  <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 4 }}><strong>When to use:</strong> {t.when}</div>
+                  <div style={{ fontSize: 12, color: "var(--app-muted)" }}>{t.example}</div>
                 </div>
-                <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center" }}>
+                <div style={{ ...card, background: "var(--app-panel)", textAlign: "center" }}>
                   <M t={t.formula} display />
                 </div>
               </div>
@@ -216,10 +216,10 @@ export default function Ch2Review({ params = {} }) {
 
       {tab === "bridge" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))", marginBottom: 12 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 6 }}>The derivative is a limit — the bridge to Chapter 3</div>
+          <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--app-sunk))", marginBottom: 12 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)", marginBottom: 6 }}>The derivative is a limit — the bridge to Chapter 3</div>
             <M t={"f'(x) = \\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}"} display />
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7, marginTop: 8 }}>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7, marginTop: 8 }}>
               Every differentiation rule in Chapter 3 is derived by evaluating this limit. The power rule, product rule, chain rule — all proofs start here. Chapter 2 gave you the tools (factoring, conjugates, special limits). Chapter 3 uses them.
             </div>
           </div>
@@ -231,9 +231,9 @@ export default function Ch2Review({ params = {} }) {
               { limit: "lim(h→0) [(x+h)ⁿ−xⁿ]/h", deriv: "= nxⁿ⁻¹ — the Power Rule, proved by the binomial theorem + limit laws" },
               { limit: "lim(h→0) [eˣ⁺ʰ−eˣ]/h = eˣ·lim(h→0)(eʰ−1)/h", deriv: "= eˣ — uses the limit definition of e from Chapter 1" },
             ].map((item, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ fontSize: 12, color: "#1D9E75", fontWeight: 600, marginBottom: 3 }}>Ch 2: {item.limit}</div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>Ch 3: {item.deriv}</div>
+                <div style={{ fontSize: 12, color: "var(--app-muted)" }}>Ch 3: {item.deriv}</div>
               </div>
             ))}
           </div>

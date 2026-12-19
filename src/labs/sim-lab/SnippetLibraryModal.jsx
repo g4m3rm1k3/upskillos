@@ -1,4 +1,4 @@
-import { useIsDark } from '../../hooks/useIsDark.js'
+import { useIsDark } from '../../utils/useIsDark.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Copy, Search, X } from 'lucide-react'
 import { buildSandbox } from '../../utils/simSandbox.js'

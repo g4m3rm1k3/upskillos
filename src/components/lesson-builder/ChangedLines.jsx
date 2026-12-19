@@ -2,7 +2,7 @@
 
 import { DiffEditor } from '@monaco-editor/react'
 import { useEffect, useRef } from 'react'
-import { useIsDark } from '../../hooks/useIsDark.js'
+import { useIsDark } from '../../utils/useIsDark.js'
 
 const OPTIONS = { readOnly: true, minimap: { enabled: false }, fontSize: 12, wordWrap: 'on', scrollBeyondLastLine: false, hideUnchangedRegions: { enabled: true } }
 

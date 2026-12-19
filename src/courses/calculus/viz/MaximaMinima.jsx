@@ -8,40 +8,16 @@
  */
 import { useState, useEffect, useRef } from "react";
 import * as d3 from "d3";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const lnk = document.createElement("link"); lnk.rel = "stylesheet";
-    lnk.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(lnk);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 const DS = [
-  { border:"#6366f1",bg:"#eef2ff",text:"#4338ca",panelBg:"var(--color-background-secondary)" },
-  { border:"#0891b2",bg:"#ecfeff",text:"#0e7490",panelBg:"var(--color-background-primary)" },
-  { border:"#059669",bg:"#ecfdf5",text:"#047857",panelBg:"var(--color-background-secondary)" },
-  { border:"#d97706",bg:"#fffbeb",text:"#b45309",panelBg:"var(--color-background-primary)" },
+  { border:"#6366f1",bg:"#eef2ff",text:"#4338ca",panelBg:"var(--app-sunk)" },
+  { border:"#0891b2",bg:"#ecfeff",text:"#0e7490",panelBg:"var(--app-panel)" },
+  { border:"#059669",bg:"#ecfdf5",text:"#047857",panelBg:"var(--app-sunk)" },
+  { border:"#d97706",bg:"#fffbeb",text:"#b45309",panelBg:"var(--app-panel)" },
 ];
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = DS[Math.min(depth,3)];
@@ -55,16 +31,16 @@ function WhyPanel({ why, depth = 0, ready }) {
       {open&&(
         <div style={{ marginTop:6,padding:"12px 14px",background:d.panelBg,border:`0.5px solid ${d.border}22`,borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
           <span style={{ fontSize:10,fontWeight:600,letterSpacing:".07em",textTransform:"uppercase",padding:"2px 7px",borderRadius:4,marginBottom:8,display:"inline-block",background:d.bg,color:d.text }}>{lbl}</span>
-          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--color-text-primary)",marginBottom:why.math||why.steps?10:0 }}>{why.explanation}</p>
-          {why.math&&<div style={{ background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,padding:"10px 14px",textAlign:"center",overflowX:"auto",marginBottom:6 }}><M t={why.math} display ready={ready}/></div>}
+          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--app-text)",marginBottom:why.math||why.steps?10:0 }}>{why.explanation}</p>
+          {why.math&&<div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:6,padding:"10px 14px",textAlign:"center",overflowX:"auto",marginBottom:6 }}><M t={why.math} display/></div>}
           {why.steps&&<div style={{ marginTop:8 }}>{why.steps.map((st,i)=>(
             <div key={i} style={{ display:"flex",gap:8,marginBottom:8,alignItems:"flex-start" }}>
               <div style={{ minWidth:20,height:20,borderRadius:"50%",background:d.border,color:"#fff",fontSize:10,fontWeight:700,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center" }}>{i+1}</div>
-              <div><p style={{ fontSize:12,lineHeight:1.6,color:"var(--color-text-primary)",marginBottom:st.math?4:0 }}>{st.text}</p>
-              {st.math&&<div style={{ background:"var(--color-background-secondary)",borderRadius:6,padding:"6px 10px",textAlign:"center",overflowX:"auto",marginTop:3 }}><M t={st.math} display ready={ready}/></div>}</div>
+              <div><p style={{ fontSize:12,lineHeight:1.6,color:"var(--app-text)",marginBottom:st.math?4:0 }}>{st.text}</p>
+              {st.math&&<div style={{ background:"var(--app-sunk)",borderRadius:6,padding:"6px 10px",textAlign:"center",overflowX:"auto",marginTop:3 }}><M t={st.math} display/></div>}</div>
             </div>
           ))}</div>}
-          {why.why&&<WhyPanel why={why.why} depth={depth+1} ready={ready}/>}
+          {why.why&&<WhyPanel why={why.why} depth={depth+1}/>}
         </div>
       )}
     </div>
@@ -72,7 +48,7 @@ function WhyPanel({ why, depth = 0, ready }) {
 }
 
 // ── Interactive extrema graph ────────────────────────────────────────────────
-function ExtremaViz({ ready }) {
+function ExtremaViz() {
   const svgRef = useRef(null);
   const containerRef = useRef(null);
   const [fnKey, setFnKey] = useState("cubic");
@@ -121,14 +97,14 @@ function ExtremaViz({ ready }) {
         const cy=f(cx);
         const isMax=cy===globalMax.y||Math.abs(cy-globalMax.y)<0.001;
         const isMin=cy===globalMin.y||Math.abs(cy-globalMin.y)<0.001;
-        svg.append("circle").attr("cx",xS(cx)).attr("cy",yS(cy)).attr("r",7).attr("fill",isMax?C.abs_max:isMin?C.abs_min:C.local).attr("stroke","var(--color-background-primary)").attr("stroke-width",2);
+        svg.append("circle").attr("cx",xS(cx)).attr("cy",yS(cy)).attr("r",7).attr("fill",isMax?C.abs_max:isMin?C.abs_min:C.local).attr("stroke","var(--app-panel)").attr("stroke-width",2);
         svg.append("text").attr("x",xS(cx)).attr("y",yS(cy)+(isMax?-10:14)).attr("text-anchor","middle").attr("fill",isMax?C.abs_max:isMin?C.abs_min:C.local).attr("font-size",10).text(isMax?"Max":isMin?"Min":"CP");
       });
       // Draw endpoints
       endVals.forEach(({x,y})=>{
         const isMax=x===globalMax.x||Math.abs(y-globalMax.y)<0.001;
         const isMin=x===globalMin.x||Math.abs(y-globalMin.y)<0.001;
-        svg.append("circle").attr("cx",xS(x)).attr("cy",yS(y)).attr("r",7).attr("fill",isMax?C.abs_max:isMin?C.abs_min:C.endpt).attr("stroke","var(--color-background-primary)").attr("stroke-width",2);
+        svg.append("circle").attr("cx",xS(x)).attr("cy",yS(y)).attr("r",7).attr("fill",isMax?C.abs_max:isMin?C.abs_min:C.endpt).attr("stroke","var(--app-panel)").attr("stroke-width",2);
         svg.append("text").attr("x",xS(x)+(x===a?10:-10)).attr("y",yS(y)+(y>0?-10:14)).attr("text-anchor",x===a?"start":"end").attr("fill",isMax?C.abs_max:isMin?C.abs_min:C.endpt).attr("font-size",10).text(x===a?"a":"b");
       });
     };
@@ -142,11 +118,11 @@ function ExtremaViz({ ready }) {
     <div ref={containerRef}>
       <div style={{ display:"flex",gap:6,marginBottom:8 }}>
         {Object.entries(fns).map(([k,{label}])=>(
-          <button key={k} onClick={()=>setFnKey(k)} style={{ padding:"3px 10px",borderRadius:14,fontSize:12,cursor:"pointer",border:`0.5px solid ${fnKey===k?"var(--color-border-info)":"var(--color-border-secondary)"}`,background:fnKey===k?"var(--color-background-info)":"transparent",color:fnKey===k?"var(--color-text-info)":"var(--color-text-secondary)" }}>{label}</button>
+          <button key={k} onClick={()=>setFnKey(k)} style={{ padding:"3px 10px",borderRadius:14,fontSize:12,cursor:"pointer",border:`0.5px solid ${fnKey===k?"var(--app-accent)":"var(--app-line-strong)"}`,background:fnKey===k?"var(--app-accent-soft)":"transparent",color:fnKey===k?"var(--app-accent)":"var(--app-muted)" }}>{label}</button>
         ))}
       </div>
-      <svg ref={svgRef} style={{ width:"100%",display:"block",borderRadius:8,background:"var(--color-background-secondary)" }}/>
-      <p style={{ fontSize:11,color:"var(--color-text-tertiary)",marginTop:4 }}>
+      <svg ref={svgRef} style={{ width:"100%",display:"block",borderRadius:8,background:"var(--app-sunk)" }}/>
+      <p style={{ fontSize:11,color:"var(--app-muted)",marginTop:4 }}>
         Red = absolute max · Green = absolute min · Gold = other critical points · Purple = endpoints. Shaded = the closed interval [a,b].
       </p>
     </div>
@@ -195,10 +171,9 @@ const EXAMPLES = [
   },
 ];
 
-const card = { background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px 14px",border:"0.5px solid var(--color-border-tertiary)",marginBottom:8 };
+const card = { background:"var(--app-sunk)",borderRadius:"8px",padding:"12px 14px",border:"0.5px solid var(--app-line)",marginBottom:8 };
 
 export default function MaximaMinima({ params={} }) {
-  const ready = useMath();
   const [tab, setTab] = useState("concepts");
   const [proofStep, setProofStep] = useState(0);
   const [exIdx, setExIdx] = useState(0);
@@ -207,12 +182,12 @@ export default function MaximaMinima({ params={} }) {
 
   const tabBtn = (key, label, color) => ({
     padding:"5px 13px",borderRadius:20,fontSize:12,cursor:"pointer",fontWeight:tab===key?500:400,
-    border:`0.5px solid ${tab===key?color:"var(--color-border-secondary)"}`,
-    background:tab===key?color+"22":"transparent",color:tab===key?color:"var(--color-text-secondary)",
+    border:`0.5px solid ${tab===key?color:"var(--app-line-strong)"}`,
+    background:tab===key?color+"22":"transparent",color:tab===key?color:"var(--app-muted)",
   });
 
   return (
-    <div style={{ fontFamily:"var(--font-sans)",padding:"4px 0" }}>
+    <div style={{ fontFamily:"inherit",padding:"4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...card,borderLeft:"3px solid #A32D2D",borderRadius:0,background:"#FCEBEB",marginBottom:14 }}>
@@ -230,7 +205,7 @@ export default function MaximaMinima({ params={} }) {
 
       {tab==="concepts" && (
         <div style={{ animation:"sd .2s ease-out" }}>
-          <ExtremaViz ready={ready}/>
+          <ExtremaViz/>
           <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:10 }}>
             {[
               { name:"Absolute maximum", def:"f(c) ≥ f(x) for ALL x in the domain", example:"Highest point on the entire graph", color:"#ef4444" },
@@ -241,12 +216,12 @@ export default function MaximaMinima({ params={} }) {
             ].map(({name,def,example,color},i)=>(
               <div key={i} style={{ padding:"10px 12px",borderRadius:8,border:`1px solid ${color}`,background:color+"10" }}>
                 <div style={{ fontSize:12,fontWeight:600,color,marginBottom:4 }}>{name}</div>
-                <div style={{ fontSize:12,color:"var(--color-text-primary)",marginBottom:3 }}>{def}</div>
-                <div style={{ fontSize:11,color:"var(--color-text-tertiary)" }}>{example}</div>
+                <div style={{ fontSize:12,color:"var(--app-text)",marginBottom:3 }}>{def}</div>
+                <div style={{ fontSize:11,color:"var(--app-muted)" }}>{example}</div>
               </div>
             ))}
           </div>
-          <WhyPanel why={{ tag:"Can an absolute max also be a local max?", explanation:"Yes — an absolute maximum is always also a local maximum (since f(c)≥f(x) for ALL x implies f(c)≥f(x) for x near c). But a local max is not necessarily an absolute max. A function can have many local maxima but only one absolute maximum value (though multiple points can share it).", why:null }} depth={0} ready={ready}/>
+          <WhyPanel why={{ tag:"Can an absolute max also be a local max?", explanation:"Yes — an absolute maximum is always also a local maximum (since f(c)≥f(x) for ALL x implies f(c)≥f(x) for x near c). But a local max is not necessarily an absolute max. A function can have many local maxima but only one absolute maximum value (though multiple points can share it).", why:null }} depth={0}/>
         </div>
       )}
 
@@ -254,8 +229,8 @@ export default function MaximaMinima({ params={} }) {
         <div style={{ animation:"sd .2s ease-out" }}>
           <div style={{ ...card,borderLeft:"3px solid #7F77DD",borderRadius:0,background:"#EEEDFE",marginBottom:12 }}>
             <div style={{ fontSize:14,fontWeight:500,color:"#26215C",marginBottom:6 }}>Extreme Value Theorem (EVT)</div>
-            <M t={"\\text{If } f \\text{ is continuous on } [a,b], \\text{ then } f \\text{ attains both an} \\\\ \\text{absolute maximum and an absolute minimum on } [a,b]."} display ready={ready}/>
-            <WhyPanel why={{ tag:"Why do we need closed interval AND continuity?", explanation:"Both conditions are essential. Without closed interval: f(x)=1/x on (0,1) — no maximum (approaches infinity near 0). Without continuity: f=1 for x<0, f=0 for x≥0 on [−1,1] — the max value 1 is not attained at any single point in [−1,1] due to the jump.", steps:[{text:"Open interval without continuity: f(x)=x on (0,1). Approaches 1 but never reaches it. No max."},{text:"Closed interval needed: f=x on [0,1]. Max is f(1)=1, min is f(0)=0. Attained."},{text:"Continuity needed on [a,b]: prevents jumps that skip over extreme values."}], why:null }} depth={0} ready={ready}/>
+            <M t={"\\text{If } f \\text{ is continuous on } [a,b], \\text{ then } f \\text{ attains both an} \\\\ \\text{absolute maximum and an absolute minimum on } [a,b]."} display/>
+            <WhyPanel why={{ tag:"Why do we need closed interval AND continuity?", explanation:"Both conditions are essential. Without closed interval: f(x)=1/x on (0,1) — no maximum (approaches infinity near 0). Without continuity: f=1 for x<0, f=0 for x≥0 on [−1,1] — the max value 1 is not attained at any single point in [−1,1] due to the jump.", steps:[{text:"Open interval without continuity: f(x)=x on (0,1). Approaches 1 but never reaches it. No max."},{text:"Closed interval needed: f=x on [0,1]. Max is f(1)=1, min is f(0)=0. Attained."},{text:"Continuity needed on [a,b]: prevents jumps that skip over extreme values."}], why:null }} depth={0}/>
           </div>
           <div style={{ ...card }}>
             <div style={{ fontSize:13,fontWeight:500,marginBottom:8 }}>What EVT does and does NOT say</div>
@@ -265,8 +240,8 @@ export default function MaximaMinima({ params={} }) {
               { does:"Guarantee the extrema are at critical points or endpoints", doesnt:"Guarantee the only extrema are at critical points" },
             ].map(({does,doesnt},i)=>(
               <div key={i} style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:6 }}>
-                <div style={{ padding:"6px 10px",borderRadius:6,background:"var(--color-background-success)",fontSize:12,color:"var(--color-text-success)" }}>✓ {does}</div>
-                <div style={{ padding:"6px 10px",borderRadius:6,background:"var(--color-background-danger)",fontSize:12,color:"var(--color-text-danger)" }}>✗ {doesnt}</div>
+                <div style={{ padding:"6px 10px",borderRadius:6,background:"color-mix(in srgb, var(--app-ok) 12%, transparent)",fontSize:12,color:"var(--app-ok)" }}>✓ {does}</div>
+                <div style={{ padding:"6px 10px",borderRadius:6,background:"color-mix(in srgb, var(--app-error) 12%, transparent)",fontSize:12,color:"var(--app-error)" }}>✗ {doesnt}</div>
               </div>
             ))}
           </div>
@@ -277,54 +252,54 @@ export default function MaximaMinima({ params={} }) {
         <div style={{ animation:"sd .2s ease-out" }}>
           <div style={{ ...card,borderLeft:"3px solid #1D9E75",borderRadius:0,background:"#E1F5EE",marginBottom:12 }}>
             <div style={{ fontSize:14,fontWeight:500,color:"#085041",marginBottom:6 }}>Fermat's Theorem</div>
-            <M t={"\\text{If } f \\text{ has a local extremum at } c \\text{ and } f \\text{ is differentiable at } c, \\text{ then } f'(c)=0."} display ready={ready}/>
+            <M t={"\\text{If } f \\text{ has a local extremum at } c \\text{ and } f \\text{ is differentiable at } c, \\text{ then } f'(c)=0."} display/>
             <div style={{ fontSize:13,color:"#0F6E56",marginTop:8,lineHeight:1.7 }}>
               This is why we look for zeros of f′ when finding extrema. But note: the converse is FALSE. f′(c)=0 does NOT guarantee an extremum (e.g. f(x)=x³ at c=0).
             </div>
           </div>
           <div style={{ display:"flex",gap:4,marginBottom:12 }}>
             {PROOF_STEPS.map((_,i)=>(
-              <div key={i} onClick={()=>setProofStep(i)} style={{ flex:1,height:5,borderRadius:3,cursor:"pointer",background:i<proofStep?"var(--color-text-tertiary)":i===proofStep?"#1D9E75":"var(--color-border-tertiary)",transform:i===proofStep?"scaleY(1.5)":"scaleY(1)",transition:"background .2s" }}/>
+              <div key={i} onClick={()=>setProofStep(i)} style={{ flex:1,height:5,borderRadius:3,cursor:"pointer",background:i<proofStep?"var(--app-muted)":i===proofStep?"#1D9E75":"var(--app-line)",transform:i===proofStep?"scaleY(1.5)":"scaleY(1)",transition:"background .2s" }}/>
             ))}
           </div>
           {(() => {
             const step = PROOF_STEPS[proofStep];
             const tc = step.tagStyle;
             return (
-              <div style={{ background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:12,overflow:"hidden",marginBottom:10 }}>
-                <div style={{ display:"flex",alignItems:"center",gap:12,padding:"10px 18px",borderBottom:"0.5px solid var(--color-border-tertiary)",background:"var(--color-background-secondary)" }}>
-                  <div style={{ width:28,height:28,borderRadius:"50%",background:"var(--color-text-primary)",color:"var(--color-background-primary)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:600,flexShrink:0 }}>{proofStep+1}</div>
+              <div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:12,overflow:"hidden",marginBottom:10 }}>
+                <div style={{ display:"flex",alignItems:"center",gap:12,padding:"10px 18px",borderBottom:"0.5px solid var(--app-line)",background:"var(--app-sunk)" }}>
+                  <div style={{ width:28,height:28,borderRadius:"50%",background:"var(--app-text)",color:"var(--app-panel)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:600,flexShrink:0 }}>{proofStep+1}</div>
                   <span style={{ fontSize:11,fontWeight:600,letterSpacing:".07em",textTransform:"uppercase",padding:"2px 9px",borderRadius:20,background:tc.bg,color:tc.text,border:`0.5px solid ${tc.border}` }}>{step.tag}</span>
-                  <span style={{ marginLeft:"auto",fontSize:11,color:"var(--color-text-tertiary)" }}>{proofStep+1}/{PROOF_STEPS.length}</span>
+                  <span style={{ marginLeft:"auto",fontSize:11,color:"var(--app-muted)" }}>{proofStep+1}/{PROOF_STEPS.length}</span>
                 </div>
                 <div style={{ padding:"14px 18px 0" }}>
                   <p style={{ fontSize:14,fontWeight:500,lineHeight:1.55,marginBottom:12 }}>{step.instruction}</p>
-                  <div style={{ background:"var(--color-background-secondary)",borderRadius:8,padding:"16px 14px",textAlign:"center",overflowX:"auto",marginBottom:10 }}><M t={step.math} display ready={ready}/></div>
-                  {step.note&&<p style={{ fontSize:12,color:"var(--color-text-secondary)",fontStyle:"italic",paddingLeft:10,borderLeft:"2px solid var(--color-border-secondary)",marginBottom:8 }}>{step.note}</p>}
-                  <div style={{ paddingBottom:14 }}><WhyPanel why={step.why} depth={0} ready={ready}/></div>
+                  <div style={{ background:"var(--app-sunk)",borderRadius:8,padding:"16px 14px",textAlign:"center",overflowX:"auto",marginBottom:10 }}><M t={step.math} display/></div>
+                  {step.note&&<p style={{ fontSize:12,color:"var(--app-muted)",fontStyle:"italic",paddingLeft:10,borderLeft:"2px solid var(--app-line-strong)",marginBottom:8 }}>{step.note}</p>}
+                  <div style={{ paddingBottom:14 }}><WhyPanel why={step.why} depth={0}/></div>
                 </div>
               </div>
             );
           })()}
           <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-            <button onClick={()=>setProofStep(s=>Math.max(0,s-1))} disabled={proofStep===0} style={{ flex:1,padding:8,borderRadius:8,border:"0.5px solid var(--color-border-secondary)",background:"transparent",color:proofStep===0?"var(--color-text-tertiary)":"var(--color-text-secondary)",cursor:proofStep===0?"not-allowed":"pointer",fontSize:13 }}>← Back</button>
-            <span style={{ fontSize:12,color:"var(--color-text-tertiary)",minWidth:60,textAlign:"center" }}>{proofStep+1}/{PROOF_STEPS.length}</span>
-            <button onClick={()=>setProofStep(s=>Math.min(PROOF_STEPS.length-1,s+1))} disabled={proofStep===PROOF_STEPS.length-1} style={{ flex:1,padding:8,borderRadius:8,border:"0.5px solid #1D9E75",background:proofStep===PROOF_STEPS.length-1?"transparent":"#E1F5EE",color:proofStep===PROOF_STEPS.length-1?"var(--color-text-tertiary)":"#085041",cursor:proofStep===PROOF_STEPS.length-1?"not-allowed":"pointer",fontSize:13,fontWeight:500 }}>Next →</button>
+            <button onClick={()=>setProofStep(s=>Math.max(0,s-1))} disabled={proofStep===0} style={{ flex:1,padding:8,borderRadius:8,border:"0.5px solid var(--app-line-strong)",background:"transparent",color:proofStep===0?"var(--app-muted)":"var(--app-muted)",cursor:proofStep===0?"not-allowed":"pointer",fontSize:13 }}>← Back</button>
+            <span style={{ fontSize:12,color:"var(--app-muted)",minWidth:60,textAlign:"center" }}>{proofStep+1}/{PROOF_STEPS.length}</span>
+            <button onClick={()=>setProofStep(s=>Math.min(PROOF_STEPS.length-1,s+1))} disabled={proofStep===PROOF_STEPS.length-1} style={{ flex:1,padding:8,borderRadius:8,border:"0.5px solid #1D9E75",background:proofStep===PROOF_STEPS.length-1?"transparent":"#E1F5EE",color:proofStep===PROOF_STEPS.length-1?"var(--app-muted)":"#085041",cursor:proofStep===PROOF_STEPS.length-1?"not-allowed":"pointer",fontSize:13,fontWeight:500 }}>Next →</button>
           </div>
         </div>
       )}
 
       {tab==="method" && (
         <div style={{ animation:"sd .2s ease-out" }}>
-          <div style={{ ...card,borderLeft:"3px solid #BA7517",borderRadius:0,background:"var(--color-background-warning)",marginBottom:14 }}>
-            <div style={{ fontSize:14,fontWeight:500,color:"var(--color-text-primary)",marginBottom:8 }}>The Closed Interval Method — The Algorithm</div>
-            <div style={{ fontSize:13,color:"var(--color-text-secondary)",lineHeight:1.7,marginBottom:10 }}>
+          <div style={{ ...card,borderLeft:"3px solid #BA7517",borderRadius:0,background:"color-mix(in srgb, var(--app-warn) 12%, transparent)",marginBottom:14 }}>
+            <div style={{ fontSize:14,fontWeight:500,color:"var(--app-text)",marginBottom:8 }}>The Closed Interval Method — The Algorithm</div>
+            <div style={{ fontSize:13,color:"var(--app-muted)",lineHeight:1.7,marginBottom:10 }}>
               Use this whenever you need to find absolute max/min of a continuous function on [a,b]. Three steps, no exceptions.
             </div>
             {["Find f′(x). Set f′(x)=0 and solve. Also find where f′ does not exist. These are the critical points.","Evaluate f at every critical point IN [a,b] and at both endpoints x=a and x=b.","The largest value in your table is the absolute maximum. The smallest is the absolute minimum."].map((step,i)=>(
               <div key={i} style={{ display:"flex",gap:10,marginBottom:10 }}>
                 <div style={{ minWidth:28,height:28,borderRadius:"50%",background:"#BA7517",color:"#fff",fontSize:13,fontWeight:700,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center" }}>{i+1}</div>
-                <div style={{ fontSize:13,color:"var(--color-text-primary)",lineHeight:1.6,paddingTop:4 }}>{step}</div>
+                <div style={{ fontSize:13,color:"var(--app-text)",lineHeight:1.6,paddingTop:4 }}>{step}</div>
               </div>
             ))}
           </div>
@@ -334,11 +309,11 @@ export default function MaximaMinima({ params={} }) {
               {[{type:"f′(c) = 0",ex:"f(x)=x²−4x: f′=2x−4=0 → x=2",color:"#7F77DD"},{type:"f′(c) undefined",ex:"f(x)=x^(2/3): f′=(2/3)x^(−1/3) undefined at x=0",color:"#0891b2"}].map(({type,ex,color},i)=>(
                 <div key={i} style={{ padding:"10px 12px",borderRadius:8,border:`1px solid ${color}`,background:color+"10" }}>
                   <div style={{ fontSize:12,fontWeight:600,color,marginBottom:4 }}>{type}</div>
-                  <div style={{ fontSize:11,color:"var(--color-text-secondary)" }}>{ex}</div>
+                  <div style={{ fontSize:11,color:"var(--app-muted)" }}>{ex}</div>
                 </div>
               ))}
             </div>
-            <WhyPanel why={{ tag:"Why do we include points where f′ doesn't exist?", explanation:"A corner or cusp (like |x| at x=0) has no derivative, but the function can still have a local extremum there. f(x)=|x| has a minimum at x=0 where f′ is undefined. Fermat's Theorem says: if f′ exists AND there's an extremum, then f′=0. But extrema can occur where f′ doesn't exist at all.", why:null }} depth={0} ready={ready}/>
+            <WhyPanel why={{ tag:"Why do we include points where f′ doesn't exist?", explanation:"A corner or cusp (like |x| at x=0) has no derivative, but the function can still have a local extremum there. f(x)=|x| has a minimum at x=0 where f′ is undefined. Fermat's Theorem says: if f′ exists AND there's an extremum, then f′=0. But extrema can occur where f′ doesn't exist at all.", why:null }} depth={0}/>
           </div>
         </div>
       )}
@@ -347,31 +322,31 @@ export default function MaximaMinima({ params={} }) {
         <div style={{ animation:"sd .2s ease-out" }}>
           <div style={{ display:"flex",gap:5,marginBottom:12,flexWrap:"wrap" }}>
             {EXAMPLES.map((e,i)=>(
-              <button key={i} onClick={()=>{setExIdx(i);setReveal(0);}} style={{ padding:"4px 11px",borderRadius:14,fontSize:12,cursor:"pointer",fontWeight:i===exIdx?600:400,border:`0.5px solid ${i===exIdx?"var(--color-border-info)":"var(--color-border-secondary)"}`,background:i===exIdx?"var(--color-background-info)":"transparent",color:i===exIdx?"var(--color-text-info)":"var(--color-text-secondary)" }}>
+              <button key={i} onClick={()=>{setExIdx(i);setReveal(0);}} style={{ padding:"4px 11px",borderRadius:14,fontSize:12,cursor:"pointer",fontWeight:i===exIdx?600:400,border:`0.5px solid ${i===exIdx?"var(--app-accent)":"var(--app-line-strong)"}`,background:i===exIdx?"var(--app-accent-soft)":"transparent",color:i===exIdx?"var(--app-accent)":"var(--app-muted)" }}>
                 Problem {i+1}
               </button>
             ))}
           </div>
           <div style={{ fontSize:14,fontWeight:500,marginBottom:4 }}>{ex.title}</div>
-          <div style={{ fontSize:12,color:"var(--color-text-tertiary)",marginBottom:10,fontStyle:"italic" }}>Method: {ex.method}</div>
+          <div style={{ fontSize:12,color:"var(--app-muted)",marginBottom:10,fontStyle:"italic" }}>Method: {ex.method}</div>
           {ex.steps.map((st,i)=>{
             if(i>reveal) return null;
             return (
               <div key={i} style={{ ...card,borderLeft:`3px solid ${i===ex.steps.length-1?"#1D9E75":"#BA7517"}`,borderRadius:0,animation:"sd .16s ease-out" }}>
-                <div style={{ fontSize:11,color:"var(--color-text-tertiary)",marginBottom:3 }}>{st.label}</div>
-                <M t={st.math} display ready={ready}/>
-                {st.note&&<div style={{ fontSize:12,color:"var(--color-text-secondary)",fontStyle:"italic",marginTop:4 }}>{st.note}</div>}
+                <div style={{ fontSize:11,color:"var(--app-muted)",marginBottom:3 }}>{st.label}</div>
+                <M t={st.math} display/>
+                {st.note&&<div style={{ fontSize:12,color:"var(--app-muted)",fontStyle:"italic",marginTop:4 }}>{st.note}</div>}
               </div>
             );
           })}
-          {reveal<ex.steps.length-1&&<button onClick={()=>setReveal(r=>r+1)} style={{ width:"100%",padding:10,borderRadius:8,border:"0.5px solid var(--color-border-info)",background:"var(--color-background-info)",color:"var(--color-text-info)",cursor:"pointer",fontSize:13,fontWeight:500,marginTop:4 }}>▶ Next step</button>}
+          {reveal<ex.steps.length-1&&<button onClick={()=>setReveal(r=>r+1)} style={{ width:"100%",padding:10,borderRadius:8,border:"0.5px solid var(--app-accent)",background:"var(--app-accent-soft)",color:"var(--app-accent)",cursor:"pointer",fontSize:13,fontWeight:500,marginTop:4 }}>▶ Next step</button>}
           {reveal===ex.steps.length-1&&(
-            <div style={{ ...card,borderLeft:"3px solid #d97706",borderRadius:0,background:"var(--color-background-warning)",marginTop:6 }}>
-              <div style={{ fontSize:11,fontWeight:600,color:"var(--color-text-warning)",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em" }}>Watch out for</div>
+            <div style={{ ...card,borderLeft:"3px solid #d97706",borderRadius:0,background:"color-mix(in srgb, var(--app-warn) 12%, transparent)",marginTop:6 }}>
+              <div style={{ fontSize:11,fontWeight:600,color:"var(--app-warn)",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em" }}>Watch out for</div>
               <div style={{ fontSize:13 }}>{ex.watchFor}</div>
             </div>
           )}
-          {reveal>0&&<button onClick={()=>setReveal(0)} style={{ marginTop:8,padding:"4px 12px",borderRadius:8,border:"0.5px solid var(--color-border-secondary)",background:"transparent",color:"var(--color-text-secondary)",cursor:"pointer",fontSize:12 }}>← Reset</button>}
+          {reveal>0&&<button onClick={()=>setReveal(0)} style={{ marginTop:8,padding:"4px 12px",borderRadius:8,border:"0.5px solid var(--app-line-strong)",background:"transparent",color:"var(--app-muted)",cursor:"pointer",fontSize:12 }}>← Reset</button>}
         </div>
       )}
     </div>

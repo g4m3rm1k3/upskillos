@@ -186,9 +186,9 @@ export default function InverseTrigViz({ params = {} }) {
     return () => ro.disconnect()
   }, [fn, params.currentStep])
 
-  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -198,7 +198,7 @@ export default function InverseTrigViz({ params = {} }) {
         ))}
       </div>
       <svg ref={svgRef} className="w-full" />
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '6px 0 0', lineHeight: 1.5 }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '6px 0 0', lineHeight: 1.5 }}>
         Left: full periodic function — amber region is the restricted domain used to define the inverse.
         Right: the inverse function (reflection over y=x of the restricted portion only).
       </p>

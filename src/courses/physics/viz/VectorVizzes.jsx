@@ -116,9 +116,9 @@ export function VectorOperationsViz({ params = {} }) {
     return () => ro.disconnect()
   }, [mode, v1, v2, scalar])
 
-  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -288,9 +288,9 @@ export function DotProductViz({ params = {} }) {
     return () => ro.disconnect()
   }, [mode, u, v])
 
-  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">

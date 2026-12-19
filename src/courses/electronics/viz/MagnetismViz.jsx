@@ -1,17 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
-
+import { useIsDark } from '../../../utils/useIsDark.js';
 function makeT(dark) {
   return {
     ...makeCircuitTokens(dark),
@@ -23,7 +13,7 @@ function makeT(dark) {
 const MODES = ['Wire', 'Solenoid', 'Motor'];
 
 export default function MagnetismViz({ params = {} }) {
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
 
   const [mode, setMode] = useState(params.mode ?? 'Wire');

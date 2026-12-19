@@ -8,39 +8,15 @@
  */
 import { useState, useEffect, useRef } from "react";
 import * as d3 from "d3";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const lnk = document.createElement("link"); lnk.rel = "stylesheet";
-    lnk.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(lnk);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 const DS = [
-  { border:"#6366f1",bg:"#eef2ff",text:"#4338ca",panelBg:"var(--color-background-secondary)" },
-  { border:"#0891b2",bg:"#ecfeff",text:"#0e7490",panelBg:"var(--color-background-primary)" },
-  { border:"#059669",bg:"#ecfdf5",text:"#047857",panelBg:"var(--color-background-secondary)" },
+  { border:"#6366f1",bg:"#eef2ff",text:"#4338ca",panelBg:"var(--app-sunk)" },
+  { border:"#0891b2",bg:"#ecfeff",text:"#0e7490",panelBg:"var(--app-panel)" },
+  { border:"#059669",bg:"#ecfdf5",text:"#047857",panelBg:"var(--app-sunk)" },
 ];
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = DS[Math.min(depth,2)];
@@ -54,16 +30,16 @@ function WhyPanel({ why, depth = 0, ready }) {
       {open&&(
         <div style={{ marginTop:6,padding:"12px 14px",background:d.panelBg,border:`0.5px solid ${d.border}22`,borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
           <span style={{ fontSize:10,fontWeight:600,letterSpacing:".07em",textTransform:"uppercase",padding:"2px 7px",borderRadius:4,marginBottom:8,display:"inline-block",background:d.bg,color:d.text }}>{lbl}</span>
-          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--color-text-primary)",marginBottom:why.math||why.steps?10:0 }}>{why.explanation}</p>
-          {why.math&&<div style={{ background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,padding:"10px 14px",textAlign:"center",overflowX:"auto",marginBottom:6 }}><M t={why.math} display ready={ready}/></div>}
+          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--app-text)",marginBottom:why.math||why.steps?10:0 }}>{why.explanation}</p>
+          {why.math&&<div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:6,padding:"10px 14px",textAlign:"center",overflowX:"auto",marginBottom:6 }}><M t={why.math} display/></div>}
           {why.steps&&<div style={{ marginTop:8 }}>{why.steps.map((st,i)=>(
             <div key={i} style={{ display:"flex",gap:8,marginBottom:8,alignItems:"flex-start" }}>
               <div style={{ minWidth:20,height:20,borderRadius:"50%",background:d.border,color:"#fff",fontSize:10,fontWeight:700,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center" }}>{i+1}</div>
-              <div><p style={{ fontSize:12,lineHeight:1.6,color:"var(--color-text-primary)",marginBottom:st.math?4:0 }}>{st.text}</p>
-              {st.math&&<div style={{ background:"var(--color-background-secondary)",borderRadius:6,padding:"6px 10px",textAlign:"center",overflowX:"auto",marginTop:3 }}><M t={st.math} display ready={ready}/></div>}</div>
+              <div><p style={{ fontSize:12,lineHeight:1.6,color:"var(--app-text)",marginBottom:st.math?4:0 }}>{st.text}</p>
+              {st.math&&<div style={{ background:"var(--app-sunk)",borderRadius:6,padding:"6px 10px",textAlign:"center",overflowX:"auto",marginTop:3 }}><M t={st.math} display/></div>}</div>
             </div>
           ))}</div>}
-          {why.why&&<WhyPanel why={why.why} depth={depth+1} ready={ready}/>}
+          {why.why&&<WhyPanel why={why.why} depth={depth+1}/>}
         </div>
       )}
     </div>
@@ -71,7 +47,7 @@ function WhyPanel({ why, depth = 0, ready }) {
 }
 
 // ── Motion animation ─────────────────────────────────────────────────────────
-function MotionViz({ ready }) {
+function MotionViz() {
   const svgRef = useRef(null);
   const containerRef = useRef(null);
   const [t, setT] = useState(2);
@@ -83,7 +59,7 @@ function MotionViz({ ready }) {
   useEffect(()=>{
     const draw = () => {
       const isDark = document.documentElement.classList.contains("dark");
-      const C = { bg:"var(--color-background-secondary)",axis:isDark?"#475569":"#94a3b8",grid:isDark?"#1e293b":"#f1f5f9",pos:isDark?"#38bdf8":"#0284c7",vel:isDark?"#34d399":"#059669",acc:isDark?"#fbbf24":"#d97706",pt:isDark?"#f472b6":"#db2777",text:isDark?"#94a3b8":"#64748b",zero:"#ef4444" };
+      const C = { bg:"var(--app-sunk)",axis:isDark?"#475569":"#94a3b8",grid:isDark?"#1e293b":"#f1f5f9",pos:isDark?"#38bdf8":"#0284c7",vel:isDark?"#34d399":"#059669",acc:isDark?"#fbbf24":"#d97706",pt:isDark?"#f472b6":"#db2777",text:isDark?"#94a3b8":"#64748b",zero:"#ef4444" };
       const W = containerRef.current?.clientWidth||500, H = 220;
       const td=[0,4.5], sd=[-2,5];
       const xS=d3.scaleLinear().domain(td).range([36,W-8]);
@@ -106,7 +82,7 @@ function MotionViz({ ready }) {
       [{ fn:s,col:C.pos },{ fn:v,col:C.vel },{ fn:a,col:C.acc }].forEach(({fn,col})=>{
         const y=fn(t);
         if(y>=sd[0]-0.5&&y<=sd[1]+0.5)
-          svg.append("circle").attr("cx",xS(t)).attr("cy",yS(y)).attr("r",5).attr("fill",col).attr("stroke","var(--color-background-primary)").attr("stroke-width",2);
+          svg.append("circle").attr("cx",xS(t)).attr("cy",yS(y)).attr("r",5).attr("fill",col).attr("stroke","var(--app-panel)").attr("stroke-width",2);
       });
       // t-axis labels
       [0,1,2,3,4].forEach(ti=>{
@@ -131,7 +107,7 @@ function MotionViz({ ready }) {
   return (
     <div ref={containerRef}>
       <div style={{ display:"flex",alignItems:"center",gap:10,marginBottom:8 }}>
-        <span style={{ fontSize:12,color:"var(--color-text-secondary)" }}>t = {t.toFixed(2)}</span>
+        <span style={{ fontSize:12,color:"var(--app-muted)" }}>t = {t.toFixed(2)}</span>
         <input type="range" min={0} max={4.4} step={0.02} value={t} onChange={e=>setT(parseFloat(e.target.value))} style={{ flex:1,accentColor:"#f472b6" }}/>
       </div>
       <svg ref={svgRef} style={{ width:"100%",display:"block",borderRadius:8 }}/>
@@ -142,15 +118,15 @@ function MotionViz({ ready }) {
           { label:"Acceleration a(t)", val:at.toFixed(3), color:"#d97706" },
           { label:"Speed |v|", val:Math.abs(vt).toFixed(3), color:"#7c3aed" },
         ].map(({label,val,color},i)=>(
-          <div key={i} style={{ padding:"8px 10px",borderRadius:8,background:"var(--color-background-secondary)",border:`1px solid ${color}33`,textAlign:"center" }}>
-            <div style={{ fontSize:10,color:"var(--color-text-tertiary)",marginBottom:2 }}>{label}</div>
+          <div key={i} style={{ padding:"8px 10px",borderRadius:8,background:"var(--app-sunk)",border:`1px solid ${color}33`,textAlign:"center" }}>
+            <div style={{ fontSize:10,color:"var(--app-muted)",marginBottom:2 }}>{label}</div>
             <div style={{ fontSize:14,fontWeight:600,color }}>{val}</div>
           </div>
         ))}
       </div>
       <div style={{ display:"flex",gap:6,marginTop:6,flexWrap:"wrap" }}>
-        <span style={{ fontSize:12,padding:"3px 10px",borderRadius:10,background:Math.abs(vt)>0.001?(vt>0?"var(--color-background-success)":"var(--color-background-danger)"):"var(--color-background-secondary)",color:Math.abs(vt)>0.001?(vt>0?"var(--color-text-success)":"var(--color-text-danger)"):"var(--color-text-secondary)" }}>{moving}</span>
-        <span style={{ fontSize:12,padding:"3px 10px",borderRadius:10,background:"var(--color-background-warning)",color:"var(--color-text-warning)" }}>{speedingUp}</span>
+        <span style={{ fontSize:12,padding:"3px 10px",borderRadius:10,background:Math.abs(vt)>0.001?(vt>0?"color-mix(in srgb, var(--app-ok) 12%, transparent)":"color-mix(in srgb, var(--app-error) 12%, transparent)"):"var(--app-sunk)",color:Math.abs(vt)>0.001?(vt>0?"var(--app-ok)":"var(--app-error)"):"var(--app-muted)" }}>{moving}</span>
+        <span style={{ fontSize:12,padding:"3px 10px",borderRadius:10,background:"color-mix(in srgb, var(--app-warn) 12%, transparent)",color:"var(--app-warn)" }}>{speedingUp}</span>
       </div>
     </div>
   );
@@ -171,22 +147,21 @@ const EXAMPLES = [
   },
 ];
 
-const card = { background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px 14px",border:"0.5px solid var(--color-border-tertiary)",marginBottom:8 };
+const card = { background:"var(--app-sunk)",borderRadius:"8px",padding:"12px 14px",border:"0.5px solid var(--app-line)",marginBottom:8 };
 
 export default function MotionAlongLine({ params={} }) {
-  const ready = useMath();
   const [tab, setTab] = useState("concepts");
   const [reveal, setReveal] = useState(0);
   const ex = EXAMPLES[0];
 
   const tabBtn = (key, label, color) => ({
     padding:"5px 13px",borderRadius:20,fontSize:12,cursor:"pointer",fontWeight:tab===key?500:400,
-    border:`0.5px solid ${tab===key?color:"var(--color-border-secondary)"}`,
-    background:tab===key?color+"22":"transparent",color:tab===key?color:"var(--color-text-secondary)",
+    border:`0.5px solid ${tab===key?color:"var(--app-line-strong)"}`,
+    background:tab===key?color+"22":"transparent",color:tab===key?color:"var(--app-muted)",
   });
 
   return (
-    <div style={{ fontFamily:"var(--font-sans)",padding:"4px 0" }}>
+    <div style={{ fontFamily:"inherit",padding:"4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...card,borderLeft:"3px solid #0891b2",borderRadius:0,background:"#ecfeff",marginBottom:14 }}>
@@ -204,14 +179,14 @@ export default function MotionAlongLine({ params={} }) {
 
       {tab==="concepts" && (
         <div style={{ animation:"sd .2s ease-out" }}>
-          <MotionViz ready={ready}/>
+          <MotionViz/>
           <div style={{ ...card,marginTop:10 }}>
             <div style={{ fontSize:13,fontWeight:500,marginBottom:10 }}>The three derivative chain</div>
-            <M t={"s(t) \\xrightarrow{\\frac{d}{dt}} v(t) = s'(t) \\xrightarrow{\\frac{d}{dt}} a(t) = v'(t) = s''(t)"} display ready={ready}/>
+            <M t={"s(t) \\xrightarrow{\\frac{d}{dt}} v(t) = s'(t) \\xrightarrow{\\frac{d}{dt}} a(t) = v'(t) = s''(t)"} display/>
             <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:12 }}>
               {[{q:"Moving right?",a:"v(t) > 0",c:"#059669"},{q:"Moving left?",a:"v(t) < 0",c:"#ef4444"},{q:"Stopped?",a:"v(t) = 0",c:"#d97706"},{q:"Speeding up?",a:"v·a > 0 (same sign)",c:"#059669"},{q:"Slowing down?",a:"v·a < 0 (opposite)",c:"#ef4444"},{q:"Speed?",a:"|v(t)| (always ≥ 0)",c:"#7c3aed"}].map(({q,a,c},i)=>(
-                <div key={i} style={{ padding:"8px 10px",borderRadius:8,border:`1px solid ${c}33`,background:"var(--color-background-primary)" }}>
-                  <div style={{ fontSize:11,color:"var(--color-text-tertiary)",marginBottom:3 }}>{q}</div>
+                <div key={i} style={{ padding:"8px 10px",borderRadius:8,border:`1px solid ${c}33`,background:"var(--app-panel)" }}>
+                  <div style={{ fontSize:11,color:"var(--app-muted)",marginBottom:3 }}>{q}</div>
                   <div style={{ fontSize:12,fontWeight:600,color:c }}>{a}</div>
                 </div>
               ))}
@@ -224,8 +199,8 @@ export default function MotionAlongLine({ params={} }) {
         <div style={{ animation:"sd .2s ease-out" }}>
           <div style={{ ...card,borderLeft:"3px solid #7F77DD",borderRadius:0,background:"#EEEDFE",marginBottom:12 }}>
             <div style={{ fontSize:13,fontWeight:500,color:"#26215C",marginBottom:8 }}>Speed vs Velocity — a critical distinction</div>
-            <M t={"\\text{Velocity: } v(t) = s'(t) \\quad \\text{(can be negative)}"} display ready={ready}/>
-            <M t={"\\text{Speed: } |v(t)| = |s'(t)| \\quad \\text{(always non-negative)}"} display ready={ready}/>
+            <M t={"\\text{Velocity: } v(t) = s'(t) \\quad \\text{(can be negative)}"} display/>
+            <M t={"\\text{Speed: } |v(t)| = |s'(t)| \\quad \\text{(always non-negative)}"} display/>
             <div style={{ fontSize:13,color:"#3C3489",marginTop:8,lineHeight:1.7 }}>
               Velocity has direction (positive = right, negative = left). Speed is magnitude only. A car at −60 mph (backing up) has speed 60 mph, velocity −60 mph.
             </div>
@@ -236,13 +211,13 @@ export default function MotionAlongLine({ params={} }) {
               {[{cond:"v > 0 and a > 0",result:"Speeding up (moving right, accelerating right)",color:"#059669"},{cond:"v < 0 and a < 0",result:"Speeding up (moving left, accelerating left)",color:"#059669"},{cond:"v > 0 and a < 0",result:"Slowing down (moving right, decelerating)",color:"#ef4444"},{cond:"v < 0 and a > 0",result:"Slowing down (moving left, decelerating)",color:"#ef4444"}].map(({cond,result,color},i)=>(
                 <div key={i} style={{ padding:"8px 10px",borderRadius:8,border:`1px solid ${color}`,background:color+"12" }}>
                   <div style={{ fontSize:12,fontWeight:600,color,marginBottom:4 }}>{cond}</div>
-                  <div style={{ fontSize:11,color:"var(--color-text-secondary)" }}>{result}</div>
+                  <div style={{ fontSize:11,color:"var(--app-muted)" }}>{result}</div>
                 </div>
               ))}
             </div>
             <div style={{ fontSize:13,fontWeight:500,marginBottom:6 }}>The one-line rule</div>
-            <M t={"\\text{Speeding up iff } v(t) \\cdot a(t) > 0 \\qquad \\text{Slowing down iff } v(t) \\cdot a(t) < 0"} display ready={ready}/>
-            <WhyPanel why={{ tag:"Why does same sign mean speeding up?", explanation:"Speed = |v|. Speeding up means |v| is increasing. If v>0 and a>0: v is increasing, so |v| = v is increasing — speeding up. If v<0 and a<0: v is becoming more negative (e.g. −2 → −3), so |v| is increasing — speeding up in the leftward direction. If signs are opposite, |v| decreases — slowing down.", steps:[{text:"Think of a number line. If v=−3 and a=−1, then v is heading toward −4. The speed |v| is going from 3 to 4 — increasing."},{text:"If v=−3 and a=+1, v is heading toward −2. Speed is going from 3 to 2 — decreasing."}], why:null }} depth={0} ready={ready}/>
+            <M t={"\\text{Speeding up iff } v(t) \\cdot a(t) > 0 \\qquad \\text{Slowing down iff } v(t) \\cdot a(t) < 0"} display/>
+            <WhyPanel why={{ tag:"Why does same sign mean speeding up?", explanation:"Speed = |v|. Speeding up means |v| is increasing. If v>0 and a>0: v is increasing, so |v| = v is increasing — speeding up. If v<0 and a<0: v is becoming more negative (e.g. −2 → −3), so |v| is increasing — speeding up in the leftward direction. If signs are opposite, |v| decreases — slowing down.", steps:[{text:"Think of a number line. If v=−3 and a=−1, then v is heading toward −4. The speed |v| is going from 3 to 4 — increasing."},{text:"If v=−3 and a=+1, v is heading toward −2. Speed is going from 3 to 2 — decreasing."}], why:null }} depth={0}/>
           </div>
         </div>
       )}
@@ -254,20 +229,20 @@ export default function MotionAlongLine({ params={} }) {
             if(i>reveal) return null;
             return (
               <div key={i} style={{ ...card,borderLeft:`3px solid ${i===ex.steps.length-1?"#1D9E75":"#0891b2"}`,borderRadius:0,animation:"sd .16s ease-out" }}>
-                <div style={{ fontSize:11,color:"var(--color-text-tertiary)",marginBottom:3 }}>{st.label}</div>
-                <M t={st.math} display ready={ready}/>
-                {st.note&&<div style={{ fontSize:12,color:"var(--color-text-secondary)",fontStyle:"italic",marginTop:4 }}>{st.note}</div>}
+                <div style={{ fontSize:11,color:"var(--app-muted)",marginBottom:3 }}>{st.label}</div>
+                <M t={st.math} display/>
+                {st.note&&<div style={{ fontSize:12,color:"var(--app-muted)",fontStyle:"italic",marginTop:4 }}>{st.note}</div>}
               </div>
             );
           })}
-          {reveal<ex.steps.length-1&&<button onClick={()=>setReveal(r=>r+1)} style={{ width:"100%",padding:10,borderRadius:8,border:"0.5px solid var(--color-border-info)",background:"var(--color-background-info)",color:"var(--color-text-info)",cursor:"pointer",fontSize:13,fontWeight:500,marginTop:4 }}>▶ Next step</button>}
+          {reveal<ex.steps.length-1&&<button onClick={()=>setReveal(r=>r+1)} style={{ width:"100%",padding:10,borderRadius:8,border:"0.5px solid var(--app-accent)",background:"var(--app-accent-soft)",color:"var(--app-accent)",cursor:"pointer",fontSize:13,fontWeight:500,marginTop:4 }}>▶ Next step</button>}
           {reveal===ex.steps.length-1&&(
-            <div style={{ ...card,borderLeft:"3px solid #d97706",borderRadius:0,background:"var(--color-background-warning)",marginTop:6 }}>
-              <div style={{ fontSize:11,fontWeight:600,color:"var(--color-text-warning)",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em" }}>Watch out for</div>
+            <div style={{ ...card,borderLeft:"3px solid #d97706",borderRadius:0,background:"color-mix(in srgb, var(--app-warn) 12%, transparent)",marginTop:6 }}>
+              <div style={{ fontSize:11,fontWeight:600,color:"var(--app-warn)",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em" }}>Watch out for</div>
               <div style={{ fontSize:13 }}>{ex.watchFor}</div>
             </div>
           )}
-          {reveal>0&&<button onClick={()=>setReveal(0)} style={{ marginTop:8,padding:"4px 12px",borderRadius:8,border:"0.5px solid var(--color-border-secondary)",background:"transparent",color:"var(--color-text-secondary)",cursor:"pointer",fontSize:12 }}>← Reset</button>}
+          {reveal>0&&<button onClick={()=>setReveal(0)} style={{ marginTop:8,padding:"4px 12px",borderRadius:8,border:"0.5px solid var(--app-line-strong)",background:"transparent",color:"var(--app-muted)",cursor:"pointer",fontSize:12 }}>← Reset</button>}
         </div>
       )}
     </div>

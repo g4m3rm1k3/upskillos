@@ -1,18 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { evaluate as mathEval, fraction as mathFraction } from 'mathjs'
-
-// ─── Dark mode hook ───────────────────────────────────────────────────────────
-
-function useIsDark() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  useEffect(() => {
-    const el = document.documentElement
-    const obs = new MutationObserver(() => setDark(el.classList.contains('dark')))
-    obs.observe(el, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
+import { useIsDark } from '../../utils/useIsDark.js'
 
 // ─── Math utilities ───────────────────────────────────────────────────────────
 

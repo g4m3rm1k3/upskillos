@@ -9,6 +9,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { ChevronDown, ChevronRight, CircleHelp, Trash2 } from "lucide-react";
 import { CELL, COMP_DEFS, COMP_LABELS, DRAWERS, PREBUILT, connectBoard, getHoles, snap } from "./Breadboard.js";
 import { solveAnalog } from "./AnalogEngine.js";
+import { useIsDark } from "../../utils/useIsDark.js";
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -35,18 +36,6 @@ function getColors(dark) {
     woodGrain: dark ? "rgba(0,0,0,0.20)" : "rgba(0,0,0,0.11)",
     woodLight: dark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.18)",
   };
-}
-
-function useIsDark() {
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    const update = () => setIsDark(document.documentElement.classList.contains('dark'));
-    update();
-    const ob = new MutationObserver(update);
-    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => ob.disconnect();
-  }, []);
-  return isDark;
 }
 
 // Convert CSS pixels into board coordinates at the current zoom.

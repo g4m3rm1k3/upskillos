@@ -1,4 +1,4 @@
-import { useIsDark } from "../../hooks/useIsDark.js";
+import { useIsDark } from "../../utils/useIsDark.js";
 import { useState, useRef, useEffect, useCallback } from "react";
 import Editor from "@monaco-editor/react";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";

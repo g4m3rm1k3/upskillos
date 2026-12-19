@@ -148,12 +148,12 @@ export default function SixTrigGraphsViz({ params = {} }) {
           const col = isDark ? fn.col.dark : fn.col.light
           const on = active[name]
           return (
-            <button key={name} onClick={() => toggle(name)} style={{ padding: '4px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', fontWeight: 600, border: `0.5px solid ${on ? col : 'var(--color-border-secondary)'}`, background: on ? col + '22' : 'transparent', color: on ? col : 'var(--color-text-tertiary)' }}>
+            <button key={name} onClick={() => toggle(name)} style={{ padding: '4px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', fontWeight: 600, border: `0.5px solid ${on ? col : 'var(--app-line-strong)'}`, background: on ? col + '22' : 'transparent', color: on ? col : 'var(--app-muted)' }}>
               {name}
             </button>
           )
         })}
-        <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginLeft: 8, alignSelf: 'center' }}>drag white line to read values</span>
+        <span style={{ fontSize: 11, color: 'var(--app-muted)', marginLeft: 8, alignSelf: 'center' }}>drag white line to read values</span>
       </div>
     </div>
   )

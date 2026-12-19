@@ -1,15 +1,5 @@
-import { useState, useEffect } from 'react';
-
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { useState } from 'react';
+import { useIsDark } from '../../../utils/useIsDark.js';
 
 function makeT(dark) {
   return {
@@ -134,7 +124,7 @@ const CONTACT_COLORS = { xic: '#6366f1', xio: '#ef4444', parallel_xic: '#6366f1'
 const CONTACT_SYMBOLS = { xic: '⊣⊢', xio: '⊣/⊢', parallel_xic: '⊣⊢', ote: '(  )', otl: '(L)', otu: '(U)' };
 
 export default function RelayLadderSim() {
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
 
   const [scenario, setScenario] = useState('Motor Seal-in');

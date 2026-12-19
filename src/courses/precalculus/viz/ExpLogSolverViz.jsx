@@ -163,19 +163,19 @@ export default function ExpLogSolverViz({ params = {} }) {
     return () => ro.disconnect()
   }, [eq, params.currentStep])
 
-  const btnBase = { padding: '5px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', marginBottom: 4 }
+  const btnBase = { padding: '5px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', marginBottom: 4 }
 
   return (
     <div ref={containerRef} className="w-full">
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
         {Object.entries(equations).map(([key, { label }]) => (
-          <button key={key} onClick={() => setEq(key)} style={{ ...btnBase, background: eq === key ? 'var(--color-background-info)' : 'transparent', color: eq === key ? 'var(--color-text-info)' : 'var(--color-text-secondary)', borderColor: eq === key ? 'var(--color-border-info)' : 'var(--color-border-secondary)', fontWeight: eq === key ? 600 : 400 }}>
+          <button key={key} onClick={() => setEq(key)} style={{ ...btnBase, background: eq === key ? 'var(--app-accent-soft)' : 'transparent', color: eq === key ? 'var(--app-accent)' : 'var(--app-muted)', borderColor: eq === key ? 'var(--app-accent)' : 'var(--app-line-strong)', fontWeight: eq === key ? 600 : 400 }}>
             {label}
           </button>
         ))}
       </div>
       <svg ref={svgRef} className="w-full" />
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '6px 0 0' }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '6px 0 0' }}>
         Blue = left side · Pink = right side · Green marker = solution (where curves intersect)
       </p>
     </div>

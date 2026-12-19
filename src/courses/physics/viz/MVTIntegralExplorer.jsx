@@ -1,26 +1,9 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import * as d3 from 'd3';
 import katex from 'katex';
+import M from '../../../components/math/M.jsx';
+import { useIsDark } from '../../../utils/useIsDark.js';
 
-
-// Math renderer (inline or block)
-function M({ t, display = false }) {
-  const html = useMemo(() => {
-    if (!t) return '';
-    try {
-      return katex.renderToString(t, {
-        displayMode: display,
-        throwOnError: false,
-        strict: false,
-        trust: false,
-      });
-    } catch {
-      return `<span>${String(t)}</span>`;
-    }
-  }, [t, display]);
-  if (!t) return null;
-  return <span style={{ display: display ? 'block' : 'inline' }} dangerouslySetInnerHTML={{ __html: html }} />;
-}
 
 const lightColors = {
   bg: '#ffffff',
@@ -89,18 +72,6 @@ const darkColors = {
   redText: '#fecaca',
   redBg: 'rgba(239,68,68,0.15)',
 };
-
-function useIsDark() {
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    const update = () => setIsDark(document.documentElement.classList.contains('dark'));
-    update();
-    const ob = new MutationObserver(update);
-    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => ob.disconnect();
-  }, []);
-  return isDark;
-}
 
 // Expandable WhyPanel (nested)
 const DL = ['Why?', 'But why?', 'Prove it'];
@@ -220,7 +191,7 @@ export default function MVTIntegralExplorer() {
 
   // --- Main UI ---
   return (
-    <div style={{ fontFamily: 'var(--font-sans)', padding: '4px 0', maxWidth: 800, margin: '0 auto', color: C.textMain, background: C.bg }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0', maxWidth: 800, margin: '0 auto', color: C.textMain, background: C.bg }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <h2 style={{ fontSize: 28, fontWeight: 700, textAlign: 'center', marginBottom: 8, color: C.textMain }}>Mean Value Theorem for Integrals</h2>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14, justifyContent: 'center' }}>

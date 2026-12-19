@@ -273,9 +273,9 @@ export default function PythagoreanSlopeEngine({ params = {} }) {
   const xMin = fn === 'arcsin' ? -0.99 : -4
   const xMax = fn === 'arcsin' ? 0.99 : 4
 
-  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 14px', borderRadius: 20, fontSize: 13, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -291,14 +291,14 @@ export default function PythagoreanSlopeEngine({ params = {} }) {
             onChange={e => setX(parseFloat(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
         </div>
         {fn === 'arcsin' && (
-          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+          <div style={{ fontSize: 12, color: 'var(--app-muted)', lineHeight: 1.6 }}>
             <span style={{ color: '#34d399', fontWeight: 600 }}>Green leg = √(1−x²)</span> — this is cos(θ) from the Pythagorean identity.
             As x → ±1 (the ends of the domain), this leg shrinks to 0, making the denominator 0 and the slope infinite.
             That is why arcsin has a vertical tangent at the endpoints of its domain.
           </div>
         )}
         {fn === 'arctan' && (
-          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+          <div style={{ fontSize: 12, color: 'var(--app-muted)', lineHeight: 1.6 }}>
             For arctan: tan θ = x. The hypotenuse is √(1+x²) by Pythagoras. cos(θ) = 1/√(1+x²), so cos²(θ) = 1/(1+x²).
             The slope never reaches 0 or ∞ because 1+x² is always ≥ 1 and finite.
           </div>

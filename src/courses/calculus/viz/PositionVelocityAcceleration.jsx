@@ -1,17 +1,6 @@
 import * as d3 from 'd3'
 import { useRef, useEffect, useState, useCallback } from 'react'
-
-function useIsDark() {
-  const [isDark, setIsDark] = useState(false);
-  useEffect(() => {
-    const update = () => setIsDark(document.documentElement.classList.contains('dark'));
-    update();
-    const ob = new MutationObserver(update);
-    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => ob.disconnect();
-  }, []);
-  return isDark;
-}
+import { useIsDark } from '../../../utils/useIsDark.js'
 
 const W = 580
 const ROAD_H = 80

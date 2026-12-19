@@ -235,7 +235,7 @@ export function SSAAmbiguousViz({ params = {} }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px 0' }}>
         <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 56 }}>a = {aLen}</span>
         <input type="range" min={20} max={140} step={1} value={aLen} onChange={e => setALen(parseInt(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
-        <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>drag to change</span>
+        <span style={{ fontSize: 11, color: 'var(--app-muted)' }}>drag to change</span>
       </div>
     </div>
   )

@@ -28,7 +28,8 @@ import {
 } from "./markdownHub/hubStorage.js";
 import { WORKSPACE_LANG } from "./markdownHub/languages.js";
 import { getMdCss } from "./markdownHub/mdCss.js";
-import { useIsDark, DocsCtx } from "./markdownHub/hubContext.js";
+import { useIsDark } from "../../utils/useIsDark.js";
+import { DocsCtx } from "./markdownHub/hubContext.js";
 export { SectionedMarkdown } from "./markdownHub/SectionedMarkdown.jsx";
 export { DOCS_MODULES } from "./markdownHub/docTree";
 export { findConceptDocPath } from "./markdownHub/docTree";

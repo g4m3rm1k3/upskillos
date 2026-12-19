@@ -129,7 +129,7 @@ export default function SystemsGeometryViz({ params = {} }) {
               style={{ flex: 1, accentColor: col }} />
           </div>
         ))}
-        <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '4px 0 0' }}>
+        <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '4px 0 0' }}>
           Drag the circles to shift a line up/down · adjust slopes with sliders
         </p>
       </div>

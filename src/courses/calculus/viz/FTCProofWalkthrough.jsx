@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useIsDark } from '../../../utils/useIsDark.js'
 
 const lightColors = {
   bg: '#ffffff',
@@ -36,18 +37,6 @@ const darkColors = {
   areaFaint: 'rgba(34,211,238,0.2)',
   areaSolid: 'rgba(34,211,238,0.6)',
   areaMinus: 'rgba(251,113,133,0.6)',
-}
-
-function useIsDark() {
-  const [isDark, setIsDark] = useState(true)
-  useEffect(() => {
-    const update = () => setIsDark(document.documentElement.classList.contains('dark'))
-    update()
-    const ob = new MutationObserver(update)
-    ob.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => ob.disconnect()
-  }, [])
-  return isDark
 }
 
 const GLOSSARY = {

@@ -180,7 +180,7 @@ export default function CompleteSquareViz({ params = {} }) {
         <input type="range" min={0} max={10} step={1} value={b}
           onChange={e => setB(parseInt(e.target.value))}
           style={{ width: '100%', accentColor: '#fbbf24' }} />
-        <span style={{ fontSize: 13, minWidth: 20, color: 'var(--color-text-secondary)' }}>{b}</span>
+        <span style={{ fontSize: 13, minWidth: 20, color: 'var(--app-muted)' }}>{b}</span>
       </div>
     </div>
   )

@@ -287,8 +287,8 @@ export default function UniversalInverseLab({ params = {} }) {
     return () => ro.disconnect()
   }, [mathReady, preset, dragX, showGrid, evalFn, numericalDeriv])
 
-  const btnBase = { padding: '4px 11px', borderRadius: 14, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-secondary)' }
-  const activeBtn = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
+  const btnBase = { padding: '4px 11px', borderRadius: 14, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)' }
+  const activeBtn = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -306,38 +306,38 @@ export default function UniversalInverseLab({ params = {} }) {
 
       {/* Controls row */}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '8px 2px 0', flexWrap: 'wrap' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--color-text-secondary)', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--app-muted)', cursor: 'pointer' }}>
           <input type="checkbox" checked={showGrid} onChange={e => setShowGrid(e.target.checked)} style={{ accentColor: '#38bdf8' }} />
           Grid
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--color-text-secondary)', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--app-muted)', cursor: 'pointer' }}>
           <input type="checkbox" checked={showNotation} onChange={e => setShowNotation(e.target.checked)} style={{ accentColor: '#a78bfa' }} />
           Notation bridge
         </label>
-        <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginLeft: 'auto' }}>Drag amber point along f(x)</span>
+        <span style={{ fontSize: 11, color: 'var(--app-muted)', marginLeft: 'auto' }}>Drag amber point along f(x)</span>
       </div>
 
       {/* Notation bridge panel */}
       {showNotation && (
-        <div style={{ marginTop: 10, padding: '12px 14px', borderLeft: '3px solid #a78bfa', borderRadius: '0 8px 8px 0', background: 'var(--color-background-secondary)', fontSize: 13, lineHeight: 1.7, color: 'var(--color-text-primary)' }}>
+        <div style={{ marginTop: 10, padding: '12px 14px', borderLeft: '3px solid #a78bfa', borderRadius: '0 8px 8px 0', background: 'var(--app-sunk)', fontSize: 13, lineHeight: 1.7, color: 'var(--app-text)' }}>
           <div style={{ fontWeight: 500, marginBottom: 6 }}>Why the notation (f⁻¹)′(b) = 1/f′(a) uses point A's x-coordinate:</div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <div style={{ fontSize: 11, color: '#d97706', fontWeight: 600, marginBottom: 3 }}>Point A (amber) — on f(x)</div>
-              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+              <div style={{ fontSize: 12, color: 'var(--app-muted)' }}>
                 Coordinates: (a, b) = ({isFinite(dragX) ? dragX.toFixed(2) : '?'}, {slopes.m1 !== null ? evalFn(dragX)?.toFixed(2) : '?'})<br/>
                 Slope m₁ = f′(a) = {slopes.m1 !== null ? slopes.m1.toFixed(4) : '—'}
               </div>
             </div>
             <div>
               <div style={{ fontSize: 11, color: '#db2777', fontWeight: 600, marginBottom: 3 }}>Point B (pink) — on f⁻¹(x)</div>
-              <div style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+              <div style={{ fontSize: 12, color: 'var(--app-muted)' }}>
                 Coordinates: (b, a) — swapped!<br/>
                 Slope m₂ = (f⁻¹)′(b) = 1/f′(a) = {slopes.m2 !== null ? slopes.m2.toFixed(4) : '—'}
               </div>
             </div>
           </div>
-          <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--color-background-primary)', borderRadius: 6, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+          <div style={{ marginTop: 8, padding: '8px 12px', background: 'var(--app-panel)', borderRadius: 6, fontSize: 12, color: 'var(--app-muted)' }}>
             The formula (f⁻¹)′(b) = 1/f′(a) looks confusing because b is the input to f⁻¹ but a is where we evaluate f′.
             Drag the amber point — b is always the y-coordinate of A, and a is always the x-coordinate of A.
             The pink point B lives at (b, a) — exactly swapped. Its slope is always 1/m₁.
@@ -345,7 +345,7 @@ export default function UniversalInverseLab({ params = {} }) {
         </div>
       )}
 
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '6px 0 0' }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '6px 0 0' }}>
         Blue = f(x) · Green = f⁻¹(x) · Gray dashed = y=x mirror line · Amber = point A on f · Pink = reflected point B on f⁻¹
       </p>
     </div>

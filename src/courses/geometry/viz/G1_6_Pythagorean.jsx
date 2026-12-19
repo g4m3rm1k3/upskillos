@@ -1,18 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { 
-  useMath, 
-  useIsDark,
-  M,
-  WhyPanel, 
-  mkPanel, 
-  mkHdr, 
-  mkBody, 
-  mkInsight, 
-  mkBadge, 
-  mkHook, 
-  mkSeed, 
-  mkMbox 
-} from "./GeometryHelpers.jsx";
+import { WhyPanel, mkPanel, mkHdr, mkBody, mkInsight, mkBadge, mkHook, mkSeed, mkMbox } from "../../../components/viz/panels.jsx";
+import M from "../../../components/math/M.jsx";
+import { useIsDark } from "../../../utils/useIsDark.js";
 
 function PythagorasCanvas({ proof, a, b }) {
   const ref = useRef(null);
@@ -42,7 +31,7 @@ function PythagorasCanvas({ proof, a, b }) {
       });
       ctx.fillStyle = isDark ? "rgba(5,150,105,0.4)" : "rgba(5,150,105,0.2)";
       ctx.beginPath(); ctx.moveTo(sx, sy + B); ctx.lineTo(sx + B, sy); ctx.lineTo(sx + sz, sy + A); ctx.lineTo(sx + A, sy + B + A); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = col; ctx.font = "12px var(--font-sans,sans-serif)"; ctx.textAlign = "center";
+      ctx.fillStyle = col; ctx.font = "12px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("c²", W / 2, H / 2 + 5);
       ctx.fillText("(a+b)² = 4·(½ab) + c²  →  a²+b² = c²", W / 2, H - 10);
     } else if (proof === "similar") {
@@ -53,7 +42,7 @@ function PythagorasCanvas({ proof, a, b }) {
       ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx2, cy); ctx.lineTo(cx2, oy);
       ctx.strokeStyle = "#d97706"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = col; ctx.font = "11px var(--font-sans,sans-serif)"; ctx.textAlign = "center";
+      ctx.fillStyle = col; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
       ctx.fillText("Similar triangles: a/c = p/a  →  a²=cp, b²=cq, a²+b²=c(p+q)=c²", W / 2, H - 10);
     }
   }, [proof, a, b, isDark]);
@@ -64,7 +53,6 @@ export default function G1_6_Pythagorean({ params = {} }) {
   const [proof, setProof] = useState("rearrange");
   const [a, setA] = useState(3);
   const [b, setB] = useState(4);
-  const ready = useMath();
   const isDark = useIsDark();
   const c = Math.hypot(a, b);
   const storyTagStyle = isDark ? { background: "#2e1065", color: "#c084fc" } : { background: "#ede9fe", color: "#4f46e5" };
@@ -76,14 +64,14 @@ export default function G1_6_Pythagorean({ params = {} }) {
   };
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: ".5rem 0", maxWidth: 740 }}>
-      {mkBadge(6)}
+    <div style={{ fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 }}>
+      {mkBadge("Geometry · Chapter 6")}
       {mkHook("Albert wants to prove the Pythagorean theorem — not just once, but three different ways. Each proof uses a different insight: rearrangement, similar triangles, area. They all give the same formula, but show completely different reasons why it's true.")}
       <div style={mkPanel}>
         {mkHdr("Story", { background: "#ede9fe", color: "#4f46e5" }, "The Pythagorean theorem — three proofs")}
-        <div style={{ ...mkBody, fontSize: 14, lineHeight: 1.8, color: "var(--color-text-primary)" }}>
-          <p style={{ marginBottom: 12 }}><em style={{ color: "var(--color-text-secondary)" }}>"There are over 370 known proofs of this theorem,"</em> <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> said. <em style={{ color: "var(--color-text-secondary)" }}>"A US president proved it in 1876. An Indian mathematician proved it in the 12th century. Euclid proved it in 300 BC. Three different methods, three different insights, one theorem."</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> looked up. <em style={{ color: "var(--color-text-secondary)" }}>"Why would you prove the same thing multiple ways?"</em> <em style={{ color: "var(--color-text-secondary)" }}>"Because each proof reveals a different aspect of why it's true. The theorem is the same. The understanding is different."</em></p>
+        <div style={{ ...mkBody, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
+          <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"There are over 370 known proofs of this theorem,"</em> <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span> said. <em style={{ color: "var(--app-muted)" }}>"A US president proved it in 1876. An Indian mathematician proved it in the 12th century. Euclid proved it in 300 BC. Three different methods, three different insights, one theorem."</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: "#065f46", fontWeight: 500 }}>John</span> looked up. <em style={{ color: "var(--app-muted)" }}>"Why would you prove the same thing multiple ways?"</em> <em style={{ color: "var(--app-muted)" }}>"Because each proof reveals a different aspect of why it's true. The theorem is the same. The understanding is different."</em></p>
         </div>
       </div>
       <div style={mkPanel}>
@@ -91,32 +79,32 @@ export default function G1_6_Pythagorean({ params = {} }) {
         <div style={mkBody}>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
             {Object.entries(proofs).map(([key, val]) => (
-              <button key={key} onClick={() => setProof(key)} style={{ flex: 1, minWidth: 120, padding: "6px 10px", borderRadius: 8, fontSize: 11, fontWeight: 500, cursor: "pointer", fontFamily: "var(--font-sans)", border: `1px solid ${key === proof ? "#4f46e5" : "var(--color-border-tertiary)"}`, background: key === proof ? "#ede9fe" : "transparent", color: key === proof ? "#3730a3" : "var(--color-text-secondary)" }}>{val.name}</button>
+              <button key={key} onClick={() => setProof(key)} style={{ flex: 1, minWidth: 120, padding: "6px 10px", borderRadius: 8, fontSize: 11, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${key === proof ? "#4f46e5" : "var(--app-line)"}`, background: key === proof ? "#ede9fe" : "transparent", color: key === proof ? "#3730a3" : "var(--app-muted)" }}>{val.name}</button>
             ))}
           </div>
           <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
             {[["a", a, 1, 8, setA], ["b", b, 1, 8, setB]].map(([label, val, min, max, setter]) => (
               <div key={label} style={{ display: "flex", alignItems: "center", gap: 8, flex: 1 }}>
-                <span style={{ fontSize: 13, color: "var(--color-text-secondary)", minWidth: 14 }}>{label}</span>
+                <span style={{ fontSize: 13, color: "var(--app-muted)", minWidth: 14 }}>{label}</span>
                 <input type="range" min={min} max={max} value={val} step={1} onChange={e => setter(parseInt(e.target.value))} style={{ flex: 1 }} />
                 <span style={{ fontSize: 13, fontWeight: 500, minWidth: 16 }}>{val}</span>
               </div>
             ))}
           </div>
-          <div style={{ background: "var(--color-background-secondary)", borderRadius: 8, marginBottom: 12 }}><PythagorasCanvas proof={proof} a={a} b={b} /></div>
-          {ready && <div style={mkMbox}><M t={`a^2 + b^2 = c^2 \\implies ${a}^2 + ${b}^2 = ${a*a} + ${b*b} = ${a*a+b*b} = c^2 \\implies c = ${c.toFixed(3)}`} display ready={ready} /></div>}
-          <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--app-sunk)", borderRadius: 8, marginBottom: 12 }}><PythagorasCanvas proof={proof} a={a} b={b} /></div>
+          <div style={mkMbox}><M t={`a^2 + b^2 = c^2 \\implies ${a}^2 + ${b}^2 = ${a*a} + ${b*b} = ${a*a+b*b} = c^2 \\implies c = ${c.toFixed(3)}`} display /></div>
+          <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "12px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 12, fontWeight: 500, color: "#4f46e5", marginBottom: 5 }}>{proofs[proof].name}</div>
-            <p style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.65 }}>{proofs[proof].desc}</p>
+            <p style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.65 }}>{proofs[proof].desc}</p>
           </div>
-          <div style={mkInsight()}><strong style={{ fontWeight: 500, color: "var(--color-text-primary)" }}>Why three proofs matter:</strong> Rearrangement shows Pythagoras is about area. Similar triangles show it's about ratios. The area proof shows it's about trapezoids. Each is a completely independent logical path. Having multiple proofs is the gold standard of mathematical confidence — if one approach has a flaw, the others stand.</div>
+          <div style={mkInsight()}><strong style={{ fontWeight: 500, color: "var(--app-text)" }}>Why three proofs matter:</strong> Rearrangement shows Pythagoras is about area. Similar triangles show it's about ratios. The area proof shows it's about trapezoids. Each is a completely independent logical path. Having multiple proofs is the gold standard of mathematical confidence — if one approach has a flaw, the others stand.</div>
           <WhyPanel tag="Where does Pythagoras appear in the rest of this curriculum?" depth={0}>
             <p style={{ marginBottom: 8 }}>Distance formula (G3.1): √((x₂−x₁)²+(y₂−y₁)²) is Pythagoras in coordinates. Circle equation (G3.3): x²+y²=r² is Pythagoras at every point on the circle. Law of Cosines (Book 2, Ch 2.2): a²+b²−2ab·cosC=c² is Pythagoras with a correction for non-right angles. Sphere volume/surface (G4.3): cross-sections use Pythagoras to find radius at height h.</p>
             <p>Pythagoras is the most-used theorem in all of mathematics. It appears in every branch: analysis, number theory, topology, physics, engineering, computer graphics.</p>
           </WhyPanel>
         </div>
       </div>
-      <div style={{ background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", borderTop: "2px solid #059669", borderRadius: "0 0 10px 10px", padding: "14px 16px", fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+      <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderTop: "2px solid #059669", borderRadius: "0 0 10px 10px", padding: "14px 16px", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
         <strong style={{ fontWeight: 500, color: "#059669" }}>Book G1 complete.</strong> Points, lines, angles, triangles — the foundations of Euclidean geometry, all proved from five postulates. In Book G2, Albert builds a sundial and discovers that circles have their own set of remarkable theorems — each one hiding in plain sight.
       </div>
     </div>

@@ -171,8 +171,8 @@ export default function ExponentialGraphViz({ params = {} }) {
             <input type="range" min={min} max={max} step={step} value={val}
               onChange={e => set(parseFloat(e.target.value))}
               style={{ flex: 1, accentColor: color }} />
-            <span style={{ fontSize: 12, minWidth: 36, textAlign: 'right', color: 'var(--color-text-secondary)' }}>{val}</span>
-            <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)', minWidth: 150 }}>{desc}</span>
+            <span style={{ fontSize: 12, minWidth: 36, textAlign: 'right', color: 'var(--app-muted)' }}>{val}</span>
+            <span style={{ fontSize: 11, color: 'var(--app-muted)', minWidth: 150 }}>{desc}</span>
           </div>
         ))}
       </div>

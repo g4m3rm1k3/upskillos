@@ -149,7 +149,7 @@ export default function ChainRulePracticeViz({ params = {} }) {
 
   const p = problems[selected]
 
-  const card = { background: 'var(--color-background-secondary)', borderRadius: 'var(--border-radius-md)', padding: '10px 14px', border: '0.5px solid var(--color-border-tertiary)', marginBottom: 8 }
+  const card = { background: 'var(--app-sunk)', borderRadius: '8px', padding: '10px 14px', border: '0.5px solid var(--app-line)', marginBottom: 8 }
 
   const stepContent = [
     { label: 'Step 1: Identify outer and inner functions', content: p.step1, col: '#38bdf8' },
@@ -160,13 +160,13 @@ export default function ChainRulePracticeViz({ params = {} }) {
   ]
 
   return (
-    <div style={{ fontFamily: 'var(--font-sans)', padding: '4px 0' }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0' }}>
       {/* Function selector */}
       <div style={{ marginBottom: 12 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-tertiary)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>Choose a function to differentiate</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--app-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>Choose a function to differentiate</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {problems.map((prob, i) => (
-            <button key={i} onClick={() => { setSelected(i); setRevealStep(0) }} style={{ padding: '5px 12px', borderRadius: 16, fontSize: 13, cursor: 'pointer', fontWeight: i === selected ? 600 : 400, border: `0.5px solid ${i === selected ? 'var(--color-border-info)' : 'var(--color-border-secondary)'}`, background: i === selected ? 'var(--color-background-info)' : 'transparent', color: i === selected ? 'var(--color-text-info)' : 'var(--color-text-secondary)' }}>
+            <button key={i} onClick={() => { setSelected(i); setRevealStep(0) }} style={{ padding: '5px 12px', borderRadius: 16, fontSize: 13, cursor: 'pointer', fontWeight: i === selected ? 600 : 400, border: `0.5px solid ${i === selected ? 'var(--app-accent)' : 'var(--app-line-strong)'}`, background: i === selected ? 'var(--app-accent-soft)' : 'transparent', color: i === selected ? 'var(--app-accent)' : 'var(--app-muted)' }}>
               {prob.label}
             </button>
           ))}
@@ -175,10 +175,10 @@ export default function ChainRulePracticeViz({ params = {} }) {
 
       {/* Category badge */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-        <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'var(--font-serif)', color: 'var(--color-text-primary)' }}>
+        <div style={{ fontSize: 22, fontWeight: 700, fontFamily: 'Georgia, serif', color: 'var(--app-text)' }}>
           d/dx [ {p.label} ] = ?
         </div>
-        <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 10, background: 'var(--color-background-warning)', color: 'var(--color-text-warning)', fontWeight: 600 }}>
+        <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 10, background: 'color-mix(in srgb, var(--app-warn) 12%, transparent)', color: 'var(--app-warn)', fontWeight: 600 }}>
           {p.category}
         </span>
       </div>
@@ -187,30 +187,30 @@ export default function ChainRulePracticeViz({ params = {} }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
         <div style={{ ...card, border: '1.5px solid #38bdf8' }}>
           <div style={{ fontSize: 11, color: '#38bdf8', fontWeight: 600, marginBottom: 4 }}>OUTER function f(□)</div>
-          <div style={{ fontSize: 18, fontFamily: 'var(--font-serif)', color: 'var(--color-text-primary)', fontWeight: 600 }}>{p.outer}</div>
-          <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 4 }}>f'(□) = {p.outerDeriv}</div>
+          <div style={{ fontSize: 18, fontFamily: 'Georgia, serif', color: 'var(--app-text)', fontWeight: 600 }}>{p.outer}</div>
+          <div style={{ fontSize: 11, color: 'var(--app-muted)', marginTop: 4 }}>f'(□) = {p.outerDeriv}</div>
         </div>
         <div style={{ ...card, border: '1.5px solid #f472b6' }}>
           <div style={{ fontSize: 11, color: '#f472b6', fontWeight: 600, marginBottom: 4 }}>INNER function g(x)</div>
-          <div style={{ fontSize: 18, fontFamily: 'var(--font-serif)', color: 'var(--color-text-primary)', fontWeight: 600 }}>{p.inner}</div>
-          <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 4 }}>g'(x) = {p.innerDeriv}</div>
+          <div style={{ fontSize: 18, fontFamily: 'Georgia, serif', color: 'var(--app-text)', fontWeight: 600 }}>{p.inner}</div>
+          <div style={{ fontSize: 11, color: 'var(--app-muted)', marginTop: 4 }}>g'(x) = {p.innerDeriv}</div>
         </div>
       </div>
 
       {/* Step reveal */}
       <div style={{ marginBottom: 8 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-text-tertiary)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--app-muted)', letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>
           Three-step process — reveal one at a time
         </div>
         {stepContent.map((sc, i) => (
           <div key={i}>
             {i <= revealStep ? (
-              <div style={{ ...card, borderLeft: `3px solid ${sc.col}`, borderRadius: 0, marginBottom: 6, background: sc.warn ? 'var(--color-background-warning)' : sc.big ? 'var(--color-background-success)' : 'var(--color-background-secondary)' }}>
-                <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 3 }}>{sc.label}</div>
-                <div style={{ fontSize: sc.big ? 16 : 13, fontFamily: 'var(--font-serif)', color: sc.big ? sc.col : 'var(--color-text-primary)', fontWeight: sc.big ? 700 : 400, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{sc.content}</div>
+              <div style={{ ...card, borderLeft: `3px solid ${sc.col}`, borderRadius: 0, marginBottom: 6, background: sc.warn ? 'color-mix(in srgb, var(--app-warn) 12%, transparent)' : sc.big ? 'color-mix(in srgb, var(--app-ok) 12%, transparent)' : 'var(--app-sunk)' }}>
+                <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 3 }}>{sc.label}</div>
+                <div style={{ fontSize: sc.big ? 16 : 13, fontFamily: 'Georgia, serif', color: sc.big ? sc.col : 'var(--app-text)', fontWeight: sc.big ? 700 : 400, lineHeight: 1.6, whiteSpace: 'pre-line' }}>{sc.content}</div>
               </div>
             ) : i === revealStep + 1 ? (
-              <button onClick={() => setRevealStep(i)} style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-tertiary)', cursor: 'pointer', textAlign: 'left', fontSize: 13, marginBottom: 6 }}>
+              <button onClick={() => setRevealStep(i)} style={{ width: '100%', padding: '10px 14px', borderRadius: 8, border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: 'pointer', textAlign: 'left', fontSize: 13, marginBottom: 6 }}>
                 ▶ Reveal {sc.label}
               </button>
             ) : null}
@@ -220,7 +220,7 @@ export default function ChainRulePracticeViz({ params = {} }) {
 
       {/* Reset */}
       {revealStep > 0 && (
-        <button onClick={() => setRevealStep(0)} style={{ padding: '6px 14px', borderRadius: 8, border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-secondary)', cursor: 'pointer', fontSize: 12 }}>
+        <button onClick={() => setRevealStep(0)} style={{ padding: '6px 14px', borderRadius: 8, border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: 'pointer', fontSize: 12 }}>
           ← Hide steps (try again)
         </button>
       )}

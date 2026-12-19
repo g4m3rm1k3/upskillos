@@ -111,7 +111,7 @@ export default function TrigRatiosViz({ params = {} }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px 0' }}>
         <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 48 }}>θ = {theta}°</span>
         <input type="range" min={5} max={85} step={1} value={theta} onChange={e => setTheta(parseInt(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
-        <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>drag or use slider</span>
+        <span style={{ fontSize: 11, color: 'var(--app-muted)' }}>drag or use slider</span>
       </div>
     </div>
   )

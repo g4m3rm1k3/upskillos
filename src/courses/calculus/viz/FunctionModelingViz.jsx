@@ -131,7 +131,7 @@ export default function FunctionModelingViz({ params = {} }) {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 4px 0' }}>
         <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 56 }}>l = {l} m</span>
         <input type="range" min={1} max={199} step={1} value={l} onChange={e => setL(parseInt(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
-        <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', minWidth: 80 }}>w = {Math.round(200-l)} m</span>
+        <span style={{ fontSize: 12, color: 'var(--app-muted)', minWidth: 80 }}>w = {Math.round(200-l)} m</span>
       </div>
     </div>
   )

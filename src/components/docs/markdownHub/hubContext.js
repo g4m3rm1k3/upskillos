@@ -1,26 +1,7 @@
 // Shared by the Studio's components: the docs context (open a doc, the
-// active file), the line offset of a rendered chunk, and dark mode.
+// active file) and the line offset of a rendered chunk.
 
-import { useState, useEffect, createContext } from "react";
-
-export function useIsDark() {
-  const [dark, setDark] = useState(
-    () =>
-      typeof document !== "undefined" &&
-      document.documentElement.classList.contains("dark"),
-  );
-  useEffect(() => {
-    const obs = new MutationObserver(() =>
-      setDark(document.documentElement.classList.contains("dark")),
-    );
-    obs.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { createContext } from "react";
 
 export const DocsCtx = createContext({
   isDark: false,

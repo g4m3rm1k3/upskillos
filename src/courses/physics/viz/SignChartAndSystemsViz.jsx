@@ -104,11 +104,11 @@ export function SignChartViz({ params = {} }) {
     <div ref={containerRef} className="w-full">
       <svg ref={svgRef} className="w-full" />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0 0', fontSize: 13 }}>
-        <span style={{ color: 'var(--color-text-secondary)', whiteSpace: 'nowrap' }}>Zeros (comma-separated):</span>
+        <span style={{ color: 'var(--app-muted)', whiteSpace: 'nowrap' }}>Zeros (comma-separated):</span>
         <input value={input} onChange={e => handleInput(e.target.value)}
-          style={{ flex: 1, padding: '4px 8px', borderRadius: 6, border: '1px solid var(--color-border-secondary)', background: 'var(--color-background-secondary)', color: 'var(--color-text-primary)', fontSize: 13 }} />
+          style={{ flex: 1, padding: '4px 8px', borderRadius: 6, border: '1px solid var(--app-line-strong)', background: 'var(--app-sunk)', color: 'var(--app-text)', fontSize: 13 }} />
       </div>
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '4px 0 0' }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '4px 0 0' }}>
         Sign is constant between zeros — only changes when crossing a zero of odd multiplicity
       </p>
     </div>
@@ -243,7 +243,7 @@ export function SystemsGeometryViz({ params = {} }) {
               style={{ flex: 1, accentColor: col }} />
           </div>
         ))}
-        <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '4px 0 0' }}>
+        <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '4px 0 0' }}>
           Drag the circles to shift a line up/down · adjust slopes with sliders
         </p>
       </div>

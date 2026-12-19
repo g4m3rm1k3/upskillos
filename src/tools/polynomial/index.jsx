@@ -498,7 +498,7 @@ function PolyPanel({ dark }) {
       <div className={`rounded-xl border ${bdr} p-3 space-y-2`}>
         <p className={`text-[10px] font-semibold uppercase tracking-wide ${muted} mb-1`}>Quick Reference</p>
         <div className="overflow-x-auto">
-          <KatexBlock expr="x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}" />
+          <KatexBlock expr="x = \dfrac{-b \pm \sqrt{b^2 - 4ac}}{2a}" />
         </div>
         <div className={`text-[11px] ${muted} leading-relaxed`}>
           <span className="text-sky-400 font-semibold">Δ &gt; 0</span> → 2 distinct real roots &ensp;

@@ -8,44 +8,7 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-
-function useMath() {
-  const [ready, setReady] = useState(
-    typeof window !== "undefined" && !!window.katex,
-  );
-  useEffect(() => {
-    if (window.katex) {
-      setReady(true);
-      return;
-    }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try {
-      window.katex.render(t, ref.current, {
-        throwOnError: false,
-        displayMode: display,
-      });
-    } catch (_) {
-      if (ref.current) ref.current.textContent = t;
-    }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 function WhyPanel({ depth = 0, tag, children }) {
   const [open, setOpen] = useState(false);
@@ -71,7 +34,7 @@ function WhyPanel({ depth = 0, tag, children }) {
           fontWeight: 500,
           color: c.border,
           cursor: "pointer",
-          fontFamily: "var(--font-sans)",
+          fontFamily: "inherit",
         }}
       >
         <span
@@ -98,11 +61,11 @@ function WhyPanel({ depth = 0, tag, children }) {
           style={{
             marginTop: 8,
             padding: "12px 14px",
-            background: "var(--color-background-secondary)",
+            background: "var(--app-sunk)",
             borderLeft: `3px solid ${c.border}`,
             borderRadius: "0 8px 8px 0",
             fontSize: 13,
-            color: "var(--color-text-secondary)",
+            color: "var(--app-muted)",
             lineHeight: 1.65,
           }}
         >
@@ -177,7 +140,7 @@ function RampCanvas({ rise, run }) {
     ctx.stroke();
 
     ctx.fillStyle = isDark ? "#fbbf24" : "#92400e";
-    ctx.font = "12px var(--font-sans, sans-serif)";
+    ctx.font = "12px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(((ang * 180) / Math.PI).toFixed(1) + "°", ox + 46, oy - 12);
     ctx.fillText("run = " + run.toFixed(1) + " m", ox + pRun / 2, oy + 18);
@@ -192,7 +155,7 @@ function RampCanvas({ rise, run }) {
     const warn = slope <= 0.8;
     const col = safe ? "#059669" : warn ? "#d97706" : "#dc2626";
     ctx.fillStyle = col;
-    ctx.font = "bold 12px var(--font-sans, sans-serif)";
+    ctx.font = "bold 12px sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(
       safe
@@ -218,14 +181,13 @@ function RampCanvas({ rise, run }) {
 export default function Ch4_RampSlope({ params = {} }) {
   const [rise, setRise] = useState(1.5);
   const [run, setRun] = useState(3.0);
-  const ready = useMath();
   const slope = rise / run;
   const slopeStr = slope.toFixed(3);
   const angDeg = ((Math.atan2(rise, run) * 180) / Math.PI).toFixed(1);
 
   const panel = {
-    background: "var(--color-background-primary)",
-    border: "0.5px solid var(--color-border-tertiary)",
+    background: "var(--app-panel)",
+    border: "0.5px solid var(--app-line)",
     borderRadius: 12,
     overflow: "hidden",
     marginBottom: 14,
@@ -234,8 +196,8 @@ export default function Ch4_RampSlope({ params = {} }) {
     <div
       style={{
         padding: "10px 18px",
-        borderBottom: "0.5px solid var(--color-border-tertiary)",
-        background: "var(--color-background-secondary)",
+        borderBottom: "0.5px solid var(--app-line)",
+        background: "var(--app-sunk)",
         display: "flex",
         alignItems: "center",
         gap: 10,
@@ -258,7 +220,7 @@ export default function Ch4_RampSlope({ params = {} }) {
         style={{
           fontSize: 14,
           fontWeight: 500,
-          color: "var(--color-text-primary)",
+          color: "var(--app-text)",
         }}
       >
         {title}
@@ -269,16 +231,16 @@ export default function Ch4_RampSlope({ params = {} }) {
   const insight = {
     padding: "12px 14px",
     borderLeft: "3px solid #d97706",
-    background: "var(--color-background-secondary)",
+    background: "var(--app-sunk)",
     borderRadius: "0 8px 8px 0",
     fontSize: 13,
-    color: "var(--color-text-secondary)",
+    color: "var(--app-muted)",
     lineHeight: 1.65,
     margin: "10px 0",
   };
   const mbox = {
-    background: "var(--color-background-secondary)",
-    border: "0.5px solid var(--color-border-tertiary)",
+    background: "var(--app-sunk)",
+    border: "0.5px solid var(--app-line)",
     borderRadius: 8,
     padding: "12px 16px",
     textAlign: "center",
@@ -289,7 +251,7 @@ export default function Ch4_RampSlope({ params = {} }) {
   return (
     <div
       style={{
-        fontFamily: "var(--font-sans)",
+        fontFamily: "inherit",
         padding: ".5rem 0",
         maxWidth: 740,
       }}
@@ -303,11 +265,11 @@ export default function Ch4_RampSlope({ params = {} }) {
           gap: 8,
           padding: "4px 12px",
           borderRadius: 20,
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           fontSize: 11,
           fontWeight: 500,
-          color: "var(--color-text-tertiary)",
+          color: "var(--app-muted)",
           textTransform: "uppercase",
           letterSpacing: ".08em",
           marginBottom: 16,
@@ -318,8 +280,8 @@ export default function Ch4_RampSlope({ params = {} }) {
 
       <div
         style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderRadius: 10,
           padding: "14px 16px",
           marginBottom: 14,
@@ -331,7 +293,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             fontWeight: 600,
             textTransform: "uppercase",
             letterSpacing: ".08em",
-            color: "var(--color-text-tertiary)",
+            color: "var(--app-muted)",
             marginBottom: 5,
           }}
         >
@@ -341,7 +303,7 @@ export default function Ch4_RampSlope({ params = {} }) {
           style={{
             fontSize: 15,
             fontWeight: 500,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
             lineHeight: 1.45,
           }}
         >
@@ -362,7 +324,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             ...body,
             fontSize: 14,
             lineHeight: 1.8,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
           }}
         >
           <p style={{ marginBottom: 12 }}>
@@ -372,11 +334,11 @@ export default function Ch4_RampSlope({ params = {} }) {
             fence. This was the fourth time.
           </p>
           <p style={{ marginBottom: 12 }}>
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "The problem,"
             </em>{" "}
             <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> said,{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "is that you keep changing the height without thinking about the
               length. Steepness isn't height — it's the ratio of height to
               horizontal distance."
@@ -385,12 +347,12 @@ export default function Ch4_RampSlope({ params = {} }) {
           <p style={{ marginBottom: 12 }}>
             <span style={{ color: "#065f46", fontWeight: 500 }}>John</span>{" "}
             frowned.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Rise over run. I know that."
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Do you know why that specific ratio? Why not run over rise? Why
               not just height?"
             </em>
@@ -398,7 +360,7 @@ export default function Ch4_RampSlope({ params = {} }) {
           <p style={{ marginBottom: 0 }}>
             <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
             was already beside the ramp with a tape measure.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Because we want a number that stays the same no matter how long
               the ramp is. A ramp twice as long with twice the rise is the same
               steepness — and rise/run captures that. Let me show you."
@@ -417,7 +379,7 @@ export default function Ch4_RampSlope({ params = {} }) {
           <p
             style={{
               fontSize: 13,
-              color: "var(--color-text-secondary)",
+              color: "var(--app-muted)",
               lineHeight: 1.65,
               marginBottom: 14,
             }}
@@ -430,7 +392,7 @@ export default function Ch4_RampSlope({ params = {} }) {
 
           <div
             style={{
-              background: "var(--color-background-secondary)",
+              background: "var(--app-sunk)",
               borderRadius: 8,
               marginBottom: 12,
             }}
@@ -449,7 +411,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             <span
               style={{
                 fontSize: 13,
-                color: "var(--color-text-secondary)",
+                color: "var(--app-muted)",
                 minWidth: 60,
               }}
             >
@@ -479,7 +441,7 @@ export default function Ch4_RampSlope({ params = {} }) {
             <span
               style={{
                 fontSize: 13,
-                color: "var(--color-text-secondary)",
+                color: "var(--app-muted)",
                 minWidth: 60,
               }}
             >
@@ -500,19 +462,16 @@ export default function Ch4_RampSlope({ params = {} }) {
           </div>
 
           <div style={mbox}>
-            {ready && (
-              <M
+            <M
                 t={`\\text{slope} = \\frac{\\text{rise}}{\\text{run}} = \\frac{${rise.toFixed(1)}}{${run.toFixed(1)}} = ${slopeStr} \\qquad \\text{angle} = ${angDeg}°`}
                 display
-                ready={ready}
               />
-            )}
           </div>
 
           <div
             style={{
-              background: "var(--color-background-primary)",
-              border: "0.5px solid var(--color-border-tertiary)",
+              background: "var(--app-panel)",
+              border: "0.5px solid var(--app-line)",
               borderRadius: 10,
               padding: 14,
               marginBottom: 10,
@@ -521,26 +480,23 @@ export default function Ch4_RampSlope({ params = {} }) {
             <div
               style={{
                 fontSize: 12,
-                color: "var(--color-text-secondary)",
+                color: "var(--app-muted)",
                 marginBottom: 8,
               }}
             >
               Doubling the ramp — same steepness, same slope number:
             </div>
             <div style={mbox}>
-              {ready && (
-                <M
+              <M
                   t={`\\frac{${rise.toFixed(1)}}{${run.toFixed(1)}} = \\frac{2 \\times ${rise.toFixed(1)}}{2 \\times ${run.toFixed(1)}} = \\frac{${(2 * rise).toFixed(1)}}{${(2 * run).toFixed(1)}} = ${slopeStr} \\quad \\checkmark`}
                   display
-                  ready={ready}
                 />
-              )}
             </div>
           </div>
 
           <div style={insight}>
             <strong
-              style={{ fontWeight: 500, color: "var(--color-text-primary)" }}
+              style={{ fontWeight: 500, color: "var(--app-text)" }}
             >
               Scale invariance:
             </strong>{" "}
@@ -608,13 +564,13 @@ export default function Ch4_RampSlope({ params = {} }) {
 
       <div
         style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderTop: "2px solid #b45309",
           borderRadius: "0 0 10px 10px",
           padding: "12px 16px",
           fontSize: 13,
-          color: "var(--color-text-secondary)",
+          color: "var(--app-muted)",
           lineHeight: 1.65,
         }}
       >

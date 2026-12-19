@@ -1,4 +1,4 @@
-import { useIsDark } from '../../hooks/useIsDark.js'
+import { useIsDark } from '../../utils/useIsDark.js'
 import { useEditorTheme } from '../../hooks/useEditorTheme.js'
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'

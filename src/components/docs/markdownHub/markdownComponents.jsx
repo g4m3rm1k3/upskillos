@@ -24,7 +24,8 @@ import { findConceptDocPath, resolveDocPath, titleFromPath } from "./docTree";
 import { headingId, extractText, paragraphContainsConceptEmbed } from "./markdownText";
 import { MATH_FENCE_LANGS, PRISM_LANG_ALIAS } from "./languages.js";
 import { TERM_REFS } from "./termRefs.js";
-import { useIsDark, DocsCtx, ChunkLineOffsetCtx } from "./hubContext.js";
+import { useIsDark } from "../../../utils/useIsDark.js";
+import { DocsCtx, ChunkLineOffsetCtx } from "./hubContext.js";
 import { MdCodeBlock } from "./MdCodeBlock.jsx";
 
 export function MdInlineCode({ children }) {

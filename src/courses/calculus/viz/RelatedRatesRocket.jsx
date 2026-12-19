@@ -19,56 +19,23 @@
  * Register: RelatedRatesRocket: lazy(() => import('./react/RelatedRatesRocket.jsx'))
  */
 import { useState, useEffect, useRef, useCallback } from "react";
+import M from "../../../components/math/M.jsx";
+import { useIsDark } from "../../../utils/useIsDark.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // KaTeX
 // ─────────────────────────────────────────────────────────────────────────────
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(l);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Theme
 // ─────────────────────────────────────────────────────────────────────────────
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains("dark");
-  const [dark, setDark] = useState(isDark);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared styles
 // ─────────────────────────────────────────────────────────────────────────────
 const Ccard = {
-  background: "var(--color-background-secondary)",
-  borderRadius: "var(--border-radius-md,8px)",
+  background: "var(--app-sunk)",
+  borderRadius: "8px",
   padding: "12px 14px",
-  border: "0.5px solid var(--color-border-tertiary)",
+  border: "0.5px solid var(--app-line)",
   marginBottom: 8,
 };
 function makeC(dark) {
@@ -380,7 +347,7 @@ function RocketCanvas({ d, h, dhdt, dark, lit }) {
 
   return (
     <div ref={wrapRef}>
-      <canvas ref={canvasRef} style={{ width: "100%", display: "block", borderRadius: 8, border: "0.5px solid var(--color-border-tertiary)" }} />
+      <canvas ref={canvasRef} style={{ width: "100%", display: "block", borderRadius: 8, border: "0.5px solid var(--app-line)" }} />
     </div>
   );
 }
@@ -512,7 +479,7 @@ function PlaneCanvas({ alt, x, speed, dark }) {
 
   return (
     <div ref={wrapRef}>
-      <canvas ref={canvasRef} style={{ width: "100%", display: "block", borderRadius: 8, border: "0.5px solid var(--color-border-tertiary)" }} />
+      <canvas ref={canvasRef} style={{ width: "100%", display: "block", borderRadius: 8, border: "0.5px solid var(--app-line)" }} />
     </div>
   );
 }
@@ -656,7 +623,7 @@ function DualRateGraph({ rocketD, rocketDhdt, rocketH, planeAlt, planeDxdt, plan
 
   return (
     <div ref={wrapRef}>
-      <canvas ref={canvasRef} style={{ width: "100%", display: "block", borderRadius: 8, border: "0.5px solid var(--color-border-tertiary)" }} />
+      <canvas ref={canvasRef} style={{ width: "100%", display: "block", borderRadius: 8, border: "0.5px solid var(--app-line)" }} />
     </div>
   );
 }
@@ -664,14 +631,14 @@ function DualRateGraph({ rocketD, rocketDhdt, rocketH, planeAlt, planeDxdt, plan
 // ─────────────────────────────────────────────────────────────────────────────
 // Math Panel — step-by-step for selected scenario
 // ─────────────────────────────────────────────────────────────────────────────
-function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxdt, ready, dark }) {
+function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxdt, dark }) {
   const C = makeC(dark);
 
   const Step = ({ n, color, title, children }) => (
-    <div style={{ display: "flex", gap: 14, padding: "12px 0", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
+    <div style={{ display: "flex", gap: 14, padding: "12px 0", borderBottom: "0.5px solid var(--app-line)" }}>
       <div style={{ width: 28, height: 28, borderRadius: "50%", background: color + "22", border: `1.5px solid ${color}`, fontSize: 13, fontWeight: 600, color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 2 }}>{n}</div>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--color-text-primary)", marginBottom: 8 }}>{title}</div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: "var(--app-text)", marginBottom: 8 }}>{title}</div>
         {children}
       </div>
     </div>
@@ -687,7 +654,7 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
       <div>
         <div style={{ ...C.card, ...C.purple, marginBottom: 14 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: dark ? "#c4b5fd" : "#6d28d9", marginBottom: 4 }}>🚀 Rocket Problem Setup</div>
-          <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+          <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
             Camera is <strong>{rocketD.toLocaleString()} ft</strong> from the pad. Rocket rises at <strong>{rocketDhdt} ft/sec</strong>.
             Currently at <strong>h = {rocketH.toFixed(0)} ft</strong>. Find dθ/dt.
           </div>
@@ -695,33 +662,33 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
 
         <Step n={1} color="#0891b2" title="Geometric Relationship (no calculus yet)">
           <div style={{ ...C.card, ...C.info, marginBottom: 8 }}>
-            <p style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 6 }}>Opposite = h, Adjacent = d → use tangent:</p>
+            <p style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 6 }}>Opposite = h, Adjacent = d → use tangent:</p>
             <div style={{ textAlign: "center" }}>
-              <M t={`\\tan(\\theta) = \\frac{h}{d} = \\frac{${rocketH.toFixed(0)}}{${rocketD}} = ${(rocketH / rocketD).toFixed(4)}`} display ready={ready} />
+              <M t={`\\tan(\\theta) = \\frac{h}{d} = \\frac{${rocketH.toFixed(0)}}{${rocketD}} = ${(rocketH / rocketD).toFixed(4)}`} display />
             </div>
-            <p style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 6 }}>
+            <p style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 6 }}>
               So θ = arctan({rocketH.toFixed(0)}/{rocketD}) = <strong>{(theta * 180 / Math.PI).toFixed(3)}°</strong>
             </p>
           </div>
-          <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>This is pure geometry — no derivatives yet.</div>
+          <div style={{ fontSize: 11, color: "var(--app-muted)" }}>This is pure geometry — no derivatives yet.</div>
         </Step>
 
         <Step n={2} color="#7c3aed" title="Differentiate Both Sides with Respect to t">
-          <div style={{ ...C.card, background: "var(--color-background-primary)", textAlign: "center", marginBottom: 8 }}>
-            <M t={`\\frac{d}{dt}[\\tan\\theta] = \\frac{d}{dt}\\!\\left[\\frac{h}{d}\\right]`} display ready={ready} />
-            <M t={`\\sec^2(\\theta)\\cdot\\frac{d\\theta}{dt} = \\frac{1}{d}\\cdot\\frac{dh}{dt}`} display ready={ready} />
+          <div style={{ ...C.card, background: "var(--app-panel)", textAlign: "center", marginBottom: 8 }}>
+            <M t={`\\frac{d}{dt}[\\tan\\theta] = \\frac{d}{dt}\\!\\left[\\frac{h}{d}\\right]`} display />
+            <M t={`\\sec^2(\\theta)\\cdot\\frac{d\\theta}{dt} = \\frac{1}{d}\\cdot\\frac{dh}{dt}`} display />
           </div>
-          <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>Chain rule on left: d/dt[tan θ] = sec²θ · dθ/dt. Right side: d is constant, so only dh/dt survives.</div>
+          <div style={{ fontSize: 11, color: "var(--app-muted)" }}>Chain rule on left: d/dt[tan θ] = sec²θ · dθ/dt. Right side: d is constant, so only dh/dt survives.</div>
         </Step>
 
         <Step n={3} color="#d97706" title={`Find sec²θ at h = ${rocketH.toFixed(0)} ft`}>
           <div style={{ ...C.card, ...C.warn, marginBottom: 8 }}>
-            <p style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 6 }}>By Pythagorean theorem:</p>
+            <p style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 6 }}>By Pythagorean theorem:</p>
             <div style={{ textAlign: "center", padding: "4px 0 8px" }}>
-              <M t={`\\text{hyp} = \\sqrt{${rocketH.toFixed(0)}^2 + ${rocketD}^2} = ${hyp.toFixed(2)}\\text{ ft}`} display ready={ready} />
+              <M t={`\\text{hyp} = \\sqrt{${rocketH.toFixed(0)}^2 + ${rocketD}^2} = ${hyp.toFixed(2)}\\text{ ft}`} display />
             </div>
             <div style={{ textAlign: "center" }}>
-              <M t={`\\sec^2\\theta = \\frac{\\text{hyp}^2}{d^2} = \\frac{h^2+d^2}{d^2} = \\frac{${(rocketH * rocketH + rocketD * rocketD).toFixed(0)}}{${(rocketD * rocketD).toFixed(0)}} = ${sec2.toFixed(5)}`} display ready={ready} />
+              <M t={`\\sec^2\\theta = \\frac{\\text{hyp}^2}{d^2} = \\frac{h^2+d^2}{d^2} = \\frac{${(rocketH * rocketH + rocketD * rocketD).toFixed(0)}}{${(rocketD * rocketD).toFixed(0)}} = ${sec2.toFixed(5)}`} display />
             </div>
           </div>
         </Step>
@@ -729,18 +696,18 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
         <Step n={4} color="#059669" title="Substitute and Solve">
           <div style={{ ...C.card, ...C.ok, marginBottom: 8 }}>
             <div style={{ textAlign: "center", padding: "4px 0" }}>
-              <M t={`${sec2.toFixed(4)}\\cdot\\frac{d\\theta}{dt} = \\frac{${rocketDhdt}}{${rocketD}}`} display ready={ready} />
-              <M t={`\\boxed{\\frac{d\\theta}{dt} = \\frac{${rocketDhdt}\\cdot ${rocketD}}{${rocketH.toFixed(0)}^2+${rocketD}^2} = ${dthdt.toFixed(6)}\\text{ rad/s} = ${(dthdt * 180 / Math.PI).toFixed(4)}^\\circ/\\text{s}}`} display ready={ready} />
+              <M t={`${sec2.toFixed(4)}\\cdot\\frac{d\\theta}{dt} = \\frac{${rocketDhdt}}{${rocketD}}`} display />
+              <M t={`\\boxed{\\frac{d\\theta}{dt} = \\frac{${rocketDhdt}\\cdot ${rocketD}}{${rocketH.toFixed(0)}^2+${rocketD}^2} = ${dthdt.toFixed(6)}\\text{ rad/s} = ${(dthdt * 180 / Math.PI).toFixed(4)}^\\circ/\\text{s}}`} display />
             </div>
           </div>
         </Step>
 
         <div style={{ ...C.card, marginTop: 8 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>Clean Formula (algebraically simplified)</div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>Clean Formula (algebraically simplified)</div>
           <div style={{ textAlign: "center", marginBottom: 6 }}>
-            <M t={`\\frac{d\\theta}{dt} = \\frac{(dh/dt)\\cdot d}{h^2+d^2} = \\frac{${rocketDhdt}\\times ${rocketD}}{${(rocketH * rocketH + rocketD * rocketD).toFixed(0)}} = ${dthdt.toFixed(6)}\\text{ rad/s}`} display ready={ready} />
+            <M t={`\\frac{d\\theta}{dt} = \\frac{(dh/dt)\\cdot d}{h^2+d^2} = \\frac{${rocketDhdt}\\times ${rocketD}}{${(rocketH * rocketH + rocketD * rocketD).toFixed(0)}} = ${dthdt.toFixed(6)}\\text{ rad/s}`} display />
           </div>
-          <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+          <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.65 }}>
             Substituting sec²θ = (h²+d²)/d² eliminates trig — pure algebra remains.
             The rate is a Lorentzian in h: peaks at {(rocketDhdt / rocketD).toFixed(5)} rad/s when h=0, falls toward 0 as h→∞.
           </p>
@@ -758,7 +725,7 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
     <div>
       <div style={{ ...C.card, ...C.info, marginBottom: 14 }}>
         <div style={{ fontSize: 13, fontWeight: 600, color: dark ? "#67e8f9" : "#0e7490", marginBottom: 4 }}>✈️ Plane Problem Setup</div>
-        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
           Plane flies at altitude <strong>H = {planeAlt.toLocaleString()} ft</strong> (constant) at speed <strong>{planeDxdt} ft/s</strong>.
           Currently <strong>x = {planeX.toFixed(0)} ft</strong> from directly overhead. Find ds/dt.
         </div>
@@ -766,26 +733,26 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
 
       <Step n={1} color="#0891b2" title="Geometric Relationship — Pythagorean Theorem">
         <div style={{ ...C.card, ...C.info, marginBottom: 8 }}>
-          <p style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 6 }}>x = horizontal distance, H = altitude (constant), s = direct distance:</p>
+          <p style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 6 }}>x = horizontal distance, H = altitude (constant), s = direct distance:</p>
           <div style={{ textAlign: "center" }}>
-            <M t={`[x(t)]^2 + H^2 = [s(t)]^2`} display ready={ready} />
-            <M t={`${planeX.toFixed(0)}^2 + ${planeAlt}^2 = s^2 \\quad \\Rightarrow \\quad s = ${planeS.toFixed(2)}\\text{ ft}`} display ready={ready} />
+            <M t={`[x(t)]^2 + H^2 = [s(t)]^2`} display />
+            <M t={`${planeX.toFixed(0)}^2 + ${planeAlt}^2 = s^2 \\quad \\Rightarrow \\quad s = ${planeS.toFixed(2)}\\text{ ft}`} display />
           </div>
         </div>
       </Step>
 
       <Step n={2} color="#7c3aed" title="Differentiate Both Sides with Respect to t">
-        <div style={{ ...C.card, background: "var(--color-background-primary)", textAlign: "center", marginBottom: 8 }}>
-          <M t={`2x\\cdot\\frac{dx}{dt} + 0 = 2s\\cdot\\frac{ds}{dt}`} display ready={ready} />
-          <M t={`x\\cdot\\frac{dx}{dt} = s\\cdot\\frac{ds}{dt}`} display ready={ready} />
+        <div style={{ ...C.card, background: "var(--app-panel)", textAlign: "center", marginBottom: 8 }}>
+          <M t={`2x\\cdot\\frac{dx}{dt} + 0 = 2s\\cdot\\frac{ds}{dt}`} display />
+          <M t={`x\\cdot\\frac{dx}{dt} = s\\cdot\\frac{ds}{dt}`} display />
         </div>
-        <div style={{ fontSize: 11, color: "var(--color-text-tertiary)" }}>H² becomes 0 (constant). x and s each get a "rate tag". Divide both sides by 2.</div>
+        <div style={{ fontSize: 11, color: "var(--app-muted)" }}>H² becomes 0 (constant). x and s each get a "rate tag". Divide both sides by 2.</div>
       </Step>
 
       <Step n={3} color="#d97706" title={`Substitute at x = ${planeX.toFixed(0)} ft`}>
         <div style={{ ...C.card, ...C.warn, marginBottom: 8 }}>
           <div style={{ textAlign: "center" }}>
-            <M t={`${planeX.toFixed(0)}\\cdot ${planeDxdt} = ${planeS.toFixed(2)}\\cdot\\frac{ds}{dt}`} display ready={ready} />
+            <M t={`${planeX.toFixed(0)}\\cdot ${planeDxdt} = ${planeS.toFixed(2)}\\cdot\\frac{ds}{dt}`} display />
           </div>
         </div>
       </Step>
@@ -793,20 +760,20 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
       <Step n={4} color="#059669" title="Solve for ds/dt">
         <div style={{ ...C.card, ...C.ok, marginBottom: 8 }}>
           <div style={{ textAlign: "center" }}>
-            <M t={`\\boxed{\\frac{ds}{dt} = \\frac{x\\cdot dx/dt}{s} = \\frac{${planeX.toFixed(0)}\\times ${planeDxdt}}{${planeS.toFixed(2)}} = ${dsdt.toFixed(4)}\\text{ ft/s}}`} display ready={ready} />
+            <M t={`\\boxed{\\frac{ds}{dt} = \\frac{x\\cdot dx/dt}{s} = \\frac{${planeX.toFixed(0)}\\times ${planeDxdt}}{${planeS.toFixed(2)}} = ${dsdt.toFixed(4)}\\text{ ft/s}}`} display />
           </div>
         </div>
-        <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 4 }}>
+        <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 4 }}>
           = {(xOverS * 100).toFixed(1)}% of the plane's speed. When directly overhead (x=0), ds/dt = 0 — the distance momentarily doesn't change.
         </div>
       </Step>
 
       <div style={{ ...C.card, marginTop: 8 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>Clean Formula</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 8 }}>Clean Formula</div>
         <div style={{ textAlign: "center", marginBottom: 6 }}>
-          <M t={`\\frac{ds}{dt} = \\frac{x}{\\sqrt{x^2+H^2}}\\cdot\\frac{dx}{dt} = \\frac{x}{s}\\cdot\\frac{dx}{dt}`} display ready={ready} />
+          <M t={`\\frac{ds}{dt} = \\frac{x}{\\sqrt{x^2+H^2}}\\cdot\\frac{dx}{dt} = \\frac{x}{s}\\cdot\\frac{dx}{dt}`} display />
         </div>
-        <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+        <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.65 }}>
           The factor x/s is the cosine of the elevation angle. When x=0 (overhead): cos=0, ds/dt=0.
           When x→∞: cos→1, ds/dt→dx/dt. The direct distance approaches the horizontal speed as the plane recedes.
         </p>
@@ -818,17 +785,17 @@ function MathPanel({ scenario, rocketD, rocketH, rocketDhdt, planeAlt, planeX, p
 // ─────────────────────────────────────────────────────────────────────────────
 // Insight Panel
 // ─────────────────────────────────────────────────────────────────────────────
-function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxdt, ready, dark }) {
+function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxdt, dark }) {
   const C = makeC(dark);
   const [open, setOpen] = useState({});
   const tog = (k) => setOpen(o => ({ ...o, [k]: !o[k] }));
 
   const Sec = ({ id, title, color, children }) => (
     <div style={{ marginBottom: 8 }}>
-      <button onClick={() => tog(id)} style={{ width: "100%", textAlign: "left", padding: "10px 14px", borderRadius: 8, border: `0.5px solid ${open[id] ? color : "var(--color-border-tertiary)"}`, background: open[id] ? color + "18" : "var(--color-background-secondary)", color: open[id] ? color : "var(--color-text-primary)", fontSize: 13, fontWeight: 500, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <button onClick={() => tog(id)} style={{ width: "100%", textAlign: "left", padding: "10px 14px", borderRadius: 8, border: `0.5px solid ${open[id] ? color : "var(--app-line)"}`, background: open[id] ? color + "18" : "var(--app-sunk)", color: open[id] ? color : "var(--app-text)", fontSize: 13, fontWeight: 500, cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         {title}<span style={{ fontSize: 12 }}>{open[id] ? "▲" : "▼"}</span>
       </button>
-      {open[id] && <div style={{ padding: "10px 14px", border: `0.5px solid ${color}33`, borderTop: "none", borderRadius: "0 0 8px 8px", background: "var(--color-background-secondary)" }}>{children}</div>}
+      {open[id] && <div style={{ padding: "10px 14px", border: `0.5px solid ${color}33`, borderTop: "none", borderRadius: "0 0 8px 8px", background: "var(--app-sunk)" }}>{children}</div>}
     </div>
   );
 
@@ -836,7 +803,7 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
     <div>
       <div style={{ ...C.card, ...C.purple, marginBottom: 14 }}>
         <div style={{ fontSize: 14, fontWeight: 600, color: dark ? "#c4b5fd" : "#6d28d9", marginBottom: 6 }}>Same structure. Different geometry.</div>
-        <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75 }}>
+        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75 }}>
           Both problems have a right triangle with one fixed side. You differentiate the constraint equation.
           The chain rule produces "rate tags" automatically. The only skill is picking the right geometry for step 1.
         </p>
@@ -848,14 +815,14 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
             { label: "🚀 Rocket", items: ["Fixed side: d (camera to pad)", "Changing: h (height)", "Track: θ (angle)", "Trig: tan(θ) = h/d", "Result: dθ/dt = dhdt·d/(h²+d²)"] },
             { label: "✈️ Plane", items: ["Fixed side: H (altitude)", "Changing: x (horizontal)", "Track: s (direct distance)", "Trig: x²+H²=s²", "Result: ds/dt = x·dxdt/s"] },
           ].map(({ label, items }) => (
-            <div key={label} style={{ ...C.card, background: "var(--color-background-primary)" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--color-text-primary)", marginBottom: 6 }}>{label}</div>
-              {items.map((it, i) => <div key={i} style={{ fontSize: 11, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>{it}</div>)}
+            <div key={label} style={{ ...C.card, background: "var(--app-panel)" }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "var(--app-text)", marginBottom: 6 }}>{label}</div>
+              {items.map((it, i) => <div key={i} style={{ fontSize: 11, color: "var(--app-muted)", lineHeight: 1.7 }}>{it}</div>)}
             </div>
           ))}
         </div>
         <div style={{ ...C.card, ...C.ok }}>
-          <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+          <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.65 }}>
             <strong style={{ color: "#059669" }}>The key difference:</strong> rocket uses a trig relationship (tan), plane uses Pythagorean.
             Both produce a rate by differentiating — the chain rule does the heavy lifting in both cases.
           </p>
@@ -863,7 +830,7 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
       </Sec>
 
       <Sec id="rocket_intuition" title="🚀 Why does the camera slow down as the rocket rises?" color="#a78bfa">
-        <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75, marginBottom: 8 }}>
+        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75, marginBottom: 8 }}>
           At launch (h=0), 1 foot of rise creates a noticeable angle change — the rocket is right on the horizon line.
           At high altitude (h &gt;&gt; d), 1 foot of rise barely changes the angle — the rocket is nearly overhead.
           <br /><br />
@@ -876,17 +843,17 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
             { label: `h = d = ${rocketD}ft`, rate: rocketDhdt / (2 * rocketD), note: "half max" },
             { label: `h = 2d = ${2 * rocketD}ft`, rate: rocketDhdt / (5 * rocketD), note: "20% max" },
           ].map(({ label, rate, note }) => (
-            <div key={label} style={{ ...C.card, background: "var(--color-background-primary)", textAlign: "center" }}>
-              <div style={{ fontSize: 10, color: "var(--color-text-tertiary)", marginBottom: 4 }}>{label}</div>
+            <div key={label} style={{ ...C.card, background: "var(--app-panel)", textAlign: "center" }}>
+              <div style={{ fontSize: 10, color: "var(--app-muted)", marginBottom: 4 }}>{label}</div>
               <div style={{ fontSize: 14, fontWeight: 600, color: dark ? "#a78bfa" : "#7c3aed", fontFamily: "monospace" }}>{rate.toFixed(5)}</div>
-              <div style={{ fontSize: 10, color: "var(--color-text-tertiary)", marginTop: 2 }}>{note} rad/s</div>
+              <div style={{ fontSize: 10, color: "var(--app-muted)", marginTop: 2 }}>{note} rad/s</div>
             </div>
           ))}
         </div>
       </Sec>
 
       <Sec id="plane_intuition" title="✈️ Why does ds/dt equal zero directly overhead?" color="#38bdf8">
-        <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75, marginBottom: 8 }}>
+        <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75, marginBottom: 8 }}>
           When the plane is directly overhead (x=0), the direct distance s equals the altitude H.
           As the plane moves, it's moving <em>perpendicular</em> to the line connecting observer to plane.
           A perpendicular motion doesn't change the <em>length</em> of that line — only its direction.
@@ -895,7 +862,7 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
           As x grows, the plane's horizontal motion has more and more component <em>along</em> the line s — so ds/dt grows toward dx/dt.
         </p>
         <div style={{ ...C.card, ...C.info }}>
-          <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+          <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.65 }}>
             The ratio x/s is the cosine of the elevation angle. ds/dt = (x/s)·dx/dt = cos(elevation)·dx/dt.
             This is a projection: how much of the horizontal speed "projects onto" the line s.
           </p>
@@ -904,13 +871,13 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
 
       <Sec id="mistake" title="The #1 mistake: substituting before differentiating" color="#dc2626">
         <div style={{ ...C.card, ...C.red }}>
-          <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75 }}>
+          <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75 }}>
             <strong style={{ color: dark ? "#fca5a5" : "#dc2626" }}>Wrong (rocket):</strong> Plug h=2000 into tan(θ)=h/d first → get a constant angle → differentiate → 0 = (1/d)·600. Nonsense.
           </p>
-          <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75, marginTop: 6 }}>
+          <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75, marginTop: 6 }}>
             <strong style={{ color: dark ? "#fca5a5" : "#dc2626" }}>Wrong (plane):</strong> Plug x=3000 into x²+H²=s² → get s=5000 (a constant) → differentiate → 0 = 2s·ds/dt. Nonsense.
           </p>
-          <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75, marginTop: 6 }}>
+          <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75, marginTop: 6 }}>
             <strong style={{ color: dark ? "#6ee7b7" : "#059669" }}>Rule:</strong> Always differentiate first, substitute second.
             Substituting turns a variable into a constant — its derivative is 0. The unknown rate disappears before you can find it.
           </p>
@@ -924,7 +891,6 @@ function InsightPanel({ rocketD, rocketH, rocketDhdt, planeAlt, planeX, planeDxd
 // Main Component
 // ─────────────────────────────────────────────────────────────────────────────
 export default function RelatedRatesRocket({ params = {} }) {
-  const ready = useMath();
   const dark = useIsDark();
   const C = makeC(dark);
 
@@ -1001,12 +967,12 @@ export default function RelatedRatesRocket({ params = {} }) {
 
   const tabBtn = (k, l, c) => ({
     padding: "5px 11px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400,
-    border: `0.5px solid ${tab === k ? c : "var(--color-border-secondary)"}`,
-    background: tab === k ? c + "22" : "transparent", color: tab === k ? c : "var(--color-text-secondary)",
+    border: `0.5px solid ${tab === k ? c : "var(--app-line-strong)"}`,
+    background: tab === k ? c + "22" : "transparent", color: tab === k ? c : "var(--app-muted)",
   });
 
   return (
-    <div style={{ fontFamily: "var(--font-sans,system-ui)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Header */}
@@ -1029,7 +995,7 @@ export default function RelatedRatesRocket({ params = {} }) {
       {tab === "rocket" && (
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ ...C.card, marginBottom: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 10 }}>Rocket Controls</div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 10 }}>Rocket Controls</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               {[
                 { label: "Camera distance (d)", v: rocketD, min: 500, max: 8000, step: 500, set: (n) => { setRocketD(n); setRocketH(h => Math.min(h, n * 2.7)); }, unit: "ft", color: "#7c3aed" },
@@ -1037,7 +1003,7 @@ export default function RelatedRatesRocket({ params = {} }) {
               ].map(({ label, v, min, max, step, set, unit, color }) => (
                 <div key={label}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                    <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{label}</span>
+                    <span style={{ fontSize: 12, color: "var(--app-muted)" }}>{label}</span>
                     <span style={{ fontSize: 12, fontWeight: 600, color }}>{v.toLocaleString()} {unit}</span>
                   </div>
                   <input type="range" min={min} max={max} step={step} value={v} onChange={e => set(Number(e.target.value))} style={{ width: "100%", accentColor: color }} />
@@ -1046,7 +1012,7 @@ export default function RelatedRatesRocket({ params = {} }) {
             </div>
             <div style={{ marginTop: 10 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>Height h</span>
+                <span style={{ fontSize: 12, color: "var(--app-muted)" }}>Height h</span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: "#d97706" }}>{rocketH.toFixed(0)} ft</span>
               </div>
               <input type="range" min={0} max={rocketD * 2.7} step={10} value={rocketH}
@@ -1060,7 +1026,7 @@ export default function RelatedRatesRocket({ params = {} }) {
                 🚀 Launch
               </button>
               <button onClick={() => { setRocketAnimating(false); setRocketH(2000); setRocketLaunched(false); }}
-                style={{ padding: "7px 14px", borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "transparent", color: "var(--color-text-secondary)", fontSize: 13, cursor: "pointer" }}>
+                style={{ padding: "7px 14px", borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "transparent", color: "var(--app-muted)", fontSize: 13, cursor: "pointer" }}>
                 ↺ Reset
               </button>
               <div style={{ flex: 1, display: "flex", gap: 14, justifyContent: "flex-end", flexWrap: "wrap" }}>
@@ -1072,7 +1038,7 @@ export default function RelatedRatesRocket({ params = {} }) {
           <RocketCanvas d={rocketD} h={rocketH} dhdt={rocketDhdt} dark={dark} lit={rocketLaunched} />
           <div style={{ ...C.card, ...C.ok, marginTop: 8 }}>
             <div style={{ fontSize: 12, fontWeight: 600, color: "#059669", marginBottom: 4 }}>Live Result</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+            <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
               At h = <strong>{rocketH.toFixed(0)} ft</strong>: camera rotates at <strong style={{ color: dark ? "#34d399" : "#059669" }}>{rocketDthdt.toFixed(6)} rad/s</strong> ({(rocketDthdt * 180 / Math.PI).toFixed(4)}°/s).
               {rocketH < 100 ? " ← Fastest rotation right at launch!" : rocketH > rocketD * 1.5 ? " ← Camera barely moves — rocket is nearly overhead." : " Camera slows as rocket rises."}
             </div>
@@ -1084,7 +1050,7 @@ export default function RelatedRatesRocket({ params = {} }) {
       {tab === "plane" && (
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ ...C.card, marginBottom: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 10 }}>Plane Controls</div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".06em", marginBottom: 10 }}>Plane Controls</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               {[
                 { label: "Altitude H (constant)", v: planeAlt, min: 1000, max: 8000, step: 500, set: setPlaneAlt, unit: "ft", color: "#0891b2" },
@@ -1092,7 +1058,7 @@ export default function RelatedRatesRocket({ params = {} }) {
               ].map(({ label, v, min, max, step, set, unit, color }) => (
                 <div key={label}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                    <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{label}</span>
+                    <span style={{ fontSize: 12, color: "var(--app-muted)" }}>{label}</span>
                     <span style={{ fontSize: 12, fontWeight: 600, color }}>{v.toLocaleString()} {unit}</span>
                   </div>
                   <input type="range" min={min} max={max} step={step} value={v} onChange={e => set(Number(e.target.value))} style={{ width: "100%", accentColor: color }} />
@@ -1101,7 +1067,7 @@ export default function RelatedRatesRocket({ params = {} }) {
             </div>
             <div style={{ marginTop: 10 }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
-                <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>Horizontal distance x (from overhead)</span>
+                <span style={{ fontSize: 12, color: "var(--app-muted)" }}>Horizontal distance x (from overhead)</span>
                 <span style={{ fontSize: 12, fontWeight: 600, color: "#d97706" }}>{planeX.toFixed(0)} ft</span>
               </div>
               <input type="range" min={0} max={planeAlt * 3.5} step={50} value={planeX}
@@ -1115,7 +1081,7 @@ export default function RelatedRatesRocket({ params = {} }) {
                 ✈️ Fly Over
               </button>
               <button onClick={() => { setPlaneAnimating(false); setPlaneX(3000); }}
-                style={{ padding: "7px 14px", borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "transparent", color: "var(--color-text-secondary)", fontSize: 13, cursor: "pointer" }}>
+                style={{ padding: "7px 14px", borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "transparent", color: "var(--app-muted)", fontSize: 13, cursor: "pointer" }}>
                 ↺ Reset
               </button>
               <div style={{ flex: 1, display: "flex", gap: 14, justifyContent: "flex-end", flexWrap: "wrap" }}>
@@ -1127,7 +1093,7 @@ export default function RelatedRatesRocket({ params = {} }) {
           <PlaneCanvas alt={planeAlt} x={planeX} speed={planeDxdt} dark={dark} />
           <div style={{ ...C.card, ...C.ok, marginTop: 8 }}>
             <div style={{ fontSize: 12, fontWeight: 600, color: "#059669", marginBottom: 4 }}>Live Result</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+            <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
               At x = <strong>{planeX.toFixed(0)} ft</strong>: direct distance grows at <strong style={{ color: dark ? "#34d399" : "#059669" }}>{planeDsdt.toFixed(2)} ft/s</strong> — {((planeDsdt / planeDxdt) * 100).toFixed(1)}% of the plane's speed.
               {planeX < planeAlt * 0.1 ? " ← At x=0, ds/dt=0! The distance isn't changing (momentarily)." : planeX > planeAlt * 2.5 ? " ← Far away: ds/dt approaches the plane's own speed." : ""}
             </div>
@@ -1140,12 +1106,12 @@ export default function RelatedRatesRocket({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
             {[["rocket", "🚀 Rocket derivation", "#7c3aed"], ["plane", "✈️ Plane derivation", "#0891b2"]].map(([k, l, c]) => (
-              <button key={k} onClick={() => setMathScenario(k)} style={{ flex: 1, padding: "8px 12px", borderRadius: 8, border: `0.5px solid ${mathScenario === k ? c : "var(--color-border-secondary)"}`, background: mathScenario === k ? c + "22" : "transparent", color: mathScenario === k ? c : "var(--color-text-secondary)", fontSize: 13, fontWeight: mathScenario === k ? 600 : 400, cursor: "pointer" }}>
+              <button key={k} onClick={() => setMathScenario(k)} style={{ flex: 1, padding: "8px 12px", borderRadius: 8, border: `0.5px solid ${mathScenario === k ? c : "var(--app-line-strong)"}`, background: mathScenario === k ? c + "22" : "transparent", color: mathScenario === k ? c : "var(--app-muted)", fontSize: 13, fontWeight: mathScenario === k ? 600 : 400, cursor: "pointer" }}>
                 {l}
               </button>
             ))}
           </div>
-          <MathPanel scenario={mathScenario} rocketD={rocketD} rocketH={rocketH} rocketDhdt={rocketDhdt} planeAlt={planeAlt} planeX={planeX} planeDxdt={planeDxdt} ready={ready} dark={dark} />
+          <MathPanel scenario={mathScenario} rocketD={rocketD} rocketH={rocketH} rocketDhdt={rocketDhdt} planeAlt={planeAlt} planeX={planeX} planeDxdt={planeDxdt} dark={dark} />
         </div>
       )}
 
@@ -1153,7 +1119,7 @@ export default function RelatedRatesRocket({ params = {} }) {
       {tab === "graph" && (
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ ...C.card, marginBottom: 10 }}>
-            <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.75 }}>
+            <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.75 }}>
               Both rate curves shown together. The <span style={{ color: dark ? "#fbbf24" : "#d97706", fontWeight: 500 }}>yellow dot</span> marks your current position.
               Notice: rocket rate <em>decreases</em> monotonically. Plane rate <em>increases</em> monotonically. Completely opposite behaviors — same chain rule technique.
             </p>
@@ -1162,13 +1128,13 @@ export default function RelatedRatesRocket({ params = {} }) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
             <div style={{ ...C.card, ...C.purple }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: dark ? "#c4b5fd" : "#7c3aed", marginBottom: 4 }}>🚀 Lorentzian (1/(1+x²))</div>
-              <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+              <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.65 }}>
                 Peaks at h=0, decays to 0. Same shape as quantum spectral lines, signal resonance curves.
               </p>
             </div>
             <div style={{ ...C.card, ...C.info }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: dark ? "#67e8f9" : "#0891b2", marginBottom: 4 }}>✈️ Sigmoidal approach</div>
-              <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+              <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.65 }}>
                 Starts at 0 (directly overhead), rises toward dx/dt. ds/dt = (x/s)·dx/dt is the projection cosine times speed.
               </p>
             </div>
@@ -1179,7 +1145,7 @@ export default function RelatedRatesRocket({ params = {} }) {
       {/* ─── INSIGHT TAB ─── */}
       {tab === "insight" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <InsightPanel rocketD={rocketD} rocketH={rocketH} rocketDhdt={rocketDhdt} planeAlt={planeAlt} planeX={planeX} planeDxdt={planeDxdt} ready={ready} dark={dark} />
+          <InsightPanel rocketD={rocketD} rocketH={rocketH} rocketDhdt={rocketDhdt} planeAlt={planeAlt} planeX={planeX} planeDxdt={planeDxdt} dark={dark} />
         </div>
       )}
     </div>

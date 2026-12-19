@@ -27,20 +27,7 @@ import { setupOpenCalcMonaco } from '../../../utils/monacoThemes.js'
 
 import { makeNotebookTokens } from '../../../utils/themeTokens';
 import { useGlobalTheme } from '../../../context/ThemeContext.jsx';
-// ── Theme ──────────────────────────────────────────────────────────────────────
-function useIsDark() {
-  const isDark = () =>
-    typeof document !== 'undefined' &&
-    document.documentElement.classList.contains('dark')
-  const [dark, setDark] = useState(isDark)
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
-    return () => obs.disconnect()
-  }, [])
-  return dark
-}
-
+import { useIsDark } from '../../../utils/useIsDark.js';
 function makeT(dark) {
   return {
     ...makeNotebookTokens(dark),

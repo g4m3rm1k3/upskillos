@@ -181,7 +181,7 @@ export default function ProofViewer({ proof }) {
           padding: "3rem",
           textAlign: "center",
           color: "var(--proof-meta-color)",
-          fontFamily: "var(--font-sans)",
+          fontFamily: "inherit",
         }}
       >
         No proof available yet for this formula.
@@ -189,7 +189,7 @@ export default function ProofViewer({ proof }) {
     );
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "0 8px 32px" }}>
+    <div style={{ fontFamily: "inherit", padding: "0 8px 32px" }}>
       {/* Header */}
       <div className="proof-header">
         {proof.category && (

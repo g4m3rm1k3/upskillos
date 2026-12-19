@@ -4,42 +4,7 @@
  * Topic: The limit concept — instantaneous speed, ε-δ built from average speed
  */
 import { useState, useEffect, useRef } from "react";
-function useMath() {
-  const [ready, setReady] = useState(
-    typeof window !== "undefined" && !!window.katex,
-  );
-  useEffect(() => {
-    if (window.katex) {
-      setReady(true);
-      return;
-    }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try {
-      window.katex.render(t, ref.current, {
-        throwOnError: false,
-        displayMode: display,
-      });
-    } catch (_) {
-      if (ref.current) ref.current.textContent = t;
-    }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 function WhyPanel({ depth = 0, tag, children }) {
   const [open, setOpen] = useState(false);
   const colors = [
@@ -65,7 +30,7 @@ function WhyPanel({ depth = 0, tag, children }) {
           fontWeight: 500,
           color: c.border,
           cursor: "pointer",
-          fontFamily: "var(--font-sans)",
+          fontFamily: "inherit",
         }}
       >
         <span
@@ -92,11 +57,11 @@ function WhyPanel({ depth = 0, tag, children }) {
           style={{
             marginTop: 8,
             padding: "12px 14px",
-            background: "var(--color-background-secondary)",
+            background: "var(--app-sunk)",
             borderLeft: `3px solid ${c.border}`,
             borderRadius: "0 8px 8px 0",
             fontSize: 13,
-            color: "var(--color-text-secondary)",
+            color: "var(--app-muted)",
             lineHeight: 1.65,
           }}
         >
@@ -176,14 +141,14 @@ function SpeedCanvas({ dt }) {
     });
     // labels
     ctx.fillStyle = isDark ? "#e2e8f0" : "#374151";
-    ctx.font = "11px var(--font-sans,sans-serif)";
+    ctx.font = "11px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("t = " + t0, px0, oy + 16);
     ctx.fillText("t = " + (t0 + dt).toFixed(2), px1, oy + 16);
     ctx.fillStyle = isDark ? "#fbbf24" : "#92400e";
     ctx.fillText("avg speed = " + avgV.toFixed(3), (px0 + px1) / 2, py0 - 14);
     ctx.fillStyle = isDark ? "#9ca3af" : "#6b7280";
-    ctx.font = "11px var(--font-sans,sans-serif)";
+    ctx.font = "11px sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("s(t) = t²", ox + 4, 30);
     ctx.fillText("As Δt→0, avg speed → 2×3 = 6 (instantaneous)", ox, H - 8);
@@ -200,15 +165,14 @@ function SpeedCanvas({ dt }) {
 
 export default function Ch3_1_HowFastWasIt({ params = {} }) {
   const [dt, setDt] = useState(1.0);
-  const ready = useMath();
   const t0 = 3,
     s0 = 9,
     s1 = (t0 + dt) * (t0 + dt);
   const avgV = ((s1 - s0) / dt).toFixed(4);
 
   const panel = {
-    background: "var(--color-background-primary)",
-    border: "0.5px solid var(--color-border-tertiary)",
+    background: "var(--app-panel)",
+    border: "0.5px solid var(--app-line)",
     borderRadius: 12,
     overflow: "hidden",
     marginBottom: 14,
@@ -217,8 +181,8 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
     <div
       style={{
         padding: "10px 18px",
-        borderBottom: "0.5px solid var(--color-border-tertiary)",
-        background: "var(--color-background-secondary)",
+        borderBottom: "0.5px solid var(--app-line)",
+        background: "var(--app-sunk)",
         display: "flex",
         alignItems: "center",
         gap: 10,
@@ -241,7 +205,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
         style={{
           fontSize: 14,
           fontWeight: 500,
-          color: "var(--color-text-primary)",
+          color: "var(--app-text)",
         }}
       >
         {title}
@@ -250,8 +214,8 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
   );
   const body = { padding: "16px 20px" };
   const mbox = {
-    background: "var(--color-background-secondary)",
-    border: "0.5px solid var(--color-border-tertiary)",
+    background: "var(--app-sunk)",
+    border: "0.5px solid var(--app-line)",
     borderRadius: 8,
     padding: "12px 16px",
     textAlign: "center",
@@ -261,10 +225,10 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
   const insight = {
     padding: "12px 14px",
     borderLeft: "3px solid #6366f1",
-    background: "var(--color-background-secondary)",
+    background: "var(--app-sunk)",
     borderRadius: "0 8px 8px 0",
     fontSize: 13,
-    color: "var(--color-text-secondary)",
+    color: "var(--app-muted)",
     lineHeight: 1.65,
     margin: "10px 0",
   };
@@ -272,7 +236,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
   return (
     <div
       style={{
-        fontFamily: "var(--font-sans)",
+        fontFamily: "inherit",
         padding: ".5rem 0",
         maxWidth: 740,
       }}
@@ -285,11 +249,11 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
           gap: 8,
           padding: "4px 12px",
           borderRadius: 20,
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           fontSize: 11,
           fontWeight: 500,
-          color: "var(--color-text-tertiary)",
+          color: "var(--app-muted)",
           textTransform: "uppercase",
           letterSpacing: ".08em",
           marginBottom: 16,
@@ -299,8 +263,8 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
       </div>
       <div
         style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderRadius: 10,
           padding: "14px 16px",
           marginBottom: 14,
@@ -312,7 +276,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
             fontWeight: 600,
             textTransform: "uppercase",
             letterSpacing: ".08em",
-            color: "var(--color-text-tertiary)",
+            color: "var(--app-muted)",
             marginBottom: 5,
           }}
         >
@@ -322,7 +286,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
           style={{
             fontSize: 15,
             fontWeight: 500,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
             lineHeight: 1.45,
           }}
         >
@@ -343,43 +307,43 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
             ...body,
             fontSize: 14,
             lineHeight: 1.8,
-            color: "var(--color-text-primary)",
+            color: "var(--app-text)",
           }}
         >
           <p style={{ marginBottom: 12 }}>
             The cart's dent in the fence was impressive.{" "}
             <span style={{ color: "#065f46", fontWeight: 500 }}>John</span> was
             proud.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "How fast do you think I was going?"
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
             <span style={{ color: "#1e40af", fontWeight: 500 }}>Mic</span> had
             the position data — a table of distances at each second.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Average speed over the last second: 7 metres per second. But
               that's not how fast it was going at the instant of impact. Speed
               changes. It was accelerating."
             </em>
           </p>
           <p style={{ marginBottom: 12 }}>
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "So measure a shorter interval,"
             </em>{" "}
             <span style={{ color: "#6b21a8", fontWeight: 500 }}>Albert</span>{" "}
             said.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "Half a second. A tenth of a second. A thousandth."
             </em>
           </p>
           <p style={{ marginBottom: 0 }}>
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "But at zero seconds, the distance is also zero. You get zero over
               zero."
             </em>{" "}
             Mic stared at his notebook.{" "}
-            <em style={{ color: "var(--color-text-secondary)" }}>
+            <em style={{ color: "var(--app-muted)" }}>
               "The answer exists. We can see the cart's speed approaching
               something. But we can't divide by zero to get it. We need a
               different concept."
@@ -397,7 +361,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
           <p
             style={{
               fontSize: 13,
-              color: "var(--color-text-secondary)",
+              color: "var(--app-muted)",
               lineHeight: 1.65,
               marginBottom: 14,
             }}
@@ -408,7 +372,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
           </p>
           <div
             style={{
-              background: "var(--color-background-secondary)",
+              background: "var(--app-sunk)",
               borderRadius: 8,
               marginBottom: 12,
             }}
@@ -424,7 +388,7 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
             }}
           >
             <span
-              style={{ fontSize: 13, color: "var(--color-text-secondary)" }}
+              style={{ fontSize: 13, color: "var(--app-muted)" }}
             >
               Δt (interval)
             </span>
@@ -442,17 +406,14 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
             </span>
           </div>
           <div style={mbox}>
-            {ready && (
-              <M
+            <M
                 t={`\\text{avg speed} = \\frac{s(3+${dt.toFixed(2)}) - s(3)}{${dt.toFixed(2)}} = \\frac{${s1.toFixed(4)} - 9}{${dt.toFixed(2)}} = ${avgV}`}
                 display
-                ready={ready}
               />
-            )}
           </div>
           <div style={insight}>
             <strong
-              style={{ fontWeight: 500, color: "var(--color-text-primary)" }}
+              style={{ fontWeight: 500, color: "var(--app-text)" }}
             >
               The limit:
             </strong>{" "}
@@ -485,13 +446,13 @@ export default function Ch3_1_HowFastWasIt({ params = {} }) {
       </div>
       <div
         style={{
-          background: "var(--color-background-secondary)",
-          border: "0.5px solid var(--color-border-tertiary)",
+          background: "var(--app-sunk)",
+          border: "0.5px solid var(--app-line)",
           borderTop: "2px solid #b45309",
           borderRadius: "0 0 10px 10px",
           padding: "12px 16px",
           fontSize: 13,
-          color: "var(--color-text-secondary)",
+          color: "var(--app-muted)",
           lineHeight: 1.65,
         }}
       >

@@ -7,39 +7,15 @@
  */
 import { useState, useEffect, useRef } from "react";
 import * as d3 from "d3";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const lnk = document.createElement("link"); lnk.rel = "stylesheet";
-    lnk.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(lnk);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 const DS = [
-  { border:"#6366f1",bg:"#eef2ff",text:"#4338ca",panelBg:"var(--color-background-secondary)" },
-  { border:"#0891b2",bg:"#ecfeff",text:"#0e7490",panelBg:"var(--color-background-primary)" },
-  { border:"#059669",bg:"#ecfdf5",text:"#047857",panelBg:"var(--color-background-secondary)" },
+  { border:"#6366f1",bg:"#eef2ff",text:"#4338ca",panelBg:"var(--app-sunk)" },
+  { border:"#0891b2",bg:"#ecfeff",text:"#0e7490",panelBg:"var(--app-panel)" },
+  { border:"#059669",bg:"#ecfdf5",text:"#047857",panelBg:"var(--app-sunk)" },
 ];
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = DS[Math.min(depth,2)];
@@ -53,16 +29,16 @@ function WhyPanel({ why, depth = 0, ready }) {
       {open&&(
         <div style={{ marginTop:6,padding:"12px 14px",background:d.panelBg,border:`0.5px solid ${d.border}22`,borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
           <span style={{ fontSize:10,fontWeight:600,letterSpacing:".07em",textTransform:"uppercase",padding:"2px 7px",borderRadius:4,marginBottom:8,display:"inline-block",background:d.bg,color:d.text }}>{lbl}</span>
-          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--color-text-primary)",marginBottom:why.math||why.steps?10:0 }}>{why.explanation}</p>
-          {why.math&&<div style={{ background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,padding:"10px 14px",textAlign:"center",overflowX:"auto",marginBottom:6 }}><M t={why.math} display ready={ready}/></div>}
+          <p style={{ fontSize:13,lineHeight:1.7,color:"var(--app-text)",marginBottom:why.math||why.steps?10:0 }}>{why.explanation}</p>
+          {why.math&&<div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:6,padding:"10px 14px",textAlign:"center",overflowX:"auto",marginBottom:6 }}><M t={why.math} display/></div>}
           {why.steps&&<div style={{ marginTop:8 }}>{why.steps.map((st,i)=>(
             <div key={i} style={{ display:"flex",gap:8,marginBottom:8,alignItems:"flex-start" }}>
               <div style={{ minWidth:20,height:20,borderRadius:"50%",background:d.border,color:"#fff",fontSize:10,fontWeight:700,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center" }}>{i+1}</div>
-              <div><p style={{ fontSize:12,lineHeight:1.6,color:"var(--color-text-primary)",marginBottom:st.math?4:0 }}>{st.text}</p>
-              {st.math&&<div style={{ background:"var(--color-background-secondary)",borderRadius:6,padding:"6px 10px",textAlign:"center",overflowX:"auto",marginTop:3 }}><M t={st.math} display ready={ready}/></div>}</div>
+              <div><p style={{ fontSize:12,lineHeight:1.6,color:"var(--app-text)",marginBottom:st.math?4:0 }}>{st.text}</p>
+              {st.math&&<div style={{ background:"var(--app-sunk)",borderRadius:6,padding:"6px 10px",textAlign:"center",overflowX:"auto",marginTop:3 }}><M t={st.math} display/></div>}</div>
             </div>
           ))}</div>}
-          {why.why&&<WhyPanel why={why.why} depth={depth+1} ready={ready}/>}
+          {why.why&&<WhyPanel why={why.why} depth={depth+1}/>}
         </div>
       )}
     </div>
@@ -70,7 +46,7 @@ function WhyPanel({ why, depth = 0, ready }) {
 }
 
 // ── Interactive graph: tangent line as amount of change ───────────────────
-function AmountOfChangeViz({ ready }) {
+function AmountOfChangeViz() {
   const svgRef = useRef(null);
   const containerRef = useRef(null);
   const [dx, setDx] = useState(1.0);
@@ -103,8 +79,8 @@ function AmountOfChangeViz({ ready }) {
       // Tangent line
       svg.append("line").attr("x1",xS(0.5)).attr("y1",yS(f(x0)+fp(x0)*(0.5-x0))).attr("x2",xS(3.5)).attr("y2",yS(f(x0)+fp(x0)*(3.5-x0))).attr("stroke",C.pt).attr("stroke-width",1.5).attr("stroke-dasharray","5,4");
       // Points
-      svg.append("circle").attr("cx",xS(x0)).attr("cy",yS(f(x0))).attr("r",6).attr("fill",C.pt).attr("stroke","var(--color-background-primary)").attr("stroke-width",2);
-      svg.append("circle").attr("cx",xS(x1)).attr("cy",yS(f(x1))).attr("r",6).attr("fill",C.actual).attr("stroke","var(--color-background-primary)").attr("stroke-width",2);
+      svg.append("circle").attr("cx",xS(x0)).attr("cy",yS(f(x0))).attr("r",6).attr("fill",C.pt).attr("stroke","var(--app-panel)").attr("stroke-width",2);
+      svg.append("circle").attr("cx",xS(x1)).attr("cy",yS(f(x1))).attr("r",6).attr("fill",C.actual).attr("stroke","var(--app-panel)").attr("stroke-width",2);
       // Labels
       const actualChange = (f(x1)-f(x0)).toFixed(3);
       const approxChange = (fp(x0)*dx).toFixed(3);
@@ -123,11 +99,11 @@ function AmountOfChangeViz({ ready }) {
   return (
     <div ref={containerRef}>
       <div style={{ display:"flex",alignItems:"center",gap:10,marginBottom:8 }}>
-        <span style={{ fontSize:12,color:"var(--color-text-secondary)" }}>Δx = {dx.toFixed(2)}</span>
+        <span style={{ fontSize:12,color:"var(--app-muted)" }}>Δx = {dx.toFixed(2)}</span>
         <input type="range" min={0.05} max={2.5} step={0.05} value={dx} onChange={e=>setDx(parseFloat(e.target.value))} style={{ flex:1,accentColor:"#fbbf24" }}/>
       </div>
-      <svg ref={svgRef} style={{ width:"100%",display:"block",borderRadius:8,background:"var(--color-background-secondary)" }}/>
-      <p style={{ fontSize:11,color:"var(--color-text-tertiary)",marginTop:4 }}>
+      <svg ref={svgRef} style={{ width:"100%",display:"block",borderRadius:8,background:"var(--app-sunk)" }}/>
+      <p style={{ fontSize:11,color:"var(--app-muted)",marginTop:4 }}>
         Green = actual change Δy = f(x₀+Δx) − f(x₀). Amber dashed = approximation f′(x₀)·Δx. Error shrinks as Δx→0.
       </p>
     </div>
@@ -168,10 +144,9 @@ const EXAMPLES = [
   },
 ];
 
-const card = { background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px 14px",border:"0.5px solid var(--color-border-tertiary)",marginBottom:8 };
+const card = { background:"var(--app-sunk)",borderRadius:"8px",padding:"12px 14px",border:"0.5px solid var(--app-line)",marginBottom:8 };
 
 export default function DerivativesRatesOfChange({ params={} }) {
-  const ready = useMath();
   const [tab, setTab] = useState("formula");
   const [exIdx, setExIdx] = useState(0);
   const [reveal, setReveal] = useState(0);
@@ -179,18 +154,18 @@ export default function DerivativesRatesOfChange({ params={} }) {
 
   const tabBtn = (key, label, color) => ({
     padding:"5px 13px",borderRadius:20,fontSize:12,cursor:"pointer",fontWeight:tab===key?500:400,
-    border:`0.5px solid ${tab===key?color:"var(--color-border-secondary)"}`,
-    background:tab===key?color+"22":"transparent",color:tab===key?color:"var(--color-text-secondary)",
+    border:`0.5px solid ${tab===key?color:"var(--app-line-strong)"}`,
+    background:tab===key?color+"22":"transparent",color:tab===key?color:"var(--app-muted)",
   });
 
   return (
-    <div style={{ fontFamily:"var(--font-sans)",padding:"4px 0" }}>
+    <div style={{ fontFamily:"inherit",padding:"4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...card,borderLeft:"3px solid #1D9E75",borderRadius:0,background:"#E1F5EE",marginBottom:14 }}>
         <div style={{ fontSize:15,fontWeight:500,color:"#085041",marginBottom:4 }}>Derivatives as Rates of Change — Section 3.4</div>
         <div style={{ fontSize:13,color:"#0F6E56",lineHeight:1.7 }}>
-          A derivative IS a rate of change. f′(x) = how fast f is changing at x. The derivative connects pure calculus to real applications: marginal cost in economics, population growth in biology, velocity in physics. The key approximation: <M t={"\\Delta f \\approx f'(x_0)\\cdot\\Delta x"} ready={ready}/> is how engineers use derivatives in practice.
+          A derivative IS a rate of change. f′(x) = how fast f is changing at x. The derivative connects pure calculus to real applications: marginal cost in economics, population growth in biology, velocity in physics. The key approximation: <M t={"\\Delta f \\approx f'(x_0)\\cdot\\Delta x"}/> is how engineers use derivatives in practice.
         </div>
       </div>
 
@@ -204,13 +179,13 @@ export default function DerivativesRatesOfChange({ params={} }) {
         <div style={{ animation:"sd .2s ease-out" }}>
           <div style={{ ...card }}>
             <div style={{ fontSize:13,fontWeight:500,marginBottom:10 }}>The amount of change formula — where it comes from</div>
-            <M t={"\\Delta f = f(x_0 + \\Delta x) - f(x_0) \\approx f'(x_0) \\cdot \\Delta x"} display ready={ready}/>
-            <div style={{ fontSize:13,color:"var(--color-text-secondary)",lineHeight:1.7,marginTop:10 }}>
+            <M t={"\\Delta f = f(x_0 + \\Delta x) - f(x_0) \\approx f'(x_0) \\cdot \\Delta x"} display/>
+            <div style={{ fontSize:13,color:"var(--app-muted)",lineHeight:1.7,marginTop:10 }}>
               This comes directly from the definition of the derivative. f′(x₀) = lim(Δx→0) [f(x₀+Δx)−f(x₀)]/Δx. For small but non-zero Δx: f′(x₀) ≈ [f(x₀+Δx)−f(x₀)]/Δx. Multiply both sides by Δx and rearrange.
             </div>
-            <WhyPanel why={{ tag:"When is this approximation good?", explanation:"The approximation Δf ≈ f′(x₀)·Δx is a linear (tangent line) approximation. It is most accurate when Δx is small AND the function is smooth (continuous, differentiable) near x₀. The error is roughly (1/2)f″(x₀)·(Δx)², so if Δx is halved, the error drops by a factor of 4.", steps:[{text:"Small Δx: the tangent line closely tracks the curve."},{text:"Large Δx: the approximation can be very wrong if the curve bends significantly."},{text:"On exams: Δx is always given as a small number (0.01, 0.1, etc.)."}], why:null }} depth={0} ready={ready}/>
+            <WhyPanel why={{ tag:"When is this approximation good?", explanation:"The approximation Δf ≈ f′(x₀)·Δx is a linear (tangent line) approximation. It is most accurate when Δx is small AND the function is smooth (continuous, differentiable) near x₀. The error is roughly (1/2)f″(x₀)·(Δx)², so if Δx is halved, the error drops by a factor of 4.", steps:[{text:"Small Δx: the tangent line closely tracks the curve."},{text:"Large Δx: the approximation can be very wrong if the curve bends significantly."},{text:"On exams: Δx is always given as a small number (0.01, 0.1, etc.)."}], why:null }} depth={0}/>
           </div>
-          <AmountOfChangeViz ready={ready}/>
+          <AmountOfChangeViz/>
         </div>
       )}
 
@@ -226,19 +201,19 @@ export default function DerivativesRatesOfChange({ params={} }) {
             {[{fn:"C(x)",d:"C'(x)",name:"Marginal Cost",desc:"Approx cost of producing one more unit.",color:"#7F77DD"},{fn:"R(x)",d:"R'(x)",name:"Marginal Revenue",desc:"Approx revenue from selling one more unit.",color:"#1D9E75"},{fn:"P(x)=R−C",d:"P'(x)=R'−C'",name:"Marginal Profit",desc:"Profit maximised when R′(x) = C′(x).",color:"#BA7517"}].map((item,i)=>(
               <div key={i} style={{ padding:"10px 12px",borderRadius:8,border:`1.5px solid ${item.color}`,background:item.color+"12" }}>
                 <div style={{ fontSize:11,fontWeight:600,color:item.color,marginBottom:4 }}>{item.name}</div>
-                <div style={{ fontSize:13,marginBottom:4 }}><M t={item.d} ready={ready}/></div>
-                <div style={{ fontSize:11,color:"var(--color-text-secondary)" }}>{item.desc}</div>
+                <div style={{ fontSize:13,marginBottom:4 }}><M t={item.d}/></div>
+                <div style={{ fontSize:11,color:"var(--app-muted)" }}>{item.desc}</div>
               </div>
             ))}
           </div>
           <div style={{ ...card }}>
             <div style={{ fontSize:13,fontWeight:500,marginBottom:6 }}>Profit maximisation — the key result</div>
-            <M t={"P(x) = R(x) - C(x) \\quad\\Rightarrow\\quad P'(x) = R'(x) - C'(x)"} display ready={ready}/>
-            <M t={"P'(x) = 0 \\iff R'(x) = C'(x) \\quad \\text{(Marginal Revenue = Marginal Cost)}"} display ready={ready}/>
-            <div style={{ fontSize:13,color:"var(--color-text-secondary)",marginTop:8,lineHeight:1.7 }}>
+            <M t={"P(x) = R(x) - C(x) \\quad\\Rightarrow\\quad P'(x) = R'(x) - C'(x)"} display/>
+            <M t={"P'(x) = 0 \\iff R'(x) = C'(x) \\quad \\text{(Marginal Revenue = Marginal Cost)}"} display/>
+            <div style={{ fontSize:13,color:"var(--app-muted)",marginTop:8,lineHeight:1.7 }}>
               This is the fundamental theorem of microeconomics: profit is maximised when the revenue from one more unit exactly equals its cost.
             </div>
-            <WhyPanel why={{ tag:"Why does R′=C′ maximise profit?", explanation:"P=R−C, so P′=R′−C′. Setting P′=0 gives R′=C′. This is a critical point. To confirm it's a maximum (not minimum), check P″<0 or verify that P′ changes from positive to negative at that point. If R′>C′ you're making more per unit than you're spending — produce more. If R′<C′ you're spending more than you earn — produce less.", why:null }} depth={0} ready={ready}/>
+            <WhyPanel why={{ tag:"Why does R′=C′ maximise profit?", explanation:"P=R−C, so P′=R′−C′. Setting P′=0 gives R′=C′. This is a critical point. To confirm it's a maximum (not minimum), check P″<0 or verify that P′ changes from positive to negative at that point. If R′>C′ you're making more per unit than you're spending — produce more. If R′<C′ you're spending more than you earn — produce less.", why:null }} depth={0}/>
           </div>
         </div>
       )}
@@ -247,31 +222,31 @@ export default function DerivativesRatesOfChange({ params={} }) {
         <div style={{ animation:"sd .2s ease-out" }}>
           <div style={{ display:"flex",gap:5,marginBottom:12,flexWrap:"wrap" }}>
             {EXAMPLES.map((e,i)=>(
-              <button key={i} onClick={()=>{setExIdx(i);setReveal(0);}} style={{ padding:"4px 11px",borderRadius:14,fontSize:12,cursor:"pointer",fontWeight:i===exIdx?600:400,border:`0.5px solid ${i===exIdx?"var(--color-border-info)":"var(--color-border-secondary)"}`,background:i===exIdx?"var(--color-background-info)":"transparent",color:i===exIdx?"var(--color-text-info)":"var(--color-text-secondary)" }}>
+              <button key={i} onClick={()=>{setExIdx(i);setReveal(0);}} style={{ padding:"4px 11px",borderRadius:14,fontSize:12,cursor:"pointer",fontWeight:i===exIdx?600:400,border:`0.5px solid ${i===exIdx?"var(--app-accent)":"var(--app-line-strong)"}`,background:i===exIdx?"var(--app-accent-soft)":"transparent",color:i===exIdx?"var(--app-accent)":"var(--app-muted)" }}>
                 {i===0?"Marginal cost":i===1?"Population":"Amount of change"}
               </button>
             ))}
           </div>
-          {ex.context&&<div style={{ fontSize:13,color:"var(--color-text-secondary)",fontStyle:"italic",marginBottom:8 }}>{ex.context}</div>}
+          {ex.context&&<div style={{ fontSize:13,color:"var(--app-muted)",fontStyle:"italic",marginBottom:8 }}>{ex.context}</div>}
           <div style={{ fontSize:14,fontWeight:500,marginBottom:10 }}>{ex.title}</div>
           {ex.steps.map((st,i)=>{
             if(i>reveal) return null;
             return (
               <div key={i} style={{ ...card,borderLeft:`3px solid ${i===ex.steps.length-1?"#1D9E75":"#7F77DD"}`,borderRadius:0,animation:"sd .16s ease-out" }}>
-                <div style={{ fontSize:11,color:"var(--color-text-tertiary)",marginBottom:3 }}>{st.label}</div>
-                <M t={st.math} display ready={ready}/>
-                {st.note&&<div style={{ fontSize:12,color:"var(--color-text-secondary)",fontStyle:"italic",marginTop:4 }}>{st.note}</div>}
+                <div style={{ fontSize:11,color:"var(--app-muted)",marginBottom:3 }}>{st.label}</div>
+                <M t={st.math} display/>
+                {st.note&&<div style={{ fontSize:12,color:"var(--app-muted)",fontStyle:"italic",marginTop:4 }}>{st.note}</div>}
               </div>
             );
           })}
-          {reveal<ex.steps.length-1&&<button onClick={()=>setReveal(r=>r+1)} style={{ width:"100%",padding:10,borderRadius:8,border:"0.5px solid var(--color-border-info)",background:"var(--color-background-info)",color:"var(--color-text-info)",cursor:"pointer",fontSize:13,fontWeight:500,marginTop:4 }}>▶ Next step</button>}
+          {reveal<ex.steps.length-1&&<button onClick={()=>setReveal(r=>r+1)} style={{ width:"100%",padding:10,borderRadius:8,border:"0.5px solid var(--app-accent)",background:"var(--app-accent-soft)",color:"var(--app-accent)",cursor:"pointer",fontSize:13,fontWeight:500,marginTop:4 }}>▶ Next step</button>}
           {reveal===ex.steps.length-1&&ex.watchFor&&(
-            <div style={{ ...card,borderLeft:"3px solid #d97706",borderRadius:0,background:"var(--color-background-warning)",marginTop:6 }}>
-              <div style={{ fontSize:11,fontWeight:600,color:"var(--color-text-warning)",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em" }}>Watch out for</div>
-              <div style={{ fontSize:13,color:"var(--color-text-primary)" }}>{ex.watchFor}</div>
+            <div style={{ ...card,borderLeft:"3px solid #d97706",borderRadius:0,background:"color-mix(in srgb, var(--app-warn) 12%, transparent)",marginTop:6 }}>
+              <div style={{ fontSize:11,fontWeight:600,color:"var(--app-warn)",marginBottom:4,textTransform:"uppercase",letterSpacing:".06em" }}>Watch out for</div>
+              <div style={{ fontSize:13,color:"var(--app-text)" }}>{ex.watchFor}</div>
             </div>
           )}
-          {reveal>0&&<button onClick={()=>setReveal(0)} style={{ marginTop:8,padding:"4px 12px",borderRadius:8,border:"0.5px solid var(--color-border-secondary)",background:"transparent",color:"var(--color-text-secondary)",cursor:"pointer",fontSize:12 }}>← Reset</button>}
+          {reveal>0&&<button onClick={()=>setReveal(0)} style={{ marginTop:8,padding:"4px 12px",borderRadius:8,border:"0.5px solid var(--app-line-strong)",background:"transparent",color:"var(--app-muted)",cursor:"pointer",fontSize:12 }}>← Reset</button>}
         </div>
       )}
     </div>

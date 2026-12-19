@@ -1,15 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { useIsDark } from "../../../utils/useIsDark.js";
 
 function makeT(dark) {
   return {
@@ -146,7 +136,7 @@ function OpenSwitch({ x, y, t }) {
 const MODES = ["Series", "Parallel", "Open Circuit"];
 
 export default function CircuitLab({ params = {} }) {
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
 
   const [voltage, setVoltage] = useState(params.voltage ?? 12);

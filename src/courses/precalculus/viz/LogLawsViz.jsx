@@ -141,7 +141,7 @@ export default function LogLawsViz({ params = {} }) {
               style={{ flex: 1, accentColor: color }} />
           </div>
         ))}
-        <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '4px 0 0' }}>
+        <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '4px 0 0' }}>
           Area of ln(a) + area of ln(b) always equals area of ln(ab) — that IS the log law.
         </p>
       </div>

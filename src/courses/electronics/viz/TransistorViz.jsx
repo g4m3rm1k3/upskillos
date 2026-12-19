@@ -1,17 +1,7 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 
 import { makeCircuitTokens } from '../../../utils/themeTokens';
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
-
+import { useIsDark } from '../../../utils/useIsDark.js';
 function makeT(dark) {
   return {
     ...makeCircuitTokens(dark),
@@ -34,7 +24,7 @@ const IS = 1e-14;
 const MODES = ['BJT Output Curves', 'MOSFET Transfer'];
 
 export default function TransistorViz({ params = {} }) {
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
 
   const [mode, setMode] = useState(params.mode ?? 'BJT Output Curves');

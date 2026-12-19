@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import { useEditorTheme } from '../../hooks/useEditorTheme.js'
-import { useIsDark } from '../../hooks/useIsDark.js'
+import { useIsDark } from '../../utils/useIsDark.js'
 import { solutionOf } from './cellCode.js'
 import ChallengeBadge from './ChallengeBadge.jsx'
 import CellProse from './CellProse.jsx'

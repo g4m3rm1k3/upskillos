@@ -13,42 +13,16 @@
  * Adopts the ImplicitDiffProof standard.
  */
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import M from "../../../components/math/M.jsx";
 
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const STYLES = [
-    { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--color-background-secondary)" },
-    { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--color-background-primary)" },
-    { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--color-background-secondary)" },
+    { border: "#6366f1", tagBg: "#eef2ff", tagText: "#4338ca", panelBg: "var(--app-sunk)" },
+    { border: "#0891b2", tagBg: "#ecfeff", tagText: "#0e7490", panelBg: "var(--app-panel)" },
+    { border: "#059669", tagBg: "#ecfdf5", tagText: "#047857", panelBg: "var(--app-sunk)" },
   ];
   const LABELS = ["Why?", "But why?", "Prove it"];
   const d = STYLES[Math.min(depth, STYLES.length - 1)];
@@ -81,10 +55,10 @@ function WhyPanel({ why, depth = 0, ready }) {
             padding: "2px 7px", borderRadius: 4, marginBottom: 8, display: "inline-block",
             background: d.tagBg, color: d.tagText, border: `0.5px solid ${d.border}44`,
           }}>{label}</span>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--color-text-primary)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)", marginBottom: why.math || why.steps ? 10 : 0 }}>{why.explanation}</p>
           {why.math && (
-            <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}>
-              <M t={why.math} display ready={ready} />
+            <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px 14px", textAlign: "center", overflowX: "auto", marginBottom: 6 }}>
+              <M t={why.math} display />
             </div>
           )}
           {why.steps && (
@@ -93,14 +67,14 @@ function WhyPanel({ why, depth = 0, ready }) {
                 <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "flex-start" }}>
                   <div style={{ minWidth: 20, height: 20, borderRadius: "50%", background: d.border, color: "#fff", fontSize: 10, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
                   <div>
-                    <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--color-text-primary)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
-                    {st.math && <div style={{ background: "var(--color-background-secondary)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display ready={ready} /></div>}
+                    <p style={{ fontSize: 12, lineHeight: 1.6, color: "var(--app-text)", marginBottom: st.math ? 4 : 0 }}>{st.text}</p>
+                    {st.math && <div style={{ background: "var(--app-sunk)", borderRadius: 6, padding: "6px 10px", textAlign: "center", overflowX: "auto", marginTop: 3 }}><M t={st.math} display /></div>}
                   </div>
                 </div>
               ))}
             </div>
           )}
-          {why.why && <WhyPanel why={why.why} depth={depth + 1} ready={ready} />}
+          {why.why && <WhyPanel why={why.why} depth={depth + 1} />}
         </div>
       )}
     </div>
@@ -343,24 +317,23 @@ export default function ChainRulePracticeViz2({ params = {} }) {
   const [sel, setSel] = useState(0);
   const [revealStep, setRevealStep] = useState(0);
   const [showCheck, setShowCheck] = useState(false);
-  const ready = useMath();
   const p = PROBLEMS[sel];
 
   const card = {
-    background: "var(--color-background-secondary)",
-    borderRadius: "var(--border-radius-md)",
+    background: "var(--app-sunk)",
+    borderRadius: "8px",
     padding: "10px 14px",
-    border: "0.5px solid var(--color-border-tertiary)",
+    border: "0.5px solid var(--app-line)",
     marginBottom: 8,
   };
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Function selector */}
       <div style={{ marginBottom: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>
           Choose a form — reveal the steps one at a time
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -369,9 +342,9 @@ export default function ChainRulePracticeViz2({ params = {} }) {
               style={{
                 padding: "5px 12px", borderRadius: 16, fontSize: 13, cursor: "pointer",
                 fontWeight: i === sel ? 600 : 400,
-                border: `0.5px solid ${i === sel ? "var(--color-border-info)" : "var(--color-border-secondary)"}`,
-                background: i === sel ? "var(--color-background-info)" : "transparent",
-                color: i === sel ? "var(--color-text-info)" : "var(--color-text-secondary)",
+                border: `0.5px solid ${i === sel ? "var(--app-accent)" : "var(--app-line-strong)"}`,
+                background: i === sel ? "var(--app-accent-soft)" : "transparent",
+                color: i === sel ? "var(--app-accent)" : "var(--app-muted)",
               }}>
               {prob.label}
             </button>
@@ -381,10 +354,10 @@ export default function ChainRulePracticeViz2({ params = {} }) {
 
       {/* Function display */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
-        <div style={{ fontSize: 22, fontWeight: 700, fontFamily: "var(--font-serif)", color: "var(--color-text-primary)" }}>
-          d/dx [<span style={{ color: "var(--color-text-info)" }}>{p.label}</span>] = ?
+        <div style={{ fontSize: 22, fontWeight: 700, fontFamily: "Georgia, serif", color: "var(--app-text)" }}>
+          d/dx [<span style={{ color: "var(--app-accent)" }}>{p.label}</span>] = ?
         </div>
-        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "var(--color-background-warning)", color: "var(--color-text-warning)", fontWeight: 600 }}>
+        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "color-mix(in srgb, var(--app-warn) 12%, transparent)", color: "var(--app-warn)", fontWeight: 600 }}>
           {p.category}
         </span>
       </div>
@@ -393,18 +366,18 @@ export default function ChainRulePracticeViz2({ params = {} }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
         <div style={{ ...card, border: "1.5px solid #38bdf8" }}>
           <div style={{ fontSize: 11, color: "#38bdf8", fontWeight: 600, marginBottom: 4 }}>OUTER f(□)</div>
-          <div style={{ fontSize: 17, fontFamily: "var(--font-serif)", color: "var(--color-text-primary)", fontWeight: 600 }}>{p.outerLabel}</div>
-          <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>{p.outerDerivLabel}</div>
+          <div style={{ fontSize: 17, fontFamily: "Georgia, serif", color: "var(--app-text)", fontWeight: 600 }}>{p.outerLabel}</div>
+          <div style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>{p.outerDerivLabel}</div>
         </div>
         <div style={{ ...card, border: "1.5px solid #f472b6" }}>
           <div style={{ fontSize: 11, color: "#f472b6", fontWeight: 600, marginBottom: 4 }}>INNER g(x)</div>
-          <div style={{ fontSize: 17, fontFamily: "var(--font-serif)", color: "var(--color-text-primary)", fontWeight: 600 }}>{p.innerLabel}</div>
-          <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>{p.innerDerivLabel}</div>
+          <div style={{ fontSize: 17, fontFamily: "Georgia, serif", color: "var(--app-text)", fontWeight: 600 }}>{p.innerLabel}</div>
+          <div style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>{p.innerDerivLabel}</div>
         </div>
       </div>
 
       {/* Step reveal */}
-      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-tertiary)", letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 6 }}>
+      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-muted)", letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 6 }}>
         Reveal one step at a time
       </div>
 
@@ -416,14 +389,14 @@ export default function ChainRulePracticeViz2({ params = {} }) {
             ...card,
             borderLeft: `3px solid ${isFinal ? "#34d399" : i === 0 ? "#a78bfa" : "#38bdf8"}`,
             borderRadius: 0,
-            background: isFinal ? "var(--color-background-success)" : "var(--color-background-secondary)",
+            background: isFinal ? "color-mix(in srgb, var(--app-ok) 12%, transparent)" : "var(--app-sunk)",
             marginBottom: 6,
           }}>
-            <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 3 }}>{st.label}</div>
+            <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 3 }}>{st.label}</div>
             <div style={{ overflowX: "auto", marginBottom: st.note ? 6 : 0 }}>
-              <M t={st.math} display ready={ready} />
+              <M t={st.math} display />
             </div>
-            {st.note && <div style={{ fontSize: 12, color: "var(--color-text-secondary)", fontStyle: "italic" }}>{st.note}</div>}
+            {st.note && <div style={{ fontSize: 12, color: "var(--app-muted)", fontStyle: "italic" }}>{st.note}</div>}
           </div>
         );
       })}
@@ -431,8 +404,8 @@ export default function ChainRulePracticeViz2({ params = {} }) {
       {revealStep < p.steps.length - 1 && (
         <button onClick={() => setRevealStep(s => s + 1)} style={{
           width: "100%", padding: "10px 14px", borderRadius: 8,
-          border: "0.5px solid var(--color-border-info)",
-          background: "var(--color-background-info)", color: "var(--color-text-info)",
+          border: "0.5px solid var(--app-accent)",
+          background: "var(--app-accent-soft)", color: "var(--app-accent)",
           cursor: "pointer", textAlign: "left", fontSize: 13, marginBottom: 6, fontWeight: 500,
         }}>
           ▶ Reveal {p.steps[revealStep + 1].label}
@@ -441,7 +414,7 @@ export default function ChainRulePracticeViz2({ params = {} }) {
 
       {/* Why button for the key move */}
       {revealStep >= 1 && p.why && (
-        <WhyPanel why={p.why} depth={0} ready={ready} />
+        <WhyPanel why={p.why} depth={0} />
       )}
 
       {/* Numeric verification */}
@@ -455,9 +428,9 @@ export default function ChainRulePracticeViz2({ params = {} }) {
             {showCheck ? "▼" : "▶"} Verify numerically
           </button>
           {showCheck && (
-            <div style={{ marginTop: 8, padding: "12px 14px", borderLeft: "3px solid #059669", borderRadius: "0 8px 8px 0", background: "var(--color-background-success)", animation: "slideDown .16s ease-out" }}>
-              <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 4 }}>Plug in x = specific number and compare to the limit:</div>
-              <div style={{ fontSize: 13, fontFamily: "var(--font-serif)", color: "var(--color-text-primary)" }}>{p.numericCheck.formula}</div>
+            <div style={{ marginTop: 8, padding: "12px 14px", borderLeft: "3px solid #059669", borderRadius: "0 8px 8px 0", background: "color-mix(in srgb, var(--app-ok) 12%, transparent)", animation: "slideDown .16s ease-out" }}>
+              <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 4 }}>Plug in x = specific number and compare to the limit:</div>
+              <div style={{ fontSize: 13, fontFamily: "Georgia, serif", color: "var(--app-text)" }}>{p.numericCheck.formula}</div>
               <div style={{ fontSize: 12, color: "#059669", marginTop: 4, fontWeight: 500 }}>{p.numericCheck.verify}</div>
             </div>
           )}
@@ -466,9 +439,9 @@ export default function ChainRulePracticeViz2({ params = {} }) {
 
       {/* Watch out for */}
       {revealStep === p.steps.length - 1 && (
-        <div style={{ marginTop: 10, padding: "10px 14px", borderLeft: "3px solid #f59e0b", borderRadius: "0 8px 8px 0", background: "var(--color-background-warning)", animation: "slideDown .16s ease-out" }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-warning)", marginBottom: 4, letterSpacing: ".06em", textTransform: "uppercase" }}>Watch out for</div>
-          <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{p.watchFor}</div>
+        <div style={{ marginTop: 10, padding: "10px 14px", borderLeft: "3px solid #f59e0b", borderRadius: "0 8px 8px 0", background: "color-mix(in srgb, var(--app-warn) 12%, transparent)", animation: "slideDown .16s ease-out" }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-warn)", marginBottom: 4, letterSpacing: ".06em", textTransform: "uppercase" }}>Watch out for</div>
+          <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.6 }}>{p.watchFor}</div>
         </div>
       )}
 
@@ -476,8 +449,8 @@ export default function ChainRulePracticeViz2({ params = {} }) {
       {revealStep > 0 && (
         <button onClick={() => { setRevealStep(0); setShowCheck(false); }} style={{
           marginTop: 10, padding: "5px 14px", borderRadius: 8,
-          border: "0.5px solid var(--color-border-secondary)",
-          background: "transparent", color: "var(--color-text-secondary)",
+          border: "0.5px solid var(--app-line-strong)",
+          background: "transparent", color: "var(--app-muted)",
           cursor: "pointer", fontSize: 12,
         }}>
           ← Hide steps (try again)

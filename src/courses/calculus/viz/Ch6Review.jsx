@@ -45,7 +45,7 @@ function AreaViz() {
       const drawC = (fn, col) => { const pts = []; for (let i = 0; i <= 300; i++) { const x = xd[0] + i * (xd[1] - xd[0]) / 300; const y = fn(x); if (y >= yd[0] - 0.5 && y <= yd[1] + 0.5) pts.push([x, y]); } svg.append("path").datum(pts).attr("fill", "none").attr("stroke", col).attr("stroke-width", 2.5).attr("d", d3.line().x(d => xS(d[0])).y(d => yS(d[1])).curve(d3.curveCatmullRom)); };
       drawC(f, C.f); drawC(g, C.g);
       // Intersection points
-      [[-1, -1], [2, 2]].forEach(([x, y]) => svg.append("circle").attr("cx", xS(x)).attr("cy", yS(y)).attr("r", 5).attr("fill", "var(--color-text-primary)").attr("stroke", "var(--color-background-primary)").attr("stroke-width", 2));
+      [[-1, -1], [2, 2]].forEach(([x, y]) => svg.append("circle").attr("cx", xS(x)).attr("cy", yS(y)).attr("r", 5).attr("fill", "var(--app-text)").attr("stroke", "var(--app-panel)").attr("stroke-width", 2));
       svg.append("text").attr("x", xS(-1) - 6).attr("y", yS(-1) - 8).attr("text-anchor", "end").attr("fill", C.text).attr("font-size", 10).text("(−1, −1)");
       svg.append("text").attr("x", xS(2) + 6).attr("y", yS(2) - 8).attr("fill", C.text).attr("font-size", 10).text("(2, 2)");
       svg.append("text").attr("x", xS(0.5)).attr("y", yS(0)).attr("text-anchor", "middle").attr("fill", "#059669").attr("font-size", 11).text("Area = 9/2");
@@ -58,8 +58,8 @@ function AreaViz() {
 
   return (
     <div ref={cRef}>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
-      <p style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
+      <p style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>
         Area between y=x and y=x²−2 from x=−1 to x=2. Top function minus bottom: ∫₋₁² [x−(x²−2)] dx = ∫₋₁² (−x²+x+2) dx = 9/2.
       </p>
     </div>
@@ -93,7 +93,7 @@ const APPLICATIONS = [
   },
 ];
 
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
 export default function Ch6Review({ params = {} }) {
   const [tab, setTab] = useState("applications");
@@ -101,20 +101,20 @@ export default function Ch6Review({ params = {} }) {
   const app = APPLICATIONS[appIdx];
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
-      <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))", marginBottom: 14 }}>
+      <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--app-sunk))", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#534AB7", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 6 Review — Final Chapter of Calc 1</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 4 }}>Applications of Integration</div>
-        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>Applications of Integration</div>
+        <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
           Chapter 6 is integration put to work. Areas, volumes, arc lengths, centres of mass, exponential models — all use the definite integral as a measurement tool. The pattern is always the same: slice into infinitely thin pieces, integrate the pieces.
         </div>
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
         {[["applications", "Applications"], ["area", "Area between curves"], ["strategy", "Problem strategy"], ["bridge", "Bridge → Calc 2"]].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#7F77DD" : "var(--color-border-secondary)"}`, background: tab === k ? "color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))" : "transparent", color: tab === k ? "#534AB7" : "var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#7F77DD" : "var(--app-line-strong)"}`, background: tab === k ? "color-mix(in srgb, #7F77DD 14%, var(--app-sunk))" : "transparent", color: tab === k ? "#534AB7" : "var(--app-muted)" }}>{l}</button>
         ))}
       </div>
 
@@ -122,25 +122,25 @@ export default function Ch6Review({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 10, flexWrap: "wrap" }}>
             {APPLICATIONS.map((a, i) => (
-              <button key={i} onClick={() => setAppIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === appIdx ? 600 : 400, border: `0.5px solid ${i === appIdx ? a.color : "var(--color-border-secondary)"}`, background: i === appIdx ? a.color + "18" : "transparent", color: i === appIdx ? a.color : "var(--color-text-secondary)" }}>{a.name.split(" ")[0]}</button>
+              <button key={i} onClick={() => setAppIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === appIdx ? 600 : 400, border: `0.5px solid ${i === appIdx ? a.color : "var(--app-line-strong)"}`, background: i === appIdx ? a.color + "18" : "transparent", color: i === appIdx ? a.color : "var(--app-muted)" }}>{a.name.split(" ")[0]}</button>
             ))}
           </div>
           <div style={{ ...card, borderLeft: `3px solid ${app.color}`, borderRadius: 0, background: app.color + "10" }}>
             <div style={{ fontSize: 14, fontWeight: 500, color: app.color, marginBottom: 6 }}>{app.name}</div>
           </div>
-          <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center" }}>
+          <div style={{ ...card, background: "var(--app-panel)", textAlign: "center" }}>
             <M t={app.formula} display />
           </div>
           <div style={{ ...card }}>
             {app.steps.map((step, i) => (
               <div key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
                 <div style={{ minWidth: 20, height: 20, borderRadius: "50%", background: app.color, color: "#fff", fontSize: 10, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
-                <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{step}</div>
+                <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6 }}>{step}</div>
               </div>
             ))}
           </div>
-          <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "var(--color-background-warning)" }}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-warning)", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>Common trap</div>
+          <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "color-mix(in srgb, var(--app-warn) 12%, transparent)" }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-warn)", marginBottom: 4, textTransform: "uppercase", letterSpacing: ".06em" }}>Common trap</div>
             <div style={{ fontSize: 13 }}>{app.trap}</div>
           </div>
         </div>
@@ -149,7 +149,7 @@ export default function Ch6Review({ params = {} }) {
       {tab === "area" && (
         <div style={{ animation: "sd .2s ease-out" }}>
           <AreaViz />
-          <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginTop: 10 }}>
+          <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginTop: 10 }}>
             <M t={"\\int_{-1}^{2}[x-(x^2-2)]\\,dx = \\int_{-1}^{2}(-x^2+x+2)\\,dx = \\left[-\\frac{x^3}{3}+\\frac{x^2}{2}+2x\\right]_{-1}^{2} = \\frac{9}{2}"} display />
           </div>
         </div>
@@ -162,7 +162,7 @@ export default function Ch6Review({ params = {} }) {
             {["Identify what is being integrated (area, volume, length, etc.).", "Draw a diagram. Label all relevant quantities.", "Set up the representative element — the thin slice (strip, disk, shell, segment).", "Write the integral in terms of one variable. Use the constraint to eliminate others.", "Evaluate using FTC: find an antiderivative, apply the bounds."].map((step, i) => (
               <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <div style={{ minWidth: 22, height: 22, borderRadius: "50%", background: "#7F77DD", color: "#fff", fontSize: 11, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
-                <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{step}</div>
+                <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6 }}>{step}</div>
               </div>
             ))}
           </div>
@@ -173,10 +173,10 @@ export default function Ch6Review({ params = {} }) {
               { method: "Washer", when: "Rotating two curves (hollow solid) — gap between inner and outer radius", formula: "\\pi\\int(R^2-r^2)" },
               { method: "Shell", when: "Rotating around a vertical axis but integrating with respect to x (or vice versa)", formula: "2\\pi\\int x\\cdot f(x)" },
             ].map((row, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "8px 0", borderBottom: i < 2 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))", color: "#7F77DD", fontWeight: 600 }}>{row.method}</span>
-                  <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{row.when}</span>
+                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "color-mix(in srgb, #7F77DD 14%, var(--app-sunk))", color: "#7F77DD", fontWeight: 600 }}>{row.method}</span>
+                  <span style={{ fontSize: 12, color: "var(--app-muted)" }}>{row.when}</span>
                 </div>
                 <div style={{ marginTop: 4, overflowX: "auto" }}><M t={row.formula} /></div>
               </div>
@@ -187,9 +187,9 @@ export default function Ch6Review({ params = {} }) {
 
       {tab === "bridge" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", marginBottom: 12 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 6 }}>The end of Calc 1 — and the start of Calc 2</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+          <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", marginBottom: 12 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)", marginBottom: 6 }}>The end of Calc 1 — and the start of Calc 2</div>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
               You have now covered the complete foundation: functions, limits, derivatives, and integrals. Calc 2 extends each of these in power and depth. The tools stay the same; the problems get harder.
             </div>
           </div>
@@ -202,18 +202,18 @@ export default function Ch6Review({ params = {} }) {
               { from: "Ch 5: Integration basics", to: "Integration by parts, trig sub, partial fractions — more powerful techniques" },
               { from: "Ch 6: Applications", to: "More volume methods, infinite series, Taylor/Maclaurin series for approximation" },
             ].map((row, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: i < 4 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "8px 0", borderBottom: i < 4 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#7F77DD", marginBottom: 3 }}>{row.from}</div>
-                <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{row.to}</div>
+                <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6 }}>{row.to}</div>
               </div>
             ))}
           </div>
-          <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))" }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 6 }}>The single most important thing to carry into Calc 2</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+          <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--app-sunk))" }}>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-text)", marginBottom: 6 }}>The single most important thing to carry into Calc 2</div>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
               The Fundamental Theorem of Calculus is still true. Differentiation and integration are inverse operations. Every technique in Calc 2 is built on that foundation. If you understand why FTC works (not just that it does), Calc 2 will feel like extensions — not new territory.
             </div>
-            <div style={{ background: "var(--color-background-primary)", borderRadius: 6, padding: "10px 14px", textAlign: "center", marginTop: 8 }}>
+            <div style={{ background: "var(--app-panel)", borderRadius: 6, padding: "10px 14px", textAlign: "center", marginTop: 8 }}>
               <M t={"\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x) \\qquad \\int_a^b f'(x)\\,dx = f(b)-f(a)"} display />
             </div>
           </div>

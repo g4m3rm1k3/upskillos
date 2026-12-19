@@ -16,35 +16,9 @@
  * and push it into the PROBLEMS array. No other code changes needed.
  */
 
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { EXTRA_PROBLEMS } from "./derivativeCoachExtras.jsx";
-
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const lnk = document.createElement("link");
-    lnk.rel = "stylesheet";
-    lnk.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(lnk);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true);
-    document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !window.katex || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
+import M from "../../../components/math/M.jsx";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PROBLEMS DATA — add new problems here, no other changes needed
@@ -844,7 +818,6 @@ const PROBLEM_BANK = [...PROBLEMS, ...EXTRA_PROBLEMS];
 // COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
 export default function DerivativeCoach({ params = {} }) {
-  const ready = useMath();
 
   const [probIdx, setProbIdx] = useState(0);
   const [phase, setPhase] = useState("mc"); // "mc" | "blanks" | "done"
@@ -1035,7 +1008,7 @@ export default function DerivativeCoach({ params = {} }) {
   const getScoreTone = (problemId) => {
     const s = problemStats[problemId] || { correct: 0, incorrect: 0 };
     const attempts = s.correct + s.incorrect;
-    if (attempts === 0) return { bg: "var(--color-background-secondary)", border: "var(--color-border-secondary)", text: "var(--color-text-secondary)" };
+    if (attempts === 0) return { bg: "var(--app-sunk)", border: "var(--app-line-strong)", text: "var(--app-muted)" };
     if (s.correct === 0) return { bg: isDark ? "rgba(244,63,94,0.2)" : "#FCEBEB", border: isDark ? "#fb7185" : "#fda4af", text: isDark ? "#fecdd3" : "#7f1d1d" };
     if (s.incorrect === 0) return { bg: isDark ? "rgba(16,185,129,0.2)" : "#E1F5EE", border: isDark ? "#34d399" : "#86efac", text: isDark ? "#bbf7d0" : "#065f46" };
     return { bg: isDark ? "rgba(245,158,11,0.2)" : "#FAEEDA", border: isDark ? "#f59e0b" : "#fcd34d", text: isDark ? "#fde68a" : "#78350f" };
@@ -1132,8 +1105,8 @@ export default function DerivativeCoach({ params = {} }) {
     }
   };
 
-  const card = { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, padding: "16px 18px", marginBottom: 10 };
-  const secCard = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "10px 14px", marginBottom: 8, border: "0.5px solid var(--color-border-tertiary)" };
+  const card = { background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, padding: "16px 18px", marginBottom: 10 };
+  const secCard = { background: "var(--app-sunk)", borderRadius: "8px", padding: "10px 14px", marginBottom: 8, border: "0.5px solid var(--app-line)" };
   const isDark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
   const conceptLens = getConceptLens(prob?.conceptTag);
   const canRevealFinalAnswer = currentProblemMistakes === 0;
@@ -1153,25 +1126,25 @@ export default function DerivativeCoach({ params = {} }) {
   if (showSummary) {
     const topErrors = Object.entries(sessionErrors).sort((a, b) => b[1] - a[1]).slice(0, 4);
     return (
-      <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+      <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
         <div style={{ ...card, borderLeft: `3px solid ${tone.correct.border}`, borderRadius: 0, background: tone.correct.bg, marginBottom: 16 }}>
           <div style={{ fontSize: 15, fontWeight: 500, color: tone.correct.label }}>Session complete — {eligibleProblemIndices.length} selected problems</div>
         </div>
         {topErrors.length > 0 && (
           <div style={{ ...card }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 10 }}>Concepts that caused the most errors:</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-text)", marginBottom: 10 }}>Concepts that caused the most errors:</div>
             {topErrors.map(([concept, count]) => (
-              <div key={concept} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
+              <div key={concept} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "0.5px solid var(--app-line)" }}>
                 <div>
-                  <div style={{ fontSize: 13, color: "var(--color-text-primary)" }}>{concept}</div>
-                  {REVIEW_LINKS[concept] && <div style={{ fontSize: 11, color: "var(--color-text-info)" }}>Suggested review: {REVIEW_LINKS[concept]}</div>}
+                  <div style={{ fontSize: 13, color: "var(--app-text)" }}>{concept}</div>
+                  {REVIEW_LINKS[concept] && <div style={{ fontSize: 11, color: "var(--app-accent)" }}>Suggested review: {REVIEW_LINKS[concept]}</div>}
                 </div>
                 <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 10, background: tone.explain.bg, color: tone.explain.label, border: `0.5px solid ${tone.explain.border}` }}>{count} error{count > 1 ? "s" : ""}</span>
               </div>
             ))}
           </div>
         )}
-        <button onClick={() => { setProbIdx(0); setPhase("mc"); setMcIdx(0); setMcChosen(null); setMcResult(null); setBlankIdx(0); setBlankInput(""); setBlankAttempts(0); setBlankResult(null); setCurrentProblemMistakes(0); setSessionErrors({}); setProblemStats({}); setQuestionMastery({}); setCompletedProblems({}); setTotalScore(0); setLastCompletionBonus(0); setShuffleSeed((s) => s + 1); setShowSummary(false); }} style={{ padding: "8px 18px", borderRadius: 8, border: "0.5px solid var(--color-border-info)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
+        <button onClick={() => { setProbIdx(0); setPhase("mc"); setMcIdx(0); setMcChosen(null); setMcResult(null); setBlankIdx(0); setBlankInput(""); setBlankAttempts(0); setBlankResult(null); setCurrentProblemMistakes(0); setSessionErrors({}); setProblemStats({}); setQuestionMastery({}); setCompletedProblems({}); setTotalScore(0); setLastCompletionBonus(0); setShuffleSeed((s) => s + 1); setShowSummary(false); }} style={{ padding: "8px 18px", borderRadius: 8, border: "0.5px solid var(--app-accent)", background: "var(--app-accent-soft)", color: "var(--app-accent)", cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
           Start over
         </button>
       </div>
@@ -1179,28 +1152,28 @@ export default function DerivativeCoach({ params = {} }) {
   }
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       {/* Problem header */}
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12, color: "var(--color-text-tertiary)" }}>Problem {Math.max(eligibleProblemIndices.indexOf(safeProbIdx) + 1, 1)} / {Math.max(eligibleProblemIndices.length, 1)}</span>
-        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "var(--color-background-secondary)", color: "var(--color-text-secondary)", border: "0.5px solid var(--color-border-secondary)" }}>{prob.difficulty}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)" }}>Problem {Math.max(eligibleProblemIndices.indexOf(safeProbIdx) + 1, 1)} / {Math.max(eligibleProblemIndices.length, 1)}</span>
+        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "var(--app-sunk)", color: "var(--app-muted)", border: "0.5px solid var(--app-line-strong)" }}>{prob.difficulty}</span>
         <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: "#E6F1FB", color: "#0C447C" }}>{prob.conceptTag}</span>
         <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 10, background: isDark ? "rgba(16,185,129,0.2)" : "#E1F5EE", color: isDark ? "#bbf7d0" : "#065f46", border: `0.5px solid ${isDark ? "#34d399" : "#86efac"}` }}>
           Score: {totalScore}
         </span>
         <div style={{ display: "flex", gap: 3, marginLeft: "auto" }}>
           {eligibleProblemIndices.map((idx, i) => (
-            <div key={idx} style={{ width: 20, height: 4, borderRadius: 2, background: i < Math.max(eligibleProblemIndices.indexOf(safeProbIdx), 0) ? "#1D9E75" : idx === safeProbIdx ? "#7F77DD" : "var(--color-border-tertiary)" }} />
+            <div key={idx} style={{ width: 20, height: 4, borderRadius: 2, background: i < Math.max(eligibleProblemIndices.indexOf(safeProbIdx), 0) ? "#1D9E75" : idx === safeProbIdx ? "#7F77DD" : "var(--app-line)" }} />
           ))}
         </div>
       </div>
 
       <div style={{ ...card, marginBottom: 12 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--color-text-tertiary)", marginBottom: 8 }}>Practice filters</div>
+        <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--app-muted)", marginBottom: 8 }}>Practice filters</div>
         <div style={{ marginBottom: 8 }}>
-          <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 6 }}>Problem type</div>
+          <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 6 }}>Problem type</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {conceptOptions.map((tag) => {
               const active = selectedConcepts.includes(tag);
@@ -1211,9 +1184,9 @@ export default function DerivativeCoach({ params = {} }) {
                   style={{
                     padding: "5px 10px",
                     borderRadius: 999,
-                    border: active ? "0.5px solid #818cf8" : "0.5px solid var(--color-border-secondary)",
-                    background: active ? (isDark ? "rgba(99,102,241,0.2)" : "#EEEDFE") : "var(--color-background-secondary)",
-                    color: active ? (isDark ? "#c7d2fe" : "#3C3489") : "var(--color-text-secondary)",
+                    border: active ? "0.5px solid #818cf8" : "0.5px solid var(--app-line-strong)",
+                    background: active ? (isDark ? "rgba(99,102,241,0.2)" : "#EEEDFE") : "var(--app-sunk)",
+                    color: active ? (isDark ? "#c7d2fe" : "#3C3489") : "var(--app-muted)",
                     fontSize: 11,
                     cursor: "pointer",
                   }}
@@ -1225,7 +1198,7 @@ export default function DerivativeCoach({ params = {} }) {
           </div>
         </div>
         <div>
-          <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginBottom: 6 }}>Difficulty</div>
+          <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 6 }}>Difficulty</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {difficultyOptions.map((level) => {
               const active = selectedDifficulties.includes(level);
@@ -1236,9 +1209,9 @@ export default function DerivativeCoach({ params = {} }) {
                   style={{
                     padding: "5px 10px",
                     borderRadius: 999,
-                    border: active ? "0.5px solid #22c55e" : "0.5px solid var(--color-border-secondary)",
-                    background: active ? (isDark ? "rgba(34,197,94,0.2)" : "#E1F5EE") : "var(--color-background-secondary)",
-                    color: active ? (isDark ? "#bbf7d0" : "#065f46") : "var(--color-text-secondary)",
+                    border: active ? "0.5px solid #22c55e" : "0.5px solid var(--app-line-strong)",
+                    background: active ? (isDark ? "rgba(34,197,94,0.2)" : "#E1F5EE") : "var(--app-sunk)",
+                    color: active ? (isDark ? "#bbf7d0" : "#065f46") : "var(--app-muted)",
                     fontSize: 11,
                     cursor: "pointer",
                   }}
@@ -1252,7 +1225,7 @@ export default function DerivativeCoach({ params = {} }) {
       </div>
 
       <div style={{ ...card, marginBottom: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--color-text-tertiary)", marginBottom: 8 }}>Problem selector (scroll + color score)</div>
+        <div style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--app-muted)", marginBottom: 8 }}>Problem selector (scroll + color score)</div>
         <div style={{ maxHeight: 170, overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 8 }}>
           {eligibleProblemIndices.map((idx) => {
             const p = PROBLEM_BANK[idx];
@@ -1279,21 +1252,21 @@ export default function DerivativeCoach({ params = {} }) {
             );
           })}
           {eligibleProblemIndices.length === 0 && (
-            <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>No problems match current filters. Clear one filter to continue.</div>
+            <div style={{ fontSize: 12, color: "var(--app-muted)" }}>No problems match current filters. Clear one filter to continue.</div>
           )}
         </div>
       </div>
 
       {/* Expression */}
       <div style={{ ...card, textAlign: "center", fontSize: 22, marginBottom: 14 }}>
-        <M t={"\\displaystyle\\frac{d}{dx}\\left[" + prob.expression + "\\right] = \\;?"} display ready={ready} />
+        <M t={"\\displaystyle\\frac{d}{dx}\\left[" + prob.expression + "\\right] = \\;?"} display />
       </div>
 
       <div style={{ ...secCard, borderLeft: `3px solid ${tone.hint.border}`, marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", color: tone.hint.label, marginBottom: 6 }}>
           {conceptLens.title}
         </div>
-        <p style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.6 }}>
+        <p style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.6 }}>
           {conceptLens.tip}
         </p>
       </div>
@@ -1306,7 +1279,7 @@ export default function DerivativeCoach({ params = {} }) {
           </div>
 
           <div style={{ ...secCard, marginBottom: 12 }}>
-            <p style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)", lineHeight: 1.6 }}>{mcStep.question}</p>
+            <p style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)", lineHeight: 1.6 }}>{mcStep.question}</p>
           </div>
 
           {shuffledMcOptions.map((opt) => {
@@ -1314,7 +1287,7 @@ export default function DerivativeCoach({ params = {} }) {
             const isCorrect = mcResult?.verdict === "correct" && isChosen;
             const isWrong = isChosen && mcResult && mcResult.verdict !== "correct";
             const isPartial = isChosen && mcResult?.verdict === "partial";
-            let bg = "var(--color-background-primary)", border = "var(--color-border-secondary)", color = "var(--color-text-primary)";
+            let bg = "var(--app-panel)", border = "var(--app-line-strong)", color = "var(--app-text)";
             if (isCorrect) { bg = tone.correct.bg; border = tone.correct.border; color = tone.correct.text; }
             else if (isPartial) { bg = tone.hint.bg; border = tone.hint.border; color = tone.hint.text; }
             else if (isWrong) { bg = tone.explain.bg; border = tone.explain.border; color = tone.explain.text; }
@@ -1371,10 +1344,10 @@ export default function DerivativeCoach({ params = {} }) {
           <div style={{ fontSize: 11, fontWeight: 600, color: "#0C447C", letterSpacing: ".06em", textTransform: "uppercase", marginBottom: 8, padding: "3px 10px", background: "#E6F1FB", borderRadius: 6, display: "inline-block" }}>
             Phase 2 — Fill in the blank ({blankIdx + 1}/{prob.blanks.length})
           </div>
-          <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 10 }}>Testing: <em>{blank.conceptTested}</em></div>
+          <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 10 }}>Testing: <em>{blank.conceptTested}</em></div>
 
           <div style={{ ...secCard, fontSize: 15, textAlign: "center", overflowX: "auto", marginBottom: 12 }}>
-            <M t={blank.prefix + "\\fbox{?}" + blank.suffix} display ready={ready} />
+            <M t={blank.prefix + "\\fbox{?}" + blank.suffix} display />
           </div>
 
           <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
@@ -1384,10 +1357,10 @@ export default function DerivativeCoach({ params = {} }) {
               onKeyDown={e => e.key === "Enter" && blankResult !== "correct" && handleBlankSubmit()}
               placeholder="Type your answer (math notation ok, e.g. 3x^2)"
               disabled={blankResult === "correct" || blankResult === "explain"}
-              style={{ flex: 1, padding: "9px 12px", borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "var(--color-background-primary)", color: "var(--color-text-primary)", fontSize: 13 }}
+              style={{ flex: 1, padding: "9px 12px", borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "var(--app-panel)", color: "var(--app-text)", fontSize: 13 }}
             />
             {blankResult !== "correct" && blankResult !== "explain" && (
-              <button onClick={handleBlankSubmit} style={{ padding: "9px 18px", borderRadius: 8, border: "0.5px solid var(--color-border-info)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
+              <button onClick={handleBlankSubmit} style={{ padding: "9px 18px", borderRadius: 8, border: "0.5px solid var(--app-accent)", background: "var(--app-accent-soft)", color: "var(--app-accent)", cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
                 Check
               </button>
             )}
@@ -1396,7 +1369,7 @@ export default function DerivativeCoach({ params = {} }) {
           {blankResult === "correct" && (
             <div style={{ padding: "12px 14px", borderLeft: `3px solid ${tone.correct.border}`, borderRadius: "0 8px 8px 0", background: tone.correct.bg, animation: "sd .18s ease-out", marginBottom: 8 }}>
               <div style={{ fontSize: 12, fontWeight: 600, color: tone.correct.label, marginBottom: 4 }}>Correct</div>
-              <M t={blank.prefix + blank.answer + blank.suffix} display ready={ready} />
+              <M t={blank.prefix + blank.answer + blank.suffix} display />
               <button onClick={advanceBlank} style={{ marginTop: 10, padding: "7px 18px", borderRadius: 8, border: "0.5px solid #1D9E75", background: "#1D9E75", color: "#fff", cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
                 {blankIdx + 1 < (prob.blanks?.length || 0) ? "Next blank →" : "Complete problem →"}
               </button>
@@ -1416,7 +1389,7 @@ export default function DerivativeCoach({ params = {} }) {
               <div style={{ fontSize: 12, fontWeight: 600, color: tone.explain.label, marginBottom: 4 }}>Full explanation</div>
               <p style={{ fontSize: 13, color: tone.explain.text, lineHeight: 1.6, marginBottom: 8 }}>{blank.explanation}</p>
               <div style={{ fontSize: 13, fontWeight: 500, color: tone.explain.label, marginBottom: 6 }}>Answer:</div>
-              <M t={blank.prefix + blank.answer + blank.suffix} display ready={ready} />
+              <M t={blank.prefix + blank.answer + blank.suffix} display />
               <button onClick={advanceBlank} style={{ marginTop: 10, padding: "7px 18px", borderRadius: 8, border: `0.5px solid ${tone.explain.border}`, background: isDark ? "rgba(244,63,94,0.22)" : "#FCEBEB", color: tone.explain.label, cursor: "pointer", fontSize: 13, fontWeight: 500 }}>
                 {blankIdx + 1 < (prob.blanks?.length || 0) ? "See next blank →" : "See next problem →"}
               </button>
@@ -1433,24 +1406,23 @@ export default function DerivativeCoach({ params = {} }) {
             {canRevealFinalAnswer ? (
               <>
                 <div style={{ fontSize: 13, color: tone.correct.text, marginBottom: 10 }}>Perfect run. Final answer unlocked:</div>
-                <div style={{ background: isDark ? "rgba(15,23,42,0.75)" : "#fff", borderRadius: 8, padding: "12px", textAlign: "center", overflowX: "auto", border: isDark ? "0.5px solid #334155" : "0.5px solid #e2e8f0", color: "var(--color-text-primary)" }}>
+                <div style={{ background: isDark ? "rgba(15,23,42,0.75)" : "#fff", borderRadius: 8, padding: "12px", textAlign: "center", overflowX: "auto", border: isDark ? "0.5px solid #334155" : "0.5px solid #e2e8f0", color: "var(--app-text)" }}>
                   <M
                     t={
                       "\\displaystyle\\frac{d}{dx}\\left[" + prob.expression + "\\right] = " +
                       (prob.finalAnswer || LEGACY_FINAL_ANSWERS[prob.id] || "\\text{Use worked steps above}")
                     }
                     display
-                    ready={ready}
                   />
                 </div>
               </>
             ) : (
               <div style={{ background: isDark ? "rgba(245,158,11,0.16)" : "#FFFBEB", borderRadius: 8, padding: "12px", border: `0.5px solid ${tone.hint.border}` }}>
                 <div style={{ fontSize: 13, fontWeight: 600, color: tone.hint.label, marginBottom: 6 }}>Final answer locked for this attempt</div>
-                <p style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.65, marginBottom: 6 }}>
+                <p style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.65, marginBottom: 6 }}>
                   You made {currentProblemMistakes} mistake{currentProblemMistakes > 1 ? "s" : ""}. Re-run this problem for a clean pass to unlock the final line.
                 </p>
-                <p style={{ fontSize: 12, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>
+                <p style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.6 }}>
                   Hint for this problem type: {conceptLens.tip}
                 </p>
               </div>

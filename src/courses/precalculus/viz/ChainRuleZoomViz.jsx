@@ -166,7 +166,7 @@ export default function ChainRuleZoomViz({ params = {} }) {
               onChange={e => set(parseFloat(e.target.value))} style={{ flex: 1, accentColor: color }} />
           </div>
         ))}
-        <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', lineHeight: 1.6 }}>
+        <p style={{ fontSize: 11, color: 'var(--app-muted)', lineHeight: 1.6 }}>
           Shrink Δx toward 0 — watch Δy/Δx in the bottom bar converge exactly to f'(g(x₀))·g'(x₀). The chain rule is this convergence, made visible.
         </p>
       </div>

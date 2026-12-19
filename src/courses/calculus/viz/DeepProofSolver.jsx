@@ -7,36 +7,8 @@
  * via the limit definition, showing every dependency down to algebra.
  */
 
-import { useState, useEffect, useRef } from "react";
-
-// ─── KaTeX loader (CDN) ────────────────────────────────────────────────────
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(link);
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    script.onload = () => setReady(true);
-    document.head.appendChild(script);
-  }, []);
-  return ready;
-}
-
-function M({ t, display = false }) {
-  const ref = useRef(null);
-  const ready = useMath();
-  useEffect(() => {
-    if (ready && ref.current && window.katex) {
-      try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-      catch (_) { if (ref.current) ref.current.textContent = t; }
-    }
-  }, [t, display, ready]);
-  return <span ref={ref} />;
-}
+import { useState } from "react";
+import M from "../../../components/math/M.jsx";
 
 // ─── Dependency tree data ──────────────────────────────────────────────────
 // Each node: id, tier (0=theorem … 4=axiom), title, tag, color, proof steps
@@ -412,7 +384,6 @@ export default function DeepProofSolver({ params = {} }) {
   const [active, setActive] = useState("theorem");
   const [step, setStep] = useState(0);
   const [expanded, setExpanded] = useState(new Set(["theorem"]));
-  const mathReady = useMath();
 
   const node = NODES[active];
   const steps = node.steps;
@@ -456,13 +427,13 @@ export default function DeepProofSolver({ params = {} }) {
         {/* Tier labels */}
         {ROW_Y.map((ry, i) => (
           <text key={i} x={8} y={ry + 5} fontSize={9} fill={TIER_COLORS[i]}
-            fontFamily="var(--font-sans)" fontWeight={500} opacity={0.7}>
+            fontFamily="inherit" fontWeight={500} opacity={0.7}>
             {TIERS[i].label}
           </text>
         ))}
         {/* algebra tier label */}
         <text x={8} y={ROW_Y[3] + 60 + 5} fontSize={9} fill={TIER_COLORS[4]}
-          fontFamily="var(--font-sans)" fontWeight={500} opacity={0.7}>
+          fontFamily="inherit" fontWeight={500} opacity={0.7}>
           Axioms
         </text>
 
@@ -484,8 +455,8 @@ export default function DeepProofSolver({ params = {} }) {
           return (
             <g key={n.id} style={{ cursor: "pointer" }} onClick={() => openNode(n.id)}>
               <rect x={x} y={y} width={NODE_W} height={NODE_H} rx={6}
-                fill={isActive ? n.color : "var(--color-background-secondary)"}
-                stroke={isActive ? n.color : isVisited ? n.color : "var(--color-border-secondary)"}
+                fill={isActive ? n.color : "var(--app-sunk)"}
+                stroke={isActive ? n.color : isVisited ? n.color : "var(--app-line-strong)"}
                 strokeWidth={isActive ? 0 : 1}
                 opacity={isActive ? 1 : 1}
               />
@@ -495,18 +466,18 @@ export default function DeepProofSolver({ params = {} }) {
               />
               <text x={cx} y={y + 10} textAnchor="middle" fontSize={8}
                 fill={isActive ? "rgba(255,255,255,0.75)" : n.color}
-                fontFamily="var(--font-sans)" fontWeight={500}
+                fontFamily="inherit" fontWeight={500}
                 style={{ textTransform: "uppercase", letterSpacing: "0.07em" }}>
                 {n.tag}
               </text>
               <text x={cx} y={y + 26} textAnchor="middle" fontSize={10}
-                fill={isActive ? "#fff" : "var(--color-text-primary)"}
-                fontFamily="var(--font-sans)" fontWeight={500}>
+                fill={isActive ? "#fff" : "var(--app-text)"}
+                fontFamily="inherit" fontWeight={500}>
                 {n.title.length > 18 ? n.title.slice(0, 18) + "…" : n.title}
               </text>
               <text x={cx} y={y + 38} textAnchor="middle" fontSize={8.5}
-                fill={isActive ? "rgba(255,255,255,0.7)" : "var(--color-text-tertiary)"}
-                fontFamily="var(--font-sans)">
+                fill={isActive ? "rgba(255,255,255,0.7)" : "var(--app-muted)"}
+                fontFamily="inherit">
                 {n.subtitle.length > 22 ? n.subtitle.slice(0, 22) + "…" : n.subtitle}
               </text>
             </g>
@@ -519,21 +490,21 @@ export default function DeepProofSolver({ params = {} }) {
   const s = steps[step];
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "1rem 0", maxWidth: 720 }}>
+    <div style={{ fontFamily: "inherit", padding: "1rem 0", maxWidth: 720 }}>
       {/* Header */}
       <div style={{
         marginBottom: 12,
         paddingBottom: 12,
-        borderBottom: "0.5px solid var(--color-border-tertiary)"
+        borderBottom: "0.5px solid var(--app-line)"
       }}>
-        <div style={{ fontSize: 11, fontWeight: 500, color: "var(--color-text-tertiary)",
+        <div style={{ fontSize: 11, fontWeight: 500, color: "var(--app-muted)",
           textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>
           Dependency Hierarchy Proof
         </div>
-        <div style={{ fontSize: 15, fontWeight: 500, color: "var(--color-text-primary)" }}>
+        <div style={{ fontSize: 15, fontWeight: 500, color: "var(--app-text)" }}>
           h(x) = sin(x³) — proved from first principles
         </div>
-        <div style={{ fontSize: 12, color: "var(--color-text-secondary)", marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 2 }}>
           Click any node to drill into its proof. Every node proves itself from only what's beneath it.
         </div>
       </div>
@@ -570,14 +541,14 @@ export default function DeepProofSolver({ params = {} }) {
         {/* Step progress pips */}
         <div style={{
           display: "flex", gap: 4, padding: "10px 14px 0",
-          background: "var(--color-background-secondary)"
+          background: "var(--app-sunk)"
         }}>
           {steps.map((_, i) => (
             <div key={i}
               onClick={() => setStep(i)}
               style={{
                 flex: 1, height: 4, borderRadius: 2, cursor: "pointer",
-                background: i <= step ? node.color : "var(--color-border-tertiary)",
+                background: i <= step ? node.color : "var(--app-line)",
                 opacity: i < step ? 0.4 : 1,
                 transition: "background 0.2s",
               }}
@@ -588,7 +559,7 @@ export default function DeepProofSolver({ params = {} }) {
         {/* Step content */}
         <div style={{
           padding: "14px 14px 12px",
-          background: "var(--color-background-secondary)"
+          background: "var(--app-sunk)"
         }}>
           <div style={{
             fontSize: 11, fontWeight: 500, color: node.color,
@@ -599,8 +570,8 @@ export default function DeepProofSolver({ params = {} }) {
 
           {/* Math display */}
           <div style={{
-            background: "var(--color-background-primary)",
-            border: "0.5px solid var(--color-border-tertiary)",
+            background: "var(--app-panel)",
+            border: "0.5px solid var(--app-line)",
             borderRadius: 8,
             padding: "12px 10px",
             textAlign: "center",
@@ -608,22 +579,22 @@ export default function DeepProofSolver({ params = {} }) {
             overflowX: "auto",
             marginBottom: 10,
           }}>
-            {mathReady ? <M t={s.expr} display={true} /> : <span style={{ opacity: 0.4 }}>…</span>}
+            <M t={s.expr} display />
           </div>
 
           {/* Proof block */}
           <div style={{
             marginBottom: 8,
             padding: "10px 12px",
-            background: "var(--color-background-primary)",
-            border: "0.5px solid var(--color-border-tertiary)",
+            background: "var(--app-panel)",
+            border: "0.5px solid var(--app-line)",
             borderRadius: 8,
           }}>
             <div style={{
               fontSize: 10, fontWeight: 500, textTransform: "uppercase",
-              letterSpacing: "0.07em", color: "var(--color-text-tertiary)", marginBottom: 5
+              letterSpacing: "0.07em", color: "var(--app-muted)", marginBottom: 5
             }}>Proof</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
               {s.proof}
             </div>
           </div>
@@ -631,16 +602,16 @@ export default function DeepProofSolver({ params = {} }) {
           {/* Why block */}
           <div style={{
             padding: "10px 12px",
-            background: "var(--color-background-primary)",
+            background: "var(--app-panel)",
             borderRadius: "0 8px 8px 0",
-            border: "0.5px solid var(--color-border-tertiary)",
+            border: "0.5px solid var(--app-line)",
             borderLeft: `2px solid ${node.color}`,
           }}>
             <div style={{
               fontSize: 10, fontWeight: 500, textTransform: "uppercase",
               letterSpacing: "0.07em", color: node.color, marginBottom: 5
             }}>Why this matters</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
               {s.why}
             </div>
           </div>
@@ -650,14 +621,14 @@ export default function DeepProofSolver({ params = {} }) {
         <div style={{
           display: "flex", alignItems: "center", gap: 8,
           padding: "8px 14px",
-          borderTop: "0.5px solid var(--color-border-tertiary)",
-          background: "var(--color-background-primary)",
+          borderTop: "0.5px solid var(--app-line)",
+          background: "var(--app-panel)",
         }}>
           <button onClick={() => setStep(s => s - 1)} disabled={!canPrev()}
             style={{ flex: 1 }}>
             ← Prev step
           </button>
-          <span style={{ fontSize: 12, color: "var(--color-text-tertiary)", minWidth: 70, textAlign: "center" }}>
+          <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 70, textAlign: "center" }}>
             {step + 1} / {totalSteps}
           </span>
           <button onClick={() => setStep(s => s + 1)} disabled={!canNext()}
@@ -671,7 +642,7 @@ export default function DeepProofSolver({ params = {} }) {
       {node.depends.length > 0 && (
         <div style={{ marginBottom: 12 }}>
           <div style={{
-            fontSize: 11, fontWeight: 500, color: "var(--color-text-tertiary)",
+            fontSize: 11, fontWeight: 500, color: "var(--app-muted)",
             textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 6
           }}>
             This proof depends on
@@ -681,14 +652,14 @@ export default function DeepProofSolver({ params = {} }) {
               const d = NODES[dep];
               return (
                 <button key={dep} onClick={() => openNode(dep)} style={{
-                  background: "var(--color-background-secondary)",
+                  background: "var(--app-sunk)",
                   border: `0.5px solid ${d.color}`,
                   borderRadius: 6,
                   padding: "6px 12px",
                   fontSize: 12,
                   color: d.color,
                   cursor: "pointer",
-                  fontFamily: "var(--font-sans)",
+                  fontFamily: "inherit",
                 }}>
                   {d.tag}: {d.title.length > 28 ? d.title.slice(0, 28) + "…" : d.title}
                 </button>
@@ -702,7 +673,7 @@ export default function DeepProofSolver({ params = {} }) {
       {expanded.size > 1 && (
         <div style={{ marginTop: 4 }}>
           <div style={{
-            fontSize: 11, fontWeight: 500, color: "var(--color-text-tertiary)",
+            fontSize: 11, fontWeight: 500, color: "var(--app-muted)",
             textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 6
           }}>
             Explored so far
@@ -717,7 +688,7 @@ export default function DeepProofSolver({ params = {} }) {
                   color: id === active ? "#fff" : n.color,
                   border: `0.5px solid ${n.color}`,
                   borderRadius: 4, cursor: "pointer",
-                  fontFamily: "var(--font-sans)",
+                  fontFamily: "inherit",
                 }}>
                   {n.title.length > 20 ? n.title.slice(0, 20) + "…" : n.title}
                 </span>

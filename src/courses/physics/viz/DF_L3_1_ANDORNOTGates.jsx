@@ -24,38 +24,15 @@
  * Register: DF_L3_1: lazy(() => import('./react/DF_L3_1_ANDORNOTGates.jsx'))
  */
 import { useState, useEffect, useRef, useCallback } from "react";
+import M from "../../../components/math/M.jsx";
 
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(l);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
-const card = { background:"var(--color-background-secondary)", borderRadius:"var(--border-radius-md,8px)", padding:"12px 14px", border:"0.5px solid var(--color-border-tertiary)", marginBottom:8 };
-const ok   = { borderLeft:"3px solid #059669", borderRadius:0, background:"var(--color-background-success,#ecfdf5)" };
-const warn = { borderLeft:"3px solid #d97706", borderRadius:0, background:"var(--color-background-warning,#fffbeb)" };
+const card = { background:"var(--app-sunk)", borderRadius:"8px", padding:"12px 14px", border:"0.5px solid var(--app-line)", marginBottom:8 };
+const ok   = { borderLeft:"3px solid #059669", borderRadius:0, background:"color-mix(in srgb, var(--app-ok) 12%, transparent)" };
+const warn = { borderLeft:"3px solid #d97706", borderRadius:0, background:"color-mix(in srgb, var(--app-warn) 12%, transparent)" };
 const info = { borderLeft:"3px solid #0891b2", borderRadius:0, background:"#ecfeff" };
 const purp = { borderLeft:"3px solid #7c3aed", borderRadius:0, background:"#eef2ff" };
 
-function WhyPanel({ why, depth = 0, ready }) {
+function WhyPanel({ why, depth = 0 }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   const d = [
@@ -71,10 +48,10 @@ function WhyPanel({ why, depth = 0, ready }) {
         {open?"Close":lbl}
       </button>
       {open && (
-        <div style={{ marginTop:6,padding:"12px 14px",background:"var(--color-background-secondary)",borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
-          <p style={{ fontSize:13,lineHeight:1.75,color:"var(--color-text-primary)" }}>{why.explanation}</p>
-          {why.math && <div style={{ background:"var(--color-background-primary)",border:"0.5px solid var(--color-border-tertiary)",borderRadius:6,padding:"10px",textAlign:"center",overflowX:"auto",marginTop:8 }}><M t={why.math} display ready={ready}/></div>}
-          {why.why && <WhyPanel why={why.why} depth={depth+1} ready={ready}/>}
+        <div style={{ marginTop:6,padding:"12px 14px",background:"var(--app-sunk)",borderLeft:`3px solid ${d.border}`,borderRadius:"0 8px 8px 0",animation:"sd .16s ease-out" }}>
+          <p style={{ fontSize:13,lineHeight:1.75,color:"var(--app-text)" }}>{why.explanation}</p>
+          {why.math && <div style={{ background:"var(--app-panel)",border:"0.5px solid var(--app-line)",borderRadius:6,padding:"10px",textAlign:"center",overflowX:"auto",marginTop:8 }}><M t={why.math} display/></div>}
+          {why.why && <WhyPanel why={why.why} depth={depth+1}/>}
         </div>
       )}
     </div>
@@ -163,7 +140,7 @@ const GATES_DEF = {
   },
 };
 
-function ThreeGatesTab({ ready }) {
+function ThreeGatesTab() {
   const [selected, setSelected] = useState("AND");
   const [inputs, setInputs]     = useState({ A:false, B:false });
   const canvasRef = useRef(null);
@@ -228,7 +205,7 @@ function ThreeGatesTab({ ready }) {
       <div style={{ display:"flex", gap:6, marginBottom:14 }}>
         {["AND","OR","NOT"].map(gt => (
           <button key={gt} onClick={() => { setSelected(gt); setInputs({A:false,B:false}); }}
-            style={{ flex:1, padding:"8px", borderRadius:8, fontSize:13, cursor:"pointer", fontWeight:selected===gt?600:400, border:`1.5px solid ${selected===gt?GATES_DEF[gt].color:"var(--color-border-secondary)"}`, background:selected===gt?GATES_DEF[gt].color+"18":"transparent", color:selected===gt?GATES_DEF[gt].color:"var(--color-text-secondary)" }}>
+            style={{ flex:1, padding:"8px", borderRadius:8, fontSize:13, cursor:"pointer", fontWeight:selected===gt?600:400, border:`1.5px solid ${selected===gt?GATES_DEF[gt].color:"var(--app-line-strong)"}`, background:selected===gt?GATES_DEF[gt].color+"18":"transparent", color:selected===gt?GATES_DEF[gt].color:"var(--app-muted)" }}>
             {gt}
           </button>
         ))}
@@ -239,13 +216,13 @@ function ThreeGatesTab({ ready }) {
         <div style={{ display:"flex", gap:8, marginBottom:8 }}>
           {(selected==="NOT" ? [["A",inputs.A,"A"]] : [["A",inputs.A,"A"],["B",inputs.B,"B"]]).map(([lbl,val,key]) => (
             <button key={key} onClick={() => setInputs(p => ({...p, [key]:!p[key]}))}
-              style={{ padding:"6px 18px", borderRadius:8, border:`1.5px solid ${val?"#059669":"#ef4444"}`, background:val?"var(--color-background-success)":"var(--color-background-danger)", color:val?"var(--color-text-success)":"var(--color-text-danger)", fontSize:13, fontWeight:600, cursor:"pointer" }}>
+              style={{ padding:"6px 18px", borderRadius:8, border:`1.5px solid ${val?"#059669":"#ef4444"}`, background:val?"color-mix(in srgb, var(--app-ok) 12%, transparent)":"color-mix(in srgb, var(--app-error) 12%, transparent)", color:val?"var(--app-ok)":"var(--app-error)", fontSize:13, fontWeight:600, cursor:"pointer" }}>
               {lbl} = {val?1:0}
             </button>
           ))}
           <div style={{ display:"flex", alignItems:"center", gap:8, marginLeft:"auto" }}>
-            <span style={{ fontSize:12, color:"var(--color-text-secondary)" }}>F =</span>
-            <div style={{ padding:"6px 18px", borderRadius:8, border:`1.5px solid ${outVal?"#059669":"#ef4444"}`, background:outVal?"var(--color-background-success)":"var(--color-background-danger)", color:outVal?"var(--color-text-success)":"var(--color-text-danger)", fontSize:16, fontWeight:700 }}>{outVal?1:0}</div>
+            <span style={{ fontSize:12, color:"var(--app-muted)" }}>F =</span>
+            <div style={{ padding:"6px 18px", borderRadius:8, border:`1.5px solid ${outVal?"#059669":"#ef4444"}`, background:outVal?"color-mix(in srgb, var(--app-ok) 12%, transparent)":"color-mix(in srgb, var(--app-error) 12%, transparent)", color:outVal?"var(--app-ok)":"var(--app-error)", fontSize:16, fontWeight:700 }}>{outVal?1:0}</div>
           </div>
         </div>
         <div ref={wrapRef}>
@@ -259,19 +236,19 @@ function ThreeGatesTab({ ready }) {
           <div style={{ fontSize:15, fontWeight:500, color:g.color }}>{g.name} gate</div>
           <div style={{ fontSize:12, color:g.color, fontStyle:"italic" }}>{g.mnemonic}</div>
         </div>
-        <div style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75, marginBottom:8 }}>{g.description}</div>
-        <div style={{ marginBottom:6 }}><M t={`F = ${g.expr.replace("F = ","")}`} ready={ready}/></div>
-        <div style={{ fontSize:12, color:"var(--color-text-tertiary)", lineHeight:1.5 }}><strong>Real use:</strong> {g.practical}</div>
+        <div style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75, marginBottom:8 }}>{g.description}</div>
+        <div style={{ marginBottom:6 }}><M t={`F = ${g.expr.replace("F = ","")}`}/></div>
+        <div style={{ fontSize:12, color:"var(--app-muted)", lineHeight:1.5 }}><strong>Real use:</strong> {g.practical}</div>
       </div>
 
       {/* Truth table */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-        <div style={{ ...card, background:"var(--color-background-primary)" }}>
-          <div style={{ fontSize:11, fontWeight:600, color:"var(--color-text-tertiary)", marginBottom:8, textTransform:"uppercase", letterSpacing:".06em" }}>Truth table</div>
+        <div style={{ ...card, background:"var(--app-panel)" }}>
+          <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", marginBottom:8, textTransform:"uppercase", letterSpacing:".06em" }}>Truth table</div>
           <table style={{ width:"100%", borderCollapse:"collapse", fontSize:13 }}>
             <thead>
-              <tr style={{ borderBottom:"0.5px solid var(--color-border-tertiary)" }}>
-                {g.cols.map(h => <th key={h} style={{ padding:"4px 10px", textAlign:"center", color:"var(--color-text-tertiary)", fontWeight:500 }}>{h}</th>)}
+              <tr style={{ borderBottom:"0.5px solid var(--app-line)" }}>
+                {g.cols.map(h => <th key={h} style={{ padding:"4px 10px", textAlign:"center", color:"var(--app-muted)", fontWeight:500 }}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -280,9 +257,9 @@ function ThreeGatesTab({ ready }) {
                   ? row[0]===(inputs.A?1:0)
                   : row[0]===(inputs.A?1:0) && row[1]===(inputs.B?1:0);
                 return (
-                  <tr key={i} style={{ background:isActive?g.color+"18":"transparent", borderBottom:"0.5px solid var(--color-border-tertiary)" }}>
+                  <tr key={i} style={{ background:isActive?g.color+"18":"transparent", borderBottom:"0.5px solid var(--app-line)" }}>
                     {row.map((v,j) => (
-                      <td key={j} style={{ padding:"5px 10px", textAlign:"center", fontWeight:isActive?600:400, color:j===row.length-1?(v?"#059669":"#ef4444"):"var(--color-text-primary)" }}>{v}</td>
+                      <td key={j} style={{ padding:"5px 10px", textAlign:"center", fontWeight:isActive?600:400, color:j===row.length-1?(v?"#059669":"#ef4444"):"var(--app-text)" }}>{v}</td>
                     ))}
                   </tr>
                 );
@@ -290,9 +267,9 @@ function ThreeGatesTab({ ready }) {
             </tbody>
           </table>
         </div>
-        <div style={{ ...card, background:"var(--color-background-primary)" }}>
-          <div style={{ fontSize:11, fontWeight:600, color:"var(--color-text-tertiary)", marginBottom:8, textTransform:"uppercase", letterSpacing:".06em" }}>CMOS structure</div>
-          <div style={{ fontSize:12, color:"var(--color-text-secondary)", lineHeight:1.7 }}>{g.physics}</div>
+        <div style={{ ...card, background:"var(--app-panel)" }}>
+          <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", marginBottom:8, textTransform:"uppercase", letterSpacing:".06em" }}>CMOS structure</div>
+          <div style={{ fontSize:12, color:"var(--app-muted)", lineHeight:1.7 }}>{g.physics}</div>
         </div>
       </div>
 
@@ -301,7 +278,7 @@ function ThreeGatesTab({ ready }) {
         explanation:"Yes — this is called functional completeness. Any truth table can be expressed as a Sum of Products (SOP): for each row where the output is 1, write an AND term covering that row's input combination, then OR all those terms together. NOT is needed to invert individual inputs. This is the proof that AND+OR+NOT is functionally complete. In practice we rarely use SOP directly — Boolean algebra and K-maps (Unit 4) find simpler implementations. But the theoretical completeness guarantees any function is implementable.",
         math:"F = \\bar{A}B + A\\bar{B}B + AB \\quad \\text{(any function as SOP of AND, OR, NOT terms)}",
         why: null,
-      }} depth={0} ready={ready}/>
+      }} depth={0}/>
     </div>
   );
 }
@@ -309,7 +286,7 @@ function ThreeGatesTab({ ready }) {
 // ════════════════════════════════════════════════════════════════════════
 // TAB 2: WHY THESE THREE
 // ════════════════════════════════════════════════════════════════════════
-function WhyThreeTab({ ready }) {
+function WhyThreeTab() {
   const [setA, setSetA] = useState(new Set([1,2,3,4,5]));
   const [setB, setSetB] = useState(new Set([3,4,5,6,7]));
   const universe = [1,2,3,4,5,6,7,8];
@@ -333,8 +310,8 @@ function WhyThreeTab({ ready }) {
   return (
     <div>
       <div style={{ ...card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
-          AND, OR, and NOT aren't arbitrary choices — they are the three fundamental operations of <strong style={{color:"var(--color-text-primary)"}}>Boolean algebra</strong>, which George Boole developed in 1847 to describe set theory and logic.
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
+          AND, OR, and NOT aren't arbitrary choices — they are the three fundamental operations of <strong style={{color:"var(--app-text)"}}>Boolean algebra</strong>, which George Boole developed in 1847 to describe set theory and logic.
           The connection is exact: AND is set intersection, OR is set union, NOT is set complement.
           Toggle elements below to see how the set operations map directly to gate behaviour.
         </p>
@@ -343,12 +320,12 @@ function WhyThreeTab({ ready }) {
       {/* Set element toggles */}
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
         {[["Set A", setA, toggleA, "#0891b2"], ["Set B", setB, toggleB, "#7c3aed"]].map(([lbl, s, toggle, col]) => (
-          <div key={lbl} style={{ ...card, background:"var(--color-background-primary)" }}>
+          <div key={lbl} style={{ ...card, background:"var(--app-panel)" }}>
             <div style={{ fontSize:12, fontWeight:600, color:col, marginBottom:8 }}>{lbl}</div>
             <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
               {universe.map(x => (
                 <button key={x} onClick={() => toggle(x)}
-                  style={{ width:32, height:32, borderRadius:6, fontSize:13, fontWeight:600, cursor:"pointer", border:`1.5px solid ${s.has(x)?col:"var(--color-border-secondary)"}`, background:s.has(x)?col+"22":"var(--color-background-secondary)", color:s.has(x)?col:"var(--color-text-tertiary)" }}>
+                  style={{ width:32, height:32, borderRadius:6, fontSize:13, fontWeight:600, cursor:"pointer", border:`1.5px solid ${s.has(x)?col:"var(--app-line-strong)"}`, background:s.has(x)?col+"22":"var(--app-sunk)", color:s.has(x)?col:"var(--app-muted)" }}>
                   {x}
                 </button>
               ))}
@@ -362,15 +339,15 @@ function WhyThreeTab({ ready }) {
       {OPERATIONS.map(op => (
         <div key={op.op} style={{ ...card, borderLeft:`3px solid ${op.color}`, borderRadius:0, background:op.color+"0f", marginBottom:8 }}>
           <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:6, flexWrap:"wrap" }}>
-            <div style={{ fontSize:13, fontWeight:600, color:op.color, fontFamily:"var(--font-mono,monospace)" }}>{op.op}</div>
-            <div style={{ fontSize:12, color:"var(--color-text-secondary)" }}>{op.desc}</div>
-            <div style={{ marginLeft:"auto" }}><M t={`F = ${op.expr}`} ready={ready}/></div>
+            <div style={{ fontSize:13, fontWeight:600, color:op.color, fontFamily:"ui-monospace, monospace" }}>{op.op}</div>
+            <div style={{ fontSize:12, color:"var(--app-muted)" }}>{op.desc}</div>
+            <div style={{ marginLeft:"auto" }}><M t={`F = ${op.expr}`}/></div>
           </div>
           <div style={{ display:"flex", gap:3, flexWrap:"wrap" }}>
             {universe.map(x => {
               const inResult = op.result.includes(x);
               return (
-                <div key={x} style={{ width:30, height:30, borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:600, border:`1px solid ${inResult?op.color:"var(--color-border-tertiary)"}`, background:inResult?op.color+"22":"transparent", color:inResult?op.color:"var(--color-text-tertiary)" }}>
+                <div key={x} style={{ width:30, height:30, borderRadius:6, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:600, border:`1px solid ${inResult?op.color:"var(--app-line)"}`, background:inResult?op.color+"22":"transparent", color:inResult?op.color:"var(--app-muted)" }}>
                   {x}
                 </div>
               );
@@ -393,7 +370,7 @@ function WhyThreeTab({ ready }) {
         tag:"What is Boolean algebra and who invented it?",
         explanation:"George Boole (1815–1864) published 'The Laws of Thought' in 1854, creating an algebra where variables can only be 0 or 1 and the operations are AND (·), OR (+), and NOT (overbar). In 1937, Claude Shannon demonstrated that Boole's algebra could be implemented with electrical switches, founding modern digital design. Shannon's master's thesis is often called the most important master's thesis of the 20th century. The three gate types in this lesson are Boole's three operations made physical.",
         why: null,
-      }} depth={0} ready={ready}/>
+      }} depth={0}/>
     </div>
   );
 }
@@ -401,7 +378,7 @@ function WhyThreeTab({ ready }) {
 // ════════════════════════════════════════════════════════════════════════
 // TAB 3: REAL ICs — 7408, 7432, 7404
 // ════════════════════════════════════════════════════════════════════════
-function RealICsTab({ ready }) {
+function RealICsTab() {
   const [selIC, setSelIC] = useState("7408");
 
   const ICS = {
@@ -527,14 +504,14 @@ function RealICsTab({ ready }) {
   return (
     <div>
       <div style={{ ...card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
           These three ICs are the workhorses of educational and hobbyist electronics. They are available in DIP (Dual Inline Package) form for breadboard use and have been manufactured continuously since the 1960s. Understanding pin-outs is how you go from a schematic to a working circuit.
         </p>
       </div>
 
       <div style={{ display:"flex", gap:6, marginBottom:14 }}>
         {Object.keys(ICS).map(k => (
-          <button key={k} onClick={() => setSelIC(k)} style={{ flex:1, padding:"7px", borderRadius:8, fontSize:12, cursor:"pointer", fontWeight:selIC===k?600:400, border:`0.5px solid ${selIC===k?ICS[k].color:"var(--color-border-secondary)"}`, background:selIC===k?ICS[k].color+"18":"transparent", color:selIC===k?ICS[k].color:"var(--color-text-secondary)" }}>
+          <button key={k} onClick={() => setSelIC(k)} style={{ flex:1, padding:"7px", borderRadius:8, fontSize:12, cursor:"pointer", fontWeight:selIC===k?600:400, border:`0.5px solid ${selIC===k?ICS[k].color:"var(--app-line-strong)"}`, background:selIC===k?ICS[k].color+"18":"transparent", color:selIC===k?ICS[k].color:"var(--app-muted)" }}>
             {k} ({ICS[k].gateType})
           </button>
         ))}
@@ -542,7 +519,7 @@ function RealICsTab({ ready }) {
 
       <div style={{ ...card, borderLeft:`3px solid ${ic.color}`, borderRadius:0, background:ic.color+"0f", marginBottom:10 }}>
         <div style={{ fontSize:14, fontWeight:500, color:ic.color, marginBottom:4 }}>{ic.name}</div>
-        <div style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.7 }}>{ic.description}</div>
+        <div style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.7 }}>{ic.description}</div>
       </div>
 
       <div ref={wrapRef}>
@@ -554,20 +531,20 @@ function RealICsTab({ ready }) {
         {[["Input",pinColor("in")],["Output",pinColor("out")],["Power/GND",pinColor("pwr")]].map(([lbl,col]) => (
           <div key={lbl} style={{ display:"flex", alignItems:"center", gap:6 }}>
             <div style={{ width:10, height:10, borderRadius:"50%", background:col }}/>
-            <span style={{ fontSize:12, color:"var(--color-text-secondary)" }}>{lbl}</span>
+            <span style={{ fontSize:12, color:"var(--app-muted)" }}>{lbl}</span>
           </div>
         ))}
       </div>
 
       {/* Part number variants */}
-      <div style={{ ...card, background:"var(--color-background-primary)" }}>
-        <div style={{ fontSize:11, fontWeight:600, color:"var(--color-text-tertiary)", marginBottom:8, textTransform:"uppercase", letterSpacing:".06em" }}>Common variants</div>
+      <div style={{ ...card, background:"var(--app-panel)" }}>
+        <div style={{ fontSize:11, fontWeight:600, color:"var(--app-muted)", marginBottom:8, textTransform:"uppercase", letterSpacing:".06em" }}>Common variants</div>
         <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
           {ic.partNumbers.map(p => (
-            <div key={p} style={{ fontFamily:"var(--font-mono,monospace)", fontSize:12, padding:"3px 10px", borderRadius:8, background:"var(--color-background-secondary)", border:"0.5px solid var(--color-border-secondary)", color:"var(--color-text-secondary)" }}>{p}</div>
+            <div key={p} style={{ fontFamily:"ui-monospace, monospace", fontSize:12, padding:"3px 10px", borderRadius:8, background:"var(--app-sunk)", border:"0.5px solid var(--app-line-strong)", color:"var(--app-muted)" }}>{p}</div>
           ))}
         </div>
-        <div style={{ fontSize:12, color:"var(--color-text-tertiary)", marginTop:8, lineHeight:1.6 }}>
+        <div style={{ fontSize:12, color:"var(--app-muted)", marginTop:8, lineHeight:1.6 }}>
           The 74xx family prefix indicates the technology subfamily. Original 7400 series: 5V TTL. 74LS: low-power Schottky TTL. 74HC/HCT: CMOS speed + TTL inputs. 74AHC: advanced high-speed CMOS. All are pin-compatible — substitute freely.
         </div>
       </div>
@@ -576,7 +553,7 @@ function RealICsTab({ ready }) {
         tag:"How do you read a 14-pin DIP in practice?",
         explanation:"Hold the chip with the notch (or dot) at the top-left. Pin 1 is the first pin on the left side, below the notch. Pins count down the left side (1–7), then continue up the right side (8–14). So pin 7 = GND (bottom-left), pin 14 = VCC (top-right). On a breadboard, straddle the centre gap so both sides of the chip connect to separate rows. Always connect VCC and GND before connecting signal pins.",
         why: null,
-      }} depth={0} ready={ready}/>
+      }} depth={0}/>
     </div>
   );
 }
@@ -586,7 +563,7 @@ function RealICsTab({ ready }) {
 // ════════════════════════════════════════════════════════════════════════
 const N_SLOTS = 16;
 
-function TimingTab({ ready }) {
+function TimingTab() {
   const canvasRef = useRef(null);
   const wrapRef   = useRef(null);
   const [gateType, setGateType] = useState("AND");
@@ -712,14 +689,14 @@ function TimingTab({ ready }) {
   return (
     <div>
       <div style={{ ...card, marginBottom:12 }}>
-        <p style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.75 }}>
+        <p style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.75 }}>
           A timing diagram shows how gate outputs respond to changing inputs over time. Click the A or B rows to toggle any time slot. Click anywhere to move the cursor and read all values at that instant. The OUT row updates automatically.
         </p>
       </div>
 
       <div style={{ display:"flex", gap:6, marginBottom:12 }}>
         {["AND","OR","NOT"].map(gt => (
-          <button key={gt} onClick={() => setGateType(gt)} style={{ flex:1, padding:"6px", borderRadius:8, fontSize:12, cursor:"pointer", fontWeight:gateType===gt?600:400, border:`0.5px solid ${gateType===gt?"#0891b2":"var(--color-border-secondary)"}`, background:gateType===gt?"#ecfeff":"transparent", color:gateType===gt?"#0e7490":"var(--color-text-secondary)" }}>{gt}</button>
+          <button key={gt} onClick={() => setGateType(gt)} style={{ flex:1, padding:"6px", borderRadius:8, fontSize:12, cursor:"pointer", fontWeight:gateType===gt?600:400, border:`0.5px solid ${gateType===gt?"#0891b2":"var(--app-line-strong)"}`, background:gateType===gt?"#ecfeff":"transparent", color:gateType===gt?"#0e7490":"var(--app-muted)" }}>{gt}</button>
         ))}
       </div>
 
@@ -729,16 +706,16 @@ function TimingTab({ ready }) {
 
       {/* Cursor readout */}
       <div style={{ display:"flex", gap:6, marginBottom:10, flexWrap:"wrap" }}>
-        <span style={{ fontSize:11, color:"var(--color-text-tertiary)", alignSelf:"center" }}>At t{cursor}:</span>
+        <span style={{ fontSize:11, color:"var(--app-muted)", alignSelf:"center" }}>At t{cursor}:</span>
         {cursorVals.map(({ label, val, color }) => (
-          <div key={label} style={{ padding:"3px 10px", borderRadius:10, fontSize:12, fontWeight:500, border:`1px solid ${val?"#059669":"var(--color-border-tertiary)"}`, background:val?"var(--color-background-success)":"var(--color-background-secondary)", color:val?"var(--color-text-success)":"var(--color-text-secondary)" }}>
+          <div key={label} style={{ padding:"3px 10px", borderRadius:10, fontSize:12, fontWeight:500, border:`1px solid ${val?"#059669":"var(--app-line)"}`, background:val?"color-mix(in srgb, var(--app-ok) 12%, transparent)":"var(--app-sunk)", color:val?"var(--app-ok)":"var(--app-muted)" }}>
             {label} = {val}
           </div>
         ))}
       </div>
 
       {/* Preset patterns */}
-      <div style={{ fontSize:11, color:"var(--color-text-tertiary)", marginBottom:6 }}>Preset input patterns:</div>
+      <div style={{ fontSize:11, color:"var(--app-muted)", marginBottom:6 }}>Preset input patterns:</div>
       <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
         {[
           ["Clock-like A", [0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1], null],
@@ -747,7 +724,7 @@ function TimingTab({ ready }) {
           ["Clock-like B", null, [0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1]],
         ].map(([lbl, pa, pb]) => (
           <button key={lbl} onClick={() => { if(pa) setWA(pa); if(pb) setWB(pb); }}
-            style={{ padding:"3px 10px", borderRadius:10, fontSize:11, cursor:"pointer", border:"0.5px solid var(--color-border-secondary)", background:"transparent", color:"var(--color-text-secondary)" }}>
+            style={{ padding:"3px 10px", borderRadius:10, fontSize:11, cursor:"pointer", border:"0.5px solid var(--app-line-strong)", background:"transparent", color:"var(--app-muted)" }}>
             {lbl}
           </button>
         ))}
@@ -757,7 +734,7 @@ function TimingTab({ ready }) {
         tag:"How does a timing diagram relate to a truth table?",
         explanation:"They are the same information presented differently. A truth table lists all possible input combinations statically. A timing diagram shows the output as inputs change over time — but at any single instant, the timing diagram is just evaluating one row of the truth table. Move the cursor to any time slot where A=1 and B=1, and you'll see OUT=1 (for AND). The timing diagram is the truth table unrolled across time, which is why it's the tool for debugging: you can see not just what the output is, but when it changes in relation to the inputs.",
         why: null,
-      }} depth={0} ready={ready}/>
+      }} depth={0}/>
     </div>
   );
 }
@@ -792,11 +769,11 @@ function KeyTermsTab() {
   return (
     <div>
       <input placeholder="Filter terms…" value={q} onChange={e => setQ(e.target.value)}
-        style={{ width:"100%", marginBottom:10, padding:"8px 12px", borderRadius:8, border:"0.5px solid var(--color-border-secondary)", background:"var(--color-background-primary)", color:"var(--color-text-primary)", fontSize:13 }}/>
+        style={{ width:"100%", marginBottom:10, padding:"8px 12px", borderRadius:8, border:"0.5px solid var(--app-line-strong)", background:"var(--app-panel)", color:"var(--app-text)", fontSize:13 }}/>
       {terms.map(({ term, def }) => (
         <div key={term} style={{ ...card, marginBottom:6 }}>
           <div style={{ fontSize:13, fontWeight:500, color:"#0891b2", marginBottom:3 }}>{term}</div>
-          <div style={{ fontSize:13, color:"var(--color-text-secondary)", lineHeight:1.6 }}>{def}</div>
+          <div style={{ fontSize:13, color:"var(--app-muted)", lineHeight:1.6 }}>{def}</div>
         </div>
       ))}
     </div>
@@ -807,7 +784,6 @@ function KeyTermsTab() {
 // MAIN
 // ════════════════════════════════════════════════════════════════════════
 export default function DF_L3_1_ANDORNOTGates({ params = {} }) {
-  const ready = useMath();
   const [tab, setTab] = useState("gates");
 
   const TABS = [
@@ -819,7 +795,7 @@ export default function DF_L3_1_ANDORNOTGates({ params = {} }) {
   ];
 
   return (
-    <div style={{ fontFamily:"var(--font-sans,system-ui)", padding:"4px 0" }}>
+    <div style={{ fontFamily:"inherit", padding:"4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
       <div style={{ ...card, borderLeft:"3px solid #0891b2", borderRadius:0, background:"#ecfeff", marginBottom:14 }}>
@@ -832,14 +808,14 @@ export default function DF_L3_1_ANDORNOTGates({ params = {} }) {
 
       <div style={{ display:"flex", flexWrap:"wrap", gap:5, marginBottom:14 }}>
         {TABS.map(([k,l,c]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ padding:"5px 13px", borderRadius:20, fontSize:12, cursor:"pointer", fontWeight:tab===k?500:400, border:`0.5px solid ${tab===k?c:"var(--color-border-secondary)"}`, background:tab===k?c+"22":"transparent", color:tab===k?c:"var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ padding:"5px 13px", borderRadius:20, fontSize:12, cursor:"pointer", fontWeight:tab===k?500:400, border:`0.5px solid ${tab===k?c:"var(--app-line-strong)"}`, background:tab===k?c+"22":"transparent", color:tab===k?c:"var(--app-muted)" }}>{l}</button>
         ))}
       </div>
 
-      {tab==="gates"  && <div style={{animation:"sd .2s ease-out"}}><ThreeGatesTab ready={ready}/></div>}
-      {tab==="why"    && <div style={{animation:"sd .2s ease-out"}}><WhyThreeTab   ready={ready}/></div>}
-      {tab==="ics"    && <div style={{animation:"sd .2s ease-out"}}><RealICsTab    ready={ready}/></div>}
-      {tab==="timing" && <div style={{animation:"sd .2s ease-out"}}><TimingTab     ready={ready}/></div>}
+      {tab==="gates"  && <div style={{animation:"sd .2s ease-out"}}><ThreeGatesTab/></div>}
+      {tab==="why"    && <div style={{animation:"sd .2s ease-out"}}><WhyThreeTab/></div>}
+      {tab==="ics"    && <div style={{animation:"sd .2s ease-out"}}><RealICsTab/></div>}
+      {tab==="timing" && <div style={{animation:"sd .2s ease-out"}}><TimingTab/></div>}
       {tab==="terms"  && <div style={{animation:"sd .2s ease-out"}}><KeyTermsTab/></div>}
     </div>
   );

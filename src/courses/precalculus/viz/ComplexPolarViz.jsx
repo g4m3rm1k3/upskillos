@@ -176,9 +176,9 @@ export default function ComplexPolarViz({ params = {} }) {
     return () => ro.disconnect()
   }, [mode, z1, z2, n])
 
-  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)', fontWeight: 500 }
-  const active = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactive = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const btnBase = { padding: '5px 13px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)', fontWeight: 500 }
+  const active = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactive = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   return (
     <div ref={containerRef} className="w-full">
@@ -198,7 +198,7 @@ export default function ComplexPolarViz({ params = {} }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
           <span style={{ fontSize: 13, fontWeight: 'bold', color: '#fbbf24', minWidth: 60 }}>n = {n} roots</span>
           <input type="range" min={2} max={10} step={1} value={n} onChange={e => setN(parseInt(e.target.value))} style={{ flex: 1, accentColor: '#fbbf24' }} />
-          <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)' }}>n=3 triangle · n=4 square · n=5 pentagon</span>
+          <span style={{ fontSize: 11, color: 'var(--app-muted)' }}>n=3 triangle · n=4 square · n=5 pentagon</span>
         </div>
       )}
     </div>

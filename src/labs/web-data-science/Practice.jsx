@@ -2,7 +2,8 @@ import { useCallback, useRef, useState } from 'react'
 import Editor from '@monaco-editor/react'
 import { setupOpenCalcMonaco } from '../../utils/monacoThemes.js'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
-import { Output, useIsDark } from './Output.jsx'
+import { useIsDark } from '../../utils/useIsDark.js'
+import { Output } from './Output.jsx'
 import { runCode, sameValue, formatValue } from './runtime.js'
 
 // The answer key is the solution's return value, computed by running the

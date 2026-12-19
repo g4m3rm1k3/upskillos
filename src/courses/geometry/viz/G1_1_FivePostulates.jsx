@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useMath, useIsDark } from "./GeometryHelpers.jsx";
 
+import { useIsDark } from "../../../utils/useIsDark.js";
 function WhyPanel({ depth = 0, tag, children }) {
   const [open, setOpen] = useState(false);
   const isDark = useIsDark();
@@ -18,12 +18,12 @@ function WhyPanel({ depth = 0, tag, children }) {
   const c = colors[Math.min(depth, colors.length - 1)];
   return (
     <div style={{ marginLeft: depth * 14, marginTop: 10 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? c.bg : "transparent", border: `1px solid ${c.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: open ? c.text : c.border, cursor: "pointer", fontFamily: "var(--font-sans)", transition: "all 0.2s" }}>
+      <button onClick={() => setOpen(o => !o)} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: open ? c.bg : "transparent", border: `1px solid ${c.border}`, borderRadius: 6, padding: "4px 12px", fontSize: 12, fontWeight: 500, color: open ? c.text : c.border, cursor: "pointer", fontFamily: "inherit", transition: "all 0.2s" }}>
         <span style={{ width: 15, height: 15, borderRadius: "50%", background: c.border, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{open ? "−" : "?"}</span>
         {open ? "Close" : tag}
       </button>
       {open && (
-        <div style={{ marginTop: 8, padding: "12px 14px", background: "var(--color-background-secondary)", borderLeft: `3px solid ${c.border}`, borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+        <div style={{ marginTop: 8, padding: "12px 14px", background: "var(--app-sunk)", borderLeft: `3px solid ${c.border}`, borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
           {children}
         </div>
       )}
@@ -44,7 +44,7 @@ function PostulateCanvas({ active, showParallel }) {
     const col = isDark ? "#e2e8f0" : "#1e293b";
     const muted = isDark ? "#6b7280" : "#94a3b8";
     const accent = "#4f46e5";
-    ctx.font = "13px var(--font-sans, sans-serif)";
+    ctx.font = "13px sans-serif";
     ctx.textAlign = "left";
     ctx.fillStyle = col;
 
@@ -56,7 +56,7 @@ function PostulateCanvas({ active, showParallel }) {
       dot(120, H / 2); dot(380, H / 2);
       line(80, H / 2, 420, H / 2, accent, 2);
       ctx.fillStyle = col; ctx.fillText("A", 108, H / 2 - 12); ctx.fillText("B", 368, H / 2 - 12);
-      ctx.fillStyle = muted; ctx.font = "12px var(--font-sans,sans-serif)";
+      ctx.fillStyle = muted; ctx.font = "12px sans-serif";
       ctx.fillText("A straight line can be drawn between any two points.", 60, H - 20);
     } else if (active === 1) {
       // P2: extend a line indefinitely
@@ -67,7 +67,7 @@ function PostulateCanvas({ active, showParallel }) {
       ctx.setLineDash([]);
       dot(180, H / 2); dot(340, H / 2);
       ctx.fillStyle = col; ctx.fillText("A", 168, H / 2 - 12); ctx.fillText("B", 328, H / 2 - 12);
-      ctx.fillStyle = muted; ctx.font = "12px var(--font-sans,sans-serif)";
+      ctx.fillStyle = muted; ctx.font = "12px sans-serif";
       ctx.fillText("Any line segment can be extended indefinitely in both directions.", 60, H - 20);
     } else if (active === 2) {
       // P3: circle with any centre and radius
@@ -79,7 +79,7 @@ function PostulateCanvas({ active, showParallel }) {
       line(cx, cy, cx + r, cy, muted, 1);
       ctx.fillStyle = col; ctx.fillText("centre", cx + 6, cy - 8);
       ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.fillText("radius r", cx + r / 2, cy - 8);
-      ctx.font = "12px var(--font-sans,sans-serif)"; ctx.textAlign = "left";
+      ctx.font = "12px sans-serif"; ctx.textAlign = "left";
       ctx.fillStyle = muted;
       ctx.fillText("A circle can be drawn with any centre and any radius.", 60, H - 20);
     } else if (active === 3) {
@@ -93,7 +93,7 @@ function PostulateCanvas({ active, showParallel }) {
       };
       drawRight(100, H / 2 + 30, 90, "∠A");
       drawRight(280, H / 2 + 30, 90, "∠B");
-      ctx.fillStyle = muted; ctx.font = "12px var(--font-sans,sans-serif)";
+      ctx.fillStyle = muted; ctx.font = "12px sans-serif";
       ctx.fillText("All right angles are equal to each other.", 80, H - 20);
     } else if (active === 4) {
       // P5: parallel postulate
@@ -101,7 +101,7 @@ function PostulateCanvas({ active, showParallel }) {
         line(60, 80, 440, 80, col, 1.5);
         line(60, 160, 440, 160, col, 1.5);
         line(200, 40, 280, 200, accent, 1.5);
-        ctx.fillStyle = accent; ctx.font = "12px var(--font-sans,sans-serif)";
+        ctx.fillStyle = accent; ctx.font = "12px sans-serif";
         ctx.fillText("angles sum < 180° → lines meet", 60, H - 20);
         ctx.fillStyle = muted; ctx.fillText("(on this side)", 320, H - 20);
       } else {
@@ -111,7 +111,7 @@ function PostulateCanvas({ active, showParallel }) {
         ctx.setLineDash([5, 4]);
         line(200, 200, 200, H - 10, "#dc2626", 1.5);
         ctx.setLineDash([]);
-        ctx.fillStyle = "#dc2626"; ctx.font = "12px var(--font-sans,sans-serif)";
+        ctx.fillStyle = "#dc2626"; ctx.font = "12px sans-serif";
         ctx.fillText("Without P5: many parallel lines possible!", 60, H - 20);
       }
     }
@@ -132,11 +132,11 @@ export default function G1_1_FivePostulates({ params = {} }) {
   const [showParallel, setShowParallel] = useState(false);
   const isDark = useIsDark();
 
-  const S = { fontFamily: "var(--font-sans)", padding: ".5rem 0", maxWidth: 740 };
-  const panel = { background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, overflow: "hidden", marginBottom: 14 };
-  const hdr = (tag, ts, title) => (<div style={{ padding: "10px 18px", borderBottom: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", padding: "2px 8px", borderRadius: 4, ...ts }}>{tag}</span><span style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)" }}>{title}</span></div>);
+  const S = { fontFamily: "inherit", padding: ".5rem 0", maxWidth: 740 };
+  const panel = { background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden", marginBottom: 14 };
+  const hdr = (tag, ts, title) => (<div style={{ padding: "10px 18px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ fontSize: 10, fontWeight: 600, letterSpacing: ".08em", textTransform: "uppercase", padding: "2px 8px", borderRadius: 4, ...ts }}>{tag}</span><span style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)" }}>{title}</span></div>);
   const body = { padding: "16px 20px" };
-  const insight = (col = "#4f46e5") => ({ padding: "12px 14px", borderLeft: `3px solid ${col}`, background: "var(--color-background-secondary)", borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65, margin: "10px 0" });
+  const insight = (col = "#4f46e5") => ({ padding: "12px 14px", borderLeft: `3px solid ${col}`, background: "var(--app-sunk)", borderRadius: "0 8px 8px 0", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65, margin: "10px 0" });
 
   const p = POSTULATES[active];
 
@@ -145,52 +145,52 @@ export default function G1_1_FivePostulates({ params = {} }) {
   return (
     <div style={S}>
       <style>{`@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}`}</style>
-      <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px", borderRadius: 20, background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", fontSize: 11, fontWeight: 500, color: "var(--color-text-tertiary)", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 16 }}>Geometry · Book 1 · Chapter 1</div>
+      <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px", borderRadius: 20, background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", fontSize: 11, fontWeight: 500, color: "var(--app-muted)", textTransform: "uppercase", letterSpacing: ".08em", marginBottom: 16 }}>Geometry · Book 1 · Chapter 1</div>
 
-      <div style={{ background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
-        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--color-text-tertiary)", marginBottom: 5 }}>The situation</div>
-        <div style={{ fontSize: 15, fontWeight: 500, color: "var(--color-text-primary)", lineHeight: 1.45 }}>Albert finds a copy of Euclid's Elements in the library. He insists they read it properly — not as facts to memorise, but as a logical system. Everything in the book follows from exactly five assumptions. If you understand those five, you understand all of Euclidean geometry.</div>
+      <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
+        <div style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--app-muted)", marginBottom: 5 }}>The situation</div>
+        <div style={{ fontSize: 15, fontWeight: 500, color: "var(--app-text)", lineHeight: 1.45 }}>Albert finds a copy of Euclid's Elements in the library. He insists they read it properly — not as facts to memorise, but as a logical system. Everything in the book follows from exactly five assumptions. If you understand those five, you understand all of Euclidean geometry.</div>
       </div>
 
       <div style={panel}>
         {hdr("Story", storyTagStyle, "The five postulates")}
-        <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--color-text-primary)" }}>
-          <p style={{ marginBottom: 12 }}><span style={{ color: isDark ? "#c084fc" : "#6b21a8", fontWeight: 500 }}>Albert</span> set the book on the workbench. <em style={{ color: "var(--color-text-secondary)" }}>"Euclid wrote this in 300 BC. Every theorem in here — hundreds of them — follows from five statements that he simply declares to be true."</em></p>
-          <p style={{ marginBottom: 12 }}><span style={{ color: isDark ? "#34d399" : "#065f46", fontWeight: 500 }}>John</span> picked it up. <em style={{ color: "var(--color-text-secondary)" }}>"Why five? Why not prove everything?"</em></p>
-          <p style={{ marginBottom: 12 }}><em style={{ color: "var(--color-text-secondary)" }}>"You can't prove everything. At some point you have to start somewhere. You choose the smallest set of assumptions you can, and prove everything else from them. Those assumptions are called axioms or postulates."</em></p>
-          <p style={{ marginBottom: 0 }}><span style={{ color: isDark ? "#60a5fa" : "#1e40af", fontWeight: 500 }}>Mic</span> looked at the first page. <em style={{ color: "var(--color-text-secondary)" }}>"And nobody's proved these from something even simpler?"</em> <span style={{ color: isDark ? "#c084fc" : "#6b21a8", fontWeight: 500 }}>Albert</span> shook his head. <em style={{ color: "var(--color-text-secondary)" }}>"The first four, people tried. The fifth — that one broke all of mathematics when someone finally gave up trying."</em></p>
+        <div style={{ ...body, fontSize: 14, lineHeight: 1.8, color: "var(--app-text)" }}>
+          <p style={{ marginBottom: 12 }}><span style={{ color: isDark ? "#c084fc" : "#6b21a8", fontWeight: 500 }}>Albert</span> set the book on the workbench. <em style={{ color: "var(--app-muted)" }}>"Euclid wrote this in 300 BC. Every theorem in here — hundreds of them — follows from five statements that he simply declares to be true."</em></p>
+          <p style={{ marginBottom: 12 }}><span style={{ color: isDark ? "#34d399" : "#065f46", fontWeight: 500 }}>John</span> picked it up. <em style={{ color: "var(--app-muted)" }}>"Why five? Why not prove everything?"</em></p>
+          <p style={{ marginBottom: 12 }}><em style={{ color: "var(--app-muted)" }}>"You can't prove everything. At some point you have to start somewhere. You choose the smallest set of assumptions you can, and prove everything else from them. Those assumptions are called axioms or postulates."</em></p>
+          <p style={{ marginBottom: 0 }}><span style={{ color: isDark ? "#60a5fa" : "#1e40af", fontWeight: 500 }}>Mic</span> looked at the first page. <em style={{ color: "var(--app-muted)" }}>"And nobody's proved these from something even simpler?"</em> <span style={{ color: isDark ? "#c084fc" : "#6b21a8", fontWeight: 500 }}>Albert</span> shook his head. <em style={{ color: "var(--app-muted)" }}>"The first four, people tried. The fifth — that one broke all of mathematics when someone finally gave up trying."</em></p>
         </div>
       </div>
 
       <div style={panel}>
         {hdr("Discovery", storyTagStyle, "Euclid's five postulates — what geometry is built on")}
         <div style={body}>
-          <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65, marginBottom: 14 }}>Select each postulate. The diagram shows what it says. The fifth postulate reveals why it's different from the others.</p>
+          <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65, marginBottom: 14 }}>Select each postulate. The diagram shows what it says. The fifth postulate reveals why it's different from the others.</p>
 
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
             {POSTULATES.map((po, i) => (
-              <button key={i} onClick={() => { setActive(i); setShowParallel(false); }} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: "var(--font-sans)", border: `1px solid ${i === active ? "#4f46e5" : "var(--color-border-tertiary)"}`, background: i === active ? (isDark ? "#312e81" : "#ede9fe") : "transparent", color: i === active ? (isDark ? "#c7d2fe" : "#3730a3") : "var(--color-text-secondary)" }}>
+              <button key={i} onClick={() => { setActive(i); setShowParallel(false); }} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", border: `1px solid ${i === active ? "#4f46e5" : "var(--app-line)"}`, background: i === active ? (isDark ? "#312e81" : "#ede9fe") : "transparent", color: i === active ? (isDark ? "#c7d2fe" : "#3730a3") : "var(--app-muted)" }}>
                 P{i + 1}
               </button>
             ))}
           </div>
 
-          <div style={{ background: "var(--color-background-secondary)", borderRadius: 8, marginBottom: 14 }}>
+          <div style={{ background: "var(--app-sunk)", borderRadius: 8, marginBottom: 14 }}>
             <PostulateCanvas active={active} showParallel={showParallel} />
           </div>
 
           {active === 4 && (
             <div style={{ marginBottom: 10 }}>
-              <button onClick={() => setShowParallel(s => !s)} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: "var(--font-sans)", border: "1px solid #dc2626", background: showParallel ? "#fef2f2" : "transparent", color: "#dc2626" }}>
+              <button onClick={() => setShowParallel(s => !s)} style={{ padding: "6px 14px", borderRadius: 20, fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", border: "1px solid #dc2626", background: showParallel ? "#fef2f2" : "transparent", color: "#dc2626" }}>
                 {showParallel ? "Show standard version" : "Show what happens without P5"}
               </button>
             </div>
           )}
 
-          <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 10, padding: "14px 16px", marginBottom: 10 }}>
+          <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 10, padding: "14px 16px", marginBottom: 10 }}>
             <div style={{ fontSize: 13, fontWeight: 500, color: "#4f46e5", marginBottom: 6 }}>{p.title}</div>
-            <p style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.65, marginBottom: 8 }}>{p.summary}</p>
-            <p style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65, fontStyle: "italic" }}>{p.insight}</p>
+            <p style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.65, marginBottom: 8 }}>{p.summary}</p>
+            <p style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65, fontStyle: "italic" }}>{p.insight}</p>
           </div>
 
           <WhyPanel tag="What is an axiom, and why can't we prove everything?" depth={0}>
@@ -208,7 +208,7 @@ export default function G1_1_FivePostulates({ params = {} }) {
         </div>
       </div>
 
-      <div style={{ background: "var(--color-background-secondary)", border: "0.5px solid var(--color-border-tertiary)", borderTop: "2px solid #b45309", borderRadius: "0 0 10px 10px", padding: "12px 16px", fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.65 }}>
+      <div style={{ background: "var(--app-sunk)", border: "0.5px solid var(--app-line)", borderTop: "2px solid #b45309", borderRadius: "0 0 10px 10px", padding: "12px 16px", fontSize: 13, color: "var(--app-muted)", lineHeight: 1.65 }}>
         <strong style={{ fontWeight: 500, color: "#b45309" }}>Coming next:</strong> Now that the system is defined, Albert starts proving things from it. First target: the angles around a point. John is certain vertical angles are equal — Albert makes him prove it. Chapter 2: <em>The Angles at a Point.</em>
       </div>
     </div>

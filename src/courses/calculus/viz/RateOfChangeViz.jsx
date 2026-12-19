@@ -158,7 +158,7 @@ export default function RateOfChangeViz({ params = {} }) {
   return (
     <div ref={containerRef} className="w-full">
       <svg ref={svgRef} className="w-full" />
-      <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '6px 0 0', textAlign: 'center' }}>
+      <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '6px 0 0', textAlign: 'center' }}>
         Gold point (P₁) = fixed base point · Pink point (P₂) = draggable · Green dashed = tangent line at P₁
       </p>
     </div>

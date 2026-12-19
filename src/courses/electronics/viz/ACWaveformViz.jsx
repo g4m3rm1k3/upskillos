@@ -1,18 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 
 import { makeCircuitTokens } from '../../../utils/themeTokens';
+import { useIsDark } from '../../../utils/useIsDark.js';
 const TWO_PI = Math.PI * 2;
-
-function useDark() {
-  const check = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(check);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(check()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
 
 function makeT(dark) {
   return {
@@ -28,7 +18,7 @@ function makeT(dark) {
 }
 
 export default function ACWaveformViz() {
-  const dark = useDark();
+  const dark = useIsDark();
   const t = makeT(dark);
 
   const canvasRef = useRef(null);

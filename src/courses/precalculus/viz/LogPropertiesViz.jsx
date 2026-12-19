@@ -146,7 +146,7 @@ export default function LogPropertiesViz({ params = {} }) {
             <input type="range" min={1.1} max={5} step={0.1} value={val} onChange={e => set(parseFloat(e.target.value))} style={{ flex: 1, accentColor: color }} />
           </div>
         ))}
-        <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 4 }}>
+        <p style={{ fontSize: 11, color: 'var(--app-muted)', marginTop: 4 }}>
           Purple area = ln(M). Green area = ln(N). Together they equal ln(MN) — the product rule as geometry.
         </p>
       </div>

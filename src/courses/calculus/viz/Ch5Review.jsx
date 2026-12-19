@@ -71,13 +71,13 @@ function RiemannViz() {
     <div ref={cRef}>
       <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
         {["left", "right", "midpoint"].map(m => (
-          <button key={m} onClick={() => setMethod(m)} style={{ padding: "3px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", border: `0.5px solid ${method === m ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: method === m ? "var(--color-background-info)" : "transparent", color: method === m ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>{m}</button>
+          <button key={m} onClick={() => setMethod(m)} style={{ padding: "3px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", border: `0.5px solid ${method === m ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: method === m ? "var(--app-accent-soft)" : "transparent", color: method === m ? "var(--app-accent)" : "var(--app-muted)" }}>{m}</button>
         ))}
-        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", alignSelf: "center" }}>n = {n}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)", alignSelf: "center" }}>n = {n}</span>
         <input type="range" min={1} max={50} step={1} value={n} onChange={e => setN(parseInt(e.target.value))} style={{ flex: 1, accentColor: "#0284c7" }} />
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
-      <p style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
+      <p style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>
         As n→∞, error→0 and the Riemann sum → the definite integral. This IS the definition of ∫₀³ (x²/2+1)dx = 4.5.
       </p>
     </div>
@@ -85,9 +85,9 @@ function RiemannViz() {
 }
 
 const FTC_STEPS = [
-  { tag: "Part 1", tagStyle: { bg: "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", text: "#085041", border: "#1D9E75" }, instruction: "Define g(x) = ∫ₐˣ f(t) dt. This is an accumulation function — it accumulates area from a to x.", math: "g(x) = \\int_a^x f(t)\\,dt \\quad\\Rightarrow\\quad g'(x) = f(x)" },
-  { tag: "Part 2", tagStyle: { bg: "color-mix(in srgb, #0891b2 14%, var(--color-background-secondary))", text: "#0e7490", border: "#0891b2" }, instruction: "If F is any antiderivative of f (F′=f), then the definite integral equals F(b)−F(a).", math: "\\int_a^b f(x)\\,dx = F(b) - F(a) \\quad \\text{where } F' = f" },
-  { tag: "Why it connects", tagStyle: { bg: "color-mix(in srgb, #BA7517 14%, var(--color-background-secondary))", text: "#412402", border: "#BA7517" }, instruction: "FTC unifies the area problem (integration) and the tangent problem (differentiation). They are inverse operations.", math: "\\text{Differentiation and integration are inverses: } \\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)" },
+  { tag: "Part 1", tagStyle: { bg: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", text: "#085041", border: "#1D9E75" }, instruction: "Define g(x) = ∫ₐˣ f(t) dt. This is an accumulation function — it accumulates area from a to x.", math: "g(x) = \\int_a^x f(t)\\,dt \\quad\\Rightarrow\\quad g'(x) = f(x)" },
+  { tag: "Part 2", tagStyle: { bg: "color-mix(in srgb, #0891b2 14%, var(--app-sunk))", text: "#0e7490", border: "#0891b2" }, instruction: "If F is any antiderivative of f (F′=f), then the definite integral equals F(b)−F(a).", math: "\\int_a^b f(x)\\,dx = F(b) - F(a) \\quad \\text{where } F' = f" },
+  { tag: "Why it connects", tagStyle: { bg: "color-mix(in srgb, #BA7517 14%, var(--app-sunk))", text: "#412402", border: "#BA7517" }, instruction: "FTC unifies the area problem (integration) and the tangent problem (differentiation). They are inverse operations.", math: "\\text{Differentiation and integration are inverses: } \\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)" },
 ];
 
 const INTEGRALS = [
@@ -99,7 +99,7 @@ const INTEGRALS = [
   { name: "arcsin", formula: "\\int \\frac{1}{\\sqrt{1-x^2}}\\,dx = \\arcsin(x) + C", note: "The other key inverse trig integral. Domain: |x|<1." },
 ];
 
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
 export default function Ch5Review({ params = {} }) {
   const [tab, setTab] = useState("riemann");
@@ -107,27 +107,27 @@ export default function Ch5Review({ params = {} }) {
   const [intIdx, setIntIdx] = useState(0);
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
-      <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", marginBottom: 14 }}>
+      <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#1D9E75", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 5 Review</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 4 }}>Integration</div>
-        <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-text)", marginBottom: 4 }}>Integration</div>
+        <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
           Chapter 5 closes the loop. Derivatives describe rates of change. Integrals accumulate those rates back into totals. The Fundamental Theorem of Calculus (FTC) proves they are inverse operations — the most important result in the entire course.
         </div>
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
         {[["riemann", "Riemann sums"], ["ftc", "FTC — the big theorem"], ["integrals", "Antiderivative formulas"], ["sub", "u-substitution"], ["bridge", "Bridge → Ch 6: Applications"]].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#1D9E75" : "var(--color-border-secondary)"}`, background: tab === k ? "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))" : "transparent", color: tab === k ? "#085041" : "var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#1D9E75" : "var(--app-line-strong)"}`, background: tab === k ? "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))" : "transparent", color: tab === k ? "#085041" : "var(--app-muted)" }}>{l}</button>
         ))}
       </div>
 
       {tab === "riemann" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", marginBottom: 10 }}>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+          <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", marginBottom: 10 }}>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
               A definite integral is defined as the limit of Riemann sums. We chop [a,b] into n subintervals, multiply each height f(xᵢ) by the width Δx, and sum. As n→∞, Δx→0, and the sum → the area exactly.
             </div>
             <M t={"\\int_a^b f(x)\\,dx = \\lim_{n\\to\\infty}\\sum_{i=1}^n f(x_i^*)\\,\\Delta x"} display />
@@ -140,19 +140,19 @@ export default function Ch5Review({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 4, marginBottom: 12 }}>
             {FTC_STEPS.map((_, i) => (
-              <div key={i} onClick={() => setFtcStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i === ftcStep ? "#1D9E75" : "var(--color-border-tertiary)", transform: i === ftcStep ? "scaleY(1.5)" : "scaleY(1)", transition: "background .2s" }} />
+              <div key={i} onClick={() => setFtcStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i === ftcStep ? "#1D9E75" : "var(--app-line)", transform: i === ftcStep ? "scaleY(1.5)" : "scaleY(1)", transition: "background .2s" }} />
             ))}
           </div>
           {(() => {
             const s = FTC_STEPS[ftcStep]; const tc = s.tagStyle;
             return (
-              <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, overflow: "hidden" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 18px", borderBottom: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)" }}>
+              <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 18px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)" }}>
                   <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 9px", borderRadius: 20, background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}>{s.tag}</span>
                 </div>
                 <div style={{ padding: "16px 18px" }}>
                   <p style={{ fontSize: 14, lineHeight: 1.6, marginBottom: 12 }}>{s.instruction}</p>
-                  <div style={{ background: "var(--color-background-secondary)", borderRadius: 8, padding: "16px", textAlign: "center", overflowX: "auto" }}>
+                  <div style={{ background: "var(--app-sunk)", borderRadius: 8, padding: "16px", textAlign: "center", overflowX: "auto" }}>
                     <M t={s.math} display />
                   </div>
                 </div>
@@ -160,8 +160,8 @@ export default function Ch5Review({ params = {} }) {
             );
           })()}
           <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
-            <button onClick={() => setFtcStep(s => Math.max(0, s - 1))} disabled={ftcStep === 0} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "transparent", color: ftcStep === 0 ? "var(--color-text-tertiary)" : "var(--color-text-secondary)", cursor: ftcStep === 0 ? "not-allowed" : "pointer", fontSize: 13 }}>← Back</button>
-            <button onClick={() => setFtcStep(s => Math.min(2, s + 1))} disabled={ftcStep === 2} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid #1D9E75", background: ftcStep === 2 ? "transparent" : "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", color: ftcStep === 2 ? "var(--color-text-tertiary)" : "#085041", cursor: ftcStep === 2 ? "not-allowed" : "pointer", fontSize: 13, fontWeight: 500 }}>Next →</button>
+            <button onClick={() => setFtcStep(s => Math.max(0, s - 1))} disabled={ftcStep === 0} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "transparent", color: ftcStep === 0 ? "var(--app-muted)" : "var(--app-muted)", cursor: ftcStep === 0 ? "not-allowed" : "pointer", fontSize: 13 }}>← Back</button>
+            <button onClick={() => setFtcStep(s => Math.min(2, s + 1))} disabled={ftcStep === 2} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid #1D9E75", background: ftcStep === 2 ? "transparent" : "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", color: ftcStep === 2 ? "var(--app-muted)" : "#085041", cursor: ftcStep === 2 ? "not-allowed" : "pointer", fontSize: 13, fontWeight: 500 }}>Next →</button>
           </div>
         </div>
       )}
@@ -170,20 +170,20 @@ export default function Ch5Review({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 10, flexWrap: "wrap" }}>
             {INTEGRALS.map((r, i) => (
-              <button key={i} onClick={() => setIntIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === intIdx ? 600 : 400, border: `0.5px solid ${i === intIdx ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: i === intIdx ? "var(--color-background-info)" : "transparent", color: i === intIdx ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>{INTEGRALS[i].name}</button>
+              <button key={i} onClick={() => setIntIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === intIdx ? 600 : 400, border: `0.5px solid ${i === intIdx ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: i === intIdx ? "var(--app-accent-soft)" : "transparent", color: i === intIdx ? "var(--app-accent)" : "var(--app-muted)" }}>{INTEGRALS[i].name}</button>
             ))}
           </div>
-          <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center" }}>
+          <div style={{ ...card, background: "var(--app-panel)", textAlign: "center" }}>
             <M t={INTEGRALS[intIdx].formula} display />
           </div>
-          <div style={{ ...card }}><div style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>{INTEGRALS[intIdx].note}</div></div>
+          <div style={{ ...card }}><div style={{ fontSize: 13, color: "var(--app-muted)" }}>{INTEGRALS[intIdx].note}</div></div>
         </div>
       )}
 
       {tab === "sub" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0, background: "color-mix(in srgb, #0891b2 14%, var(--color-background-secondary))", marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-info)", marginBottom: 6 }}>u-Substitution — the chain rule in reverse</div>
+          <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0, background: "color-mix(in srgb, #0891b2 14%, var(--app-sunk))", marginBottom: 10 }}>
+            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--app-accent)", marginBottom: 6 }}>u-Substitution — the chain rule in reverse</div>
             <M t={"\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du \\quad\\text{where } u=g(x)"} display />
           </div>
           <div style={{ ...card }}>
@@ -191,11 +191,11 @@ export default function Ch5Review({ params = {} }) {
             {["Choose u = g(x): pick the inner function of a composition, or the piece whose derivative also appears.", "Compute du = g′(x)dx. Solve for dx if needed.", "Substitute: replace every x with u and dx with du/g′(x). The integral must be entirely in terms of u.", "Integrate in terms of u, then substitute back u = g(x)."].map((step, i) => (
               <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
                 <div style={{ minWidth: 22, height: 22, borderRadius: "50%", background: "#0891b2", color: "#fff", fontSize: 11, fontWeight: 700, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</div>
-                <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{step}</div>
+                <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6 }}>{step}</div>
               </div>
             ))}
           </div>
-          <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center" }}>
+          <div style={{ ...card, background: "var(--app-panel)", textAlign: "center" }}>
             <M t={"\\int 2x\\cos(x^2)\\,dx \\xrightarrow{u=x^2} \\int \\cos(u)\\,du = \\sin(u)+C = \\sin(x^2)+C"} display />
           </div>
         </div>
@@ -203,9 +203,9 @@ export default function Ch5Review({ params = {} }) {
 
       {tab === "bridge" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))", marginBottom: 12 }}>
-            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--color-text-primary)", marginBottom: 6 }}>Chapter 5 → Chapter 6: What integrals can compute</div>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.7 }}>
+          <div style={{ ...card, borderLeft: "3px solid #7F77DD", borderRadius: 0, background: "color-mix(in srgb, #7F77DD 14%, var(--app-sunk))", marginBottom: 12 }}>
+            <div style={{ fontSize: 14, fontWeight: 500, color: "var(--app-text)", marginBottom: 6 }}>Chapter 5 → Chapter 6: What integrals can compute</div>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.7 }}>
               Chapter 5 defined the integral and gave you the tools to compute it. Chapter 6 uses the definite integral to calculate real quantities: areas between curves, volumes of solids, arc lengths, work, and probability. The integral is a measurement machine.
             </div>
           </div>
@@ -216,10 +216,10 @@ export default function Ch5Review({ params = {} }) {
               { app: "Arc length", formula: "L = \\int_a^b \\sqrt{1+[f'(x)]^2}\\,dx", note: "Pythagorean theorem applied infinitesimally: ds² = dx² + dy²." },
               { app: "Work (force × distance)", formula: "W = \\int_a^b F(x)\\,dx", note: "When force varies, integrate it. Constant force: W = F·d." },
             ].map((row, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: i < 3 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "8px 0", borderBottom: i < 3 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#7F77DD", marginBottom: 4 }}>{row.app}</div>
                 <div style={{ overflowX: "auto", marginBottom: 4 }}><M t={row.formula} display /></div>
-                <div style={{ fontSize: 12, color: "var(--color-text-tertiary)" }}>{row.note}</div>
+                <div style={{ fontSize: 12, color: "var(--app-muted)" }}>{row.note}</div>
               </div>
             ))}
           </div>

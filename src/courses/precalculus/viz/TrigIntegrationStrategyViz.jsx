@@ -153,17 +153,17 @@ export default function TrigIntegrationStrategyViz({ params = {} }) {
 
   const reset = () => { setPath([]); setDone(null); setCurrentNode(tree) }
 
-  const card = { background: 'var(--color-background-secondary)', borderRadius: 'var(--border-radius-md)', padding: '10px 14px', marginBottom: 8, border: '0.5px solid var(--color-border-tertiary)' }
-  const btn = { width: '100%', textAlign: 'left', padding: '10px 14px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-secondary)', background: 'var(--color-background-primary)', color: 'var(--color-text-primary)', cursor: 'pointer', fontSize: 13, lineHeight: 1.5, marginBottom: 6 }
-  const btnHover = { ...btn, background: 'var(--color-background-info)', borderColor: 'var(--color-border-info)', color: 'var(--color-text-info)' }
+  const card = { background: 'var(--app-sunk)', borderRadius: '8px', padding: '10px 14px', marginBottom: 8, border: '0.5px solid var(--app-line)' }
+  const btn = { width: '100%', textAlign: 'left', padding: '10px 14px', borderRadius: '8px', border: '0.5px solid var(--app-line-strong)', background: 'var(--app-panel)', color: 'var(--app-text)', cursor: 'pointer', fontSize: 13, lineHeight: 1.5, marginBottom: 6 }
+  const btnHover = { ...btn, background: 'var(--app-accent-soft)', borderColor: 'var(--app-accent)', color: 'var(--app-accent)' }
 
   return (
-    <div style={{ fontFamily: 'var(--font-sans)', padding: '4px 0' }}>
+    <div style={{ fontFamily: 'inherit', padding: '4px 0' }}>
       {/* Breadcrumb */}
       {path.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
           {path.map((p, i) => (
-            <span key={i} style={{ fontSize: 11, background: 'var(--color-background-info)', color: 'var(--color-text-info)', padding: '2px 8px', borderRadius: 10 }}>
+            <span key={i} style={{ fontSize: 11, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', padding: '2px 8px', borderRadius: 10 }}>
               {p.length > 40 ? p.slice(0, 40) + '…' : p}
             </span>
           ))}
@@ -172,9 +172,9 @@ export default function TrigIntegrationStrategyViz({ params = {} }) {
 
       {!done ? (
         <>
-          <div style={{ ...card, borderLeft: '3px solid var(--color-border-info)', borderRadius: 0 }}>
-            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Step {path.length + 1}</div>
-            <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--color-text-primary)' }}>{currentNode.q}</div>
+          <div style={{ ...card, borderLeft: '3px solid var(--app-accent)', borderRadius: 0 }}>
+            <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>Step {path.length + 1}</div>
+            <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--app-text)' }}>{currentNode.q}</div>
           </div>
           <div style={{ marginTop: 10 }}>
             {currentNode.choices.map((c, i) => (
@@ -187,29 +187,29 @@ export default function TrigIntegrationStrategyViz({ params = {} }) {
       ) : (
         <div>
           <div style={{ ...card, borderLeft: '3px solid #34d399', borderRadius: 0, marginBottom: 12 }}>
-            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Strategy identified</div>
-            <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--color-text-primary)' }}>{done.strategy}</div>
+            <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>Strategy identified</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: 'var(--app-text)' }}>{done.strategy}</div>
           </div>
 
-          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--color-text-secondary)', marginBottom: 6 }}>Steps</div>
+          <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--app-muted)', marginBottom: 6 }}>Steps</div>
           {done.steps.map((s, i) => (
             <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 6, alignItems: 'flex-start' }}>
-              <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'var(--color-background-info)', color: 'var(--color-text-info)', fontSize: 11, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>{i + 1}</div>
-              <div style={{ fontSize: 13, color: 'var(--color-text-primary)', lineHeight: 1.5, fontFamily: 'var(--font-serif)' }}>{s}</div>
+              <div style={{ width: 20, height: 20, borderRadius: '50%', background: 'var(--app-accent-soft)', color: 'var(--app-accent)', fontSize: 11, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, marginTop: 1 }}>{i + 1}</div>
+              <div style={{ fontSize: 13, color: 'var(--app-text)', lineHeight: 1.5, fontFamily: 'Georgia, serif' }}>{s}</div>
             </div>
           ))}
 
           <div style={{ ...card, marginTop: 10 }}>
-            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Why this works</div>
-            <div style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>{done.why}</div>
+            <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>Why this works</div>
+            <div style={{ fontSize: 13, color: 'var(--app-muted)', lineHeight: 1.6 }}>{done.why}</div>
           </div>
 
-          <div style={{ ...card, background: 'var(--color-background-success)', borderColor: 'var(--color-border-success)' }}>
-            <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginBottom: 4 }}>Example</div>
-            <div style={{ fontSize: 13, fontFamily: 'var(--font-serif)', color: 'var(--color-text-primary)', lineHeight: 1.7 }}>{done.example}</div>
+          <div style={{ ...card, background: 'color-mix(in srgb, var(--app-ok) 12%, transparent)', borderColor: 'var(--app-ok)' }}>
+            <div style={{ fontSize: 11, color: 'var(--app-muted)', marginBottom: 4 }}>Example</div>
+            <div style={{ fontSize: 13, fontFamily: 'Georgia, serif', color: 'var(--app-text)', lineHeight: 1.7 }}>{done.example}</div>
           </div>
 
-          <button onClick={reset} style={{ marginTop: 12, padding: '7px 16px', borderRadius: 'var(--border-radius-md)', border: '0.5px solid var(--color-border-secondary)', background: 'transparent', color: 'var(--color-text-secondary)', cursor: 'pointer', fontSize: 13 }}>
+          <button onClick={reset} style={{ marginTop: 12, padding: '7px 16px', borderRadius: '8px', border: '0.5px solid var(--app-line-strong)', background: 'transparent', color: 'var(--app-muted)', cursor: 'pointer', fontSize: 13 }}>
             ← Start over
           </button>
         </div>
@@ -220,7 +220,7 @@ export default function TrigIntegrationStrategyViz({ params = {} }) {
 
 function HoverButton({ children, onClick, style }) {
   const [hover, setHover] = useState(false)
-  const hoverStyle = { ...style, background: 'var(--color-background-secondary)' }
+  const hoverStyle = { ...style, background: 'var(--app-sunk)' }
   return (
     <button onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={hover ? hoverStyle : style}>

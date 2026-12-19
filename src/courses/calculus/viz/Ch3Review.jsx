@@ -32,18 +32,18 @@ function RuleDecisionTree() {
   const [sel, setSel] = useState(null);
   return (
     <div>
-      <div style={{ background: "var(--color-background-secondary)", borderRadius: 8, padding: "12px 14px", marginBottom: 10 }}>
+      <div style={{ background: "var(--app-sunk)", borderRadius: 8, padding: "12px 14px", marginBottom: 10 }}>
         <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 10 }}>{steps[0].q}</div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
           {steps[0].opts.map((opt, i) => (
-            <button key={i} onClick={() => setSel(i + 1)} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${sel === i + 1 ? ["#7F77DD", "#1D9E75", "#0891b2", "#BA7517"][i] : "var(--color-border-secondary)"}`, background: sel === i + 1 ? ["color-mix(in srgb, #7F77DD 14%, var(--color-background-secondary))", "color-mix(in srgb, #1D9E75 14%, var(--color-background-secondary))", "color-mix(in srgb, #0891b2 14%, var(--color-background-secondary))", "color-mix(in srgb, #BA7517 14%, var(--color-background-secondary))"][i] : "transparent", color: sel === i + 1 ? ["#7F77DD", "#1D9E75", "#0891b2", "#BA7517"][i] : "var(--color-text-secondary)", cursor: "pointer", fontSize: 13, textAlign: "left" }}>
+            <button key={i} onClick={() => setSel(i + 1)} style={{ padding: "8px 10px", borderRadius: 8, border: `1px solid ${sel === i + 1 ? ["#7F77DD", "#1D9E75", "#0891b2", "#BA7517"][i] : "var(--app-line-strong)"}`, background: sel === i + 1 ? ["color-mix(in srgb, #7F77DD 14%, var(--app-sunk))", "color-mix(in srgb, #1D9E75 14%, var(--app-sunk))", "color-mix(in srgb, #0891b2 14%, var(--app-sunk))", "color-mix(in srgb, #BA7517 14%, var(--app-sunk))"][i] : "transparent", color: sel === i + 1 ? ["#7F77DD", "#1D9E75", "#0891b2", "#BA7517"][i] : "var(--app-muted)", cursor: "pointer", fontSize: 13, textAlign: "left" }}>
               {opt}
             </button>
           ))}
         </div>
       </div>
       {sel && (
-        <div style={{ background: "var(--color-background-primary)", border: `1.5px solid ${steps[sel].color}`, borderRadius: 8, padding: "12px 14px", animation: "sd .16s ease-out" }}>
+        <div style={{ background: "var(--app-panel)", border: `1.5px solid ${steps[sel].color}`, borderRadius: 8, padding: "12px 14px", animation: "sd .16s ease-out" }}>
           <div style={{ fontSize: 13, color: steps[sel].color, marginBottom: 8 }}>{steps[sel].q}</div>
           <M t={steps[sel].formula} display />
         </div>
@@ -90,11 +90,11 @@ function ThreeDerivGraph() {
     <div ref={cRef}>
       <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
         {Object.entries({ cubic: "x³−3x", sin: "sin(x)", exp: "eˣ/4" }).map(([k, l]) => (
-          <button key={k} onClick={() => setFnKey(k)} style={{ padding: "3px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", border: `0.5px solid ${fnKey === k ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: fnKey === k ? "var(--color-background-info)" : "transparent", color: fnKey === k ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setFnKey(k)} style={{ padding: "3px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", border: `0.5px solid ${fnKey === k ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: fnKey === k ? "var(--app-accent-soft)" : "transparent", color: fnKey === k ? "var(--app-accent)" : "var(--app-muted)" }}>{l}</button>
         ))}
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
-      <p style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 4 }}>Note for eˣ: all three curves are identical. d/dx[eˣ] = eˣ — it is its own derivative at every order.</p>
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
+      <p style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 4 }}>Note for eˣ: all three curves are identical. d/dx[eˣ] = eˣ — it is its own derivative at every order.</p>
     </div>
   );
 }
@@ -109,27 +109,27 @@ const RULES = [
   { name: "arctan/arcsin", formula: "(\\arctan x)' = \\frac{1}{1+x^2} \\qquad (\\arcsin x)' = \\frac{1}{\\sqrt{1-x^2}}", note: "Derived by implicit differentiation on tan(y)=x and sin(y)=x." },
 ];
 
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
 export default function Ch3Review({ params = {} }) {
   const [tab, setTab] = useState("rules");
   const [ruleIdx, setRuleIdx] = useState(0);
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
 
-      <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0, background: "color-mix(in srgb, #0891b2 14%, var(--color-background-secondary))", marginBottom: 14 }}>
+      <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0, background: "color-mix(in srgb, #0891b2 14%, var(--app-sunk))", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#0891b2", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 3 Review</div>
-        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--color-text-info)", marginBottom: 4 }}>Derivatives</div>
-        <div style={{ fontSize: 13, color: "var(--color-text-info)", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: "var(--app-accent)", marginBottom: 4 }}>Derivatives</div>
+        <div style={{ fontSize: 13, color: "var(--app-accent)", lineHeight: 1.7 }}>
           Chapter 3 is the computational engine of calculus. You learned rules for differentiating every function you know. Chapter 4 uses those rules to answer real questions: where are maxima? When is a curve concave up? What is the optimal solution?
         </div>
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 14 }}>
         {[["rules", "Differentiation rules"], ["decision", "Which rule to use"], ["higher", "f, f′, f″"], ["bridge", "Bridge → Ch 4: Applications"]].map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#0891b2" : "var(--color-border-secondary)"}`, background: tab === k ? "color-mix(in srgb, #0891b2 14%, var(--color-background-secondary))" : "transparent", color: tab === k ? "#0e7490" : "var(--color-text-secondary)" }}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} style={{ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === k ? 500 : 400, border: `0.5px solid ${tab === k ? "#0891b2" : "var(--app-line-strong)"}`, background: tab === k ? "color-mix(in srgb, #0891b2 14%, var(--app-sunk))" : "transparent", color: tab === k ? "#0e7490" : "var(--app-muted)" }}>{l}</button>
         ))}
       </div>
 
@@ -137,22 +137,22 @@ export default function Ch3Review({ params = {} }) {
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 5, marginBottom: 10, flexWrap: "wrap" }}>
             {RULES.map((r, i) => (
-              <button key={i} onClick={() => setRuleIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === ruleIdx ? 600 : 400, border: `0.5px solid ${i === ruleIdx ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, background: i === ruleIdx ? "var(--color-background-info)" : "transparent", color: i === ruleIdx ? "var(--color-text-info)" : "var(--color-text-secondary)" }}>{r.name}</button>
+              <button key={i} onClick={() => setRuleIdx(i)} style={{ padding: "4px 10px", borderRadius: 14, fontSize: 12, cursor: "pointer", fontWeight: i === ruleIdx ? 600 : 400, border: `0.5px solid ${i === ruleIdx ? "var(--app-accent)" : "var(--app-line-strong)"}`, background: i === ruleIdx ? "var(--app-accent-soft)" : "transparent", color: i === ruleIdx ? "var(--app-accent)" : "var(--app-muted)" }}>{r.name}</button>
             ))}
           </div>
-          <div style={{ ...card, background: "var(--color-background-primary)", textAlign: "center", marginBottom: 8 }}>
+          <div style={{ ...card, background: "var(--app-panel)", textAlign: "center", marginBottom: 8 }}>
             <M t={RULES[ruleIdx].formula} display />
           </div>
           <div style={{ ...card }}>
-            <div style={{ fontSize: 13, color: "var(--color-text-secondary)", lineHeight: 1.6 }}>{RULES[ruleIdx].note}</div>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", lineHeight: 1.6 }}>{RULES[ruleIdx].note}</div>
           </div>
         </div>
       )}
 
       {tab === "decision" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #BA7517", borderRadius: 0, background: "color-mix(in srgb, #BA7517 14%, var(--color-background-secondary))", marginBottom: 10 }}>
-            <div style={{ fontSize: 13, color: "var(--color-text-primary)", lineHeight: 1.7 }}>
+          <div style={{ ...card, borderLeft: "3px solid #BA7517", borderRadius: 0, background: "color-mix(in srgb, #BA7517 14%, var(--app-sunk))", marginBottom: 10 }}>
+            <div style={{ fontSize: 13, color: "var(--app-text)", lineHeight: 1.7 }}>
               The decision is always: look at the OUTERMOST structure. That determines which rule applies first. Then recurse inward. This is the "PEMDAS" of differentiation.
             </div>
           </div>
@@ -173,9 +173,9 @@ export default function Ch3Review({ params = {} }) {
               { cond: "f″ < 0", meaning: "Concave down — curve bends downward (spills water)" },
               { cond: "f″ = 0, changes sign", meaning: "Inflection point — concavity switches" },
             ].map((row, i) => (
-              <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", borderBottom: i < 5 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
-                <div style={{ minWidth: 100, fontSize: 13, fontFamily: "var(--font-serif)" }}><M t={row.cond} /></div>
-                <div style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>{row.meaning}</div>
+              <div key={i} style={{ display: "flex", gap: 12, padding: "6px 0", borderBottom: i < 5 ? "0.5px solid var(--app-line)" : "none" }}>
+                <div style={{ minWidth: 100, fontSize: 13, fontFamily: "Georgia, serif" }}><M t={row.cond} /></div>
+                <div style={{ fontSize: 13, color: "var(--app-muted)" }}>{row.meaning}</div>
               </div>
             ))}
           </div>
@@ -184,7 +184,7 @@ export default function Ch3Review({ params = {} }) {
 
       {tab === "bridge" && (
         <div style={{ animation: "sd .2s ease-out" }}>
-          <div style={{ ...card, borderLeft: "3px solid #A32D2D", borderRadius: 0, background: "color-mix(in srgb, #A32D2D 14%, var(--color-background-secondary))", marginBottom: 12 }}>
+          <div style={{ ...card, borderLeft: "3px solid #A32D2D", borderRadius: 0, background: "color-mix(in srgb, #A32D2D 14%, var(--app-sunk))", marginBottom: 12 }}>
             <div style={{ fontSize: 14, fontWeight: 500, color: "#501313", marginBottom: 6 }}>Chapter 3 → Chapter 4: Using derivatives to analyse functions</div>
             <div style={{ fontSize: 13, color: "#791F1F", lineHeight: 1.7 }}>
               Chapter 3 taught you how to compute f′(x). Chapter 4 teaches you what to do with it: find where a function is largest or smallest, sketch curves precisely, and solve real-world optimisation problems.
@@ -199,14 +199,14 @@ export default function Ch3Review({ params = {} }) {
               { ch3: "Sign of f″ on an interval", ch4: "→ Concavity: f″>0 → concave up, f″<0 → concave down" },
               { ch3: "Find where f′=0 and f″=0", ch4: "→ Closed interval method: evaluate f at critical points + endpoints → absolute extrema" },
             ].map((row, i) => (
-              <div key={i} style={{ padding: "8px 0", borderBottom: i < 4 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "8px 0", borderBottom: i < 4 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "color-mix(in srgb, #0891b2 14%, var(--color-background-secondary))", color: "#0891b2", fontWeight: 600, flexShrink: 0 }}>Ch 3</span>
+                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "color-mix(in srgb, #0891b2 14%, var(--app-sunk))", color: "#0891b2", fontWeight: 600, flexShrink: 0 }}>Ch 3</span>
                   <span style={{ fontSize: 13 }}>{row.ch3}</span>
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
-                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "color-mix(in srgb, #A32D2D 14%, var(--color-background-secondary))", color: "#A32D2D", fontWeight: 600, flexShrink: 0 }}>Ch 4</span>
-                  <span style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>{row.ch4}</span>
+                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 6, background: "color-mix(in srgb, #A32D2D 14%, var(--app-sunk))", color: "#A32D2D", fontWeight: 600, flexShrink: 0 }}>Ch 4</span>
+                  <span style={{ fontSize: 13, color: "var(--app-muted)" }}>{row.ch4}</span>
                 </div>
               </div>
             ))}

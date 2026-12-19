@@ -396,7 +396,7 @@ function PageCNC({ C }) {
         <strong style={{ color: C.text, fontWeight: 500 }}>Why does this exist?</strong> A CNC mill has multiple axes. When you command it to move to a position, the controller is solving a system of equations every millisecond to translate tool coordinates into motor steps. The math you're doing by hand is what the firmware does in microseconds.
       </div>
       <p style={{ fontSize: 14, lineHeight: 1.7, marginBottom: '0.75rem', color: C.text2 }}>A CNC machine needs to find the intersection of tool constraints. Two position sensors give:</p>
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginBottom: '1rem', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginBottom: '1rem', fontFamily: 'ui-monospace, monospace', fontSize: 13, lineHeight: 1.8 }}>
         <div>Sensor A: <span style={{ color: C.green, fontWeight: 500 }}>2x + y = {sa}</span> &nbsp;(X + Y encoder reading)</div>
         <div>Sensor B: <span style={{ color: C.purple, fontWeight: 500 }}>x − y = {sb}</span> &nbsp;(differential reading)</div>
       </div>
@@ -417,7 +417,7 @@ function PageCNC({ C }) {
         </div>
       </div>
       <CNCCanvas sa={sa} sb={sb} C={C} />
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'ui-monospace, monospace', fontSize: 13, lineHeight: 1.8 }}>
         <div style={{ fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.08em', color: C.text3, marginBottom: 8 }}>Augmented matrix → RREF → solution</div>
         <div>Augmented: <span style={{ color: C.green }}>[ 2  1 | {sa} ]</span>   (Sensor A: 2x + y = {sa})</div>
         <div>           <span style={{ color: C.purple }}>[ 1 -1 | {sb} ]</span>   (Sensor B: x − y = {sb})</div>
@@ -488,7 +488,7 @@ function PageGraphics({ C }) {
         ))}
       </div>
       <GraphicsCanvas deg={deg} scl={scl} sh={sh} C={C} />
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'ui-monospace, monospace', fontSize: 13, lineHeight: 1.8 }}>
         <div style={{ fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.08em', color: C.text3, marginBottom: 8 }}>Current transformation matrix T</div>
         <div>T = <span style={{ color: C.green }}>[ {a.toFixed(2)}  {b.toFixed(2)} ]</span>   (rotation + scale + shear)</div>
         <div>    <span style={{ color: C.green }}>[ {c2.toFixed(2)}  {d.toFixed(2)} ]</span></div>
@@ -547,7 +547,7 @@ function PageForces({ C }) {
         ))}
       </div>
       <ForcesCanvas a1={a1} a2={a2} load={load} C={C} />
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'ui-monospace, monospace', fontSize: 13, lineHeight: 1.8 }}>
         <div style={{ fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.08em', color: C.text3, marginBottom: 8 }}>Vector decomposition</div>
         <div>x: <span style={{ color: C.green }}>{c1x.toFixed(3)}</span>·T₁ + <span style={{ color: C.purple }}>{c2x.toFixed(3)}</span>·T₂ = 0</div>
         <div>y: <span style={{ color: C.green }}>{c1y.toFixed(3)}</span>·T₁ + <span style={{ color: C.purple }}>{c2y.toFixed(3)}</span>·T₂ = {load}</div>
@@ -600,7 +600,7 @@ function PageDot({ C }) {
         ))}
       </div>
       <DotCanvas nAngle={nAngle} lAngle={lAngle} C={C} />
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'ui-monospace, monospace', fontSize: 13, lineHeight: 1.8 }}>
         <div>n = [{nx.toFixed(3)}, {ny.toFixed(3)}]   (surface normal, ‖n‖=1)</div>
         <div>L = [{lx.toFixed(3)}, {ly.toFixed(3)}]   (light/tool direction, ‖L‖=1)</div>
         <div style={{ marginTop: 8 }}>n · L = ({nx.toFixed(3)})({lx.toFixed(3)}) + ({ny.toFixed(3)})({ly.toFixed(3)})</div>
@@ -653,7 +653,7 @@ function PageDet({ C }) {
         ))}
       </div>
       <DetCanvas ua={ua} ub={ub} vc={vc} vd={vd} C={C} />
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'var(--font-mono)', fontSize: 13, lineHeight: 1.8 }}>
+      <div style={{ background: C.surface, border: `0.5px solid ${C.border3}`, borderRadius: 8, padding: '1rem 1.25rem', marginTop: '1rem', fontFamily: 'ui-monospace, monospace', fontSize: 13, lineHeight: 1.8 }}>
         <div>Matrix A = [u | v] = <span style={{ color: C.green }}>[ {ua}  {vc} ]</span></div>
         <div>                     <span style={{ color: C.green }}>[ {ub}  {vd} ]</span></div>
         <div style={{ marginTop: 8 }}>det(A) = ad − bc = ({ua})({vd}) − ({vc})({ub})</div>
@@ -781,7 +781,7 @@ function PagePractice({ C }) {
           <div style={{ fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.08em', color: C.text3, marginBottom: 8 }}>{p.tag}</div>
           <strong style={{ fontSize: 14 }}>{p.q}</strong>
           {shown[i] && (
-            <pre style={{ marginTop: 8, background: C.surface2, borderRadius: 6, padding: '10px 12px', fontFamily: 'var(--font-mono)', fontSize: 12, lineHeight: 1.8, color: C.text2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{p.a}</pre>
+            <pre style={{ marginTop: 8, background: C.surface2, borderRadius: 6, padding: '10px 12px', fontFamily: 'ui-monospace, monospace', fontSize: 12, lineHeight: 1.8, color: C.text2, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{p.a}</pre>
           )}
           <button
             onClick={() => setShown(s => ({ ...s, [i]: !s[i] }))}

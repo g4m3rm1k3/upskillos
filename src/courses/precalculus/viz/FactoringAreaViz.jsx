@@ -315,10 +315,10 @@ export default function FactoringAreaViz({ params = {} }) {
   // ── UI ────────────────────────────────────────────────────────────────────
   const btnBase = {
     padding: '5px 14px', borderRadius: 6, fontSize: 13, cursor: 'pointer',
-    border: '0.5px solid var(--color-border-secondary)', fontWeight: 500,
+    border: '0.5px solid var(--app-line-strong)', fontWeight: 500,
   }
-  const activeBtn = { ...btnBase, background: 'var(--color-background-info)', color: 'var(--color-text-info)', borderColor: 'var(--color-border-info)' }
-  const inactiveBtn = { ...btnBase, background: 'transparent', color: 'var(--color-text-secondary)' }
+  const activeBtn = { ...btnBase, background: 'var(--app-accent-soft)', color: 'var(--app-accent)', borderColor: 'var(--app-accent)' }
+  const inactiveBtn = { ...btnBase, background: 'transparent', color: 'var(--app-muted)' }
 
   const step = Math.max(0, Math.min(proofSteps.length - 1, params.currentStep ?? 0))
 
@@ -352,7 +352,7 @@ export default function FactoringAreaViz({ params = {} }) {
                 style={{ flex: 1, accentColor: color }} />
             </div>
           ))}
-          <p style={{ fontSize: 11, color: 'var(--color-text-tertiary)', margin: '4px 0 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 11, color: 'var(--app-muted)', margin: '4px 0 0', lineHeight: 1.5 }}>
             Drag into negative values — red tiles show negative terms. The colour of each tile
             matches its sign. Factoring means finding a and b given the expanded form.
           </p>
@@ -363,16 +363,16 @@ export default function FactoringAreaViz({ params = {} }) {
       {mode === 'proof' && (
         <div style={{
           marginTop: 10, padding: '10px 14px',
-          background: 'var(--color-background-secondary)',
-          borderRadius: 8, border: '0.5px solid var(--color-border-tertiary)',
+          background: 'var(--app-sunk)',
+          borderRadius: 8, border: '0.5px solid var(--app-line)',
         }}>
-          <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--color-text-primary)', marginBottom: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--app-text)', marginBottom: 4 }}>
             {proofSteps[step].expr}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+          <div style={{ fontSize: 12, color: 'var(--app-muted)', lineHeight: 1.6 }}>
             {proofSteps[step].ann}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--color-text-tertiary)', marginTop: 6 }}>
+          <div style={{ fontSize: 11, color: 'var(--app-muted)', marginTop: 6 }}>
             Step {step + 1} of {proofSteps.length} — use the proof panel's Next Step button, or switch to Area model tab
           </div>
         </div>

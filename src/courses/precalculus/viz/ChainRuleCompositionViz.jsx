@@ -278,13 +278,13 @@ export default function ChainRuleCompositionViz({ params = {} }) {
   }, [preset, x])
 
   const p = presets[preset]
-  const btnBase = { padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--color-border-secondary)' }
+  const btnBase = { padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', border: '0.5px solid var(--app-line-strong)' }
 
   return (
     <div ref={containerRef} className="w-full">
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
         {Object.entries(presets).map(([key, { label }]) => (
-          <button key={key} onClick={() => setPreset(key)} style={{ ...btnBase, background: preset === key ? 'var(--color-background-info)' : 'transparent', color: preset === key ? 'var(--color-text-info)' : 'var(--color-text-secondary)', fontWeight: preset === key ? 600 : 400 }}>
+          <button key={key} onClick={() => setPreset(key)} style={{ ...btnBase, background: preset === key ? 'var(--app-accent-soft)' : 'transparent', color: preset === key ? 'var(--app-accent)' : 'var(--app-muted)', fontWeight: preset === key ? 600 : 400 }}>
             {label}
           </button>
         ))}

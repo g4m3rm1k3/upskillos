@@ -5,32 +5,9 @@
  */
 import { useState, useEffect, useRef } from "react";
 import * as d3 from "d3";
+import M from "../../../components/math/M.jsx";
 
-function useMath() {
-  const [ready, setReady] = useState(typeof window !== "undefined" && !!window.katex);
-  useEffect(() => {
-    if (window.katex) { setReady(true); return; }
-    const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css";
-    document.head.appendChild(l);
-    const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js";
-    s.onload = () => setReady(true); document.head.appendChild(s);
-  }, []);
-  return ready;
-}
-function M({ t, display = false, ready }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!ready || !ref.current || !t) return;
-    try { window.katex.render(t, ref.current, { throwOnError: false, displayMode: display }); }
-    catch (_) { if (ref.current) ref.current.textContent = t; }
-  }, [t, display, ready]);
-  if (!t) return null;
-  return <span ref={ref} style={{ display: display ? "block" : "inline" }} />;
-}
-
-function WhyPanel({ why, ready }) {
+function WhyPanel({ why }) {
   const [open, setOpen] = useState(false);
   if (!why) return null;
   return (
@@ -40,9 +17,9 @@ function WhyPanel({ why, ready }) {
         {open ? "Close" : why.tag || "Why?"}
       </button>
       {open && (
-        <div style={{ marginTop: 6, padding: "12px 14px", background: "var(--color-background-secondary)", border: "0.5px solid #6366f122", borderLeft: "3px solid #6366f1", borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
-          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--color-text-primary)" }}>{why.explanation}</p>
-          {why.math && <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 6, padding: "10px", textAlign: "center", overflowX: "auto", marginTop: 8 }}><M t={why.math} display ready={ready} /></div>}
+        <div style={{ marginTop: 6, padding: "12px 14px", background: "var(--app-sunk)", border: "0.5px solid #6366f122", borderLeft: "3px solid #6366f1", borderRadius: "0 8px 8px 0", animation: "sd .16s ease-out" }}>
+          <p style={{ fontSize: 13, lineHeight: 1.7, color: "var(--app-text)" }}>{why.explanation}</p>
+          {why.math && <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 6, padding: "10px", textAlign: "center", overflowX: "auto", marginTop: 8 }}><M t={why.math} display /></div>}
         </div>
       )}
     </div>
@@ -50,7 +27,7 @@ function WhyPanel({ why, ready }) {
 }
 
 // ── Marginal cost/revenue/profit interactive ─────────────────────────────────
-function MarginalViz({ ready }) {
+function MarginalViz() {
   const svgRef = useRef(null); const cRef = useRef(null);
   const [x, setX] = useState(8);
 
@@ -90,7 +67,7 @@ function MarginalViz({ ready }) {
       // Current x marker
       [{ fn: MC, col: C_col.mc }, { fn: MR, col: C_col.mr }, { fn: MP, col: C_col.mp }].forEach(({ fn, col }) => {
         const y = fn(x);
-        if (y >= md[0] && y <= md[1]) svg.append("circle").attr("cx", xS(x)).attr("cy", yS(y)).attr("r", 5).attr("fill", col).attr("stroke", "var(--color-background-primary)").attr("stroke-width", 2);
+        if (y >= md[0] && y <= md[1]) svg.append("circle").attr("cx", xS(x)).attr("cy", yS(y)).attr("r", 5).attr("fill", col).attr("stroke", "var(--app-panel)").attr("stroke-width", 2);
       });
       // Axis labels
       [0, 20, 40, 60, 80].forEach(q => svg.append("text").attr("x", xS(q)).attr("y", yS(0) + 14).attr("text-anchor", "middle").attr("fill", C_col.text).attr("font-size", 9).text(q));
@@ -105,24 +82,24 @@ function MarginalViz({ ready }) {
 
   const mc = MC(x), mr = MR(x), mp = MP(x);
   const decision = mp > 0.1 ? "Produce more — each unit adds profit" : mp < -0.1 ? "Produce less — each unit costs you profit" : "Optimal — you are at profit maximum";
-  const decCol = mp > 0.1 ? "var(--color-text-success)" : mp < -0.1 ? "var(--color-text-danger)" : "var(--color-text-info)";
+  const decCol = mp > 0.1 ? "var(--app-ok)" : mp < -0.1 ? "var(--app-error)" : "var(--app-accent)";
 
   return (
     <div ref={cRef}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 60 }}>q = {x}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 60 }}>q = {x}</span>
         <input type="range" min={0} max={80} step={1} value={x} onChange={e => setX(parseInt(e.target.value))} style={{ flex: 1, accentColor: "#7c3aed" }} />
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 6, marginTop: 8 }}>
         {[{ label: "MC (cost of 1 more)", val: `${mc.toFixed(2)}`, color: "#0284c7" }, { label: "MR (revenue from 1 more)", val: `${mr.toFixed(2)}`, color: "#059669" }, { label: "MP (profit from 1 more)", val: `${mp.toFixed(2)}`, color: mp >= 0 ? "#059669" : "#ef4444" }, { label: "Decision", val: decision, color: decCol }].map(({ label, val, color }, i) => (
-          <div key={i} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--color-background-secondary)", border: `1px solid ${color}33`, textAlign: "center" }}>
-            <div style={{ fontSize: 10, color: "var(--color-text-tertiary)", marginBottom: 2 }}>{label}</div>
+          <div key={i} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--app-sunk)", border: `1px solid ${color}33`, textAlign: "center" }}>
+            <div style={{ fontSize: 10, color: "var(--app-muted)", marginBottom: 2 }}>{label}</div>
             <div style={{ fontSize: i === 3 ? 10 : 14, fontWeight: 600, color, lineHeight: 1.3 }}>{val}</div>
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginTop: 6 }}>
+      <div style={{ fontSize: 11, color: "var(--app-muted)", marginTop: 6 }}>
         C(x)=200+3x+0.01x² · R(x)=15x−0.1x² · Profit maximised at MC=MR (purple line, q*≈{qStar.toFixed(1)})
       </div>
     </div>
@@ -150,7 +127,7 @@ function MotionAnalysisViz() {
       svg.append("line").attr("x1", 36).attr("y1", yS(0)).attr("x2", W - 8).attr("y2", yS(0)).attr("stroke", C.axis).attr("stroke-width", 1.5);
       const drawC = (fn, col, dash) => { const pts = []; for (let i = 0; i <= 200; i++) { const x = td[0] + i * (td[1] - td[0]) / 200; const y = fn(x); if (y >= yd[0] - 0.5 && y <= yd[1] + 0.5) pts.push([x, y]); } if (pts.length > 1) svg.append("path").datum(pts).attr("fill", "none").attr("stroke", col).attr("stroke-width", 2.5).attr("stroke-dasharray", dash || "none").attr("d", d3.line().x(d => xS(d[0])).y(d => yS(d[1])).curve(d3.curveCatmullRom)); };
       drawC(s, C.pos); drawC(v, C.vel); drawC(a, C.acc, "5,3");
-      [{ fn: s, col: C.pos }, { fn: v, col: C.vel }, { fn: a, col: C.acc }].forEach(({ fn, col }) => { const y = fn(t); if (y >= yd[0] && y <= yd[1]) svg.append("circle").attr("cx", xS(t)).attr("cy", yS(y)).attr("r", 5).attr("fill", col).attr("stroke", "var(--color-background-primary)").attr("stroke-width", 2); });
+      [{ fn: s, col: C.pos }, { fn: v, col: C.vel }, { fn: a, col: C.acc }].forEach(({ fn, col }) => { const y = fn(t); if (y >= yd[0] && y <= yd[1]) svg.append("circle").attr("cx", xS(t)).attr("cy", yS(y)).attr("r", 5).attr("fill", col).attr("stroke", "var(--app-panel)").attr("stroke-width", 2); });
       [{ c: C.pos, l: "s(t)=t³−6t²+9t" }, { c: C.vel, l: "v(t)=s′" }, { c: C.acc, l: "a(t)=s″", d: "5,3" }].forEach(({ c, l, d }, i) => { svg.append("line").attr("x1", 40).attr("y1", 14 + i * 16).attr("x2", 56).attr("y2", 14 + i * 16).attr("stroke", c).attr("stroke-width", 2).attr("stroke-dasharray", d || "none"); svg.append("text").attr("x", 60).attr("y", 18 + i * 16).attr("fill", C.text).attr("font-size", 10).text(l); });
     };
     const ro = new ResizeObserver(draw); if (cRef.current) ro.observe(cRef.current); draw(); return () => ro.disconnect();
@@ -163,14 +140,14 @@ function MotionAnalysisViz() {
   return (
     <div ref={cRef}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--color-text-secondary)", minWidth: 40 }}>t = {t.toFixed(2)}</span>
+        <span style={{ fontSize: 12, color: "var(--app-muted)", minWidth: 40 }}>t = {t.toFixed(2)}</span>
         <input type="range" min={0} max={4.4} step={0.02} value={t} onChange={e => setT(parseFloat(e.target.value))} style={{ flex: 1, accentColor: "#f472b6" }} />
       </div>
-      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--color-background-secondary)" }} />
+      <svg ref={svgRef} style={{ width: "100%", display: "block", borderRadius: 8, background: "var(--app-sunk)" }} />
       <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 10, background: "var(--color-background-secondary)", color: "var(--color-text-secondary)" }}>s={s(t).toFixed(2)} · v={vt.toFixed(2)} · a={at.toFixed(2)}</span>
-        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 10, background: vt > 0 ? "var(--color-background-success)" : vt < 0 ? "var(--color-background-danger)" : "var(--color-background-secondary)", color: vt > 0 ? "var(--color-text-success)" : vt < 0 ? "var(--color-text-danger)" : "var(--color-text-secondary)" }}>{dir}</span>
-        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 10, background: "var(--color-background-warning)", color: "var(--color-text-warning)" }}>{spd}</span>
+        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 10, background: "var(--app-sunk)", color: "var(--app-muted)" }}>s={s(t).toFixed(2)} · v={vt.toFixed(2)} · a={at.toFixed(2)}</span>
+        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 10, background: vt > 0 ? "color-mix(in srgb, var(--app-ok) 12%, transparent)" : vt < 0 ? "color-mix(in srgb, var(--app-error) 12%, transparent)" : "var(--app-sunk)", color: vt > 0 ? "var(--app-ok)" : vt < 0 ? "var(--app-error)" : "var(--app-muted)" }}>{dir}</span>
+        <span style={{ fontSize: 12, padding: "3px 10px", borderRadius: 10, background: "color-mix(in srgb, var(--app-warn) 12%, transparent)", color: "var(--app-warn)" }}>{spd}</span>
       </div>
     </div>
   );
@@ -183,17 +160,16 @@ const MARGINAL_STEPS = [
   { tag: "Find the profit maximum: set MP = 0", tagStyle: { bg: "#ecfdf5", text: "#065f46", border: "#6ee7b7" }, instruction: "Profit is maximised when one more unit adds zero profit — MP = 0, equivalently MC = MR.", math: "MP(x)=0 \\Rightarrow 12-0.22x=0 \\Rightarrow x^* = \\frac{12}{0.22} \\approx 54.5 \\text{ units}", note: "This is the golden rule of microeconomics: produce until MC = MR. Beyond this point, each extra unit costs more than it earns." },
 ];
 
-const card = { background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", marginBottom: 8 };
+const card = { background: "var(--app-sunk)", borderRadius: "8px", padding: "12px 14px", border: "0.5px solid var(--app-line)", marginBottom: 8 };
 
 export default function Ch3Applied({ params = {} }) {
-  const ready = useMath();
   const [tab, setTab] = useState("marginal");
   const [step, setStep] = useState(0);
 
-  const tabBtn = (key, label, color) => ({ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === key ? 500 : 400, border: `0.5px solid ${tab === key ? color : "var(--color-border-secondary)"}`, background: tab === key ? color + "22" : "transparent", color: tab === key ? color : "var(--color-text-secondary)" });
+  const tabBtn = (key, label, color) => ({ padding: "5px 13px", borderRadius: 20, fontSize: 12, cursor: "pointer", fontWeight: tab === key ? 500 : 400, border: `0.5px solid ${tab === key ? color : "var(--app-line-strong)"}`, background: tab === key ? color + "22" : "transparent", color: tab === key ? color : "var(--app-muted)" });
 
   return (
-    <div style={{ fontFamily: "var(--font-sans)", padding: "4px 0" }}>
+    <div style={{ fontFamily: "inherit", padding: "4px 0" }}>
       <style>{`@keyframes sd{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}`}</style>
       <div style={{ ...card, borderLeft: "3px solid #0891b2", borderRadius: 0, background: "#ecfeff", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "#0891b2", letterSpacing: ".07em", textTransform: "uppercase", marginBottom: 3 }}>Chapter 3 — Applied Problems</div>
@@ -209,31 +185,31 @@ export default function Ch3Applied({ params = {} }) {
       {tab === "marginal" && (
         <div style={{ animation: "sd .2s ease-out" }}>
           <div style={{ display: "flex", gap: 4, marginBottom: 12 }}>
-            {MARGINAL_STEPS.map((_, i) => <div key={i} onClick={() => setStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i === step ? "#0891b2" : "var(--color-border-tertiary)", transform: i === step ? "scaleY(1.5)" : "scaleY(1)", transition: "background .2s" }} />)}
+            {MARGINAL_STEPS.map((_, i) => <div key={i} onClick={() => setStep(i)} style={{ flex: 1, height: 5, borderRadius: 3, cursor: "pointer", background: i === step ? "#0891b2" : "var(--app-line)", transform: i === step ? "scaleY(1.5)" : "scaleY(1)", transition: "background .2s" }} />)}
           </div>
           {(() => {
             const s = MARGINAL_STEPS[step]; const tc = s.tagStyle;
             return (
-              <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 18px", borderBottom: "0.5px solid var(--color-border-tertiary)", background: "var(--color-background-secondary)" }}>
-                  <div style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--color-text-primary)", color: "var(--color-background-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{step + 1}</div>
+              <div style={{ background: "var(--app-panel)", border: "0.5px solid var(--app-line)", borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 18px", borderBottom: "0.5px solid var(--app-line)", background: "var(--app-sunk)" }}>
+                  <div style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--app-text)", color: "var(--app-panel)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 600, flexShrink: 0 }}>{step + 1}</div>
                   <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".07em", textTransform: "uppercase", padding: "2px 9px", borderRadius: 20, background: tc.bg, color: tc.text, border: `0.5px solid ${tc.border}` }}>{s.tag}</span>
-                  <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--color-text-tertiary)" }}>{step + 1}/{MARGINAL_STEPS.length}</span>
+                  <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--app-muted)" }}>{step + 1}/{MARGINAL_STEPS.length}</span>
                 </div>
                 <div style={{ padding: "14px 18px" }}>
                   <p style={{ fontSize: 14, fontWeight: 500, lineHeight: 1.55, marginBottom: 12 }}>{s.instruction}</p>
-                  <div style={{ background: "var(--color-background-secondary)", borderRadius: 8, padding: "14px", textAlign: "center", overflowX: "auto", marginBottom: 10 }}><M t={s.math} display ready={ready} /></div>
-                  {s.note && <p style={{ fontSize: 12, color: "var(--color-text-secondary)", fontStyle: "italic", paddingLeft: 10, borderLeft: "2px solid var(--color-border-secondary)" }}>{s.note}</p>}
-                  {step === 1 && <WhyPanel why={{ tag: "Why is h=1 a good approximation?", explanation: "The derivative is the limit as h→0. When h=1 (one unit), the difference quotient C(x+1)−C(x) is the actual extra cost of one more unit. For smooth cost functions with large x, the error between the approximation and the true derivative is tiny — typically less than 1%.", math: "C'(100) = 3+0.02(100)=5 \\quad C(101)-C(100) = 5.01 \\quad \\text{error: }0.01" }} ready={ready} />}
+                  <div style={{ background: "var(--app-sunk)", borderRadius: 8, padding: "14px", textAlign: "center", overflowX: "auto", marginBottom: 10 }}><M t={s.math} display /></div>
+                  {s.note && <p style={{ fontSize: 12, color: "var(--app-muted)", fontStyle: "italic", paddingLeft: 10, borderLeft: "2px solid var(--app-line-strong)" }}>{s.note}</p>}
+                  {step === 1 && <WhyPanel why={{ tag: "Why is h=1 a good approximation?", explanation: "The derivative is the limit as h→0. When h=1 (one unit), the difference quotient C(x+1)−C(x) is the actual extra cost of one more unit. For smooth cost functions with large x, the error between the approximation and the true derivative is tiny — typically less than 1%.", math: "C'(100) = 3+0.02(100)=5 \\quad C(101)-C(100) = 5.01 \\quad \\text{error: }0.01" }} />}
                 </div>
               </div>
             );
           })()}
           <div style={{ display: "flex", gap: 10 }}>
-            <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid var(--color-border-secondary)", background: "transparent", color: step === 0 ? "var(--color-text-tertiary)" : "var(--color-text-secondary)", cursor: step === 0 ? "not-allowed" : "pointer", fontSize: 13 }}>← Back</button>
-            <button onClick={() => setStep(s => Math.min(3, s + 1))} disabled={step === 3} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid #0891b2", background: step === 3 ? "transparent" : "#ecfeff", color: step === 3 ? "var(--color-text-tertiary)" : "#0e7490", cursor: step === 3 ? "not-allowed" : "pointer", fontSize: 13, fontWeight: 500 }}>Next →</button>
+            <button onClick={() => setStep(s => Math.max(0, s - 1))} disabled={step === 0} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid var(--app-line-strong)", background: "transparent", color: step === 0 ? "var(--app-muted)" : "var(--app-muted)", cursor: step === 0 ? "not-allowed" : "pointer", fontSize: 13 }}>← Back</button>
+            <button onClick={() => setStep(s => Math.min(3, s + 1))} disabled={step === 3} style={{ flex: 1, padding: 8, borderRadius: 8, border: "0.5px solid #0891b2", background: step === 3 ? "transparent" : "#ecfeff", color: step === 3 ? "var(--app-muted)" : "#0e7490", cursor: step === 3 ? "not-allowed" : "pointer", fontSize: 13, fontWeight: 500 }}>Next →</button>
           </div>
-          <div style={{ marginTop: 14 }}><MarginalViz ready={ready} /></div>
+          <div style={{ marginTop: 14 }}><MarginalViz /></div>
         </div>
       )}
 
@@ -255,9 +231,9 @@ export default function Ch3Applied({ params = {} }) {
               { q: "Total distance (not displacement)?", a: "Find every t where v=0, compute s at those times + endpoints. Sum |Δs| between each." },
               { q: "When is acceleration zero?", a: "Solve a(t) = 0. a = 6t−12 = 0 → t=2. This is where velocity changes from increasing to decreasing." },
             ].map((row, i) => (
-              <div key={i} style={{ padding: "7px 0", borderBottom: i < 4 ? "0.5px solid var(--color-border-tertiary)" : "none" }}>
+              <div key={i} style={{ padding: "7px 0", borderBottom: i < 4 ? "0.5px solid var(--app-line)" : "none" }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#7F77DD", marginBottom: 3 }}>{row.q}</div>
-                <div style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{row.a}</div>
+                <div style={{ fontSize: 12, color: "var(--app-muted)" }}>{row.a}</div>
               </div>
             ))}
           </div>
@@ -285,19 +261,19 @@ export default function Ch3Applied({ params = {} }) {
           }].map((prob, i) => (
             <div key={i} style={{ ...card }}>
               <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>{prob.title}</div>
-              <div style={{ fontSize: 12, color: "var(--color-text-secondary)", fontStyle: "italic", marginBottom: 8 }}>{prob.setup}</div>
+              <div style={{ fontSize: 12, color: "var(--app-muted)", fontStyle: "italic", marginBottom: 8 }}>{prob.setup}</div>
               {prob.steps.map((st, j) => (
                 <div key={j} style={{ ...card, borderLeft: `3px solid ${j === prob.steps.length - 1 ? "#1D9E75" : "#1D9E75"}`, borderRadius: 0, marginBottom: 6 }}>
-                  <div style={{ fontSize: 11, color: "var(--color-text-tertiary)", marginBottom: 3 }}>{st.label}</div>
-                  <M t={st.math} display ready={ready} />
+                  <div style={{ fontSize: 11, color: "var(--app-muted)", marginBottom: 3 }}>{st.label}</div>
+                  <M t={st.math} display />
                 </div>
               ))}
-              <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "var(--color-background-success)" }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--color-text-success)", marginBottom: 3 }}>Answer</div>
+              <div style={{ ...card, borderLeft: "3px solid #1D9E75", borderRadius: 0, background: "color-mix(in srgb, var(--app-ok) 12%, transparent)" }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "var(--app-ok)", marginBottom: 3 }}>Answer</div>
                 <div style={{ fontSize: 13 }}>{prob.answer}</div>
               </div>
-              <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "var(--color-background-warning)", marginTop: 4 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--color-text-warning)", marginBottom: 3, textTransform: "uppercase", letterSpacing: ".06em" }}>Watch out for</div>
+              <div style={{ ...card, borderLeft: "3px solid #d97706", borderRadius: 0, background: "color-mix(in srgb, var(--app-warn) 12%, transparent)", marginTop: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--app-warn)", marginBottom: 3, textTransform: "uppercase", letterSpacing: ".06em" }}>Watch out for</div>
                 <div style={{ fontSize: 13 }}>{prob.watchFor}</div>
               </div>
             </div>

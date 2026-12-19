@@ -147,8 +147,8 @@ export default function SinusoidalModelViz({ params = {} }) {
             <input type="range" min={min} max={max} step={step} value={val}
               onChange={e => set(parseFloat(e.target.value))}
               style={{ flex: 1, accentColor: color }} />
-            <span style={{ fontSize: 12, color: 'var(--color-text-secondary)', minWidth: 36, textAlign: 'right' }}>{val.toFixed(1)}</span>
-            <span style={{ fontSize: 11, color: 'var(--color-text-tertiary)', minWidth: 160 }}>{desc}</span>
+            <span style={{ fontSize: 12, color: 'var(--app-muted)', minWidth: 36, textAlign: 'right' }}>{val.toFixed(1)}</span>
+            <span style={{ fontSize: 11, color: 'var(--app-muted)', minWidth: 160 }}>{desc}</span>
           </div>
         ))}
       </div>

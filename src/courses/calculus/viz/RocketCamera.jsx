@@ -1,16 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import * as d3 from 'd3';
-
-function useIsDark() {
-  const isDark = () => document.documentElement.classList.contains('dark');
-  const [dark, setDark] = useState(isDark);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(isDark()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
+import { useIsDark } from '../../../utils/useIsDark.js';
 
 export default function RocketCamera({ params = {} }) {
   const dark = useIsDark();
@@ -288,9 +278,9 @@ export default function RocketCamera({ params = {} }) {
       ref={containerRef}
       style={{
         padding: '16px',
-        background: 'var(--color-surface)',
+        background: 'var(--app-panel)',
         borderRadius: '12px',
-        border: '1px solid var(--color-border)',
+        border: '1px solid var(--app-line)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.05)'
       }}
     >
@@ -313,7 +303,7 @@ export default function RocketCamera({ params = {} }) {
         </button>
 
         <div style={{ flex: 1, minWidth: '240px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ color: 'var(--color-text-muted)', fontSize: '13px', whiteSpace: 'nowrap' }}>
+          <span style={{ color: 'var(--app-muted)', fontSize: '13px', whiteSpace: 'nowrap' }}>
             Rocket height h
           </span>
           <input
@@ -340,7 +330,7 @@ export default function RocketCamera({ params = {} }) {
             padding: '5px 12px',
             borderRadius: '6px',
             background: dark ? '#334155' : '#e2e8f0',
-            color: 'var(--color-text-muted)',
+            color: 'var(--app-muted)',
             border: 'none',
             cursor: 'pointer',
             fontSize: '12px'
@@ -429,7 +419,7 @@ export default function RocketCamera({ params = {} }) {
       <div style={{ 
         marginTop: '12px', 
         fontSize: '12.5px', 
-        color: 'var(--color-text-muted)', 
+        color: 'var(--app-muted)', 
         textAlign: 'center',
         lineHeight: '1.3'
       }}>
