@@ -1,103 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
+import { AhaBox, Callout, CodeBox, Heading, NumberedSteps, PagedViz, Para, Stat, Strong, Tabs, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
-import { useThemeColors } from '../../../hooks/useThemeColors';
 // ── dark-mode aware colour tokens ─────────────────────────────────────────────
-
 
 // ── primitives ────────────────────────────────────────────────────────────────
 const s = (obj) => Object.entries(obj).map(([k,v])=>`${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}:${v}`).join(';')
 
-function Tag({ label, color, C }) {
-  const map = { blue:[C.blueBg,C.blue], amber:[C.amberBg,C.amber], green:[C.greenBg,C.green],
-                red:[C.redBg,C.red], purple:[C.purpleBg,C.purple], teal:[C.tealBg,C.teal] }
-  const [bg, tc] = map[color] || map.blue
-  return <span style={{ display:'inline-block', fontSize:11, padding:'2px 9px', borderRadius:6,
-    background:bg, color:tc, fontWeight:500, marginBottom:10 }}>{label}</span>
-}
-
-function H({ children, C }) {
-  return <h3 style={{ fontSize:16, fontWeight:500, color:C.text, marginBottom:8, lineHeight:1.4 }}>{children}</h3>
-}
-
-function P({ children, C }) {
-  return <p style={{ fontSize:13, color:C.muted, lineHeight:1.75, marginBottom:10 }}>{children}</p>
-}
-
-function B({ children }) { return <span style={{ fontWeight:500 }}>{children}</span> }
-
-function Code({ children, C }) {
-  return <div style={{ background:C.surface2, borderRadius:8, padding:'10px 14px', fontFamily:'monospace',
-    fontSize:13, color:C.text, lineHeight:2, marginBottom:10, whiteSpace:'pre-wrap' }}>{children}</div>
-}
-
-function Callout({ children, color, C, title }) {
-  const map = { blue:[C.blueBg,C.blueBd,C.blue], amber:[C.amberBg,C.amberBd,C.amber],
-                green:[C.greenBg,C.greenBd,C.green], red:[C.redBg,C.redBd,C.red],
-                purple:[C.purpleBg,C.purpleBd,C.purple], teal:[C.tealBg,C.tealBd,C.teal] }
-  const [bg, bd, tc] = map[color] || map.amber
-  return <div style={{ borderLeft:`2px solid ${bd}`, background:bg, borderRadius:'0 6px 6px 0',
-    padding:'8px 12px', marginBottom:10 }}>
-    {title && <div style={{ fontSize:12, fontWeight:500, color:tc, marginBottom:4 }}>{title}</div>}
-    <p style={{ fontSize:13, color:tc, lineHeight:1.6, margin:0 }}>{children}</p>
-  </div>
-}
-
-function AhaBox({ title, children, C }) {
-  return <div style={{ background:C.greenBg, border:`1px solid ${C.greenBd}`, borderRadius:12,
-    padding:'1rem 1.25rem', marginBottom:10 }}>
-    <div style={{ fontSize:14, fontWeight:500, color:C.green, marginBottom:6 }}>{title}</div>
-    <div style={{ fontSize:13, color:C.green, lineHeight:1.65 }}>{children}</div>
-  </div>
-}
-
-function WarnBox({ title, children, C }) {
-  return <div style={{ background:C.redBg, border:`1px solid ${C.redBd}`, borderRadius:12,
-    padding:'1rem 1.25rem', marginBottom:10 }}>
-    <div style={{ fontSize:14, fontWeight:500, color:C.red, marginBottom:6 }}>{title}</div>
-    <div style={{ fontSize:13, color:C.red, lineHeight:1.65 }}>{children}</div>
-  </div>
-}
-
-function Steps({ steps, C }) {
-  return <div style={{ display:'flex', flexDirection:'column', gap:8, marginBottom:10 }}>
-    {steps.map((s, i) => (
-      <div key={i} style={{ display:'flex', gap:10, alignItems:'flex-start' }}>
-        <div style={{ width:22, height:22, borderRadius:'50%', background:C.blueBg, color:C.blue,
-          fontSize:11, fontWeight:500, flexShrink:0, marginTop:2,
-          display:'flex', alignItems:'center', justifyContent:'center' }}>{i+1}</div>
-        <div style={{ flex:1 }}>
-          <div style={{ fontFamily:'monospace', fontSize:13, color:C.text, background:C.surface2,
-            padding:'5px 10px', borderRadius:6, marginBottom:3 }}>{s.eq}</div>
-          {s.why && <div style={{ fontSize:12, color:C.muted, lineHeight:1.5 }}>{s.why}</div>}
-        </div>
-      </div>
-    ))}
-  </div>
-}
-
-function Tabs({ tabs, active, onChange, C }) {
-  return <div style={{ display:'flex', gap:6, marginBottom:10, flexWrap:'wrap' }}>
-    {tabs.map((t, i) => (
-      <button key={i} onClick={() => onChange(i)}
-        style={{ fontSize:12, padding:'5px 12px', borderRadius:8, cursor:'pointer',
-          border:`0.5px solid ${active===i ? C.blueBd : C.border}`,
-          background:active===i ? C.blueBg : 'transparent',
-          color:active===i ? C.blue : C.muted, fontWeight:active===i?500:400 }}>{t}</button>
-    ))}
-  </div>
-}
-
 function Grid2({ left, right }) {
   return <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8, marginBottom:10 }}>
     {left}{right}
-  </div>
-}
-
-function Mini({ label, value, color, C }) {
-  const tc = { blue:C.blue, green:C.green, amber:C.amber, red:C.red, purple:C.purple, teal:C.teal }[color] || C.text
-  return <div style={{ background:C.surface2, borderRadius:8, padding:'10px 12px' }}>
-    <div style={{ fontSize:11, color:C.hint, marginBottom:3 }}>{label}</div>
-    <div style={{ fontFamily:'monospace', fontSize:13, color:tc, whiteSpace:'pre-wrap', lineHeight:1.7 }}>{value}</div>
   </div>
 }
 
@@ -188,16 +99,16 @@ function CircleCanvas({ C }) {
 
 function Page0({ C }) {
   return <>
-    <Tag label="What & why" color="blue" C={C} />
-    <H C={C}>What is implicit differentiation?</H>
-    <P C={C}>Until now, every function you've differentiated has been <B>explicit</B> — y is alone on one side: y = x² + 3x. You can just differentiate the right side and you're done.</P>
-    <P C={C}>But lots of curves can't be written that way. The equation x² + y² = 25 describes a circle. You can't write y = (one clean formula) — you'd need two: y = √(25−x²) and y = −√(25−x²). And each one only covers half the circle.</P>
-    <Callout color="blue" title="Implicit means y is tangled up with x" C={C}>
+    <Tag label="What & why" color="blue" />
+    <Heading>What is implicit differentiation?</Heading>
+    <Para>Until now, every function you've differentiated has been <Strong>explicit</Strong> — y is alone on one side: y = x² + 3x. You can just differentiate the right side and you're done.</Para>
+    <Para>But lots of curves can't be written that way. The equation x² + y² = 25 describes a circle. You can't write y = (one clean formula) — you'd need two: y = √(25−x²) and y = −√(25−x²). And each one only covers half the circle.</Para>
+    <Callout color="blue" title="Implicit means y is tangled up with x">
       In an implicit equation, x and y appear mixed together and you can't cleanly isolate y. Examples: x² + y² = 25, x³ + y³ = 6xy, sin(xy) = x + y. Implicit differentiation lets you find dy/dx directly without ever solving for y.
     </Callout>
-    <P C={C}>Move your cursor over the circle below. The slope at each point comes from dy/dx = −x/y — which we'll derive in a moment.</P>
+    <Para>Move your cursor over the circle below. The slope at each point comes from dy/dx = −x/y — which we'll derive in a moment.</Para>
     <CircleCanvas C={C} />
-    <AhaBox title="The key idea in one sentence" C={C}>
+    <AhaBox title="The key idea in one sentence">
       Treat y as a function of x (even though we haven't written it that way), differentiate both sides of the equation, then solve the result for dy/dx.
     </AhaBox>
   </>
@@ -205,31 +116,31 @@ function Page0({ C }) {
 
 function Page1({ C }) {
   return <>
-    <Tag label="The core rule" color="amber" C={C} />
-    <H C={C}>The one rule that makes it all work: chain rule on y</H>
-    <P C={C}>Here's the entire engine of implicit differentiation. When you differentiate a term that contains y, you must use the chain rule — because y is secretly a function of x.</P>
-    <P C={C}>Think of it this way: if y = f(x) (some unknown function), then y² = [f(x)]². The chain rule says:</P>
-    <Code C={C}>{`d/dx [y²] = 2y · dy/dx`}</Code>
-    <P C={C}>The 2y comes from differentiating y² (just like d/dx[u²] = 2u). The dy/dx at the end is the chain rule's "times derivative of inside." Since y is inside, and y is a function of x, we multiply by dy/dx.</P>
+    <Tag label="The core rule" color="amber" />
+    <Heading>The one rule that makes it all work: chain rule on y</Heading>
+    <Para>Here's the entire engine of implicit differentiation. When you differentiate a term that contains y, you must use the chain rule — because y is secretly a function of x.</Para>
+    <Para>Think of it this way: if y = f(x) (some unknown function), then y² = [f(x)]². The chain rule says:</Para>
+    <CodeBox>{`d/dx [y²] = 2y · dy/dx`}</CodeBox>
+    <Para>The 2y comes from differentiating y² (just like d/dx[u²] = 2u). The dy/dx at the end is the chain rule's "times derivative of inside." Since y is inside, and y is a function of x, we multiply by dy/dx.</Para>
     <Grid2
-      left={<Mini label="Explicit — easy case" color="blue" C={C}
+      left={<Stat label="Explicit — easy case" color="blue"
         value={`y = x²\ndy/dx = 2x\n\nThe x just differentiates normally.`} />}
-      right={<Mini label="Implicit — chain rule fires" color="amber" C={C}
+      right={<Stat label="Implicit — chain rule fires" color="amber"
         value={`d/dx[y²] = 2y · dy/dx\n\nEvery y term gets\n· dy/dx tacked on.`} />}
     />
-    <WarnBox title="The #1 mistake in implicit differentiation" C={C}>
+    <WarnBox title="The #1 mistake in implicit differentiation">
       Forgetting to write dy/dx after differentiating a y term. If you write d/dx[y²] = 2y and stop, you've lost the dy/dx — your answer will be wrong. Every single y term that you differentiate must get a · dy/dx multiplied on.
     </WarnBox>
-    <P C={C}>Here's the pattern for every y term you'll encounter:</P>
-    <Code C={C}>{`d/dx[y]   = 1 · dy/dx = dy/dx
+    <Para>Here's the pattern for every y term you'll encounter:</Para>
+    <CodeBox>{`d/dx[y]   = 1 · dy/dx = dy/dx
 d/dx[y²]  = 2y · dy/dx
 d/dx[y³]  = 3y² · dy/dx
 d/dx[yⁿ]  = n·yⁿ⁻¹ · dy/dx
 
 d/dx[sin(y)] = cos(y) · dy/dx
 d/dx[eʸ]     = eʸ · dy/dx
-d/dx[ln(y)]  = (1/y) · dy/dx`}</Code>
-    <Callout color="green" title="The pattern to memorize" C={C}>
+d/dx[ln(y)]  = (1/y) · dy/dx`}</CodeBox>
+    <Callout color="green" title="The pattern to memorize">
       Differentiate the y expression as if y were x, then multiply the whole thing by dy/dx. That's it. The dy/dx is always a factor at the end.
     </Callout>
   </>
@@ -237,10 +148,10 @@ d/dx[ln(y)]  = (1/y) · dy/dx`}</Code>
 
 function Page2({ C }) {
   return <>
-    <Tag label="The method" color="blue" C={C} />
-    <H C={C}>The 4-step method — applied to x² + y² = 25</H>
-    <P C={C}>Let's do the full circle example step by step. Same 4 steps every time, no matter how complicated the equation.</P>
-    <Steps C={C} steps={[
+    <Tag label="The method" color="blue" />
+    <Heading>The 4-step method — applied to x² + y² = 25</Heading>
+    <Para>Let's do the full circle example step by step. Same 4 steps every time, no matter how complicated the equation.</Para>
+    <NumberedSteps steps={[
       {
         eq: 'Start: x² + y² = 25',
         why: 'The equation as given. We want dy/dx — the slope of the curve at any point (x, y).',
@@ -262,10 +173,10 @@ function Page2({ C }) {
         why: 'Step 4: Solve for dy/dx by dividing. Done. The answer has both x and y in it — that is normal and expected.',
       },
     ]} />
-    <AhaBox title="Why does the answer have both x and y?" C={C}>
+    <AhaBox title="Why does the answer have both x and y?">
       For explicit functions y = f(x), the slope depends only on x. But for implicit curves, a single x value can give multiple points on the curve (e.g., x=3 gives both (3,4) and (3,−4) on the circle). So the slope naturally depends on both x and y — you need both coordinates to know which point you're at.
     </AhaBox>
-    <Callout color="amber" title="Always leave dy/dx in the answer if needed" C={C}>
+    <Callout color="amber" title="Always leave dy/dx in the answer if needed">
       Your final answer for dy/dx can contain y. That's completely valid. You do not need to substitute y back in terms of x unless the problem asks for the slope at a specific point.
     </Callout>
   </>
@@ -316,18 +227,18 @@ function Page3({ C }) {
     },
   ]
   return <>
-    <Tag label="More examples" color="blue" C={C} />
-    <H C={C}>Practice examples — click to work through each one</H>
-    <P C={C}>Each example introduces a new wrinkle. Work through them in order — they build on each other.</P>
-    <Tabs tabs={examples.map(e => e.label)} active={tab} onChange={setTab} C={C} />
-    <Steps C={C} steps={examples[tab].steps} />
-    {tab === 1 && <Callout color="amber" title="Product rule + implicit = both rules at once" C={C}>
+    <Tag label="More examples" color="blue" />
+    <Heading>Practice examples — click to work through each one</Heading>
+    <Para>Each example introduces a new wrinkle. Work through them in order — they build on each other.</Para>
+    <Tabs tabs={examples.map(e => e.label)} active={tab} onChange={setTab} />
+    <NumberedSteps steps={examples[tab].steps} />
+    {tab === 1 && <Callout color="amber" title="Product rule + implicit = both rules at once">
       When you have a term like x²y, you need the product rule AND the chain-rule-on-y pattern together. Treat x² as one factor and y as the other. After differentiating: d/dx[x²]·y + x²·d/dx[y] = 2xy + x²·dy/dx. The x² out front of dy/dx stays because x² is the coefficient of the y factor.
     </Callout>}
-    {tab === 2 && <Callout color="green" title="Connection to inverse trig" C={C}>
+    {tab === 2 && <Callout color="green" title="Connection to inverse trig">
       sin(y) = x is just y = arcsin(x) rewritten. Implicit differentiation gives dy/dx = 1/cos(y). Using the triangle identity cos(y) = √(1−x²), we get dy/dx = 1/√(1−x²) — the arcsin derivative formula. Implicit differentiation is how that formula is proved.
     </Callout>}
-    {tab === 3 && <Callout color="amber" title="Factor out dy/dx — the key algebra move" C={C}>
+    {tab === 3 && <Callout color="amber" title="Factor out dy/dx — the key algebra move">
       Whenever dy/dx appears in more than one term, you must factor it out before you can solve. Collect all terms with dy/dx on one side, factor, then divide. Don't try to solve for dy/dx term by term — group first, then divide.
     </Callout>}
   </>
@@ -384,10 +295,10 @@ function Page4({ C }) {
   const bgColor = g.color === 'red' ? C.redBg : C.amberBg
   const tcColor = g.color === 'red' ? C.red : C.amber
   return <>
-    <Tag label="Gotchas" color="red" C={C} />
-    <H C={C}>The 6 mistakes everyone makes — and how to avoid them</H>
-    <P C={C}>These are the most common errors on implicit differentiation assignments. Every one of them will cost you marks if you're not looking for them.</P>
-    <Tabs tabs={GOTCHAS.map((g,i) => `${i+1}. ${g.label}`)} active={tab} onChange={setTab} C={C} />
+    <Tag label="Gotchas" color="red" />
+    <Heading>The 6 mistakes everyone makes — and how to avoid them</Heading>
+    <Para>These are the most common errors on implicit differentiation assignments. Every one of them will cost you marks if you're not looking for them.</Para>
+    <Tabs tabs={GOTCHAS.map((g,i) => `${i+1}. ${g.label}`)} active={tab} onChange={setTab} />
     <div style={{ background:C.redBg, border:`1px solid ${C.redBd}`, borderRadius:8,
       padding:'10px 14px', marginBottom:8 }}>
       <div style={{ fontSize:11, color:C.red, marginBottom:4, fontWeight:500 }}>Wrong</div>
@@ -398,7 +309,7 @@ function Page4({ C }) {
       <div style={{ fontSize:11, color:C.green, marginBottom:4, fontWeight:500 }}>Correct</div>
       <div style={{ fontFamily:'monospace', fontSize:13, color:C.green, whiteSpace:'pre-wrap' }}>{g.good}</div>
     </div>
-    <Callout color={g.color} title="Why this happens and how to catch it" C={C}>{g.why}</Callout>
+    <Callout color={g.color} title="Why this happens and how to catch it">{g.why}</Callout>
   </>
 }
 
@@ -441,17 +352,17 @@ function Page5({ C }) {
     },
   ]
   return <>
-    <Tag label="Tangent lines" color="teal" C={C} />
-    <H C={C}>Finding tangent lines with implicit differentiation</H>
-    <P C={C}>Finding a tangent line is a two-step process: first get dy/dx using implicit differentiation, then evaluate it at the given point to get the slope, then use point-slope form.</P>
-    <Code C={C}>{`Tangent line formula:  y − y₀ = m(x − x₀)
-where m = dy/dx evaluated at (x₀, y₀)`}</Code>
-    <Callout color="blue" title="Important: always substitute the point into dy/dx, not into the original equation" C={C}>
+    <Tag label="Tangent lines" color="teal" />
+    <Heading>Finding tangent lines with implicit differentiation</Heading>
+    <Para>Finding a tangent line is a two-step process: first get dy/dx using implicit differentiation, then evaluate it at the given point to get the slope, then use point-slope form.</Para>
+    <CodeBox>{`Tangent line formula:  y − y₀ = m(x − x₀)
+where m = dy/dx evaluated at (x₀, y₀)`}</CodeBox>
+    <Callout color="blue" title="Important: always substitute the point into dy/dx, not into the original equation">
       You already know the point (x₀, y₀) is on the curve. Don't re-check that. Just plug (x₀, y₀) into your dy/dx expression to get the numerical slope m.
     </Callout>
-    <Tabs tabs={TANGENTS.map(t => t.label)} active={tab} onChange={setTab} C={C} />
-    <Steps C={C} steps={TANGENTS[tab].steps} />
-    {tab === 1 && <WarnBox title="When 0/0 appears in dy/dx" C={C}>
+    <Tabs tabs={TANGENTS.map(t => t.label)} active={tab} onChange={setTab} />
+    <NumberedSteps steps={TANGENTS[tab].steps} />
+    {tab === 1 && <WarnBox title="When 0/0 appears in dy/dx">
       If plugging in a point gives 0/0, the curve has a singular point there — a self-intersection, cusp, or node. Implicit differentiation breaks down at these points. On an assignment, check you have the right point, or the problem will clarify it's a special case.
     </WarnBox>}
   </>
@@ -459,11 +370,11 @@ where m = dy/dx evaluated at (x₀, y₀)`}</Code>
 
 function Page6({ C }) {
   return <>
-    <Tag label="Second derivative" color="purple" C={C} />
-    <H C={C}>Finding d²y/dx² — the second derivative</H>
-    <P C={C}>Sometimes assignments ask for the second derivative d²y/dx² (written y″). The process: differentiate dy/dx once more with respect to x — implicitly again.</P>
-    <P C={C}>Example: find y″ for x² + y² = 25.</P>
-    <Steps C={C} steps={[
+    <Tag label="Second derivative" color="purple" />
+    <Heading>Finding d²y/dx² — the second derivative</Heading>
+    <Para>Sometimes assignments ask for the second derivative d²y/dx² (written y″). The process: differentiate dy/dx once more with respect to x — implicitly again.</Para>
+    <Para>Example: find y″ for x² + y² = 25.</Para>
+    <NumberedSteps steps={[
       { eq: 'Start with dy/dx = −x/y', why: "We already found this. Now differentiate it again with respect to x." },
       { eq: "d²y/dx² = d/dx[−x/y]", why: "Apply d/dx to both sides of dy/dx = −x/y." },
       { eq: "= −(d/dx[x] · y − x · d/dx[y]) / y²", why: "Quotient rule: d/dx[−x/y] = −(y·1 − x·dy/dx) / y²." },
@@ -473,13 +384,13 @@ function Page6({ C }) {
       { eq: "= −(y² + x²) / y³", why: "Multiply numerator and denominator by y: (y + x²/y)·y = y² + x²." },
       { eq: "= −25 / y³", why: "Since x² + y² = 25 on the curve, substitute y² + x² = 25. Final answer." },
     ]} />
-    <AhaBox title="The key move: substitute dy/dx back in" C={C}>
+    <AhaBox title="The key move: substitute dy/dx back in">
       After using the quotient/product rule to differentiate dy/dx, you'll have dy/dx appearing inside the expression. Always substitute your dy/dx formula back in and simplify. Also use the original equation to simplify if possible (like x²+y²=25 above).
     </AhaBox>
-    <Callout color="purple" title="Step-by-step checklist for y″" C={C}>
+    <Callout color="purple" title="Step-by-step checklist for y″">
       (1) Find dy/dx by implicit differentiation. (2) Write d/dx applied to both sides of dy/dx = (expression). (3) Differentiate the right side — treat dy/dx as a variable, use product/quotient rule as needed. (4) Substitute your dy/dx formula into the result. (5) Use the original equation to simplify further if possible.
     </Callout>
-    <WarnBox title="Don't differentiate the original equation twice" C={C}>
+    <WarnBox title="Don't differentiate the original equation twice">
       A common mistake: going back to the original equation (x² + y² = 25) and differentiating again instead of differentiating dy/dx. You must differentiate the dy/dx expression, not the original curve equation.
     </WarnBox>
   </>
@@ -553,26 +464,26 @@ function Page7({ C }) {
   ]
   const p = PROBLEMS[tab]
   return <>
-    <Tag label="Assignment problems" color="purple" C={C} />
-    <H C={C}>Full worked examples — every problem type you'll see</H>
-    <P C={C}>These cover every category that appears on Calc 1 implicit differentiation assignments. Work through the ones that match your problem set.</P>
-    <Tabs tabs={PROBLEMS.map(p => p.label)} active={tab} onChange={setTab} C={C} />
+    <Tag label="Assignment problems" color="purple" />
+    <Heading>Full worked examples — every problem type you'll see</Heading>
+    <Para>These cover every category that appears on Calc 1 implicit differentiation assignments. Work through the ones that match your problem set.</Para>
+    <Tabs tabs={PROBLEMS.map(p => p.label)} active={tab} onChange={setTab} />
     <div style={{ background:C.blueBg, border:`0.5px solid ${C.blueBd}`, borderRadius:8,
       padding:'8px 14px', marginBottom:10 }}>
       <span style={{ fontSize:11, color:C.blue, fontWeight:500 }}>Problem: </span>
       <span style={{ fontFamily:'monospace', fontSize:13, color:C.blue }}>{p.problem}</span>
     </div>
-    <Steps C={C} steps={p.steps} />
-    {p.note && <Callout color="amber" title="Note for this type" C={C}>{p.note}</Callout>}
+    <NumberedSteps steps={p.steps} />
+    {p.note && <Callout color="amber" title="Note for this type">{p.note}</Callout>}
   </>
 }
 
 function Page8({ C }) {
   return <>
-    <Tag label="Reference card" color="green" C={C} />
-    <H C={C}>Everything on one page — your cheat sheet</H>
-    <P C={C}>The complete reference for implicit differentiation. Keep this open during assignments.</P>
-    <Code C={C}>{`THE 4-STEP METHOD
+    <Tag label="Reference card" color="green" />
+    <Heading>Everything on one page — your cheat sheet</Heading>
+    <Para>The complete reference for implicit differentiation. Keep this open during assignments.</Para>
+    <CodeBox>{`THE 4-STEP METHOD
 ─────────────────────────────────────────
 1. Differentiate BOTH sides w.r.t. x
 2. Apply chain rule to every y term (add · dy/dx)
@@ -608,13 +519,13 @@ SECOND DERIVATIVE y″
 1. Find dy/dx
 2. Differentiate dy/dx again (use quotient rule)
 3. Substitute dy/dx back in
-4. Use original equation to simplify if possible`}</Code>
-    <WarnBox title="The 3 things that lose marks every time" C={C}>
+4. Use original equation to simplify if possible`}</CodeBox>
+    <WarnBox title="The 3 things that lose marks every time">
       1. Missing · dy/dx on a y term after differentiating it.
       2. Not using product rule on mixed terms like x²y or xy³.
       3. Trying to solve for dy/dx before factoring it out when it appears multiple times.
     </WarnBox>
-    <AhaBox title="How to check your answer" C={C}>
+    <AhaBox title="How to check your answer">
       Pick a specific point (x₀, y₀) on the curve. Plug it into your dy/dx formula to get a number. Then estimate the slope numerically: take two points very close together on the curve and compute Δy/Δx. If the numbers match, your dy/dx is correct.
     </AhaBox>
   </>
@@ -634,71 +545,6 @@ const PAGES = [
 ]
 
 // ── root component ────────────────────────────────────────────────────────────
-export default function ImplicitDifferentiation({ params = {} }) {
-  const C = useThemeColors()
-  const containerRef = useRef(null)
-  const [page, setPage] = useState(params.currentStep ?? 0)
-
-  useEffect(() => {
-    if (params.currentStep !== undefined)
-      setPage(Math.min(params.currentStep, PAGES.length - 1))
-  }, [params.currentStep])
-
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)].component
-
-  return (
-    <div ref={containerRef} style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      {/* progress dots */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 12, flexWrap: 'wrap' }}>
-        {PAGES.map((pg, i) => (
-          <button key={i} onClick={() => setPage(i)}
-            style={{ flex: '1 1 auto', height: 4, borderRadius: 2, cursor: 'pointer', border: 'none',
-              minWidth: 20,
-              background: i < page ? C.blue : i === page ? C.amber : C.border,
-              transition: 'background .25s' }} />
-        ))}
-      </div>
-      {/* page label */}
-      <div style={{ fontSize: 11, color: C.hint, marginBottom: 10, display: 'flex',
-        justifyContent: 'space-between' }}>
-        <span>{PAGES[page].label}</span>
-        <span>{page + 1} / {PAGES.length}</span>
-      </div>
-
-      {/* content */}
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border}`,
-        borderRadius: 12, padding: '1.25rem', marginBottom: 12 }}>
-        <PageComponent C={C} />
-      </div>
-
-      {/* nav */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)}
-          style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8,
-            cursor: page === 0 ? 'default' : 'pointer',
-            border: `0.5px solid ${C.border}`, background: 'transparent',
-            color: C.text, opacity: page === 0 ? 0.3 : 1 }}>
-          ← Back
-        </button>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
-          {PAGES.map((pg, i) => (
-            <button key={i} onClick={() => setPage(i)}
-              style={{ fontSize: 11, padding: '3px 8px', borderRadius: 6, cursor: 'pointer',
-                border: `0.5px solid ${i === page ? C.amberBd : C.border}`,
-                background: i === page ? C.amberBg : 'transparent',
-                color: i === page ? C.amber : C.hint }}>
-              {pg.label}
-            </button>
-          ))}
-        </div>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)}
-          style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8,
-            cursor: page === PAGES.length - 1 ? 'default' : 'pointer',
-            border: 'none', background: C.text, color: C.bg,
-            opacity: page === PAGES.length - 1 ? 0.3 : 1 }}>
-          Next →
-        </button>
-      </div>
-    </div>
-  )
+export default function ImplicitDifferentiation({ params }) {
+  return <PagedViz pages={PAGES.map(page => page.component)} labels={PAGES.map(page => page.label)} step={params?.currentStep} />
 }

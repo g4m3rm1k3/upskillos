@@ -1,40 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { AhaBox, Callout, CodeBox, Heading, PagedViz, Para, Strong, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Heading({ children, C }) {
-  return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3>
-}
-function Para({ children, C }) {
-  return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p>
-}
-function Strong({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function AhaBox({ title, children, C }) {
-  return <div style={{ background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
-function WarnBox({ title, children, C }) {
-  return <div style={{ background: C.redBg, border: `1px solid ${C.redBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.red, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.red, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
-function CodeBox({ children, C }) {
-  return <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', fontFamily: 'monospace', fontSize: 12, color: C.text, lineHeight: 2, marginBottom: 10, whiteSpace: 'pre-wrap' }}>{children}</div>
-}
-function WhyBox({ children, C }) {
-  return <div style={{ background: C.greenBg, borderLeft: `3px solid ${C.greenBd}`, borderRadius: '0 6px 6px 0', padding: '10px 14px', marginBottom: 12 }}>
-    <p style={{ fontSize: 13, color: C.green, lineHeight: 1.65, margin: 0 }}>{children}</p>
-  </div>
-}
-function Pill({ label, color, C }) {
-  const map = { green: [C.greenBg, C.green], purple: [C.purpleBg, C.purple], red: [C.redBg, C.red], blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber] }
-  const [bg, tc] = map[color] || map.blue
-  return <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 8px', borderRadius: 6, background: bg, color: tc, fontWeight: 500, margin: '2px 2px 4px 0' }}>{label}</span>
-}
 function StepNum({ n, C }) {
   return <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 22, height: 22, borderRadius: '50%', background: C.surface2, border: `0.5px solid ${C.border}`, fontSize: 11, color: C.muted, flexShrink: 0, marginRight: 8 }}>{n}</span>
 }
@@ -247,18 +213,18 @@ But 9 ≠ 10. These planes never intersect.`,
 function PageConcept({ C }) {
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.blue, background: C.blueBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Module 1 — Linear Systems & Row Reduction</div>
-    <WhyBox C={C}>
+    <Callout color="green">
       <strong style={{ fontWeight: 500 }}>Why this exists:</strong> Any time you have multiple unknowns constrained by multiple equations, you have a linear system. CNC controllers, circuit solvers, structural FEA, computer graphics pipelines — they all reduce to this exact operation. Row reduction is how you solve them systematically, every time, without guessing.
-    </WhyBox>
+    </Callout>
 
-    <Heading C={C}>What a linear equation is</Heading>
-    <Para C={C}>A <Strong>linear equation</Strong> in variables x₁…xₙ has the form a₁x₁ + a₂x₂ + … + aₙxₙ = b. "Linear" means no variable is squared, multiplied by another variable, or inside a function.</Para>
-    <CodeBox C={C}>{`2x + 3y − z = 7   ✓ linear
+    <Heading>What a linear equation is</Heading>
+    <Para>A <Strong>linear equation</Strong> in variables x₁…xₙ has the form a₁x₁ + a₂x₂ + … + aₙxₙ = b. "Linear" means no variable is squared, multiplied by another variable, or inside a function.</Para>
+    <CodeBox>{`2x + 3y − z = 7   ✓ linear
 x² + y = 5        ✗ not linear (x squared)
 x·y = 3           ✗ not linear (product of unknowns)
 4x₁ − x₂ + 6x₃ = 0  ✓ linear`}</CodeBox>
 
-    <Heading C={C}>Three possible outcomes — always exactly one of these</Heading>
+    <Heading>Three possible outcomes — always exactly one of these</Heading>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>
       <div style={{ background: C.greenBg, borderRadius: 8, padding: '10px 12px' }}>
         <div style={{ fontSize: 11, color: C.green, marginBottom: 3 }}>Unique solution</div>
@@ -274,15 +240,15 @@ x·y = 3           ✗ not linear (product of unknowns)
       <div style={{ fontSize: 13, fontWeight: 500, color: C.purple }}>Same line — free variable(s)</div>
     </div>
 
-    <Heading C={C}>The augmented matrix</Heading>
-    <Para C={C}>Every system maps to a matrix. Append the constants as column b to get the augmented matrix [A|b]. Missing variables get coefficient 0 — never skip a slot.</Para>
-    <CodeBox C={C}>{`System:            Augmented [A|b]:
+    <Heading>The augmented matrix</Heading>
+    <Para>Every system maps to a matrix. Append the constants as column b to get the augmented matrix [A|b]. Missing variables get coefficient 0 — never skip a slot.</Para>
+    <CodeBox>{`System:            Augmented [A|b]:
 2x + 3y − z = 1   [ 2   3  −1 | 1 ]
  x −  y + 2z = 4   [ 1  −1   2 | 4 ]
 3x + 2y +  z = 5   [ 3   2   1 | 5 ]`}</CodeBox>
 
-    <Heading C={C}>Three elementary row operations (EROs)</Heading>
-    <Para C={C}>These are the only legal moves. Each one preserves the solution set.</Para>
+    <Heading>Three elementary row operations (EROs)</Heading>
+    <Para>These are the only legal moves. Each one preserves the solution set.</Para>
     {[
       ['Swap', 'Rᵢ ↔ Rⱼ — changes order, not solution'],
       ['Scale', 'Rᵢ → kRᵢ (k ≠ 0) — same as multiplying both sides of an equation'],
@@ -294,16 +260,16 @@ x·y = 3           ✗ not linear (product of unknowns)
       </div>
     ))}
 
-    <Heading C={C}>REF and RREF</Heading>
-    <Para C={C}><Strong>Row echelon form (REF):</Strong> staircase of pivots, zeros below each pivot, zero rows at bottom.</Para>
-    <Para C={C}><Strong>Reduced REF (RREF):</Strong> REF plus every pivot = 1 and zeros above pivots too. Solution reads directly from the last column.</Para>
+    <Heading>REF and RREF</Heading>
+    <Para><Strong>Row echelon form (REF):</Strong> staircase of pivots, zeros below each pivot, zero rows at bottom.</Para>
+    <Para><Strong>Reduced REF (RREF):</Strong> REF plus every pivot = 1 and zeros above pivots too. Solution reads directly from the last column.</Para>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 12 }}>
-      <Pill label="consistent = ≥1 solution" color="green" C={C} />
-      <Pill label="0 = nonzero row → inconsistent" color="red" C={C} />
-      <Pill label="free variable = ∞ solutions" color="purple" C={C} />
-      <Pill label="n pivots in n vars = unique" color="blue" C={C} />
+      <Tag label="consistent = ≥1 solution" color="green" />
+      <Tag label="0 = nonzero row → inconsistent" color="red" />
+      <Tag label="free variable = ∞ solutions" color="purple" />
+      <Tag label="n pivots in n vars = unique" color="blue" />
     </div>
-    <AhaBox title="The core insight" C={C}>
+    <AhaBox title="The core insight">
       Row operations turn an opaque system of equations into a transparent staircase. Every step preserves all solutions while making the structure clearer. RREF is the end state where each variable's value (or freedom) is immediately readable.
     </AhaBox>
   </>
@@ -314,7 +280,7 @@ function PageCanonical({ C }) {
   const s = STEPS[cur]
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.amber, background: C.amberBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Step-through — 3×3 complete row reduction</div>
-    <Heading C={C}>Solve step by step: x + y + z = 6, 2x + y − 3z = −5, 3x − 2y + z = 2</Heading>
+    <Heading>Solve step by step: x + y + z = 6, 2x + y − 3z = −5, 3x − 2y + z = 2</Heading>
     <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', marginBottom: 10 }}>
       <div style={{ fontSize: 11, color: C.hint, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Augmented matrix</div>
       {s.mat.map((row, ri) => <MatRow key={ri} row={row} pivots={s.pivots} isAug C={C} />)}
@@ -335,7 +301,7 @@ function PageCanonical({ C }) {
         style={{ fontSize: 12, padding: '6px 14px', borderRadius: 7, border: `0.5px solid ${C.border}`, background: 'transparent', color: C.muted, cursor: 'pointer' }}>Reset</button>
     </div>
     {cur === STEPS.length - 1 && (
-      <AhaBox title="RREF reached" C={C} style={{ marginTop: 12 }}>
+      <AhaBox title="RREF reached" style={{ marginTop: 12 }}>
         Identity on the left, solution on the right: x = 1, y = 2, z = 3. No back-substitution needed — you read the answer directly.
       </AhaBox>
     )}
@@ -345,17 +311,17 @@ function PageCanonical({ C }) {
 function PageRealWorld({ C }) {
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.green, background: C.greenBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Real World — CNC Machine Positioning</div>
-    <WhyBox C={C}>
+    <Callout color="green">
       A CNC controller reads multiple sensors simultaneously. Each sensor gives one linear constraint on the tool's position. The controller solves the resulting linear system in real time — exactly what you do by hand in this module.
-    </WhyBox>
+    </Callout>
 
-    <Heading C={C}>The setup</Heading>
-    <Para C={C}>A 3-axis mill has position encoders on X, Y, Z. After a tool change, three encoder cross-checks give:</Para>
-    <CodeBox C={C}>{`Encoder A:  2x + y + z = 10   (combined X+Y+Z reading)
+    <Heading>The setup</Heading>
+    <Para>A 3-axis mill has position encoders on X, Y, Z. After a tool change, three encoder cross-checks give:</Para>
+    <CodeBox>{`Encoder A:  2x + y + z = 10   (combined X+Y+Z reading)
 Encoder B:   x − y + z =  2   (differential XZ vs Y)
 Encoder C:   x + y − z =  0   (XY plane check)`}</CodeBox>
-    <Para C={C}>The controller writes this as an augmented matrix and row-reduces:</Para>
-    <CodeBox C={C}>{`Step 1 — augmented matrix:
+    <Para>The controller writes this as an augmented matrix and row-reduces:</Para>
+    <CodeBox>{`Step 1 — augmented matrix:
 [ 2   1   1 | 10 ]
 [ 1  −1   1 |  2 ]
 [ 1   1  −1 |  0 ]
@@ -379,16 +345,16 @@ RREF result:
 
 Tool origin confirmed: (3, 2, 4.5) mm from datum`}</CodeBox>
 
-    <Heading C={C}>What happens when sensors contradict</Heading>
-    <Para C={C}>If a faulty encoder produces an inconsistent system, the RREF contains a row like [0 0 0 | 5] — meaning 0 = 5. The controller detects this and halts rather than machining in the wrong place.</Para>
+    <Heading>What happens when sensors contradict</Heading>
+    <Para>If a faulty encoder produces an inconsistent system, the RREF contains a row like [0 0 0 | 5] — meaning 0 = 5. The controller detects this and halts rather than machining in the wrong place.</Para>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 12 }}>
-      <Pill label="inconsistent → controller fault" color="red" C={C} />
-      <Pill label="free variable → under-determined position" color="purple" C={C} />
-      <Pill label="unique solution → confirmed position" color="green" C={C} />
+      <Tag label="inconsistent → controller fault" color="red" />
+      <Tag label="free variable → under-determined position" color="purple" />
+      <Tag label="unique solution → confirmed position" color="green" />
     </div>
 
-    <Heading C={C}>MATLAB / OpenMAT code</Heading>
-    <CodeBox C={C}>{`A = [2 1 1; 1 -1 1; 1 1 -1];
+    <Heading>MATLAB / OpenMAT code</Heading>
+    <CodeBox>{`A = [2 1 1; 1 -1 1; 1 1 -1];
 b = [10; 2; 0];
 Aug = [A b];
 rref(Aug)       % gives RREF directly
@@ -400,7 +366,7 @@ if rank(A) == rank(Aug)
 else
   disp('Inconsistent — sensor fault')
 end`}</CodeBox>
-    <AhaBox title="The engineering takeaway" C={C}>
+    <AhaBox title="The engineering takeaway">
       Every engineering system with multiple constraints can be expressed as Ax=b. Row reduction is not abstract — it is literally the algorithm running inside every CNC controller, finite element solver, and circuit simulator.
     </AhaBox>
   </>
@@ -467,8 +433,8 @@ function PageInteractive({ C }) {
 
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.purple, background: C.purpleBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Interactive — Row Reducer</div>
-    <Heading C={C}>Reduce a 3×3 system to RREF yourself</Heading>
-    <Para C={C}>Choose a preset, apply row operations, and watch the matrix update. Try to reach RREF before clicking "Auto RREF".</Para>
+    <Heading>Reduce a 3×3 system to RREF yourself</Heading>
+    <Para>Choose a preset, apply row operations, and watch the matrix update. Try to reach RREF before clicking "Auto RREF".</Para>
 
     <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
       {['System A (unique)', 'System B (∞ solutions)', 'System C (no solution)'].map((label, i) => (
@@ -553,8 +519,8 @@ function PagePractice({ C }) {
   const btn = { fontSize: 12, padding: '5px 12px', borderRadius: 7, cursor: 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.muted, marginTop: 6 }
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.teal, background: C.tealBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Practice problems</div>
-    <Heading C={C}>Work each problem by hand, then reveal the answer</Heading>
-    <Para C={C}>Attempt before revealing — that's the only way it sticks.</Para>
+    <Heading>Work each problem by hand, then reveal the answer</Heading>
+    <Para>Attempt before revealing — that's the only way it sticks.</Para>
     {PRACTICE.map((p, i) => (
       <div key={i} style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 10, padding: '1rem 1.25rem', marginBottom: 12 }}>
         <div style={{ fontSize: 11, color: C.hint, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{p.ctx}</div>
@@ -567,7 +533,7 @@ function PagePractice({ C }) {
         )}
       </div>
     ))}
-    <WarnBox title="Common mistake" C={C}>
+    <WarnBox title="Common mistake">
       Forgetting that row operations affect the entire row including the augmented column. When you add k times row j to row i, every entry changes — including the constant on the right of the vertical bar.
     </WarnBox>
   </>
@@ -576,36 +542,6 @@ function PagePractice({ C }) {
 const PAGES = [PageConcept, PageCanonical, PageRealWorld, PageInteractive, PagePractice]
 const PAGE_LABELS = ['Concept', 'Step-through', 'Real world', 'Interactive', 'Practice']
 
-export default function LALinearSystemsModule({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => {
-    if (params.currentStep !== undefined)
-      setPage(Math.min(params.currentStep, PAGES.length - 1))
-  }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_LABELS.map((_, i) => (
-          <div key={i} onClick={() => setPage(i)} style={{ flex: 1, height: 4, borderRadius: 2, cursor: 'pointer', transition: 'background .25s', background: i < page ? C.blue : i === page ? C.amber : C.border }} />
-        ))}
-      </div>
-      <div style={{ display: 'flex', gap: 5, marginBottom: 10, flexWrap: 'wrap' }}>
-        {PAGE_LABELS.map((label, i) => (
-          <button key={i} onClick={() => setPage(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: `0.5px solid ${i === page ? C.amberBd : C.border}`, background: i === page ? C.amberBg : 'transparent', color: i === page ? C.amber : C.hint }}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 12, padding: '1.25rem', marginBottom: 12 }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === 0 ? 'default' : 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.text, opacity: page === 0 ? 0.3 : 1 }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === PAGES.length - 1 ? 'default' : 'pointer', border: 'none', background: C.text, color: C.bg, opacity: page === PAGES.length - 1 ? 0.3 : 1 }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function LALinearSystemsModule({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

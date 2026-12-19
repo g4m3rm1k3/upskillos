@@ -1,16 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({label,color,C}){const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>}
-function Heading({children,C}){return<h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>}
-function Para({children,C}){return<p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>}
-function Strong({children}){return<span style={{fontWeight:500}}>{children}</span>}
-function Callout({children,color,title,C}){const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>}
-function AhaBox({title,children,C}){return<div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>}
-function WarnBox({title,children,C}){return<div style={{background:C.redBg,border:`1px solid ${C.redBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.red,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.red,lineHeight:1.65}}>{children}</div></div>}
-function CodeBox({children,C}){return<div style={{background:C.surface2,borderRadius:8,padding:'10px 14px',fontFamily:'monospace',fontSize:12,color:C.text,lineHeight:1.9,marginBottom:10,whiteSpace:'pre-wrap'}}>{children}</div>}
+import { AhaBox, Callout, CodeBox, Heading, PagedViz, Para, Strong, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
 // ── Event loop simulation ─────────────────────────────────────────────────────
 const SCENARIOS = [
@@ -131,15 +120,15 @@ function EventLoopViz({scenario, C}) {
 function PageEventLoop({C}){
   const [sc,setSc]=useState(0)
   return<>
-    <Tag label="Lesson 9 — Event Loop" color="blue" C={C}/>
-    <Heading C={C}>JavaScript is single-threaded — it can only do one thing at a time</Heading>
-    <Para C={C}>JavaScript has one call stack. Only one function runs at a time. But the browser can do things while JS is idle — timers, network requests, user clicks. When those finish, their callbacks wait in a <Strong>queue</Strong>. The event loop's job is to move callbacks from the queue to the stack when the stack is empty.</Para>
+    <Tag label="Lesson 9 — Event Loop" color="blue"/>
+    <Heading>JavaScript is single-threaded — it can only do one thing at a time</Heading>
+    <Para>JavaScript has one call stack. Only one function runs at a time. But the browser can do things while JS is idle — timers, network requests, user clicks. When those finish, their callbacks wait in a <Strong>queue</Strong>. The event loop's job is to move callbacks from the queue to the stack when the stack is empty.</Para>
     <div style={{display:'flex',gap:5,marginBottom:10}}>
       {SCENARIOS.map((s,i)=><button key={i} onClick={()=>setSc(i)} style={{fontSize:11,padding:'4px 12px',borderRadius:7,cursor:'pointer',border:`0.5px solid ${sc===i?C.blueBd:C.border}`,background:sc===i?C.blueBg:'transparent',color:sc===i?C.blue:C.muted,fontWeight:sc===i?500:400}}>{s.label}</button>)}
     </div>
-    <CodeBox C={C}>{SCENARIOS[sc].code}</CodeBox>
+    <CodeBox>{SCENARIOS[sc].code}</CodeBox>
     <EventLoopViz key={sc} scenario={SCENARIOS[sc]} C={C}/>
-    <AhaBox title="The rule: stack must be empty before queue runs" C={C}>
+    <AhaBox title="The rule: stack must be empty before queue runs">
       The event loop only moves a task from the queue to the stack when the stack is completely empty. This means: no matter how long your setTimeout delay is, the callback cannot run until the current synchronous code finishes. A setTimeout(fn, 0) does not mean "run immediately" — it means "run as soon as the stack is empty."
     </AhaBox>
   </>
@@ -172,14 +161,14 @@ function PageBlocking({C}){
   }
 
   return<>
-    <Tag label="Lesson 9 — Blocking" color="red" C={C}/>
-    <Heading C={C}>Blocking the stack freezes everything — the UI goes dead</Heading>
-    <Para C={C}>Because JS is single-threaded, <Strong>any synchronous code that runs for a long time blocks the entire browser</Strong>. No clicks register. No animations play. No network responses are processed. The page is frozen.</Para>
-    <Para C={C}>This is why you never see long loops in good JavaScript — and why async exists.</Para>
+    <Tag label="Lesson 9 — Blocking" color="red"/>
+    <Heading>Blocking the stack freezes everything — the UI goes dead</Heading>
+    <Para>Because JS is single-threaded, <Strong>any synchronous code that runs for a long time blocks the entire browser</Strong>. No clicks register. No animations play. No network responses are processed. The page is frozen.</Para>
+    <Para>This is why you never see long loops in good JavaScript — and why async exists.</Para>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
       <div style={{background:C.greenBg,border:`0.5px solid ${C.greenBd}`,borderRadius:10,padding:'12px'}}>
         <div style={{fontSize:12,fontWeight:500,color:C.green,marginBottom:8}}>Non-blocking (correct)</div>
-        <CodeBox C={C}>{`// Each step is a separate task
+        <CodeBox>{`// Each step is a separate task
 function processItem(i) {
   doWork(i)
   if (i < 1000) {
@@ -192,7 +181,7 @@ function processItem(i) {
       </div>
       <div style={{background:C.redBg,border:`0.5px solid ${C.redBd}`,borderRadius:10,padding:'12px'}}>
         <div style={{fontSize:12,fontWeight:500,color:C.red,marginBottom:8}}>Blocking (wrong)</div>
-        <CodeBox C={C}>{`// One giant synchronous loop
+        <CodeBox>{`// One giant synchronous loop
 for (let i = 0; i < 1000000; i++) {
   doWork(i)    // freezes browser
 }              // for entire duration`}</CodeBox>
@@ -201,10 +190,10 @@ for (let i = 0; i < 1000000; i++) {
         <button onClick={runBlocked} disabled={blocked} style={{fontSize:12,padding:'6px 14px',borderRadius:7,border:'none',background:C.red,color:'var(--app-on-accent)',cursor:blocked?'default':'pointer',opacity:blocked?.6:1}}>{blocked?'Unblocking...':'Simulate block'}</button>
       </div>
     </div>
-    <WarnBox title="Why setTimeout(fn, 0) is a real pattern, not a hack" C={C}>
+    <WarnBox title="Why setTimeout(fn, 0) is a real pattern, not a hack">
       Wrapping expensive work in setTimeout(fn, 0) deliberately yields control back to the event loop after each chunk. The browser can process a paint frame, a click event, or a scroll event between each chunk. It is not a hack — it is the correct way to do long-running work without freezing the UI.
     </WarnBox>
-    <Callout color="blue" title="Web Workers: true parallelism" C={C}>
+    <Callout color="blue" title="Web Workers: true parallelism">
       For truly heavy computation, Web Workers run JS in a separate thread with its own event loop. They cannot touch the DOM directly, but can pass messages back to the main thread. They are the right answer when setTimeout chunking is not enough.
     </Callout>
   </>
@@ -213,27 +202,6 @@ for (let i = 0; i < 1000000; i++) {
 const PAGES=[PageEventLoop,PageBlocking]
 const PAGE_LABELS=['Step through it','Blocking']
 
-export default function WebLesson09_EventLoop({params={}}){
-  const C=useThemeColors()
-  const [page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return(
-    <div style={{width:'100%',fontFamily:'sans-serif'}}>
-      <div style={{display:'flex',gap:4,marginBottom:6}}>
-        {PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}
-      </div>
-      <div style={{display:'flex',gap:5,marginBottom:10}}>
-        {PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}
-      </div>
-      <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}>
-        <PageComponent C={C}/>
-      </div>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-        <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-        <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-        <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-      </div>
-    </div>
-  )
+export default function WebLesson09_EventLoop({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

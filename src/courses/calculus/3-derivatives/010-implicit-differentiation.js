@@ -113,9 +113,8 @@ export default {
       },
       {
         id: 'ImplicitCurveExplorer',
-        props: { showCircle: true, showFolium: true, showTangentAtPoint: true },
         title: 'Implicit Curves and Their Tangent Lines',
-        mathBridge: 'Click on the circle x\u00b2+y\u00b2=25. The tangent at point (3,4): before interacting, compute it by hand \u2014 differentiate both sides, get 2x+2y(dy/dx)=0, solve to get dy/dx=\u2212x/y=\u22123/4. Now look at the viz \u2014 drag the point to (3,4) and read the slope. It should be \u22120.75. Does your hand calculation match? Try the point (0,5) \u2014 what slope do you predict? (Answer: 0, because the tangent is horizontal at the top of the circle.)',
+        mathBridge: 'On the circle x\u00b2+y\u00b2=25, find the slope of the tangent at (3,4) by hand first: differentiate both sides, get 2x+2y(dy/dx)=0, solve to get dy/dx=\u2212x/y=\u22123/4. Then press (3, 4) under the drawing and read the slope. It should be \u22120.75. Does your hand calculation match? Try the point (0,5) \u2014 what slope do you predict? (Answer: 0, because the tangent is horizontal at the top of the circle.)',
         caption: 'Drag the point around the curve to see the tangent computed by implicit differentiation.',
       },
       {

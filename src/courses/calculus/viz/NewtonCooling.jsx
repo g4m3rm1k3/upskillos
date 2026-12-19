@@ -1,30 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({ label, color, C }) {
-  const m = { blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber], green: [C.greenBg, C.green], red: [C.redBg, C.red], teal: [C.tealBg, C.teal] }
-  const [bg, tc] = m[color] || m.blue
-  return <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 9px', borderRadius: 6, background: bg, color: tc, fontWeight: 500, marginBottom: 10 }}>{label}</span>
-}
-function H({ children, C }) { return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3> }
-function P({ children, C }) { return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p> }
-function B({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function Callout({ children, color, title, C }) {
-  const m = { blue: [C.blueBg, C.blueBd, C.blue], amber: [C.amberBg, C.amberBd, C.amber], green: [C.greenBg, C.greenBd, C.green], red: [C.redBg, C.redBd, C.red], teal: [C.tealBg, C.tealBd, C.teal] }
-  const [bg, bd, tc] = m[color] || m.amber
-  return <div style={{ borderLeft: `2px solid ${bd}`, background: bg, borderRadius: '0 6px 6px 0', padding: '8px 12px', marginBottom: 10 }}>
-    {title && <div style={{ fontSize: 12, fontWeight: 500, color: tc, marginBottom: 4 }}>{title}</div>}
-    <p style={{ fontSize: 13, color: tc, lineHeight: 1.6, margin: 0 }}>{children}</p>
-  </div>
-}
-function AhaBox({ title, children, C }) {
-  return <div style={{ background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
+import { AhaBox, Callout, Heading, PagedViz, Para, Strong, Tag } from '../../../components/viz/PagedViz.jsx'
 
 // ── cooling curve canvas ─────────────────────────────────────────────────────
 function CoolingCanvas({ T0, Troom, k, tHover, onHover, C }) {
@@ -138,10 +113,10 @@ const PAGES = [
     const dT = t => -k * (T0 - Troom) * Math.exp(-k * t)
 
     return <>
-      <Tag label="The scenario" color="blue" C={C} />
-      <H C={C}>A cold glass in a warm room — why does it warm up faster at first?</H>
-      <P C={C}>You take a glass of water out of the fridge at 4°C. The room is 25°C. The glass warms up — but not at a constant rate. It warms up <B>fast at first, then slower and slower</B>. Why?</P>
-      <P C={C}>Hover over the curve below. The tangent slope at each moment is dT/dt — the rate of temperature change. Watch how it gets flatter as the glass approaches room temperature.</P>
+      <Tag label="The scenario" color="blue" />
+      <Heading>A cold glass in a warm room — why does it warm up faster at first?</Heading>
+      <Para>You take a glass of water out of the fridge at 4°C. The room is 25°C. The glass warms up — but not at a constant rate. It warms up <Strong>fast at first, then slower and slower</Strong>. Why?</Para>
+      <Para>Hover over the curve below. The tangent slope at each moment is dT/dt — the rate of temperature change. Watch how it gets flatter as the glass approaches room temperature.</Para>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 8 }}>
         {[
           { l: 'Glass starts at', val: T0, set: setT0, min: -10, max: 20, color: C.blue, unit: '°C' },
@@ -164,7 +139,7 @@ const PAGES = [
           <div style={{ fontFamily: 'monospace', fontSize: 13, color: x.c }}>{x.v}</div>
         </div>)}
       </div>}
-      <AhaBox title="The aha moment" C={C}>
+      <AhaBox title="The aha moment">
         The rate of warming is proportional to the gap between the glass and room temperature. When the gap is large, the rate is large. As the gap shrinks, the rate shrinks too. The glass will never quite reach exactly room temperature — it just gets closer and closer. This is exponential decay in real life.
       </AhaBox>
     </>
@@ -186,15 +161,15 @@ const PAGES = [
     const halvingTime = Math.log(2) / sk
 
     return <>
-      <Tag label="The equation" color="amber" C={C} />
-      <H C={C}>Newton's Law of Cooling — the differential equation</H>
-      <P C={C}>The physical law is: <B>the rate of temperature change is proportional to the temperature difference</B>. Written as a derivative:</P>
+      <Tag label="The equation" color="amber" />
+      <Heading>Newton's Law of Cooling — the differential equation</Heading>
+      <Para>The physical law is: <Strong>the rate of temperature change is proportional to the temperature difference</Strong>. Written as a derivative:</Para>
       <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', fontFamily: 'monospace', fontSize: 13, color: C.text, lineHeight: 2.1, marginBottom: 10 }}>
         dT/dt = −k · (T − T_room){'\n\n'}
         where k {'>'} 0 is the cooling constant{'\n'}
         (depends on material, surface area, airflow)
       </div>
-      <P C={C}>This is a <B>differential equation</B> — an equation that involves a derivative. The solution (found by separating variables and integrating) is:</P>
+      <Para>This is a <Strong>differential equation</Strong> — an equation that involves a derivative. The solution (found by separating variables and integrating) is:</Para>
       <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', fontFamily: 'monospace', fontSize: 13, color: C.text, lineHeight: 2.1, marginBottom: 10 }}>
         T(t) = T_room + (T₀ − T_room) · e^(−kt){'\n\n'}
         T₀ = starting temperature{'\n'}
@@ -213,10 +188,10 @@ const PAGES = [
           <div style={{ fontFamily: 'monospace', fontSize: 13, color: x.c }}>{x.v}</div>
         </div>)}
       </div>
-      <Callout color="amber" title="Why a metal cup warms faster" C={C}>
+      <Callout color="amber" title="Why a metal cup warms faster">
         k is larger for metal because metal conducts heat faster. A larger k means the exponential decays faster — the temperature gap closes more quickly. The shape of the curve is always the same (exponential), just compressed or stretched in time.
       </Callout>
-      <Callout color="green" title="The derivative tells you the instantaneous rate" C={C}>
+      <Callout color="green" title="The derivative tells you the instantaneous rate">
         dT/dt = −k·(T − T_room). At t=0, T = T₀, so dT/dt = −k·(T₀ − T_room). For the cold glass: −0.05·(4−25) = +1.05 °C/min. After 20 min, T ≈ 16.4°C, so rate = −0.05·(16.4−25) = +0.43 °C/min. The rate has more than halved, even though the same k applies.
       </Callout>
     </>
@@ -298,9 +273,9 @@ const PAGES = [
     }, [Troom, tLine, C])
 
     return <>
-      <Tag label="Two glasses" color="teal" C={C} />
-      <H C={C}>Cold glass vs hot coffee — who approaches room temp faster?</H>
-      <P C={C}>Both objects obey the same law: dT/dt = −k·(T − T_room). But they start on opposite sides of room temperature — one is warming, one is cooling. Move the time slider to see their rates at any moment.</P>
+      <Tag label="Two glasses" color="teal" />
+      <Heading>Cold glass vs hot coffee — who approaches room temp faster?</Heading>
+      <Para>Both objects obey the same law: dT/dt = −k·(T − T_room). But they start on opposite sides of room temperature — one is warming, one is cooling. Move the time slider to see their rates at any moment.</Para>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
         <span style={{ fontSize: 12, color: C.muted, minWidth: 80 }}>Room temp</span>
         <input type="range" min={15} max={40} step={1} value={Troom} onChange={e => setTroom(+e.target.value)} style={{ flex: 1 }} />
@@ -312,7 +287,7 @@ const PAGES = [
         <input type="range" min={1} max={79} step={1} value={tLine} onChange={e => setTLine(+e.target.value)} style={{ flex: 1 }} />
         <span style={{ fontFamily: 'monospace', fontSize: 12, color: C.green, minWidth: 48 }}>{tLine} min</span>
       </div>
-      <Callout color="blue" title="Same law, opposite signs" C={C}>
+      <Callout color="blue" title="Same law, opposite signs">
         For the cold glass dT/dt {'>'} 0 (temperature rising). For coffee dT/dt {'<'} 0 (temperature falling). But both rates shrink over time as the gap to room temperature closes. The derivative's magnitude tells you how urgently the object is trying to reach equilibrium.
       </Callout>
       <div style={{ background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
@@ -325,30 +300,8 @@ const PAGES = [
   },
 ]
 
-const PAGE_META = [{ label: 'The scenario' }, { label: 'The equation' }, { label: 'Two glasses' }]
+const PAGE_LABELS = ['The scenario', 'The equation', 'Two glasses']
 
-export default function NewtonCooling({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => { if (params.currentStep !== undefined) setPage(Math.min(params.currentStep, PAGES.length - 1)) }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_META.map((pg, i) => <div key={i} onClick={() => setPage(i)} style={{ flex: 1, height: 4, borderRadius: 2, cursor: 'pointer', background: i < page ? C.blue : i === page ? C.amber : C.border, transition: 'background .25s' }} />)}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        {PAGE_META.map((pg, i) => <button key={i} onClick={() => setPage(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: `0.5px solid ${i === page ? C.amberBd : C.border}`, background: i === page ? C.amberBg : 'transparent', color: i === page ? C.amber : C.hint }}>{pg.label}</button>)}
-      </div>
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 12, padding: '1.25rem', marginBottom: 12 }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === 0 ? 'default' : 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.text, opacity: page === 0 ? 0.3 : 1 }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === PAGES.length - 1 ? 'default' : 'pointer', border: 'none', background: C.text, color: C.bg, opacity: page === PAGES.length - 1 ? 0.3 : 1 }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function NewtonCooling({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

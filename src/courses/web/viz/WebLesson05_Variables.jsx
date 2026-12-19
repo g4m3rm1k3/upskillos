@@ -1,15 +1,5 @@
-import { useState, useEffect } from 'react'
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={
-  Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},
-  H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,
-  P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,
-  Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},
-  Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>,
-  Warn:({title,children,C})=><div style={{background:C.redBg,border:`1px solid ${C.redBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.red,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.red,lineHeight:1.65}}>{children}</div></div>,
-}
+import { useState } from 'react'
+import { AhaBox, Callout, Heading, PagedViz, Para, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
 function MemoryBox({name,value,type,changed,C}){
   const typeColors={number:[C.blueBg,C.blue],string:[C.greenBg,C.green],boolean:[C.purpleBg,C.purple],null:[C.redBg,C.red],undefined:[C.redBg,C.red],object:[C.amberBg,C.amber]}
@@ -34,9 +24,9 @@ function PageVariables({C}){
   const change=(which,fn)=>{ fn(); setLastChanged(which); setTimeout(()=>setLastChanged(null),800) }
 
   return<>
-    <ui.Tag label="Lesson 5 — Variables" color="blue" C={C}/>
-    <ui.H C={C}>Variables are named boxes in memory — interact with them here</ui.H>
-    <ui.P C={C}>A variable is a labelled location in memory that holds a value. When the value changes, anything that reads that variable sees the new value. Interact with the variables below and watch the memory boxes update.</ui.P>
+    <Tag label="Lesson 5 — Variables" color="blue"/>
+    <Heading>Variables are named boxes in memory — interact with them here</Heading>
+    <Para>A variable is a labelled location in memory that holds a value. When the value changes, anything that reads that variable sees the new value. Interact with the variables below and watch the memory boxes update.</Para>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginBottom:10}}>
       <MemoryBox name="count" value={count} type="number" changed={lastChanged==='count'} C={C}/>
       <MemoryBox name="name" value={name} type="string" changed={lastChanged==='name'} C={C}/>
@@ -69,9 +59,9 @@ function PageVariables({C}){
         </div>
       </div>
     </div>
-    <ui.Aha title="State is what makes a UI interactive" C={C}>
+    <AhaBox title="State is what makes a UI interactive">
       A static page has no variables — it always looks the same. An interactive page has state: values that change in response to user actions, and a UI that reflects those values. Every interactive thing on the web — a shopping cart count, a form with validation, a dark mode toggle — is a variable change connected to a visual update.
-    </ui.Aha>
+    </AhaBox>
   </>
 }
 
@@ -95,9 +85,9 @@ function PageTypes({C}){
     {val:'{"a":1}',type:'object',note:'Key-value map'},
   ]
   return<>
-    <ui.Tag label="Lesson 5 — Types" color="amber" C={C}/>
-    <ui.H C={C}>Every value has a type — and type determines what you can do with it</ui.H>
-    <ui.P C={C}>JavaScript's type system is dynamic — variables can hold any type. But the type of a value determines which operations are valid. Adding two numbers gives a number. Adding two strings concatenates them. Adding a number and a string gives... a string (JavaScript coerces the number).</ui.P>
+    <Tag label="Lesson 5 — Types" color="amber"/>
+    <Heading>Every value has a type — and type determines what you can do with it</Heading>
+    <Para>JavaScript's type system is dynamic — variables can hold any type. But the type of a value determines which operations are valid. Adding two numbers gives a number. Adding two strings concatenates them. Adding a number and a string gives... a string (JavaScript coerces the number).</Para>
     <div style={{marginBottom:10}}>
       <div style={{fontSize:11,color:C.hint,marginBottom:4}}>Type what a JS value might look like:</div>
       <input value={input} onChange={e=>setInput(e.target.value)} style={{width:'100%',fontFamily:'monospace',fontSize:13,padding:'8px 12px',borderRadius:8,border:`0.5px solid ${C.border}`,background:C.surface2,color:C.text,marginBottom:6}}/>
@@ -115,29 +105,17 @@ function PageTypes({C}){
         <span style={{fontSize:11,color:C.hint}}>{e.note}</span>
       </div>)}
     </div>
-    <ui.Warn title="The coercion trap: + means different things" C={C}>
+    <WarnBox title="The coercion trap: + means different things">
       {'"3" + 1 = "31" not 4. JavaScript converts the number to a string and concatenates. "3" - 1 = 2 (subtraction only works on numbers, so JS converts "3" to a number). This inconsistency causes real bugs. Always use explicit conversion: Number("3") + 1 = 4.'}
-    </ui.Warn>
-    <ui.Callout color="blue" title="null vs undefined — both mean 'no value' but differently" C={C}>
+    </WarnBox>
+    <Callout color="blue" title="null vs undefined — both mean 'no value' but differently">
       undefined means a variable exists but was never assigned. null means a variable was deliberately set to nothing. You use null when you want to say "this intentionally has no value right now." undefined usually means something wasn't set up correctly.
-    </ui.Callout>
+    </Callout>
   </>
 }
 
 const PAGES=[PageVariables,PageTypes]
 const PAGE_LABELS=['Memory boxes','Types']
-export default function WebLesson05_Variables({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{display:'flex',gap:4,marginBottom:6}}>{PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}</div>
-    <div style={{display:'flex',gap:5,marginBottom:10}}>{PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}</div>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-      <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-      <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-      <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-    </div>
-  </div>
+export default function WebLesson05_Variables({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

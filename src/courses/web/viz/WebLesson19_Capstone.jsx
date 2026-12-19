@@ -1,7 +1,6 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
+import { PagedViz } from '../../../components/viz/PagedViz.jsx'
 
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
 // ─── A full mini-dashboard that uses every concept from the course ─────────────
 // Layer annotations show which concept each piece uses
 
@@ -165,18 +164,6 @@ function PageConceptMap({C}){
 
 const PAGES=[PageCapstone,PageConceptMap]
 const PAGE_LABELS=['Full dashboard','Concept map']
-export default function WebLesson19_Capstone({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{display:'flex',gap:4,marginBottom:6}}>{PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}</div>
-    <div style={{display:'flex',gap:5,marginBottom:10}}>{PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}</div>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-      <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-      <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-      <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-    </div>
-  </div>
+export default function WebLesson19_Capstone({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

@@ -1,7 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>}
+import { useState, useRef } from 'react'
+import { AhaBox, Callout, Heading, PagedViz, Para, Tag } from '../../../components/viz/PagedViz.jsx'
 
 const USERS_DB = [
   {id:1,name:'Alice Chen',posts:12,role:'admin'},
@@ -74,21 +72,21 @@ function DataWidget({C}){
         </>}
       </div>
     </div>
-    <ui.Callout color="blue" title="These three states are non-negotiable in real apps" C={C}>
+    <Callout color="blue" title="These three states are non-negotiable in real apps">
       Every data fetch has exactly three outcomes: loading (show a spinner), error (show a retry), success (show data). Skipping any one creates bad UX. Users need feedback that something is happening. They need a way to recover from errors. They need to know when it's done.
-    </ui.Callout>
+    </Callout>
   </div>
 }
 
 function PageStateAsync({C}){
   return<>
-    <ui.Tag label="Lesson 15 — State + Async" color="teal" C={C}/>
-    <ui.H C={C}>Real apps = state + async + UI — all three together</ui.H>
-    <ui.P C={C}>The previous lessons built the pieces. This is where they combine. A data fetch changes state (status, data). That state drives the UI (spinner, error, content). Adjust the latency and failure rate to see how the state machine responds.</ui.P>
+    <Tag label="Lesson 15 — State + Async" color="teal"/>
+    <Heading>Real apps = state + async + UI — all three together</Heading>
+    <Para>The previous lessons built the pieces. This is where they combine. A data fetch changes state (status, data). That state drives the UI (spinner, error, content). Adjust the latency and failure rate to see how the state machine responds.</Para>
     <DataWidget C={C}/>
-    <ui.Aha title="The async state machine pattern" C={C}>
+    <AhaBox title="The async state machine pattern">
       Every async operation in a real app follows this state machine: idle → loading → (success | error). Idle is before the user has triggered anything. Loading is while the request is in flight. Success and error are the two outcomes. Model this as explicit state — never infer loading from the absence of data.
-    </ui.Aha>
+    </AhaBox>
     <div style={{background:C.surface2,borderRadius:8,padding:'10px 14px',fontFamily:'monospace',fontSize:12,color:C.text,lineHeight:1.9}}>
       {`// The pattern every senior dev uses
 const [status, setStatus] = useState('idle')
@@ -112,11 +110,6 @@ async function load() {
 
 const PAGES=[PageStateAsync]
 const PAGE_LABELS=['State + Async combined']
-export default function WebLesson15_StateAsync({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-  </div>
+export default function WebLesson15_StateAsync({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

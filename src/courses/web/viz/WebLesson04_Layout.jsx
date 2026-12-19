@@ -1,22 +1,13 @@
-import { useState, useEffect } from 'react'
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={
-  Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},
-  H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,
-  P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,
-  Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},
-  Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>,
-}
+import { useState } from 'react'
+import { AhaBox, Callout, Heading, PagedViz, Para, Tag } from '../../../components/viz/PagedViz.jsx'
 
 function PageBoxModel({C}){
   const [m,setM]=useState(16),[p,setP]=useState(16),[b,setB]=useState(2),[showBox,setShowBox]=useState(true)
   const inner=120,W=inner+p*2+b*2,outer=W+m*2
   return<>
-    <ui.Tag label="Lesson 4 — Box model" color="blue" C={C}/>
-    <ui.H C={C}>Every element is a box inside a box inside a box</ui.H>
-    <ui.P C={C}>The box model is CSS's fundamental layout unit. Every element occupies a rectangular area made of four layers. Drag the sliders to see each layer.</ui.P>
+    <Tag label="Lesson 4 — Box model" color="blue"/>
+    <Heading>Every element is a box inside a box inside a box</Heading>
+    <Para>The box model is CSS's fundamental layout unit. Every element occupies a rectangular area made of four layers. Drag the sliders to see each layer.</Para>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:10}}>
       <div>
         {[{label:'margin',val:m,set:setM,color:C.amber,max:40},{label:'padding',val:p,set:setP,color:C.teal,max:40},{label:'border',val:b,set:setB,color:C.purple,max:12}].map(s=>(
@@ -55,9 +46,9 @@ function PageBoxModel({C}){
         {label:'content (blue)',desc:'Where text and child elements actually live. Width/height properties set this zone.'},
       ].map((x,i)=><div key={i} style={{background:C.surface2,borderRadius:7,padding:'7px 10px',fontSize:11,color:C.muted,flex:'1 1 180px'}}><strong style={{fontWeight:500,color:C.text,display:'block',marginBottom:2}}>{x.label}</strong>{x.desc}</div>)}
     </div>
-    <ui.Callout color="amber" title="box-sizing: border-box is almost always what you want" C={C}>
+    <Callout color="amber" title="box-sizing: border-box is almost always what you want">
       By default, width/height sets the content area — padding and border add on top. With box-sizing: border-box, width includes padding and border. So a 200px element stays 200px regardless of padding. Almost every CSS reset includes {'* { box-sizing: border-box }'} for this reason.
-    </ui.Callout>
+    </Callout>
   </>
 }
 
@@ -71,9 +62,9 @@ function PageFlex({C}){
   const justifyOpts=['flex-start','center','flex-end','space-between','space-around','space-evenly']
   const alignOpts=['stretch','flex-start','center','flex-end','baseline']
   return<>
-    <ui.Tag label="Lesson 4 — Flexbox" color="amber" C={C}/>
-    <ui.H C={C}>Flexbox: the browser solves layout constraints for you</ui.H>
-    <ui.P C={C}>Flexbox is a constraint system. You declare rules — "put these items in a row, centre them, with space between" — and the browser solves the geometry. You don't calculate positions. Change the controls and watch the layout recalculate.</ui.P>
+    <Tag label="Lesson 4 — Flexbox" color="amber"/>
+    <Heading>Flexbox: the browser solves layout constraints for you</Heading>
+    <Para>Flexbox is a constraint system. You declare rules — "put these items in a row, centre them, with space between" — and the browser solves the geometry. You don't calculate positions. Change the controls and watch the layout recalculate.</Para>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
       <div style={{display:'flex',flexDirection:'column',gap:8}}>
         {[{label:'flex-direction',val:dir,set:setDir,opts:['row','row-reverse','column','column-reverse']},
@@ -105,9 +96,9 @@ function PageFlex({C}){
         </div>
       </div>
     </div>
-    <ui.Aha title="justify-content vs align-items — the axis trick" C={C}>
+    <AhaBox title="justify-content vs align-items — the axis trick">
       justify-content controls the main axis (the direction flex is going). align-items controls the cross axis (perpendicular). In a row: justify is left-right, align is up-down. In a column: justify is up-down, align is left-right. The axes flip when direction flips.
-    </ui.Aha>
+    </AhaBox>
   </>
 }
 
@@ -123,9 +114,9 @@ function PageGrid({C}){
   ]
   const itemCount=6
   return<>
-    <ui.Tag label="Lesson 4 — Grid" color="purple" C={C}/>
-    <ui.H C={C}>Grid: two-dimensional layout control</ui.H>
-    <ui.P C={C}>CSS Grid controls rows AND columns simultaneously. Use it when you need precise two-dimensional placement — dashboards, page layouts, card grids.</ui.P>
+    <Tag label="Lesson 4 — Grid" color="purple"/>
+    <Heading>Grid: two-dimensional layout control</Heading>
+    <Para>CSS Grid controls rows AND columns simultaneously. Use it when you need precise two-dimensional placement — dashboards, page layouts, card grids.</Para>
     <div style={{display:'flex',gap:5,marginBottom:10,flexWrap:'wrap'}}>
       {presets.map(p=><button key={p.label} onClick={()=>{setCols(p.cols);setRows(p.rows)}} style={{fontSize:11,padding:'4px 10px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${C.border}`,background:C.surface2,color:C.muted}}>{p.label}</button>)}
     </div>
@@ -155,29 +146,17 @@ function PageGrid({C}){
         </div>
       </div>
     </div>
-    <ui.Callout color="amber" title="1fr means 'one fraction of available space'" C={C}>
+    <Callout color="amber" title="1fr means 'one fraction of available space'">
       fr is a grid-only unit. 1fr 1fr 1fr splits the space into three equal columns. 200px 1fr gives a fixed sidebar and a flexible main area that takes all remaining space. You cannot use fr in flexbox — it only exists in grid.
-    </ui.Callout>
-    <ui.Callout color="blue" title="When to use Flex vs Grid" C={C}>
+    </Callout>
+    <Callout color="blue" title="When to use Flex vs Grid">
       Flex is one-dimensional: items in a row or column. Grid is two-dimensional: rows and columns simultaneously. Use Flex for navigation bars, button groups, centering one item. Use Grid for page layout, card grids, anything that needs rows AND columns to align.
-    </ui.Callout>
+    </Callout>
   </>
 }
 
 const PAGES=[PageBoxModel,PageFlex,PageGrid]
 const PAGE_LABELS=['Box model','Flexbox','Grid']
-export default function WebLesson04_Layout({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{display:'flex',gap:4,marginBottom:6}}>{PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}</div>
-    <div style={{display:'flex',gap:5,marginBottom:10}}>{PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}</div>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-      <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-      <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-      <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-    </div>
-  </div>
+export default function WebLesson04_Layout({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

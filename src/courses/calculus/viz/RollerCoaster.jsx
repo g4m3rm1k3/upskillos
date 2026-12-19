@@ -1,30 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({ label, color, C }) {
-  const m = { blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber], green: [C.greenBg, C.green], red: [C.redBg, C.red], purple: [C.purpleBg, C.purple] }
-  const [bg, tc] = m[color] || m.blue
-  return <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 9px', borderRadius: 6, background: bg, color: tc, fontWeight: 500, marginBottom: 10 }}>{label}</span>
-}
-function H({ children, C }) { return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3> }
-function P({ children, C }) { return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p> }
-function B({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function Callout({ children, color, title, C }) {
-  const m = { blue: [C.blueBg, C.blueBd, C.blue], amber: [C.amberBg, C.amberBd, C.amber], green: [C.greenBg, C.greenBd, C.green], red: [C.redBg, C.redBd, C.red], purple: [C.purpleBg, C.purpleBd, C.purple] }
-  const [bg, bd, tc] = m[color] || m.amber
-  return <div style={{ borderLeft: `2px solid ${bd}`, background: bg, borderRadius: '0 6px 6px 0', padding: '8px 12px', marginBottom: 10 }}>
-    {title && <div style={{ fontSize: 12, fontWeight: 500, color: tc, marginBottom: 4 }}>{title}</div>}
-    <p style={{ fontSize: 13, color: tc, lineHeight: 1.6, margin: 0 }}>{children}</p>
-  </div>
-}
-function AhaBox({ title, children, C }) {
-  return <div style={{ background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
+import { AhaBox, Callout, Heading, PagedViz, Para, Strong, Tag } from '../../../components/viz/PagedViz.jsx'
 
 // The track profile h(x)
 const track = x => 40 * Math.sin(x * 0.18) * Math.exp(-x * 0.015) + 10 * Math.sin(x * 0.42) + 30
@@ -169,9 +144,9 @@ const PAGES = [
     const slope = trackDx(xCar)
 
     return <>
-      <Tag label="Height & speed" color="blue" C={C} />
-      <H C={C}>Why you go fast at the bottom — conservation of energy</H>
-      <P C={C}>Drag the car along the track. As the car drops, <B>potential energy converts to kinetic energy</B>. The lower the car, the faster it goes. The velocity vector (blue arrow) is always tangent to the track — that's the first derivative of the track's height profile.</P>
+      <Tag label="Height & speed" color="blue" />
+      <Heading>Why you go fast at the bottom — conservation of energy</Heading>
+      <Para>Drag the car along the track. As the car drops, <Strong>potential energy converts to kinetic energy</Strong>. The lower the car, the faster it goes. The velocity vector (blue arrow) is always tangent to the track — that's the first derivative of the track's height profile.</Para>
       <CoasterCanvas xCar={xCar} onMove={setXCar} C={C} showVel={true} showAcc={false} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
         <span style={{ fontSize: 12, color: C.muted, minWidth: 60 }}>Position</span>
@@ -187,10 +162,10 @@ const PAGES = [
           <div style={{ fontFamily: 'monospace', fontSize: 13, color: x.c }}>{x.v}</div>
         </div>)}
       </div>
-      <AhaBox title="The velocity vector IS the first derivative" C={C}>
+      <AhaBox title="The velocity vector IS the first derivative">
         The track has a shape h(x). The velocity of the car is always directed along the track — tangent to the curve. The direction of that tangent is exactly dh/dx, the first derivative. When dh/dx is steep and negative (going downhill), the car is accelerating hard.
       </AhaBox>
-      <Callout color="blue" title="Energy conservation gives us speed" C={C}>
+      <Callout color="blue" title="Energy conservation gives us speed">
         At any height h, the speed v = √(2g·Δh) where Δh is how far you've dropped from the start. This isn't calculus — it's physics. But the rate of change of speed with respect to position IS calculus: dv/dx = −g/(v) · dh/dx. The steeper the slope, the faster speed changes.
       </Callout>
     </>
@@ -207,9 +182,9 @@ const PAGES = [
     const concavity = curv < -0.05 ? 'concave down (hilltop) — lighter feeling' : curv > 0.05 ? 'concave up (valley) — heavier feeling' : 'nearly flat'
 
     return <>
-      <Tag label="G-forces" color="red" C={C} />
-      <H C={C}>The second derivative is what you feel in your stomach</H>
-      <P C={C}>The first derivative dh/dx is the slope — it tells you which direction you're going. The second derivative d²h/dx² is the <B>curvature</B> — it tells you how sharply the track is bending. That curvature is what creates g-forces.</P>
+      <Tag label="G-forces" color="red" />
+      <Heading>The second derivative is what you feel in your stomach</Heading>
+      <Para>The first derivative dh/dx is the slope — it tells you which direction you're going. The second derivative d²h/dx² is the <Strong>curvature</Strong> — it tells you how sharply the track is bending. That curvature is what creates g-forces.</Para>
       <CoasterCanvas xCar={xCar} onMove={setXCar} C={C} showVel={true} showAcc={true} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
         <span style={{ fontSize: 12, color: C.muted, minWidth: 60 }}>Position</span>
@@ -226,13 +201,13 @@ const PAGES = [
           <div style={{ fontFamily: 'monospace', fontSize: 11, color: x.c, lineHeight: 1.4 }}>{x.v}</div>
         </div>)}
       </div>
-      <Callout color="red" title="Concave down = hilltop = lighter feeling" C={C}>
+      <Callout color="red" title="Concave down = hilltop = lighter feeling">
         At a hilltop, d²h/dx² {'<'} 0 (concave down). The track is curving away from you. You feel lighter — the centripetal acceleration points away from the track. If you go fast enough, you lift off the seat. Airtime!
       </Callout>
-      <Callout color="amber" title="Concave up = valley = heavier feeling" C={C}>
+      <Callout color="amber" title="Concave up = valley = heavier feeling">
         In a valley, d²h/dx² {'>'} 0 (concave up). The track is curving toward you. You're being pushed into your seat. The faster you go, the larger the centripetal force — that's why valleys feel intense at high speed. G-force = 1 + (v²·κ)/g where κ = |d²h/dx²| is curvature.
       </Callout>
-      <AhaBox title="First vs second derivative — feel the difference" C={C}>
+      <AhaBox title="First vs second derivative — feel the difference">
         First derivative = slope = direction of travel. You feel this as the car tilting. Second derivative = curvature = how fast direction is changing. You feel this as g-force — the force pressing you into or lifting you from the seat. The second derivative is what roller coaster designers obsess over.
       </AhaBox>
     </>
@@ -320,9 +295,9 @@ const PAGES = [
     const p = pos(t / 10), v = vel(t / 10)
 
     return <>
-      <Tag label="Three layers" color="purple" C={C} />
-      <H C={C}>Position → velocity → acceleration: three stories from one object</H>
-      <P C={C}>A roller coaster car launches off the track into the air (let's say from a launch coaster). Three graphs — three derivatives — three completely different stories, all about the same object at the same moment.</P>
+      <Tag label="Three layers" color="purple" />
+      <Heading>Position → velocity → acceleration: three stories from one object</Heading>
+      <Para>A roller coaster car launches off the track into the air (let's say from a launch coaster). Three graphs — three derivatives — three completely different stories, all about the same object at the same moment.</Para>
       <canvas ref={ref} style={{ width: '100%', height: 240, display: 'block' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0 12px' }}>
         <span style={{ fontSize: 12, color: C.muted, minWidth: 40 }}>Time</span>
@@ -339,40 +314,18 @@ const PAGES = [
           <div style={{ fontFamily: 'monospace', fontSize: 13, color: x.c }}>{x.v}</div>
         </div>)}
       </div>
-      <AhaBox title="The derivative is the slope of the graph below it" C={C}>
+      <AhaBox title="The derivative is the slope of the graph below it">
         Where the blue (position) curve is at its peak, the orange (velocity) curve crosses zero — because the slope of position is zero at the top. Where velocity crosses zero and goes negative, position is at maximum and starts falling. The red (acceleration) is constant at −9.8 m/s² always — gravity is steady. Each graph is the derivative of the one above.
       </AhaBox>
-      <Callout color="amber" title="Where velocity = 0, position is at a maximum" C={C}>
+      <Callout color="amber" title="Where velocity = 0, position is at a maximum">
         This is calculus in action: to find the highest point of the trajectory, set h′(t) = v(t) = 0 and solve for t. That's exactly what "critical points" means — the first derivative is zero at maxima and minima.
       </Callout>
     </>
   },
 ]
 
-const PAGE_META = [{ label: 'Height & speed' }, { label: 'G-forces' }, { label: 'Three layers' }]
+const PAGE_LABELS = ['Height & speed', 'G-forces', 'Three layers']
 
-export default function RollerCoaster({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => { if (params.currentStep !== undefined) setPage(Math.min(params.currentStep, PAGES.length - 1)) }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_META.map((pg, i) => <div key={i} onClick={() => setPage(i)} style={{ flex: 1, height: 4, borderRadius: 2, cursor: 'pointer', background: i < page ? C.blue : i === page ? C.amber : C.border, transition: 'background .25s' }} />)}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        {PAGE_META.map((pg, i) => <button key={i} onClick={() => setPage(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: `0.5px solid ${i === page ? C.amberBd : C.border}`, background: i === page ? C.amberBg : 'transparent', color: i === page ? C.amber : C.hint }}>{pg.label}</button>)}
-      </div>
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 12, padding: '1.25rem', marginBottom: 12 }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === 0 ? 'default' : 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.text, opacity: page === 0 ? 0.3 : 1 }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === PAGES.length - 1 ? 'default' : 'pointer', border: 'none', background: C.text, color: C.bg, opacity: page === PAGES.length - 1 ? 0.3 : 1 }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function RollerCoaster({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

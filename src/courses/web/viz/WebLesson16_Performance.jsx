@@ -1,7 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>}
+import { useState } from 'react'
+import { AhaBox, Callout, Heading, PagedViz, Para, Tag } from '../../../components/viz/PagedViz.jsx'
 
 function PageRenderPipeline({C}){
   const [changes,setChanges]=useState([])
@@ -18,9 +16,9 @@ function PageRenderPipeline({C}){
   const costColors={composite:C.teal,paint:C.green,layout:C.red,forced:C.amber}
 
   return<>
-    <ui.Tag label="Lesson 16 — Performance" color="red" C={C}/>
-    <ui.H C={C}>Not all DOM changes cost the same — some trigger full layout recalc</ui.H>
-    <ui.P C={C}>The browser renders in a pipeline: Layout → Paint → Composite. Changing a property that affects layout (width, height, margin) forces the browser to restart from the beginning. Changing only paint properties (color, background) skips layout. Composite-only changes (transform, opacity) skip both.</ui.P>
+    <Tag label="Lesson 16 — Performance" color="red"/>
+    <Heading>Not all DOM changes cost the same — some trigger full layout recalc</Heading>
+    <Para>The browser renders in a pipeline: Layout → Paint → Composite. Changing a property that affects layout (width, height, margin) forces the browser to restart from the beginning. Changing only paint properties (color, background) skips layout. Composite-only changes (transform, opacity) skip both.</Para>
     <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:10}}>
       {ops.map((op,i)=><button key={i} onClick={op.fn} style={{fontSize:11,padding:'5px 12px',borderRadius:7,cursor:'pointer',border:`0.5px solid ${op.color}22`,background:op.color+'11',color:op.color}}>{op.label}</button>)}
     </div>
@@ -41,22 +39,17 @@ function PageRenderPipeline({C}){
         {changes.length===0&&<div style={{fontSize:11,color:C.hint,padding:'8px 0'}}>Click an operation above...</div>}
       </div>
     </div>
-    <ui.Aha title="The GPU compositing trick" C={C}>
+    <AhaBox title="The GPU compositing trick">
       The browser can hand off certain operations to the GPU: transform (translate, scale, rotate) and opacity. GPU changes happen outside the main thread — they never block JavaScript or cause layout recalc. Animating transform: translateX() is up to 60× faster than animating left: for the same visual result. Always prefer transform and opacity for animations.
-    </ui.Aha>
-    <ui.Callout color="amber" title="Reading layout properties forces a synchronous reflow" C={C}>
+    </AhaBox>
+    <Callout color="amber" title="Reading layout properties forces a synchronous reflow">
       Reading offsetHeight, clientWidth, getBoundingClientRect() inside a loop that also writes layout properties (width, height) forces the browser to recalculate layout synchronously for each read. This is called "layout thrashing" and is one of the most common performance killers. Batch all reads before all writes.
-    </ui.Callout>
+    </Callout>
   </>
 }
 
 const PAGES=[PageRenderPipeline]
 const PAGE_LABELS=['Render pipeline']
-export default function WebLesson16_Performance({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-  </div>
+export default function WebLesson16_Performance({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

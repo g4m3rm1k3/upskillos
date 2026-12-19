@@ -1,7 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>,Warn:({title,children,C})=><div style={{background:C.redBg,border:`1px solid ${C.redBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.red,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.red,lineHeight:1.65}}>{children}</div></div>}
+import { useState } from 'react'
+import { AhaBox, Callout, Heading, PagedViz, Para, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
 function PageEventPipeline({C}){
   const [log,setLog]=useState([])
@@ -24,9 +22,9 @@ function PageEventPipeline({C}){
   ]
 
   return<>
-    <ui.Tag label="Lesson 7 — Events" color="blue" C={C}/>
-    <ui.H C={C}>Programs react to events — not run top to bottom</ui.H>
-    <ui.P C={C}>After a page loads, JavaScript does nothing until something happens. Events are the signals that trigger your code. Every interaction — every click, keypress, form submission — fires an event that your handlers respond to.</ui.P>
+    <Tag label="Lesson 7 — Events" color="blue"/>
+    <Heading>Programs react to events — not run top to bottom</Heading>
+    <Para>After a page loads, JavaScript does nothing until something happens. Events are the signals that trigger your code. Every interaction — every click, keypress, form submission — fires an event that your handlers respond to.</Para>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
       <div>
         <div style={{fontSize:10,color:C.hint,marginBottom:6}}>INTERACT WITH THESE</div>
@@ -57,9 +55,9 @@ function PageEventPipeline({C}){
         </div>
       </div>
     </div>
-    <ui.Aha title="The paradigm shift: from sequential to reactive" C={C}>
+    <AhaBox title="The paradigm shift: from sequential to reactive">
       Traditional code runs line by line, top to bottom. Event-driven code waits. It says: "when the user clicks this, run that function." The code does not know or care when events happen — it just describes what to do when they do. This reactive pattern is the foundation of all interactive software.
-    </ui.Aha>
+    </AhaBox>
   </>
 }
 
@@ -73,9 +71,9 @@ function PageBubbling({C}){
   const innerClick=e=>{add('inner button');if(stopProp)e.stopPropagation()}
 
   return<>
-    <ui.Tag label="Lesson 7 — Bubbling" color="amber" C={C}/>
-    <ui.H C={C}>Events bubble up the tree — every ancestor gets notified</ui.H>
-    <ui.P C={C}>When you click an element, the event fires on that element, then its parent, then its grandparent, all the way to the document root. This is called bubbling. Click the inner button and watch which handlers fire.</ui.P>
+    <Tag label="Lesson 7 — Bubbling" color="amber"/>
+    <Heading>Events bubble up the tree — every ancestor gets notified</Heading>
+    <Para>When you click an element, the event fires on that element, then its parent, then its grandparent, all the way to the document root. This is called bubbling. Click the inner button and watch which handlers fire.</Para>
     <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:10}}>
       <button onClick={()=>setStopProp(!stopProp)} style={{fontSize:12,padding:'5px 12px',borderRadius:7,cursor:'pointer',border:`0.5px solid ${stopProp?C.redBd:C.border}`,background:stopProp?C.redBg:'transparent',color:stopProp?C.red:C.muted}}>{stopProp?'stopPropagation: ON':'stopPropagation: OFF'}</button>
       <button onClick={()=>setLog([])} style={{fontSize:11,padding:'4px 10px',borderRadius:6,border:`0.5px solid ${C.border}`,background:'transparent',color:C.hint,cursor:'pointer'}}>clear</button>
@@ -97,29 +95,17 @@ function PageBubbling({C}){
         {stopProp&&<div style={{marginTop:6,fontSize:11,color:C.red,background:C.redBg,padding:'5px 8px',borderRadius:5}}>stopPropagation() called — bubbling stopped at middle div</div>}
       </div>
     </div>
-    <ui.Callout color="blue" title="Event delegation: listen once, handle everything" C={C}>
+    <Callout color="blue" title="Event delegation: listen once, handle everything">
       Because events bubble, you can put ONE listener on a parent and handle events from all children. A list with 1000 items does not need 1000 listeners — one listener on the {'<ul>'} catches clicks on any {'<li>'}. Check event.target to see which child was actually clicked.
-    </ui.Callout>
-    <ui.Warn title="stopPropagation — use sparingly" C={C}>
+    </Callout>
+    <WarnBox title="stopPropagation — use sparingly">
       Stopping propagation breaks event delegation and can cause hard-to-debug behaviour when parent code never fires. Use it only when you genuinely need to prevent a parent handler from responding to a child's event — not as a general "prevent default" tool.
-    </ui.Warn>
+    </WarnBox>
   </>
 }
 
 const PAGES=[PageEventPipeline,PageBubbling]
 const PAGE_LABELS=['Event pipeline','Bubbling']
-export default function WebLesson07_Events({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{display:'flex',gap:4,marginBottom:6}}>{PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}</div>
-    <div style={{display:'flex',gap:5,marginBottom:10}}>{PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}</div>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-      <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-      <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-      <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-    </div>
-  </div>
+export default function WebLesson07_Events({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

@@ -1,40 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Heading({ children, C }) {
-  return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3>
-}
-function Para({ children, C }) {
-  return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p>
-}
-function Strong({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function AhaBox({ title, children, C }) {
-  return <div style={{ background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
-function WarnBox({ title, children, C }) {
-  return <div style={{ background: C.redBg, border: `1px solid ${C.redBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.red, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.red, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
-function CodeBox({ children, C }) {
-  return <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', fontFamily: 'monospace', fontSize: 12, color: C.text, lineHeight: 2, marginBottom: 10, whiteSpace: 'pre-wrap' }}>{children}</div>
-}
-function WhyBox({ children, C }) {
-  return <div style={{ background: C.purpleBg, borderLeft: `3px solid ${C.purpleBd}`, borderRadius: '0 6px 6px 0', padding: '10px 14px', marginBottom: 12 }}>
-    <p style={{ fontSize: 13, color: C.purple, lineHeight: 1.65, margin: 0 }}>{children}</p>
-  </div>
-}
-function Pill({ label, color, C }) {
-  const map = { green: [C.greenBg, C.green], purple: [C.purpleBg, C.purple], red: [C.redBg, C.red], blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber] }
-  const [bg, tc] = map[color] || map.blue
-  return <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 8px', borderRadius: 6, background: bg, color: tc, fontWeight: 500, margin: '2px 2px 4px 0' }}>{label}</span>
-}
+import { AhaBox, Callout, CodeBox, Heading, PagedViz, Para, Strong, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
 // ── 2×2 matrix math helpers ───────────────────────────────────
 function mul2(A, B) {
@@ -252,45 +217,45 @@ function GraphicsCanvas({ deg, scl, sh, C }) {
 function PageConcept({ C }) {
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.purple, background: C.purpleBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Module 2 — Matrix Algebra</div>
-    <WhyBox C={C}>
+    <Callout color="purple">
       <strong style={{ fontWeight: 500 }}>Why this exists:</strong> Matrix multiplication is not just "math for its own sake." It is the operation that describes every transformation in 3D graphics, every state transition in a simulation, every change of coordinates in robotics. Understanding the rules of matrix algebra is understanding how transformations compose and invert.
-    </WhyBox>
+    </Callout>
 
-    <Heading C={C}>Matrix addition and scalar multiplication</Heading>
-    <Para C={C}>Add entry-by-entry (dimensions must match). Scalar multiplication scales every entry. These are commutative, associative, and distributive — just like regular algebra.</Para>
-    <CodeBox C={C}>{`[ 1  2 ] + [ 5  0 ] = [ 6  2 ]
+    <Heading>Matrix addition and scalar multiplication</Heading>
+    <Para>Add entry-by-entry (dimensions must match). Scalar multiplication scales every entry. These are commutative, associative, and distributive — just like regular algebra.</Para>
+    <CodeBox>{`[ 1  2 ] + [ 5  0 ] = [ 6  2 ]
 [ 3  4 ]   [ 1  2 ]   [ 4  6 ]
 
 3 × [ 1  2 ] = [ 3   6 ]
     [ 3  4 ]   [ 9  12 ]`}</CodeBox>
 
-    <Heading C={C}>Matrix multiplication — the important one</Heading>
-    <Para C={C}>For A (m×n) × B (n×p): inner dimensions must match, result is m×p. Entry (i,j) of AB = dot product of row i of A with column j of B.</Para>
-    <Para C={C} style={{ color: C.red }}><strong style={{ fontWeight: 600 }}>Critical: AB ≠ BA in general. Matrix multiplication is NOT commutative.</strong></Para>
-    <CodeBox C={C}>{`C[i,j] = Σ aᵢₖ bₖⱼ   (sum over k — row times column)
+    <Heading>Matrix multiplication — the important one</Heading>
+    <Para>For A (m×n) × B (n×p): inner dimensions must match, result is m×p. Entry (i,j) of AB = dot product of row i of A with column j of B.</Para>
+    <Para style={{ color: C.red }}><strong style={{ fontWeight: 600 }}>Critical: AB ≠ BA in general. Matrix multiplication is NOT commutative.</strong></Para>
+    <CodeBox>{`C[i,j] = Σ aᵢₖ bₖⱼ   (sum over k — row times column)
 
 A (2×3) × B (3×2) = C (2×2)   ← inner dims match (3=3), outer give shape`}</CodeBox>
 
-    <Heading C={C}>The identity matrix I</Heading>
-    <Para C={C}>1s on the diagonal, 0s elsewhere. Acts like the number 1: AI = IA = A for any compatible A.</Para>
+    <Heading>The identity matrix I</Heading>
+    <Para>1s on the diagonal, 0s elsewhere. Acts like the number 1: AI = IA = A for any compatible A.</Para>
 
-    <Heading C={C}>The matrix inverse A⁻¹</Heading>
-    <Para C={C}>A square matrix A is <Strong>invertible</Strong> if there exists A⁻¹ such that AA⁻¹ = A⁻¹A = I. To find it: row-reduce [A|I] until left side is I — the right side is A⁻¹. If det(A) = 0, A is <Strong>singular</Strong> and has no inverse.</Para>
-    <CodeBox C={C}>{`To find A⁻¹:   row reduce [A | I] → [I | A⁻¹]
+    <Heading>The matrix inverse A⁻¹</Heading>
+    <Para>A square matrix A is <Strong>invertible</Strong> if there exists A⁻¹ such that AA⁻¹ = A⁻¹A = I. To find it: row-reduce [A|I] until left side is I — the right side is A⁻¹. If det(A) = 0, A is <Strong>singular</Strong> and has no inverse.</Para>
+    <CodeBox>{`To find A⁻¹:   row reduce [A | I] → [I | A⁻¹]
 
 2×2 shortcut:
    [ a  b ]⁻¹     1     [  d  −b ]
    [ c  d ]   = ------  [ −c   a ]
                 ad−bc`}</CodeBox>
 
-    <Heading C={C}>LU decomposition</Heading>
-    <Para C={C}>Factor A = LU where L is lower triangular (1s on diagonal) and U is upper triangular. Multipliers from Gaussian elimination go into L; the elimination result is U. Solve Ax = b as two triangular systems: Ly = b (forward), Ux = y (back) — both fast.</Para>
+    <Heading>LU decomposition</Heading>
+    <Para>Factor A = LU where L is lower triangular (1s on diagonal) and U is upper triangular. Multipliers from Gaussian elimination go into L; the elimination result is U. Solve Ax = b as two triangular systems: Ly = b (forward), Ux = y (back) — both fast.</Para>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 10 }}>
-      <Pill label="A = LU — two easy triangular solves" color="green" C={C} />
-      <Pill label="multipliers from elimination → L" color="purple" C={C} />
-      <Pill label="one factorization → many b vectors" color="blue" C={C} />
+      <Tag label="A = LU — two easy triangular solves" color="green" />
+      <Tag label="multipliers from elimination → L" color="purple" />
+      <Tag label="one factorization → many b vectors" color="blue" />
     </div>
-    <AhaBox title="The key insight" C={C}>
+    <AhaBox title="The key insight">
       Matrices represent linear transformations. Multiplying matrices is composing transformations. Finding the inverse is finding the "undo" operation. These are not arithmetic tricks — they are the algebra of maps between spaces.
     </AhaBox>
   </>
@@ -302,8 +267,8 @@ function PageCanonical({ C }) {
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.amber, background: C.amberBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Canonical examples — step by step</div>
 
-    <Heading C={C}>Example 1 — matrix multiplication (2×3 × 3×2)</Heading>
-    <CodeBox C={C}>{`        [ 1  2  3 ]          [ 7   8 ]
+    <Heading>Example 1 — matrix multiplication (2×3 × 3×2)</Heading>
+    <CodeBox>{`        [ 1  2  3 ]          [ 7   8 ]
 A (2×3)=[ 4  5  6 ]  B (3×2)=[ 9  10 ]
                               [11  12 ]
 
@@ -319,8 +284,8 @@ AB =  [ 139  154 ]
 
 Note: BA is 3×3 — completely different shape. AB ≠ BA.`}</CodeBox>
 
-    <Heading C={C}>Example 2 — finding A⁻¹ by row reduction</Heading>
-    <Para C={C}>Matrix A = [[2, 1], [5, 3]]</Para>
+    <Heading>Example 2 — finding A⁻¹ by row reduction</Heading>
+    <Para>Matrix A = [[2, 1], [5, 3]]</Para>
     <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', marginBottom: 10 }}>
       <div style={{ fontSize: 11, color: C.hint, marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.06em' }}>[ A | I ]</div>
       {[0, 1].map(ri => (
@@ -349,8 +314,8 @@ Note: BA is 3×3 — completely different shape. AB ≠ BA.`}</CodeBox>
       <button onClick={() => setInvStep(0)} style={{ fontSize: 12, padding: '6px 14px', borderRadius: 7, border: `0.5px solid ${C.border}`, background: 'transparent', color: C.muted, cursor: 'pointer' }}>Reset</button>
     </div>
 
-    <Heading C={C}>Example 3 — LU decomposition</Heading>
-    <CodeBox C={C}>{`Factor A = [ 2   4  −2 ]
+    <Heading>Example 3 — LU decomposition</Heading>
+    <CodeBox>{`Factor A = [ 2   4  −2 ]
            [ 4   9  −3 ]
            [−2  −3   7 ]
 
@@ -373,12 +338,12 @@ MATLAB:  [L, U, P] = lu(A)`}</CodeBox>
 function PageRealWorld({ C }) {
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.green, background: C.greenBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Real World — 3D Graphics & FEA</div>
-    <WhyBox C={C}>
+    <Callout color="purple">
       <strong style={{ fontWeight: 500 }}>Why this exists:</strong> Every 3D model is a list of vertices. When you rotate, scale, or translate it, the software multiplies every vertex by a transformation matrix. Your GPU does billions of these multiplications per second. The reason they're matrices is so multiple transformations can be combined into one operation.
-    </WhyBox>
+    </Callout>
 
-    <Heading C={C}>Transformation matrices in 2D</Heading>
-    <CodeBox C={C}>{`Rotation by θ:           Scale by (sx, sy):
+    <Heading>Transformation matrices in 2D</Heading>
+    <CodeBox>{`Rotation by θ:           Scale by (sx, sy):
 [ cos θ  −sin θ ]         [ sx   0  ]
 [ sin θ   cos θ ]         [  0  sy  ]
 
@@ -386,25 +351,25 @@ Shear in x by k:          Reflection over x-axis:
 [  1   k ]                [  1   0 ]
 [  0   1 ]                [  0  −1 ]`}</CodeBox>
 
-    <Heading C={C}>Composing transformations — why multiplication matters</Heading>
-    <Para C={C}>Rotating then scaling: T = S·R. Apply T to all vertices once instead of applying S then R separately. With 10,000 vertices at 60fps, this matters enormously.</Para>
-    <CodeBox C={C}>{`R = rotation 30°,  S = scale 2
+    <Heading>Composing transformations — why multiplication matters</Heading>
+    <Para>Rotating then scaling: T = S·R. Apply T to all vertices once instead of applying S then R separately. With 10,000 vertices at 60fps, this matters enormously.</Para>
+    <CodeBox>{`R = rotation 30°,  S = scale 2
 Combined:  T = S·R  (apply R first, then S)
 
 (AB)⁻¹ = B⁻¹A⁻¹  → undo: first undo S, then undo R
 
 det(T) = 0 means the shape collapsed — the transform is irreversible`}</CodeBox>
 
-    <Heading C={C}>The inverse in graphics — camera transforms</Heading>
-    <Para C={C}>When the camera moves, every object appears to move the opposite direction. If the camera transform is C, the view transform applied to all objects is C⁻¹.</Para>
-    <CodeBox C={C}>{`% Camera matrix C: position p, rotation R
+    <Heading>The inverse in graphics — camera transforms</Heading>
+    <Para>When the camera moves, every object appears to move the opposite direction. If the camera transform is C, the view transform applied to all objects is C⁻¹.</Para>
+    <CodeBox>{`% Camera matrix C: position p, rotation R
 C = [cos(t) -sin(t) tx; sin(t) cos(t) ty; 0 0 1];  % homogeneous
 V = inv(C);                 % view matrix
 vertex_view = V * vertex_world;`}</CodeBox>
 
-    <Heading C={C}>LU decomposition in FEA (Finite Element Analysis)</Heading>
-    <Para C={C}>In structural FEA, the global stiffness matrix K can be 100,000×100,000. You LU-factorize K once, then solve Kx = F for many different load vectors F using the same L and U.</Para>
-    <CodeBox C={C}>{`K (stiffness matrix — 100k×100k, sparse)
+    <Heading>LU decomposition in FEA (Finite Element Analysis)</Heading>
+    <Para>In structural FEA, the global stiffness matrix K can be 100,000×100,000. You LU-factorize K once, then solve Kx = F for many different load vectors F using the same L and U.</Para>
+    <CodeBox>{`K (stiffness matrix — 100k×100k, sparse)
 F₁, F₂, F₃...  (different load cases)
 
 [L, U] = lu(K)      % do once — expensive
@@ -412,7 +377,7 @@ for each Fᵢ:
   y = L \\ Fᵢ        % forward solve — fast
   x = U \\ y         % back solve — fast
 end`}</CodeBox>
-    <AhaBox title="The engineering takeaway" C={C}>
+    <AhaBox title="The engineering takeaway">
       LU decomposition is why FEA can analyze hundreds of load cases without re-solving from scratch each time. The matrix inverse is why camera systems, robot controllers, and graphics engines can "undo" any transformation. These are not abstract — they are runtime algorithms in every engineering tool you will use.
     </AhaBox>
   </>
@@ -446,7 +411,7 @@ function PageInteractive({ C }) {
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.teal, background: C.tealBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Interactive — Matrix sandbox</div>
 
-    <Heading C={C}>2×2 matrix multiplication and inverse</Heading>
+    <Heading>2×2 matrix multiplication and inverse</Heading>
     <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 12 }}>
       {[['Matrix A', aVals, setAVals], ['Matrix B', bVals, setBVals]].map(([label, vals, setVals]) => (
         <div key={label}>
@@ -479,8 +444,8 @@ function PageInteractive({ C }) {
       {sol ? `\n\nA⁻¹b = [${sol[0]}, ${sol[1]}]ᵀ` : ''}
     </div>
 
-    <Heading C={C}>Graphics: live transformation visualizer</Heading>
-    <Para C={C}>Compose rotation, scale, and shear. The dashed shape is the original; the solid blue shape is the transformed result.</Para>
+    <Heading>Graphics: live transformation visualizer</Heading>
+    <Para>Compose rotation, scale, and shear. The dashed shape is the original; the solid blue shape is the transformed result.</Para>
     {[
       ['Rotation (°)', deg, setDeg, 0, 360, 1, `${deg}°`],
       ['Scale', scl, setScl, 25, 200, 5, `${(scl/100).toFixed(2)}×`],
@@ -512,7 +477,7 @@ function PagePractice({ C }) {
   const btnStyle = { fontSize: 12, padding: '5px 12px', borderRadius: 7, cursor: 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.muted, marginTop: 6 }
   return <>
     <div style={{ fontSize: 13, fontWeight: 500, color: C.teal, background: C.tealBg, display: 'inline-block', padding: '2px 9px', borderRadius: 6, marginBottom: 10 }}>Practice problems</div>
-    <Heading C={C}>Work each problem by hand, then reveal the answer</Heading>
+    <Heading>Work each problem by hand, then reveal the answer</Heading>
     {PRACTICE_M2.map((p, i) => (
       <div key={i} style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 10, padding: '1rem 1.25rem', marginBottom: 12 }}>
         <div style={{ fontSize: 11, color: C.hint, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{p.ctx}</div>
@@ -525,7 +490,7 @@ function PagePractice({ C }) {
         )}
       </div>
     ))}
-    <WarnBox title="Common mistake" C={C}>
+    <WarnBox title="Common mistake">
       When composing two transforms T = S·R, the <em>rightmost</em> matrix is applied first. T = S·R means "first rotate (R), then scale (S)." If you reverse the order you get a different combined transform.
     </WarnBox>
   </>
@@ -534,36 +499,6 @@ function PagePractice({ C }) {
 const PAGES = [PageConcept, PageCanonical, PageRealWorld, PageInteractive, PagePractice]
 const PAGE_LABELS = ['Concept', 'Examples', 'Real world', 'Interactive', 'Practice']
 
-export default function LAMatrixAlgebraModule({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => {
-    if (params.currentStep !== undefined)
-      setPage(Math.min(params.currentStep, PAGES.length - 1))
-  }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_LABELS.map((_, i) => (
-          <div key={i} onClick={() => setPage(i)} style={{ flex: 1, height: 4, borderRadius: 2, cursor: 'pointer', transition: 'background .25s', background: i < page ? C.blue : i === page ? C.amber : C.border }} />
-        ))}
-      </div>
-      <div style={{ display: 'flex', gap: 5, marginBottom: 10, flexWrap: 'wrap' }}>
-        {PAGE_LABELS.map((label, i) => (
-          <button key={i} onClick={() => setPage(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: `0.5px solid ${i === page ? C.amberBd : C.border}`, background: i === page ? C.amberBg : 'transparent', color: i === page ? C.amber : C.hint }}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 12, padding: '1.25rem', marginBottom: 12 }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === 0 ? 'default' : 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.text, opacity: page === 0 ? 0.3 : 1 }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === PAGES.length - 1 ? 'default' : 'pointer', border: 'none', background: C.text, color: C.bg, opacity: page === PAGES.length - 1 ? 0.3 : 1 }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function LAMatrixAlgebraModule({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

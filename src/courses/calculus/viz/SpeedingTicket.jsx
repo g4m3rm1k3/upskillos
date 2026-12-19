@@ -1,35 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({ label, color, C }) {
-  const m = { blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber], green: [C.greenBg, C.green], red: [C.redBg, C.red], purple: [C.purpleBg, C.purple] }
-  const [bg, tc] = m[color] || m.blue
-  return <span style={{ display: 'inline-block', fontSize: 11, padding: '2px 9px', borderRadius: 6, background: bg, color: tc, fontWeight: 500, marginBottom: 10 }}>{label}</span>
-}
-function H({ children, C }) { return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3> }
-function P({ children, C }) { return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p> }
-function B({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function Callout({ children, color, title, C }) {
-  const m = { blue: [C.blueBg, C.blueBd, C.blue], amber: [C.amberBg, C.amberBd, C.amber], green: [C.greenBg, C.greenBd, C.green], red: [C.redBg, C.redBd, C.red], purple: [C.purpleBg, C.purpleBd, C.purple] }
-  const [bg, bd, tc] = m[color] || m.amber
-  return <div style={{ borderLeft: `2px solid ${bd}`, background: bg, borderRadius: '0 6px 6px 0', padding: '8px 12px', marginBottom: 10 }}>
-    {title && <div style={{ fontSize: 12, fontWeight: 500, color: tc, marginBottom: 4 }}>{title}</div>}
-    <p style={{ fontSize: 13, color: tc, lineHeight: 1.6, margin: 0 }}>{children}</p>
-  </div>
-}
-function AhaBox({ title, children, C }) {
-  return <div style={{ background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12, padding: '1rem 1.25rem', marginBottom: 10 }}>
-    <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-    <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-  </div>
-}
-function Tabs({ tabs, active, onChange, C }) {
-  return <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
-    {tabs.map((t, i) => <button key={i} onClick={() => onChange(i)} style={{ fontSize: 12, padding: '5px 12px', borderRadius: 8, cursor: 'pointer', border: `0.5px solid ${active === i ? C.blueBd : C.border}`, background: active === i ? C.blueBg : 'transparent', color: active === i ? C.blue : C.muted, fontWeight: active === i ? 500 : 400 }}>{t}</button>)}
-  </div>
-}
+import { AhaBox, Callout, Heading, PagedViz, Para, Strong, Tabs, Tag } from '../../../components/viz/PagedViz.jsx'
 
 // ── The main graph canvas ────────────────────────────────────────────────────
 function PositionGraph({ scenario, tHover, onHover, C }) {
@@ -189,12 +159,12 @@ const PAGES = [
     const speed = tHover !== null ? ((sc.fn(tHover + dt) - sc.fn(tHover - dt)) / (2 * dt)) * 3.6 : null
 
     return <>
-      <Tag label="The question" color="blue" C={C} />
-      <H C={C}>Which is worse: 40 in a 30, or 60 in a 50?</H>
-      <P C={C}>Both are <B>10 km/h over the limit</B>. On paper they look the same. But they feel completely different — and the derivative explains exactly why.</P>
-      <P C={C}>Move your cursor over the distance-time graph below. The slope of the curve at any moment is your <B>instantaneous speed</B>. That's exactly what a derivative measures — the rate of change of distance with respect to time.</P>
-      <Tabs tabs={SCENARIOS.map(s => s.label)} active={scenario} onChange={setScenario} C={C} />
-      <P C={C} style={{ fontSize: 12 }}>{sc.context}</P>
+      <Tag label="The question" color="blue" />
+      <Heading>Which is worse: 40 in a 30, or 60 in a 50?</Heading>
+      <Para>Both are <Strong>10 km/h over the limit</Strong>. On paper they look the same. But they feel completely different — and the derivative explains exactly why.</Para>
+      <Para>Move your cursor over the distance-time graph below. The slope of the curve at any moment is your <Strong>instantaneous speed</Strong>. That's exactly what a derivative measures — the rate of change of distance with respect to time.</Para>
+      <Tabs tabs={SCENARIOS.map(s => s.label)} active={scenario} onChange={setScenario} />
+      <Para style={{ fontSize: 12 }}>{sc.context}</Para>
       <PositionGraph scenario={sc} tHover={tHover} onHover={setTHover} C={C} />
       {tHover !== null && speed !== null && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 8 }}>
@@ -208,7 +178,7 @@ const PAGES = [
           </div>)}
         </div>
       )}
-      <AhaBox title="The derivative IS the speedometer" C={C}>
+      <AhaBox title="The derivative IS the speedometer">
         If s(t) is your position at time t, then ds/dt is your speed at that exact instant. The speedometer in your car is literally a derivative machine — it measures how fast your position is changing right now, not on average.
       </AhaBox>
     </>
@@ -296,10 +266,10 @@ const PAGES = [
     }, [t1, t2, C])
 
     return <>
-      <Tag label="Average vs instantaneous" color="amber" C={C} />
-      <H C={C}>The two kinds of speed — and why one is a derivative</H>
-      <P C={C}><B>Average speed</B> is what you get from a radar speed camera that tracks you over a distance: total distance ÷ total time. It's the slope of the line connecting two points on the graph — a <B>secant line</B>.</P>
-      <P C={C}><B>Instantaneous speed</B> is what your speedometer shows right now. It's the slope of the curve at a single point — a <B>tangent line</B>. That's the derivative.</P>
+      <Tag label="Average vs instantaneous" color="amber" />
+      <Heading>The two kinds of speed — and why one is a derivative</Heading>
+      <Para><Strong>Average speed</Strong> is what you get from a radar speed camera that tracks you over a distance: total distance ÷ total time. It's the slope of the line connecting two points on the graph — a <Strong>secant line</Strong>.</Para>
+      <Para><Strong>Instantaneous speed</Strong> is what your speedometer shows right now. It's the slope of the curve at a single point — a <Strong>tangent line</Strong>. That's the derivative.</Para>
       <canvas ref={ref} style={{ width: '100%', height: 220, display: 'block' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
         <span style={{ fontSize: 12, color: C.muted, minWidth: 48 }}>From t =</span>
@@ -311,10 +281,10 @@ const PAGES = [
         <input type="range" min={20} max={35} step={0.5} value={t2} onChange={e => setT2(+e.target.value)} style={{ flex: 1 }} />
         <span style={{ fontFamily: 'monospace', fontSize: 12, color: C.amber, minWidth: 30 }}>{t2}s</span>
       </div>
-      <Callout color="amber" title="The limit definition of the derivative" C={C}>
+      <Callout color="amber" title="The limit definition of the derivative">
         As you slide the two points closer together (Δt → 0), the secant slope becomes the tangent slope. That limiting process — (Δd/Δt) as Δt→0 — is exactly the definition of the derivative. The derivative IS instantaneous speed.
       </Callout>
-      <Callout color="green" title="So which is worse?" C={C}>
+      <Callout color="green" title="So which is worse?">
         40 in a 30 is 33% over the limit. 60 in a 50 is 20% over. But stopping distance scales with speed squared — at 60 km/h you need 4× the stopping distance as at 30 km/h. The derivative of stopping distance with respect to speed is d = v²/2a, so d′ = v/a — the faster you go, the faster stopping distance grows. 60 in a 50 is objectively more dangerous even though you're the same 10 km/h over.
       </Callout>
     </>
@@ -327,14 +297,14 @@ const PAGES = [
     const deriv = v => v / (3.6 * 3.6 * 7) // ds/dv in m per km/h
 
     return <>
-      <Tag label="The derivative as a rate" color="purple" C={C} />
-      <H C={C}>Stopping distance and why speed² matters</H>
-      <P C={C}>Stopping distance from speed v (with braking deceleration a) is:</P>
+      <Tag label="The derivative as a rate" color="purple" />
+      <Heading>Stopping distance and why speed² matters</Heading>
+      <Para>Stopping distance from speed v (with braking deceleration a) is:</Para>
       <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 14px', fontFamily: 'monospace', fontSize: 13, color: C.text, lineHeight: 2, marginBottom: 10 }}>
         d(v) = v² / (2a){'\n'}
         d′(v) = v / a &nbsp;&nbsp; ← how fast stopping distance grows as speed increases
       </div>
-      <P C={C}>The derivative d′(v) = v/a tells you: at speed v, each extra 1 km/h of speed adds v/a extra metres of stopping distance. At higher speeds, the cost of going faster is higher — the derivative is larger.</P>
+      <Para>The derivative d′(v) = v/a tells you: at speed v, each extra 1 km/h of speed adds v/a extra metres of stopping distance. At higher speeds, the cost of going faster is higher — the derivative is larger.</Para>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
         <span style={{ fontSize: 12, color: C.muted, minWidth: 64 }}>Speed</span>
@@ -354,44 +324,18 @@ const PAGES = [
         </div>)}
       </div>
 
-      <AhaBox title="The answer: which is worse?" C={C}>
+      <AhaBox title="The answer: which is worse?">
         At 40 km/h, d′ = 40/7 ≈ 5.7 m per km/h. At 60 km/h, d′ = 60/7 ≈ 8.6 m per km/h. The derivative is 50% larger. Each extra km/h you add at 60 km/h costs 50% more stopping distance than at 40 km/h. 60 in a 50 is the more dangerous situation — the derivative tells you so directly.
       </AhaBox>
-      <Callout color="blue" title="This is why calculus matters" C={C}>
+      <Callout color="blue" title="This is why calculus matters">
         The function d(v) = v²/2a tells you the stopping distance. But d′(v) = v/a tells you the risk rate — how much worse things get as you go faster. The derivative is the thing that tells you about rates of change, which is almost always the thing you actually care about.
       </Callout>
     </>
   },
 ]
 
-const PAGE_META = [
-  { label: 'The question' },
-  { label: 'Avg vs instant' },
-  { label: 'The derivative' },
-]
+const PAGE_LABELS = ['The question', 'Avg vs instant', 'The derivative']
 
-export default function SpeedingTicket({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => { if (params.currentStep !== undefined) setPage(Math.min(params.currentStep, PAGES.length - 1)) }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_META.map((pg, i) => <div key={i} onClick={() => setPage(i)} style={{ flex: 1, height: 4, borderRadius: 2, cursor: 'pointer', background: i < page ? C.blue : i === page ? C.amber : C.border, transition: 'background .25s' }} />)}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        {PAGE_META.map((pg, i) => <button key={i} onClick={() => setPage(i)} style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer', border: `0.5px solid ${i === page ? C.amberBd : C.border}`, background: i === page ? C.amberBg : 'transparent', color: i === page ? C.amber : C.hint }}>{pg.label}</button>)}
-      </div>
-      <div style={{ background: C.surface, border: `0.5px solid ${C.border}`, borderRadius: 12, padding: '1.25rem', marginBottom: 12 }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === 0 ? 'default' : 'pointer', border: `0.5px solid ${C.border}`, background: 'transparent', color: C.text, opacity: page === 0 ? 0.3 : 1 }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)} style={{ fontSize: 13, padding: '7px 18px', borderRadius: 8, cursor: page === PAGES.length - 1 ? 'default' : 'pointer', border: 'none', background: C.text, color: C.bg, opacity: page === PAGES.length - 1 ? 0.3 : 1 }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function SpeedingTicket({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

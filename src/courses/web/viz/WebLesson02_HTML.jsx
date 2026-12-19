@@ -1,15 +1,5 @@
-import { useState, useEffect } from 'react'
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={
-  Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},
-  H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,
-  P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,
-  Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},
-  Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>,
-  Warn:({title,children,C})=><div style={{background:C.redBg,border:`1px solid ${C.redBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.red,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.red,lineHeight:1.65}}>{children}</div></div>,
-}
+import { useState } from 'react'
+import { AhaBox, Heading, PagedViz, Para, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
 const SEMANTIC = [
   {bad:'<div id="nav">',good:'<nav>',why:'Tells browsers and screen readers "this is navigation". Keyboard users can jump directly to it.'},
@@ -24,9 +14,9 @@ function PageSemantic({C}){
   const [idx,setIdx]=useState(0)
   const item=SEMANTIC[idx]
   return<>
-    <ui.Tag label="Lesson 2 — Semantic HTML" color="blue" C={C}/>
-    <ui.H C={C}>HTML defines meaning, not appearance</ui.H>
-    <ui.P C={C}>Two pages can look identical but have completely different HTML. The one with semantic tags tells the browser, search engines, and assistive technology <strong style={{fontWeight:500}}>what each piece of content is</strong> — not just how it looks.</ui.P>
+    <Tag label="Lesson 2 — Semantic HTML" color="blue"/>
+    <Heading>HTML defines meaning, not appearance</Heading>
+    <Para>Two pages can look identical but have completely different HTML. The one with semantic tags tells the browser, search engines, and assistive technology <strong style={{fontWeight:500}}>what each piece of content is</strong> — not just how it looks.</Para>
     <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:10}}>
       <div style={{background:C.redBg,border:`0.5px solid ${C.redBd}`,borderRadius:8,padding:'10px 12px'}}>
         <div style={{fontSize:10,color:C.red,fontWeight:500,marginBottom:6}}>NON-SEMANTIC (invisible to machines)</div>
@@ -60,9 +50,9 @@ function PageSemantic({C}){
         </div>
       </div>
     </div>
-    <ui.Aha title="HTML is an API for browsers, not a visual format" C={C}>
+    <AhaBox title="HTML is an API for browsers, not a visual format">
       CSS controls how things look. HTML controls what things are. A blind user's screen reader, Google's crawler, and a browser's reader mode all parse the HTML — none of them see the visual result. Semantic HTML is the contract between your content and any system that processes it.
-    </ui.Aha>
+    </AhaBox>
   </>
 }
 
@@ -104,9 +94,9 @@ function RenderTree({nodes,depth=0,C}){
 function PageNesting({C}){
   const [mode,setMode]=useState('valid')
   return<>
-    <ui.Tag label="Lesson 2 — Nesting rules" color="amber" C={C}/>
-    <ui.H C={C}>Not everything can go inside everything — nesting has rules</ui.H>
-    <ui.P C={C}>HTML elements have content models. Some can only contain certain types of children. Breaking these rules causes the browser to silently fix the tree in unpredictable ways.</ui.P>
+    <Tag label="Lesson 2 — Nesting rules" color="amber"/>
+    <Heading>Not everything can go inside everything — nesting has rules</Heading>
+    <Para>HTML elements have content models. Some can only contain certain types of children. Breaking these rules causes the browser to silently fix the tree in unpredictable ways.</Para>
     <div style={{display:'flex',gap:6,marginBottom:10}}>
       {['valid','broken'].map(m=><button key={m} onClick={()=>setMode(m)} style={{fontSize:12,padding:'5px 14px',borderRadius:7,cursor:'pointer',border:`0.5px solid ${mode===m?(m==='valid'?C.greenBd:C.redBd):C.border}`,background:mode===m?(m==='valid'?C.greenBg:C.redBg):'transparent',color:mode===m?(m==='valid'?C.green:C.red):C.muted}}>{m==='valid'?'Valid nesting':'Broken nesting'}</button>)}
     </div>
@@ -144,26 +134,14 @@ function PageNesting({C}){
         <span style={{fontFamily:'monospace',fontSize:11,color:C.text}}>{r.rule}</span>
       </div>)}
     </div>
-    <ui.Warn title="Why broken nesting causes mysterious bugs" C={C}>
+    <WarnBox title="Why broken nesting causes mysterious bugs">
       The browser's auto-correction algorithm is not standardized. Different browsers fix broken HTML differently. A {'<p>'} inside a {'<p>'} might become two sibling {'<p>'} elements in Chrome but something else in Safari. Always validate your nesting — your mental model of the tree must match what the browser actually builds.
-    </ui.Warn>
+    </WarnBox>
   </>
 }
 
 const PAGES=[PageSemantic,PageNesting]
 const PAGE_LABELS=['Semantic meaning','Nesting rules']
-export default function WebLesson02_HTML({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{display:'flex',gap:4,marginBottom:6}}>{PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}</div>
-    <div style={{display:'flex',gap:5,marginBottom:10}}>{PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}</div>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-      <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-      <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-      <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-    </div>
-  </div>
+export default function WebLesson02_HTML({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

@@ -1,37 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({ label, color, C }) {
-  const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]}
-  const [bg,tc]=m[color]||m.blue
-  return <span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>
-}
-function Heading({children,C}){return<h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>}
-function Para({children,C}){return<p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>}
-function Strong({children}){return<span style={{fontWeight:500}}>{children}</span>}
-function Callout({children,color,title,C}){
-  const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]}
-  const [bg,bd,tc]=m[color]||m.amber
-  return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>
-}
-function AhaBox({title,children,C}){return<div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>}
-function WarnBox({title,children,C}){return<div style={{background:C.redBg,border:`1px solid ${C.redBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.red,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.red,lineHeight:1.65}}>{children}</div></div>}
-function CodeBox({children,C}){return<div style={{background:C.surface2,borderRadius:8,padding:'10px 14px',fontFamily:'monospace',fontSize:13,color:C.text,lineHeight:2.1,marginBottom:10,whiteSpace:'pre-wrap'}}>{children}</div>}
-function TwoCol({children}){return<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:10}}>{children}</div>}
-function Stat({label,value,color,C}){return<div style={{background:C.surface2,borderRadius:8,padding:'8px 12px'}}><div style={{fontSize:11,color:C.hint,marginBottom:2}}>{label}</div><div style={{fontFamily:'monospace',fontSize:12,color:color||C.text,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{value}</div></div>}
-function Tabs({tabs,active,onChange,C}){return<div style={{display:'flex',gap:6,marginBottom:10,flexWrap:'wrap'}}>{tabs.map((t,i)=><button key={i} onClick={()=>onChange(i)} style={{fontSize:12,padding:'5px 12px',borderRadius:8,cursor:'pointer',border:`0.5px solid ${active===i?C.blueBd:C.border}`,background:active===i?C.blueBg:'transparent',color:active===i?C.blue:C.muted,fontWeight:active===i?500:400}}>{t}</button>)}</div>}
-
-function Steps({steps,C}){
-  return<div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:10}}>{steps.map((s,i)=><div key={i} style={{display:'flex',gap:10,alignItems:'flex-start'}}>
-    <div style={{width:22,height:22,borderRadius:'50%',background:C.blueBg,color:C.blue,fontSize:11,fontWeight:500,flexShrink:0,marginTop:2,display:'flex',alignItems:'center',justifyContent:'center'}}>{i+1}</div>
-    <div style={{flex:1}}>
-      <div style={{fontFamily:'monospace',fontSize:13,color:C.text,background:C.surface2,padding:'5px 10px',borderRadius:6,marginBottom:3,lineHeight:1.8}}>{s.eq}</div>
-      {s.why&&<div style={{fontSize:12,color:C.muted,lineHeight:1.55,whiteSpace:'pre-wrap'}}>{s.why}</div>}
-    </div>
-  </div>)}</div>
-}
+import { AhaBox, Callout, CodeBox, Columns, Heading, NumberedSteps, PagedViz, Para, Stat, Strong, Tabs, Tag, WarnBox } from '../../../components/viz/PagedViz.jsx'
 
 function ExpCanvas({C}){
   const cvRef=useRef(null),roRef=useRef(null)
@@ -97,25 +65,25 @@ function ExpCanvas({C}){
 
 function PageWhyItExists({C}){
   return<>
-    <Tag label="The big picture" color="blue" C={C}/>
-    <Heading C={C}>Why implicit differentiation exists — what problem it solves</Heading>
-    <Para C={C}>Every rule you have learned so far works on <Strong>explicit functions</Strong>: y is alone on one side. y = x², y = sin(x), y = eˣ. Differentiate the right side, done.</Para>
-    <Para C={C}>But physics and mathematics are full of equations where you <Strong>cannot isolate y</Strong> — or where isolating it would be so messy it destroys the meaning. These are all real:</Para>
-    <CodeBox C={C}>{`eʸ = x              ← can isolate (y = ln x), but useful NOT to
+    <Tag label="The big picture" color="blue"/>
+    <Heading>Why implicit differentiation exists — what problem it solves</Heading>
+    <Para>Every rule you have learned so far works on <Strong>explicit functions</Strong>: y is alone on one side. y = x², y = sin(x), y = eˣ. Differentiate the right side, done.</Para>
+    <Para>But physics and mathematics are full of equations where you <Strong>cannot isolate y</Strong> — or where isolating it would be so messy it destroys the meaning. These are all real:</Para>
+    <CodeBox>{`eʸ = x              ← can isolate (y = ln x), but useful NOT to
 PV = nRT            ← four variables, which do you want?
 x² + y² = r²        ← circle: two solutions, cannot isolate cleanly
 x³ + y³ = 6xy       ← algebraically impossible to isolate
 sin(xy) = x + y     ← completely impossible
 v² = u² + 2as       ← kinematics: differentiate both sides directly`}</CodeBox>
-    <Para C={C}>Implicit differentiation finds dy/dx directly from the equation as written. It works because of one idea: <Strong>y is a function of x even when we have not written it that way.</Strong></Para>
-    <AhaBox title="The key insight" C={C}>
+    <Para>Implicit differentiation finds dy/dx directly from the equation as written. It works because of one idea: <Strong>y is a function of x even when we have not written it that way.</Strong></Para>
+    <AhaBox title="The key insight">
       When we write x² + y² = 25, we know y depends on x — moving along the circle, as x changes, y must change to keep the equation true. We do not know the explicit rule, but we know it exists. Implicit differentiation treats y as "some function of x I have not named yet" and uses the chain rule to handle it. The chain rule is the only new ingredient.
     </AhaBox>
-    <TwoCol>
-      <Stat label="Use explicit diff when" color={C.blue} C={C} value={"y = f(x) is already isolated\nJust differentiate the right side\nAnswer has only x in it"}/>
-      <Stat label="Use implicit diff when" color={C.amber} C={C} value={"y is tangled with x\nCannot or should not isolate y\nAnswer will have both x and y"}/>
-    </TwoCol>
-    <Callout color="teal" title="Where you will see this in your course" C={C}>
+    <Columns>
+      <Stat label="Use explicit diff when" color={C.blue} value={"y = f(x) is already isolated\nJust differentiate the right side\nAnswer has only x in it"}/>
+      <Stat label="Use implicit diff when" color={C.amber} value={"y is tangled with x\nCannot or should not isolate y\nAnswer will have both x and y"}/>
+    </Columns>
+    <Callout color="teal" title="Where you will see this in your course">
       Three places: (1) tangent lines to curves that are not functions, (2) deriving inverse trig derivatives — d/dx[arcsin x] comes entirely from implicit differentiation, (3) related rates — where multiple quantities change with time and you differentiate a connecting equation. It is one of the most applied techniques in Calc 1.
     </Callout>
   </>
@@ -123,10 +91,10 @@ v² = u² + 2as       ← kinematics: differentiate both sides directly`}</CodeB
 
 function PageExpExample({C}){
   return<>
-    <Tag label="Core example" color="amber" C={C}/>
-    <Heading C={C}>eʸ = x — the example that ties it all together</Heading>
-    <Para C={C}>This is the most important example because it <Strong>proves d/dx[ln x] = 1/x from scratch</Strong>, and it shows exactly how the chain rule fires on a y term. We want dy/dx.</Para>
-    <Steps C={C} steps={[
+    <Tag label="Core example" color="amber"/>
+    <Heading>eʸ = x — the example that ties it all together</Heading>
+    <Para>This is the most important example because it <Strong>proves d/dx[ln x] = 1/x from scratch</Strong>, and it shows exactly how the chain rule fires on a y term. We want dy/dx.</Para>
+    <NumberedSteps steps={[
       {eq:'Start:  eʸ = x',why:'The equation as given. y is in the exponent — we cannot isolate it without knowing ln already, so we differentiate implicitly instead.'},
       {eq:'d/dx[ eʸ ] = d/dx[ x ]',why:'Differentiate BOTH sides with respect to x. This is always the first move. Whatever is on the left, whatever is on the right — differentiate both.'},
       {eq:'eʸ · dy/dx = 1',why:'LEFT: chain rule on eʸ. Rule: d/dx[eᵘ] = eᵘ · du/dx. Here u = y, so du/dx = dy/dx. Result: eʸ · dy/dx.\n\nRIGHT: d/dx[x] = 1. This 1 is NOT magic — it is just the derivative of x. That is where the "1 in the numerator" comes from in the inverse function formula.'},
@@ -134,12 +102,12 @@ function PageExpExample({C}){
       {eq:'dy/dx = 1 / x',why:'Since eʸ = x from our original equation, substitute x for eʸ. Now the answer is in terms of x only.'},
       {eq:'Therefore: d/dx[ln x] = 1/x  ✓',why:'Since eʸ = x means y = ln(x), we have proved the ln derivative using implicit differentiation — without needing to know it in advance. This is how the formula was originally derived.'},
     ]}/>
-    <Para C={C}>Drag the slider — the tangent slope is always exactly 1/x:</Para>
+    <Para>Drag the slider — the tangent slope is always exactly 1/x:</Para>
     <ExpCanvas C={C}/>
-    <AhaBox title="Why the chain rule gives · dy/dx on every y term" C={C}>
+    <AhaBox title="Why the chain rule gives · dy/dx on every y term">
       The chain rule: d/dx[f(y)] = f′(y) · dy/dx. For f(y) = eʸ, f′(y) = eʸ. So d/dx[eʸ] = eʸ · dy/dx. The · dy/dx is the chain rule accounting for the fact that y changes with x. This is not optional — missing it gives the wrong answer every single time.
     </AhaBox>
-    <WarnBox title="The most common mistake" C={C}>
+    <WarnBox title="The most common mistake">
       Writing d/dx[eʸ] = eʸ and stopping — forgetting the · dy/dx. That treats y as if it were a constant. But y is not constant — it changes as x moves along the curve. Without the · dy/dx there is nothing to solve for, and your final answer is wrong.
     </WarnBox>
   </>
@@ -193,17 +161,17 @@ function PagePhysics({C}){
   ]
   const p=physics[tab]
   return<>
-    <Tag label="Physics & real equations" color="purple" C={C}/>
-    <Heading C={C}>Implicit differentiation on real physics formulas</Heading>
-    <Para C={C}>In physics, equations connect multiple quantities. Implicit differentiation lets you find the rate of change of any one with respect to any other — without rearranging first. Pick an equation below.</Para>
-    <Tabs tabs={physics.map(p=>p.label)} active={tab} onChange={setTab} C={C}/>
+    <Tag label="Physics & real equations" color="purple"/>
+    <Heading>Implicit differentiation on real physics formulas</Heading>
+    <Para>In physics, equations connect multiple quantities. Implicit differentiation lets you find the rate of change of any one with respect to any other — without rearranging first. Pick an equation below.</Para>
+    <Tabs tabs={physics.map(p=>p.label)} active={tab} onChange={setTab}/>
     <div style={{background:C.purpleBg,border:`0.5px solid ${C.purpleBd}`,borderRadius:8,padding:'8px 12px',marginBottom:10}}>
       <div style={{fontSize:11,color:C.purple,fontWeight:500,marginBottom:2}}>{p.title}</div>
       <div style={{fontSize:12,color:C.muted}}>{p.scenario}</div>
     </div>
-    <Steps C={C} steps={p.steps}/>
-    <Callout color={p.insightColor} title="Physical meaning of the result" C={C}>{p.insight}</Callout>
-    {tab===0&&<Para C={C}>Try adjusting n and T below to see how the PV hyperbola changes — the steepness at any point is dP/dV = −nRT/V²:</Para>}
+    <NumberedSteps steps={p.steps}/>
+    <Callout color={p.insightColor} title="Physical meaning of the result">{p.insight}</Callout>
+    {tab===0&&<Para>Try adjusting n and T below to see how the PV hyperbola changes — the steepness at any point is dP/dV = −nRT/V²:</Para>}
   </>
 }
 
@@ -240,10 +208,10 @@ function PageHowToRead({C}){
   ]
   const ex=examples[eq]
   return<>
-    <Tag label="How to read any equation" color="teal" C={C}/>
-    <Heading C={C}>Scanning a formula before you differentiate — a decision process</Heading>
-    <Para C={C}>Before writing a single derivative, scan every term and classify it. Three categories — x only, y only, or mixed. Mixed terms need both product rule and chain rule. Choose an equation to see the scan in action:</Para>
-    <Tabs tabs={examples.map(e=>e.label)} active={eq} onChange={setEq} C={C}/>
+    <Tag label="How to read any equation" color="teal"/>
+    <Heading>Scanning a formula before you differentiate — a decision process</Heading>
+    <Para>Before writing a single derivative, scan every term and classify it. Three categories — x only, y only, or mixed. Mixed terms need both product rule and chain rule. Choose an equation to see the scan in action:</Para>
+    <Tabs tabs={examples.map(e=>e.label)} active={eq} onChange={setEq}/>
     <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:10}}>
       {ex.parts.map((part,i)=>(
         <div key={i} style={{background:C.surface2,borderRadius:8,padding:'10px 12px',border:`0.5px solid ${i===ex.parts.length-1?C.greenBd:C.border}`}}>
@@ -255,7 +223,7 @@ function PageHowToRead({C}){
         </div>
       ))}
     </div>
-    <Callout color="amber" title="The scanning checklist" C={C}>
+    <Callout color="amber" title="The scanning checklist">
       For every term: (1) Is it x only? Normal rule. (2) Is it y only? Normal rule PLUS · dy/dx. (3) Is it mixed — like xy, x²y, or f(xy)? Product rule on the x and y parts, PLUS · dy/dx on any y sub-expression. After differentiating, collect all dy/dx terms on one side, factor out dy/dx, then divide.
     </Callout>
   </>
@@ -302,10 +270,10 @@ function PageGotchas({C}){
   ]
   const g=gotchas[tab]
   return<>
-    <Tag label="Gotchas" color="red" C={C}/>
-    <Heading C={C}>The 5 mistakes that will cost you marks — and exactly how to fix them</Heading>
-    <Para C={C}>Every one of these appears on exams. They are all silent — no error message, just a wrong answer.</Para>
-    <Tabs tabs={gotchas.map((g,i)=>`${i+1}. ${g.label}`)} active={tab} onChange={setTab} C={C}/>
+    <Tag label="Gotchas" color="red"/>
+    <Heading>The 5 mistakes that will cost you marks — and exactly how to fix them</Heading>
+    <Para>Every one of these appears on exams. They are all silent — no error message, just a wrong answer.</Para>
+    <Tabs tabs={gotchas.map((g,i)=>`${i+1}. ${g.label}`)} active={tab} onChange={setTab}/>
     <div style={{background:C.redBg,border:`1px solid ${C.redBd}`,borderRadius:8,padding:'10px 14px',marginBottom:8}}>
       <div style={{fontSize:11,color:C.red,marginBottom:4,fontWeight:500}}>Wrong</div>
       <div style={{fontFamily:'monospace',fontSize:13,color:C.red,whiteSpace:'pre-wrap'}}>{g.wrong}</div>
@@ -314,16 +282,16 @@ function PageGotchas({C}){
       <div style={{fontSize:11,color:C.green,marginBottom:4,fontWeight:500}}>Correct</div>
       <div style={{fontFamily:'monospace',fontSize:13,color:C.green,whiteSpace:'pre-wrap'}}>{g.right}</div>
     </div>
-    <Callout color="red" title="Why this happens" C={C}>{g.explain}</Callout>
-    <Callout color="green" title="How to catch it" C={C}>{g.fix}</Callout>
+    <Callout color="red" title="Why this happens">{g.explain}</Callout>
+    <Callout color="green" title="How to catch it">{g.fix}</Callout>
   </>
 }
 
 function PageWhyItMatters({C}){
   return<>
-    <Tag label="The importance" color="green" C={C}/>
-    <Heading C={C}>Why implicit differentiation is one of the most important tools in calculus</Heading>
-    <Para C={C}>It is tempting to treat implicit differentiation as a niche trick for weird curves. It is not. It is the foundation of three major areas:</Para>
+    <Tag label="The importance" color="green"/>
+    <Heading>Why implicit differentiation is one of the most important tools in calculus</Heading>
+    <Para>It is tempting to treat implicit differentiation as a niche trick for weird curves. It is not. It is the foundation of three major areas:</Para>
     <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:12}}>
       {[
         {num:'1',color:C.blue,bg:C.blueBg,title:'Inverse function derivatives',body:'Every inverse trig derivative (d/dx[arcsin x] = 1/√(1−x²), d/dx[arctan x] = 1/(1+x²)) is derived by implicit differentiation. You write sin(y) = x, differentiate implicitly, then use a trig identity. Without implicit differentiation, these formulas have no derivation.'},
@@ -340,10 +308,10 @@ function PageWhyItMatters({C}){
         </div>
       ))}
     </div>
-    <AhaBox title="The unifying idea" C={C}>
+    <AhaBox title="The unifying idea">
       Explicit differentiation is the special case where you happen to know y as a formula in x. Implicit differentiation is the general case — it works whether or not you can isolate y. Every time you have seen dy/dx in your course, implicit differentiation is the mechanism running underneath. It is not a separate technique; it is differentiation itself, fully expressed.
     </AhaBox>
-    <Callout color="amber" title="When to reach for it on your assignments" C={C}>
+    <Callout color="amber" title="When to reach for it on your assignments">
       Reach for implicit differentiation whenever: (1) you see y in an equation that is not y = ..., (2) you see multiple changing quantities in a physics formula, (3) you need to differentiate an inverse function, or (4) the problem says "find the tangent to the curve." In all four cases, implicit differentiation is the right tool.
     </Callout>
   </>
@@ -352,27 +320,6 @@ function PageWhyItMatters({C}){
 const PAGES=[PageWhyItExists,PageExpExample,PagePhysics,PageHowToRead,PageGotchas,PageWhyItMatters]
 const PAGE_LABELS=['Why it exists','eʸ = x deep dive','Physics formulas','Reading any equation','Gotchas','Why it matters']
 
-export default function ImplicitDiffReal({params={}}){
-  const C=useThemeColors()
-  const [page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return(
-    <div style={{width:'100%',fontFamily:'sans-serif'}}>
-      <div style={{display:'flex',gap:4,marginBottom:6}}>
-        {PAGE_LABELS.map((_,i)=><div key={i} onClick={()=>setPage(i)} style={{flex:1,height:4,borderRadius:2,cursor:'pointer',transition:'background .25s',background:i<page?C.blue:i===page?C.amber:C.border}}/>)}
-      </div>
-      <div style={{display:'flex',gap:5,marginBottom:10,flexWrap:'wrap'}}>
-        {PAGE_LABELS.map((label,i)=><button key={i} onClick={()=>setPage(i)} style={{fontSize:11,padding:'2px 8px',borderRadius:6,cursor:'pointer',border:`0.5px solid ${i===page?C.amberBd:C.border}`,background:i===page?C.amberBg:'transparent',color:i===page?C.amber:C.hint}}>{label}</button>)}
-      </div>
-      <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}>
-        <PageComponent C={C}/>
-      </div>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-        <button disabled={page===0} onClick={()=>setPage(p=>p-1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===0?'default':'pointer',border:`0.5px solid ${C.border}`,background:'transparent',color:C.text,opacity:page===0?0.3:1}}>← Back</button>
-        <span style={{fontSize:12,color:C.hint}}>{page+1} / {PAGES.length}</span>
-        <button disabled={page===PAGES.length-1} onClick={()=>setPage(p=>p+1)} style={{fontSize:13,padding:'7px 18px',borderRadius:8,cursor:page===PAGES.length-1?'default':'pointer',border:'none',background:C.text,color:C.bg,opacity:page===PAGES.length-1?0.3:1}}>Next →</button>
-      </div>
-    </div>
-  )
+export default function ImplicitDiffReal({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

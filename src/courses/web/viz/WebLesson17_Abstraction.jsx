@@ -1,7 +1,5 @@
-import { useState, useEffect } from 'react'
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>}
+import { useState } from 'react'
+import { AhaBox, Heading, PagedViz, Para, Tag } from '../../../components/viz/PagedViz.jsx'
 
 // Same todo app — raw JS vs React-style abstraction
 const RAW_CODE = `// Raw JS — you manage every DOM operation
@@ -58,9 +56,9 @@ function PageAbstraction({C}){
   const remove=t=>setItems(i=>i.filter(x=>x!==t))
 
   return<>
-    <ui.Tag label="Lesson 17 — Abstraction" color="purple" C={C}/>
-    <ui.H C={C}>Frameworks solve repeated problems so you can focus on your problem</ui.H>
-    <ui.P C={C}>A framework is an abstraction layer that handles the plumbing — DOM updates, event binding, state synchronisation — so your code only describes what your app does, not how to wire up every DOM operation. Same todo list, two approaches.</ui.P>
+    <Tag label="Lesson 17 — Abstraction" color="purple"/>
+    <Heading>Frameworks solve repeated problems so you can focus on your problem</Heading>
+    <Para>A framework is an abstraction layer that handles the plumbing — DOM updates, event binding, state synchronisation — so your code only describes what your app does, not how to wire up every DOM operation. Same todo list, two approaches.</Para>
     <div style={{display:'flex',gap:6,marginBottom:10}}>
       {['raw','react'].map(m=><button key={m} onClick={()=>setMode(m)} style={{fontSize:12,padding:'5px 14px',borderRadius:7,cursor:'pointer',border:`0.5px solid ${mode===m?C.blueBd:C.border}`,background:mode===m?C.blueBg:'transparent',color:mode===m?C.blue:C.muted}}>{m==='raw'?'Raw JavaScript':'React-style abstraction'}</button>)}
     </div>
@@ -85,19 +83,14 @@ function PageAbstraction({C}){
         </div>
       </div>
     </div>
-    <ui.Aha title="The abstraction bargain" C={C}>
+    <AhaBox title="The abstraction bargain">
       You give up: direct control of every DOM operation, zero overhead. You get: automatic DOM synchronisation, component reuse, massive ecosystem of libraries. For apps with more than a few interactive elements, the abstraction always wins — the complexity of manual DOM management grows faster than the app itself.
-    </ui.Aha>
+    </AhaBox>
   </>
 }
 
 const PAGES=[PageAbstraction]
 const PAGE_LABELS=['Raw vs Framework']
-export default function WebLesson17_Abstraction({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-  </div>
+export default function WebLesson17_Abstraction({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

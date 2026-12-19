@@ -227,7 +227,7 @@ export default function MonotoneSignChart({ params = {} }) {
             onClick={() => setPreset(i)}
             className={`px-3 py-1 rounded text-sm font-mono transition-colors ${
               preset === i
-                ? 'bg-sky-500 text-white'
+                ? 'bg-app-accent text-app-on-accent'
                 : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600'
             }`}
           >

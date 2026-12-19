@@ -1,7 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-const ui={Tag:({label,color,C})=>{const m={blue:[C.blueBg,C.blue],amber:[C.amberBg,C.amber],green:[C.greenBg,C.green],red:[C.redBg,C.red],purple:[C.purpleBg,C.purple],teal:[C.tealBg,C.teal]};const[bg,tc]=m[color]||m.blue;return<span style={{display:'inline-block',fontSize:11,padding:'2px 9px',borderRadius:6,background:bg,color:tc,fontWeight:500,marginBottom:10}}>{label}</span>},H:({children,C})=><h3 style={{fontSize:16,fontWeight:500,color:C.text,marginBottom:8,lineHeight:1.4}}>{children}</h3>,P:({children,C})=><p style={{fontSize:13,color:C.muted,lineHeight:1.75,marginBottom:10}}>{children}</p>,Callout:({children,color,title,C})=>{const m={blue:[C.blueBg,C.blueBd,C.blue],amber:[C.amberBg,C.amberBd,C.amber],green:[C.greenBg,C.greenBd,C.green],red:[C.redBg,C.redBd,C.red],purple:[C.purpleBg,C.purpleBd,C.purple],teal:[C.tealBg,C.tealBd,C.teal]};const[bg,bd,tc]=m[color]||m.amber;return<div style={{borderLeft:`2px solid ${bd}`,background:bg,borderRadius:'0 6px 6px 0',padding:'8px 12px',marginBottom:10}}>{title&&<div style={{fontSize:12,fontWeight:500,color:tc,marginBottom:4}}>{title}</div>}<p style={{fontSize:13,color:tc,lineHeight:1.6,margin:0}}>{children}</p></div>},Aha:({title,children,C})=><div style={{background:C.greenBg,border:`1px solid ${C.greenBd}`,borderRadius:12,padding:'1rem 1.25rem',marginBottom:10}}><div style={{fontSize:14,fontWeight:500,color:C.green,marginBottom:6}}>{title}</div><div style={{fontSize:13,color:C.green,lineHeight:1.65}}>{children}</div></div>}
+import { useState, useRef } from 'react'
+import { AhaBox, Callout, Heading, PagedViz, Para, Tag } from '../../../components/viz/PagedViz.jsx'
 
 const SAMPLE_RESPONSE = {
   id: 1,
@@ -36,9 +34,9 @@ function PageRequestResponse({C}){
   const phaseLabels={idle:'Ready',requesting:'Sending request...',waiting:'Waiting for server...',done:'Response received',error:'Network error'}
 
   return<>
-    <ui.Tag label="Lesson 14 — APIs" color="blue" C={C}/>
-    <ui.H C={C}>An API call: your app sends a request, a server sends back data</ui.H>
-    <ui.P C={C}>APIs (Application Programming Interfaces) let your frontend communicate with servers. Your browser sends an HTTP request — a message with a URL and method. The server processes it and replies with data, typically JSON.</ui.P>
+    <Tag label="Lesson 14 — APIs" color="blue"/>
+    <Heading>An API call: your app sends a request, a server sends back data</Heading>
+    <Para>APIs (Application Programming Interfaces) let your frontend communicate with servers. Your browser sends an HTTP request — a message with a URL and method. The server processes it and replies with data, typically JSON.</Para>
     <div style={{display:'flex',gap:8,alignItems:'center',marginBottom:8,flexWrap:'wrap'}}>
       <div style={{fontSize:11,color:C.hint,minWidth:60}}>Latency</div>
       <input type="range" min={300} max={3000} step={100} value={latency} onChange={e=>setLatency(+e.target.value)} style={{flex:1,maxWidth:160}}/>
@@ -76,22 +74,17 @@ function PageRequestResponse({C}){
   return data                                     // usable object
 }`}
     </div>
-    <ui.Aha title="JSON is just a text format that looks like a JS object" C={C}>
+    <AhaBox title="JSON is just a text format that looks like a JS object">
       The server sends back plain text in JSON format — quotes around keys, no functions, no undefined. fetch() gets this text, and .json() parses it into a real JavaScript object you can use like any other. JSON is the universal language between servers and browsers.
-    </ui.Aha>
-    <ui.Callout color="amber" title="Always handle the error case" C={C}>
+    </AhaBox>
+    <Callout color="amber" title="Always handle the error case">
       fetch() only rejects (throws) on network failure. A 404 or 500 response still resolves — you have to check res.ok yourself. Forgetting this is a very common bug: your code thinks the request succeeded even when the server returned an error.
-    </ui.Callout>
+    </Callout>
   </>
 }
 
 const PAGES=[PageRequestResponse]
 const PAGE_LABELS=['Request & response']
-export default function WebLesson14_APIs({params={}}){
-  const C=useThemeColors();const[page,setPage]=useState(params.currentStep??0)
-  useEffect(()=>{if(params.currentStep!==undefined)setPage(Math.min(params.currentStep,PAGES.length-1))},[params.currentStep])
-  const PageComponent=PAGES[Math.min(page,PAGES.length-1)]
-  return<div style={{width:'100%',fontFamily:'sans-serif'}}>
-    <div style={{background:C.surface,border:`0.5px solid ${C.border}`,borderRadius:12,padding:'1.25rem',marginBottom:12}}><PageComponent C={C}/></div>
-  </div>
+export default function WebLesson14_APIs({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

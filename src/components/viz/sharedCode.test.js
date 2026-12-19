@@ -18,6 +18,10 @@ describe('the code of the visualizations', () => {
     expect(filesWith(/(function|const) WhyPanel\b/)).toEqual([])
   })
 
+  it('takes its pages, headings and boxes from src/components/viz/PagedViz.jsx', () => {
+    expect(filesWith(/PAGES\.length|(function|const) (AhaBox|WarnBox|Heading|Para)\b/)).toEqual([])
+  })
+
   it('reads light or dark with src/utils/useIsDark.js', () => {
     expect(filesWith(/function use(Is)?Dark\b|const use(Is)?Dark =/)).toEqual([])
   })

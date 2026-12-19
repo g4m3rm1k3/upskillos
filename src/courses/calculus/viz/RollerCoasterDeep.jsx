@@ -1,72 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({ label, color, C }) {
-  const map = {
-    blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber],
-    green: [C.greenBg, C.green], red: [C.redBg, C.red], purple: [C.purpleBg, C.purple],
-  }
-  const [bg, tc] = map[color] || map.blue
-  return (
-    <span style={{
-      display: 'inline-block', fontSize: 11, padding: '2px 9px', borderRadius: 6,
-      background: bg, color: tc, fontWeight: 500, marginBottom: 10
-    }}>
-      {label}
-    </span>
-  )
-}
-function Heading({ children, C }) {
-  return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3>
-}
-function Para({ children, C }) {
-  return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p>
-}
-function Strong({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function Callout({ children, color, title, C }) {
-  const map = {
-    blue: [C.blueBg, C.blueBd, C.blue], amber: [C.amberBg, C.amberBd, C.amber],
-    green: [C.greenBg, C.greenBd, C.green], red: [C.redBg, C.redBd, C.red],
-    purple: [C.purpleBg, C.purpleBd, C.purple],
-  }
-  const [bg, bd, tc] = map[color] || map.amber
-  return (
-    <div style={{
-      borderLeft: `2px solid ${bd}`, background: bg,
-      borderRadius: '0 6px 6px 0', padding: '8px 12px', marginBottom: 10
-    }}>
-      {title && <div style={{ fontSize: 12, fontWeight: 500, color: tc, marginBottom: 4 }}>{title}</div>}
-      <p style={{ fontSize: 13, color: tc, lineHeight: 1.6, margin: 0 }}>{children}</p>
-    </div>
-  )
-}
-function AhaBox({ title, children, C }) {
-  return (
-    <div style={{
-      background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12,
-      padding: '1rem 1.25rem', marginBottom: 10
-    }}>
-      <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-      <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-    </div>
-  )
-}
-function TwoCol({ children }) {
-  return <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>{children}</div>
-}
-function ThreeCol({ children }) {
-  return <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 10 }}>{children}</div>
-}
-function Stat({ label, value, color, C }) {
-  return (
-    <div style={{ background: C.surface2, borderRadius: 8, padding: '8px 12px' }}>
-      <div style={{ fontSize: 11, color: C.hint, marginBottom: 2 }}>{label}</div>
-      <div style={{ fontFamily: 'monospace', fontSize: 13, color: color || C.text }}>{value}</div>
-    </div>
-  )
-}
+import { AhaBox, Callout, Columns, Heading, PagedViz, Para, Stat, Strong, Tag } from '../../../components/viz/PagedViz.jsx'
 
 // ── Track math functions ──────────────────────────────────────────────────────
 const X_MAX = 100
@@ -236,9 +169,9 @@ function PageSlopeGraph({ C }) {
 
   return (
     <>
-      <Tag label="Track + slope graph" color="blue" C={C} />
-      <Heading C={C}>The slope graph below the track is the first derivative h′(x)</Heading>
-      <Para C={C}>
+      <Tag label="Track + slope graph" color="blue" />
+      <Heading>The slope graph below the track is the first derivative h′(x)</Heading>
+      <Para>
         The track shape is h(x) — height as a function of position.
         The graph below it is h′(x) — the slope at every point.{' '}
         <Strong>Where h′(x) = 0, you are at a peak or valley.</Strong>{' '}
@@ -258,18 +191,18 @@ function PageSlopeGraph({ C }) {
         <input type="range" min={0} max={X_MAX} step={0.5} value={xCar}
           onChange={e => { setXCar(+e.target.value); setPlaying(false) }} style={{ flex: 1 }} />
       </div>
-      <ThreeCol>
-        <Stat label="Height h(x)" value={height.toFixed(1) + 'm'} color={C.purple} C={C} />
-        <Stat label="Slope h′(x)" value={slope.toFixed(3)} color={C.blue} C={C} />
-        <Stat label="Speed" value={speed.toFixed(1) + ' m/s'} color={C.amber} C={C} />
-      </ThreeCol>
-      <AhaBox title="Why the slope graph crosses zero at peaks" C={C}>
+      <Columns count={3}>
+        <Stat label="Height h(x)" value={height.toFixed(1) + 'm'} color={C.purple} />
+        <Stat label="Slope h′(x)" value={slope.toFixed(3)} color={C.blue} />
+        <Stat label="Speed" value={speed.toFixed(1) + ' m/s'} color={C.amber} />
+      </Columns>
+      <AhaBox title="Why the slope graph crosses zero at peaks">
         At a hilltop the car is momentarily moving horizontally — not climbing or descending.
         The slope of the height curve is zero. That IS h′(x) = 0.
         This is what "critical point" means physically — not an abstract idea,
         just the top of a hill. Where the slope graph crosses the zero line, there is a peak or valley on the track.
       </AhaBox>
-      <Callout color="amber" title="The track is colored by g-force" C={C}>
+      <Callout color="amber" title="The track is colored by g-force">
         Red = high g-force in valleys (pushed into seat). Blue = airtime at hilltops (floating).
         That coloring comes from the second derivative — see the next page.
       </Callout>
@@ -305,9 +238,9 @@ function PageGForce({ C }) {
 
   return (
     <>
-      <Tag label="G-force = second derivative" color="red" C={C} />
-      <Heading C={C}>What you feel in your stomach is h″(x)</Heading>
-      <Para C={C}>
+      <Tag label="G-force = second derivative" color="red" />
+      <Heading>What you feel in your stomach is h″(x)</Heading>
+      <Para>
         The g-force at any point depends on two things: your speed and how sharply the track curves.
         The curvature of the track IS the second derivative h″(x) — how fast the slope itself is changing.
       </Para>
@@ -324,11 +257,11 @@ function PageGForce({ C }) {
         <input type="range" min={0} max={X_MAX} step={0.5} value={xCar}
           onChange={e => { setXCar(+e.target.value); setPlaying(false) }} style={{ flex: 1 }} />
       </div>
-      <ThreeCol>
-        <Stat label="Curvature h″(x)" value={curv.toFixed(4)} color={curv < 0 ? C.blue : C.red} C={C} />
-        <Stat label="Speed" value={speed.toFixed(1) + ' m/s'} color={C.amber} C={C} />
-        <Stat label="G-force" value={g.toFixed(2) + 'g'} color={gColor} C={C} />
-      </ThreeCol>
+      <Columns count={3}>
+        <Stat label="Curvature h″(x)" value={curv.toFixed(4)} color={curv < 0 ? C.blue : C.red} />
+        <Stat label="Speed" value={speed.toFixed(1) + ' m/s'} color={C.amber} />
+        <Stat label="G-force" value={g.toFixed(2) + 'g'} color={gColor} />
+      </Columns>
       <div style={{
         background: C.surface2, border: `1px solid ${gColor}`, borderRadius: 12,
         padding: '1rem 1.25rem', marginBottom: 10
@@ -347,13 +280,13 @@ G-force = 1 − v² · |h″(x)| / g  (concave down, hilltop)
 
 Right now: 1 + ${speed.toFixed(1)}² × ${Math.abs(curv).toFixed(4)} / 9.8 = ${g.toFixed(3)}g`}
       </div>
-      <AhaBox title="h″(x) is what roller coaster designers obsess over" C={C}>
+      <AhaBox title="h″(x) is what roller coaster designers obsess over">
         First derivative h′(x) = slope = direction of travel. You feel this as the car tilting.
         Second derivative h″(x) = curvature = how fast direction is changing. You feel this as g-force.
         A valley with large positive h″(x) gives thrilling high-g. A hilltop with carefully tuned negative h″(x)
         gives airtime. Every section of track is a deliberate choice about what h″(x) should be.
       </AhaBox>
-      <Callout color="purple" title="Why speed amplifies g-force" C={C}>
+      <Callout color="purple" title="Why speed amplifies g-force">
         G-force contribution = v²·|h″|/g. Speed appears squared.
         The same curved section at twice the speed gives four times the g-force contribution.
         That is why the same hill feels gentle at walking speed and intense at roller coaster speed.
@@ -367,61 +300,6 @@ Right now: 1 + ${speed.toFixed(1)}² × ${Math.abs(curv).toFixed(4)} / 9.8 = ${g
 const PAGES = [PageSlopeGraph, PageGForce]
 const PAGE_LABELS = ['Slope graph + play', 'G-force + play']
 
-export default function RollerCoasterDeep({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => {
-    if (params.currentStep !== undefined)
-      setPage(Math.min(params.currentStep, PAGES.length - 1))
-  }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_LABELS.map((_, i) => (
-          <div key={i} onClick={() => setPage(i)} style={{
-            flex: 1, height: 4, borderRadius: 2,
-            cursor: 'pointer', transition: 'background .25s',
-            background: i < page ? C.blue : i === page ? C.amber : C.border
-          }} />
-        ))}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        {PAGE_LABELS.map((label, i) => (
-          <button key={i} onClick={() => setPage(i)}
-            style={{
-              fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer',
-              border: `0.5px solid ${i === page ? C.amberBd : C.border}`,
-              background: i === page ? C.amberBg : 'transparent',
-              color: i === page ? C.amber : C.hint
-            }}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div style={{
-        background: C.surface, border: `0.5px solid ${C.border}`,
-        borderRadius: 12, padding: '1.25rem', marginBottom: 12
-      }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)}
-          style={{
-            fontSize: 13, padding: '7px 18px', borderRadius: 8,
-            cursor: page === 0 ? 'default' : 'pointer',
-            border: `0.5px solid ${C.border}`, background: 'transparent',
-            color: C.text, opacity: page === 0 ? 0.3 : 1
-          }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)}
-          style={{
-            fontSize: 13, padding: '7px 18px', borderRadius: 8,
-            cursor: page === PAGES.length - 1 ? 'default' : 'pointer',
-            border: 'none', background: C.text, color: C.bg,
-            opacity: page === PAGES.length - 1 ? 0.3 : 1
-          }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function RollerCoasterDeep({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }

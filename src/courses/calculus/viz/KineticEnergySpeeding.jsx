@@ -1,79 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-
-
-import { useThemeColors } from '../../../hooks/useThemeColors';
-function Tag({ label, color, C }) {
-  const map = {
-    blue: [C.blueBg, C.blue], amber: [C.amberBg, C.amber],
-    green: [C.greenBg, C.green], red: [C.redBg, C.red], purple: [C.purpleBg, C.purple],
-  }
-  const [bg, tc] = map[color] || map.blue
-  return (
-    <span style={{
-      display: 'inline-block', fontSize: 11, padding: '2px 9px', borderRadius: 6,
-      background: bg, color: tc, fontWeight: 500, marginBottom: 10
-    }}>
-      {label}
-    </span>
-  )
-}
-function Heading({ children, C }) {
-  return <h3 style={{ fontSize: 16, fontWeight: 500, color: C.text, marginBottom: 8, lineHeight: 1.4 }}>{children}</h3>
-}
-function Para({ children, C }) {
-  return <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.75, marginBottom: 10 }}>{children}</p>
-}
-function Strong({ children }) { return <span style={{ fontWeight: 500 }}>{children}</span> }
-function Callout({ children, color, title, C }) {
-  const map = {
-    blue: [C.blueBg, C.blueBd, C.blue], amber: [C.amberBg, C.amberBd, C.amber],
-    green: [C.greenBg, C.greenBd, C.green], red: [C.redBg, C.redBd, C.red],
-    purple: [C.purpleBg, C.purpleBd, C.purple],
-  }
-  const [bg, bd, tc] = map[color] || map.amber
-  return (
-    <div style={{
-      borderLeft: `2px solid ${bd}`, background: bg,
-      borderRadius: '0 6px 6px 0', padding: '8px 12px', marginBottom: 10
-    }}>
-      {title && <div style={{ fontSize: 12, fontWeight: 500, color: tc, marginBottom: 4 }}>{title}</div>}
-      <p style={{ fontSize: 13, color: tc, lineHeight: 1.6, margin: 0 }}>{children}</p>
-    </div>
-  )
-}
-function AhaBox({ title, children, C }) {
-  return (
-    <div style={{
-      background: C.greenBg, border: `1px solid ${C.greenBd}`, borderRadius: 12,
-      padding: '1rem 1.25rem', marginBottom: 10
-    }}>
-      <div style={{ fontSize: 14, fontWeight: 500, color: C.green, marginBottom: 6 }}>{title}</div>
-      <div style={{ fontSize: 13, color: C.green, lineHeight: 1.65 }}>{children}</div>
-    </div>
-  )
-}
-function TwoCol({ children }) {
-  return <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 10 }}>{children}</div>
-}
-function Stat({ label, value, color, C }) {
-  return (
-    <div style={{ background: C.surface2, borderRadius: 8, padding: '8px 12px' }}>
-      <div style={{ fontSize: 11, color: C.hint, marginBottom: 2 }}>{label}</div>
-      <div style={{ fontFamily: 'monospace', fontSize: 13, color: color || C.text }}>{value}</div>
-    </div>
-  )
-}
-function CodeBox({ children, C }) {
-  return (
-    <div style={{
-      background: C.surface2, borderRadius: 8, padding: '10px 14px', fontFamily: 'monospace',
-      fontSize: 13, color: C.text, lineHeight: 2, marginBottom: 10, whiteSpace: 'pre-wrap'
-    }}>
-      {children}
-    </div>
-  )
-}
+import { AhaBox, Callout, CodeBox, Columns, Heading, PagedViz, Para, Stat, Strong, Tag } from '../../../components/viz/PagedViz.jsx'
 
 // ── Energy curve canvas ───────────────────────────────────────────────────────
 function EnergyCurveCanvas({ vLimit, vYours, C }) {
@@ -287,20 +213,20 @@ function PageEnergy({ C }) {
   const ratio = ((vYours / vLimit) ** 2).toFixed(2)
   return (
     <>
-      <Tag label="Why 4× stopping distance?" color="red" C={C} />
-      <Heading C={C}>The real story is energy — and energy grows as v²</Heading>
-      <Para C={C}>
+      <Tag label="Why 4× stopping distance?" color="red" />
+      <Heading>The real story is energy — and energy grows as v²</Heading>
+      <Para>
         When you brake, your brakes must absorb all your kinetic energy. <Strong>KE = ½mv².</Strong>{' '}
         That v² is everything. Double your speed, quadruple your energy, quadruple the stopping distance.
         It's not a made-up rule — it falls directly from the v² in the formula.
       </Para>
-      <Para C={C}>
+      <Para>
         The derivative dKE/dv = mv tells you the rate: each extra km/h costs mv more joules.
         At higher speeds v is larger, so each extra km/h is more expensive.
         The parabola gets steeper as you go right — that steepening IS the derivative growing.
       </Para>
       <EnergyCurveCanvas vLimit={vLimit} vYours={vYours} C={C} />
-      <TwoCol>
+      <Columns>
         <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 12px' }}>
           <div style={{ fontSize: 11, color: C.hint, marginBottom: 4 }}>Speed limit</div>
           <input type="range" min={20} max={80} step={10} value={vLimit}
@@ -313,14 +239,14 @@ function PageEnergy({ C }) {
             onChange={e => setVYours(+e.target.value)} style={{ width: '100%', marginBottom: 4 }} />
           <div style={{ fontFamily: 'monospace', fontSize: 14, color: C.red, fontWeight: 500 }}>{vYours} km/h</div>
         </div>
-      </TwoCol>
-      <AhaBox title={`Why ${vLimit}→${vYours} means ${ratio}× the stopping distance`} C={C}>
+      </Columns>
+      <AhaBox title={`Why ${vLimit}→${vYours} means ${ratio}× the stopping distance`}>
         Stopping distance = v²/(2a). The ratio is ({vYours}/{vLimit})² = {ratio}×.
         Going {vYours - vLimit} km/h over a {vLimit} km/h limit multiplies your stopping distance by {ratio}.
         The red shaded area is the extra kinetic energy your brakes must absorb: +{extraKJ} kJ.
         The amber tangent line is dKE/dv = mv — steeper at higher speed, steeper danger.
       </AhaBox>
-      <Callout color="amber" title="The tangent slope is the derivative — and it grows" C={C}>
+      <Callout color="amber" title="The tangent slope is the derivative — and it grows">
         At the limit speed the tangent is gentle. At your speed, the curve has steepened.
         The same extra 1 km/h costs more energy than it did at a lower speed.
         That's the derivative dKE/dv = mv growing linearly with v.
@@ -338,13 +264,13 @@ function PageStopping({ C }) {
   const derivY = (vYours / 3.6) / a
   return (
     <>
-      <Tag label="Stopping distance" color="red" C={C} />
-      <Heading C={C}>Same 10 km/h over — very different stopping distances</Heading>
-      <Para C={C}>
+      <Tag label="Stopping distance" color="red" />
+      <Heading>Same 10 km/h over — very different stopping distances</Heading>
+      <Para>
         Stopping distance d = v²/(2a). Brakes give roughly constant deceleration a,
         so d is directly proportional to v². The only variable is v².
       </Para>
-      <TwoCol>
+      <Columns>
         <div style={{ background: C.surface2, borderRadius: 8, padding: '10px 12px' }}>
           <div style={{ fontSize: 11, color: C.hint, marginBottom: 4 }}>Speed limit</div>
           <input type="range" min={20} max={80} step={10} value={vLimit}
@@ -357,12 +283,12 @@ function PageStopping({ C }) {
             onChange={e => setOver(+e.target.value)} style={{ width: '100%', marginBottom: 4 }} />
           <div style={{ fontFamily: 'monospace', fontSize: 14, color: C.red, fontWeight: 500 }}>+{over} km/h</div>
         </div>
-      </TwoCol>
+      </Columns>
       <StopBars vLimit={vLimit} vYours={vYours} C={C} />
-      <CodeBox C={C}>
+      <CodeBox>
         {`d(v) = v² / (2a)\nd′(v) = v / a  ← m per km/h of stopping distance\n\nAt limit  ${vLimit} km/h:  d′ = ${derivL.toFixed(2)} m per km/h\nAt yours  ${vYours} km/h:  d′ = ${derivY.toFixed(2)} m per km/h\nEach extra km/h at ${vYours} is ${(derivY / derivL).toFixed(2)}× more costly`}
       </CodeBox>
-      <Callout color="purple" title="The derivative d′(v) = v/a explains the disproportionate danger" C={C}>
+      <Callout color="purple" title="The derivative d′(v) = v/a explains the disproportionate danger">
         At 60 km/h d′ ≈ 2.4 m per km/h. At 30 km/h d′ ≈ 1.2 m per km/h.
         The derivative is twice as large — each extra km/h at 60 costs twice as much stopping distance.
         This is the mathematical reason higher speed is disproportionately dangerous.
@@ -400,9 +326,9 @@ function PageImpact({ C }) {
   const ke2 = Math.round(0.5 * 1500 * ((impactSpeed * 2) / 3.6) ** 2 / 1000)
   return (
     <>
-      <Tag label="Impact" color="red" C={C} />
-      <Heading C={C}>A car hitting a wall — crush depth ∝ v²</Heading>
-      <Para C={C}>
+      <Tag label="Impact" color="red" />
+      <Heading>A car hitting a wall — crush depth ∝ v²</Heading>
+      <Para>
         When a car hits a wall, the crumple zone absorbs kinetic energy by deforming.
         More energy = more crush. Since KE = ½mv², crush depth ∝ v².{' '}
         <Strong>Double the speed, four times the crush.</Strong>
@@ -426,13 +352,13 @@ function PageImpact({ C }) {
           {playing ? 'Impact...' : 'Simulate impact'}
         </button>
       </div>
-      <TwoCol>
-        <Stat label={`Crush at ${impactSpeed} km/h`} value={(cd * 100).toFixed(1) + 'cm'} color={C.red} C={C} />
-        <Stat label={`Crush at ${impactSpeed * 2} km/h (double speed)`} value={(cd2 * 100).toFixed(1) + 'cm (4×)'} color={C.red} C={C} />
-        <Stat label={`KE at ${impactSpeed} km/h`} value={ke1 + ' kJ'} color={C.blue} C={C} />
-        <Stat label={`KE at ${impactSpeed * 2} km/h`} value={ke2 + ' kJ (4×)'} color={C.blue} C={C} />
-      </TwoCol>
-      <AhaBox title="Why pedestrian survival drops off a cliff above 40 km/h" C={C}>
+      <Columns>
+        <Stat label={`Crush at ${impactSpeed} km/h`} value={(cd * 100).toFixed(1) + 'cm'} color={C.red} />
+        <Stat label={`Crush at ${impactSpeed * 2} km/h (double speed)`} value={(cd2 * 100).toFixed(1) + 'cm (4×)'} color={C.red} />
+        <Stat label={`KE at ${impactSpeed} km/h`} value={ke1 + ' kJ'} color={C.blue} />
+        <Stat label={`KE at ${impactSpeed * 2} km/h`} value={ke2 + ' kJ (4×)'} color={C.blue} />
+      </Columns>
+      <AhaBox title="Why pedestrian survival drops off a cliff above 40 km/h">
         At 30 km/h a struck pedestrian has ~90% survival. At 50 km/h ~50%. At 70 km/h under 10%.
         The KE at 70 is (70/30)² = 5.4× the KE at 30. Not 2.3× more dangerous — 5.4×.
         Every speed limit is implicitly a statement about KE = ½mv².
@@ -445,61 +371,6 @@ function PageImpact({ C }) {
 const PAGES = [PageEnergy, PageStopping, PageImpact]
 const PAGE_LABELS = ['Energy & v²', 'Stopping distance', 'Car impact']
 
-export default function KineticEnergySpeeding({ params = {} }) {
-  const C = useThemeColors()
-  const [page, setPage] = useState(params.currentStep ?? 0)
-  useEffect(() => {
-    if (params.currentStep !== undefined)
-      setPage(Math.min(params.currentStep, PAGES.length - 1))
-  }, [params.currentStep])
-  const PageComponent = PAGES[Math.min(page, PAGES.length - 1)]
-  return (
-    <div style={{ width: '100%', fontFamily: 'sans-serif' }}>
-      <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
-        {PAGE_LABELS.map((_, i) => (
-          <div key={i} onClick={() => setPage(i)} style={{
-            flex: 1, height: 4, borderRadius: 2,
-            cursor: 'pointer', transition: 'background .25s',
-            background: i < page ? C.blue : i === page ? C.amber : C.border
-          }} />
-        ))}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-        {PAGE_LABELS.map((label, i) => (
-          <button key={i} onClick={() => setPage(i)}
-            style={{
-              fontSize: 11, padding: '2px 8px', borderRadius: 6, cursor: 'pointer',
-              border: `0.5px solid ${i === page ? C.amberBd : C.border}`,
-              background: i === page ? C.amberBg : 'transparent',
-              color: i === page ? C.amber : C.hint
-            }}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <div style={{
-        background: C.surface, border: `0.5px solid ${C.border}`,
-        borderRadius: 12, padding: '1.25rem', marginBottom: 12
-      }}>
-        <PageComponent C={C} />
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button disabled={page === 0} onClick={() => setPage(p => p - 1)}
-          style={{
-            fontSize: 13, padding: '7px 18px', borderRadius: 8,
-            cursor: page === 0 ? 'default' : 'pointer',
-            border: `0.5px solid ${C.border}`, background: 'transparent',
-            color: C.text, opacity: page === 0 ? 0.3 : 1
-          }}>← Back</button>
-        <span style={{ fontSize: 12, color: C.hint }}>{page + 1} / {PAGES.length}</span>
-        <button disabled={page === PAGES.length - 1} onClick={() => setPage(p => p + 1)}
-          style={{
-            fontSize: 13, padding: '7px 18px', borderRadius: 8,
-            cursor: page === PAGES.length - 1 ? 'default' : 'pointer',
-            border: 'none', background: C.text, color: C.bg,
-            opacity: page === PAGES.length - 1 ? 0.3 : 1
-          }}>Next →</button>
-      </div>
-    </div>
-  )
+export default function KineticEnergySpeeding({ params }) {
+  return <PagedViz pages={PAGES} labels={PAGE_LABELS} step={params?.currentStep} />
 }
