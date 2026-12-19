@@ -924,7 +924,7 @@ export default {
       text: '"Sum bit = XOR of all inputs. Carry = majority function." In a full adder, if A=1, B=1, Cin=1, what are Sum and Cout?',
       options: [
         'Sum=1, Cout=1',
-        'Sum=0, Cout=1 — wait, 1+1+1=11 in binary, so Sum=1, Cout=1',
+        'Sum=0, Cout=1',
         'Sum=0, Cout=0',
       ],
       correct: 0,

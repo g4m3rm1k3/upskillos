@@ -338,7 +338,8 @@ const GEO_3_6_DEFAULT = {
   tags: ['locus', 'perpendicular bisector', 'angle bisector', 'circle', 'coordinate geometry'],
   intuition: LESSON_GEO_3_6.intuition,
   quiz: LESSON_GEO_3_6.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'Three sketches: points as far from A as from B, points at distance r from O, and a point at the same distance d from two crossing lines' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

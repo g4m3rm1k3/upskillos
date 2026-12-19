@@ -1,49 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" font-family="Georgia, serif">
-
-  <rect width="720" height="320" fill="var(--app-sunk)"/>
-
-  <!-- Triangle 1: 3-4-5, angle θ at A -->
-  <text x="140" y="24" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Triangle 1</text>
-  <line x1="60" y1="260" x2="220" y2="260" stroke="var(--app-chart-green)" stroke-width="2.5" fill="none"/>
-  <line x1="220" y1="260" x2="220" y2="100" stroke="var(--app-chart-red)" stroke-width="2.5" fill="none"/>
-  <line x1="60" y1="260" x2="220" y2="100" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <rect x="200" y="240" width="20" height="20" fill="none" stroke="var(--app-text)" stroke-width="1.8"/>
-  <text x="140" y="278" font-size="15" fill="var(--app-chart-green)" font-weight="bold" text-anchor="middle">4</text>
-  <text x="232" y="185" font-size="15" fill="var(--app-chart-red)" font-weight="bold">3</text>
-  <text x="122" y="163" font-size="15" font-weight="bold" fill="var(--app-chart-blue)">5</text>
-  <path d="M 105 260 A 45 45 0 0 0 78 226" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="118" y="253" font-size="14" fill="var(--app-chart-purple)" font-style="italic">θ</text>
-  <text x="44" y="272" font-size="13" fill="var(--app-text)">A</text>
-  <text x="225" y="272" font-size="13" fill="var(--app-text)">B</text>
-  <text x="225" y="97" font-size="13" fill="var(--app-text)">C</text>
-
-  <!-- Dividers -->
-  <line x1="260" y1="20" x2="260" y2="290" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-  <line x1="500" y1="20" x2="500" y2="290" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Triangle 2: angle=40°, adj=10, find opp=x -->
-  <text x="390" y="24" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Triangle 2</text>
-  <line x1="290" y1="260" x2="490" y2="260" stroke="var(--app-chart-green)" stroke-width="2.5" fill="none"/>
-  <line x1="490" y1="260" x2="490" y2="80" stroke="var(--app-chart-red)" stroke-width="2.5" fill="none"/>
-  <line x1="290" y1="260" x2="490" y2="80" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <rect x="470" y="240" width="20" height="20" fill="none" stroke="var(--app-text)" stroke-width="1.8"/>
-  <text x="390" y="278" font-size="15" fill="var(--app-chart-green)" font-weight="bold" text-anchor="middle">10</text>
-  <text x="500" y="175" font-size="15" fill="var(--app-chart-red)" font-weight="bold">x</text>
-  <path d="M 335 260 A 45 45 0 0 0 308 226" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="344" y="251" font-size="14" fill="var(--app-chart-purple)">40°</text>
-
-  <!-- Triangle 3: find angle, opp=7, hyp=12 -->
-  <text x="620" y="24" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Triangle 3</text>
-  <line x1="520" y1="260" x2="700" y2="260" stroke="var(--app-chart-green)" stroke-width="2.5" fill="none"/>
-  <line x1="700" y1="260" x2="700" y2="100" stroke="var(--app-chart-red)" stroke-width="2.5" fill="none"/>
-  <line x1="520" y1="260" x2="700" y2="100" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <rect x="680" y="240" width="20" height="20" fill="none" stroke="var(--app-text)" stroke-width="1.8"/>
-  <text x="700" y="185" font-size="15" fill="var(--app-chart-red)" font-weight="bold">7</text>
-  <text x="594" y="163" font-size="15" font-weight="bold" fill="var(--app-chart-blue)">12</text>
-  <path d="M 566 260 A 36 36 0 0 0 543 236" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="572" y="252" font-size="14" fill="var(--app-chart-purple)">θ=?</text>
-
-  <!-- Key reminder strip -->
-  <rect x="10" y="293" width="700" height="24" rx="5" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="309" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">sin θ = opp/hyp · cos θ = adj/hyp · tan θ = opp/adj · To find θ: use sin⁻¹, cos⁻¹, or tan⁻¹</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 226" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="226" rx="12" fill="var(--app-sunk)"/>
+  <rect x="10" y="22" width="150" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="39" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Triangle 1</text>
+  <rect x="165" y="22" width="150" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="39" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Triangle 2</text>
+  <rect x="320" y="22" width="150" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="395" y="39" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Triangle 3</text>
+  <polygon points="28,168 126,168 126,94.5" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="116,168 116,158 126,158" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="28,168 52,168 51.9,166.1 51.7,164.2 51.3,162.3 50.8,160.4 50.1,158.6 49.3,156.9 48.3,155.2 47.2,153.6" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="58" y="162" font-size="12" fill="var(--app-chart-orange)" font-weight="700">θ</text>
+  <text x="77" y="186" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">4</text>
+  <text x="139" y="135.2" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">3</text>
+  <text x="69" y="125.2" font-size="13" fill="var(--app-text)" text-anchor="end" font-weight="700">5</text>
+  <polygon points="183,168 281,168 281,85.8" fill="color-mix(in srgb, var(--app-chart-green) 10%, transparent)" stroke="var(--app-chart-green)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="271,168 271,158 281,158" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="183,168 207,168 206.9,165.9 206.6,163.8 206.2,161.8 205.6,159.8 204.8,157.9 203.8,156 202.7,154.2 201.4,152.6" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="213" y="162" font-size="12" fill="var(--app-chart-orange)" font-weight="700">40°</text>
+  <text x="232" y="186" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">10</text>
+  <text x="294" y="130.9" font-size="13" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">x</text>
+  <text x="224" y="120.9" font-size="13" fill="var(--app-text)" text-anchor="end" font-weight="700"></text>
+  <polygon points="338,168 436,168 436,97.6" fill="color-mix(in srgb, var(--app-chart-purple) 10%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polyline points="426,168 426,158 436,158" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <polygon points="338,168 362,168 361.9,166.1 361.7,164.3 361.3,162.4 360.8,160.6 360.2,158.9 359.4,157.2 358.5,155.6 357.5,154" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="368" y="162" font-size="12" fill="var(--app-chart-orange)" font-weight="700">θ</text>
+  <text x="387" y="186" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700"></text>
+  <text x="449" y="136.8" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">7</text>
+  <text x="379" y="126.8" font-size="13" fill="var(--app-text)" text-anchor="end" font-weight="700">12</text>
+  <text x="20" y="184" font-size="12" fill="var(--app-text)" font-weight="700">A</text>
 </svg>

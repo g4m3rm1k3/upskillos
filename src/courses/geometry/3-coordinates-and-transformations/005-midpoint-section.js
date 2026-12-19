@@ -477,7 +477,8 @@ const GEO_3_5_DEFAULT = {
   tags: ['coordinates', 'midpoint', 'section formula', 'centroid'],
   intuition: LESSON_GEO_3_5.intuition,
   quiz: LESSON_GEO_3_5.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A segment AB with its midpoint M, a segment split by P into parts m and n, and a triangle with its centroid G' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

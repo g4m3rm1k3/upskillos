@@ -241,7 +241,6 @@ All five Platonic solids satisfy V − E + F = 2.`,
   quiz: [
     {
       q: 'What does V − E + F equal for any convex polyhedron?',
-      img: quizEulerUrl,
       choices: ['2', '0', '1', 'It varies'],
       answer: 0,
       explanation: "Euler's formula: V − E + F = 2 for all convex polyhedra.",
@@ -320,7 +319,8 @@ const GEO_4_4_DEFAULT = {
   tags: ["Euler's formula", 'polyhedra', 'vertices', 'edges', 'faces', 'topology'],
   intuition: LESSON_GEO_4_4.intuition,
   quiz: LESSON_GEO_4_4.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A triangular prism, a square pyramid and an octahedron, with their hidden edges dashed' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

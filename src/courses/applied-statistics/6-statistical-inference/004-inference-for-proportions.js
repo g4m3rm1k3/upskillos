@@ -293,7 +293,7 @@ print(f"\\nConclusion: Version B is significantly better (p = {p_value:.4f} < 0.
       question: `For an A/B test: x₁ = 50/500, x₂ = 70/500. Under H₀: p₁ = p₂, what is p̂_pool?`,
       options: [
         `(50 + 70)/(500 + 500) = 0.12`,
-        `(0.10 + 0.14)/2 = 0.12`,
+        `(50 + 70)/500 = 0.24`,
         `√(0.10 × 0.14) = 0.118`,
         `50/500 = 0.10`,
       ],

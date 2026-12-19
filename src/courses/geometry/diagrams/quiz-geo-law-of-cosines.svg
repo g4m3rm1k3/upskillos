@@ -1,48 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, serif">
-
-  <rect width="720" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Q1–Q4: SAS triangle: b=7, c=10, A=60°, find a -->
-  <text x="165" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q4: SAS triangle</text>
-  <!-- A=(40,250) B=(290,250) C=(160,80) -->
-  <line x1="40" y1="250" x2="290" y2="250" stroke="var(--app-chart-green)" stroke-width="2.5" fill="none"/>
-  <line x1="40" y1="250" x2="160" y2="80" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <line x1="290" y1="250" x2="160" y2="80" stroke="var(--app-chart-red)" stroke-width="2.5" fill="none"/>
-  <!-- Angle at A -->
-  <path d="M 88 250 A 48 48 0 0 0 67 216" fill="none" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="92" y="240" font-size="13" fill="var(--app-chart-red)">60°</text>
-  <text x="25" y="265" font-size="12" fill="var(--app-text)">A</text>
-  <text x="293" y="265" font-size="12" fill="var(--app-text)">B</text>
-  <text x="153" y="72" font-size="12" fill="var(--app-text)">C</text>
-  <!-- Side labels -->
-  <text x="92" y="183" font-size="14" font-weight="bold" font-style="italic" fill="var(--app-chart-blue)">b = 7</text>
-  <text x="218" y="183" font-size="14" fill="var(--app-chart-red)" font-weight="bold" font-style="italic">a = ?</text>
-  <text x="155" y="272" font-size="14" fill="var(--app-chart-green)" font-weight="bold" font-style="italic">c = 10</text>
-
-  <!-- Divider -->
-  <line x1="355" y1="15" x2="355" y2="275" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Q5–Q8: SSS triangle: a=6, b=8, c=10, find angles -->
-  <text x="538" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q5–Q8: SSS triangle</text>
-  <!-- A=(380,250) B=(640,250) C=(500,80) -->
-  <line x1="380" y1="250" x2="640" y2="250" stroke="var(--app-chart-green)" stroke-width="2.5" fill="none"/>
-  <line x1="380" y1="250" x2="500" y2="80" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <line x1="640" y1="250" x2="500" y2="80" stroke="var(--app-chart-red)" stroke-width="2.5" fill="none"/>
-  <!-- All angles dashed/unknown -->
-  <path d="M 428 250 A 46 46 0 0 0 407 217" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="433" y="241" font-size="12" fill="var(--app-chart-red)">A=?</text>
-  <path d="M 592 250 A 46 46 0 0 1 616 217" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="540" y="241" font-size="12" fill="var(--app-chart-blue)">B=?</text>
-  <path d="M 480 109 A 30 30 0 0 1 520 109" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="486" y="74" font-size="12" fill="var(--app-chart-orange)">C=?</text>
-  <text x="373" y="265" font-size="12" fill="var(--app-text)">A</text>
-  <text x="643" y="265" font-size="12" fill="var(--app-text)">B</text>
-  <!-- Side labels -->
-  <text x="421" y="180" font-size="14" font-weight="bold" font-style="italic" fill="var(--app-chart-blue)">b = 8</text>
-  <text x="568" y="180" font-size="14" fill="var(--app-chart-red)" font-weight="bold" font-style="italic">a = 6</text>
-  <text x="497" y="272" font-size="14" fill="var(--app-chart-green)" font-weight="bold" font-style="italic">c = 10</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="277" width="700" height="20" rx="4" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="291" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">SAS: a² = b²+c²−2bc·cosA  ·  SSS: cosC = (a²+b²−c²)/(2ab)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="22" width="224" height="206" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="39" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Two sides and the angle between</text>
+  <rect x="244" y="22" width="224" height="206" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="356" y="39" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Three sides</text>
+  <polygon points="52,190 202,190 104.5,99.1" fill="color-mix(in srgb, var(--app-chart-blue) 8%, transparent)" stroke="var(--app-text)" stroke-width="2.4" stroke-linejoin="round"/>
+  <text x="44" y="206" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <text x="210" y="206" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="104.5" y="91.1" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">C</text>
+  <text x="166.2" y="144.5" font-size="13" fill="var(--app-chart-red)" font-weight="700">a?</text>
+  <text x="65.2" y="144.5" font-size="13" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">7</text>
+  <text x="127" y="208" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">10</text>
+  <polygon points="52,190 76,190 75.9,187.7 75.6,185.5 75,183.2 74.3,181.1 73.3,179 72.2,177 70.9,175.2 69.4,173.4 67.7,171.9 65.9,170.5 64,169.2" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="80" y="182" font-size="12" fill="var(--app-chart-orange)" font-weight="700">60°</text>
+  <polygon points="280,190 436,190 379.8,115.1" fill="color-mix(in srgb, var(--app-chart-blue) 8%, transparent)" stroke="var(--app-text)" stroke-width="2.4" stroke-linejoin="round"/>
+  <text x="272" y="206" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <text x="444" y="206" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="379.8" y="107.1" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">C</text>
+  <text x="420.9" y="152.6" font-size="13" fill="var(--app-chart-blue)" font-weight="700">6</text>
+  <text x="316.9" y="152.6" font-size="13" fill="var(--app-chart-blue)" text-anchor="end" font-weight="700">8</text>
+  <text x="358" y="208" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">10</text>
+  <polygon points="379.8,115.1 365.4,125.9 366.4,127.1 367.5,128.3 368.7,129.3 370,130.2 371.4,131 372.8,131.7 374.2,132.2 375.8,132.6 377.3,132.9 378.9,133.1 380.4,133.1 382,133 383.5,132.7 385.1,132.3 386.5,131.8 388,131.2 389.3,130.4 390.6,129.5" fill="color-mix(in srgb, var(--app-chart-red) 20%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="377.8" y="149.1" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">C?</text>
 </svg>

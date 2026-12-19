@@ -340,7 +340,7 @@ export default {
       id: 'q1',
       type: 'choice',
       diagram: quizTransformUrl,
-      diagramAlt: 'Coordinate grid with original triangle PQR at (1,1)(3,1)(2,3) and three image triangles: A (reflected over y-axis), B (translated down), C (rotated 90° CW)',
+      diagramAlt: 'Coordinate grid with original triangle PQR at (1,1)(3,1)(2,3) and three dashed images, A at (−1,1)(−3,1)(−2,3), B at (1,−2)(3,−2)(2,0), C at (1,−1)(1,−3)(3,−2)',
       text: 'Which transformation maps triangle $PQR$ to Image A (the red dashed triangle at $(-1,1)(-3,1)(-2,3)$)?',
       options: [
         'Translation by $(-4,0)$',

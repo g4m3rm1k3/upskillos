@@ -336,7 +336,6 @@ The optimal pen is 30 m × 60 m (width × length along wall).`,
     },
     {
       q: 'Rectangle with fixed perimeter P=48. Which has maximum area?',
-      img: quizOptUrl,
       choices: ['12×12 (square)', '16×8', '20×4', '24×0'],
       answer: 0,
       explanation: 'For a fixed perimeter, the square maximizes area. A = 12×12 = 144 vs 16×8=128 vs 20×4=80.',
@@ -362,7 +361,6 @@ The optimal pen is 30 m × 60 m (width × length along wall).`,
     },
     {
       q: 'Open box from 20×12 sheet with x=2 corners cut. What is V(2)?',
-      img: quizOptUrl,
       choices: ['2 × 16 × 8 = 256', '2 × 18 × 10 = 360', '4 × 16 × 8 = 512', '2 × 20 × 12 = 480'],
       answer: 0,
       explanation: 'V(2) = 2(20-4)(12-4) = 2(16)(8) = 256 cm³.',
@@ -407,7 +405,8 @@ const GEO_6_7_DEFAULT = {
   tags: ['optimization', 'maximize area', 'minimize perimeter', 'open box', 'isoperimetric', 'vertex formula'],
   intuition: LESSON_GEO_6_7.intuition,
   quiz: LESSON_GEO_6_7.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A fence round three sides of a field by a river, a 20 × 16 sheet with squares of side x cut from its corners, and a can of radius r and height h' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

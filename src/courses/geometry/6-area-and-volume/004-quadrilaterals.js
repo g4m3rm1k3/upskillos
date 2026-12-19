@@ -317,7 +317,6 @@ buildInputs('parallelogram');`,
   quiz: [
     {
       q: 'Which quadrilateral has diagonals that are equal in length AND perpendicular?',
-      img: quizQuadUrl,
       choices: ['Square', 'Rectangle', 'Rhombus', 'Kite'],
       answer: 0,
       explanation: 'A square inherits equal diagonals from being a rectangle and perpendicular diagonals from being a rhombus.',
@@ -351,8 +350,8 @@ buildInputs('parallelogram');`,
     },
     {
       q: 'In a rectangle with length 9 and width 12, what is the diagonal length?',
-      choices: ['15', '21', '√225=15', 'both A and C'],
-      answer: 3,
+      choices: ['15', '21', '108', '225'],
+      answer: 0,
       explanation: 'Diagonal = √(9²+12²) = √(81+144) = √225 = 15. Both A and C state 15, so both are correct.',
     },
     {
@@ -395,7 +394,8 @@ const GEO_6_4_DEFAULT = {
   tags: ['quadrilaterals', 'parallelogram', 'rectangle', 'rhombus', 'square', 'trapezoid', 'kite'],
   intuition: LESSON_GEO_6_4.intuition,
   quiz: LESSON_GEO_6_4.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A parallelogram with base 14 and height 8, a trapezoid with parallel sides 12 and 18 and height 5, and a rhombus with diagonals 10 and 24' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

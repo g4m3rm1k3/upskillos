@@ -557,7 +557,7 @@ export default {
       text: 'If $\\sin\\theta = 0.8$, what is $\\cos\\theta$? (Use the Pythagorean identity.)',
       options: [
         '$0.2$',
-        '$0.6$',
+        '$0.36$',
         '$0.64$',
         '$\\sqrt{0.36} = 0.6$',
       ],

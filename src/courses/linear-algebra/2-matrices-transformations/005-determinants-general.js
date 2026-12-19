@@ -903,7 +903,7 @@ A = np.array([[2., 0., 1.],
         type: "choice",
         text: "A row-reduction of $A$ uses three row replacements and two row swaps, ending with a triangular matrix with diagonal $[2, 3, 1]$. What is $\\det(A)$?",
         options: [
-          "$-6$ — two swaps each flip the sign; product of diagonal = $2 \\times 3 \\times 1 = 6$; two flips give $(-1)^2 \\times 6 = 6$... wait: $(-1)^2 = 1$ so det = $6$.",
+          "$-12$",
           "$6$",
           "$-6$",
           "$12$"

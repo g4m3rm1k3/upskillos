@@ -1,40 +1,20 @@
-<svg viewBox="0 0 380 170" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="380" height="170" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Ground line -->
-  <line x1="10" y1="140" x2="370" y2="140" stroke="var(--app-muted)" stroke-width="1.5"/>
-
-  <!-- Sun rays direction (top-right to bottom-left) -->
-  <line x1="360" y1="20" x2="40" y2="140" stroke="var(--app-chart-orange)" stroke-width="1.2" stroke-dasharray="5,3" opacity="0.6"/>
-  <text x="355" y="16" font-size="11" fill="var(--app-chart-orange)">☀</text>
-
-  <!-- Pole: 6m tall -->
-  <line x1="80" y1="140" x2="80" y2="80" stroke="var(--app-chart-blue)" stroke-width="3"/>
-  <text x="65" y="112" font-size="11" fill="var(--app-chart-blue)" font-weight="700">6 m</text>
-
-  <!-- Pole shadow: 4m -->
-  <line x1="40" y1="140" x2="80" y2="140" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <text x="60" y="155" font-size="10" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">4 m</text>
-
-  <!-- Hypotenuse of small triangle -->
-  <line x1="40" y1="140" x2="80" y2="80" stroke="var(--app-chart-blue)" stroke-width="1.2" stroke-dasharray="4,2"/>
-
-  <!-- Tree: tall (unknown height x) -->
-  <!-- Tree trunk -->
-  <line x1="270" y1="140" x2="270" y2="30" stroke="var(--app-chart-green)" stroke-width="3"/>
-  <!-- Tree top (triangle shape) -->
-  <polygon points="270,15 250,55 290,55" fill="var(--app-chart-green)" opacity="0.7"/>
-  <text x="284" y="78" font-size="13" fill="var(--app-chart-red)" font-weight="700">x</text>
-
-  <!-- Tree shadow: 10m -->
-  <line x1="170" y1="140" x2="270" y2="140" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <text x="220" y="155" font-size="10" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">10 m</text>
-
-  <!-- Hypotenuse of big triangle -->
-  <line x1="170" y1="140" x2="270" y2="30" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-dasharray="4,2"/>
-
-  <!-- Similar triangle labels -->
-  <text x="200" y="100" font-size="9" fill="var(--app-muted)">∼ (AA)</text>
-
-  <text x="190" y="165" font-size="9" text-anchor="middle" fill="var(--app-muted)">Same sun angle → similar triangles: 6/4 = x/10, find x</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="230" rx="12" fill="var(--app-sunk)"/>
+  <line x1="20" y1="190" x2="460" y2="190" stroke="var(--app-text)" stroke-width="2"/>
+  <line x1="40" y1="190" x2="81.6" y2="190" stroke="var(--app-chart-orange)" stroke-width="5"/>
+  <line x1="81.6" y1="190" x2="81.6" y2="127.6" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <line x1="40" y1="190" x2="81.6" y2="127.6" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polyline points="71.6,190 71.6,180 81.6,180" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="91.6" y="162.8" font-size="15" fill="var(--app-chart-blue)" font-weight="700">6 m</text>
+  <text x="60.8" y="210" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">4 m</text>
+  <line x1="170" y1="190" x2="274" y2="190" stroke="var(--app-chart-orange)" stroke-width="5"/>
+  <line x1="274" y1="190" x2="274" y2="34" stroke="var(--app-chart-green)" stroke-width="4"/>
+  <line x1="170" y1="190" x2="274" y2="34" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <polyline points="264,190 264,180 274,180" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="284" y="116" font-size="15" fill="var(--app-chart-red)" font-weight="700">x</text>
+  <text x="222" y="210" font-size="13" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">10 m</text>
+  <text x="81.6" y="119.6" font-size="12" fill="var(--app-chart-blue)" text-anchor="middle">pole</text>
+  <text x="274" y="26" font-size="12" fill="var(--app-chart-green)" text-anchor="middle">tree</text>
+  <circle cx="430" cy="40" r="13" fill="color-mix(in srgb, var(--app-chart-orange) 40%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <text x="430" y="72" font-size="11" fill="var(--app-muted)" text-anchor="middle">the same sun</text>
 </svg>

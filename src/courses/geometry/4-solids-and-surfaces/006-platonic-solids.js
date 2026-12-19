@@ -264,28 +264,24 @@ Therefore, no Platonic solid can have regular hexagonal faces. ✓`,
     },
     {
       q: 'The dual of the cube is:',
-      img: quizPlatonicUrl,
       choices: ['Octahedron', 'Tetrahedron', 'Icosahedron', 'Dodecahedron'],
       answer: 0,
       explanation: 'Place a vertex at the centre of each of the 6 cube faces → 6 vertices, connect them → get an octahedron (6V, 12E, 8F).',
     },
     {
       q: 'Which Platonic solid is self-dual?',
-      img: quizPlatonicUrl,
       choices: ['Tetrahedron', 'Cube', 'Icosahedron', 'Dodecahedron'],
       answer: 0,
       explanation: 'Tetrahedron has V=4, F=4 — swapping gives the same counts. Its dual is itself.',
     },
     {
       q: 'Why are hexagonal faces impossible in a Platonic solid?',
-      img: quizPlatonicUrl,
       choices: ['3 hexagons give angle sum 360° — too flat', '4 hexagons fit around a point', 'Hexagons have too many sides', 'Hexagons violate Euler\'s formula'],
       answer: 0,
       explanation: '3 regular hexagons at a vertex: 3×120°=360°. No angular deficit means the surface is flat — it tiles the plane, not a sphere.',
     },
     {
       q: 'Dodecahedron: V=20, E=30. How many faces?',
-      img: quizPlatonicUrl,
       choices: ['12', '20', '30', '8'],
       answer: 0,
       explanation: 'F = 2 − V + E = 2 − 20 + 30 = 12. (12 pentagonal faces.)',
@@ -299,7 +295,6 @@ Therefore, no Platonic solid can have regular hexagonal faces. ✓`,
     },
     {
       q: 'The dodecahedron and icosahedron are duals. This means:',
-      img: quizPlatonicUrl,
       choices: ['Their V and F counts swap (both have E=30)', 'They have the same shape', 'They have the same number of faces', 'One fits inside the other'],
       answer: 0,
       explanation: 'Dodecahedron: V=20, F=12. Icosahedron: V=12, F=20. Same E=30. Duals swap V and F.',
@@ -339,7 +334,8 @@ const GEO_4_6_DEFAULT = {
   tags: ['Platonic solids', 'tetrahedron', 'cube', 'octahedron', 'dodecahedron', 'icosahedron', 'duality'],
   intuition: LESSON_GEO_4_6.intuition,
   quiz: LESSON_GEO_4_6.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'The five Platonic solids: tetrahedron, cube, octahedron, dodecahedron and icosahedron, with their hidden edges dashed' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

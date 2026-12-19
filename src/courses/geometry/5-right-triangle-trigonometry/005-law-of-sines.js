@@ -328,7 +328,7 @@ export default {
       id: 'q1',
       type: 'choice',
       diagram: quizLawSinesUrl,
-      diagramAlt: 'AAS triangle with A=50°, B=70°, a=8 (side opposite A); and SSA diagram showing ambiguous case with A=30°, b=10, a=6 and two possible triangles',
+      diagramAlt: 'AAS triangle with A=50°, B=70°, a=8 (side opposite A); and an SSA drawing with A=30°, b=10 and a=6, where the side a swings on an arc from C',
       text: 'In the AAS triangle ($A=50°$, $B=70°$, $a=8$), find angle $C$.',
       options: ['$C = 70°$', '$C = 60°$', '$C = 80°$', '$C = 40°$'],
       correct: 1,

@@ -368,7 +368,8 @@ const GEO_4_3_DEFAULT = {
   tags: ['nets', 'surface area', 'cross-sections', 'conic sections', '3D geometry'],
   intuition: LESSON_GEO_4_3.intuition,
   quiz: LESSON_GEO_4_3.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'An unfolded cube with edge 5, a cylinder, a cone with a level cut, and a cone with a cut parallel to its side' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

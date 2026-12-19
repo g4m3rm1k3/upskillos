@@ -1,76 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, serif">
-
-  <rect width="720" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Scene 1: Two angles, one tower -->
-  <text x="175" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q3: Two angles, one tower</text>
-
-  <!-- Ground line -->
-  <line x1="20" y1="240" x2="350" y2="240" stroke="var(--app-text)" stroke-width="2" fill="none"/>
-  <!-- Tower -->
-  <rect x="300" y="100" width="20" height="140" fill="color-mix(in srgb, var(--app-chart-blue) 13%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <text x="310" y="96" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">T</text>
-  <text x="332" y="175" font-size="13" fill="var(--app-chart-blue)">h = ?</text>
-
-  <!-- Point A -->
-  <circle cx="100" cy="240" r="5" fill="var(--app-chart-red)"/>
-  <text x="88" y="258" font-size="12" fill="var(--app-chart-red)">A</text>
-  <!-- Point B -->
-  <circle cx="180" cy="240" r="5" fill="var(--app-chart-green)"/>
-  <text x="168" y="258" font-size="12" fill="var(--app-chart-green)">B</text>
-
-  <!-- Sight lines -->
-  <line x1="100" y1="240" x2="300" y2="100" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-dasharray="5,4" fill="none"/>
-  <path d="M 150 240 A 50 50 0 0 0 128 204" fill="none" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="155" y="232" font-size="13" fill="var(--app-chart-red)">30°</text>
-
-  <line x1="180" y1="240" x2="300" y2="100" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-dasharray="5,4" fill="none"/>
-  <path d="M 225 240 A 45 45 0 0 0 204 206" fill="none" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="228" y="234" font-size="13" fill="var(--app-chart-green)">45°</text>
-
-  <!-- Distance labels -->
-  <text x="136" y="256" font-size="11" text-anchor="middle" fill="var(--app-text)">20 m</text>
-  <text x="240" y="256" font-size="11" text-anchor="middle" fill="var(--app-text)">d m</text>
-  <line x1="100" y1="250" x2="180" y2="250" stroke="var(--app-text)" stroke-width="1" fill="none"/>
-  <line x1="180" y1="250" x2="300" y2="250" stroke="var(--app-text)" stroke-width="1" fill="none"/>
-
-  <!-- Divider -->
-  <line x1="365" y1="20" x2="365" y2="280" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Scene 2: Ship navigation -->
-  <text x="542" y="22" font-size="14" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q4–Q6: Ship navigation</text>
-
-  <!-- Ship starts at S -->
-  <circle cx="420" cy="250" r="5" fill="var(--app-chart-blue)" stroke="none"/>
-  <text x="404" y="265" font-size="12" fill="var(--app-chart-blue)">S</text>
-  <!-- N line from S -->
-  <line x1="420" y1="160" x2="420" y2="250" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
-  <text x="415" y="155" font-size="12" fill="var(--app-muted)">N</text>
-
-  <!-- Leg 1: bearing 050°, 60km -->
-  <line x1="420" y1="250" x2="466" y2="211" stroke="var(--app-chart-red)" stroke-width="2.5" fill="none"/>
-  <circle cx="466" cy="211" r="5" fill="var(--app-chart-red)"/>
-  <text x="472" y="208" font-size="12" fill="var(--app-chart-red)">P</text>
-  <text x="442" y="228" font-size="11" fill="var(--app-chart-red)">060 km</text>
-  <path d="M 420 180 A 70 70 0 0 1 455 214" fill="none" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="432" y="196" font-size="11" fill="var(--app-chart-red)">050°</text>
-
-  <!-- Leg 2: bearing 140°, 80km -->
-  <line x1="466" y1="211" x2="517" y2="272" stroke="var(--app-chart-blue)" stroke-width="2.5" fill="none"/>
-  <circle cx="517" cy="272" r="5" fill="var(--app-chart-blue)" stroke="none"/>
-  <text x="523" y="274" font-size="12" fill="var(--app-chart-blue)">Q</text>
-  <text x="490" y="250" font-size="11" fill="var(--app-chart-blue)">080 km</text>
-  <!-- N line from P -->
-  <line x1="466" y1="155" x2="466" y2="215" stroke="var(--app-muted)" stroke-width="1" stroke-dasharray="4,3" fill="none"/>
-  <text x="462" y="150" font-size="12" fill="var(--app-muted)">N</text>
-  <path d="M 466 175 A 60 60 0 0 1 514 208" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="488" y="180" font-size="11" fill="var(--app-chart-blue)">140°</text>
-
-  <!-- Return distance S→Q -->
-  <line x1="420" y1="250" x2="517" y2="272" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-dasharray="6,4" fill="none"/>
-  <text x="462" y="276" font-size="11" fill="var(--app-chart-orange)">SQ = ?</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="280" width="700" height="18" rx="4" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="293" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">Multi-step: set up equations from each angle · Bearing: angle from North, clockwise, 3 digits</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 256" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="256" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="22" width="224" height="222" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="39" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">One tower, two angles</text>
+  <rect x="244" y="22" width="224" height="222" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="356" y="39" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">A ship on two bearings</text>
+  <line x1="24" y1="196" x2="224" y2="196" stroke="var(--app-text)" stroke-width="2"/>
+  <line x1="208" y1="196" x2="208" y2="94.9" stroke="var(--app-chart-blue)" stroke-width="4"/>
+  <line x1="32.9" y1="196" x2="208" y2="94.9" stroke="var(--app-text)" stroke-width="2"/>
+  <line x1="106.9" y1="196" x2="208" y2="94.9" stroke="var(--app-text)" stroke-width="2"/>
+  <polygon points="32.9,196 58.9,196 58.9,194.3 58.7,192.6 58.4,190.9 58,189.3 57.5,187.6 56.9,186.1 56.2,184.5 55.4,183" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="106.9,196 128.9,196 128.8,194.1 128.6,192.2 128.2,190.3 127.6,188.5 126.9,186.7 126,185 124.9,183.4 123.8,181.9 122.5,180.4" fill="color-mix(in srgb, var(--app-chart-orange) 20%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="63.9" y="191" font-size="12" fill="var(--app-chart-orange)" font-weight="700">30°</text>
+  <text x="132.9" y="190" font-size="12" fill="var(--app-chart-orange)" font-weight="700">45°</text>
+  <text x="32.9" y="213" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <text x="106.9" y="213" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <text x="208" y="86.9" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">T</text>
+  <text x="69.9" y="229" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">20 m</text>
+  <text x="157.5" y="229" font-size="12" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">d</text>
+  <text x="216" y="145.5" font-size="13" fill="var(--app-chart-red)" font-weight="700">h</text>
+  <line x1="288" y1="158" x2="288" y2="114" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polygon points="288,112 291.3,119.4 284.7,119.4" fill="var(--app-muted)"/>
+  <text x="288" y="108" font-size="11" fill="var(--app-muted)" text-anchor="middle" font-weight="700">N</text>
+  <line x1="346.8" y1="108.6" x2="346.8" y2="64.6" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polygon points="346.8,62.6 350.2,70 343.5,70" fill="var(--app-muted)"/>
+  <text x="346.8" y="58.6" font-size="11" fill="var(--app-muted)" text-anchor="middle" font-weight="700">N</text>
+  <line x1="288" y1="158" x2="346.8" y2="108.6" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="348.4,107.3 344,116.4 338.7,110.1" fill="var(--app-chart-blue)"/>
+  <line x1="346.8" y1="108.6" x2="412.7" y2="187.1" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="413.9,188.6 404.9,184.2 411.2,178.9" fill="var(--app-chart-blue)"/>
+  <line x1="288" y1="158" x2="412.7" y2="187.1" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="5 4"/>
+  <polyline points="304.9,143.9 303.6,142.4 302.1,141.1 300.6,140 299,138.9 297.3,138.1 295.5,137.3 293.7,136.7 291.8,136.3 289.9,136.1 288,136" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="359.7,124 361,122.8 362.2,121.5 363.2,120.1 364.2,118.6 365,117.1 365.6,115.5 366.2,113.8 366.5,112.1 366.8,110.4 366.8,108.6 366.8,106.9 366.5,105.2 366.2,103.5 365.6,101.8 365,100.2 364.2,98.6 363.2,97.2 362.2,95.8 361,94.5 359.7,93.3 358.3,92.3 356.8,91.3 355.3,90.5 353.7,89.8 352,89.3 350.3,88.9 348.6,88.7 346.8,88.6" fill="none" stroke="var(--app-chart-orange)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="297" y="130" font-size="11" fill="var(--app-chart-orange)" font-weight="700">050°</text>
+  <text x="370.8" y="102.6" font-size="11" fill="var(--app-chart-orange)" font-weight="700">140°</text>
+  <text x="327.4" y="150.3" font-size="11" fill="var(--app-chart-blue)" font-weight="700">60 km</text>
+  <text x="387.7" y="149.9" font-size="11" fill="var(--app-chart-blue)" font-weight="700">80 km</text>
+  <text x="350.3" y="189.5" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">?</text>
+  <text x="276" y="163" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">S</text>
+  <text x="334.8" y="108.6" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">P</text>
+  <text x="425.7" y="195.1" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">Q</text>
 </svg>

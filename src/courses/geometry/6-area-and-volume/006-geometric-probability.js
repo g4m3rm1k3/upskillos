@@ -393,7 +393,8 @@ const GEO_6_6_DEFAULT = {
   tags: ['geometric probability', 'area model', 'length model', 'Monte Carlo', 'spinner', 'uniform distribution'],
   intuition: LESSON_GEO_6_6.intuition,
   quiz: LESSON_GEO_6_6.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A circle of radius 70 in a square of side 140, a dartboard of radius 90 with a bullseye of radius 30, a spinner in four quarters, and a number line from 0 to 10 with 3 to 7 marked' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

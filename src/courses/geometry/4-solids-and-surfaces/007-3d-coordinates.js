@@ -333,7 +333,8 @@ const GEO_4_7_DEFAULT = {
   tags: ['3D coordinates', 'distance formula', 'midpoint 3D', 'centroid', 'direction cosines'],
   intuition: LESSON_GEO_4_7.intuition,
   quiz: LESSON_GEO_4_7.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'Two points P and Q in space with the steps between them along each axis, and a tetrahedron with its centroid G' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

@@ -1,84 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 741 280" font-family="Georgia, serif">
-
-  <rect width="741" height="280" fill="var(--app-sunk)"/>
-
-  <!-- Left: classify these quadrilaterals -->
-  <text x="178" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: Identify the quadrilateral</text>
-
-  <!-- Shape A: Rectangle (with right-angle marks) -->
-  <rect x="20" y="34" width="100" height="58" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
-  <path d="M 20 92 l 8 0 l 0 -8" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
-  <path d="M 120 92 l -8 0 l 0 -8" fill="none" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
-  <text x="70" y="108" font-size="12" text-anchor="middle" fill="var(--app-text)">Shape A</text>
-
-  <!-- Shape B: Rhombus -->
-  <polygon points="222,35 258,62 222,89 186,62" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
-  <text x="222" y="105" font-size="12" text-anchor="middle" fill="var(--app-text)">Shape B</text>
-  <!-- tick marks all sides equal -->
-  <line x1="204" y1="48" x2="208" y2="52" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-  <line x1="242" y1="48" x2="238" y2="52" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-  <line x1="204" y1="76" x2="208" y2="72" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-  <line x1="242" y1="76" x2="238" y2="72" stroke="var(--app-chart-purple)" stroke-width="1.5" fill="none"/>
-
-  <!-- Shape C: Trapezoid -->
-  <polygon points="286,34 346,34 358,88 274,88" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.8"/>
-  <text x="316" y="105" font-size="12" text-anchor="middle" fill="var(--app-text)">Shape C</text>
-  <!-- parallel mark top and bottom -->
-  <text x="312" y="30" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">‖</text>
-  <text x="316" y="100" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">‖</text>
-
-  <!-- Shape D: Square -->
-  <rect x="376" y="34" width="68" height="54" fill="color-mix(in srgb, var(--app-chart-orange) 14%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.8"/>
-  <path d="M 376 88 l 8 0 l 0 -8" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
-  <!-- tick marks all sides equal -->
-  <line x1="408" y1="34" x2="412" y2="38" stroke="var(--app-chart-orange)" stroke-width="1.5" fill="none"/>
-  <line x1="408" y1="88" x2="412" y2="84" stroke="var(--app-chart-orange)" stroke-width="1.5" fill="none"/>
-  <line x1="376" y1="61" x2="382" y2="61" stroke="var(--app-chart-orange)" stroke-width="1.5" fill="none"/>
-  <line x1="444" y1="61" x2="438" y2="61" stroke="var(--app-chart-orange)" stroke-width="1.5" fill="none"/>
-  <text x="410" y="105" font-size="12" text-anchor="middle" fill="var(--app-text)">Shape D</text>
-
-  <!-- Shape E: Kite -->
-  <polygon points="476,34 508,58 476,90 444,58" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.8"/>
-  <text x="476" y="106" font-size="12" text-anchor="middle" fill="var(--app-text)">Shape E</text>
-  <!-- tick pairs -->
-  <line x1="460" y1="46" x2="463" y2="49" stroke="var(--app-chart-green)" stroke-width="1.5" fill="none"/>
-  <line x1="492" y1="46" x2="489" y2="49" stroke="var(--app-chart-green)" stroke-width="1.5" fill="none"/>
-  <!-- double tick bottom pair -->
-  <line x1="459" y1="74" x2="462" y2="71" stroke="var(--app-chart-green)" stroke-width="1.5" fill="none"/>
-  <line x1="456" y1="76" x2="459" y2="73" stroke="var(--app-chart-green)" stroke-width="1.5" fill="none"/>
-  <line x1="493" y1="74" x2="490" y2="71" stroke="var(--app-chart-green)" stroke-width="1.5" fill="none"/>
-  <line x1="496" y1="76" x2="493" y2="73" stroke="var(--app-chart-green)" stroke-width="1.5" fill="none"/>
-
-  <!-- Q5 label box -->
-  <text x="178" y="128" font-size="11" text-anchor="middle" fill="var(--app-muted)">A=Rectangle B=Rhombus C=Trapezoid D=Square E=Kite</text>
-
-  <!-- Divider -->
-  <line x1="530" y1="12" x2="530" y2="268" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Right: area and diagonal problems -->
-  <text x="625" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Properties and area</text>
-
-  <!-- Parallelogram with b, h -->
-  <polygon points="545,55 630,55 620,105 535,105" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="1.8"/>
-  <line x1="535" y1="105" x2="535" y2="55" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="3,3" fill="none"/>
-  <text x="587" y="76" font-size="12" fill="var(--app-chart-green)" text-anchor="middle">b = 14</text>
-  <text x="524" y="84" font-size="12" fill="var(--app-chart-red)">h = 8</text>
-  <text x="587" y="120" font-size="11" text-anchor="middle" fill="var(--app-text)">Area = b × h = ?</text>
-
-  <!-- Rhombus with diagonals d1, d2 -->
-  <polygon points="625,148 670,178 625,208 580,178" fill="var(--app-sunk)" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
-  <line x1="580" y1="178" x2="670" y2="178" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="3,3" fill="none"/>
-  <line x1="625" y1="148" x2="625" y2="208" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="3,3" fill="none"/>
-  <text x="625" y="175" font-size="11" fill="var(--app-chart-purple)" text-anchor="middle">d₁=12</text>
-  <text x="640" y="192" font-size="11" fill="var(--app-chart-purple)">d₂=10</text>
-  <text x="625" y="222" font-size="11" text-anchor="middle" fill="var(--app-text)">Area = ½d₁d₂ = ?</text>
-
-  <!-- Isosceles trapezoid -->
-  <polygon points="548,234 622,234 630,265 540,265" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="1.8"/>
-  <text x="585" y="247" font-size="10" fill="var(--app-chart-orange)" text-anchor="middle">a=12, b=18, h=6</text>
-  <text x="585" y="275" font-size="11" text-anchor="middle" fill="var(--app-text)">Area = ½(a+b)h = ?</text>
-
-  <!-- Bottom formula strip -->
-  <rect x="10" y="254" width="510" height="20" rx="4" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="265" y="268" font-size="11" text-anchor="middle" fill="var(--app-chart-blue)">∠ sum=360° · Parallelogram A=bh · Rhombus A=½d₁d₂ · Trapezoid A=½(a+b)h</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 190" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="190" rx="12" fill="var(--app-sunk)"/>
+  <rect x="10" y="10" width="150" height="168" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="27" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Parallelogram</text>
+  <rect x="165" y="10" width="150" height="168" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="240" y="27" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Trapezoid</text>
+  <rect x="320" y="10" width="150" height="168" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="395" y="27" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Rhombus</text>
+  <polygon points="24,138 122,138 145.8,82 47.8,82" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="47.8" y1="138" x2="47.8" y2="82" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polyline points="56.8,138 56.8,129 47.8,129" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="52.8" y="108" font-size="13" fill="var(--app-chart-red)" font-weight="700">8</text>
+  <text x="73" y="156" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">14</text>
+  <polygon points="177,138 303,138 286.2,89 202.2,89" fill="color-mix(in srgb, var(--app-chart-orange) 12%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="202.2" y1="138" x2="202.2" y2="89" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polyline points="211.2,138 211.2,129 202.2,129" fill="none" stroke="var(--app-muted)" stroke-width="1.2" stroke-linejoin="round"/>
+  <text x="207.2" y="114" font-size="13" fill="var(--app-chart-red)" font-weight="700">5</text>
+  <text x="240" y="156" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">18</text>
+  <text x="244.2" y="82" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">12</text>
+  <polygon points="333.8,100 395,74.5 456.2,100 395,125.5" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="333.8" y1="100" x2="456.2" y2="100" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="395" y1="74.5" x2="395" y2="125.5" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="395" y="146" font-size="12" fill="var(--app-text)" text-anchor="middle" font-weight="700">diagonals 10 and 24</text>
 </svg>

@@ -301,7 +301,7 @@ Surface area:
     },
     {
       q: 'A capsule (cylinder + 2 hemispheres) has r=2, cylinder h=6. Surface area (in terms of π)?',
-      choices: ['40π', '24π+16π=40π', '48π', '32π'],
+      choices: ['40π', '56π', '48π', '32π'],
       answer: 0,
       explanation: 'Lateral cylinder: 2πrh=2π×2×6=24π. Full sphere (2 hemispheres): 4πr²=4π×4=16π. Total=40π.',
     },
@@ -345,7 +345,8 @@ const GEO_4_5_DEFAULT = {
   tags: ['frustum', 'composite solids', 'volume', 'surface area', '3D geometry'],
   intuition: LESSON_GEO_4_5.intuition,
   quiz: LESSON_GEO_4_5.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A frustum with r = 3, R = 7, height 12 and slant height l, and a cylinder of height 8 with a hemisphere on top, both of radius 5' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

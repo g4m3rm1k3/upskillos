@@ -313,7 +313,6 @@ So ABCD is a rhombus but NOT a rectangle (not a square either).`,
   quiz: [
     {
       q: 'A(0,0), B(5,0), C(6,3), D(1,3). Which best describes ABCD?',
-      img: quizCoordProofUrl,
       choices: ['Parallelogram', 'Rectangle', 'Rhombus', 'Trapezoid'],
       answer: 0,
       explanation: 'slope AB=0=slope DC, slope BC=3=slope AD. Parallel sides, but not right angles → parallelogram.',
@@ -327,7 +326,6 @@ So ABCD is a rhombus but NOT a rectangle (not a square either).`,
     },
     {
       q: 'A(0,0), B(4,0), C(4,4), D(0,4). What shape is ABCD?',
-      img: quizCoordProofUrl,
       choices: ['Square', 'Rectangle (not square)', 'Rhombus', 'Parallelogram'],
       answer: 0,
       explanation: 'All sides = 4, all angles 90° → square.',
@@ -396,7 +394,8 @@ const GEO_3_7_DEFAULT = {
   tags: ['coordinate geometry', 'proof', 'parallelogram', 'rectangle', 'rhombus', 'slope', 'distance'],
   intuition: LESSON_GEO_3_7.intuition,
   quiz: LESSON_GEO_3_7.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'A four-sided shape ABCD on axes with its diagonals, beside the formulas for slope, length and midpoint' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

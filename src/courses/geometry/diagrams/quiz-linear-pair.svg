@@ -1,28 +1,16 @@
-<svg viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="300" height="140" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Straight horizontal line -->
-  <line x1="30" y1="85" x2="270" y2="85" stroke="var(--app-muted)" stroke-width="2" fill="var(--app-muted)"/>
-
-  <!-- Ray going up-right from point P at (150,85) -->
-  <line x1="150" y1="85" x2="240" y2="25" stroke="var(--app-text)" stroke-width="2.5" fill="var(--app-text)"/>
-
-  <!-- Point P -->
-  <circle cx="150" cy="85" r="3.5" fill="var(--app-text)"/>
-  <text x="150" y="104" font-size="12" text-anchor="middle" fill="var(--app-muted)">P</text>
-
-  <!-- Known angle arc: left side (angle between left ray and oblique ray = 127°) -->
-  <path d="M 120 85 A 30 30 0 0 1 140 63" fill="color-mix(in srgb, var(--app-chart-blue) 10%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <text x="115" y="75" font-size="13" fill="var(--app-chart-blue)" font-weight="700" text-anchor="middle">127°</text>
-
-  <!-- Unknown angle arc: right side -->
-  <path d="M 180 85 A 30 30 0 0 0 165 62" fill="color-mix(in srgb, var(--app-chart-red) 10%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5"/>
-  <text x="196" y="70" font-size="15" fill="var(--app-chart-red)" font-weight="800" text-anchor="middle">x</text>
-
-  <!-- Direction labels -->
-  <text x="38" y="80" font-size="10" fill="var(--app-muted)">A</text>
-  <text x="258" y="80" font-size="10" fill="var(--app-muted)">B</text>
-  <text x="244" y="24" font-size="10" fill="var(--app-muted)">C</text>
-
-  <text x="150" y="128" font-size="9" text-anchor="middle" fill="var(--app-muted)">Find x. Line AB is straight.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="200" rx="12" fill="var(--app-sunk)"/>
+  <line x1="40" y1="150" x2="440" y2="150" stroke="var(--app-text)" stroke-width="2.4"/>
+  <polygon points="442,150 433.2,154 433.2,146" fill="var(--app-text)"/>
+  <polygon points="38,150 46.8,146 46.8,154" fill="var(--app-text)"/>
+  <line x1="240" y1="150" x2="313.4" y2="52.6" stroke="var(--app-text)" stroke-width="2.4"/>
+  <polygon points="314.6,51 312.5,60.4 306.1,55.6" fill="var(--app-text)"/>
+  <polygon points="240,150 258.1,126 255.9,124.5 253.5,123.2 251.1,122.1 248.6,121.3 246,120.6 243.4,120.2 240.8,120 238.1,120.1 235.5,120.3 232.8,120.9 230.3,121.6 227.8,122.6 225.4,123.8 223.2,125.2 221,126.8 219.1,128.5 217.2,130.5 215.6,132.6 214.1,134.8 212.9,137.1 211.9,139.6 211.1,142.1 210.5,144.7 210.1,147.3 210,150" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="215.9" y="105.7" font-size="13" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">127°</text>
+  <polygon points="240,150 274,150 273.9,146.9 273.4,143.7 272.7,140.7 271.7,137.7 270.4,134.8 268.9,132.1 267.1,129.5 265.1,127.1 262.9,124.9 260.5,122.8" fill="color-mix(in srgb, var(--app-chart-red) 18%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="286.5" y="130.8" font-size="13" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">x</text>
+  <circle cx="240" cy="150" r="4" fill="var(--app-text)"/>
+  <text x="70" y="172" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <text x="240" y="172" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">P</text>
+  <text x="410" y="172" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
 </svg>

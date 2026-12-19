@@ -239,7 +239,7 @@ draw();`,
       options: [
         { label: 'A', text: '$60 + 80 = 140$ km' },
         { label: 'B', text: '$\\sqrt{60^2 + 80^2} = 100$ km' },
-        { label: 'C', text: '$\\sqrt{60^2 + 80^2 - 2(60)(80)\\cos 90°} = 100$ km' },
+        { label: 'C', text: '$\\sqrt{80^2 - 60^2} \\approx 52.9$ km' },
         { label: 'D', text: '$60 \\times 80 = 4800$ km' },
       ],
       check: (label) => label === 'B',

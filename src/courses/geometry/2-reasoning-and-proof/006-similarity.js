@@ -358,8 +358,8 @@ This is the fact that makes sin(θ) a function of θ alone, not of the triangle 
       instruction: `Two similar triangles have a scale factor of 3. If the smaller triangle has area 12 cm², what is the area of the larger triangle?`,
       options: [
         { label: 'A', text: '36 cm²' },
-        { label: 'B', text: '108 cm². Area scales as k² = 3² = 9. Larger area = 12 × 9 = 108 cm².' },
-        { label: 'C', text: '36 cm²' },
+        { label: 'B', text: '108 cm²' },
+        { label: 'C', text: '324 cm²' },
         { label: 'D', text: '72 cm²' },
       ],
       check: (label) => label === 'B',

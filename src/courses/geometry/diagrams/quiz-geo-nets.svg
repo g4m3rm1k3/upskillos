@@ -1,46 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, serif">
-
-  <rect width="720" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Q1–Q5: Net identification -->
-  <text x="178" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: What solid does this net form?</text>
-
-  <!-- Net 1: T-shape for a rectangular prism -->
-  <!-- Base rect (front): (30,60)(130,60)(130,120)(30,120) -->
-  <rect x="30" y="60" width="100" height="60" fill="color-mix(in srgb, var(--app-chart-blue) 13%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <rect x="30" y="0" width="100" height="60" fill="color-mix(in srgb, var(--app-chart-red) 13%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <rect x="30" y="120" width="100" height="60" fill="color-mix(in srgb, var(--app-chart-green) 13%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <rect x="130" y="60" width="60" height="60" fill="color-mix(in srgb, var(--app-chart-orange) 13%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <rect x="30" y="180" width="100" height="60" fill="color-mix(in srgb, var(--app-chart-purple) 13%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="80" y="96" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">front</text>
-  <text x="80" y="34" font-size="12" fill="var(--app-chart-red)" text-anchor="middle">top</text>
-  <text x="80" y="156" font-size="12" fill="var(--app-chart-green)" text-anchor="middle">bottom</text>
-  <text x="160" y="96" font-size="12" fill="var(--app-chart-orange)" text-anchor="middle">side</text>
-  <text x="80" y="216" font-size="12" fill="var(--app-chart-purple)" text-anchor="middle">back</text>
-  <text x="80" y="264" font-size="12" text-anchor="middle" fill="var(--app-muted)">Net A: forms a ___?</text>
-
-  <!-- Divider -->
-  <line x1="250" y1="10" x2="250" y2="290" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Q6: Cone cross-section -->
-  <text x="480" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Cross-sections</text>
-  <!-- Cone -->
-  <ellipse cx="480" cy="230" rx="110" ry="26" fill="color-mix(in srgb, var(--app-chart-blue) 7%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
-  <line x1="370" y1="230" x2="480" y2="50" stroke="var(--app-chart-blue)" stroke-width="2" fill="none"/>
-  <line x1="590" y1="230" x2="480" y2="50" stroke="var(--app-chart-blue)" stroke-width="2" fill="none"/>
-  <!-- Horizontal cut = circle -->
-  <ellipse cx="480" cy="160" rx="68" ry="16" fill="color-mix(in srgb, var(--app-chart-red) 13%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <text x="560" y="158" font-size="12" fill="var(--app-chart-red)">Cut A</text>
-  <!-- Parallel-to-slant cut = parabola -->
-  <path d="M 432 50 Q 480 200 530 50" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="534" y="55" font-size="12" fill="var(--app-chart-purple)">Cut B</text>
-  <!-- Angled cut = ellipse -->
-  <ellipse cx="460" cy="120" rx="78" ry="13" fill="color-mix(in srgb, var(--app-chart-orange) 13%, transparent)" stroke="var(--app-chart-orange)" stroke-width="1.5" transform="rotate(-15 460 120)"/>
-  <text x="542" y="105" font-size="12" fill="var(--app-chart-orange)">Cut C</text>
-
-  <text x="480" y="264" font-size="12" text-anchor="middle" fill="var(--app-text)">Name the cross-section for each cut</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="272" width="700" height="22" rx="5" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="287" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">Net SA = sum of face areas · Horiz cone cut→circle · Angled→ellipse · Parallel to slant→parabola · Steep→hyperbola</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 296" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="296" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="10" width="224" height="134" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="27" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">A cube, unfolded</text>
+  <rect x="244" y="10" width="224" height="134" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="27" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">A cylinder</text>
+  <rect x="12" y="152" width="224" height="134" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="124" y="169" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Cone: a level cut</text>
+  <rect x="244" y="152" width="224" height="134" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="356" y="169" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Cone: a cut parallel to the side</text>
+  <rect x="94" y="36" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <rect x="64" y="66" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <rect x="94" y="66" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <rect x="124" y="66" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <rect x="154" y="66" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <rect x="94" y="96" width="30" height="30" rx="0" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="1.5"/>
+  <text x="109" y="85" font-size="13" fill="var(--app-text)" text-anchor="middle" font-weight="700">5</text>
+  <polygon points="390,48 389.8,47.1 389.3,46.1 388.3,45.2 387.1,44.3 385.4,43.5 383.5,42.7 381.3,42 378.8,41.3 376,40.7 373,40.2 369.8,39.8 366.5,39.4 363.1,39.2 359.6,39 356,39 352.4,39 348.9,39.2 345.5,39.4 342.2,39.8 339,40.2 336,40.7 333.2,41.3 330.7,42 328.5,42.7 326.6,43.5 324.9,44.3 323.7,45.2 322.7,46.1 322.2,47.1 322,48 322.2,48.9 322.7,49.9 323.7,50.8 324.9,51.7 326.6,52.5 328.5,53.3 330.7,54 333.2,54.7 336,55.3 339,55.8 342.2,56.2 345.5,56.6 348.9,56.8 352.4,57 356,57 359.6,57 363.1,56.8 366.5,56.6 369.8,56.2 373,55.8 376,55.3 378.8,54.7 381.3,54 383.5,53.3 385.4,52.5 387.1,51.7 388.3,50.8 389.3,49.9 389.8,48.9 390,48" fill="color-mix(in srgb, var(--app-chart-green) 14%, transparent)" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="322,124 322,124.5 322.2,124.9 322.4,125.4 322.7,125.9 323.2,126.3 323.7,126.8 324.3,127.2 324.9,127.7 325.7,128.1 326.6,128.5 327.5,128.9 328.5,129.3 329.6,129.7 330.7,130 332,130.4 333.2,130.7 334.6,131 336,131.3 337.5,131.5 339,131.8 340.6,132 342.2,132.2 343.8,132.4 345.5,132.6 347.2,132.7 348.9,132.8 350.7,132.9 352.4,133 354.2,133 356,133 357.8,133 359.6,133 361.3,132.9 363.1,132.8 364.8,132.7 366.5,132.6 368.2,132.4 369.8,132.2 371.4,132 373,131.8 374.5,131.5 376,131.3 377.4,131 378.8,130.7 380,130.4 381.3,130 382.4,129.7 383.5,129.3 384.5,128.9 385.4,128.5 386.3,128.1 387.1,127.7 387.7,127.2 388.3,126.8 388.8,126.3 389.3,125.9 389.6,125.4 389.8,124.9 390,124.5 390,124" fill="none" stroke="var(--app-chart-green)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="390,124 390,123.5 389.8,123.1 389.6,122.6 389.3,122.1 388.8,121.7 388.3,121.2 387.7,120.8 387.1,120.3 386.3,119.9 385.4,119.5 384.5,119.1 383.5,118.7 382.4,118.3 381.3,118 380,117.6 378.8,117.3 377.4,117 376,116.7 374.5,116.5 373,116.2 371.4,116 369.8,115.8 368.2,115.6 366.5,115.4 364.8,115.3 363.1,115.2 361.3,115.1 359.6,115 357.8,115 356,115 354.2,115 352.4,115 350.7,115.1 348.9,115.2 347.2,115.3 345.5,115.4 343.8,115.6 342.2,115.8 340.6,116 339,116.2 337.5,116.5 336,116.7 334.6,117 333.2,117.3 332,117.6 330.7,118 329.6,118.3 328.5,118.7 327.5,119.1 326.6,119.5 325.7,119.9 324.9,120.3 324.3,120.8 323.7,121.2 323.2,121.7 322.7,122.1 322.4,122.6 322.2,123.1 322,123.5 322,124" fill="none" stroke="var(--app-chart-green)" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <line x1="322" y1="48" x2="322" y2="124" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="390" y1="48" x2="390" y2="124" stroke="var(--app-chart-green)" stroke-width="2"/>
+  <line x1="70" y1="264" x2="124" y2="182" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <line x1="178" y1="264" x2="124" y2="182" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <polyline points="69,266 69.1,266.6 69.3,267.1 69.7,267.7 70.2,268.3 70.9,268.8 71.7,269.4 72.7,269.9 73.8,270.5 75,271 76.4,271.5 77.9,272 79.5,272.5 81.3,272.9 83.1,273.4 85.1,273.8 87.2,274.2 89.4,274.5 91.7,274.9 94,275.2 96.5,275.5 99,275.8 101.6,276 104.3,276.3 107,276.5 109.8,276.6 112.6,276.8 115.4,276.9 118.3,276.9 121.1,277 124,277 126.9,277 129.7,276.9 132.6,276.9 135.4,276.8 138.2,276.6 141,276.5 143.7,276.3 146.4,276 149,275.8 151.5,275.5 154,275.2 156.3,274.9 158.6,274.5 160.8,274.2 162.9,273.8 164.9,273.4 166.7,272.9 168.5,272.5 170.1,272 171.6,271.5 173,271 174.2,270.5 175.3,269.9 176.3,269.4 177.1,268.8 177.8,268.3 178.3,267.7 178.7,267.1 178.9,266.6 179,266" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="179,266 178.9,265.4 178.7,264.9 178.3,264.3 177.8,263.7 177.1,263.2 176.3,262.6 175.3,262.1 174.2,261.5 173,261 171.6,260.5 170.1,260 168.5,259.5 166.7,259.1 164.9,258.6 162.9,258.2 160.8,257.8 158.6,257.5 156.3,257.1 154,256.8 151.5,256.5 149,256.2 146.4,256 143.7,255.7 141,255.5 138.2,255.4 135.4,255.2 132.6,255.1 129.7,255.1 126.9,255 124,255 121.1,255 118.3,255.1 115.4,255.1 112.6,255.2 109.8,255.4 107,255.5 104.3,255.7 101.6,256 99,256.2 96.5,256.5 94,256.8 91.7,257.1 89.4,257.5 87.2,257.8 85.1,258.2 83.1,258.6 81.3,259.1 79.5,259.5 77.9,260 76.4,260.5 75,261 73.8,261.5 72.7,262.1 71.7,262.6 70.9,263.2 70.2,263.7 69.7,264.3 69.3,264.9 69.1,265.4 69,266" fill="none" stroke="var(--app-chart-orange)" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <line x1="302" y1="264" x2="356" y2="182" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <line x1="410" y1="264" x2="356" y2="182" stroke="var(--app-chart-purple)" stroke-width="2"/>
+  <polyline points="301,266 301.1,266.6 301.3,267.1 301.7,267.7 302.2,268.3 302.9,268.8 303.7,269.4 304.7,269.9 305.8,270.5 307,271 308.4,271.5 309.9,272 311.5,272.5 313.3,272.9 315.1,273.4 317.1,273.8 319.2,274.2 321.4,274.5 323.7,274.9 326,275.2 328.5,275.5 331,275.8 333.6,276 336.3,276.3 339,276.5 341.8,276.6 344.6,276.8 347.4,276.9 350.3,276.9 353.1,277 356,277 358.9,277 361.7,276.9 364.6,276.9 367.4,276.8 370.2,276.6 373,276.5 375.7,276.3 378.4,276 381,275.8 383.5,275.5 386,275.2 388.3,274.9 390.6,274.5 392.8,274.2 394.9,273.8 396.9,273.4 398.7,272.9 400.5,272.5 402.1,272 403.6,271.5 405,271 406.2,270.5 407.3,269.9 408.3,269.4 409.1,268.8 409.8,268.3 410.3,267.7 410.7,267.1 410.9,266.6 411,266" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polyline points="411,266 410.9,265.4 410.7,264.9 410.3,264.3 409.8,263.7 409.1,263.2 408.3,262.6 407.3,262.1 406.2,261.5 405,261 403.6,260.5 402.1,260 400.5,259.5 398.7,259.1 396.9,258.6 394.9,258.2 392.8,257.8 390.6,257.5 388.3,257.1 386,256.8 383.5,256.5 381,256.2 378.4,256 375.7,255.7 373,255.5 370.2,255.4 367.4,255.2 364.6,255.1 361.7,255.1 358.9,255 356,255 353.1,255 350.3,255.1 347.4,255.1 344.6,255.2 341.8,255.4 339,255.5 336.3,255.7 333.6,256 331,256.2 328.5,256.5 326,256.8 323.7,257.1 321.4,257.5 319.2,257.8 317.1,258.2 315.1,258.6 313.3,259.1 311.5,259.5 309.9,260 308.4,260.5 307,261 305.8,261.5 304.7,262.1 303.7,262.6 302.9,263.2 302.2,263.7 301.7,264.3 301.3,264.9 301.1,265.4 301,266" fill="none" stroke="var(--app-chart-purple)" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="3 3"/>
+  <polygon points="151,224 150.9,223.4 150.4,222.8 149.7,222.1 148.7,221.6 147.4,221 145.8,220.5 144.1,220 142.1,219.5 139.9,219.1 137.5,218.8 135,218.5 132.3,218.3 129.6,218.1 126.8,218 124,218 121.2,218 118.4,218.1 115.7,218.3 113,218.5 110.5,218.8 108.1,219.1 105.9,219.5 103.9,220 102.2,220.5 100.6,221 99.3,221.6 98.3,222.1 97.6,222.8 97.1,223.4 97,224 97.1,224.6 97.6,225.2 98.3,225.9 99.3,226.4 100.6,227 102.2,227.5 103.9,228 105.9,228.5 108.1,228.9 110.5,229.2 113,229.5 115.7,229.7 118.4,229.9 121.2,230 124,230 126.8,230 129.6,229.9 132.3,229.7 135,229.5 137.5,229.2 139.9,228.9 142.1,228.5 144.1,228 145.8,227.5 147.4,227 148.7,226.4 149.7,225.9 150.4,225.2 150.9,224.6 151,224" fill="color-mix(in srgb, var(--app-chart-red) 30%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="332,276 374,209 386,257" fill="color-mix(in srgb, var(--app-chart-red) 26%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.4" stroke-linejoin="round"/>
 </svg>

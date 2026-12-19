@@ -526,7 +526,7 @@ export default {
       id: 'q1',
       type: 'choice',
       diagram: quizParallelFindUrl,
-      diagramAlt: 'Two parallel lines ℓ₁ and ℓ₂ cut by a transversal. The upper-left angle at ℓ₁ is 118°. The lower-right angle x is unknown.',
+      diagramAlt: 'Two parallel lines ℓ₁ and ℓ₂ cut by a transversal. Between the lines and to the right of the transversal, the angle at ℓ₁ is 118° and the angle at ℓ₂ is x.',
       text: 'ℓ₁ ∥ ℓ₂. The marked angle at ℓ₁ is 118°. Find x.',
       options: ['62° — x is an alternate interior angle (equal to 180°−118°)', '118° — x corresponds to the 118° angle', '62° — x is co-interior (supplementary), so 180°−118°=62°'],
       correct: 2,

@@ -466,7 +466,7 @@ export default {
     },
     {
       question: "For f(x) = x² on [0, 3], find c ∈ (0, 3) where f(c) = f_avg.",
-      options: ["c = √3", "c = 3/√3 = √3", "c = √6", "c = 1"],
+      options: ["c = √3", "c = 3/2", "c = √6", "c = 1"],
       answer: 0,
       explanation:
         "f_avg = (1/3) ∫₀³ x² dx = (1/3)(9) = 3. Solve c² = 3: c = √3 ≈ 1.73 ∈ (0, 3). ✓",

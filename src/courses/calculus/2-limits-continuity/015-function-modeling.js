@@ -383,7 +383,7 @@ export default {
       text: 'If $r(t) = 3t$ and $V(r) = \\frac{4}{3}\\pi r^3$, which expression gives $V$ as a function of $t$?',
       options: [
         '$V(t) = \\frac{4}{3}\\pi t^3$',
-        '$V(t) = 36\\pi t^3$',
+        '$V(t) = 12\\pi t^3$',
         '$V(t) = \\frac{4}{3}\\pi (3t)^3 = 36\\pi t^3$',
         '$V(t) = \\frac{4}{3}\\pi \\cdot 3t^3$',
       ],

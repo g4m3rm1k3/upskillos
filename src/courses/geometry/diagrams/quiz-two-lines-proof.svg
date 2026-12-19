@@ -1,24 +1,15 @@
-<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="300" height="150" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Line ℓ₁: from (20,40) to (260,120) -->
-  <line x1="20" y1="40" x2="260" y2="120" stroke="var(--app-chart-blue)" stroke-width="2.5"/>
-  <text x="262" y="118" font-size="11" fill="var(--app-chart-blue)" font-style="italic" font-weight="700">ℓ₁</text>
-
-  <!-- Line ℓ₂: from (20,115) to (260,40) -->
-  <line x1="20" y1="115" x2="260" y2="40" stroke="var(--app-chart-green)" stroke-width="2.5"/>
-  <text x="262" y="38" font-size="11" fill="var(--app-chart-green)" font-style="italic" font-weight="700">ℓ₂</text>
-
-  <!-- Actual intersection P: at (140,80) -->
-  <circle cx="140" cy="80" r="5" fill="var(--app-chart-blue)"/>
-  <text x="148" y="75" font-size="12" fill="var(--app-chart-blue)" font-weight="700">P</text>
-
-  <!-- Ghost second intersection Q (the impossible point) -->
-  <circle cx="80" cy="105" r="5" fill="none" stroke="var(--app-chart-red)" stroke-width="2" stroke-dasharray="3,2" opacity="0.5"/>
-  <text x="62" y="100" font-size="12" fill="var(--app-text)" font-weight="700" opacity="0.5">Q ?</text>
-  <!-- X through Q -->
-  <line x1="74" y1="99" x2="86" y2="111" stroke="var(--app-chart-red)" stroke-width="1.5" opacity="0.5"/>
-  <line x1="86" y1="99" x2="74" y2="111" stroke="var(--app-chart-red)" stroke-width="1.5" opacity="0.5"/>
-
-  <text x="150" y="140" font-size="9" text-anchor="middle" fill="var(--app-muted)">ℓ₁ and ℓ₂ intersect at P. Can they also meet at Q?</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="210" rx="12" fill="var(--app-sunk)"/>
+  <line x1="60" y1="48" x2="420" y2="160" stroke="var(--app-chart-blue)" stroke-width="2.6"/>
+  <polygon points="421.9,160.6 411.9,161.8 414.4,153.9" fill="var(--app-chart-blue)"/>
+  <polygon points="58.1,47.4 68.1,46.2 65.6,54.1" fill="var(--app-chart-blue)"/>
+  <line x1="60" y1="160" x2="420" y2="48" stroke="var(--app-chart-green)" stroke-width="2.6"/>
+  <polygon points="421.9,47.4 414.4,54.1 411.9,46.2" fill="var(--app-chart-green)"/>
+  <polygon points="58.1,160.6 65.6,153.9 68.1,161.8" fill="var(--app-chart-green)"/>
+  <circle cx="240" cy="104" r="5" fill="var(--app-text)"/>
+  <text x="240" y="92" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">P</text>
+  <text x="432" y="164" font-size="14" fill="var(--app-chart-blue)" font-weight="700">ℓ₁</text>
+  <text x="432" y="52" font-size="14" fill="var(--app-chart-green)" font-weight="700">ℓ₂</text>
+  <circle cx="140" cy="104" r="5" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="2"/>
+  <text x="140" y="92" font-size="14" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">Q?</text>
 </svg>

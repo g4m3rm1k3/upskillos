@@ -482,7 +482,7 @@ export default {
         "$2 + \\dfrac{8}{5} = 3.6$",
         "$\\dfrac{10}{5} = 2$",
         "$\\dfrac{2}{5} + 8 = 8.4$",
-        "$\\dfrac{2}{5} + \\dfrac{8}{5} = 2$",
+        "$\\dfrac{2 \\cdot 8}{5} = 3.2$",
       ],
       answer: "$\\dfrac{10}{5} = 2$",
       hints: [

@@ -1,29 +1,10 @@
-<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="320" height="170" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Circle at center (160, 90), r=70 -->
-  <circle cx="160" cy="90" r="70" fill="color-mix(in srgb, var(--app-chart-blue) 4%, transparent)" stroke="var(--app-muted)" stroke-width="1.2" stroke-dasharray="4,3"/>
-
-  <!-- Sector: center (160,90), angle from 0 to 2π/3 (120°) -->
-  <!-- Start at (160+70, 90) = (230, 90), end at (160+70cos(120°), 90+70sin(120°)) ≈ (160-35, 90+60.6) = (125, 151) -->
-  <path d="M 160 90 L 230 90 A 70 70 0 0 1 125 150.6 Z" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-
-  <!-- Center dot -->
-  <circle cx="160" cy="90" r="3.5" fill="var(--app-chart-blue)"/>
-
-  <!-- Radius labels -->
-  <line x1="160" y1="90" x2="230" y2="90" stroke="var(--app-chart-red)" stroke-width="1.8"/>
-  <text x="195" y="84" font-size="11" fill="var(--app-chart-red)" font-weight="700">r = 6</text>
-
-  <line x1="160" y1="90" x2="125" y2="151" stroke="var(--app-chart-red)" stroke-width="1.8"/>
-  <text x="128" y="118" font-size="11" fill="var(--app-chart-red)" font-weight="700">r = 6</text>
-
-  <!-- Angle label -->
-  <path d="M 200 90 A 40 40 0 0 1 180 124" fill="none" stroke="var(--app-chart-green)" stroke-width="1.8"/>
-  <text x="208" y="115" font-size="12" fill="var(--app-chart-green)" font-weight="700">2π/3 rad</text>
-  <text x="208" y="130" font-size="10" fill="var(--app-muted)">(= 120°)</text>
-
-  <!-- Unknown area -->
-  <text x="165" y="106" font-size="13" fill="var(--app-chart-purple)" font-weight="700">x</text>
-  <text x="160" y="160" font-size="10" text-anchor="middle" fill="var(--app-muted)">Find the shaded sector area x. Use A = ½r²θ (θ in radians).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="230" rx="12" fill="var(--app-sunk)"/>
+  <circle cx="240" cy="118" r="96" fill="none" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <polygon points="240,118 323.1,166 327,158.6 330.2,150.8 332.7,142.8 334.5,134.7 335.6,126.4 336,118 335.6,109.6 334.5,101.3 332.7,93.2 330.2,85.2 327,77.4 323.1,70 318.6,62.9 313.5,56.3 307.9,50.1 301.7,44.5 295.1,39.4 288,34.9 280.6,31 272.8,27.8 264.8,25.3 256.7,23.5 248.4,22.4 240,22" fill="color-mix(in srgb, var(--app-chart-blue) 18%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.6" stroke-linejoin="round"/>
+  <polyline points="260.8,130 261.8,128.1 262.6,126.2 263.2,124.2 263.6,122.2 263.9,120.1 264,118 263.9,115.9 263.6,113.8 263.2,111.8 262.6,109.8 261.8,107.9 260.8,106 259.7,104.2 258.4,102.6 257,101 255.4,99.6 253.8,98.3 252,97.2 250.1,96.2 248.2,95.4 246.2,94.8 244.2,94.4 242.1,94.1 240,94" fill="none" stroke="var(--app-chart-green)" stroke-width="2" stroke-linejoin="round"/>
+  <text x="270" y="104" font-size="14" fill="var(--app-chart-green)" font-weight="700">2π/3</text>
+  <text x="232" y="72" font-size="15" fill="var(--app-chart-red)" text-anchor="end" font-weight="700">6</text>
+  <text x="275.6" y="158" font-size="15" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">6</text>
+  <circle cx="240" cy="118" r="4" fill="var(--app-text)"/>
 </svg>

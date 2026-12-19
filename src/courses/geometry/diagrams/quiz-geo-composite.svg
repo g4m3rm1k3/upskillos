@@ -1,47 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 0 736 280" font-family="Georgia, serif">
-
-  <rect x="-16" y="0" width="736" height="280" fill="var(--app-sunk)"/>
-
-  <!-- Left: T-shape and cut-out figures -->
-  <text x="178" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: Find the area</text>
-
-  <!-- T-shape -->
-  <polygon points="20,40 200,40 200,90 130,90 130,200 90,200 90,90 20,90" fill="var(--app-sunk)" stroke="var(--app-chart-blue)" stroke-width="2"/>
-  <line x1="20" y1="90" x2="90" y2="90" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="4,3" fill="none"/>
-  <line x1="130" y1="90" x2="200" y2="90" stroke="var(--app-chart-red)" stroke-width="1.2" stroke-dasharray="4,3" fill="none"/>
-  <text x="110" y="68" font-size="11" text-anchor="middle" fill="var(--app-chart-blue)">180×50</text>
-  <text x="56" y="150" font-size="11" text-anchor="middle" fill="var(--app-chart-blue)">40×110</text>
-  <text x="110" y="215" font-size="11" text-anchor="middle" fill="var(--app-text)">T-shape: Area = ?</text>
-
-  <!-- Rectangle with triangle on top -->
-  <rect x="220" y="100" width="100" height="80" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <polygon points="270,38 220,100 320,100" fill="var(--app-sunk)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <text x="270" y="148" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">100×80</text>
-  <text x="270" y="68" font-size="11" fill="var(--app-chart-green)" text-anchor="middle">base=100</text>
-  <text x="326" y="68" font-size="11" fill="var(--app-chart-green)">h=62</text>
-  <text x="270" y="198" font-size="11" text-anchor="middle" fill="var(--app-text)">House: Area=?</text>
-
-  <!-- Divider -->
-  <line x1="360" y1="10" x2="360" y2="268" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Right: subtraction and perimeter problems -->
-  <text x="540" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Subtract and perimeter</text>
-
-  <!-- Large rectangle with circular hole -->
-  <rect x="375" y="40" width="180" height="120" fill="var(--app-sunk)" stroke="var(--app-chart-orange)" stroke-width="2"/>
-  <circle cx="465" cy="100" r="40" fill="var(--app-sunk)" stroke="var(--app-chart-red)" stroke-width="1.8" stroke-dasharray="5,3"/>
-  <text x="465" y="178" font-size="11" text-anchor="middle" fill="var(--app-text)">180×120 rect, r=40 hole</text>
-  <text x="465" y="192" font-size="11" text-anchor="middle" fill="var(--app-text)">Shaded area = ?</text>
-
-  <!-- Perimeter question: stadium shape outline -->
-  <rect x="410" y="215" width="120" height="48" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <path d="M 410 215 A 24 24 0 0 0 410 263" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <path d="M 530 215 A 24 24 0 0 1 530 263" fill="none" stroke="var(--app-chart-purple)" stroke-width="2"/>
-  <text x="470" y="237" font-size="10" fill="var(--app-chart-purple)" text-anchor="middle">rect 120×48</text>
-  <text x="470" y="250" font-size="10" fill="var(--app-chart-purple)" text-anchor="middle">r=24 semicircles</text>
-  <text x="470" y="272" font-size="11" text-anchor="middle" fill="var(--app-text)">Perimeter = ?</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="252" width="340" height="22" rx="4" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="185" y="267" font-size="11" text-anchor="middle" fill="var(--app-chart-blue)">Composite: ΣA (add) − ΣA (subtract); perimeter = outer boundary only</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="300" rx="12" fill="var(--app-sunk)"/>
+  <rect x="12" y="10" width="224" height="136" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="124" y="27" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">T-shape</text>
+  <rect x="244" y="10" width="224" height="136" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="356" y="27" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">House</text>
+  <rect x="12" y="158" width="224" height="136" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="1.2"/>
+  <text x="124" y="175" font-size="11.5" fill="var(--app-chart-orange)" text-anchor="middle" font-weight="700">Rectangle with a hole</text>
+  <rect x="244" y="158" width="224" height="136" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="356" y="175" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Stadium</text>
+  <polygon points="68.2,34 179.8,34 179.8,65 136.4,65 136.4,133.2 111.6,133.2 111.6,65 68.2,65" fill="color-mix(in srgb, var(--app-chart-blue) 12%, transparent)" stroke="var(--app-chart-blue)" stroke-width="2.2" stroke-linejoin="round"/>
+  <text x="124" y="54" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">180 × 50</text>
+  <text x="144.4" y="101" font-size="11" fill="var(--app-text)" font-weight="700">40 × 110</text>
+  <polygon points="322,138 390,138 390,83.6 356,41.4 322,83.6" fill="color-mix(in srgb, var(--app-chart-green) 12%, transparent)" stroke="var(--app-chart-green)" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="322" y1="83.6" x2="390" y2="83.6" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="356" y1="83.6" x2="356" y2="41.4" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="356" y="114" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">100 × 80</text>
+  <text x="361" y="78.2" font-size="11" fill="var(--app-text)" font-weight="700">62</text>
+  <polygon points="71.8,184 176.2,184 176.2,253.6 71.8,253.6" fill="color-mix(in srgb, var(--app-chart-orange) 12%, transparent)" stroke="var(--app-chart-orange)" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="124" cy="218.8" r="23.2" fill="var(--app-panel)" stroke="var(--app-chart-orange)" stroke-width="2"/>
+  <line x1="124" y1="218.8" x2="147.2" y2="218.8" stroke="var(--app-chart-red)" stroke-width="1.5"/>
+  <text x="135.6" y="214.8" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">40</text>
+  <text x="124" y="271.6" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">180 × 120</text>
+  <polygon points="296,206 416,206 416,206 418.5,206.1 421,206.5 423.4,207.2 425.8,208.1 428,209.2 430.1,210.6 432.1,212.2 433.8,213.9 435.4,215.9 436.8,218 437.9,220.2 438.8,222.6 439.5,225 439.9,227.5 440,230 439.9,232.5 439.5,235 438.8,237.4 437.9,239.8 436.8,242 435.4,244.1 433.8,246.1 432.1,247.8 430.1,249.4 428,250.8 425.8,251.9 423.4,252.8 421,253.5 418.5,253.9 416,254 296,254 296,254 293.5,253.9 291,253.5 288.6,252.8 286.2,251.9 284,250.8 281.9,249.4 279.9,247.8 278.2,246.1 276.6,244.1 275.2,242 274.1,239.8 273.2,237.4 272.5,235 272.1,232.5 272,230 272.1,227.5 272.5,225 273.2,222.6 274.1,220.2 275.2,218 276.6,215.9 278.2,213.9 279.9,212.2 281.9,210.6 284,209.2 286.2,208.1 288.6,207.2 291,206.5 293.5,206.1 296,206" fill="color-mix(in srgb, var(--app-chart-purple) 12%, transparent)" stroke="var(--app-chart-purple)" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="296" y1="206" x2="296" y2="254" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="416" y1="206" x2="416" y2="254" stroke="var(--app-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="356" y="234" font-size="11" fill="var(--app-text)" text-anchor="middle" font-weight="700">120 × 48</text>
+  <text x="428" y="234" font-size="10.5" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">24</text>
 </svg>

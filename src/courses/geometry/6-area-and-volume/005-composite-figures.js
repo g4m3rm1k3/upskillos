@@ -293,7 +293,7 @@ Remaining area = 400 - 100π ≈ 400 - 314.16 ≈ 85.84 cm²`,
     {
       q: 'A T-shape is formed by a 180×50 top rectangle and a 40×110 stem. What is the total area?',
       img: quizCompUrl,
-      choices: ['13,400', '9,000 + 4,400 = 13,400', '8,600', '15,800'],
+      choices: ['13,400', '9,400', '8,600', '15,800'],
       answer: 0,
       explanation: 'Area = 180×50 + 40×110 = 9,000 + 4,400 = 13,400 sq units.',
     },
@@ -338,7 +338,7 @@ Remaining area = 400 - 100π ≈ 400 - 314.16 ≈ 85.84 cm²`,
     },
     {
       q: 'A square with side 10 has a triangle (base 10, height 6) on top. Area?',
-      choices: ['130', '100 + 30 = 130', '60', '160'],
+      choices: ['130', '115', '60', '160'],
       answer: 0,
       explanation: 'Area = 10² + ½(10)(6) = 100 + 30 = 130.',
     },
@@ -370,7 +370,8 @@ const GEO_6_5_DEFAULT = {
   tags: ['composite figures', 'area', 'perimeter', 'decomposition', 'subtract regions'],
   intuition: LESSON_GEO_6_5.intuition,
   quiz: LESSON_GEO_6_5.quiz.map(function(item, i) {
-    return { id: 'q'+(i+1), type: 'choice', text: item.q, options: item.choices, correct: item.answer, explanation: item.explanation };
+    const picture = item.img && { diagram: item.img, diagramAlt: 'Four shapes: a T of 180 × 50 and 40 × 110, a house of 100 × 80 with a roof 62 high, a 180 × 120 rectangle with a round hole of radius 40, and a 120 × 48 rectangle with half circles of radius 24 at its ends' };
+    return { id: 'q'+(i+1), type: 'choice', text: item.q, ...picture, options: item.choices, correct: item.answer, explanation: item.explanation };
   }),
 };
 

@@ -1,72 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Georgia, serif">
-
-  <rect width="720" height="300" fill="var(--app-sunk)"/>
-
-  <!-- Q1–Q5: Identify V, E, F for solids -->
-  <text x="178" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q1–Q5: Count V, E, F and verify</text>
-
-  <!-- Triangular prism -->
-  <text x="90" y="44" font-size="12" text-anchor="middle" fill="var(--app-text)">Triangular prism</text>
-  <!-- front triangle: (30,200)(150,200)(90,130) back: (60,175)(180,175)(120,105) -->
-  <polygon points="30,200 150,200 90,130" fill="color-mix(in srgb, var(--app-chart-red) 8%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="30" y1="200" x2="60" y2="175" stroke="var(--app-chart-red)" stroke-width="2" fill="none"/>
-  <line x1="150" y1="200" x2="180" y2="175" stroke="var(--app-chart-red)" stroke-width="2" fill="none"/>
-  <line x1="90" y1="130" x2="120" y2="105" stroke="var(--app-chart-red)" stroke-width="2" fill="none"/>
-  <polygon points="60,175 180,175 120,105" fill="color-mix(in srgb, var(--app-chart-red) 13%, transparent)" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="30" y1="200" x2="150" y2="200" stroke="var(--app-chart-red)" stroke-width="2" fill="none"/>
-  <line x1="60" y1="175" x2="120" y2="105" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
-  <line x1="60" y1="175" x2="180" y2="175" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
-  <!-- V dots -->
-  <circle cx="30" cy="200" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="150" cy="200" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="90" cy="130" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="60" cy="175" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="180" cy="175" r="4" fill="var(--app-chart-red)"/>
-  <circle cx="120" cy="105" r="4" fill="var(--app-chart-red)"/>
-  <text x="90" y="234" font-size="12" text-anchor="middle" fill="var(--app-text)">V=?  E=?  F=?</text>
-
-  <!-- Divider -->
-  <line x1="230" y1="30" x2="230" y2="260" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Square pyramid -->
-  <text x="345" y="44" font-size="12" text-anchor="middle" fill="var(--app-text)">Square pyramid</text>
-  <!-- Base: (260,210)(390,210)(420,175)(290,175) -->
-  <polygon points="260,210 390,210 420,175 290,175" fill="color-mix(in srgb, var(--app-chart-green) 8%, transparent)" stroke="var(--app-chart-green)" stroke-width="2"/>
-  <!-- Apex at (340,100) -->
-  <line x1="260" y1="210" x2="340" y2="100" stroke="var(--app-chart-green)" stroke-width="2" fill="none"/>
-  <line x1="390" y1="210" x2="340" y2="100" stroke="var(--app-chart-green)" stroke-width="2" fill="none"/>
-  <line x1="420" y1="175" x2="340" y2="100" stroke="var(--app-chart-green)" stroke-width="2" fill="none"/>
-  <line x1="290" y1="175" x2="340" y2="100" stroke="var(--app-chart-green)" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
-  <line x1="290" y1="175" x2="420" y2="175" stroke="var(--app-chart-green)" stroke-width="1.5" stroke-dasharray="4,3" fill="none"/>
-  <!-- V dots -->
-  <circle cx="260" cy="210" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="390" cy="210" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="420" cy="175" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="290" cy="175" r="4" fill="var(--app-chart-green)"/>
-  <circle cx="340" cy="100" r="4" fill="var(--app-chart-green)"/>
-  <text x="345" y="244" font-size="12" text-anchor="middle" fill="var(--app-text)">V=?  E=?  F=?</text>
-
-  <!-- Divider -->
-  <line x1="465" y1="30" x2="465" y2="260" stroke="var(--app-line-strong)" stroke-width="1.5" fill="none"/>
-
-  <!-- Q6-Q10: Euler formula applications -->
-  <text x="590" y="20" font-size="13" font-weight="bold" text-anchor="middle" fill="var(--app-text)">Q6–Q10: Apply V−E+F=2</text>
-  <!-- Table -->
-  <rect x="474" y="36" width="236" height="205" rx="8" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="592" y="56" font-size="12" font-weight="bold" text-anchor="middle" fill="var(--app-chart-blue)">Polyhedron  V  E  F</text>
-  <line x1="476" y1="62" x2="708" y2="62" stroke="var(--app-muted)" stroke-width="1" fill="none"/>
-  <text x="484" y="78" font-size="12" fill="var(--app-text)">Tetrahedron  4  6  ?</text>
-  <text x="484" y="96" font-size="12" fill="var(--app-text)">Cube         8  ?  6</text>
-  <text x="484" y="114" font-size="12" fill="var(--app-text)">Octahedron   ?  12  8</text>
-  <text x="484" y="132" font-size="12" fill="var(--app-text)">Dodecahedron 20  ?  12</text>
-  <text x="484" y="150" font-size="12" fill="var(--app-text)">Icosahedron  12  30  ?</text>
-  <line x1="476" y1="158" x2="708" y2="158" stroke="var(--app-muted)" stroke-width="1" fill="none"/>
-  <text x="484" y="174" font-size="12" fill="var(--app-chart-purple)">Use V − E + F = 2</text>
-  <text x="484" y="190" font-size="12" fill="var(--app-chart-purple)">to find missing values</text>
-  <text x="484" y="210" font-size="11" fill="var(--app-muted)">χ = V−E+F is Euler characteristic</text>
-  <text x="484" y="226" font-size="11" fill="var(--app-muted)">= 2 for all convex polyhedra</text>
-
-  <!-- Formula strip -->
-  <rect x="10" y="270" width="700" height="22" rx="5" stroke-width="1" fill="var(--app-sunk)" stroke="var(--app-chart-blue)"/>
-  <text x="360" y="285" font-size="12" text-anchor="middle" fill="var(--app-chart-blue)">V − E + F = 2  (Euler's formula) — holds for any convex polyhedron</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 204" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="204" rx="12" fill="var(--app-sunk)"/>
+  <rect x="10" y="12" width="150" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-blue)" stroke-width="1.2"/>
+  <text x="85" y="29" font-size="11.5" fill="var(--app-chart-blue)" text-anchor="middle" font-weight="700">Triangular prism</text>
+  <rect x="165" y="12" width="150" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-green)" stroke-width="1.2"/>
+  <text x="240" y="29" font-size="11.5" fill="var(--app-chart-green)" text-anchor="middle" font-weight="700">Square pyramid</text>
+  <rect x="320" y="12" width="150" height="180" rx="8" fill="var(--app-panel)" stroke="var(--app-chart-purple)" stroke-width="1.2"/>
+  <text x="395" y="29" font-size="11.5" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">Octahedron</text>
+  <polygon points="66.5,153.2 44.7,79.8 22.9,131.4" fill="color-mix(in srgb, var(--app-chart-blue) 19%, transparent)"/>
+  <polygon points="147.1,134.3 125.3,60.8 44.7,79.8 66.5,153.2" fill="color-mix(in srgb, var(--app-chart-blue) 25%, transparent)"/>
+  <line x1="147.1" y1="134.3" x2="103.5" y2="112.5" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="22.9" y1="131.4" x2="103.5" y2="112.5" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="125.3" y1="60.8" x2="103.5" y2="112.5" stroke="var(--app-chart-blue)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="125.3" y1="60.8" x2="147.1" y2="134.3" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
+  <line x1="66.5" y1="153.2" x2="147.1" y2="134.3" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
+  <line x1="66.5" y1="153.2" x2="22.9" y2="131.4" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
+  <line x1="44.7" y1="79.8" x2="125.3" y2="60.8" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
+  <line x1="44.7" y1="79.8" x2="66.5" y2="153.2" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
+  <line x1="44.7" y1="79.8" x2="22.9" y2="131.4" stroke="var(--app-chart-blue)" stroke-width="1.8"/>
+  <polygon points="220.5,157.9 240,61.3 173.4,128.4" fill="color-mix(in srgb, var(--app-chart-green) 19%, transparent)"/>
+  <polygon points="306.6,141.8 240,61.3 220.5,157.9" fill="color-mix(in srgb, var(--app-chart-green) 26%, transparent)"/>
+  <line x1="259.5" y1="112.2" x2="306.6" y2="141.8" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="173.4" y1="128.4" x2="259.5" y2="112.2" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="240" y1="61.3" x2="259.5" y2="112.2" stroke="var(--app-chart-green)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="220.5" y1="157.9" x2="306.6" y2="141.8" stroke="var(--app-chart-green)" stroke-width="1.8"/>
+  <line x1="173.4" y1="128.4" x2="220.5" y2="157.9" stroke="var(--app-chart-green)" stroke-width="1.8"/>
+  <line x1="240" y1="61.3" x2="173.4" y2="128.4" stroke="var(--app-chart-green)" stroke-width="1.8"/>
+  <line x1="240" y1="61.3" x2="220.5" y2="157.9" stroke="var(--app-chart-green)" stroke-width="1.8"/>
+  <line x1="240" y1="61.3" x2="306.6" y2="141.8" stroke="var(--app-chart-green)" stroke-width="1.8"/>
+  <polygon points="422,128.5 339.2,120 395,171.2" fill="color-mix(in srgb, var(--app-chart-purple) 19%, transparent)"/>
+  <polygon points="395,52.8 339.2,120 422,128.5" fill="color-mix(in srgb, var(--app-chart-purple) 26%, transparent)"/>
+  <polygon points="395,171.2 450.8,104 422,128.5" fill="color-mix(in srgb, var(--app-chart-purple) 10%, transparent)"/>
+  <polygon points="422,128.5 450.8,104 395,52.8" fill="color-mix(in srgb, var(--app-chart-purple) 17%, transparent)"/>
+  <line x1="395" y1="52.8" x2="368" y2="95.5" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="395" y1="171.2" x2="368" y2="95.5" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="450.8" y1="104" x2="368" y2="95.5" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="339.2" y1="120" x2="368" y2="95.5" stroke="var(--app-chart-purple)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="450.8" y1="104" x2="395" y2="171.2" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="339.2" y1="120" x2="395" y2="52.8" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="339.2" y1="120" x2="395" y2="171.2" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="395" y1="171.2" x2="422" y2="128.5" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="339.2" y1="120" x2="422" y2="128.5" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="450.8" y1="104" x2="422" y2="128.5" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="395" y1="52.8" x2="422" y2="128.5" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
+  <line x1="450.8" y1="104" x2="395" y2="52.8" stroke="var(--app-chart-purple)" stroke-width="1.8"/>
 </svg>

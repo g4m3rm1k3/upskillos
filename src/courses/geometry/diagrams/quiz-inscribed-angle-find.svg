@@ -1,40 +1,17 @@
-<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg" style="font-family: ui-sans-serif, system-ui, sans-serif; border-radius: 8px;">
-  <rect width="300" height="200" rx="8" fill="var(--app-sunk)"/>
-
-  <!-- Circle: center (150,105), radius 75 -->
-  <circle cx="150" cy="105" r="75" fill="color-mix(in srgb, var(--app-chart-blue) 5%, transparent)" stroke="color-mix(in srgb, var(--app-chart-blue) 50%, transparent)" stroke-width="1.5"/>
-
-  <!-- Center O -->
-  <circle cx="150" cy="105" r="3" fill="var(--app-chart-purple)"/>
-  <text x="157" y="102" font-size="10" fill="var(--app-chart-purple)" font-weight="700">O</text>
-
-  <!-- Arc AB: A at 200° from center, B at 320° -->
-  <!-- A = 150+75*cos(200°), 105+75*sin(200°) = 150-70.5, 105+25.6 = 79.5, 130.6 -->
-  <!-- B = 150+75*cos(320°), 105+75*sin(320°) = 150+57.5, 105-48.2 = 207.5, 56.8 -->
-  <path d="M 79.5 130.6 A 75 75 0 0 1 207.5 56.8" fill="none" stroke="var(--app-chart-purple)" stroke-width="4" stroke-linecap="round"/>
-
-  <!-- Central angle arms -->
-  <line x1="150" y1="105" x2="79.5" y2="130.6" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <line x1="150" y1="105" x2="207.5" y2="56.8" stroke="var(--app-chart-purple)" stroke-width="1.5" stroke-dasharray="4,3"/>
-
-  <!-- Central angle label: 116° (the arc) -->
-  <text x="130" y="105" font-size="11" fill="var(--app-chart-purple)" font-weight="700" text-anchor="middle">116°</text>
-
-  <!-- P at top of circle (150, 30) -->
-  <circle cx="150" cy="30" r="5" fill="var(--app-chart-red)"/>
-  <text x="158" y="28" font-size="10" fill="var(--app-chart-red)" font-weight="700">P</text>
-
-  <!-- Lines from P to A and P to B -->
-  <line x1="150" y1="30" x2="79.5" y2="130.6" stroke="var(--app-chart-red)" stroke-width="2"/>
-  <line x1="150" y1="30" x2="207.5" y2="56.8" stroke="var(--app-chart-red)" stroke-width="2"/>
-
-  <!-- Inscribed angle x at P -->
-  <path d="M 134 50 A 22 22 0 0 1 165 42" fill="color-mix(in srgb, var(--app-chart-red) 12%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.8"/>
-  <text x="150" y="76" font-size="15" fill="var(--app-chart-red)" font-weight="800" text-anchor="middle">x</text>
-
-  <!-- A and B labels -->
-  <text x="65" y="135" font-size="10" font-weight="700" fill="var(--app-text)">A</text>
-  <text x="212" y="54" font-size="10" font-weight="700" fill="var(--app-text)">B</text>
-
-  <text x="150" y="190" font-size="9" text-anchor="middle" fill="var(--app-muted)">Arc AB = 116°. Find inscribed angle x at P.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 250" style="font-family: ui-sans-serif, system-ui, sans-serif;">
+  <rect x="0" y="0" width="480" height="250" rx="12" fill="var(--app-sunk)"/>
+  <circle cx="240" cy="124" r="94" fill="color-mix(in srgb, var(--app-chart-blue) 5%, transparent)" stroke="var(--app-line-strong)" stroke-width="2"/>
+  <polyline points="160.3,173.8 165,180.6 170.2,187 176,192.9 182.4,198.2 189.1,203 196.2,207.2 203.7,210.7 211.5,213.6 219.5,215.7 227.6,217.2 235.9,217.9 244.1,217.9 252.4,217.2 260.5,215.7 268.5,213.6 276.3,210.7 283.8,207.2 290.9,203 297.6,198.2 304,192.9 309.8,187 315,180.6 319.7,173.8" fill="none" stroke="var(--app-chart-purple)" stroke-width="5" stroke-linejoin="round"/>
+  <polyline points="160.3,173.8 269,34.6 319.7,173.8" fill="none" stroke="var(--app-text)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="269,34.6 253,55.1 255,56.5 257.1,57.7 259.2,58.7 261.5,59.5 263.8,60.1 266.2,60.4 268.6,60.6 270.9,60.5 273.3,60.2 275.7,59.7 277.9,59" fill="color-mix(in srgb, var(--app-chart-red) 20%, transparent)" stroke="var(--app-chart-red)" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="240" cy="124" r="3" fill="var(--app-muted)"/>
+  <text x="230" y="120" font-size="11" fill="var(--app-muted)" text-anchor="middle">O</text>
+  <circle cx="160.3" cy="173.8" r="4" fill="var(--app-text)"/>
+  <text x="146.3" y="181.8" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">A</text>
+  <circle cx="319.7" cy="173.8" r="4" fill="var(--app-text)"/>
+  <text x="333.7" y="181.8" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">B</text>
+  <circle cx="269" cy="34.6" r="4" fill="var(--app-text)"/>
+  <text x="277" y="26.6" font-size="14" fill="var(--app-text)" text-anchor="middle" font-weight="700">P</text>
+  <text x="262" y="80.6" font-size="16" fill="var(--app-chart-red)" text-anchor="middle" font-weight="700">x</text>
+  <text x="240" y="240" font-size="13" fill="var(--app-chart-purple)" text-anchor="middle" font-weight="700">arc AB = 116°</text>
 </svg>

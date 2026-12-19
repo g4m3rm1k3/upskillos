@@ -296,7 +296,7 @@ export default {
       id: 'q1',
       type: 'choice',
       diagram: quizLawCosinesUrl,
-      diagramAlt: 'SAS triangle with b=7, c=10, A=60° — find side a. SSS triangle with a=6, b=8, c=10 — find all angles.',
+      diagramAlt: 'One triangle with b=7, c=10 and A=60°, side a unknown. Another with sides 6, 8 and 10, angle C unknown.',
       text: 'In the SAS triangle ($b=7$, $c=10$, $A=60°$), which expression gives $a^2$?',
       options: [
         '$7^2 + 10^2 - 2(7)(10)\\cos 60°$',
@@ -326,7 +326,7 @@ export default {
       text: 'A triangle has $a=11$, $b=13$, and $C=120°$. ($\\cos 120° = -0.5$). Find $c^2$.',
       options: [
         '$c^2 = 121 + 169 - 143 = 147$',
-        '$c^2 = 121 + 169 + 143 = 433$',
+        '$c^2 = 121 + 169 - 2(11)(13) = 4$',
         '$c^2 = 121 + 169 - 2(11)(13)(-0.5) = 433$',
         '$c^2 = 121 + 169 - 2(-0.5) = 291$',
       ],
@@ -352,7 +352,7 @@ export default {
       text: 'In the SSS triangle ($a=6$, $b=8$, $c=10$), find $\\cos C$ (angle opposite side $c=10$).',
       options: [
         '$\\cos C = \\frac{36+64-100}{96} = 0$',
-        '$\\cos C = \\frac{100-36-64}{96} = 0$',
+        '$\\cos C = \\frac{64+100-36}{160} = 0.8$',
         '$\\cos C = \\frac{36+64+100}{96} = 2.08$',
         '$\\cos C = \\frac{36 \\cdot 64}{100} = 23.04$',
       ],
@@ -384,7 +384,7 @@ export default {
       type: 'choice',
       text: 'A parallelogram has sides $6$ and $9$ with an included angle of $110°$. Find the length of the longer diagonal. ($\\cos 110° \\approx -0.342$)',
       options: [
-        '$d = \\sqrt{36+81-108(-0.342)} = \\sqrt{154.0} \\approx 12.4$',
+        '$d = \\sqrt{36+81-108(0.342)} = \\sqrt{80.1} \\approx 8.9$',
         '$d = \\sqrt{36+81+108(0.342)} = \\sqrt{154.0} \\approx 12.4$',
         '$d = \\sqrt{36 \\times 81} \\approx 54$',
         '$d = 6+9 = 15$',
