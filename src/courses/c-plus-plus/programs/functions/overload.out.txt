@@ -1,0 +1,4 @@
+square(3) = 9
+square(2.5) = 6.25
+Hello!
+Hello, Bob!

@@ -1,121 +1,3 @@
-const CMAKE_BASIC_CODE = `# CMakeLists.txt — minimal project
-# __OUTPUT__: cmake configured\\nbuild: g++ -std=c++20 -o myapp main.cpp\\n./myapp: Hello from CMake
-
-cmake_minimum_required(VERSION 3.20)
-project(MyApp VERSION 1.0 LANGUAGES CXX)
-
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)   # use -std=c++20, not -std=gnu++20
-
-# Create an executable target
-add_executable(myapp main.cpp)
-
-# Equivalent shell commands:
-# mkdir build && cd build
-# cmake ..          ← configure (generates Makefiles or Ninja files)
-# cmake --build .   ← build (calls make or ninja)
-# ./myapp`;
-
-const TARGETS_CODE = `# CMakeLists.txt — libraries and targets
-# __OUTPUT__: target mylib built\\ntarget myapp linked to mylib\\nPUBLIC propagates to dependents
-
-cmake_minimum_required(VERSION 3.20)
-project(MyProject LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
-
-# Static library target
-add_library(mylib STATIC
-    src/math.cpp
-    src/utils.cpp
-)
-
-# Interface: how to use the library
-target_include_directories(mylib
-    PUBLIC  include/        # consumers see this include dir too
-    PRIVATE src/internal/   # only mylib itself uses this
-)
-
-target_compile_options(mylib
-    PRIVATE -Wall -Wextra -Werror
-)
-
-# Executable depends on library
-add_executable(myapp main.cpp)
-target_link_libraries(myapp PRIVATE mylib)
-# PRIVATE: myapp uses mylib but its dependents don't
-# PUBLIC:  myapp uses mylib AND propagates to dependents
-# INTERFACE: myapp doesn't use it directly but propagates`;
-
-const FIND_PACKAGE_CODE = `# CMakeLists.txt — external dependencies
-# __OUTPUT__: found OpenSSL 3.x\\nfound fmt library\\nconfigured with vcpkg toolchain
-
-cmake_minimum_required(VERSION 3.20)
-project(MyApp LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
-
-# Find system-installed package
-find_package(OpenSSL REQUIRED)
-find_package(Threads REQUIRED)
-
-add_executable(myapp main.cpp)
-
-# Link with found packages (using imported targets)
-target_link_libraries(myapp PRIVATE
-    OpenSSL::SSL
-    OpenSSL::Crypto
-    Threads::Threads
-)
-
-# FetchContent: download dependency at configure time (CMake 3.14+)
-include(FetchContent)
-FetchContent_Declare(
-    fmt
-    GIT_REPOSITORY https://github.com/fmtlib/fmt.git
-    GIT_TAG        10.2.1
-)
-FetchContent_MakeAvailable(fmt)
-target_link_libraries(myapp PRIVATE fmt::fmt)`;
-
-const MODERN_CMAKE_CODE = `# CMakeLists.txt — modern CMake patterns
-# __OUTPUT__: out-of-source build\\nRelease vs Debug configs\\ninstall targets configured
-
-cmake_minimum_required(VERSION 3.20)
-project(MyLib VERSION 2.1.0 LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
-
-# Build type (Release, Debug, RelWithDebInfo, MinSizeRel)
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
-endif()
-
-add_library(mylib src/mylib.cpp)
-target_include_directories(mylib PUBLIC
-    $<BUILD_INTERFACE:\${CMAKE_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
-)
-
-# Version info
-set_target_properties(mylib PROPERTIES
-    VERSION \${PROJECT_VERSION}
-    SOVERSION \${PROJECT_VERSION_MAJOR}
-)
-
-# Install rules
-include(GNUInstallDirs)
-install(TARGETS mylib EXPORT MyLibTargets
-    LIBRARY DESTINATION \${CMAKE_INSTALL_LIBDIR}
-    ARCHIVE DESTINATION \${CMAKE_INSTALL_LIBDIR}
-)
-install(DIRECTORY include/ DESTINATION \${CMAKE_INSTALL_INCLUDEDIR})
-
-# Tests
-option(BUILD_TESTS "Build tests" ON)
-if(BUILD_TESTS)
-    enable_testing()
-    add_subdirectory(tests)
-endif()`;
-
 const lesson = {
   id: "cpp-4-001",
   slug: "cmake",
@@ -149,16 +31,16 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Minimal CMakeLists.txt — read it then explore:**\n\n- What does `cmake_minimum_required` protect against? (new CMake syntax in old CMake)\n- `CMAKE_CXX_EXTENSIONS OFF`: difference between `-std=c++20` and `-std=gnu++20`?\n- Try `add_executable(myapp main.cpp helper.cpp)` — multiple sources.\n- `cmake --build . -- -j4`: what does `-j4` do? (parallel jobs to make/ninja)",
         props: {
-          mainFile: "CMakeLists.txt",
-          initialFiles: { "/home/user/CMakeLists.txt": CMAKE_BASIC_CODE },
+          program: "cmake/cmake-basic",
+          language: "cmake",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Targets and visibility — read it then explore:**\n\n- Change `PRIVATE mylib` to `PUBLIC mylib` in target_link_libraries — when does this matter?\n- `add_library(mylib SHARED ...)` instead of STATIC — what changes in the output? (.so vs .a)\n- `add_library(mylib INTERFACE)` — no source files, just include paths — for header-only libs.\n- `target_compile_definitions(mylib PUBLIC DEBUG_MODE)` — adds `-DDEBUG_MODE` to consumers.",
         props: {
-          mainFile: "CMakeLists.txt",
-          initialFiles: { "/home/user/CMakeLists.txt": TARGETS_CODE },
+          program: "cmake/targets",
+          language: "cmake",
         },
       },
     ],
@@ -174,16 +56,16 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**find_package and FetchContent — read it then explore:**\n\n- `find_package(OpenSSL QUIET)` — doesn't error if not found, check `OpenSSL_FOUND`.\n- Imported targets (OpenSSL::SSL) vs old-style variables (OPENSSL_LIBRARIES) — prefer imported targets.\n- FetchContent: `GIT_TAG main` — live tip vs pinned version. Why pin? (reproducible builds)\n- `FetchContent_Populate` vs `FetchContent_MakeAvailable`: the latter also calls add_subdirectory.",
         props: {
-          mainFile: "CMakeLists.txt",
-          initialFiles: { "/home/user/CMakeLists.txt": FIND_PACKAGE_CODE },
+          program: "cmake/find-package",
+          language: "cmake",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Modern CMake patterns — read it then explore:**\n\n- Generator expressions `$<BUILD_INTERFACE:...>` vs `$<INSTALL_INTERFACE:...>` — different include paths at build vs install time.\n- `option(BUILD_TESTS ON)`: override with `cmake -DBUILD_TESTS=OFF ..`\n- `add_subdirectory(tests)` — each subdirectory has its own CMakeLists.txt.\n- `enable_testing()` + `add_test(NAME mytest COMMAND mytest_exe)` — run with `ctest`.",
         props: {
-          mainFile: "CMakeLists.txt",
-          initialFiles: { "/home/user/CMakeLists.txt": MODERN_CMAKE_CODE },
+          program: "cmake/modern-cmake",
+          language: "cmake",
         },
       },
     ],
@@ -264,66 +146,68 @@ add_test(NAME math_tests COMMAND test_math)`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp4-001-q1",
-        type: "choice",
-        text: "What does `target_link_libraries(myapp PUBLIC mylib)` mean vs `PRIVATE mylib`?",
-        options: [
-          "PUBLIC is for shared libraries, PRIVATE for static",
-          "PUBLIC: myapp and anything that links to myapp gets mylib's interface.",
-          "PUBLIC links at compile time, PRIVATE at link time",
-          "There is no difference",
-        ],
-        answer: 1,
-        explanation:
-          "PRIVATE: only myapp gets it — consumers don't see mylib. Visibility controls transitive propagation. `PRIVATE mylib`: myapp uses mylib internally — consumers of myapp don't automatically get mylib. `PUBLIC mylib`: myapp uses mylib AND any target that links to myapp also gets mylib automatically. Use `PRIVATE` unless consumers of your target need the dependency themselves.",
-      },
-      {
-        id: "cpp4-001-q2",
-        type: "choice",
-        text: "Why should you always build out-of-source?",
-        options: [
-          "CMake requires it",
-          "Build artifacts (object files, Makefiles, binaries) go in a separate directory",
-          "Out-of-source builds are faster",
-          "In-source builds don't support shared libraries",
-        ],
-        answer: 1,
-        explanation:
-          "Keeps the source tree clean, allows multiple build configurations simultaneously. In-source builds scatter Makefiles, object files, and CMake cache files throughout your source tree. They're hard to clean (what's source vs generated?), can't easily have parallel Debug/Release builds, and pollute git status. Out-of-source: `mkdir build && cmake -S . -B build` keeps everything separate.",
-      },
-      {
-        id: "cpp4-001-q3",
-        type: "choice",
-        text: "What is wrong with `file(GLOB SOURCES src/*.cpp)` in CMakeLists.txt?",
-        options: [
-          "GLOB doesn't work recursively",
-          "CMake evaluates the glob at configure time and caches it",
-          "GLOB only works on Unix",
-          "GLOB can't handle spaces in filenames",
-        ],
-        answer: 1,
-        explanation:
-          "Adding a new .cpp file won't be detected until you re-run cmake manually. When you add a new source file and run `cmake --build .`, CMake uses cached build rules and doesn't re-run the glob. The new file is silently ignored until you delete the build directory or re-run `cmake`. Always list sources explicitly — if the list is long, put it in a variable.",
-      },
-      {
-        id: "cpp4-001-q4",
-        type: "choice",
-        text: "What is the difference between `FetchContent` and `find_package`?",
-        options: [
-          "FetchContent is for header-only libraries; find_package is for compiled libraries",
-          "find_package looks for already-installed packages on the system; FetchContent downloads and builds the dependency as part of your configure step",
-          "FetchContent only works with git; find_package works with any package manager",
-          "They are interchangeable",
-        ],
-        answer: 1,
-        explanation:
-          "`find_package` searches for a package already installed on the system (via CMake Find modules or package config files). `FetchContent` downloads the source at configure time and builds it as part of your project. FetchContent is good for ensuring reproducible builds with pinned versions; find_package is good for system packages managed by the OS or a package manager.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-4-001-quiz-1',
+      type: 'choice',
+      text: 'What does `target_link_libraries(myapp PUBLIC mylib)` mean vs `PRIVATE mylib`?',
+      options: [
+        'PUBLIC is for shared libraries, PRIVATE for static',
+        'PUBLIC: myapp and anything that links to myapp gets mylib. PRIVATE: only myapp does',
+        'PUBLIC links at compile time, PRIVATE at link time',
+        'There is no difference',
+      ],
+      answer: 'PUBLIC: myapp and anything that links to myapp gets mylib. PRIVATE: only myapp does',
+      hints: ['The question is who else gets mylib: only myapp, or also those who use myapp.'],
+      explanation: 'Visibility controls transitive propagation. `PRIVATE mylib`: myapp uses mylib internally — consumers of myapp don\'t automatically get mylib. `PUBLIC mylib`: myapp uses mylib AND any target that links to myapp also gets mylib automatically. Use `PRIVATE` unless consumers of your target need the dependency themselves.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-4-001-quiz-2',
+      type: 'choice',
+      text: 'Why should you always build out-of-source?',
+      options: [
+        'CMake requires it',
+        'Build artifacts (object files, Makefiles, binaries) go in a separate directory',
+        'Out-of-source builds are faster',
+        'In-source builds don\'t support shared libraries',
+      ],
+      answer: 'Build artifacts (object files, Makefiles, binaries) go in a separate directory',
+      hints: ['Where do all the generated files end up?'],
+      explanation: 'In-source builds scatter Makefiles, object files, and CMake cache files throughout your source tree. They\'re hard to clean (what\'s source vs generated?), can\'t easily have parallel Debug/Release builds, and pollute git status. Out-of-source: `mkdir build && cmake -S . -B build` keeps everything separate.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-4-001-quiz-3',
+      type: 'choice',
+      text: 'What is wrong with `file(GLOB SOURCES src/*.cpp)` in CMakeLists.txt?',
+      options: [
+        'GLOB doesn\'t work recursively',
+        'CMake evaluates the glob at configure time and caches it',
+        'GLOB only works on Unix',
+        'GLOB can\'t handle spaces in filenames',
+      ],
+      answer: 'CMake evaluates the glob at configure time and caches it',
+      hints: ['When is the list of files made?'],
+      explanation: 'When you add a new source file and run `cmake --build .`, CMake uses cached build rules and doesn\'t re-run the glob. The new file is silently ignored until you delete the build directory or re-run `cmake`. Always list sources explicitly — if the list is long, put it in a variable.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-4-001-quiz-4',
+      type: 'choice',
+      text: 'What is the difference between `FetchContent` and `find_package`?',
+      options: [
+        'FetchContent is for header-only libraries; find_package is for compiled libraries',
+        'find_package looks for already-installed packages on the system; FetchContent downloads and builds the dependency as part of your configure step',
+        'FetchContent only works with git; find_package works with any package manager',
+        'They are interchangeable',
+      ],
+      answer: 'find_package looks for already-installed packages on the system; FetchContent downloads and builds the dependency as part of your configure step',
+      hints: ['Is the library already on the machine?'],
+      explanation: '`find_package` searches for a package already installed on the system (via CMake Find modules or package config files). `FetchContent` downloads the source at configure time and builds it as part of your project. FetchContent is good for ensuring reproducible builds with pinned versions; find_package is good for system packages managed by the OS or a package manager.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

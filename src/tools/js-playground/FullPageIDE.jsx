@@ -46,6 +46,7 @@ import {
   Folder,
 } from "lucide-react";
 import { useThemeColors } from '../../hooks/useThemeColors';
+import { compileOnline } from '../../engines/cpp/compileOnline.js';
 
 // ── Reactive colour tokens ────────────────────────────────────────────────────
 
@@ -241,23 +242,6 @@ function readUpload(file) {
     reader.onerror = reject;
     reader.readAsArrayBuffer(file);
   });
-}
-
-// ── Wandbox API – run C++ code remotely ──────────────────────────────────────
-// Returns { status, compiler_error, compiler_output, program_output, program_error }
-async function runCpp(code, stdin = "") {
-  const res = await fetch("https://wandbox.org/api/compile.json", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      compiler: "gcc-12.3.0",
-      code,
-      options: "-std=c++17 -O2",
-      stdin,
-    }),
-  });
-  if (!res.ok) throw new Error(`Compiler API error: ${res.status}`);
-  return res.json();
 }
 
 // ── Templates ─────────────────────────────────────────────────────────────────
@@ -1087,7 +1071,7 @@ export default function FullPageIDE({ cell, onChange, onClose, contained = false
     setCppRunning(true);
     setCppOutput(null);
     try {
-      const result = await runCpp(code, cppStdin);
+      const result = await compileOnline(code, { stdin: cppStdin });
       setCppOutput(result);
     } catch (err) {
       setCppOutput({ run: { stdout: "", stderr: err.message, code: 1 } });

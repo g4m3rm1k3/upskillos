@@ -1,0 +1,6 @@
+created: "work/2024/logs"
+wrote: "work/2024/logs/app.log"
+exists: yes  is_dir: yes
+file size: 13
+removed file: yes
+removed dirs: yes

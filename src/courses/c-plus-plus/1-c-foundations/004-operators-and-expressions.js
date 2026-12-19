@@ -1,76 +1,3 @@
-const ARITH_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: 17 / 5 = 3\\n17.0 / 5 = 3.4\\n17 % 5 = 2\\n-7 % 3 = -2
-
-int main() {
-    // Integer division truncates — no rounding
-    cout << "17 / 5 = "   << 17 / 5   << endl;   // 3, not 3.4
-    cout << "17.0 / 5 = " << 17.0 / 5 << endl;   // 3.4 — one double promotes both
-
-    // % gives remainder — sign matches the dividend
-    cout << "17 % 5 = "  << 17 % 5  << endl;     // 2
-    cout << "-7 % 3 = "  << -7 % 3  << endl;     // -2 (matches sign of -7)
-
-    return 0;
-}`;
-
-const INCR_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: x = 10\\npost x++: 10  x is now: 11\\npre ++x: 12  x is now: 12
-
-int main() {
-    int x = 10;
-    cout << "x = " << x << endl;
-
-    // Post-increment: returns old value, then increments
-    cout << "post x++: " << x++ << "  x is now: " << x << endl;
-
-    // Pre-increment: increments first, then returns new value
-    cout << "pre ++x: "  << ++x << "  x is now: " << x << endl;
-
-    return 0;
-}`;
-
-const COMPARE_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: 5 == 5: 1\\n5 != 3: 1\\n5 > 3: 1\\ntrue && false: 0\\ntrue || false: 1\\n!true: 0
-
-int main() {
-    // Comparison operators return 1 (true) or 0 (false)
-    cout << "5 == 5: "  << (5 == 5)  << endl;
-    cout << "5 != 3: "  << (5 != 3)  << endl;
-    cout << "5 > 3: "   << (5 > 3)   << endl;
-
-    // Logical operators — && short-circuits if left is false
-    cout << "true && false: " << (true && false) << endl;
-    cout << "true || false: " << (true || false) << endl;
-    cout << "!true: "         << (!true)         << endl;
-
-    return 0;
-}`;
-
-const BITWISE_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: AND: 8\\nOR: 14\\nXOR: 6\\nshift left 5<<2: 20\\nshift right 20>>2: 5
-
-int main() {
-    // Bitwise: work on individual bits
-    // 0b1010 = 10,  0b1100 = 12
-    cout << "AND: "  << (0b1010 & 0b1100) << endl;   // 1000 = 8
-    cout << "OR: "   << (0b1010 | 0b1100) << endl;   // 1110 = 14
-    cout << "XOR: "  << (0b1010 ^ 0b1100) << endl;   // 0110 = 6
-
-    // Left shift = multiply by 2^n,  right shift = divide by 2^n
-    cout << "shift left 5<<2: "  << (5 << 2) << endl;  // 5 * 4 = 20
-    cout << "shift right 20>>2: " << (20 >> 2) << endl; // 20 / 4 = 5
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-004",
   slug: "operators-and-expressions",
@@ -104,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it — then experiment:**\n\n- Change `17` to `7`. What does `7 / 5` give? What about `7 % 5`?\n- Try `7 / 2` vs `7.0 / 2` vs `(double)7 / 2` — all give 3.5?\n- Try `(-7) % 3` — what sign does the result have? Why?\n- Try `10 % 3`, `15 % 4`, `100 % 7` — can you predict the result before running?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ARITH_CODE },
+          program: "operators-and-expressions/arith",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Pre vs post increment — run it then explore:**\n\n- Change `cout << x++` to `cout << ++x` on line 10. What changes?\n- Set `x = 10`, then do `int y = x++; int z = ++x;` — what are y, z, and x afterwards?\n- Try `cout << x++ << \" \" << x++;` — what prints? (Hint: evaluation order is tricky here)\n- What does `x += 5` do? Same as `x = x + 5`?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": INCR_CODE },
+          program: "operators-and-expressions/incr",
         },
       },
     ],
@@ -129,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Comparison and logical — run it then explore:**\n\n- Add `int a = 5; cout << (a > 0) + (a > 3) + (a > 10);` — how many conditions are true?\n- Try `int x = 0; cout << (x != 0 && 10/x > 1);` — does dividing by zero crash? Why not?\n- Try `bool b = 42; cout << b;` — what prints? (non-zero ints are truthy)\n- Try `cout << (5 == 5) + (3 > 2);` — booleans added together.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": COMPARE_CODE },
+          program: "operators-and-expressions/compare",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Bitwise operators — run it then explore:**\n\n- Try `0b1111 & 0b0101` — which bits survive?\n- Try `0b1111 ^ 0b1111` — XOR with itself always gives 0. Why?\n- Try `1 << 10` — what's 2^10?\n- Define flags: `const int A = 1 << 0; const int B = 1 << 1; int flags = A | B;` — test `flags & A`, `flags & B`. Then clear A with `flags &= ~A` and test again.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": BITWISE_CODE },
+          program: "operators-and-expressions/bitwise",
         },
       },
+      { id: 'CppPractice', props: { practice: 'operators-and-expressions' } },
     ],
     callouts: [
       {
@@ -217,61 +141,68 @@ perms ^= READ;      // toggle: flip READ`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-004-q1",
-        type: "choice",
-        text: "What does `7 / 2` evaluate to when both operands are int?",
-        options: ["3.5", "3", "4", "Undefined behavior"],
-        answer: 1,
-        explanation:
-          "Integer division truncates toward zero. `7 / 2 = 3`. To get `3.5`, at least one operand must be floating-point: `7.0 / 2` or `(double)7 / 2`.",
-      },
-      {
-        id: "cpp0-004-q2",
-        type: "choice",
-        text: "In `int y = x++;`, what value does y receive?",
-        options: [
-          "The incremented value of x",
-          "The original value of x before incrementing",
-          "0",
-          "Undefined",
-        ],
-        answer: 1,
-        explanation:
-          "Post-increment `x++` returns the current value and then increments. `y` gets x's value before the increment. Use `++x` if you want `y` to receive the incremented value.",
-      },
-      {
-        id: "cpp0-004-q3",
-        type: "choice",
-        text: "Given `bool a = false;`, in `a && expensiveFunc()`, when is `expensiveFunc()` called?",
-        options: [
-          "Always — both sides are always evaluated",
-          "Never — a is false so the right side is short-circuited",
-          "Only in debug builds",
-          "Only if expensiveFunc has no side effects",
-        ],
-        answer: 1,
-        explanation:
-          "`&&` short-circuits: if the left operand is false, the result is false regardless. `expensiveFunc()` is not called. This is guaranteed by the C++ standard.",
-      },
-      {
-        id: "cpp0-004-q4",
-        type: "choice",
-        text: "What does `flags & MASK == 0` most likely parse as?",
-        options: [
-          "`(flags & MASK) == 0` — tests if the bits are clear",
-          "`flags & (MASK == 0)` — AND with 0 or 1 (almost certainly wrong)",
-          "A compile error",
-          "Undefined behavior",
-        ],
-        answer: 1,
-        explanation:
-          "`==` has higher precedence than `&`, so it parses as `flags & (MASK == 0)`. Since `MASK == 0` is 0 or 1, this gives wrong results. Always write `(flags & MASK) == 0` with explicit parentheses.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-004-quiz-1',
+      type: 'choice',
+      text: 'What does `7 / 2` evaluate to when both operands are int?',
+      options: [
+        '3.5',
+        '3',
+        '4',
+        'Undefined behavior',
+      ],
+      answer: '3',
+      hints: ['The part after the point is dropped, not rounded.'],
+      explanation: 'Integer division truncates toward zero. `7 / 2 = 3`. To get `3.5`, at least one operand must be floating-point: `7.0 / 2` or `(double)7 / 2`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-004-quiz-2',
+      type: 'choice',
+      text: 'In `int y = x++;`, what value does y receive?',
+      options: [
+        'The incremented value of x',
+        'The original value of x before incrementing',
+        '0',
+        'Undefined',
+      ],
+      answer: 'The original value of x before incrementing',
+      hints: ['The ++ comes after the x. So does the adding.'],
+      explanation: 'Post-increment `x++` returns the current value and then increments. `y` gets x\'s value before the increment. Use `++x` if you want `y` to receive the incremented value.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-004-quiz-3',
+      type: 'choice',
+      text: 'Given `bool a = false;`, in `a && expensiveFunc()`, when is `expensiveFunc()` called?',
+      options: [
+        'Always — both sides are always evaluated',
+        'Never — a is false so the right side is short-circuited',
+        'Only in debug builds',
+        'Only if expensiveFunc has no side effects',
+      ],
+      answer: 'Never — a is false so the right side is short-circuited',
+      hints: ['If the left side is false, can the right side still change the answer?'],
+      explanation: '`&&` short-circuits: if the left operand is false, the result is false regardless. `expensiveFunc()` is not called. This is guaranteed by the C++ standard.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-004-quiz-4',
+      type: 'choice',
+      text: 'What does `flags & MASK == 0` most likely parse as?',
+      options: [
+        '`(flags & MASK) == 0` — tests if the bits are clear',
+        '`flags & (MASK == 0)` — AND with 0 or 1 (almost certainly wrong)',
+        'A compile error',
+        'Undefined behavior',
+      ],
+      answer: '`flags & (MASK == 0)` — AND with 0 or 1 (almost certainly wrong)',
+      hints: ['Which of the two operators binds tighter, `==` or `&`?'],
+      explanation: '`==` has higher precedence than `&`, so it parses as `flags & (MASK == 0)`. Since `MASK == 0` is 0 or 1, this gives wrong results. Always write `(flags & MASK) == 0` with explicit parentheses.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

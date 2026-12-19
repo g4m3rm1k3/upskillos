@@ -1,0 +1,5 @@
+-O0: no optimization
+-O2: inline + vectorize
+-O3: aggressive
+__builtin_expect: branch prediction
+likely branch

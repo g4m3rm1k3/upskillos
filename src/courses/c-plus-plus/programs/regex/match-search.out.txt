@@ -1,0 +1,4 @@
+match 'hello123': yes
+match 'hello 123': no
+search found: user@example.com
+search 'no email': not found

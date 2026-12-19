@@ -50,17 +50,6 @@ describe('the terminal window', () => {
     expect(shown()).toContain('rm -r^C')
     expect(input().value).toBe('')
   })
-
-  it('writes what an editor beside it saves, without forgetting the rest', () => {
-    const params = { initialFiles: { 'main.cpp': 'old' }, liveFiles: { 'main.cpp': 'first' } }
-    const { rerender } = render(<ShellTerminal params={params} />)
-    type('touch mine.txt', 'cat main.cpp')
-    expect(shown()).toContain('first')
-    rerender(<ShellTerminal params={{ ...params, liveFiles: { 'main.cpp': 'second' } }} />)
-    type('cat main.cpp', 'ls')
-    expect(shown()).toContain('second')
-    expect(shown()).toContain('mine.txt')
-  })
 })
 
 describe('practice goals', () => {

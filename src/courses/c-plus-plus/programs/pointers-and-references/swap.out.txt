@@ -1,0 +1,2 @@
+pointer swap: a=10 b=5
+reference swap: a=10 b=5

@@ -1,0 +1,4 @@
+pmr: stack buffer for all allocations
+vector used stack memory
+list used stack memory
+no heap: confirmed

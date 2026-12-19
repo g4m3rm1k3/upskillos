@@ -1,0 +1,2 @@
+FIFO: task1 task2 task3
+deque: 0 1 2 3 4

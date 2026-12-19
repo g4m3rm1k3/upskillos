@@ -1,0 +1,6 @@
+[buf] constructed
+[buf_copy] deep copy
+buf[0]=10 buf_copy[0]=10
+after buf[0]=99: buf[0]=99 buf_copy[0]=10
+[buf_copy] destructed
+[buf] destructed

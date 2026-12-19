@@ -1,0 +1,3 @@
+generic print: 42
+generic print: 3.14
+print<string>: "hello" (length 5)

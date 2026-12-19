@@ -1,0 +1,11 @@
+# One program a line: scripts/run_cpp_programs.mjs does not compare what these print.
+async-futures/promise
+capstone/async-server
+chrono-random/timing
+chrono-random/timepoint
+memory-model/happens-before
+pointers-and-references/addr
+profiling/bench-chrono
+stl-containers/set
+threads-mutex/thread-basic
+threads-mutex/shared-mutex

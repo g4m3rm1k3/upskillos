@@ -1,0 +1,4 @@
+Point(1,1) < Point(2,2): yes
+Point(2,2) > Point(1,1): yes
+Point(1,1) <= Point(1,1): yes
+Point(3,3) != Point(1,1): yes

@@ -1,0 +1,3 @@
+Alice score=95 gpa=3.9
+Bob score=82 gpa=3.2
+Charlie score=71 gpa=2.8

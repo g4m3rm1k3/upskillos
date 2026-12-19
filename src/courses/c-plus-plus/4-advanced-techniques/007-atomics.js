@@ -1,134 +1,3 @@
-const ATOMIC_BASIC_CODE = `#include <iostream>
-#include <atomic>
-#include <thread>
-using namespace std;
-
-// __OUTPUT__: counter: 1000\\nflag: 1\\nloaded: 42
-
-atomic<int> counter{0};
-atomic<bool> flag{false};
-
-void bump(int n) {
-    for (int i = 0; i < n; i++)
-        counter.fetch_add(1, memory_order_relaxed);
-}
-
-int main() {
-    thread t1(bump, 500), t2(bump, 500);
-    t1.join(); t2.join();
-    cout << "counter: " << counter.load() << "\\n";
-
-    flag.store(true);
-    cout << "flag: " << flag.load() << "\\n";
-
-    atomic<int> x{42};
-    cout << "loaded: " << x.load(memory_order_seq_cst) << "\\n";
-
-    return 0;
-}`;
-
-const CAS_CODE = `#include <iostream>
-#include <atomic>
-#include <thread>
-using namespace std;
-
-// __OUTPUT__: CAS succeeded: old=0 new=1\\nCAS failed: expected=1 actual=1\\nfinal: 5
-
-atomic<int> val{0};
-
-void cas_loop(int target) {
-    int expected = val.load();
-    while (!val.compare_exchange_weak(expected, target)) {
-        // expected updated to current val on failure — retry
-    }
-}
-
-int main() {
-    int exp = 0;
-    bool ok = val.compare_exchange_strong(exp, 1);
-    cout << "CAS succeeded: old=" << exp << " new=" << val.load() << "\\n";
-
-    exp = 1;
-    ok = val.compare_exchange_strong(exp, 99);
-    cout << "CAS failed: expected=" << 1 << " actual=" << exp << "\\n";
-
-    // CAS loop: multiple threads racing to set val
-    val = 0;
-    thread t1(cas_loop, 5), t2(cas_loop, 5);
-    t1.join(); t2.join();
-    cout << "final: " << val.load() << "\\n";
-
-    return 0;
-}`;
-
-const MEMORDER_CODE = `#include <iostream>
-#include <atomic>
-#include <thread>
-using namespace std;
-
-// __OUTPUT__: seq_cst: safe\\nacquire-release: safe for single producer\\nrelaxed: ordering not guaranteed
-
-atomic<int> data{0};
-atomic<bool> ready{false};
-
-void producer() {
-    data.store(42, memory_order_relaxed);
-    ready.store(true, memory_order_release);  // release: data write happens before
-}
-
-void consumer() {
-    while (!ready.load(memory_order_acquire));  // acquire: sees data write after
-    cout << "data: " << data.load(memory_order_relaxed) << "\\n";
-}
-
-int main() {
-    cout << "seq_cst: safe\\n";
-    cout << "acquire-release: safe for single producer\\n";
-    cout << "relaxed: ordering not guaranteed\\n";
-
-    thread prod(producer), cons(consumer);
-    prod.join(); cons.join();
-
-    return 0;
-}`;
-
-const LOCKFREE_CODE = `#include <iostream>
-#include <atomic>
-#include <thread>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: lock-free stack push/pop\\npopped: 3\\npopped: 2\\npopped: 1\\nis_lock_free: 1
-
-struct Node { int val; Node* next; };
-
-struct LockFreeStack {
-    atomic<Node*> head{nullptr};
-
-    void push(int v) {
-        Node* n = new Node{v, head.load()};
-        while (!head.compare_exchange_weak(n->next, n));
-    }
-
-    int pop() {
-        Node* old = head.load();
-        while (old && !head.compare_exchange_weak(old, old->next));
-        return old ? old->val : -1;
-    }
-};
-
-int main() {
-    LockFreeStack s;
-    cout << "lock-free stack push/pop\\n";
-    s.push(1); s.push(2); s.push(3);
-    cout << "popped: " << s.pop() << "\\n";
-    cout << "popped: " << s.pop() << "\\n";
-    cout << "popped: " << s.pop() << "\\n";
-    cout << "is_lock_free: " << s.head.is_lock_free() << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-3-007",
   slug: "atomics",
@@ -162,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Atomic basics — run it then explore:**\n\n- Replace `fetch_add(1, memory_order_relaxed)` with `counter++` — does it still compile? (yes, `++` is atomic too)\n- Change to 100 threads × 100 increments — still correct?\n- `exchange(val)`: atomically sets and returns old value — try it.\n- `atomic<int>` vs `volatile int`: remove atomic, add volatile — run 10 threads — count is wrong.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ATOMIC_BASIC_CODE },
+          program: "atomics/atomic-basic",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**compare_exchange — run it then explore:**\n\n- `compare_exchange_strong` vs `_weak`: strong never spuriously fails — use in non-loop contexts.\n- CAS loop pattern: load → compute new value → CAS — retry on failure.\n- Build a lock-free max: multiple threads try to CAS in their value only if larger than current.\n- `fetch_add` returns the OLD value — use it to implement a unique ID generator.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CAS_CODE },
+          program: "atomics/cas",
         },
       },
     ],
@@ -187,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**memory_order acquire-release — run it then explore:**\n\n- Change `memory_order_release` to `memory_order_relaxed` on ready.store — is data guaranteed visible? (no)\n- Change `memory_order_acquire` to `memory_order_relaxed` on ready.load — same issue.\n- Add a second data variable: `data2.store(99, relaxed)` before ready.store — is data2 visible after acquire? (yes — release 'carries' all prior writes)\n- `memory_order_seq_cst` on both: identical behavior here, but ensures total order.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": MEMORDER_CODE },
+          program: "atomics/memorder",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Lock-free stack — run it then explore:**\n\n- Push 1000 items from 10 threads concurrently — does pop retrieve all 1000?\n- `is_lock_free()`: returns true if no mutex used internally — verify on your platform.\n- ABA problem: if memory is reused, old pointer == new pointer but data changed — this simple stack has ABA. Research hazard pointers.\n- Compare throughput vs a mutex-protected stack for 1M push/pop operations.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": LOCKFREE_CODE },
+          program: "atomics/lockfree",
         },
       },
+      { id: 'CppPractice', props: { practice: 'atomics' } },
     ],
     callouts: [
       {
@@ -267,66 +133,68 @@ public:
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp3-007-q1",
-        type: "choice",
-        text: "What does `compare_exchange_weak` do when the current value does NOT equal expected?",
-        options: [
-          "It writes the new value anyway and returns true",
-          "It writes the current value into expected and returns false",
-          "It throws an exception",
-          "It blocks until the value equals expected",
-        ],
-        answer: 1,
-        explanation:
-          "CAS (compare-and-swap): if current == expected, write new value, return true. If current != expected, write current value INTO expected (so you can see what it actually is) and return false. This lets you retry with the updated expected value. `_weak` may also fail spuriously (return false even when equal) — always use in a retry loop.",
-      },
-      {
-        id: "cpp3-007-q2",
-        type: "choice",
-        text: "When should you use `memory_order_relaxed`?",
-        options: [
-          "Never — seq_cst is always correct",
-          "For independent counters/stats where you only need the final value to be correct, not ordering with other memory",
-          "For any producer/consumer pattern",
-          "When using compare_exchange",
-        ],
-        answer: 1,
-        explanation:
-          "`memory_order_relaxed` provides atomicity only — no ordering with respect to other memory operations. It's correct for hit counters, statistics, or any scenario where you only need the cumulative value to be correct, not to signal that other data is ready. Using it for producer/consumer flags is a bug.",
-      },
-      {
-        id: "cpp3-007-q3",
-        type: "choice",
-        text: "What is the acquire/release pair used for?",
-        options: [
-          "Locking and unlocking a mutex",
-          "Ensuring a store (release) and a later load (acquire) of the same atomic create a synchronization point: writes before the release are visible after the acquire",
-          "Making all atomic operations seq_cst",
-          "Preventing the CPU from executing instructions out of order globally",
-        ],
-        answer: 1,
-        explanation:
-          "A `store(release)` on atomic A followed by a `load(acquire)` on the same A in another thread creates a happens-before edge. All memory writes that happened before the release store are guaranteed to be visible after the acquire load — even non-atomic writes. This is how you safely pass data between producer and consumer.",
-      },
-      {
-        id: "cpp3-007-q4",
-        type: "choice",
-        text: "Why is `atomic<int>` NOT sufficient to protect a multi-field struct?",
-        options: [
-          "atomic only works with primitive types",
-          "An atomic protects a single variable",
-          "atomic is slower than mutex for structs",
-          "Structs require shared_mutex",
-        ],
-        answer: 1,
-        explanation:
-          "Two atomic stores to separate fields are not jointly atomic; another thread can observe one update but not the other. A data structure invariant often requires multiple fields to be updated together (e.g., `size` and `capacity`). Two separate atomic operations are NOT a single atomic transaction — a thread can observe `size` updated but `capacity` not yet. Use `mutex` to protect invariants spanning multiple variables.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-3-007-quiz-1',
+      type: 'choice',
+      text: 'What does `compare_exchange_weak` do when the current value does NOT equal expected?',
+      options: [
+        'It writes the new value anyway and returns true',
+        'It writes the current value into expected and returns false',
+        'It throws an exception',
+        'It blocks until the value equals expected',
+      ],
+      answer: 'It writes the current value into expected and returns false',
+      hints: ['You want to try again. What would help you do that?'],
+      explanation: 'CAS (compare-and-swap): if current == expected, write new value, return true. If current != expected, write current value INTO expected (so you can see what it actually is) and return false. This lets you retry with the updated expected value. `_weak` may also fail spuriously (return false even when equal) — always use in a retry loop.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-007-quiz-2',
+      type: 'choice',
+      text: 'When should you use `memory_order_relaxed`?',
+      options: [
+        'Never — seq_cst is always correct',
+        'For independent counters/stats where you only need the final value to be correct, not ordering with other memory',
+        'For any producer/consumer pattern',
+        'When using compare_exchange',
+      ],
+      answer: 'For independent counters/stats where you only need the final value to be correct, not ordering with other memory',
+      hints: ['A hit counter: does anyone use it to know that other data is ready?'],
+      explanation: '`memory_order_relaxed` provides atomicity only — no ordering with respect to other memory operations. It\'s correct for hit counters, statistics, or any scenario where you only need the cumulative value to be correct, not to signal that other data is ready. Using it for producer/consumer flags is a bug.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-007-quiz-3',
+      type: 'choice',
+      text: 'What is the acquire/release pair used for?',
+      options: [
+        'Locking and unlocking a mutex',
+        'Ensuring a store (release) and a later load (acquire) of the same atomic create a synchronization point: writes before the release are visible after the acquire',
+        'Making all atomic operations seq_cst',
+        'Preventing the CPU from executing instructions out of order globally',
+      ],
+      answer: 'Ensuring a store (release) and a later load (acquire) of the same atomic create a synchronization point: writes before the release are visible after the acquire',
+      hints: ['One thread prepares data and then raises a flag.'],
+      explanation: 'A `store(release)` on atomic A followed by a `load(acquire)` on the same A in another thread creates a happens-before edge. All memory writes that happened before the release store are guaranteed to be visible after the acquire load — even non-atomic writes. This is how you safely pass data between producer and consumer.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-3-007-quiz-4',
+      type: 'choice',
+      text: 'Why is `atomic<int>` NOT sufficient to protect a multi-field struct?',
+      options: [
+        'atomic only works with primitive types',
+        'An atomic protects a single variable',
+        'atomic is slower than mutex for structs',
+        'Structs require shared_mutex',
+      ],
+      answer: 'An atomic protects a single variable',
+      hints: ['Between two atomic stores, another thread can look.'],
+      explanation: 'A data structure invariant often requires multiple fields to be updated together (e.g., `size` and `capacity`). Two separate atomic operations are NOT a single atomic transaction — a thread can observe `size` updated but `capacity` not yet. Use `mutex` to protect invariants spanning multiple variables.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

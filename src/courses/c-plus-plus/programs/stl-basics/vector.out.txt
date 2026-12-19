@@ -1,0 +1,4 @@
+size=5 front=10 back=50
+10 20 30 40 50
+after push: 10 20 30 40 50 60
+after pop: size=5

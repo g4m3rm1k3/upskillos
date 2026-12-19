@@ -1,0 +1,3 @@
+TSan catches data races
+safe atomic: 2000
+unsafe int (TSan would flag this): avoid

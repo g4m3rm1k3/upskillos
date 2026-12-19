@@ -1,0 +1,5 @@
+producer: put 1
+consumer: got 1
+producer: put 2
+consumer: got 2
+done

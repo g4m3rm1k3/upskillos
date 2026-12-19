@@ -1,0 +1,4 @@
+seq_cst: safe
+acquire-release: safe for single producer
+relaxed: ordering not guaranteed
+data: 42

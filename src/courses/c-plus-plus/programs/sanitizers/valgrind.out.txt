@@ -1,0 +1,4 @@
+Valgrind: memcheck finds uninit reads
+heap leaks
+valgrind --leak-check=full
+no false negatives on real programs

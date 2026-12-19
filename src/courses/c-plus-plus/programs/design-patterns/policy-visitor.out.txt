@@ -1,0 +1,4 @@
+LOG: processing: 42
+policy: logged and timed
+visitor: circle area=78.54
+visitor: rect area=12.00

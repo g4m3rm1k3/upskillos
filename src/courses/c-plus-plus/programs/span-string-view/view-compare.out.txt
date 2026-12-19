@@ -1,0 +1,5 @@
+span size=5 data same: yes
+strview same data: yes
+span: no null term
+strview: no null term
+dangling risk: avoid storing views of temporaries

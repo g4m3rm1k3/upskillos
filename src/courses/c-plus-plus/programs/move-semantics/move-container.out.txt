@@ -1,0 +1,7 @@
+--- string move ---
+after: src='' dst='hello world'
+--- vector move ---
+after: v.size=0 v2.size=5
+--- emplace vs push ---
+push_back copies/moves string arg
+emplace_back constructs in-place

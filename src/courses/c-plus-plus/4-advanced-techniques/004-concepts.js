@@ -1,155 +1,3 @@
-const CONCEPT_BASIC_CODE = `#include <iostream>
-#include <concepts>
-using namespace std;
-
-// __OUTPUT__: add(1,2)=3\\nadd(1.5,2.5)=4\\nbigger: charlie\\nintegral: yes  float: no
-
-// Concept: a named constraint on template types
-template<typename T>
-concept Numeric = is_arithmetic_v<T>;
-
-template<typename T>
-concept Ordered = requires(T a, T b) { { a < b } -> convertible_to<bool>; };
-
-// Constrain with concept — better error messages than enable_if
-template<Numeric T>
-T add(T a, T b) { return a + b; }
-
-template<Ordered T>
-T bigger(T a, T b) { return a < b ? b : a; }
-
-int main() {
-    cout << "add(1,2)=" << add(1, 2) << "\\n";
-    cout << "add(1.5,2.5)=" << add(1.5, 2.5) << "\\n";
-    cout << "bigger: " << bigger(string("alice"), string("charlie")) << "\\n";
-
-    // Concept checks at call site
-    cout << "integral: " << (integral<int> ? "yes":"no") << "\\n";
-    cout << "float: " << (integral<float> ? "yes":"no") << "\\n";
-
-    return 0;
-}`;
-
-const REQUIRES_CODE = `#include <iostream>
-#include <concepts>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: serialize int: 42\\nserialize str: hello\\ncontainer size: 5\\ncallable result: 100
-
-// requires clause: inline constraint
-template<typename T>
-requires is_arithmetic_v<T> || is_same_v<T, string>
-void serialize(T val) {
-    if constexpr (is_same_v<T, string>)
-        cout << "serialize str: " << val << "\\n";
-    else
-        cout << "serialize int: " << val << "\\n";
-}
-
-// requires expression: check type capabilities
-template<typename T>
-concept Container = requires(T c) {
-    c.size();           // must have size()
-    c.begin();          // must have begin()
-    c.end();            // must have end()
-    typename T::value_type;  // must have value_type
-};
-
-template<Container C>
-void printSize(const C& c) { cout << "container size: " << c.size() << "\\n"; }
-
-// Concept for callable with return type
-template<typename F, typename... Args>
-concept Invocable = requires(F f, Args... args) {
-    { f(args...) } -> convertible_to<int>;
-};
-
-template<Invocable<int> F>
-void call(F f) { cout << "callable result: " << f(10) << "\\n"; }
-
-int main() {
-    serialize(42);
-    serialize(string("hello"));
-    vector<int> v = {1,2,3,4,5};
-    printSize(v);
-    call([](int x){ return x * x; });
-    return 0;
-}`;
-
-const CONCEPT_OVERLOAD_CODE = `#include <iostream>
-#include <concepts>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: process int: 42\\nprocess float: 3.14\\nprocess other: hello\\nsort_range called
-
-// Concept-based overloading: cleaner than SFINAE
-template<integral T>          void process(T v) { cout << "process int: " << v << "\\n"; }
-template<floating_point T>    void process(T v) { cout << "process float: " << v << "\\n"; }
-template<typename T>          void process(T v) { cout << "process other: " << v << "\\n"; }
-
-// Subsumption: more constrained concept wins
-template<typename T>
-concept Sortable = requires(T v) { v.begin(); v.end(); };
-
-template<typename T>
-concept RandomAccessSortable = Sortable<T>
-    && requires(T v) { v.begin()[0]; };  // random access
-
-template<Sortable T>
-void sort_range(T& v) { cout << "sort_range called\\n"; }
-
-template<RandomAccessSortable T>
-void sort_range(T& v) {
-    sort(v.begin(), v.end());
-    cout << "sort_range (fast path) called\\n";
-}
-
-int main() {
-    process(42);
-    process(3.14);
-    process(string("hello"));
-
-    vector<int> v = {3,1,2};
-    sort_range(v);   // RandomAccessSortable wins (more constrained)
-
-    return 0;
-}`;
-
-const STD_CONCEPTS_CODE = `#include <iostream>
-#include <concepts>
-#include <ranges>
-using namespace std;
-
-// __OUTPUT__: same_as: yes\\nderived: yes\\nconvertible: yes\\nrange: yes\\noutput range: yes
-
-struct Base {};
-struct Child : Base {};
-
-int main() {
-    // Standard library concepts (C++20 <concepts>)
-    cout << "same_as: " << (same_as<int, int> ? "yes":"no") << "\\n";
-    cout << "derived: " << (derived_from<Child, Base> ? "yes":"no") << "\\n";
-    cout << "convertible: " << (convertible_to<int, double> ? "yes":"no") << "\\n";
-
-    // Range concepts (C++20 <ranges>)
-    cout << "range: " << (ranges::range<vector<int>> ? "yes":"no") << "\\n";
-    cout << "output range: " << (ranges::output_range<vector<int>, int> ? "yes":"no") << "\\n";
-
-    // Use concept in auto parameter (abbreviated function template, C++20)
-    auto square = [](integral auto x) { return x * x; };
-    cout << "square(5)=" << square(5) << "\\n";
-    // square(3.14);  // compile error: 3.14 is not integral
-
-    auto add = [](auto a, auto b) requires requires { a + b; } {
-        return a + b;
-    };
-    cout << "add: " << add(1, 2) << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-3-004",
   slug: "concepts",
@@ -183,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Basic concepts — run it then explore:**\n\n- Try `add(string(\"a\"), string(\"b\"))` — what error? (not Numeric — clear message vs SFINAE gibberish)\n- Define `concept Printable = requires(T v) { cout << v; }` — test with int, string, Widget.\n- `bigger(3, 5)` vs `bigger(string(\"a\"), string(\"b\"))` — both work since both are Ordered.\n- `concept EvenInt = integral<T> && requires(T v) { v % 2; }` — compose concepts.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CONCEPT_BASIC_CODE },
+          program: "concepts/concept-basic",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**requires expressions — run it then explore:**\n\n- Add a return type constraint: `{ c.size() } -> same_as<size_t>` — stricter check.\n- `concept Hashable = requires(T v) { hash<T>{}(v); }` — detect if type can be used in unordered_map.\n- Nested requires: `requires(T a, T b) { { a + b } -> same_as<T>; }` — addition must return same type.\n- What happens when `printSize(42)` is called? (concept not satisfied, compile error with description)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": REQUIRES_CODE },
+          program: "concepts/requires",
         },
       },
     ],
@@ -208,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Concept overloading — run it then explore:**\n\n- Change `sort_range` to use a `list<int>` — which overload? (Sortable, not RandomAccess)\n- Subsumption: add `template<typename T> void process(T v)` as a fallback — does `process(Widget{})` work now? (yes)\n- A concept that requires another concept: `concept IntContainer = Container<T> && requires(T c) { { c[0] } -> integral; }`\n- What if two overloads have unrelated constraints and both match? (ambiguity error)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CONCEPT_OVERLOAD_CODE },
+          program: "concepts/concept-overload",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Standard concepts and auto — run it then explore:**\n\n- `auto square = [](floating_point auto x) { return x*x; }` — only floats.\n- `auto add = [](auto a, auto b) requires same_as<decltype(a), decltype(b)>` — same type required.\n- `ranges::range<int>` — false, int is not a range.\n- `copyable<unique_ptr<int>>` — false (not copyable). `movable<unique_ptr<int>>` — true.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": STD_CONCEPTS_CODE },
+          program: "concepts/std-concepts",
         },
       },
+      { id: 'CppPractice', props: { practice: 'concepts' } },
     ],
     callouts: [
       {
@@ -297,66 +142,68 @@ void bfs(const G& graph, typename G::node_type start) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp3-004-q1",
-        type: "choice",
-        text: "What is the key advantage of Concepts over SFINAE with enable_if?",
-        options: [
-          "Concepts are faster to compile",
-          "Concepts produce readable error messages, support subsumption-based overloading, and have cleaner syntax",
-          "Concepts allow more complex constraints",
-          "SFINAE is deprecated in C++20",
-        ],
-        answer: 1,
-        explanation:
-          "Concepts provide three improvements: (1) Clear error messages stating which concept wasn't satisfied, (2) Subsumption — more constrained overloads are preferred automatically, (3) Clean syntax: `template<integral T>` vs `enable_if_t<is_integral_v<T>>`. SFINAE still works in C++20 but concepts are preferred for new code.",
-      },
-      {
-        id: "cpp3-004-q2",
-        type: "choice",
-        text: "What does `requires(T v) { v.size(); }` check?",
-        options: [
-          "That T::size() returns size_t",
-          "That the expression v.size() is well-formed (compiles) for type T",
-          "That size() is a public member function",
-          "That v.size() returns a non-negative integer",
-        ],
-        answer: 1,
-        explanation:
-          "A simple `requires` expression checks that expressions are well-formed — that they compile without error. It doesn't check return types or values. To check the return type: `{ v.size() } -> same_as<size_t>` or `-> convertible_to<size_t>`.",
-      },
-      {
-        id: "cpp3-004-q3",
-        type: "choice",
-        text: "What is concept subsumption?",
-        options: [
-          "A concept that includes all types",
-          "When concept A implies concept B (A is more constrained), the A overload is preferred over B when both match",
-          "The process of substituting types into a concept",
-          "A concept that inherits from another concept",
-        ],
-        answer: 1,
-        explanation:
-          "If concept `RandomAccess` implies `Sortable` (requires everything Sortable requires plus more), then `RandomAccess` subsumes `Sortable`. When both overloads match, the `RandomAccess` overload is preferred — the compiler picks the most specific match. This replaces SFINAE priority ordering.",
-      },
-      {
-        id: "cpp3-004-q4",
-        type: "choice",
-        text: "What does `void f(integral auto x)` mean?",
-        options: [
-          "f takes any type and casts it to int",
-          "Abbreviated function template: shorthand for `template<integral T> void f(T x)`",
-          "f is called only with literal integer arguments",
-          "auto is constrained to the integral concept at runtime",
-        ],
-        answer: 1,
-        explanation:
-          "`integral auto` is abbreviated template syntax — the `auto` is constrained by the `integral` concept. It's syntactic sugar for `template<integral T> void f(T x)`. The compiler deduces T from the argument and checks that T satisfies `integral`. If not, compilation fails with a clear concept error.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-3-004-quiz-1',
+      type: 'choice',
+      text: 'What is the key advantage of Concepts over SFINAE with enable_if?',
+      options: [
+        'Concepts are faster to compile',
+        'Concepts produce readable error messages, support subsumption-based overloading, and have cleaner syntax',
+        'Concepts allow more complex constraints',
+        'SFINAE is deprecated in C++20',
+      ],
+      answer: 'Concepts produce readable error messages, support subsumption-based overloading, and have cleaner syntax',
+      hints: ['Think of the error messages, and of choosing between two versions that both fit.'],
+      explanation: 'Concepts provide three improvements: (1) Clear error messages stating which concept wasn\'t satisfied, (2) Subsumption — more constrained overloads are preferred automatically, (3) Clean syntax: `template<integral T>` vs `enable_if_t<is_integral_v<T>>`. SFINAE still works in C++20 but concepts are preferred for new code.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-004-quiz-2',
+      type: 'choice',
+      text: 'What does `requires(T v) { v.size(); }` check?',
+      options: [
+        'That T::size() returns size_t',
+        'That the expression v.size() is well-formed (compiles) for type T',
+        'That size() is a public member function',
+        'That v.size() returns a non-negative integer',
+      ],
+      answer: 'That the expression v.size() is well-formed (compiles) for type T',
+      hints: ['Nothing inside requires is run.'],
+      explanation: 'A simple `requires` expression checks that expressions are well-formed — that they compile without error. It doesn\'t check return types or values. To check the return type: `{ v.size() } -> same_as<size_t>` or `-> convertible_to<size_t>`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-004-quiz-3',
+      type: 'choice',
+      text: 'What is concept subsumption?',
+      options: [
+        'A concept that includes all types',
+        'When concept A implies concept B (A is more constrained), the A overload is preferred over B when both match',
+        'The process of substituting types into a concept',
+        'A concept that inherits from another concept',
+      ],
+      answer: 'When concept A implies concept B (A is more constrained), the A overload is preferred over B when both match',
+      hints: ['When two versions fit, which one should win?'],
+      explanation: 'If concept `RandomAccess` implies `Sortable` (requires everything Sortable requires plus more), then `RandomAccess` subsumes `Sortable`. When both overloads match, the `RandomAccess` overload is preferred — the compiler picks the most specific match. This replaces SFINAE priority ordering.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-3-004-quiz-4',
+      type: 'choice',
+      text: 'What does `void f(integral auto x)` mean?',
+      options: [
+        'f takes any type and casts it to int',
+        'Abbreviated function template: shorthand for `template<integral T> void f(T x)`',
+        'f is called only with literal integer arguments',
+        'auto is constrained to the integral concept at runtime',
+      ],
+      answer: 'Abbreviated function template: shorthand for `template<integral T> void f(T x)`',
+      hints: ['Read it as "any type, as long as it is integral".'],
+      explanation: '`integral auto` is abbreviated template syntax — the `auto` is constrained by the `integral` concept. It\'s syntactic sugar for `template<integral T> void f(T x)`. The compiler deduces T from the argument and checks that T satisfies `integral`. If not, compilation fails with a clear concept error.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

@@ -1,0 +1,3 @@
+pipeline: map then filter
+result: 4 16 36
+steps executed lazily

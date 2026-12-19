@@ -1,0 +1,4 @@
+loop took: ~1 ms
+duration: 1500 ms
+in seconds: 1.5
+nanoseconds: 1500000000

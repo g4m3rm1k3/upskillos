@@ -1,0 +1,5 @@
+name => Alice
+age => 30
+temperature => 98.6
+7.5
+Hi there

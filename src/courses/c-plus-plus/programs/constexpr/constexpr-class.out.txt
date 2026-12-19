@@ -1,0 +1,4 @@
+point (3,4)
+dist=5
+compile-time dist: 5
+max: 10

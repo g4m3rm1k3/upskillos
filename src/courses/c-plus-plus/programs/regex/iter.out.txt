@@ -1,0 +1,4 @@
+emails: alice@test.com bob@work.org
+words: hello world foo
+tokens: one two three
+count: 3

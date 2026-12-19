@@ -1,0 +1,4 @@
+lvalue: x=42
+rvalue: temp is gone
+rvalue ref: r=99
+after move: s=''

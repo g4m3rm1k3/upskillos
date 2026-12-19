@@ -1,153 +1,3 @@
-const OPTIONAL_CODE = `#include <iostream>
-#include <optional>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: found: 42\\nnot found\\nvalue_or: 0\\nsafe_div: 5\\nsafe_div by zero: no result
-
-optional<int> findEven(const vector<int>& v) {
-    for (int x : v)
-        if (x % 2 == 0) return x;
-    return nullopt;   // no value
-}
-
-optional<double> safeDivide(double a, double b) {
-    if (b == 0) return nullopt;
-    return a / b;
-}
-
-int main() {
-    auto r1 = findEven({1,3,5,42,7});
-    if (r1) cout << "found: " << *r1 << "\\n";   // dereference like pointer
-
-    auto r2 = findEven({1,3,5});
-    if (!r2) cout << "not found\\n";
-
-    // value_or: return default if empty
-    cout << "value_or: " << r2.value_or(0) << "\\n";
-
-    auto d1 = safeDivide(10, 2);
-    if (d1) cout << "safe_div: " << *d1 << "\\n";
-
-    auto d2 = safeDivide(10, 0);
-    cout << "safe_div by zero: " << (d2 ? to_string(*d2) : "no result") << "\\n";
-
-    return 0;
-}`;
-
-const VARIANT_CODE = `#include <iostream>
-#include <variant>
-#include <string>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: int: 42\\nstring: hello\\ndouble: 3.14\\nbad access caught\\nindex: 1
-
-int main() {
-    // variant: type-safe discriminated union
-    using Token = variant<int, string, double>;
-    vector<Token> tokens = {42, string("hello"), 3.14};
-
-    // holds_alternative + get: check type then extract
-    for (const auto& t : tokens) {
-        if (holds_alternative<int>(t))
-            cout << "int: " << get<int>(t) << "\\n";
-        else if (holds_alternative<string>(t))
-            cout << "string: " << get<string>(t) << "\\n";
-        else if (holds_alternative<double>(t))
-            cout << "double: " << get<double>(t) << "\\n";
-    }
-
-    // get with wrong type throws std::bad_variant_access
-    Token v = string("world");
-    try {
-        get<int>(v);
-    } catch (const bad_variant_access&) {
-        cout << "bad access caught\\n";
-    }
-
-    // index(): which alternative is active (0=int, 1=string, 2=double)
-    cout << "index: " << v.index() << "\\n";
-
-    return 0;
-}`;
-
-const VISIT_CODE = `#include <iostream>
-#include <variant>
-#include <string>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: int: 42\\nstring: hello\\ndouble: 3.14\\narea: 78.54\\narea: 6
-
-using Shape = variant<struct Circle, struct Rect>;
-struct Circle { double r; };
-struct Rect   { int w, h; };
-
-int main() {
-    // visit: apply a callable to whatever type is active
-    using Token = variant<int, string, double>;
-    vector<Token> tokens = {42, string("hello"), 3.14};
-
-    for (const auto& t : tokens) {
-        visit([](auto&& arg) {
-            using T = decay_t<decltype(arg)>;
-            if constexpr (is_same_v<T, int>)    cout << "int: " << arg << "\\n";
-            if constexpr (is_same_v<T, string>) cout << "string: " << arg << "\\n";
-            if constexpr (is_same_v<T, double>) cout << "double: " << arg << "\\n";
-        }, t);
-    }
-
-    // visit for polymorphism without virtual
-    vector<Shape> shapes = {Circle{5.0}, Rect{2,3}};
-    for (const auto& s : shapes) {
-        visit([](auto&& shape) {
-            using T = decay_t<decltype(shape)>;
-            if constexpr (is_same_v<T, Circle>)
-                cout << "area: " << 3.14159 * shape.r * shape.r << "\\n";
-            if constexpr (is_same_v<T, Rect>)
-                cout << "area: " << shape.w * shape.h << "\\n";
-        }, s);
-    }
-
-    return 0;
-}`;
-
-const ANY_CODE = `#include <iostream>
-#include <any>
-#include <string>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: holds int: 42\\nhas value: yes\\nholds string: hello\\nbad_any_cast caught\\ntype: i\\nany_cast pointer: safe
-
-int main() {
-    // any: stores any single value, type-erased
-    any a = 42;
-    cout << "holds int: " << any_cast<int>(a) << "\\n";
-    cout << "has value: " << (a.has_value() ? "yes" : "no") << "\\n";
-
-    // reassign to different type
-    a = string("hello");
-    cout << "holds string: " << any_cast<string>(a) << "\\n";
-
-    // wrong-type cast throws bad_any_cast
-    try {
-        any_cast<int>(a);
-    } catch (const bad_any_cast&) {
-        cout << "bad_any_cast caught\\n";
-    }
-
-    // type(): get the type_info
-    cout << "type: " << a.type().name() << "\\n";
-
-    // Pointer cast: returns nullptr instead of throwing
-    auto* p = any_cast<string>(&a);
-    cout << "any_cast pointer: " << (p ? "safe" : "null") << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-2-007",
   slug: "optional-variant-any",
@@ -183,16 +33,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**optional — run it then explore:**\n\n- Access an empty optional with `*r2` — undefined behavior (no throw for `*`).\n- Use `.value()` instead of `*` — it throws `std::bad_optional_access` when empty.\n- Chain: `findEven(v).value_or(findEven(v2).value_or(-1))` — fallback chain.\n- `optional<string> s = nullopt; s.value_or(\"\").size()` — safe even when empty.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": OPTIONAL_CODE },
+          program: "optional-variant-any/optional",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**variant — run it then explore:**\n\n- Add a fourth type to the variant: `variant<int, string, double, bool>`. Does the loop still handle it? (no — add another else-if)\n- `get<2>(t)` — access by index instead of type.\n- Try assigning `v = 99` when `v` holds a string — which alternative is active now?\n- `variant<int, int>` — is that valid? (yes, but get<int> is ambiguous — use get<0> or get<1>)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": VARIANT_CODE },
+          program: "optional-variant-any/variant",
         },
       },
     ],
@@ -208,18 +56,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**visit with if constexpr — run it then explore:**\n\n- Add a new `Triangle` struct to the Shape variant — does the visit compile without a Triangle branch? (yes — silently skips)\n- Use the overloaded pattern for exhaustive checking: `struct overloaded : Fs... { using Fs::operator()...; };`\n- `visit` returns a value: `auto area = visit([](auto s) -> double { ... }, shape);`\n- Two-argument visit: `visit([](auto a, auto b){...}, v1, v2)` — dispatches on both.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": VISIT_CODE },
+          program: "optional-variant-any/visit",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**std::any — run it then explore:**\n\n- `any_cast<string>(&a)` returns a pointer — nullptr if wrong type, safe alternative to try/catch.\n- Store a `vector<int>` in an `any` — does it work? (yes, any stores any copyable type)\n- `a.reset()` — clears the any, `has_value()` returns false.\n- `a.type() == typeid(string)` — safe runtime type check before casting.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ANY_CODE },
+          program: "optional-variant-any/any",
         },
       },
+      { id: 'CppPractice', props: { practice: 'optional-variant-any' } },
     ],
     callouts: [
       {
@@ -313,66 +160,68 @@ std::visit(overloaded{
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp2-007-q1",
-        type: "choice",
-        text: "What is the difference between `*opt` and `opt.value()` for a `std::optional`?",
-        options: [
-          "They are identical",
-          "*opt is undefined behavior when empty; .value() throws bad_optional_access when empty",
-          ".value() is undefined behavior when empty; *opt throws",
-          "*opt checks bounds; .value() is unchecked",
-        ],
-        answer: 1,
-        explanation:
-          "`*opt` (operator*) is unchecked — if `opt` is empty, it's undefined behavior (no exception). `.value()` throws `std::bad_optional_access` when empty. Use `.value()` for safety or check `if (opt)` before using `*`.",
-      },
-      {
-        id: "cpp2-007-q2",
-        type: "choice",
-        text: "What does `std::visit(visitor, v)` do for a `std::variant`?",
-        options: [
-          "Iterates over all alternatives",
-          "Calls visitor with the currently-active alternative, with the correct type",
-          "Returns the index of the active alternative",
-          "Throws if the variant is empty (valueless)",
-        ],
-        answer: 1,
-        explanation:
-          "`std::visit` calls the visitor with the active alternative, passing it with its correct static type. The visitor must be callable with every possible alternative type. This is pattern matching over the variant — the correct overload is chosen at runtime based on which alternative is active.",
-      },
-      {
-        id: "cpp2-007-q3",
-        type: "choice",
-        text: "When should you use `std::any` instead of `std::variant`?",
-        options: [
-          "Always — any is more flexible",
-          "When the set of possible types is not known at compile time — e.g., plugin systems, scripting bridges",
-          "When you need better performance than variant",
-          "When the types don't have copy constructors",
-        ],
-        answer: 1,
-        explanation:
-          "`variant` requires knowing all possible types at compile time and is more efficient (no heap for small types, compile-time dispatch). `any` defers everything to runtime — use it when types come from plugins, dynamic loading, or configurations where the set can't be known ahead of time.",
-      },
-      {
-        id: "cpp2-007-q4",
-        type: "choice",
-        text: "What does `any_cast<string>(&a)` return when `a` holds an `int`?",
-        options: [
-          "Throws bad_any_cast",
-          "Returns nullptr (safe cast — no exception)",
-          "Returns a pointer to undefined memory",
-          "Returns a pointer to an empty string",
-        ],
-        answer: 1,
-        explanation:
-          "The pointer form of `any_cast` (`any_cast<T>(&a)`) returns `nullptr` if the type doesn't match, instead of throwing. It's the safe alternative to the value form. Use it when you want to test if the any holds a given type without a try/catch.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-2-007-quiz-1',
+      type: 'choice',
+      text: 'What is the difference between `*opt` and `opt.value()` for a `std::optional`?',
+      options: [
+        'They are identical',
+        '*opt is undefined behavior when empty; .value() throws bad_optional_access when empty',
+        '.value() is undefined behavior when empty; *opt throws',
+        '*opt checks bounds; .value() is unchecked',
+      ],
+      answer: '*opt is undefined behavior when empty; .value() throws bad_optional_access when empty',
+      hints: ['Only one of the two looks before it reads.'],
+      explanation: '`*opt` (operator*) is unchecked — if `opt` is empty, it\'s undefined behavior (no exception). `.value()` throws `std::bad_optional_access` when empty. Use `.value()` for safety or check `if (opt)` before using `*`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-007-quiz-2',
+      type: 'choice',
+      text: 'What does `std::visit(visitor, v)` do for a `std::variant`?',
+      options: [
+        'Iterates over all alternatives',
+        'Calls visitor with the currently-active alternative, with the correct type',
+        'Returns the index of the active alternative',
+        'Throws if the variant is empty (valueless)',
+      ],
+      answer: 'Calls visitor with the currently-active alternative, with the correct type',
+      hints: ['It finds out which type is in there, so your function gets the right one.'],
+      explanation: '`std::visit` calls the visitor with the active alternative, passing it with its correct static type. The visitor must be callable with every possible alternative type. This is pattern matching over the variant — the correct overload is chosen at runtime based on which alternative is active.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-007-quiz-3',
+      type: 'choice',
+      text: 'When should you use `std::any` instead of `std::variant`?',
+      options: [
+        'Always — any is more flexible',
+        'When the set of possible types is not known at compile time — e.g., plugin systems, scripting bridges',
+        'When you need better performance than variant',
+        'When the types don\'t have copy constructors',
+      ],
+      answer: 'When the set of possible types is not known at compile time — e.g., plugin systems, scripting bridges',
+      hints: ['To write a variant you have to list its types.'],
+      explanation: '`variant` requires knowing all possible types at compile time and is more efficient (no heap for small types, compile-time dispatch). `any` defers everything to runtime — use it when types come from plugins, dynamic loading, or configurations where the set can\'t be known ahead of time.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-2-007-quiz-4',
+      type: 'choice',
+      text: 'What does `any_cast<string>(&a)` return when `a` holds an `int`?',
+      options: [
+        'Throws bad_any_cast',
+        'Returns nullptr (safe cast — no exception)',
+        'Returns a pointer to undefined memory',
+        'Returns a pointer to an empty string',
+      ],
+      answer: 'Returns nullptr (safe cast — no exception)',
+      hints: ['This form takes a pointer and gives back a pointer.'],
+      explanation: 'The pointer form of `any_cast` (`any_cast<T>(&a)`) returns `nullptr` if the type doesn\'t match, instead of throwing. It\'s the safe alternative to the value form. Use it when you want to test if the any holds a given type without a try/catch.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

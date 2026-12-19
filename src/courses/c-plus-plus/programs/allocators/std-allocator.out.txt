@@ -1,0 +1,8 @@
+custom allocator: vector using tracking alloc
+  alloc: 5 * 4 bytes
+allocated: 5 ints
+custom list alloc
+  alloc: 1 * 24 bytes
+  alloc: 1 * 24 bytes
+  alloc: 1 * 24 bytes
+deallocated cleanly

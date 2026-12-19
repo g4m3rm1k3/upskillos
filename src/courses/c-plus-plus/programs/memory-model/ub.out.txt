@@ -1,0 +1,5 @@
+signed overflow: UB (use unsigned or check)
+null deref: UB
+out-of-bounds: UB
+atomic ops: well-defined
+result: 2

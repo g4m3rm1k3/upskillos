@@ -1,0 +1,2 @@
+after val: a=7 (unchanged)
+after ref: b=14 (modified)

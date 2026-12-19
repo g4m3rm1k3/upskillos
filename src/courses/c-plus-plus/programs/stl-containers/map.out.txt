@@ -1,0 +1,5 @@
+apple: 3
+banana: 5
+cherry: 2
+found apple: 3
+apple missing? no

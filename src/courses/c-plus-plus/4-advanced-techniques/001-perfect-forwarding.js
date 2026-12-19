@@ -1,140 +1,3 @@
-const FWDREF_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: lvalue: string&\\nrvalue: string&&\\ntemplate lvalue: string&\\ntemplate rvalue: string&&
-
-void process(string& s)  { cout << "lvalue: string&\\n"; }
-void process(string&& s) { cout << "rvalue: string&&\\n"; }
-
-// T&& is a FORWARDING reference when T is deduced
-template<typename T>
-void wrapper(T&& arg) {
-    // arg has a name → it's an lvalue inside wrapper
-    // std::forward restores the original value category
-    process(forward<T>(arg));
-}
-
-int main() {
-    string s = "hello";
-    process(s);               // lvalue — calls process(string&)
-    process(string("hi"));    // rvalue — calls process(string&&)
-
-    wrapper(s);               // T=string& → forwards as lvalue
-    wrapper(string("hi"));    // T=string  → forwards as rvalue
-
-    return 0;
-}`;
-
-const VARIADIC_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: sum: 15\\nprint: 1 hello 3.14\\nmake: Widget(5, hello)
-
-// Variadic template: accept any number of args of any types
-template<typename... Args>
-int sum(Args... args) {
-    return (args + ...);   // fold expression: sum all args
-}
-
-// Print any number of args with spaces
-template<typename T, typename... Rest>
-void print(T first, Rest... rest) {
-    cout << first;
-    if constexpr (sizeof...(rest) > 0) { cout << " "; print(rest...); }
-    else cout << "\\n";
-}
-
-struct Widget {
-    int n; string s;
-    Widget(int n, string s) : n(n), s(s) {
-        cout << "Widget(" << n << ", " << s << ")\\n";
-    }
-};
-
-int main() {
-    cout << "sum: " << sum(1, 2, 3, 4, 5) << "\\n";
-    cout << "print: "; print(1, "hello", 3.14);
-
-    // Perfect forwarding into constructor
-    cout << "make: ";
-    auto w = make_unique<Widget>(5, "hello");
-
-    return 0;
-}`;
-
-const EMPLACE_CODE = `#include <iostream>
-#include <vector>
-#include <map>
-using namespace std;
-
-// __OUTPUT__: push_back moved: Widget created\\nvector size: 1\\nemplace_back: Widget created\\nmap emplace: entry added
-
-struct Widget {
-    string name;
-    Widget(string n) : name(move(n)) { cout << "Widget created\\n"; }
-    Widget(const Widget&) { cout << "Widget copied\\n"; }
-    Widget(Widget&&) noexcept { cout << "Widget moved\\n"; }
-};
-
-int main() {
-    vector<Widget> v;
-    v.reserve(4);
-
-    // push_back with temporary: one move
-    cout << "push_back moved: ";
-    v.push_back(Widget("a"));
-
-    cout << "vector size: " << v.size() << "\\n";
-
-    // emplace_back: construct in-place — zero moves
-    cout << "emplace_back: ";
-    v.emplace_back("b");   // forwards "b" directly to Widget(string)
-
-    // map::emplace: construct key+value in-place
-    map<int, Widget> m;
-    cout << "map emplace: ";
-    m.emplace(piecewise_construct,
-              forward_as_tuple(1),
-              forward_as_tuple("entry"));
-    cout << "entry added\\n";
-
-    return 0;
-}`;
-
-const FOLD_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: sum: 15\\nall true: yes\\nany >5: yes\\nconcat: hello world\\nmin: 1
-
-// Fold expressions (C++17): apply op to all pack elements
-template<typename... T> auto sum(T... v) { return (v + ...); }       // unary right fold
-template<typename... T> bool allTrue(T... v) { return (v && ...); }  // all must be true
-template<typename... T> bool anyGT5(T... v) { return ((v > 5) || ...); }
-
-// Concat strings with fold
-template<typename... T>
-string concat(T... s) { return (string(s) + ...); }
-
-// Min via fold with lambda (C++17)
-template<typename T, typename... Rest>
-T myMin(T first, Rest... rest) {
-    if constexpr (sizeof...(rest) == 0) return first;
-    else return min(first, myMin(rest...));
-}
-
-int main() {
-    cout << "sum: " << sum(1,2,3,4,5) << "\\n";
-    cout << "all true: " << (allTrue(true,true,true) ? "yes" : "no") << "\\n";
-    cout << "any >5: " << (anyGT5(1,2,6,3) ? "yes" : "no") << "\\n";
-    cout << "concat: " << concat("hello"," ","world") << "\\n";
-    cout << "min: " << myMin(3,1,4,1,5) << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-3-001",
   slug: "perfect-forwarding",
@@ -169,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Forwarding references — run it then explore:**\n\n- Remove `forward<T>` from `wrapper` — does `wrapper(string(\"hi\"))` still call the rvalue overload? (no — becomes lvalue)\n- Add a third overload `process(const string&)` — which overloads get called?\n- `template<typename T> void sink(T&& arg)` — what deduces for `sink(42)`? For `int x; sink(x)`?\n- `auto&&` is also a forwarding reference — try `auto&& ref = someValue;`",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": FWDREF_CODE },
+          program: "perfect-forwarding/fwdref",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Variadic templates — run it then explore:**\n\n- `sizeof...(args)` at compile time — print it inside `print`.\n- `sum()` with zero args — does it compile? (fold expressions handle empty packs for `+` with value 0)\n- Add a `tuple_print` that prints each element with its type: `typeid(first).name()`.\n- `if constexpr` — the else branch must compile but not execute. Try removing it — what's the base case?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": VARIADIC_CODE },
+          program: "perfect-forwarding/variadic",
         },
       },
     ],
@@ -194,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**emplace vs push — run it then explore:**\n\n- Compare: `v.push_back(Widget(\"a\"))` vs `v.emplace_back(\"a\")` — how many Widget constructions?\n- `v.push_back(existingWidget)` — copies. `v.push_back(move(existingWidget))` — moves.\n- Use `map::try_emplace` (C++17): only constructs if key absent. Verify: call twice with same key.\n- `forward_as_tuple` — creates a tuple of forwarding references for piecewise construction.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": EMPLACE_CODE },
+          program: "perfect-forwarding/emplace",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Fold expressions — run it then explore:**\n\n- `(args * ...)` — product fold. What does `sum()` with zero args return for `(v + ...)`? (empty fold for `+` = 0)\n- `(cout << ... << args)` — print all args without spaces using fold.\n- `(v.push_back(args), ...)` — add all args to a vector in one fold.\n- Left fold `(... + args)` vs right fold `(args + ...)` — does it matter for addition? For subtraction?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": FOLD_CODE },
+          program: "perfect-forwarding/fold",
         },
       },
+      { id: 'CppPractice', props: { practice: 'perfect-forwarding' } },
     ],
     callouts: [
       {
@@ -280,66 +140,68 @@ void typedPrint(Args&&... args) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp3-001-q1",
-        type: "choice",
-        text: "What does `std::forward<T>(arg)` do when T is deduced as `string&`?",
-        options: [
-          "Moves arg",
-          "Casts arg to lvalue reference (string&) — preserving that it was originally an lvalue",
-          "Casts arg to rvalue reference (string&&)",
-          "Does nothing — just returns arg",
-        ],
-        answer: 1,
-        explanation:
-          "When T is deduced as `string&` (the caller passed an lvalue), `forward<string&>(arg)` casts to `string& &&` which collapses to `string&` — an lvalue reference. The original lvalue category is preserved. When T is `string` (rvalue), `forward<string>(arg)` produces `string&&`.",
-      },
-      {
-        id: "cpp3-001-q2",
-        type: "choice",
-        text: "What does `(args + ...)` mean in a fold expression?",
-        options: [
-          "Sum the pack left-to-right: ((a + b) + c)",
-          "Sum the pack right-to-left: (a + (b + c))",
-          "Apply + to adjacent pairs only",
-          "Compile error — you must specify an initial value",
-        ],
-        answer: 1,
-        explanation:
-          "`(args + ...)` is a unary right fold: it expands to `a + (b + (c + ...))`. `(... + args)` is a unary left fold: `((a + b) + c)`. For associative operators like `+` and `*`, the result is the same. For non-associative operators (like `-`), order matters.",
-      },
-      {
-        id: "cpp3-001-q3",
-        type: "choice",
-        text: "Why does `emplace_back(args...)` avoid a copy/move compared to `push_back(T(args...))`?",
-        options: [
-          "emplace_back uses a faster memory allocation",
-          "emplace_back constructs the object directly in the vector's storage via perfect forwarding; push_back constructs a temporary then moves/copies it in",
-          "emplace_back disables bounds checking",
-          "There is no difference",
-        ],
-        answer: 1,
-        explanation:
-          "`push_back(T(args...))` first constructs a temporary T, then moves it into the vector's storage (one move). `emplace_back(args...)` forwards args to T's constructor directly at the vector's storage address — one construction, zero moves. For expensive-to-move types, emplace is strictly better.",
-      },
-      {
-        id: "cpp3-001-q4",
-        type: "choice",
-        text: "What is the value of `sizeof...(args)` when called as `f(1, 'a', 3.14)`?",
-        options: [
-          "The total byte size of all arguments",
-          "3 — the number of arguments in the pack",
-          "The size of the largest argument type",
-          "Compile error — sizeof... only works on types",
-        ],
-        answer: 1,
-        explanation:
-          "`sizeof...(pack)` is a compile-time constant equal to the number of elements in the parameter pack. `sizeof...(args)` in a function called as `f(1, 'a', 3.14)` evaluates to 3. It works on both type packs (`sizeof...(Ts)`) and value packs (`sizeof...(args)`).",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-3-001-quiz-1',
+      type: 'choice',
+      text: 'What does `std::forward<T>(arg)` do when T is deduced as `string&`?',
+      options: [
+        'Moves arg',
+        'Casts arg to lvalue reference (string&) — preserving that it was originally an lvalue',
+        'Casts arg to rvalue reference (string&&)',
+        'Does nothing — just returns arg',
+      ],
+      answer: 'Casts arg to lvalue reference (string&) — preserving that it was originally an lvalue',
+      hints: ['T& remembers that the caller passed a named variable.'],
+      explanation: 'When T is deduced as `string&` (the caller passed an lvalue), `forward<string&>(arg)` casts to `string& &&` which collapses to `string&` — an lvalue reference. The original lvalue category is preserved. When T is `string` (rvalue), `forward<string>(arg)` produces `string&&`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-001-quiz-2',
+      type: 'choice',
+      text: 'What does `(args + ...)` mean in a fold expression?',
+      options: [
+        'Sum the pack left-to-right: ((a + b) + c)',
+        'Sum the pack right-to-left: (a + (b + c))',
+        'Apply + to adjacent pairs only',
+        'Compile error — you must specify an initial value',
+      ],
+      answer: 'Sum the pack right-to-left: (a + (b + c))',
+      hints: ['Where are the dots, left or right of the +?'],
+      explanation: '`(args + ...)` is a unary right fold: it expands to `a + (b + (c + ...))`. `(... + args)` is a unary left fold: `((a + b) + c)`. For associative operators like `+` and `*`, the result is the same. For non-associative operators (like `-`), order matters.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-001-quiz-3',
+      type: 'choice',
+      text: 'Why does `emplace_back(args...)` avoid a copy/move compared to `push_back(T(args...))`?',
+      options: [
+        'emplace_back uses a faster memory allocation',
+        'emplace_back constructs the object directly in the vector\'s storage via perfect forwarding; push_back constructs a temporary then moves/copies it in',
+        'emplace_back disables bounds checking',
+        'There is no difference',
+      ],
+      answer: 'emplace_back constructs the object directly in the vector\'s storage via perfect forwarding; push_back constructs a temporary then moves/copies it in',
+      hints: ['Where is the object built in each case?'],
+      explanation: '`push_back(T(args...))` first constructs a temporary T, then moves it into the vector\'s storage (one move). `emplace_back(args...)` forwards args to T\'s constructor directly at the vector\'s storage address — one construction, zero moves. For expensive-to-move types, emplace is strictly better.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-3-001-quiz-4',
+      type: 'choice',
+      text: 'What is the value of `sizeof...(args)` when called as `f(1, \'a\', 3.14)`?',
+      options: [
+        'The total byte size of all arguments',
+        '3 — the number of arguments in the pack',
+        'The size of the largest argument type',
+        'Compile error — sizeof... only works on types',
+      ],
+      answer: '3 — the number of arguments in the pack',
+      hints: ['It counts.'],
+      explanation: '`sizeof...(pack)` is a compile-time constant equal to the number of elements in the parameter pack. `sizeof...(args)` in a function called as `f(1, \'a\', 3.14)` evaluates to 3. It works on both type packs (`sizeof...(Ts)`) and value packs (`sizeof...(args)`).',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

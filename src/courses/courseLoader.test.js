@@ -57,7 +57,7 @@ describe('lesson ids in the course tree', () => {
 // because of names like `git0-006-undoing-changes.js` and a chapter folder called `4-more stuff`.
 describe('names the course loader recognises', () => {
   const files = Object.keys(import.meta.glob('./*/*/*.js')).map(path => path.split('/').slice(1))
-  const inChapters = files.filter(([, folder]) => !['viz', 'diagrams', 'practices'].includes(folder))
+  const inChapters = files.filter(([, folder]) => !['viz', 'lab', 'diagrams', 'practices'].includes(folder))
 
   it('every chapter folder is <number>-<name>, in small letters and hyphens', () => {
     const wrong = new Set(inChapters.filter(([, folder]) => !/^\d+-[a-z0-9-]+$/.test(folder)).map(([course, folder]) => `${course}/${folder}`))

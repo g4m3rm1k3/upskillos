@@ -1,0 +1,3 @@
+Enter two numbers: Sum = 15
+Product = 50
+Average = 7.5

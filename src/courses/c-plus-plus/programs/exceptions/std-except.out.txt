@@ -1,0 +1,3 @@
+out_of_range: index 10 >= size 3
+runtime_error: connection failed
+bad_alloc or other: std::bad_alloc

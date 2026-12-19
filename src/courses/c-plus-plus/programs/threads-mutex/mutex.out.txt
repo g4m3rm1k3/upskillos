@@ -1,0 +1,3 @@
+final counter: 1000
+without mutex: wrong (data race)
+with mutex: correct

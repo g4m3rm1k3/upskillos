@@ -1,0 +1,5 @@
+copied: yes
+renamed: yes  old exists: no
+file_size: 5
+equivalent: no
+relative: "../b.txt"

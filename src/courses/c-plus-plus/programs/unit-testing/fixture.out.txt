@@ -1,0 +1,11 @@
+[==========] Running 4 tests.
+[ RUN      ] VectorTest.Size
+[       OK ] VectorTest.Size
+[ RUN      ] VectorTest.PushBack
+[       OK ] VectorTest.PushBack
+[ RUN      ] VectorTest.Sort
+[       OK ] VectorTest.Sort
+[ RUN      ] VectorTest.Clear
+[       OK ] VectorTest.Clear
+[==========] 4 tests ran.
+[  PASSED  ] 4 tests.

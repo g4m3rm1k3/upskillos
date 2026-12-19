@@ -1,0 +1,4 @@
+Alice Smith
+Hello, Alice Smith!
+upper: HELLO
+digits: 5

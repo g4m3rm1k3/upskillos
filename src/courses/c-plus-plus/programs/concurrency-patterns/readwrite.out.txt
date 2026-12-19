@@ -1,0 +1,4 @@
+readers: 3 concurrent
+writer: exclusive
+read-write lock: correct
+host now: remotehost

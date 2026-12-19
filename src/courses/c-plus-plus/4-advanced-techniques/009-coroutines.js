@@ -1,188 +1,3 @@
-const CORO_BASICS_CODE = `#include <iostream>
-#include <coroutine>
-using namespace std;
-
-// __OUTPUT__: generator created\\nfirst: 1\\nsecond: 2\\nthird: 3\\ndone
-
-struct Generator {
-    struct promise_type {
-        int current;
-        Generator get_return_object() { return Generator{handle_type::from_promise(*this)}; }
-        suspend_always initial_suspend() { return {}; }
-        suspend_always final_suspend() noexcept { return {}; }
-        suspend_always yield_value(int v) { current = v; return {}; }
-        void return_void() {}
-        void unhandled_exception() { terminate(); }
-    };
-    using handle_type = coroutine_handle<promise_type>;
-    handle_type h;
-    ~Generator() { if (h) h.destroy(); }
-
-    int next() {
-        h.resume();
-        return h.promise().current;
-    }
-    bool done() { return h.done(); }
-};
-
-Generator count_up(int n) {
-    for (int i = 1; i <= n; i++)
-        co_yield i;
-}
-
-int main() {
-    auto gen = count_up(3);
-    cout << "generator created\\n";
-    cout << "first: " << gen.next() << "\\n";
-    cout << "second: " << gen.next() << "\\n";
-    cout << "third: " << gen.next() << "\\n";
-    cout << "done\\n";
-    return 0;
-}`;
-
-const AWAIT_CODE = `#include <iostream>
-#include <coroutine>
-using namespace std;
-
-// __OUTPUT__: task started\\nsuspended — doing other work\\nresumed\\ntask done: 42
-
-struct Task {
-    struct promise_type {
-        int result;
-        Task get_return_object() { return Task{handle_type::from_promise(*this)}; }
-        suspend_never initial_suspend() { return {}; }   // runs immediately
-        suspend_always final_suspend() noexcept { return {}; }
-        void return_value(int v) { result = v; }
-        void unhandled_exception() { terminate(); }
-    };
-    using handle_type = coroutine_handle<promise_type>;
-    handle_type h;
-    ~Task() { if (h) h.destroy(); }
-
-    // Custom awaitable: suspends the coroutine
-    struct Suspend {
-        bool await_ready() { return false; }          // always suspend
-        void await_suspend(coroutine_handle<>) {}     // do nothing (manual resume)
-        void await_resume() {}
-    };
-
-    int get() { return h.promise().result; }
-    void resume() { h.resume(); }
-};
-
-Task my_task() {
-    cout << "task started\\n";
-    co_await Task::Suspend{};      // suspend here
-    cout << "resumed\\n";
-    co_return 42;
-}
-
-int main() {
-    auto t = my_task();
-    cout << "suspended — doing other work\\n";
-    t.resume();
-    cout << "task done: " << t.get() << "\\n";
-    return 0;
-}`;
-
-const GENERATOR_CODE = `#include <iostream>
-#include <coroutine>
-#include <optional>
-using namespace std;
-
-// __OUTPUT__: fibonacci: 0 1 1 2 3 5 8 13 21 34\\nfiltered evens: 0 2 8 34
-
-template<typename T>
-struct Gen {
-    struct promise_type {
-        optional<T> val;
-        Gen get_return_object() { return {coroutine_handle<promise_type>::from_promise(*this)}; }
-        suspend_always initial_suspend() { return {}; }
-        suspend_always final_suspend() noexcept { return {}; }
-        suspend_always yield_value(T v) { val = v; return {}; }
-        void return_void() { val.reset(); }
-        void unhandled_exception() { terminate(); }
-    };
-    coroutine_handle<promise_type> h;
-    ~Gen() { if (h) h.destroy(); }
-
-    struct Iter {
-        coroutine_handle<promise_type> h;
-        bool operator!=(nullptr_t) { return !h.done() && h.promise().val.has_value(); }
-        Iter& operator++() { h.resume(); return *this; }
-        T operator*() { return *h.promise().val; }
-    };
-    Iter begin() { h.resume(); return {h}; }
-    nullptr_t end() { return nullptr; }
-};
-
-Gen<int> fibonacci(int limit) {
-    int a = 0, b = 1;
-    while (a <= limit) {
-        co_yield a;
-        auto next = a + b; a = b; b = next;
-    }
-}
-
-int main() {
-    cout << "fibonacci:";
-    for (int x : fibonacci(40)) cout << " " << x;
-    cout << "\\n";
-
-    cout << "filtered evens:";
-    for (int x : fibonacci(40))
-        if (x % 2 == 0) cout << " " << x;
-    cout << "\\n";
-
-    return 0;
-}`;
-
-const PIPELINE_CODE = `#include <iostream>
-#include <coroutine>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: pipeline: map then filter\\nresult: 4 16 36\\nsteps executed lazily
-
-template<typename T>
-struct Gen {
-    struct promise_type {
-        T val{};
-        Gen get_return_object() { return {coroutine_handle<promise_type>::from_promise(*this)}; }
-        suspend_always initial_suspend() { return {}; }
-        suspend_always final_suspend() noexcept { return {}; }
-        suspend_always yield_value(T v) { val = v; return {}; }
-        void return_void() {}
-        void unhandled_exception() { terminate(); }
-    };
-    coroutine_handle<promise_type> h;
-    ~Gen() { if (h) h.destroy(); }
-    bool next() { h.resume(); return !h.done(); }
-    T value() { return h.promise().val; }
-};
-
-Gen<int> range(int n) {
-    for (int i = 1; i <= n; i++) co_yield i;
-}
-
-Gen<int> map_sq(Gen<int> src) {
-    while (src.next()) co_yield src.value() * src.value();
-}
-
-Gen<int> filter_even(Gen<int> src) {
-    while (src.next()) if (src.value() % 2 == 0) co_yield src.value();
-}
-
-int main() {
-    cout << "pipeline: map then filter\\n";
-    cout << "result:";
-    auto pipeline = filter_even(map_sq(range(6)));
-    while (pipeline.next()) cout << " " << pipeline.value();
-    cout << "\\n";
-    cout << "steps executed lazily\\n";
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-3-009",
   slug: "coroutines",
@@ -216,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Basic generator with co_yield — run it then explore:**\n\n- Add a `cout << 'between yields\\n'` between two `co_yield` calls — watch the interleaving with main.\n- Make `count_up` yield squares instead — `co_yield i*i`.\n- Call `gen.next()` 4 times when only 3 yields exist — what happens at `done()`?\n- `suspend_always initial_suspend()` vs `suspend_never` — does the coroutine start immediately?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CORO_BASICS_CODE },
+          program: "coroutines/coro-basics",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**co_await and manual resume — run it then explore:**\n\n- Change `initial_suspend` to `suspend_always` — does the task run at all before `t.resume()`?\n- Add a second `co_await Task::Suspend{}` — how many times must you call `t.resume()`?\n- Print the coroutine address: `cout << t.h.address()` — that's the heap-allocated state.\n- `await_ready() { return true; }` — coroutine never suspends, runs to completion immediately.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": AWAIT_CODE },
+          program: "coroutines/await",
         },
       },
     ],
@@ -241,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Range-for with generator — run it then explore:**\n\n- Create `Gen<string> words()` that co_yields words one at a time — iterate with range-for.\n- `fibonacci(0)` — yields just 0? Trace through initial_suspend then first resume.\n- Add a `take(n)` adapter: wrap a Gen and stop after n values.\n- Compose: `for (int x : take(5, fibonacci(1000)))` — only 5 values computed.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": GENERATOR_CODE },
+          program: "coroutines/generator",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Lazy pipeline — run it then explore:**\n\n- Add a `cout` inside `range` — verify it only runs when pipeline.next() is called.\n- Add a `filter_gt(Gen src, int threshold)` stage: co_yield only values > threshold.\n- Pipeline: `filter_gt(filter_even(map_sq(range(10))), 10)` — trace what executes.\n- Benchmark: pipeline vs eager vector transform — does lazy avoid the intermediate vector?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": PIPELINE_CODE },
+          program: "coroutines/pipeline",
         },
       },
+      { id: 'CppPractice', props: { practice: 'coroutines' } },
     ],
     callouts: [
       {
@@ -325,66 +137,68 @@ struct Yield {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp3-009-q1",
-        type: "choice",
-        text: "What does `co_yield x` do in a coroutine?",
-        options: [
-          "Terminates the coroutine and returns x to the caller",
-          "Suspends the coroutine, saves its state, and makes x available to the caller",
-          "Allocates x on the heap for later retrieval",
-          "Launches a new coroutine with value x",
-        ],
-        answer: 1,
-        explanation:
-          "The coroutine resumes from this point on the next .resume() call. `co_yield x` calls `promise.yield_value(x)`, then suspends the coroutine. The coroutine's entire local state (variables, instruction pointer) is preserved. When `.resume()` is called on the coroutine handle, execution continues from immediately after the `co_yield`. `co_return` terminates the coroutine.",
-      },
-      {
-        id: "cpp3-009-q2",
-        type: "choice",
-        text: "What does `initial_suspend() { return suspend_always{}; }` mean?",
-        options: [
-          "The coroutine runs to completion immediately on construction",
-          "The coroutine suspends immediately when called",
-          "The coroutine is destroyed before executing",
-          "The coroutine runs in a new thread",
-        ],
-        answer: 1,
-        explanation:
-          "It doesn't execute any body code until the first .resume(). `initial_suspend` controls what happens right after the coroutine frame is created. `suspend_always` means it suspends immediately — no code in the function body runs until you call `.resume()`. `suspend_never` means it runs until the first explicit suspend point. Most generators use `suspend_always` so they don't execute until asked.",
-      },
-      {
-        id: "cpp3-009-q3",
-        type: "choice",
-        text: "Why should `final_suspend()` usually return `suspend_always`?",
-        options: [
-          "To avoid memory leaks",
-          "So the coroutine frame stays alive after completion, letting you read the final value before destroying it with h.destroy()",
-          "To make the coroutine restartable",
-          "final_suspend has no effect on behavior",
-        ],
-        answer: 1,
-        explanation:
-          "When a coroutine completes, `final_suspend` determines whether the frame is destroyed immediately (`suspend_never`) or kept alive (`suspend_always`). If you're storing the final result in `promise.result`, you need the frame alive to read it. `suspend_always` lets your RAII wrapper read the result then call `h.destroy()` in its destructor.",
-      },
-      {
-        id: "cpp3-009-q4",
-        type: "choice",
-        text: "What is the difference between `co_await` and `co_yield`?",
-        options: [
-          "co_await is for generators; co_yield is for async tasks",
-          "co_yield suspends and produces a value for the caller; co_await suspends and waits for an external result to become available",
-          "co_await cannot be used with coroutine_handle",
-          "They are identical — different syntax for the same operation",
-        ],
-        answer: 1,
-        explanation:
-          "`co_yield value` pushes a value out to the caller (generator pattern). `co_await awaitable` waits for something to become ready — if not ready, suspends and lets the awaitable arrange for resumption when it is (async I/O, timer, another coroutine completing). They serve complementary patterns: pull (co_yield) vs. push (co_await).",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-3-009-quiz-1',
+      type: 'choice',
+      text: 'What does `co_yield x` do in a coroutine?',
+      options: [
+        'Terminates the coroutine and returns x to the caller',
+        'Suspends the coroutine, saves its state, and makes x available to the caller',
+        'Allocates x on the heap for later retrieval',
+        'Launches a new coroutine with value x',
+      ],
+      answer: 'Suspends the coroutine, saves its state, and makes x available to the caller',
+      hints: ['The function pauses here, and can go on later.'],
+      explanation: '`co_yield x` calls `promise.yield_value(x)`, then suspends the coroutine. The coroutine\'s entire local state (variables, instruction pointer) is preserved. When `.resume()` is called on the coroutine handle, execution continues from immediately after the `co_yield`. `co_return` terminates the coroutine.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-009-quiz-2',
+      type: 'choice',
+      text: 'What does `initial_suspend() { return suspend_always{}; }` mean?',
+      options: [
+        'The coroutine runs to completion immediately on construction',
+        'The coroutine suspends immediately when called',
+        'The coroutine is destroyed before executing',
+        'The coroutine runs in a new thread',
+      ],
+      answer: 'The coroutine suspends immediately when called',
+      hints: ['It decides what happens before the first line of the body.'],
+      explanation: '`initial_suspend` controls what happens right after the coroutine frame is created. `suspend_always` means it suspends immediately — no code in the function body runs until you call `.resume()`. `suspend_never` means it runs until the first explicit suspend point. Most generators use `suspend_always` so they don\'t execute until asked.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-009-quiz-3',
+      type: 'choice',
+      text: 'Why should `final_suspend()` usually return `suspend_always`?',
+      options: [
+        'To avoid memory leaks',
+        'So the coroutine frame stays alive after completion, letting you read the final value before destroying it with h.destroy()',
+        'To make the coroutine restartable',
+        'final_suspend has no effect on behavior',
+      ],
+      answer: 'So the coroutine frame stays alive after completion, letting you read the final value before destroying it with h.destroy()',
+      hints: ['If the frame were gone, where would you read the last value?'],
+      explanation: 'When a coroutine completes, `final_suspend` determines whether the frame is destroyed immediately (`suspend_never`) or kept alive (`suspend_always`). If you\'re storing the final result in `promise.result`, you need the frame alive to read it. `suspend_always` lets your RAII wrapper read the result then call `h.destroy()` in its destructor.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-3-009-quiz-4',
+      type: 'choice',
+      text: 'What is the difference between `co_await` and `co_yield`?',
+      options: [
+        'co_await is for generators; co_yield is for async tasks',
+        'co_yield suspends and produces a value for the caller; co_await suspends and waits for an external result to become available',
+        'co_await cannot be used with coroutine_handle',
+        'They are identical — different syntax for the same operation',
+      ],
+      answer: 'co_yield suspends and produces a value for the caller; co_await suspends and waits for an external result to become available',
+      hints: ['One hands something out. The other waits for something.'],
+      explanation: '`co_yield value` pushes a value out to the caller (generator pattern). `co_await awaitable` waits for something to become ready — if not ready, suspends and lets the awaitable arrange for resumption when it is (async I/O, timer, another coroutine completing). They serve complementary patterns: pull (co_yield) vs. push (co_await).',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

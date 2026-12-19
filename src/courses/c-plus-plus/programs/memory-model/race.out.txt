@@ -1,0 +1,3 @@
+without sync: data race (UB)
+with volatile: still a race (volatile != atomic)
+use atomic or mutex

@@ -1,0 +1,4 @@
+before erase: 10 20 30 40 50
+after erase 20: 10 30 40 50
+erase-remove evens: 1 3 5
+valid it after erase: 30

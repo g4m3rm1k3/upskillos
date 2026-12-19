@@ -1,0 +1,2 @@
+Score 110 rejected: out of range
+Score 85 -> Grade B

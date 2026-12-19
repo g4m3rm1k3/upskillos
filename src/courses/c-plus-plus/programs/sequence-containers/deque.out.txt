@@ -1,0 +1,5 @@
+deque: 0 1 2 3 4 5 6 7 8 9
+front=0 back=9
+after pop_front: 1 2 3 4 5 6 7 8 9
+deque[3]=4
+after push_front 10: 10 1 2 3 4 5 6 7 8 9

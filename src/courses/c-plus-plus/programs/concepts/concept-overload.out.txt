@@ -1,0 +1,4 @@
+process int: 42
+process float: 3.14
+process other: hello
+sort_range (fast path) called

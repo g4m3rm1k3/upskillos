@@ -1,0 +1,4 @@
+parsed: GET /api/users HTTP/1.1
+host: example.com
+content-type: application/json
+body: 28 bytes

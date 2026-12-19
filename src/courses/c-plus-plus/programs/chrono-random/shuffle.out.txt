@@ -1,0 +1,4 @@
+original: 1 2 3 4 5 6 7 8 9 10
+shuffled: 2 7 8 1 6 10 9 3 4 5
+reshuffle: different
+sample 3: 4 7 10

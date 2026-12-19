@@ -1,0 +1,11 @@
+[==========] Running 4 tests.
+[ RUN      ] DivideTest.DivByZero
+[       OK ] DivideTest.DivByZero
+[ RUN      ] PrimeValues/PrimeTest.Check/0
+[       OK ] PrimeValues/PrimeTest.Check/0
+[ RUN      ] PrimeValues/PrimeTest.Check/1
+[       OK ] PrimeValues/PrimeTest.Check/1
+[ RUN      ] PrimeValues/PrimeTest.Check/2
+[       OK ] PrimeValues/PrimeTest.Check/2
+[==========] 4 tests ran.
+[  PASSED  ] 4 tests.

@@ -1,0 +1,7 @@
+server: 4 worker threads
+request 0: processed
+request 1: processed
+request 2: processed
+request 3: processed
+request 4: processed
+all done: 8ms

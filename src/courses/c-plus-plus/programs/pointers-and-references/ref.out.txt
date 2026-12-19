@@ -1,0 +1,4 @@
+y = 42
+ref = 42 (same object)
+after ref = 200: y = 200
+addr equal: 1

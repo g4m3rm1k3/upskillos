@@ -1,0 +1,2 @@
+Enter your full name: Hello, Alice Smith!
+Length: 11

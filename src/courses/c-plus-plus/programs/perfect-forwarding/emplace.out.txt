@@ -1,0 +1,6 @@
+push_back moved: Widget created
+Widget moved
+vector size: 1
+emplace_back: Widget created
+map emplace: Widget created
+entry added

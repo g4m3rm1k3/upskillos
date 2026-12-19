@@ -1,0 +1,5 @@
+[==========] Running 1 test.
+[ RUN      ] UserTest.FetchUser
+[       OK ] UserTest.FetchUser
+[==========] 1 test ran.
+[  PASSED  ] 1 test.

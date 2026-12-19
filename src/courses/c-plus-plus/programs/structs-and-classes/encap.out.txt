@@ -1,0 +1,4 @@
+Alice: $100
+deposit $50: ok
+withdraw $200: denied
+Alice: $150

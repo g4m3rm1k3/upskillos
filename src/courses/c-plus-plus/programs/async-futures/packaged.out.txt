@@ -1,0 +1,3 @@
+task created
+thread: running task
+result: 25

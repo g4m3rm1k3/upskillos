@@ -1,0 +1,5 @@
+v[2]=30  v.begin()+2=30
+advance by 2: 30
+next(begin)=20  prev(end)=50
+distance: 5
+list advance: 3

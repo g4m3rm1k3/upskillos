@@ -1,0 +1,4 @@
+Dog: speak=woof
+Cat: speak=meow
+Dog name: Rex  id=1
+count: 2

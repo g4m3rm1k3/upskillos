@@ -1,0 +1,3 @@
+words: hello world foo bar
+csv:  alice bob charlie
+custom split: one|two|three

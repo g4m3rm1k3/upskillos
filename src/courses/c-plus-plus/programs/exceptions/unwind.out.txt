@@ -1,0 +1,4 @@
+Lock acquired
+work in progress...
+Lock released
+Caught: something went wrong

@@ -1,0 +1,4 @@
+compile-time pi: 3.14159
+runtime pow: 8
+consteval only: 100
+if constexpr: int branch

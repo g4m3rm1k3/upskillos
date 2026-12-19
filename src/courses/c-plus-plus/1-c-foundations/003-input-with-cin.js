@@ -1,75 +1,3 @@
-const CIN_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Enter your age: You are 25 years old.\\nNext year: 26
-
-int main() {
-    int age;
-    cout << "Enter your age: ";
-    cin >> age;
-
-    cout << "You are " << age << " years old." << endl;
-    cout << "Next year: " << age + 1 << endl;
-
-    return 0;
-}`;
-
-const MULTI_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Enter two numbers: 10 5\\nSum = 15\\nProduct = 50\\nAverage = 7.5
-
-int main() {
-    double a, b;
-    cout << "Enter two numbers: ";
-    cin >> a >> b;   // chain: reads both values
-
-    cout << "Sum = "     << a + b       << endl;
-    cout << "Product = " << a * b       << endl;
-    cout << "Average = " << (a + b) / 2 << endl;
-
-    return 0;
-}`;
-
-const GETLINE_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Enter your full name: Hello, Alice Smith!\\nLength: 11
-
-int main() {
-    string fullName;
-    cout << "Enter your full name: ";
-    getline(cin, fullName);   // reads the entire line — spaces included
-
-    cout << "Hello, " << fullName << "!" << endl;
-    cout << "Length: " << fullName.length() << endl;
-
-    return 0;
-}`;
-
-const IGNORE_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Age: Name: Alice Smith\\nHello, Alice Smith, age 25!
-
-int main() {
-    int age;
-    cout << "Age: ";
-    cin >> age;
-
-    cin.ignore(1000, '\\n');   // discard the leftover '\\n' before getline
-
-    string name;
-    cout << "Name: ";
-    getline(cin, name);        // now reads the full line correctly
-
-    cout << "Hello, " << name << ", age " << age << "!" << endl;
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-003",
   slug: "input-with-cin",
@@ -96,23 +24,21 @@ const lesson = {
 
   intuition: {
     prose: [
-      "**Start with `cin >>`.** It's the simplest read — one variable, one value. The `>>` operator skips leading whitespace and reads until the next whitespace. The simulator pre-bakes the input in the `// __OUTPUT__:` annotation. On a real machine, the program pauses at `cin >>` and waits for you to type.",
+      "**Start with `cin >>`.** It's the simplest read — one variable, one value. The `>>` operator skips leading whitespace and reads until the next whitespace. In a terminal the program stops at `cin >>` and waits for you to type. Here you type the answers in the box under the code before you run it, one a line.",
     ],
     visualizations: [
       {
         id: "CppLab",
-        mathBridge: "**Run it. Then experiment:**\n\n- Change `int age` to `double age`. Enter `25.5` in the annotation — does it work?\n- What happens if the annotation implies non-numeric input (e.g., change the output to pretend the user typed `abc`)? What would happen on a real machine?\n- Add a second variable `string city` and read it: `cin >> city`. Update the output annotation to match.",
+        mathBridge: "**Run it. Then experiment:**\n\n- Change `int age` to `double age`. Type `25.5` in the box. What happens with `int age`, and what with `double age`?\n- Type `abc` instead of a number. The read fails, `age` becomes 0, and every later `cin >>` fails too.\n- Add a second variable `string city` and read it: `cin >> city`. Type both answers in the box.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CIN_CODE },
+          program: "input-with-cin/cin",
         },
       },
       {
         id: "CppLab",
-        mathBridge: "**Chained extraction — run it then explore:**\n\n- Swap `double a, b` to `int a, b`. Does integer division trap you? Try `10 5` then `7 2`.\n- Add a third variable `double c` and chain it: `cin >> a >> b >> c`. Update the annotation.\n- Change to read `a`, `b`, and a `char op` (`+`, `-`, `*`, `/`). Print a result based on `op`.",
+        mathBridge: "**Chained extraction — run it then explore:**\n\n- Swap `double a, b` to `int a, b`. Does integer division trap you? Try `10 5` then `7 2`.\n- Add a third variable `double c` and chain it: `cin >> a >> b >> c`.\n- Change to read `a`, `b`, and a `char op` (`+`, `-`, `*`, `/`). Print a result based on `op`.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": MULTI_CODE },
+          program: "input-with-cin/multi",
         },
       },
     ],
@@ -126,20 +52,19 @@ const lesson = {
     visualizations: [
       {
         id: "CppLab",
-        mathBridge: "**getline — run it then explore:**\n\n- Change the simulated name to `Bob Jones Jr.` — update the annotation. Does getline handle the space and the period?\n- Add `cout << fullName[0]` to print the first character. What does it print?\n- Use `fullName.substr(0, 5)` to print the first 5 characters.",
+        mathBridge: "**getline — run it then explore:**\n\n- Type the name `Bob Jones Jr.` Does getline handle the space and the period?\n- Add `cout << fullName[0]` to print the first character. What does it print?\n- Use `fullName.substr(0, 5)` to print the first 5 characters.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": GETLINE_CODE },
+          program: "input-with-cin/getline",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**The newline trap and the fix — run it then experiment:**\n\n- Remove `cin.ignore(...)` and run again. What does the output show for the name?\n- Change `cin.ignore(1000, '\\n')` to just `cin.ignore()` — does it still work? What's the difference?\n- Add a second `cin >> ` read (e.g., `int score`) after the age, before the getline. Do you need two `cin.ignore()` calls or one?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": IGNORE_CODE },
+          program: "input-with-cin/ignore",
         },
       },
+      { id: 'CppPractice', props: { practice: 'input-with-cin' } },
     ],
     callouts: [
       {
@@ -189,7 +114,7 @@ cout << name << " is " << age << " years old.";`,
     {
       difficulty: "easy",
       problem:
-        "Write a temperature converter. Read a Celsius value with `cin >>`, then print Fahrenheit (`F = C * 9.0/5.0 + 32`) and Kelvin (`K = C + 273.15`). Update the `__OUTPUT__` annotation to match your simulated input.",
+        "Write a temperature converter. Read a Celsius value with `cin >>`, then print Fahrenheit (`F = C * 9.0/5.0 + 32`) and Kelvin (`K = C + 273.15`). Type a few temperatures in the box and compare: 100 gives 212 and 373.15.",
       hint: "Use `double celsius; cin >> celsius;` then apply the formulas.",
       walkthrough: [
         "double celsius; cout << \"Celsius: \"; cin >> celsius;",
@@ -212,66 +137,68 @@ cout << name << " is " << age << " years old.";`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-003-q1",
-        type: "choice",
-        text: "What does `cin >> name` store when the user types `Alice Smith`?",
-        options: [
-          "Alice Smith",
-          "Alice",
-          "Smith",
-          "AliceSmith",
-        ],
-        answer: 1,
-        explanation:
-          "`>>` reads one whitespace-delimited token. It stops at the first space, so `name` gets `Alice` and ` Smith\\n` remains in the buffer.",
-      },
-      {
-        id: "cpp0-003-q2",
-        type: "choice",
-        text: "After `cin >> age;`, why does `getline(cin, name)` often give an empty string?",
-        options: [
-          "getline doesn't work after >> on the same cin",
-          "The '\\n' from pressing Enter is still in the buffer and getline reads it immediately",
-          "You need to flush cin first with cin.flush()",
-          "getline always returns empty on the first call",
-        ],
-        answer: 1,
-        explanation:
-          "`cin >> age` consumes the number but leaves the `\\n` in the buffer. `getline` reads until a newline and finds it immediately, returning empty string. Fix: `cin.ignore()` between them.",
-      },
-      {
-        id: "cpp0-003-q3",
-        type: "choice",
-        text: "Which statement reads an entire line including spaces into a string?",
-        options: [
-          "cin >> line;",
-          "getline(cin, line);",
-          "cin.read(line);",
-          "scanf(\"%s\", line);",
-        ],
-        answer: 1,
-        explanation:
-          "`getline(cin, line)` reads all characters up to (but not including) the newline, including spaces. `cin >> line` stops at the first whitespace.",
-      },
-      {
-        id: "cpp0-003-q4",
-        type: "choice",
-        text: "What does `cin.ignore(1000, '\\n')` do?",
-        options: [
-          "Clears the cin fail state",
-          "Discards up to 1000 characters from the buffer until a newline is found",
-          "Reads and ignores the next 1000 integers",
-          "Disables echo so typed characters aren't shown",
-        ],
-        answer: 1,
-        explanation:
-          "`cin.ignore(n, delim)` discards up to `n` characters, stopping when it discards the delimiter. `cin.ignore(1000, '\\n')` is the standard way to consume the leftover newline (and any other junk) before calling `getline`.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-003-quiz-1',
+      type: 'choice',
+      text: 'What does `cin >> name` store when the user types `Alice Smith`?',
+      options: [
+        'Alice Smith',
+        'Alice',
+        'Smith',
+        'AliceSmith',
+      ],
+      answer: 'Alice',
+      hints: ['`>>` stops at the first space.'],
+      explanation: '`>>` reads one whitespace-delimited token. It stops at the first space, so `name` gets `Alice` and ` Smith\\n` remains in the buffer.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-003-quiz-2',
+      type: 'choice',
+      text: 'After `cin >> age;`, why does `getline(cin, name)` often give an empty string?',
+      options: [
+        'getline doesn\'t work after >> on the same cin',
+        'The \'\\n\' from pressing Enter is still in the buffer and getline reads it immediately',
+        'You need to flush cin first with cin.flush()',
+        'getline always returns empty on the first call',
+      ],
+      answer: 'The \'\\n\' from pressing Enter is still in the buffer and getline reads it immediately',
+      hints: ['You typed a number and then pressed Enter. `>>` only took the number.'],
+      explanation: '`cin >> age` consumes the number but leaves the `\\n` in the buffer. `getline` reads until a newline and finds it immediately, returning empty string. Fix: `cin.ignore()` between them.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-003-quiz-3',
+      type: 'choice',
+      text: 'Which statement reads an entire line including spaces into a string?',
+      options: [
+        'cin >> line;',
+        'getline(cin, line);',
+        'cin.read(line);',
+        'scanf("%s", line);',
+      ],
+      answer: 'getline(cin, line);',
+      hints: ['Which of these knows about lines, and not only words?'],
+      explanation: '`getline(cin, line)` reads all characters up to (but not including) the newline, including spaces. `cin >> line` stops at the first whitespace.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-003-quiz-4',
+      type: 'choice',
+      text: 'What does `cin.ignore(1000, \'\\n\')` do?',
+      options: [
+        'Clears the cin fail state',
+        'Discards up to 1000 characters from the buffer until a newline is found',
+        'Reads and ignores the next 1000 integers',
+        'Disables echo so typed characters aren\'t shown',
+      ],
+      answer: 'Discards up to 1000 characters from the buffer until a newline is found',
+      hints: ['It is called between reading a number and reading a line. What is left over there?'],
+      explanation: '`cin.ignore(n, delim)` discards up to `n` characters, stopping when it discards the delimiter. `cin.ignore(1000, \'\\n\')` is the standard way to consume the leftover newline (and any other junk) before calling `getline`.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

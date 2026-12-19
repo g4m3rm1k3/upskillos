@@ -1,0 +1,4 @@
+int: integral=yes  arith=yes  trivial=yes
+double: float=yes  arith=yes
+string: trivial=no  copyable=yes
+pointer: ptr=yes  base_int=yes

@@ -1,0 +1,9 @@
+[==========] Running 3 tests.
+[ RUN      ] MathTest.AddPositive
+[       OK ] MathTest.AddPositive
+[ RUN      ] MathTest.AddNegative
+[       OK ] MathTest.AddNegative
+[ RUN      ] MathTest.IsEven
+[       OK ] MathTest.IsEven
+[==========] 3 tests ran.
+[  PASSED  ] 3 tests.

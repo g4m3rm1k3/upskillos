@@ -1,0 +1,2 @@
+Circle area=78.5397
+Rect area=24

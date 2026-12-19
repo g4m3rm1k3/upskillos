@@ -1,0 +1,5 @@
+operator new: 4 bytes (#1)
+operator new: 8 bytes (#2)
+*p = 42, *d = 3.14
+placement new: (1, 2) inside buf, no allocation
+allocs: 2

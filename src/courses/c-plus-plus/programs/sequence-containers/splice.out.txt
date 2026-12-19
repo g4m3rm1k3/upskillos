@@ -1,0 +1,5 @@
+a: 1 2 3
+b: 10 20 30
+after splice b into a at pos 2: 1 10 20 30 2 3
+b is now: empty
+after splice_one: 10 20 30 2 3  moved: 1

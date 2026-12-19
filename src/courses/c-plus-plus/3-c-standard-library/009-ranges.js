@@ -1,152 +1,3 @@
-const PIPELINE_CODE = `#include <iostream>
-#include <vector>
-#include <ranges>
-using namespace std;
-
-// __OUTPUT__: evens: 2 4 6 8 10\\nsquares of evens: 4 16 36 64 100\\nfirst 3 evens: 2 4 6
-
-int main() {
-    vector<int> v = {1,2,3,4,5,6,7,8,9,10};
-
-    // filter: lazy — only evaluates when iterated
-    auto evens = v | views::filter([](int x){ return x%2==0; });
-    cout << "evens: ";
-    for (int x : evens) cout << x << " ";
-    cout << "\\n";
-
-    // pipe multiple adapters: filter then transform
-    auto squaresOfEvens = v
-        | views::filter([](int x){ return x%2==0; })
-        | views::transform([](int x){ return x*x; });
-    cout << "squares of evens: ";
-    for (int x : squaresOfEvens) cout << x << " ";
-    cout << "\\n";
-
-    // take: limit to first n results
-    auto first3Evens = v
-        | views::filter([](int x){ return x%2==0; })
-        | views::take(3);
-    cout << "first 3 evens: ";
-    for (int x : first3Evens) cout << x << " ";
-    cout << "\\n";
-
-    return 0;
-}`;
-
-const VIEW_ADAPT_CODE = `#include <iostream>
-#include <vector>
-#include <ranges>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: reverse: 5 4 3 2 1\\ndrop 7: 8 9 10\\niota 0..4: 0 1 2 3 4\\niota even: 0 2 4 6 8
-
-int main() {
-    vector<int> v = {1,2,3,4,5};
-
-    // reverse: iterate backwards without copying
-    cout << "reverse: ";
-    for (int x : v | views::reverse) cout << x << " ";
-    cout << "\\n";
-
-    // drop: skip first n elements
-    vector<int> w = {1,2,3,4,5,6,7,8,9,10};
-    cout << "drop 7: ";
-    for (int x : w | views::drop(7)) cout << x << " ";
-    cout << "\\n";
-
-    // iota: infinite range starting from value
-    cout << "iota 0..4: ";
-    for (int x : views::iota(0) | views::take(5)) cout << x << " ";
-    cout << "\\n";
-
-    // compose: first 5 even numbers (iota is infinite)
-    cout << "iota even: ";
-    for (int x : views::iota(0)
-                | views::filter([](int x){ return x%2==0; })
-                | views::take(5))
-        cout << x << " ";
-    cout << "\\n";
-
-    return 0;
-}`;
-
-const RANGE_ALGO_CODE = `#include <iostream>
-#include <vector>
-#include <ranges>
-#include <algorithm>
-using namespace std;
-
-// __OUTPUT__: sorted: 1 2 3 4 5\\nfound 3: yes\\ncount evens: 5\\nall positive: yes\\npartitioned: 2 4 6 1 3 5
-
-int main() {
-    vector<int> v = {3,1,4,1,5,2};
-
-    // ranges algorithms: take the container directly (no begin/end)
-    ranges::sort(v);
-    cout << "sorted: ";
-    for (int x : v) cout << x << " ";
-    cout << "\\n";
-
-    // ranges::find: returns iterator
-    auto it = ranges::find(v, 3);
-    cout << "found 3: " << (it != v.end() ? "yes" : "no") << "\\n";
-
-    // ranges::count_if
-    vector<int> w = {1,2,3,4,5,6,7,8,9,10};
-    cout << "count evens: " << ranges::count_if(w, [](int x){ return x%2==0; }) << "\\n";
-
-    // ranges::all_of
-    cout << "all positive: "
-         << (ranges::all_of(w, [](int x){ return x>0; }) ? "yes" : "no") << "\\n";
-
-    // ranges::partition
-    vector<int> p = {1,2,3,4,5,6};
-    ranges::partition(p, [](int x){ return x%2==0; });
-    cout << "partitioned: ";
-    for (int x : p) cout << x << " ";
-    cout << "\\n";
-
-    return 0;
-}`;
-
-const SPLIT_JOIN_CODE = `#include <iostream>
-#include <vector>
-#include <ranges>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: split: hello | world | foo\\njoin: 1 2 3 4 5 6\\nkeys: alice bob\\nvalues: 95 87
-
-int main() {
-    // split view: split on delimiter
-    string s = "hello world foo";
-    cout << "split: ";
-    for (auto word : s | views::split(' ')) {
-        for (char c : word) cout << c;
-        cout << " | ";
-    }
-    cout << "\\n";
-
-    // join: flatten nested ranges
-    vector<vector<int>> nested = {{1,2,3},{4,5,6}};
-    cout << "join: ";
-    for (int x : nested | views::join) cout << x << " ";
-    cout << "\\n";
-
-    // transform to extract keys from pairs
-    vector<pair<string,int>> scores = {{"alice",95},{"bob",87}};
-    cout << "keys: ";
-    for (const auto& k : scores | views::keys) cout << k << " ";
-    cout << "\\n";
-
-    cout << "values: ";
-    for (const auto& v2 : scores | views::values) cout << v2 << " ";
-    cout << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-2-009",
   slug: "ranges",
@@ -181,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Filter and transform pipeline — run it then explore:**\n\n- Add `| views::take(2)` to the pipeline — does it stop early? (yes — lazy, only 2 elements evaluated)\n- Materialize the view into a vector: `auto result = squaresOfEvens | ranges::to<vector>()` (C++23) or `vector<int>(squaresOfEvens.begin(), squaresOfEvens.end())`.\n- `views::transform` vs `std::transform` — which requires an output range? (std::transform does, views::transform is lazy)\n- Chain 3 operations: filter odd, multiply by 3, drop first 2.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": PIPELINE_CODE },
+          program: "ranges/pipeline",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**View adaptors — run it then explore:**\n\n- `views::iota(1, 11)` — bounded iota, like 1..10.\n- `views::reverse` on a `forward_list` — compile error (needs bidirectional).\n- `views::drop_while([](int x){ return x<5; })` — drop while condition holds.\n- `views::take_while([](int x){ return x<5; })` — take while condition holds.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": VIEW_ADAPT_CODE },
+          program: "ranges/view-adapt",
         },
       },
     ],
@@ -206,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Range algorithms — run it then explore:**\n\n- `ranges::sort(v, greater<int>{})` — sort descending.\n- `ranges::sort(v, {}, [](int x){ return -x; })` — sort with projection.\n- `ranges::unique` + `erase` to remove duplicates (same as classic erase-unique idiom).\n- `ranges::copy(v, ostream_iterator<int>(cout, ' '))` — copy to stdout.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RANGE_ALGO_CODE },
+          program: "ranges/range-algo",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**split, join, keys/values — run it then explore:**\n\n- `views::split` on a string produces char ranges, not strings — collect into `string` with `string(word.begin(), word.end())`.\n- `views::join` on nested vectors — what's the type of each element?\n- `views::keys` on an `unordered_map` — does iteration order matter?\n- Add `| views::filter([](auto& p){ return p.second > 90; }) | views::keys` — names of students scoring > 90.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": SPLIT_JOIN_CODE },
+          program: "ranges/split-join",
         },
       },
+      { id: 'CppPractice', props: { practice: 'ranges' } },
     ],
     callouts: [
       {
@@ -299,66 +147,68 @@ int main() {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp2-009-q1",
-        type: "choice",
-        text: "When does a ranges pipeline `v | views::filter(f) | views::transform(g)` actually execute?",
-        options: [
-          "Immediately when the pipeline expression is evaluated",
-          "When you iterate over it (lazy — one element at a time)",
-          "When you call .materialize() on it",
-          "When the pipeline goes out of scope",
-        ],
-        answer: 1,
-        explanation:
-          "Range views are lazy. `v | filter | transform` creates an adaptor chain — no computation happens. When you iterate (`for (auto x : pipeline)` or call `begin()`/`*it++`), each increment pulls one element through the entire chain. Nothing executes until iteration.",
-      },
-      {
-        id: "cpp2-009-q2",
-        type: "choice",
-        text: "What is the memory advantage of `v | views::filter | views::transform` over the classic approach?",
-        options: [
-          "Ranges use less stack memory",
-          "The classic approach creates intermediate vectors; ranges pipeline creates none",
-          "Ranges compress the data",
-          "There is no memory difference",
-        ],
-        answer: 1,
-        explanation:
-          "O(1) extra memory. Classic `copy_if` → `transform` creates an intermediate vector after each step. A ranges pipeline threads each element through all adaptors without any intermediate storage — O(1) extra memory regardless of input size. For large inputs, this can be significant.",
-      },
-      {
-        id: "cpp2-009-q3",
-        type: "choice",
-        text: "What does `ranges::sort(v, {}, &Student::name)` do?",
-        options: [
-          "Sorts v using the default comparator on &Student::name",
-          "Sorts v by the 'name' member — {} uses default less<>, &Student::name is the projection",
-          "Passes a null comparator and sorts by pointer address",
-          "This is a compile error — ranges::sort doesn't support member pointers",
-        ],
-        answer: 1,
-        explanation:
-          "The third argument to `ranges::sort` is a *projection* — applied to each element before comparison. `&Student::name` projects each student to their name, so sorting is by name. The `{}` passes the default comparator `less<>`. This replaces a custom comparator lambda.",
-      },
-      {
-        id: "cpp2-009-q4",
-        type: "choice",
-        text: "What does `views::iota(0)` produce?",
-        options: [
-          "A vector containing {0}",
-          "An infinite lazy sequence 0, 1, 2, 3, ... — only generates values when iterated",
-          "A random number starting from 0",
-          "A compile error — iota requires a bounds argument",
-        ],
-        answer: 1,
-        explanation:
-          "`views::iota(0)` creates a lazy infinite sequence starting from 0. No values are generated until you iterate. Use `| views::take(n)` to limit it. `views::iota(0, 10)` creates a bounded sequence [0, 10). The infinite form is safe — it's only evaluated on demand.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-2-009-quiz-1',
+      type: 'choice',
+      text: 'When does a ranges pipeline `v | views::filter(f) | views::transform(g)` actually execute?',
+      options: [
+        'Immediately when the pipeline expression is evaluated',
+        'When you iterate over it (lazy — one element at a time)',
+        'When you call .materialize() on it',
+        'When the pipeline goes out of scope',
+      ],
+      answer: 'When you iterate over it (lazy — one element at a time)',
+      hints: ['The line that builds the pipeline does no work.'],
+      explanation: 'Range views are lazy. `v | filter | transform` creates an adaptor chain — no computation happens. When you iterate (`for (auto x : pipeline)` or call `begin()`/`*it++`), each increment pulls one element through the entire chain. Nothing executes until iteration.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-009-quiz-2',
+      type: 'choice',
+      text: 'What is the memory advantage of `v | views::filter | views::transform` over the classic approach?',
+      options: [
+        'Ranges use less stack memory',
+        'The classic approach creates intermediate vectors; ranges pipeline creates none',
+        'Ranges compress the data',
+        'There is no memory difference',
+      ],
+      answer: 'The classic approach creates intermediate vectors; ranges pipeline creates none',
+      hints: ['Count the vectors each version makes.'],
+      explanation: 'Classic `copy_if` → `transform` creates an intermediate vector after each step. A ranges pipeline threads each element through all adaptors without any intermediate storage — O(1) extra memory regardless of input size. For large inputs, this can be significant.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-009-quiz-3',
+      type: 'choice',
+      text: 'What does `ranges::sort(v, {}, &Student::name)` do?',
+      options: [
+        'Sorts v using the default comparator on &Student::name',
+        'Sorts v by the \'name\' member — {} uses default less<>, &Student::name is the projection',
+        'Passes a null comparator and sorts by pointer address',
+        'This is a compile error — ranges::sort doesn\'t support member pointers',
+      ],
+      answer: 'Sorts v by the \'name\' member — {} uses default less<>, &Student::name is the projection',
+      hints: ['The last argument says what to compare.'],
+      explanation: 'The third argument to `ranges::sort` is a *projection* — applied to each element before comparison. `&Student::name` projects each student to their name, so sorting is by name. The `{}` passes the default comparator `less<>`. This replaces a custom comparator lambda.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-2-009-quiz-4',
+      type: 'choice',
+      text: 'What does `views::iota(0)` produce?',
+      options: [
+        'A vector containing {0}',
+        'An infinite lazy sequence 0, 1, 2, 3, ... — only generates values when iterated',
+        'A random number starting from 0',
+        'A compile error — iota requires a bounds argument',
+      ],
+      answer: 'An infinite lazy sequence 0, 1, 2, 3, ... — only generates values when iterated',
+      hints: ['No end is given. When does that not matter?'],
+      explanation: '`views::iota(0)` creates a lazy infinite sequence starting from 0. No values are generated until you iterate. Use `| views::take(n)` to limit it. `views::iota(0, 10)` creates a bounded sequence [0, 10). The infinite form is safe — it\'s only evaluated on demand.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

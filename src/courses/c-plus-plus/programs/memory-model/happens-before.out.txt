@@ -1,0 +1,4 @@
+sequenced-before: within one thread
+synchronizes-with: across threads via atomic
+happens-before: transitive closure
+r1=0 r2=1 (not both 0)

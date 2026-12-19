@@ -1,0 +1,4 @@
+x = 42
+addr of x: 0x5bc9bffddc
+*ptr = 42
+after *ptr = 100: x = 100

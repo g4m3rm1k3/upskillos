@@ -1,0 +1,4 @@
+begin/end: 10 20 30 40 50
+rbegin/rend: 50 40 30 20 10
+range-for: 10 20 30 40 50
+list: 1 2 3 4 5

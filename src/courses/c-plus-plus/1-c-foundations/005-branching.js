@@ -1,96 +1,3 @@
-const IF_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Score: 85\\nGrade: B\\nPassed: yes
-
-int main() {
-    int score = 85;
-    cout << "Score: " << score << endl;
-
-    string grade;
-    if      (score >= 90) grade = "A";
-    else if (score >= 80) grade = "B";
-    else if (score >= 70) grade = "C";
-    else if (score >= 60) grade = "D";
-    else                  grade = "F";
-
-    cout << "Grade: " << grade << endl;
-
-    string result = (score >= 60) ? "yes" : "no";
-    cout << "Passed: " << result << endl;
-
-    return 0;
-}`;
-
-const SWITCH_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Day 3 = Wednesday
-
-int main() {
-    int day = 3;
-    string name;
-
-    switch (day) {
-        case 1:  name = "Monday";    break;
-        case 2:  name = "Tuesday";   break;
-        case 3:  name = "Wednesday"; break;
-        case 4:  name = "Thursday";  break;
-        case 5:  name = "Friday";    break;
-        default: name = "Weekend";   break;
-    }
-
-    cout << "Day " << day << " = " << name << endl;
-    return 0;
-}`;
-
-const TERNARY_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: abs(-7) = 7\\nsign of 42 = positive\\nmax(3, 9) = 9
-
-int main() {
-    int x = -7;
-    int abs_x = (x >= 0) ? x : -x;
-    cout << "abs(" << x << ") = " << abs_x << endl;
-
-    int n = 42;
-    string sign = (n > 0) ? "positive" : (n < 0) ? "negative" : "zero";
-    cout << "sign of " << n << " = " << sign << endl;
-
-    int a = 3, b = 9;
-    int bigger = (a > b) ? a : b;
-    cout << "max(" << a << ", " << b << ") = " << bigger << endl;
-
-    return 0;
-}`;
-
-const GUARD_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Score 110 rejected: out of range\\nScore 85 -> Grade B
-
-string getGrade(int score) {
-    // Guard clauses: reject invalid input first, at low indent
-    if (score < 0 || score > 100) {
-        return "rejected: out of range";
-    }
-    // Main logic is flat — no nesting needed
-    if (score >= 90) return "A";
-    if (score >= 80) return "B";
-    if (score >= 70) return "C";
-    if (score >= 60) return "D";
-    return "F";
-}
-
-int main() {
-    cout << "Score 110 " << getGrade(110) << endl;
-    cout << "Score 85 -> Grade " << getGrade(85) << endl;
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-005",
   slug: "branching",
@@ -124,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it — then experiment:**\n\n- Change `score = 85` to `95`, `79`, `65`, `55` — does the grade update correctly?\n- What happens if you change the order of else-if branches (put `>= 80` before `>= 90`)? Try it.\n- Change the ternary `score >= 60` to test against a different threshold.\n- Add a check at the top: `if (score < 0 || score > 100)` — print an error and return early.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": IF_CODE },
+          program: "branching/if",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**switch — run it then explore:**\n\n- Change `day = 3` to `7` — do you see `Weekend`?\n- Remove the `break` after `case 3` — what happens? This is fallthrough.\n- Try grouping cases: `case 6: case 7: name = \"Weekend\"; break;` — both match.\n- Try switching on a `char`: `char c = 'A'; switch(c)` — does it compile? switch works on any integral type.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": SWITCH_CODE },
+          program: "branching/switch",
         },
       },
     ],
@@ -149,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Ternary — run it then explore:**\n\n- What does `(a > b) ? a : b` compute for other values? Try `a=10, b=5` and `a=5, b=10`.\n- Write a `clamp` using nested ternaries: `int clamped = (x < 0) ? 0 : (x > 100) ? 100 : x;`\n- Try `cout << ((x > 0) ? \"pos\" : \"non-pos\") << endl;` — ternary directly in cout.\n- What type does `(true) ? 1 : 2.5` produce? (Hint: the compiler finds a common type)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": TERNARY_CODE },
+          program: "branching/ternary",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Guard clauses — run it then explore:**\n\n- Try `getGrade(-5)` and `getGrade(101)` — does the guard reject them?\n- Remove the guard clause and see how the function would need to be restructured with nested ifs.\n- Add another guard: reject scores exactly 0 with a specific message `\"zero score\"`.\n- Add a function `string classify(int n)` that returns \"negative\", \"zero\", or \"positive\" using guard clauses.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": GUARD_CODE },
+          program: "branching/guard",
         },
       },
+      { id: 'CppPractice', props: { practice: 'branching' } },
     ],
     callouts: [
       {
@@ -228,66 +132,68 @@ switch (c) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-005-q1",
-        type: "choice",
-        text: "In an if-else if-else chain, how many branches execute when the first condition is true?",
-        options: [
-          "All conditions are checked",
-          "Only the first matching branch, then control jumps past the chain",
-          "The matching branch and all subsequent ones",
-          "It depends on whether conditions overlap",
-        ],
-        answer: 1,
-        explanation:
-          "Only one branch executes. Once a true condition is found, its block runs and all remaining else-if and else blocks are skipped.",
-      },
-      {
-        id: "cpp0-005-q2",
-        type: "choice",
-        text: "What happens in a switch when you omit `break` from a case?",
-        options: [
-          "Control exits the switch",
-          "A compile error",
-          "Execution falls through and runs the next case's code",
-          "The switch restarts from case 1",
-        ],
-        answer: 2,
-        explanation:
-          "Without `break`, execution falls through — the next case's statements run even if that case label didn't match. Mark intentional fallthrough with `[[fallthrough]]`.",
-      },
-      {
-        id: "cpp0-005-q3",
-        type: "choice",
-        text: "What types can be used as the expression in `switch (expr)`?",
-        options: [
-          "Any type",
-          "Only int",
-          "Integral types: int, char, enum, bool, long",
-          "Integral types and floating-point types",
-        ],
-        answer: 2,
-        explanation:
-          "`switch` requires an integral expression. You cannot switch on `double`, `float`, or `string` — use if-else for those.",
-      },
-      {
-        id: "cpp0-005-q4",
-        type: "choice",
-        text: "What does `int x = (a > b) ? a : b;` compute?",
-        options: [
-          "The minimum of a and b",
-          "The maximum of a and b",
-          "a minus b",
-          "1 if a > b, else 0",
-        ],
-        answer: 1,
-        explanation:
-          "The ternary evaluates to `a` when `a > b`, otherwise `b`. This returns the larger of the two — the maximum.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-005-quiz-1',
+      type: 'choice',
+      text: 'In an if-else if-else chain, how many branches execute when the first condition is true?',
+      options: [
+        'All conditions are checked',
+        'Only the first matching branch, then control jumps past the chain',
+        'The matching branch and all subsequent ones',
+        'It depends on whether conditions overlap',
+      ],
+      answer: 'Only the first matching branch, then control jumps past the chain',
+      hints: ['Every later part starts with else.'],
+      explanation: 'Only one branch executes. Once a true condition is found, its block runs and all remaining else-if and else blocks are skipped.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-005-quiz-2',
+      type: 'choice',
+      text: 'What happens in a switch when you omit `break` from a case?',
+      options: [
+        'Control exits the switch',
+        'A compile error',
+        'Execution falls through and runs the next case\'s code',
+        'The switch restarts from case 1',
+      ],
+      answer: 'Execution falls through and runs the next case\'s code',
+      hints: ['`break` is what leaves the switch. Without it, what is the next line?'],
+      explanation: 'Without `break`, execution falls through — the next case\'s statements run even if that case label didn\'t match. Mark intentional fallthrough with `[[fallthrough]]`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-005-quiz-3',
+      type: 'choice',
+      text: 'What types can be used as the expression in `switch (expr)`?',
+      options: [
+        'Any type',
+        'Only int',
+        'Integral types: int, char, enum, bool, long',
+        'Integral types and floating-point types',
+      ],
+      answer: 'Integral types: int, char, enum, bool, long',
+      hints: ['A case label must be exactly equal, and has to be a whole number underneath.'],
+      explanation: '`switch` requires an integral expression. You cannot switch on `double`, `float`, or `string` — use if-else for those.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-005-quiz-4',
+      type: 'choice',
+      text: 'What does `int x = (a > b) ? a : b;` compute?',
+      options: [
+        'The minimum of a and b',
+        'The maximum of a and b',
+        'a minus b',
+        '1 if a > b, else 0',
+      ],
+      answer: 'The maximum of a and b',
+      hints: ['Try it with a = 5 and b = 3, then the other way round.'],
+      explanation: 'The ternary evaluates to `a` when `a > b`, otherwise `b`. This returns the larger of the two — the maximum.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

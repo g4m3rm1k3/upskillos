@@ -1,0 +1,3 @@
+sum: 15
+print: 1 hello 3.14
+make: Widget(5, hello)

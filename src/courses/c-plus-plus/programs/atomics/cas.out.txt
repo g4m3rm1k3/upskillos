@@ -1,0 +1,3 @@
+CAS succeeded: old=0 new=1
+CAS failed: expected=1 actual=1
+final: 5

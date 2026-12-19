@@ -1,0 +1,3 @@
+square(5)=25
+addOffset(7)=17
+factor=3 multiply(5)=15

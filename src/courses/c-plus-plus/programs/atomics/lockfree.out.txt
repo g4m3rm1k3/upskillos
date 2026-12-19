@@ -1,0 +1,5 @@
+lock-free stack push/pop
+popped: 3
+popped: 2
+popped: 1
+is_lock_free: 1

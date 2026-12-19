@@ -1,0 +1,3 @@
+profiling: gprof/perf/vtune
+hot function found
+optimized: 10x speedup

@@ -1,0 +1,8 @@
+first: built
+---
+second: built
+second (moved): built by a move
+second: destroyed, nothing to free
+---
+second (moved): destroyed, memory freed
+first: destroyed, memory freed

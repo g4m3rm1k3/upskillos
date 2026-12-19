@@ -1,0 +1,5 @@
+buffer pool: 4 slots
+alloc: buf[0] buf[1]
+return: buf[0]
+reuse: buf[0]
+zero-copy pipeline

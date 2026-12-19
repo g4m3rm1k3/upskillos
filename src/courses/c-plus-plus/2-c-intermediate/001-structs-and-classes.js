@@ -1,124 +1,3 @@
-const STRUCT_CODE = `#include <iostream>
-#include <cmath>
-using namespace std;
-
-// __OUTPUT__: A=(1, 2)  B=(4, 6)\\ndistance: 5
-
-struct Point {
-    double x, y;
-
-    double distanceTo(const Point& other) const {
-        double dx = x - other.x, dy = y - other.y;
-        return sqrt(dx*dx + dy*dy);
-    }
-
-    void print() const { cout << "(" << x << ", " << y << ")"; }
-};
-
-int main() {
-    Point A{1, 2}, B{4, 6};
-    cout << "A="; A.print();
-    cout << "  B="; B.print(); cout << endl;
-    cout << "distance: " << A.distanceTo(B) << endl;
-    return 0;
-}`;
-
-const CLASS_CODE = `#include <iostream>
-#include <cmath>
-using namespace std;
-
-// __OUTPUT__: area=78.5398\\ncontains (3,4)? 1\\ncontains (6,0)? 0
-
-class Circle {
-private:
-    double cx, cy, radius;   // private: only accessible inside the class
-
-public:
-    // Constructor: initializer list initializes before the body runs
-    Circle(double x, double y, double r) : cx(x), cy(y), radius(r) {}
-
-    double area() const { return 3.14159265 * radius * radius; }
-
-    bool contains(double px, double py) const {
-        double dx = px - cx, dy = py - cy;
-        return sqrt(dx*dx + dy*dy) <= radius;
-    }
-};
-
-int main() {
-    Circle c(0, 0, 5);
-    cout << "area=" << c.area() << endl;
-    cout << "contains (3,4)? " << c.contains(3, 4) << endl;
-    cout << "contains (6,0)? " << c.contains(6, 0) << endl;
-    return 0;
-}`;
-
-const CONST_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Counter: 0\\nafter increment: 1\\nvalue (const ref): 1
-
-class Counter {
-    int value;
-public:
-    Counter() : value(0) {}   // initializer list
-
-    void increment() { value++; }         // non-const: modifies state
-    int  get() const { return value; }    // const: safe on const objects
-    void reset()     { value = 0; }
-};
-
-void printCounter(const Counter& c) {
-    // c.increment();  // ERROR: can't call non-const on const ref
-    cout << "value (const ref): " << c.get() << endl;
-}
-
-int main() {
-    Counter c;
-    cout << "Counter: " << c.get() << endl;
-    c.increment();
-    cout << "after increment: " << c.get() << endl;
-    printCounter(c);
-    return 0;
-}`;
-
-const ENCAP_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Alice: $100\\ndeposit $50: ok\\nwithdraw $200: denied\\nAlice: $150
-
-class BankAccount {
-    string owner;
-    double balance;
-public:
-    BankAccount(string name, double initial)
-        : owner(name), balance(initial > 0 ? initial : 0) {}
-
-    bool deposit(double amount) {
-        if (amount <= 0) return false;
-        balance += amount; return true;
-    }
-
-    bool withdraw(double amount) {
-        if (amount <= 0 || amount > balance) return false;
-        balance -= amount; return true;
-    }
-
-    void print() const {
-        cout << owner << ": $" << balance << endl;
-    }
-};
-
-int main() {
-    BankAccount acc("Alice", 100);
-    acc.print();
-    cout << "deposit $50: " << (acc.deposit(50) ? "ok" : "denied") << endl;
-    cout << "withdraw $200: " << (acc.withdraw(200) ? "ok" : "denied") << endl;
-    acc.print();
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-1-001",
   slug: "structs-and-classes",
@@ -152,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it — then build on Point:**\n\n- Add a `midpoint(const Point& other) const` method that returns the midpoint.\n- Add a `bool operator==(const Point& other) const` to compare two points.\n- Create a `vector<Point>` and sort by distance from the origin: `sqrt(x*x + y*y)`.\n- What happens if you try `Point p; p.x = 3;` — is that valid for a struct?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": STRUCT_CODE },
+          program: "structs-and-classes/struct",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Class with private members — run it then explore:**\n\n- Try `c.radius = 10;` — compile error (private). Why is this good?\n- Add a `setRadius(double r)` method that validates `r > 0` before setting.\n- Add `double perimeter() const { return 2 * 3.14159 * radius; }`.\n- Add a `static Circle unit()` factory method that returns a circle at (0,0) radius 1.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CLASS_CODE },
+          program: "structs-and-classes/class",
         },
       },
     ],
@@ -177,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**const methods — run it then explore:**\n\n- Try calling `c.increment()` from inside `printCounter` — what error do you get?\n- Add `void resetToValue(int v) const { value = v; }` — compile error because the method is const but modifies state.\n- Declare `const Counter cc; cc.get();` — works. `cc.increment();` — error.\n- Add `mutable int callCount;` to Counter and increment it inside `get()` — mutable bypasses const.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CONST_CODE },
+          program: "structs-and-classes/const",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Encapsulation with invariants — run it then explore:**\n\n- Try `acc.balance = 1000000;` — compile error (private). This is the point.\n- Add a `transfer(BankAccount& other, double amount)` method — withdraw from this, deposit to other.\n- Change the constructor to reject negative initial balances by setting them to 0. Does the current code do that?\n- Add a `string getOwner() const` getter — why make this const?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ENCAP_CODE },
+          program: "structs-and-classes/encap",
         },
       },
+      { id: 'CppPractice', props: { practice: 'structs-and-classes' } },
     ],
     callouts: [
       {
@@ -276,66 +152,68 @@ cout << Widget::count();  // 0 — destructors ran`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp1-001-q1",
-        type: "choice",
-        text: "What is the only difference between `struct` and `class` in C++?",
-        options: [
-          "struct can't have methods; class can",
-          "struct defaults to public access; class defaults to private",
-          "struct is on the stack; class is on the heap",
-          "struct can't inherit; class can",
-        ],
-        answer: 1,
-        explanation:
-          "In C++, the only technical difference is default access: `struct` members are `public` by default, `class` members are `private`. Both can have methods, inheritance, and constructors.",
-      },
-      {
-        id: "cpp1-001-q2",
-        type: "choice",
-        text: "Why mark a method `const` (e.g., `double area() const`)?",
-        options: [
-          "To make it faster",
-          "So it can be called on const objects/references and signals it doesn't modify state",
-          "To prevent it from being overridden",
-          "To allow it to access private members",
-        ],
-        answer: 1,
-        explanation:
-          "`const` methods can be called on `const` objects and `const` references. Without `const`, you can't call the method through a const reference — even if it doesn't actually modify anything. It also signals intent to readers.",
-      },
-      {
-        id: "cpp1-001-q3",
-        type: "choice",
-        text: "What advantage does making `balance` private in BankAccount give?",
-        options: [
-          "It makes the balance inaccessible from everywhere",
-          "External code must go through deposit/withdraw, which enforce validation rules",
-          "It prevents the balance from being read",
-          "It makes the class faster",
-        ],
-        answer: 1,
-        explanation:
-          "Private members can only be modified by the class's own methods. This forces all modifications through `deposit` and `withdraw`, which enforce the 'balance can't go negative' invariant. Public access would let any code bypass these rules.",
-      },
-      {
-        id: "cpp1-001-q4",
-        type: "choice",
-        text: "What does the member initializer list `Counter() : value(0) {}` do differently from `Counter() { value = 0; }`?",
-        options: [
-          "No functional difference for int members",
-          "Initializer list constructs directly; body-assignment constructs then assigns",
-          "Initializer list is slower",
-          "Body-assignment works for const members; initializer list doesn't",
-        ],
-        answer: 1,
-        explanation:
-          "Matters for complex types. For `int`, both are functionally identical. For complex types, the initializer list constructs the member directly from arguments (one step), while the body first default-constructs then assigns (two steps). `const` members and references MUST use the initializer list — they cannot be assigned in the body.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-1-001-quiz-1',
+      type: 'choice',
+      text: 'What is the only difference between `struct` and `class` in C++?',
+      options: [
+        'struct can\'t have methods; class can',
+        'struct defaults to public access; class defaults to private',
+        'struct is on the stack; class is on the heap',
+        'struct can\'t inherit; class can',
+      ],
+      answer: 'struct defaults to public access; class defaults to private',
+      hints: ['Look at what you may touch when you write neither public nor private.'],
+      explanation: 'In C++, the only technical difference is default access: `struct` members are `public` by default, `class` members are `private`. Both can have methods, inheritance, and constructors.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-001-quiz-2',
+      type: 'choice',
+      text: 'Why mark a method `const` (e.g., `double area() const`)?',
+      options: [
+        'To make it faster',
+        'So it can be called on const objects/references and signals it doesn\'t modify state',
+        'To prevent it from being overridden',
+        'To allow it to access private members',
+      ],
+      answer: 'So it can be called on const objects/references and signals it doesn\'t modify state',
+      hints: ['A function that takes `const Shape& s` wants to call `s.area()`.'],
+      explanation: '`const` methods can be called on `const` objects and `const` references. Without `const`, you can\'t call the method through a const reference — even if it doesn\'t actually modify anything. It also signals intent to readers.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-001-quiz-3',
+      type: 'choice',
+      text: 'What advantage does making `balance` private in BankAccount give?',
+      options: [
+        'It makes the balance inaccessible from everywhere',
+        'External code must go through deposit/withdraw, which enforce validation rules',
+        'It prevents the balance from being read',
+        'It makes the class faster',
+      ],
+      answer: 'External code must go through deposit/withdraw, which enforce validation rules',
+      hints: ['Who would check for a negative balance if anyone could set it?'],
+      explanation: 'Private members can only be modified by the class\'s own methods. This forces all modifications through `deposit` and `withdraw`, which enforce the \'balance can\'t go negative\' invariant. Public access would let any code bypass these rules.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-1-001-quiz-4',
+      type: 'choice',
+      text: 'What does the member initializer list `Counter() : value(0) {}` do differently from `Counter() { value = 0; }`?',
+      options: [
+        'No functional difference for int members',
+        'Initializer list constructs directly; body-assignment constructs then assigns',
+        'Initializer list is slower',
+        'Body-assignment works for const members; initializer list doesn\'t',
+      ],
+      answer: 'Initializer list constructs directly; body-assignment constructs then assigns',
+      hints: ['Before the body starts, do the members exist yet?'],
+      explanation: 'Matters for complex types. For `int`, both are functionally identical. For complex types, the initializer list constructs the member directly from arguments (one step), while the body first default-constructs then assigns (two steps). `const` members and references MUST use the initializer list — they cannot be assigned in the body.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

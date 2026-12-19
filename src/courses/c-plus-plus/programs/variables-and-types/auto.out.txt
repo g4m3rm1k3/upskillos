@@ -1,0 +1,5 @@
+count = 0
+name = Alice
+temp = 36.6
+flag = 1
+PI = 3.14159

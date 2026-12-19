@@ -1,93 +1,3 @@
-const INT_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: a = 42\\nb = -7\\nsum = 35\\nproduct = -294\\na / b = -6\\na % b = 0
-
-int main() {
-    int a = 42;
-    int b = -7;
-
-    cout << "a = "       << a     << endl;
-    cout << "b = "       << b     << endl;
-    cout << "sum = "     << a + b << endl;
-    cout << "product = " << a * b << endl;
-    cout << "a / b = "   << a / b << endl;
-    cout << "a % b = "   << a % b << endl;
-
-    return 0;
-}`;
-
-const FLOAT_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: 7 / 2 = 3\\n7.0 / 2 = 3.5\\npi = 3.14159\\nprecision trap: 0.30000000000000004
-
-int main() {
-    // Integer division truncates — this surprises beginners
-    cout << "7 / 2 = "   << 7 / 2   << endl;   // 3, not 3.5
-    cout << "7.0 / 2 = " << 7.0 / 2 << endl;   // 3.5
-
-    double pi = 3.14159265358979;
-    cout << "pi = " << pi << endl;
-
-    // 0.1 cannot be stored exactly in binary
-    double x = 0.1 + 0.2;
-    cout << "precision trap: " << x << endl;
-
-    return 0;
-}`;
-
-const AUTO_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: count = 0\\nname = Alice\\ntemp = 36.6\\nflag = 1\\nPI = 3.14159
-
-int main() {
-    // auto: compiler deduces type from the initial value
-    auto count = 0;                // int
-    auto name  = string("Alice");  // std::string
-    auto temp  = 36.6;             // double
-    auto flag  = true;             // bool
-
-    cout << "count = " << count << endl;
-    cout << "name = "  << name  << endl;
-    cout << "temp = "  << temp  << endl;
-    cout << "flag = "  << flag  << endl;
-
-    // const: value locked after initialization
-    const double PI = 3.14159;
-    cout << "PI = " << PI << endl;
-
-    // PI = 3.0;  // ← compile error: assignment to const
-
-    return 0;
-}`;
-
-const SIZES_CODE = `#include <iostream>
-#include <climits>
-using namespace std;
-
-// __OUTPUT__: sizeof(int) = 4\\nsizeof(double) = 8\\nsizeof(char) = 1\\nINT_MAX = 2147483647\\nOverflow wraps: -2147483648\\n'A' as int = 65
-
-int main() {
-    cout << "sizeof(int) = "    << sizeof(int)    << endl;
-    cout << "sizeof(double) = " << sizeof(double) << endl;
-    cout << "sizeof(char) = "   << sizeof(char)   << endl;
-
-    cout << "INT_MAX = " << INT_MAX << endl;
-
-    // Signed overflow: silently wraps around
-    int overflow = INT_MAX + 1;
-    cout << "Overflow wraps: " << overflow << endl;
-
-    // char is just a small integer — 'A' is ASCII 65
-    char letter = 'A';
-    cout << "'A' as int = " << (int)letter << endl;
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-002",
   slug: "variables-and-types",
@@ -122,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it, then explore:**\n\n- What does `%` (modulo) actually compute? Try `10 % 3`, `15 % 4`.\n- Try `a / b` with `b = 5`. Does it round or truncate?\n- Set `a = 2147483647` and add 1. What do you get? Include `<climits>` and use `INT_MAX`.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": INT_CODE },
+          program: "variables-and-types/int",
         },
       },
       {
         id: "CppLab",
-        mathBridge: "**The integer division trap:**\n\n- Run it. Why does `7 / 2` give `3` but `7.0 / 2` gives `3.5`?\n- Fix it a third way: cast — `(double)7 / 2`.\n- Can you ever make `0.1 + 0.2` print exactly `0.3`? Why not?\n- Add: `bool equal = (0.1 + 0.2 == 0.3); cout << equal;` — what prints?",
+        mathBridge: "**The integer division trap:**\n\n- Run it. Why does `7 / 2` give `3` but `7.0 / 2` gives `3.5`?\n- Fix it a third way: cast — `(double)7 / 2`.\n- The sum prints as `0.3`, because `cout` shows 6 digits. Put `cout << setprecision(17);` before it (and `#include <iomanip>`). What is it really?\n- Add: `bool equal = (0.1 + 0.2 == 0.3); cout << equal;` — what prints?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": FLOAT_CODE },
+          program: "variables-and-types/float",
         },
       },
     ],
@@ -147,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**auto, const, and type sizes:**\n\n- Run it. Add `auto z = 42;` — use `sizeof(z)` to confirm it's an int (4 bytes).\n- Try to reassign `PI = 3.0;` — read the compiler error carefully.\n- Change `auto temp = 36.6;` to `auto temp = 36.6f;` — use `sizeof` to see the difference.\n- Add `long long big = 9000000000LL;` — print it and its size.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": AUTO_CODE },
+          program: "variables-and-types/auto",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Sizes, limits, and overflow — run and observe:**\n\n- Change `INT_MAX + 1` to `INT_MAX + 1LL` (64-bit addition). No overflow!\n- Change `char letter = 'A'` to `'Z'` — what number is it?\n- Add `unsigned int u = 0; u -= 1;` — unsigned wraps differently than signed. What do you get?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": SIZES_CODE },
+          program: "variables-and-types/sizes",
         },
       },
+      { id: 'CppPractice', props: { practice: 'variables-and-types' } },
     ],
     callouts: [
       {
@@ -227,56 +134,68 @@ const double TAX = 0.13;
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-002-q1",
-        type: "choice",
-        text: "What does `7 / 2` evaluate to in C++?",
-        options: ["3.5", "3", "4", "3.0"],
-        answer: 1,
-        explanation:
-          "When both operands are integers, C++ performs integer division — the result is truncated toward zero. `7 / 2 = 3`. To get `3.5`, make at least one operand a double: `7.0 / 2` or `(double)7 / 2`.",
-      },
-      {
-        id: "cpp0-002-q2",
-        type: "choice",
-        text: "What type does `auto x = 3.14;` give `x`?",
-        options: ["float", "double", "int", "long double"],
-        answer: 1,
-        explanation:
-          "Floating-point literals without a suffix are `double` in C++. `auto` deduces the type from the initializer, so `x` is `double`. Use `3.14f` for `float` or `3.14L` for `long double`.",
-      },
-      {
-        id: "cpp0-002-q3",
-        type: "choice",
-        text: "Why is `if (a + b == 0.3)` dangerous when `a = 0.1` and `b = 0.2`?",
-        options: [
-          "Floating-point addition is always exact",
-          "0.1 and 0.2 can't be represented exactly in binary",
-          "The `==` operator is not defined for double",
-          "You must cast to int before comparing",
-        ],
-        answer: 1,
-        explanation:
-          "Their sum may differ from 0.3 by a tiny rounding error. Floating-point numbers are stored in binary, and 0.1 and 0.2 are repeating fractions in binary — like 1/3 in decimal. The nearest representable values add up to something like 0.30000000000000004, not exactly 0.3. Use `fabs(a + b - 0.3) < 1e-9` for floating-point comparisons.",
-      },
-      {
-        id: "cpp0-002-q4",
-        type: "choice",
-        text: "What does `const double PI = 3.14159;` prevent?",
-        options: [
-          "PI from being used in expressions",
-          "PI from being reassigned after initialization",
-          "PI from being printed with cout",
-          "PI from being passed to functions",
-        ],
-        answer: 1,
-        explanation:
-          "`const` makes a variable read-only after initialization. You can use `PI` in expressions, pass it to functions, and print it — but any attempt to assign a new value is a compile error. It documents intent and catches accidental modifications.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-002-quiz-1',
+      type: 'choice',
+      text: 'What does `7 / 2` evaluate to in C++?',
+      options: [
+        '3.5',
+        '3',
+        '4',
+        '3.0',
+      ],
+      answer: '3',
+      hints: ['Both numbers are whole, so the answer is whole too.'],
+      explanation: 'When both operands are integers, C++ performs integer division — the result is truncated toward zero. `7 / 2 = 3`. To get `3.5`, make at least one operand a double: `7.0 / 2` or `(double)7 / 2`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-002-quiz-2',
+      type: 'choice',
+      text: 'What type does `auto x = 3.14;` give `x`?',
+      options: [
+        'float',
+        'double',
+        'int',
+        'long double',
+      ],
+      answer: 'double',
+      hints: ['What type is a number with a point and no letter after it?'],
+      explanation: 'Floating-point literals without a suffix are `double` in C++. `auto` deduces the type from the initializer, so `x` is `double`. Use `3.14f` for `float` or `3.14L` for `long double`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-002-quiz-3',
+      type: 'choice',
+      text: 'Why is `if (a + b == 0.3)` dangerous when `a = 0.1` and `b = 0.2`?',
+      options: [
+        'Floating-point addition is always exact',
+        '0.1 and 0.2 can\'t be represented exactly in binary',
+        'The `==` operator is not defined for double',
+        'You must cast to int before comparing',
+      ],
+      answer: '0.1 and 0.2 can\'t be represented exactly in binary',
+      hints: ['Try writing 1/3 in decimals. The computer has the same trouble with 0.1, in binary.'],
+      explanation: 'Their sum may differ from 0.3 by a tiny rounding error. Floating-point numbers are stored in binary, and 0.1 and 0.2 are repeating fractions in binary — like 1/3 in decimal. The nearest representable values add up to something like 0.30000000000000004, not exactly 0.3. Use `fabs(a + b - 0.3) < 1e-9` for floating-point comparisons.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-002-quiz-4',
+      type: 'choice',
+      text: 'What does `const double PI = 3.14159;` prevent?',
+      options: [
+        'PI from being used in expressions',
+        'PI from being reassigned after initialization',
+        'PI from being printed with cout',
+        'PI from being passed to functions',
+      ],
+      answer: 'PI from being reassigned after initialization',
+      hints: ['const is about what may happen to the variable after this line.'],
+      explanation: '`const` makes a variable read-only after initialization. You can use `PI` in expressions, pass it to functions, and print it — but any attempt to assign a new value is a compile error. It documents intent and catches accidental modifications.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

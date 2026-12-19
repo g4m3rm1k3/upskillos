@@ -1,0 +1,2 @@
+built: Request{url=api/users, method=GET, timeout=30, auth=true}
+command: undo stack has 2 ops

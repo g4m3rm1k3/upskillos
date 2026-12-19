@@ -1,0 +1,4 @@
+store-load reordering: possible on non-seq_cst
+acquire-release prevents it
+seq_cst: total order on all operations
+data1: 99

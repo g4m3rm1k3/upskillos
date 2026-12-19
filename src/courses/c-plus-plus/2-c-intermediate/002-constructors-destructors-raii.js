@@ -1,124 +1,3 @@
-const CTOR_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: [A] constructed\\n[B] constructed with 42\\n[B] destructed\\n[A] destructed
-
-class Widget {
-    string name;
-    int value;
-public:
-    Widget(string n)          : name(n), value(0)  { cout << "[" << name << "] constructed\\n"; }
-    Widget(string n, int v)   : name(n), value(v)  { cout << "[" << name << "] constructed with " << v << "\\n"; }
-    ~Widget()                                       { cout << "[" << name << "] destructed\\n"; }
-
-    int get() const { return value; }
-};
-
-int main() {
-    Widget a("A");
-    {
-        Widget b("B", 42);
-    }   // b destroyed here (scope end)
-    // a destroyed at main's end
-    return 0;
-}`;
-
-const RAII_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: acquired lock\\ndoing work...\\nreleased lock  (always, even on exception)
-
-class Lock {
-    string resource;
-public:
-    Lock(string r) : resource(r) {
-        cout << "acquired " << resource << endl;
-    }
-    ~Lock() {
-        cout << "released " << resource << endl;
-    }
-};
-
-void doWork() {
-    Lock lk("lock");          // acquire
-    cout << "doing work..." << endl;
-    // even if an exception is thrown here, ~Lock() runs
-}                             // lk destroyed: release guaranteed
-
-int main() {
-    doWork();
-    return 0;
-}`;
-
-const COPY_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: [buf] constructed\\n[buf_copy] deep copy\\nbuf[0]=10 buf_copy[0]=10\\nafter buf[0]=99: buf[0]=99 buf_copy[0]=10\\n[buf_copy] destructed\\n[buf] destructed
-
-class Buffer {
-    int* data;
-    int  size;
-    string name;
-public:
-    Buffer(int sz, string n) : data(new int[sz]), size(sz), name(n) {
-        for (int i=0; i<sz; i++) data[i] = 0;
-        cout << "[" << name << "] constructed\\n";
-    }
-    // Deep copy constructor — own copy of data
-    Buffer(const Buffer& o) : data(new int[o.size]), size(o.size), name(o.name+"_copy") {
-        for (int i=0; i<size; i++) data[i] = o.data[i];
-        cout << "[" << name << "] deep copy\\n";
-    }
-    ~Buffer() { delete[] data; cout << "[" << name << "] destructed\\n"; }
-
-    void set(int i, int v) { if(i<size) data[i]=v; }
-    int  get(int i) const  { return data[i]; }
-};
-
-int main() {
-    Buffer buf(3, "buf");
-    buf.set(0, 10);
-    Buffer copy = buf;        // invokes copy constructor
-    cout << "buf[0]=" << buf.get(0) << " buf_copy[0]=" << copy.get(0) << "\\n";
-    buf.set(0, 99);           // change buf — copy should be unaffected
-    cout << "after buf[0]=99: buf[0]=" << buf.get(0) << " buf_copy[0]=" << copy.get(0) << "\\n";
-    return 0;
-}`;
-
-const RULE5_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: constructed\\nmove constructed — source emptied\\ndestructed (no-op: nullptr)\\ndestructed
-
-class UniqueArray {
-    int* data;
-    int  size;
-public:
-    UniqueArray(int sz) : data(new int[sz]), size(sz) { cout << "constructed\\n"; }
-
-    // Move constructor: steal the data, leave source in valid-but-empty state
-    UniqueArray(UniqueArray&& o) noexcept : data(o.data), size(o.size) {
-        o.data = nullptr; o.size = 0;
-        cout << "move constructed — source emptied\\n";
-    }
-
-    // Rule of Five: also need copy ctor, copy assignment, move assignment
-    UniqueArray(const UniqueArray&) = delete;           // no copies allowed
-    UniqueArray& operator=(const UniqueArray&) = delete;
-
-    ~UniqueArray() {
-        delete[] data;   // safe: delete nullptr is a no-op
-        cout << "destructed\\n";
-    }
-};
-
-int main() {
-    UniqueArray a(5);
-    UniqueArray b = move(a);   // move: a is now empty
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-1-002",
   slug: "constructors-destructors-raii",
@@ -152,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Lifecycle — run it then explore:**\n\n- Change `Widget b(\"B\", 42)` to be outside the inner braces — which destructor runs first?\n- Add a third Widget in main — trace the destruction order (reverse of construction).\n- Add `throw runtime_error(\"oops\")` inside the inner scope — does b's destructor still run? (Hint: yes — stack unwinding)\n- Remove the destructor — what changes? (Nothing visible, but the resource is 'leaked')",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CTOR_CODE },
+          program: "constructors-destructors-raii/ctor",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**RAII pattern — run it then explore:**\n\n- Add `throw runtime_error(\"error\")` inside doWork — does the lock still get released?\n- Wrap the throw in a try/catch in main — does the output change?\n- Change the Lock to simulate a file: constructor opens, destructor closes.\n- What happens if you forget the Lock and just print 'acquired' manually? (No automatic release)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RAII_CODE },
+          program: "constructors-destructors-raii/raii",
         },
       },
     ],
@@ -177,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Deep copy vs shallow copy — run it then explore:**\n\n- Remove the copy constructor and let the compiler generate one (shallow copy). Does `buf_copy[0]` change when you set `buf[0] = 99`? (Yes — they share the pointer)\n- Add a copy assignment operator: `Buffer& operator=(const Buffer& o) { ... }` — handle self-assignment.\n- What order do destructors run in? (Reverse of construction)\n- Add a print method and verify the copy is truly independent.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": COPY_CODE },
+          program: "constructors-destructors-raii/copy",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Move semantics — run it then explore:**\n\n- Try `UniqueArray c = a;` instead of `move(a)` — what error do you get? (copy is deleted)\n- After `UniqueArray b = move(a)`, try accessing `a`'s data — it's nullptr, don't dereference.\n- Change `= delete` on the copy constructor to the default. Now try `UniqueArray c = a` — does it compile? What happens when both destructors run?\n- Add `noexcept` to the move constructor — required for vector to use moves during reallocation.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RULE5_CODE },
+          program: "constructors-destructors-raii/rule5",
         },
       },
+      { id: 'CppPractice', props: { practice: 'constructors-destructors-raii' } },
     ],
     callouts: [
       {
@@ -274,66 +150,68 @@ void writeData(const string& path, const string& data) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp1-002-q1",
-        type: "choice",
-        text: "When does a stack-allocated object's destructor run?",
-        options: [
-          "When the garbage collector decides to collect it",
-          "When the object leaves its enclosing scope (closing `}`)",
-          "When you explicitly call `delete` on it",
-          "When the program exits",
-        ],
-        answer: 1,
-        explanation:
-          "Stack objects are destroyed deterministically when they leave their scope — the closing `}`. This happens even if an exception is thrown (stack unwinding). This is the foundation of RAII.",
-      },
-      {
-        id: "cpp1-002-q2",
-        type: "choice",
-        text: "What is RAII?",
-        options: [
-          "Random Access Iteration Interface",
-          "Resource Acquisition Is Initialization",
-          "A design pattern where objects are allocated on the heap",
-          "A way to prevent exceptions",
-        ],
-        answer: 1,
-        explanation:
-          "Own resources in constructor, release in destructor. RAII ties resource lifetime to object lifetime. Acquire in the constructor, release in the destructor. Because the destructor always runs when the object goes out of scope, the resource release is guaranteed — even on exceptions.",
-      },
-      {
-        id: "cpp1-002-q3",
-        type: "choice",
-        text: "What bug does a missing copy constructor cause for a class that owns a raw pointer?",
-        options: [
-          "The copy will always be empty",
-          "Two objects share the same memory; when either destructor runs, the other has a dangling pointer",
-          "The original object gets cleared after copying",
-          "The program won't compile",
-        ],
-        answer: 1,
-        explanation:
-          "The compiler-generated copy constructor does a shallow copy — copies the pointer value, not the data. Two objects point to the same heap memory. The first destructor deletes it. The second destructor double-deletes it — undefined behavior (usually a crash).",
-      },
-      {
-        id: "cpp1-002-q4",
-        type: "choice",
-        text: "What does `UniqueArray b = std::move(a)` do?",
-        options: [
-          "Copies a into b and then deletes a",
-          "Calls a's move constructor — b steals a's data, a is left in a valid-but-empty state",
-          "Creates a shallow copy of a in b",
-          "Nothing — move is only valid for rvalue temporaries",
-        ],
-        answer: 1,
-        explanation:
-          "`std::move(a)` casts `a` to an rvalue reference, triggering the move constructor. The move constructor 'steals' a's internal pointer (setting a's pointer to nullptr) and stores it in b. a is now empty but destructible (delete nullptr is safe).",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-1-002-quiz-1',
+      type: 'choice',
+      text: 'When does a stack-allocated object\'s destructor run?',
+      options: [
+        'When the garbage collector decides to collect it',
+        'When the object leaves its enclosing scope (closing `}`)',
+        'When you explicitly call `delete` on it',
+        'When the program exits',
+      ],
+      answer: 'When the object leaves its enclosing scope (closing `}`)',
+      hints: ['There is no garbage collector. The moment is fixed by the braces.'],
+      explanation: 'Stack objects are destroyed deterministically when they leave their scope — the closing `}`. This happens even if an exception is thrown (stack unwinding). This is the foundation of RAII.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-002-quiz-2',
+      type: 'choice',
+      text: 'What is RAII?',
+      options: [
+        'Random Access Iteration Interface',
+        'Resource Acquisition Is Initialization',
+        'A design pattern where objects are allocated on the heap',
+        'A way to prevent exceptions',
+      ],
+      answer: 'Resource Acquisition Is Initialization',
+      hints: ['Read the letters: the third and fourth are "Is Initialization".'],
+      explanation: 'Own resources in constructor, release in destructor. RAII ties resource lifetime to object lifetime. Acquire in the constructor, release in the destructor. Because the destructor always runs when the object goes out of scope, the resource release is guaranteed — even on exceptions.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-002-quiz-3',
+      type: 'choice',
+      text: 'What bug does a missing copy constructor cause for a class that owns a raw pointer?',
+      options: [
+        'The copy will always be empty',
+        'Two objects share the same memory; when either destructor runs, the other has a dangling pointer',
+        'The original object gets cleared after copying',
+        'The program won\'t compile',
+      ],
+      answer: 'Two objects share the same memory; when either destructor runs, the other has a dangling pointer',
+      hints: ['The copied member is an address. Both objects now hold the same one.'],
+      explanation: 'The compiler-generated copy constructor does a shallow copy — copies the pointer value, not the data. Two objects point to the same heap memory. The first destructor deletes it. The second destructor double-deletes it — undefined behavior (usually a crash).',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-1-002-quiz-4',
+      type: 'choice',
+      text: 'What does `UniqueArray b = std::move(a)` do?',
+      options: [
+        'Copies a into b and then deletes a',
+        'Calls a\'s move constructor — b steals a\'s data, a is left in a valid-but-empty state',
+        'Creates a shallow copy of a in b',
+        'Nothing — move is only valid for rvalue temporaries',
+      ],
+      answer: 'Calls a\'s move constructor — b steals a\'s data, a is left in a valid-but-empty state',
+      hints: ['Nothing is copied: one object takes over what the other had.'],
+      explanation: '`std::move(a)` casts `a` to an rvalue reference, triggering the move constructor. The move constructor \'steals\' a\'s internal pointer (setting a\'s pointer to nullptr) and stores it in b. a is now empty but destructible (delete nullptr is safe).',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

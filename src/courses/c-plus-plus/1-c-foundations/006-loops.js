@@ -1,101 +1,3 @@
-const WHILE_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: 1 2 3 4 5\\nSum 1..10 = 55
-
-int main() {
-    // while: repeat while condition is true
-    int i = 1;
-    while (i <= 5) {
-        cout << i << " ";
-        i++;      // must advance — or infinite loop
-    }
-    cout << endl;
-
-    // Accumulate a sum
-    int sum = 0, j = 1;
-    while (j <= 10) { sum += j; j++; }
-    cout << "Sum 1..10 = " << sum << endl;
-
-    return 0;
-}`;
-
-const FOR_CODE = `#include <iostream>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: 0 1 2 3 4\\n3 1 4 1 5 9
-
-int main() {
-    // for: init ; condition ; update — all in one line
-    for (int i = 0; i < 5; i++) {
-        cout << i << " ";
-    }
-    cout << endl;
-
-    // Range-based for: iterate over every element
-    vector<int> nums = {3, 1, 4, 1, 5, 9};
-    for (int n : nums) {
-        cout << n << " ";
-    }
-    cout << endl;
-
-    return 0;
-}`;
-
-const DOWHILE_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Skipping evens, stopping at 7: 1 3 5\\nAttempt 1\\nAttempt 2\\nAttempt 3
-
-int main() {
-    // break exits the loop; continue skips to next iteration
-    cout << "Skipping evens, stopping at 7: ";
-    for (int k = 1; k <= 10; k++) {
-        if (k == 7)      break;     // exit entirely
-        if (k % 2 == 0)  continue;  // skip even numbers
-        cout << k << " ";
-    }
-    cout << endl;
-
-    // do-while: body always runs at least once
-    int attempt = 0;
-    do {
-        attempt++;
-        cout << "Attempt " << attempt << endl;
-    } while (attempt < 3);
-
-    return 0;
-}`;
-
-const NESTED_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: 1 2 3\\n2 4 6\\n3 6 9\\nPrimes: 2 3 5 7 11 13 17 19
-
-int main() {
-    // Nested loops: multiplication table
-    for (int r = 1; r <= 3; r++) {
-        for (int c = 1; c <= 3; c++) {
-            cout << r * c << " ";
-        }
-        cout << endl;
-    }
-
-    // Inner break only exits the inner loop
-    cout << "Primes: ";
-    for (int n = 2; n <= 20; n++) {
-        bool prime = true;
-        for (int d = 2; d * d <= n; d++) {
-            if (n % d == 0) { prime = false; break; }
-        }
-        if (prime) cout << n << " ";
-    }
-    cout << endl;
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-006",
   slug: "loops",
@@ -129,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it — then explore:**\n\n- Change `i <= 5` to `i < 5` — how many numbers print?\n- Change the while loop to count down from 5 to 1.\n- Compute the sum of squares: change `sum += j` to `sum += j * j`.\n- Try `while (true) { ... break; }` with a counter that breaks at 3. Same output as do-while?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": WHILE_CODE },
+          program: "loops/while",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**for and range-based for — run it then explore:**\n\n- Change `i < 5` to `i <= 5` — how many numbers now? Off-by-one is the most common loop bug.\n- Change `for (int n : nums)` to `for (int& n : nums) n *= 2;` — does the vector change in place?\n- Add a `for` loop that prints only the even-indexed elements: `for (int i = 0; i < nums.size(); i += 2)`.\n- Replace the range-based for with an index-based for — same output?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": FOR_CODE },
+          program: "loops/for",
         },
       },
     ],
@@ -154,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**break, continue, do-while — run it then explore:**\n\n- Change `k == 7` to `k == 5` — which numbers print?\n- Remove the `continue` line — what changes? All numbers up to break?\n- Change `while (attempt < 3)` to `while (attempt < 1)` — how many times does it print?\n- Try `do {} while (false)` — runs exactly once regardless of condition.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": DOWHILE_CODE },
+          program: "loops/dowhile",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Nested loops — run it then explore:**\n\n- Change the table to 5×5 by changing the loop bounds.\n- Print a right triangle: outer loop rows 1-5, inner loop `col < row` stars.\n- The prime sieve has `break` in the inner loop — change the inner break to `prime = false` only (no break). Does it still work? Which is faster?\n- Try printing the Fibonacci sequence up to 20 using a single loop.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": NESTED_CODE },
+          program: "loops/nested",
         },
       },
+      { id: 'CppPractice', props: { practice: 'loops' } },
     ],
     callouts: [
       {
@@ -242,61 +141,68 @@ cout << "You chose: " << choice;`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-006-q1",
-        type: "choice",
-        text: "How many times does `for (int i = 0; i < 5; i++)` execute its body?",
-        options: ["4", "5", "6", "It depends on the body"],
-        answer: 1,
-        explanation:
-          "i goes 0, 1, 2, 3, 4 — that's 5 iterations. The condition `i < 5` is false when i=5, exiting the loop.",
-      },
-      {
-        id: "cpp0-006-q2",
-        type: "choice",
-        text: "What distinguishes a do-while loop from a while loop?",
-        options: [
-          "do-while can only count up",
-          "do-while executes the body at least once before checking the condition",
-          "do-while is faster",
-          "do-while requires break to exit",
-        ],
-        answer: 1,
-        explanation:
-          "`do { ... } while (cond)` executes the body first, then checks. Even if the condition is false on first check, the body has already run once.",
-      },
-      {
-        id: "cpp0-006-q3",
-        type: "choice",
-        text: "In nested loops, what does `break` do?",
-        options: [
-          "Exits all loops",
-          "Exits only the innermost enclosing loop",
-          "Goes to the next iteration of the outer loop",
-          "Causes a compile error in nested contexts",
-        ],
-        answer: 1,
-        explanation:
-          "`break` exits the immediately enclosing loop or switch only. To break out of nested loops, use a flag variable or return from a function.",
-      },
-      {
-        id: "cpp0-006-q4",
-        type: "choice",
-        text: "What does `for (auto& x : vec) x *= 2;` do?",
-        options: [
-          "Doubles a copy of each element — vec unchanged",
-          "Doubles each element in-place because x is a reference",
-          "Compile error: cannot modify elements in range-based for",
-          "Doubles every other element",
-        ],
-        answer: 1,
-        explanation:
-          "`auto& x` declares x as a reference to each element. Assigning to x modifies the actual element in vec. Without `&`, x is a copy and vec is unchanged.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-006-quiz-1',
+      type: 'choice',
+      text: 'How many times does `for (int i = 0; i < 5; i++)` execute its body?',
+      options: [
+        '4',
+        '5',
+        '6',
+        'It depends on the body',
+      ],
+      answer: '5',
+      hints: ['Write down each value of i, starting at 0.'],
+      explanation: 'i goes 0, 1, 2, 3, 4 — that\'s 5 iterations. The condition `i < 5` is false when i=5, exiting the loop.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-006-quiz-2',
+      type: 'choice',
+      text: 'What distinguishes a do-while loop from a while loop?',
+      options: [
+        'do-while can only count up',
+        'do-while executes the body at least once before checking the condition',
+        'do-while is faster',
+        'do-while requires break to exit',
+      ],
+      answer: 'do-while executes the body at least once before checking the condition',
+      hints: ['Look at where the condition is written: before or after the body.'],
+      explanation: '`do { ... } while (cond)` executes the body first, then checks. Even if the condition is false on first check, the body has already run once.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-006-quiz-3',
+      type: 'choice',
+      text: 'In nested loops, what does `break` do?',
+      options: [
+        'Exits all loops',
+        'Exits only the innermost enclosing loop',
+        'Goes to the next iteration of the outer loop',
+        'Causes a compile error in nested contexts',
+      ],
+      answer: 'Exits only the innermost enclosing loop',
+      hints: ['Think of a loop inside a loop. break leaves one of them.'],
+      explanation: '`break` exits the immediately enclosing loop or switch only. To break out of nested loops, use a flag variable or return from a function.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-006-quiz-4',
+      type: 'choice',
+      text: 'What does `for (auto& x : vec) x *= 2;` do?',
+      options: [
+        'Doubles a copy of each element — vec unchanged',
+        'Doubles each element in-place because x is a reference',
+        'Compile error: cannot modify elements in range-based for',
+        'Doubles every other element',
+      ],
+      answer: 'Doubles each element in-place because x is a reference',
+      hints: ['What does the & make x: a copy, or another name for the element?'],
+      explanation: '`auto& x` declares x as a reference to each element. Assigning to x modifies the actual element in vec. Without `&`, x is a copy and vec is unchanged.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

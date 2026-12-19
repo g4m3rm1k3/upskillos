@@ -1,133 +1,3 @@
-const TRAITS_CODE = `#include <iostream>
-#include <type_traits>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: int: integral=yes  arith=yes  trivial=yes\\ndouble: float=yes  arith=yes\\nstring: trivial=no  copyable=yes\\npointer: ptr=yes  base_int=yes
-
-int main() {
-    // Type queries — all resolved at compile time
-    cout << "int: "
-         << "integral=" << (is_integral_v<int> ? "yes":"no") << "  "
-         << "arith=" << (is_arithmetic_v<int> ? "yes":"no") << "  "
-         << "trivial=" << (is_trivial_v<int> ? "yes":"no") << "\\n";
-
-    cout << "double: "
-         << "float=" << (is_floating_point_v<double> ? "yes":"no") << "  "
-         << "arith=" << (is_arithmetic_v<double> ? "yes":"no") << "\\n";
-
-    cout << "string: "
-         << "trivial=" << (is_trivial_v<string> ? "yes":"no") << "  "
-         << "copyable=" << (is_copy_constructible_v<string> ? "yes":"no") << "\\n";
-
-    cout << "pointer: "
-         << "ptr=" << (is_pointer_v<int*> ? "yes":"no") << "  "
-         << "base_int=" << (is_same_v<remove_pointer_t<int*>, int> ? "yes":"no") << "\\n";
-
-    return 0;
-}`;
-
-const TRANSFORM_CODE = `#include <iostream>
-#include <type_traits>
-using namespace std;
-
-// __OUTPUT__: remove_const: int\\nadd_pointer: int*\\nremove_ref: int\\nconditional: double\\ndecay: int
-
-int main() {
-    // Type transformations — manipulate types at compile time
-    using T1 = remove_const_t<const int>;
-    using T2 = add_pointer_t<int>;
-    using T3 = remove_reference_t<int&>;
-    using T4 = conditional_t<true, double, int>;
-    using T5 = decay_t<int[5]>;   // array → pointer (like passing to function)
-
-    cout << "remove_const: " << typeid(T1).name() << "\\n";  // i = int
-    cout << "add_pointer: " << typeid(T2).name() << "\\n";   // Pi = int*
-    cout << "remove_ref: " << typeid(T3).name() << "\\n";    // i = int
-    cout << "conditional: " << typeid(T4).name() << "\\n";   // d = double
-    cout << "decay: " << typeid(T5).name() << "\\n";         // Pi = int*
-
-    // Checking before operations
-    static_assert(is_same_v<T1, int>);
-    static_assert(is_same_v<T2, int*>);
-    static_assert(is_same_v<T3, int>);
-    static_assert(is_same_v<T4, double>);
-
-    cout << "all static_asserts passed\\n";
-
-    return 0;
-}`;
-
-const ENABLE_IF_CODE = `#include <iostream>
-#include <type_traits>
-using namespace std;
-
-// __OUTPUT__: sum(1,2,3)=6.0\\nsum(1.1,2.2)=3.3\\nprint int: 42\\nprint float: 3.14
-
-// enable_if: disable a template for certain types
-// enable_if_t<condition, ReturnType> — SFINAE: substitution failure is not an error
-template<typename T>
-enable_if_t<is_integral_v<T>, double> sum(T a, T b, T c) {
-    cout << "sum(" << a << "," << b << "," << c << ")=";
-    return static_cast<double>(a+b+c);
-}
-
-template<typename T>
-enable_if_t<is_floating_point_v<T>, double> sum(T a, T b) {
-    cout << "sum(" << a << "," << b << ")=";
-    return a+b;
-}
-
-// Modern C++20 way: use concepts (simpler)
-// Old way: enable_if + SFINAE
-template<typename T, enable_if_t<is_integral_v<T>, int> = 0>
-void print(T val) { cout << "print int: " << val << "\\n"; }
-
-template<typename T, enable_if_t<is_floating_point_v<T>, int> = 0>
-void print(T val) { cout << "print float: " << val << "\\n"; }
-
-int main() {
-    cout << sum(1, 2, 3) << "\\n";
-    cout << sum(1.1, 2.2) << "\\n";
-    print(42);
-    print(3.14f);
-    return 0;
-}`;
-
-const DETECT_CODE = `#include <iostream>
-#include <type_traits>
-using namespace std;
-
-// __OUTPUT__: HasToString<Widget>: yes\\nHasToString<int>: no\\nHasSize<string>: yes\\nHasSize<int>: no
-
-// Detection idiom: check if a type has a member/method
-template<typename T, typename = void>
-struct HasToString : false_type {};
-
-template<typename T>
-struct HasToString<T, void_t<decltype(declval<T>().toString())>>
-    : true_type {};
-
-template<typename T, typename = void>
-struct HasSize : false_type {};
-
-template<typename T>
-struct HasSize<T, void_t<decltype(declval<T>().size())>>
-    : true_type {};
-
-struct Widget {
-    string toString() const { return "Widget"; }
-};
-
-int main() {
-    cout << "HasToString<Widget>: " << (HasToString<Widget>::value ? "yes":"no") << "\\n";
-    cout << "HasToString<int>: "   << (HasToString<int>::value ? "yes":"no") << "\\n";
-    cout << "HasSize<string>: "    << (HasSize<string>::value ? "yes":"no") << "\\n";
-    cout << "HasSize<int>: "       << (HasSize<int>::value ? "yes":"no") << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-3-003",
   slug: "type-traits-sfinae",
@@ -162,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Type traits — run it then explore:**\n\n- `is_base_of_v<Base, Derived>` — check inheritance at compile time.\n- `is_constructible_v<string, int>` — can you construct a string from an int?\n- `is_convertible_v<int, double>` — implicit conversion check.\n- `is_trivially_copyable_v<pair<int,int>>` vs `pair<int,string>` — why different?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": TRAITS_CODE },
+          program: "type-traits-sfinae/traits",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Type transformations — run it then explore:**\n\n- `make_unsigned_t<int>` → `unsigned int`. `make_signed_t<unsigned>` → `signed int`.\n- `common_type_t<int, double>` — what type can hold both? (double)\n- Chain: `remove_pointer_t<add_pointer_t<int>>` → back to int.\n- `decay_t<int(&)[5]>` — reference to array decays to pointer.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": TRANSFORM_CODE },
+          program: "type-traits-sfinae/transform",
         },
       },
     ],
@@ -187,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**enable_if SFINAE — run it then explore:**\n\n- Try `sum(1.5, 2.5, 3.5)` — which overload? (neither — no 3-arg float overload)\n- `print(string(\"hello\"))` — which overload? (neither — neither integral nor floating point; compile error)\n- SFINAE is silent: adding `print(string)` doesn't conflict.\n- C++20 replacement: `void print(integral auto val)` — cleaner, same result.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ENABLE_IF_CODE },
+          program: "type-traits-sfinae/enable-if",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Detection idiom — run it then explore:**\n\n- Add a `HasBegin<T>` trait that detects `begin()` method — test with `vector<int>` and `int`.\n- Use the trait in `if constexpr`: `if constexpr (HasSize<T>::value) cout << obj.size();`\n- Add `operator+` to Widget — write `HasPlusOp<T>` detecting it.\n- C++20 makes this easier with concepts — but `void_t` is the C++17 pattern.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": DETECT_CODE },
+          program: "type-traits-sfinae/detect",
         },
       },
+      { id: 'CppPractice', props: { practice: 'type-traits-sfinae' } },
     ],
     callouts: [
       {
@@ -275,66 +142,68 @@ void copyRange(T* dst, const T* src, size_t n) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp3-003-q1",
-        type: "choice",
-        text: "What is SFINAE?",
-        options: [
-          "A runtime exception handling mechanism",
-          "Substitution Failure Is Not An Error",
-          "A compiler optimization for templates",
-          "A way to detect memory leaks at compile time",
-        ],
-        answer: 1,
-        explanation:
-          "Failed template instantiation is silently discarded, and the compiler tries other overloads. SFINAE (Substitution Failure Is Not An Error) means that when the compiler tries to instantiate a template and the substitution fails (e.g., a type doesn't have the required member), it silently skips that overload and tries others — instead of issuing a compile error. This enables conditional template selection.",
-      },
-      {
-        id: "cpp3-003-q2",
-        type: "choice",
-        text: "What does `std::enable_if_t<std::is_integral_v<T>, int>` evaluate to when T is `double`?",
-        options: [
-          "int",
-          "Substitution failure",
-          "void",
-          "double",
-        ],
-        answer: 1,
-        explanation:
-          "The type doesn't exist, causing that overload to be discarded. `enable_if_t<false, int>` does not define a `type` member — accessing it is a substitution failure. For SFINAE to work, this failure must occur in the immediate context of the template signature. The overload is silently discarded.",
-      },
-      {
-        id: "cpp3-003-q3",
-        type: "choice",
-        text: "What does `void_t<decltype(declval<T>().toString())>` do?",
-        options: [
-          "Calls toString() on T and discards the result",
-          "Maps to void if T has a toString() method, otherwise fails substitution (used in detection idiom)",
-          "Converts the result of toString() to void",
-          "Asserts at compile time that toString() returns void",
-        ],
-        answer: 1,
-        explanation:
-          "`declval<T>()` creates an unevaluated T without constructing it. `decltype(expr)` gets the type of an expression without evaluating it. If `T::toString()` doesn't exist, `decltype` fails. `void_t<>` wraps this — if it fails, the specialization doesn't match, and the primary template (with `false_type`) is chosen.",
-      },
-      {
-        id: "cpp3-003-q4",
-        type: "choice",
-        text: "What is the difference between `is_trivially_copyable_v<T>` being true vs false for an optimization?",
-        options: [
-          "No difference — all types can be memcpy'd",
-          "Trivially copyable types can use memcpy (O(n) byte copy) instead of calling n copy constructors",
-          "Trivially copyable types don't need destructors",
-          "Only trivially copyable types can be put in containers",
-        ],
-        answer: 1,
-        explanation:
-          "Trivially copyable types (like `int`, `float`, plain structs without constructors) can be safely copied with `memcpy` — a single O(n) byte copy. Non-trivially-copyable types (like `string` with internal pointers) must have their copy constructor called for each element. `std::vector` and `std::copy` use this distinction for optimization.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-3-003-quiz-1',
+      type: 'choice',
+      text: 'What is SFINAE?',
+      options: [
+        'A runtime exception handling mechanism',
+        'Substitution Failure Is Not An Error',
+        'A compiler optimization for templates',
+        'A way to detect memory leaks at compile time',
+      ],
+      answer: 'Substitution Failure Is Not An Error',
+      hints: ['Read the letters: the last three words are "Not An Error".'],
+      explanation: 'SFINAE (Substitution Failure Is Not An Error) means that when the compiler tries to instantiate a template and the substitution fails (e.g., a type doesn\'t have the required member), it silently skips that overload and tries others — instead of issuing a compile error. This enables conditional template selection.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-003-quiz-2',
+      type: 'choice',
+      text: 'What does `std::enable_if_t<std::is_integral_v<T>, int>` evaluate to when T is `double`?',
+      options: [
+        'int',
+        'Substitution failure',
+        'void',
+        'double',
+      ],
+      answer: 'Substitution failure',
+      hints: ['With false, enable_if has no type inside.'],
+      explanation: '`enable_if_t<false, int>` does not define a `type` member — accessing it is a substitution failure. For SFINAE to work, this failure must occur in the immediate context of the template signature. The overload is silently discarded.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-3-003-quiz-3',
+      type: 'choice',
+      text: 'What does `void_t<decltype(declval<T>().toString())>` do?',
+      options: [
+        'Calls toString() on T and discards the result',
+        'Maps to void if T has a toString() method, otherwise fails substitution (used in detection idiom)',
+        'Converts the result of toString() to void',
+        'Asserts at compile time that toString() returns void',
+      ],
+      answer: 'Maps to void if T has a toString() method, otherwise fails substitution (used in detection idiom)',
+      hints: ['It asks whether an expression would compile, without running it.'],
+      explanation: '`declval<T>()` creates an unevaluated T without constructing it. `decltype(expr)` gets the type of an expression without evaluating it. If `T::toString()` doesn\'t exist, `decltype` fails. `void_t<>` wraps this — if it fails, the specialization doesn\'t match, and the primary template (with `false_type`) is chosen.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-3-003-quiz-4',
+      type: 'choice',
+      text: 'What is the difference between `is_trivially_copyable_v<T>` being true vs false for an optimization?',
+      options: [
+        'No difference — all types can be memcpy\'d',
+        'Trivially copyable types can use memcpy (O(n) byte copy) instead of calling n copy constructors',
+        'Trivially copyable types don\'t need destructors',
+        'Only trivially copyable types can be put in containers',
+      ],
+      answer: 'Trivially copyable types can use memcpy (O(n) byte copy) instead of calling n copy constructors',
+      hints: ['Is copying the bytes enough to copy the object?'],
+      explanation: 'Trivially copyable types (like `int`, `float`, plain structs without constructors) can be safely copied with `memcpy` — a single O(n) byte copy. Non-trivially-copyable types (like `string` with internal pointers) must have their copy constructor called for each element. `std::vector` and `std::copy` use this distinction for optimization.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

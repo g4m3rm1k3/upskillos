@@ -1,0 +1,6 @@
+length=12
+first 5: Hello
+found at: 7
+no alloc substr: world
+starts_with: yes
+count of o: 2

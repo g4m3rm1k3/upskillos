@@ -1,0 +1,3 @@
+launched async task
+result: 36
+elapsed: fast (ran concurrently)

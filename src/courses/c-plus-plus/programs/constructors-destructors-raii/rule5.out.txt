@@ -1,0 +1,4 @@
+constructed
+move constructed — source emptied
+destructed
+destructed

@@ -1,0 +1,3 @@
+Counter: 0
+after increment: 1
+value (const ref): 1

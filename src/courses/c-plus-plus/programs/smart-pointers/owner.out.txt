@@ -1,0 +1,3 @@
+Widget created
+Widget used
+Widget destroyed

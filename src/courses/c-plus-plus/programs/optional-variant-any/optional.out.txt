@@ -1,0 +1,5 @@
+found: 42
+not found
+value_or: 0
+safe_div: 5
+safe_div by zero: no result

@@ -1,0 +1,4 @@
+AoS (Array of Structs): typical layout
+SoA (Struct of Arrays): cache-optimal
+string move: zero copy
+reserve: avoids realloc

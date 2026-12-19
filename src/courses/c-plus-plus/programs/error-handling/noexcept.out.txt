@@ -1,0 +1,3 @@
+noexcept move: vector grew efficiently
+noexcept swap: O(1)
+terminates on throw in noexcept

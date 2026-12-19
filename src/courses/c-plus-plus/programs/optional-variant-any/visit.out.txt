@@ -1,0 +1,5 @@
+int: 42
+string: hello
+double: 3.14
+area: 78.5397
+area: 6

@@ -1,0 +1,4 @@
+factory: created Circle
+strategy: bubble sort
+strategy: quick sort
+result same: yes

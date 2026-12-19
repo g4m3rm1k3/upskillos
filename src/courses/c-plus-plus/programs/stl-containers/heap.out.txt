@@ -1,0 +1,2 @@
+max-heap: 42 17 5
+min-heap: 5 17 42

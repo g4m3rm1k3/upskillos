@@ -1,0 +1,3 @@
+alice(92) bob(88) charlie(75)
+double: 10
+square: 25

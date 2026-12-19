@@ -1,0 +1,4 @@
+AddressSanitizer catches: heap buffer overflow
+use-after-free
+stack overflow
+memory leak

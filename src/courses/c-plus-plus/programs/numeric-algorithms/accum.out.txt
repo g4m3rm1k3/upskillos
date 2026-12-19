@@ -1,0 +1,4 @@
+sum=55
+product=3628800
+max_str: charlie
+concat: 12345

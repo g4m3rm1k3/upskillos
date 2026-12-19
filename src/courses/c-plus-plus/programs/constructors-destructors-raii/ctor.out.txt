@@ -1,0 +1,4 @@
+[A] constructed
+[B] constructed with 42
+[B] destructed
+[A] destructed

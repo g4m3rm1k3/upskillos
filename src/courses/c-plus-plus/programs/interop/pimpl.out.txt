@@ -1,0 +1,4 @@
+pimpl: implementation hidden
+result: 42
+abi stable: adding fields doesn't break clients
+compile time: only header changes matter

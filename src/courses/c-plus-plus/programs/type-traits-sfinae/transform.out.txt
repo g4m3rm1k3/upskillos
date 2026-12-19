@@ -1,0 +1,6 @@
+remove_const: i
+add_pointer: Pi
+remove_ref: i
+conditional: d
+decay: Pi
+all static_asserts passed

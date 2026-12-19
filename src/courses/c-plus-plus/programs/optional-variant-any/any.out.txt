@@ -1,0 +1,6 @@
+holds int: 42
+has value: yes
+holds string: hello
+bad_any_cast caught
+type: NSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE
+any_cast pointer: safe

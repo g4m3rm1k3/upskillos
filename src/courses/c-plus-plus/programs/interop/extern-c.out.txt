@@ -1,0 +1,6 @@
+C API called from C++
+result: 7
+Hello from C++, World
+length: 3.74166
+extern C: no name mangling
+ABI compatible

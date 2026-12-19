@@ -1,0 +1,5 @@
+ABI: application binary interface
+breaking: add virtual, change layout
+safe: add non-virtual methods
+stable API: PIMPL or C interface
+request size: 264

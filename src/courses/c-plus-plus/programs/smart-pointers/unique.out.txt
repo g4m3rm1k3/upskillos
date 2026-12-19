@@ -1,0 +1,6 @@
+[DB] acquired
+using DB
+[File] acquired
+transferred ownership
+[File] released
+[DB] released

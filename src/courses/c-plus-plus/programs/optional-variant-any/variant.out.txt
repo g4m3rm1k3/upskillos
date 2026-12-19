@@ -1,0 +1,5 @@
+int: 42
+string: hello
+double: 3.14
+bad access caught
+index: 1

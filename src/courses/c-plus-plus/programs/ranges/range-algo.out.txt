@@ -1,0 +1,5 @@
+sorted: 1 1 2 3 4 5
+found 3: yes
+count evens: 5
+all positive: yes
+partitioned: 6 2 4 3 5 1

@@ -1,0 +1,4 @@
+free at the start: 1000
+free after 1000: 0
+bytes between two blocks: 24 (a Particle is 24)
+free at the end: 1000

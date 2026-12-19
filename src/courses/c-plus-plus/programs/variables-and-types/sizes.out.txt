@@ -1,0 +1,6 @@
+sizeof(int) = 4
+sizeof(double) = 8
+sizeof(char) = 1
+INT_MAX = 2147483647
+Overflow wraps: -2147483648
+'A' as int = 65

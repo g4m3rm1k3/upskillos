@@ -1,0 +1,4 @@
+shared library: compiled as .so/.dll
+Python ctypes can call these
+export with extern C
+no C++ in the API

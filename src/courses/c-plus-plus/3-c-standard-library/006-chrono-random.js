@@ -1,140 +1,3 @@
-const TIMING_CODE = `#include <iostream>
-#include <chrono>
-using namespace std;
-using namespace chrono;
-
-// __OUTPUT__: loop took: ~1 ms\\nduration: 1500 ms\\nin seconds: 1.5\\nnanoseconds: 1500000000
-
-int main() {
-    // steady_clock: monotonic, never goes backward — use for timing
-    auto start = steady_clock::now();
-    volatile long long x = 0;
-    for (int i=0; i<1000000; i++) x += i;
-    auto end = steady_clock::now();
-
-    // duration_cast: convert between time units
-    auto ms = duration_cast<milliseconds>(end - start).count();
-    cout << "loop took: ~" << ms << " ms\\n";
-
-    // Constructing durations explicitly
-    auto d = milliseconds(1500);
-    cout << "duration: " << d.count() << " ms\\n";
-
-    // Convert to different units
-    auto secs = duration<double>(d);
-    cout << "in seconds: " << secs.count() << "\\n";
-
-    auto ns = duration_cast<nanoseconds>(d);
-    cout << "nanoseconds: " << ns.count() << "\\n";
-
-    return 0;
-}`;
-
-const TIMEPOINT_CODE = `#include <iostream>
-#include <chrono>
-#include <ctime>
-using namespace std;
-using namespace chrono;
-
-// __OUTPUT__: now (epoch ms): large number\\ndiff in seconds: 10\\nsystem_clock: wall-clock time\\nsteady_clock: monotonic — no calendar
-
-int main() {
-    // time_point: a point in time on a specific clock
-    auto now = system_clock::now();
-    auto epochMs = duration_cast<milliseconds>(now.time_since_epoch()).count();
-    cout << "now (epoch ms): " << epochMs << "\\n";
-
-    // Arithmetic: time_point + duration = time_point
-    auto future = now + seconds(10);
-    auto diff = duration_cast<seconds>(future - now).count();
-    cout << "diff in seconds: " << diff << "\\n";
-
-    // system_clock: maps to wall-clock time — can be adjusted
-    cout << "system_clock: wall-clock time\\n";
-
-    // steady_clock: monotonic — never goes backward
-    // Use for benchmarking (not affected by NTP or DST)
-    cout << "steady_clock: monotonic — no calendar\\n";
-
-    return 0;
-}`;
-
-const RANDOM_CODE = `#include <iostream>
-#include <random>
-using namespace std;
-
-// __OUTPUT__: dice [1,6]: 3 6 1 5 4\\nunit [0,1): 0.37 0.15 0.95 0.74 0.44\\nnormal(0,1): 0.46 -0.84 1.21 -0.31 0.77\\nbool (p=0.3): 0 1 0 0 1
-
-int main() {
-    // mt19937: Mersenne Twister — high quality, fast PRNG
-    mt19937 rng(42);   // seed=42: reproducible sequence
-
-    // uniform_int_distribution: [min, max] inclusive
-    uniform_int_distribution<int> dice(1, 6);
-    cout << "dice [1,6]: ";
-    for (int i=0; i<5; i++) cout << dice(rng) << " ";
-    cout << "\\n";
-
-    // uniform_real_distribution: [min, max)
-    mt19937 rng2(42);
-    uniform_real_distribution<double> unit(0.0, 1.0);
-    cout << "unit [0,1): ";
-    for (int i=0; i<5; i++) cout << unit(rng2) << " ";
-    cout << "\\n";
-
-    // normal_distribution: Gaussian, mean=0, stddev=1
-    mt19937 rng3(99);
-    normal_distribution<double> norm(0.0, 1.0);
-    cout << "normal(0,1): ";
-    for (int i=0; i<5; i++) cout << norm(rng3) << " ";
-    cout << "\\n";
-
-    // bernoulli_distribution: true with probability p
-    mt19937 rng4(7);
-    bernoulli_distribution coin(0.3);
-    cout << "bool (p=0.3): ";
-    for (int i=0; i<5; i++) cout << coin(rng4) << " ";
-    cout << "\\n";
-
-    return 0;
-}`;
-
-const SHUFFLE_CODE = `#include <iostream>
-#include <vector>
-#include <algorithm>
-#include <random>
-using namespace std;
-
-// __OUTPUT__: original: 1 2 3 4 5 6 7 8 9 10\\nshuffled: 4 9 2 7 1 6 3 10 8 5\\nreshuffle: different\\nsample 3: 3 7 1
-
-int main() {
-    vector<int> v = {1,2,3,4,5,6,7,8,9,10};
-    cout << "original: ";
-    for (int x : v) cout << x << " ";
-    cout << "\\n";
-
-    // shuffle: Fisher-Yates via RNG — uniform random permutation
-    mt19937 rng(42);
-    shuffle(v.begin(), v.end(), rng);
-    cout << "shuffled: ";
-    for (int x : v) cout << x << " ";
-    cout << "\\n";
-
-    // Different seed → different shuffle
-    shuffle(v.begin(), v.end(), mt19937(99));
-    cout << "reshuffle: different\\n";
-
-    // sample: pick k distinct elements from range (C++17)
-    vector<int> src = {1,2,3,4,5,6,7,8,9,10};
-    vector<int> chosen;
-    sample(src.begin(), src.end(), back_inserter(chosen), 3, mt19937(42));
-    cout << "sample 3: ";
-    for (int x : chosen) cout << x << " ";
-    cout << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-2-006",
   slug: "chrono-random",
@@ -169,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Timing — run it then explore:**\n\n- Change the loop count from 1,000,000 to 100,000,000 — does the time scale linearly?\n- `duration_cast<microseconds>` — more precision for short operations.\n- Time a `sort` of 10,000 random ints — what's the ms count?\n- `system_clock::now()` vs `steady_clock::now()` — try both for timing. Which is safer?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": TIMING_CODE },
+          program: "chrono-random/timing",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Time points — run it then explore:**\n\n- `auto deadline = steady_clock::now() + seconds(5);` — create a future time point.\n- Check if deadline has passed: `steady_clock::now() > deadline`.\n- Convert `system_clock::now()` to a `time_t` with `system_clock::to_time_t()` for display.\n- Subtract two `system_clock::now()` calls around a sleep — what duration do you get?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": TIMEPOINT_CODE },
+          program: "chrono-random/timepoint",
         },
       },
     ],
@@ -194,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Random distributions — run it then explore:**\n\n- Same seed (42) always produces the same sequence — verify.\n- Use `random_device{}()` as seed for non-reproducible output.\n- `uniform_int_distribution<int>(1,100)` — simulate 100 dice rolls, count how often each value appears.\n- `normal_distribution<double>(100, 15)` — IQ scores. How many fall outside [70, 130]?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RANDOM_CODE },
+          program: "chrono-random/random",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Shuffle and sample — run it then explore:**\n\n- Same seed produces same shuffle every time — verify with seed=42.\n- `std::sample` with different seeds — is the order of selected elements preserved? (yes)\n- Implement a deck of cards: 52 ints, shuffle, deal 5.\n- `sample` 3 from a range of 3 — always returns all 3? (yes — can't sample more than range size)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": SHUFFLE_CODE },
+          program: "chrono-random/shuffle",
         },
       },
+      { id: 'CppPractice', props: { practice: 'chrono-random' } },
     ],
     callouts: [
       {
@@ -293,66 +153,68 @@ std::vector<int> makeTestData(int n, unsigned seed = 42) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp2-006-q1",
-        type: "choice",
-        text: "Why use `steady_clock` instead of `system_clock` for benchmarking?",
-        options: [
-          "steady_clock has better resolution than system_clock",
-          "steady_clock is monotonic",
-          "system_clock is deprecated in C++17",
-          "steady_clock is faster to query",
-        ],
-        answer: 1,
-        explanation:
-          "It never goes backward; system_clock can be adjusted by NTP or DST. `steady_clock` is guaranteed to be monotonic — time only moves forward, regardless of system time adjustments (NTP, DST, user changes). `system_clock` maps to wall-clock time and can jump backward. For timing code duration, `steady_clock` always gives correct positive elapsed times.",
-      },
-      {
-        id: "cpp2-006-q2",
-        type: "choice",
-        text: "What does `duration_cast<milliseconds>(end - start).count()` return?",
-        options: [
-          "A floating-point number of milliseconds",
-          "An integer number of milliseconds (truncated)",
-          "A duration object you must convert again",
-          "The number of clock ticks",
-        ],
-        answer: 1,
-        explanation:
-          "`duration_cast` converts between duration types (truncating, not rounding). `.count()` returns the raw underlying integer value. For `milliseconds`, that's an integer milliseconds count. Use `duration<double, milli>(elapsed).count()` for a floating-point result with fractional milliseconds.",
-      },
-      {
-        id: "cpp2-006-q3",
-        type: "choice",
-        text: "What is wrong with `mt19937 rng(time(0))` as a seed?",
-        options: [
-          "time(0) doesn't compile with mt19937",
-          "time(0) has 1-second resolution",
-          "mt19937 doesn't accept integer seeds",
-          "time(0) returns a negative number",
-        ],
-        answer: 1,
-        explanation:
-          "Programs started in the same second get the same seed and produce identical sequences. `time(0)` returns seconds since epoch — two processes started within the same second get the same seed. Use `std::random_device{}()` for hardware entropy-based seeding. `random_device` is the correct C++11 way to get a non-predictable seed.",
-      },
-      {
-        id: "cpp2-006-q4",
-        type: "choice",
-        text: "What is `std::sample` used for?",
-        options: [
-          "Sampling the performance of an algorithm",
-          "Selecting n distinct elements uniformly at random from a range, preserving relative order",
-          "Sampling every k-th element from a range",
-          "Computing statistical samples of numeric data",
-        ],
-        answer: 1,
-        explanation:
-          "`std::sample(first, last, out, n, rng)` selects `n` distinct elements from `[first, last)` with equal probability for every possible subset of size n. The selected elements appear in the same relative order as in the input. Useful for train/test splits, random subsets, Monte Carlo sampling.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-2-006-quiz-1',
+      type: 'choice',
+      text: 'Why use `steady_clock` instead of `system_clock` for benchmarking?',
+      options: [
+        'steady_clock has better resolution than system_clock',
+        'steady_clock is monotonic',
+        'system_clock is deprecated in C++17',
+        'steady_clock is faster to query',
+      ],
+      answer: 'steady_clock is monotonic',
+      hints: ['What happens to a wall clock when it is set right?'],
+      explanation: '`steady_clock` is guaranteed to be monotonic — time only moves forward, regardless of system time adjustments (NTP, DST, user changes). `system_clock` maps to wall-clock time and can jump backward. For timing code duration, `steady_clock` always gives correct positive elapsed times.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-006-quiz-2',
+      type: 'choice',
+      text: 'What does `duration_cast<milliseconds>(end - start).count()` return?',
+      options: [
+        'A floating-point number of milliseconds',
+        'An integer number of milliseconds (truncated)',
+        'A duration object you must convert again',
+        'The number of clock ticks',
+      ],
+      answer: 'An integer number of milliseconds (truncated)',
+      hints: ['duration_cast goes to whole milliseconds.'],
+      explanation: '`duration_cast` converts between duration types (truncating, not rounding). `.count()` returns the raw underlying integer value. For `milliseconds`, that\'s an integer milliseconds count. Use `duration<double, milli>(elapsed).count()` for a floating-point result with fractional milliseconds.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-006-quiz-3',
+      type: 'choice',
+      text: 'What is wrong with `mt19937 rng(time(0))` as a seed?',
+      options: [
+        'time(0) doesn\'t compile with mt19937',
+        'time(0) has 1-second resolution',
+        'mt19937 doesn\'t accept integer seeds',
+        'time(0) returns a negative number',
+      ],
+      answer: 'time(0) has 1-second resolution',
+      hints: ['Start the program twice in quick succession.'],
+      explanation: '`time(0)` returns seconds since epoch — two processes started within the same second get the same seed. Use `std::random_device{}()` for hardware entropy-based seeding. `random_device` is the correct C++11 way to get a non-predictable seed.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-2-006-quiz-4',
+      type: 'choice',
+      text: 'What is `std::sample` used for?',
+      options: [
+        'Sampling the performance of an algorithm',
+        'Selecting n distinct elements uniformly at random from a range, preserving relative order',
+        'Sampling every k-th element from a range',
+        'Computing statistical samples of numeric data',
+      ],
+      answer: 'Selecting n distinct elements uniformly at random from a range, preserving relative order',
+      hints: ['Nothing is picked twice, and the order is kept.'],
+      explanation: '`std::sample(first, last, out, n, rng)` selects `n` distinct elements from `[first, last)` with equal probability for every possible subset of size n. The selected elements appear in the same relative order as in the input. Useful for train/test splits, random subsets, Monte Carlo sampling.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

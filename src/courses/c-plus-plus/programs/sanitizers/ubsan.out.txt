@@ -1,0 +1,4 @@
+UBSan catches: signed overflow
+null deref
+shift overflow
+divide by zero

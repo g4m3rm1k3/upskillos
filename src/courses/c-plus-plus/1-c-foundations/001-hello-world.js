@@ -1,12 +1,3 @@
-const HELLO_WORLD_CPP = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Hello, World!
-int main() {
-    cout << "Hello, World!" << endl;
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-001",
   slug: "hello-world",
@@ -35,20 +26,18 @@ const lesson = {
       "Before C++ executes, it goes through a **build pipeline**: the preprocessor expands `#include` directives, the compiler translates your code to machine instructions, and the linker bundles everything into one executable. When you run `g++ main.cpp -o hello`, all three stages happen in one command.",
       '`cout << "Hello, World!" << endl;` is your first output statement. `cout` is the standard output stream connected to your terminal. The `<<` operator feeds data into it. `endl` terminates the line and flushes the buffer so the text appears immediately.',
       "The `#include <iostream>` line is an import statement — it tells the preprocessor to pull in the standard I/O library, giving you `cout`, `cin`, `cerr`, and related tools. Without it, the compiler doesn't know what `cout` means.",
-      "In the lab below, the `// __OUTPUT__: Hello, World!` comment is a **simulator annotation** — it tells the virtual `g++` what text the compiled program should print when run. In a real compiler this would be ignored (it's just a comment). Once you compile and run, try editing the message in the editor, saving with ⌘S, then recompiling.",
+      "**Run** below sends the program to a real compiler, and shows the command, the compiler's messages and what the program printed. On your own machine you would save it as `main.cpp` and type the same command in a terminal.",
     ],
     visualizations: [
       {
         id: "CppLab",
         mathBridge:
-          "**Workflow to try:**\n\n1. Read `main.cpp` in the editor — note the `// __OUTPUT__:` annotation\n2. In the terminal: `g++ main.cpp -o hello` to compile\n3. Run: `./hello`\n4. Or one-liner: `g++ main.cpp -o hello && ./hello`\n5. Edit the string in `cout`, update the `__OUTPUT__` comment to match, **Save ⌘S**, then recompile\n6. Try `file hello` to inspect the binary type\n7. Try `echo $?` to see the exit code",
+          "**Run it, then try:**\n\n1. Change the text between the quotes and run it again. The program is compiled anew each time.\n2. Take out the `;` after `endl` and run it. Read the first error: it names the line.\n3. Put it back, and misspell `cout` as `cot`. What does the compiler say now?\n4. Change `return 0` to `return 3`. The program prints the same, but tells the shell that something went wrong.\n5. With g++ on your own machine: `g++ main.cpp -o hello`, then `./hello`, then `echo $?` to see the number that `main` returned.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: {
-            "/home/user/main.cpp": HELLO_WORLD_CPP,
-          },
+          program: "hello-world/hello-world",
         },
       },
+      { id: 'CppPractice', props: { practice: 'hello-world' } },
     ],
   },
 
@@ -61,13 +50,13 @@ const lesson = {
     callouts: [
       {
         type: "tip",
-        title: "The __OUTPUT__ annotation is simulator-only",
-        body: "The `// __OUTPUT__: text` comment in your .cpp tells the virtual g++ what text the binary should print. In a real compiler it is ignored — it is just a comment. Change both the `cout` string AND the `__OUTPUT__` annotation together to get consistent results in the simulator.",
+        title: "The first error is the one to read",
+        body: "`main.cpp:5:5: error: ...` means line 5, character 5. One mistake can confuse the compiler so much that it reports ten more errors behind it. Fix the first, compile again, and often the others are gone.",
       },
       {
         type: "info",
         title: "C++ vs C: a quick distinction",
-        body: '`cout` and `<iostream>` are C++ additions. In C, output is `printf("Hello, World!\\n")` with `#include <stdio.h>`. C++ is a strict superset of C — everything valid in C is valid in C++ — but C++ adds classes, templates, references, RAII, and the standard library.',
+        body: '`cout` and `<iostream>` are C++ additions. In C, output is `printf("Hello, World!\\n")` with `#include <stdio.h>`. C++ grew out of C, and most C compiles as C++, though not all of it: `int* p = malloc(4);` is fine in C and an error in C++. C++ adds classes, templates, references, RAII, and its own standard library.',
       },
       {
         type: "warning",
@@ -130,66 +119,68 @@ g++ -std=c++17 -Wall -g main.cpp -o hello`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-001-q1",
-        type: "choice",
-        text: "What does `g++ main.cpp -o hello` do?",
-        options: [
-          "Runs the program named hello",
-          "Compiles main.cpp and creates an executable named hello",
-          "Creates a new source file called hello.cpp",
-          "Installs the G++ compiler",
-        ],
-        answer: 1,
-        explanation:
-          "`g++` is the compiler. It reads `main.cpp` (source), translates it to machine instructions, and writes the output binary to `hello` (the `-o` flag specifies the output name). The program is not run — only compiled.",
-      },
-      {
-        id: "cpp0-001-q2",
-        type: "choice",
-        text: "Why is `./` required when running `./hello`?",
-        options: [
-          "It tells the shell to run the file from the current directory",
-          "It is the C++ namespace separator (like `std::`)",
-          "It compiles the file before running it",
-          "`./` is not required — you can just type `hello`",
-        ],
-        answer: 0,
-        explanation:
-          "The shell only searches for executables in directories listed in `$PATH`. The current directory `.` is deliberately excluded for security. `./hello` explicitly means: look in `.` (here) for `hello`.",
-      },
-      {
-        id: "cpp0-001-q3",
-        type: "choice",
-        text: "What does `return 0` mean at the end of `int main()`?",
-        options: [
-          "The program returned nothing and printed 0",
-          "The program ran 0 times",
-          "The program exited successfully (exit code 0)",
-          "The program will restart from the beginning",
-        ],
-        answer: 2,
-        explanation:
-          "`main()` returns an integer exit code. `0` means success by Unix convention. The shell reads this: `g++ file.cpp && ./app` only runs `./app` if `g++` returned 0 (success).",
-      },
-      {
-        id: "cpp0-001-q4",
-        type: "choice",
-        text: "You edit `main.cpp` and save it. What must you do before `./hello` reflects your changes?",
-        options: [
-          "Nothing — the binary updates automatically when you save",
-          "Recompile: `g++ main.cpp -o hello`",
-          "Restart the terminal",
-          "Run `source main.cpp`",
-        ],
-        answer: 1,
-        explanation:
-          "Editing the `.cpp` source file does NOT change the binary. You must recompile with `g++` to translate the new source into a new executable. This is the fundamental difference between compiled and interpreted languages.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-001-quiz-1',
+      type: 'choice',
+      text: 'What does `g++ main.cpp -o hello` do?',
+      options: [
+        'Runs the program named hello',
+        'Compiles main.cpp and creates an executable named hello',
+        'Creates a new source file called hello.cpp',
+        'Installs the G++ compiler',
+      ],
+      answer: 'Compiles main.cpp and creates an executable named hello',
+      hints: ['The word after `-o` is the name of something g++ writes.'],
+      explanation: '`g++` is the compiler. It reads `main.cpp` (source), translates it to machine instructions, and writes the output binary to `hello` (the `-o` flag specifies the output name). The program is not run — only compiled.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-001-quiz-2',
+      type: 'choice',
+      text: 'Why is `./` required when running `./hello`?',
+      options: [
+        'It tells the shell to run the file from the current directory',
+        'It is the C++ namespace separator (like `std::`)',
+        'It compiles the file before running it',
+        '`./` is not required — you can just type `hello`',
+      ],
+      answer: 'It tells the shell to run the file from the current directory',
+      hints: ['`.` is the folder you are in. The shell does not look there by itself.'],
+      explanation: 'The shell only searches for executables in directories listed in `$PATH`. The current directory `.` is deliberately excluded for security. `./hello` explicitly means: look in `.` (here) for `hello`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-001-quiz-3',
+      type: 'choice',
+      text: 'What does `return 0` mean at the end of `int main()`?',
+      options: [
+        'The program returned nothing and printed 0',
+        'The program ran 0 times',
+        'The program exited successfully (exit code 0)',
+        'The program will restart from the beginning',
+      ],
+      answer: 'The program exited successfully (exit code 0)',
+      hints: ['The shell reads this number after the program ends.'],
+      explanation: '`main()` returns an integer exit code. `0` means success by Unix convention. The shell reads this: `g++ file.cpp && ./app` only runs `./app` if `g++` returned 0 (success).',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-001-quiz-4',
+      type: 'choice',
+      text: 'You edit `main.cpp` and save it. What must you do before `./hello` reflects your changes?',
+      options: [
+        'Nothing — the binary updates automatically when you save',
+        'Recompile: `g++ main.cpp -o hello`',
+        'Restart the terminal',
+        'Run `source main.cpp`',
+      ],
+      answer: 'Recompile: `g++ main.cpp -o hello`',
+      hints: ['The running program is the file `hello`, not the file `main.cpp`.'],
+      explanation: 'Editing the `.cpp` source file does NOT change the binary. You must recompile with `g++` to translate the new source into a new executable. This is the fundamental difference between compiled and interpreted languages.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

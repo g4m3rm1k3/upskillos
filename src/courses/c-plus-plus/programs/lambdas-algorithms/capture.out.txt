@@ -1,0 +1,3 @@
+after [&] total: 55
+by value: counter=0 (copy)
+mutable: 6th call returns 6

@@ -1,0 +1,7 @@
+path: "/home/user/data/report.txt"
+filename: "report.txt"
+stem: "report"
+extension: ".txt"
+parent: "/home/user/data"
+concat: "/home/user/data/report.txt.bak"
+append: "/home/user/data/report.txt/v2"

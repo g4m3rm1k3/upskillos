@@ -1,0 +1,5 @@
+wrote 3 lines
+--- reading back ---
+Alice,92,3.8
+Bob,87,3.5
+Charlie,95,3.9

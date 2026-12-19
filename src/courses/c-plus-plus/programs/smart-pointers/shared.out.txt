@@ -1,0 +1,5 @@
+[Config] acquired
+count=1
+count=2
+count=1
+[Config] released

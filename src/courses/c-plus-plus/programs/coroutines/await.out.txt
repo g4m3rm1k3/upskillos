@@ -1,0 +1,4 @@
+task started
+suspended — doing other work
+resumed
+task done: 42

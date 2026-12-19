@@ -1,151 +1,3 @@
-const PATH_CODE = `#include <iostream>
-#include <filesystem>
-using namespace std;
-namespace fs = filesystem;
-
-// __OUTPUT__: path: /home/user/data/report.txt\\nfilename: report.txt\\nstem: report\\nextension: .txt\\nparent: /home/user/data\\nconcat: /home/user/data/report.txt.bak\\nappend: /home/user/data/report.txt/v2
-
-int main() {
-    fs::path p = "/home/user/data/report.txt";
-
-    // Decompose a path into its parts
-    cout << "path: "      << p              << "\\n";
-    cout << "filename: "  << p.filename()   << "\\n";
-    cout << "stem: "      << p.stem()       << "\\n";
-    cout << "extension: " << p.extension()  << "\\n";
-    cout << "parent: "    << p.parent_path()<< "\\n";
-
-    // Concatenate: + appends to the string (no separator)
-    fs::path backup = p;
-    backup += ".bak";
-    cout << "concat: " << backup << "\\n";
-
-    // Append: / adds with path separator
-    fs::path versioned = p / "v2";
-    cout << "append: " << versioned << "\\n";
-
-    return 0;
-}`;
-
-const DIR_CODE = `#include <iostream>
-#include <filesystem>
-#include <fstream>
-using namespace std;
-namespace fs = filesystem;
-
-// __OUTPUT__: created: work/2024/logs\\nwrote: work/2024/logs/app.log\\nexists: yes  is_dir: yes\\nfile size: 13\\nremoved file: yes\\nremoved dirs: yes
-
-int main() {
-    fs::path dir = "work/2024/logs";
-
-    // create_directories: makes all intermediate dirs
-    fs::create_directories(dir);
-    cout << "created: " << dir << "\\n";
-
-    // Write a file using the path
-    fs::path logfile = dir / "app.log";
-    { ofstream out(logfile); out << "Hello, world!"; }
-    cout << "wrote: " << logfile << "\\n";
-
-    // Query filesystem state
-    cout << "exists: "  << (fs::exists(dir) ? "yes" : "no")
-         << "  is_dir: " << (fs::is_directory(dir) ? "yes" : "no") << "\\n";
-    cout << "file size: " << fs::file_size(logfile) << "\\n";
-
-    // Cleanup
-    fs::remove(logfile);
-    cout << "removed file: " << (!fs::exists(logfile) ? "yes" : "no") << "\\n";
-    fs::remove_all("work");
-    cout << "removed dirs: " << (!fs::exists("work") ? "yes" : "no") << "\\n";
-
-    return 0;
-}`;
-
-const DIRLIST_CODE = `#include <iostream>
-#include <filesystem>
-#include <fstream>
-#include <vector>
-using namespace std;
-namespace fs = filesystem;
-
-// __OUTPUT__: files in .: main.cpp  sub/\\nrecursive: a.txt b.txt sub/c.txt\\nfiltered .txt: a.txt b.txt sub/c.txt
-
-int main() {
-    // Create test structure
-    fs::create_directory("sub");
-    for (const char* f : {"a.txt","b.txt"}) { ofstream o(f); o << "x"; }
-    { ofstream o("sub/c.txt"); o << "y"; }
-
-    // directory_iterator: one level only
-    cout << "files in .: ";
-    for (const auto& e : fs::directory_iterator(".")) {
-        if (e.is_regular_file()) cout << e.path().filename().string() << "  ";
-        else if (e.is_directory()) cout << e.path().filename().string() << "/  ";
-    }
-    cout << "\\n";
-
-    // recursive_directory_iterator: all subdirectories
-    cout << "recursive: ";
-    for (const auto& e : fs::recursive_directory_iterator(".")) {
-        if (e.is_regular_file())
-            cout << e.path().lexically_relative(".").string() << " ";
-    }
-    cout << "\\n";
-
-    // Filter by extension
-    cout << "filtered .txt: ";
-    for (const auto& e : fs::recursive_directory_iterator(".")) {
-        if (e.path().extension() == ".txt")
-            cout << e.path().lexically_relative(".").string() << " ";
-    }
-    cout << "\\n";
-
-    // Cleanup
-    fs::remove_all("sub");
-    fs::remove("a.txt"); fs::remove("b.txt");
-
-    return 0;
-}`;
-
-const PATH_OPS_CODE = `#include <iostream>
-#include <filesystem>
-#include <fstream>
-using namespace std;
-namespace fs = filesystem;
-
-// __OUTPUT__: copied: yes\\nrenamed: yes  old exists: no\\nfile_size: 5\\nequivalent: no\\nrelative: ../b.txt
-
-int main() {
-    // Write source files
-    { ofstream o("src.txt"); o << "hello"; }
-    { ofstream o("other.txt"); o << "world"; }
-
-    // copy_file
-    fs::copy_file("src.txt", "dst.txt", fs::copy_options::overwrite_existing);
-    cout << "copied: " << (fs::exists("dst.txt") ? "yes" : "no") << "\\n";
-
-    // rename (also works as move)
-    fs::rename("dst.txt", "moved.txt");
-    cout << "renamed: " << (fs::exists("moved.txt") ? "yes" : "no")
-         << "  old exists: " << (fs::exists("dst.txt") ? "yes" : "no") << "\\n";
-
-    cout << "file_size: " << fs::file_size("src.txt") << "\\n";
-
-    // equivalent: same file?
-    cout << "equivalent: "
-         << (fs::equivalent("src.txt","other.txt") ? "yes" : "no") << "\\n";
-
-    // relative path
-    fs::path base = "/home/user/a";
-    fs::path target = "/home/user/b.txt";
-    cout << "relative: " << fs::relative(target, base) << "\\n";
-
-    // Cleanup
-    fs::remove("src.txt"); fs::remove("other.txt"); fs::remove("moved.txt");
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-2-005",
   slug: "filesystem",
@@ -180,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Path decomposition — run it then explore:**\n\n- Try `p.root_path()` and `p.root_name()` — what do they return on this system?\n- `p.replace_extension(\".csv\")` — what's the new path?\n- Build a path dynamically: `fs::path base = \"/home/user\"; base /= \"projects\"; base /= \"main.cpp\"`.\n- `p.is_absolute()` vs `fs::path(\"relative/path\").is_absolute()` — difference?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": PATH_CODE },
+          program: "filesystem/path",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Directories and file info — run it then explore:**\n\n- `fs::create_directory(\"a/b\")` on non-existent parent — throws? (yes, use create_directories)\n- After `remove_all`, check `fs::exists` — verify the directory is gone.\n- `fs::space(\".\")` — returns available, free, and capacity of the filesystem.\n- `fs::last_write_time(logfile)` — when was the file last modified?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": DIR_CODE },
+          program: "filesystem/dir",
         },
       },
     ],
@@ -205,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Directory listing — run it then explore:**\n\n- Filter only directories: `e.is_directory()` — list only folders.\n- Get file sizes during traversal: `e.file_size()` — total directory size.\n- `directory_entry` caches attributes — calling `e.file_size()` is cheaper than `fs::file_size(e.path())`.\n- Sort the entries alphabetically: collect into vector, then `std::sort`.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": DIRLIST_CODE },
+          program: "filesystem/dirlist",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Copy, rename, relative paths — run it then explore:**\n\n- `copy_file` without `overwrite_existing` — what happens if dst exists? (throws)\n- `fs::rename` across directories — does it move the file? (yes)\n- `fs::equivalent(a, b)` returns true if both point to the same filesystem object (even via different paths/symlinks).\n- `fs::relative(target, base)` — try paths that share no common prefix.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": PATH_OPS_CODE },
+          program: "filesystem/path-ops",
         },
       },
+      { id: 'CppPractice', props: { practice: 'filesystem' } },
     ],
     callouts: [
       {
@@ -305,66 +154,68 @@ void atomicWrite(const fs::path& target, const std::string& content) {
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp2-005-q1",
-        type: "choice",
-        text: "What is the difference between `fs::path p = \"a\"; p += \"b\"` and `p /= \"b\"`?",
-        options: [
-          "They produce the same result",
-          "+= appends the string directly ('ab'); /= appends with a path separator ('a/b')",
-          "/= creates a directory; += just modifies the string",
-          "+= is for files; /= is for directories",
-        ],
-        answer: 1,
-        explanation:
-          "`+=` concatenates at the string level — no separator is added. `p += \".bak\"` gives `a.bak`. `/=` (and the `/` operator) appends with the platform path separator: `p /= \"b\"` gives `a/b` (or `a\\b` on Windows). Always use `/` for joining path components.",
-      },
-      {
-        id: "cpp2-005-q2",
-        type: "choice",
-        text: "What does `fs::create_directories(\"a/b/c\")` do if `a/b` doesn't exist?",
-        options: [
-          "Throws an error because the parent doesn't exist",
-          "Creates a, a/b, and a/b/c",
-          "Creates only a/b/c, leaving a and a/b as-is",
-          "Returns false without creating anything",
-        ],
-        answer: 1,
-        explanation:
-          "All missing intermediate directories. `create_directories` (plural) creates all missing intermediate directories in the path — equivalent to `mkdir -p`. `create_directory` (singular) only creates the final component and throws if the parent doesn't exist.",
-      },
-      {
-        id: "cpp2-005-q3",
-        type: "choice",
-        text: "What is the advantage of `fs::rename` for atomic file replacement?",
-        options: [
-          "rename is faster than copy+delete",
-          "On the same filesystem, rename is atomic",
-          "rename doesn't require filesystem permissions",
-          "rename preserves file timestamps",
-        ],
-        answer: 1,
-        explanation:
-          "The target either has the old content or the new content, never partial. On most filesystems (same volume), `rename` is atomic — it replaces the target in a single system call. If the process crashes mid-write, the target is either the old file or the new file. This is why the pattern 'write to temp, then rename' is used for safe file updates.",
-      },
-      {
-        id: "cpp2-005-q4",
-        type: "choice",
-        text: "How do you handle permission errors in `recursive_directory_iterator` without throwing?",
-        options: [
-          "Use try/catch inside the loop",
-          "Pass a std::error_code to the iterator constructor; check and clear ec in the loop",
-          "Use directory_options::skip_permission_denied flag",
-          "Filesystem operations never throw — they always return error codes",
-        ],
-        answer: 1,
-        explanation:
-          "Pass `std::error_code ec` to the constructor: `recursive_directory_iterator(path, ec)`. Check `if (ec)` after each increment to detect and handle errors without exceptions. Use `ec.clear()` to reset and continue. Alternatively, C++17 `directory_options::skip_permission_denied` skips inaccessible directories automatically.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-2-005-quiz-1',
+      type: 'choice',
+      text: 'What is the difference between `fs::path p = "a"; p += "b"` and `p /= "b"`?',
+      options: [
+        'They produce the same result',
+        '+= appends the string directly (\'ab\'); /= appends with a path separator (\'a/b\')',
+        '/= creates a directory; += just modifies the string',
+        '+= is for files; /= is for directories',
+      ],
+      answer: '+= appends the string directly (\'ab\'); /= appends with a path separator (\'a/b\')',
+      hints: ['One works on text, the other knows about folders.'],
+      explanation: '`+=` concatenates at the string level — no separator is added. `p += ".bak"` gives `a.bak`. `/=` (and the `/` operator) appends with the platform path separator: `p /= "b"` gives `a/b` (or `a\\b` on Windows). Always use `/` for joining path components.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-005-quiz-2',
+      type: 'choice',
+      text: 'What does `fs::create_directories("a/b/c")` do if `a/b` doesn\'t exist?',
+      options: [
+        'Throws an error because the parent doesn\'t exist',
+        'Creates a, a/b, and a/b/c',
+        'Creates only a/b/c, leaving a and a/b as-is',
+        'Returns false without creating anything',
+      ],
+      answer: 'Creates a, a/b, and a/b/c',
+      hints: ['The name is plural.'],
+      explanation: '`create_directories` (plural) creates all missing intermediate directories in the path — equivalent to `mkdir -p`. `create_directory` (singular) only creates the final component and throws if the parent doesn\'t exist.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-2-005-quiz-3',
+      type: 'choice',
+      text: 'What is the advantage of `fs::rename` for atomic file replacement?',
+      options: [
+        'rename is faster than copy+delete',
+        'On the same filesystem, rename is atomic',
+        'rename doesn\'t require filesystem permissions',
+        'rename preserves file timestamps',
+      ],
+      answer: 'On the same filesystem, rename is atomic',
+      hints: ['Think of another program reading the file at that very moment.'],
+      explanation: 'On most filesystems (same volume), `rename` is atomic — it replaces the target in a single system call. If the process crashes mid-write, the target is either the old file or the new file. This is why the pattern \'write to temp, then rename\' is used for safe file updates.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-2-005-quiz-4',
+      type: 'choice',
+      text: 'How do you handle permission errors in `recursive_directory_iterator` without throwing?',
+      options: [
+        'Use try/catch inside the loop',
+        'Pass a std::error_code to the iterator constructor; check and clear ec in the loop',
+        'Check fs::exists on every path first',
+        'Filesystem operations never throw — they always return error codes',
+      ],
+      answer: 'Pass a std::error_code to the iterator constructor; check and clear ec in the loop',
+      hints: ['Filesystem functions come in two kinds: one throws, the other fills in a variable.'],
+      explanation: 'Pass `std::error_code ec` to the constructor: `recursive_directory_iterator(path, ec)`. Check `if (ec)` after each increment to detect and handle errors without exceptions. Use `ec.clear()` to reset and continue. Alternatively, C++17 `directory_options::skip_permission_denied` skips inaccessible directories automatically.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

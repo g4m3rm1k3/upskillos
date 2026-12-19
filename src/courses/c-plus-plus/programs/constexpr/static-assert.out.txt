@@ -1,0 +1,4 @@
+int size: 4
+float is floating: yes
+string is trivial: no
+custom check: ok

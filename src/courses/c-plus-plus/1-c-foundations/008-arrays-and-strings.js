@@ -1,96 +1,3 @@
-const ARRAY_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: 85 92 78 95 88\\nHighest: 95\\nAverage: 87.6
-
-int main() {
-    int scores[5] = {85, 92, 78, 95, 88};
-
-    for (int i = 0; i < 5; i++) cout << scores[i] << " ";
-    cout << endl;
-
-    int highest = scores[0];
-    double total = 0;
-    for (int i = 0; i < 5; i++) {
-        if (scores[i] > highest) highest = scores[i];
-        total += scores[i];
-    }
-    cout << "Highest: " << highest << endl;
-    cout << "Average: " << total / 5 << endl;
-
-    return 0;
-}`;
-
-const STDARRAY_CODE = `#include <iostream>
-#include <array>
-using namespace std;
-
-// __OUTPUT__: size = 5\\n10 20 30 40 50\\nfib: 0 1 1 2 3 5 8 13 21 34
-
-int main() {
-    // std::array knows its own size and supports range-based for
-    array<int, 5> vals = {10, 20, 30, 40, 50};
-
-    cout << "size = " << vals.size() << endl;
-    for (int v : vals) cout << v << " ";
-    cout << endl;
-
-    array<int, 10> fib = {0, 1, 1, 2, 3, 5, 8, 13, 21, 34};
-    cout << "fib: ";
-    for (int n : fib) cout << n << " ";
-    cout << endl;
-
-    return 0;
-}`;
-
-const STRING_OPS_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Hello, World!\\nlength: 13\\nchar at 7: W\\nsubstr: World\\nfound at: 7
-
-int main() {
-    string s = "Hello, World!";
-    cout << s << endl;
-    cout << "length: " << s.length() << endl;
-    cout << "char at 7: " << s[7] << endl;
-
-    // substr(start, length)
-    cout << "substr: " << s.substr(7, 5) << endl;
-
-    // find returns index, or string::npos if not found
-    size_t pos = s.find("World");
-    cout << "found at: " << pos << endl;
-
-    return 0;
-}`;
-
-const STRING_BUILD_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Alice Smith\\nHello, Alice Smith!\\nupper: HELLO\\ndigits: 5
-
-int main() {
-    string first = "Alice", last = "Smith";
-    string full = first + " " + last;   // concatenation
-    cout << full << endl;
-    cout << "Hello, " << full << "!" << endl;
-
-    // Convert to uppercase in place
-    string s = "hello";
-    for (char& c : s) c = toupper(c);
-    cout << "upper: " << s << endl;
-
-    // Count digits in a string
-    string mixed = "a1b2c3d4e5";
-    int digits = 0;
-    for (char c : mixed) if (isdigit(c)) digits++;
-    cout << "digits: " << digits << endl;
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-008",
   slug: "arrays-and-strings",
@@ -124,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it — then explore:**\n\n- Change the values. What happens to highest and average?\n- Try `scores[5] = 100` — that's out of bounds. Does it crash immediately or silently corrupt memory?\n- Add a loop to find the minimum: initialize `int lowest = scores[0]` and compare.\n- Compute the sum of squares: change `total += scores[i]` to `total += scores[i] * scores[i]`.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ARRAY_CODE },
+          program: "arrays-and-strings/array",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**std::array — run it then explore:**\n\n- Try `vals.at(10)` — unlike `vals[10]`, `.at()` throws an exception. What's the error message?\n- `std::array` supports assignment: `array<int,5> copy = vals;` — does modifying `copy[0]` affect `vals`?\n- Add `cout << vals.front() << \" \" << vals.back();` — first and last elements.\n- Try `vals.fill(0)` to zero all elements — then print.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": STDARRAY_CODE },
+          program: "arrays-and-strings/stdarray",
         },
       },
     ],
@@ -149,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**String operations — run it then explore:**\n\n- Try `s.substr(0, 5)` — what does that give?\n- Try `s.find(\"xyz\")` — what value does it return? Print it and compare to `string::npos`.\n- Add `s.replace(7, 5, \"C++\")` to replace \"World\" with \"C++\". What does s look like?\n- Try `s[0] = 'h'` — strings are mutable in C++.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": STRING_OPS_CODE },
+          program: "arrays-and-strings/string-ops",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**String building — run it then explore:**\n\n- Add `full += \"!\"` after building the full name. Does it append correctly?\n- Count vowels instead of digits: check `c == 'a' || c == 'e' || ...`\n- Try `string repeated = string(5, '*')` — creates `\"*****\"`. Print it.\n- Use `to_string(42)` and append it to a string: `\"Score: \" + to_string(score)`.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": STRING_BUILD_CODE },
+          program: "arrays-and-strings/string-build",
         },
       },
+      { id: 'CppPractice', props: { practice: 'arrays-and-strings' } },
     ],
     callouts: [
       {
@@ -232,51 +136,68 @@ parts.push_back(csv);  // last token
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-008-q1",
-        type: "choice",
-        text: "What is the valid index range for `int arr[10]`?",
-        options: ["1 to 10", "0 to 10", "0 to 9", "1 to 9"],
-        answer: 2,
-        explanation:
-          "C++ arrays are 0-indexed. Valid indices are 0 through n-1 where n is the size. `arr[10]` is one past the end — undefined behavior.",
-      },
-      {
-        id: "cpp0-008-q2",
-        type: "choice",
-        text: "What does `s.find(\"xyz\")` return when `\"xyz\"` is not in `s`?",
-        options: ["-1", "0", "std::string::npos", "The length of s"],
-        answer: 2,
-        explanation:
-          "`find()` returns `std::string::npos` (max value of `size_t`, not signed -1) when not found. Always compare with `!= string::npos`.",
-      },
-      {
-        id: "cpp0-008-q3",
-        type: "choice",
-        text: "What does `s.substr(3, 4)` return for `s = \"Hello, World!\"`?",
-        options: ['"lo, "', '"Hello"', '"World"', '"llo,"'],
-        answer: 0,
-        explanation:
-          "`substr(start, length)` — starting at index 3 for 4 chars: s[3]='l', s[4]='o', s[5]=',', s[6]=' ' → `\"lo, \"`. It's (start, length) not (start, end).",
-      },
-      {
-        id: "cpp0-008-q4",
-        type: "choice",
-        text: "What advantage does `std::array<int,5>` have over `int arr[5]`?",
-        options: [
-          "std::array uses less memory",
-          "std::array is dynamically resizable",
-          "std::array knows its size (.size()), supports copy/assignment, and doesn't decay to a pointer",
-          "std::array performs automatic bounds checking with []",
-        ],
-        answer: 2,
-        explanation:
-          "`std::array` has the same fixed-size performance but adds `.size()`, copy/assignment, and avoids array-to-pointer decay. It does NOT resize. Bounds checking requires `.at()`, not `[]`.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-008-quiz-1',
+      type: 'choice',
+      text: 'What is the valid index range for `int arr[10]`?',
+      options: [
+        '1 to 10',
+        '0 to 10',
+        '0 to 9',
+        '1 to 9',
+      ],
+      answer: '0 to 9',
+      hints: ['Counting starts at 0, and there are ten of them.'],
+      explanation: 'C++ arrays are 0-indexed. Valid indices are 0 through n-1 where n is the size. `arr[10]` is one past the end — undefined behavior.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-008-quiz-2',
+      type: 'choice',
+      text: 'What does `s.find("xyz")` return when `"xyz"` is not in `s`?',
+      options: [
+        '-1',
+        '0',
+        'std::string::npos',
+        'The length of s',
+      ],
+      answer: 'std::string::npos',
+      hints: ['It is a special value, and its type has no negative numbers.'],
+      explanation: '`find()` returns `std::string::npos` (max value of `size_t`, not signed -1) when not found. Always compare with `!= string::npos`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-008-quiz-3',
+      type: 'choice',
+      text: 'What does `s.substr(3, 4)` return for `s = "Hello, World!"`?',
+      options: [
+        '"lo, "',
+        '"Hello"',
+        '"World"',
+        '"llo,"',
+      ],
+      answer: '"lo, "',
+      hints: ['Start at index 3, and take 4 characters. A space counts.'],
+      explanation: '`substr(start, length)` — starting at index 3 for 4 chars: s[3]=\'l\', s[4]=\'o\', s[5]=\',\', s[6]=\' \' → `"lo, "`. It\'s (start, length) not (start, end).',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-008-quiz-4',
+      type: 'choice',
+      text: 'What advantage does `std::array<int,5>` have over `int arr[5]`?',
+      options: [
+        'std::array uses less memory',
+        'std::array is dynamically resizable',
+        'std::array knows its size (.size()), supports copy/assignment, and doesn\'t decay to a pointer',
+        'std::array performs automatic bounds checking with []',
+      ],
+      answer: 'std::array knows its size (.size()), supports copy/assignment, and doesn\'t decay to a pointer',
+      hints: ['What can you ask a std::array that a plain array does not know?'],
+      explanation: '`std::array` has the same fixed-size performance but adds `.size()`, copy/assignment, and avoids array-to-pointer decay. It does NOT resize. Bounds checking requires `.at()`, not `[]`.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

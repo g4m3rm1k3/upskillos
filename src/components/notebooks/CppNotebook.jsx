@@ -16,6 +16,7 @@ import { parseProse } from "../math/parseProse.jsx";
 import { setupOpenCalcMonaco } from "../../utils/monacoThemes.js";
 import { useThemeColors, withAlpha } from "../../hooks/useThemeColors";
 import { useGlobalTheme } from "../../context/ThemeContext.jsx";
+import { compileOnline } from "../../engines/cpp/compileOnline.js";
 import EnvironmentBanner from "./shared/EnvironmentBanner.jsx";
 
 // Electron only — on the web build this is always false, so every branch
@@ -31,21 +32,8 @@ const CPP_PHASE_LABELS = {
   done: "Ready!",
 };
 
-// ── Wandbox API — run C++ code for real ──────────────────────────────────
-// Returns { status, compiler_output, compiler_error, program_output, program_error, signal? }
-async function runCpp(code) {
-  const res = await fetch("https://wandbox.org/api/compile.json", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      compiler: "gcc-12.3.0",
-      code,
-      options: "-std=c++17 -O2",
-    }),
-  });
-  if (!res.ok) throw new Error(`Compiler API error: ${res.status}`);
-  return res.json();
-}
+// The flags this notebook's lessons were written for, the same as the desktop app's.
+const FLAGS = ["-std=c++17", "-O2"];
 
 // ── Reference code block — same treatment as PythonNotebook's typeIt cells ──
 function ReferenceCodeBlock({ code, C }) {
@@ -565,7 +553,7 @@ export default function CppNotebook({ params }) {
     setRunningId(id);
     setCells((prev) => prev.map((c) => (c.id === id ? { ...c, status: "running" } : c)));
     try {
-      const result = await runCpp(cell.code);
+      const result = await compileOnline(cell.code, { flags: FLAGS });
       setCells((prev) =>
         prev.map((c) => (c.id === id ? { ...c, status: "idle", result } : c)),
       );
@@ -620,7 +608,7 @@ export default function CppNotebook({ params }) {
           <div style={{ fontSize: 11, color: C.hint, marginTop: 2 }}>
             {desktop
               ? "Compiled and run for real via a private, local toolchain (llvm-mingw, -std=c++17) — each cell is its own independent program."
-              : "Compiled and run for real via Wandbox (g++ 12.3.0, -std=c++17) — each cell is its own independent program."}
+              : "Compiled and run for real via Wandbox (g++ 13.2, -std=c++17) — each cell is its own independent program."}
           </div>
         </div>
       </div>

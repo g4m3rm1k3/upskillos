@@ -1,0 +1,4 @@
+HasToString<Widget>: yes
+HasToString<int>: no
+HasSize<string>: yes
+HasSize<int>: no

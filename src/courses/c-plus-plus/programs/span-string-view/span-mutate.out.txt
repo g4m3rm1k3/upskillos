@@ -1,0 +1,4 @@
+before: 5 1 4 2 3
+after sort [1..4]: 5 1 2 3 4
+doubled: 2 4 6 8 10
+first_half: 2 4 6

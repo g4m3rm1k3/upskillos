@@ -1,0 +1,5 @@
+Hello, World!
+length: 13
+char at 7: W
+substr: World
+found at: 7

@@ -1,0 +1,5 @@
+sum (loop): 4953us
+sum (accumulate): 4994us
+in order: 4800us
+jumping: 165567us
+same sum: yes

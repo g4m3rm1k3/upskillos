@@ -1,0 +1,4 @@
+array: 1 2 3 4 5 size=5
+list front=0 back=4
+list after insert: 0 99 1 2 3 4
+list after erase: 0 1 2 3 4

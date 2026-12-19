@@ -1,0 +1,4 @@
+virtual call: 100
+CRTP call: 100
+virtual ~1ns overhead per call
+CRTP: zero overhead (inlined)

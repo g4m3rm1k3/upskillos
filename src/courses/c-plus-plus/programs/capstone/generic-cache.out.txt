@@ -1,0 +1,6 @@
+LRU cache: capacity 3
+put a,b,c
+get a: 1
+evict b (LRU)
+put d
+hit rate: 50%

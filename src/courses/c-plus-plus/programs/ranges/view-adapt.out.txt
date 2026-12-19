@@ -1,0 +1,4 @@
+reverse: 5 4 3 2 1
+drop 7: 8 9 10
+iota 0..4: 0 1 2 3 4
+iota even: 0 2 4 6 8

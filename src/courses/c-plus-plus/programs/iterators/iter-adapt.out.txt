@@ -1,0 +1,4 @@
+ostream: 1 2 3 4 5
+back_insert: 1 2 3 10 20 30
+front: 30 20 10 1 2 3
+insert at pos 1: 1 10 20 30 2 3

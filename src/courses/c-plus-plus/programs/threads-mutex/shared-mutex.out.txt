@@ -1,0 +1,7 @@
+readers can read concurrently
+writer has exclusive access
+writer set: 42
+reader 0 saw: 42
+reader 1 saw: 42
+reader 2 saw: 42
+value: 42

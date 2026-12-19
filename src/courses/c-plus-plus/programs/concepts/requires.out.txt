@@ -1,0 +1,4 @@
+serialize int: 42
+serialize str: hello
+container size: 5
+callable result: 100

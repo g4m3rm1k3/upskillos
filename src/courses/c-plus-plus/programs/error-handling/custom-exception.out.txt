@@ -1,0 +1,3 @@
+DatabaseError: connection refused (code 1001)
+NetworkError: timeout
+caught as AppError

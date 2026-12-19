@@ -1,108 +1,3 @@
-const UNIQUE_CODE = `#include <iostream>
-#include <memory>
-using namespace std;
-
-// __OUTPUT__: [DB] acquired\\nusing DB\\n[File] acquired\\ntransferred ownership\\n[File] released\\n[DB] released
-
-struct Resource {
-    string name;
-    Resource(string n) : name(n) { cout << "[" << name << "] acquired\\n"; }
-    ~Resource()                  { cout << "[" << name << "] released\\n"; }
-    void use() const             { cout << "using " << name << "\\n"; }
-};
-
-int main() {
-    auto db = make_unique<Resource>("DB");
-    db->use();
-
-    auto file  = make_unique<Resource>("File");
-    auto file2 = move(file);             // transfer — file is now nullptr
-    cout << "transferred ownership\\n";
-    // file2 goes out of scope: releases File
-    // db goes out of scope: releases DB
-    return 0;
-}`;
-
-const SHARED_CODE = `#include <iostream>
-#include <memory>
-using namespace std;
-
-// __OUTPUT__: [Config] acquired\\ncount=1\\ncount=2\\ncount=1\\n[Config] released
-
-struct Config {
-    Config()  { cout << "[Config] acquired\\n"; }
-    ~Config() { cout << "[Config] released\\n"; }
-};
-
-int main() {
-    auto cfg = make_shared<Config>();
-    cout << "count=" << cfg.use_count() << "\\n";  // 1
-
-    {
-        auto cfg2 = cfg;      // shared ownership — ref count goes to 2
-        cout << "count=" << cfg.use_count() << "\\n";  // 2
-    }   // cfg2 destroyed, count back to 1
-
-    cout << "count=" << cfg.use_count() << "\\n";  // 1
-    // cfg destroyed — count 0 — Config released
-    return 0;
-}`;
-
-const WEAK_CODE = `#include <iostream>
-#include <memory>
-using namespace std;
-
-// __OUTPUT__: [Cache] acquired\\nstill alive: Cache\\n[Cache] released\\nexpired
-
-struct Cache {
-    string name;
-    Cache(string n) : name(n) { cout << "[" << name << "] acquired\\n"; }
-    ~Cache()                  { cout << "[" << name << "] released\\n"; }
-};
-
-int main() {
-    weak_ptr<Cache> weak;
-
-    {
-        auto cache = make_shared<Cache>("Cache");
-        weak = cache;   // observe without owning — ref count stays 1
-
-        if (auto locked = weak.lock())    // get a temporary shared_ptr
-            cout << "still alive: " << locked->name << "\\n";
-    }   // cache destroyed — weak doesn't prevent it
-
-    if (weak.expired())
-        cout << "expired\\n";
-
-    return 0;
-}`;
-
-const OWNER_CODE = `#include <iostream>
-#include <memory>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: Widget created\\nWidget used\\nWidget destroyed
-
-struct Widget {
-    Widget()  { cout << "Widget created\\n";  }
-    ~Widget() { cout << "Widget destroyed\\n"; }
-    void use(){ cout << "Widget used\\n"; }
-};
-
-// Function that borrows — takes raw pointer (doesn't own)
-void borrow(const Widget* w) { w->use(); }
-
-// Function that takes shared ownership
-void share(shared_ptr<Widget> w) { w->use(); }
-
-int main() {
-    auto w = make_unique<Widget>();
-    borrow(w.get());   // pass raw pointer — no ownership transfer
-    // w is still the owner
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-1-005",
   slug: "smart-pointers",
@@ -147,8 +42,7 @@ const lesson = {
         mathBridge:
           '**unique_ptr — run it then explore:**\n\n- Try `auto file3 = file;` after the move — compile error (unique_ptr can\'t be copied).\n- `file.get()` returns the raw pointer after the move — what is it? (nullptr)\n- Add `if (file) cout << "file valid";` — implicit bool conversion checks for nullptr.\n- Return a unique_ptr from a function: `auto make_db() { return make_unique<Resource>("DB"); }`',
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": UNIQUE_CODE },
+          program: "smart-pointers/unique",
         },
       },
       {
@@ -156,8 +50,7 @@ const lesson = {
         mathBridge:
           "**shared_ptr and ref counting — run it then explore:**\n\n- Add a third `shared_ptr<Config> cfg3 = cfg` inside a nested scope. When does the count drop?\n- Pass `cfg` to a function `void f(shared_ptr<Config> c)` — what does the count become inside f?\n- Try `shared_ptr<Config> cfg4 = move(cfg)` — does cfg's count drop?\n- What's the count just before the Config is released?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": SHARED_CODE },
+          program: "smart-pointers/shared",
         },
       },
     ],
@@ -174,8 +67,7 @@ const lesson = {
         mathBridge:
           "**weak_ptr — run it then explore:**\n\n- Assign `weak = nullptr` before the scope ends — does that release the Cache early? (No — weak doesn't own it)\n- Try `weak.lock()` after the cache is destroyed — returns nullptr.\n- Add a second `shared_ptr<Cache> cache2 = cache` — does the weak still expire when cache goes out of scope? (No — cache2 still owns it)\n- What's the use_count of a weak_ptr? (weak.use_count() counts strong owners only)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": WEAK_CODE },
+          program: "smart-pointers/weak",
         },
       },
       {
@@ -183,10 +75,10 @@ const lesson = {
         mathBridge:
           "**Ownership patterns — run it then explore:**\n\n- Change `borrow(const Widget* w)` to take `Widget&` — often cleaner for non-null borrowing.\n- Try `unique_ptr<Widget> w2 = move(w)` before borrow — does borrow crash? (no, but w is null after)\n- Add `share(shared_ptr<Widget>)` and call it with `make_shared<Widget>()` — count inside?\n- Demonstrate ownership transfer: `return make_unique<Widget>()` from a factory function.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": OWNER_CODE },
+          program: "smart-pointers/owner",
         },
       },
+      { id: 'CppPractice', props: { practice: 'smart-pointers' } },
     ],
     callouts: [
       {
@@ -270,66 +162,68 @@ conn->query();
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp1-005-q1",
-        type: "choice",
-        text: "What happens when a `unique_ptr` goes out of scope?",
-        options: [
-          "Nothing — the programmer must explicitly call delete",
-          "The pointed-to object is automatically deleted",
-          "The pointer is set to nullptr but the object remains",
-          "The object is moved to global scope",
-        ],
-        answer: 1,
-        explanation:
-          "`unique_ptr` applies RAII: its destructor calls `delete` on the owned pointer. This happens when the `unique_ptr` goes out of scope, is reassigned, or is explicitly reset — always, including during exception unwinding.",
-      },
-      {
-        id: "cpp1-005-q2",
-        type: "choice",
-        text: "When is the object managed by a `shared_ptr` destroyed?",
-        options: [
-          "When the first `shared_ptr` owning it goes out of scope",
-          "When all `shared_ptr`s owning it are destroyed (ref count reaches 0)",
-          "When you explicitly call `.reset()` on any owner",
-          "When `weak_ptr` observers expire",
-        ],
-        answer: 1,
-        explanation:
-          "`shared_ptr` uses reference counting. The object is destroyed when the last `shared_ptr` owning it is destroyed, moved from, or reset — bringing the ref count to zero. `weak_ptr` observers don't count toward the ref count.",
-      },
-      {
-        id: "cpp1-005-q3",
-        type: "choice",
-        text: "What does `weak_ptr::lock()` return if the managed object has been destroyed?",
-        options: [
-          "A dangling shared_ptr to freed memory",
-          "nullptr (as a shared_ptr)",
-          "Throws an exception",
-          "A shared_ptr with ref count 0",
-        ],
-        answer: 1,
-        explanation:
-          "If the managed object is gone (all `shared_ptr` owners released it), `lock()` returns an empty `shared_ptr` (equivalent to `nullptr`). Always check `if (auto sp = weak.lock())` before using the result.",
-      },
-      {
-        id: "cpp1-005-q4",
-        type: "choice",
-        text: "Why use `weak_ptr` instead of a raw pointer to break shared_ptr cycles?",
-        options: [
-          "weak_ptr is faster than raw pointers",
-          "weak_ptr can detect if the object is still alive; raw pointers become dangling silently",
-          "Raw pointers can't point to shared_ptr-managed objects",
-          "weak_ptr automatically deletes the object when it expires",
-        ],
-        answer: 1,
-        explanation:
-          "`weak_ptr` integrates with the `shared_ptr` ref counting machinery — `lock()` safely returns nullptr if the object is gone. A raw pointer would become dangling when the `shared_ptr` is destroyed, and there's no way to detect this without additional bookkeeping.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-1-005-quiz-1',
+      type: 'choice',
+      text: 'What happens when a `unique_ptr` goes out of scope?',
+      options: [
+        'Nothing — the programmer must explicitly call delete',
+        'The pointed-to object is automatically deleted',
+        'The pointer is set to nullptr but the object remains',
+        'The object is moved to global scope',
+      ],
+      answer: 'The pointed-to object is automatically deleted',
+      hints: ['Its destructor runs at the closing brace.'],
+      explanation: '`unique_ptr` applies RAII: its destructor calls `delete` on the owned pointer. This happens when the `unique_ptr` goes out of scope, is reassigned, or is explicitly reset — always, including during exception unwinding.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-005-quiz-2',
+      type: 'choice',
+      text: 'When is the object managed by a `shared_ptr` destroyed?',
+      options: [
+        'When the first `shared_ptr` owning it goes out of scope',
+        'When all `shared_ptr`s owning it are destroyed (ref count reaches 0)',
+        'When you explicitly call `.reset()` on any owner',
+        'When `weak_ptr` observers expire',
+      ],
+      answer: 'When all `shared_ptr`s owning it are destroyed (ref count reaches 0)',
+      hints: ['It counts its owners.'],
+      explanation: '`shared_ptr` uses reference counting. The object is destroyed when the last `shared_ptr` owning it is destroyed, moved from, or reset — bringing the ref count to zero. `weak_ptr` observers don\'t count toward the ref count.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-005-quiz-3',
+      type: 'choice',
+      text: 'What does `weak_ptr::lock()` return if the managed object has been destroyed?',
+      options: [
+        'A dangling shared_ptr to freed memory',
+        'nullptr (as a shared_ptr)',
+        'Throws an exception',
+        'A shared_ptr with ref count 0',
+      ],
+      answer: 'nullptr (as a shared_ptr)',
+      hints: ['You asked for something that no longer exists. You still get a shared_ptr.'],
+      explanation: 'If the managed object is gone (all `shared_ptr` owners released it), `lock()` returns an empty `shared_ptr` (equivalent to `nullptr`). Always check `if (auto sp = weak.lock())` before using the result.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-1-005-quiz-4',
+      type: 'choice',
+      text: 'Why use `weak_ptr` instead of a raw pointer to break shared_ptr cycles?',
+      options: [
+        'weak_ptr is faster than raw pointers',
+        'weak_ptr can detect if the object is still alive; raw pointers become dangling silently',
+        'Raw pointers can\'t point to shared_ptr-managed objects',
+        'weak_ptr automatically deletes the object when it expires',
+      ],
+      answer: 'weak_ptr can detect if the object is still alive; raw pointers become dangling silently',
+      hints: ['What can you ask a weak_ptr that you cannot ask a raw pointer?'],
+      explanation: '`weak_ptr` integrates with the `shared_ptr` ref counting machinery — `lock()` safely returns nullptr if the object is gone. A raw pointer would become dangling when the `shared_ptr` is destroyed, and there\'s no way to detect this without additional bookkeeping.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

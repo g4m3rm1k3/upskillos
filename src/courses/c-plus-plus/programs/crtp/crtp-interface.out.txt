@@ -1,0 +1,6 @@
+element: 10
+element: 20
+element: 30
+foo
+bar
+MyClass calls: 2

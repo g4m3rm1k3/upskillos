@@ -1,0 +1,4 @@
+RAII: lock acquired
+lock released
+observer notified: 42
+observer notified: 99

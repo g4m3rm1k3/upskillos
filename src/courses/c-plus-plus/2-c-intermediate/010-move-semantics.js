@@ -1,136 +1,3 @@
-const LRVAL_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: lvalue: x=42\\nrvalue: temp is gone\\nrvalue ref: r=99\\nafter move: s=''
-
-int main() {
-    // lvalue: has a name, persists
-    int x = 42;
-    int& lref = x;        // lvalue reference — binds to named variable
-    cout << "lvalue: x=" << lref << "\\n";
-
-    // rvalue: temporary, no name, about to die
-    // int& bad = 5;      // error: can't bind lvalue ref to rvalue
-    const int& cr = 5;   // const lvalue ref CAN bind to rvalue (extends lifetime)
-    cout << "rvalue: temp is gone\\n";
-
-    // rvalue reference &&: binds to temporaries only
-    int&& r = 99;         // extends the 99 temporary's lifetime
-    cout << "rvalue ref: r=" << r << "\\n";
-
-    // std::move: CAST to rvalue ref — doesn't move anything itself
-    string s = "hello";
-    string s2 = std::move(s);   // move constructor called — s is now empty
-    cout << "after move: s='" << s << "'\\n";
-
-    return 0;
-}`;
-
-const MOVE_CTOR_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: [A] born\\n[A] copy -> [A_copy] born\\n[A] move -> [A_moved] born\\n[A] dead (null, skip)\\n[A_moved] dead\\n[A_copy] dead\\n[A] dead
-
-struct Buf {
-    int* data;
-    string name;
-    Buf(string n) : data(new int[100]{}), name(n) { cout << "[" << n << "] born\\n"; }
-    ~Buf() {
-        if (!data) { cout << "[" << name << "] dead (null, skip)\\n"; return; }
-        cout << "[" << name << "] dead\\n";
-        delete[] data;
-    }
-    // Copy: allocate + copy all 100 ints — O(n)
-    Buf(const Buf& o) : data(new int[100]), name(o.name + "_copy") {
-        for (int i=0; i<100; i++) data[i] = o.data[i];
-        cout << "[" << o.name << "] copy -> [" << name << "] born\\n";
-    }
-    // Move: steal pointer, null source — O(1)
-    Buf(Buf&& o) noexcept : data(o.data), name(o.name + "_moved") {
-        o.data = nullptr;   // prevent double-free in o's destructor
-        cout << "[" << o.name << "] move -> [" << name << "] born\\n";
-    }
-};
-
-int main() {
-    Buf a("A");
-    Buf b = a;              // copy — allocates
-    Buf c = std::move(a);   // move — steals, a.data=nullptr
-    return 0;
-}`;
-
-const RVO_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: make: born\\nresult has data\\nmake2: born\\nmoved: born\\nmake2: dead (null, skip)\\nmoved: dead\\nresult: dead
-
-struct Heavy {
-    int* data;
-    Heavy() : data(new int[1000]{}) { cout << "make: born\\n"; }
-    ~Heavy() {
-        if (!data) { cout << "make: dead (null, skip)\\n"; return; }
-        cout << (data ? "result: dead" : "make: dead (null, skip)") << "\\n";
-        delete[] data;
-    }
-    Heavy(Heavy&& o) noexcept : data(o.data) {
-        o.data = nullptr;
-        cout << "moved: born\\n";
-    }
-    Heavy(const Heavy&) = delete;
-};
-
-Heavy makeRVO() {
-    Heavy h;        // constructed directly in caller's storage (RVO)
-    return h;       // no move, no copy — zero overhead
-}
-
-Heavy makeMoved() {
-    Heavy h;
-    return std::move(h);   // WRONG: disables RVO, forces a move instead
-}
-
-int main() {
-    Heavy result = makeRVO();    // RVO: "make: born" only — no "moved: born"
-    cout << "result has data\\n";
-
-    Heavy moved = makeMoved();   // "make: born" + "moved: born" — extra overhead
-    return 0;
-}`;
-
-const MOVE_CONTAINER_CODE = `#include <iostream>
-#include <vector>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: --- string move ---\\nafter: src='' dst='hello world'\\n--- vector move ---\\nafter: v.size=0 v2.size=5\\n--- emplace vs push ---\\npush_back copies/moves string arg\\nemplace_back constructs in-place
-
-int main() {
-    // Move a string — O(1): pointer swap, no character copy
-    string src = "hello world";
-    string dst = std::move(src);
-    cout << "--- string move ---\\n";
-    cout << "after: src='" << src << "' dst='" << dst << "'\\n";
-
-    // Move a vector — O(1): steals internal array
-    vector<int> v = {1,2,3,4,5};
-    vector<int> v2 = std::move(v);
-    cout << "--- vector move ---\\n";
-    cout << "after: v.size=" << v.size() << " v2.size=" << v2.size() << "\\n";
-
-    // emplace_back: constructs in-place — zero copies or moves of the element
-    vector<string> words;
-    words.reserve(3);
-    words.push_back("foo");           // constructs, then copies/moves into vector
-    words.emplace_back("bar");        // constructs directly inside vector
-    words.emplace_back(3, 'x');       // calls string(3, 'x') inside vector
-    cout << "--- emplace vs push ---\\n";
-    cout << "push_back copies/moves string arg\\n";
-    cout << "emplace_back constructs in-place\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-1-010",
   slug: "move-semantics",
@@ -164,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**lvalues vs rvalues — run it then explore:**\n\n- Try `int& bad = 5;` — compile error: lvalue ref can't bind to rvalue.\n- Try `int&& r2 = x;` — compile error: rvalue ref can't bind to named lvalue.\n- After `string s2 = std::move(s)`, print `s.size()` — what is it? (0 — moved-from is empty)\n- Re-assign `s = \"world\"` and print it — moved-from objects are reusable after assignment.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": LRVAL_CODE },
+          program: "move-semantics/lrval",
         },
       },
       {
         id: "CppLab",
-        mathBridge: "**Move constructor — run it then explore:**\n\n- Remove `noexcept` from the move constructor — does it still compile? (yes, but vector won't use it)\n- Delete the move constructor with `= delete` — what happens to `std::move(a)`? (falls back to copy)\n- Print `a.data` after the move — it's `nullptr` (c stole it)\n- Add `cout << a.data` inside Buf — verify nullptr after move.",
+        mathBridge: "**Move constructor — run it then explore:**\n\n- Remove `noexcept` from the move constructor — does it still compile? (yes, but vector won't use it)\n- Take the move constructor out — what happens to `std::move(a)`? (it is copied. With `= delete` it would be an error instead: a deleted function can still be chosen)\n- Print `a.data` after the move — it's `nullptr` (c stole it)\n- Add `cout << a.data` inside Buf — verify nullptr after move.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": MOVE_CTOR_CODE },
+          program: "move-semantics/move-ctor",
         },
       },
     ],
@@ -187,20 +52,19 @@ const lesson = {
     visualizations: [
       {
         id: "CppLab",
-        mathBridge: "**RVO — run it then explore:**\n\n- Count 'born' in makeRVO output vs makeMoved — RVO has one, makeMoved has two.\n- Add `return std::move(h)` to makeRVO — now you see 'moved: born' (RVO disabled).\n- Change `makeMoved` back to `return h` — does RVO kick in? (yes — NRVO)\n- The rule: never write `return std::move(local)` — you're opting out of a free optimization.",
+        mathBridge: "**RVO — run it then explore:**\n\n- Count the `built` lines: one for `makeRVO`, two for `makeMoved`.\n- Add `return std::move(h)` to makeRVO — now you see a move there as well.\n- Change `makeMoved` back to `return h` — does RVO kick in? (yes — NRVO)\n- The rule: never write `return std::move(local)` — you're opting out of a free optimization.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RVO_CODE },
+          program: "move-semantics/rvo",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Move containers and emplace — run it then explore:**\n\n- After moving `v`, try `v.push_back(6)` — moved-from vector is still usable (empty, not broken).\n- Add a `vector<string>` with `push_back(std::move(someString))` — does `someString` become empty?\n- Change `emplace_back(3, 'x')` to `push_back(string(3, 'x'))` — functionally identical but emplace avoids one move.\n- `words.reserve(10)` before any pushes — does it prevent reallocation moves?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": MOVE_CONTAINER_CODE },
+          program: "move-semantics/move-container",
         },
       },
+      { id: 'CppPractice', props: { practice: 'move-semantics' } },
     ],
     callouts: [
       {
@@ -298,66 +162,68 @@ Person p3(std::move(s));         // move into n, move into member — s is empty
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp1-010-q1",
-        type: "choice",
-        text: "What does `std::move(x)` actually do at runtime?",
-        options: [
-          "Immediately transfers x's resources to a new object",
-          "Performs a cast to rvalue reference",
-          "Copies x into a temporary then destroys x",
-          "Marks x as invalid so future accesses are compile errors",
-        ],
-        answer: 1,
-        explanation:
-          "The actual resource transfer happens in the move constructor that receives it. `std::move(x)` is purely a cast to `T&&`. At runtime it does nothing by itself — it just changes overload resolution so the move constructor is called instead of the copy constructor. The actual resource stealing happens in the constructor that receives the `T&&`.",
-      },
-      {
-        id: "cpp1-010-q2",
-        type: "choice",
-        text: "Why must move constructors be `noexcept` for `std::vector` to use them during reallocation?",
-        options: [
-          "std::vector doesn't use move constructors",
-          "std::vector uses copies if the move constructor might throw, to preserve the strong exception guarantee",
-          "noexcept makes the move constructor faster by skipping exception tables",
-          "The C++ standard requires noexcept on all move constructors",
-        ],
-        answer: 1,
-        explanation:
-          "When `vector` reallocates, it must relocate all elements. If a move constructor might throw mid-way, some elements are already moved and some aren't — the original is partially destroyed. To preserve the strong exception guarantee, `vector` falls back to copying unless the move constructor is `noexcept`.",
-      },
-      {
-        id: "cpp1-010-q3",
-        type: "choice",
-        text: "Why should you avoid `return std::move(local);` in a function?",
-        options: [
-          "std::move is not allowed in return statements",
-          "It disables Return Value Optimization",
-          "It causes a double-free of the local variable",
-          "std::move only works on heap-allocated objects",
-        ],
-        answer: 1,
-        explanation:
-          "The compiler would otherwise construct the object directly in the caller's storage with zero overhead. With RVO, the compiler constructs the local variable directly in the caller's storage — no copy, no move. `return std::move(local)` prevents this by explicitly requesting a move, which is slower than RVO (which does nothing). Always write `return local;`.",
-      },
-      {
-        id: "cpp1-010-q4",
-        type: "choice",
-        text: "What is the state of a `std::string` after it has been moved from?",
-        options: [
-          "Undefined behavior to access it",
-          "Valid but unspecified",
-          "Always exactly empty string (\"\")",
-          "The string is destroyed and accessing it is a crash",
-        ],
-        answer: 1,
-        explanation:
-          "Guaranteed to be a valid empty-or-arbitrary string; safe to re-assign. The C++ standard requires moved-from objects to be in a 'valid but unspecified state'. For `std::string`, this means it's a valid string (destructor is safe, re-assignment works), but the content is unspecified — may be empty, may not be. Don't read the content; do re-assign before using it again.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-1-010-quiz-1',
+      type: 'choice',
+      text: 'What does `std::move(x)` actually do at runtime?',
+      options: [
+        'Immediately transfers x\'s resources to a new object',
+        'Performs a cast to rvalue reference',
+        'Copies x into a temporary then destroys x',
+        'Marks x as invalid so future accesses are compile errors',
+      ],
+      answer: 'Performs a cast to rvalue reference',
+      hints: ['It does not move anything by itself.'],
+      explanation: '`std::move(x)` is only a cast to `T&&`. It makes the compiler choose the move constructor or move assignment, and that is where the resources are taken over. If nothing receives the result, nothing happens to x.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-010-quiz-2',
+      type: 'choice',
+      text: 'Why must move constructors be `noexcept` for `std::vector` to use them during reallocation?',
+      options: [
+        'std::vector doesn\'t use move constructors',
+        'std::vector uses copies if the move constructor might throw, to preserve the strong exception guarantee',
+        'noexcept makes the move constructor faster by skipping exception tables',
+        'The C++ standard requires noexcept on all move constructors',
+      ],
+      answer: 'std::vector uses copies if the move constructor might throw, to preserve the strong exception guarantee',
+      hints: ['Imagine it throws when half the elements have moved. What is left of the old vector?'],
+      explanation: 'When `vector` reallocates, it must relocate all elements. If a move constructor might throw mid-way, some elements are already moved and some aren\'t — the original is partially destroyed. To preserve the strong exception guarantee, `vector` falls back to copying unless the move constructor is `noexcept`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-010-quiz-3',
+      type: 'choice',
+      text: 'Why should you avoid `return std::move(local);` in a function?',
+      options: [
+        'std::move is not allowed in return statements',
+        'It disables Return Value Optimization',
+        'It causes a double-free of the local variable',
+        'std::move only works on heap-allocated objects',
+      ],
+      answer: 'It disables Return Value Optimization',
+      hints: ['Returning a plain local already costs nothing.'],
+      explanation: 'With RVO, the compiler constructs the local variable directly in the caller\'s storage — no copy, no move. `return std::move(local)` prevents this by explicitly requesting a move, which is slower than RVO (which does nothing). Always write `return local;`.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-1-010-quiz-4',
+      type: 'choice',
+      text: 'What is the state of a `std::string` after it has been moved from?',
+      options: [
+        'Undefined behavior to access it',
+        'Valid but unspecified',
+        'Always exactly empty string ("")',
+        'The string is destroyed and accessing it is a crash',
+      ],
+      answer: 'Valid but unspecified',
+      hints: ['You may destroy it or give it a new value. May you rely on what is in it?'],
+      explanation: 'The C++ standard requires moved-from objects to be in a \'valid but unspecified state\'. For `std::string`, this means it\'s a valid string (destructor is safe, re-assignment works), but the content is unspecified — may be empty, may not be. Don\'t read the content; do re-assign before using it again.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

@@ -1,0 +1,3 @@
+files in .: a.txt  b.txt  sub/
+recursive: a.txt b.txt sub/c.txt
+filtered .txt: a.txt b.txt sub/c.txt

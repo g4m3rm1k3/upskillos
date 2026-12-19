@@ -1,0 +1,4 @@
+parse ok: 42
+parse error: not a number
+chained: 84
+no exception overhead

@@ -1,0 +1,5 @@
+sum: 15
+all true: yes
+any >5: yes
+concat: hello world
+min: 1

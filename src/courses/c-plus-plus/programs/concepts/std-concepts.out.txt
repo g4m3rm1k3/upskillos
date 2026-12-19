@@ -1,0 +1,7 @@
+same_as: yes
+derived: yes
+convertible: yes
+range: yes
+output range: yes
+square(5)=25
+add: 3

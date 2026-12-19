@@ -1,0 +1,4 @@
+full: Date: 2024-03-15
+year=2024 month=03 day=15
+ip: 192.168.1.1  octets: 192 168 1 1
+named: prefix=hello

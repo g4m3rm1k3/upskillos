@@ -1,90 +1,3 @@
-const BASIC_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: Area of circle r=5: 78.5398\\n10! = 3628800
-
-double circleArea(double r) {
-    const double PI = 3.14159265358979;
-    return PI * r * r;
-}
-
-int factorial(int n) {
-    if (n <= 1) return 1;
-    return n * factorial(n - 1);
-}
-
-int main() {
-    cout << "Area of circle r=5: " << circleArea(5) << endl;
-    cout << "10! = " << factorial(10) << endl;
-    return 0;
-}`;
-
-const PARAMS_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: after val: a=7 (unchanged)\\nafter ref: b=14 (modified)
-
-void doubleByVal(int x) { x *= 2; }    // copy — caller unchanged
-void doubleByRef(int& x) { x *= 2; }  // reference — caller modified
-
-int main() {
-    int a = 7;
-    doubleByVal(a);
-    cout << "after val: a=" << a << " (unchanged)" << endl;
-
-    int b = 7;
-    doubleByRef(b);
-    cout << "after ref: b=" << b << " (modified)" << endl;
-
-    return 0;
-}`;
-
-const OVERLOAD_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: square(3) = 9\\nsquare(2.5) = 6.25\\ngreet() = Hello!\\ngreet(Bob) = Hello, Bob!
-
-int    square(int x)    { return x * x; }
-double square(double x) { return x * x; }
-
-// Default parameter: caller can omit name
-void greet(string name = "") {
-    if (name.empty()) cout << "Hello!" << endl;
-    else              cout << "Hello, " << name << "!" << endl;
-}
-
-int main() {
-    cout << "square(3) = "   << square(3)   << endl;
-    cout << "square(2.5) = " << square(2.5) << endl;
-    greet();
-    greet("Bob");
-    return 0;
-}`;
-
-const RECURSE_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: fib(8) = 21\\ngcd(48, 18) = 6
-
-// Fibonacci: each number is sum of two before it
-int fib(int n) {
-    if (n <= 1) return n;       // base cases: fib(0)=0, fib(1)=1
-    return fib(n-1) + fib(n-2); // recursive case
-}
-
-// Euclid's GCD: gcd(a,b) = gcd(b, a%b), stops at gcd(a,0)=a
-int gcd(int a, int b) {
-    if (b == 0) return a;
-    return gcd(b, a % b);
-}
-
-int main() {
-    cout << "fib(8) = "      << fib(8)     << endl;
-    cout << "gcd(48, 18) = " << gcd(48,18) << endl;
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-0-007",
   slug: "functions",
@@ -118,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Run it — then explore:**\n\n- Add a `double sphereVolume(double r)` function using the formula `(4.0/3.0) * PI * r * r * r`.\n- Call `factorial(0)` and `factorial(1)` — does the base case handle them?\n- Trace the recursion: `factorial(4)` calls `factorial(3)` calls... draw the call stack on paper.\n- Try `factorial(20)` — does it overflow `int`? Change to `long long` if so.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": BASIC_CODE },
+          program: "functions/basic",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Pass by value vs reference — run it then explore:**\n\n- Add `void triple(int& x) { x *= 3; }` and test it.\n- Add `void swap(int& a, int& b) { int tmp = a; a = b; b = tmp; }` — does it work?\n- Try passing `7` directly to `doubleByRef`: `doubleByRef(7)` — does it compile? (Hint: can't take a reference to a literal)\n- Change `doubleByRef(int& x)` to `doubleByRef(const int& x)` and try `x *= 2` — compile error?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": PARAMS_CODE },
+          program: "functions/params",
         },
       },
     ],
@@ -143,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Overloading and default params — run it then explore:**\n\n- Add `string square(string s) { return s + s; }` — `square(\"hi\")` should return `\"hihi\"`.\n- Try calling `greet()` with and without an argument — confirm both work.\n- Add `void log(string msg, bool newline = true)` — `log(\"hi\")` adds a newline, `log(\"hi\", false)` doesn't.\n- Try `square(3.0f)` — does it call the `double` version or cause ambiguity?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": OVERLOAD_CODE },
+          program: "functions/overload",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Recursion — run it then explore:**\n\n- Run `fib(10)`, `fib(15)`, `fib(20)` — notice it gets slow. Count the calls by adding a static counter.\n- Trace `gcd(48, 18)` by hand: gcd(48,18)→gcd(18,12)→gcd(12,6)→gcd(6,0)=6.\n- Add `bool isPrime(int n)` using recursion: test divisors from 2 up.\n- Try `fib(0)`, `fib(1)` — base cases return the right values?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RECURSE_CODE },
+          program: "functions/recurse",
         },
       },
+      { id: 'CppPractice', props: { practice: 'functions' } },
     ],
     callouts: [
       {
@@ -228,66 +138,68 @@ cout << minOf("cat","ant") << endl;  // ant (lexicographic)`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp0-007-q1",
-        type: "choice",
-        text: "What is the difference between `void f(int x)` and `void f(int& x)`?",
-        options: [
-          "No difference — both modify the caller's variable",
-          "f(int x) copies the value; f(int& x) accesses the caller's actual variable",
-          "f(int& x) is read-only; f(int x) allows modification",
-          "f(int x) is faster because it avoids copying",
-        ],
-        answer: 1,
-        explanation:
-          "`void f(int x)` receives a copy. Changes inside `f` don't affect the caller. `void f(int& x)` receives a reference to the caller's variable — changes propagate back.",
-      },
-      {
-        id: "cpp0-007-q2",
-        type: "choice",
-        text: "What causes a stack overflow in recursion?",
-        options: [
-          "The return value is too large",
-          "A function returns without a value",
-          "Missing base case causes infinite recursion that fills the call stack",
-          "A compile error from calling a function before declaring it",
-        ],
-        answer: 2,
-        explanation:
-          "Each call pushes a stack frame. Without a base case, recursion never terminates — the stack fills up and the OS kills the program with a stack overflow / segfault.",
-      },
-      {
-        id: "cpp0-007-q3",
-        type: "choice",
-        text: "What is the idiomatic way to pass a large `std::vector` to a function that only reads it?",
-        options: [
-          "`void f(vector<int> v)` — by value",
-          "`void f(vector<int>& v)` — by reference",
-          "`void f(const vector<int>& v)` — by const reference",
-          "`void f(vector<int>* v)` — by pointer",
-        ],
-        answer: 2,
-        explanation:
-          "`const vector<int>&` avoids copying (the `&`) while the `const` signals the function won't modify the data. This is the standard idiom for read-only large parameters.",
-      },
-      {
-        id: "cpp0-007-q4",
-        type: "choice",
-        text: "Can two functions with the same name but only different return types coexist as overloads?",
-        options: [
-          "Yes, the compiler picks based on context",
-          "No, overload resolution uses parameter types, not return types",
-          "Only if the return types are related by inheritance",
-          "Yes, but only in C++17 and later",
-        ],
-        answer: 1,
-        explanation:
-          "Overload resolution is based on parameter count and types only — not return type. `int f(int)` and `double f(int)` are ambiguous at the call site `f(5)` and will cause a compile error.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-0-007-quiz-1',
+      type: 'choice',
+      text: 'What is the difference between `void f(int x)` and `void f(int& x)`?',
+      options: [
+        'No difference — both modify the caller\'s variable',
+        'f(int x) copies the value; f(int& x) accesses the caller\'s actual variable',
+        'f(int& x) is read-only; f(int x) allows modification',
+        'f(int x) is faster because it avoids copying',
+      ],
+      answer: 'f(int x) copies the value; f(int& x) accesses the caller\'s actual variable',
+      hints: ['One of the two gets its own copy.'],
+      explanation: '`void f(int x)` receives a copy. Changes inside `f` don\'t affect the caller. `void f(int& x)` receives a reference to the caller\'s variable — changes propagate back.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-007-quiz-2',
+      type: 'choice',
+      text: 'What causes a stack overflow in recursion?',
+      options: [
+        'The return value is too large',
+        'A function returns without a value',
+        'Missing base case causes infinite recursion that fills the call stack',
+        'A compile error from calling a function before declaring it',
+      ],
+      answer: 'Missing base case causes infinite recursion that fills the call stack',
+      hints: ['What has to be there for the calls to ever stop?'],
+      explanation: 'Each call pushes a stack frame. Without a base case, recursion never terminates — the stack fills up and the OS kills the program with a stack overflow / segfault.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-0-007-quiz-3',
+      type: 'choice',
+      text: 'What is the idiomatic way to pass a large `std::vector` to a function that only reads it?',
+      options: [
+        '`void f(vector<int> v)` — by value',
+        '`void f(vector<int>& v)` — by reference',
+        '`void f(const vector<int>& v)` — by const reference',
+        '`void f(vector<int>* v)` — by pointer',
+      ],
+      answer: '`void f(const vector<int>& v)` — by const reference',
+      hints: ['You want no copy, and a promise not to change it.'],
+      explanation: '`const vector<int>&` avoids copying (the `&`) while the `const` signals the function won\'t modify the data. This is the standard idiom for read-only large parameters.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-0-007-quiz-4',
+      type: 'choice',
+      text: 'Can two functions with the same name but only different return types coexist as overloads?',
+      options: [
+        'Yes, the compiler picks based on context',
+        'No, overload resolution uses parameter types, not return types',
+        'Only if the return types are related by inheritance',
+        'Yes, but only in C++17 and later',
+      ],
+      answer: 'No, overload resolution uses parameter types, not return types',
+      hints: ['Look at a call such as `f(5);`. What could the compiler use to choose?'],
+      explanation: 'Two functions with the same name must differ in their parameters. `int f(int)` next to `double f(int)` does not compile: a call such as `f(5);` gives no clue which one is meant, so the language does not allow the pair.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

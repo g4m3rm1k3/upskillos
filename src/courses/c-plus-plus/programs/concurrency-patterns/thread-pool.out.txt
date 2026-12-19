@@ -1,0 +1,4 @@
+pool: 4 workers ready
+submitted 8 tasks
+results: 0 1 4 9 16 25 36 49
+completed: 8

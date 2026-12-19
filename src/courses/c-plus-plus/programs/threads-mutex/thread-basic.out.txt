@@ -1,0 +1,5 @@
+main: start
+thread B: hello
+thread A: hello
+main: both done
+hardware threads: 28

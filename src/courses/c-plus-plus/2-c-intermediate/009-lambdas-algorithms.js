@@ -1,114 +1,3 @@
-const LAMBDA_BASIC_CODE = `#include <iostream>
-using namespace std;
-
-// __OUTPUT__: square(5)=25\\naddOffset(7)=17\\nfactor=3 multiply(5)=15
-
-int main() {
-    // Lambda: [capture](params) -> rettype { body }
-    auto square = [](int x) { return x * x; };
-    cout << "square(5)=" << square(5) << "\\n";
-
-    // Capture by value: copy at lambda creation time
-    int offset = 10;
-    auto addOffset = [offset](int x) { return x + offset; };
-    cout << "addOffset(7)=" << addOffset(7) << "\\n";
-
-    // Capture by reference: reads current value of factor
-    int factor = 3;
-    auto multiply = [&factor](int x) { return x * factor; };
-    cout << "factor=3 multiply(5)=" << multiply(5) << "\\n";
-
-    return 0;
-}`;
-
-const CAPTURE_CODE = `#include <iostream>
-#include <vector>
-#include <algorithm>
-using namespace std;
-
-// __OUTPUT__: after [&] total: 55\\nby value: counter=0 (copy)\\nmutable: counter=5
-
-int main() {
-    vector<int> nums = {1,2,3,4,5,6,7,8,9,10};
-
-    // [&] captures all locals by reference
-    int total = 0;
-    for_each(nums.begin(), nums.end(), [&](int x){ total += x; });
-    cout << "after [&] total: " << total << "\\n";
-
-    // [=] captures by value — lambda has its own copy
-    int counter = 0;
-    auto fn = [counter]() mutable { counter++; return counter; };
-    fn(); fn(); fn(); fn(); fn();
-    cout << "by value: counter=" << counter << " (copy)\\n";
-
-    // mutable: allows modifying the lambda's captured copy
-    auto counter2 = [c=0]() mutable { return ++c; };
-    for (int i=0; i<5; i++) counter2();
-    cout << "mutable: counter=" << counter2() << "\\n";
-
-    return 0;
-}`;
-
-const ALGO_CODE = `#include <iostream>
-#include <vector>
-#include <algorithm>
-#include <numeric>
-using namespace std;
-
-// __OUTPUT__: evens: 2 4 6 8 10\\nsquares: 1 4 9 16 25\\nsum=55  max=10
-
-int main() {
-    vector<int> nums = {1,2,3,4,5,6,7,8,9,10};
-
-    // copy_if: filter into new vector
-    vector<int> evens;
-    copy_if(nums.begin(), nums.end(), back_inserter(evens),
-            [](int x){ return x % 2 == 0; });
-    cout << "evens: ";
-    for (int e : evens) cout << e << " ";
-    cout << "\\n";
-
-    // transform: map each element to its square
-    vector<int> squares(5);
-    transform(nums.begin(), nums.begin()+5, squares.begin(),
-              [](int x){ return x * x; });
-    cout << "squares: ";
-    for (int s : squares) cout << s << " ";
-    cout << "\\n";
-
-    int sum = accumulate(nums.begin(), nums.end(), 0);
-    int mx  = *max_element(nums.begin(), nums.end());
-    cout << "sum=" << sum << "  max=" << mx << "\\n";
-
-    return 0;
-}`;
-
-const STDFUNC_CODE = `#include <iostream>
-#include <vector>
-#include <algorithm>
-#include <functional>
-using namespace std;
-
-// __OUTPUT__: charlie(75)\\nalice(92)\\nbob(88)  — wait, sorted desc\\nalice(92) bob(88) charlie(75)\\ndouble: 10\\nsquare: 25
-
-int main() {
-    // Sort with custom comparator lambda
-    vector<pair<string,int>> students = {{"charlie",75},{"alice",92},{"bob",88}};
-    sort(students.begin(), students.end(),
-         [](const auto& a, const auto& b){ return a.second > b.second; });
-    for (const auto& [n,s] : students) cout << n << "(" << s << ") ";
-    cout << "\\n";
-
-    // std::function: type-erased callable — store any callable
-    function<int(int)> fn = [](int x){ return x * 2; };
-    cout << "double: " << fn(5) << "\\n";
-    fn = [](int x){ return x * x; };   // reassign to different lambda
-    cout << "square: " << fn(5) << "\\n";
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-1-009",
   slug: "lambdas-algorithms",
@@ -143,16 +32,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Lambda basics — run it then explore:**\n\n- Change `offset = 10` to `offset = 100` after the lambda is created. What does `addOffset(7)` return? (Still 17 — captured by value)\n- Change `[offset]` to `[&offset]` — now what happens?\n- Add a lambda that takes two ints and returns the larger one.\n- Try `auto fn = [](auto x){ return x*x; }` — generic lambda (C++14). Call with int and double.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": LAMBDA_BASIC_CODE },
+          program: "lambdas-algorithms/lambda-basic",
         },
       },
       {
         id: "CppLab",
-        mathBridge: "**Capture modes — run it then explore:**\n\n- Change `[&]` to `[=]` in the for_each. Does total get updated? (No — captured by value)\n- Demonstrate dangling reference: create a lambda capturing `[&x]` where `x` is a local, then call the lambda after `x`'s scope ends.\n- `[c=0]` is an init-capture — initializes a new variable in the lambda. Try `[sum=0, &nums]() mutable { for (int x:nums) sum+=x; return sum; }`.",
+        mathBridge: "**Capture modes — run it then explore:**\n\n- Change `[&]` to `[=]` in the for_each. It no longer compiles: a captured copy cannot be changed. Write `[=](int x) mutable` and it does, but the outer `total` stays 0.\n- Demonstrate dangling reference: create a lambda capturing `[&x]` where `x` is a local, then call the lambda after `x`'s scope ends.\n- `[c=0]` is an init-capture — initializes a new variable in the lambda. Try `[sum=0, &nums]() mutable { for (int x:nums) sum+=x; return sum; }`.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CAPTURE_CODE },
+          program: "lambdas-algorithms/capture",
         },
       },
     ],
@@ -168,18 +55,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Algorithms with lambdas — run it then explore:**\n\n- Chain: filter evens, then transform squares, then accumulate sum — what's the sum of squares of evens from 1-10?\n- Use `count_if(nums.begin(), nums.end(), [](int x){ return x>5; })` — how many are > 5?\n- `any_of(nums.begin(), nums.end(), [](int x){ return x>9; })` — is any element > 9?\n- `remove_if` + `erase` to remove all odd numbers in-place.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ALGO_CODE },
+          program: "lambdas-algorithms/algo",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**std::function and sort comparator — run it then explore:**\n\n- Sort alphabetically: `[](const auto& a, const auto& b){ return a.first < b.first; }`.\n- Store a function in a `map<string, function<int(int)>>`: `ops[\"double\"] = [](int x){ return x*2; };`\n- Use `std::function` as a callback: `void doWork(function<void(int)> callback)` — call it with a lambda.\n- What happens if you assign `nullptr` to a `std::function` and call it? (throws bad_function_call)",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": STDFUNC_CODE },
+          program: "lambdas-algorithms/stdfunc",
         },
       },
+      { id: 'CppPractice', props: { practice: 'lambdas-algorithms' } },
     ],
     callouts: [
       {
@@ -265,66 +151,68 @@ auto cubed  = map_each(odds, [](int x){ return x*x*x; });`,
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp1-009-q1",
-        type: "choice",
-        text: "What does `[x]` in a lambda capture mean?",
-        options: [
-          "x is captured by reference — changes to x inside the lambda affect x outside",
-          "x is captured by value — the lambda gets a copy of x's value at capture time",
-          "x is passed as a parameter when the lambda is called",
-          "x is a return value of the lambda",
-        ],
-        answer: 1,
-        explanation:
-          "Capture by value `[x]` copies x's value at the time the lambda is created. Later changes to the outer x don't affect the lambda's copy. Capture by reference `[&x]` accesses the current value of x.",
-      },
-      {
-        id: "cpp1-009-q2",
-        type: "choice",
-        text: "What happens to `total` after `for_each(nums.begin(), nums.end(), [=total](int x){ total += x; })`?",
-        options: [
-          "total is updated to the sum of all elements",
-          "total is unchanged — [=] captures by value, the lambda modifies its own copy",
-          "Compile error — cannot capture with =",
-          "total is set to the last element",
-        ],
-        answer: 1,
-        explanation:
-          "`[=total]` (or `[=]`) captures total by value. The lambda modifies its own copy — the outer `total` is unchanged. To update the outer total, use `[&total]` or `[&]`.",
-      },
-      {
-        id: "cpp1-009-q3",
-        type: "choice",
-        text: "What does `copy_if(begin, end, back_inserter(result), pred)` do?",
-        options: [
-          "Copies elements that do NOT satisfy pred into result",
-          "Copies elements that satisfy pred into result",
-          "Returns a new container with elements satisfying pred",
-          "Modifies elements in [begin, end) that satisfy pred",
-        ],
-        answer: 1,
-        explanation:
-          "`copy_if` copies elements from [begin, end) for which pred returns true, appending to the output iterator. `back_inserter(result)` is an iterator that calls `result.push_back()` for each copied element.",
-      },
-      {
-        id: "cpp1-009-q4",
-        type: "choice",
-        text: "When should you prefer `std::function<T>` over a raw lambda?",
-        options: [
-          "Always — std::function is faster",
-          "When you need to store callables of the same signature in a variable, container, or function parameter",
-          "When the lambda captures variables by reference",
-          "std::function is never needed — lambdas cover all cases",
-        ],
-        answer: 1,
-        explanation:
-          "`std::function` provides type erasure — it can hold any callable with a matching signature. Use it for callbacks, event handlers, or containers of callables. Avoid for hot paths because of virtual dispatch overhead. Raw lambdas passed directly to algorithms are inlined.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-1-009-quiz-1',
+      type: 'choice',
+      text: 'What does `[x]` in a lambda capture mean?',
+      options: [
+        'x is captured by reference — changes to x inside the lambda affect x outside',
+        'x is captured by value — the lambda gets a copy of x\'s value at capture time',
+        'x is passed as a parameter when the lambda is called',
+        'x is a return value of the lambda',
+      ],
+      answer: 'x is captured by value — the lambda gets a copy of x\'s value at capture time',
+      hints: ['There is no & in front of the x.'],
+      explanation: 'Capture by value `[x]` copies x\'s value at the time the lambda is created. Later changes to the outer x don\'t affect the lambda\'s copy. Capture by reference `[&x]` accesses the current value of x.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-009-quiz-2',
+      type: 'choice',
+      text: 'What happens to `total` after `for_each(nums.begin(), nums.end(), [total](int x) mutable { total += x; })`?',
+      options: [
+        'total is updated to the sum of all elements',
+        'total is unchanged: the lambda adds to its own copy',
+        'Compile error: a captured variable can never be changed',
+        'total is set to the last element',
+      ],
+      answer: 'total is unchanged: the lambda adds to its own copy',
+      hints: ['Which total does the lambda add to?'],
+      explanation: '`[total]` gives the lambda a copy, and `mutable` allows it to change that copy. The outer `total` never hears about it. Without `mutable` the line would not compile at all. To add to the outer total, capture it by reference: `[&total]`.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-009-quiz-3',
+      type: 'choice',
+      text: 'What does `copy_if(begin, end, back_inserter(result), pred)` do?',
+      options: [
+        'Copies elements that do NOT satisfy pred into result',
+        'Copies elements that satisfy pred into result',
+        'Returns a new container with elements satisfying pred',
+        'Modifies elements in [begin, end) that satisfy pred',
+      ],
+      answer: 'Copies elements that satisfy pred into result',
+      hints: ['The _if picks elements. Which ones?'],
+      explanation: '`copy_if` copies elements from [begin, end) for which pred returns true, appending to the output iterator. `back_inserter(result)` is an iterator that calls `result.push_back()` for each copied element.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-1-009-quiz-4',
+      type: 'choice',
+      text: 'When should you prefer `std::function<T>` over a raw lambda?',
+      options: [
+        'Always — std::function is faster',
+        'When you need to store callables of the same signature in a variable, container, or function parameter',
+        'When the lambda captures variables by reference',
+        'std::function is never needed — lambdas cover all cases',
+      ],
+      answer: 'When you need to store callables of the same signature in a variable, container, or function parameter',
+      hints: ['Every lambda has a type of its own. What could you use as the type of a vector of them?'],
+      explanation: '`std::function` provides type erasure — it can hold any callable with a matching signature. Use it for callbacks, event handlers, or containers of callables. Avoid for hot paths because of virtual dispatch overhead. Raw lambdas passed directly to algorithms are inlined.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

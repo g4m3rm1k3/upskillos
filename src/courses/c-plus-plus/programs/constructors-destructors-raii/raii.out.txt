@@ -1,0 +1,3 @@
+acquired lock
+doing work...
+released lock

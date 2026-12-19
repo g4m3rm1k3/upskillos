@@ -1,0 +1,6 @@
+[A] born
+[A] copy -> [A_copy] born
+[A] move -> [A_moved] born
+[A_moved] dead
+[A_copy] dead
+[A] dead (null, skip)

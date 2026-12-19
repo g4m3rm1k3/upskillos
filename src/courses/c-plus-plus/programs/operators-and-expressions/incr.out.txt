@@ -1,0 +1,3 @@
+x = 10
+post x++: 10  x is now: 11
+pre ++x: 12  x is now: 12

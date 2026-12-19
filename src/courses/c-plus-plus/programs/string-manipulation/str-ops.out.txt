@@ -1,0 +1,6 @@
+length=13
+find comma=5
+substr: World!
+replace: Hello, C++!
+upper: HELLO, WORLD!
+starts_with: yes

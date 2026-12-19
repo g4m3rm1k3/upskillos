@@ -1,0 +1,4 @@
+factorial(5)=120
+fib(10)=55
+array size: 120
+sqrt(2)=1.41421

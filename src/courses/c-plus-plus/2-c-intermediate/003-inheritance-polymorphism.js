@@ -1,142 +1,3 @@
-const INHERIT_CODE = `#include <iostream>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: Animal says: ...\\nDog says: Woof!\\nDog runs
-
-class Animal {
-protected:
-    string name;
-public:
-    Animal(string n) : name(n) {}
-    void speak()  const { cout << name << " says: ..." << endl; }
-    void breathe()const { cout << name << " breathes" << endl; }
-};
-
-class Dog : public Animal {
-public:
-    Dog(string n) : Animal(n) {}
-    void speak() const { cout << name << " says: Woof!" << endl; }  // override
-    void run()   const { cout << name << " runs" << endl; }         // new method
-};
-
-int main() {
-    Animal a("Animal");
-    Dog d("Dog");
-    a.speak();
-    d.speak();   // calls Dog::speak, not Animal::speak
-    d.run();
-    return 0;
-}`;
-
-const VIRTUAL_CODE = `#include <iostream>
-#include <vector>
-#include <memory>
-using namespace std;
-
-// __OUTPUT__: Woof!\\nMeow!\\nWoof!\\nMeow!
-
-class Animal {
-public:
-    virtual ~Animal() {}
-    virtual void speak() const { cout << "..." << endl; }
-};
-
-class Dog : public Animal {
-public:
-    void speak() const override { cout << "Woof!" << endl; }
-};
-
-class Cat : public Animal {
-public:
-    void speak() const override { cout << "Meow!" << endl; }
-};
-
-int main() {
-    // Polymorphism: different objects, same call site
-    vector<unique_ptr<Animal>> animals;
-    animals.push_back(make_unique<Dog>());
-    animals.push_back(make_unique<Cat>());
-
-    for (const auto& a : animals) a->speak();  // virtual dispatch
-
-    Animal* p = new Dog();
-    p->speak();    // Woof! — virtual, calls Dog::speak
-    delete p;
-
-    Animal* q = new Cat();
-    q->speak();    // Meow!
-    delete q;
-
-    return 0;
-}`;
-
-const ABSTRACT_CODE = `#include <iostream>
-#include <cmath>
-using namespace std;
-
-// __OUTPUT__: Circle area=78.5398\\nRect area=24
-
-class Shape {
-public:
-    virtual ~Shape() {}
-    virtual double area() const = 0;        // pure virtual — must override
-    virtual string name() const = 0;
-
-    void describe() const {
-        cout << name() << " area=" << area() << endl;
-    }
-};
-
-// Shape s;  // ERROR: can't instantiate abstract class
-
-class Circle : public Shape {
-    double r;
-public:
-    Circle(double r) : r(r) {}
-    double area() const override { return 3.14159 * r * r; }
-    string name() const override { return "Circle"; }
-};
-
-class Rect : public Shape {
-    double w, h;
-public:
-    Rect(double w, double h) : w(w), h(h) {}
-    double area() const override { return w * h; }
-    string name() const override { return "Rect"; }
-};
-
-int main() {
-    Circle c(5);
-    Rect   r(4, 6);
-    c.describe();
-    r.describe();
-    return 0;
-}`;
-
-const CAST_CODE = `#include <iostream>
-#include <memory>
-using namespace std;
-
-// __OUTPUT__: Dog barks\\nCat is not a Dog
-
-class Animal { public: virtual ~Animal() {} };
-class Dog : public Animal { public: void bark() { cout << "Dog barks\\n"; } };
-class Cat : public Animal { public: void meow() { cout << "Cat meows\\n"; } };
-
-int main() {
-    unique_ptr<Animal> a = make_unique<Dog>();
-
-    // dynamic_cast: safe downcast — returns nullptr if wrong type
-    Dog* d = dynamic_cast<Dog*>(a.get());
-    if (d) d->bark();
-
-    Cat* c = dynamic_cast<Cat*>(a.get());
-    if (!c) cout << "Cat is not a Dog" << endl;
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-1-003",
   slug: "inheritance-polymorphism",
@@ -170,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Inheritance — run it then explore:**\n\n- Call `d.breathe()` — Dog inherits it from Animal without declaring it.\n- Try `Animal* ap = &d; ap->speak();` — which speak runs? (Animal's — not virtual yet)\n- Add `virtual void speak()` to Animal — now `ap->speak()` calls Dog's version.\n- Add a `Cat` class that inherits from Animal and overrides speak.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": INHERIT_CODE },
+          program: "inheritance-polymorphism/inherit",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Virtual dispatch — run it then explore:**\n\n- Remove `virtual ~Animal()` — what happens to derived object cleanup when deleting via base pointer?\n- Remove `override` from Dog::speak — does it still work? (yes, but override catches typos)\n- Add a `Parrot` class that overrides speak differently. Add it to the vector.\n- What does `animals[0]->speak()` resolve to at compile time vs runtime?",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": VIRTUAL_CODE },
+          program: "inheritance-polymorphism/virtual",
         },
       },
     ],
@@ -195,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Abstract class — run it then explore:**\n\n- Try `Shape s;` — what error do you get?\n- Add `class Triangle : public Shape` that computes area with Heron's formula.\n- What happens if you forget to implement `name()` in a derived class?\n- Add a `totalArea(vector<Shape*>& shapes)` free function that sums all areas using polymorphism.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": ABSTRACT_CODE },
+          program: "inheritance-polymorphism/abstract",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**dynamic_cast — run it then explore:**\n\n- Try `dynamic_cast<Dog&>(*a.get())` (reference form) — what happens when it fails?\n- What happens if Animal has no virtual functions and you try dynamic_cast? (compile error)\n- Remove `virtual ~Animal()` — what destructors run when deleting through a base pointer?\n- Add a `makeAnimal(bool isDog)` function that returns `unique_ptr<Animal>` — caller uses dynamic_cast to get the specific type.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": CAST_CODE },
+          program: "inheritance-polymorphism/cast",
         },
       },
+      { id: 'CppPractice', props: { practice: 'inheritance-polymorphism' } },
     ],
     callouts: [
       {
@@ -292,66 +150,68 @@ public:
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp1-003-q1",
-        type: "choice",
-        text: "Without `virtual`, what does `Animal* p = new Dog(); p->speak();` call?",
-        options: [
-          "Dog::speak — because the actual object is a Dog",
-          "Animal::speak — because the pointer type is Animal*",
-          "Compilation error",
-          "It depends on which was defined first",
-        ],
-        answer: 1,
-        explanation:
-          "Without `virtual`, method calls are resolved at compile time based on the static type of the pointer/reference (`Animal*`), not the runtime type of the object. `Animal::speak` is called. Adding `virtual` to Animal::speak enables runtime dispatch.",
-      },
-      {
-        id: "cpp1-003-q2",
-        type: "choice",
-        text: "What does a pure virtual method (`= 0`) do to a class?",
-        options: [
-          "Makes the method private",
-          "Makes the class abstract",
-          "Removes the method from the vtable",
-          "Makes the method inline",
-        ],
-        answer: 1,
-        explanation:
-          "It cannot be instantiated directly. A class with at least one pure virtual method is abstract — you can't create instances of it. Derived classes must implement all pure virtuals (or they too become abstract). Abstract classes define interfaces.",
-      },
-      {
-        id: "cpp1-003-q3",
-        type: "choice",
-        text: "Why must base classes with virtual methods have a virtual destructor?",
-        options: [
-          "To enable calling delete on derived objects",
-          "Without it, deleting a derived object through a base pointer only calls the base destructor",
-          "To prevent memory fragmentation",
-          "C++ requires it for all classes",
-        ],
-        answer: 1,
-        explanation:
-          "The derived destructor is skipped. When you `delete base_ptr` where base_ptr points to a Derived object, if the destructor is non-virtual, only `Base::~Base` runs. `Derived::~Derived` is skipped — leaking any resources the derived class owns. Virtual destructor ensures the correct derived destructor is called.",
-      },
-      {
-        id: "cpp1-003-q4",
-        type: "choice",
-        text: "What does `dynamic_cast<Dog*>(animal_ptr)` return if `animal_ptr` actually points to a Cat?",
-        options: [
-          "A Dog* pointer to the Cat object",
-          "nullptr",
-          "Throws std::bad_cast",
-          "Undefined behavior",
-        ],
-        answer: 1,
-        explanation:
-          "`dynamic_cast` for pointers returns `nullptr` if the cast fails (wrong type). For references, it throws `std::bad_cast`. This makes it safe to attempt downcasts and check the result.",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-1-003-quiz-1',
+      type: 'choice',
+      text: 'Without `virtual`, what does `Animal* p = new Dog(); p->speak();` call?',
+      options: [
+        'Dog::speak — because the actual object is a Dog',
+        'Animal::speak — because the pointer type is Animal*',
+        'Compilation error',
+        'It depends on which was defined first',
+      ],
+      answer: 'Animal::speak — because the pointer type is Animal*',
+      hints: ['Without virtual, the compiler decides from what it can see on that line.'],
+      explanation: 'Without `virtual`, method calls are resolved at compile time based on the static type of the pointer/reference (`Animal*`), not the runtime type of the object. `Animal::speak` is called. Adding `virtual` to Animal::speak enables runtime dispatch.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-003-quiz-2',
+      type: 'choice',
+      text: 'What does a pure virtual method (`= 0`) do to a class?',
+      options: [
+        'Makes the method private',
+        'Makes the class abstract',
+        'Removes the method from the vtable',
+        'Makes the method inline',
+      ],
+      answer: 'Makes the class abstract',
+      hints: ['A function with no body: could you make an object and call it?'],
+      explanation: 'A class with at least one pure virtual method is abstract — you can\'t create instances of it. Derived classes must implement all pure virtuals (or they too become abstract). Abstract classes define interfaces.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-1-003-quiz-3',
+      type: 'choice',
+      text: 'Why must base classes with virtual methods have a virtual destructor?',
+      options: [
+        'To enable calling delete on derived objects',
+        'Without it, deleting a derived object through a base pointer only calls the base destructor',
+        'To prevent memory fragmentation',
+        'C++ requires it for all classes',
+      ],
+      answer: 'Without it, deleting a derived object through a base pointer only calls the base destructor',
+      hints: ['delete looks at the type of the pointer, unless told to look further.'],
+      explanation: 'When you `delete base_ptr` where base_ptr points to a Derived object, if the destructor is non-virtual, only `Base::~Base` runs. `Derived::~Derived` is skipped — leaking any resources the derived class owns. Virtual destructor ensures the correct derived destructor is called.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-1-003-quiz-4',
+      type: 'choice',
+      text: 'What does `dynamic_cast<Dog*>(animal_ptr)` return if `animal_ptr` actually points to a Cat?',
+      options: [
+        'A Dog* pointer to the Cat object',
+        'nullptr',
+        'Throws std::bad_cast',
+        'Undefined behavior',
+      ],
+      answer: 'nullptr',
+      hints: ['For a pointer there is a natural way to say "no".'],
+      explanation: '`dynamic_cast` for pointers returns `nullptr` if the cast fails (wrong type). For references, it throws `std::bad_cast`. This makes it safe to attempt downcasts and check the result.',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

@@ -1,0 +1,4 @@
+[Cache] acquired
+still alive: Cache
+[Cache] released
+expired

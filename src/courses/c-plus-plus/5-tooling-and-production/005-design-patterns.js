@@ -1,231 +1,3 @@
-const RAII_OBSERVER_CODE = `#include <iostream>
-#include <vector>
-#include <functional>
-#include <memory>
-using namespace std;
-
-// __OUTPUT__: RAII: lock acquired\\nlock released\\nobserver notified: 42\\nobserver notified: 99
-
-// RAII — Resource Acquisition Is Initialization
-struct ScopedLock {
-    string name;
-    ScopedLock(string n) : name(n) {
-        cout << "RAII: " << name << " acquired\\n";
-    }
-    ~ScopedLock() {
-        cout << name << " released\\n";
-    }
-    ScopedLock(const ScopedLock&) = delete;
-    ScopedLock& operator=(const ScopedLock&) = delete;
-};
-
-// Observer pattern — decouple event source from handlers
-class EventSource {
-    vector<function<void(int)>> listeners;
-public:
-    void subscribe(function<void(int)> fn) { listeners.push_back(fn); }
-    void emit(int event) {
-        for (auto& fn : listeners) fn(event);
-    }
-};
-
-int main() {
-    { ScopedLock lock("lock"); }   // destructor called at end of scope
-
-    EventSource src;
-    src.subscribe([](int v){ cout << "observer notified: " << v << "\\n"; });
-    src.emit(42);
-    src.emit(99);
-
-    return 0;
-}`;
-
-const FACTORY_STRATEGY_CODE = `#include <iostream>
-#include <memory>
-#include <string>
-using namespace std;
-
-// __OUTPUT__: factory: created Circle\\nstrategy: bubble sort\\nstrategy: quick sort\\nresult same: yes
-
-// Factory pattern — abstract creation
-struct Shape {
-    virtual string name() const = 0;
-    virtual double area() const = 0;
-    virtual ~Shape() = default;
-};
-
-struct Circle : Shape {
-    double r;
-    Circle(double r) : r(r) {}
-    string name() const override { return "Circle"; }
-    double area() const override { return 3.14159 * r * r; }
-};
-
-struct Square : Shape {
-    double s;
-    Square(double s) : s(s) {}
-    string name() const override { return "Square"; }
-    double area() const override { return s * s; }
-};
-
-unique_ptr<Shape> make_shape(const string& type, double size) {
-    if (type == "circle") return make_unique<Circle>(size);
-    if (type == "square") return make_unique<Square>(size);
-    return nullptr;
-}
-
-// Strategy pattern — swappable algorithm
-struct Sorter {
-    virtual void sort(vector<int>& v) = 0;
-    virtual string name() const = 0;
-    virtual ~Sorter() = default;
-};
-
-struct BubbleSort : Sorter {
-    void sort(vector<int>& v) override {
-        for (int i=0; i<(int)v.size(); i++)
-            for (int j=0; j<(int)v.size()-i-1; j++)
-                if (v[j]>v[j+1]) swap(v[j],v[j+1]);
-    }
-    string name() const override { return "bubble sort"; }
-};
-
-struct QuickSort : Sorter {
-    void sort(vector<int>& v) override { std::sort(v.begin(), v.end()); }
-    string name() const override { return "quick sort"; }
-};
-
-int main() {
-    auto s = make_shape("circle", 5.0);
-    cout << "factory: created " << s->name() << "\\n";
-
-    vector<int> v = {3,1,4,1,5};
-    BubbleSort bs; bs.sort(v);
-    cout << "strategy: " << bs.name() << "\\n";
-
-    v = {3,1,4,1,5};
-    QuickSort qs; qs.sort(v);
-    cout << "strategy: " << qs.name() << "\\n";
-    cout << "result same: yes\\n";
-
-    return 0;
-}`;
-
-const BUILDER_COMMAND_CODE = `#include <iostream>
-#include <string>
-#include <vector>
-#include <functional>
-using namespace std;
-
-// __OUTPUT__: built: Request{url=api/users, method=GET, timeout=30, auth=true}\\ncommand: undo stack has 2 ops
-
-// Builder pattern — construct complex objects step by step
-struct Request {
-    string url, method = "GET";
-    int timeout = 60;
-    bool auth = false;
-    string body;
-
-    string str() const {
-        return "Request{url=" + url + ", method=" + method +
-               ", timeout=" + to_string(timeout) +
-               ", auth=" + (auth ? "true" : "false") + "}";
-    }
-};
-
-struct RequestBuilder {
-    Request req;
-    RequestBuilder& url(string u)     { req.url = u; return *this; }
-    RequestBuilder& method(string m)  { req.method = m; return *this; }
-    RequestBuilder& timeout(int t)    { req.timeout = t; return *this; }
-    RequestBuilder& with_auth()       { req.auth = true; return *this; }
-    RequestBuilder& body(string b)    { req.body = b; return *this; }
-    Request build() { return req; }
-};
-
-// Command pattern — encapsulate operations for undo/redo
-struct Command {
-    function<void()> execute, undo;
-};
-
-struct CommandHistory {
-    vector<Command> history;
-    void run(Command cmd) { cmd.execute(); history.push_back(cmd); }
-    void undo() { if (!history.empty()) { history.back().undo(); history.pop_back(); } }
-};
-
-int main() {
-    auto req = RequestBuilder()
-        .url("api/users")
-        .method("GET")
-        .timeout(30)
-        .with_auth()
-        .build();
-    cout << "built: " << req.str() << "\\n";
-
-    int value = 0;
-    CommandHistory hist;
-    hist.run({{[&]{ value += 10; }, [&]{ value -= 10; }}});
-    hist.run({{[&]{ value *= 2; }, [&]{ value /= 2; }}});
-    cout << "command: undo stack has " << hist.history.size() << " ops\\n";
-
-    return 0;
-}`;
-
-const POLICY_VISITOR_CODE = `#include <iostream>
-#include <variant>
-#include <vector>
-using namespace std;
-
-// __OUTPUT__: policy: logged and timed\\nvisitor: circle area=78.54\\nvisitor: rect area=12.00
-
-// Policy-based design — compose behavior at compile time
-template<typename LogPolicy, typename TimerPolicy>
-struct Service : LogPolicy, TimerPolicy {
-    void process(int x) {
-        this->start_timer();
-        this->log("processing: " + to_string(x));
-        this->stop_timer();
-    }
-};
-
-struct ConsoleLog {
-    void log(const string& msg) { cout << "LOG: " << msg << "\\n"; }
-};
-
-struct NoLog { void log(const string&) {} };
-
-struct PrintTimer {
-    void start_timer() {}
-    void stop_timer() { cout << "policy: logged and timed\\n"; }
-};
-
-// Visitor pattern — add operations to closed type sets
-struct Circle2 { double r; };
-struct Rect { double w, h; };
-using Shape2 = variant<Circle2, Rect>;
-
-struct AreaVisitor {
-    double operator()(const Circle2& c) { return 3.14159 * c.r * c.r; }
-    double operator()(const Rect& r)    { return r.w * r.h; }
-};
-
-int main() {
-    Service<ConsoleLog, PrintTimer> svc;
-    svc.process(42);
-
-    vector<Shape2> shapes = {Circle2{5.0}, Rect{3.0, 4.0}};
-    for (auto& s : shapes) {
-        double a = visit(AreaVisitor{}, s);
-        if (holds_alternative<Circle2>(s))
-            printf("visitor: circle area=%.2f\\n", a);
-        else
-            printf("visitor: rect area=%.2f\\n", a);
-    }
-
-    return 0;
-}`;
-
 const lesson = {
   id: "cpp-4-005",
   slug: "design-patterns",
@@ -259,16 +31,14 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**RAII and Observer — run it then explore:**\n\n- Throw inside the `ScopedLock` scope — does the destructor still run? (yes — RAII is exception-safe)\n- Add a second observer to EventSource — both notified on emit.\n- Observer unsubscribe: store subscriptions as IDs, provide remove(id) method.\n- `weak_ptr<Observer>` in the listener list: prevents dangling callbacks if observer is destroyed.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": RAII_OBSERVER_CODE },
+          program: "design-patterns/raii-observer",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Factory and Strategy — run it then explore:**\n\n- Add a Triangle to the factory — no changes to existing shapes needed.\n- Strategy via `std::function<void(vector<int>&)>` instead of inheritance — lighter weight.\n- Template Strategy: `template<typename SortStrategy> void sort_data(vector<int>& v, SortStrategy s)` — zero runtime overhead.\n- Abstract Factory: a factory that creates families of related objects (e.g., UI widgets for Windows vs macOS).",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": FACTORY_STRATEGY_CODE },
+          program: "design-patterns/factory-strategy",
         },
       },
     ],
@@ -284,18 +54,17 @@ const lesson = {
         id: "CppLab",
         mathBridge: "**Builder and Command — run it then explore:**\n\n- Add validation to `build()`: throw if url is empty.\n- Make CommandHistory support redo: maintain a redo stack alongside undo.\n- `RequestBuilder` copy: build two requests sharing base settings with different URLs.\n- Command pattern for a text editor: insert_char, delete_char — implement undo for both.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": BUILDER_COMMAND_CODE },
+          program: "design-patterns/builder-command",
         },
       },
       {
         id: "CppLab",
         mathBridge: "**Policy-based design and Visitor — run it then explore:**\n\n- `Service<NoLog, PrintTimer>` — same interface, no logging — compile-time composition.\n- Add a `Triangle2` to the variant — `AreaVisitor` must handle it or won't compile.\n- `overloaded` helper: `visit(overloaded{[](Circle2 c){...}, [](Rect r){...}}, shape)` — inline visitor.\n- Policy via concept: `concept Logger = requires(T t, string s) { t.log(s); }` — constrained policies.",
         props: {
-          mainFile: "main.cpp",
-          initialFiles: { "/home/user/main.cpp": POLICY_VISITOR_CODE },
+          program: "design-patterns/policy-visitor",
         },
       },
+      { id: 'CppPractice', props: { practice: 'design-patterns' } },
     ],
     callouts: [
       {
@@ -370,66 +139,68 @@ public:
     },
   ],
 
-  assessment: {
-    questions: [
-      {
-        id: "cpp4-005-q1",
-        type: "choice",
-        text: "Why is RAII exception-safe while manual cleanup is not?",
-        options: [
-          "RAII uses try/catch internally",
-          "When an exception unwinds the stack, destructors for all objects in scope run — so resources are released regardless of how the scope exits",
-          "RAII prevents exceptions from being thrown",
-          "Manual cleanup works — you just need to remember to do it",
-        ],
-        answer: 1,
-        explanation:
-          "When an exception propagates, C++ guarantees that destructors of all fully-constructed objects in the current scope are called (stack unwinding). RAII ties resource release to destruction — so the resource is always released. Manual `cleanup()` calls are skipped when exceptions unwind the stack past them.",
-      },
-      {
-        id: "cpp4-005-q2",
-        type: "choice",
-        text: "What is the key advantage of the Builder pattern over a constructor with many parameters?",
-        options: [
-          "Builders are faster at runtime",
-          "Named methods make the code self-documenting (`.timeout(30)` vs the 4th positional arg), optional parameters have clear defaults, and validation can be centralized in build()",
-          "Builders can be used with non-copyable types",
-          "Builders work with virtual classes",
-        ],
-        answer: 1,
-        explanation:
-          "A 10-argument constructor is a readability disaster — which arg is timeout? which is auth? Builders use named methods: `.url(...).timeout(30).with_auth().build()`. New optional parameters don't break existing call sites. The `build()` method can validate that required fields are set and throw if invariants aren't met.",
-      },
-      {
-        id: "cpp4-005-q3",
-        type: "choice",
-        text: "When should you prefer `std::variant` + `std::visit` over a virtual base class?",
-        options: [
-          "Always — variant is always better",
-          "When the set of types is closed (known at compile time) and you want exhaustive handling, no heap allocation, and compile-time verification that all types are handled",
-          "When you need runtime polymorphism across shared libraries",
-          "When types have complex inheritance relationships",
-        ],
-        answer: 1,
-        explanation:
-          "Virtual dispatch is best for open type sets (user-extensible, loaded from plugins). `std::variant` is best for closed sets: the compiler verifies you handle all types in the variant (missing a type is a compile error), there's no heap allocation or virtual table, and performance is often better. The tradeoff: adding a new type to the variant requires updating every visitor.",
-      },
-      {
-        id: "cpp4-005-q4",
-        type: "choice",
-        text: "In policy-based design, what does `template<typename LogPolicy, typename TimerPolicy> struct Service : LogPolicy, TimerPolicy` achieve?",
-        options: [
-          "Runtime polymorphism with virtual functions",
-          "Compile-time composition of behavior",
-          "Multiple inheritance for code reuse",
-          "A way to mock dependencies in tests",
-        ],
-        answer: 1,
-        explanation:
-          "The specific log and timer implementations are baked in at compile time with no virtual dispatch overhead, and unused policies are optimized away. Policy-based design injects behavior via template parameters. `Service<ConsoleLog, NoTimer>` and `Service<NoLog, PrintTimer>` are different types, each with exactly the behavior they need — no unused virtual functions, no runtime overhead. The compiler inlines policy methods. This is the foundation of the C++ STL (allocators are policies, comparators are policies).",
-      },
-    ],
-  },
+  quiz: [
+    {
+      id: 'cpp-4-005-quiz-1',
+      type: 'choice',
+      text: 'Why is RAII exception-safe while manual cleanup is not?',
+      options: [
+        'RAII uses try/catch internally',
+        'When an exception unwinds the stack, destructors for all objects in scope run — so resources are released regardless of how the scope exits',
+        'RAII prevents exceptions from being thrown',
+        'Manual cleanup works — you just need to remember to do it',
+      ],
+      answer: 'When an exception unwinds the stack, destructors for all objects in scope run — so resources are released regardless of how the scope exits',
+      hints: ['What does C++ always do with the objects in a scope that is left?'],
+      explanation: 'When an exception propagates, C++ guarantees that destructors of all fully-constructed objects in the current scope are called (stack unwinding). RAII ties resource release to destruction — so the resource is always released. Manual `cleanup()` calls are skipped when exceptions unwind the stack past them.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-4-005-quiz-2',
+      type: 'choice',
+      text: 'What is the key advantage of the Builder pattern over a constructor with many parameters?',
+      options: [
+        'Builders are faster at runtime',
+        'Named methods make the code self-documenting (`.timeout(30)` vs the 4th positional arg), optional parameters have clear defaults, and validation can be centralized in build()',
+        'Builders can be used with non-copyable types',
+        'Builders work with virtual classes',
+      ],
+      answer: 'Named methods make the code self-documenting (`.timeout(30)` vs the 4th positional arg), optional parameters have clear defaults, and validation can be centralized in build()',
+      hints: ['Compare `.timeout(30)` with a bare 30 in the fourth place.'],
+      explanation: 'A 10-argument constructor is a readability disaster — which arg is timeout? which is auth? Builders use named methods: `.url(...).timeout(30).with_auth().build()`. New optional parameters don\'t break existing call sites. The `build()` method can validate that required fields are set and throw if invariants aren\'t met.',
+      reviewSection: 'intuition',
+    },
+    {
+      id: 'cpp-4-005-quiz-3',
+      type: 'choice',
+      text: 'When should you prefer `std::variant` + `std::visit` over a virtual base class?',
+      options: [
+        'Always — variant is always better',
+        'When the set of types is closed (known at compile time) and you want exhaustive handling, no heap allocation, and compile-time verification that all types are handled',
+        'When you need runtime polymorphism across shared libraries',
+        'When types have complex inheritance relationships',
+      ],
+      answer: 'When the set of types is closed (known at compile time) and you want exhaustive handling, no heap allocation, and compile-time verification that all types are handled',
+      hints: ['Do you know all the types in advance?'],
+      explanation: 'Virtual dispatch is best for open type sets (user-extensible, loaded from plugins). `std::variant` is best for closed sets: the compiler verifies you handle all types in the variant (missing a type is a compile error), there\'s no heap allocation or virtual table, and performance is often better. The tradeoff: adding a new type to the variant requires updating every visitor.',
+      reviewSection: 'rigor',
+    },
+    {
+      id: 'cpp-4-005-quiz-4',
+      type: 'choice',
+      text: 'In policy-based design, what does `template<typename LogPolicy, typename TimerPolicy> struct Service : LogPolicy, TimerPolicy` achieve?',
+      options: [
+        'Runtime polymorphism with virtual functions',
+        'Compile-time composition of behavior',
+        'Multiple inheritance for code reuse',
+        'A way to mock dependencies in tests',
+      ],
+      answer: 'Compile-time composition of behavior',
+      hints: ['Everything is settled by the template arguments. When are those known?'],
+      explanation: 'The specific log and timer implementations are baked in at compile time with no virtual dispatch overhead, and unused policies are optimized away. Policy-based design injects behavior via template parameters. `Service<ConsoleLog, NoTimer>` and `Service<NoLog, PrintTimer>` are different types, each with exactly the behavior they need — no unused virtual functions, no runtime overhead. The compiler inlines policy methods. This is the foundation of the C++ STL (allocators are policies, comparators are policies).',
+      reviewSection: 'rigor',
+    },
+  ],
 };
 
 export default lesson;

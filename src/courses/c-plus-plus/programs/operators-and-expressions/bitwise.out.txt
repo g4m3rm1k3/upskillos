@@ -1,0 +1,5 @@
+AND: 8
+OR: 14
+XOR: 6
+shift left 5<<2: 20
+shift right 20>>2: 5
