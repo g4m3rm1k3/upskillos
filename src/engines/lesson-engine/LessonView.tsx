@@ -26,11 +26,13 @@ interface Props {
   seriesLabel?: string
   onEdit?: () => void
   typography?: any
+  /** Opens an example in CodeLens (given only on the desktop app, where CodeLens steps through C++). */
+  onOpenInCodeLens?: (code: string, lang: string) => void
 }
 
 type RightTab = 'lesson' | 'output' | 'dom' | 'tree' | 'css' | 'debug' | 'tutor'
 
-export default function LessonView({ lesson, executor, ui, onBack, onBackToSeriesList, onComplete, seriesLabel, onEdit, typography }: Props) {
+export default function LessonView({ lesson, executor, ui, onBack, onBackToSeriesList, onComplete, seriesLabel, onEdit, typography, onOpenInCodeLens }: Props) {
   const [stepIdx, setStepIdx] = useState(0)
   const [rightTab, setRightTab] = useState<RightTab>('lesson')
   const [events, setEvents] = useState<TraceEvent[]>([])
@@ -255,7 +257,7 @@ export default function LessonView({ lesson, executor, ui, onBack, onBackToSerie
               : isChallenge
               ? <ChallengeStep step={step} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onResults={handleResults} onOutput={handleOutput} />
               : step.examples[0]
-                ? <RunExample snippet={step.examples[0]} snippets={step.examples} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onOutput={handleOutput} onAutoPreview={handleAutoPreview} />
+                ? <RunExample snippet={step.examples[0]} snippets={step.examples} executor={executor} ui={ui} onTrace={handleTrace} onSeek={handleSeek} onOutput={handleOutput} onAutoPreview={handleAutoPreview} onOpenInCodeLens={onOpenInCodeLens} />
                 : (
                   <div className={`flex-1 flex items-center justify-center ${ui.txt2} text-sm`}>
                     No code for this step — read the Lesson tab.

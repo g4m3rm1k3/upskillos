@@ -17,6 +17,8 @@ interface Props {
   onOutput?: (lines: { text: string; kind: string }[]) => void
   /** Called for background auto-renders — does NOT trigger a tab switch in the parent */
   onAutoPreview?: (html: string) => void
+  /** Given only where CodeLens can step through C++ (the desktop app): opens the example there. */
+  onOpenInCodeLens?: (code: string, lang: string) => void
 }
 
 function toMonacoLang(lang: string): string {
@@ -91,7 +93,7 @@ ${safeScript(js)}
 </html>`
 }
 
-export default function RunExample({ snippet, snippets, executor, ui, onTrace, onSeek, onOutput, onAutoPreview }: Props) {
+export default function RunExample({ snippet, snippets, executor, ui, onTrace, onSeek, onOutput, onAutoPreview, onOpenInCodeLens }: Props) {
   const { themeStyles } = useGlobalTheme() as any
   const monacoTheme = themeStyles?.monaco ?? 'vs-dark'
 
@@ -222,6 +224,8 @@ export default function RunExample({ snippet, snippets, executor, ui, onTrace, o
   const activeCode = codes[Math.min(activeIdx, codes.length - 1)] ?? ''
   const isWebExample = allSnippets.some(s => s.lang.toLowerCase() === 'html' && !s.noRender)
   const canDebug = !isWebExample && ['python', 'py', 'javascript', 'js'].includes(activeSnippet.lang.toLowerCase())
+  // C++ steps through in CodeLens instead of the inline debugger (it compiles under GDB).
+  const traceElsewhere = !!onOpenInCodeLens && ['cpp', 'c++'].includes(activeSnippet.lang.toLowerCase())
 
   return (
     <div className="flex flex-col h-full">
@@ -262,7 +266,14 @@ export default function RunExample({ snippet, snippets, executor, ui, onTrace, o
                 className={`text-[11px] ${ui.txt2} hover:text-red-400 bg-transparent border-none cursor-pointer`}>✕ exit</button>
             </>
           )}
-          {!isTracing && (
+          {traceElsewhere && (
+            <button type="button" onClick={() => onOpenInCodeLens!(activeCode, 'cpp')}
+              title="Step through this example line by line in CodeLens: every variable, the call stack and the memory at each step."
+              className={`text-[11px] ${ui.txt2} hover:text-brand-400 bg-transparent border-none cursor-pointer`}>
+              🔬 Trace in CodeLens
+            </button>
+          )}
+          {!isTracing && !traceElsewhere && (
             <label className={`flex items-center gap-1 text-[11px] cursor-pointer select-none ${debugOn ? 'text-brand-400' : ui.txt2}`}>
               <input type="checkbox" checked={debugOn && canDebug} disabled={!canDebug} onChange={e => setDebugOn(e.target.checked)} className="w-3 h-3 accent-brand-500 disabled:opacity-40" />
               Debug

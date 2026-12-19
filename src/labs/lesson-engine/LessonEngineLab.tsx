@@ -11,6 +11,8 @@ import { resetSQLDatabase } from '../../utils/inlineRunner.js'
 import { GLASS_META } from '../../styles/courseColors.js'
 import CircularProgress from '../../components/ui/CircularProgress.jsx'
 import LessonSourceEditor from '../../components/lesson-builder/blocks/LessonSourceEditor.jsx'
+import { useDesktop } from '../../components/desktop/DesktopProvider.jsx'
+import { sendToCodeLens } from '../codelens/handoff.js'
 
 function getSeriesMeta(series: SeriesMeta) {
   const langColorMap: Record<string, keyof typeof GLASS_META> = {
@@ -1020,6 +1022,16 @@ export default function LessonEngineLab({ onBack }: Props) {
   const ui = (themeStyles as any).ui
 
   const [view, setView] = useState<View>({ kind: 'series-list' })
+  // "Trace in CodeLens" for C++ examples, on the desktop app only (CodeLens compiles C++ and steps
+  // through it under GDB). The lab's window steps aside, keeping its place, until CodeLens's
+  // "Back to Lesson Engine" reopens it.
+  const desktop = useDesktop() as any
+  const onDesktopApp = typeof window !== 'undefined' && !!(window as any).openCalcDesktop?.runCode
+  const openInCodeLens = onDesktopApp ? (code: string, lang: string) => {
+    sendToCodeLens(code, lang, { path: '#/lab/lesson-engine', label: 'Back to Lesson Engine' })
+    desktop?.minimizeWindow?.('lesson-engine')
+    window.location.hash = '#/codelens'
+  } : undefined
   const [editingFile, setEditingFile] = useState<string | null>(null)
 
   const [completed, setCompleted] = useState<Set<string>>(() => {
@@ -1082,6 +1094,7 @@ export default function LessonEngineLab({ onBack }: Props) {
               else setView({ kind: 'level-list', series: view.series })
             }}
             onEdit={currentFile ? () => setEditingFile(currentFile) : undefined}
+            onOpenInCodeLens={openInCodeLens}
             typography={typography}
           />
         )
