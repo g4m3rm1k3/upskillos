@@ -592,8 +592,11 @@ export function dependencyGroups(t) {
 // A design rebuilt from SQL (designFromSchema) knows nothing SQL can't say: where tables sit,
 // and each column's FD. Carry those over from the current design wherever the table and
 // column names still match, keeping their ids so selection and undo stay steady.
+// Only the tables (and what the SQL brought with them) change: the document, Scratch and
+// everything else in the project are kept.
 export function mergeFromSql(current, fromSql) {
   return {
+    ...current,
     ...fromSql,
     tables: fromSql.tables.map(t => {
       const old = current.tables.find(x => x.name === t.name)

@@ -268,3 +268,14 @@ describe('key helpers', () => {
     expect(d.tables[0].rows).toEqual([['1', 'new'], ['2', 'paid']])
   })
 })
+
+describe('SQL keeps the rest of the project', () => {
+  it('merging SQL changes the tables and keeps the document and Scratch', () => {
+    const current = { tables: [], docData: { stakeholders: [{ name: 'Owner' }] }, scratch: { items: [{ id: 'i1', name: 'phone' }] } }
+    const fromSql = { tables: [{ id: 'x', name: 'customer', x: 0, y: 0, columns: [newColumn('customer_id', { pk: true })], rows: [] }] }
+    const d = mergeFromSql(current, fromSql)
+    expect(d.tables.map(t => t.name)).toEqual(['customer'])
+    expect(d.docData).toBe(current.docData)
+    expect(d.scratch).toBe(current.scratch)
+  })
+})

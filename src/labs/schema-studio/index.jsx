@@ -200,8 +200,9 @@ export default function SchemaStudio() {
     setSel({ table: t.id, column: null })
   }
 
+  // SQL replaces or merges the tables only; the document, Scratch and the rest are kept.
   function onImport(imported, mode) {
-    if (mode === 'replace') { commit(imported, { merge: false }); setSel({ table: null, column: null }); return }
+    if (mode === 'replace') { commit({ ...design, ...imported }, { merge: false }); setSel({ table: null, column: null }); return }
     if (mode === 'merge') { commit(mergeFromSql(design, imported), { merge: false }); return }
     const taken = new Set(design.tables.map(t => t.name))
     const offsetY = design.tables.length ? Math.max(...design.tables.map(t => t.y + 34 + t.columns.length * 24)) + 80 : 0
