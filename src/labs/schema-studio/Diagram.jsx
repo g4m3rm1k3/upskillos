@@ -2,61 +2,148 @@
 // Crow's-foot ends, read from the line's end at each table:
 //   child (FK) side:  ○ then crow's foot = zero or many   (○ then | = zero or one, for a 1 : 1)
 //   parent (PK) side: | | = exactly one   (○ | = zero or one, when the FK may be NULL)
+// Lines run at right angles, each in its own colour. Where several meet one row they are
+// spread along it (the row grows to fit), each with its own connection point, and a line
+// hops over any line it crosses.
 import { useRef } from 'react'
 import { analyzeTable, relationships } from './model.js'
 
 export const CARD_W = 270
 const HEAD = 34
 const ROW = 24
-const cardH = t => HEAD + Math.max(1, t.columns.length) * ROW + 8
+const DETAIL = 15 // the second line of a row, for its constraints
+const PORT_GAP = 12
+const STUB = 30
+const HOP = 5
+
+const COLORS = ['--app-chart-blue', '--app-chart-orange', '--app-chart-green', '--app-chart-purple', '--app-chart-red', '--app-chart-teal']
+export const relColor = i => `var(${COLORS[i % COLORS.length]})`
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
-export function designBounds(tables, pad = 40, min = { w: 0, h: 0 }) {
-  if (!tables.length) return { x: 0, y: 0, w: Math.max(min.w, 600), h: Math.max(min.h, 400) }
-  const x0 = Math.min(...tables.map(t => t.x)) - pad
-  const y0 = Math.min(...tables.map(t => t.y)) - pad
-  const x1 = Math.max(...tables.map(t => t.x + CARD_W)) + pad
-  const y1 = Math.max(...tables.map(t => t.y + cardH(t))) + pad
-  return { x: x0, y: y0, w: Math.max(min.w, x1 - x0), h: Math.max(min.h, y1 - y0) }
+export function columnDetails(c) {
+  const parts = []
+  if (c.notNull && !c.pk) parts.push('NOT NULL')
+  if (c.unique && !c.pk) parts.push('UNIQUE')
+  if (c.default !== '' && c.default !== undefined) parts.push(`DEFAULT ${c.default}`)
+  if (c.check?.trim()) parts.push(`CHECK (${c.check.trim()})`)
+  return parts.join(' · ')
 }
 
-const rowY = (t, colName) => {
-  const i = Math.max(0, t.columns.findIndex(c => c.name === colName))
-  return t.y + HEAD + i * ROW + ROW / 2
-}
-
-function Edge({ rel }) {
-  const { from, to } = rel
-  const fy = rowY(from, rel.fromColumn.name)
-  const ty = rowY(to, rel.toColumn?.name)
+// Which side of each card a relationship leaves and enters by: facing each other when the
+// tables are apart, both on the right when they sit one above the other (or are the same table).
+function sides(from, to) {
   const fc = from.x + CARD_W / 2
   const tc = to.x + CARD_W / 2
-  let fx, tx, fd, td
-  if (from.id === to.id || Math.abs(fc - tc) < CARD_W * 0.9) {
-    // Side by side vertically (or the same table): leave and enter on the right.
-    fx = from.x + CARD_W; tx = to.x + CARD_W; fd = 1; td = 1
-  } else if (tc > fc) {
-    fx = from.x + CARD_W; tx = to.x; fd = 1; td = -1
-  } else {
-    fx = from.x; tx = to.x + CARD_W; fd = -1; td = 1
+  if (from.id === to.id || Math.abs(fc - tc) < CARD_W * 0.9) return [1, 1]
+  return tc > fc ? [1, -1] : [-1, 1]
+}
+
+// Everything the drawing needs: each card's rows (top and height), each relationship's ends.
+export function geometry(design, { details = true } = {}) {
+  const rels = relationships(design)
+  const ends = []
+  rels.forEach((r, i) => {
+    const [fd, td] = sides(r.from, r.to)
+    ends.push({ i, role: 'child', table: r.from, col: r.fromColumn.name, side: fd, other: r.to })
+    ends.push({ i, role: 'parent', table: r.to, col: r.toColumn?.name, side: td, other: r.from })
+  })
+  const groupKey = e => `${e.table.id}|${e.col}|${e.side}`
+  const groups = new Map()
+  for (const e of ends) {
+    if (!groups.has(groupKey(e))) groups.set(groupKey(e), [])
+    groups.get(groupKey(e)).push(e)
   }
-  const stub = 30
-  const reach = fd === td ? Math.max(fx, tx) + 60 : null
-  const c1 = reach ?? fx + fd * Math.max(60, Math.abs(tx - fx) / 2)
-  const c2 = reach ?? tx + td * Math.max(60, Math.abs(tx - fx) / 2)
-  const d = `M ${fx} ${fy} L ${fx + fd * stub} ${fy} C ${c1} ${fy}, ${c2} ${ty}, ${tx + td * stub} ${ty} L ${tx} ${ty}`
-  const bar = (x, y) => <line x1={x} y1={y - 8} x2={x} y2={y + 8} />
+
+  const cards = {}
+  for (const t of design.tables) {
+    let top = HEAD
+    const rows = t.columns.map(c => {
+      const extra = details && columnDetails(c) ? DETAIL : 0
+      const ports = Math.max(groups.get(`${t.id}|${c.name}|1`)?.length ?? 0, groups.get(`${t.id}|${c.name}|-1`)?.length ?? 0)
+      const h = Math.max(ROW + extra, ports * PORT_GAP + 8)
+      const row = { col: c, top, h, extra }
+      top += h
+      return row
+    })
+    cards[t.id] = { rows, height: Math.max(top, HEAD + ROW) + 8 }
+  }
+  const rowOf = (t, name) => cards[t.id].rows.find(r => r.col.name === name) || cards[t.id].rows[0]
+  const midY = (t, name) => { const r = rowOf(t, name); return t.y + (r ? r.top + r.h / 2 : HEAD) }
+
+  // Spread each group along its row, ordered by where the other end is, so they don't cross.
+  for (const list of groups.values()) {
+    list.sort((a, b) => midY(a.other, a.role === 'child' ? rels[a.i].toColumn?.name : rels[a.i].fromColumn.name)
+      - midY(b.other, b.role === 'child' ? rels[b.i].toColumn?.name : rels[b.i].fromColumn.name))
+    list.forEach((e, j) => {
+      const r = rowOf(e.table, e.col)
+      const span = r ? r.h - (r.extra || 0) : ROW
+      e.y = e.table.y + (r ? r.top : HEAD) + (list.length === 1 ? span / 2 : (span * (j + 1)) / (list.length + 1))
+      e.x = e.side === 1 ? e.table.x + CARD_W : e.table.x
+    })
+  }
+
+  const edges = rels.map((r, i) => {
+    const c = ends.find(e => e.i === i && e.role === 'child')
+    const p = ends.find(e => e.i === i && e.role === 'parent')
+    const lane = ((i % 5) - 2) * 8
+    const mx = c.side === p.side
+      ? Math.max(c.x, p.x) + STUB + 14 + (i % 6) * 8
+      : (c.x + p.x) / 2 + lane
+    return { rel: r, i, color: relColor(i), c, p, points: [[c.x, c.y], [mx, c.y], [mx, p.y], [p.x, p.y]] }
+  })
+  return { cards, edges }
+}
+
+export function designBounds(tables, pad = 40, min = { w: 0, h: 0 }, geo) {
+  if (!tables.length) return { x: 0, y: 0, w: Math.max(min.w, 600), h: Math.max(min.h, 400) }
+  const h = t => geo?.cards[t.id]?.height ?? HEAD + Math.max(1, t.columns.length) * ROW + 8
+  let x1 = Math.max(...tables.map(t => t.x + CARD_W))
+  for (const e of geo?.edges ?? []) x1 = Math.max(x1, e.points[1][0] + 10)
+  const x0 = Math.min(...tables.map(t => t.x)) - pad
+  const y0 = Math.min(...tables.map(t => t.y)) - pad
+  const y1 = Math.max(...tables.map(t => t.y + h(t))) + pad
+  return { x: x0, y: y0, w: Math.max(min.w, x1 + pad - x0), h: Math.max(min.h, y1 - y0) }
+}
+
+// A path through the points that hops over every vertical segment of the other lines it crosses.
+function hoppedPath(edge, verticals) {
+  const pts = edge.points
+  let d = `M ${pts[0][0]} ${pts[0][1]}`
+  for (let k = 1; k < pts.length; k++) {
+    const [x0, y0] = pts[k - 1]
+    const [x1, y1] = pts[k]
+    if (y0 === y1 && x0 !== x1) {
+      const dir = x1 > x0 ? 1 : -1
+      const lo = Math.min(x0, x1)
+      const hi = Math.max(x0, x1)
+      // Not too near either end, where the crow's foot and bars are.
+      const near = x => (k === 1 && Math.abs(x - x0) < STUB) || (k === pts.length - 1 && Math.abs(x - x1) < STUB)
+      const xs = verticals
+        .filter(v => v.i !== edge.i && v.x > lo + HOP && v.x < hi - HOP && y0 > v.y1 + 1 && y0 < v.y2 - 1 && !near(v.x))
+        .map(v => v.x)
+        .sort((a, b) => (a - b) * dir)
+      for (const x of xs) d += ` L ${x - dir * HOP} ${y0} A ${HOP} ${HOP} 0 0 ${dir === 1 ? 1 : 0} ${x + dir * HOP} ${y0}`
+    }
+    d += ` L ${x1} ${y1}`
+  }
+  return d
+}
+
+function Edge({ edge, verticals }) {
+  const { rel, c, p, color } = edge
+  const fx = c.x, fy = c.y, fd = c.side
+  const tx = p.x, ty = p.y, td = p.side
+  const bar = (x, y) => <line x1={x} y1={y - 7} x2={x} y2={y + 7} />
   return (
-    <g className="ss-edge">
-      <title>{`${from.name}.${rel.fromColumn.name} → ${to.name}.${rel.toColumn?.name}  (${rel.many ? 'many' : 'one'} to one${rel.optional ? ', optional' : ''})`}</title>
-      <path d={d} className="ss-edge-line" />
+    <g className="ss-edge" style={{ stroke: color }}>
+      <title>{`${rel.from.name}.${rel.fromColumn.name} → ${rel.to.name}.${rel.toColumn?.name}  (${rel.many ? 'many' : 'one'} to one${rel.optional ? ', optional' : ''})`}</title>
+      <path d={hoppedPath(edge, verticals)} className="ss-edge-line" />
       {/* child end */}
       {rel.many ? (
         <g>
-          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy - 8} />
-          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy} />
-          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy + 8} />
+          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy - 7} />
+          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy + 7} />
         </g>
       ) : bar(fx + fd * 10, fy)}
       <circle cx={fx + fd * 22} cy={fy} r="4" className="ss-edge-zero" />
@@ -69,12 +156,11 @@ function Edge({ rel }) {
 
 const FORM_LABEL = { none: 'no key', '1NF': '1NF', '2NF': '2NF', '3NF': '3NF' }
 
-function Card({ t, selected, selectedColumnId, analysis, onPointerDown, onColumnClick }) {
+function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis, onPointerDown, onColumnClick }) {
   const issueBy = Object.fromEntries(analysis.issues.map(i => [i.column, i]))
-  const h = cardH(t)
   return (
     <g transform={`translate(${t.x} ${t.y})`} className={`ss-card${selected ? ' is-selected' : ''}`} onPointerDown={onPointerDown}>
-      <rect width={CARD_W} height={h} rx="8" className="ss-card-bg" />
+      <rect width={CARD_W} height={card.height} rx="8" className="ss-card-bg" />
       <path d={`M0 8 a8 8 0 0 1 8 -8 h${CARD_W - 16} a8 8 0 0 1 8 8 v${HEAD - 8} h-${CARD_W} z`} className="ss-card-head" />
       <text x="12" y={HEAD / 2 + 1} className="ss-card-title">{clip(t.name, 24)}</text>
       <g className={`ss-form ss-form-${analysis.form === '3NF' ? 'ok' : analysis.form === 'none' ? 'bad' : 'warn'}`}>
@@ -82,21 +168,21 @@ function Card({ t, selected, selectedColumnId, analysis, onPointerDown, onColumn
         <rect x={CARD_W - 58} y="8" width="48" height="18" rx="9" />
         <text x={CARD_W - 34} y="18" textAnchor="middle">{FORM_LABEL[analysis.form]}</text>
       </g>
-      {t.columns.map((c, i) => {
-        const y = HEAD + i * ROW
+      {card.rows.map(({ col: c, top, h, extra }) => {
         const issue = issueBy[c.name]
-        const tags = [c.pk && 'PK', c.fk?.table && 'FK'].filter(Boolean).join(' ')
+        const y = top + (h - extra) / 2 + 1
+        const detail = details ? columnDetails(c) : ''
         return (
           <g key={c.id} onPointerDown={e => { e.stopPropagation(); onColumnClick?.(e, c.id) }} className={`ss-col${issue ? ' has-issue' : ''}${selectedColumnId === c.id ? ' is-selected' : ''}`}>
             {issue && <title>{issue.why}</title>}
-            <rect x="1" y={y + 1} width={CARD_W - 2} height={ROW - 2} className="ss-col-bg" />
-            <text x="10" y={y + ROW / 2 + 1} className="ss-col-tag">{tags}</text>
-            <text x="44" y={y + ROW / 2 + 1} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>
-              {clip(c.name, 20)}
+            <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-col-bg" />
+            {c.pk && <text x="10" y={y} className="ss-col-tag">PK</text>}
+            {c.fk?.table && <text x={c.pk ? 26 : 10} y={y} className="ss-col-tag" style={fkColor[c.id] ? { fill: fkColor[c.id] } : undefined}>FK</text>}
+            <text x="46" y={y} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>{clip(c.name, 20)}</text>
+            <text x={CARD_W - 10} y={y} textAnchor="end" className="ss-col-type">
+              {issue ? `⚠ ${issue.verdict === 'part' ? '2NF' : '3NF'}  ` : ''}{clip(c.type || '', 14)}
             </text>
-            <text x={CARD_W - 10} y={y + ROW / 2 + 1} textAnchor="end" className="ss-col-type">
-              {issue ? `⚠ ${issue.verdict === 'part' ? '2NF' : '3NF'}  ` : ''}{clip(c.type || '', 13)}{c.notNull && !c.pk ? ' NN' : ''}{c.unique ? ' UQ' : ''}
-            </text>
+            {detail && <text x="46" y={top + h - extra / 2 - 3} className="ss-col-detail">{clip(detail, 40)}<title>{detail}</title></text>}
           </g>
         )
       })}
@@ -104,10 +190,12 @@ function Card({ t, selected, selectedColumnId, analysis, onPointerDown, onColumn
   )
 }
 
-export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, zoom = 1, interactive = true, svgRef, minSize, pad = 40 }) {
+export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, zoom = 1, interactive = true, details = true, svgRef, minSize, pad = 40 }) {
   const drag = useRef(null)
-  const b = designBounds(design.tables, pad, interactive ? minSize : undefined)
-  const rels = relationships(design)
+  const geo = geometry(design, { details })
+  const b = designBounds(design.tables, pad, interactive ? minSize : undefined, geo)
+  const verticals = geo.edges.map(e => ({ i: e.i, x: e.points[1][0], y1: Math.min(e.points[1][1], e.points[2][1]), y2: Math.max(e.points[1][1], e.points[2][1]) }))
+  const fkColor = Object.fromEntries(geo.edges.map(e => [e.rel.fromColumn.id, e.color]))
 
   function startDrag(e, t, colId) {
     if (!interactive || e.button !== 0) return
@@ -146,11 +234,14 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
       aria-label="Entity relationship diagram"
     >
       <rect x={b.x} y={b.y} width={b.w} height={b.h} className="ss-svg-bg" />
-      {rels.map(r => <Edge key={r.id} rel={r} />)}
+      {geo.edges.map(e => <Edge key={e.rel.id} edge={e} verticals={verticals} />)}
       {design.tables.map(t => (
         <Card
           key={t.id}
           t={t}
+          card={geo.cards[t.id]}
+          fkColor={fkColor}
+          details={details}
           analysis={analyzeTable(t)}
           selected={interactive && t.id === selectedTableId}
           selectedColumnId={interactive && t.id === selectedTableId ? selectedColumnId : null}
@@ -158,6 +249,10 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
           onColumnClick={(e, colId) => startDrag(e, t, colId)}
         />
       ))}
+      {/* connection points, on top of the card edges */}
+      {geo.edges.flatMap(e => [e.c, e.p].map((end, k) => (
+        <circle key={`${e.rel.id}-${k}`} cx={end.x} cy={end.y} r="3" className="ss-port" style={{ fill: e.color }} />
+      )))}
     </svg>
   )
 }

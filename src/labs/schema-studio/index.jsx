@@ -65,12 +65,12 @@ function useHistory(initial) {
 }
 
 // Rendered off-screen only while exporting: each sheet is a static diagram to turn into a PNG.
-function ExportSheets({ sheets, onReady }) {
+function ExportSheets({ sheets, details, onReady }) {
   const refs = useRef([])
   useLayoutEffect(() => { onReady(refs.current.slice(0, sheets.length)) }, [sheets, onReady])
   return (
     <div className="ss-offscreen" aria-hidden="true">
-      {sheets.map((s, i) => <Diagram key={s.name} design={s.design} interactive={false} pad={24} svgRef={el => { refs.current[i] = el }} />)}
+      {sheets.map((s, i) => <Diagram key={s.name} design={s.design} interactive={false} details={details} pad={24} svgRef={el => { refs.current[i] = el }} />)}
     </div>
   )
 }
@@ -82,12 +82,15 @@ export default function SchemaStudio() {
   const [sel, setSel] = useState({ table: null, column: null })
   const [view, setView] = useState('diagram')
   const [zoom, setZoom] = useState(1)
+  const [details, setDetails] = useState(() => localStorage.getItem(`${STORAGE_KEY}.details`) !== 'off')
   const canvasRef = useRef(null)
   const zoomAnchor = useRef(null)
   const [exportJob, setExportJob] = useState(null)
   const [status, setStatus] = useState('')
   const dragBase = useRef(null)
   const openRef = useRef(null)
+
+  useEffect(() => { localStorage.setItem(`${STORAGE_KEY}.details`, details ? 'on' : 'off') }, [details])
 
   useEffect(() => {
     const id = setTimeout(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(design)), 300)
@@ -241,6 +244,9 @@ export default function SchemaStudio() {
         <button type="button" className="ss-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)"><Redo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={() => commit(autoLayout(design), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
+        <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
+          <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints &amp; checks
+        </label>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length}><ImageIcon size={14} /> Diagram PNG</button>
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, and one PNG per 3NF table"><Images size={14} /> 3NF table PNGs</button>
@@ -257,7 +263,7 @@ export default function SchemaStudio() {
         <div className="ss-main">
           <div className="ss-canvas-wrap">
             <div className="ss-canvas" ref={canvasRef}>
-              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} zoom={zoom} minSize={{ w: 1200, h: 800 }} />
+              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} zoom={zoom} details={details} minSize={{ w: 1200, h: 800 }} />
             </div>
             <div className="ss-zoombar" aria-label="Diagram zoom">
               <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>
@@ -271,7 +277,7 @@ export default function SchemaStudio() {
         </div>
       )}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
-      {exportJob && <ExportSheets sheets={exportJob.sheets} onReady={onSheetsReady} />}
+      {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} onReady={onSheetsReady} />}
     </div>
   )
 }

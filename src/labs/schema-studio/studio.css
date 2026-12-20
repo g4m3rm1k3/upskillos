@@ -13,6 +13,7 @@
 /* toolbar */
 .ss-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; background: var(--app-panel); border-bottom: 1px solid var(--app-line); }
 .ss-sep { width: 1px; height: 20px; background: var(--app-line); margin: 0 4px; }
+.ss-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--app-line-strong); border-radius: 6px; cursor: pointer; font-size: 13px; }
 .ss-zoom { min-width: 40px; text-align: center; color: var(--app-muted); font-variant-numeric: tabular-nums; }
 .ss-status { margin-left: auto; color: var(--app-muted); font-size: 12px; }
 
@@ -64,9 +65,12 @@
 .ss-col-type { fill: var(--app-muted); font-size: 11px; font-family: ui-monospace, Consolas, monospace; dominant-baseline: middle; }
 
 /* relationships */
-.ss-edge line, .ss-edge-line { stroke: var(--app-text); stroke-width: 1.6; fill: none; }
-.ss-edge-zero { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 1.6; }
-.ss-edge:hover .ss-edge-line, .ss-edge:hover line { stroke: var(--app-accent); }
+/* Each line's colour is set on its group (style="stroke: …"); the parts inherit it. */
+.ss-edge line, .ss-edge-line { stroke-width: 1.7; fill: none; }
+.ss-edge-zero { fill: var(--app-panel); stroke-width: 1.7; }
+.ss-edge:hover .ss-edge-line, .ss-edge:hover line { stroke-width: 3; }
+.ss-port { stroke: var(--app-panel); stroke-width: 1; }
+.ss-col-detail { fill: var(--app-muted); font-size: 10px; font-family: ui-monospace, Consolas, monospace; }
 
 /* properties */
 .ss-props { border-left: 1px solid var(--app-line); background: var(--app-panel); overflow-y: auto; min-height: 0; }
