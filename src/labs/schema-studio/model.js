@@ -45,7 +45,32 @@ export const updateTable = (design, id, patch) => ({
 })
 
 // Renaming a table or column also renames every reference to it, so FKs and FDs never dangle.
+// A table's name as the start of its ID column: "Order Line" → order_line.
+export const idStem = name => String(name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+
+// Renames a table. Its ID column, if named for the old name (new_table_id, or the only key
+// ending in _id while the name was blank), is renamed to <new name>_id, and so are the foreign
+// keys in other tables that reference it under that same name.
 export function renameTable(design, id, name) {
+  const table = design.tables.find(t => t.id === id)
+  const renamed = renameTableOnly(design, id, name)
+  const oldStem = idStem(table?.name)
+  const newStem = idStem(name)
+  if (!table || !newStem || oldStem === newStem) return renamed
+  const pks = table.columns.filter(c => c.pk)
+  const idCol = oldStem ? table.columns.find(c => c.name === `${oldStem}_id`) : (pks.length === 1 && /_id$/.test(pks[0].name) ? pks[0] : null)
+  const to = `${newStem}_id`
+  if (!idCol || table.columns.some(c => c.name === to)) return renamed
+  let d = updateColumn(renamed, id, idCol.id, { name: to })
+  for (const t of d.tables) {
+    for (const c of t.columns) {
+      if (t.id !== id && c.fk?.table === name && c.fk.column === to && c.name === idCol.name && !t.columns.some(x => x.name === to)) d = updateColumn(d, t.id, c.id, { name: to })
+    }
+  }
+  return d
+}
+
+function renameTableOnly(design, id, name) {
   const old = design.tables.find(t => t.id === id)?.name
   return {
     ...design,
@@ -82,6 +107,11 @@ export function updateColumn(design, tableId, colId, patch) {
   const old = table?.columns.find(c => c.id === colId)
   if (!old) return design
   const renamed = patch.name !== undefined && patch.name !== old.name
+  // A TEXT column made the primary key becomes INTEGER when its values are empty or whole numbers.
+  if (patch.pk && !old.pk && patch.type === undefined && old.type === 'TEXT') {
+    const k = table.columns.indexOf(old)
+    if (table.rows.every(r => /^\d*$/.test(String(r[k] ?? '').trim()))) patch = { ...patch, type: 'INTEGER' }
+  }
   return updateColumnIn(design, table, old, patch, renamed)
 }
 
@@ -103,6 +133,15 @@ export function fkTypesMatch(design) {
     return { ...t, columns }
   })
   return changed ? { ...design, tables } : design
+}
+
+// A table with no primary key gets <table>_id, INTEGER, first, numbered 1, 2… in its rows.
+export function addIdKey(design, tableId) {
+  const t = design.tables.find(x => x.id === tableId)
+  if (!t || t.columns.some(c => c.pk)) return design
+  let name = `${idStem(t.name) || 'table'}_id`
+  for (let n = 2; t.columns.some(c => c.name === name); n++) name = `${idStem(t.name)}_id_${n}`
+  return updateTable(design, tableId, { columns: [newColumn(name, { type: 'INTEGER', pk: true, notNull: true }), ...t.columns], rows: t.rows.map((r, i) => [String(i + 1), ...r]) })
 }
 
 // The rules kept on every change: foreign key types match, keys in order.

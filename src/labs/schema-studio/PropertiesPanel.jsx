@@ -7,7 +7,7 @@ import { validateDesign } from './validate.js'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
   CHILD_ENDS, FK_ACTIONS, formClass, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
-  renameTable, splitTable, suggestFds, updateColumn, updateTable,
+  addIdKey, idStem, renameTable, splitTable, suggestFds, updateColumn, updateTable,
 } from './model.js'
 
 
@@ -38,7 +38,7 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
         </button>
         <input className="ss-in ss-colname" value={col.name} onChange={e => set({ name: e.target.value })} aria-label="Column name" />
         {col.fk && fkTable?.columns.some(c => c.name === col.fk.column)
-          ? <span className="ss-in ss-fktype" title={`A foreign key has the type of the key it references: change ${col.fk.table}.${col.fk.column} and this follows`}>{col.type} <span className="ss-muted">as {col.fk.table}.{col.fk.column}</span></span>
+          ? <span className="ss-in ss-fktype" title={`Foreign key: it has the type of ${col.fk.table}.${col.fk.column}. Change the type there and this follows.`}>{col.type}</span>
           : <TypePicker value={col.type} onChange={type => set({ type })} />}
         <label className="ss-flag" title="Primary key"><input type="checkbox" checked={col.pk} onChange={e => set({ pk: e.target.checked, notNull: e.target.checked || col.notNull, dependsOn: e.target.checked ? [] : col.dependsOn })} />PK</label>
         <label className="ss-flag" title="NOT NULL"><input type="checkbox" checked={col.notNull || col.pk} disabled={col.pk} onChange={e => set({ notNull: e.target.checked })} />NN</label>
@@ -56,6 +56,9 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
               {design.tables.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
             </select>
           </label>
+          {col.fk && !/_id$/.test(col.name) && !table.columns.some(c => c.name === `${col.name}_id`) && (
+            <button type="button" className="ss-btn-sm dv-selfstart" title="A foreign key is usually named for the ID it holds" onClick={() => set({ name: `${col.name}_id` })}>Rename to {col.name}_id</button>
+          )}
           {fkTable && (
             <label className="ss-prop"><span>References column</span>
               <select className="ss-in" value={col.fk.column} onChange={e => set({ fk: { ...col.fk, column: e.target.value } })}>
@@ -171,6 +174,9 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
           <strong>{a.label}</strong> {a.message}
         </div>
         <KeepFormToggle design={design} table={table} a={a} commit={commit} />
+        {!table.columns.some(c => c.pk) && (
+          <button type="button" className="ss-btn-sm ss-primary" onClick={() => commit(addIdKey(design, table.id))}><Plus size={13} /> Add {idStem(table.name) || 'table'}_id as the primary key</button>
+        )}
         <button type="button" className="ss-btn-sm ss-danger" onClick={() => { commit(removeTable(design, table.id)); onSelect(null, null) }}><Trash2 size={13} /> Delete table</button>
       </Section>
 

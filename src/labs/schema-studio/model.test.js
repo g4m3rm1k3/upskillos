@@ -240,3 +240,31 @@ describe('foreign key types', () => {
     expect(fkTypesMatch(t)).toBe(t)
   })
 })
+
+describe('key helpers', () => {
+  it('makes a new TEXT primary key INTEGER when its values are whole numbers or empty', async () => {
+    const t = { id: 't', name: 'menu', x: 0, y: 0, columns: [newColumn('crust'), newColumn('menu_id')], rows: [['thin', '1'], ['deep', '']] }
+    const d = updateColumn({ tables: [t] }, 't', t.columns[1].id, { pk: true })
+    expect(d.tables[0].columns[1].type).toBe('INTEGER')
+    const code = updateColumn({ tables: [t] }, 't', t.columns[0].id, { pk: true })
+    expect(code.tables[0].columns[0].type).toBe('TEXT')
+  })
+  it('renames new_table_id with the table, and the foreign keys named for it', async () => {
+    const { renameTable } = await import('./model.js')
+    const nt = { id: 'n', name: 'new_table', x: 0, y: 0, rows: [], columns: [newColumn('new_table_id', { pk: true, type: 'INTEGER' })] }
+    const o = { id: 'o', name: 'orders', x: 0, y: 0, rows: [], columns: [newColumn('new_table_id', { fk: { table: 'new_table', column: 'new_table_id' } })] }
+    let d = renameTable({ tables: [nt, o] }, 'n', 'Store')
+    expect(d.tables[0].columns[0].name).toBe('store_id')
+    expect(d.tables[1].columns[0]).toMatchObject({ name: 'store_id', fk: { table: 'Store', column: 'store_id' } })
+    // Typing a name letter by letter, through blank, still lands on the right name.
+    for (const n of ['', 'c', 'cu', 'customer']) d = renameTable(d, 'n', n)
+    expect(d.tables[0].columns[0].name).toBe('customer_id')
+  })
+  it('adds an ID key to a table with none', async () => {
+    const { addIdKey } = await import('./model.js')
+    const t = { id: 'o', name: 'Order', x: 0, y: 0, columns: [newColumn('status')], rows: [['new'], ['paid']] }
+    const d = addIdKey({ tables: [t] }, 'o')
+    expect(d.tables[0].columns.map(c => [c.name, c.type, c.pk])).toEqual([['order_id', 'INTEGER', true], ['status', 'TEXT', false]])
+    expect(d.tables[0].rows).toEqual([['1', 'new'], ['2', 'paid']])
+  })
+})

@@ -41,7 +41,8 @@ describe('Schema Studio', () => {
     const input = screen.getByRole('textbox', { name: 'Table name' })
     fireEvent.change(input, { target: { value: 'vendor' } })
     fireEvent.keyDown(input, { key: 'Enter' })
-    expect(sqlText(container)).toContain('REFERENCES vendor(supplier_id)')
+    // The ID column follows the table's name, and so do the foreign keys named for it.
+    expect(sqlText(container)).toMatch(/vendor_id INTEGER( NOT NULL)? REFERENCES vendor\(vendor_id\)/)
   })
 
   it('changes a line end from the diagram, and the column follows', () => {
