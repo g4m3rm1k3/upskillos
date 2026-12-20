@@ -27,6 +27,17 @@ The work moves from words, to a picture, to tables. Each phase answers one quest
 
 It is not a straight line. Normalization in Part 3 often sends you back to change Part 2, and that is normal.
 
+### A suggested order
+
+Go top to bottom once, quickly, then loop back as building teaches you things.
+
+1. **Parts 0 and 1, a rough first draft.** Header and first-guess scope, stakeholders, goals, requirements, rules, and the questions the database must answer (1.4). Don’t polish. The questions are your test at the end.
+2. **Scratch tab.** Pull every piece of data out of your requirements and questions, group it, and park what you decide against. Parked items fill 2.2’s “left out” rows.
+3. **Diagram and Normalization tabs.** Make the tables, choose keys, record dependencies and split. Sections 2.3 to 4.1 write themselves from the design.
+4. **Loop back up** whenever building turns up something new: it becomes a requirement or rule, or goes out of scope on purpose.
+5. **Log each decision in 4.2 when you make it,** not at the end, while you still remember why.
+6. **Last:** the 4.2 summary, 4.3 traceability, and the export check. A clean export check is “done”.
+
 ### The running example
 
 Every example uses one invented scenario, the same one the **Example** button loads into Schema Studio, so you can open its tables beside the help. Your own scenario replaces it when you fill in the document.
@@ -45,7 +56,9 @@ Part 0 records what the project is and who it affects, because every later requi
 
 **Why it matters.** Without a scope line, a reader can’t tell what the database is *not* meant to do, and requirements creep. The header also makes the document reusable: an agent or a teammate opening it cold knows what it is.
 
-**How to write it.** Fill one line per field. Keep “out of scope” as important as “in scope”.
+**How to write it.** Fill one line per field. Keep “out of scope” as important as “in scope”. Your first scope is a guess at the boundary, and that’s fine: as you build, things turn up that could go either way, and each one is decided on purpose (in scope, or out with a reason), not left to drift in. Change the scope and the version when that happens.
+
+The **original request** is optional: whatever the project started from, in the asker’s words (interview or meeting notes, an email, a ticket, a brief). It lets a reader check your requirements against what was actually asked. Leave it blank if there isn’t one.
 
 **Example (Riverbend Vet Clinic):**
 
@@ -59,7 +72,7 @@ Part 0 records what the project is and who it affects, because every later requi
 | Out of scope | Appointment booking, staff payroll, card payments, the clinic website |
 | Assumptions | A-1: one clinic, one database. A-2: a treatment’s price is fixed until the clinic changes its price list. A-3: a pet has one owner on record |
 | Target DBMS | SQLite for the prototype; PostgreSQL in production |
-| Source scenario | The clinic brief above |
+| Original request | The owner’s description from the first meeting (quoted above) |
 
 **Your turn.**
 

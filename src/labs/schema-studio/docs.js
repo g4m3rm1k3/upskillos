@@ -323,7 +323,7 @@ function sectionBody(id, design, data, ctx) {
         field('Name', h.name), `- Version and date: ${[h.version, ctx.date].filter(x => !blank(x)).join(', ')}`, field('Author', h.author),
         field('Intended readers', h.readers), field('In scope', h.inScope), field('Out of scope', h.outScope),
         as.length ? `- Assumptions:\n${as.map(a => `  - ${a}`).join('\n')}` : null,
-        field('Target DBMS', h.dbms), sc.length === 1 ? field('Source scenario', sc[0]) : sc.length ? '- Source scenario:' : null,
+        field('Target DBMS', h.dbms), sc.length === 1 ? field('Original request', sc[0]) : sc.length ? '- Original request:' : null,
       ].filter(Boolean).join('\n'), ...(sc.length > 1 ? [sc.map(x => `> ${x}`).join('\n>\n')] : [])]
     }
     case '0.2':

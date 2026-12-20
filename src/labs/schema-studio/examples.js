@@ -211,7 +211,7 @@ export function exampleDocData() {
       'Redgate, Normalization in Relational Databases: 1NF, 2NF, and 3NF.',
     ],
     notes: {
-      '0.1': 'Version 1.0 covers the first build. The source scenario is the clinic owner’s own description from the first meeting.',
+      '0.1': 'Version 1.0 covers the first build. The original request is the clinic owner’s own description from the first meeting.',
       '0.2': 'Receptionists and vets use the data most but have the least say over the budget, so every requirement is checked with them as well as with the owner.',
       '1.1': 'G1 and G2 come from the owner, G3 from the practice manager. Each objective is written so that one query can prove it.',
       '1.2': 'UR-09 is recorded as Won’t so that a later version can pick it up without arguing scope again. Only staff log in, so the roles are staff roles; pet owners never use the database directly.',

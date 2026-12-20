@@ -380,7 +380,8 @@ function SectionForm({ id, design, data, set, live, details }) {
           <Field area label="Out of scope" value={h.outScope} onChange={v => setH({ outScope: v })} rows={2} />
           <Field area label="Assumptions (one per line: A-1: …)" value={h.assumptions} onChange={v => setH({ assumptions: v })} />
           <Field label="Target DBMS" value={h.dbms} onChange={v => setH({ dbms: v })} />
-          <div className="dv-span"><Field area rows={5} label="Source scenario (paste or link)" value={h.scenario} onChange={v => setH({ scenario: v })} /></div>
+          <div className="dv-span"><Field area rows={5} label="Original request (optional): what you were asked for, in their words" value={h.scenario} onChange={v => setH({ scenario: v })}
+            placeholder="The request, interview or meeting notes, an email or a brief. Paste the text, or say where it’s kept. Leave blank if there isn’t one." /></div>
         </div>
       )
     case '0.2':
