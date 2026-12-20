@@ -328,14 +328,16 @@ function tableNameFor(det, taken) {
 // holding the columns it decides; the original keeps the key, the columns the key decides,
 // and each determinant as a foreign key. Applied repeatedly until nothing breaks (a split-off
 // table can itself hold a transitive dependency, e.g. course_code → lecturer_id → lecturer_name).
-export function splitTable(t, allNames = []) {
+// upTo '2NF' splits only on partial dependencies, leaving transitive ones in place: the middle
+// step of the 1NF → 2NF → 3NF sequence.
+export function splitTable(t, allNames = [], { upTo = '3NF' } = {}) {
   const taken = new Set(allNames)
   taken.add(t.name)
   const out = []
   const queue = [t]
   while (queue.length) {
     const cur = queue.shift()
-    const { issues } = analyzeTable(cur)
+    const issues = analyzeTable(cur).issues.filter(i => upTo === '3NF' || i.verdict === 'part')
     if (!issues.length) { out.push(cur); continue }
     // Split on the first determinant only, then re-check: later determinants may live in the new table.
     const det = issues[0].det
@@ -417,4 +419,36 @@ export function suggestFds(t) {
     })
   })
   return out
+}
+
+// The normalization sequence of one table: the table as it is (1NF, given a key), then without
+// partial dependencies (2NF), then without transitive ones (3NF). The 3NF tables are made from
+// the 2NF ones, so the names carry through the steps.
+export function normalizationSteps(t, allNames = []) {
+  const taken = [...allNames, t.name]
+  const twoNF = splitTable(t, taken, { upTo: '2NF' })
+  const threeNF = twoNF.flatMap(x => splitTable(x, [...taken, ...twoNF.map(y => y.name)]))
+  return { start: t, twoNF, threeNF }
+}
+
+// Every dependency of a table, for its dependency diagram: kind 'full' (from the primary key),
+// 'partial' (from part of it), 'transitive' (from a non-key column) or 'candidate' (from another
+// candidate key, which is allowed). One entry per determinant, listing what it decides.
+export function dependencyGroups(t) {
+  const key = t.columns.filter(c => c.pk).map(c => c.name)
+  const names = t.columns.map(c => c.name)
+  const verdict = Object.fromEntries(analyzeTable(t).issues.map(i => [i.column, i.verdict]))
+  const groups = new Map()
+  for (const c of t.columns) {
+    if (c.pk) continue
+    const det = c.dependsOn.filter(d => names.includes(d) && d !== c.name)
+    const from = det.length ? det : key
+    if (!from.length) continue
+    const isKey = from.length === key.length && from.every(d => key.includes(d))
+    const kind = verdict[c.name] === 'part' ? 'partial' : verdict[c.name] === 'nonkey' ? 'transitive' : isKey ? 'full' : 'candidate'
+    const id = `${kind}|${from.join(',')}`
+    if (!groups.has(id)) groups.set(id, { kind, from, to: [] })
+    groups.get(id).to.push(c.name)
+  }
+  return [...groups.values()]
 }

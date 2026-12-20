@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { exampleDesign } from './examples.js'
 import {
-  addColumn, analyzeTable, applySplit, designFromSchema, designSql, newColumn, newTable,
+  addColumn, analyzeTable, applySplit, dependencyGroups, designFromSchema, designSql, newColumn, newTable, normalizationSteps,
   relationships, removeColumn, renameTable, suggestFds, updateColumn,
 } from './model.js'
 
@@ -89,5 +89,25 @@ describe('suggestions from sample rows', () => {
     const s = suggestFds(t)
     expect(s).toContainEqual({ from: 'pet_id', to: 'pet_name' })
     expect(s).toContainEqual({ from: 'owner_id', to: 'owner_phone' })
+  })
+})
+
+describe('normalization sequence', () => {
+  it('goes 1NF → 2NF (partial dependencies out) → 3NF (transitive out)', () => {
+    const { twoNF, threeNF } = normalizationSteps(sheet())
+    expect(twoNF.map(t => t.name).sort()).toEqual(['treatment', 'visit', 'visit_sheet'])
+    // 2NF keeps the transitive chain inside visit.
+    expect(names(twoNF.find(t => t.name === 'visit'))).toEqual(['visit_id', 'visit_date', 'pet_id', 'pet_name', 'species', 'owner_id', 'owner_name', 'owner_phone', 'vet_id', 'vet_name'])
+    expect(threeNF.map(t => t.name).sort()).toEqual(['owner', 'pet', 'treatment', 'vet', 'visit', 'visit_sheet'])
+    for (const t of twoNF) expect(analyzeTable(t).issues.filter(i => i.verdict === 'part')).toEqual([])
+    for (const t of threeNF) expect(analyzeTable(t).form).toBe('3NF')
+  })
+
+  it('groups dependencies by kind for the dependency diagram', () => {
+    const g = dependencyGroups(sheet())
+    const find = (kind, from) => g.find(x => x.kind === kind && x.from.join() === from)?.to
+    expect(find('full', 'visit_id,treatment_code')).toEqual(['quantity'])
+    expect(find('partial', 'treatment_code')).toEqual(['treatment_name', 'unit_price'])
+    expect(find('transitive', 'owner_id')).toEqual(['owner_name', 'owner_phone'])
   })
 })

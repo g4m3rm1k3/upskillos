@@ -152,4 +152,40 @@
 .ss-ok { color: var(--app-ok); font-size: 12px; }
 .ss-bad { color: var(--app-error); font-size: 12px; }
 
+/* Normalization view */
+.nv { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 0; }
+.nv-empty { padding: 40px; color: var(--app-muted); }
+.nv-list { display: grid; align-content: start; gap: 4px; padding: 10px; border-right: 1px solid var(--app-line); background: var(--app-panel); overflow-y: auto; }
+.nv-list button { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--app-line); border-radius: 6px; background: var(--app-panel); color: var(--app-text); cursor: pointer; text-align: left; }
+.nv-list button.is-on { border-color: var(--app-accent); background: var(--app-accent-soft); }
+.nv-main { overflow: auto; padding: 14px 20px 40px; display: grid; align-content: start; gap: 12px; }
+.nv-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.nv-head h2 { margin: 0; font-size: 20px; }
+.nv-step { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); }
+.nv-step h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.nv-step p { margin: 0; line-height: 1.5; }
+.nv-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--app-accent); color: var(--app-on-accent); font-size: 12px; }
+.nv-chip { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 6px; border-radius: 4px; background: var(--app-sunk); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.nv-sheet { margin: 0; border: 1px solid var(--app-line); border-radius: 8px; overflow: hidden; }
+.nv-sheet figcaption { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--app-sunk); border-bottom: 1px solid var(--app-line); }
+.nv-scroll { overflow-x: auto; }
+
+/* dependency diagrams */
+.dd-svg { display: block; max-width: none; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.dd-bg { fill: var(--app-panel); }
+.dd-title { fill: var(--app-text); font-size: 15px; font-weight: 700; }
+.dd-box rect { fill: var(--app-panel); stroke: var(--app-text); stroke-width: 1.3; }
+.dd-box.is-pk rect { fill: var(--app-accent-soft); }
+.dd-name { fill: var(--app-text); font-size: 12.5px; dominant-baseline: middle; }
+.dd-name.is-pk { font-weight: 700; text-decoration: underline; }
+.dd-group line { stroke-width: 1.6; fill: none; }
+.dd-label { font-size: 11.5px; font-weight: 600; }
+.dd-group .dd-leader { stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
+.dd-full line { stroke: var(--app-text); }
+.dd-full .dd-head, .dd-full .dd-label { fill: var(--app-text); }
+.dd-partial line { stroke: var(--app-chart-orange); }
+.dd-partial .dd-head, .dd-partial .dd-label { fill: var(--app-chart-orange); }
+.dd-transitive line { stroke: var(--app-chart-red); }
+.dd-transitive .dd-head, .dd-transitive .dd-label { fill: var(--app-chart-red); }
+
 .ss-offscreen { position: fixed; left: -100000px; top: 0; pointer-events: none; }

@@ -53,10 +53,22 @@ only as suggestions.
 | 1 Diagram + properties | done (`Diagram.jsx`, `PropertiesPanel.jsx`) |
 | 2 SQL out and in | done (`SqlPanel` in `index.jsx`; "Test in SQLite" button) |
 | 3 Normalization | done (`analyzeTable`, `splitTable`, `applySplit`, `suggestFds` in `model.js`) |
-| 4 PNG export | done in code (`exportPng.js`): "Diagram PNG", and "3NF table PNGs" = a zip of the whole design in 3NF plus one PNG per 3NF table. Not yet checked in a real browser |
+| 4 PNG export | done (`exportPng.js`), checked in a browser |
 | 5 Extras | done: Arrange, undo/redo (Ctrl+Z / Ctrl+Y), Save/Open `.schema.json`, Example, zoom |
 
 Shipped in one piece on 2026-12-20 because of the deadline: steps 1-5 landed together.
+
+### Second round (owner feedback, 2026-12-20)
+
+| Piece | State |
+|---|---|
+| SQL as a full-screen tab (`SqlView.jsx`); zoom on the diagram only (Ctrl + wheel, buttons, Fit) | done |
+| Built-in example is a vet clinic (`examples.js`). Never use the owner's assignment tables in the app or tests | done |
+| Lines meeting one row spread along it (row grows), connection points, a colour per line (12), hops at crossings, routed around cards; "Constraints & checks" toggle | done (`Diagram.jsx` `geometry`/`route`) |
+| Arrange by reference depth with crossing reduction (`layout.js`) | done |
+| Normalization tab: dependency diagrams (full above, partial/transitive below) and the 1NF → 2NF → 3NF sequence, PNG per diagram, zip per table; toolbar zip includes every table's sequence | done (`NormalizeView.jsx`, `DepDiagram.jsx`, `normalizationSteps`, `dependencyGroups`) |
+
+Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, Normalization tab, single dependency-diagram PNGs and the full zip.
 
 ## Known limits / next
 

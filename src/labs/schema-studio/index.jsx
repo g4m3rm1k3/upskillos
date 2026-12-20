@@ -10,6 +10,8 @@ import {
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
 import PropertiesPanel from './PropertiesPanel.jsx'
 import SqlView from './SqlView.jsx'
+import NormalizeView, { stepSheets } from './NormalizeView.jsx'
+import DepDiagram from './DepDiagram.jsx'
 import { applySplit, emptyDesign, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
@@ -20,6 +22,7 @@ const STORAGE_KEY = 'upskillos.schema-studio.v1'
 
 const VIEWS = [
   { id: 'diagram', label: 'Diagram' },
+  { id: 'normalize', label: 'Normalization' },
   { id: 'sql', label: 'SQL' },
 ]
 
@@ -58,7 +61,9 @@ function ExportSheets({ sheets, details, onReady }) {
   useLayoutEffect(() => { onReady(refs.current.slice(0, sheets.length)) }, [sheets, onReady])
   return (
     <div className="ss-offscreen" aria-hidden="true">
-      {sheets.map((s, i) => <Diagram key={s.name} design={s.design} interactive={false} details={details} pad={24} svgRef={el => { refs.current[i] = el }} />)}
+      {sheets.map((s, i) => (s.table
+        ? <DepDiagram key={s.name} table={s.table} title={s.title} svgRef={el => { refs.current[i] = el }} />
+        : <Diagram key={s.name} design={s.design} interactive={false} details={details} pad={24} svgRef={el => { refs.current[i] = el }} />))}
     </div>
   )
 }
@@ -183,7 +188,10 @@ export default function SchemaStudio() {
       kind: 'zip',
       sheets: [
         { name: '00_3NF_diagram', design: arrange(full, { details }) },
-        ...parts.map(p => ({ name: p.name, design: { tables: [atOrigin(p)] } })),
+        ...parts.map(p => ({ name: `tables/${p.name}`, design: { tables: [atOrigin(p)] } })),
+        // Each table's 1NF → 2NF → 3NF dependency diagrams, in a folder per table.
+        ...design.tables.flatMap(t => stepSheets(t, names.filter(n => n !== t.name))
+          .map(sh => ({ ...sh, name: `dependency-diagrams/${t.name}/${sh.name}` }))),
       ],
     })
   }
@@ -196,9 +204,9 @@ export default function SchemaStudio() {
         setStatus('Saved diagram.png')
       } else {
         const entries = []
-        for (let i = 0; i < svgs.length; i++) entries.push({ name: `${safeFileName(job.sheets[i].name)}.png`, blob: await svgToPngBlob(svgs[i]) })
+        for (let i = 0; i < svgs.length; i++) entries.push({ name: `${job.sheets[i].name.split('/').map(safeFileName).join('/')}.png`, blob: await svgToPngBlob(svgs[i]) })
         await downloadPngZip(entries, 'tables_3NF.zip')
-        setStatus(`Saved tables_3NF.zip: the 3NF diagram and ${entries.length - 1} table PNGs`)
+        setStatus(`Saved tables_3NF.zip: the 3NF diagram, each 3NF table, and each table’s dependency diagrams (${entries.length} PNGs)`)
       }
     } catch (err) {
       setStatus(`Export failed: ${err?.message || err}`)
@@ -237,7 +245,7 @@ export default function SchemaStudio() {
         </label>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length}><ImageIcon size={14} /> Diagram PNG</button>
-        <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, and one PNG per 3NF table"><Images size={14} /> 3NF table PNGs</button>
+        <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF table PNGs</button>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={() => downloadText(JSON.stringify(design, null, 2), 'design.schema.json', 'application/json')}><FileJson size={14} /> Save</button>
         <button type="button" className="ss-btn" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
@@ -265,6 +273,7 @@ export default function SchemaStudio() {
         </div>
       )}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
+      {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}
       {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} onReady={onSheetsReady} />}
     </div>
   )
