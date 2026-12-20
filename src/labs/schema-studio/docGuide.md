@@ -252,7 +252,18 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 1. List the processes the scenario describes. Name each with a verb phrase.
 2. Write each process as numbered steps. For each step, add the things it touches (Owner, Visit…) and tick C, R, U or D for each. Put the details it handles (owner name, phone) under Attributes, not as things. **Send to Scratch** puts those attributes in Scratch, grouped under the thing. The document then shows a table of which process creates, reads, updates or deletes each thing. Checks run as you type: a thing that nothing creates, one that is created but never used, one used before the step that creates it, and a table that no process touches.
 3. Collect rules by listening for *always, never, only, at most, at least, each, every, must*.
-4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application.
+4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application. Both columns are lists to choose from, and **Other…** lets you type your own.
+
+| Type | The rule says | Usually enforced by |
+|---|---|---|
+| Mandatory one-to-many | each B belongs to exactly one A | a NOT NULL foreign key |
+| Optional one-to-many | a B may belong to one A, or to none | a foreign key that allows NULL |
+| Many-to-many | an A has many B and a B has many A | a junction table |
+| One-to-one | an A has at most one B | a UNIQUE foreign key |
+| Uniqueness | no two rows share a value | a primary key or a UNIQUE constraint |
+| Validation | a value must be in a range, a format, or a list | a CHECK constraint |
+| Business process | something the business does, or a time it happens | the application, or a report |
+| Security | who may see or change data | the application, or database permissions |
 
 **Example process P1: record a visit.**
 

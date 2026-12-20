@@ -141,12 +141,16 @@ export function emptyDocData() {
 // The form tables whose columns the writer can rename, hide, and add to. label: the form's
 // heading; doc: the document's heading when it differs. A renamed heading is used in both.
 const HML = ['H', 'M', 'L']
+// What kind of rule (1.3), and where it is enforced. Lists to choose from; "Other…" types your own.
+export const RULE_TYPES = ['Mandatory one-to-many', 'Optional one-to-many', 'Many-to-many', 'One-to-one', 'Uniqueness', 'Validation', 'Business process', 'Security']
+export const RULE_WHERE = ['Primary key', 'Foreign key', 'NOT NULL', 'UNIQUE constraint', 'CHECK constraint', 'Trigger', 'Application', 'Report or manual check']
 export const GRIDS = {
   stakeholders: [{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data' },
     { key: 'power', label: 'Power', doc: 'Power H/M/L', options: HML, width: 70 }, { key: 'interest', label: 'Interest', doc: 'Interest H/M/L', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them' }],
   requirements: [{ key: 'type', label: 'F / NF', doc: 'Type F or NF', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___', doc: 'Requirement' },
     { key: 'stakeholder', label: 'Stakeholder', width: '14%', pick: 'stakeholders' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could', 'Won’t'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
-  rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%' }, { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%' }],
+  rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%', options: ['', ...RULE_TYPES], other: true },
+    { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%', options: ['', ...RULE_WHERE], other: true }],
   candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision: entity, attribute, or left out', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
     { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '20%', link: true }],
   decisions: [{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }],

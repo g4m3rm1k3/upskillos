@@ -598,3 +598,5 @@
 .dv-thingpick { width: auto; min-width: 90px; padding: 2px 6px; }
 .dv-thingadd { width: auto; min-width: 110px; }
 .dv-didyou { border-color: var(--app-warn); }
+.dv-choice { display: flex; align-items: flex-start; gap: 4px; }
+.dv-choice textarea { flex: 1; min-width: 0; }

@@ -256,6 +256,8 @@ function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, 
                     ? <LinkCell value={r[c.key]} targets={targets} label={c.label} onChange={v => set(i, c.key, v)} />
                     : c.pick
                     ? <PickCell value={r[c.key]} options={picks[c.pick] || []} label={c.label} onChange={v => set(i, c.key, v)} />
+                    : c.options && c.other
+                    ? <ChoiceCell value={r[c.key]} options={c.options} label={c.label} onChange={v => set(i, c.key, v)} />
                     : c.options
                     ? <select className="ss-in" value={r[c.key] ?? ''} aria-label={c.label} onChange={e => set(i, c.key, e.target.value)}>{c.options.map(o => <option key={o} value={o}>{o || '—'}</option>)}</select>
                     : <textarea className="ss-in" rows={1} value={r[c.key] ?? ''} aria-label={c.label} placeholder={c.placeholder} onChange={e => set(i, c.key, e.target.value)} />}
@@ -429,6 +431,30 @@ function NewThing({ known, initial = '', label, onDone, onCancel }) {
       <button type="button" className="ss-icon" aria-label="Cancel" onClick={onCancel}><X size={12} /></button>
       {near && <button type="button" className="ss-btn-sm dv-didyou" onClick={() => done(near)}>Did you mean {near}?</button>}
     </span>
+  )
+}
+
+// A list to choose from, plus "Other…" to type your own. A value not on the list shows as
+// typed text, with a button back to the list.
+function ChoiceCell({ value, options, label, onChange }) {
+  const v = value ?? ''
+  const [typing, setTyping] = useState(false)
+  if (typing || (v && !options.includes(v))) {
+    return (
+      <span className="dv-choice">
+        <textarea className="ss-in" rows={1} autoFocus={typing} value={v} aria-label={label} placeholder="Your own" onChange={e => onChange(e.target.value)}
+          onBlur={() => setTyping(false)} />
+        <button type="button" className="ss-icon" title="Choose from the list" aria-label={`Choose ${label} from the list`} onMouseDown={e => e.preventDefault()}
+          onClick={() => { setTyping(false); onChange('') }}><ListPlus size={13} /></button>
+      </span>
+    )
+  }
+  return (
+    <select className="ss-in" value={v} aria-label={label} onChange={e => (e.target.value === '::other' ? setTyping(true) : onChange(e.target.value))}>
+      <option value="">—</option>
+      {options.filter(Boolean).map(o => <option key={o} value={o}>{o}</option>)}
+      <option value="::other">Other…</option>
+    </select>
   )
 }
 
