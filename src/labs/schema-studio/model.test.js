@@ -3,7 +3,7 @@ import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbE
 import { exampleDesign } from './examples.js'
 import {
   addColumn, analyzeTable, applySplit, dependencyGroups, designFromSchema, designSql, newColumn, newTable, normalizationSteps,
-  linkColumns, mergeFromSql, relationships, removeColumn, renameTable, suggestFds, updateColumn,
+  keysInOrder, linkColumns, mergeFromSql, relationships, removeColumn, renameTable, suggestFds, updateColumn,
 } from './model.js'
 
 const col = (name, extra) => newColumn(name, extra)
@@ -208,26 +208,20 @@ describe('denormalized on purpose', () => {
 })
 
 
-describe('keys go to the top', () => {
+describe('keys in order', () => {
   const make = () => {
-    const t = { id: 't1', name: 'menu', x: 0, y: 0, columns: ['crust', 'price', 'menu_id', 'store_id'].map(n => newColumn(n)), rows: [['thin', '9', 'M1', 'S1']] }
-    return { tables: [t, { id: 't2', name: 'store', x: 0, y: 0, columns: [newColumn('store_id', { pk: true })], rows: [] }] }
+    const t = { id: 't1', name: 'customer', x: 0, y: 0, columns: [newColumn('first_name'), newColumn('customer_id', { pk: true }), newColumn('address_id', { fk: { table: 'address', column: 'address_id' } }), newColumn('phone')], rows: [['Sam', '1', '7', '555']] }
+    return { tables: [t] }
   }
-  const names = d => d.tables[0].columns.map(c => c.name)
-  it('moves a new primary key to the top and a new foreign key after the keys, rows too', () => {
-    let d = make()
-    const col = n => d.tables[0].columns.find(c => c.name === n).id
-    d = updateColumn(d, 't1', col('menu_id'), { pk: true })
-    expect(names(d)).toEqual(['menu_id', 'crust', 'price', 'store_id'])
-    expect(d.tables[0].rows).toEqual([['M1', 'thin', '9', 'S1']])
-    d = updateColumn(d, 't1', col('store_id'), { fk: { table: 'store', column: 'store_id' } })
-    expect(names(d)).toEqual(['menu_id', 'store_id', 'crust', 'price'])
-    expect(d.tables[0].rows).toEqual([['M1', 'S1', 'thin', '9']])
+  it('puts primary keys first and foreign keys last, rows too, keeping the rest in order', () => {
+    const d = keysInOrder(make())
+    expect(d.tables[0].columns.map(c => c.name)).toEqual(['customer_id', 'first_name', 'phone', 'address_id'])
+    expect(d.tables[0].rows).toEqual([['1', 'Sam', '555', '7']])
   })
-  it('leaves a key that is already above the others where it is', () => {
-    let d = make()
-    const crust = d.tables[0].columns[0].id
-    d = updateColumn(d, 't1', crust, { pk: true })
-    expect(names(d)).toEqual(['crust', 'price', 'menu_id', 'store_id'])
+  it('counts a column that is both as a primary key, and leaves an ordered design untouched', () => {
+    const j = { tables: [{ id: 'j', name: 'visit_line', x: 0, y: 0, rows: [], columns: [newColumn('qty'), newColumn('visit_id', { pk: true, fk: { table: 'visit', column: 'visit_id' } })] }] }
+    expect(keysInOrder(j).tables[0].columns.map(c => c.name)).toEqual(['visit_id', 'qty'])
+    const ordered = keysInOrder(make())
+    expect(keysInOrder(ordered)).toBe(ordered)
   })
 })

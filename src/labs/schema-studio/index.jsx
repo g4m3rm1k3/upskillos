@@ -16,7 +16,7 @@ import DepDiagram from './DepDiagram.jsx'
 import { designDoc, docDataOf, docDesign, docImages, docTitle } from './docs.js'
 import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
-import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable, keysInOrder } from './model.js'
 import { exampleDesign } from './examples.js'
 import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import ProjectMenu from './ProjectMenu.jsx'
@@ -41,12 +41,13 @@ const VIEWS = [
 
 // Undo history. Edits within a short burst (typing a name) count as one step.
 function useHistory(initial) {
-  const [state, setState] = useState({ past: [], present: initial, future: [] })
+  const [state, setState] = useState(() => ({ past: [], present: keysInOrder(initial), future: [] }))
   const last = useRef(0)
   const commit = useCallback((next, { merge = true } = {}) => {
     const now = Date.now()
     const burst = merge && now - last.current < 700
     last.current = now
+    next = keysInOrder(next)
     setState(s => (next === s.present ? s : {
       past: burst && s.past.length ? s.past : [...s.past.slice(-99), s.present],
       present: next,
@@ -58,7 +59,7 @@ function useHistory(initial) {
   const undo = useCallback(() => setState(s => (s.past.length ? { past: s.past.slice(0, -1), present: s.past.at(-1), future: [s.present, ...s.future] } : s)), [])
   const redo = useCallback(() => setState(s => (s.future.length ? { past: [...s.past, s.present], present: s.future[0], future: s.future.slice(1) } : s)), [])
   // Another project: its own design, with no undo steps from the last one.
-  const reset = useCallback(next => setState({ past: [], present: next, future: [] }), [])
+  const reset = useCallback(next => setState({ past: [], present: keysInOrder(next), future: [] }), [])
   return { design: state.present, commit, preview, undo, redo, reset, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
 }
 
