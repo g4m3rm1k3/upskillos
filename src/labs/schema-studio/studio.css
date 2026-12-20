@@ -117,7 +117,23 @@
 .ss-colrow.has-issue { border-left: 3px solid var(--app-warn); }
 .ss-colrow-main { display: flex; align-items: center; gap: 4px; }
 .ss-colname { flex: 1 1 auto; }
-.ss-coltype { flex: 0 0 104px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.tp { display: inline-flex; gap: 2px; flex: 0 0 132px; min-width: 0; }
+.tp .ss-in { font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 4px 3px; }
+.tp-base { flex: 1 1 auto; min-width: 0; }
+.tp-size { flex: 0 0 44px; text-align: center; }
+.tp-custom { flex: 1 1 auto; }
+.pb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pb button { width: 100%; display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 5px 6px; border: 0; border-radius: 5px; background: none; color: var(--app-text); text-align: left; cursor: pointer; font-size: 12.5px; line-height: 1.4; }
+.pb button:hover:not(:disabled) { background: var(--app-sunk); }
+.pb button:disabled { cursor: default; }
+.pb-text code { font-weight: 700; margin-right: 4px; }
+.pb-text small { display: block; color: var(--app-muted); }
+.pb-error .pb-icon { color: var(--app-error); }
+.pb-warning .pb-icon { color: var(--app-warn); }
+.pb-info .pb-icon { color: var(--app-muted); }
+.pb-none { margin: 0; }
+.ss-check.has-errors { color: var(--app-error); border-color: var(--app-error); }
+.ss-check.has-warnings { color: var(--app-warn); border-color: var(--app-warn); }
 .ss-colrow-more { display: grid; gap: 6px; padding: 8px 4px 4px 22px; }
 .ss-colrow-actions { display: flex; gap: 4px; flex-wrap: wrap; }
 .ss-issue { margin: 4px 4px 2px 22px; font-size: 12px; color: var(--app-warn); line-height: 1.4; }

@@ -15,8 +15,8 @@ describe('Schema Studio', () => {
   it('loads the example, flags the sheet 1NF, and splits it into 3NF tables', () => {
     const { container } = render(<SchemaStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Example/ }))
-    const props = screen.getByRole('complementary', { name: 'Properties' })
-    const item = within(props).getByRole('button', { name: /visit_sheet/ })
+    const list = screen.getByRole('complementary', { name: 'Properties' }).querySelector('.ss-tablelist')
+    const item = within(list).getByRole('button', { name: /visit_sheet/ })
     expect(item.textContent).toContain('1NF')
     fireEvent.click(item)
     fireEvent.click(screen.getByRole('button', { name: /Apply the split/ }))

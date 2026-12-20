@@ -16,6 +16,7 @@ import DepDiagram from './DepDiagram.jsx'
 import { applySplit, childEndPatch, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
+import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
 import './studio.css'
 
@@ -257,6 +258,17 @@ export default function SchemaStudio() {
         <button type="button" className="ss-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)"><Redo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={() => commit(arrange(design, { details }), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
+        {(() => {
+          const pr = validateDesign(design)
+          const errors = pr.filter(p => p.level === 'error').length
+          const warnings = pr.filter(p => p.level === 'warning').length
+          return (
+            <button type="button" className={`ss-btn ss-check${errors ? ' has-errors' : warnings ? ' has-warnings' : ''}`}
+              onClick={() => { setView('diagram'); setSel({ table: null, column: null }) }} title="Check the design: show the Problems list">
+              {errors || warnings ? `⚠ ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}` : '✓ Check'}
+            </button>
+          )
+        })()}
         <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
           <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints &amp; checks
         </label>

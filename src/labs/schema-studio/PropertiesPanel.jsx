@@ -2,6 +2,8 @@
 // or of the whole design when nothing is selected. Every change goes through model.js.
 import { useState } from 'react'
 import { FdChips } from './FdEditor.jsx'
+import TypePicker from './TypePicker.jsx'
+import { validateDesign } from './validate.js'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
   CHILD_ENDS, FK_ACTIONS, formClass, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
@@ -35,7 +37,7 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
         <input className="ss-in ss-colname" value={col.name} onChange={e => set({ name: e.target.value })} aria-label="Column name" />
-        <input className="ss-in ss-coltype" value={col.type} list="ss-types" onChange={e => set({ type: e.target.value.toUpperCase() })} aria-label="Data type" />
+        <TypePicker value={col.type} onChange={type => set({ type })} />
         <label className="ss-flag" title="Primary key"><input type="checkbox" checked={col.pk} onChange={e => set({ pk: e.target.checked, notNull: e.target.checked || col.notNull, dependsOn: e.target.checked ? [] : col.dependsOn })} />PK</label>
         <label className="ss-flag" title="NOT NULL"><input type="checkbox" checked={col.notNull || col.pk} disabled={col.pk} onChange={e => set({ notNull: e.target.checked })} />NN</label>
         <label className="ss-flag" title="UNIQUE"><input type="checkbox" checked={col.unique} disabled={col.pk} onChange={e => set({ unique: e.target.checked })} />UQ</label>
@@ -136,6 +138,7 @@ function RowsEditor({ design, table, commit }) {
 }
 
 function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
+  const tableProblems = validateDesign(design).filter(p => p.tableId === table.id)
   const [openCols, setOpenCols] = useState({})
   const a = analyzeTable(table)
   const split = a.issues.length ? splitTable(table, design.tables.map(t => t.name)) : null
@@ -153,6 +156,11 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
         <button type="button" className="ss-btn-sm ss-danger" onClick={() => { commit(removeTable(design, table.id)); onSelect(null, null) }}><Trash2 size={13} /> Delete table</button>
       </Section>
 
+      {tableProblems.length > 0 && (
+        <Section title={`Problems (${tableProblems.length})`}>
+          <ProblemList problems={tableProblems} onSelect={onSelect} />
+        </Section>
+      )}
       <Section title={`Columns (${table.columns.length})`} extra={
         <button type="button" className="ss-btn-sm" onClick={() => {
           const c = newColumn(`column_${table.columns.length + 1}`)
@@ -201,9 +209,32 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
   )
 }
 
+const LEVEL_ICON = { error: '✗', warning: '⚠', info: 'ℹ' }
+
+export function ProblemList({ problems, onSelect, showWhere = true }) {
+  if (!problems.length) return <p className="ss-ok pb-none">✓ No problems found.</p>
+  return (
+    <ul className="pb-list">
+      {problems.map((p, i) => (
+        <li key={i} className={`pb pb-${p.level}`}>
+          <button type="button" onClick={() => p.tableId && onSelect(p.tableId, p.columnId)} disabled={!p.tableId} title={p.why || ''}>
+            <span className="pb-icon" aria-label={p.level}>{LEVEL_ICON[p.level]}</span>
+            <span className="pb-text">{showWhere && <code>{p.where}</code>} {p.text}{p.why && <small>{p.why}</small>}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function DesignProps({ design, onSelect }) {
+  const problems = validateDesign(design)
+  const counts = ['error', 'warning', 'info'].map(l => problems.filter(p => p.level === l).length)
   return (
     <div>
+      <Section title={`Problems (${counts[0]} errors, ${counts[1]} warnings, ${counts[2]} notes)`}>
+        <ProblemList problems={problems} onSelect={onSelect} />
+      </Section>
       <Section title="Design">
         {design.tables.length === 0 ? (
           <p className="ss-hint">No tables yet. Use <b>Add table</b>, <b>Import SQL</b>, or load the <b>Example</b>.</p>
