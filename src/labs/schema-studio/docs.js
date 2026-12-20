@@ -1,7 +1,7 @@
 // The design document: a database requirements and design write-up. The parts only a person
 // can answer (stakeholders, requirements, rules, decisions) come from the forms on the Docs tab
 // (design.docData); the parts the design can answer (entities, keys, relationships, types, the
-// rules the constraints enforce, the normalization proof, ERDs as images and Mermaid text) are
+// rules the constraints enforce, the normalization proof, ERDs as images) are
 // generated from the design every time, so they never go stale. Output is Markdown, which the
 // Docs tab previews and exportDocx turns into Word.
 import { analyzeTable, applySplit, dependencyGroups, relationships, splitTable } from './model.js'
@@ -15,9 +15,13 @@ const row = cells => `| ${cells.map(cell).join(' | ')} |`
 // A row with nothing typed in it (apart from its generated ID) is left out, and so is a table
 // with no rows left: the document shows only what was filled in.
 const emptyRow = cells => cells.every((v, i) => String(v ?? '').trim() === '' || (i === 0 && /^[A-Z]{1,2}-?\d+(\.\d+)?$/.test(String(v))))
+// A Markdown table of the rows with something in them, and only the columns with something in
+// them: an empty row or an empty column is left out of the report.
 const table = (head, rows) => {
   const kept = rows.filter(r => !emptyRow(r))
-  return kept.length ? [row(head), row(head.map(() => '---')), ...kept.map(row)].join('\n') : ''
+  const cols = head.map((_, j) => j).filter(j => kept.some(r => !blank(r[j])))
+  const pick = r => cols.map(j => r[j])
+  return kept.length ? [row(pick(head)), row(cols.map(() => '---')), ...kept.map(r => row(pick(r)))].join('\n') : ''
 }
 const list = names => (!names.length ? '' : names.length === 1 ? names[0] : `(${names.join(', ')})`)
 
@@ -97,7 +101,7 @@ function normalizationBlock(t, images) {
     lines.push(`- 2NF? ${partial.length ? `No: partial dependencies on part of the key ${list(a.key)}: ${said('partial')}. Those values repeat on every row sharing that part of the key.` : a.key.length > 1 ? 'Yes: every non-key column needs the whole key.' : 'Yes: the key is one column, so nothing can depend on part of it.'}`)
     lines.push(`- 3NF? ${transitive.length ? `No${partial.length ? ' (it isn’t in 2NF either)' : ''}: transitive dependencies through non-key columns: ${said('transitive')}. Those values repeat on every row with the same determinant.` : partial.length ? 'No: it isn’t in 2NF, and 3NF requires 2NF. No transitive dependencies.' : 'Yes: no non-key column is decided by another non-key column.'}`)
   }
-  if (a.intended) lines.push(`- Kept in ${a.form} on purpose (denormalized). Reason: ____`)
+  if (a.intended) lines.push(`- Kept in ${a.form} on purpose (denormalized).`)
   else if (a.issues.length) {
     const parts = splitTable(t, [])
     lines.push(`- Split into: ${parts.map(p => `${p.name}(${p.columns.map(c => `${c.name}${c.pk ? ' PK' : ''}${c.fk ? ' FK' : ''}`).join(', ')})`).join('; ')}`)
@@ -383,7 +387,7 @@ function sectionBody(id, design, data, ctx) {
       }
       const m = crudMatrix(data)
       return [
-        ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}: ${orBlank(p.name)}`, ...(p.steps || []).filter(st => !blank(st.text)).map(stepLine)].join('\n')),
+        ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}${blank(p.name) ? '' : `: ${p.name.trim()}`}`, ...(p.steps || []).filter(st => !blank(st.text)).map(stepLine)].join('\n')),
         ...(m.things.length ? ['Data each process touches (C = create, R = read, U = update, D = delete):', table(['Process', ...m.things], m.rows.map(r => [r.process, ...r.cells]))] : []),
         ...(data.rules.length ? ['Business rules:', gridTable(data, 'rules', data.rules, ids.rule)] : []),
         ...(rules.length ? ['Rules the schema already enforces (from its constraints):', table(['ID', 'Rule', 'Type', 'Enforced by'], rules)] : []), ...notes]
@@ -403,13 +407,13 @@ function sectionBody(id, design, data, ctx) {
     case '2.3':
       return [...design.tables.flatMap(t => {
         const key = t.columns.filter(c => c.pk).map(c => c.name)
-        return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : '(none)'}`, table(['Attribute', 'Meaning', 'Example', 'Required?', 'Notes: identifier, composite, multi-valued, derived'],
+        return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : '(none)'}`, table(['Attribute', 'Meaning', 'Example', 'Required?', 'Notes'],
           t.columns.map((c, i) => [c.name, c.note || '', t.rows[0]?.[i] ?? '', c.pk || c.notNull ? 'Yes' : 'No',
             [c.pk && 'identifier', c.fk?.table && `refers to ${c.fk.table}.${c.fk.column}`].filter(Boolean).join('; ')]))]
-      }), 'Relationships in words (one sentence each, both directions):',
-      rels.map(r => `- Each ${r.to.name} has ${childWords(r)} ${r.from.name}; each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name} (through ${r.fromColumn.name}).`).join('\n') || '- (none yet)', ...notes]
+      }), ...(rels.length ? ['Relationships in words:',
+        rels.map(r => `- Each ${r.to.name} has ${childWords(r)} ${r.from.name}; each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name} (through ${r.fromColumn.name}).`).join('\n')] : []), ...notes]
     case '3.1':
-      return [`![Draft ERD](${images.draft})`, 'Tables at a glance:', glance(design.tables), 'Mermaid text of the same diagram (renders on GitHub and in most Markdown viewers):', '```mermaid\n' + mermaidErd(design) + '\n```', ...notes]
+      return [`![Draft ERD](${images.draft})`, 'Tables at a glance:', glance(design.tables), ...notes]
     case '3.2':
       return [table(['Table', 'Primary key', 'Foreign keys and what they point to', 'Other unique columns'], design.tables.map(t => [t.name,
         list(t.columns.filter(c => c.pk).map(c => c.name)) || '(none)',
@@ -421,7 +425,7 @@ function sectionBody(id, design, data, ctx) {
         r.many ? '1 : M' : '1 : 1', `FK ${r.from.name}.${r.fromColumn.name} → ${r.to.name}.${r.toColumn?.name}${r.many ? '' : ' (UNIQUE)'}${r.fromColumn.fk?.onDelete ? `, ON DELETE ${r.fromColumn.fk.onDelete}` : ''}`])), ...notes]
     case '3.4':
       // Keys and uniqueness are in 3.2; this table is only about each column's values.
-      return ['Keys are in 3.2 and relationships in 3.3; this lists what each column may hold.', table(['Table', 'Column', 'Type and size', 'Null?', 'Default or check'], design.tables.flatMap(t => t.columns.map(c => [
+      return [table(['Table', 'Column', 'Type and size', 'Null?', 'Default or check'], design.tables.flatMap(t => t.columns.map(c => [
         t.name, c.name, c.type, c.pk || c.notNull ? 'NOT NULL' : 'NULL',
         [c.default !== '' && c.default != null && `DEFAULT ${c.default}`, c.check?.trim() && `CHECK (${c.check.trim()})`].filter(Boolean).join(', ')]))), ...notes]
     case '3.5':
@@ -437,10 +441,10 @@ function sectionBody(id, design, data, ctx) {
       return [`![Final ERD](${images.final})`, 'What changed from the draft ERD, and why:', splits.length
         ? splits.map(([t, a]) => `- ${t.name} was split to remove ${a.issues.length} ${a.form === '1NF' ? 'partial/transitive' : 'transitive'} dependenc${a.issues.length === 1 ? 'y' : 'ies'}: ${splitTable(t, []).map(x => x.name).join(', ')}.`).join('\n')
         : '- Nothing: every table was already in 3NF (or kept below it on purpose).', ...notes,
-      ...(images.finalDesign ? ['Final tables:', glance(images.finalDesign.tables), '```mermaid\n' + mermaidErd(images.finalDesign) + '\n```'] : [])]
+      ...(images.finalDesign ? ['Final tables:', glance(images.finalDesign.tables)] : [])]
     }
     case '4.2': {
-      const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '____' }))
+      const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '' }))
       return [orBlank(data.summary, ''),
         gridTable(data, 'decisions', [...data.decisions, ...kept]), ...notes]
     }

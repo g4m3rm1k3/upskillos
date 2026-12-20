@@ -879,7 +879,7 @@ RULES (each must be enforced where stated)
 [1.3 rules table]
 
 DATA MODEL (authoritative; do not change it without asking)
-[4.1 final ERD as Mermaid, plus the 3.4 types and constraints, or the DDL]
+[schema.sql from the export (the DDL), or the 4.1 final tables plus the 3.4 types and constraints]
 
 ACCEPTANCE
 [1.4 questions, each with its expected query path, plus the success checklist]

@@ -148,6 +148,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Column order in every table, always: primary keys first, other columns, foreign keys last (owner's order; a PK that is also an FK counts as PK); applied on every change, on load and on switching project (`keysInOrder` in `useHistory`), rows moved with their columns; Up/Down reorder within a block | done, checked in Chromium (saved project out of order opens in order) |
 | Foreign key types follow the referenced column, on every change and on load (`fkTypesMatch`, with `keysInOrder` in `tidyDesign`); the FK's type box shows "INTEGER as address.address_id" instead of a picker | done, checked in Chromium |
 | Key helpers: ticking PK on a TEXT column with only whole numbers or nothing makes it INTEGER; renaming a table renames its `<old>_id` column to `<new>_id` (lower case, `idStem`) and the foreign keys named for it; "Add <table>_id as the primary key" on a table with none (`addIdKey`); "Rename to <name>_id" on a foreign key not ending in _id; FK type box fits (type only, the source in its tooltip). Dragging a key onto a table already adds the FK column | done, checked in Chromium |
+| Report holds only data and the writer's notes: empty columns left out of every table (as empty rows were), no Mermaid text in 3.1/4.1 (`mermaidErd` kept, unused by the report), no app explanations or `____` placeholders (3.4 lead sentence, "(none yet)", "Reason: ____") | done, tests |
 
 ## Known limits / next
 

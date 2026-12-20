@@ -177,3 +177,17 @@ describe('design document', () => {
     expect((xml.match(/<pic:pic\b/g) || []).length).toBe(Object.keys(images).length + (md.match(/!\[/g).length - Object.keys(images).length))
   })
 })
+
+describe('the report holds only data and the writer’s notes', () => {
+  it('leaves out empty columns, Mermaid text and the app’s own explanations', () => {
+    const design = exampleDesign()
+    const data = { ...docDataOf(design), stakeholders: [{ name: 'Clinic owner', type: 'Owner', goal: '', data: '', power: 'H', interest: 'H', contact: '' }] }
+    const doc = designDoc(design, { data })
+    expect(doc).not.toMatch(/mermaid/i)
+    expect(doc).not.toContain('Keys are in 3.2')
+    expect(doc).not.toContain('____')
+    const s02 = doc.slice(doc.indexOf('### 0.2'), doc.indexOf('### 1.1'))
+    expect(s02).toContain('| Stakeholder | Type | Power H/M/L | Interest H/M/L |')
+    expect(s02).not.toContain('Goal')
+  })
+})
