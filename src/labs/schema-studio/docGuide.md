@@ -254,7 +254,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 1. List the processes the scenario describes. Name each with a verb phrase.
 2. Write each process as numbered steps. For each step, add the things it touches (Owner, Visit…) and tick C, R, U or D for each. Pick each thing from the list, or choose **New thing…**; if a new name is a letter or two off one you have, it asks “Did you mean…?”. To fix a spelling everywhere, choose **Rename everywhere…** on the thing. Put the details it handles (owner name, phone) under Attributes, not as things, in plain words (“phone number”: it becomes phone_number when it becomes a column). **Send to Scratch** puts those attributes in Scratch, grouped under the thing. The document then shows a table of which process creates, reads, updates or deletes each thing. Checks run as you type: a thing that nothing creates, one that is created but never used, one used before the step that creates it, and a table that no process touches.
 3. Collect rules by listening for *always, never, only, at most, at least, each, every, must*.
-4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application. Both columns are lists to choose from, and **Other…** lets you type your own.
+4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application. Both columns are lists to choose from, and **Other…** lets you type your own. Rows copied from a spreadsheet or document can be pasted into any cell of this or any other form table: they fill the table from that cell, adding rows, and a first column of IDs (BR-04…) is dropped because the IDs are numbered for you.
 
 | Type | The rule says | Usually enforced by |
 |---|---|---|

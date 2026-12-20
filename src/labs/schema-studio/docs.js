@@ -563,3 +563,39 @@ export function exportChecks(design, data) {
   const rank = { error: 0, warning: 1, info: 2 }
   return out.sort((a, b) => rank[a.level] - rank[b.level])
 }
+
+// ── Pasting rows into a form table ──────────────────────────────────────────
+// Text copied from a spreadsheet, a document or a chat (tab-separated) written into the rows
+// from row r, column c, adding rows as needed. A first column of IDs (BR-04, UR-01, Q2…) is
+// dropped when the table numbers its own rows. Text that wrapped when it was copied (a row
+// short of cells, then the lines that complete it) is joined back into one row.
+const ID_CELL = /^(?:[A-Z]{1,3}-?\d+(?:\.\d+)?|G\d+|O\d+\.\d+|Q\d+|P\d+)$/i
+export function pasteIntoGrid(rows, cols, r, c, text, { numbered = false, blankRow = {} } = {}) {
+  let cells = parseDelimitedRows(text)
+  if (!cells.length) return rows
+  const width = cells[0].length
+  const joined = []
+  for (const line of cells) {
+    const prev = joined.at(-1)
+    // Joins the row above while that row is still short of cells, or when it is a lone line of
+    // text (no tabs) that isn't an ID: both are text that wrapped when it was copied.
+    const lone = width > 1 && line.length === 1 && !ID_CELL.test(line[0])
+    if (prev && (prev.length < width || lone)) {
+      prev[prev.length - 1] = `${prev[prev.length - 1]} ${line[0]}`.replace(/\s+/g, ' ').trim()
+      prev.push(...line.slice(1))
+    } else joined.push([...line])
+  }
+  cells = joined
+  if (numbered && cells.every(l => ID_CELL.test(String(l[0] ?? '').trim()))) cells = cells.map(l => l.slice(1))
+  const out = rows.map(x => ({ ...x }))
+  cells.forEach((line, k) => {
+    const i = r + k
+    if (!out[i]) out[i] = { ...blankRow }
+    line.forEach((v, j) => { const col = cols[c + j]; if (col) out[i][col.key] = v })
+  })
+  return out
+}
+function parseDelimitedRows(text) {
+  const src = String(text ?? '').replace(/\r\n?/g, '\n').replace(/\n+$/, '')
+  return src ? src.split('\n').map(l => l.split('\t').map(x => x.trim())) : []
+}

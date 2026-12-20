@@ -200,3 +200,19 @@ describe('dependency diagrams', () => {
     expect(md).toContain('1NF · visit_sheet')
   })
 })
+
+describe('pasting rows into a form table', () => {
+  it('fills rules from copied rows, drops their IDs and rejoins a line that wrapped', async () => {
+    const { pasteIntoGrid, gridCols, emptyDocData } = await import('./docs.js')
+    const cols = gridCols(emptyDocData(), 'rules')
+    const existing = [{ text: 'Orders are taken from 12:00am to 4:00 am', type: 'Validation', where: 'CHECK constraint' }, { text: '', type: '', where: '' }]
+    const text = 'BR-04	Each order belongs to exactly one customer	Relationship	NOT NULL FK orders.customer_id\nBR-05	Each order has one or more pizzas	Cardinality	FK pizza.order_id (NOT NULL); "one or more" is application-enforced (can\'t easily CHECK)\nBR-08	Fixed prices: Thin/Regular \n13\n,\nP\na\nn\n13,Pan15, topping $2 each	Domain/validation	CHECK or values in crust/topping tables\nBR-11	Order type is Pickup or Delivery	Validation	CHECK orders.order_type IN (\'Pickup\',\'Delivery\')'
+    const out = pasteIntoGrid(existing, cols, 1, 0, text, { numbered: true, blankRow: { text: '', type: '', where: '' } })
+    expect(out).toHaveLength(5)
+    expect(out[0].text).toBe('Orders are taken from 12:00am to 4:00 am')
+    expect(out[1]).toEqual({ text: 'Each order belongs to exactly one customer', type: 'Relationship', where: 'NOT NULL FK orders.customer_id' })
+    expect(out[2].where).toBe(`FK pizza.order_id (NOT NULL); "one or more" is application-enforced (can't easily CHECK)`)
+    expect(out[3]).toEqual({ text: 'Fixed prices: Thin/Regular 13 , P a n 13,Pan15, topping $2 each', type: 'Domain/validation', where: 'CHECK or values in crust/topping tables' })
+    expect(out[4].type).toBe('Validation')
+  })
+})

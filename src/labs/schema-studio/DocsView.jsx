@@ -11,7 +11,7 @@ import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Download, Eye, FileText, F
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
-import { GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
+import { pasteIntoGrid, GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import { listProjects, loadProject } from './projects.js'
 import guideText from './docGuide.md?raw'
@@ -248,12 +248,19 @@ function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, 
     <div className="dv-grid-wrap">
       <table className="dv-grid" aria-label={label}>
         <thead><tr>{idOf && <th>ID</th>}{cols.map(c => <th key={c.key} style={c.width ? { width: c.width } : undefined}>{c.label}</th>)}<th /></tr></thead>
-        <tbody>
+        <tbody onPaste={e => {
+          // Rows copied from a spreadsheet or a document (tab-separated) fill the table.
+          const text = e.clipboardData?.getData('text/plain') || ''
+          const td = e.target.closest?.('td[data-col]')
+          if (!td || !text.includes('\t')) return
+          e.preventDefault()
+          onChange(pasteIntoGrid(rows, cols, Number(td.dataset.row), Number(td.dataset.col), text, { numbered: !!idOf, blankRow }))
+        }}>
           {rows.map((r, i) => (
             <tr key={i}>
               {idOf && <td className="dv-id">{idOf(i)}</td>}
-              {cols.map(c => (
-                <td key={c.key}>
+              {cols.map((c, ci) => (
+                <td key={c.key} data-row={i} data-col={ci}>
                   {c.link
                     ? <LinkCell value={r[c.key]} targets={targets} label={c.label} onChange={v => set(i, c.key, v)} />
                     : c.pick
@@ -270,7 +277,10 @@ function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, 
           ))}
         </tbody>
       </table>
-      <button type="button" className="ss-btn-sm" onClick={() => onChange([...rows, blankRow])}><Plus size={13} /> {addLabel}</button>
+      <div className="sc-tools">
+        <button type="button" className="ss-btn-sm" onClick={() => onChange([...rows, blankRow])}><Plus size={13} /> {addLabel}</button>
+        <span className="dv-muted dv-pastehint">Rows copied from a spreadsheet or document can be pasted into any cell.</span>
+      </div>
     </div>
   )
 }

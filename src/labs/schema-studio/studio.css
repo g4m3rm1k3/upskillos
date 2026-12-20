@@ -609,3 +609,4 @@
 .dv-take { width: auto; max-width: 190px; }
 .pm-versions { margin-top: 8px; border-top: 1px solid var(--app-line); padding-top: 6px; }
 .pm-versions summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.dv-pastehint { font-size: 12px; }
