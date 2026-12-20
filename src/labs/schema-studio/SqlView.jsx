@@ -11,8 +11,25 @@ export default function SqlView({ design, onImport }) {
   const [test, setTest] = useState(null)
   const [paste, setPaste] = useState('')
   const [importMsg, setImportMsg] = useState(null)
-  const sql = designSql(design, { withRows })
+  const generated = designSql(design, { withRows })
+  // The schema pane is editable: null means it shows the generated SQL; text means edits not yet applied.
+  const [draft, setDraft] = useState(null)
+  const [applyMsg, setApplyMsg] = useState(null)
+  const sql = draft ?? generated
   useEffect(() => setTest(null), [sql])
+
+  // Run the edited script in a fresh SQLite and rebuild the diagram from what it made, keeping
+  // positions and FDs where names still match (mergeFromSql).
+  async function applyDraft() {
+    const db = await createDatabase()
+    const r = runSqlScript(db, draft)
+    if (!r.ok) { setApplyMsg({ ok: false, text: `SQLite stopped: ${r.error}\n\nIn: ${r.failedSql}` }); db.close(); return }
+    const schema = introspectSchema(db)
+    db.close()
+    onImport(designFromSchema(schema), 'merge')
+    setDraft(null)
+    setApplyMsg({ ok: true, text: `Applied: the diagram now has ${schema.tables.length} table${schema.tables.length === 1 ? '' : 's'}.` })
+  }
 
   async function runTest() {
     const db = await createDatabase()
@@ -43,8 +60,17 @@ export default function SqlView({ design, onImport }) {
           <button type="button" className="ss-btn-sm" onClick={() => downloadText(sql, 'schema.sql', 'application/sql')}><Download size={13} /> Download .sql</button>
           {test && <span className={test.ok ? 'ss-ok' : 'ss-bad'}>{test.ok ? '✓ ' : '✗ '}{test.text.split('\n')[0]}</span>}
         </header>
+        {draft !== null && (
+          <div className="ss-draftbar">
+            <span>Edited. Apply runs it in SQLite and redraws the diagram (positions and FDs are kept where names match).</span>
+            <button type="button" className="ss-btn-sm ss-primary" onClick={applyDraft}>Apply to diagram</button>
+            <button type="button" className="ss-btn-sm" onClick={() => { setDraft(null); setApplyMsg(null) }}>Discard edits</button>
+          </div>
+        )}
+        {applyMsg && <p className={`ss-msg ${applyMsg.ok ? 'ss-ok' : 'ss-bad'}`}>{applyMsg.text}</p>}
         {test && !test.ok && <pre className="ss-err">{test.text}</pre>}
-        <pre className="ss-code">{sql}</pre>
+        <textarea className="ss-code ss-paste" value={sql} spellCheck={false} aria-label="SQL schema (editable)"
+          onChange={e => { setDraft(e.target.value); setApplyMsg(null) }} />
       </section>
       <section className="ss-pane">
         <header className="ss-pane-bar">

@@ -8,6 +8,8 @@
 //             dependsOn: [columnName] }   dependsOn empty = decided by the primary key
 import { closure } from '../db-shared/fd.js'
 
+export const FK_ACTIONS = ['CASCADE', 'SET NULL', 'SET DEFAULT', 'RESTRICT']
+
 export const TYPES = ['INTEGER', 'TEXT', 'REAL', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATETIME', 'BLOB', 'VARCHAR(255)', 'DECIMAL(10,2)']
 
 let seq = 0
@@ -198,7 +200,11 @@ export function tableSql(t) {
     if (c.unique && !c.pk) parts.push('UNIQUE')
     if (c.default !== '' && c.default !== undefined) parts.push(`DEFAULT ${defaultSql(c.default, c.type)}`)
     if (c.check?.trim()) parts.push(`CHECK (${c.check.trim()})`)
-    if (c.fk?.table) parts.push(`REFERENCES ${quoteId(c.fk.table)}(${quoteId(c.fk.column)})`)
+    if (c.fk?.table) {
+      parts.push(`REFERENCES ${quoteId(c.fk.table)}(${quoteId(c.fk.column)})`)
+      if (c.fk.onDelete) parts.push(`ON DELETE ${c.fk.onDelete}`)
+      if (c.fk.onUpdate) parts.push(`ON UPDATE ${c.fk.onUpdate}`)
+    }
     return parts.join(' ')
   })
   if (pkCols.length > 1) lines.push(`  PRIMARY KEY (${pkCols.map(c => quoteId(c.name)).join(', ')})`)
@@ -238,7 +244,11 @@ export function designFromSchema(schema) {
         unique: c.unique && !(c.pk > 0),
         default: c.defaultValue === null || c.defaultValue === undefined ? '' : String(c.defaultValue).replace(/^'(.*)'$/, '$1'),
         check: checkFor(t.createSql, c.name),
-        fk: c.fk ? { table: c.fk.table, column: c.fk.column } : null,
+        fk: c.fk ? {
+          table: c.fk.table, column: c.fk.column,
+          onDelete: c.fk.onDelete === 'NO ACTION' ? '' : c.fk.onDelete || '',
+          onUpdate: c.fk.onUpdate === 'NO ACTION' ? '' : c.fk.onUpdate || '',
+        } : null,
       })),
       rows: (t.previewRows || []).map(r => r.map(v => (v === null ? '' : String(v)))),
     })),
@@ -451,4 +461,31 @@ export function dependencyGroups(t) {
     groups.get(id).to.push(c.name)
   }
   return [...groups.values()]
+}
+
+// A design rebuilt from SQL (designFromSchema) knows nothing SQL can't say: where tables sit,
+// and each column's FD. Carry those over from the current design wherever the table and
+// column names still match, keeping their ids so selection and undo stay steady.
+export function mergeFromSql(current, fromSql) {
+  return {
+    ...fromSql,
+    tables: fromSql.tables.map(t => {
+      const old = current.tables.find(x => x.name === t.name)
+      if (!old) return t
+      const names = t.columns.map(c => c.name)
+      return {
+        ...t,
+        id: old.id, x: old.x, y: old.y,
+        // SQL without INSERTs for this table keeps the sample rows it had, column by column.
+        rows: t.rows.length ? t.rows : old.rows.map(r => t.columns.map(c => {
+          const i = old.columns.findIndex(x => x.name === c.name)
+          return i < 0 ? '' : r[i] ?? ''
+        })),
+        columns: t.columns.map(c => {
+          const oc = old.columns.find(x => x.name === c.name)
+          return oc ? { ...c, id: oc.id, dependsOn: oc.dependsOn.filter(d => names.includes(d)) } : c
+        }),
+      }
+    }),
+  }
 }

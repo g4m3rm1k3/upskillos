@@ -3,7 +3,7 @@ import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbE
 import { exampleDesign } from './examples.js'
 import {
   addColumn, analyzeTable, applySplit, dependencyGroups, designFromSchema, designSql, newColumn, newTable, normalizationSteps,
-  relationships, removeColumn, renameTable, suggestFds, updateColumn,
+  mergeFromSql, relationships, removeColumn, renameTable, suggestFds, updateColumn,
 } from './model.js'
 
 const col = (name, extra) => newColumn(name, extra)
@@ -69,6 +69,8 @@ describe('SQL', () => {
   it('writes a script real SQLite runs, and reads it back to the same design', async () => {
     const d0 = exampleDesign()
     const split = applySplit(d0, d0.tables[0].id)
+    const orderFk = split.tables.find(t => t.name === 'stock_order').columns.find(c => c.name === 'item_id')
+    orderFk.fk = { ...orderFk.fk, onDelete: 'CASCADE', onUpdate: 'RESTRICT' }
     const db = await createDatabase()
     const res = runSqlScript(db, designSql(split))
     expect(res.error ?? null).toBe(null)
@@ -79,6 +81,8 @@ describe('SQL', () => {
     expect(line.columns.find(c => c.name === 'quantity')).toMatchObject({ check: 'quantity > 0', default: '1' })
     expect(line.rows).toHaveLength(5)
     expect(relationships(back).length).toBe(relationships(split).length)
+    expect(back.tables.find(t => t.name === 'stock_order').columns.find(c => c.name === 'item_id').fk)
+      .toEqual({ table: 'stock_item', column: 'item_id', onDelete: 'CASCADE', onUpdate: 'RESTRICT' })
   })
 })
 
@@ -109,5 +113,24 @@ describe('normalization sequence', () => {
     expect(find('full', 'visit_id,treatment_code')).toEqual(['quantity'])
     expect(find('partial', 'treatment_code')).toEqual(['treatment_name', 'unit_price'])
     expect(find('transitive', 'owner_id')).toEqual(['owner_name', 'owner_phone'])
+  })
+})
+
+describe('editing the SQL', () => {
+  it('rebuilds from SQL but keeps positions, FDs and rows where names match', async () => {
+    const d = exampleDesign()
+    d.tables[0].x = 777
+    const edited = designSql(d, { withRows: false }).replace('pet_name VARCHAR(40)', 'pet_name VARCHAR(40),\n  microchip TEXT')
+    const db = await createDatabase()
+    expect(runSqlScript(db, edited).error ?? null).toBe(null)
+    const merged = mergeFromSql(d, designFromSchema(introspectSchema(db)))
+    const t = merged.tables.find(x => x.name === 'visit_sheet')
+    expect(t.x).toBe(777)
+    expect(t.id).toBe(d.tables[0].id)
+    expect(t.columns.find(c => c.name === 'owner_name').dependsOn).toEqual(['owner_id'])
+    expect(names(t)).toContain('microchip')
+    expect(t.rows).toHaveLength(5)
+    expect(t.rows[0][names(t).indexOf('pet_name')]).toBe('Biscuit')
+    expect(analyzeTable(t).form).toBe('1NF')
   })
 })

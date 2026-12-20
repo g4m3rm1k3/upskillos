@@ -8,10 +8,9 @@
 import { useRef } from 'react'
 import { analyzeTable, relationships } from './model.js'
 
-export const CARD_W = 270
+export const CARD_W = 300
 const HEAD = 34
 const ROW = 24
-const DETAIL = 15 // the second line of a row, for its constraints
 const PORT_GAP = 12
 const STUB = 30
 const HOP = 5
@@ -25,13 +24,15 @@ export const relColor = i => {
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
-export function columnDetails(c) {
-  const parts = []
-  if (c.notNull && !c.pk) parts.push('NOT NULL')
-  if (c.unique && !c.pk) parts.push('UNIQUE')
-  if (c.default !== '' && c.default !== undefined) parts.push(`DEFAULT ${c.default}`)
-  if (c.check?.trim()) parts.push(`CHECK (${c.check.trim()})`)
-  return parts.join(' · ')
+// A column's constraints as short badges, the way most design tools show them; the full
+// text of each is its tooltip, and the properties panel holds it in full.
+export function columnBadges(c) {
+  const out = []
+  if (c.notNull && !c.pk) out.push({ tag: 'NN', full: 'NOT NULL' })
+  if (c.unique && !c.pk) out.push({ tag: 'UQ', full: 'UNIQUE' })
+  if (c.default !== '' && c.default !== undefined) out.push({ tag: 'DF', full: `DEFAULT ${c.default}` })
+  if (c.check?.trim()) out.push({ tag: 'CK', full: `CHECK (${c.check.trim()})` })
+  return out
 }
 
 // Which side of each card a relationship leaves and enters by: facing each other when the
@@ -63,10 +64,9 @@ export function geometry(design, { details = true } = {}) {
   for (const t of design.tables) {
     let top = HEAD
     const rows = t.columns.map(c => {
-      const extra = details && columnDetails(c) ? DETAIL : 0
       const ports = Math.max(groups.get(`${t.id}|${c.name}|1`)?.length ?? 0, groups.get(`${t.id}|${c.name}|-1`)?.length ?? 0)
-      const h = Math.max(ROW + extra, ports * PORT_GAP + 8)
-      const row = { col: c, top, h, extra }
+      const h = Math.max(ROW, ports * PORT_GAP + 8)
+      const row = { col: c, top, h }
       top += h
       return row
     })
@@ -81,7 +81,7 @@ export function geometry(design, { details = true } = {}) {
       - midY(b.other, b.role === 'child' ? rels[b.i].toColumn?.name : rels[b.i].fromColumn.name))
     list.forEach((e, j) => {
       const r = rowOf(e.table, e.col)
-      const span = r ? r.h - (r.extra || 0) : ROW
+      const span = r ? r.h : ROW
       e.y = e.table.y + (r ? r.top : HEAD) + (list.length === 1 ? span / 2 : (span * (j + 1)) / (list.length + 1))
       e.x = e.side === 1 ? e.table.x + CARD_W : e.table.x
     })
@@ -175,14 +175,14 @@ function hoppedPath(edge, verticals) {
   return d
 }
 
-function Edge({ edge, verticals }) {
+function Edge({ edge, verticals, dim }) {
   const { rel, c, p, color } = edge
   const fx = c.x, fy = c.y, fd = c.side
   const tx = p.x, ty = p.y, td = p.side
   const bar = (x, y) => <line x1={x} y1={y - 7} x2={x} y2={y + 7} />
   return (
-    <g className="ss-edge" style={{ stroke: color }}>
-      <title>{`${rel.from.name}.${rel.fromColumn.name} → ${rel.to.name}.${rel.toColumn?.name}  (${rel.many ? 'many' : 'one'} to one${rel.optional ? ', optional' : ''})`}</title>
+    <g className={`ss-edge${dim ? ' is-dim' : ''}`} style={{ stroke: color }}>
+      <title>{`${rel.from.name}.${rel.fromColumn.name} → ${rel.to.name}.${rel.toColumn?.name}  (${rel.many ? 'many' : 'one'} to one${rel.optional ? ', optional' : ''})${rel.fromColumn.fk.onDelete ? `  ON DELETE ${rel.fromColumn.fk.onDelete}` : ''}${rel.fromColumn.fk.onUpdate ? `  ON UPDATE ${rel.fromColumn.fk.onUpdate}` : ''}`}</title>
       <path d={hoppedPath(edge, verticals)} className="ss-edge-line" />
       {/* child end */}
       {rel.many ? (
@@ -213,21 +213,31 @@ function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis,
         <rect x={CARD_W - 58} y="8" width="48" height="18" rx="9" />
         <text x={CARD_W - 34} y="18" textAnchor="middle">{FORM_LABEL[analysis.form]}</text>
       </g>
-      {card.rows.map(({ col: c, top, h, extra }) => {
+      {card.rows.map(({ col: c, top, h }) => {
         const issue = issueBy[c.name]
-        const y = top + (h - extra) / 2 + 1
-        const detail = details ? columnDetails(c) : ''
+        const y = top + h / 2 + 1
+        const badges = details ? columnBadges(c) : []
+        const typeEnd = CARD_W - 10 - badges.length * 23
         return (
           <g key={c.id} onPointerDown={e => { e.stopPropagation(); onColumnClick?.(e, c.id) }} className={`ss-col${issue ? ' has-issue' : ''}${selectedColumnId === c.id ? ' is-selected' : ''}`}>
             {issue && <title>{issue.why}</title>}
             <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-col-bg" />
             {c.pk && <text x="10" y={y} className="ss-col-tag">PK</text>}
             {c.fk?.table && <text x={c.pk ? 26 : 10} y={y} className="ss-col-tag" style={fkColor[c.id] ? { fill: fkColor[c.id] } : undefined}>FK</text>}
-            <text x="46" y={y} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>{clip(c.name, 20)}</text>
-            <text x={CARD_W - 10} y={y} textAnchor="end" className="ss-col-type">
-              {issue ? `⚠ ${issue.verdict === 'part' ? '2NF' : '3NF'}  ` : ''}{clip(c.type || '', 14)}
+            <text x="46" y={y} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>{clip(c.name, badges.length > 2 ? 16 : 20)}</text>
+            <text x={typeEnd} y={y} textAnchor="end" className="ss-col-type">
+              {issue ? `⚠ ${issue.verdict === 'part' ? '2NF' : '3NF'}  ` : ''}{clip(c.type || '', 13)}
             </text>
-            {detail && <text x="46" y={top + h - extra / 2 - 3} className="ss-col-detail">{clip(detail, 40)}<title>{detail}</title></text>}
+            {badges.map((bd, k) => {
+              const bx = typeEnd + 5 + k * 23
+              return (
+                <g key={bd.tag} className={`ss-badge ss-badge-${bd.tag}`}>
+                  <title>{bd.full}</title>
+                  <rect x={bx} y={y - 8} width="20" height="15" rx="3" />
+                  <text x={bx + 10} y={y} textAnchor="middle">{bd.tag}</text>
+                </g>
+              )
+            })}
           </g>
         )
       })}
@@ -282,7 +292,7 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
       aria-label="Entity relationship diagram"
     >
       <rect x={b.x} y={b.y} width={b.w} height={b.h} className="ss-svg-bg" />
-      {geo.edges.map(e => <Edge key={e.rel.id} edge={e} verticals={verticals} />)}
+      {geo.edges.map(e => <Edge key={e.rel.id} edge={e} verticals={verticals} dim={interactive && selectedTableId && e.rel.from.id !== selectedTableId && e.rel.to.id !== selectedTableId} />)}
       {design.tables.map(t => (
         <Card
           key={t.id}

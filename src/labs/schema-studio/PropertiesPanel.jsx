@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
-  TYPES, addColumn, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
+  FK_ACTIONS, TYPES, addColumn, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
   renameTable, splitTable, suggestFds, updateColumn, updateTable,
 } from './model.js'
 
@@ -48,7 +48,7 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
           <label className="ss-prop"><span>Foreign key</span>
             <select className="ss-in" value={col.fk?.table || ''} onChange={e => {
               const t = design.tables.find(x => x.name === e.target.value)
-              set({ fk: t ? { table: t.name, column: (t.columns.find(c => c.pk) || t.columns[0])?.name || '' } : null })
+              set({ fk: t ? { table: t.name, column: (t.columns.find(c => c.pk) || t.columns[0])?.name || '', onDelete: col.fk?.onDelete || '', onUpdate: col.fk?.onUpdate || '' } : null })
             }}>
               <option value="">— none —</option>
               {design.tables.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
@@ -61,6 +61,15 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
               </select>
             </label>
           )}
+          {fkTable && ['onDelete', 'onUpdate'].map(k => (
+            <label key={k} className="ss-prop" title={k === 'onDelete' ? 'What happens to this row when the row it points to is deleted' : 'What happens to this row when the key it points to changes'}>
+              <span>{k === 'onDelete' ? 'On delete' : 'On update'}</span>
+              <select className="ss-in" value={col.fk[k] || ''} onChange={e => set({ fk: { ...col.fk, [k]: e.target.value } })}>
+                <option value="">NO ACTION (refuse)</option>
+                {FK_ACTIONS.map(a => <option key={a} value={a}>{a}</option>)}
+              </select>
+            </label>
+          ))}
           <label className="ss-prop"><span>Default</span>
             <input className="ss-in" value={col.default} placeholder="e.g. 0, 'new', CURRENT_TIMESTAMP" onChange={e => set({ default: e.target.value })} />
           </label>

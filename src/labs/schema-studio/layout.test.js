@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { geometry } from './Diagram.jsx'
+import { CARD_W, geometry } from './Diagram.jsx'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
 import { applySplit, relationships } from './model.js'
 
 function overlaps(design) {
   const geo = geometry(design)
-  const box = t => ({ x0: t.x, x1: t.x + 270, y0: t.y, y1: t.y + geo.cards[t.id].height })
+  const box = t => ({ x0: t.x, x1: t.x + CARD_W, y0: t.y, y1: t.y + geo.cards[t.id].height })
   const out = []
   design.tables.forEach((a, i) => design.tables.slice(i + 1).forEach(b => {
     const p = box(a), q = box(b)

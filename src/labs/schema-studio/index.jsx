@@ -12,7 +12,7 @@ import PropertiesPanel from './PropertiesPanel.jsx'
 import SqlView from './SqlView.jsx'
 import NormalizeView, { stepSheets } from './NormalizeView.jsx'
 import DepDiagram from './DepDiagram.jsx'
-import { applySplit, emptyDesign, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import { applySplit, emptyDesign, mergeFromSql, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
@@ -168,6 +168,7 @@ export default function SchemaStudio() {
 
   function onImport(imported, mode) {
     if (mode === 'replace') { commit(imported, { merge: false }); setSel({ table: null, column: null }); return }
+    if (mode === 'merge') { commit(mergeFromSql(design, imported), { merge: false }); return }
     const taken = new Set(design.tables.map(t => t.name))
     const offsetY = design.tables.length ? Math.max(...design.tables.map(t => t.y + 34 + t.columns.length * 24)) + 80 : 0
     commit({ ...design, tables: [...design.tables, ...imported.tables.filter(t => !taken.has(t.name)).map(t => ({ ...t, y: t.y + offsetY }))] }, { merge: false })
