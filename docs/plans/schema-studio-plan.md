@@ -68,6 +68,16 @@ Shipped in one piece on 2026-12-20 because of the deadline: steps 1-5 landed tog
 | Arrange by reference depth with crossing reduction (`layout.js`) | done |
 | Normalization tab: dependency diagrams (full above, partial/transitive below) and the 1NF → 2NF → 3NF sequence, PNG per diagram, zip per table; toolbar zip includes every table's sequence | done (`NormalizeView.jsx`, `DepDiagram.jsx`, `normalizationSteps`, `dependencyGroups`) |
 
+### Third round (2026-12-20)
+
+| Piece | State |
+|---|---|
+| Constraints as NN / UQ / DF / CK badges with full text on hover (no overflow); ON DELETE / ON UPDATE; lines not touching the selected table fade; SQL import pane fills its height | done |
+| SQL schema pane editable: Apply runs it in SQLite and merges (`mergeFromSql`: keeps positions, FDs, rows, "at least one" rules where names match) | done |
+| Editing on the diagram: double-click a table name, column name or type to edit in place; click a line end for a symbol menu (`CHILD_ENDS` / `PARENT_ENDS` in `model.js`), also in the panel's FK section | done, checked in Chromium |
+
+Not planned (owner): adding/removing columns from the diagram (the panel does it). From the Gemini review, not done yet: indexes, SQL dialects, migrations/diff, views/triggers/enums, table grouping, naming lint, panel search.
+
 Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, Normalization tab, single dependency-diagram PNGs and the full zip.
 
 ## Known limits / next

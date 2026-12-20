@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
-  FK_ACTIONS, TYPES, addColumn, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
+  CHILD_ENDS, FK_ACTIONS, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
   renameTable, splitTable, suggestFds, updateColumn, updateTable,
 } from './model.js'
 
@@ -60,6 +60,22 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
                 {fkTable.columns.map(c => <option key={c.id} value={c.name}>{c.name}{c.pk ? ' (PK)' : ''}</option>)}
               </select>
             </label>
+          )}
+          {fkTable && (
+            <>
+              <label className="ss-prop" title={CHILD_ENDS.find(e => e.id === childEndOf(col)).note || ''}>
+                <span>Each {fkTable.name} has</span>
+                <select className="ss-in" value={childEndOf(col)} onChange={e => set(childEndPatch(col, e.target.value))}>
+                  {CHILD_ENDS.map(o => <option key={o.id} value={o.id}>{o.label.toLowerCase()} {table.name}</option>)}
+                </select>
+              </label>
+              <label className="ss-prop">
+                <span>Each {table.name} has</span>
+                <select className="ss-in" value={parentEndOf(col)} onChange={e => set(parentEndPatch(e.target.value))}>
+                  {PARENT_ENDS.map(o => <option key={o.id} value={o.id}>{o.label.toLowerCase()} {fkTable.name}</option>)}
+                </select>
+              </label>
+            </>
           )}
           {fkTable && ['onDelete', 'onUpdate'].map(k => (
             <label key={k} className="ss-prop" title={k === 'onDelete' ? 'What happens to this row when the row it points to is deleted' : 'What happens to this row when the key it points to changes'}>

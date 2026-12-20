@@ -5,8 +5,8 @@
 // Lines run at right angles, each in its own colour. Where several meet one row they are
 // spread along it (the row grows to fit), each with its own connection point, and a line
 // hops over any line it crosses.
-import { useRef } from 'react'
-import { analyzeTable, relationships } from './model.js'
+import { useRef, useState } from 'react'
+import { CHILD_ENDS, PARENT_ENDS, analyzeTable, childEndOf, parentEndOf, relationships } from './model.js'
 
 export const CARD_W = 300
 const HEAD = 34
@@ -175,26 +175,41 @@ function hoppedPath(edge, verticals) {
   return d
 }
 
-function Edge({ edge, verticals, dim }) {
+// The marks at one end of a line, at (x, y) on a card edge, pointing out by `d` (±1).
+// inner (next to the card): 'foot' (many) or 'bar' (one); outer: 'circle' (zero) or 'bar' (one).
+export function EndMarks({ x, y, d, inner, outer }) {
+  return (
+    <g>
+      {inner === 'foot'
+        ? <><line x1={x + d * 14} y1={y} x2={x} y2={y - 7} /><line x1={x + d * 14} y1={y} x2={x} y2={y + 7} /></>
+        : <line x1={x + d * 9} y1={y - 7} x2={x + d * 9} y2={y + 7} />}
+      {outer === 'circle'
+        ? <circle cx={x + d * 22} cy={y} r="4" className="ss-edge-zero" />
+        : <line x1={x + d * 20} y1={y - 7} x2={x + d * 20} y2={y + 7} />}
+    </g>
+  )
+}
+export const childMarks = rel => ({ inner: rel.many ? 'foot' : 'bar', outer: rel.childRequired ? 'bar' : 'circle' })
+export const parentMarks = rel => ({ inner: 'bar', outer: rel.optional ? 'circle' : 'bar' })
+
+function Edge({ edge, verticals, dim, onEndClick }) {
   const { rel, c, p, color } = edge
-  const fx = c.x, fy = c.y, fd = c.side
-  const tx = p.x, ty = p.y, td = p.side
-  const bar = (x, y) => <line x1={x} y1={y - 7} x2={x} y2={y + 7} />
+  const fk = rel.fromColumn.fk
+  // A wide, invisible target over each end, so it is easy to click.
+  const hit = (end, which) => onEndClick && (
+    <rect x={end.side === 1 ? end.x : end.x - 30} y={end.y - 10} width="30" height="20" className="ss-endhit"
+      onPointerDown={e => { e.stopPropagation(); onEndClick(edge, which) }}>
+      <title>Click to change this end’s symbol</title>
+    </rect>
+  )
   return (
     <g className={`ss-edge${dim ? ' is-dim' : ''}`} style={{ stroke: color }}>
-      <title>{`${rel.from.name}.${rel.fromColumn.name} → ${rel.to.name}.${rel.toColumn?.name}  (${rel.many ? 'many' : 'one'} to one${rel.optional ? ', optional' : ''})${rel.fromColumn.fk.onDelete ? `  ON DELETE ${rel.fromColumn.fk.onDelete}` : ''}${rel.fromColumn.fk.onUpdate ? `  ON UPDATE ${rel.fromColumn.fk.onUpdate}` : ''}`}</title>
+      <title>{`${rel.from.name}.${rel.fromColumn.name} → ${rel.to.name}.${rel.toColumn?.name}  (${rel.many ? 'many' : 'one'} to one${rel.optional ? ', optional' : ''})${fk.onDelete ? `  ON DELETE ${fk.onDelete}` : ''}${fk.onUpdate ? `  ON UPDATE ${fk.onUpdate}` : ''}`}</title>
       <path d={hoppedPath(edge, verticals)} className="ss-edge-line" />
-      {/* child end */}
-      {rel.many ? (
-        <g>
-          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy - 7} />
-          <line x1={fx + fd * 14} y1={fy} x2={fx} y2={fy + 7} />
-        </g>
-      ) : bar(fx + fd * 10, fy)}
-      <circle cx={fx + fd * 22} cy={fy} r="4" className="ss-edge-zero" />
-      {/* parent end */}
-      {bar(tx + td * 8, ty)}
-      {rel.optional ? <circle cx={tx + td * 19} cy={ty} r="4" className="ss-edge-zero" /> : bar(tx + td * 14, ty)}
+      <EndMarks x={c.x} y={c.y} d={c.side} {...childMarks(rel)} />
+      <EndMarks x={p.x} y={p.y} d={p.side} {...parentMarks(rel)} />
+      {hit(c, 'child')}
+      {hit(p, 'parent')}
     </g>
   )
 }
@@ -245,8 +260,42 @@ function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis,
   )
 }
 
-export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, zoom = 1, interactive = true, details = true, svgRef, minSize, pad = 40 }) {
+// The symbol choices for one end of a line, each drawn as it will look.
+function EndMenu({ menu, left, top, onPick, onClose }) {
+  const { edge, which } = menu
+  const col = edge.rel.fromColumn
+  const options = which === 'child' ? CHILD_ENDS : PARENT_ENDS
+  const current = which === 'child' ? childEndOf(col) : parentEndOf(col)
+  const marks = o => (which === 'child'
+    ? { inner: o.many ? 'foot' : 'bar', outer: o.min ? 'bar' : 'circle' }
+    : { inner: 'bar', outer: o.optional ? 'circle' : 'bar' })
+  return (
+    <div className="ss-endmenu" style={{ left, top }} role="menu" aria-label={which === 'child' ? `How many ${edge.rel.from.name} rows per ${edge.rel.to.name}` : `How many ${edge.rel.to.name} rows per ${edge.rel.from.name}`}
+      onPointerDown={e => e.stopPropagation()}>
+      <div className="ss-endmenu-head">
+        {which === 'child' ? `Each ${edge.rel.to.name} has … ${edge.rel.from.name}` : `Each ${edge.rel.from.name} has … ${edge.rel.to.name}`}
+        <button type="button" className="ss-icon" onClick={onClose} aria-label="Close">×</button>
+      </div>
+      {options.map(o => (
+        <button key={o.id} type="button" role="menuitemradio" aria-checked={o.id === current} className={o.id === current ? 'is-on' : ''}
+          onClick={() => onPick(edge, which, o.id)} title={o.note || ''}>
+          <svg width="44" height="18" viewBox="0 0 44 18" className="ss-endicon" style={{ stroke: edge.color }}>
+            <line x1="4" y1="9" x2="44" y2="9" />
+            <EndMarks x={4} y={9} d={1} {...marks(o)} />
+          </svg>
+          <span>{o.label}</span>
+          {o.note && <small>{o.note}</small>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, onRename, onSetEnd, zoom = 1, interactive = true, details = true, svgRef, minSize, pad = 40 }) {
   const drag = useRef(null)
+  const lastDown = useRef(null)
+  const [editing, setEditing] = useState(null)
+  const [menu, setMenu] = useState(null)
   const geo = geometry(design, { details })
   const b = designBounds(design.tables, pad, interactive ? minSize : undefined, geo)
   const verticals = geo.edges.flatMap(e => e.points.slice(1)
@@ -254,10 +303,52 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
     .filter(([a, b]) => a[0] === b[0] && a[1] !== b[1])
     .map(([a, b]) => ({ i: e.i, x: a[0], y1: Math.min(a[1], b[1]), y2: Math.max(a[1], b[1]) })))
   const fkColor = Object.fromEntries(geo.edges.map(e => [e.rel.fromColumn.id, e.color]))
+  const toPx = (x, y) => ({ left: (x - b.x) * zoom, top: (y - b.y) * zoom })
+
+  function svgPoint(e) {
+    const svg = e.currentTarget.ownerSVGElement ?? e.currentTarget
+    const m = svg.getScreenCTM?.()
+    if (!m) return { x: 0, y: 0 }
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
+    return { x: pt.x, y: pt.y }
+  }
+
+  // What part of a card a press landed on: the title, or a column's name or type.
+  function partAt(e, t, colId) {
+    const { x, y } = svgPoint(e)
+    if (!colId) return y - t.y < HEAD ? { kind: 'table' } : null
+    const row = geo.cards[t.id].rows.find(r => r.col.id === colId)
+    const typeStart = CARD_W - 10 - (details ? columnBadges(row.col).length * 23 : 0) - 110
+    return { kind: x - t.x >= typeStart ? 'type' : 'name', row }
+  }
+
+  function openEditor(t, part) {
+    if (!onRename) return
+    if (part.kind === 'table') { setEditing({ opened: Date.now(), kind: 'table', tableId: t.id, value: t.name, x: t.x + 8, y: t.y + 5, w: CARD_W - 76, h: HEAD - 10 }); return }
+    const { row } = part
+    const y = t.y + row.top + (row.h - 22) / 2
+    const typeEnd = CARD_W - 10 - (details ? columnBadges(row.col).length * 23 : 0)
+    if (part.kind === 'name') setEditing({ opened: Date.now(), kind: 'name', tableId: t.id, colId: row.col.id, value: row.col.name, x: t.x + 42, y, w: typeEnd - 150, h: 22 })
+    else setEditing({ opened: Date.now(), kind: 'type', tableId: t.id, colId: row.col.id, value: row.col.type, x: t.x + typeEnd - 112, y, w: 112, h: 22 })
+  }
 
   function startDrag(e, t, colId) {
     if (!interactive || e.button !== 0) return
     e.stopPropagation()
+    setMenu(null)
+    // A second press on the same spot within 400 ms is a double-click: edit it in place.
+    const part = partAt(e, t, colId)
+    const key = part && `${t.id}|${colId ?? ''}|${part.kind}`
+    const now = Date.now()
+    if (part && lastDown.current?.key === key && now - lastDown.current.time < 400) {
+      lastDown.current = null
+      // Without this the browser's own handling of this press takes focus back from the box.
+      e.preventDefault()
+      onSelect?.(t.id, colId ?? null)
+      openEditor(t, part)
+      return
+    }
+    lastDown.current = { key, time: now }
     drag.current = { id: t.id, sx: e.clientX, sy: e.clientY, ox: t.x, oy: t.y, moved: false }
     e.currentTarget.ownerSVGElement?.setPointerCapture?.(e.pointerId)
     onSelect?.(t.id, colId ?? null)
@@ -269,6 +360,7 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
     const dy = (e.clientY - d.sy) / zoom
     if (!d.moved && Math.abs(dx) + Math.abs(dy) < 3) return
     d.moved = true
+    lastDown.current = null
     onMove?.(d.id, Math.round(d.ox + dx), Math.round(d.oy + dy), false)
   }
   function end() {
@@ -276,8 +368,13 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
     drag.current = null
     if (d?.moved) onMove?.(d.id, null, null, true)
   }
+  function finishEdit(save) {
+    const ed = editing
+    setEditing(null)
+    if (save && ed && ed.value.trim() && onRename) onRename(ed, ed.value.trim())
+  }
 
-  return (
+  const svg = (
     <svg
       ref={svgRef}
       className="ss-svg"
@@ -287,12 +384,16 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
-      onPointerDown={() => interactive && onSelect?.(null, null)}
+      onPointerDown={() => { if (interactive) { onSelect?.(null, null); setMenu(null) } }}
       role="img"
       aria-label="Entity relationship diagram"
     >
       <rect x={b.x} y={b.y} width={b.w} height={b.h} className="ss-svg-bg" />
-      {geo.edges.map(e => <Edge key={e.rel.id} edge={e} verticals={verticals} dim={interactive && selectedTableId && e.rel.from.id !== selectedTableId && e.rel.to.id !== selectedTableId} />)}
+      {geo.edges.map(e => (
+        <Edge key={e.rel.id} edge={e} verticals={verticals}
+          dim={interactive && selectedTableId && e.rel.from.id !== selectedTableId && e.rel.to.id !== selectedTableId}
+          onEndClick={interactive && onSetEnd ? (edge, which) => { setEditing(null); setMenu({ edge, which }) } : null} />
+      ))}
       {design.tables.map(t => (
         <Card
           key={t.id}
@@ -312,5 +413,31 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
         <circle key={`${e.rel.id}-${k}`} cx={end.x} cy={end.y} r="3" className="ss-port" style={{ fill: e.color }} />
       )))}
     </svg>
+  )
+  if (!interactive) return svg
+
+  const menuEnd = menu && (menu.which === 'child' ? menu.edge.c : menu.edge.p)
+  return (
+    <div className="ss-diagram" style={{ width: b.w * zoom, height: b.h * zoom }}>
+      {svg}
+      {editing && (
+        <input
+          className="ss-inline-edit"
+          ref={el => { if (el && !el.dataset.focused) { el.dataset.focused = '1'; requestAnimationFrame(() => { el.focus(); el.select() }) } }}
+          list={editing.kind === 'type' ? 'ss-types' : undefined}
+          aria-label={editing.kind === 'table' ? 'Table name' : editing.kind === 'type' ? 'Data type' : 'Column name'}
+          value={editing.value}
+          style={{ ...toPx(editing.x, editing.y), width: editing.w * zoom, height: editing.h * zoom, fontSize: `${(editing.kind === 'table' ? 14 : 12.5) * zoom}px` }}
+          onChange={e => setEditing({ ...editing, value: editing.kind === 'type' ? e.target.value.toUpperCase() : e.target.value })}
+          onKeyDown={e => { if (e.key === 'Enter') finishEdit(true); if (e.key === 'Escape') finishEdit(false) }}
+          onBlur={() => { if (Date.now() - editing.opened > 250) finishEdit(true) }} // not the blur from the click that opened it
+          onPointerDown={e => e.stopPropagation()}
+        />
+      )}
+      {menu && (
+        <EndMenu menu={menu} {...(() => { const p = toPx(menuEnd.x, menuEnd.y); return { left: p.left + (menuEnd.side === 1 ? 8 : -248), top: p.top + 12 } })()}
+          onPick={(edge, which, id) => { onSetEnd(edge.rel, which, id); setMenu(null) }} onClose={() => setMenu(null)} />
+      )}
+    </div>
   )
 }

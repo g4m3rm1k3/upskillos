@@ -150,11 +150,34 @@ export function relationships(design) {
         to: target, toColumn: target.columns.find(x => x.name === c.fk.column) || target.columns.find(x => x.pk),
         many: !(c.unique || soleKey),
         optional: !c.notNull && !c.pk,
+        childRequired: !!c.fk.childRequired,
       })
     }
   }
   return rels
 }
+
+// The symbol at each end of a relationship, and the column properties behind it.
+// Child (FK) end: how many children a parent has. "many" is the FK column not being UNIQUE;
+// "at least one" can't be enforced by a plain FK in SQL, so it is kept as a documented rule.
+// Parent end: whether a child must have a parent, which is the FK column's NOT NULL.
+export const CHILD_ENDS = [
+  { id: 'zero-many', label: 'Zero or many', many: true, min: 0 },
+  { id: 'one-many', label: 'One or many', many: true, min: 1, note: 'SQL can’t enforce “at least one” with a foreign key; it’s recorded as a rule.' },
+  { id: 'zero-one', label: 'Zero or one', many: false, min: 0, note: 'Makes the FK column UNIQUE (a 1 : 1).' },
+  { id: 'one-one', label: 'Exactly one', many: false, min: 1, note: 'UNIQUE FK; “at least one” is recorded as a rule.' },
+]
+export const PARENT_ENDS = [
+  { id: 'one', label: 'Exactly one', optional: false, note: 'The FK column is NOT NULL.' },
+  { id: 'zero-one', label: 'Zero or one', optional: true, note: 'The FK column may be NULL.' },
+]
+export const childEndOf = c => CHILD_ENDS.find(e => e.many === !c.unique && e.min === (c.fk?.childRequired ? 1 : 0)).id
+export const parentEndOf = c => (c.notNull || c.pk ? 'one' : 'zero-one')
+export function childEndPatch(c, id) {
+  const e = CHILD_ENDS.find(x => x.id === id)
+  return { unique: !e.many, fk: { ...c.fk, childRequired: e.min === 1 } }
+}
+export const parentEndPatch = id => ({ notNull: !PARENT_ENDS.find(x => x.id === id).optional })
 
 // ── SQL out ──────────────────────────────────────────────────────────────────
 
@@ -483,7 +506,10 @@ export function mergeFromSql(current, fromSql) {
         })),
         columns: t.columns.map(c => {
           const oc = old.columns.find(x => x.name === c.name)
-          return oc ? { ...c, id: oc.id, dependsOn: oc.dependsOn.filter(d => names.includes(d)) } : c
+          if (!oc) return c
+          // "At least one child" isn't SQL, so it survives only from the design.
+          const fk = c.fk && oc.fk?.table === c.fk.table ? { ...c.fk, childRequired: !!oc.fk.childRequired } : c.fk
+          return { ...c, id: oc.id, fk, dependsOn: oc.dependsOn.filter(d => names.includes(d)) }
         }),
       }
     }),

@@ -12,7 +12,7 @@ import PropertiesPanel from './PropertiesPanel.jsx'
 import SqlView from './SqlView.jsx'
 import NormalizeView, { stepSheets } from './NormalizeView.jsx'
 import DepDiagram from './DepDiagram.jsx'
-import { applySplit, emptyDesign, mergeFromSql, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import { applySplit, childEndPatch, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
@@ -158,6 +158,17 @@ export default function SchemaStudio() {
     preview(updateTable(design, id, { x: Math.max(0, x), y: Math.max(0, y) }))
   }
 
+  // Edits made on the diagram itself go through the same model functions as the panel's.
+  function onRename(target, value) {
+    if (target.kind === 'table') commit(renameTable(design, target.tableId, value), { merge: false })
+    else commit(updateColumn(design, target.tableId, target.colId, target.kind === 'type' ? { type: value.toUpperCase() } : { name: value }), { merge: false })
+  }
+  function onSetEnd(rel, which, id) {
+    const patch = which === 'child' ? childEndPatch(rel.fromColumn, id) : parentEndPatch(id)
+    commit(updateColumn(design, rel.from.id, rel.fromColumn.id, patch), { merge: false })
+    setSel({ table: rel.from.id, column: rel.fromColumn.id })
+  }
+
   function addTable() {
     const name = uniqueTableName(design, 'new_table')
     const n = design.tables.length
@@ -260,7 +271,7 @@ export default function SchemaStudio() {
         <div className="ss-main">
           <div className="ss-canvas-wrap">
             <div className="ss-canvas" ref={canvasRef}>
-              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} zoom={zoom} details={details} minSize={{ w: 1200, h: 800 }} />
+              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} onRename={onRename} onSetEnd={onSetEnd} zoom={zoom} details={details} minSize={{ w: 1200, h: 800 }} />
             </div>
             <div className="ss-zoombar" aria-label="Diagram zoom">
               <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>

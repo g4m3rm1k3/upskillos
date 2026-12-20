@@ -75,6 +75,20 @@
 .ss-badge-CK rect { stroke: var(--app-warn); }
 .ss-badge-CK text { fill: var(--app-warn); }
 .ss-edge.is-dim { opacity: .18; }
+.ss-endhit { fill: transparent; stroke: none; cursor: pointer; }
+.ss-edge:has(.ss-endhit:hover) .ss-edge-line { stroke-width: 3; }
+
+/* editing on the diagram */
+.ss-diagram { position: relative; }
+.ss-inline-edit { position: absolute; z-index: 2; padding: 0 4px; border: 2px solid var(--app-accent); border-radius: 4px; background: var(--app-panel); color: var(--app-text); font-family: inherit; box-sizing: border-box; }
+.ss-endmenu { position: absolute; z-index: 3; width: 240px; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--app-line-strong); border-radius: 8px; background: var(--app-panel); box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.ss-endmenu-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 4px 6px; color: var(--app-muted); font-size: 12px; }
+.ss-endmenu > button { display: grid; grid-template-columns: 48px 1fr; align-items: center; column-gap: 6px; padding: 5px 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--app-text); text-align: left; cursor: pointer; }
+.ss-endmenu > button:hover { background: var(--app-sunk); }
+.ss-endmenu > button.is-on { border-color: var(--app-accent); background: var(--app-accent-soft); }
+.ss-endmenu > button small { grid-column: 2; color: var(--app-muted); font-size: 11px; line-height: 1.3; }
+.ss-endicon line, .ss-endicon circle { stroke-width: 1.7; fill: none; }
+.ss-endicon .ss-edge-zero { fill: var(--app-panel); }
 
 /* properties */
 .ss-props { border-left: 1px solid var(--app-line); background: var(--app-panel); overflow-y: auto; min-height: 0; }
