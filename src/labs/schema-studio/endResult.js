@@ -2,7 +2,7 @@
 //   - a draft description (what it holds, who uses it, what it replaces)
 //   - questions it must answer, started from the steps that read data and the Must requirements
 //   - the success checklist: each objective, Must requirement, rule and question
-import { ids } from './docs.js'
+import { ids, parseLinks } from './docs.js'
 import { processThings, stepAttrTarget, stepTouches, thingKey, attrList } from './mapping.js'
 import { groupsOf, scratchOf } from './scratch.js'
 
@@ -104,4 +104,60 @@ export function candidatesFill(design, data) {
     for (const it of g.items) addAttr(it.name, g.name, 'Scratch')
   }
   return rows
+}
+
+// ── 4.3 traceability from the design ────────────────────────────────────────
+// A row for every goal, Must requirement, rule and question, with "Where" filled from facts:
+// the tables and columns the item's own words name ("place an order" → orders), and the
+// tables whose 2.2 candidate traces to it. A rule's "How" is its own "Enforced by" choice.
+// The rest of "How" is the writer's to say. Cells already typed in are never replaced.
+const wordsOf = s => clean(s).toLowerCase().replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^a-z0-9]+/).filter(Boolean)
+// Every run of 1 to 3 words in a text, as thing keys: "menu items" → menuitem.
+function phraseKeys(text) {
+  const w = wordsOf(text)
+  const out = new Set()
+  for (let i = 0; i < w.length; i++) for (let n = 1; n <= 3 && i + n <= w.length; n++) out.add(thingKey(w.slice(i, i + n).join('')))
+  return out
+}
+// Columns too generic to count as named by a sentence ("name", "date") unless their table is too.
+const GENERIC = new Set(['id', 'name', 'date', 'type', 'status', 'note', 'notes', 'description', 'amount', 'total', 'time', 'number', 'code'])
+
+export function traceWhere(tables, text, linkedTables = []) {
+  const said = phraseKeys(text)
+  const hit = new Map()
+  const add = (t, col) => { if (!hit.has(t.name)) hit.set(t.name, []); if (col && !hit.get(t.name).includes(col)) hit.get(t.name).push(col) }
+  for (const t of tables) {
+    const tableSaid = said.has(thingKey(t.name)) || linkedTables.some(n => thingKey(n) === thingKey(t.name))
+    if (tableSaid) add(t)
+    for (const c of t.columns) {
+      if (c.pk || c.fk) continue
+      const k = thingKey(c.name)
+      if (!said.has(k)) continue
+      const generic = GENERIC.has(k) || GENERIC.has(c.name.toLowerCase())
+      if (tableSaid || (!generic && wordsOf(c.name).length > 1)) add(t, c.name)
+    }
+  }
+  return [...hit].map(([t, cols]) => (cols.length ? `${t} (${cols.join(', ')})` : t)).join('; ')
+}
+
+export function traceFill(design, data) {
+  const tables = design.tables.filter(t => !(data.excludeTables || []).includes(t.name))
+  const items = []
+  data.goals.forEach((g, i) => items.push({ id: ids.goal(i), text: [g.text, ...(g.objectives || [])].join(' ') }))
+  data.requirements.forEach((r, i) => { if (r.priority === 'Must') items.push({ id: ids.requirement(i), text: `${clean(r.text)} ${clean(r.check)}` }) })
+  data.rules.forEach((r, i) => items.push({ id: ids.rule(i), text: r.text, how: clean(r.where) }))
+  data.endResult.questions.forEach((q, i) => items.push({ id: ids.question(i), text: q }))
+  const linked = id => (data.candidates || []).filter(c => parseLinks(c.ref).includes(id)).map(c => c.candidate)
+  const trace = data.trace.map(r => ({ ...r }))
+  let added = 0, filled = 0
+  for (const it of items) {
+    const where = traceWhere(tables, it.text, linked(it.id))
+    let row = trace.find(r => parseLinks(r.item)[0] === it.id)
+    if (!row) { row = { item: it.id, how: '', where: '' }; trace.push(row); added++ }
+    let changed = false
+    if (!clean(row.where) && where) { row.where = where; changed = true }
+    if (!clean(row.how) && it.how) { row.how = it.how; changed = true }
+    if (changed) filled++
+  }
+  return { trace, added, filled }
 }

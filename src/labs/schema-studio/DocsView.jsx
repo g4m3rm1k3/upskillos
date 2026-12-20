@@ -16,7 +16,7 @@ import { listProjects, loadProject } from './projects.js'
 import guideText from './docGuide.md?raw'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
-import { candidatesFill, checklistFill, descriptionDraft, questionFromHint, questionHints } from './endResult.js'
+import { candidatesFill, checklistFill, descriptionDraft, questionFromHint, questionHints, traceFill } from './endResult.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
 export function parseGuide(md) {
@@ -806,16 +806,7 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
       return (
         <>
           <DocGrid name="trace" data={data} set={set} label="Traceability" rows={data.trace} onChange={trace => set({ trace })} addLabel="Add row" />
-          <button type="button" className="ss-btn-sm" onClick={() => {
-            const have = new Set(data.trace.map(t => t.item))
-            const items = [
-              ...data.goals.map((_, i) => ids.goal(i)),
-              ...data.requirements.map((r, i) => (r.priority === 'Must' ? ids.requirement(i) : null)).filter(Boolean),
-              ...data.rules.map((_, i) => ids.rule(i)),
-              ...data.endResult.questions.map((_, i) => ids.question(i)),
-            ].filter(x => !have.has(x))
-            set({ trace: [...data.trace, ...items.map(item => ({ item, how: '', where: '' }))] })
-          }}><ListPlus size={13} /> Add a row for every goal, Must requirement, rule and question</button>
+          <TraceFill design={design} data={data} set={set} />
           <Field area label="What the schema does not do by itself, and what does" value={data.schemaGaps} onChange={schemaGaps => set({ schemaGaps })} />
           <p className="dv-autonote"><Wand2 size={13} /> Rules enforced by the application are listed after this automatically.</p>
           <Field area label="Gaps and next steps" value={data.gaps} onChange={gaps => set({ gaps })} />
@@ -826,6 +817,20 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
     default:
       return null
   }
+}
+
+// 4.3: a row per goal, Must requirement, rule and question, with the tables and columns each
+// names. Only empty cells are filled; "How" stays the writer's except a rule's "Enforced by".
+function TraceFill({ design, data, set }) {
+  const fill = traceFill(design, data)
+  const n = fill.added + fill.filled
+  return (
+    <div className="sc-tools">
+      <button type="button" className="ss-btn-sm ss-primary" disabled={!n}
+        title="Adds a row for every goal, Must requirement, rule and question, fills Where with the tables and columns each one names (or whose 2.2 candidate traces to it), and a rule's How with its Enforced by choice. Cells you typed in are kept. Check each Where; write each How in your own words."
+        onClick={() => set({ trace: fill.trace })}><Wand2 size={13} /> Fill from the requirements, rules, questions and tables{n ? ` (${n})` : ''}</button>
+    </div>
+  )
 }
 
 // Whether a section has anything filled in (for the dot in the section list).

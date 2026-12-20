@@ -821,6 +821,8 @@ Part 4 presents the final ERD after normalization, explains how you got there, a
 3. Be honest about what the schema alone does not do. Some requirements need application code or database accounts.
 4. Close with remaining risks and next steps.
 
+**Fill from the requirements, rules, questions and tables** adds the missing rows and fills only the empty cells. **Where** gets the tables and columns each item's own words name ("look up a customer by phone" → `customer (phone)`), plus any table whose 2.2 candidate traces to the item. A rule's **How** gets its own *Enforced by* choice. Check each Where: an item that names no table stays empty for you to fill. The rest of **How** is yours to write.
+
 **Example traceability table:**
 
 | Item | How the design meets it | Where |

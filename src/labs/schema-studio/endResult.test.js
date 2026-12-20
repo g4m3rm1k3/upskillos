@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { docDataOf } from './docs.js'
 import { exampleDesign } from './examples.js'
-import { checklistFill, descriptionDraft, questionFromHint, questionHints } from './endResult.js'
+import { checklistFill, descriptionDraft, questionFromHint, questionHints, traceFill, traceWhere } from './endResult.js'
 
 const design = exampleDesign()
 const data = docDataOf(design)
@@ -55,5 +55,34 @@ describe('2.2 candidates from 1.3 and Scratch', () => {
     const again = candidatesFill(design, { ...data, candidates: rows })
     expect(again).toEqual([])
     expect(candidatesFill(design, data).some(r => r.candidate === 'Owner' || r.candidate.startsWith('species'))).toBe(false)
+  })
+})
+
+describe('4.3 filled from the design', () => {
+  const tables = [
+    { name: 'customer', columns: [{ name: 'customer_id', type: 'INTEGER', pk: true }, { name: 'phone', type: 'TEXT' }, { name: 'name', type: 'TEXT' }] },
+    { name: 'orders', columns: [{ name: 'orders_id', type: 'INTEGER', pk: true }, { name: 'order_date', type: 'TEXT' }, { name: 'delivery_fee', type: 'REAL' }, { name: 'customer_id', type: 'INTEGER', fk: { table: 'customer', column: 'customer_id' } }] },
+    { name: 'menu_item', columns: [{ name: 'menu_item_id', type: 'INTEGER', pk: true }, { name: 'name', type: 'TEXT' }] },
+  ]
+  it('names the tables and columns an item mentions, not generic words on their own', () => {
+    expect(traceWhere(tables, 'A customer places orders and pays a delivery fee')).toBe('customer; orders (delivery_fee)')
+    expect(traceWhere(tables, 'Show each menu item by name')).toBe('menu_item (name)')
+    expect(traceWhere(tables, 'Every name is spelled right')).toBe('')
+  })
+  it('adds a row per item, fills only empty cells, and a rule’s How is its Enforced by', () => {
+    const d = { ...docDataOf({ tables }), goals: [{ text: 'Faster orders', objectives: [] }],
+      requirements: [{ text: 'Staff look up a customer by phone', priority: 'Must' }, { text: 'Nice colours', priority: 'Could' }],
+      rules: [{ text: 'Each order belongs to one customer', where: 'Foreign key' }],
+      endResult: { description: '', questions: ['Which menu items sell most?'], checklist: [] },
+      trace: [{ item: 'G1', how: 'my words', where: 'typed by me' }] }
+    const { trace, added } = traceFill({ tables }, d)
+    expect(added).toBe(3)
+    expect(trace).toEqual([
+      { item: 'G1', how: 'my words', where: 'typed by me' },
+      { item: 'UR-01', how: '', where: 'customer (phone)' },
+      { item: 'BR-01', how: 'Foreign key', where: 'customer; orders' },
+      { item: 'Q1', how: '', where: 'menu_item' },
+    ])
+    expect(traceFill({ tables }, { ...d, trace }).added).toBe(0)
   })
 })
