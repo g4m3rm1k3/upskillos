@@ -20,6 +20,7 @@ import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFr
 import { exampleDesign } from './examples.js'
 import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import ProjectMenu from './ProjectMenu.jsx'
+import ScratchView from './ScratchView.jsx'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
@@ -28,6 +29,7 @@ import './studio.css'
 const STORAGE_KEY = 'upskillos.schema-studio.v1'
 
 const VIEWS = [
+  { id: 'scratch', label: 'Scratch' },
   { id: 'diagram', label: 'Diagram' },
   { id: 'normalize', label: 'Normalization' },
   { id: 'sql', label: 'SQL' },
@@ -400,6 +402,7 @@ export default function SchemaStudio() {
           <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} />
         </div>
       )}
+      {view === 'scratch' && <ScratchView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} />}
       {view === 'docs' && <DocsView design={design} commitTyping={commit} details={details} onExport={exportDocs} />}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
       {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView key={projectId} design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}

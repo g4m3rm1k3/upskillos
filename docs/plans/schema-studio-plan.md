@@ -131,6 +131,8 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Sections left out of the document (tick in the section list; `docData.excludeSections`; answers kept) | done, checked in Chromium |
 | Links: 2.2 "Requirement or rule", 4.3 "Item" and any added "Links to items" column pick only real G/O/UR/BR/Q IDs (`linkTargets`, `LinkCell`); moving or deleting an item renumbers links to it (`relink`); export checks warn on links to missing items and on goals, requirements, rules and questions nothing links to; example's 4.3 now covers all of them | done, tests + Chromium |
 | Preview: jump bar of section numbers; the preview follows the section being edited | done, checked in Chromium |
+| Diagram PNGs at up to ~8000 px (`pngScale`, falls back to 2x), SVG copies in the zips; Word lays images out at drawn size | done, checked in Chromium (draft ERD 6828×4284) |
+| Scratch tab (`ScratchView.jsx`, `scratch.js`, `design.scratch`): unsorted data items (name, type, example, note, group), sort, make a table per group or from picked items, add to a table; a hand-typed scratch sheet that becomes a table or items (types guessed); notes. No keys or dependencies decided | done, tests + Chromium |
 
 ## Known limits / next
 
