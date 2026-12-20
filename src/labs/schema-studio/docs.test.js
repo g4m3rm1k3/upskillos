@@ -191,3 +191,12 @@ describe('the report holds only data and the writer’s notes', () => {
     expect(s02).not.toContain('Goal')
   })
 })
+
+describe('dependency diagrams', () => {
+  it('label a table already in 3NF as 3NF, and show the 1NF to 3NF series only for a table that is split', () => {
+    const md = designDoc(exampleDesign())
+    expect(md).toContain('3NF · supplier')
+    expect(md).not.toContain('1NF · supplier')
+    expect(md).toContain('1NF · visit_sheet')
+  })
+})

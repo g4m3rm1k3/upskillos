@@ -13,8 +13,13 @@ import { downloadBlob, downloadPngZip, safeFileName, svgToPngBlob } from './expo
 // The file name of each diagram in the sequence, in order.
 export function stepSheets(t, allNames) {
   const steps = normalizationSteps(t, allNames)
-  const sheets = [{ step: 1, name: `1_1NF_${t.name}`, table: t, title: `1NF · ${t.name}` }]
-  if (analyzeTable(t).form !== '3NF') {
+  // A table already in 3NF is one diagram, labeled 3NF; the 1NF → 2NF → 3NF series is only
+  // for a table that is split.
+  const done = analyzeTable(t).form === '3NF'
+  const sheets = [done
+    ? { step: 1, name: `3NF_${t.name}`, table: t, title: `3NF · ${t.name}` }
+    : { step: 1, name: `1_1NF_${t.name}`, table: t, title: `1NF · ${t.name}` }]
+  if (!done) {
     steps.twoNF.forEach(x => sheets.push({ step: 2, name: `2_2NF_${x.name}`, table: x, title: `2NF · ${x.name}` }))
     steps.threeNF.forEach(x => sheets.push({ step: 3, name: `3_3NF_${x.name}`, table: x, title: `3NF · ${x.name}` }))
   }
@@ -112,7 +117,7 @@ export default function NormalizeView({ design, commit, selectedTableId, onSelec
               </div>
             )}
             <section className="nv-step">
-              <h3><span className="nv-num">1</span> 1NF: the table as it is</h3>
+              <h3><span className="nv-num">1</span> {a.form === '3NF' ? '3NF: the table as it is' : '1NF: the table as it is'}</h3>
               <p>Every cell holds one value and the key <code>{a.key.join(', ')}</code> identifies each row. {a.form === '3NF'
                 ? 'Every other column depends on the key, the whole key and nothing but the key, so it is already in 3NF: no split needed.'
                 : `It still has ${partial.length ? `${partial.length} partial` : ''}${partial.length && transitive.length ? ' and ' : ''}${transitive.length ? `${transitive.length} transitive` : ''} dependenc${partial.length + transitive.length === 1 ? 'y' : 'ies'}.`}
