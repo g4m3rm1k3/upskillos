@@ -18,7 +18,7 @@ describe('design document', () => {
     expect(md).toContain('- O3.1: The practice manager can list every item')
     expect(md).toContain('- [x] All five questions can be answered from the tables')
     expect(md).toContain('| email | Where orders are sent |')
-    expect(md).toContain('2NF? No: partial dependencies on part of the key (visit_id, treatment_code): visit_id → visit_date, pet_id, vet_id; treatment_code → treatment_name, unit_price.')
+    expect(md).toContain('2NF: No. Partial dependencies on part of the key (visit_id, treatment_code): visit_id → visit_date, pet_id, vet_id; treatment_code → treatment_name, unit_price.')
   })
 
   it('leaves out the noise: no blanks, no empty rows, no repeated key listings', () => {

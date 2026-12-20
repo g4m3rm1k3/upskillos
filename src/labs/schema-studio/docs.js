@@ -89,19 +89,19 @@ function normalizationBlock(t, images) {
   const groups = dependencyGroups(t)
   const partial = a.issues.filter(i => i.verdict === 'part')
   const transitive = a.issues.filter(i => i.verdict === 'nonkey')
-  const lines = [`#### ${t.name}`, '', `- Table: ${t.name}`, `- Primary key: ${a.key.length ? list(a.key) : '(none)'}`]
-  lines.push(`- Dependencies (determinant → dependents)${a.assumed ? ', assumed: none were entered, so the key is taken to decide every column' : ''}:`)
+  const lines = [`#### ${t.name}`, '', `- Table: ${t.name}`, `- Primary key: ${a.key.length ? list(a.key) : 'none'}`]
+  lines.push(`- Functional dependencies (determinant → dependents)${a.assumed ? ', assumed: the primary key determines every column' : ''}:`)
   for (const g of groups) lines.push(`  - ${list(g.from)} → ${g.to.join(', ')} (${g.kind})`)
-  if (!groups.length) lines.push('  - (none)')
+  if (!groups.length) lines.push('  - None')
   lines.push('- Dependency diagrams:')
   for (const sh of images.deps[t.name] || []) lines.push(`  - ${sh.title}: ![${sh.title}](${sh.path})`)
-  lines.push(`- 1NF? ${a.form === 'none' ? 'No: there is no primary key, so nothing identifies a row.' : `Yes: one value per cell, and ${list(a.key)} identifies each row.`}`)
+  lines.push(`- 1NF: ${a.form === 'none' ? 'No. There is no primary key, so no column identifies a row.' : `Yes. Each cell holds one value, and ${list(a.key)} identifies each row.`}`)
   if (a.form !== 'none') {
     const said = kind => groups.filter(g => g.kind === kind).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; ')
-    lines.push(`- 2NF? ${partial.length ? `No: partial dependencies on part of the key ${list(a.key)}: ${said('partial')}. Those values repeat on every row sharing that part of the key.` : a.key.length > 1 ? 'Yes: every non-key column needs the whole key.' : 'Yes: the key is one column, so nothing can depend on part of it.'}`)
-    lines.push(`- 3NF? ${transitive.length ? `No${partial.length ? ' (it isn’t in 2NF either)' : ''}: transitive dependencies through non-key columns: ${said('transitive')}. Those values repeat on every row with the same determinant.` : partial.length ? 'No: it isn’t in 2NF, and 3NF requires 2NF. No transitive dependencies.' : 'Yes: no non-key column is decided by another non-key column.'}`)
+    lines.push(`- 2NF: ${partial.length ? `No. Partial dependencies on part of the key ${list(a.key)}: ${said('partial')}.` : a.key.length > 1 ? 'Yes. Every non-key column depends on the whole key.' : 'Yes. The key is a single column, so no partial dependency is possible.'}`)
+    lines.push(`- 3NF: ${transitive.length ? `No. Transitive dependencies through non-key columns: ${said('transitive')}.` : partial.length ? 'No. The table is not in 2NF, which 3NF requires.' : 'Yes. No non-key column depends on another non-key column.'}`)
   }
-  if (a.intended) lines.push(`- Kept in ${a.form} on purpose (denormalized).`)
+  if (a.intended) lines.push(`- Denormalized by design: kept in ${a.form}.`)
   else if (a.issues.length) {
     const parts = splitTable(t, [])
     lines.push(`- Split into: ${parts.map(p => `${p.name}(${p.columns.map(c => `${c.name}${c.pk ? ' PK' : ''}${c.fk ? ' FK' : ''}`).join(', ')})`).join('; ')}`)
@@ -149,16 +149,16 @@ const HML = ['H', 'M', 'L']
 export const RULE_TYPES = ['Mandatory one-to-many', 'Optional one-to-many', 'Many-to-many', 'One-to-one', 'Uniqueness', 'Validation', 'Business process', 'Security']
 export const RULE_WHERE = ['Primary key', 'Foreign key', 'NOT NULL', 'UNIQUE constraint', 'CHECK constraint', 'Trigger', 'Application', 'Report or manual check']
 export const GRIDS = {
-  stakeholders: [{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data' },
-    { key: 'power', label: 'Power', doc: 'Power H/M/L', options: HML, width: 70 }, { key: 'interest', label: 'Interest', doc: 'Interest H/M/L', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them' }],
-  requirements: [{ key: 'type', label: 'F / NF', doc: 'Type F or NF', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___', doc: 'Requirement' },
-    { key: 'stakeholder', label: 'Stakeholder', width: '14%', pick: 'stakeholders' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could', 'Won’t'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
-  rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%', options: ['', ...RULE_TYPES], other: true },
-    { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%', options: ['', ...RULE_WHERE], other: true }],
-  candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision: entity, attribute, or left out', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
-    { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '20%', link: true }],
+  stakeholders: [{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data', doc: 'Use of the data' },
+    { key: 'power', label: 'Power', doc: 'Power H/M/L', options: HML, width: 70 }, { key: 'interest', label: 'Interest', doc: 'Interest H/M/L', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them', doc: 'Communication' }],
+  requirements: [{ key: 'type', label: 'F / NF', doc: 'Type', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___', doc: 'Requirement' },
+    { key: 'stakeholder', label: 'Stakeholder', width: '14%', pick: 'stakeholders' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could', 'Won’t'], width: 90 }, { key: 'check', label: 'Check that proves it', doc: 'Acceptance check' }],
+  rules: [{ key: 'text', label: 'Rule (always true or false)', doc: 'Rule' }, { key: 'type', label: 'Type', width: '18%', options: ['', ...RULE_TYPES], other: true },
+    { key: 'where', label: 'Enforced where: constraint, trigger, or application', doc: 'Enforced by', width: '30%', options: ['', ...RULE_WHERE], other: true }],
+  candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
+    { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', doc: 'Traces to', width: '20%', link: true }],
   decisions: [{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }],
-  trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', width: '22%', link: true }, { key: 'how', label: 'How the design meets it' }, { key: 'where', label: 'Where: tables and columns' }],
+  trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', doc: 'Item', width: '22%', link: true }, { key: 'how', label: 'How the design meets it', doc: 'How the design satisfies it' }, { key: 'where', label: 'Where: tables and columns', doc: 'Tables and columns' }],
 }
 // Columns whose cells pick a stakeholder from 0.2 (pick: 'stakeholders'): the names offered.
 export const stakeholderNames = data => [...new Set(data.stakeholders.map(s => String(s.name ?? '').trim()).filter(Boolean))]
@@ -388,35 +388,35 @@ function sectionBody(id, design, data, ctx) {
       const m = crudMatrix(data)
       return [
         ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}${blank(p.name) ? '' : `: ${p.name.trim()}`}`, ...(p.steps || []).filter(st => !blank(st.text)).map(stepLine)].join('\n')),
-        ...(m.things.length ? ['Data each process touches (C = create, R = read, U = update, D = delete):', table(['Process', ...m.things], m.rows.map(r => [r.process, ...r.cells]))] : []),
+        ...(m.things.length ? ['Data access by process (C = create, R = read, U = update, D = delete):', table(['Process', ...m.things], m.rows.map(r => [r.process, ...r.cells]))] : []),
         ...(data.rules.length ? ['Business rules:', gridTable(data, 'rules', data.rules, ids.rule)] : []),
-        ...(rules.length ? ['Rules the schema already enforces (from its constraints):', table(['ID', 'Rule', 'Type', 'Enforced by'], rules)] : []), ...notes]
+        ...(rules.length ? ['Rules enforced by schema constraints:', table(['ID', 'Rule', 'Type', 'Enforced by'], rules)] : []), ...notes]
     }
     case '1.4':
       const qs = data.endResult.questions.map((q, i) => [i, q]).filter(([, q]) => !blank(q))
       const cl = data.endResult.checklist.filter(c => !blank(c.text))
       return [orBlank(data.endResult.description, ''),
-        ...(qs.length ? ['Questions it must answer:', qs.map(([i, q]) => `- ${ids.question(i)}: ${q.trim()}`).join('\n')] : []),
+        ...(qs.length ? ['Questions the database must answer:', qs.map(([i, q]) => `- ${ids.question(i)}: ${q.trim()}`).join('\n')] : []),
         ...(cl.length ? ['Success checklist:', cl.map(c => `- [${c.done ? 'x' : ' '}] ${c.text.trim()}`).join('\n')] : []), ...notes]
     case '2.1': {
       const m = data.modeling
-      return [[['Approaches considered', m.considered], ['Chosen approach', m.chosen], ['Reason (tied to my requirements)', m.reason], ['Notation', m.notation]].filter(([, v]) => !blank(v)).map(([k, v]) => `- ${k}: ${v.trim()}`).join('\n'), ...notes]
+      return [[['Approaches considered', m.considered], ['Chosen approach', m.chosen], ['Rationale', m.reason], ['Notation', m.notation]].filter(([, v]) => !blank(v)).map(([k, v]) => `- ${k}: ${v.trim()}`).join('\n'), ...notes]
     }
     case '2.2':
       return [gridTable(data, 'candidates', data.candidates), ...notes]
     case '2.3':
       return [...design.tables.flatMap(t => {
         const key = t.columns.filter(c => c.pk).map(c => c.name)
-        return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : '(none)'}`, table(['Attribute', 'Meaning', 'Example', 'Required?', 'Notes'],
+        return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : 'none'}`, table(['Attribute', 'Meaning', 'Example', 'Required', 'Notes'],
           t.columns.map((c, i) => [c.name, c.note || '', t.rows[0]?.[i] ?? '', c.pk || c.notNull ? 'Yes' : 'No',
             [c.pk && 'identifier', c.fk?.table && `refers to ${c.fk.table}.${c.fk.column}`].filter(Boolean).join('; ')]))]
-      }), ...(rels.length ? ['Relationships in words:',
+      }), ...(rels.length ? ['Relationships:',
         rels.map(r => `- Each ${r.to.name} has ${childWords(r)} ${r.from.name}; each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name} (through ${r.fromColumn.name}).`).join('\n')] : []), ...notes]
     case '3.1':
-      return [`![Draft ERD](${images.draft})`, 'Tables at a glance:', glance(design.tables), ...notes]
+      return [`![Draft ERD](${images.draft})`, 'Tables and columns:', glance(design.tables), ...notes]
     case '3.2':
       return [table(['Table', 'Primary key', 'Foreign keys and what they point to', 'Other unique columns'], design.tables.map(t => [t.name,
-        list(t.columns.filter(c => c.pk).map(c => c.name)) || '(none)',
+        list(t.columns.filter(c => c.pk).map(c => c.name)) || 'None',
         t.columns.filter(c => c.fk?.table).map(c => `${c.name} → ${c.fk.table}.${c.fk.column}`).join('; '),
         t.columns.filter(c => c.unique && !c.pk).map(c => c.name).join(', ')])), ...notes]
     case '3.3':
@@ -429,19 +429,19 @@ function sectionBody(id, design, data, ctx) {
         t.name, c.name, c.type, c.pk || c.notNull ? 'NOT NULL' : 'NULL',
         [c.default !== '' && c.default != null && `DEFAULT ${c.default}`, c.check?.trim() && `CHECK (${c.check.trim()})`].filter(Boolean).join(', ')]))), ...notes]
     case '3.5':
-      return [...design.tables.map(t => normalizationBlock(t, images)), 'Proof summary:',
+      return [...design.tables.map(t => normalizationBlock(t, images)), 'Normalization summary:',
         table(['Table', 'Primary key', 'Dependencies found', '1NF', '2NF', '3NF', 'Verdict'], nfs.map(([t, a]) => {
           const n = a.form === 'none' ? 0 : a.form === '1NF' ? 1 : a.form === '2NF' ? 2 : 3
-          return [t.name, list(a.key) || '(none)', dependencyGroups(t).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; '),
+          return [t.name, list(a.key) || 'None', dependencyGroups(t).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; '),
             n >= 1 ? 'Yes' : 'No', n >= 2 ? 'Yes' : 'No', n >= 3 ? 'Yes' : 'No',
-            a.intended ? `${a.form}, kept on purpose` : a.assumed ? '3NF assumed (dependencies not reviewed)' : n === 3 ? '3NF' : `${a.form}: split`]
+            a.intended ? `${a.form} (denormalized by design)` : a.assumed ? '3NF (assumed)' : n === 3 ? '3NF' : `${a.form}; split`]
         })), ...notes]
     case '4.1': {
       const splits = nfs.filter(([t, a]) => a.issues.length && !t.keepForm)
-      return [`![Final ERD](${images.final})`, 'What changed from the draft ERD, and why:', splits.length
+      return [`![Final ERD](${images.final})`, 'Changes from the draft ERD:', splits.length
         ? splits.map(([t, a]) => `- ${t.name} was split to remove ${a.issues.length} ${a.form === '1NF' ? 'partial/transitive' : 'transitive'} dependenc${a.issues.length === 1 ? 'y' : 'ies'}: ${splitTable(t, []).map(x => x.name).join(', ')}.`).join('\n')
-        : '- Nothing: every table was already in 3NF (or kept below it on purpose).', ...notes,
-      ...(images.finalDesign ? ['Final tables:', glance(images.finalDesign.tables)] : [])]
+        : '- None. Every table was already in 3NF or is denormalized by design.', ...notes,
+      ...(images.finalDesign ? ['Final tables and columns:', glance(images.finalDesign.tables)] : [])]
     }
     case '4.2': {
       const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '' }))
@@ -453,7 +453,7 @@ function sectionBody(id, design, data, ctx) {
         ...rules.filter(r => /Application/.test(r[3])).map(r => [r[0], r[1], r[3]])]
       const beyond = [orBlank(data.schemaGaps, ''), appRules.map(r => `- ${r[0]}: ${r[1]} (${r[2] || 'application'})`).join('\n')].filter(Boolean).join('\n\n')
       return [gridTable(data, 'trace', data.trace.filter(x => !blank(x.item) || !blank(x.how))),
-        ...(beyond ? ['What the schema does not do by itself, and what does:', beyond] : []),
+        ...(beyond ? ['Rules enforced outside the schema:', beyond] : []),
         ...(blank(data.gaps) ? [] : ['Gaps and next steps:', data.gaps.trim()]), ...notes]
     }
     case 'sources':
