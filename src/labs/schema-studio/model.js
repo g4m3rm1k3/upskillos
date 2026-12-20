@@ -85,6 +85,29 @@ export function updateColumn(design, tableId, colId, patch) {
   return updateColumnIn(design, table, old, patch, renamed)
 }
 
+// Every foreign key has the type of the column it references: set when the link is made, and
+// followed when that column's type changes. Returns the design unchanged when all match.
+export function fkTypesMatch(design) {
+  const typeOf = new Map(design.tables.flatMap(t => t.columns.map(c => [`${t.name}.${c.name}`, c.type])))
+  let changed = false
+  const tables = design.tables.map(t => {
+    let tc = false
+    const columns = t.columns.map(c => {
+      const want = c.fk ? typeOf.get(`${c.fk.table}.${c.fk.column}`) : undefined
+      if (!want || want === c.type) return c
+      tc = true
+      return { ...c, type: want }
+    })
+    if (!tc) return t
+    changed = true
+    return { ...t, columns }
+  })
+  return changed ? { ...design, tables } : design
+}
+
+// The rules kept on every change: foreign key types match, keys in order.
+export const tidyDesign = design => keysInOrder(fkTypesMatch(design))
+
 // Column order in every table: primary key columns first, then the other columns, then
 // foreign keys last (a column that is both, as in a junction table, counts as primary key).
 // Order within each block is kept, and the sample rows move with their columns. Tables

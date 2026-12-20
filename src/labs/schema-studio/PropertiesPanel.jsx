@@ -37,7 +37,9 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
         <input className="ss-in ss-colname" value={col.name} onChange={e => set({ name: e.target.value })} aria-label="Column name" />
-        <TypePicker value={col.type} onChange={type => set({ type })} />
+        {col.fk && fkTable?.columns.some(c => c.name === col.fk.column)
+          ? <span className="ss-in ss-fktype" title={`A foreign key has the type of the key it references: change ${col.fk.table}.${col.fk.column} and this follows`}>{col.type} <span className="ss-muted">as {col.fk.table}.{col.fk.column}</span></span>
+          : <TypePicker value={col.type} onChange={type => set({ type })} />}
         <label className="ss-flag" title="Primary key"><input type="checkbox" checked={col.pk} onChange={e => set({ pk: e.target.checked, notNull: e.target.checked || col.notNull, dependsOn: e.target.checked ? [] : col.dependsOn })} />PK</label>
         <label className="ss-flag" title="NOT NULL"><input type="checkbox" checked={col.notNull || col.pk} disabled={col.pk} onChange={e => set({ notNull: e.target.checked })} />NN</label>
         <label className="ss-flag" title="UNIQUE"><input type="checkbox" checked={col.unique} disabled={col.pk} onChange={e => set({ unique: e.target.checked })} />UQ</label>

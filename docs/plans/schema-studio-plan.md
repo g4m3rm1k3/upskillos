@@ -146,6 +146,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | 2.2 Fill from 1.3 and Scratch (`candidatesFill`): each thing the steps touch and each Scratch group as Entity (reason: touched by P1 and P3 / a group in Scratch), each step attribute and group item as Attribute (reason: detail of Thing, P1 step 2) under its entity; skips names already listed, a name that is a detail of two things gets "(Thing)"; links left for the writer | done, checked in Chromium |
 | Tables made from Scratch (groups, picked items, the sheet) start with `<table>_id` INTEGER primary key, numbered 1, 2… in the sample rows (`withIdColumn`); an item already named `<table>_id` or `id` becomes the key instead (owner's request, replacing "Scratch never guesses keys") | done, tests |
 | Column order in every table, always: primary keys first, other columns, foreign keys last (owner's order; a PK that is also an FK counts as PK); applied on every change, on load and on switching project (`keysInOrder` in `useHistory`), rows moved with their columns; Up/Down reorder within a block | done, checked in Chromium (saved project out of order opens in order) |
+| Foreign key types follow the referenced column, on every change and on load (`fkTypesMatch`, with `keysInOrder` in `tidyDesign`); the FK's type box shows "INTEGER as address.address_id" instead of a picker | done, checked in Chromium |
 
 ## Known limits / next
 

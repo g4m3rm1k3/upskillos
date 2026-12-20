@@ -225,3 +225,18 @@ describe('keys in order', () => {
     expect(keysInOrder(ordered)).toBe(ordered)
   })
 })
+
+describe('foreign key types', () => {
+  it('follow the key they reference, now and when it changes', async () => {
+    const { fkTypesMatch, tidyDesign } = await import('./model.js')
+    const d = { tables: [
+      { id: 'a', name: 'address', x: 0, y: 0, rows: [], columns: [newColumn('address_id', { pk: true, type: 'INTEGER' })] },
+      { id: 'c', name: 'customer', x: 0, y: 0, rows: [], columns: [newColumn('address_id', { fk: { table: 'address', column: 'address_id' } }), newColumn('customer_id', { pk: true })] },
+    ] }
+    const t = tidyDesign(d)
+    expect(t.tables[1].columns.map(c => [c.name, c.type])).toEqual([['customer_id', 'TEXT'], ['address_id', 'INTEGER']])
+    const changed = updateColumn(t, 'a', t.tables[0].columns[0].id, { type: 'BIGINT' })
+    expect(fkTypesMatch(changed).tables[1].columns[1].type).toBe('BIGINT')
+    expect(fkTypesMatch(t)).toBe(t)
+  })
+})

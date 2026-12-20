@@ -605,3 +605,5 @@
 .dv-hints ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .dv-hints li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .dv-hints li > span { flex: 1; }
+.ss-fktype { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; background: var(--app-sunk); cursor: default; }
+.ss-fktype .ss-muted { color: var(--app-muted); font-size: 11px; }
