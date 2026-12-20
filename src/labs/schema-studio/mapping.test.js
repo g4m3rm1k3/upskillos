@@ -74,15 +74,14 @@ describe('sending to Scratch', () => {
     expect(res.added).toBe(0)
   })
 
-  it('sends roles as a Role and a Role permission group', () => {
-    const res = rolesToScratch({ tables: [] }, [{ role: 'Clerk' }, { role: 'Manager' }], ['Orders'])
-    const items = scratchOf(res.design).items
-    expect(items.map(i => `${i.group}: ${i.name}`)).toEqual([
-      'Role: role name', 'Role permission: data area', 'Role permission: can create', 'Role permission: can read',
-      'Role permission: can update', 'Role permission: can delete',
-    ])
-    expect(items[2].type).toBe('BOOLEAN')
-    expect(items[0].note).toContain('Clerk, Manager')
-    expect(rolesToScratch(res.design, [{ role: 'Clerk' }], ['Orders']).added).toBe(0)
+  it('sends the roles: a Role group, and the roles as sheet rows when the sheet is blank', () => {
+    const roles = [{ role: 'Clerk', for: ['Front desk'] }, { role: 'Manager', for: [] }, { role: '' }]
+    const res = rolesToScratch({ tables: [] }, roles)
+    const s = scratchOf(res.design)
+    expect(s.items.map(i => `${i.group}: ${i.name}`)).toEqual(['Role: role name'])
+    expect(s.items[0].note).toBe('The roles: Clerk, Manager')
+    expect(s.sheet).toEqual({ headings: ['role name', 'for'], rows: [['Clerk', 'Front desk'], ['Manager', '']] })
+    const again = rolesToScratch(res.design, roles)
+    expect([again.added, again.rows]).toEqual([0, 0])
   })
 })

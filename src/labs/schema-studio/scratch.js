@@ -258,14 +258,18 @@ export function sendToScratch(design, entries) {
   }
   return { design: withScratch(design, { items: [...s.items, ...add] }), added: add.length, skipped }
 }
-// The roles as Scratch items: a Role table (one row per role) and, if access is to be stored
-// in the database, a Role permission table (one row per role and data area).
-export function rolesToScratch(design, roles, areas) {
-  const names = roles.map(r => String(r.role || '').trim()).filter(Boolean)
-  const from = '1.2 roles'
-  return sendToScratch(design, [
-    { name: 'role name', group: 'Role', example: names[0] || '', note: names.length ? `One row per role: ${names.join(', ')}` : 'One row per role', from },
-    { name: 'data area', group: 'Role permission', example: areas[0] || '', note: 'One row per role and data area', from },
-    ...['create', 'read', 'update', 'delete'].map(v => ({ name: `can ${v}`, group: 'Role permission', type: 'BOOLEAN', example: 'true', from })),
+// The roles as Scratch data: a Role group with "role name" (the roles listed in its note), and,
+// when the sheet is still blank, one sheet row per role (its name and who it's for) so the
+// actual roles are there to look at. Returns sendToScratch's result plus `rows` put in the sheet.
+export function rolesToScratch(design, roles) {
+  const list = roles.filter(r => String(r.role || '').trim())
+  const names = list.map(r => r.role.trim())
+  const res = sendToScratch(design, [
+    { name: 'role name', group: 'Role', example: names[0] || '', note: `The roles: ${names.join(', ')}`, from: '1.2 roles' },
   ])
+  const sheet = scratchOf(res.design).sheet
+  const blankSheet = [...sheet.headings, ...sheet.rows.flat()].every(v => !String(v ?? '').trim())
+  if (!blankSheet || !list.length) return { ...res, rows: 0 }
+  const rows = list.map(r => [r.role.trim(), (r.for || []).join(', ')])
+  return { ...res, design: withScratch(res.design, { sheet: { headings: ['role name', 'for'], rows } }), rows: rows.length }
 }

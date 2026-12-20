@@ -547,8 +547,12 @@ function RolesEditor({ design, data, set, commitDesign }) {
           </button>
         )}
         {data.roles.some(r => String(r.role || '').trim()) && (
-          <button type="button" className="ss-btn-sm" title="Adds a Role group (role name) and a Role permission group (data area, can create… can delete) to Scratch, to try as tables"
-            onClick={() => { const res = rolesToScratch(design, data.roles, areas); if (res.added) commitDesign(res.design); setSent(`${res.added} sent to Scratch${res.skipped ? `, ${res.skipped} already there` : ''}`) }}>
+          <button type="button" className="ss-btn-sm" title="Adds a Role group to Scratch (role name, with your roles listed), and your roles as rows of the Scratch sheet if it is empty"
+            onClick={() => {
+              const res = rolesToScratch(design, data.roles)
+              if (res.added || res.rows) commitDesign(res.design)
+              setSent([res.added ? 'Role group added to Scratch' : 'Role group already in Scratch', res.rows ? `${res.rows} roles put in the Scratch sheet` : ''].filter(Boolean).join('; '))
+            }}>
             <ListPlus size={13} /> Send roles to Scratch
           </button>
         )}
