@@ -143,6 +143,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Scratch keeps items made into tables: an item gets `tableId` instead of leaving the list; "In tables" lists them (Use again, Delete); when the table is deleted the stale id is dropped (`scratchOf`) and the items are back in the list | done, checked in Chromium |
 | 1.3 rules: Type and Enforced where are lists (`RULE_TYPES`, `RULE_WHERE`, column flag `other: true`, `ChoiceCell`) with Other… for your own; the guide has a table of the types | done, checked in Chromium |
 | 1.4 filled from earlier sections (`endResult.js`): Draft from earlier sections (holds: 1.3 things; used by: who the roles are for; to: the processes; "It replaces ____" left blank), Where questions hide (steps that read data and Must requirements; Start a question or skip, `usedHints`), Fill the checklist (each objective, Must requirement, rule with where, question; skips IDs already listed) | done, checked in Chromium |
+| 2.2 Fill from 1.3 and Scratch (`candidatesFill`): each thing the steps touch and each Scratch group as Entity (reason: touched by P1 and P3 / a group in Scratch), each step attribute and group item as Attribute (reason: detail of Thing, P1 step 2) under its entity; skips names already listed, a name that is a detail of two things gets "(Thing)"; links left for the writer | done, checked in Chromium |
 
 ## Known limits / next
 

@@ -38,3 +38,19 @@ describe('1.4 filled from earlier sections', () => {
     expect(again).toEqual([])
   })
 })
+
+describe('2.2 candidates from 1.3 and Scratch', () => {
+  it('lists each thing as an Entity followed by its attributes, with where they came from', async () => {
+    const { candidatesFill } = await import('./endResult.js')
+    const rows = candidatesFill(design, { ...data, candidates: [] })
+    expect(rows[0]).toEqual({ candidate: 'Owner', decision: 'Entity', reason: 'Touched by P1 (1.3)', ref: '' })
+    expect(rows[1]).toEqual({ candidate: 'owner name', decision: 'Attribute', reason: 'Detail of Owner (P1 step 1)', ref: '' })
+    expect(rows.find(r => r.candidate === 'Stock item').reason).toBe('Touched by P2 and P4 (1.3)')
+    // "quantity" is on Visit line and on Stock order: the second is named for its thing.
+    expect(rows.filter(r => r.candidate.startsWith('quantity')).map(r => r.candidate)).toEqual(['quantity', 'quantity (Stock order)'])
+    // Already listed (the example's own 2.2): nothing twice.
+    const again = candidatesFill(design, { ...data, candidates: rows })
+    expect(again).toEqual([])
+    expect(candidatesFill(design, data).some(r => r.candidate === 'Owner' || r.candidate.startsWith('species'))).toBe(false)
+  })
+})

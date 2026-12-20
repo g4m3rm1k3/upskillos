@@ -14,9 +14,9 @@ import { arrange } from './layout.js'
 import { GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
-import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepTouches, thingKey } from './mapping.js'
+import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
-import { checklistFill, descriptionDraft, questionFromHint, questionHints } from './endResult.js'
+import { candidatesFill, checklistFill, descriptionDraft, questionFromHint, questionHints } from './endResult.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
 export function parseGuide(md) {
@@ -360,7 +360,7 @@ function ProcessesEditor({ design, data, set, commitDesign }) {
               const touches = st.touches || []
               const setT = next => setStep(pi, si, { ...st, touches: next })
               const names = stepTouches(st).map(t => t.thing.trim())
-              const target = names.includes(st.attrsFor) ? st.attrsFor : (stepTouches(st).find(t => (t.crud || []).includes('C'))?.thing.trim() || names[0] || '')
+              const target = stepAttrTarget(st)
               const own = issues.filter(x => x.process === pi && x.step === si)
               const key = `${pi}.${si}`
               return (
@@ -766,10 +766,19 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
       return (
         <>
           <DocGrid name="candidates" data={data} set={set} label="Candidates" rows={data.candidates} onChange={candidates => set({ candidates })} addLabel="Add candidate" />
-          <button type="button" className="ss-btn-sm" onClick={() => {
-            const have = new Set(data.candidates.map(c => c.candidate))
-            set({ candidates: [...data.candidates, ...design.tables.filter(t => !have.has(t.name)).map(t => ({ candidate: t.name, decision: 'Entity', reason: '', ref: '' }))] })
-          }}><ListPlus size={13} /> Add every table as a candidate</button>
+          <div className="sc-tools">
+            {(() => {
+              const fill = candidatesFill(design, data)
+              return (
+                <button type="button" className="ss-btn-sm ss-primary" disabled={!fill.length} title="Each thing your 1.3 steps touch and each Scratch group as an Entity, each attribute as an Attribute, with where it came from as the reason. Ones already listed are skipped."
+                  onClick={() => set({ candidates: [...data.candidates, ...fill] })}><Wand2 size={13} /> Fill from 1.3 and Scratch{fill.length ? ` (${fill.length})` : ''}</button>
+              )
+            })()}
+            <button type="button" className="ss-btn-sm" onClick={() => {
+              const have = new Set(data.candidates.map(c => thingKey(c.candidate)))
+              set({ candidates: [...data.candidates, ...design.tables.filter(t => !have.has(thingKey(t.name))).map(t => ({ candidate: t.name, decision: 'Entity', reason: '', ref: '' }))] })
+            }}><ListPlus size={13} /> Add every table as a candidate</button>
+          </div>
           {notes}
         </>
       )

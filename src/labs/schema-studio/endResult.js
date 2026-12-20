@@ -3,7 +3,8 @@
 //   - questions it must answer, started from the steps that read data and the Must requirements
 //   - the success checklist: each objective, Must requirement, rule and question
 import { ids } from './docs.js'
-import { processThings, stepTouches } from './mapping.js'
+import { processThings, stepAttrTarget, stepTouches, thingKey, attrList } from './mapping.js'
+import { groupsOf, scratchOf } from './scratch.js'
 
 const clean = v => String(v ?? '').trim()
 const words = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`)
@@ -53,4 +54,48 @@ export function checklistFill(data) {
   data.rules.forEach((r, i) => { if (clean(r.text)) add(ids.rule(i), `is enforced${clean(r.where) ? ` (${clean(r.where)})` : ''}: ${clean(r.text)}`) })
   data.endResult.questions.forEach((q, i) => { if (clean(q)) add(ids.question(i), 'can be answered from the tables') })
   return items
+}
+
+// ── 2.2 candidates from 1.3 and Scratch ─────────────────────────────────────
+// Each thing the steps touch is an Entity and each attribute listed on a step an Attribute
+// (the writer already made those calls in 1.3); each Scratch group is an Entity and its items
+// Attributes. The reason says where each came from. A name already listed is skipped; the
+// link to a requirement or rule is left for the writer to pick.
+export function candidatesFill(design, data) {
+  const have = new Set(data.candidates.map(c => thingKey(c.candidate)))
+  const rows = []
+  const add = (candidate, decision, reason) => {
+    const k = thingKey(candidate)
+    if (!k || have.has(k)) return
+    have.add(k)
+    rows.push({ candidate: clean(candidate), decision, reason, ref: '' })
+  }
+  // An attribute whose name is already listed as a detail of another thing is listed again as
+  // "name (Thing)"; one listed any other way (by the writer) is left alone.
+  const addAttr = (name, thing, from) => {
+    const reason = `Detail of ${thing} (${from})`
+    if (!have.has(thingKey(name))) add(name, 'Attribute', reason)
+    else {
+      const same = [...data.candidates, ...rows].filter(r => thingKey(r.candidate) === thingKey(name)).map(r => String(r.reason || ''))
+      if (same.every(r => r.startsWith('Detail of ') && !r.startsWith(`Detail of ${thing} `))) add(`${clean(name)} (${thing})`, 'Attribute', reason)
+    }
+  }
+  const attrsOf = new Map()
+  data.processes.forEach((p, pi) => (p.steps || []).forEach((st, si) => {
+    const target = stepAttrTarget(st)
+    if (!target) return
+    const k = thingKey(target)
+    if (!attrsOf.has(k)) attrsOf.set(k, [])
+    attrList(st.attrs).forEach(a => attrsOf.get(k).push({ name: a, from: `${ids.process(pi)} step ${si + 1}` }))
+  }))
+  for (const t of processThings(data)) {
+    const procs = unique(t.uses.map(u => ids.process(u.pi)))
+    add(t.name, 'Entity', `Touched by ${words(procs)} (1.3)`)
+    for (const a of attrsOf.get(t.key) || []) addAttr(a.name, t.name, a.from)
+  }
+  for (const g of groupsOf(scratchOf(design).items)) {
+    add(g.name, 'Entity', 'A group in Scratch')
+    for (const it of g.items) addAttr(it.name, g.name, 'Scratch')
+  }
+  return rows
 }

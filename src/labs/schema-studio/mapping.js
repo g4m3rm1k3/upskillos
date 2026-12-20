@@ -163,3 +163,11 @@ export function renameThing(data, from, to) {
   }))
   return { ...data, processes }
 }
+
+// The thing a step's attributes belong to: the one picked, else the one it creates, else the first.
+export function stepAttrTarget(st) {
+  const ts = stepTouches(st)
+  const names = ts.map(t => t.thing.trim())
+  if (names.includes(st.attrsFor)) return st.attrsFor
+  return ts.find(t => (t.crud || []).includes('C'))?.thing.trim() || names[0] || ''
+}
