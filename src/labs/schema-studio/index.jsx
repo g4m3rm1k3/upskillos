@@ -22,7 +22,7 @@ import { createProject, deleteProject, listProjects, loadProject, openLastProjec
 import ProjectMenu from './ProjectMenu.jsx'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
-import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
+import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
 import './studio.css'
 
 const STORAGE_KEY = 'upskillos.schema-studio.v1'
@@ -259,13 +259,14 @@ export default function SchemaStudio() {
     if (!job) return
     try {
       if (job.kind === 'docs') {
-        // Each diagram as a PNG, with its size for Word (rendered at 2x).
+        // Each diagram as a high-resolution PNG (zoomable in Word), laid out at its drawn size,
+        // and as an SVG for the zip.
         const pngs = []
+        const svgFiles = []
         for (let i = 0; i < svgs.length; i++) {
           const blob = await svgToPngBlob(svgs[i])
-          const bmp = await createImageBitmap(blob)
-          pngs.push({ name: job.sheets[i].name, blob, width: bmp.width / 2, height: bmp.height / 2 })
-          bmp.close?.()
+          pngs.push({ name: job.sheets[i].name, blob, ...svgSize(svgs[i]) })
+          svgFiles.push({ name: job.sheets[i].name.replace(/\.png$/, '.svg'), blob: svgBlob(svgs[i]) })
         }
         const images = {}
         for (const p of pngs) images[p.name] = { data: new Uint8Array(await p.blob.arrayBuffer()), width: p.width, height: p.height }
@@ -275,17 +276,20 @@ export default function SchemaStudio() {
           downloadBlob(docx, `${job.base}.docx`)
           setStatus(`Saved ${job.base}.docx with ${pngs.length} diagrams.`)
         } else {
-          await downloadPngZip([{ name: `${job.base}.docx`, blob: docx }, ...job.files, ...pngs], `${job.base}.zip`)
-          setStatus(`Saved ${job.base}.zip: Word, Markdown, schema.sql, seed scripts and ${pngs.length} images.`)
+          await downloadPngZip([{ name: `${job.base}.docx`, blob: docx }, ...job.files, ...pngs, ...svgFiles], `${job.base}.zip`)
+          setStatus(`Saved ${job.base}.zip: Word, Markdown, schema.sql, seed scripts and ${pngs.length} diagrams as PNG and SVG.`)
         }
       } else if (job.kind === 'diagram') {
         downloadBlob(await svgToPngBlob(svgs[0]), 'diagram.png')
         setStatus('Saved diagram.png')
       } else {
         const entries = []
-        for (let i = 0; i < svgs.length; i++) entries.push({ name: `${job.sheets[i].name.split('/').map(safeFileName).join('/')}.png`, blob: await svgToPngBlob(svgs[i]) })
+        for (let i = 0; i < svgs.length; i++) {
+          const base = job.sheets[i].name.split('/').map(safeFileName).join('/')
+          entries.push({ name: `${base}.png`, blob: await svgToPngBlob(svgs[i]) }, { name: `${base}.svg`, blob: svgBlob(svgs[i]) })
+        }
         await downloadPngZip(entries, 'tables_3NF.zip')
-        setStatus(`Saved tables_3NF.zip: the 3NF diagram, each 3NF table, and each table’s dependency diagrams (${entries.length} PNGs)`)
+        setStatus(`Saved tables_3NF.zip: the 3NF diagram, each 3NF table, and each table’s dependency diagrams (${entries.length / 2} as PNG and SVG)`)
       }
     } catch (err) {
       setStatus(`Export failed: ${err?.message || err}`)

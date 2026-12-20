@@ -78,7 +78,7 @@ export function exampleDocData() {
   return {
     header: {
       name: 'Riverbend Vet Clinic Records', version: '1.0', author: 'Your name',
-      readers: 'Course reviewers now; the developer who builds the clinic app later',
+      readers: 'The clinic owner and practice manager, to confirm it; the developer who builds the clinic app',
       inScope: 'Owners, pets, visits, treatments given, vets, medical stock, suppliers, stock orders',
       outScope: 'Appointment booking, staff payroll, card payments, the clinic website',
       assumptions: 'A-1: One clinic, one shared database.\nA-2: A treatment’s price is fixed until the clinic changes its price list.\nA-3: A pet has exactly one owner on record.',

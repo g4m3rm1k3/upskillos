@@ -54,7 +54,7 @@ Part 0 records what the project is and who it affects, because every later requi
 | Project name | Riverbend Vet Clinic Records Database |
 | Version and date | v1.0, 2026-12-20 |
 | Author | Your name |
-| Intended readers | Reviewers now; the developer who builds the clinic app later |
+| Intended readers | The clinic owner and practice manager, to confirm it; the developer who builds the clinic app |
 | In scope | Owners, pets, visits, treatments given, vets, medical stock, suppliers, stock orders |
 | Out of scope | Appointment booking, staff payroll, card payments, the clinic website |
 | Assumptions | A-1: one clinic, one database. A-2: a treatment’s price is fixed until the clinic changes its price list. A-3: a pet has one owner on record |

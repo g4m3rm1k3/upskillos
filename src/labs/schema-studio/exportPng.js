@@ -16,26 +16,45 @@ function inlined(svg) {
   return clone
 }
 
-export async function svgToPngBlob(svg, scale = 2) {
+// The diagram as a standalone SVG file: vector, so it stays sharp at any zoom.
+export function svgText(svg) {
   const vb = svg.viewBox.baseVal
-  const w = vb.width
-  const h = vb.height
   const clone = inlined(svg)
-  clone.setAttribute('width', w)
-  clone.setAttribute('height', h)
+  clone.setAttribute('width', vb.width)
+  clone.setAttribute('height', vb.height)
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-  const data = new XMLSerializer().serializeToString(clone)
-  const url = URL.createObjectURL(new Blob([data], { type: 'image/svg+xml;charset=utf-8' }))
+  return new XMLSerializer().serializeToString(clone)
+}
+export const svgBlob = svg => new Blob([svgText(svg)], { type: 'image/svg+xml;charset=utf-8' })
+
+// How much to enlarge a w × h diagram so it can be zoomed into: up to ~8000 px on the long
+// side and 6x for small ones, never below 2x, and under 64 million pixels in all.
+export function pngScale(w, h) {
+  const s = Math.min(6, 8000 / Math.max(w, h, 1), Math.sqrt(64e6 / Math.max(w * h, 1)))
+  return Math.max(2, s)
+}
+
+// The diagram's size as drawn (for laying it out in Word), whatever scale the PNG has.
+export const svgSize = svg => ({ width: svg.viewBox.baseVal.width, height: svg.viewBox.baseVal.height })
+
+export async function svgToPngBlob(svg, scale) {
+  const { width: w, height: h } = svgSize(svg)
+  const url = URL.createObjectURL(svgBlob(svg))
   try {
     const img = new Image()
     await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = url })
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.ceil(w * scale)
-    canvas.height = Math.ceil(h * scale)
-    const ctx = canvas.getContext('2d')
-    ctx.scale(scale, scale)
-    ctx.drawImage(img, 0, 0, w, h)
-    return await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+    const draw = s => {
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.ceil(w * s)
+      canvas.height = Math.ceil(h * s)
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return Promise.resolve(null)
+      ctx.scale(s, s)
+      ctx.drawImage(img, 0, 0, w, h)
+      return new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+    }
+    // A browser that can't make a canvas that large gives no image: fall back to 2x.
+    return (await draw(scale ?? pngScale(w, h))) || (await draw(2))
   } finally {
     URL.revokeObjectURL(url)
   }
