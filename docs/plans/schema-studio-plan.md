@@ -136,6 +136,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Scratch, second round: Add several (typed list, `name | type | example | group`), Required tick (NOT NULL), pick which groups become tables, Park with a reason (listed in 2.2 as Left out, kept in step, `fromScratch`), count on the tab, paste cells from a spreadsheet into the sheet, repeated values coloured with ×N | done, tests + Chromium |
 | 1.2 Stakeholder (and any added "A stakeholder" column) is a list of the names in 0.2 (`pick: 'stakeholders'`, `PickCell`); renaming in 0.2 renames them (`withStakeholders`); unknown names show red and warn on export | done, tests + Chromium |
 | Roles: "For" (several stakeholders from 0.2, renames carried, unknown names warn, stakeholders with no role a note, For column in the export); narrow C R U D buttons with presets; Grid (role column pinned) or By role cards; "Add every table as an area" and "Add a role for each stakeholder without one" | done, tests + Chromium |
+| Look (theme colours only): gradient headings and main buttons, accent tabs and section list, soft gradient cards, focus rings; the guide's paragraphs are marked by kind (`guideKind`: lead, example, Your turn, Watch out) and styled as labels, tags and callout boxes | done, checked in Chromium (dark and light) |
 | Example document complete: every field, every section's notes, every 2.2 link (UR-09 as a Won't requirement; "Won't" added to priorities); a test keeps it complete with no export warnings | done, tests |
 
 ## Known limits / next

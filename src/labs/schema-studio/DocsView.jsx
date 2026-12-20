@@ -65,10 +65,20 @@ function JumpBar({ data, root, current }) {
   )
 }
 
-function Md({ children, live, details }) {
+// In the guide, a paragraph that opens in bold is marked by what it is (What it is, Your
+// turn, Watch out, Example…), so each kind can be styled.
+function guideKind(c) {
+  const first = Array.isArray(c) ? c[0] : c
+  if (!first || first.type !== 'strong') return undefined
+  const t = textOf(first).toLowerCase()
+  return t.startsWith('your turn') ? 'turn' : t.startsWith('watch out') ? 'watch' : /^(worked )?example/.test(t) ? 'example' : 'lead'
+}
+
+function Md({ children, live, details, guide }) {
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm]}
       components={{
+        ...(guide ? { p: ({ children: c }) => <p data-kind={guideKind(c)}>{c}</p> } : {}),
         a: ({ href, children: c }) => <a href={href} target="_blank" rel="noreferrer">{c}</a>,
         h2: ({ children: c }) => <h2 data-sec={headingSection(c)}>{c}</h2>,
         h3: ({ children: c }) => <h3 data-sec={headingSection(c)}>{c}</h3>,
@@ -765,12 +775,12 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
           </div>
           {side === 'help' ? (
             <div className="ss-docs-preview dv-help">
-              <Md>{GUIDE[sec] || GUIDE.sources || ''}</Md>
+              <Md guide>{GUIDE[sec] || GUIDE.sources || ''}</Md>
               {sec !== 'sources' && GUIDE[`part-${part}`] && (
-                <details className="dv-partintro"><summary>About Part {part}</summary><Md>{GUIDE[`part-${part}`]}</Md></details>
+                <details className="dv-partintro"><summary>About Part {part}</summary><Md guide>{GUIDE[`part-${part}`]}</Md></details>
               )}
-              <details className="dv-partintro"><summary>How the document fits together</summary><Md>{GUIDE.intro}</Md></details>
-              <details className="dv-partintro"><summary>Using the document to prompt an agent</summary><Md>{GUIDE.agent}</Md></details>
+              <details className="dv-partintro"><summary>How the document fits together</summary><Md guide>{GUIDE.intro}</Md></details>
+              <details className="dv-partintro"><summary>Using the document to prompt an agent</summary><Md guide>{GUIDE.agent}</Md></details>
             </div>
           ) : (
             <div className="ss-docs-preview dv-help" ref={previewRef}><JumpBar data={data} root={previewRef} current={sec} /><Md live={live} details={details}>{doc}</Md></div>

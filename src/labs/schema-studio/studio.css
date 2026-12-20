@@ -493,3 +493,83 @@
 .dv-roleareas { display: flex; flex-direction: column; gap: 3px; }
 .dv-rolearea { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--app-line); font-size: 12.5px; }
 .dv-rolearea > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Look: the app's theme colours, with gradients and accents like the other labs ── */
+.ss-root { background: linear-gradient(180deg, var(--app-bg), color-mix(in srgb, var(--app-sunk) 60%, var(--app-bg))); }
+.ss-toolbar { background: linear-gradient(180deg, var(--app-panel), color-mix(in srgb, var(--app-sunk) 55%, var(--app-panel))); box-shadow: 0 1px 0 var(--app-line), 0 6px 18px -14px color-mix(in srgb, var(--app-text) 40%, transparent); }
+.ss-btn, .ss-btn-sm { transition: background .15s, box-shadow .15s, border-color .15s, transform .05s; }
+.ss-btn:hover:not(:disabled), .ss-btn-sm:hover:not(:disabled) { border-color: color-mix(in srgb, var(--app-accent) 45%, var(--app-line-strong)); }
+.ss-btn:active:not(:disabled), .ss-btn-sm:active:not(:disabled) { transform: translateY(1px); }
+.ss-primary { background: linear-gradient(135deg, var(--app-accent), color-mix(in srgb, var(--app-accent) 70%, var(--app-chart-purple))); border-color: transparent; color: var(--app-on-accent); box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--app-accent) 80%, transparent); }
+.ss-primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--app-accent), color-mix(in srgb, var(--app-accent) 70%, var(--app-chart-purple))); filter: brightness(1.08); box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--app-accent) 90%, transparent); }
+.ss-views { background: color-mix(in srgb, var(--app-sunk) 80%, var(--app-bg)); }
+.ss-views button { transition: color .15s, background .15s; }
+.ss-views button:hover:not(.is-on) { color: var(--app-text); }
+.ss-views button.is-on { background: linear-gradient(135deg, color-mix(in srgb, var(--app-accent) 22%, var(--app-panel)), var(--app-panel)); color: var(--app-text); box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-accent) 55%, var(--app-line-strong)), 0 3px 10px -6px var(--app-accent); }
+.ss-in:focus, .ss-in:focus-visible { outline: none; border-color: var(--app-accent); box-shadow: 0 0 0 3px var(--app-accent-soft); }
+.ss-pane-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--app-accent) 7%, var(--app-panel)), var(--app-panel) 60%); }
+
+/* Headings */
+.dv-form h2, .sc-card header h3, .ss-docs-preview h1 {
+  background: linear-gradient(90deg, var(--app-text) 30%, var(--app-accent)); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content;
+}
+.dv-form h2 { font-size: 1.35em; font-weight: 800; letter-spacing: -0.01em; }
+.dv-sub { display: flex; align-items: center; gap: 8px; color: var(--app-text); }
+.dv-sub::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--app-accent), var(--app-chart-purple)); }
+.ss-docs-preview h2 { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, var(--app-accent), transparent) 1; }
+.ss-docs-preview h3 { color: var(--app-accent); }
+.ss-docs-preview li::marker { color: var(--app-accent); font-weight: 700; }
+.ss-docs-preview th { background: color-mix(in srgb, var(--app-accent) 10%, var(--app-sunk)); color: var(--app-text); font-weight: 700; }
+.ss-docs-preview tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--app-sunk) 45%, transparent); }
+.ss-docs-preview a { color: var(--app-accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--app-accent) 40%, transparent); text-underline-offset: 2px; }
+.ss-docs-preview code { background: var(--app-sunk); padding: 1px 4px; border-radius: 4px; font-size: 0.92em; }
+.ss-docs-preview pre code { background: none; padding: 0; }
+
+/* The guide panel */
+.dv-side { background: linear-gradient(180deg, color-mix(in srgb, var(--app-accent) 4%, var(--app-panel)), var(--app-panel) 220px); }
+.ss-tabs-inline { background: transparent; }
+.ss-tabs-inline button.is-on { border-image: linear-gradient(90deg, var(--app-accent), var(--app-chart-purple)) 1; }
+.dv-help { font-size: 14px; line-height: 1.7; padding: 14px 20px 40px; }
+.dv-help > h3:first-child, .dv-help h3:first-of-type { margin-top: 4px; }
+.dv-help h3 {
+  font-size: 1.25em; font-weight: 800; letter-spacing: -0.01em; color: transparent;
+  background: linear-gradient(90deg, var(--app-text) 20%, var(--app-accent)); -webkit-background-clip: text; background-clip: text; width: fit-content;
+}
+.dv-help h2 { font-size: 1.2em; color: var(--app-text); }
+.dv-help p { margin: 0.7em 0; }
+.dv-help p[data-kind] > strong:first-child { display: inline-block; margin-right: 4px; }
+.dv-help p[data-kind="lead"] > strong:first-child { color: var(--app-accent); }
+.dv-help p[data-kind="example"] { margin-top: 1.2em; }
+.dv-help p[data-kind="example"] > strong:first-child { color: var(--app-chart-teal); padding: 1px 8px; border-radius: 6px; background: color-mix(in srgb, var(--app-chart-teal) 14%, transparent); }
+.dv-help p[data-kind="turn"], .dv-help p[data-kind="watch"] { padding: 10px 12px; border-radius: 8px; border: 1px solid; }
+.dv-help p[data-kind="turn"] { border-color: color-mix(in srgb, var(--app-accent) 40%, transparent); background: color-mix(in srgb, var(--app-accent) 9%, var(--app-panel)); }
+.dv-help p[data-kind="turn"] > strong:first-child { color: var(--app-accent); }
+.dv-help p[data-kind="watch"] { border-color: color-mix(in srgb, var(--app-warn) 45%, transparent); background: color-mix(in srgb, var(--app-warn) 9%, var(--app-panel)); }
+.dv-help p[data-kind="watch"] > strong:first-child { color: var(--app-warn); }
+/* A label paragraph followed by its list: one box, the label as its header. */
+.dv-help p[data-kind="turn"]:has(+ ul, + ol), .dv-help p[data-kind="watch"]:has(+ ul, + ol) { margin-bottom: 0; border-bottom: 0; border-radius: 8px 8px 0 0; padding-bottom: 4px; }
+.dv-help p[data-kind="turn"] + ul, .dv-help p[data-kind="turn"] + ol, .dv-help p[data-kind="watch"] + ul, .dv-help p[data-kind="watch"] + ol { margin-top: 0; padding: 2px 12px 10px 2.2em; border: 1px solid; border-top: 0; border-radius: 0 0 8px 8px; }
+.dv-help p[data-kind="turn"] + ul, .dv-help p[data-kind="turn"] + ol { border-color: color-mix(in srgb, var(--app-accent) 40%, transparent); background: color-mix(in srgb, var(--app-accent) 9%, var(--app-panel)); }
+.dv-help p[data-kind="watch"] + ul, .dv-help p[data-kind="watch"] + ol { border-color: color-mix(in srgb, var(--app-warn) 45%, transparent); background: color-mix(in srgb, var(--app-warn) 9%, var(--app-panel)); }
+.dv-help p[data-kind="watch"] + ul li::marker, .dv-help p[data-kind="watch"] + ol li::marker { color: var(--app-warn); }
+.dv-help blockquote { border-left-color: var(--app-chart-teal); background: color-mix(in srgb, var(--app-chart-teal) 8%, var(--app-sunk)); color: var(--app-text); border-radius: 0 8px 8px 0; }
+.dv-partintro { border-top-color: color-mix(in srgb, var(--app-accent) 25%, var(--app-line)); }
+.dv-partintro summary { padding: 4px 0; }
+.dv-partintro summary:hover { filter: brightness(1.15); }
+
+/* Section list */
+.dv-nav { background: linear-gradient(180deg, color-mix(in srgb, var(--app-sunk) 70%, var(--app-panel)), var(--app-panel)); }
+.dv-part { color: var(--app-accent); opacity: 0.85; }
+.dv-nav button { transition: background .12s; }
+.dv-nav button.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--app-accent) 22%, transparent), transparent); box-shadow: inset 3px 0 0 var(--app-accent); font-weight: 600; }
+.dv-num { color: var(--app-accent); font-variant-numeric: tabular-nums; }
+
+/* Cards and grids */
+.sc-card, .dv-card { background: linear-gradient(160deg, var(--app-panel), color-mix(in srgb, var(--app-sunk) 50%, var(--app-panel))); box-shadow: 0 8px 24px -20px color-mix(in srgb, var(--app-text) 60%, transparent); }
+.sc-card:hover, .dv-card:hover { border-color: color-mix(in srgb, var(--app-accent) 30%, var(--app-line)); }
+.dv-grid th { color: var(--app-muted); text-transform: none; letter-spacing: 0.01em; }
+.dv-grid tbody tr:hover td { background: color-mix(in srgb, var(--app-accent) 4%, transparent); }
+.dv-id { color: var(--app-accent); font-weight: 700; }
+.dv-chip { background: linear-gradient(135deg, color-mix(in srgb, var(--app-accent) 22%, var(--app-panel)), color-mix(in srgb, var(--app-chart-purple) 14%, var(--app-panel))); }
+.dv-autonote { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--app-accent) 7%, var(--app-panel)); border: 1px dashed color-mix(in srgb, var(--app-accent) 35%, transparent); }
+.dv-next { border-color: color-mix(in srgb, var(--app-accent) 45%, var(--app-line-strong)); color: var(--app-accent); font-weight: 600; }
