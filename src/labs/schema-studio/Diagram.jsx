@@ -215,7 +215,7 @@ function Edge({ edge, verticals, dim, onEndClick }) {
 }
 
 
-function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis, onPointerDown, onColumnClick }) {
+function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis, onPointerDown, onColumnClick, onHandleDown, dropTarget }) {
   const issueBy = Object.fromEntries(analysis.issues.map(i => [i.column, i]))
   return (
     <g transform={`translate(${t.x} ${t.y})`} className={`ss-card${selected ? ' is-selected' : ''}`} onPointerDown={onPointerDown}>
@@ -242,6 +242,7 @@ function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis,
             <text x={typeEnd} y={y} textAnchor="end" className="ss-col-type">
               {issue ? `⚠ ${issue.verdict === 'part' ? '2NF' : '3NF'}  ` : ''}{clip(c.type || '', 13)}
             </text>
+            {dropTarget === c.id && <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-drop-row" />}
             {badges.map((bd, k) => {
               const bx = typeEnd + 5 + k * 23
               return (
@@ -255,6 +256,13 @@ function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis,
           </g>
         )
       })}
+      {dropTarget === 'table' && <rect x="-3" y="-3" width={CARD_W + 6} height={card.height + 6} rx="10" className="ss-drop-table" />}
+      {onHandleDown && card.rows.map(({ col: c, top, h }) => (
+        <circle key={`h${c.id}`} cx={CARD_W} cy={top + h / 2} r="5" className="ss-linkhandle"
+          onPointerDown={e => { e.stopPropagation(); onHandleDown(e, c.id) }}>
+          <title>{`Drag ${c.name} onto another table to make a foreign key`}</title>
+        </circle>
+      ))}
     </g>
   )
 }
@@ -290,11 +298,12 @@ function EndMenu({ menu, left, top, onPick, onClose }) {
   )
 }
 
-export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, onRename, onSetEnd, zoom = 1, interactive = true, details = true, svgRef, minSize, pad = 40 }) {
+export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, onRename, onSetEnd, onLink, zoom = 1, interactive = true, details = true, svgRef, minSize, pad = 40 }) {
   const drag = useRef(null)
   const lastDown = useRef(null)
   const [editing, setEditing] = useState(null)
   const [menu, setMenu] = useState(null)
+  const [link, setLink] = useState(null) // a drag from a row's handle: { tableId, colId, x0, y0, x, y, target }
   const geo = geometry(design, { details })
   const b = designBounds(design.tables, pad, interactive ? minSize : undefined, geo)
   const verticals = geo.edges.flatMap(e => e.points.slice(1)
@@ -352,7 +361,34 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
     e.currentTarget.ownerSVGElement?.setPointerCapture?.(e.pointerId)
     onSelect?.(t.id, colId ?? null)
   }
+  // What is under a point: a table, and the column row if on one.
+  function hitAt(x, y) {
+    for (const t of [...design.tables].reverse()) {
+      const card = geo.cards[t.id]
+      if (x < t.x || x > t.x + CARD_W || y < t.y || y > t.y + card.height) continue
+      const row = card.rows.find(r => y >= t.y + r.top && y < t.y + r.top + r.h)
+      return { tableId: t.id, colId: row?.col.id ?? null }
+    }
+    return null
+  }
+  function startLink(e, t, colId) {
+    if (!interactive || e.button !== 0) return
+    const row = geo.cards[t.id].rows.find(r => r.col.id === colId)
+    const x0 = t.x + CARD_W
+    const y0 = t.y + row.top + row.h / 2
+    setMenu(null)
+    setEditing(null)
+    setLink({ tableId: t.id, colId, x0, y0, x: x0, y: y0, target: null })
+    e.currentTarget.ownerSVGElement?.setPointerCapture?.(e.pointerId)
+  }
+
   function move(e) {
+    if (link) {
+      const { x, y } = svgPoint(e)
+      const hit = hitAt(x, y)
+      setLink({ ...link, x, y, target: hit && !(hit.tableId === link.tableId && (!hit.colId || hit.colId === link.colId)) ? hit : null })
+      return
+    }
     const d = drag.current
     if (!d) return
     const dx = (e.clientX - d.sx) / zoom
@@ -363,6 +399,12 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
     onMove?.(d.id, Math.round(d.ox + dx), Math.round(d.oy + dy), false)
   }
   function end() {
+    if (link) {
+      const l = link
+      setLink(null)
+      if (l.target) onLink?.(l.tableId, l.colId, l.target.tableId, l.target.colId)
+      return
+    }
     const d = drag.current
     drag.current = null
     if (d?.moved) onMove?.(d.id, null, null, true)
@@ -405,8 +447,11 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
           selectedColumnId={interactive && t.id === selectedTableId ? selectedColumnId : null}
           onPointerDown={e => startDrag(e, t)}
           onColumnClick={(e, colId) => startDrag(e, t, colId)}
+          onHandleDown={interactive && onLink ? (e, colId) => startLink(e, t, colId) : null}
+          dropTarget={link?.target?.tableId === t.id ? (link.target.colId ?? 'table') : null}
         />
       ))}
+      {link && <line x1={link.x0} y1={link.y0} x2={link.x} y2={link.y} className="ss-linkline" />}
       {/* connection points, on top of the card edges */}
       {geo.edges.flatMap(e => [e.c, e.p].map((end, k) => (
         <circle key={`${e.rel.id}-${k}`} cx={end.x} cy={end.y} r="3" className="ss-port" style={{ fill: e.color }} />

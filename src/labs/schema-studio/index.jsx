@@ -13,7 +13,7 @@ import SqlView from './SqlView.jsx'
 import DbView from './DbView.jsx'
 import NormalizeView, { stepSheets } from './NormalizeView.jsx'
 import DepDiagram from './DepDiagram.jsx'
-import { applySplit, childEndPatch, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import { applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
@@ -169,6 +169,11 @@ export default function SchemaStudio() {
     if (target.kind === 'table') commit(renameTable(design, target.tableId, value), { merge: false })
     else commit(updateColumn(design, target.tableId, target.colId, target.kind === 'type' ? { type: value.toUpperCase() } : { name: value }), { merge: false })
   }
+  function onLink(fromTableId, fromColId, toTableId, toColId) {
+    const r = linkColumns(design, fromTableId, fromColId, toTableId, toColId)
+    setStatus(r.error ?? r.message)
+    if (r.design) commit(r.design, { merge: false })
+  }
   function onSetEnd(rel, which, id) {
     const patch = which === 'child' ? childEndPatch(rel.fromColumn, id) : parentEndPatch(id)
     commit(updateColumn(design, rel.from.id, rel.fromColumn.id, patch), { merge: false })
@@ -264,17 +269,17 @@ export default function SchemaStudio() {
           const warnings = pr.filter(p => p.level === 'warning').length
           return (
             <button type="button" className={`ss-btn ss-check${errors ? ' has-errors' : warnings ? ' has-warnings' : ''}`}
-              onClick={() => { setView('diagram'); setSel({ table: null, column: null }) }} title="Check the design: show the Problems list">
-              {errors || warnings ? `⚠ ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}` : '✓ Check'}
+              onClick={() => { setView('diagram'); setSel({ table: null, column: null }) }} title={`Check the design: ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}. Click for the Problems list.`}>
+              {errors || warnings ? `✗ ${errors}  ⚠ ${warnings}` : '✓ Check'}
             </button>
           )
         })()}
         <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
-          <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints &amp; checks
+          <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints
         </label>
         <span className="ss-sep" />
-        <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length}><ImageIcon size={14} /> Diagram PNG</button>
-        <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF table PNGs</button>
+        <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
+        <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={() => downloadText(JSON.stringify(design, null, 2), 'design.schema.json', 'application/json')}><FileJson size={14} /> Save</button>
         <button type="button" className="ss-btn" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
@@ -288,7 +293,7 @@ export default function SchemaStudio() {
         <div className="ss-main">
           <div className="ss-canvas-wrap">
             <div className="ss-canvas" ref={canvasRef}>
-              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} onRename={onRename} onSetEnd={onSetEnd} zoom={zoom} details={details} minSize={{ w: 1200, h: 800 }} />
+              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} onRename={onRename} onSetEnd={onSetEnd} onLink={onLink} zoom={zoom} details={details} minSize={{ w: 1200, h: 800 }} />
             </div>
             <div className="ss-zoombar" aria-label="Diagram zoom">
               <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>

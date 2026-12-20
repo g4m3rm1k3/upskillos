@@ -525,3 +525,42 @@ export function mergeFromSql(current, fromSql) {
     }),
   }
 }
+
+// Drag-to-connect: a column dragged onto another table (or one of its columns) becomes a
+// foreign key, whichever way round makes sense:
+//   onto a key column (sole PK or UNIQUE)     → the dragged column references it
+//   dragged a key column onto a plain column  → that column references the dragged key
+//   dragged a key column onto a table         → the table gets a column referencing it
+//                                               (an existing one of the same name is used)
+//   dragged a plain column onto a table       → it references that table's primary key
+// The FK column takes the key's type. Returns { design, message } or { error }.
+export function linkColumns(design, fromTableId, fromColId, toTableId, toColId = null) {
+  const src = design.tables.find(t => t.id === fromTableId)
+  const dst = design.tables.find(t => t.id === toTableId)
+  const s = src?.columns.find(c => c.id === fromColId)
+  if (!src || !dst || !s) return { error: 'Drop it on a table.' }
+  const isKey = (t, c) => !!c && ((c.pk && t.columns.filter(x => x.pk).length === 1) || c.unique)
+  const link = (d, child, col, parent, key) => ({
+    design: updateColumn(d, child.id, col.id, { fk: { ...(col.fk || {}), table: parent.name, column: key.name, onDelete: col.fk?.onDelete || '', onUpdate: col.fk?.onUpdate || '' }, type: key.type }),
+    message: `${child.name}.${col.name} now references ${parent.name}.${key.name}.`,
+  })
+  if (toColId) {
+    const d = dst.columns.find(c => c.id === toColId)
+    if (d === s) return { error: 'Drop it on another column.' }
+    if (isKey(dst, d)) return link(design, src, s, dst, d)
+    if (isKey(src, s)) return link(design, dst, d, src, s)
+    return { error: `Neither ${src.name}.${s.name} nor ${dst.name}.${d.name} is a key. A foreign key points at a primary key or a UNIQUE column.` }
+  }
+  if (isKey(src, s)) {
+    if (dst.id === src.id) return { error: 'Drop the key on another table, or on a column of this one.' }
+    const same = dst.columns.find(c => c.name === s.name)
+    if (same) return link(design, dst, same, src, s)
+    const col = newColumn(s.name, { type: s.type, notNull: true })
+    const added = addColumn(design, dst.id, col)
+    const r = link(added, dst, col, src, s)
+    return { design: r.design, message: `Added ${dst.name}.${s.name}, referencing ${src.name}.${s.name}.` }
+  }
+  const pk = dst.columns.filter(c => c.pk)
+  if (pk.length !== 1) return { error: `${dst.name} has ${pk.length ? 'a composite' : 'no'} primary key; drop on the exact column to reference.` }
+  return link(design, src, s, dst, pk[0])
+}

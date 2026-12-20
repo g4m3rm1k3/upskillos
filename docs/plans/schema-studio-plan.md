@@ -85,6 +85,15 @@ Shipped in one piece on 2026-12-20 because of the deadline: steps 1-5 landed tog
 | Database tab (`DbView.jsx`): live SQLite from design + sample rows + seed script; browse, query (Ctrl+Enter), friendly errors, Download .sqlite, "Use as sample rows" | done, checked in Chromium |
 | Seed script saved with the design (`design.seedSql`), upload, and Generate seed data (`seed.js`: keys, FKs, UNIQUE, type/length, simple CHECKs; INSERT OR IGNORE) | done |
 
+### Fifth round (2026-12-20)
+
+| Piece | State |
+|---|---|
+| Type picker (`TypePicker.jsx`): standard types, size box for VARCHAR/CHAR/DECIMAL, Other… | done |
+| Design checker (`validate.js`): Problems list in the panel, count in the toolbar, click to jump | done |
+| Drag to connect (`linkColumns` in `model.js`): drag a row's handle onto a key column / plain column / table | done, checked in Chromium |
+| Add Schema Studio to the Database Design Lab | owner: "after" — not started; plan is a button/tab there opening it via `useOpenLab()` |
+
 Not planned (owner): adding/removing columns from the diagram (the panel does it). From the Gemini review, not done yet: indexes, SQL dialects, migrations/diff, views/triggers/enums, table grouping, naming lint, panel search.
 
 Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, Normalization tab, single dependency-diagram PNGs and the full zip.

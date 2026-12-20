@@ -3,7 +3,7 @@ import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbE
 import { exampleDesign } from './examples.js'
 import {
   addColumn, analyzeTable, applySplit, dependencyGroups, designFromSchema, designSql, newColumn, newTable, normalizationSteps,
-  mergeFromSql, relationships, removeColumn, renameTable, suggestFds, updateColumn,
+  linkColumns, mergeFromSql, relationships, removeColumn, renameTable, suggestFds, updateColumn,
 } from './model.js'
 
 const col = (name, extra) => newColumn(name, extra)
@@ -132,5 +132,43 @@ describe('editing the SQL', () => {
     expect(t.rows).toHaveLength(5)
     expect(t.rows[0][names(t).indexOf('pet_name')]).toBe('Biscuit')
     expect(analyzeTable(t).form).toBe('1NF')
+  })
+})
+
+describe('drag to connect', () => {
+  const setup = () => {
+    const d = exampleDesign()
+    const [, supplier, item, order] = d.tables
+    const col = (t, n) => t.columns.find(c => c.name === n)
+    return { d, supplier, item, order, col }
+  }
+
+  it('a column dropped on a key column references it, taking its type', () => {
+    const { d, supplier, order, col } = setup()
+    order.columns.push(newColumn('vendor', { type: 'TEXT' }))
+    const r = linkColumns(d, order.id, col(order, 'vendor').id, supplier.id, col(supplier, 'supplier_id').id)
+    const v = r.design.tables[3].columns.find(c => c.name === 'vendor')
+    expect(v.fk).toMatchObject({ table: 'supplier', column: 'supplier_id' })
+    expect(v.type).toBe('INTEGER')
+  })
+
+  it('a key dropped on a table adds the FK column there', () => {
+    const { d, supplier, order, col } = setup()
+    const r = linkColumns(d, supplier.id, col(supplier, 'supplier_id').id, order.id)
+    expect(r.message).toBe('Added stock_order.supplier_id, referencing supplier.supplier_id.')
+    expect(r.design.tables[3].columns.at(-1)).toMatchObject({ name: 'supplier_id', notNull: true, fk: { table: 'supplier', column: 'supplier_id' } })
+  })
+
+  it('a key dropped on a plain column makes that column the FK; two plain columns are refused', () => {
+    const { d, supplier, order, col } = setup()
+    const r = linkColumns(d, supplier.id, col(supplier, 'supplier_id').id, order.id, col(order, 'quantity').id)
+    expect(r.design.tables[3].columns.find(c => c.name === 'quantity').fk).toMatchObject({ table: 'supplier' })
+    expect(linkColumns(d, order.id, col(order, 'quantity').id, supplier.id, col(supplier, 'name').id).error).toMatch(/Neither/)
+  })
+
+  it('a plain column dropped on a table references its primary key', () => {
+    const { d, item, order, col } = setup()
+    const r = linkColumns(d, order.id, col(order, 'quantity').id, item.id)
+    expect(r.message).toBe('stock_order.quantity now references stock_item.item_id.')
   })
 })

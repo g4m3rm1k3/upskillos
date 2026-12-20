@@ -71,12 +71,18 @@
 .ss-edge line, .ss-edge-line { stroke-width: 1.7; fill: none; }
 .ss-edge-zero { fill: var(--app-panel); stroke-width: 1.7; }
 .ss-edge:hover .ss-edge-line, .ss-edge:hover line { stroke-width: 3; }
-.ss-port { stroke: var(--app-panel); stroke-width: 1; }
+.ss-port { stroke: var(--app-panel); stroke-width: 1; pointer-events: none; }
 .ss-badge rect { fill: var(--app-sunk); stroke: var(--app-line-strong); stroke-width: 1; }
 .ss-badge text { fill: var(--app-muted); font-size: 9px; font-weight: 700; dominant-baseline: middle; font-family: ui-monospace, Consolas, monospace; }
 .ss-badge-CK rect { stroke: var(--app-warn); }
 .ss-badge-CK text { fill: var(--app-warn); }
 .ss-edge.is-dim { opacity: .18; }
+.ss-linkhandle { fill: var(--app-accent); stroke: var(--app-panel); stroke-width: 1.5; opacity: 0; cursor: crosshair; }
+.ss-card:hover .ss-linkhandle { opacity: .85; }
+.ss-linkhandle:hover { opacity: 1 !important; r: 7; }
+.ss-linkline { stroke: var(--app-accent); stroke-width: 2; stroke-dasharray: 6 4; pointer-events: none; }
+.ss-drop-row { fill: var(--app-accent-soft); stroke: var(--app-accent); stroke-width: 1.5; pointer-events: none; }
+.ss-drop-table { fill: none; stroke: var(--app-accent); stroke-width: 2.5; stroke-dasharray: 6 4; pointer-events: none; }
 .ss-endhit { fill: transparent; stroke: none; cursor: pointer; }
 .ss-edge:has(.ss-endhit:hover) .ss-edge-line { stroke-width: 3; }
 
