@@ -131,6 +131,7 @@ export function emptyDocData() {
     sources: [],
     notes: {},
     excludeTables: [],
+    excludeSections: [],
     // Per table (GRIDS name): { labels: {key: heading}, hidden: [key], extra: [{key, label}] }
     columns: {},
   }
@@ -146,10 +147,90 @@ export const GRIDS = {
     { key: 'stakeholder', label: 'Stakeholder', width: '14%' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
   rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%' }, { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%' }],
   candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision: entity, attribute, or left out', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
-    { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '16%' }],
+    { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '20%', link: true }],
   decisions: [{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }],
-  trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', width: '18%' }, { key: 'how', label: 'How the design meets it' }, { key: 'where', label: 'Where: tables and columns' }],
+  trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', width: '22%', link: true }, { key: 'how', label: 'How the design meets it' }, { key: 'where', label: 'Where: tables and columns' }],
 }
+// The section each form table is in.
+export const GRID_SECTION = { stakeholders: '0.2', requirements: '1.2', rules: '1.3', candidates: '2.2', decisions: '4.2', trace: '4.3' }
+
+// ── Links: cells that name goals, objectives, requirements, rules, and questions ──
+// A link cell holds IDs ("UR-01, BR-03"). IDs are positions, so moving or deleting an item
+// renumbers the links to it (relink). Only items with text in an included section are real.
+const ID_RE = /\b(?:G\d+|O\d+\.\d+|UR-\d+|BR-\d+|Q\d+)\b/g
+export const parseLinks = v => [...new Set(String(v ?? '').match(ID_RE) || [])]
+export const isExcluded = (data, id) => (data?.excludeSections || []).includes(id)
+
+export function linkTargets(data) {
+  const out = []
+  const add = (section, kind, id, text) => { if (!blank(text) && !isExcluded(data, section)) out.push({ id, text: String(text).trim(), kind, section }) }
+  data.goals.forEach((g, gi) => {
+    add('1.1', 'Goals', ids.goal(gi), g.text)
+    ;(g.objectives || []).forEach((o, oi) => add('1.1', 'Objectives', ids.objective(gi, oi), o))
+  })
+  data.requirements.forEach((r, i) => add('1.2', 'Requirements', ids.requirement(i), r.text))
+  data.rules.forEach((r, i) => add('1.3', 'Business rules', ids.rule(i), r.text))
+  data.endResult.questions.forEach((q, i) => add('1.4', 'Questions', ids.question(i), q))
+  return out
+}
+
+// Every link cell the document shows: { grid, section, col, row, ids }.
+export function linkCells(data) {
+  const out = []
+  for (const name of Object.keys(GRIDS)) {
+    if (isExcluded(data, GRID_SECTION[name])) continue
+    const cols = gridCols(data, name).filter(c => c.link)
+    ;(data[name] || []).forEach((r, row) => cols.forEach(col => { const l = parseLinks(r[col.key]); if (l.length) out.push({ grid: name, section: GRID_SECTION[name], col, row, ids: l }) }))
+  }
+  return out
+}
+
+// After items of one kind are moved or deleted: map[old index] = new index, or -1 if deleted.
+// kind: 'goal' | 'requirement' | 'rule' | 'question' | 'objective' (with goal: its goal's index).
+// Returns the data with every link cell (shown or hidden) rewritten.
+export function relink(data, kind, map, { goal } = {}) {
+  const from = {
+    goal: id => (/^G(\d+)$/.exec(id) || /^O(\d+)\.(\d+)$/.exec(id)),
+    requirement: id => /^UR-(\d+)$/.exec(id),
+    rule: id => /^BR-(\d+)$/.exec(id),
+    question: id => /^Q(\d+)$/.exec(id),
+    objective: id => { const m = /^O(\d+)\.(\d+)$/.exec(id); return m && +m[1] === goal + 1 ? [m[0], m[2]] : null },
+  }[kind]
+  const to = (id, n) => {
+    switch (kind) {
+      case 'goal': return id.startsWith('G') ? ids.goal(n) : ids.objective(n, +/\.(\d+)$/.exec(id)[1] - 1)
+      case 'requirement': return ids.requirement(n)
+      case 'rule': return ids.rule(n)
+      case 'question': return ids.question(n)
+      default: return ids.objective(goal, n)
+    }
+  }
+  const swap = id => {
+    const m = from(id)
+    if (!m) return id
+    const n = map[+m[1] - 1]
+    return n == null ? id : n < 0 ? null : to(id, n)
+  }
+  const out = { ...data }
+  for (const name of Object.keys(GRIDS)) {
+    const cols = allGridCols(data, name).filter(c => c.link)
+    if (!cols.length) continue
+    out[name] = (data[name] || []).map(r => {
+      let next = r
+      for (const c of cols) {
+        const l = parseLinks(r[c.key])
+        const m = l.map(swap).filter(Boolean)
+        if (m.join() !== l.join()) next = { ...next, [c.key]: m.join(', ') }
+      }
+      return next
+    })
+  }
+  return out
+}
+
+// The index map for a move or a delete in a list of n items.
+export const moveMap = (n, i, j) => Array.from({ length: n }, (_, k) => (k === i ? j : k === j ? i : k))
+export const deleteMap = (n, i) => Array.from({ length: n }, (_, k) => (k === i ? -1 : k > i ? k - 1 : k))
 
 // Every column of a table, built-in then added, with the writer's headings applied.
 export function allGridCols(data, name) {
@@ -353,6 +434,7 @@ export function designDoc(design, { data = docDataOf(design), date = new Date().
   const out = [`# ${docTitle(data)}: Database Requirements and Design`]
   let part = null
   for (const sec of SECTIONS) {
+    if (isExcluded(data, sec.id)) continue
     const p = sec.id.split('.')[0]
     if (sec.id !== 'sources' && p !== part) { part = p; out.push(`## ${PARTS.find(x => x.id === p).title}`) }
     out.push(sec.id === 'sources' ? '## Sources' : `### ${sec.id} ${sec.title}`)
@@ -383,12 +465,22 @@ export function exportChecks(design, data) {
     '1.4': data.endResult.questions.some(q => !blank(q)), '2.1': !blank(data.modeling.reason), '2.2': data.candidates.length > 0,
     '4.2': !blank(data.summary), '4.3': data.trace.some(x => !blank(x.how)),
   }
-  for (const sec of SECTIONS) if (sectionFilled[sec.id] === false) add('warning', `${sec.id} ${sec.title} is empty.`, { section: sec.id })
-  data.rules.forEach((r, i) => { if (!blank(r.text) && blank(r.where)) add('warning', `${ids.rule(i)} has no enforcement point.`, { section: '1.3' }) })
-  const traced = data.trace.map(x => x.item || '').join(' ')
-  data.requirements.forEach((r, i) => {
-    if (r.priority === 'Must' && !blank(r.text) && !traced.includes(ids.requirement(i))) add('warning', `${ids.requirement(i)} (Must) is not in the 4.3 traceability table.`, { section: '4.3' })
-  })
+  for (const sec of SECTIONS) if (sectionFilled[sec.id] === false && !isExcluded(data, sec.id)) add('warning', `${sec.id} ${sec.title} is empty.`, { section: sec.id })
+  if (!isExcluded(data, '1.3')) data.rules.forEach((r, i) => { if (!blank(r.text) && blank(r.where)) add('warning', `${ids.rule(i)} has no enforcement point.`, { section: '1.3' }) })
+  // Links: none to an item that isn't in the document, and every goal, requirement, rule and
+  // question linked from somewhere (2.2, 4.3, or a links column of your own).
+  const targets = linkTargets(data)
+  const real = new Set(targets.map(t => t.id))
+  const linked = new Set()
+  for (const cell of linkCells(data)) {
+    for (const id of cell.ids) {
+      linked.add(id)
+      if (!real.has(id)) add('warning', `${cell.section}: row ${cell.row + 1} links to ${id}, which isn’t in the document.`, { section: cell.section })
+    }
+  }
+  for (const t of targets) {
+    if (t.kind !== 'Objectives' && !linked.has(t.id)) add('warning', `${t.id} isn’t linked from any table (2.2, 4.3, or a links column).`, { section: isExcluded(data, '4.3') ? t.section : '4.3' })
+  }
   const rank = { error: 0, warning: 1, info: 2 }
   return out.sort((a, b) => rank[a.level] - rank[b.level])
 }

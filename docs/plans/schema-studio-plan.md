@@ -128,6 +128,9 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 |---|---|
 | Projects (`projects.js`, `ProjectMenu.jsx`): each project keeps its whole design (tables, seeds, document) in browser storage; Projects menu to switch, rename, delete, start new; Open/Example/New make new projects; undo history per project; the old single saved design becomes the first project | done, checked in Chromium (switch, reload reopens the last project) |
 | Columns per form table (`GRIDS` in `docs.js`, Columns button in `DocsView.jsx`): rename a heading, hide a column (data kept), add your own; saved in `docData.columns`, used by the form and every export | done, checked in Chromium |
+| Sections left out of the document (tick in the section list; `docData.excludeSections`; answers kept) | done, checked in Chromium |
+| Links: 2.2 "Requirement or rule", 4.3 "Item" and any added "Links to items" column pick only real G/O/UR/BR/Q IDs (`linkTargets`, `LinkCell`); moving or deleting an item renumbers links to it (`relink`); export checks warn on links to missing items and on goals, requirements, rules and questions nothing links to; example's 4.3 now covers all of them | done, tests + Chromium |
+| Preview: jump bar of section numbers; the preview follows the section being edited | done, checked in Chromium |
 
 ## Known limits / next
 

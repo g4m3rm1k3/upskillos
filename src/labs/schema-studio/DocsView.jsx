@@ -4,14 +4,14 @@
 // answer (entities, keys, relationships, types, normalization, ERDs) are written from the design
 // and only take notes. The data is saved with the design (design.docData); docs.js turns it into
 // Markdown, and exportDocx.js into Word.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Download, Eye, FileText, FolderDown, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
-import { GRIDS, PARTS, SECTIONS, allGridCols, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, sectionMarkdown } from './docs.js'
+import { GRIDS, PARTS, SECTIONS, allGridCols, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
 
@@ -44,11 +44,34 @@ function useLiveImages(design, details) {
   }, [design, details])
 }
 
+const textOf = c => (Array.isArray(c) ? c.map(textOf).join('') : typeof c === 'string' || typeof c === 'number' ? String(c) : c?.props ? textOf(c.props.children) : '')
+function headingSection(c) {
+  const t = textOf(c)
+  const m = /^(\d\.\d)\s/.exec(t)
+  return m ? m[1] : t === 'Sources' ? 'sources' : undefined
+}
+
+// Section numbers to jump to in a preview of the whole document.
+function JumpBar({ data, root, current }) {
+  return (
+    <div className="dv-jump" aria-label="Jump to a section">
+      {SECTIONS.filter(s => !isExcluded(data, s.id)).map(s => (
+        <button key={s.id} type="button" title={s.title} className={current === s.id ? 'is-on' : ''}
+          onClick={() => root.current?.querySelector(`[data-sec="${s.id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
+          {s.id === 'sources' ? 'Sources' : s.id}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Md({ children, live, details }) {
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm]}
       components={{
         a: ({ href, children: c }) => <a href={href} target="_blank" rel="noreferrer">{c}</a>,
+        h2: ({ children: c }) => <h2 data-sec={headingSection(c)}>{c}</h2>,
+        h3: ({ children: c }) => <h3 data-sec={headingSection(c)}>{c}</h3>,
         img: ({ src, alt }) => {
           const item = live?.[src]
           if (!item) return <span className="ss-docs-missing">[image: {alt || src}]</span>
@@ -83,13 +106,50 @@ const move = (list, i, d) => {
   return next
 }
 
-function RowTools({ list, i, onChange }) {
+// onMap (for items other tables link to): (new list, old index -> new index or -1), so the
+// links to them can be renumbered in the same step.
+function RowTools({ list, i, onChange, onMap }) {
+  const go = (next, map) => (onMap ? onMap(next, map) : onChange(next))
   return (
     <span className="dv-rowtools">
-      <button type="button" className="ss-icon" aria-label="Move up" disabled={i === 0} onClick={() => onChange(move(list, i, -1))}><ArrowUp size={13} /></button>
-      <button type="button" className="ss-icon" aria-label="Move down" disabled={i === list.length - 1} onClick={() => onChange(move(list, i, 1))}><ArrowDown size={13} /></button>
-      <button type="button" className="ss-icon" aria-label="Delete row" onClick={() => onChange(list.filter((_, k) => k !== i))}><Trash2 size={13} /></button>
+      <button type="button" className="ss-icon" aria-label="Move up" disabled={i === 0} onClick={() => go(move(list, i, -1), moveMap(list.length, i, i - 1))}><ArrowUp size={13} /></button>
+      <button type="button" className="ss-icon" aria-label="Move down" disabled={i === list.length - 1} onClick={() => go(move(list, i, 1), moveMap(list.length, i, i + 1))}><ArrowDown size={13} /></button>
+      <button type="button" className="ss-icon" aria-label="Delete row" onClick={() => go(list.filter((_, k) => k !== i), deleteMap(list.length, i))}><Trash2 size={13} /></button>
     </span>
+  )
+}
+
+// A cell that links to goals, objectives, requirements, rules and questions: only IDs that
+// exist can be picked; one that no longer exists shows in red.
+function LinkCell({ value, onChange, targets, label }) {
+  const chosen = parseLinks(value)
+  const byId = new Map(targets.map(t => [t.id, t]))
+  const left = targets.filter(t => !chosen.includes(t.id))
+  const kinds = [...new Set(left.map(t => t.kind))]
+  const short = s => (s.length > 70 ? `${s.slice(0, 68)}…` : s)
+  return (
+    <div className="dv-links">
+      {chosen.map(id => {
+        const t = byId.get(id)
+        return (
+          <span key={id} className={`dv-chip${t ? '' : ' is-bad'}`} title={t ? `${id}: ${t.text}` : `${id} isn’t in the document`}>
+            {id}
+            <button type="button" aria-label={`Remove link ${id}`} onClick={() => onChange(chosen.filter(x => x !== id).join(', '))}><X size={11} /></button>
+          </span>
+        )
+      })}
+      {left.length > 0 && (
+        <select className="ss-in dv-linkadd" value="" aria-label={`Add a link: ${label}`} onChange={e => e.target.value && onChange([...chosen, e.target.value].join(', '))}>
+          <option value="">+ link</option>
+          {kinds.map(k => (
+            <optgroup key={k} label={k}>
+              {left.filter(t => t.kind === k).map(t => <option key={t.id} value={t.id}>{t.id}: {short(t.text)}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      )}
+      {!targets.length && !chosen.length && <span className="dv-muted">Nothing to link yet</span>}
+    </div>
   )
 }
 
@@ -117,9 +177,16 @@ function ColumnsEditor({ data, name, onChange, onClose }) {
                 onChange={e => put({ extra: cfg.extra.map(x => (x.key === c.key ? { ...x, label: e.target.value } : x)) })} />
             : <input className="ss-in" value={cfg.labels?.[c.key] ?? ''} placeholder={builtIn.get(c.key).label} aria-label="Column heading"
                 onChange={e => put({ labels: { ...cfg.labels, [c.key]: e.target.value } })} />}
+          {c.custom && (
+            <select className="ss-in dv-coltype" value={c.link ? 'link' : 'text'} aria-label="Column type"
+              onChange={e => put({ extra: cfg.extra.map(x => (x.key === c.key ? { ...x, link: e.target.value === 'link' } : x)) })}>
+              <option value="text">Text</option>
+              <option value="link">Links to items</option>
+            </select>
+          )}
           {c.custom
             ? <button type="button" className="ss-icon" aria-label={`Remove column ${c.label}`} onClick={() => put({ extra: cfg.extra.filter(x => x.key !== c.key), hidden: (cfg.hidden || []).filter(k => k !== c.key) })}><Trash2 size={13} /></button>
-            : <span className="dv-colsed-tag">built in</span>}
+            : <span className="dv-colsed-tag">{c.link ? 'links' : 'built in'}</span>}
         </div>
       ))}
       <div className="dv-colsed-foot">
@@ -131,7 +198,7 @@ function ColumnsEditor({ data, name, onChange, onClose }) {
 }
 
 // A form table in the writer's columns (GRIDS in docs.js), with its Columns editor.
-function DocGrid({ name, data, set, rows, onChange, idOf, addLabel, label }) {
+function DocGrid({ name, data, set, rows, onChange, onMap, idOf, addLabel, label }) {
   const [editing, setEditing] = useState(false)
   return (
     <div className="dv-docgrid">
@@ -139,13 +206,13 @@ function DocGrid({ name, data, set, rows, onChange, idOf, addLabel, label }) {
         <button type="button" className={`ss-btn-sm ${editing ? 'on' : ''}`} aria-expanded={editing} onClick={() => setEditing(e => !e)}><SlidersHorizontal size={13} /> Columns</button>
       </div>
       {editing && <ColumnsEditor data={data} name={name} onChange={columns => set({ columns })} onClose={() => setEditing(false)} />}
-      <Grid label={label} rows={rows} onChange={onChange} idOf={idOf} addLabel={addLabel} cols={gridCols(data, name)} />
+      <Grid label={label} rows={rows} onChange={onChange} onMap={onMap} idOf={idOf} addLabel={addLabel} cols={gridCols(data, name)} targets={linkTargets(data)} />
     </div>
   )
 }
 
 // An editable table: one row per item, one input (or select) per column.
-function Grid({ cols, rows, onChange, idOf, addLabel = 'Add row', label }) {
+function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, targets = [] }) {
   const blankRow = Object.fromEntries(cols.map(c => [c.key, c.options ? c.options[0] : '']))
   const set = (i, key, v) => onChange(rows.map((r, k) => (k === i ? { ...r, [key]: v } : r)))
   return (
@@ -158,12 +225,14 @@ function Grid({ cols, rows, onChange, idOf, addLabel = 'Add row', label }) {
               {idOf && <td className="dv-id">{idOf(i)}</td>}
               {cols.map(c => (
                 <td key={c.key}>
-                  {c.options
+                  {c.link
+                    ? <LinkCell value={r[c.key]} targets={targets} label={c.label} onChange={v => set(i, c.key, v)} />
+                    : c.options
                     ? <select className="ss-in" value={r[c.key] ?? ''} aria-label={c.label} onChange={e => set(i, c.key, e.target.value)}>{c.options.map(o => <option key={o} value={o}>{o || '—'}</option>)}</select>
                     : <textarea className="ss-in" rows={1} value={r[c.key] ?? ''} aria-label={c.label} placeholder={c.placeholder} onChange={e => set(i, c.key, e.target.value)} />}
                 </td>
               ))}
-              <td><RowTools list={rows} i={i} onChange={onChange} /></td>
+              <td><RowTools list={rows} i={i} onChange={onChange} onMap={onMap} /></td>
             </tr>
           ))}
         </tbody>
@@ -174,14 +243,14 @@ function Grid({ cols, rows, onChange, idOf, addLabel = 'Add row', label }) {
 }
 
 // A numbered list of one-line entries.
-function StringList({ items, onChange, idOf, addLabel, placeholder }) {
+function StringList({ items, onChange, onMap, idOf, addLabel, placeholder }) {
   return (
     <div className="dv-list">
       {items.map((x, i) => (
         <div key={i} className="dv-listrow">
           {idOf && <span className="dv-id">{idOf(i)}</span>}
           <input className="ss-in" value={x} placeholder={placeholder} onChange={e => onChange(items.map((y, k) => (k === i ? e.target.value : y)))} />
-          <RowTools list={items} i={i} onChange={onChange} />
+          <RowTools list={items} i={i} onChange={onChange} onMap={onMap} />
         </div>
       ))}
       <button type="button" className="ss-btn-sm" onClick={() => onChange([...items, ''])}><Plus size={13} /> {addLabel}</button>
@@ -189,7 +258,7 @@ function StringList({ items, onChange, idOf, addLabel, placeholder }) {
   )
 }
 
-function GoalsEditor({ goals, onChange }) {
+function GoalsEditor({ goals, onChange, onMap, onObjectivesMap }) {
   const set = (i, g) => onChange(goals.map((x, k) => (k === i ? g : x)))
   return (
     <div className="dv-nested">
@@ -198,11 +267,11 @@ function GoalsEditor({ goals, onChange }) {
           <div className="dv-listrow">
             <span className="dv-id">{ids.goal(gi)}</span>
             <input className="ss-in" value={g.text} placeholder="A broad outcome, e.g. bill every visit correctly" onChange={e => set(gi, { ...g, text: e.target.value })} />
-            <RowTools list={goals} i={gi} onChange={onChange} />
+            <RowTools list={goals} i={gi} onChange={onChange} onMap={onMap} />
           </div>
           <div className="dv-indent">
             <StringList items={g.objectives || []} idOf={oi => ids.objective(gi, oi)} addLabel="Add objective" placeholder="Specific and checkable"
-              onChange={objectives => set(gi, { ...g, objectives })} />
+              onChange={objectives => set(gi, { ...g, objectives })} onMap={onObjectivesMap(gi)} />
           </div>
         </div>
       ))}
@@ -282,6 +351,8 @@ function RolesEditor({ design, data, set }) {
 // The form for one section.
 function SectionForm({ id, design, data, set, live, details }) {
   const h = data.header
+  // Moving or deleting an item others link to renumbers those links in the same step.
+  const moved = (kind, patchOf, opts) => (list, map) => set(relink({ ...data, ...patchOf(list) }, kind, map, opts))
   const setH = patch => set({ header: { ...h, ...patch } })
   const notes = (
     <Field area label="Your notes for this section (added below the generated part)" value={data.notes[id]} onChange={v => set({ notes: { ...data.notes, [id]: v } })} />
@@ -324,14 +395,15 @@ function SectionForm({ id, design, data, set, live, details }) {
         <>
           <Field area rows={2} label="Purpose" value={data.purpose} onChange={purpose => set({ purpose })} placeholder="The database exists to ___ for ___ so that ___." />
           <div className="dv-sub">Goals and objectives</div>
-          <GoalsEditor goals={data.goals} onChange={goals => set({ goals })} />
+          <GoalsEditor goals={data.goals} onChange={goals => set({ goals })} onMap={moved('goal', goals => ({ goals }))}
+            onObjectivesMap={gi => moved('objective', objectives => ({ goals: data.goals.map((g, k) => (k === gi ? { ...g, objectives } : g)) }), { goal: gi })} />
           {notes}
         </>
       )
     case '1.2':
       return (
         <>
-          <DocGrid name="requirements" data={data} set={set} label="User requirements" rows={data.requirements} idOf={ids.requirement} onChange={requirements => set({ requirements })} addLabel="Add requirement" />
+          <DocGrid name="requirements" data={data} set={set} label="User requirements" rows={data.requirements} idOf={ids.requirement} onChange={requirements => set({ requirements })} onMap={moved('requirement', requirements => ({ requirements }))} addLabel="Add requirement" />
           <div className="dv-sub">Roles and permissions</div>
           <RolesEditor design={design} data={data} set={set} />
           {notes}
@@ -343,7 +415,7 @@ function SectionForm({ id, design, data, set, live, details }) {
           <div className="dv-sub">Business processes</div>
           <ProcessesEditor processes={data.processes} onChange={processes => set({ processes })} />
           <div className="dv-sub">Business rules</div>
-          <DocGrid name="rules" data={data} set={set} label="Business rules" rows={data.rules} idOf={ids.rule} onChange={rules => set({ rules })} addLabel="Add rule" />
+          <DocGrid name="rules" data={data} set={set} label="Business rules" rows={data.rules} idOf={ids.rule} onChange={rules => set({ rules })} onMap={moved('rule', rules => ({ rules }))} addLabel="Add rule" />
           <p className="dv-autonote"><Wand2 size={13} /> The rules your constraints already enforce are listed after these automatically (C-01, C-02…).</p>
           {notes}
         </>
@@ -354,7 +426,7 @@ function SectionForm({ id, design, data, set, live, details }) {
           <Field area label="The finished database (2 to 3 sentences: what it holds, who uses it, what it replaces)" value={data.endResult.description} onChange={description => set({ endResult: { ...data.endResult, description } })} />
           <div className="dv-sub">Questions it must answer</div>
           <StringList items={data.endResult.questions} idOf={ids.question} addLabel="Add question" placeholder="A question in plain English"
-            onChange={questions => set({ endResult: { ...data.endResult, questions } })} />
+            onChange={questions => set({ endResult: { ...data.endResult, questions } })} onMap={moved('question', questions => ({ endResult: { ...data.endResult, questions } }))} />
           <div className="dv-sub">Success checklist</div>
           <div className="dv-list">
             {data.endResult.checklist.map((c, i) => (
@@ -509,6 +581,20 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
   const doc = useMemo(() => (whole || side === 'preview' ? designDoc(design, { data }) : ''), [design, data, whole, side])
   const meta = SECTIONS.find(s => s.id === sec)
   const part = sec.split('.')[0]
+  const toggleSection = id => {
+    const out = new Set(data.excludeSections || [])
+    if (out.has(id)) out.delete(id); else out.add(id)
+    set({ excludeSections: [...out] })
+  }
+  const include = id => (
+    <input type="checkbox" className="dv-incl" checked={!isExcluded(data, id)} onChange={() => toggleSection(id)}
+      title={isExcluded(data, id) ? 'Left out of the document: tick to put it back' : 'In the document: untick to leave it out'} aria-label={`Include ${id} in the document`} />
+  )
+  // The preview follows the section being edited.
+  const previewRef = useRef(null)
+  useEffect(() => {
+    if (side === 'preview') previewRef.current?.querySelector(`[data-sec="${sec}"]`)?.scrollIntoView({ block: 'start' })
+  }, [side, sec])
 
   const toolbar = (
     <div className="ss-pane-bar">
@@ -531,7 +617,7 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
     return (
       <div className="ss-docs">
         {toolbar}
-        <div className="ss-docs-body is-preview"><article className="ss-docs-preview"><Md live={live} details={details}>{doc}</Md></article></div>
+        <div className="ss-docs-body is-preview"><article className="ss-docs-preview" ref={previewRef}><JumpBar data={data} root={previewRef} /><Md live={live} details={details}>{doc}</Md></article></div>
       </div>
     )
   }
@@ -546,20 +632,29 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
             <div key={p.id}>
               <div className="dv-part">{p.title}</div>
               {SECTIONS.filter(s => s.id.split('.')[0] === p.id).map(s => (
-                <button key={s.id} type="button" className={sec === s.id ? 'is-on' : ''} aria-current={sec === s.id ? 'true' : undefined} onClick={() => setSec(s.id)}>
-                  <span className={`dv-dot${s.auto ? ' is-auto' : filled(s.id, data) ? ' is-done' : ''}`} title={s.auto ? 'Written from the design' : filled(s.id, data) ? 'Filled in' : 'Not started'} />
-                  <span className="dv-num">{s.id}</span> {s.title}
-                </button>
+                <div key={s.id} className={`dv-navrow${isExcluded(data, s.id) ? ' is-out' : ''}`}>
+                  <button type="button" className={sec === s.id ? 'is-on' : ''} aria-current={sec === s.id ? 'true' : undefined} onClick={() => setSec(s.id)}>
+                    <span className={`dv-dot${s.auto ? ' is-auto' : filled(s.id, data) ? ' is-done' : ''}`} title={s.auto ? 'Written from the design' : filled(s.id, data) ? 'Filled in' : 'Not started'} />
+                    <span className="dv-num">{s.id}</span> {s.title}
+                  </button>
+                  {include(s.id)}
+                </div>
               ))}
             </div>
           ))}
           <div className="dv-part">Sources</div>
-          <button type="button" className={sec === 'sources' ? 'is-on' : ''} onClick={() => setSec('sources')}>
-            <span className={`dv-dot${filled('sources', data) ? ' is-done' : ''}`} /> Sources
-          </button>
+          <div className={`dv-navrow${isExcluded(data, 'sources') ? ' is-out' : ''}`}>
+            <button type="button" className={sec === 'sources' ? 'is-on' : ''} onClick={() => setSec('sources')}>
+              <span className={`dv-dot${filled('sources', data) ? ' is-done' : ''}`} /> Sources
+            </button>
+            {include('sources')}
+          </div>
         </nav>
         <section className="dv-form" aria-label={meta?.title}>
           <h2>{sec === 'sources' ? 'Sources' : `${sec} ${meta.title}`}</h2>
+          {isExcluded(data, sec) && (
+            <p className="dv-outnote">This section is left out of the document. Its answers are kept. <button type="button" className="ss-btn-sm" onClick={() => toggleSection(sec)}>Put it back</button></p>
+          )}
           <SectionForm id={sec} design={design} data={data} set={set} live={live} details={details} />
           {sec !== 'sources' && (() => {
             const i = SECTIONS.findIndex(s => s.id === sec)
@@ -582,7 +677,7 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
               <details className="dv-partintro"><summary>Using the document to prompt an agent</summary><Md>{GUIDE.agent}</Md></details>
             </div>
           ) : (
-            <div className="ss-docs-preview dv-help"><Md live={live} details={details}>{doc}</Md></div>
+            <div className="ss-docs-preview dv-help" ref={previewRef}><JumpBar data={data} root={previewRef} current={sec} /><Md live={live} details={details}>{doc}</Md></div>
           )}
         </aside>
       </div>

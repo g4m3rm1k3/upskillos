@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import { exampleDesign } from './examples.js'
-import { SECTIONS, designDoc, docDataOf, emptyDocData, exportChecks, mermaidErd } from './docs.js'
+import { SECTIONS, deleteMap, designDoc, docDataOf, emptyDocData, exportChecks, mermaidErd, moveMap, relink } from './docs.js'
 
 const design = exampleDesign()
 const md = designDoc(design, { date: '2026-12-20' })
@@ -65,6 +65,46 @@ describe('design document', () => {
     expect(head).not.toContain('How I will hear')
     expect(md).toContain('£5k')
     expect(md).not.toContain('Weekly meeting')
+  })
+
+  it('leaves out whole sections, and links only to items in the document', () => {
+    const d = exampleDesign()
+    const data = docDataOf(d)
+    expect(exportChecks(d, data).filter(c => /link/.test(c.text))).toEqual([])
+    data.excludeSections = ['0.2', '1.3']
+    const md = designDoc(d, { data, date: '2026-12-20' })
+    expect(md).not.toContain('0.2 Stakeholders')
+    expect(md).not.toContain('Business rules:')
+    expect(md).toContain('1.2 User requirements')
+    // The rules are gone, so links to them point at nothing.
+    const texts = exportChecks(d, data).map(c => c.text)
+    expect(texts.some(t => /links to BR-01, which isn’t in the document/.test(t))).toBe(true)
+    expect(texts.some(t => /Stakeholders is empty/.test(t))).toBe(false)
+  })
+
+  it('warns about made-up links and items nothing links to', () => {
+    const d = exampleDesign()
+    const data = docDataOf(d)
+    data.candidates[0].ref = 'UR-01, UR-42'
+    data.trace = data.trace.filter(x => !x.item.includes('UR-08'))
+    const texts = exportChecks(d, data).map(c => c.text)
+    expect(texts).toContain('2.2: row 1 links to UR-42, which isn’t in the document.')
+    expect(texts).toContain('UR-08 isn’t linked from any table (2.2, 4.3, or a links column).')
+  })
+
+  it('renumbers links when items move or are deleted', () => {
+    const data = docDataOf(exampleDesign())
+    // Swap UR-01 and UR-02.
+    let next = relink({ ...data, requirements: [data.requirements[1], data.requirements[0], ...data.requirements.slice(2)] }, 'requirement', moveMap(8, 0, 1))
+    expect(next.candidates[0].ref).toBe('UR-02')
+    expect(next.trace[1].item).toBe('UR-01')
+    // Delete BR-01: links to it go, later rules move up one.
+    next = relink({ ...data, rules: data.rules.slice(1) }, 'rule', deleteMap(9, 0))
+    expect(next.candidates[1].ref).toBe('UR-01')
+    expect(next.candidates[4].ref).toBe('UR-02, BR-02')
+    // Moving goal 1 renumbers its objectives too.
+    next = relink(data, 'goal', moveMap(3, 0, 1))
+    expect(next.trace[0].item).toBe('G2, O2.1, UR-01')
   })
 
   it('writes a Mermaid ERD with crow’s-foot ends', () => {
