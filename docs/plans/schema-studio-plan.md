@@ -1,0 +1,63 @@
+# Schema Studio: plan and handoff
+
+A database design tool in the app, used in place of Lucidchart: draw tables with crow's-foot
+relationships, edit them in a properties panel (like Visual Studio's), import and export SQL,
+and see whether each table needs normalizing further. It is a learning tool: when a table breaks
+2NF or 3NF it says which column, why, and what the split looks like.
+
+Owner asked for it on 2026-12-20 for an assignment due that day. Build in pieces, push each piece
+to `main` as soon as it works (owner's instruction for this work).
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/labs/schema-studio/` | The lab: `meta.js`, `index.jsx`, its components and CSS |
+| `src/labs/schema-studio/model.js` | The design as data (tables, columns, positions) and pure edits on it |
+| `src/labs/db-shared/` | Shared with the Database Design Lab: `dbEngine.js` (in-browser SQLite) and `fd.js` (closure, keys, 2NF/3NF verdicts, decomposition). Moved from `src/labs/database-lab/` so there is one copy. Not a lab: no `meta.js`, no `index.jsx` |
+
+## The design model
+
+A design is `{ tables: [{ id, name, x, y, columns: [...], rows: [[...]] }] }`.
+A column is `{ id, name, type, pk, notNull, unique, check, default, fk: { table, column } | null,
+dependsOn: [columnName] }`.
+
+`dependsOn` is the owner's idea: each column has an FD field where you pick the other column(s)
+that decide it. Empty means "decided by the primary key", the normal case. The functional
+dependencies of a table are therefore: for each non-key column, `(dependsOn or the PK) → column`.
+`fd.js` then gives each column's verdict (`whole`, `part` = breaks 2NF, `nonkey` = breaks 3NF)
+and the 3NF decomposition. Nothing about normal form is stored; it is always computed.
+
+A SQL schema alone can't show a normalization problem (it only records keys), which is why the
+FD field exists. Sample rows can be added to a table; a later step may suggest FDs from them,
+only as suggestions.
+
+## Build order (each one pushed when it works)
+
+1. **Diagram + properties.** SVG canvas, draggable table cards, crow's-foot lines (FK side many,
+   PK side one). Side panel: table name, columns (name, type, PK, NOT NULL, UNIQUE, CHECK,
+   default, FK target, FD field), sample rows. Saved in localStorage.
+2. **SQL out and in.** Live `CREATE TABLE` script; paste or upload a `.sql` file, run it in SQLite
+   (`introspectSchema`) and build the diagram from what SQLite made. SQLite's errors are shown.
+3. **Normalization.** Per-table badge (1NF / 2NF / 3NF), offending columns marked with the reason,
+   "3NF split" view built by `decompose`, and a button to apply the split to the design.
+4. **PNG export.** Whole diagram as one PNG; each 3NF table as its own PNG.
+5. **Extras.** Auto-layout, undo/redo, save/load the design as a `.json` file.
+
+## Status
+
+| Step | State |
+|---|---|
+| Plan doc | done |
+| Move `fd.js`, `dbEngine.js` to `db-shared` | not started |
+| 1 Diagram + properties | not started |
+| 2 SQL out and in | not started |
+| 3 Normalization | not started |
+| 4 PNG export | not started |
+| 5 Extras | not started |
+
+## Checks to run
+
+- `npx vitest run src/labs/schema-studio src/labs/database-lab src/labs/spreadsheet-lab`
+- `npm run facts` after adding the lab (commit the regenerated inventory files with it)
+- Theme: colours from `--app-*` only (`src/styles/themeUse.test.js`)
