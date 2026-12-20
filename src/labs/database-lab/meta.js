@@ -6,7 +6,7 @@ export default {
   color: 'cyan',
   subject: 'Databases',
   kind: 'lab',
-  desc: 'Learn database design and SQL by building one for a small shop, a step at a time. Start from what the owner says, turn it into requirements the database can enforce, build tables by choosing columns and keys, break your own design with real data, normalize it, then query it, lock it down and extend it as new needs arrive. A real SQLite database checks every step.',
+  desc: 'Learn database design and SQL by building one for a small shop, a step at a time. Start from what the owner says, turn it into requirements the database can enforce, build tables by choosing columns and keys, break your own design with real data, normalize it, then query it, lock it down and extend it as new needs arrive. A real SQLite database checks every step. Sprints 8 to 17 then walk through a full design document, the kind Schema Studio builds: stakeholders, checkable requirements, roles, the CRUD data map, business rules, end-result questions, candidates, dependency diagrams, the decision log and traceability, each practised on many small cases until you get several right in a row.',
   tags: [
     'Databases',
     'SQL',
@@ -24,6 +24,11 @@ export default {
     'SQL Injection',
     'RBAC',
     'Requirements',
+    'Stakeholders',
+    'CRUD Matrix',
+    'Business Rules',
+    'Dependency Diagrams',
+    'Traceability',
   ],
   cover: {
     grad: 'from-cyan-700 via-teal-900 to-slate-950',

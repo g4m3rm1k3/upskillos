@@ -155,6 +155,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Paste rows into any form table (`pasteIntoGrid`): tab-separated text fills from the cell pasted into, adding rows; a first column of IDs is dropped when the table numbers its rows; text that wrapped when copied (a short row and the lines completing it) is joined back | done, checked in Chromium |
 | Dependency diagrams as figures: 3.5 places each diagram as its own centered image with the caption *Dependency diagram: …* (it sat inside a list); the Markdown download is now **Markdown with images**, a zip of the .md and the PNGs it links to (with no tables, the plain .md) | done, tested |
 | 4.3 fill (`traceFill`, `traceWhere`): a row per goal, Must requirement, rule and question; Where from the tables and columns the item names and 2.2 candidates traced to it; a rule's How from its Enforced by; typed cells kept | done, tested |
+| Database Design Lab teaches the document: a practice-to-mastery stage (`guided/stages/PracticeStage.jsx`: short cases one at a time, a miss comes back three cases later, done after N right in a row) and Sprints 8–17 (Fernwood Tool Library, then Kestrel Rowing Club as the capstone), one per document section, with no assignment examples | done, tested, practice and CRUD grid checked in Chromium |
 
 ## Known limits / next
 
