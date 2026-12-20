@@ -528,7 +528,7 @@ export function mergeFromSql(current, fromSql) {
           if (!oc) return c
           // "At least one child" isn't SQL, so it survives only from the design.
           const fk = c.fk && oc.fk?.table === c.fk.table ? { ...c.fk, childRequired: !!oc.fk.childRequired } : c.fk
-          return { ...c, id: oc.id, fk, dependsOn: oc.dependsOn.filter(d => names.includes(d)) }
+          return { ...c, id: oc.id, fk, note: oc.note, dependsOn: oc.dependsOn.filter(d => names.includes(d)) }
         }),
       }
     }),

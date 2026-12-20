@@ -31,4 +31,18 @@ describe('design document', () => {
     expect(m).toContain('supplier ||--o{ stock_item : "supplier_id"')
     expect(m).toMatch(/DECIMAL_8_2 unit_price/)
   })
+
+  it('refreshes only the generated parts, keeping what the person wrote', async () => {
+    const { refreshDoc, stripMarkers, docTitle } = await import('./docs.js')
+    const mine = md.replace('- Author:', '- Author: Sam').replace('Purpose: The database exists to ___', 'Purpose: The database exists to track stock')
+    const renamed = { ...design, tables: design.tables.map(t => (t.name === 'supplier' ? { ...t, columns: t.columns.map(c => (c.name === 'email' ? { ...c, note: 'Where orders are sent' } : c)) } : t)) }
+    const out = refreshDoc(mine, renamed)
+    expect(out).toContain('- Author: Sam')
+    expect(out).toContain('track stock')
+    expect(out).toContain('| email | Where orders are sent |')
+    expect(refreshDoc(out, renamed)).toBe(out)
+    expect(stripMarkers(out)).not.toContain('auto:')
+    expect(docTitle(out)).toBe('Vet clinic')
+  })
 })
+

@@ -108,6 +108,8 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | SQL syntax colours (`SqlEditor.jsx`, Prism over a transparent textarea) in the SQL tab and the Database tab | done, checked in Chromium |
 | Split names camelCase keys too (`DepartmentCode` → `Department`) | done |
 | Docs export (`docs.js`): zip with `database-design.md` (requirements and design template, design-derived sections filled in, Mermaid ERDs, image links), images, `schema.sql`, `schema_3nf.sql`, design JSON | done, checked in Chromium |
+| Docs tab (`DocsView.jsx`): the document saved in the design (`design.doc`), Monaco + shared MarkdownToolbar + preview with live diagrams; generated parts between `<!-- auto:name -->` markers, `refreshDoc` rewrites only those; column Description fills Meaning | done, checked in Chromium |
+| Seed scripts as a saved list (`design.seeds`, old `seedSql` read as seed.sql): upload several, tick which run, edit/rename/download/delete; in the Docs zip under `seeds/` | done, checked in Chromium (survives reload) |
 
 ## Known limits / next
 

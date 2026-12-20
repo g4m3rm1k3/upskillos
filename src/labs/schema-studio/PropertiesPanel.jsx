@@ -86,6 +86,9 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
               </select>
             </label>
           ))}
+          <label className="ss-prop"><span title="What this column means. It fills the Meaning column on the Docs tab">Description</span>
+            <input className="ss-in" value={col.note || ''} placeholder="What it means, e.g. the date the pet was seen" onChange={e => set({ note: e.target.value })} />
+          </label>
           <label className="ss-prop"><span>Default</span>
             <input className="ss-in" value={col.default} placeholder="e.g. 0, 'new', CURRENT_TIMESTAMP" onChange={e => set({ default: e.target.value })} />
           </label>

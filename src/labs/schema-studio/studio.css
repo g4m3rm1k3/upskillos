@@ -283,8 +283,44 @@
 .db-null { color: var(--app-muted); }
 .db-norows { padding: 10px; }
 .db-seed { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.db-seed > textarea { flex: 1; }
+.db-seed-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px 1fr; }
+.db-seedlist { list-style: none; margin: 0; padding: 6px; overflow: auto; border-right: 1px solid var(--app-line); display: flex; flex-direction: column; gap: 2px; }
+.db-seedlist li { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 5px; }
+.db-seedlist li.is-on { background: var(--app-accent-soft); }
+.db-seedlist li button { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--app-text); font: inherit; font-size: 12.5px; padding: 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.db-seededit { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.db-seedname { width: 220px; font-family: ui-monospace, Consolas, monospace; }
 .db-seed-hint { padding: 4px 10px 6px; }
 .db-num { width: 64px; }
 
 .ss-offscreen { position: fixed; left: -100000px; top: 0; pointer-events: none; }
+
+/* Docs tab: the design document, edited (Monaco + the shared Markdown toolbar) beside its preview. */
+.ss-docs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ss-docs-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.ss-docs-body.is-edit, .ss-docs-body.is-preview { grid-template-columns: 1fr; }
+.ss-docs-edit { display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--app-line); }
+.ss-docs-monaco { flex: 1; min-height: 0; }
+.ss-docs-preview { overflow: auto; padding: 18px 28px 40px; color: var(--app-text); font-size: 14px; line-height: 1.6; min-width: 0; }
+.ss-docs-body.is-preview .ss-docs-preview { max-width: 1000px; width: 100%; margin: 0 auto; }
+.ss-docs-preview h1 { font-size: 1.6em; margin: 0.2em 0 0.6em; }
+.ss-docs-preview h2 { font-size: 1.3em; margin: 1.4em 0 0.5em; padding-bottom: 4px; border-bottom: 1px solid var(--app-line); }
+.ss-docs-preview h3 { font-size: 1.08em; margin: 1.2em 0 0.4em; }
+.ss-docs-preview h4 { font-size: 1em; margin: 1em 0 0.3em; color: var(--app-accent); }
+.ss-docs-preview table { border-collapse: collapse; margin: 0.5em 0 1em; font-size: 12.5px; display: block; overflow-x: auto; }
+.ss-docs-preview th, .ss-docs-preview td { border: 1px solid var(--app-line); padding: 4px 8px; text-align: left; vertical-align: top; }
+.ss-docs-preview th { background: var(--app-sunk); }
+.ss-docs-preview blockquote { margin: 0.6em 0; padding: 6px 12px; border-left: 3px solid var(--app-accent); background: var(--app-sunk); color: var(--app-muted); }
+.ss-docs-preview pre { background: var(--app-sunk); padding: 10px 12px; border-radius: 6px; overflow: auto; font-size: 12px; }
+.ss-docs-preview code { font-family: ui-monospace, Consolas, monospace; }
+.ss-docs-img { display: block; margin: 8px 0; padding: 8px; border: 1px solid var(--app-line); border-radius: 8px; background: var(--app-bg); overflow: auto; }
+.ss-docs-img svg { max-width: 100%; height: auto; display: block; }
+.ss-docs-missing { color: var(--app-muted); font-style: italic; }
+.ss-docs-start { margin: 40px auto; max-width: 620px; display: flex; flex-direction: column; gap: 12px; color: var(--app-text); }
+.ss-docs-start h2 { margin: 0; font-size: 1.3em; }
+.ss-docs-start p { margin: 0; color: var(--app-muted); line-height: 1.55; }
+.ss-docs-preview ul { list-style: disc; padding-left: 1.5em; margin: 0.4em 0; }
+.ss-docs-preview ol { list-style: decimal; padding-left: 1.5em; margin: 0.4em 0; }
+.ss-docs-preview ul ul { list-style: circle; }
+.ss-docs-preview li.task-list-item { list-style: none; margin-left: -1.2em; }
+.ss-docs-preview p { margin: 0.5em 0; }

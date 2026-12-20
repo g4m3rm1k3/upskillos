@@ -35,3 +35,16 @@ describe('generated seed data', () => {
     expect(db.exec('SELECT DISTINCT channel FROM stock_order WHERE channel IS NOT NULL ORDER BY 1')[0].values.flat()).toEqual(['phone', 'web'])
   })
 })
+
+describe('seed scripts kept with the design', async () => {
+  const { seedScripts, enabledSeedSql, withSeeds, newSeedName } = await import('./seed.js')
+  it('reads an old single script as seed.sql, and runs only the ticked ones in order', () => {
+    const old = { tables: [], seedSql: 'INSERT INTO a VALUES (1);' }
+    expect(seedScripts(old)).toEqual([{ id: 'seed-1', name: 'seed.sql', sql: 'INSERT INTO a VALUES (1);', on: true }])
+    const d = withSeeds(old, [{ id: 'x', name: 'one.sql', sql: 'A;', on: true }, { id: 'y', name: 'two.sql', sql: 'B;', on: false }, { id: 'z', name: 'three.sql', sql: 'C;', on: true }])
+    expect(d.seedSql).toBeUndefined()
+    expect(enabledSeedSql(d)).toBe('-- one.sql\nA;\n\n-- three.sql\nC;')
+    expect(newSeedName(d.seeds, 'one.sql')).toBe('one_2.sql')
+  })
+})
+

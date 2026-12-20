@@ -116,3 +116,29 @@ export function generateSeed(design, perTable = 10) {
   })
   return out.join('\n\n') + '\n'
 }
+
+// ── Seed scripts kept with the design ─────────────────────────────────────────
+// design.seeds: [{ id, name, sql, on }], run in order after the design's tables and sample
+// rows whenever the database is rebuilt; only the ones switched on. An older design kept one
+// script in design.seedSql: it reads back as a script called seed.sql.
+export function seedScripts(design) {
+  if (Array.isArray(design.seeds)) return design.seeds
+  return design.seedSql?.trim() ? [{ id: 'seed-1', name: 'seed.sql', sql: design.seedSql, on: true }] : []
+}
+
+export const enabledSeedSql = design => seedScripts(design).filter(s => s.on).map(s => `-- ${s.name}\n${s.sql}`).join('\n\n')
+
+// The design with its seed list replaced (and the old single script dropped).
+export function withSeeds(design, seeds) {
+  const { seedSql: _old, ...rest } = design
+  return { ...rest, seeds }
+}
+
+export function newSeedName(seeds, base) {
+  const names = new Set(seeds.map(s => s.name))
+  if (!names.has(base)) return base
+  const [stem, ext] = /^(.*?)(\.[^.]*)?$/.exec(base).slice(1)
+  let i = 2
+  while (names.has(`${stem}_${i}${ext || ''}`)) i++
+  return `${stem}_${i}${ext || ''}`
+}

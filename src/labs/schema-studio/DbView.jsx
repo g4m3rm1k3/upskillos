@@ -1,12 +1,13 @@
 // The Database tab: a real SQLite database built from the design (its CREATE TABLEs and sample
 // rows, then the seed script), to browse and query like a small DBMS. Queries change only this
-// database; "Rebuild" starts again from the design. The seed script is saved with the design.
+// database; "Rebuild" starts again from the design. Seed scripts (uploaded, generated or typed)
+// are saved with the design as a list, each switched on or off for the next rebuild.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Database, Download, Play, RotateCcw, Sprout, Table2, Upload, Wand2 } from 'lucide-react'
+import { Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { designSql, updateTable } from './model.js'
-import { generateSeed } from './seed.js'
-import { downloadBlob } from './exportPng.js'
+import { enabledSeedSql, generateSeed, newSeedName, seedScripts, withSeeds } from './seed.js'
+import { downloadBlob, downloadText } from './exportPng.js'
 import SqlEditor from './SqlEditor.jsx'
 
 export const errorText = e => (e ? (typeof e === 'string' ? e : [e.title, e.hint, e.raw && e.raw !== e.title ? `SQLite said: ${e.raw}` : ''].filter(Boolean).join('\n')) : '')
@@ -28,16 +29,19 @@ function ResultGrid({ res }) {
   )
 }
 
-export default function DbView({ design, commit }) {
+export default function DbView({ design, commit, commitTyping = commit }) {
   const dbRef = useRef(null)
   const [schema, setSchema] = useState({ tables: [] })
   const [built, setBuilt] = useState(null)
   const [panel, setPanel] = useState('query')
   const [query, setQuery] = useState('')
   const [result, setResult] = useState(null)
-  const [seedDraft, setSeedDraft] = useState(design.seedSql ?? '')
+  const seeds = seedScripts(design)
+  const [seedSel, setSeedSel] = useState(null)
+  const current = seeds.find(x => x.id === seedSel) || seeds[0] || null
   const [genRows, setGenRows] = useState(10)
-  const buildSql = `${designSql(design, { withRows: true })}\n${design.seedSql ?? ''}`
+  const seedSql = enabledSeedSql(design)
+  const buildSql = `${designSql(design, { withRows: true })}\n${seedSql}`
   const stale = built && built.sql !== buildSql
 
   const refresh = () => dbRef.current && setSchema(introspectSchema(dbRef.current))
@@ -46,14 +50,14 @@ export default function DbView({ design, commit }) {
     const db = await createDatabase()
     try { dbRef.current?.close() } catch { /* already closed */ }
     dbRef.current = db
-    const steps = [['The design (tables and sample rows)', designSql(design, { withRows: true })], ['The seed script', design.seedSql ?? '']]
+    const steps = [['The design (tables and sample rows)', designSql(design, { withRows: true })], ['The seed scripts', enabledSeedSql(design)]]
     let error = null
     for (const [what, sql] of steps) {
       if (!sql.trim()) continue
       const r = runSqlScript(db, sql)
       if (!r.ok) { error = { what, text: errorText(r.error), failedSql: r.failedSql }; break }
     }
-    setBuilt({ sql: `${designSql(design, { withRows: true })}\n${design.seedSql ?? ''}`, error, at: new Date() })
+    setBuilt({ sql: `${designSql(design, { withRows: true })}\n${enabledSeedSql(design)}`, error, at: new Date() })
     setSchema(introspectSchema(db))
   }, [design])
 
@@ -94,8 +98,27 @@ export default function DbView({ design, commit }) {
     commit(updateTable(design, t.id, { rows }))
   }
 
-  function saveSeed(text = seedDraft) {
-    commit({ ...design, seedSql: text })
+  // Seed scripts: every change is saved with the design straight away.
+  const setSeeds = (list, typing = false) => (typing ? commitTyping : commit)(withSeeds(design, list))
+  const patchSeed = (id, patch, typing = false) => setSeeds(seeds.map(x => (x.id === id ? { ...x, ...patch } : x)), typing)
+  function addSeed(name, sql) {
+    const seed = { id: `seed-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, name: newSeedName(seeds, name), sql, on: true }
+    return seed
+  }
+  async function uploadSeeds(files) {
+    const added = []
+    for (const f of files) added.push(addSeed(f.name, await f.text()))
+    if (!added.length) return
+    setSeeds([...seeds, ...added])
+    setSeedSel(added.at(-1).id)
+  }
+  function generate() {
+    const sql = generateSeed(design, genRows)
+    const old = seeds.find(x => x.name === 'generated.sql')
+    if (old) { patchSeed(old.id, { sql }); setSeedSel(old.id); return }
+    const seed = addSeed('generated.sql', sql)
+    setSeeds([...seeds, seed])
+    setSeedSel(seed.id)
   }
 
   const lastWithRows = result?.results?.filter(r => r.columns?.length).at(-1)
@@ -152,18 +175,38 @@ export default function DbView({ design, commit }) {
           <div className="db-seed">
             <div className="ss-pane-bar">
               <label className="ss-btn-sm ss-file"><Upload size={13} /> Upload .sql
-                <input type="file" accept=".sql,.txt,text/plain" onChange={async e => { const f = e.target.files?.[0]; if (f) setSeedDraft(await f.text()); e.target.value = '' }} />
+                <input type="file" multiple accept=".sql,.txt,text/plain" onChange={async e => { const fs = [...(e.target.files || [])]; e.target.value = ''; await uploadSeeds(fs) }} />
               </label>
+              <button type="button" className="ss-btn-sm" onClick={() => { const seed = addSeed('seed.sql', ''); setSeeds([...seeds, seed]); setSeedSel(seed.id) }}><FilePlus2 size={13} /> New script</button>
               <span className="ss-sep" />
               <label className="ss-flag">Rows per table <input type="number" min="1" max="200" className="ss-in db-num" value={genRows} onChange={e => setGenRows(Math.max(1, Math.min(200, +e.target.value || 1)))} /></label>
-              <button type="button" className="ss-btn-sm" onClick={() => setSeedDraft(generateSeed(design, genRows))} title="Write INSERTs that respect keys, foreign keys, types, UNIQUE and simple CHECKs"><Wand2 size={13} /> Generate seed data</button>
+              <button type="button" className="ss-btn-sm" onClick={generate} title="Write INSERTs that respect keys, foreign keys, types, UNIQUE and simple CHECKs, into generated.sql"><Wand2 size={13} /> Generate seed data</button>
               <span className="ss-sep" />
-              <button type="button" className="ss-btn-sm" disabled={seedDraft === (design.seedSql ?? '')} onClick={() => saveSeed()}>Save</button>
-              <button type="button" className="ss-btn-sm ss-primary" onClick={() => { rebuildNext.current = true; if (seedDraft === (design.seedSql ?? '')) rebuild(); else saveSeed(); setPanel('query') }}>Save &amp; rebuild</button>
+              <button type="button" className="ss-btn-sm ss-primary" onClick={() => { rebuild(); setPanel('query') }}><RotateCcw size={13} /> Rebuild with these</button>
             </div>
-            <p className="ss-hint db-seed-hint">Runs after the design’s tables and sample rows, every time the database is rebuilt. Saved with the design (and in Save / Open).</p>
-            <SqlEditor value={seedDraft} label="Seed script" onChange={setSeedDraft}
-              placeholder={'INSERT INTO table_name (col_a, col_b) VALUES\n  (1, \'first\'),\n  (2, \'second\');'} />
+            <p className="ss-hint db-seed-hint">Scripts that are ticked run in this order after the design’s tables and sample rows, every time the database is rebuilt. They’re saved with the design as you type (and in Save / Open, and the Docs zip).</p>
+            <div className="db-seed-body">
+              <ul className="db-seedlist" aria-label="Seed scripts">
+                {seeds.map(x => (
+                  <li key={x.id} className={current?.id === x.id ? 'is-on' : ''}>
+                    <input type="checkbox" checked={x.on} title="Run this script on rebuild" aria-label={`Run ${x.name}`} onChange={e => patchSeed(x.id, { on: e.target.checked })} />
+                    <button type="button" onClick={() => setSeedSel(x.id)} title={x.name}>{x.name}</button>
+                  </li>
+                ))}
+                {!seeds.length && <li className="ss-hint">No seed scripts yet. Upload one, start a new one, or generate one.</li>}
+              </ul>
+              {current && (
+                <div className="db-seededit">
+                  <div className="ss-pane-bar">
+                    <input className="ss-in db-seedname" aria-label="Script name" value={current.name} onChange={e => patchSeed(current.id, { name: e.target.value }, true)} />
+                    <button type="button" className="ss-btn-sm" onClick={() => downloadText(current.sql, current.name.endsWith('.sql') ? current.name : `${current.name}.sql`, 'application/sql')}><Download size={13} /> Download</button>
+                    <button type="button" className="ss-btn-sm ss-danger" onClick={() => { if (window.confirm(`Delete ${current.name}? (Undo brings it back.)`)) { setSeeds(seeds.filter(x => x.id !== current.id)); setSeedSel(null) } }}><Trash2 size={13} /> Delete</button>
+                  </div>
+                  <SqlEditor value={current.sql} label="Seed script" onChange={v => patchSeed(current.id, { sql: v }, true)}
+                    placeholder={'INSERT INTO table_name (col_a, col_b) VALUES\n  (1, \'first\'),\n  (2, \'second\');'} />
+                </div>
+              )}
+            </div>
           </div>
         )}
       </section>
