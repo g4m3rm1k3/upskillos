@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 77 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 78 labs · 16 games
 
 ## How things are counted
 
@@ -128,6 +128,7 @@
 | React 0 to Mastery | `react-mastery` | lesson | `/web-learn/react-mastery` |
 | Resource Lab | `resource-lab` | lab | `/resource-lab` |
 | Robot Arm Simulator | `robot-arm-sim` | lab | `/robot-arm-lab` |
+| Schema Studio | `schema-studio` | lab | `/lab/schema-studio` |
 | SICP — JavaScript | `sicp-js` | lesson | `/learn/sicp/1-1` |
 | Sim Lab | `sim-lab` | lab | `/sim-lab` |
 | Spreadsheet Lab | `spreadsheet-lab` | lab | `/lab/spreadsheet-lab` |

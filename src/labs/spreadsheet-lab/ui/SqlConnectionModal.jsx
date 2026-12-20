@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Database, Play, RefreshCw, Table2, Upload, X } from 'lucide-react'
-import { createDatabase, getSqlJs, introspectSchema, runSqlScript } from '../../database-lab/dbEngine.js'
+import { createDatabase, getSqlJs, introspectSchema, runSqlScript } from '../../db-shared/dbEngine.js'
 import {
   SAMPLE_SQL_CONNECTIONS,
   loadSqlResultIntoWorkbook,

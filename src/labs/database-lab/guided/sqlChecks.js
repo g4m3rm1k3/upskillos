@@ -1,7 +1,7 @@
 // Helpers the guided sprints' SQL checks are written with. A check judges what the learner's SQL
 // did to the real database (its tables, its rows, what it refuses), never the text they typed,
 // so any correct way of writing it passes.
-import { cloneDatabase, introspectSchema, runSqlScript } from '../dbEngine.js'
+import { cloneDatabase, introspectSchema, runSqlScript } from '../../db-shared/dbEngine.js'
 
 export function table(db, name) {
   return introspectSchema(db).tables.find(t => t.name.toLowerCase() === name.toLowerCase()) || null

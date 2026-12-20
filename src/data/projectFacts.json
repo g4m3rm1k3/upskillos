@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 77,
+    "labs": 78,
     "games": 16
   },
   "courses": [
@@ -746,6 +746,12 @@
       "label": "Robot Arm Simulator",
       "kind": "lab",
       "path": "/robot-arm-lab"
+    },
+    {
+      "id": "schema-studio",
+      "label": "Schema Studio",
+      "kind": "lab",
+      "path": "/lab/schema-studio"
     },
     {
       "id": "sicp-js",

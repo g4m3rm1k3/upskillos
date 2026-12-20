@@ -49,12 +49,22 @@ only as suggestions.
 | Step | State |
 |---|---|
 | Plan doc | done |
-| Move `fd.js`, `dbEngine.js` to `db-shared` | not started |
-| 1 Diagram + properties | not started |
-| 2 SQL out and in | not started |
-| 3 Normalization | not started |
-| 4 PNG export | not started |
-| 5 Extras | not started |
+| Move `fd.js`, `dbEngine.js` to `db-shared` | done; Database Design Lab and spreadsheet tests pass |
+| 1 Diagram + properties | done (`Diagram.jsx`, `PropertiesPanel.jsx`) |
+| 2 SQL out and in | done (`SqlPanel` in `index.jsx`; "Test in SQLite" button) |
+| 3 Normalization | done (`analyzeTable`, `splitTable`, `applySplit`, `suggestFds` in `model.js`) |
+| 4 PNG export | done in code (`exportPng.js`): "Diagram PNG", and "3NF table PNGs" = a zip of the whole design in 3NF plus one PNG per 3NF table. Not yet checked in a real browser |
+| 5 Extras | done: Arrange, undo/redo (Ctrl+Z / Ctrl+Y), Save/Open `.schema.json`, Example, zoom |
+
+Shipped in one piece on 2026-12-20 because of the deadline: steps 1-5 landed together.
+
+## Known limits / next
+
+- CHECK constraints are read back from imported SQL only when written on the column's own line;
+  table-level CHECKs and composite UNIQUE / composite foreign keys aren't modelled yet.
+- The split names a new table after its determinant (`lecturer_id` → `lecturer`); rename it in
+  the panel if needed.
+- Typing in the panel is one undo step per burst (700 ms), not per keystroke.
 
 ## Checks to run
 

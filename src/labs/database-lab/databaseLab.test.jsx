@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { createDatabase, introspectSchema, runSqlScript, splitSqlStatements } from './dbEngine.js'
+import { createDatabase, introspectSchema, runSqlScript, splitSqlStatements } from '../db-shared/dbEngine.js'
 import sprint1 from './curriculum/guided/sprint1.js'
 import {
   SAMPLE_SQL_CONNECTIONS,

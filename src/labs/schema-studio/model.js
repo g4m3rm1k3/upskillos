@@ -1,0 +1,420 @@
+// Schema Studio's design as data, and everything computed from it: the SQL script, the
+// normal form of each table, and the 3NF split. The UI only edits a design through the
+// functions here, so every rule lives in one place and is tested in model.test.js.
+//
+// design  = { tables: [table] }
+// table   = { id, name, x, y, columns: [column], rows: [[cell]] }   rows follow column order
+// column  = { id, name, type, pk, notNull, unique, check, default, fk: {table, column} | null,
+//             dependsOn: [columnName] }   dependsOn empty = decided by the primary key
+import { closure } from '../db-shared/fd.js'
+
+export const TYPES = ['INTEGER', 'TEXT', 'REAL', 'NUMERIC', 'BOOLEAN', 'DATE', 'DATETIME', 'BLOB', 'VARCHAR(255)', 'DECIMAL(10,2)']
+
+let seq = 0
+export const newId = prefix => `${prefix}${Date.now().toString(36)}${(seq++).toString(36)}`
+
+export function newColumn(name = 'column', extra = {}) {
+  return { id: newId('c'), name, type: 'TEXT', pk: false, notNull: false, unique: false, check: '', default: '', fk: null, dependsOn: [], ...extra }
+}
+
+export function newTable(name, x = 40, y = 40) {
+  return {
+    id: newId('t'), name, x, y,
+    columns: [newColumn(`${name}_id`, { type: 'INTEGER', pk: true, notNull: true })],
+    rows: [],
+  }
+}
+
+export const emptyDesign = () => ({ tables: [] })
+
+export function uniqueTableName(design, base = 'table') {
+  const names = new Set(design.tables.map(t => t.name))
+  if (!names.has(base)) return base
+  let i = 2
+  while (names.has(`${base}_${i}`)) i++
+  return `${base}_${i}`
+}
+
+// ── edits (each returns a new design) ────────────────────────────────────────
+
+export const updateTable = (design, id, patch) => ({
+  ...design,
+  tables: design.tables.map(t => (t.id === id ? { ...t, ...patch } : t)),
+})
+
+// Renaming a table or column also renames every reference to it, so FKs and FDs never dangle.
+export function renameTable(design, id, name) {
+  const old = design.tables.find(t => t.id === id)?.name
+  return {
+    ...design,
+    tables: design.tables.map(t => ({
+      ...t,
+      name: t.id === id ? name : t.name,
+      columns: t.columns.map(c => (c.fk?.table === old ? { ...c, fk: { ...c.fk, table: name } } : c)),
+    })),
+  }
+}
+
+export function removeTable(design, id) {
+  const name = design.tables.find(t => t.id === id)?.name
+  return {
+    ...design,
+    tables: design.tables.filter(t => t.id !== id).map(t => ({
+      ...t,
+      columns: t.columns.map(c => (c.fk?.table === name ? { ...c, fk: null } : c)),
+    })),
+  }
+}
+
+export function addColumn(design, tableId, column = newColumn()) {
+  return {
+    ...design,
+    tables: design.tables.map(t => (t.id === tableId
+      ? { ...t, columns: [...t.columns, column], rows: t.rows.map(r => [...r, '']) }
+      : t)),
+  }
+}
+
+export function updateColumn(design, tableId, colId, patch) {
+  const table = design.tables.find(t => t.id === tableId)
+  const old = table?.columns.find(c => c.id === colId)
+  if (!old) return design
+  const renamed = patch.name !== undefined && patch.name !== old.name
+  return {
+    ...design,
+    tables: design.tables.map(t => ({
+      ...t,
+      columns: t.columns.map(c => {
+        let next = c
+        if (t.id === tableId && c.id === colId) next = { ...c, ...patch }
+        if (renamed && t.id === tableId && c.dependsOn.includes(old.name)) {
+          next = { ...next, dependsOn: next.dependsOn.map(d => (d === old.name ? patch.name : d)) }
+        }
+        if (renamed && c.fk?.table === table.name && c.fk.column === old.name) {
+          next = { ...next, fk: { ...next.fk, column: patch.name } }
+        }
+        return next
+      }),
+    })),
+  }
+}
+
+export function removeColumn(design, tableId, colId) {
+  const table = design.tables.find(t => t.id === tableId)
+  const idx = table.columns.findIndex(c => c.id === colId)
+  const name = table.columns[idx]?.name
+  return {
+    ...design,
+    tables: design.tables.map(t => {
+      const columns = t.columns
+        .filter(c => !(t.id === tableId && c.id === colId))
+        .map(c => {
+          let next = c
+          if (t.id === tableId && c.dependsOn.includes(name)) next = { ...next, dependsOn: c.dependsOn.filter(d => d !== name) }
+          if (c.fk?.table === table.name && c.fk.column === name) next = { ...next, fk: null }
+          return next
+        })
+      return t.id === tableId ? { ...t, columns, rows: t.rows.map(r => r.filter((_, i) => i !== idx)) } : { ...t, columns }
+    }),
+  }
+}
+
+export function moveColumn(design, tableId, colId, delta) {
+  const table = design.tables.find(t => t.id === tableId)
+  const i = table.columns.findIndex(c => c.id === colId)
+  const j = i + delta
+  if (j < 0 || j >= table.columns.length) return design
+  const swap = arr => { const a = [...arr]; [a[i], a[j]] = [a[j], a[i]]; return a }
+  return updateTable(design, tableId, { columns: swap(table.columns), rows: table.rows.map(swap) })
+}
+
+// ── relationships ────────────────────────────────────────────────────────────
+
+// One per FK column. `many` is false when the FK column is itself unique (or the whole PK):
+// then each parent has at most one child, a 1 : 1. `optional` is a nullable FK: a child may
+// have no parent.
+export function relationships(design) {
+  const rels = []
+  for (const t of design.tables) {
+    const pkCols = t.columns.filter(c => c.pk)
+    for (const c of t.columns) {
+      if (!c.fk?.table) continue
+      const target = design.tables.find(x => x.name === c.fk.table)
+      if (!target) continue
+      const soleKey = c.pk && pkCols.length === 1
+      rels.push({
+        id: `${t.id}.${c.id}`,
+        from: t, fromColumn: c,
+        to: target, toColumn: target.columns.find(x => x.name === c.fk.column) || target.columns.find(x => x.pk),
+        many: !(c.unique || soleKey),
+        optional: !c.notNull && !c.pk,
+      })
+    }
+  }
+  return rels
+}
+
+// ── SQL out ──────────────────────────────────────────────────────────────────
+
+const quoteId = name => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `"${String(name).replace(/"/g, '""')}"`)
+
+function sqlValue(v, type) {
+  if (v === '' || v === null || v === undefined) return 'NULL'
+  if (/^(NULL)$/i.test(v)) return 'NULL'
+  if (/INT|REAL|NUM|DEC|FLOAT|DOUBLE/i.test(type) && /^-?\d+(\.\d+)?$/.test(String(v))) return String(v)
+  return `'${String(v).replace(/'/g, "''")}'`
+}
+
+function defaultSql(v, type) {
+  if (/^(CURRENT_TIMESTAMP|CURRENT_DATE|CURRENT_TIME|NULL|TRUE|FALSE)$/i.test(v) || /^\(.*\)$/.test(v)) return v
+  return sqlValue(v, type)
+}
+
+// Parents before children, so the script runs top to bottom with foreign keys on.
+export function orderedTables(design) {
+  const out = []
+  const seen = new Set()
+  const visit = (t, path = new Set()) => {
+    if (seen.has(t.id) || path.has(t.id)) return
+    path.add(t.id)
+    for (const c of t.columns) {
+      const parent = c.fk && design.tables.find(x => x.name === c.fk.table && x.id !== t.id)
+      if (parent) visit(parent, path)
+    }
+    seen.add(t.id)
+    out.push(t)
+  }
+  design.tables.forEach(t => visit(t))
+  return out
+}
+
+export function tableSql(t) {
+  const pkCols = t.columns.filter(c => c.pk)
+  const inlinePk = pkCols.length === 1
+  const lines = t.columns.filter(c => c.name.trim()).map(c => {
+    const parts = [`  ${quoteId(c.name)}`, c.type || 'TEXT']
+    if (c.pk && inlinePk) parts.push('PRIMARY KEY')
+    if (c.notNull && !(c.pk && inlinePk)) parts.push('NOT NULL')
+    if (c.unique && !c.pk) parts.push('UNIQUE')
+    if (c.default !== '' && c.default !== undefined) parts.push(`DEFAULT ${defaultSql(c.default, c.type)}`)
+    if (c.check?.trim()) parts.push(`CHECK (${c.check.trim()})`)
+    if (c.fk?.table) parts.push(`REFERENCES ${quoteId(c.fk.table)}(${quoteId(c.fk.column)})`)
+    return parts.join(' ')
+  })
+  if (pkCols.length > 1) lines.push(`  PRIMARY KEY (${pkCols.map(c => quoteId(c.name)).join(', ')})`)
+  return `CREATE TABLE ${quoteId(t.name)} (\n${lines.join(',\n')}\n);`
+}
+
+export function insertSql(t) {
+  if (!t.rows.length) return ''
+  const cols = t.columns.map(c => quoteId(c.name)).join(', ')
+  const values = t.rows.map(r => `  (${t.columns.map((c, i) => sqlValue(r[i], c.type)).join(', ')})`)
+  return `INSERT INTO ${quoteId(t.name)} (${cols}) VALUES\n${values.join(',\n')};`
+}
+
+export function designSql(design, { withRows = true } = {}) {
+  const tables = orderedTables(design)
+  const parts = ['PRAGMA foreign_keys = ON;', ...tables.map(tableSql)]
+  if (withRows) parts.push(...tables.map(insertSql).filter(Boolean))
+  return parts.join('\n\n') + '\n'
+}
+
+// ── SQL in ───────────────────────────────────────────────────────────────────
+
+// From dbEngine's introspectSchema. The script was run by real SQLite, so the design is
+// exactly what SQLite understood. CHECK constraints are read back from each table's SQL.
+export function designFromSchema(schema) {
+  const perRow = Math.max(2, Math.ceil(Math.sqrt(schema.tables.length || 1)))
+  return {
+    tables: schema.tables.map((t, i) => ({
+      id: newId('t'),
+      name: t.name,
+      x: 40 + (i % perRow) * 320,
+      y: 40 + Math.floor(i / perRow) * 280,
+      columns: t.columns.map(c => newColumn(c.name, {
+        type: c.type || 'TEXT',
+        pk: c.pk > 0,
+        notNull: c.notNull || c.pk > 0,
+        unique: c.unique && !(c.pk > 0),
+        default: c.defaultValue === null || c.defaultValue === undefined ? '' : String(c.defaultValue).replace(/^'(.*)'$/, '$1'),
+        check: checkFor(t.createSql, c.name),
+        fk: c.fk ? { table: c.fk.table, column: c.fk.column } : null,
+      })),
+      rows: (t.previewRows || []).map(r => r.map(v => (v === null ? '' : String(v)))),
+    })),
+  }
+}
+
+// The CHECK written on a column's own line, e.g. `price REAL CHECK (price >= 0)`.
+function checkFor(createSql = '', colName) {
+  const line = createSql.split(/,\s*\n|\n/).find(l => new RegExp(`^\\s*["\`\\[]?${colName}["\`\\]]?\\s`, 'i').test(l))
+  if (!line) return ''
+  const at = line.search(/CHECK\s*\(/i)
+  if (at < 0) return ''
+  let depth = 0
+  const start = line.indexOf('(', at)
+  for (let i = start; i < line.length; i++) {
+    if (line[i] === '(') depth++
+    if (line[i] === ')' && --depth === 0) return line.slice(start + 1, i).trim()
+  }
+  return ''
+}
+
+// ── normalization ────────────────────────────────────────────────────────────
+
+// A table's functional dependencies: each non-key column is decided by its dependsOn (or the
+// key); a UNIQUE NOT NULL column, like the key, decides every column (it is a candidate key).
+export function tableFds(t) {
+  const names = t.columns.map(c => c.name)
+  const key = t.columns.filter(c => c.pk).map(c => c.name)
+  const fds = []
+  for (const c of t.columns) {
+    if (c.pk) continue
+    const det = c.dependsOn.filter(d => names.includes(d) && d !== c.name)
+    fds.push({ from: det.length ? det : key, to: [c.name] })
+  }
+  for (const c of t.columns) {
+    if (c.unique && c.notNull && !c.pk) fds.push({ from: [c.name], to: names.filter(n => n !== c.name) })
+  }
+  if (key.length) fds.push({ from: key, to: names.filter(n => !key.includes(n)) })
+  return fds
+}
+
+const label = cols => (cols.length === 1 ? cols[0] : `(${cols.join(', ')})`)
+
+// Each non-key column's verdict:
+//   whole  — decided by the key, or by another candidate key: fine
+//   part   — decided by part of a composite key: breaks 2NF
+//   nonkey — decided by a column that isn't a key: breaks 3NF (key → X → column)
+export function analyzeTable(t) {
+  const names = t.columns.map(c => c.name)
+  const key = t.columns.filter(c => c.pk).map(c => c.name)
+  if (!key.length) {
+    return { form: 'none', key, issues: [], message: 'No primary key: nothing identifies a row, so the table isn’t even in 1NF. Mark the column(s) that identify a row as PK.' }
+  }
+  const fds = tableFds(t)
+  const issues = []
+  for (const c of t.columns) {
+    if (c.pk) continue
+    const det = c.dependsOn.filter(d => names.includes(d) && d !== c.name)
+    if (!det.length) continue
+    const decided = closure(det, fds)
+    if (names.every(n => decided.has(n))) continue
+    if (det.every(d => key.includes(d))) {
+      issues.push({ column: c.name, verdict: 'part', det, why: `${c.name} is decided by ${label(det)}, which is only part of the key ${label(key)}. It repeats on every row that shares ${label(det)} (breaks 2NF).` })
+    } else {
+      issues.push({ column: c.name, verdict: 'nonkey', det, why: `${c.name} is decided by ${label(det)}, which isn’t a key: ${label(key)} → ${label(det)} → ${c.name}. It repeats on every row with the same ${label(det)} (breaks 3NF).` })
+    }
+  }
+  const form = issues.some(i => i.verdict === 'part') ? '1NF' : issues.length ? '2NF' : '3NF'
+  const message = form === '3NF'
+    ? 'In 3NF: every non-key column is decided by the key, the whole key, and nothing but the key.'
+    : form === '1NF'
+      ? 'In 1NF only: some columns depend on part of the composite key. Split them out (see the 3NF split).'
+      : 'In 2NF but not 3NF: some columns depend on another non-key column. Split them out (see the 3NF split).'
+  return { form, key, issues, message }
+}
+
+function tableNameFor(det, taken) {
+  const base = det.length === 1 ? det[0].replace(/_(id|code|no|num|ref|key)$/i, '') || det[0] : det.join('_')
+  let name = base === det[0] ? `${base}_info` : base
+  let i = 2
+  while (taken.has(name)) name = `${base}_${i++}`
+  taken.add(name)
+  return name
+}
+
+// The 3NF split of one table: one table per determinant that breaks 2NF/3NF, keyed by it and
+// holding the columns it decides; the original keeps the key, the columns the key decides,
+// and each determinant as a foreign key. Applied repeatedly until nothing breaks (a split-off
+// table can itself hold a transitive dependency, e.g. course_code → lecturer_id → lecturer_name).
+export function splitTable(t, allNames = []) {
+  const taken = new Set(allNames)
+  taken.add(t.name)
+  const out = []
+  const queue = [t]
+  while (queue.length) {
+    const cur = queue.shift()
+    const { issues } = analyzeTable(cur)
+    if (!issues.length) { out.push(cur); continue }
+    // Split on the first determinant only, then re-check: later determinants may live in the new table.
+    const det = issues[0].det
+    const detKey = det.join(',')
+    const moved = issues.filter(i => i.det.join(',') === detKey).map(i => i.column)
+    // Columns that depend on a moved column travel with it.
+    let grew = true
+    while (grew) {
+      grew = false
+      for (const c of cur.columns) {
+        if (!moved.includes(c.name) && !c.pk && !det.includes(c.name) && c.dependsOn.length && c.dependsOn.every(d => moved.includes(d) || det.includes(d)) && c.dependsOn.some(d => moved.includes(d))) {
+          moved.push(c.name); grew = true
+        }
+      }
+    }
+    const name = tableNameFor(det, taken)
+    const detCols = det.map(d => cur.columns.find(c => c.name === d))
+    const childCols = [
+      ...detCols.map(c => ({ ...c, id: newId('c'), pk: true, notNull: true, unique: false, fk: c.fk, dependsOn: [] })),
+      ...cur.columns.filter(c => moved.includes(c.name)).map(c => ({
+        ...c, id: newId('c'),
+        dependsOn: c.dependsOn.filter(d => !det.includes(d)),
+      })),
+    ]
+    const idx = cols => cols.map(c => cur.columns.findIndex(x => x.id === c.id))
+    const childIdx = idx([...detCols, ...cur.columns.filter(c => moved.includes(c.name))])
+    const seenRows = new Set()
+    const childRows = []
+    for (const r of cur.rows) {
+      const row = childIdx.map(i => r[i] ?? '')
+      const k = JSON.stringify(row.slice(0, det.length))
+      if (!seenRows.has(k)) { seenRows.add(k); childRows.push(row) }
+    }
+    const child = { id: newId('t'), name, x: cur.x, y: cur.y, columns: childCols, rows: childRows }
+    const keepCols = cur.columns.filter(c => !moved.includes(c.name)).map(c => (
+      det.length === 1 && c.name === det[0] ? { ...c, fk: { table: name, column: det[0] } } : c
+    ))
+    const keepIdx = idx(keepCols.map(c => cur.columns.find(x => x.name === c.name)))
+    const parent = { ...cur, columns: keepCols, rows: cur.rows.map(r => keepIdx.map(i => r[i] ?? '')) }
+    queue.push(parent, child)
+  }
+  return out
+}
+
+// Replace a table with its 3NF split, placed to its right.
+export function applySplit(design, tableId) {
+  const t = design.tables.find(x => x.id === tableId)
+  const split = splitTable(t, design.tables.map(x => x.name))
+  // The table that kept the original id (and name) stays where it was; the new ones go to its right.
+  const parts = [...split.filter(p => p.id === t.id), ...split.filter(p => p.id !== t.id)]
+  const placed = parts.map((p, i) => (i === 0 ? { ...p, x: t.x, y: t.y } : { ...p, x: t.x + 320 * i, y: t.y + 40 * i }))
+  const at = design.tables.findIndex(x => x.id === tableId)
+  const tables = [...design.tables]
+  tables.splice(at, 1, ...placed)
+  return { ...design, tables }
+}
+
+// ── suggesting FDs from sample rows ──────────────────────────────────────────
+
+// Single columns X that decide a non-key column Y in every sample row (no two rows agree on X
+// but differ on Y). Only a hint: a few rows can make a rule look true by chance.
+export function suggestFds(t) {
+  if (t.rows.length < 2) return []
+  const out = []
+  const keyNames = t.columns.filter(c => c.pk).map(c => c.name)
+  t.columns.forEach((y, yi) => {
+    if (y.pk || y.dependsOn.length) return
+    t.columns.forEach((x, xi) => {
+      if (xi === yi || x.pk && keyNames.length === 1) return
+      const seen = new Map()
+      let holds = true
+      let repeats = false
+      for (const r of t.rows) {
+        const xv = r[xi] ?? ''
+        if (seen.has(xv)) { repeats = true; if (seen.get(xv) !== (r[yi] ?? '')) { holds = false; break } } else seen.set(xv, r[yi] ?? '')
+      }
+      // Without a repeated X value, the rows say nothing about X → Y.
+      if (holds && repeats) out.push({ from: x.name, to: y.name })
+    })
+  })
+  return out
+}

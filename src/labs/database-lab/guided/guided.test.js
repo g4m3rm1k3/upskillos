@@ -2,11 +2,11 @@
 // one right answer with a reason, each table design is buildable, each SQL stage's starting code
 // fails its checks and its answer passes them, and each prediction is what the database really does.
 import { describe, expect, it } from 'vitest'
-import { createDatabase, runQuery, runSqlScript } from '../dbEngine.js'
+import { createDatabase, runQuery, runSqlScript } from '../../db-shared/dbEngine.js'
 import { checkTable, createTableSql, correctBuild, newColumn } from './tableDesign.js'
 import { lastResult } from './sqlChecks.js'
 import { GUIDED_SPRINTS } from '../curriculum/guided/index.js'
-import { candidateKeys, checkKey, closure, decompose, parseFds, verdictOf } from './fd.js'
+import { candidateKeys, checkKey, closure, decompose, parseFds, verdictOf } from '../../db-shared/fd.js'
 import { shuffled } from './stages/common.jsx'
 
 const KINDS = ['message', 'classify', 'choose', 'fd', 'build', 'sql', 'prove', 'injection']

@@ -9,7 +9,7 @@ import { useMemo } from 'react'
 import { CheckCircle2, XCircle } from 'lucide-react'
 import {
   VERDICTS, checkKey, closure, candidateKeys, decompose, determinantOf, parseFds, setLabel, verdictHint, verdictOf,
-} from '../fd.js'
+} from '../../../db-shared/fd.js'
 import { Teach } from './common.jsx'
 
 export function solveProblem(p) {
