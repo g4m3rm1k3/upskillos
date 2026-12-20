@@ -135,6 +135,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Scratch tab (`ScratchView.jsx`, `scratch.js`, `design.scratch`): unsorted data items (name, type, example, note, group), sort, make a table per group or from picked items, add to a table; a hand-typed scratch sheet that becomes a table or items (types guessed); notes. No keys or dependencies decided | done, tests + Chromium |
 | Scratch, second round: Add several (typed list, `name | type | example | group`), Required tick (NOT NULL), pick which groups become tables, Park with a reason (listed in 2.2 as Left out, kept in step, `fromScratch`), count on the tab, paste cells from a spreadsheet into the sheet, repeated values coloured with ×N | done, tests + Chromium |
 | 1.2 Stakeholder (and any added "A stakeholder" column) is a list of the names in 0.2 (`pick: 'stakeholders'`, `PickCell`); renaming in 0.2 renames them (`withStakeholders`); unknown names show red and warn on export | done, tests + Chromium |
+| Roles: "For" (several stakeholders from 0.2, renames carried, unknown names warn, stakeholders with no role a note, For column in the export); narrow C R U D buttons with presets; Grid (role column pinned) or By role cards; "Add every table as an area" and "Add a role for each stakeholder without one" | done, tests + Chromium |
 | Example document complete: every field, every section's notes, every 2.2 link (UR-09 as a Won't requirement; "Won't" added to priorities); a test keeps it complete with no export warnings | done, tests |
 
 ## Known limits / next

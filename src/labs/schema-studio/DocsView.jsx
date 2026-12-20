@@ -320,46 +320,124 @@ function ProcessesEditor({ processes, onChange }) {
   )
 }
 
-// Roles × data areas, with C R U D tick boxes in each cell.
+// ── Roles and permissions ───────────────────────────────────────────────────
+const CRUD_NAMES = { C: 'Create', R: 'Read', U: 'Update', D: 'Delete' }
+const PRESETS = [['', 'none'], ['R', 'read only'], ['CRU', 'all but delete'], ['CRUD', 'everything']]
+
+// One role's rights on one data area: four letter buttons, and presets to set them at once.
+function CrudCell({ value, onChange, label }) {
+  const cur = value || []
+  return (
+    <span className="dv-crudcell" role="group" aria-label={label}>
+      {['C', 'R', 'U', 'D'].map(p => {
+        const on = cur.includes(p)
+        return (
+          <button key={p} type="button" className={on ? 'is-on' : ''} aria-pressed={on} title={`${CRUD_NAMES[p]}: ${on ? 'yes' : 'no'}`}
+            onClick={() => onChange(on ? cur.filter(x => x !== p) : ['C', 'R', 'U', 'D'].filter(x => x === p || cur.includes(x)))}>{p}</button>
+        )
+      })}
+      <select className="dv-preset" value="-" aria-label={`Set ${label}`} title="Set all four" onChange={e => e.target.value !== '-' && onChange(e.target.value ? e.target.value.split('') : [])}>
+        <option value="-">▾</option>
+        {PRESETS.map(([v, t]) => <option key={t} value={v}>{t}</option>)}
+      </select>
+    </span>
+  )
+}
+
+// Several stakeholders from 0.2, as chips. A name no longer in 0.2 shows in red.
+function MultiPick({ values, options, onChange, label, empty = 'Add stakeholders in 0.2 first' }) {
+  const cur = values || []
+  const left = options.filter(o => !cur.includes(o))
+  return (
+    <div className="dv-links">
+      {cur.map(v => (
+        <span key={v} className={`dv-chip${options.includes(v) ? '' : ' is-bad'}`} title={options.includes(v) ? v : `“${v}” isn’t in 0.2`}>
+          {v}<button type="button" aria-label={`Remove ${v}`} onClick={() => onChange(cur.filter(x => x !== v))}><X size={11} /></button>
+        </span>
+      ))}
+      {left.length > 0
+        ? <select className="ss-in dv-linkadd" value="" aria-label={label} onChange={e => e.target.value && onChange([...cur, e.target.value])}>
+            <option value="">+ for</option>
+            {left.map(o => <option key={o} value={o}>{o}</option>)}
+          </select>
+        : !options.length && <span className="dv-muted">{empty}</span>}
+    </div>
+  )
+}
+
+// Roles × data areas. Two views of the same data: a grid (the role column stays put while
+// the areas scroll) and one card per role with its areas listed down the page.
 function RolesEditor({ design, data, set }) {
+  const [view, setView] = useState('grid')
   const areas = data.roleAreas.length ? data.roleAreas : [...design.tables.map(t => t.name), 'Reports']
+  const names = stakeholderNames(data)
   const setAreas = next => {
     const renamed = data.roles.map(r => ({ ...r, perms: Object.fromEntries(next.map((a, i) => [a, r.perms?.[a] ?? r.perms?.[areas[i]] ?? []])) }))
     set({ roleAreas: next, roles: renamed })
   }
   const setRole = (i, r) => set({ roles: data.roles.map((x, k) => (k === i ? r : x)), roleAreas: areas })
+  const setPerm = (i, a, v) => setRole(i, { ...data.roles[i], perms: { ...data.roles[i].perms, [a]: v } })
+  const served = new Set(data.roles.flatMap(r => r.for || []))
+  const unserved = names.filter(n => !served.has(n))
+  const missingTables = design.tables.map(t => t.name).filter(n => !areas.includes(n))
+  const roleName = (r, i) => (
+    <input className="ss-in" value={r.role} placeholder="e.g. receptionist" aria-label="Role" onChange={e => setRole(i, { ...r, role: e.target.value })} />
+  )
+  const forPick = (r, i) => (
+    <MultiPick values={r.for} options={names} label={`Who the role ${r.role || i + 1} is for`} onChange={v => setRole(i, { ...r, for: v })} />
+  )
   return (
     <div className="dv-roles">
-      <div className="dv-sub">Data areas (columns): the tables, or groups of them</div>
+      <div className="dv-sub">Data areas: the tables, or groups of them</div>
       <StringList items={areas} onChange={setAreas} addLabel="Add area" />
-      <div className="dv-grid-wrap">
-        <table className="dv-grid" aria-label="Roles and permissions">
-          <thead><tr><th>Role</th>{areas.map(a => <th key={a}>{a || '—'}</th>)}<th /></tr></thead>
-          <tbody>
-            {data.roles.map((r, i) => (
-              <tr key={i}>
-                <td><input className="ss-in" value={r.role} aria-label="Role" onChange={e => setRole(i, { ...r, role: e.target.value })} /></td>
+      {missingTables.length > 0 && (
+        <button type="button" className="ss-btn-sm dv-selfstart" onClick={() => setAreas([...areas, ...missingTables])}><ListPlus size={13} /> Add every table as an area ({missingTables.length})</button>
+      )}
+      <div className="dv-rolesbar">
+        <div className="dv-sub">Roles: the kinds of access the system gives, and who each is for</div>
+        <span className="dv-seg" role="tablist" aria-label="Roles view">
+          <button type="button" role="tab" aria-selected={view === 'grid'} className={view === 'grid' ? 'is-on' : ''} onClick={() => setView('grid')}>Grid</button>
+          <button type="button" role="tab" aria-selected={view === 'cards'} className={view === 'cards' ? 'is-on' : ''} onClick={() => setView('cards')}>By role</button>
+        </span>
+      </div>
+      {view === 'grid' ? (
+        <div className="dv-grid-wrap">
+          <table className="dv-grid dv-rolegrid" aria-label="Roles and permissions">
+            <thead><tr><th className="dv-stick">Role and who it’s for</th>{areas.map(a => <th key={a}>{a || '—'}</th>)}<th /></tr></thead>
+            <tbody>
+              {data.roles.map((r, i) => (
+                <tr key={i}>
+                  <td className="dv-stick">{roleName(r, i)}{forPick(r, i)}</td>
+                  {areas.map(a => <td key={a}><CrudCell value={r.perms?.[a]} label={`${r.role || 'role'} on ${a}`} onChange={v => setPerm(i, a, v)} /></td>)}
+                  <td><RowTools list={data.roles} i={i} onChange={roles => set({ roles, roleAreas: areas })} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="dv-rolecards">
+          {data.roles.map((r, i) => (
+            <div key={i} className="dv-card dv-rolecard" aria-label={`Role ${r.role || i + 1}`}>
+              <div className="dv-listrow">{roleName(r, i)}<RowTools list={data.roles} i={i} onChange={roles => set({ roles, roleAreas: areas })} /></div>
+              <div className="dv-rolefor"><span className="dv-muted">For</span>{forPick(r, i)}</div>
+              <div className="dv-roleareas">
                 {areas.map(a => (
-                  <td key={a} className="dv-crud">
-                    {['C', 'R', 'U', 'D'].map(p => {
-                      const on = (r.perms?.[a] || []).includes(p)
-                      return (
-                        <label key={p} className={on ? 'is-on' : ''} title={{ C: 'Create', R: 'Read', U: 'Update', D: 'Delete' }[p]}>
-                          <input type="checkbox" checked={on} onChange={() => {
-                            const cur = r.perms?.[a] || []
-                            setRole(i, { ...r, perms: { ...r.perms, [a]: on ? cur.filter(x => x !== p) : [...cur, p] } })
-                          }} />{p}
-                        </label>
-                      )
-                    })}
-                  </td>
+                  <div key={a} className="dv-rolearea"><span>{a || '—'}</span><CrudCell value={r.perms?.[a]} label={`${r.role || 'role'} on ${a}`} onChange={v => setPerm(i, a, v)} /></div>
                 ))}
-                <td><RowTools list={data.roles} i={i} onChange={roles => set({ roles, roleAreas: areas })} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <button type="button" className="ss-btn-sm" onClick={() => set({ roles: [...data.roles, { role: '', perms: {} }], roleAreas: areas })}><Plus size={13} /> Add role</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="sc-tools">
+        <button type="button" className="ss-btn-sm" onClick={() => set({ roles: [...data.roles, { role: '', for: [], perms: {} }], roleAreas: areas })}><Plus size={13} /> Add role</button>
+        {unserved.length > 0 && (
+          <button type="button" className="ss-btn-sm" title={`Starts a role for: ${unserved.join(', ')}. Merge or delete the ones that don’t log in.`}
+            onClick={() => set({ roles: [...data.roles, ...unserved.map(n => ({ role: n, for: [n], perms: {} }))], roleAreas: areas })}>
+            <ListPlus size={13} /> Add a role for each stakeholder without one ({unserved.length})
+          </button>
+        )}
       </div>
     </div>
   )

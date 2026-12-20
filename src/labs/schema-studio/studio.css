@@ -475,3 +475,21 @@
 .sc-rep-5 .ss-in { border-color: var(--app-chart-green); background: color-mix(in srgb, var(--app-chart-green) 14%, var(--app-panel)); }
 .sc-sheet p.sc-hint, .sc-card > p.sc-hint { margin: 0; line-height: 1.45; }
 .ss-in.dv-bad { border-color: var(--app-error); color: var(--app-error); }
+.dv-crudcell { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.dv-crudcell button { width: 20px; height: 22px; padding: 0; border: 1px solid var(--app-line-strong); border-radius: 4px; background: var(--app-panel); color: var(--app-muted); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.dv-crudcell button.is-on { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); }
+.dv-crudcell .dv-preset { width: 18px; height: 22px; padding: 0; border: 0; background: none; color: var(--app-muted); font-size: 11px; cursor: pointer; appearance: none; text-align: center; }
+.dv-rolegrid th { white-space: nowrap; }
+.dv-rolegrid .dv-stick { position: sticky; left: 0; z-index: 1; background: var(--app-panel); min-width: 190px; max-width: 240px; box-shadow: 1px 0 0 var(--app-line); }
+.dv-rolegrid td.dv-stick { display: flex; flex-direction: column; gap: 4px; }
+.dv-rolesbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.dv-seg { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 6px; overflow: hidden; }
+.dv-seg button { background: none; border: 0; padding: 3px 10px; font: inherit; font-size: 12px; color: var(--app-muted); cursor: pointer; }
+.dv-seg button.is-on { background: var(--app-accent-soft); color: var(--app-text); font-weight: 600; }
+.dv-selfstart { align-self: flex-start; }
+.dv-rolecards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.dv-rolecard { display: flex; flex-direction: column; gap: 6px; }
+.dv-rolefor { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.dv-roleareas { display: flex; flex-direction: column; gap: 3px; }
+.dv-rolearea { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--app-line); font-size: 12.5px; }
+.dv-rolearea > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

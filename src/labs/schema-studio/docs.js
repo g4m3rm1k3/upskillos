@@ -168,6 +168,8 @@ export function withStakeholders(data, next) {
   }
   const out = { ...data, stakeholders: next }
   if (!renames.size) return out
+  // Roles list who they are for.
+  out.roles = data.roles.map(r => (Array.isArray(r.for) && r.for.some(n => renames.has(n)) ? { ...r, for: r.for.map(n => renames.get(n) ?? n) } : r))
   for (const name of Object.keys(GRIDS)) {
     const cols = allGridCols(data, name).filter(c => c.pick === 'stakeholders')
     if (!cols.length || name === 'stakeholders') continue
@@ -363,7 +365,9 @@ function sectionBody(id, design, data, ctx) {
     case '1.2': {
       const areas = data.roleAreas.length ? data.roleAreas : [...design.tables.map(t => t.name), 'Reports']
       return [gridTable(data, 'requirements', data.requirements, ids.requirement),
-      ...(data.roles.length ? ['Roles and permissions (C = create, R = read, U = update, D = delete):', table(['Role', ...areas], data.roles.map(r => [r.role, ...areas.map(a => permText(r.perms?.[a]))]))] : []), ...notes]
+      ...(data.roles.length ? ['Roles and permissions (C = create, R = read, U = update, D = delete):', data.roles.some(r => r.for?.length)
+        ? table(['Role', 'For', ...areas], data.roles.map(r => [r.role, (r.for || []).join(', '), ...areas.map(a => permText(r.perms?.[a]))]))
+        : table(['Role', ...areas], data.roles.map(r => [r.role, ...areas.map(a => permText(r.perms?.[a]))]))] : []), ...notes]
     }
     case '1.3':
       return [
@@ -519,6 +523,19 @@ export function exportChecks(design, data) {
         })
       }
     }
+  }
+  // Roles are for stakeholders in 0.2; a stakeholder with no role is fine (they may never
+  // log in), so that is only a note.
+  if (!isExcluded(data, '0.2') && !isExcluded(data, '1.2') && data.roles.length) {
+    const names = stakeholderNames(data)
+    const known = new Set(names)
+    const served = new Set()
+    data.roles.forEach((r, i) => (r.for || []).forEach(n => {
+      served.add(n)
+      if (!known.has(n)) add('warning', `1.2: the role “${r.role || `row ${i + 1}`}” is for “${n}”, who isn’t in 0.2.`, { section: '1.2' })
+    }))
+    const none = names.filter(n => !served.has(n))
+    if (none.length) add('info', `No role is for ${none.join(', ')}. That’s fine if they never use the database directly.`, { section: '1.2' })
   }
   for (const t of targets) {
     if (t.kind !== 'Objectives' && !linked.has(t.id)) add('warning', `${t.id} isn’t linked from any table (2.2, 4.3, or a links column).`, { section: isExcluded(data, '4.3') ? t.section : '4.3' })

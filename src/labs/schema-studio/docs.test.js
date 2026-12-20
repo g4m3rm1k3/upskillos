@@ -137,6 +137,19 @@ describe('design document', () => {
     expect(exportChecks(d, data).map(c => c.text)).toContain('1.2: row 1 names the stakeholder “Customer”, who isn’t in 0.2.')
   })
 
+  it('links roles to stakeholders: renames follow, unknown names warn, unserved ones are a note', () => {
+    const d = exampleDesign()
+    let data = docDataOf(d)
+    const i = data.stakeholders.findIndex(s => s.name === 'Vets')
+    data = withStakeholders(data, data.stakeholders.map((s, k) => (k === i ? { ...s, name: 'Veterinarians' } : s)))
+    expect(data.roles.find(r => r.role === 'Vet').for).toEqual(['Veterinarians'])
+    const checks = exportChecks(d, data)
+    expect(checks.find(c => /No role is for/.test(c.text))).toMatchObject({ level: 'info', text: 'No role is for Pet owners, Suppliers. That’s fine if they never use the database directly.' })
+    data.roles[0].for = ['Front desk']
+    expect(exportChecks(d, data).map(c => c.text)).toContain('1.2: the role “Receptionist” is for “Front desk”, who isn’t in 0.2.')
+    expect(designDoc(d, { data, date: '2026-12-20' })).toContain('| Role | For |')
+  })
+
   it('writes a Mermaid ERD with crow’s-foot ends', () => {
     const m = mermaidErd(design)
     expect(m).toContain('supplier ||--o{ stock_item : "supplier_id"')

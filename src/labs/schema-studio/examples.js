@@ -74,7 +74,7 @@ export function exampleDocData() {
   const req = (type, text, stakeholder, priority, check) => ({ type, text, stakeholder, priority, check })
   const rule = (text, type, where) => ({ text, type, where })
   const areas = ['Owners and pets', 'Visits and treatments given', 'Treatment price list', 'Stock, suppliers, orders', 'Reports']
-  const role = (name, ...perms) => ({ role: name, perms: Object.fromEntries(areas.map((a, i) => [a, perms[i].split('')])) })
+  const role = (name, forWho, ...perms) => ({ role: name, for: forWho, perms: Object.fromEntries(areas.map((a, i) => [a, perms[i].split('')])) })
   return {
     header: {
       name: 'Riverbend Vet Clinic Records', version: '1.0', author: 'Your name',
@@ -113,11 +113,11 @@ export function exampleDocData() {
     ],
     roleAreas: areas,
     roles: [
-      role('Receptionist', 'CRU', 'CRU', 'R', 'R', 'R'),
-      role('Vet', 'R', 'CRU', 'R', 'R', 'R'),
-      role('Practice manager', 'R', 'R', 'CRU', 'CRUD', 'R'),
-      role('Clinic owner', 'R', 'R', 'CRUD', 'R', 'R'),
-      role('IT contractor', 'CRUD', 'CRUD', 'CRUD', 'CRUD', 'CRUD'),
+      role('Receptionist', ['Receptionists'], 'CRU', 'CRU', 'R', 'R', 'R'),
+      role('Vet', ['Vets'], 'R', 'CRU', 'R', 'R', 'R'),
+      role('Practice manager', ['Practice manager'], 'R', 'R', 'CRU', 'CRUD', 'R'),
+      role('Clinic owner', ['Clinic owner'], 'R', 'R', 'CRUD', 'R', 'R'),
+      role('IT contractor', ['IT contractor'], 'CRUD', 'CRUD', 'CRUD', 'CRUD', 'CRUD'),
     ],
     processes: [
       { name: 'Record a visit', steps: [
