@@ -172,3 +172,38 @@ describe('drag to connect', () => {
     expect(r.message).toBe('stock_order.quantity now references stock_item.item_id.')
   })
 })
+
+describe('denormalized on purpose', () => {
+  it('keeps the form, marks it intended, and the checker lists it as a note', async () => {
+    const { validateDesign } = await import('./validate.js')
+    const t = sheet()
+    expect(analyzeTable(t).intended).toBeFalsy()
+    const kept = { ...t, keepForm: true }
+    const a = analyzeTable(kept)
+    expect(a.form).toBe('1NF')
+    expect(a.intended).toBe(true)
+    expect(a.label).toBe('1NF ✓')
+    expect(a.issues.length).toBeGreaterThan(0)
+    const problems = validateDesign({ tables: [kept] })
+    expect(problems.some(p => p.level === 'warning' && /breaks [23]NF/.test(p.text))).toBe(false)
+    expect(problems.some(p => p.level === 'info' && /on purpose/.test(p.text))).toBe(true)
+  })
+
+  it('ignores keepForm once the table is in 3NF, and handles a cycle between two columns', () => {
+    const t = { ...newTable('address', 0, 0), keepForm: true, columns: [
+      col('address_id', { pk: true }), col('zip', { dependsOn: ['city'] }), col('city', { dependsOn: ['zip'] }), col('street'),
+    ] }
+    const a = analyzeTable(t)
+    expect(a.form).toBe('2NF')
+    expect(a.intended).toBe(true)
+    expect(analyzeTable({ ...t, keepForm: false }).issues.map(i => i.column).sort()).toEqual(['city', 'zip'])
+  })
+
+  it('names a split-off table from a camelCase key', () => {
+    const t = { ...newTable('assignment', 0, 0), columns: [
+      col('AssignmentID', { pk: true }), col('DepartmentCode'), col('DepartmentName', { dependsOn: ['DepartmentCode'] }),
+    ] }
+    expect(applySplit({ tables: [t] }, t.id).tables.map(x => x.name)).toContain('Department')
+  })
+})
+

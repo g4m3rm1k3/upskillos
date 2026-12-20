@@ -345,6 +345,15 @@ export function analyzeTable(t) {
   // anything else: one non-key column and a one-column key).
   const nonKey = t.columns.filter(c => !c.pk).length
   const assumed = form === '3NF' && !t.fdReviewed && !t.columns.some(c => c.dependsOn.length) && (nonKey >= 2 || key.length > 1)
+  // A table can be left below 3NF on purpose (denormalized, usually so reads skip a join).
+  // Its issues stay listed for teaching, but they are a choice now, not a mistake.
+  const intended = !!t.keepForm && (form === '1NF' || form === '2NF')
+  if (intended) {
+    return {
+      form, key, issues, assumed: false, intended, label: `${form} ✓`,
+      message: `Left in ${form} on purpose (denormalized). Reads skip a join, but every copy of a repeated value must be changed together, or the copies disagree.`,
+    }
+  }
   const message = assumed
     ? 'Not checked yet: no functional dependencies are entered, so this assumes the key decides every column. Enter them on the Normalization tab (or tick “Reviewed” if the key really does decide everything).'
     : form === '3NF'
@@ -356,10 +365,10 @@ export function analyzeTable(t) {
 }
 
 // The badge style for an analysis: ok, warn, bad, or unknown (not checked yet).
-export const formClass = a => (a.assumed ? 'unknown' : a.form === '3NF' ? 'ok' : a.form === 'none' ? 'bad' : 'warn')
+export const formClass = a => (a.assumed ? 'unknown' : a.form === '3NF' || a.intended ? 'ok' : a.form === 'none' ? 'bad' : 'warn')
 
 function tableNameFor(det, taken) {
-  const base = det.length === 1 ? det[0].replace(/_(id|code|no|num|ref|key)$/i, '') || det[0] : det.join('_')
+  const base = det.length === 1 ? det[0].replace(/_(id|code|no|num|ref|key)$/i, '').replace(/(?<=[a-z])(Id|ID|Code|No|Num|Ref|Key)$/, '') || det[0] : det.join('_')
   let name = base === det[0] ? `${base}_info` : base
   let i = 2
   while (taken.has(name)) name = `${base}_${i++}`
@@ -508,7 +517,7 @@ export function mergeFromSql(current, fromSql) {
       const names = t.columns.map(c => c.name)
       return {
         ...t,
-        id: old.id, x: old.x, y: old.y, fdReviewed: old.fdReviewed,
+        id: old.id, x: old.x, y: old.y, fdReviewed: old.fdReviewed, keepForm: old.keepForm,
         // SQL without INSERTs for this table keeps the sample rows it had, column by column.
         rows: t.rows.length ? t.rows : old.rows.map(r => t.columns.map(c => {
           const i = old.columns.findIndex(x => x.name === c.name)

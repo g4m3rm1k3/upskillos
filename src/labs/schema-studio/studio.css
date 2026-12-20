@@ -76,6 +76,8 @@
 .ss-badge text { fill: var(--app-muted); font-size: 9px; font-weight: 700; dominant-baseline: middle; font-family: ui-monospace, Consolas, monospace; }
 .ss-badge-CK rect { stroke: var(--app-warn); }
 .ss-badge-CK text { fill: var(--app-warn); }
+.ss-badge-NF rect { fill: color-mix(in srgb, var(--app-warn) 16%, var(--app-panel)); stroke: var(--app-warn); }
+.ss-badge-NF text { fill: var(--app-warn); }
 .ss-edge.is-dim { opacity: .18; }
 .ss-linkhandle { fill: var(--app-accent); stroke: var(--app-panel); stroke-width: 1.5; opacity: 0; cursor: crosshair; }
 .ss-card:hover .ss-linkhandle { opacity: .85; }
@@ -203,6 +205,15 @@
 .ss-msg { margin: 0; padding: 6px 10px; font-size: 12px; }
 .ss-code { margin: 0; padding: 10px 14px; overflow: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.55; background: var(--app-sunk); color: var(--app-text); white-space: pre; min-height: 0; }
 .ss-paste { border: 0; resize: none; width: 100%; height: 100%; }
+/* SqlEditor: a transparent textarea over a highlighted <pre>; the two must match exactly. */
+.ss-sqled { position: relative; flex: 1 1 auto; min-height: 0; background: var(--app-sunk); }
+.ss-sqled-layer, .ss-sqled-input { position: absolute; inset: 0; margin: 0; padding: 10px 14px; border: 0; box-sizing: border-box; overflow: auto;
+  font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.55; tab-size: 2; white-space: pre; letter-spacing: 0; }
+.ss-sqled-layer { color: var(--app-text); pointer-events: none; background: transparent; }
+.ss-sqled-input { color: transparent; caret-color: var(--app-text); background: transparent; resize: none; outline: none; width: 100%; height: 100%; }
+.ss-sqled-input::placeholder { color: var(--app-muted); }
+.ss-sqled-input::selection { background: color-mix(in srgb, var(--app-accent) 35%, transparent); color: transparent; }
+.ss-sqled-input:focus-visible { box-shadow: inset 0 0 0 1px var(--app-accent); }
 .ss-err { margin: 6px 10px; padding: 6px 10px; border-left: 3px solid var(--app-error); background: var(--app-sunk); color: var(--app-error); font-size: 12px; white-space: pre-wrap; }
 .ss-ok { color: var(--app-ok); font-size: 12px; }
 .ss-bad { color: var(--app-error); font-size: 12px; }

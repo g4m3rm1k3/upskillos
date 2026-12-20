@@ -59,14 +59,14 @@ function useHistory(initial) {
 }
 
 // Rendered off-screen only while exporting: each sheet is a static diagram to turn into a PNG.
-function ExportSheets({ sheets, details, onReady }) {
+function ExportSheets({ sheets, details, nf, onReady }) {
   const refs = useRef([])
   useLayoutEffect(() => { onReady(refs.current.slice(0, sheets.length)) }, [sheets, onReady])
   return (
     <div className="ss-offscreen" aria-hidden="true">
       {sheets.map((s, i) => (s.table
         ? <DepDiagram key={s.name} table={s.table} title={s.title} svgRef={el => { refs.current[i] = el }} />
-        : <Diagram key={s.name} design={s.design} interactive={false} details={details} pad={24} svgRef={el => { refs.current[i] = el }} />))}
+        : <Diagram key={s.name} design={s.design} interactive={false} details={details} nf={nf} pad={24} svgRef={el => { refs.current[i] = el }} />))}
     </div>
   )
 }
@@ -82,6 +82,9 @@ export default function SchemaStudio() {
   useEffect(() => { if (view === 'database') setDbOpened(true) }, [view])
   const [zoom, setZoom] = useState(1)
   const [details, setDetails] = useState(() => localStorage.getItem(`${STORAGE_KEY}.details`) !== 'off')
+  // Normal-form marks: the badge on each table and the 2NF/3NF mark on each column breaking it.
+  const [nf, setNf] = useState(() => localStorage.getItem(`${STORAGE_KEY}.nf`) !== 'off')
+  useEffect(() => { localStorage.setItem(`${STORAGE_KEY}.nf`, nf ? 'on' : 'off') }, [nf])
   const canvasRef = useRef(null)
   const zoomAnchor = useRef(null)
   const [exportJob, setExportJob] = useState(null)
@@ -277,6 +280,9 @@ export default function SchemaStudio() {
         <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
           <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints
         </label>
+        <label className="ss-toggle" title="Show each table’s normal form and mark the columns that break 2NF or 3NF (also in the PNGs)">
+          <input type="checkbox" checked={nf} onChange={e => setNf(e.target.checked)} /> Normal forms
+        </label>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
@@ -293,7 +299,7 @@ export default function SchemaStudio() {
         <div className="ss-main">
           <div className="ss-canvas-wrap">
             <div className="ss-canvas" ref={canvasRef}>
-              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} onRename={onRename} onSetEnd={onSetEnd} onLink={onLink} zoom={zoom} details={details} minSize={{ w: 1200, h: 800 }} />
+              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} onRename={onRename} onSetEnd={onSetEnd} onLink={onLink} zoom={zoom} details={details} nf={nf} minSize={{ w: 1200, h: 800 }} />
             </div>
             <div className="ss-zoombar" aria-label="Diagram zoom">
               <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>
@@ -309,7 +315,7 @@ export default function SchemaStudio() {
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
       {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView design={design} commit={c => commit(c, { merge: false })} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}
-      {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} onReady={onSheetsReady} />}
+      {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} nf={nf} onReady={onSheetsReady} />}
     </div>
   )
 }

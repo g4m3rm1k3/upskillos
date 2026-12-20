@@ -5,7 +5,7 @@ import SchemaStudio from './index.jsx'
 
 const sqlText = container => {
   fireEvent.click(screen.getByRole('tab', { name: 'SQL' }))
-  return container.querySelector('.ss-code').textContent
+  return screen.getByRole('textbox', { name: 'SQL schema (editable)' }).value
 }
 
 describe('Schema Studio', () => {
@@ -77,5 +77,15 @@ describe('Schema Studio', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'SQL query' }), { target: { value: "INSERT INTO stock_item VALUES (9, 'Gauze', 1, -5, 1);" } })
     fireEvent.click(screen.getByRole('button', { name: /Run/ }))
     expect(container.querySelector('.ss-err').textContent).toMatch(/CHECK/)
+  })
+
+  it('colours the SQL and can hide the normal-form marks', () => {
+    const { container } = render(<SchemaStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    expect(container.querySelectorAll('.ss-badge-NF').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Normal forms/ }))
+    expect(container.querySelectorAll('.ss-badge-NF, .ss-form').length).toBe(0)
+    sqlText(container)
+    expect([...container.querySelectorAll('.ss-sqled-layer .token.keyword')].map(k => k.textContent)).toContain('CREATE')
   })
 })

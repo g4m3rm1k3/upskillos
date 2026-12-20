@@ -6,6 +6,7 @@ import { Download, FolderDown, Scissors } from 'lucide-react'
 import DepDiagram from './DepDiagram.jsx'
 import { analyzeTable, applySplit, dependencyGroups, formClass, normalizationSteps } from './model.js'
 import FdEditor from './FdEditor.jsx'
+import { KeepFormToggle } from './PropertiesPanel.jsx'
 import { downloadBlob, downloadPngZip, safeFileName, svgToPngBlob } from './exportPng.js'
 
 
@@ -102,6 +103,14 @@ export default function NormalizeView({ design, commit, selectedTableId, onSelec
           <>
             <FdEditor design={design} table={table} commit={commit} />
             {a.assumed && <div className="ss-nf ss-nf-unknown"><strong>3NF?</strong> {a.message}</div>}
+            {(a.form === '1NF' || a.form === '2NF') && (
+              <div className={`ss-nf ss-nf-${formClass(a)}`}>
+                <KeepFormToggle design={design} table={table} a={a} commit={commit} />
+                {a.intended
+                  ? <p>{a.message}</p>
+                  : <p>Normalizing is the default, not a law. A table that is read far more than it is changed is sometimes left in 2NF so reads skip a join. Tick this only for that reason; the steps below still show the 3NF version.</p>}
+              </div>
+            )}
             <section className="nv-step">
               <h3><span className="nv-num">1</span> 1NF: the table as it is</h3>
               <p>Every cell holds one value and the key <code>{a.key.join(', ')}</code> identifies each row. {a.form === '3NF'

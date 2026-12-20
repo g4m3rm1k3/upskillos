@@ -215,41 +215,51 @@ function Edge({ edge, verticals, dim, onEndClick }) {
 }
 
 
-function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis, onPointerDown, onColumnClick, onHandleDown, dropTarget }) {
-  const issueBy = Object.fromEntries(analysis.issues.map(i => [i.column, i]))
+function Card({ t, card, fkColor, details, nf, selected, selectedColumnId, analysis, onPointerDown, onColumnClick, onHandleDown, dropTarget }) {
+  // Column marks only where the table's breaks are mistakes (not kept on purpose) and marks are on.
+  const issueBy = Object.fromEntries(nf && !analysis.intended ? analysis.issues.map(i => [i.column, i]) : [])
   return (
     <g transform={`translate(${t.x} ${t.y})`} className={`ss-card${selected ? ' is-selected' : ''}`} onPointerDown={onPointerDown}>
       <rect width={CARD_W} height={card.height} rx="8" className="ss-card-bg" />
       <path d={`M0 8 a8 8 0 0 1 8 -8 h${CARD_W - 16} a8 8 0 0 1 8 8 v${HEAD - 8} h-${CARD_W} z`} className="ss-card-head" />
-      <text x="12" y={HEAD / 2 + 1} className="ss-card-title">{clip(t.name, 24)}</text>
-      <g className={`ss-form ss-form-${formClass(analysis)}`}>
+      <text x="12" y={HEAD / 2 + 1} className="ss-card-title">{clip(t.name, nf ? 24 : 34)}</text>
+      {nf && <g className={`ss-form ss-form-${formClass(analysis)}`}>
         <title>{analysis.message}</title>
         <rect x={CARD_W - 58} y="8" width="48" height="18" rx="9" />
         <text x={CARD_W - 34} y="18" textAnchor="middle">{analysis.label}</text>
-      </g>
+      </g>}
       {card.rows.map(({ col: c, top, h }) => {
         const issue = issueBy[c.name]
         const y = top + h / 2 + 1
-        const badges = details ? columnBadges(c) : []
-        const typeEnd = CARD_W - 10 - badges.length * 23
+        // Badges sit at the right edge: the normal-form mark first, then the constraints.
+        const badges = [
+          ...(issue ? [{ tag: issue.verdict === 'part' ? '2NF' : '3NF', full: issue.why, cls: 'NF', w: 30 }] : []),
+          ...(details ? columnBadges(c) : []),
+        ]
+        const badgesW = badges.reduce((s, bd) => s + (bd.w || 20) + 3, 0)
+        const typeEnd = CARD_W - 10 - badgesW
+        const type = clip(c.type || '', 13)
+        // The name gets whatever the type and badges leave (about 7.5px a character).
+        const nameChars = Math.max(6, Math.floor((typeEnd - type.length * 6.7 - 46 - 10) / 7.5))
+        let bx = typeEnd + 5
         return (
           <g key={c.id} onPointerDown={e => { e.stopPropagation(); onColumnClick?.(e, c.id) }} className={`ss-col${issue ? ' has-issue' : ''}${selectedColumnId === c.id ? ' is-selected' : ''}`}>
             {issue && <title>{issue.why}</title>}
             <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-col-bg" />
             {c.pk && <text x="10" y={y} className="ss-col-tag">PK</text>}
             {c.fk?.table && <text x={c.pk ? 26 : 10} y={y} className="ss-col-tag" style={fkColor[c.id] ? { fill: fkColor[c.id] } : undefined}>FK</text>}
-            <text x="46" y={y} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>{clip(c.name, badges.length > 2 ? 16 : 20)}</text>
-            <text x={typeEnd} y={y} textAnchor="end" className="ss-col-type">
-              {issue ? `⚠ ${issue.verdict === 'part' ? '2NF' : '3NF'}  ` : ''}{clip(c.type || '', 13)}
-            </text>
+            <text x="46" y={y} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>{clip(c.name, nameChars)}</text>
+            <text x={typeEnd} y={y} textAnchor="end" className="ss-col-type">{type}</text>
             {dropTarget === c.id && <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-drop-row" />}
-            {badges.map((bd, k) => {
-              const bx = typeEnd + 5 + k * 23
+            {badges.map(bd => {
+              const w = bd.w || 20
+              const x = bx
+              bx += w + 3
               return (
-                <g key={bd.tag} className={`ss-badge ss-badge-${bd.tag}`}>
+                <g key={bd.tag} className={`ss-badge ss-badge-${bd.cls || bd.tag}`}>
                   <title>{bd.full}</title>
-                  <rect x={bx} y={y - 8} width="20" height="15" rx="3" />
-                  <text x={bx + 10} y={y} textAnchor="middle">{bd.tag}</text>
+                  <rect x={x} y={y - 8} width={w} height="15" rx="3" />
+                  <text x={x + w / 2} y={y} textAnchor="middle">{bd.tag}</text>
                 </g>
               )
             })}
@@ -298,7 +308,7 @@ function EndMenu({ menu, left, top, onPick, onClose }) {
   )
 }
 
-export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, onRename, onSetEnd, onLink, zoom = 1, interactive = true, details = true, svgRef, minSize, pad = 40 }) {
+export default function Diagram({ design, selectedTableId, selectedColumnId, onSelect, onMove, onRename, onSetEnd, onLink, zoom = 1, interactive = true, details = true, nf = true, svgRef, minSize, pad = 40 }) {
   const drag = useRef(null)
   const lastDown = useRef(null)
   const [editing, setEditing] = useState(null)
@@ -442,7 +452,7 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
           card={geo.cards[t.id]}
           fkColor={fkColor}
           details={details}
-          analysis={analyzeTable(t)}
+          analysis={analyzeTable(t)} nf={nf}
           selected={interactive && t.id === selectedTableId}
           selectedColumnId={interactive && t.id === selectedTableId ? selectedColumnId : null}
           onPointerDown={e => startDrag(e, t)}

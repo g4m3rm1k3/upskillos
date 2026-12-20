@@ -98,6 +98,16 @@ Not planned (owner): adding/removing columns from the diagram (the panel does it
 
 Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, Normalization tab, single dependency-diagram PNGs and the full zip.
 
+### Sixth round (2026-12-20)
+
+| Piece | State |
+|---|---|
+| Column 2NF/3NF mark is a badge at the row's right (no overlap); name length fits the space left | done, checked in Chromium |
+| "Normal forms" toolbar switch: hides table badges and column marks, also in PNGs | done |
+| Keep a table in 1NF/2NF on purpose (`keepForm`): badge `2NF ✓`, no column marks, checker note instead of warnings | done |
+| SQL syntax colours (`SqlEditor.jsx`, Prism over a transparent textarea) in the SQL tab and the Database tab | done, checked in Chromium |
+| Split names camelCase keys too (`DepartmentCode` → `Department`) | done |
+
 ## Known limits / next
 
 - CHECK constraints are read back from imported SQL only when written on the column's own line;

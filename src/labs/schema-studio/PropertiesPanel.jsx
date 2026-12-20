@@ -137,6 +137,18 @@ function RowsEditor({ design, table, commit }) {
   )
 }
 
+// Denormalizing on purpose: a table below 3NF can be kept that way (fewer joins on reads).
+// Shown only while the table is in 1NF or 2NF, since that is when there is a choice to make.
+export function KeepFormToggle({ design, table, a, commit }) {
+  if (a.form !== '1NF' && a.form !== '2NF') return null
+  return (
+    <label className="ss-flag" title="Denormalized for speed: the diagram stops marking its columns and the checker lists it as a note">
+      <input type="checkbox" checked={!!table.keepForm} onChange={e => commit(updateTable(design, table.id, { keepForm: e.target.checked }))} />
+      Keep it in {a.form} on purpose (denormalized)
+    </label>
+  )
+}
+
 function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
   const tableProblems = validateDesign(design).filter(p => p.tableId === table.id)
   const [openCols, setOpenCols] = useState({})
@@ -153,6 +165,7 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
         <div className={`ss-nf ss-nf-${formClass(a)}`}>
           <strong>{a.label}</strong> {a.message}
         </div>
+        <KeepFormToggle design={design} table={table} a={a} commit={commit} />
         <button type="button" className="ss-btn-sm ss-danger" onClick={() => { commit(removeTable(design, table.id)); onSelect(null, null) }}><Trash2 size={13} /> Delete table</button>
       </Section>
 

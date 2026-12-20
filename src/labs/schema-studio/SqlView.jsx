@@ -6,6 +6,7 @@ import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbE
 import { designFromSchema, designSql } from './model.js'
 import { downloadText } from './exportPng.js'
 import { errorText } from './DbView.jsx'
+import SqlEditor from './SqlEditor.jsx'
 
 export default function SqlView({ design, onImport }) {
   const [withRows, setWithRows] = useState(true)
@@ -70,8 +71,7 @@ export default function SqlView({ design, onImport }) {
         )}
         {applyMsg && <p className={`ss-msg ${applyMsg.ok ? 'ss-ok' : 'ss-bad'}`}>{applyMsg.text}</p>}
         {test && !test.ok && <pre className="ss-err">{test.text}</pre>}
-        <textarea className="ss-code ss-paste" value={sql} spellCheck={false} aria-label="SQL schema (editable)"
-          onChange={e => { setDraft(e.target.value); setApplyMsg(null) }} />
+        <SqlEditor value={sql} label="SQL schema (editable)" onChange={v => { setDraft(v); setApplyMsg(null) }} />
       </section>
       <section className="ss-pane">
         <header className="ss-pane-bar">
@@ -83,7 +83,7 @@ export default function SqlView({ design, onImport }) {
           <button type="button" className="ss-btn-sm" disabled={!paste.trim()} onClick={() => runImport('add')}>Add to design</button>
         </header>
         {importMsg && <p className={`ss-msg ${importMsg.ok ? 'ss-ok' : 'ss-bad'}`}>{importMsg.text}</p>}
-        <textarea className="ss-code ss-paste" value={paste} onChange={e => setPaste(e.target.value)} spellCheck={false} aria-label="SQL to import"
+        <SqlEditor value={paste} onChange={setPaste} label="SQL to import"
           placeholder={'Paste CREATE TABLE statements here, or upload a .sql file.\n\nCREATE TABLE customer (\n  customer_id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE\n);'} />
       </section>
     </div>

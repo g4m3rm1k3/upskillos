@@ -7,6 +7,7 @@ import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbE
 import { designSql, updateTable } from './model.js'
 import { generateSeed } from './seed.js'
 import { downloadBlob } from './exportPng.js'
+import SqlEditor from './SqlEditor.jsx'
 
 export const errorText = e => (e ? (typeof e === 'string' ? e : [e.title, e.hint, e.raw && e.raw !== e.title ? `SQLite said: ${e.raw}` : ''].filter(Boolean).join('\n')) : '')
 
@@ -129,9 +130,9 @@ export default function DbView({ design, commit }) {
         {panel === 'query' ? (
           <div className="db-query">
             <div className="db-editor">
-              <textarea className="ss-code ss-paste" value={query} spellCheck={false} aria-label="SQL query"
+              <SqlEditor value={query} label="SQL query"
                 placeholder={'Write SQL and press Ctrl+Enter.\n\nSELECT * FROM table_name;\nINSERT INTO … VALUES (…);\nUPDATE …;  DELETE …;'}
-                onChange={e => setQuery(e.target.value)}
+                onChange={setQuery}
                 onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run() } }} />
               <div className="db-editor-bar">
                 <button type="button" className="ss-btn-sm ss-primary" onClick={() => run()} disabled={!query.trim()}><Play size={13} /> Run (Ctrl+Enter)</button>
@@ -161,7 +162,7 @@ export default function DbView({ design, commit }) {
               <button type="button" className="ss-btn-sm ss-primary" onClick={() => { rebuildNext.current = true; if (seedDraft === (design.seedSql ?? '')) rebuild(); else saveSeed(); setPanel('query') }}>Save &amp; rebuild</button>
             </div>
             <p className="ss-hint db-seed-hint">Runs after the design’s tables and sample rows, every time the database is rebuilt. Saved with the design (and in Save / Open).</p>
-            <textarea className="ss-code ss-paste" value={seedDraft} spellCheck={false} aria-label="Seed script" onChange={e => setSeedDraft(e.target.value)}
+            <SqlEditor value={seedDraft} label="Seed script" onChange={setSeedDraft}
               placeholder={'INSERT INTO table_name (col_a, col_b) VALUES\n  (1, \'first\'),\n  (2, \'second\');'} />
           </div>
         )}

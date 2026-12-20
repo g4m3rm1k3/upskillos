@@ -64,7 +64,8 @@ export function validateDesign(design) {
       }
     }
     const a = analyzeTable(t)
-    for (const i of a.issues) add('warning', i.why, t, t.columns.find(c => c.name === i.column))
+    if (a.intended) add('info', `Left in ${a.form} on purpose (${a.issues.length} repeated fact${a.issues.length === 1 ? '' : 's'}).`, t, null, 'Untick “Keep it this way” on the table to see them as warnings again.')
+    else for (const i of a.issues) add('warning', i.why, t, t.columns.find(c => c.name === i.column))
     if (a.assumed) add('info', 'Functional dependencies not checked yet (badge 3NF?).', t, null, 'Enter them on the Normalization tab, or tick Reviewed.')
   }
 
