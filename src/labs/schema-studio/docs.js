@@ -144,13 +144,42 @@ export const GRIDS = {
   stakeholders: [{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data' },
     { key: 'power', label: 'Power', doc: 'Power H/M/L', options: HML, width: 70 }, { key: 'interest', label: 'Interest', doc: 'Interest H/M/L', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them' }],
   requirements: [{ key: 'type', label: 'F / NF', doc: 'Type F or NF', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___', doc: 'Requirement' },
-    { key: 'stakeholder', label: 'Stakeholder', width: '14%' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could', 'Won’t'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
+    { key: 'stakeholder', label: 'Stakeholder', width: '14%', pick: 'stakeholders' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could', 'Won’t'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
   rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%' }, { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%' }],
   candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision: entity, attribute, or left out', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
     { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '20%', link: true }],
   decisions: [{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }],
   trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', width: '22%', link: true }, { key: 'how', label: 'How the design meets it' }, { key: 'where', label: 'Where: tables and columns' }],
 }
+// Columns whose cells pick a stakeholder from 0.2 (pick: 'stakeholders'): the names offered.
+export const stakeholderNames = data => [...new Set(data.stakeholders.map(s => String(s.name ?? '').trim()).filter(Boolean))]
+
+// The stakeholders list after an edit in 0.2: a renamed stakeholder is renamed in every
+// stakeholder cell that named it (a rename to blank is ignored, so clearing a name to retype
+// it keeps what it was).
+export function withStakeholders(data, next) {
+  const renames = new Map()
+  if (data.stakeholders.length === next.length) {
+    data.stakeholders.forEach((p, i) => {
+      const a = String(p.name ?? '').trim()
+      const b = String(next[i].name ?? '').trim()
+      if (a && b && a !== b) renames.set(a, b)
+    })
+  }
+  const out = { ...data, stakeholders: next }
+  if (!renames.size) return out
+  for (const name of Object.keys(GRIDS)) {
+    const cols = allGridCols(data, name).filter(c => c.pick === 'stakeholders')
+    if (!cols.length || name === 'stakeholders') continue
+    out[name] = (data[name] || []).map(r => {
+      let row = r
+      for (const c of cols) { const v = String(r[c.key] ?? '').trim(); if (renames.has(v)) row = { ...row, [c.key]: renames.get(v) } }
+      return row
+    })
+  }
+  return out
+}
+
 // The section each form table is in.
 export const GRID_SECTION = { stakeholders: '0.2', requirements: '1.2', rules: '1.3', candidates: '2.2', decisions: '4.2', trace: '4.3' }
 
@@ -476,6 +505,19 @@ export function exportChecks(design, data) {
     for (const id of cell.ids) {
       linked.add(id)
       if (!real.has(id)) add('warning', `${cell.section}: row ${cell.row + 1} links to ${id}, which isn’t in the document.`, { section: cell.section })
+    }
+  }
+  // Stakeholder cells name someone in 0.2.
+  if (!isExcluded(data, '0.2')) {
+    const names = new Set(stakeholderNames(data))
+    for (const name of Object.keys(GRIDS)) {
+      if (isExcluded(data, GRID_SECTION[name])) continue
+      for (const c of gridCols(data, name).filter(x => x.pick === 'stakeholders')) {
+        ;(data[name] || []).forEach((r, i) => {
+          const v = String(r[c.key] ?? '').trim()
+          if (v && !names.has(v)) add('warning', `${GRID_SECTION[name]}: row ${i + 1} names the stakeholder “${v}”, who isn’t in 0.2.`, { section: GRID_SECTION[name] })
+        })
+      }
     }
   }
   for (const t of targets) {

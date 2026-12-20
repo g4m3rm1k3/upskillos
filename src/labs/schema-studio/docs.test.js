@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { unzipSync, strFromU8 } from 'fflate'
 import { exampleDesign } from './examples.js'
-import { SECTIONS, deleteMap, designDoc, docDataOf, emptyDocData, exportChecks, mermaidErd, moveMap, relink } from './docs.js'
+import { SECTIONS, withStakeholders, deleteMap, designDoc, docDataOf, emptyDocData, exportChecks, mermaidErd, moveMap, relink } from './docs.js'
 
 const design = exampleDesign()
 const md = designDoc(design, { date: '2026-12-20' })
@@ -124,6 +124,17 @@ describe('design document', () => {
     }
     expect(blanks).toEqual([])
     expect(exportChecks(d, data).filter(c => c.level !== 'info')).toEqual([])
+  })
+
+  it('takes requirement stakeholders from 0.2, follows renames, and flags unknown ones', () => {
+    const d = exampleDesign()
+    let data = docDataOf(d)
+    const i = data.stakeholders.findIndex(s => s.name === 'Vets')
+    data = withStakeholders(data, data.stakeholders.map((s, k) => (k === i ? { ...s, name: 'Veterinarians' } : s)))
+    expect(data.requirements[1].stakeholder).toBe('Veterinarians')
+    expect(exportChecks(d, data).filter(c => /stakeholder/.test(c.text))).toEqual([])
+    data.requirements[0].stakeholder = 'Customer'
+    expect(exportChecks(d, data).map(c => c.text)).toContain('1.2: row 1 names the stakeholder “Customer”, who isn’t in 0.2.')
   })
 
   it('writes a Mermaid ERD with crow’s-foot ends', () => {

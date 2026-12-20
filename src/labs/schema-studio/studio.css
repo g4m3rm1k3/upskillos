@@ -474,3 +474,4 @@
 .sc-rep-4 .ss-in { border-color: var(--app-chart-blue); background: color-mix(in srgb, var(--app-chart-blue) 14%, var(--app-panel)); }
 .sc-rep-5 .ss-in { border-color: var(--app-chart-green); background: color-mix(in srgb, var(--app-chart-green) 14%, var(--app-panel)); }
 .sc-sheet p.sc-hint, .sc-card > p.sc-hint { margin: 0; line-height: 1.45; }
+.ss-in.dv-bad { border-color: var(--app-error); color: var(--app-error); }

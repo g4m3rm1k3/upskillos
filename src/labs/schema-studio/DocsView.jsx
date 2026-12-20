@@ -11,7 +11,7 @@ import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Download, Eye, FileText, F
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
-import { GRIDS, PARTS, SECTIONS, allGridCols, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
+import { GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
 
@@ -119,6 +119,20 @@ function RowTools({ list, i, onChange, onMap }) {
   )
 }
 
+// A cell that names one stakeholder from 0.2. A name that isn't there (deleted, or typed
+// before this was a list) stays, in red, until it's changed.
+function PickCell({ value, onChange, options, label }) {
+  const v = String(value ?? '').trim()
+  const bad = v && !options.includes(v)
+  return (
+    <select className={`ss-in${bad ? ' dv-bad' : ''}`} value={v} aria-label={label} title={bad ? `“${v}” isn’t in 0.2 Stakeholders` : undefined} onChange={e => onChange(e.target.value)}>
+      <option value="">{options.length ? '—' : 'Add stakeholders in 0.2 first'}</option>
+      {bad && <option value={v}>{v} (not in 0.2)</option>}
+      {options.map(o => <option key={o} value={o}>{o}</option>)}
+    </select>
+  )
+}
+
 // A cell that links to goals, objectives, requirements, rules and questions: only IDs that
 // exist can be picked; one that no longer exists shows in red.
 function LinkCell({ value, onChange, targets, label }) {
@@ -178,15 +192,16 @@ function ColumnsEditor({ data, name, onChange, onClose }) {
             : <input className="ss-in" value={cfg.labels?.[c.key] ?? ''} placeholder={builtIn.get(c.key).label} aria-label="Column heading"
                 onChange={e => put({ labels: { ...cfg.labels, [c.key]: e.target.value } })} />}
           {c.custom && (
-            <select className="ss-in dv-coltype" value={c.link ? 'link' : 'text'} aria-label="Column type"
-              onChange={e => put({ extra: cfg.extra.map(x => (x.key === c.key ? { ...x, link: e.target.value === 'link' } : x)) })}>
+            <select className="ss-in dv-coltype" value={c.link ? 'link' : c.pick ? c.pick : 'text'} aria-label="Column type"
+              onChange={e => put({ extra: cfg.extra.map(x => (x.key === c.key ? { ...x, link: e.target.value === 'link', pick: e.target.value === 'stakeholders' ? 'stakeholders' : undefined } : x)) })}>
               <option value="text">Text</option>
               <option value="link">Links to items</option>
+              <option value="stakeholders">A stakeholder (from 0.2)</option>
             </select>
           )}
           {c.custom
             ? <button type="button" className="ss-icon" aria-label={`Remove column ${c.label}`} onClick={() => put({ extra: cfg.extra.filter(x => x.key !== c.key), hidden: (cfg.hidden || []).filter(k => k !== c.key) })}><Trash2 size={13} /></button>
-            : <span className="dv-colsed-tag">{c.link ? 'links' : 'built in'}</span>}
+            : <span className="dv-colsed-tag">{c.link ? 'links' : c.pick ? 'list' : 'built in'}</span>}
         </div>
       ))}
       <div className="dv-colsed-foot">
@@ -206,13 +221,13 @@ function DocGrid({ name, data, set, rows, onChange, onMap, idOf, addLabel, label
         <button type="button" className={`ss-btn-sm ${editing ? 'on' : ''}`} aria-expanded={editing} onClick={() => setEditing(e => !e)}><SlidersHorizontal size={13} /> Columns</button>
       </div>
       {editing && <ColumnsEditor data={data} name={name} onChange={columns => set({ columns })} onClose={() => setEditing(false)} />}
-      <Grid label={label} rows={rows} onChange={onChange} onMap={onMap} idOf={idOf} addLabel={addLabel} cols={gridCols(data, name)} targets={linkTargets(data)} />
+      <Grid label={label} rows={rows} onChange={onChange} onMap={onMap} idOf={idOf} addLabel={addLabel} cols={gridCols(data, name)} targets={linkTargets(data)} picks={{ stakeholders: stakeholderNames(data) }} />
     </div>
   )
 }
 
 // An editable table: one row per item, one input (or select) per column.
-function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, targets = [] }) {
+function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, targets = [], picks = {} }) {
   const blankRow = Object.fromEntries(cols.map(c => [c.key, c.options ? c.options[0] : '']))
   const set = (i, key, v) => onChange(rows.map((r, k) => (k === i ? { ...r, [key]: v } : r)))
   return (
@@ -227,6 +242,8 @@ function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, 
                 <td key={c.key}>
                   {c.link
                     ? <LinkCell value={r[c.key]} targets={targets} label={c.label} onChange={v => set(i, c.key, v)} />
+                    : c.pick
+                    ? <PickCell value={r[c.key]} options={picks[c.pick] || []} label={c.label} onChange={v => set(i, c.key, v)} />
                     : c.options
                     ? <select className="ss-in" value={r[c.key] ?? ''} aria-label={c.label} onChange={e => set(i, c.key, e.target.value)}>{c.options.map(o => <option key={o} value={o}>{o || '—'}</option>)}</select>
                     : <textarea className="ss-in" rows={1} value={r[c.key] ?? ''} aria-label={c.label} placeholder={c.placeholder} onChange={e => set(i, c.key, e.target.value)} />}
@@ -387,7 +404,7 @@ function SectionForm({ id, design, data, set, live, details }) {
     case '0.2':
       return (
         <>
-          <DocGrid name="stakeholders" data={data} set={set} label="Stakeholders" rows={data.stakeholders} onChange={stakeholders => set({ stakeholders })} addLabel="Add stakeholder" />
+          <DocGrid name="stakeholders" data={data} set={set} label="Stakeholders" rows={data.stakeholders} onChange={stakeholders => set(withStakeholders(data, stakeholders))} addLabel="Add stakeholder" />
           {notes}
         </>
       )
