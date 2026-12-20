@@ -5,6 +5,7 @@ import { Download, Upload } from 'lucide-react'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { designFromSchema, designSql } from './model.js'
 import { downloadText } from './exportPng.js'
+import { errorText } from './DbView.jsx'
 
 export default function SqlView({ design, onImport }) {
   const [withRows, setWithRows] = useState(true)
@@ -23,7 +24,7 @@ export default function SqlView({ design, onImport }) {
   async function applyDraft() {
     const db = await createDatabase()
     const r = runSqlScript(db, draft)
-    if (!r.ok) { setApplyMsg({ ok: false, text: `SQLite stopped: ${r.error}\n\nIn: ${r.failedSql}` }); db.close(); return }
+    if (!r.ok) { setApplyMsg({ ok: false, text: `SQLite stopped: ${errorText(r.error)}\n\nIn: ${r.failedSql}` }); db.close(); return }
     const schema = introspectSchema(db)
     db.close()
     onImport(designFromSchema(schema), 'merge')
@@ -35,13 +36,13 @@ export default function SqlView({ design, onImport }) {
     const db = await createDatabase()
     const r = runSqlScript(db, sql)
     db.close()
-    setTest(r.ok ? { ok: true, text: `SQLite ran all ${r.statementsRun} statements without an error.` } : { ok: false, text: `${r.error}\n\nIn: ${r.failedSql}` })
+    setTest(r.ok ? { ok: true, text: `SQLite ran all ${r.statementsRun} statements without an error.` } : { ok: false, text: `${errorText(r.error)}\n\nIn: ${r.failedSql}` })
   }
 
   async function runImport(mode) {
     const db = await createDatabase()
     const r = runSqlScript(db, paste)
-    if (!r.ok) { setImportMsg({ ok: false, text: `SQLite stopped: ${r.error}\n\nIn: ${r.failedSql}` }); db.close(); return }
+    if (!r.ok) { setImportMsg({ ok: false, text: `SQLite stopped: ${errorText(r.error)}\n\nIn: ${r.failedSql}` }); db.close(); return }
     const schema = introspectSchema(db)
     db.close()
     if (!schema.tables.length) { setImportMsg({ ok: false, text: 'The script ran but made no tables. It needs CREATE TABLE statements.' }); return }

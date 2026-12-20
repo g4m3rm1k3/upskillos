@@ -76,6 +76,15 @@ Shipped in one piece on 2026-12-20 because of the deadline: steps 1-5 landed tog
 | SQL schema pane editable: Apply runs it in SQLite and merges (`mergeFromSql`: keeps positions, FDs, rows, "at least one" rules where names match) | done |
 | Editing on the diagram: double-click a table name, column name or type to edit in place; click a line end for a symbol menu (`CHILD_ENDS` / `PARENT_ENDS` in `model.js`), also in the panel's FK section | done, checked in Chromium |
 
+### Fourth round (2026-12-20)
+
+| Piece | State |
+|---|---|
+| Honest badge: a table with no FDs entered shows "3NF?" until FDs are entered or it is ticked Reviewed (`fdReviewed`); split tables count as reviewed | done |
+| FD grid at the top of the Normalization tab (`FdEditor.jsx`), with data-suggested FDs one click away | done |
+| Database tab (`DbView.jsx`): live SQLite from design + sample rows + seed script; browse, query (Ctrl+Enter), friendly errors, Download .sqlite, "Use as sample rows" | done, checked in Chromium |
+| Seed script saved with the design (`design.seedSql`), upload, and Generate seed data (`seed.js`: keys, FKs, UNIQUE, type/length, simple CHECKs; INSERT OR IGNORE) | done |
+
 Not planned (owner): adding/removing columns from the diagram (the panel does it). From the Gemini review, not done yet: indexes, SQL dialects, migrations/diff, views/triggers/enums, table grouping, naming lint, panel search.
 
 Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, Normalization tab, single dependency-diagram PNGs and the full zip.

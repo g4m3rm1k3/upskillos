@@ -1,0 +1,171 @@
+// The Database tab: a real SQLite database built from the design (its CREATE TABLEs and sample
+// rows, then the seed script), to browse and query like a small DBMS. Queries change only this
+// database; "Rebuild" starts again from the design. The seed script is saved with the design.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Database, Download, Play, RotateCcw, Sprout, Table2, Upload, Wand2 } from 'lucide-react'
+import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
+import { designSql, updateTable } from './model.js'
+import { generateSeed } from './seed.js'
+import { downloadBlob } from './exportPng.js'
+
+export const errorText = e => (e ? (typeof e === 'string' ? e : [e.title, e.hint, e.raw && e.raw !== e.title ? `SQLite said: ${e.raw}` : ''].filter(Boolean).join('\n')) : '')
+
+function ResultGrid({ res }) {
+  if (!res.columns?.length) return null
+  return (
+    <div className="db-grid-wrap">
+      <table className="db-grid">
+        <thead><tr><th className="db-rownum">#</th>{res.columns.map(c => <th key={c}>{c}</th>)}</tr></thead>
+        <tbody>
+          {res.values.map((r, i) => (
+            <tr key={i}><td className="db-rownum">{i + 1}</td>{r.map((v, j) => <td key={j}>{v === null ? <em className="db-null">NULL</em> : String(v)}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      {res.values.length === 0 && <p className="ss-hint db-norows">No rows.</p>}
+    </div>
+  )
+}
+
+export default function DbView({ design, commit }) {
+  const dbRef = useRef(null)
+  const [schema, setSchema] = useState({ tables: [] })
+  const [built, setBuilt] = useState(null)
+  const [panel, setPanel] = useState('query')
+  const [query, setQuery] = useState('')
+  const [result, setResult] = useState(null)
+  const [seedDraft, setSeedDraft] = useState(design.seedSql ?? '')
+  const [genRows, setGenRows] = useState(10)
+  const buildSql = `${designSql(design, { withRows: true })}\n${design.seedSql ?? ''}`
+  const stale = built && built.sql !== buildSql
+
+  const refresh = () => dbRef.current && setSchema(introspectSchema(dbRef.current))
+
+  const rebuild = useCallback(async () => {
+    const db = await createDatabase()
+    try { dbRef.current?.close() } catch { /* already closed */ }
+    dbRef.current = db
+    const steps = [['The design (tables and sample rows)', designSql(design, { withRows: true })], ['The seed script', design.seedSql ?? '']]
+    let error = null
+    for (const [what, sql] of steps) {
+      if (!sql.trim()) continue
+      const r = runSqlScript(db, sql)
+      if (!r.ok) { error = { what, text: errorText(r.error), failedSql: r.failedSql }; break }
+    }
+    setBuilt({ sql: `${designSql(design, { withRows: true })}\n${design.seedSql ?? ''}`, error, at: new Date() })
+    setSchema(introspectSchema(db))
+  }, [design])
+
+  // Build on first open, and after "Save & rebuild" once the saved design has arrived.
+  const rebuildNext = useRef(false)
+  useEffect(() => {
+    if (!dbRef.current || rebuildNext.current) { rebuildNext.current = false; rebuild() }
+  }, [rebuild])
+  useEffect(() => () => { try { dbRef.current?.close() } catch { /* closed */ } }, [])
+
+  function run(sql = query) {
+    const db = dbRef.current
+    if (!db || !sql.trim()) return
+    const t0 = performance.now()
+    const r = runSqlScript(db, sql)
+    // SQLite's change counter keeps the last write's count through a SELECT, so count only the writes.
+    const changes = r.results.filter(x => x.isCommand && !/^\s*(SELECT|PRAGMA|WITH|EXPLAIN)\b/i.test(x.sql)).reduce((n, x) => n + x.rowCount, 0)
+    setResult({ ...r, changes, ms: Math.round(performance.now() - t0), sql })
+    refresh()
+  }
+
+  function browse(name) {
+    const sql = `SELECT * FROM "${name.replace(/"/g, '""')}" LIMIT 200;`
+    setQuery(sql)
+    setPanel('query')
+    run(sql)
+  }
+
+  // Copy what a table holds now into the design's sample rows, so the FD suggestions use it.
+  const shown = result?.ok && result.results.at(-1)
+  const shownTable = shown?.columns?.length && design.tables.find(t => /^SELECT \* FROM "?([^"\s;]+)"?/i.exec(result.sql)?.[1] === t.name)
+  function useAsSampleRows() {
+    const t = shownTable
+    const rows = shown.values.slice(0, 50).map(r => t.columns.map(c => {
+      const i = shown.columns.indexOf(c.name)
+      return i < 0 || r[i] === null ? '' : String(r[i])
+    }))
+    commit(updateTable(design, t.id, { rows }))
+  }
+
+  function saveSeed(text = seedDraft) {
+    commit({ ...design, seedSql: text })
+  }
+
+  const lastWithRows = result?.results?.filter(r => r.columns?.length).at(-1)
+
+  return (
+    <div className="db">
+      <aside className="db-side">
+        <div className="db-side-head"><Database size={15} /> <strong>Live database</strong></div>
+        <button type="button" className={`ss-btn-sm${stale ? ' ss-primary' : ''}`} onClick={rebuild} title="Start again from the design and the seed script">
+          <RotateCcw size={13} /> Rebuild database
+        </button>
+        {stale && <p className="db-stale">The design or seed changed since this database was built.</p>}
+        {built?.error && <pre className="ss-err">{built.error.what} stopped:{'\n'}{built.error.text}{'\n\n'}In: {built.error.failedSql}</pre>}
+        <div className="db-tables">
+          {schema.tables.map(t => (
+            <button key={t.name} type="button" onClick={() => browse(t.name)} title={`Browse ${t.name}`}>
+              <Table2 size={13} /> <span>{t.name}</span> <span className="db-count">{t.rowCount}</span>
+            </button>
+          ))}
+        </div>
+        <button type="button" className="ss-btn-sm" disabled={!dbRef.current} onClick={() => downloadBlob(new Blob([dbRef.current.export()], { type: 'application/vnd.sqlite3' }), 'database.sqlite')}>
+          <Download size={13} /> Download .sqlite
+        </button>
+      </aside>
+
+      <section className="db-main">
+        <div className="ss-tabs-inline" role="tablist">
+          <button type="button" role="tab" aria-selected={panel === 'query'} className={panel === 'query' ? 'is-on' : ''} onClick={() => setPanel('query')}>Query</button>
+          <button type="button" role="tab" aria-selected={panel === 'seed'} className={panel === 'seed' ? 'is-on' : ''} onClick={() => setPanel('seed')}><Sprout size={13} /> Seed script</button>
+        </div>
+
+        {panel === 'query' ? (
+          <div className="db-query">
+            <div className="db-editor">
+              <textarea className="ss-code ss-paste" value={query} spellCheck={false} aria-label="SQL query"
+                placeholder={'Write SQL and press Ctrl+Enter.\n\nSELECT * FROM table_name;\nINSERT INTO … VALUES (…);\nUPDATE …;  DELETE …;'}
+                onChange={e => setQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run() } }} />
+              <div className="db-editor-bar">
+                <button type="button" className="ss-btn-sm ss-primary" onClick={() => run()} disabled={!query.trim()}><Play size={13} /> Run (Ctrl+Enter)</button>
+                {result && (result.ok
+                  ? <span className="ss-ok">✓ {result.statementsRun} statement{result.statementsRun === 1 ? '' : 's'} in {result.ms} ms{result.changes ? `, ${result.changes} row${result.changes === 1 ? '' : 's'} changed` : ''}{lastWithRows ? `, ${lastWithRows.values.length} row${lastWithRows.values.length === 1 ? '' : 's'} returned` : ''}</span>
+                  : <span className="ss-bad">✗ Stopped at statement {result.statementsRun + 1}</span>)}
+                {shownTable && <button type="button" className="ss-btn-sm" onClick={useAsSampleRows} title="Copy these rows (up to 50) into the table's sample rows, so the Normalization tab can suggest dependencies from them"><Wand2 size={13} /> Use as sample rows of {shownTable.name}</button>}
+              </div>
+            </div>
+            <div className="db-results">
+              {result && !result.ok && <pre className="ss-err">{errorText(result.error)}{'\n\n'}In: {result.failedSql}</pre>}
+              {lastWithRows ? <ResultGrid res={lastWithRows} /> : result?.ok && <p className="ss-hint db-norows">Done. Nothing to show: the last statement returns no rows.</p>}
+              {!result && <p className="ss-hint db-norows">Click a table on the left to browse it, or write a query above.</p>}
+            </div>
+          </div>
+        ) : (
+          <div className="db-seed">
+            <div className="ss-pane-bar">
+              <label className="ss-btn-sm ss-file"><Upload size={13} /> Upload .sql
+                <input type="file" accept=".sql,.txt,text/plain" onChange={async e => { const f = e.target.files?.[0]; if (f) setSeedDraft(await f.text()); e.target.value = '' }} />
+              </label>
+              <span className="ss-sep" />
+              <label className="ss-flag">Rows per table <input type="number" min="1" max="200" className="ss-in db-num" value={genRows} onChange={e => setGenRows(Math.max(1, Math.min(200, +e.target.value || 1)))} /></label>
+              <button type="button" className="ss-btn-sm" onClick={() => setSeedDraft(generateSeed(design, genRows))} title="Write INSERTs that respect keys, foreign keys, types, UNIQUE and simple CHECKs"><Wand2 size={13} /> Generate seed data</button>
+              <span className="ss-sep" />
+              <button type="button" className="ss-btn-sm" disabled={seedDraft === (design.seedSql ?? '')} onClick={() => saveSeed()}>Save</button>
+              <button type="button" className="ss-btn-sm ss-primary" onClick={() => { rebuildNext.current = true; if (seedDraft === (design.seedSql ?? '')) rebuild(); else saveSeed(); setPanel('query') }}>Save &amp; rebuild</button>
+            </div>
+            <p className="ss-hint db-seed-hint">Runs after the design’s tables and sample rows, every time the database is rebuilt. Saved with the design (and in Save / Open).</p>
+            <textarea className="ss-code ss-paste" value={seedDraft} spellCheck={false} aria-label="Seed script" onChange={e => setSeedDraft(e.target.value)}
+              placeholder={'INSERT INTO table_name (col_a, col_b) VALUES\n  (1, \'first\'),\n  (2, \'second\');'} />
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}

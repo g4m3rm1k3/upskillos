@@ -181,9 +181,9 @@ export const parentEndPatch = id => ({ notNull: !PARENT_ENDS.find(x => x.id === 
 
 // ── SQL out ──────────────────────────────────────────────────────────────────
 
-const quoteId = name => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `"${String(name).replace(/"/g, '""')}"`)
+export const quoteId = name => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `"${String(name).replace(/"/g, '""')}"`)
 
-function sqlValue(v, type) {
+export function sqlValue(v, type) {
   if (v === '' || v === null || v === undefined) return 'NULL'
   if (/^(NULL)$/i.test(v)) return 'NULL'
   if (/INT|REAL|NUM|DEC|FLOAT|DOUBLE/i.test(type) && /^-?\d+(\.\d+)?$/.test(String(v))) return String(v)

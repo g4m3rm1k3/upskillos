@@ -67,4 +67,15 @@ describe('Schema Studio', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))
     expect(container.querySelector('.ss-form text').textContent).toBe('2NF')
   })
+
+  it('browses and queries the live database', async () => {
+    const { container } = render(<SchemaStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Database' }))
+    fireEvent.click(await screen.findByTitle('Browse supplier'))
+    expect(container.querySelector('.db-grid').textContent).toContain('PetMed Wholesale')
+    fireEvent.change(screen.getByRole('textbox', { name: 'SQL query' }), { target: { value: "INSERT INTO stock_item VALUES (9, 'Gauze', 1, -5, 1);" } })
+    fireEvent.click(screen.getByRole('button', { name: /Run/ }))
+    expect(container.querySelector('.ss-err').textContent).toMatch(/CHECK/)
+  })
 })

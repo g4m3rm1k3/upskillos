@@ -10,6 +10,7 @@ import {
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
 import PropertiesPanel from './PropertiesPanel.jsx'
 import SqlView from './SqlView.jsx'
+import DbView from './DbView.jsx'
 import NormalizeView, { stepSheets } from './NormalizeView.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { applySplit, childEndPatch, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
@@ -24,6 +25,7 @@ const VIEWS = [
   { id: 'diagram', label: 'Diagram' },
   { id: 'normalize', label: 'Normalization' },
   { id: 'sql', label: 'SQL' },
+  { id: 'database', label: 'Database' },
 ]
 
 function loadDesign() {
@@ -74,6 +76,9 @@ export default function SchemaStudio() {
   const { design, commit, preview, undo, redo, canUndo, canRedo } = useHistory(loadDesign())
   const [sel, setSel] = useState({ table: null, column: null })
   const [view, setView] = useState('diagram')
+  // The Database tab keeps its live database while you look at other tabs, once opened.
+  const [dbOpened, setDbOpened] = useState(false)
+  useEffect(() => { if (view === 'database') setDbOpened(true) }, [view])
   const [zoom, setZoom] = useState(1)
   const [details, setDetails] = useState(() => localStorage.getItem(`${STORAGE_KEY}.details`) !== 'off')
   const canvasRef = useRef(null)
@@ -285,6 +290,7 @@ export default function SchemaStudio() {
         </div>
       )}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
+      {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView design={design} commit={c => commit(c, { merge: false })} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}
       {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} onReady={onSheetsReady} />}
     </div>
