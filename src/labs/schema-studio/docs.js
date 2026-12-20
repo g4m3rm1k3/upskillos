@@ -144,7 +144,7 @@ export const GRIDS = {
   stakeholders: [{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data' },
     { key: 'power', label: 'Power', doc: 'Power H/M/L', options: HML, width: 70 }, { key: 'interest', label: 'Interest', doc: 'Interest H/M/L', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them' }],
   requirements: [{ key: 'type', label: 'F / NF', doc: 'Type F or NF', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___', doc: 'Requirement' },
-    { key: 'stakeholder', label: 'Stakeholder', width: '14%' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
+    { key: 'stakeholder', label: 'Stakeholder', width: '14%' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could', 'Won’t'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
   rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%' }, { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%' }],
   candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision: entity, attribute, or left out', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
     { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '20%', link: true }],

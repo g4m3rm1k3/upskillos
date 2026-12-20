@@ -107,6 +107,25 @@ describe('design document', () => {
     expect(next.trace[0].item).toBe('G2, O2.1, UR-01')
   })
 
+  it('has a complete example: every field filled, every section noted, nothing to check', () => {
+    const d = exampleDesign()
+    const data = docDataOf(d)
+    const blanks = []
+    const walk = (v, path) => {
+      if (Array.isArray(v)) { if (!v.length && !/exclude/.test(path)) blanks.push(`${path} (empty list)`); v.forEach((x, i) => walk(x, `${path}[${i}]`)) }
+      else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, `${path}.${k}`))
+      else if (typeof v === 'string' && !v.trim()) blanks.push(path)
+    }
+    walk({ ...data, notes: undefined, columns: undefined }, 'doc')
+    for (const s of SECTIONS) if (s.id !== 'sources' && !data.notes[s.id]?.trim()) blanks.push(`notes ${s.id}`)
+    for (const t of d.tables) {
+      for (const c of t.columns) if (!c.note?.trim()) blanks.push(`${t.name}.${c.name} description`)
+      if (!t.rows.length) blanks.push(`${t.name} sample rows`)
+    }
+    expect(blanks).toEqual([])
+    expect(exportChecks(d, data).filter(c => c.level !== 'info')).toEqual([])
+  })
+
   it('writes a Mermaid ERD with crow’s-foot ends', () => {
     const m = mermaidErd(design)
     expect(m).toContain('supplier ||--o{ stock_item : "supplier_id"')

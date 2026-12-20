@@ -109,6 +109,7 @@ export function exampleDocData() {
       req('F', 'The practice manager records an order and the day it arrives', 'Practice manager', 'Must', 'An order row has ordered_on and, later, received_on'),
       req('NF', 'Only staff accounts can read owners’ phone numbers (security)', 'Clinic owner', 'Must', 'A non-staff account is refused'),
       req('NF', 'The database is backed up nightly and a restore has been tested (availability)', 'IT contractor', 'Should', 'Restore succeeds on a test machine'),
+      req('F', 'Receptionists book appointments ahead of time', 'Receptionists', 'Won’t', 'Not in this version (out of scope, 0.1); kept so a later version can pick it up'),
     ],
     roleAreas: areas,
     roles: [
@@ -172,9 +173,9 @@ export function exampleDocData() {
       { candidate: 'Treatment given at a visit', decision: 'Entity (junction)', reason: 'Records what was given and how many', ref: 'UR-02, BR-03' },
       { candidate: 'Vet', decision: 'Entity', reason: 'Named on visits', ref: 'BR-02, Q5' },
       { candidate: 'Supplier, Stock item, Stock order', decision: 'Entities', reason: 'Needed for reordering', ref: 'UR-05, UR-06' },
-      { candidate: 'Species', decision: 'Attribute of Pet', reason: 'A single fact; nothing hangs off it', ref: '' },
+      { candidate: 'Species', decision: 'Attribute', reason: 'A single fact about a pet; nothing hangs off it', ref: 'UR-01' },
       { candidate: 'Visit total', decision: 'Left out', reason: 'Derived from the lines and prices', ref: 'UR-03' },
-      { candidate: 'Appointments', decision: 'Left out', reason: 'Out of scope (0.1)', ref: '' },
+      { candidate: 'Appointments', decision: 'Left out', reason: 'Out of scope (0.1); recorded as a Won’t requirement', ref: 'UR-09' },
     ],
     decisions: [
       { decision: 'The visit spreadsheet', options: 'Keep one wide table, or normalize', choice: 'Split into owner, pet, vet, visit, treatment and visit lines', reason: 'It broke 2NF and 3NF: an owner’s phone was repeated on every visit row' },
@@ -210,7 +211,23 @@ export function exampleDocData() {
       'Redgate, Normalization in Relational Databases: 1NF, 2NF, and 3NF.',
     ],
     notes: {
+      '0.1': 'Version 1.0 covers the first build. The source scenario is the clinic owner’s own description from the first meeting.',
+      '0.2': 'Receptionists and vets use the data most but have the least say over the budget, so every requirement is checked with them as well as with the owner.',
+      '1.1': 'G1 and G2 come from the owner, G3 from the practice manager. Each objective is written so that one query can prove it.',
+      '1.2': 'UR-09 is recorded as Won’t so that a later version can pick it up without arguing scope again. Only staff log in, so the roles are staff roles; pet owners never use the database directly.',
+      '1.3': 'BR-08 is a business process, not a data rule: no constraint can make someone reorder stock, so a daily report meets it instead.',
+      '1.4': 'Q5 is the owner’s question about vaccinations. Counting visit lines per vet answers it, so it needs no extra table.',
+      '2.1': 'The same model could be drawn as a UML class diagram for the developer; nothing in the design depends on the notation.',
+      '2.2': 'Species stays a column of pet for now. If the clinic later wants vaccine schedules by species, it becomes a table of its own.',
+      '2.3': 'The example values come from the clinic’s visit sheet, with the names changed.',
+      '3.1': 'The draft keeps the visit sheet as the clinic keeps it today, so the change made in 3.5 can be seen.',
+      '3.2': 'Treatment is keyed by the clinic’s own codes (see the decision log in 4.2); every other table uses a generated number.',
+      '3.3': 'stock_order.replaces_order_id is optional: only a corrected order points back to the order it replaces.',
+      '3.4': 'Money is DECIMAL(8,2) so totals add up to the penny, and dates are DATE, not text, so they sort and compare correctly.',
       '3.5': 'The visit sheet is the clinic’s spreadsheet as it is today; the stock tables were designed in 3NF from the start.',
+      '4.1': 'Build from the final ERD. The draft in 3.1 is kept only to show where the split came from.',
+      '4.2': 'Any decision here can be revisited; A-2 (fixed prices) is the one most likely to change.',
+      '4.3': 'UR-07 and UR-08 are met outside the tables, by database accounts and a backup job; the list below says which.',
     },
   }
 }

@@ -190,7 +190,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 1. Use the form: *\[Stakeholder\] needs to \[do something with some data\] so that \[reason\].*
 2. Cover four angles for functional requirements: data to **store**, changes to **make** (add, edit, remove), questions to **answer** (searches and reports), and who may **access** what.
 3. Cover the non-functional prompts: performance, security and privacy, availability and backup, scalability, auditability, retention.
-4. Give each requirement an ID, a priority (Must, Should, Could), the stakeholder it came from, and a check that would prove it is met.
+4. Give each requirement an ID, a priority (Must, Should, Could, or Won’t for something asked for but deliberately left out of this version), the stakeholder it came from, and a check that would prove it is met.
 
 **Example requirements.** The numbers are invented for teaching.
 
