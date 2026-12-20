@@ -17,7 +17,11 @@ const STUB = 30
 const HOP = 5
 
 const COLORS = ['--app-chart-blue', '--app-chart-orange', '--app-chart-green', '--app-chart-purple', '--app-chart-red', '--app-chart-teal']
-export const relColor = i => `var(${COLORS[i % COLORS.length]})`
+// Six theme colours, then the same six mixed toward the text colour: twelve before one repeats.
+export const relColor = i => {
+  const base = `var(${COLORS[i % COLORS.length]})`
+  return Math.floor(i / COLORS.length) % 2 ? `color-mix(in srgb, ${base} 55%, var(--app-text))` : base
+}
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
@@ -83,26 +87,67 @@ export function geometry(design, { details = true } = {}) {
     })
   }
 
+  const boxes = design.tables.map(t => ({ id: t.id, x0: t.x, y0: t.y, x1: t.x + CARD_W, y1: t.y + cards[t.id].height }))
   const edges = rels.map((r, i) => {
     const c = ends.find(e => e.i === i && e.role === 'child')
     const p = ends.find(e => e.i === i && e.role === 'parent')
-    const lane = ((i % 5) - 2) * 8
-    const mx = c.side === p.side
-      ? Math.max(c.x, p.x) + STUB + 14 + (i % 6) * 8
-      : (c.x + p.x) / 2 + lane
-    return { rel: r, i, color: relColor(i), c, p, points: [[c.x, c.y], [mx, c.y], [mx, p.y], [p.x, p.y]] }
+    return { rel: r, i, color: relColor(i), c, p, points: route(c, p, i, boxes) }
   })
   return { cards, edges }
+}
+
+// Does an axis-aligned segment pass through a card? The first and last segments may touch
+// their own card at the port, so the cards at the ends are skipped for those.
+function hits(a, b, boxes, skip = []) {
+  const m = 6
+  const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])]
+  const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])]
+  return boxes.some(bx => !skip.includes(bx.id) && x1 > bx.x0 - m && x0 < bx.x1 + m && y1 > bx.y0 - m && y0 < bx.y1 + m)
+}
+
+function clear(points, boxes, c, p) {
+  const last = points.length - 2
+  return points.slice(1).every((pt, k) => hits(points[k], pt, boxes, [...(k === 0 ? [c.table.id] : []), ...(k === last ? [p.table.id] : [])]) === false)
+}
+
+// The route of one relationship, right angles only. First the plain three-segment shape (out,
+// across at one x, in), trying a few x's; if each passes behind a card, out to a lane beside
+// each table and across at a y that is clear of every card (a gap between cards, or above
+// or below them all), nearest the ends first.
+function route(c, p, i, boxes) {
+  const lane = ((i % 7) - 3) * 7
+  const outC = c.x + c.side * (STUB + 12 + Math.abs(lane))
+  const outP = p.x + p.side * (STUB + 12 + Math.abs(lane))
+  const three = mx => [[c.x, c.y], [mx, c.y], [mx, p.y], [p.x, p.y]]
+  const xs = c.side === p.side
+    ? [Math.max(c.x, p.x) + STUB + 14 + (i % 6) * 8, Math.min(c.x, p.x) - STUB - 14 - (i % 6) * 8]
+    : [(c.x + p.x) / 2 + lane, outC, outP]
+  // A same-side route on the left must leave and enter on the left too.
+  for (const mx of xs) {
+    const pts = three(mx)
+    if (c.side === p.side && mx < Math.min(c.x, p.x)) continue
+    if (clear(pts, boxes, c, p)) return pts
+  }
+  const mid = (c.y + p.y) / 2
+  const ys = [...new Set(boxes.flatMap(b => [b.y0 - 16 - Math.abs(lane), b.y1 + 16 + Math.abs(lane)]))].sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))
+  for (const y of ys) {
+    const pts = [[c.x, c.y], [outC, c.y], [outC, y], [outP, y], [outP, p.y], [p.x, p.y]]
+    if (clear(pts, boxes, c, p)) return pts
+  }
+  return three(xs[0])
 }
 
 export function designBounds(tables, pad = 40, min = { w: 0, h: 0 }, geo) {
   if (!tables.length) return { x: 0, y: 0, w: Math.max(min.w, 600), h: Math.max(min.h, 400) }
   const h = t => geo?.cards[t.id]?.height ?? HEAD + Math.max(1, t.columns.length) * ROW + 8
   let x1 = Math.max(...tables.map(t => t.x + CARD_W))
-  for (const e of geo?.edges ?? []) x1 = Math.max(x1, e.points[1][0] + 10)
-  const x0 = Math.min(...tables.map(t => t.x)) - pad
-  const y0 = Math.min(...tables.map(t => t.y)) - pad
-  const y1 = Math.max(...tables.map(t => t.y + h(t))) + pad
+  let x0 = Math.min(...tables.map(t => t.x))
+  let y0 = Math.min(...tables.map(t => t.y))
+  let y1 = Math.max(...tables.map(t => t.y + h(t)))
+  for (const e of geo?.edges ?? []) for (const [x, y] of e.points) {
+    x0 = Math.min(x0, x - 10); x1 = Math.max(x1, x + 10); y0 = Math.min(y0, y - 10); y1 = Math.max(y1, y + 10)
+  }
+  x0 -= pad; y0 -= pad; y1 += pad
   return { x: x0, y: y0, w: Math.max(min.w, x1 + pad - x0), h: Math.max(min.h, y1 - y0) }
 }
 
@@ -194,7 +239,10 @@ export default function Diagram({ design, selectedTableId, selectedColumnId, onS
   const drag = useRef(null)
   const geo = geometry(design, { details })
   const b = designBounds(design.tables, pad, interactive ? minSize : undefined, geo)
-  const verticals = geo.edges.map(e => ({ i: e.i, x: e.points[1][0], y1: Math.min(e.points[1][1], e.points[2][1]), y2: Math.max(e.points[1][1], e.points[2][1]) }))
+  const verticals = geo.edges.flatMap(e => e.points.slice(1)
+    .map((pt, k) => [e.points[k], pt])
+    .filter(([a, b]) => a[0] === b[0] && a[1] !== b[1])
+    .map(([a, b]) => ({ i: e.i, x: a[0], y1: Math.min(a[1], b[1]), y2: Math.max(a[1], b[1]) })))
   const fkColor = Object.fromEntries(geo.edges.map(e => [e.rel.fromColumn.id, e.color]))
 
   function startDrag(e, t, colId) {

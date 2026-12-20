@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest'
+import { geometry } from './Diagram.jsx'
+import { exampleDesign } from './examples.js'
+import { arrange } from './layout.js'
+import { applySplit, relationships } from './model.js'
+
+function overlaps(design) {
+  const geo = geometry(design)
+  const box = t => ({ x0: t.x, x1: t.x + 270, y0: t.y, y1: t.y + geo.cards[t.id].height })
+  const out = []
+  design.tables.forEach((a, i) => design.tables.slice(i + 1).forEach(b => {
+    const p = box(a), q = box(b)
+    if (p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1) out.push([a.name, b.name])
+  }))
+  return out
+}
+
+describe('arrange', () => {
+  it('puts every parent left of its children, with no overlapping cards', () => {
+    const d0 = exampleDesign()
+    const d = arrange(applySplit(d0, d0.tables[0].id))
+    expect(overlaps(d)).toEqual([])
+    for (const r of relationships(d)) {
+      if (r.from.id !== r.to.id) expect(r.to.x).toBeLessThan(r.from.x)
+    }
+  })
+
+  it('survives a cycle of foreign keys', () => {
+    const d = exampleDesign()
+    const [, supplier, item] = d.tables
+    supplier.columns.push({ ...item.columns[0], id: 'cyc', name: 'main_item_id', pk: false, fk: { table: 'stock_item', column: 'item_id' } })
+    expect(overlaps(arrange(d))).toEqual([])
+  })
+})

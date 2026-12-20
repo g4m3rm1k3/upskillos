@@ -12,6 +12,7 @@ import PropertiesPanel from './PropertiesPanel.jsx'
 import SqlView from './SqlView.jsx'
 import { applySplit, emptyDesign, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
+import { arrange } from './layout.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
 import './studio.css'
 
@@ -28,19 +29,6 @@ function loadDesign() {
     if (d && Array.isArray(d.tables)) return d
   } catch { /* nothing saved */ }
   return emptyDesign()
-}
-
-// Tables in rows of three, each row as tall as its tallest table.
-function autoLayout(design) {
-  const perRow = 3
-  let y = 40
-  const tables = []
-  for (let i = 0; i < design.tables.length; i += perRow) {
-    const row = design.tables.slice(i, i + perRow)
-    row.forEach((t, j) => tables.push({ ...t, x: 40 + j * (CARD_W + 90), y }))
-    y += Math.max(...row.map(t => 34 + t.columns.length * 24 + 8)) + 70
-  }
-  return { ...design, tables }
 }
 
 // Undo history. Edits within a short burst (typing a name) count as one step.
@@ -194,7 +182,7 @@ export default function SchemaStudio() {
     setExportJob({
       kind: 'zip',
       sheets: [
-        { name: '00_3NF_diagram', design: autoLayout(full) },
+        { name: '00_3NF_diagram', design: arrange(full, { details }) },
         ...parts.map(p => ({ name: p.name, design: { tables: [atOrigin(p)] } })),
       ],
     })
@@ -243,7 +231,7 @@ export default function SchemaStudio() {
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)"><Redo2 size={14} /></button>
-        <button type="button" className="ss-btn" onClick={() => commit(autoLayout(design), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
+        <button type="button" className="ss-btn" onClick={() => commit(arrange(design, { details }), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
         <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
           <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints &amp; checks
         </label>
