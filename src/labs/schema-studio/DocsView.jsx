@@ -14,7 +14,7 @@ import { arrange } from './layout.js'
 import { GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
-import { CRUD, attrList, impliedCrud, mappingIssues, processThings, stepTouches, thingKey } from './mapping.js'
+import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
@@ -318,15 +318,16 @@ function ProcessesEditor({ design, data, set, commitDesign }) {
   const setP = (i, p) => onChange(processes.map((x, k) => (k === i ? p : x)))
   const setStep = (pi, si, st) => setP(pi, { ...processes[pi], steps: processes[pi].steps.map((x, k) => (k === si ? st : x)) })
   const issues = useMemo(() => mappingIssues(docDesign(design, data), data), [design, data])
-  // Names to pick a thing from: tables, Scratch groups, things already used, 2.2 entities.
+  // Names to pick a thing from: things already used, Scratch groups, tables, 2.2 entities
+  // (one per row: an "Entities" row names several).
   const suggestions = useMemo(() => {
     const seen = new Set()
     const out = []
     const add = n => { const k = thingKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(String(n).trim()) } }
-    design.tables.forEach(t => add(t.name))
-    groupsOf(scratchOf(design).items).forEach(g => add(g.name))
     processThings(data).forEach(t => add(t.name))
-    data.candidates.filter(c => /^entit/i.test(c.decision || '')).forEach(c => add(c.candidate))
+    groupsOf(scratchOf(design).items).forEach(g => add(g.name))
+    design.tables.forEach(t => add(t.name))
+    data.candidates.filter(c => /^entity/i.test(c.decision || '')).forEach(c => add(c.candidate))
     return out
   }, [design, data])
   const general = issues.filter(x => x.process == null)
@@ -338,7 +339,6 @@ function ProcessesEditor({ design, data, set, commitDesign }) {
   }
   return (
     <div className="dv-nested">
-      <datalist id="dv-things">{suggestions.map(n => <option key={n} value={n} />)}</datalist>
       {general.length > 0 && (
         <div className="dv-mapissues" role="status">
           <div className="dv-sub">Data map ({general.length})</div>
@@ -373,14 +373,15 @@ function ProcessesEditor({ design, data, set, commitDesign }) {
                     <div className="dv-touches">
                       {touches.map((t, ti) => (
                         <span key={ti} className="dv-touch">
-                          <input className="ss-in" value={t.thing} list="dv-things" aria-label="Thing" size={Math.max(6, String(t.thing).length)}
-                            onChange={e => setT(touches.map((x, k) => (k === ti ? { ...x, thing: e.target.value } : x)))} />
+                          <ThingPick value={t.thing} options={suggestions}
+                            onPick={name => setT(touches.map((x, k) => (k === ti ? { ...x, thing: name } : x)))}
+                            onRename={name => set(renameThing(data, t.thing, name))} />
                           <CrudCell value={t.crud} label={`${ids.process(pi)} step ${si + 1} on ${t.thing || 'thing'}`}
                             onChange={v => setT(touches.map((x, k) => (k === ti ? { ...x, crud: v } : x)))} />
                           <button type="button" className="dv-touchx" aria-label={`Remove ${t.thing || 'thing'}`} onClick={() => setT(touches.filter((_, k) => k !== ti))}><X size={12} /></button>
                         </span>
                       ))}
-                      <ThingAdder onAdd={name => setT([...touches, { thing: name, crud: CRUD.filter(L => impliedCrud(st.text).has(L)) }])} />
+                      <ThingAdder options={suggestions.filter(n => !touches.some(t => thingKey(t.thing) === thingKey(n)))} known={suggestions} onAdd={name => setT([...touches, { thing: name, crud: CRUD.filter(L => impliedCrud(st.text).has(L)) }])} />
                     </div>
                   </div>
                   <div className="dv-steprow">
@@ -414,16 +415,53 @@ function ProcessesEditor({ design, data, set, commitDesign }) {
 }
 const newStep = () => ({ text: '', data: '', touches: [], attrs: '' })
 
-// Adds a thing to a step: type a name or pick one, then Enter or +.
-function ThingAdder({ onAdd }) {
-  const [v, setV] = useState('')
-  const go = () => { if (v.trim()) { onAdd(v.trim()); setV('') } }
+// A typed name, with a hint when it is one or two letters off a thing that already exists.
+function NewThing({ known, initial = '', label, onDone, onCancel }) {
+  const [v, setV] = useState(initial)
+  const near = v.trim() ? closeTo(v, known) : ''
+  const done = name => (String(name).trim() ? onDone(String(name).trim()) : onCancel())
   return (
     <span className="dv-touchadd">
-      <input className="ss-in" value={v} list="dv-things" placeholder="+ thing (Customer…)" aria-label="Add a thing"
-        onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
-      <button type="button" className="ss-btn-sm" aria-label="Add thing" disabled={!v.trim()} onClick={go}><Plus size={13} /></button>
+      <input className="ss-in" autoFocus value={v} placeholder="New thing, e.g. Customer" aria-label={label}
+        onChange={e => setV(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); done(v) } else if (e.key === 'Escape') onCancel() }} />
+      <button type="button" className="ss-btn-sm" aria-label="Done" disabled={!v.trim()} onClick={() => done(v)}><Plus size={13} /></button>
+      <button type="button" className="ss-icon" aria-label="Cancel" onClick={onCancel}><X size={12} /></button>
+      {near && <button type="button" className="ss-btn-sm dv-didyou" onClick={() => done(near)}>Did you mean {near}?</button>}
     </span>
+  )
+}
+
+// A thing a step touches: chosen from the things that exist; "Rename everywhere…" fixes a
+// spelling in every step at once.
+function ThingPick({ value, options, onPick, onRename }) {
+  const [renaming, setRenaming] = useState(false)
+  if (renaming) return <NewThing known={options.filter(n => thingKey(n) !== thingKey(value))} initial={value} label={`Rename ${value} everywhere`}
+    onDone={n => { onRename(n); setRenaming(false) }} onCancel={() => setRenaming(false)} />
+  const list = options.some(n => thingKey(n) === thingKey(value)) ? options : [value, ...options]
+  const cur = list.find(n => thingKey(n) === thingKey(value)) ?? value
+  return (
+    <select className="ss-in dv-thingpick" value={cur} aria-label="Thing" onChange={e => (e.target.value === '::rename' ? setRenaming(true) : onPick(e.target.value))}>
+      {list.map(n => <option key={n} value={n}>{n}</option>)}
+      <option value={'::rename'}>Rename everywhere…</option>
+    </select>
+  )
+}
+
+// Adds a thing to a step: one that exists, or a new one.
+function ThingAdder({ options, known, onAdd }) {
+  const [typing, setTyping] = useState(false)
+  if (typing || !options.length) {
+    return typing
+      ? <NewThing known={known} label="Add a thing" onDone={n => { onAdd(n); setTyping(false) }} onCancel={() => setTyping(false)} />
+      : <button type="button" className="ss-btn-sm" onClick={() => setTyping(true)}><Plus size={13} /> New thing</button>
+  }
+  return (
+    <select className="ss-in dv-thingadd" value="" aria-label="Add a thing" onChange={e => (e.target.value === '::new' ? setTyping(true) : e.target.value && onAdd(e.target.value))}>
+      <option value="">+ thing</option>
+      {options.map(n => <option key={n} value={n}>{n}</option>)}
+      <option value={'::new'}>New thing…</option>
+    </select>
   )
 }
 

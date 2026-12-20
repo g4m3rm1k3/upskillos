@@ -24,7 +24,7 @@ function groupSuggestions(design, groups) {
   design.tables.forEach(t => add(t.name))
   const data = docDataOf(design)
   processThings(data).forEach(t => add(t.name))
-  data.candidates.filter(c => /^entit/i.test(c.decision || '')).forEach(c => add(c.candidate))
+  data.candidates.filter(c => /^entity/i.test(c.decision || '')).forEach(c => add(c.candidate))
   return out
 }
 

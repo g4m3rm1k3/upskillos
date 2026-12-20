@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crudMatrix, crudWords, impliedCrud, mappingIssues, thingKey } from './mapping.js'
+import { closeTo, crudMatrix, crudWords, impliedCrud, mappingIssues, renameThing, thingKey } from './mapping.js'
 import { rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
 import { newColumn, newTable } from './model.js'
 
@@ -58,6 +58,28 @@ describe('the process data map', () => {
     expect(all.some(x => x.startsWith('P1 step 3 sounds like it deletes'))).toBe(true)
     expect(all).toContain('No process touches the table audit.')
     expect(issues.find(x => x.text.startsWith('P1 step 3')).step).toBe(2)
+  })
+})
+
+describe('spellings of a thing', () => {
+  it('spots a near miss but leaves short and different names alone', () => {
+    expect(closeTo('Cusomer', ['Address', 'Customer'])).toBe('Customer')
+    expect(closeTo('Customers', ['Customer'])).toBe('')
+    expect(closeTo('Pet', ['Vet'])).toBe('')
+    expect(closeTo('Stock item', ['Stock order'])).toBe('')
+  })
+
+  it('warns about two spellings, and Rename everywhere merges them', () => {
+    const d = data([{ name: 'A', steps: [
+      { ...st('Record the customer', ['Cusomer', 'C'], ['Address', 'R']), attrsFor: 'Cusomer' },
+      st('Look up the customer', ['Customer', 'R'], ['Cusomer', 'U']),
+    ] }])
+    expect(texts(mappingIssues(design(), d))).toContain('“Customer” and “Cusomer” look like the same thing spelled two ways. Pick one, or use Rename everywhere on the one that’s wrong.')
+    const fixed = renameThing(d, 'Cusomer', 'Customer')
+    expect(fixed.processes[0].steps[0].touches.map(t => t.thing)).toEqual(['Customer', 'Address'])
+    expect(fixed.processes[0].steps[0].attrsFor).toBe('Customer')
+    expect(fixed.processes[0].steps[1].touches).toEqual([{ thing: 'Customer', crud: ['R', 'U'] }])
+    expect(texts(mappingIssues(design(), fixed)).some(t => t.includes('spelled two ways'))).toBe(false)
   })
 })
 

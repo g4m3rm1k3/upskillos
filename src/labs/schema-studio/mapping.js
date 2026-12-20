@@ -66,6 +66,11 @@ export function mappingIssues(design, data) {
   const add = (level, text, where = {}) => out.push({ level, text, section: '1.3', ...where })
   const things = processThings(data)
   if (!things.length) return out
+  // Two spellings of one thing split its uses, so check those first.
+  things.forEach((t, i) => {
+    const twin = closeTo(t.name, things.slice(0, i).map(x => x.name))
+    if (twin) add('warning', `“${t.name}” and “${twin}” look like the same thing spelled two ways. Pick one, or use Rename everywhere on the one that’s wrong.`)
+  })
   for (const t of things) {
     const has = L => t.uses.some(u => u.crud.includes(L))
     if (!has('C')) add('warning', `Nothing creates ${t.name}: how does its data get in? Add the process (or step) that creates it.`)
@@ -110,3 +115,51 @@ export function mappingIssues(design, data) {
 
 // A step's attributes as a list: "first name, last name; phone" → three names.
 export const attrList = s => String(s ?? '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean)
+
+// ── Spellings ───────────────────────────────────────────────────────────────
+// Edits (insert, delete, change a letter) to turn a into b.
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    prev = cur
+  }
+  return prev[b.length]
+}
+// The name in `names` that `name` is probably a misspelling of (one or two letters off, and
+// not the same thing), or ''. Short names are left alone: Pet and Vet are both real.
+export function closeTo(name, names) {
+  const k = thingKey(name)
+  if (k.length < 4) return ''
+  let best = ''
+  let bestD = 3
+  for (const n of names) {
+    const nk = thingKey(n)
+    if (!nk || nk === k || nk.length < 4) continue
+    const d = editDistance(k, nk)
+    if (d < bestD && d <= (Math.min(k.length, nk.length) >= 7 ? 2 : 1)) { best = String(n).trim(); bestD = d }
+  }
+  return best
+}
+
+// Renames a thing in every step (and each step's "attributes of"). A step that then names the
+// same thing twice keeps one, with the letters of both.
+export function renameThing(data, from, to) {
+  const k = thingKey(from)
+  const name = String(to).trim()
+  const processes = (data.processes || []).map(p => ({
+    ...p,
+    steps: (p.steps || []).map(st => {
+      const merged = []
+      for (const t of st.touches || []) {
+        const next = thingKey(t.thing) === k ? { ...t, thing: name } : t
+        const same = merged.find(m => thingKey(m.thing) === thingKey(next.thing) && thingKey(next.thing))
+        if (same) same.crud = CRUD.filter(L => (same.crud || []).includes(L) || (next.crud || []).includes(L))
+        else merged.push({ ...next })
+      }
+      return { ...st, touches: merged, ...(thingKey(st.attrsFor) === k ? { attrsFor: name } : {}) }
+    }),
+  }))
+  return { ...data, processes }
+}

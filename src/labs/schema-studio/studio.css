@@ -595,3 +595,6 @@
 .dv-mapissues { border: 1px solid var(--app-line); border-radius: 8px; padding: 8px; }
 .dv-mapissues ul { padding-left: 0; }
 .sc-from { font-size: 11px; color: var(--app-muted); padding: 1px 4px 0; }
+.dv-thingpick { width: auto; min-width: 90px; padding: 2px 6px; }
+.dv-thingadd { width: auto; min-width: 110px; }
+.dv-didyou { border-color: var(--app-warn); }
