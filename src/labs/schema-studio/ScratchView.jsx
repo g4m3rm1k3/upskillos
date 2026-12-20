@@ -7,10 +7,26 @@
 import { useState } from 'react'
 import { ArrowDownAZ, Archive, ArchiveRestore, Layers, ListPlus, Plus, Table2, Trash2, X } from 'lucide-react'
 import { TYPES } from './model.js'
+import { docDataOf } from './docs.js'
+import { processThings, thingKey } from './mapping.js'
 import {
   addToTable, cellKey, groupsOf, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, pasteIntoSheet,
   scratchOf, sheetRepeats, sheetToItems, sheetToTable, updateItem, withScratch,
 } from './scratch.js'
+
+// Group names to pick from: the groups so far, then the tables, the things the processes
+// touch (1.3) and the entities of 2.2.
+function groupSuggestions(design, groups) {
+  const seen = new Set()
+  const out = []
+  const add = n => { const k = thingKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(String(n).trim()) } }
+  groups.forEach(g => add(g.name))
+  design.tables.forEach(t => add(t.name))
+  const data = docDataOf(design)
+  processThings(data).forEach(t => add(t.name))
+  data.candidates.filter(c => /^entit/i.test(c.decision || '')).forEach(c => add(c.candidate))
+  return out
+}
 
 const cols = n => `${n} column${n === 1 ? '' : 's'}`
 
@@ -68,7 +84,8 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
                 <td><input type="checkbox" aria-label={`Pick ${it.name || 'item'}`} checked={picked.has(it.id)} onChange={e => pick(it.id, e.target.checked)} /></td>
                 <td><input className="ss-in" value={it.name} placeholder={k === 0 ? 'e.g. owner phone' : ''} aria-label="Data item" autoFocus={k === items.length - 1 && !it.name}
                   onChange={e => put(it.id, { name: e.target.value })}
-                  onKeyDown={e => { if (e.key === 'Enter' && k === items.length - 1) setItems([...items, newItem({ group: it.group })]) }} /></td>
+                  onKeyDown={e => { if (e.key === 'Enter' && k === items.length - 1) setItems([...items, newItem({ group: it.group })]) }} />
+                  {it.from && <div className="sc-from" title="Where in the document it came from">from {it.from}</div>}</td>
                 <td><select className="ss-in" value={TYPES.includes(it.type) ? it.type : 'TEXT'} aria-label="Type" onChange={e => put(it.id, { type: e.target.value })}>{TYPES.map(t => <option key={t}>{t}</option>)}</select></td>
                 <td className="sc-center"><input type="checkbox" checked={!!it.required} aria-label={`${it.name || 'Item'} is required`} title="Required: becomes NOT NULL" onChange={e => put(it.id, { required: e.target.checked })} /></td>
                 <td><input className="ss-in" value={it.example} placeholder={k === 0 ? 'e.g. 555-0101' : ''} aria-label="Example" onChange={e => put(it.id, { example: e.target.value })} /></td>
@@ -82,7 +99,7 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
             ))}
           </tbody>
         </table>
-        <datalist id="sc-groups">{groups.map(g => <option key={g.key} value={g.name} />)}</datalist>
+        <datalist id="sc-groups">{groupSuggestions(design, groups).map(n => <option key={n} value={n} />)}</datalist>
         <div className="sc-tools">
           <button type="button" className="ss-btn-sm" onClick={() => setItems([...items, newItem()])}><Plus size={13} /> Add data item</button>
           <button type="button" className="ss-btn-sm" aria-expanded={several} onClick={() => setSeveral(v => !v)}><ListPlus size={13} /> Add several</button>

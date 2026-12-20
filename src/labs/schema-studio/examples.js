@@ -5,6 +5,8 @@
 import { newColumn, newTable } from './model.js'
 
 const c = (name, extra) => newColumn(name, extra)
+// A process step: its words, a note, its attributes, and the things it touches with C R U D.
+const step = (text, data, attrs, ...touches) => ({ text, data, attrs, touches: touches.map(([thing, crud]) => ({ thing, crud: crud.split('') })) })
 
 function visitSheet() {
   const t = newTable('visit_sheet', 40, 40)
@@ -121,16 +123,24 @@ export function exampleDocData() {
     ],
     processes: [
       { name: 'Record a visit', steps: [
-        { text: 'The receptionist finds the owner, or registers them', data: 'reads or creates Owner' },
-        { text: 'The receptionist picks the pet, or registers it', data: 'reads or creates Pet' },
-        { text: 'The receptionist opens a visit for that pet, with today’s date and the vet', data: 'creates Visit' },
-        { text: 'The vet adds each treatment given, with a quantity', data: 'creates visit lines; reads Treatment' },
-        { text: 'The receptionist prints the total', data: 'reads visit lines and Treatment prices' },
+        step('The receptionist finds the owner, or registers them', 'Search by phone number first', 'owner name, phone', ['Owner', 'CR']),
+        step('The receptionist picks the pet, or registers it', 'An owner can have several pets', 'pet name, species, birth date', ['Pet', 'CR'], ['Owner', 'R']),
+        step('The receptionist opens a visit for that pet, with today’s date and the vet', 'One visit per pet per appointment', 'visit date', ['Visit', 'C'], ['Pet', 'R'], ['Vet', 'R']),
+        step('The vet adds each treatment given, with a quantity', 'Each treatment once per visit (BR-03)', 'quantity', ['Visit line', 'C'], ['Treatment', 'R'], ['Visit', 'R']),
+        step('The receptionist prints the total', 'The total is worked out, not stored', 'total', ['Visit', 'R'], ['Visit line', 'R'], ['Treatment', 'R']),
       ] },
       { name: 'Reorder stock', steps: [
-        { text: 'The practice manager lists items at or below their reorder level', data: 'reads Stock item' },
-        { text: 'They place an order with the item’s supplier', data: 'reads Supplier; creates Stock order' },
-        { text: 'When it arrives they record the date and add the quantity to the stock', data: 'updates Stock order and Stock item' },
+        step('The practice manager lists items at or below their reorder level', 'A daily report (BR-08)', 'on hand, reorder level', ['Stock item', 'R']),
+        step('They place an order with the item’s supplier', 'One item per order', 'ordered on, quantity', ['Stock order', 'C'], ['Supplier', 'R'], ['Stock item', 'R']),
+        step('When it arrives they mark it received and add the quantity to the stock', 'Received on is never before ordered on (BR-07)', 'received on', ['Stock order', 'U'], ['Stock item', 'U']),
+      ] },
+      { name: 'Keep the price list and the vet list', steps: [
+        step('The clinic owner adds a treatment or changes its price', 'A price is never negative (BR-04)', 'treatment code, description, price', ['Treatment', 'CU']),
+        step('The clinic owner adds a vet when one joins the clinic', 'Vets are kept when they leave, for old visits', 'vet name', ['Vet', 'C']),
+      ] },
+      { name: 'Add a supplier and its stock items', steps: [
+        step('The practice manager records a new supplier and their email', 'Each supplier email is unique (BR-09)', 'supplier name, email', ['Supplier', 'C']),
+        step('They add each stock item the supplier provides, with its reorder level', 'Each item comes from one supplier (BR-05)', 'item name, reorder level', ['Stock item', 'C'], ['Supplier', 'R']),
       ] },
     ],
     rules: [

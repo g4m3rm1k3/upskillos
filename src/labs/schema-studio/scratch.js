@@ -11,6 +11,7 @@
 import { TYPES, newColumn, newId, uniqueTableName } from './model.js'
 import { CARD_W } from './Diagram.jsx'
 import { docDataOf } from './docs.js'
+import { thingKey } from './mapping.js'
 
 export const emptyScratch = () => ({ items: [], sheet: { headings: ['', '', ''], rows: [['', '', ''], ['', '', '']] }, notes: '' })
 export function scratchOf(design) {
@@ -235,4 +236,36 @@ export function sheetRepeats(sheet) {
     for (const [k, count] of counts) if (count > 1) out.set(k, { count, n: next++ })
     return out
   })
+}
+
+// ── From the document to Scratch ────────────────────────────────────────────
+// Items sent from the document (a process step's attributes, the roles…), each remembering
+// where it came from (`from`, e.g. "P1 step 2"). One already in Scratch (same name and group,
+// parked or not) or already a column of the group's table is skipped.
+// entries: [{ name, group, type?, example?, note?, from }]. Returns { design, added, skipped }.
+export function sendToScratch(design, entries) {
+  const key = (n, g) => `${thingKey(n)}|${thingKey(g)}`
+  const s = scratchOf(design)
+  const have = new Set(s.items.map(i => key(i.name, i.group)))
+  const columnsOf = new Map(design.tables.map(t => [thingKey(t.name), new Set(t.columns.map(c => thingKey(c.name)))]))
+  const add = []
+  let skipped = 0
+  for (const e of entries) {
+    const k = key(e.name, e.group)
+    if (!String(e.name ?? '').trim() || have.has(k) || columnsOf.get(thingKey(e.group))?.has(thingKey(e.name))) { skipped++; continue }
+    have.add(k)
+    add.push(newItem({ name: String(e.name).trim(), group: String(e.group ?? '').trim(), type: e.type || 'TEXT', example: e.example || '', note: e.note || '', from: e.from || '' }))
+  }
+  return { design: withScratch(design, { items: [...s.items, ...add] }), added: add.length, skipped }
+}
+// The roles as Scratch items: a Role table (one row per role) and, if access is to be stored
+// in the database, a Role permission table (one row per role and data area).
+export function rolesToScratch(design, roles, areas) {
+  const names = roles.map(r => String(r.role || '').trim()).filter(Boolean)
+  const from = '1.2 roles'
+  return sendToScratch(design, [
+    { name: 'role name', group: 'Role', example: names[0] || '', note: names.length ? `One row per role: ${names.join(', ')}` : 'One row per role', from },
+    { name: 'data area', group: 'Role permission', example: areas[0] || '', note: 'One row per role and data area', from },
+    ...['create', 'read', 'update', 'delete'].map(v => ({ name: `can ${v}`, group: 'Role permission', type: 'BOOLEAN', example: 'true', from })),
+  ])
 }

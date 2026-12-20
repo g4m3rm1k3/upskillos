@@ -5,6 +5,7 @@
 // generated from the design every time, so they never go stale. Output is Markdown, which the
 // Docs tab previews and exportDocx turns into Word.
 import { analyzeTable, applySplit, dependencyGroups, relationships, splitTable } from './model.js'
+import { crudMatrix, crudWords, mappingIssues, stepTouches } from './mapping.js'
 import { validateDesign } from './validate.js'
 import { stepSheets } from './NormalizeView.jsx'
 import { safeFileName } from './exportPng.js'
@@ -369,11 +370,20 @@ function sectionBody(id, design, data, ctx) {
         ? table(['Role', 'For', ...areas], data.roles.map(r => [r.role, (r.for || []).join(', '), ...areas.map(a => permText(r.perms?.[a]))]))
         : table(['Role', ...areas], data.roles.map(r => [r.role, ...areas.map(a => permText(r.perms?.[a]))]))] : []), ...notes]
     }
-    case '1.3':
+    case '1.3': {
+      // Each step: its words, then the things it touches (creates Owner; reads Pet), then its note.
+      const stepLine = (st, si) => {
+        const touched = stepTouches(st).map(t => `${crudWords(t.crud) || 'touches'} ${t.thing.trim()}`).join('; ')
+        const note = blank(st.data) ? '' : st.data.trim()
+        return `${si + 1}. ${st.text.trim()}${touched ? ` *(${touched})*${note ? ` — ${note}` : ''}` : note ? ` *(${note})*` : ''}`
+      }
+      const m = crudMatrix(data)
       return [
-        ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}: ${orBlank(p.name)}`, ...(p.steps || []).filter(st => !blank(st.text)).map((st, si) => `${si + 1}. ${st.text.trim()}${blank(st.data) ? '' : ` *(${st.data.trim()})*`}`)].join('\n')),
+        ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}: ${orBlank(p.name)}`, ...(p.steps || []).filter(st => !blank(st.text)).map(stepLine)].join('\n')),
+        ...(m.things.length ? ['Data each process touches (C = create, R = read, U = update, D = delete):', table(['Process', ...m.things], m.rows.map(r => [r.process, ...r.cells]))] : []),
         ...(data.rules.length ? ['Business rules:', gridTable(data, 'rules', data.rules, ids.rule)] : []),
         ...(rules.length ? ['Rules the schema already enforces (from its constraints):', table(['ID', 'Rule', 'Type', 'Enforced by'], rules)] : []), ...notes]
+    }
     case '1.4':
       const qs = data.endResult.questions.map((q, i) => [i, q]).filter(([, q]) => !blank(q))
       const cl = data.endResult.checklist.filter(c => !blank(c.text))
@@ -537,6 +547,8 @@ export function exportChecks(design, data) {
     const none = names.filter(n => !served.has(n))
     if (none.length) add('info', `No role is for ${none.join(', ')}. That’s fine if they never use the database directly.`, { section: '1.2' })
   }
+  // The processes' data map (1.3).
+  if (!isExcluded(data, '1.3')) for (const m of mappingIssues(d, data)) add(m.level, `1.3: ${m.text}`, { section: '1.3' })
   for (const t of targets) {
     if (t.kind !== 'Objectives' && !linked.has(t.id)) add('warning', `${t.id} isn’t linked from any table (2.2, 4.3, or a links column).`, { section: isExcluded(data, '4.3') ? t.section : '4.3' })
   }

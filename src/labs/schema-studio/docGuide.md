@@ -250,7 +250,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 **How to write it.**
 
 1. List the processes the scenario describes. Name each with a verb phrase.
-2. Write each process as numbered steps. Beside each step, note which data is read, created, or changed.
+2. Write each process as numbered steps. For each step, add the things it touches (Owner, Visit…) and tick C, R, U or D for each. Put the details it handles (owner name, phone) under Attributes, not as things. **Send to Scratch** puts those attributes in Scratch, grouped under the thing. The document then shows a table of which process creates, reads, updates or deletes each thing. Checks run as you type: a thing that nothing creates, one that is created but never used, one used before the step that creates it, and a table that no process touches.
 3. Collect rules by listening for *always, never, only, at most, at least, each, every, must*.
 4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application.
 

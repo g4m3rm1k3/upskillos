@@ -14,6 +14,8 @@ import { arrange } from './layout.js'
 import { GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
+import { CRUD, attrList, impliedCrud, mappingIssues, processThings, stepTouches, thingKey } from './mapping.js'
+import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
 export function parseGuide(md) {
@@ -307,26 +309,121 @@ function GoalsEditor({ goals, onChange, onMap, onObjectivesMap }) {
   )
 }
 
-function ProcessesEditor({ processes, onChange }) {
-  const set = (i, p) => onChange(processes.map((x, k) => (k === i ? p : x)))
+// The business processes. Each step names the things it touches, with C R U D, the attributes
+// it handles (which can go to Scratch), and a free note. The map is checked as you type.
+function ProcessesEditor({ design, data, set, commitDesign }) {
+  const processes = data.processes
+  const onChange = next => set({ processes: next })
+  const [sent, setSent] = useState(null) // { key: 'pi.si', text }
+  const setP = (i, p) => onChange(processes.map((x, k) => (k === i ? p : x)))
+  const setStep = (pi, si, st) => setP(pi, { ...processes[pi], steps: processes[pi].steps.map((x, k) => (k === si ? st : x)) })
+  const issues = useMemo(() => mappingIssues(docDesign(design, data), data), [design, data])
+  // Names to pick a thing from: tables, Scratch groups, things already used, 2.2 entities.
+  const suggestions = useMemo(() => {
+    const seen = new Set()
+    const out = []
+    const add = n => { const k = thingKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(String(n).trim()) } }
+    design.tables.forEach(t => add(t.name))
+    groupsOf(scratchOf(design).items).forEach(g => add(g.name))
+    processThings(data).forEach(t => add(t.name))
+    data.candidates.filter(c => /^entit/i.test(c.decision || '')).forEach(c => add(c.candidate))
+    return out
+  }, [design, data])
+  const general = issues.filter(x => x.process == null)
+  const send = (pi, si, st, target) => {
+    const from = `${ids.process(pi)} step ${si + 1}`
+    const res = sendToScratch(design, attrList(st.attrs).map(name => ({ name, group: target, from })))
+    if (res.added) commitDesign(res.design)
+    setSent({ key: `${pi}.${si}`, text: `${res.added} sent to Scratch${res.skipped ? `, ${res.skipped} already there` : ''}` })
+  }
   return (
     <div className="dv-nested">
+      <datalist id="dv-things">{suggestions.map(n => <option key={n} value={n} />)}</datalist>
+      {general.length > 0 && (
+        <div className="dv-mapissues" role="status">
+          <div className="dv-sub">Data map ({general.length})</div>
+          <ul>{general.map((x, k) => <li key={k} data-level={x.level}>{x.text}</li>)}</ul>
+        </div>
+      )}
       {processes.map((p, pi) => (
         <div key={pi} className="dv-card">
           <div className="dv-listrow">
             <span className="dv-id">{ids.process(pi)}</span>
-            <input className="ss-in" value={p.name} placeholder="A verb phrase, e.g. record a visit" onChange={e => set(pi, { ...p, name: e.target.value })} />
+            <input className="ss-in" value={p.name} placeholder="A verb phrase, e.g. record a visit" onChange={e => setP(pi, { ...p, name: e.target.value })} />
             <RowTools list={processes} i={pi} onChange={onChange} />
           </div>
-          <div className="dv-indent">
-            <Grid label={`Steps of ${p.name || ids.process(pi)}`} rows={p.steps || []} idOf={i => `${i + 1}.`} addLabel="Add step"
-              cols={[{ key: 'text', label: 'Step' }, { key: 'data', label: 'Reads / creates / changes', width: '34%', placeholder: 'e.g. creates Visit' }]}
-              onChange={steps => set(pi, { ...p, steps })} />
+          <div className="dv-indent dv-steps">
+            {(p.steps || []).map((st, si) => {
+              const touches = st.touches || []
+              const setT = next => setStep(pi, si, { ...st, touches: next })
+              const names = stepTouches(st).map(t => t.thing.trim())
+              const target = names.includes(st.attrsFor) ? st.attrsFor : (stepTouches(st).find(t => (t.crud || []).includes('C'))?.thing.trim() || names[0] || '')
+              const own = issues.filter(x => x.process === pi && x.step === si)
+              const key = `${pi}.${si}`
+              return (
+                <div key={si} className="dv-step" aria-label={`${ids.process(pi)} step ${si + 1}`}>
+                  <div className="dv-listrow">
+                    <span className="dv-id">{si + 1}.</span>
+                    <textarea className="ss-in dv-steptext" rows={1} value={st.text} placeholder="Who does what, e.g. the receptionist records the owner"
+                      onChange={e => setStep(pi, si, { ...st, text: e.target.value })} />
+                    <RowTools list={p.steps} i={si} onChange={steps => setP(pi, { ...p, steps })} />
+                  </div>
+                  <div className="dv-steprow">
+                    <span className="dv-muted">Touches</span>
+                    <div className="dv-touches">
+                      {touches.map((t, ti) => (
+                        <span key={ti} className="dv-touch">
+                          <input className="ss-in" value={t.thing} list="dv-things" aria-label="Thing" size={Math.max(6, String(t.thing).length)}
+                            onChange={e => setT(touches.map((x, k) => (k === ti ? { ...x, thing: e.target.value } : x)))} />
+                          <CrudCell value={t.crud} label={`${ids.process(pi)} step ${si + 1} on ${t.thing || 'thing'}`}
+                            onChange={v => setT(touches.map((x, k) => (k === ti ? { ...x, crud: v } : x)))} />
+                          <button type="button" className="dv-touchx" aria-label={`Remove ${t.thing || 'thing'}`} onClick={() => setT(touches.filter((_, k) => k !== ti))}><X size={12} /></button>
+                        </span>
+                      ))}
+                      <ThingAdder onAdd={name => setT([...touches, { thing: name, crud: CRUD.filter(L => impliedCrud(st.text).has(L)) }])} />
+                    </div>
+                  </div>
+                  <div className="dv-steprow">
+                    <span className="dv-muted">Attributes</span>
+                    <input className="ss-in" value={st.attrs || ''} placeholder="The details it handles, e.g. owner name, phone" onChange={e => setStep(pi, si, { ...st, attrs: e.target.value })} />
+                    {names.length > 1 && (
+                      <select className="ss-in dv-attrsfor" value={target} aria-label="Attributes belong to" onChange={e => setStep(pi, si, { ...st, attrsFor: e.target.value })}>
+                        {names.map(n => <option key={n} value={n}>of {n}</option>)}
+                      </select>
+                    )}
+                    <button type="button" className="ss-btn-sm" disabled={!attrList(st.attrs).length}
+                      title={target ? `Adds each attribute to Scratch in the group ${target}` : 'Adds each attribute to Scratch, unsorted'}
+                      onClick={() => send(pi, si, st, target)}><ListPlus size={13} /> Send to Scratch</button>
+                    {sent?.key === key && <span className="dv-muted" role="status">{sent.text}</span>}
+                  </div>
+                  <div className="dv-steprow">
+                    <span className="dv-muted">Note</span>
+                    <input className="ss-in" value={st.data || ''} placeholder="Anything else, e.g. search by phone first" onChange={e => setStep(pi, si, { ...st, data: e.target.value })} />
+                  </div>
+                  {own.length > 0 && <ul className="dv-stepissues">{own.map((x, k) => <li key={k} data-level={x.level}>{x.text}</li>)}</ul>}
+                </div>
+              )
+            })}
+            <button type="button" className="ss-btn-sm dv-selfstart" onClick={() => setP(pi, { ...p, steps: [...(p.steps || []), newStep()] })}><Plus size={13} /> Add step</button>
           </div>
         </div>
       ))}
-      <button type="button" className="ss-btn-sm" onClick={() => onChange([...processes, { name: '', steps: [{ text: '', data: '' }] }])}><Plus size={13} /> Add process</button>
+      <button type="button" className="ss-btn-sm" onClick={() => onChange([...processes, { name: '', steps: [newStep()] }])}><Plus size={13} /> Add process</button>
     </div>
+  )
+}
+const newStep = () => ({ text: '', data: '', touches: [], attrs: '' })
+
+// Adds a thing to a step: type a name or pick one, then Enter or +.
+function ThingAdder({ onAdd }) {
+  const [v, setV] = useState('')
+  const go = () => { if (v.trim()) { onAdd(v.trim()); setV('') } }
+  return (
+    <span className="dv-touchadd">
+      <input className="ss-in" value={v} list="dv-things" placeholder="+ thing (Customer…)" aria-label="Add a thing"
+        onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
+      <button type="button" className="ss-btn-sm" aria-label="Add thing" disabled={!v.trim()} onClick={go}><Plus size={13} /></button>
+    </span>
   )
 }
 
@@ -377,8 +474,9 @@ function MultiPick({ values, options, onChange, label, empty = 'Add stakeholders
 
 // Roles × data areas. Two views of the same data: a grid (the role column stays put while
 // the areas scroll) and one card per role with its areas listed down the page.
-function RolesEditor({ design, data, set }) {
+function RolesEditor({ design, data, set, commitDesign }) {
   const [view, setView] = useState('grid')
+  const [sent, setSent] = useState('')
   const areas = data.roleAreas.length ? data.roleAreas : [...design.tables.map(t => t.name), 'Reports']
   const names = stakeholderNames(data)
   const setAreas = next => {
@@ -448,13 +546,20 @@ function RolesEditor({ design, data, set }) {
             <ListPlus size={13} /> Add a role for each stakeholder without one ({unserved.length})
           </button>
         )}
+        {data.roles.some(r => String(r.role || '').trim()) && (
+          <button type="button" className="ss-btn-sm" title="Adds a Role group (role name) and a Role permission group (data area, can create… can delete) to Scratch, to try as tables"
+            onClick={() => { const res = rolesToScratch(design, data.roles, areas); if (res.added) commitDesign(res.design); setSent(`${res.added} sent to Scratch${res.skipped ? `, ${res.skipped} already there` : ''}`) }}>
+            <ListPlus size={13} /> Send roles to Scratch
+          </button>
+        )}
+        {sent && <span className="dv-muted" role="status">{sent}</span>}
       </div>
     </div>
   )
 }
 
 // The form for one section.
-function SectionForm({ id, design, data, set, live, details }) {
+function SectionForm({ id, design, data, set, live, details, commitDesign }) {
   const h = data.header
   // Moving or deleting an item others link to renumbers those links in the same step.
   const moved = (kind, patchOf, opts) => (list, map) => set(relink({ ...data, ...patchOf(list) }, kind, map, opts))
@@ -511,7 +616,7 @@ function SectionForm({ id, design, data, set, live, details }) {
         <>
           <DocGrid name="requirements" data={data} set={set} label="User requirements" rows={data.requirements} idOf={ids.requirement} onChange={requirements => set({ requirements })} onMap={moved('requirement', requirements => ({ requirements }))} addLabel="Add requirement" />
           <div className="dv-sub">Roles and permissions</div>
-          <RolesEditor design={design} data={data} set={set} />
+          <RolesEditor design={design} data={data} set={set} commitDesign={commitDesign} />
           {notes}
         </>
       )
@@ -519,7 +624,7 @@ function SectionForm({ id, design, data, set, live, details }) {
       return (
         <>
           <div className="dv-sub">Business processes</div>
-          <ProcessesEditor processes={data.processes} onChange={processes => set({ processes })} />
+          <ProcessesEditor design={design} data={data} set={set} commitDesign={commitDesign} />
           <div className="dv-sub">Business rules</div>
           <DocGrid name="rules" data={data} set={set} label="Business rules" rows={data.rules} idOf={ids.rule} onChange={rules => set({ rules })} onMap={moved('rule', rules => ({ rules }))} addLabel="Add rule" />
           <p className="dv-autonote"><Wand2 size={13} /> The rules your constraints already enforce are listed after these automatically (C-01, C-02…).</p>
@@ -761,7 +866,7 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
           {isExcluded(data, sec) && (
             <p className="dv-outnote">This section is left out of the document. Its answers are kept. <button type="button" className="ss-btn-sm" onClick={() => toggleSection(sec)}>Put it back</button></p>
           )}
-          <SectionForm id={sec} design={design} data={data} set={set} live={live} details={details} />
+          <SectionForm id={sec} design={design} data={data} set={set} live={live} details={details} commitDesign={commitTyping} />
           {sec !== 'sources' && (() => {
             const i = SECTIONS.findIndex(s => s.id === sec)
             const next = SECTIONS[i + 1]
