@@ -38,6 +38,8 @@ Go top to bottom once, quickly, then loop back as building teaches you things.
 5. **Log each decision in 4.2 when you make it,** not at the end, while you still remember why.
 6. **Last:** the 4.2 summary, 4.3 traceability, and the export check. A clean export check is “done”.
 
+Your work is saved in this browser as you go, and earlier versions are kept too: open the **Projects** menu and choose **Earlier versions of this project** to open one as a copy. **Take document from…** on the Docs tab copies another project’s document into this one without touching its tables. Still use **Save** now and then to keep a copy as a file: browser storage can be cleared.
+
 ### The running example
 
 Every example uses one invented scenario, the same one the **Example** button loads into Schema Studio, so you can open its tables beside the help. Your own scenario replaces it when you fill in the document.

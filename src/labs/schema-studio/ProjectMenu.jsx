@@ -10,8 +10,9 @@ const when = iso => {
     : d.toLocaleDateString()
 }
 
-export default function ProjectMenu({ projects, currentId, name, onSwitch, onRename, onNew, onDelete, onOpen }) {
+export default function ProjectMenu({ projects, currentId, name, onSwitch, onRename, onNew, onDelete, onOpen, getVersions, onRestore }) {
   const [open, setOpen] = useState(false)
+  const [versions, setVersions] = useState([])
   const [draft, setDraft] = useState(name)
   const ref = useRef(null)
   useEffect(() => setDraft(name), [name])
@@ -26,7 +27,7 @@ export default function ProjectMenu({ projects, currentId, name, onSwitch, onRen
   return (
     <div className="pm" ref={ref}>
       <button type="button" className="ss-btn pm-button" aria-haspopup="menu" aria-expanded={open} title="Switch, rename or start projects"
-        onClick={() => { if (!open) onOpen?.(); setOpen(o => !o) }}>
+        onClick={() => { if (!open) { onOpen?.(); setVersions(getVersions?.() || []) } setOpen(o => !o) }}>
         <FolderKanban size={14} /> <span className="pm-name">{name}</span> <ChevronDown size={13} />
       </button>
       {open && (
@@ -47,6 +48,22 @@ export default function ProjectMenu({ projects, currentId, name, onSwitch, onRen
             ))}
           </ul>
           <button type="button" className="ss-btn-sm" onClick={() => { setOpen(false); onNew() }}><Plus size={13} /> New project</button>
+          {versions.length > 0 && onRestore && (
+            <details className="pm-versions">
+              <summary>Earlier versions of this project ({versions.length})</summary>
+              <p className="ss-hint">Kept automatically. Opening one makes a copy as a new project; this one isn’t changed.</p>
+              <ul>
+                {versions.map(v => (
+                  <li key={v.at}>
+                    <button type="button" role="menuitem" onClick={() => { setOpen(false); onRestore(v) }}>
+                      <span className="pm-pname">{new Date(v.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                      <span className="pm-when">{v.design.tables?.length || 0} tables{v.design.docData ? ', document' : ''}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <p className="ss-hint">Projects are kept in this browser. Use Save to keep a copy as a file, or to move a project to another computer.</p>
         </div>
       )}

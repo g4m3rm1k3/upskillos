@@ -77,7 +77,8 @@ export function candidatesFill(design, data) {
     if (!have.has(thingKey(name))) add(name, 'Attribute', reason)
     else {
       const same = [...data.candidates, ...rows].filter(r => thingKey(r.candidate) === thingKey(name)).map(r => String(r.reason || ''))
-      if (same.every(r => r.startsWith('Detail of ') && !r.startsWith(`Detail of ${thing} `))) add(`${clean(name)} (${thing})`, 'Attribute', reason)
+      const ofThing = r => thingKey((r.match(/^Detail of (.+?) \(/) || [])[1]) === thingKey(thing)
+      if (same.every(r => r.startsWith('Detail of ') && !ofThing(r))) add(`${clean(name)} (${thing})`, 'Attribute', reason)
     }
   }
   const attrsOf = new Map()
@@ -92,6 +93,11 @@ export function candidatesFill(design, data) {
     const procs = unique(t.uses.map(u => ids.process(u.pi)))
     add(t.name, 'Entity', `Touched by ${words(procs)} (1.3)`)
     for (const a of attrsOf.get(t.key) || []) addAttr(a.name, t.name, a.from)
+  }
+  // Tables in the design, and their columns other than keys (those are identifiers and links).
+  for (const t of design.tables) {
+    add(t.name, 'Entity', 'A table in the design')
+    for (const c of t.columns) if (!c.pk && !c.fk) addAttr(c.name, t.name, 'its table')
   }
   for (const g of groupsOf(scratchOf(design).items)) {
     add(g.name, 'Entity', 'A group in Scratch')

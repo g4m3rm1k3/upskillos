@@ -47,7 +47,32 @@ export function renameProject(id, name, store = localStorage) {
 
 export function deleteProject(id, store = localStorage) {
   store.removeItem(keyOf(id))
+  store.removeItem(versionsKey(id))
   writeIndex(store, read(store, INDEX, []).filter(p => p.id !== id))
+}
+
+// ── Earlier versions ────────────────────────────────────────────────────────
+// A safety net: copies of each project kept in the browser. One when it is opened, then at
+// most one every ten minutes while it changes, and one before anything that replaces a lot
+// (running SQL). The newest 12 are kept, within about 1.5 MB, oldest dropped first.
+const versionsKey = id => `${keyOf(id)}.versions`
+const KEEP = 12
+const GAP = 10 * 60 * 1000
+const MAX_CHARS = 1_500_000
+
+export const listVersions = (id, store = localStorage) => read(store, versionsKey(id), [])
+
+export function keepVersion(id, design, { force = false, now = Date.now() } = {}, store = localStorage) {
+  const list = listVersions(id, store)
+  const last = list[0]
+  if (!force && last && now - Date.parse(last.at) < GAP) return false
+  if (last && JSON.stringify(last.design) === JSON.stringify(design)) return false
+  let next = [{ at: new Date(now).toISOString(), design }, ...list].slice(0, KEEP)
+  while (next.length > 1 && JSON.stringify(next).length > MAX_CHARS) next = next.slice(0, -1)
+  while (next.length) {
+    try { store.setItem(versionsKey(id), JSON.stringify(next)); return true } catch { next = next.slice(0, -1) }
+  }
+  return false
 }
 
 export const setCurrentProject = (id, store = localStorage) => store.setItem(CURRENT, id)

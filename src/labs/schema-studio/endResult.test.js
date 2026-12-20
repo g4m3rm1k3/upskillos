@@ -47,7 +47,10 @@ describe('2.2 candidates from 1.3 and Scratch', () => {
     expect(rows[1]).toEqual({ candidate: 'owner name', decision: 'Attribute', reason: 'Detail of Owner (P1 step 1)', ref: '' })
     expect(rows.find(r => r.candidate === 'Stock item').reason).toBe('Touched by P2 and P4 (1.3)')
     // "quantity" is on Visit line and on Stock order: the second is named for its thing.
-    expect(rows.filter(r => r.candidate.startsWith('quantity')).map(r => r.candidate)).toEqual(['quantity', 'quantity (Stock order)'])
+    expect(rows.filter(r => r.candidate.startsWith('quantity')).map(r => r.candidate).slice(0, 2)).toEqual(['quantity', 'quantity (Stock order)'])
+    // Tables count too: a table is an Entity, its non-key columns Attributes.
+    expect(rows.find(r => r.candidate === 'visit_sheet')).toMatchObject({ decision: 'Entity', reason: 'A table in the design' })
+    expect(rows.some(r => r.candidate.startsWith('stock_order'))).toBe(false)
     // Already listed (the example's own 2.2): nothing twice.
     const again = candidatesFill(design, { ...data, candidates: rows })
     expect(again).toEqual([])

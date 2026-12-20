@@ -33,3 +33,19 @@ describe('projects', () => {
     expect(listProjects(store).map(p => p.name)).toContain('Pizza assignment')
   })
 })
+
+describe('earlier versions', () => {
+  it('keeps one when forced, at most one per ten minutes otherwise, newest first, twelve at most', async () => {
+    const { keepVersion, listVersions } = await import('./projects.js')
+    const store = memory()
+    const t0 = Date.parse('2026-12-20T10:00:00Z')
+    expect(keepVersion('p1', { tables: [], n: 0 }, { force: true, now: t0 }, store)).toBe(true)
+    expect(keepVersion('p1', { tables: [], n: 1 }, { now: t0 + 60_000 }, store)).toBe(false)
+    expect(keepVersion('p1', { tables: [], n: 1 }, { now: t0 + 11 * 60_000 }, store)).toBe(true)
+    expect(keepVersion('p1', { tables: [], n: 1 }, { force: true, now: t0 + 12 * 60_000 }, store)).toBe(false) // unchanged
+    expect(listVersions('p1', store).map(v => v.design.n)).toEqual([1, 0])
+    for (let i = 2; i < 20; i++) keepVersion('p1', { tables: [], n: i }, { force: true, now: t0 + i * 3600_000 }, store)
+    expect(listVersions('p1', store)).toHaveLength(12)
+    expect(listVersions('p1', store)[0].design.n).toBe(19)
+  })
+})

@@ -18,7 +18,7 @@ import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
 import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable, tidyDesign } from './model.js'
 import { exampleDesign } from './examples.js'
-import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
+import { createProject, deleteProject, keepVersion, listProjects, listVersions, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import ProjectMenu from './ProjectMenu.jsx'
 import ScratchView from './ScratchView.jsx'
 import { pendingCount } from './scratch.js'
@@ -104,9 +104,17 @@ export default function SchemaStudio() {
   useEffect(() => {
     const id = setTimeout(() => {
       try { saveProject(projectId, design) } catch { setStatus('Browser storage is full: this project isn’t being saved. Use Save to keep it as a file.') }
+      keepVersion(projectId, design)
     }, 300)
     return () => clearTimeout(id)
   }, [design, projectId])
+  // A copy of each project as it was when opened, kept among its earlier versions.
+  const opened = useRef(new Set())
+  useEffect(() => {
+    if (opened.current.has(projectId)) return
+    opened.current.add(projectId)
+    keepVersion(projectId, design, { force: true })
+  }, [projectId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = e => {
@@ -202,6 +210,7 @@ export default function SchemaStudio() {
 
   // SQL replaces or merges the tables only; the document, Scratch and the rest are kept.
   function onImport(imported, mode) {
+    keepVersion(projectId, design, { force: true })
     if (mode === 'replace') { commit({ ...design, ...imported }, { merge: false }); setSel({ table: null, column: null }); return }
     if (mode === 'merge') { commit(mergeFromSql(design, imported), { merge: false }); return }
     const taken = new Set(design.tables.map(t => t.name))
@@ -381,7 +390,8 @@ export default function SchemaStudio() {
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
         <span className="ss-sep" />
         <ProjectMenu projects={projects} currentId={projectId} name={projectName} onSwitch={switchTo} onDelete={removeProject}
-          onRename={name => { renameProject(projectId, name); refreshProjects() }} onOpen={refreshProjects} onNew={() => newProject('Untitled project', emptyDesign())} />
+          onRename={name => { renameProject(projectId, name); refreshProjects() }}
+          getVersions={() => listVersions(projectId)} onRestore={v => newProject(`${projectName} (as at ${new Date(v.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })})`, v.design)} onOpen={refreshProjects} onNew={() => newProject('Untitled project', emptyDesign())} />
         <button type="button" className="ss-btn" title="Save this project (tables, sample rows, seed scripts and the document) as a file" onClick={() => downloadText(JSON.stringify(design, null, 2), `${safeFileName(projectName)}.schema.json`, 'application/json')}><FileJson size={14} /> Save</button>
         <button type="button" className="ss-btn" title="Open a saved .schema.json file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
         <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openJson(f); e.target.value = '' }} />
@@ -408,7 +418,7 @@ export default function SchemaStudio() {
         </div>
       )}
       {view === 'scratch' && <ScratchView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} />}
-      {view === 'docs' && <DocsView design={design} commitTyping={commit} details={details} onExport={exportDocs} />}
+      {view === 'docs' && <DocsView projectId={projectId} design={design} commitTyping={commit} details={details} onExport={exportDocs} />}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
       {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView key={projectId} design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}

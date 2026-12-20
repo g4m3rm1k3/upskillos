@@ -13,6 +13,7 @@ import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
 import { GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
+import { listProjects, loadProject } from './projects.js'
 import guideText from './docGuide.md?raw'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
@@ -770,8 +771,8 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
             {(() => {
               const fill = candidatesFill(design, data)
               return (
-                <button type="button" className="ss-btn-sm ss-primary" disabled={!fill.length} title="Each thing your 1.3 steps touch and each Scratch group as an Entity, each attribute as an Attribute, with where it came from as the reason. Ones already listed are skipped."
-                  onClick={() => set({ candidates: [...data.candidates, ...fill] })}><Wand2 size={13} /> Fill from 1.3 and Scratch{fill.length ? ` (${fill.length})` : ''}</button>
+                <button type="button" className="ss-btn-sm ss-primary" disabled={!fill.length} title="Each thing your 1.3 steps touch, each Scratch group and each table as an Entity, each attribute and column as an Attribute, with where it came from as the reason. Ones already listed are skipped."
+                  onClick={() => set({ candidates: [...data.candidates, ...fill] })}><Wand2 size={13} /> Fill from 1.3, Scratch and tables{fill.length ? ` (${fill.length})` : ''}</button>
               )
             })()}
             <button type="button" className="ss-btn-sm" onClick={() => {
@@ -875,7 +876,30 @@ function ExportCheck({ checks, onGo, onExport, onClose }) {
   )
 }
 
-export default function DocsView({ design, commitTyping, details, onExport }) {
+// Recovery: the document (and Scratch items) from another project, such as an older copy
+// opened from a saved file, put into this one. This project's tables stay as they are.
+function TakeDocument({ design, projectId, commit }) {
+  const others = listProjects().filter(p => p.id !== projectId)
+  if (!others.length) return null
+  return (
+    <select className="ss-in dv-take" value="" aria-label="Take the document from another project"
+      title="Copies another project's document (every section) and its Scratch items into this one. Your tables here are not changed."
+      onChange={e => {
+        const p = others.find(x => x.id === e.target.value)
+        const from = p && loadProject(p.id)
+        if (!from) return
+        if (!window.confirm(`Replace this project’s document with the one from “${p.name}”? Its Scratch items are added too. Your tables here stay as they are. (Undo puts it back.)`)) return
+        const have = new Set((design.scratch?.items || []).map(i => i.id))
+        const items = [...(design.scratch?.items || []), ...((from.scratch?.items) || []).filter(i => !have.has(i.id)).map(i => ({ ...i, tableId: '' }))]
+        commit({ ...design, docData: from.docData || {}, scratch: { ...(from.scratch || {}), ...(design.scratch || {}), items } }, { merge: false })
+      }}>
+      <option value="">Take document from…</option>
+      {others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+    </select>
+  )
+}
+
+export default function DocsView({ design, commitTyping, details, onExport, projectId }) {
   const data = useMemo(() => docDataOf(design), [design])
   const [sec, setSec] = useState('0.1')
   const [side, setSide] = useState('help')
@@ -917,6 +941,7 @@ export default function DocsView({ design, commitTyping, details, onExport }) {
     <div className="ss-pane-bar">
       <strong className="dv-title"><FileText size={14} /> {docTitle(data)}</strong>
       <button type="button" className={`ss-btn-sm${whole ? ' ss-primary' : ''}`} aria-pressed={whole} onClick={() => setWhole(w => !w)}><Eye size={13} /> Whole document</button>
+      <TakeDocument design={design} projectId={projectId} commit={commitTyping} />
       <span className="ss-sep" />
       <button type="button" className="ss-btn-sm ss-primary" onClick={() => tryExport('word')} title="A Word document with the diagrams in it"><FileText size={13} /> Word (.docx)</button>
       <button type="button" className="ss-btn-sm" onClick={() => tryExport('md')}><Download size={13} /> Markdown</button>

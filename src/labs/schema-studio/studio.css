@@ -606,3 +606,6 @@
 .dv-hints li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .dv-hints li > span { flex: 1; }
 .ss-fktype { display: inline-block; flex: 0 0 132px; min-width: 0; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Consolas, monospace; font-size: 12px; padding: 4px 6px; background: var(--app-sunk); color: var(--app-muted); cursor: help; }
+.dv-take { width: auto; max-width: 190px; }
+.pm-versions { margin-top: 8px; border-top: 1px solid var(--app-line); padding-top: 6px; }
+.pm-versions summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
