@@ -31,8 +31,8 @@ It is not a straight line. Normalization in Part 3 often sends you back to chang
 
 Go top to bottom once, quickly, then loop back as building teaches you things.
 
-1. **Parts 0 and 1, a rough first draft.** Header and first-guess scope, stakeholders, goals, requirements, rules, and the questions the database must answer (1.4). Don’t polish. The questions are your test at the end.
-2. **Scratch tab.** Pull every piece of data out of your requirements and questions, group it, and park what you decide against. Parked items fill 2.2’s “left out” rows.
+1. **Parts 0 and 1, a rough first draft.** Header and first-guess scope, stakeholders, goals, requirements, roles, processes with the things each step touches (1.3), rules, and the questions the database must answer (1.4). Don’t polish. The questions are your test at the end. 1.4 and 2.2 have **Fill** buttons that start them from what you have already entered.
+2. **Scratch tab.** Pull every piece of data out of your requirements and questions, group it, and park what you decide against. Parked items fill 2.2’s “left out” rows. **Send to Scratch** on a 1.3 step, or on the roles in 1.2, puts that data here, each item saying where it came from. Make a table from a group to try it: its items move to **In tables**, and if you delete the table they come back to the list.
 3. **Diagram and Normalization tabs.** Make the tables, choose keys, record dependencies and split. Sections 2.3 to 4.1 write themselves from the design.
 4. **Loop back up** whenever building turns up something new: it becomes a requirement or rule, or goes out of scope on purpose.
 5. **Log each decision in 4.2 when you make it,** not at the end, while you still remember why.
@@ -218,7 +218,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 | UR-07 | Non-functional, security | Only staff accounts can read owners’ phone numbers | Clinic owner | Must | A non-staff account is refused |
 | UR-08 | Non-functional, availability | The database is backed up nightly and a restore has been tested | IT contractor | Should | Restore succeeds on a test machine |
 
-**Roles and permissions.** A roles table turns “who may do what” into something you can later implement as database privileges. C = create, R = read, U = update, D = delete.
+**Roles and permissions.** A roles table turns “who may do what” into something you can later implement as database privileges. C = create, R = read, U = update, D = delete. Pick who each role is for from your 0.2 stakeholders. If users log in, the roles are data too: **Send roles to Scratch** adds a Role group (role name), and your roles as rows of the Scratch sheet, to try as a table.
 
 | Role | Owners and pets | Visits and treatments given | Treatment price list | Stock, suppliers, orders | Reports |
 | --- | --- | --- | --- | --- | --- |
@@ -250,7 +250,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 **How to write it.**
 
 1. List the processes the scenario describes. Name each with a verb phrase.
-2. Write each process as numbered steps. For each step, add the things it touches (Owner, Visit…) and tick C, R, U or D for each. Put the details it handles (owner name, phone) under Attributes, not as things. **Send to Scratch** puts those attributes in Scratch, grouped under the thing. The document then shows a table of which process creates, reads, updates or deletes each thing. Checks run as you type: a thing that nothing creates, one that is created but never used, one used before the step that creates it, and a table that no process touches.
+2. Write each process as numbered steps. For each step, add the things it touches (Owner, Visit…) and tick C, R, U or D for each. Pick each thing from the list, or choose **New thing…**; if a new name is a letter or two off one you have, it asks “Did you mean…?”. To fix a spelling everywhere, choose **Rename everywhere…** on the thing. Put the details it handles (owner name, phone) under Attributes, not as things, in plain words (“phone number”: it becomes phone_number when it becomes a column). **Send to Scratch** puts those attributes in Scratch, grouped under the thing. The document then shows a table of which process creates, reads, updates or deletes each thing. Checks run as you type: a thing that nothing creates, one that is created but never used, one used before the step that creates it, and a table that no process touches.
 3. Collect rules by listening for *always, never, only, at most, at least, each, every, must*.
 4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application. Both columns are lists to choose from, and **Other…** lets you type your own.
 
@@ -314,9 +314,9 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 
 **How to write it.**
 
-1. Describe the finished database in two or three sentences: what it holds, who uses it, what it replaces.
-2. List five to ten **questions it must answer**, in plain English. Later, each becomes a query you can test against the design.
-3. Turn the goals and Must requirements into a checklist. Each item is something you can mark done.
+1. Describe the finished database in two or three sentences: what it holds, who uses it, what it replaces. **Draft from earlier sections** writes a first version from your processes and roles; fill in what it replaces yourself.
+2. List five to ten **questions it must answer**, in plain English. Later, each becomes a query you can test against the design. **Where questions hide** lists the steps that read data and the Must requirements; **Start a question** adds a starter such as “Which Customer …? (from P2 step 1: look up customer)”. Rewrite it as a real question with a real value, such as “Has the customer with phone 555-0101 ordered before?”, and delete the “(from …)” part.
+3. Turn the goals and Must requirements into a checklist. Each item is something you can mark done. **Fill from earlier sections** adds one item for each objective, Must requirement, rule and question not listed yet.
 
 **Example for Riverbend:**
 
@@ -404,6 +404,8 @@ The ERM also comes in drawing styles. Chen notation draws relationships as diamo
 2. **Is it derived?** Can it be calculated from other data, like a visit’s total or a pet’s age? Leave it out and calculate it when needed.
 3. **Is it an entity or an attribute?** Make it an entity if you keep several facts about it, it has its own identity over time, or it relates to several other things. Make it an attribute if it is a single fact about one thing and nothing hangs off it.
 4. **Is it in scope?** Check your Part 0 header.
+
+**Fill from 1.3 and Scratch** starts the list for you: each thing your process steps touch, and each Scratch group, as an Entity; each attribute as an Attribute under it; with where each came from as the reason. Then apply the tests above to every row, change what they change, and pick the requirement or rule each row depends on.
 
 **Example decisions:**
 
