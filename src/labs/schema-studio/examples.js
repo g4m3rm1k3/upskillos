@@ -63,7 +63,8 @@ function stock() {
     c('replaces_order_id', { type: 'INTEGER', fk: { table: 'stock_order', column: 'order_id' } }),
   ]
   order.rows = [['1', '1', '20', '2025-02-20', '2025-02-24', ''], ['2', '2', '40', '2025-03-01', '', '']]
-  return [supplier, item, order]
+  // Designed tables: their FDs were thought through (the key decides every column).
+  return [supplier, item, order].map(t => ({ ...t, fdReviewed: true }))
 }
 
 export function exampleDesign() {

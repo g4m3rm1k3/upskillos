@@ -323,7 +323,7 @@ export function analyzeTable(t) {
   const names = t.columns.map(c => c.name)
   const key = t.columns.filter(c => c.pk).map(c => c.name)
   if (!key.length) {
-    return { form: 'none', key, issues: [], message: 'No primary key: nothing identifies a row, so the table isn’t even in 1NF. Mark the column(s) that identify a row as PK.' }
+    return { form: 'none', key, issues: [], label: 'no key', assumed: false, message: 'No primary key: nothing identifies a row, so the table isn’t even in 1NF. Mark the column(s) that identify a row as PK.' }
   }
   const fds = tableFds(t)
   const issues = []
@@ -340,13 +340,23 @@ export function analyzeTable(t) {
     }
   }
   const form = issues.some(i => i.verdict === 'part') ? '1NF' : issues.length ? '2NF' : '3NF'
-  const message = form === '3NF'
-    ? 'In 3NF: every non-key column is decided by the key, the whole key, and nothing but the key.'
-    : form === '1NF'
-      ? 'In 1NF only: some columns depend on part of the composite key. Split them out (see the 3NF split).'
-      : 'In 2NF but not 3NF: some columns depend on another non-key column. Split them out (see the 3NF split).'
-  return { form, key, issues, message }
+  // With no FD entered, "3NF" only means "nobody has said otherwise": the studio has assumed
+  // the key decides every column. Say so, unless the table is marked reviewed (or can't be
+  // anything else: one non-key column and a one-column key).
+  const nonKey = t.columns.filter(c => !c.pk).length
+  const assumed = form === '3NF' && !t.fdReviewed && !t.columns.some(c => c.dependsOn.length) && (nonKey >= 2 || key.length > 1)
+  const message = assumed
+    ? 'Not checked yet: no functional dependencies are entered, so this assumes the key decides every column. Enter them on the Normalization tab (or tick “Reviewed” if the key really does decide everything).'
+    : form === '3NF'
+      ? 'In 3NF: every non-key column is decided by the key, the whole key, and nothing but the key.'
+      : form === '1NF'
+        ? 'In 1NF only: some columns depend on part of the composite key. Split them out (see the 3NF split).'
+        : 'In 2NF but not 3NF: some columns depend on another non-key column. Split them out (see the 3NF split).'
+  return { form, key, issues, message, assumed, label: assumed ? '3NF?' : form }
 }
+
+// The badge style for an analysis: ok, warn, bad, or unknown (not checked yet).
+export const formClass = a => (a.assumed ? 'unknown' : a.form === '3NF' ? 'ok' : a.form === 'none' ? 'bad' : 'warn')
 
 function tableNameFor(det, taken) {
   const base = det.length === 1 ? det[0].replace(/_(id|code|no|num|ref|key)$/i, '') || det[0] : det.join('_')
@@ -404,12 +414,12 @@ export function splitTable(t, allNames = [], { upTo = '3NF' } = {}) {
       const k = JSON.stringify(row.slice(0, det.length))
       if (!seenRows.has(k)) { seenRows.add(k); childRows.push(row) }
     }
-    const child = { id: newId('t'), name, x: cur.x, y: cur.y, columns: childCols, rows: childRows }
+    const child = { id: newId('t'), name, x: cur.x, y: cur.y, columns: childCols, rows: childRows, fdReviewed: true }
     const keepCols = cur.columns.filter(c => !moved.includes(c.name)).map(c => (
       det.length === 1 && c.name === det[0] ? { ...c, fk: { table: name, column: det[0] } } : c
     ))
     const keepIdx = idx(keepCols.map(c => cur.columns.find(x => x.name === c.name)))
-    const parent = { ...cur, columns: keepCols, rows: cur.rows.map(r => keepIdx.map(i => r[i] ?? '')) }
+    const parent = { ...cur, columns: keepCols, rows: cur.rows.map(r => keepIdx.map(i => r[i] ?? '')), fdReviewed: true }
     queue.push(parent, child)
   }
   return out
@@ -498,7 +508,7 @@ export function mergeFromSql(current, fromSql) {
       const names = t.columns.map(c => c.name)
       return {
         ...t,
-        id: old.id, x: old.x, y: old.y,
+        id: old.id, x: old.x, y: old.y, fdReviewed: old.fdReviewed,
         // SQL without INSERTs for this table keeps the sample rows it had, column by column.
         rows: t.rows.length ? t.rows : old.rows.map(r => t.columns.map(c => {
           const i = old.columns.findIndex(x => x.name === c.name)

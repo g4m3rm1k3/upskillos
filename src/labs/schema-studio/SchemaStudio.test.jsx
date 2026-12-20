@@ -52,4 +52,19 @@ describe('Schema Studio', () => {
     fireEvent.click(screen.getByRole('menuitemradio', { name: /Zero or one/ }))
     expect(sqlText(container)).toContain('supplier_id INTEGER NOT NULL UNIQUE REFERENCES supplier(supplier_id)')
   })
+
+  it('marks unchecked FDs 3NF?, and an FD entered in the grid shows the 3NF break', () => {
+    const { container } = render(<SchemaStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Add table/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add column/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Add column/ }))
+    expect(container.querySelector('.ss-form text').textContent).toBe('3NF?')
+    fireEvent.click(screen.getByRole('tab', { name: 'Normalization' }))
+    const grid = screen.getByRole('table', { name: /Functional dependencies of new_table/ })
+    const row3 = within(grid).getAllByRole('row')[1]
+    fireEvent.click(within(row3).getByRole('button', { name: 'column_2' }))
+    expect(within(grid).getByText('Transitive (breaks 3NF)')).toBeTruthy()
+    fireEvent.click(screen.getByRole('tab', { name: 'Diagram' }))
+    expect(container.querySelector('.ss-form text').textContent).toBe('2NF')
+  })
 })

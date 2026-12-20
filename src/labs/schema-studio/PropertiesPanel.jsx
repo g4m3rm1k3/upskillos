@@ -1,14 +1,13 @@
 // The side panel: properties of the selected table (name, normal form, columns, sample rows),
 // or of the whole design when nothing is selected. Every change goes through model.js.
 import { useState } from 'react'
+import { FdChips } from './FdEditor.jsx'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
-  CHILD_ENDS, FK_ACTIONS, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
+  CHILD_ENDS, FK_ACTIONS, formClass, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
   renameTable, splitTable, suggestFds, updateColumn, updateTable,
 } from './model.js'
 
-const FORM_TEXT = { none: 'No key', '1NF': '1NF', '2NF': '2NF', '3NF': '3NF' }
-const formClass = f => (f === '3NF' ? 'ok' : f === 'none' ? 'bad' : 'warn')
 
 function Section({ title, children, defaultOpen = true, extra }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -26,7 +25,6 @@ function Section({ title, children, defaultOpen = true, extra }) {
 }
 
 function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
-  const others = table.columns.filter(c => c.id !== col.id)
   const fkTable = design.tables.find(t => t.name === col.fk?.table)
   const set = patch => commit(updateColumn(design, table.id, col.id, patch))
   const issue = analyzeTable(table).issues.find(i => i.column === col.name)
@@ -95,18 +93,7 @@ function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
           {!col.pk && (
             <div className="ss-prop">
               <span title="Functional dependency: which column(s) decide this column's value">Decided by (FD)</span>
-              <div className="ss-chips">
-                <span className={`ss-chip-note${col.dependsOn.length ? '' : ' is-on'}`}>{col.dependsOn.length ? '' : 'the primary key'}</span>
-                {others.map(o => {
-                  const on = col.dependsOn.includes(o.name)
-                  return (
-                    <button type="button" key={o.id} className={`ss-chip${on ? ' is-on' : ''}`} aria-pressed={on}
-                      onClick={() => set({ dependsOn: on ? col.dependsOn.filter(d => d !== o.name) : [...col.dependsOn, o.name] })}>
-                      {o.name}
-                    </button>
-                  )
-                })}
-              </div>
+              <FdChips table={table} col={col} onChange={dependsOn => set({ dependsOn })} />
               <small className="ss-hint">Pick the column(s) whose value decides {col.name}. Leave empty when only the primary key decides it.</small>
             </div>
           )}
@@ -160,8 +147,8 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
         <label className="ss-prop"><span>Name</span>
           <input className="ss-in" value={table.name} onChange={e => commit(renameTable(design, table.id, e.target.value))} />
         </label>
-        <div className={`ss-nf ss-nf-${formClass(a.form)}`}>
-          <strong>{FORM_TEXT[a.form]}</strong> {a.message}
+        <div className={`ss-nf ss-nf-${formClass(a)}`}>
+          <strong>{a.label}</strong> {a.message}
         </div>
         <button type="button" className="ss-btn-sm ss-danger" onClick={() => { commit(removeTable(design, table.id)); onSelect(null, null) }}><Trash2 size={13} /> Delete table</button>
       </Section>
@@ -227,7 +214,7 @@ function DesignProps({ design, onSelect }) {
               return (
                 <li key={t.id}>
                   <button type="button" onClick={() => onSelect(t.id, null)}>
-                    <span>{t.name}</span><span className={`ss-pill ss-pill-${formClass(a.form)}`}>{FORM_TEXT[a.form]}</span>
+                    <span>{t.name}</span><span className={`ss-pill ss-pill-${formClass(a)}`}>{a.label}</span>
                   </button>
                 </li>
               )

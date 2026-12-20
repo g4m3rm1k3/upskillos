@@ -6,7 +6,7 @@
 // spread along it (the row grows to fit), each with its own connection point, and a line
 // hops over any line it crosses.
 import { useRef, useState } from 'react'
-import { CHILD_ENDS, PARENT_ENDS, analyzeTable, childEndOf, parentEndOf, relationships } from './model.js'
+import { CHILD_ENDS, PARENT_ENDS, analyzeTable, formClass, childEndOf, parentEndOf, relationships } from './model.js'
 
 export const CARD_W = 300
 const HEAD = 34
@@ -214,7 +214,6 @@ function Edge({ edge, verticals, dim, onEndClick }) {
   )
 }
 
-const FORM_LABEL = { none: 'no key', '1NF': '1NF', '2NF': '2NF', '3NF': '3NF' }
 
 function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis, onPointerDown, onColumnClick }) {
   const issueBy = Object.fromEntries(analysis.issues.map(i => [i.column, i]))
@@ -223,10 +222,10 @@ function Card({ t, card, fkColor, details, selected, selectedColumnId, analysis,
       <rect width={CARD_W} height={card.height} rx="8" className="ss-card-bg" />
       <path d={`M0 8 a8 8 0 0 1 8 -8 h${CARD_W - 16} a8 8 0 0 1 8 8 v${HEAD - 8} h-${CARD_W} z`} className="ss-card-head" />
       <text x="12" y={HEAD / 2 + 1} className="ss-card-title">{clip(t.name, 24)}</text>
-      <g className={`ss-form ss-form-${analysis.form === '3NF' ? 'ok' : analysis.form === 'none' ? 'bad' : 'warn'}`}>
+      <g className={`ss-form ss-form-${formClass(analysis)}`}>
         <title>{analysis.message}</title>
         <rect x={CARD_W - 58} y="8" width="48" height="18" rx="9" />
-        <text x={CARD_W - 34} y="18" textAnchor="middle">{FORM_LABEL[analysis.form]}</text>
+        <text x={CARD_W - 34} y="18" textAnchor="middle">{analysis.label}</text>
       </g>
       {card.rows.map(({ col: c, top, h }) => {
         const issue = issueBy[c.name]

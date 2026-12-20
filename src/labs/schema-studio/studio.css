@@ -52,6 +52,8 @@
 .ss-form-ok text { fill: var(--app-ok); }
 .ss-form-warn rect { fill: var(--app-panel); stroke: var(--app-warn); }
 .ss-form-warn text { fill: var(--app-warn); }
+.ss-form-unknown rect { fill: var(--app-panel); stroke: var(--app-muted); stroke-dasharray: 3 2; }
+.ss-form-unknown text { fill: var(--app-muted); }
 .ss-form-bad rect { fill: var(--app-panel); stroke: var(--app-error); }
 .ss-form-bad text { fill: var(--app-error); }
 .ss-col { cursor: pointer; }
@@ -145,6 +147,17 @@
 .ss-pill-ok { color: var(--app-ok); }
 .ss-pill-warn { color: var(--app-warn); }
 .ss-pill-bad { color: var(--app-error); }
+.ss-pill-unknown { color: var(--app-muted); border-style: dashed; }
+.ss-nf-unknown { border-color: var(--app-muted); }
+.ss-chip.is-key { box-shadow: inset 0 0 0 1px var(--app-accent); }
+.fd-grid { display: grid; gap: 4px; }
+.fd-row { display: grid; grid-template-columns: minmax(180px, max-content) 1fr auto; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 6px; }
+.fd-row:nth-child(odd) { background: var(--app-sunk); }
+.fd-row.has-issue { box-shadow: inset 3px 0 0 var(--app-warn); }
+.fd-arrow { color: var(--app-muted); font-size: 12px; }
+.fd-why { color: var(--app-warn); font-size: 12px; font-weight: 600; }
+.fd-suggest-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.fd-reviewed { font-size: 13px; color: var(--app-text); }
 .ss-help { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.45; }
 
 /* view tabs */

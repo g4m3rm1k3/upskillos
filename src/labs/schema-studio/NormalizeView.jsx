@@ -4,11 +4,10 @@
 import { useRef, useState } from 'react'
 import { Download, FolderDown, Scissors } from 'lucide-react'
 import DepDiagram from './DepDiagram.jsx'
-import { analyzeTable, applySplit, dependencyGroups, normalizationSteps } from './model.js'
+import { analyzeTable, applySplit, dependencyGroups, formClass, normalizationSteps } from './model.js'
+import FdEditor from './FdEditor.jsx'
 import { downloadBlob, downloadPngZip, safeFileName, svgToPngBlob } from './exportPng.js'
 
-const FORM_TEXT = { none: 'No key', '1NF': '1NF', '2NF': '2NF', '3NF': '3NF' }
-const formClass = f => (f === '3NF' ? 'ok' : f === 'none' ? 'bad' : 'warn')
 
 // The file name of each diagram in the sequence, in order.
 export function stepSheets(t, allNames) {
@@ -29,7 +28,7 @@ function Sheet({ sheet, register }) {
     <figure className="nv-sheet">
       <figcaption>
         <code>{sheet.table.name}</code>
-        <span className={`ss-pill ss-pill-${formClass(a.form)}`}>{FORM_TEXT[a.form]}</span>
+        <span className={`ss-pill ss-pill-${formClass(a)}`}>{a.label}</span>
         <button type="button" className="ss-btn-sm" onClick={async () => downloadBlob(await svgToPngBlob(ref.current), `${safeFileName(sheet.name)}.png`)}>
           <Download size={13} /> PNG
         </button>
@@ -47,7 +46,7 @@ export default function NormalizeView({ design, commit, selectedTableId, onSelec
   const [localSel, setLocalSel] = useState(null)
   const refs = useRef(new Map())
   const register = (name, ref) => refs.current.set(name, ref)
-  const firstToFix = design.tables.find(t => analyzeTable(t).form !== '3NF')
+  const firstToFix = design.tables.find(t => { const x = analyzeTable(t); return x.form !== '3NF' || x.assumed })
   const table = design.tables.find(t => t.id === (localSel ?? selectedTableId)) ?? firstToFix ?? design.tables[0]
 
   if (!table) return <div className="nv-empty">No tables yet. Add one on the Diagram tab, or load the Example.</div>
@@ -74,10 +73,10 @@ export default function NormalizeView({ design, commit, selectedTableId, onSelec
     <div className="nv">
       <nav className="nv-list" aria-label="Tables">
         {design.tables.map(t => {
-          const f = analyzeTable(t).form
+          const ta = analyzeTable(t)
           return (
             <button key={t.id} type="button" className={t.id === table.id ? 'is-on' : ''} onClick={() => { setLocalSel(t.id); onSelect?.(t.id, null) }}>
-              <span>{t.name}</span><span className={`ss-pill ss-pill-${formClass(f)}`}>{FORM_TEXT[f]}</span>
+              <span>{t.name}</span><span className={`ss-pill ss-pill-${formClass(ta)}`}>{ta.label}</span>
             </button>
           )
         })}
@@ -86,7 +85,7 @@ export default function NormalizeView({ design, commit, selectedTableId, onSelec
       <div className="nv-main">
         <header className="nv-head">
           <h2>{table.name}</h2>
-          <span className={`ss-pill ss-pill-${formClass(a.form)}`}>{FORM_TEXT[a.form]}</span>
+          <span className={`ss-pill ss-pill-${formClass(a)}`}>{a.label}</span>
           <button type="button" className="ss-btn-sm" onClick={downloadAll}><FolderDown size={13} /> All steps as PNGs (zip)</button>
           {a.issues.length > 0 && (
             <button type="button" className="ss-btn-sm ss-primary" onClick={() => commit(applySplit(design, table.id))}><Scissors size={13} /> Apply the 3NF split to the design</button>
@@ -101,6 +100,8 @@ export default function NormalizeView({ design, commit, selectedTableId, onSelec
           <div className="ss-nf ss-nf-bad">{a.message}</div>
         ) : (
           <>
+            <FdEditor design={design} table={table} commit={commit} />
+            {a.assumed && <div className="ss-nf ss-nf-unknown"><strong>3NF?</strong> {a.message}</div>}
             <section className="nv-step">
               <h3><span className="nv-num">1</span> 1NF: the table as it is</h3>
               <p>Every cell holds one value and the key <code>{a.key.join(', ')}</code> identifies each row. {a.form === '3NF'
