@@ -27,7 +27,7 @@ describe('scratch', () => {
     expect(tables[0].columns.some(c => c.pk)).toBe(false)
     expect(tables[0].rows).toEqual([['Sam Lee', '555-0101']])
     // The ungrouped item stays in the list.
-    expect(scratchOf(design).items.map(i => i.name)).toEqual(['visit date'])
+    expect(scratchOf(design).items.filter(i => !i.tableId).map(i => i.name)).toEqual(['visit date'])
   })
 
   it('adds picked items to an existing table', () => {
@@ -37,7 +37,13 @@ describe('scratch', () => {
     d = addToTable(d, [items[2], items[3]], owner.id)
     expect(d.tables[0].columns.map(c => [c.name, c.type])).toEqual([['owner_name', 'TEXT'], ['owner_phone', 'TEXT'], ['visit_date', 'DATE']])
     expect(d.tables[0].rows).toEqual([['Sam Lee', '555-0101', '']])
-    expect(scratchOf(d).items.map(i => i.name)).toEqual(['pet name'])
+    expect(scratchOf(d).items.filter(i => !i.tableId).map(i => i.name)).toEqual(['pet name'])
+    // Nothing is lost: deleting the table brings its items back to the list.
+    expect(scratchOf(d).items).toHaveLength(items.length)
+    expect(pendingCount(d)).toBe(1)
+    const gone = { ...d, tables: [] }
+    expect(scratchOf(gone).items.filter(i => !i.tableId).map(i => i.name)).toEqual(items.map(i => i.name))
+    expect(pendingCount(gone)).toBe(items.length)
   })
 
   it('turns the scratch sheet into items or a table', () => {
@@ -63,7 +69,7 @@ describe('scratch, second round', () => {
     const { design, tables } = makeTablesFromGroups(withScratch(emptyDesign(), { items: list }), new Set(['owner']))
     expect(tables.map(t => t.name)).toEqual(['owner'])
     expect(tables[0].columns[0].notNull).toBe(true)
-    expect(scratchOf(design).items.map(i => i.name)).toEqual(['pet name'])
+    expect(scratchOf(design).items.filter(i => !i.tableId).map(i => i.name)).toEqual(['pet name'])
   })
 
   it('parks an item into 2.2 as left out, keeps its reason in step, and takes it back out', () => {

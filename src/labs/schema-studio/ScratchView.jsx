@@ -51,15 +51,17 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
   const [into, setInto] = useState('')
   const [several, setSeveral] = useState(false)
   const [showParked, setShowParked] = useState(true)
-  const items = s.items.filter(i => !i.parked)
+  const items = s.items.filter(i => !i.parked && !i.tableId)
   const parked = s.items.filter(i => i.parked)
+  const used = s.items.filter(i => !i.parked && i.tableId)
+  const [showUsed, setShowUsed] = useState(false)
   const groups = groupsOf(s.items)
   const chosenGroups = groups.filter(g => !skipGroups.has(g.key))
   const chosen = items.filter(i => picked.has(i.id))
   const put = (id, patch) => commitTyping(updateItem(design, id, patch))
   const pick = (id, on) => setPicked(p => { const n = new Set(p); if (on) n.add(id); else n.delete(id); return n })
   const done = (d, text) => { commit(d); setPicked(new Set()); say(text) }
-  const setItems = list => commit(withScratch(design, { items: [...list, ...parked] }))
+  const setItems = list => commit(withScratch(design, { items: [...list, ...parked, ...used] }))
   const byGroup = (a, b) => {
     const ga = String(a.group || '').trim().toLowerCase(); const gb = String(b.group || '').trim().toLowerCase()
     return ga === gb ? 0 : !ga ? 1 : !gb ? -1 : ga < gb ? -1 : 1
@@ -145,6 +147,27 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
           )}
           <button type="button" className="ss-icon" aria-label="Clear picks" onClick={() => setPicked(new Set())}><X size={13} /></button>
         </div>
+      )}
+
+      {used.length > 0 && (
+        <details className="sc-parked" open={showUsed} onToggle={e => setShowUsed(e.currentTarget.open)}>
+          <summary>In tables <span className="sc-count">{used.length}</span> <span className="sc-hint">kept here; delete the table and they come back to the list</span></summary>
+          <table className="dv-grid" aria-label="Items in tables">
+            <thead><tr><th style={{ width: '30%' }}>Data item</th><th>Table</th><th style={{ width: 54 }} /></tr></thead>
+            <tbody>
+              {used.map(it => (
+                <tr key={it.id}>
+                  <td>{it.name}{it.from && <div className="sc-from">from {it.from}</div>}</td>
+                  <td>{design.tables.find(t => t.id === it.tableId)?.name}</td>
+                  <td className="sc-rowbtns">
+                    <button type="button" className="ss-icon" aria-label={`Use ${it.name || 'item'} again`} title="Back to the list, to use in another table (the table keeps its column)" onClick={() => commit(updateItem(design, it.id, { tableId: '' }))}><ArchiveRestore size={13} /></button>
+                    <button type="button" className="ss-icon" aria-label={`Delete ${it.name || 'item'}`} onClick={() => commit(withScratch(design, { items: s.items.filter(i => i.id !== it.id) }))}><Trash2 size={13} /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
       )}
 
       {parked.length > 0 && (

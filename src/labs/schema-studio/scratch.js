@@ -17,11 +17,15 @@ export const emptyScratch = () => ({ items: [], sheet: { headings: ['', '', ''],
 export function scratchOf(design) {
   const d = emptyScratch()
   const s = design.scratch || {}
-  return { ...d, ...s, sheet: { ...d.sheet, ...s.sheet } }
+  // An item made into a table keeps that table's id; once the table is deleted it is free again.
+  const tables = new Set((design.tables || []).map(t => t.id))
+  const items = (s.items || d.items).map(i => (i.tableId && !tables.has(i.tableId) ? { ...i, tableId: '' } : i))
+  return { ...d, ...s, items, sheet: { ...d.sheet, ...s.sheet } }
 }
 export const withScratch = (design, patch) => ({ ...design, scratch: { ...scratchOf(design), ...patch } })
 export const newItem = (extra = {}) => ({ id: newId('i'), name: '', type: 'TEXT', example: '', note: '', group: '', required: false, parked: false, reason: '', ...extra })
-const live = items => items.filter(i => !i.parked)
+// Items still to sort: not parked, not already in a table.
+const live = items => items.filter(i => !i.parked && !i.tableId)
 
 // Items with a name still waiting to become columns (for the count on the tab).
 export const pendingCount = design => live(scratchOf(design).items).filter(i => String(i.name || '').trim()).length
@@ -114,15 +118,15 @@ function columnsFrom(items, taken) {
   return items.map((it, k) => newColumn(names[k], { type: TYPES.includes(it.type) ? it.type : 'TEXT', note: String(it.note || '').trim(), notNull: !!it.required }))
 }
 
-// A new table from some items, which leave the list. Returns { design, table }.
+// A new table from some items. They stay in Scratch, marked as in that table, and come back
+// to the list if the table is deleted. Returns { design, table }.
 export function makeTable(design, items, name) {
   const t = {
     id: newId('t'), name: uniqueTableName(design, columnNames([name || 'new_table'])[0]), ...spot(design.tables.length),
     columns: columnsFrom(items, []),
     rows: hasExample(items) ? [items.map(i => String(i.example ?? '').trim())] : [],
   }
-  const gone = new Set(items.map(i => i.id))
-  const next = withScratch({ ...design, tables: [...design.tables, t] }, { items: scratchOf(design).items.filter(i => !gone.has(i.id)) })
+  const next = withScratch({ ...design, tables: [...design.tables, t] }, { items: markUsed(design, items, t.id) })
   return { design: next, table: t }
 }
 
@@ -139,9 +143,14 @@ export function makeTablesFromGroups(design, only) {
   return { design: d, tables }
 }
 
-// Items added to an existing table as new columns; they leave the list.
+// Items marked as in a table.
+function markUsed(design, items, tableId) {
+  const used = new Set(items.map(i => i.id))
+  return scratchOf(design).items.map(i => (used.has(i.id) ? { ...i, tableId } : i))
+}
+
+// Items added to an existing table as new columns; they stay, marked as in that table.
 export function addToTable(design, items, tableId) {
-  const gone = new Set(items.map(i => i.id))
   const tables = design.tables.map(t => {
     if (t.id !== tableId) return t
     const cols = columnsFrom(items, t.columns.map(c => c.name))
@@ -151,7 +160,7 @@ export function addToTable(design, items, tableId) {
       : hasExample(items) ? [[...t.columns.map(() => ''), ...ex]] : []
     return { ...t, columns: [...t.columns, ...cols], rows }
   })
-  return withScratch({ ...design, tables }, { items: scratchOf(design).items.filter(i => !gone.has(i.id)) })
+  return withScratch({ ...design, tables }, { items: markUsed(design, items, tableId) })
 }
 
 // The sheet's filled columns: [{ heading, values }].
