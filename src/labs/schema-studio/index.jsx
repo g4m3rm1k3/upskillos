@@ -242,9 +242,14 @@ export default function SchemaStudio() {
   }
   // The design document: a Markdown write-up with its images, the SQL and the design file.
   // The document is the one on the Docs tab (refreshed from the design) when there is one.
-  // The design document (Docs tab): 'word' saves the .docx alone, 'zip' saves everything.
+  // The design document (Docs tab): 'word' saves the .docx alone, 'md' the Markdown with its
+  // images, 'zip' everything.
   function exportDocs(kind = 'zip') {
-    if (!design.tables.length) return
+    if (!design.tables.length) {
+      // No tables yet means no diagrams: the Markdown is the whole document.
+      if (kind === 'md') downloadText(designDoc(design, { data: docDataOf(design) }), `${safeFileName(docTitle(docDataOf(design)))}_database_design.md`)
+      return
+    }
     const data = docDataOf(design)
     const title = docTitle(data)
     const dd = docDesign(design, data)
@@ -284,6 +289,12 @@ export default function SchemaStudio() {
         }
         const images = {}
         for (const p of pngs) images[p.name] = { data: new Uint8Array(await p.blob.arrayBuffer()), width: p.width, height: p.height }
+        if (job.mode === 'md') {
+          // The Markdown with the images it links to, so the diagrams show wherever it's opened.
+          await downloadPngZip([job.files[0], ...pngs], `${job.base}_markdown.zip`)
+          setStatus(`Saved ${job.base}_markdown.zip: the Markdown and its ${pngs.length} diagrams (keep them together).`)
+          return
+        }
         const { markdownToDocx } = await import('./exportDocx.js')
         const docx = await markdownToDocx(job.doc, images, { title: job.title })
         if (job.mode === 'word') {

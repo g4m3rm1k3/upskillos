@@ -38,6 +38,8 @@ Go top to bottom once, quickly, then loop back as building teaches you things.
 5. **Log each decision in 4.2 when you make it,** not at the end, while you still remember why.
 6. **Last:** the 4.2 summary, 4.3 traceability, and the export check. A clean export check is “done”.
 
+**Handing it in.** Every export carries the real dependency diagrams (boxes and arrows), one per table in 3NF and the 1NF → 3NF series for a table that was split, each as a figure with a caption under it in 3.5. **Word** puts them inside the document. **Markdown with images** saves a zip of the Markdown and the diagram images it links to: keep them together, or the Markdown shows only the captions.
+
 Your work is saved in this browser as you go, and earlier versions are kept too: open the **Projects** menu and choose **Earlier versions of this project** to open one as a copy. **Take document from…** on the Docs tab copies another project’s document into this one without touching its tables. Still use **Save** now and then to keep a copy as a file: browser storage can be cleared.
 
 ### The running example

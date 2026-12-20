@@ -12,7 +12,6 @@ import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
 import { pasteIntoGrid, GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
-import { downloadText, safeFileName } from './exportPng.js'
 import { listProjects, loadProject } from './projects.js'
 import guideText from './docGuide.md?raw'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
@@ -925,8 +924,7 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
   }
   const run = kind => {
     setPending(null)
-    if (kind === 'md') downloadText(designDoc(design, { data }), `${safeFileName(docTitle(data))}_database_design.md`, 'text/markdown')
-    else onExport(kind)
+    onExport(kind)
   }
   const set = patch => commitTyping({ ...design, docData: { ...data, ...patch } })
   const doc = useMemo(() => (whole || side === 'preview' ? designDoc(design, { data }) : ''), [design, data, whole, side])
@@ -954,7 +952,7 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
       <TakeDocument design={design} projectId={projectId} commit={commitTyping} />
       <span className="ss-sep" />
       <button type="button" className="ss-btn-sm ss-primary" onClick={() => tryExport('word')} title="A Word document with the diagrams in it"><FileText size={13} /> Word (.docx)</button>
-      <button type="button" className="ss-btn-sm" onClick={() => tryExport('md')}><Download size={13} /> Markdown</button>
+      <button type="button" className="ss-btn-sm" onClick={() => tryExport('md')}><Download size={13} /> Markdown with images</button>
       <button type="button" className="ss-btn-sm" onClick={() => tryExport('zip')} title="Word, Markdown, the diagrams as PNGs, schema.sql, the seed scripts and the design file"><FolderDown size={13} /> Zip with everything</button>
       {checks.length > 0 && (
         <button type="button" className="ss-btn-sm dv-checkcount" onClick={() => setPending('none')} title="What to look at before exporting">

@@ -199,6 +199,11 @@ describe('dependency diagrams', () => {
     expect(md).not.toContain('1NF · supplier')
     expect(md).toContain('1NF · visit_sheet')
   })
+  it('stand as captioned figures in the Markdown, not inside a list', () => {
+    const md = designDoc(exampleDesign())
+    expect(md).toMatch(/\n\n!\[3NF · supplier\]\(images\/dependency\/supplier\/3NF_supplier\.png\)\n\n\*Dependency diagram: 3NF · supplier\*\n\n/)
+    expect(md).not.toContain('Dependency diagrams:')
+  })
 })
 
 describe('pasting rows into a form table', () => {

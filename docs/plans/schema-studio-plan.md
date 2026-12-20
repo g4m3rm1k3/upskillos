@@ -153,6 +153,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Report wording made professional: column headings in the report drop the form's prompts (`doc:` names: Rule, Enforced by, Decision, Traces to, Item, Acceptance check, Communication, Use of the data), captions reworded (Tables and columns, Data access by process, Rules enforced by schema constraints, Normalization summary, Changes from the draft ERD, Rules enforced outside the schema, Rationale), normalization lines as statements ("2NF: Yes. …"), no "(none)" | done, tests |
 | A table already in 3NF has one dependency diagram labeled "3NF · table" (file `3NF_<table>.png`, Normalization step "3NF: the table as it is"); the 1NF → 2NF → 3NF series only for a table that is split | done, tests |
 | Paste rows into any form table (`pasteIntoGrid`): tab-separated text fills from the cell pasted into, adding rows; a first column of IDs is dropped when the table numbers its rows; text that wrapped when copied (a short row and the lines completing it) is joined back | done, checked in Chromium |
+| Dependency diagrams as figures: 3.5 places each diagram as its own centered image with the caption *Dependency diagram: …* (it sat inside a list); the Markdown download is now **Markdown with images**, a zip of the .md and the PNGs it links to (with no tables, the plain .md) | done, tested |
 
 ## Known limits / next
 

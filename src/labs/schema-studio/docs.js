@@ -93,8 +93,8 @@ function normalizationBlock(t, images) {
   lines.push(`- Functional dependencies (determinant → dependents)${a.assumed ? ', assumed: the primary key determines every column' : ''}:`)
   for (const g of groups) lines.push(`  - ${list(g.from)} → ${g.to.join(', ')} (${g.kind})`)
   if (!groups.length) lines.push('  - None')
-  lines.push('- Dependency diagrams:')
-  for (const sh of images.deps[t.name] || []) lines.push(`  - ${sh.title}: ![${sh.title}](${sh.path})`)
+  // Each dependency diagram on its own line, centered in Word, with a caption under it.
+  for (const sh of images.deps[t.name] || []) lines.push('', `![${sh.title}](${sh.path})`, '', `*Dependency diagram: ${sh.title}*`, '')
   lines.push(`- 1NF: ${a.form === 'none' ? 'No. There is no primary key, so no column identifies a row.' : `Yes. Each cell holds one value, and ${list(a.key)} identifies each row.`}`)
   if (a.form !== 'none') {
     const said = kind => groups.filter(g => g.kind === kind).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; ')
