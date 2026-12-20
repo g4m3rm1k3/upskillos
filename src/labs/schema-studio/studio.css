@@ -389,3 +389,16 @@
 .dv-roles td:first-child .ss-in { min-width: 130px; }
 .dv-roles { display: flex; flex-direction: column; gap: 6px; }
 .dv-grid textarea { field-sizing: content; min-height: 30px; max-height: 160px; }
+
+/* Projects menu */
+.pm { position: relative; }
+.pm-name { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.pm-panel { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; width: 340px; background: var(--app-panel); color: var(--app-text); border: 1px solid var(--app-line-strong); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 32px color-mix(in srgb, var(--app-bg) 60%, transparent); }
+.pm-rename { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--app-muted); }
+.pm-head { font-size: 11px; font-weight: 700; color: var(--app-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.pm-panel ul { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.pm-panel li { display: flex; align-items: center; gap: 4px; border-radius: 6px; }
+.pm-panel li.is-on { background: var(--app-accent-soft); }
+.pm-panel li > button:first-child { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 8px; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; padding: 6px 8px; cursor: pointer; text-align: left; }
+.pm-pname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-when { color: var(--app-muted); font-size: 11.5px; flex: none; }

@@ -18,6 +18,8 @@ import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
 import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
+import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
+import ProjectMenu from './ProjectMenu.jsx'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
@@ -33,13 +35,6 @@ const VIEWS = [
   { id: 'docs', label: 'Docs' },
 ]
 
-function loadDesign() {
-  try {
-    const d = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    if (d && Array.isArray(d.tables)) return d
-  } catch { /* nothing saved */ }
-  return emptyDesign()
-}
 
 // Undo history. Edits within a short burst (typing a name) count as one step.
 function useHistory(initial) {
@@ -59,7 +54,9 @@ function useHistory(initial) {
   const preview = useCallback(next => setState(s => ({ ...s, present: next })), [])
   const undo = useCallback(() => setState(s => (s.past.length ? { past: s.past.slice(0, -1), present: s.past.at(-1), future: [s.present, ...s.future] } : s)), [])
   const redo = useCallback(() => setState(s => (s.future.length ? { past: [...s.past, s.present], present: s.future[0], future: s.future.slice(1) } : s)), [])
-  return { design: state.present, commit, preview, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
+  // Another project: its own design, with no undo steps from the last one.
+  const reset = useCallback(next => setState({ past: [], present: next, future: [] }), [])
+  return { design: state.present, commit, preview, undo, redo, reset, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
 }
 
 // Rendered off-screen only while exporting: each sheet is a static diagram to turn into a PNG.
@@ -78,7 +75,9 @@ function ExportSheets({ sheets, details, nf, onReady }) {
 const atOrigin = t => ({ ...t, x: 0, y: 0 })
 
 export default function SchemaStudio() {
-  const { design, commit, preview, undo, redo, canUndo, canRedo } = useHistory(loadDesign())
+  const [first] = useState(() => openLastProject(emptyDesign, { nameOf: d => docDataOf(d).header.name || 'My project' }))
+  const [projectId, setProjectId] = useState(first.id)
+  const { design, commit, preview, undo, redo, reset, canUndo, canRedo } = useHistory(first.design)
   const [sel, setSel] = useState({ table: null, column: null })
   const [view, setView] = useState('diagram')
   // The Database tab keeps its live database while you look at other tabs, once opened.
@@ -99,9 +98,11 @@ export default function SchemaStudio() {
   useEffect(() => { localStorage.setItem(`${STORAGE_KEY}.details`, details ? 'on' : 'off') }, [details])
 
   useEffect(() => {
-    const id = setTimeout(() => localStorage.setItem(STORAGE_KEY, JSON.stringify(design)), 300)
+    const id = setTimeout(() => {
+      try { saveProject(projectId, design) } catch { setStatus('Browser storage is full: this project isn’t being saved. Use Save to keep it as a file.') }
+    }, 300)
     return () => clearTimeout(id)
-  }, [design])
+  }, [design, projectId])
 
   useEffect(() => {
     const onKey = e => {
@@ -293,12 +294,41 @@ export default function SchemaStudio() {
     }
   }, [exportJob])
 
+  // ── projects ──
+  const [projects, setProjects] = useState(() => listProjects())
+  const refreshProjects = () => setProjects(listProjects())
+  function switchTo(id) {
+    if (id !== projectId) {
+      try { saveProject(projectId, design) } catch { /* storage full: reported by the autosave */ }
+    }
+    const next = loadProject(id) || emptyDesign()
+    setCurrentProject(id)
+    setProjectId(id)
+    reset(next)
+    setSel({ table: null, column: null })
+    refreshProjects()
+  }
+  const newProject = (name, d) => switchTo(createProject(name, d))
+  function removeProject(id) {
+    const p = projects.find(x => x.id === id)
+    if (!window.confirm(`Delete the project “${p?.name}”? This can’t be undone (Save it as a file first to keep a copy).`)) return
+    deleteProject(id)
+    const rest = listProjects()
+    if (id === projectId) {
+      if (rest.length) switchTo(rest[0].id)
+      else newProject('Untitled project', emptyDesign())
+    }
+    refreshProjects()
+  }
+  const projectName = projects.find(p => p.id === projectId)?.name || 'Project'
+
   async function openJson(file) {
     try {
       const d = JSON.parse(await file.text())
       if (!Array.isArray(d.tables)) throw new Error('not a Schema Studio design')
-      commit(d, { merge: false })
-      setSel({ table: null, column: null })
+      const name = docDataOf(d).header.name || file.name.replace(/(\.schema)?\.json$/i, '')
+      switchTo(createProject(name, d))
+      setStatus(`Opened ${file.name} as the project “${name}”.`)
     } catch (err) {
       setStatus(`Couldn’t open ${file.name}: ${err.message}`)
     }
@@ -339,11 +369,13 @@ export default function SchemaStudio() {
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
         <span className="ss-sep" />
-        <button type="button" className="ss-btn" onClick={() => downloadText(JSON.stringify(design, null, 2), 'design.schema.json', 'application/json')}><FileJson size={14} /> Save</button>
-        <button type="button" className="ss-btn" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
+        <ProjectMenu projects={projects} currentId={projectId} name={projectName} onSwitch={switchTo} onDelete={removeProject}
+          onRename={name => { renameProject(projectId, name); refreshProjects() }} onOpen={refreshProjects} onNew={() => newProject('Untitled project', emptyDesign())} />
+        <button type="button" className="ss-btn" title="Save this project (tables, sample rows, seed scripts and the document) as a file" onClick={() => downloadText(JSON.stringify(design, null, 2), `${safeFileName(projectName)}.schema.json`, 'application/json')}><FileJson size={14} /> Save</button>
+        <button type="button" className="ss-btn" title="Open a saved .schema.json file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
         <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openJson(f); e.target.value = '' }} />
-        <button type="button" className="ss-btn" onClick={() => { commit(exampleDesign(), { merge: false }); setSel({ table: null, column: null }) }}><Sparkles size={14} /> Example</button>
-        <button type="button" className="ss-btn" onClick={() => { if (!design.tables.length || window.confirm('Start a new, empty design? (Undo brings this one back.)')) { commit(emptyDesign(), { merge: false }); setSel({ table: null, column: null }) } }}><FilePlus2 size={14} /> New</button>
+        <button type="button" className="ss-btn" title="Open the vet clinic example as its own project" onClick={() => newProject('Example: Riverbend Vet Clinic', exampleDesign())}><Sparkles size={14} /> Example</button>
+        <button type="button" className="ss-btn" title="Start a new, empty project (this one stays in Projects)" onClick={() => newProject('Untitled project', emptyDesign())}><FilePlus2 size={14} /> New</button>
         {status && <span className="ss-status" role="status">{status}</span>}
       </div>
 
@@ -366,7 +398,7 @@ export default function SchemaStudio() {
       )}
       {view === 'docs' && <DocsView design={design} commitTyping={commit} details={details} onExport={exportDocs} />}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
-      {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}
+      {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView key={projectId} design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}
       {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} nf={nf} onReady={onSheetsReady} />}
     </div>

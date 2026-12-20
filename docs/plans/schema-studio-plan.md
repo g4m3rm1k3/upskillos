@@ -122,6 +122,12 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Noise removed: empty rows/fields left out, tables can be left out of the document, 3.2/3.4 no longer repeat keys | done |
 | Export checks (`exportChecks`): errors/warnings open a list before export, notes don't block | done, checked in Chromium |
 
+### Eighth round (2026-12-20)
+
+| Piece | State |
+|---|---|
+| Projects (`projects.js`, `ProjectMenu.jsx`): each project keeps its whole design (tables, seeds, document) in browser storage; Projects menu to switch, rename, delete, start new; Open/Example/New make new projects; undo history per project; the old single saved design becomes the first project | done, checked in Chromium (switch, reload reopens the last project) |
+
 ## Known limits / next
 
 - CHECK constraints are read back from imported SQL only when written on the column's own line;
