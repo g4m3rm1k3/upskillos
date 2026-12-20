@@ -8,8 +8,9 @@ import sprint4 from './sprint4.js'
 import sprint5 from './sprint5.js'
 import sprint6 from './sprint6.js'
 import sprint7 from './sprint7.js'
+import sprint8 from './sprint8.js'
 
-export const GUIDED_SPRINTS = [sprint1, sprint2, sprint3, sprint4, sprint5, sprint6, sprint7]
+export const GUIDED_SPRINTS = [sprint1, sprint2, sprint3, sprint4, sprint5, sprint6, sprint7, sprint8]
 
 export function getGuidedSprint(id) {
   return GUIDED_SPRINTS.find(s => s.id === id) || GUIDED_SPRINTS[0]

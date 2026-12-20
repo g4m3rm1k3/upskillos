@@ -11,6 +11,10 @@ export const SKILLS = [
   { id: 'queries', label: 'Joins & reports', short: 'Joins' },
   { id: 'integrity', label: 'CHECK & transactions', short: 'ACID' },
   { id: 'security', label: 'Injection & permissions', short: 'Sec' },
+  { id: 'stakeholders', label: 'Stakeholders & goals', short: 'Who' },
+  { id: 'processes', label: 'Processes & the CRUD map', short: 'CRUD' },
+  { id: 'rules', label: 'Business rules', short: 'Rules' },
+  { id: 'document', label: 'Design document & traceability', short: 'Doc' },
 ]
 
 export function defaultState() {

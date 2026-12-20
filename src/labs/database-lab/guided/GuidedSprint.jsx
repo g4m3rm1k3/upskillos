@@ -1,5 +1,5 @@
 // A sprint as a guided walk: a list of stages, each one kind (message, classify, choose, fd, build,
-// sql, prove, injection), done in order. The content is in curriculum/guided/; this file runs it.
+// sql, prove, injection, practice), done in order. The content is in curriculum/guided/; this file runs it.
 //
 // The database belongs to the lab and reaches the stages as `db`:
 //   reset(sql)  empties it to the sprint's starting state and runs sql;  run(sql)  runs sql on it;
@@ -11,6 +11,7 @@ import ErdCanvas from '../ErdCanvas.jsx'
 import { ChooseStage, ClassifyStage, MessageStage } from './stages/TalkStages.jsx'
 import { BuildStage, InjectionStage, ProveStage, SqlStage } from './stages/DbStages.jsx'
 import { FdStage } from './stages/FdStage.jsx'
+import { PracticeStage } from './stages/PracticeStage.jsx'
 
 const KINDS = {
   message: MessageStage,
@@ -21,6 +22,7 @@ const KINDS = {
   prove: ProveStage,
   injection: InjectionStage,
   fd: FdStage,
+  practice: PracticeStage,
 }
 
 export function isStageDone(stage, answers) {

@@ -273,9 +273,13 @@ export default function SchemaStudio() {
       ],
     })
   }
+  // One download per export: React can run the ready effect twice (in development, or when the
+  // sheets re-render), and a second download without a click makes Chrome ask for permission.
+  const doneJobs = useRef(new WeakSet())
   const onSheetsReady = useCallback(async svgs => {
     const job = exportJob
-    if (!job) return
+    if (!job || doneJobs.current.has(job)) return
+    doneJobs.current.add(job)
     try {
       if (job.kind === 'docs') {
         // Each diagram as a high-resolution PNG (zoomable in Word), laid out at its drawn size,

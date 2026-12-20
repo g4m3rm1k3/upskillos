@@ -8,8 +8,37 @@ import { lastResult } from './sqlChecks.js'
 import { GUIDED_SPRINTS } from '../curriculum/guided/index.js'
 import { candidateKeys, checkKey, closure, decompose, parseFds, verdictOf } from '../../db-shared/fd.js'
 import { shuffled } from './stages/common.jsx'
+import { afterCheck, isRight, needOf, startState } from './stages/PracticeStage.jsx'
 
-const KINDS = ['message', 'classify', 'choose', 'fd', 'build', 'sql', 'prove', 'injection']
+describe('practice to mastery', () => {
+  const stage = { id: 'p', need: 2, rounds: [
+    { id: 'a', type: 'choose', question: 'q', options: [{ text: 'x', correct: true, why: 'because x' }, { text: 'y', why: 'not y' }] },
+    { id: 'b', type: 'sort', question: 'q', categories: [{ id: 'k' }, { id: 'm' }], items: [{ id: 'i', text: 'i', correct: 'k' }] },
+    { id: 'c', type: 'crud', things: ['Loan'], steps: [{ id: 's', text: 'lend', crud: { Loan: 'CR' } }] },
+    { id: 'd', type: 'choose', question: 'q', options: [{ text: 'x', correct: true }] },
+  ] }
+  it('checks each kind of answer', () => {
+    expect(isRight(stage.rounds[0], 0)).toBe(true)
+    expect(isRight(stage.rounds[0], 1)).toBe(false)
+    expect(isRight(stage.rounds[1], { i: 'k' })).toBe(true)
+    expect(isRight(stage.rounds[2], { s: { Loan: 'RC' } })).toBe(true)
+    expect(isRight(stage.rounds[2], { s: { Loan: 'C' } })).toBe(false)
+  })
+  it('is done after enough right in a row; a miss restarts the run and brings its case back later', () => {
+    let st = startState(stage)
+    const first = st.queue[0]
+    st = afterCheck(stage, st, false)
+    expect(st.streak).toBe(0)
+    expect(st.queue.indexOf(first)).toBe(3)
+    st = afterCheck(stage, st, true)
+    expect(st.done).toBe(false)
+    st = afterCheck(stage, st, true)
+    expect(st.done).toBe(true)
+    expect(needOf({ rounds: [1, 2] })).toBe(2)
+  })
+})
+
+const KINDS = ['message', 'classify', 'choose', 'fd', 'build', 'sql', 'prove', 'injection', 'practice']
 
 async function freshDb(sql) {
   const db = await createDatabase()
@@ -109,6 +138,24 @@ for (const sprint of GUIDED_SPRINTS) {
             for (const c of p.columns) expect(tables.some(t => t.columns.includes(c)), `${at} ${c}`).toBe(true)
           }
           expect(stage.problems.some(p => p.columns.filter(c => !candidateKeys(p.columns, parseFds(p.fds))[0].includes(c)).every(c => verdictOf(c, candidateKeys(p.columns, parseFds(p.fds))[0], parseFds(p.fds)) === 'whole')), `${stage.id}: one problem needs no split`).toBe(true)
+        }
+        if (stage.kind === 'practice') {
+          const ids = stage.rounds.map(r => r.id)
+          expect(new Set(ids).size, stage.id).toBe(ids.length)
+          expect(stage.rounds.length, `${stage.id}: more cases than the run needs`).toBeGreaterThan(needOf(stage))
+          for (const r of stage.rounds) {
+            const at = `${stage.id} ${r.id}`
+            if (r.type === 'choose') {
+              expect(r.options.filter(o => o.correct), at).toHaveLength(1)
+              for (const o of r.options) expect(o.why?.length, at).toBeGreaterThan(10)
+            } else if (r.type === 'sort') {
+              const cats = r.categories.map(c => c.id)
+              for (const it of r.items) { expect(cats, `${at} ${it.id}`).toContain(it.correct); expect(it.why?.length, `${at} ${it.id}`).toBeGreaterThan(10) }
+            } else if (r.type === 'crud') {
+              for (const st of r.steps) for (const [th, v] of Object.entries(st.crud)) { expect(r.things, `${at} ${st.id}`).toContain(th); expect(v, `${at} ${st.id}`).toMatch(/^C?R?U?D?$/) }
+              expect(r.steps.every(st => st.why?.length > 10), `${at}: every step explains its letters`).toBe(true)
+            } else throw new Error(`${at}: unknown round type ${r.type}`)
+          }
         }
         if (stage.kind === 'choose') {
           for (const item of stage.items) {
