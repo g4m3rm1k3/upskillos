@@ -23,9 +23,10 @@ describe('scratch', () => {
     expect(groupsOf(items).map(g => [g.name, g.items.length])).toEqual([['Owner', 2], ['Pet', 1]])
     const { design, tables } = makeTablesFromGroups(withScratch(emptyDesign(), { items }))
     expect(tables.map(t => t.name)).toEqual(['owner', 'pet'])
-    expect(tables[0].columns.map(c => c.name)).toEqual(['owner_name', 'owner_phone'])
-    expect(tables[0].columns.some(c => c.pk)).toBe(false)
-    expect(tables[0].rows).toEqual([['Sam Lee', '555-0101']])
+    // Each table starts with <table>_id as its key, numbered in the sample rows.
+    expect(tables[0].columns.map(c => c.name)).toEqual(['owner_id', 'owner_name', 'owner_phone'])
+    expect(tables[0].columns.filter(c => c.pk).map(c => [c.name, c.type])).toEqual([['owner_id', 'INTEGER']])
+    expect(tables[0].rows).toEqual([['1', 'Sam Lee', '555-0101']])
     // The ungrouped item stays in the list.
     expect(scratchOf(design).items.filter(i => !i.tableId).map(i => i.name)).toEqual(['visit date'])
   })
@@ -35,8 +36,8 @@ describe('scratch', () => {
     d = makeTable(d, [items[0]], 'owner').design
     const owner = d.tables[0]
     d = addToTable(d, [items[2], items[3]], owner.id)
-    expect(d.tables[0].columns.map(c => [c.name, c.type])).toEqual([['owner_name', 'TEXT'], ['owner_phone', 'TEXT'], ['visit_date', 'DATE']])
-    expect(d.tables[0].rows).toEqual([['Sam Lee', '555-0101', '']])
+    expect(d.tables[0].columns.map(c => [c.name, c.type])).toEqual([['owner_id', 'INTEGER'], ['owner_name', 'TEXT'], ['owner_phone', 'TEXT'], ['visit_date', 'DATE']])
+    expect(d.tables[0].rows).toEqual([['1', 'Sam Lee', '555-0101', '']])
     expect(scratchOf(d).items.filter(i => !i.tableId).map(i => i.name)).toEqual(['pet name'])
     // Nothing is lost: deleting the table brings its items back to the list.
     expect(scratchOf(d).items).toHaveLength(items.length)
@@ -51,7 +52,12 @@ describe('scratch', () => {
     expect(sheetToItems(sheet).map(i => [i.name, i.type, i.example])).toEqual([['owner', 'TEXT', 'Sam'], ['visits', 'INTEGER', '3']])
     const { table } = sheetToTable(emptyDesign(), sheet, 'Visit sheet')
     expect(table.name).toBe('visit_sheet')
-    expect(table.rows).toEqual([['Sam', '3'], ['Ana', '1']])
+    expect(table.columns[0]).toMatchObject({ name: 'visit_sheet_id', pk: true })
+    expect(table.rows).toEqual([['1', 'Sam', '3'], ['2', 'Ana', '1']])
+    // An ID already among the columns becomes the key; no second one is added.
+    const own = sheetToTable(emptyDesign(), { headings: ['id', 'owner'], rows: [['7', 'Sam']] }, 'Owner').table
+    expect(own.columns.map(c => [c.name, c.pk])).toEqual([['id', true], ['owner', false]])
+    expect(own.rows).toEqual([['7', 'Sam']])
   })
 })
 
@@ -68,7 +74,7 @@ describe('scratch, second round', () => {
     const list = [newItem({ name: 'owner name', group: 'Owner', required: true }), newItem({ name: 'pet name', group: 'Pet' })]
     const { design, tables } = makeTablesFromGroups(withScratch(emptyDesign(), { items: list }), new Set(['owner']))
     expect(tables.map(t => t.name)).toEqual(['owner'])
-    expect(tables[0].columns[0].notNull).toBe(true)
+    expect(tables[0].columns[1]).toMatchObject({ name: 'owner_name', notNull: true })
     expect(scratchOf(design).items.filter(i => !i.tableId).map(i => i.name)).toEqual(['pet name'])
   })
 

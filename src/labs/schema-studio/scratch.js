@@ -118,14 +118,28 @@ function columnsFrom(items, taken) {
   return items.map((it, k) => newColumn(names[k], { type: TYPES.includes(it.type) ? it.type : 'TEXT', note: String(it.note || '').trim(), notNull: !!it.required }))
 }
 
+// Every table made from Scratch starts with an ID column, <table>_id, as its primary key, with
+// 1, 2, 3… in the sample rows. If the items already include one (<table>_id or id), that
+// column becomes the key instead.
+function withIdColumn(t) {
+  const idName = `${t.name}_id`
+  const has = t.columns.find(c => c.name === idName || c.name === 'id')
+  if (has) return t.columns.some(c => c.pk) ? t : { ...t, columns: t.columns.map(c => (c === has ? { ...c, pk: true, type: 'INTEGER' } : c)) }
+  return {
+    ...t,
+    columns: [newColumn(idName, { type: 'INTEGER', pk: true }), ...t.columns],
+    rows: t.rows.map((r, i) => [String(i + 1), ...r]),
+  }
+}
+
 // A new table from some items. They stay in Scratch, marked as in that table, and come back
 // to the list if the table is deleted. Returns { design, table }.
 export function makeTable(design, items, name) {
-  const t = {
+  const t = withIdColumn({
     id: newId('t'), name: uniqueTableName(design, columnNames([name || 'new_table'])[0]), ...spot(design.tables.length),
     columns: columnsFrom(items, []),
     rows: hasExample(items) ? [items.map(i => String(i.example ?? '').trim())] : [],
-  }
+  })
   const next = withScratch({ ...design, tables: [...design.tables, t] }, { items: markUsed(design, items, t.id) })
   return { design: next, table: t }
 }
@@ -180,11 +194,11 @@ export function sheetToTable(design, sheet, name) {
   const cols = sheetColumns(sheet)
   const names = columnNames(cols.map(c => c.heading))
   const n = Math.max(0, ...cols.map(c => c.values.length))
-  const t = {
+  const t = withIdColumn({
     id: newId('t'), name: uniqueTableName(design, columnNames([name || 'sheet'])[0]), ...spot(design.tables.length),
     columns: cols.map((c, i) => newColumn(names[i], { type: guessType(c.values) })),
     rows: Array.from({ length: n }, (_, r) => cols.map(c => c.values[r] ?? '')),
-  }
+  })
   return { design: { ...design, tables: [...design.tables, t] }, table: t }
 }
 
