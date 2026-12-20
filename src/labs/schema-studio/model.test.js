@@ -1,38 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
+import { exampleDesign } from './examples.js'
 import {
   addColumn, analyzeTable, applySplit, designFromSchema, designSql, newColumn, newTable,
   relationships, removeColumn, renameTable, suggestFds, updateColumn,
 } from './model.js'
 
 const col = (name, extra) => newColumn(name, extra)
-
-// The enrolment sheet from the normalization exercises.
-function enrolment() {
-  const t = newTable('enrolment')
-  t.columns = [
-    col('student_id', { pk: true, notNull: true }),
-    col('student_name', { dependsOn: ['student_id'] }),
-    col('course_code', { pk: true, notNull: true }),
-    col('course_title', { dependsOn: ['course_code'] }),
-    col('lecturer_id', { dependsOn: ['course_code'] }),
-    col('lecturer_name', { dependsOn: ['lecturer_id'] }),
-    col('enrol_date'),
-  ]
-  t.rows = [
-    ['S1', 'Ana', 'CS101', 'Intro CS', 'L1', 'Dr Lee', '2024-01-10'],
-    ['S1', 'Ana', 'MATH201', 'Linear Algebra', 'L2', 'Dr Kim', '2024-01-11'],
-    ['S2', 'Ben', 'CS101', 'Intro CS', 'L1', 'Dr Lee', '2024-01-10'],
-  ]
-  return t
-}
+const sheet = () => exampleDesign().tables[0]
+const names = t => t.columns.map(c => c.name)
 
 describe('normal form', () => {
   it('finds 2NF and 3NF breaks from the FD field', () => {
-    const a = analyzeTable(enrolment())
+    const a = analyzeTable(sheet())
     expect(a.form).toBe('1NF')
     expect(Object.fromEntries(a.issues.map(i => [i.column, i.verdict]))).toEqual({
-      student_name: 'part', course_title: 'part', lecturer_id: 'part', lecturer_name: 'nonkey',
+      visit_date: 'part', pet_id: 'part', vet_id: 'part', treatment_name: 'part', unit_price: 'part',
+      pet_name: 'nonkey', species: 'nonkey', owner_id: 'nonkey', owner_name: 'nonkey', owner_phone: 'nonkey', vet_name: 'nonkey',
     })
   })
 
@@ -49,65 +33,61 @@ describe('normal form', () => {
   })
 
   it('splits to 3NF tables, each in 3NF, with foreign keys and de-duplicated rows', () => {
-    const design = { tables: [enrolment()] }
+    const design = exampleDesign()
     const split = applySplit(design, design.tables[0].id)
     const byName = Object.fromEntries(split.tables.map(t => [t.name, t]))
-    expect(Object.keys(byName).sort()).toEqual(['course', 'enrolment', 'lecturer', 'student'])
+    expect(Object.keys(byName).sort()).toEqual(['owner', 'pet', 'stock_item', 'stock_order', 'supplier', 'treatment', 'vet', 'visit', 'visit_sheet'])
     for (const t of split.tables) expect(analyzeTable(t).form).toBe('3NF')
-    const names = t => t.columns.map(c => c.name)
-    expect(names(byName.enrolment)).toEqual(['student_id', 'course_code', 'enrol_date'])
-    expect(names(byName.course)).toEqual(['course_code', 'course_title', 'lecturer_id'])
-    expect(byName.course.columns.find(c => c.name === 'lecturer_id').fk).toEqual({ table: 'lecturer', column: 'lecturer_id' })
-    expect(byName.student.rows).toEqual([['S1', 'Ana'], ['S2', 'Ben']])
+    expect(names(byName.visit_sheet)).toEqual(['visit_id', 'treatment_code', 'quantity'])
+    expect(names(byName.visit)).toEqual(['visit_id', 'visit_date', 'pet_id', 'vet_id'])
+    expect(names(byName.pet)).toEqual(['pet_id', 'pet_name', 'species', 'owner_id'])
+    expect(byName.pet.columns.find(c => c.name === 'owner_id').fk).toEqual({ table: 'owner', column: 'owner_id' })
+    expect(byName.owner.rows).toEqual([['3', 'R. Osei', '555-0142'], ['4', 'L. Haddad', '555-0188']])
   })
 })
 
 describe('edits keep references whole', () => {
   it('renames FD and FK references with a column, and drops them when it is removed', () => {
-    const parent = newTable('lecturer')
-    const child = enrolment()
-    child.columns.find(c => c.name === 'lecturer_id').fk = { table: 'lecturer', column: 'lecturer_id' }
-    let d = { tables: [parent, child] }
-    d = updateColumn(d, parent.id, parent.columns[0].id, { name: 'lid' })
-    expect(d.tables[1].columns.find(c => c.name === 'lecturer_id').fk.column).toBe('lid')
-    const lec = d.tables[1].columns.find(c => c.name === 'lecturer_id')
-    d = updateColumn(d, child.id, lec.id, { name: 'lect' })
-    expect(d.tables[1].columns.find(c => c.name === 'lecturer_name').dependsOn).toEqual(['lect'])
-    d = removeColumn(d, child.id, lec.id)
-    expect(d.tables[1].columns.find(c => c.name === 'lecturer_name').dependsOn).toEqual([])
-    expect(d.tables[1].rows[0]).toHaveLength(6)
-    d = renameTable(d, parent.id, 'staff')
-    d = addColumn(d, child.id, col('x'))
-    expect(d.tables[1].rows[0]).toHaveLength(7)
+    let d = exampleDesign()
+    const [t, supplier] = d.tables
+    d = updateColumn(d, supplier.id, supplier.columns[0].id, { name: 'sid' })
+    expect(d.tables[2].columns.find(c => c.name === 'supplier_id').fk.column).toBe('sid')
+    const owner = t.columns.find(c => c.name === 'owner_id')
+    d = updateColumn(d, t.id, owner.id, { name: 'oid' })
+    expect(d.tables[0].columns.find(c => c.name === 'owner_name').dependsOn).toEqual(['oid'])
+    d = removeColumn(d, t.id, owner.id)
+    expect(d.tables[0].columns.find(c => c.name === 'owner_name').dependsOn).toEqual([])
+    expect(d.tables[0].rows[0]).toHaveLength(13)
+    d = renameTable(d, supplier.id, 'vendor')
+    expect(d.tables[2].columns.find(c => c.name === 'supplier_id').fk.table).toBe('vendor')
+    d = addColumn(d, t.id, col('x'))
+    expect(d.tables[0].rows[0]).toHaveLength(14)
   })
 })
 
 describe('SQL', () => {
   it('writes a script real SQLite runs, and reads it back to the same design', async () => {
-    const d0 = { tables: [enrolment()] }
+    const d0 = exampleDesign()
     const split = applySplit(d0, d0.tables[0].id)
-    split.tables[0].columns.push(col('grade', { type: 'INTEGER', check: 'grade BETWEEN 0 AND 100', default: '0' }))
-    split.tables[0].rows = split.tables[0].rows.map(r => [...r, '50'])
-    const sql = designSql(split)
     const db = await createDatabase()
-    const res = runSqlScript(db, sql)
+    const res = runSqlScript(db, designSql(split))
     expect(res.error ?? null).toBe(null)
     const back = designFromSchema(introspectSchema(db))
-    expect(back.tables.map(t => t.name).sort()).toEqual(['course', 'enrolment', 'lecturer', 'student'])
-    const enr = back.tables.find(t => t.name === 'enrolment')
-    expect(enr.columns.filter(c => c.pk).map(c => c.name)).toEqual(['student_id', 'course_code'])
-    expect(enr.columns.find(c => c.name === 'grade')).toMatchObject({ check: 'grade BETWEEN 0 AND 100', default: '0' })
-    expect(enr.rows).toHaveLength(3)
-    expect(relationships(back).length).toBe(3)
+    expect(back.tables).toHaveLength(9)
+    const line = back.tables.find(t => t.name === 'visit_sheet')
+    expect(line.columns.filter(c => c.pk).map(c => c.name)).toEqual(['visit_id', 'treatment_code'])
+    expect(line.columns.find(c => c.name === 'quantity')).toMatchObject({ check: 'quantity > 0', default: '1' })
+    expect(line.rows).toHaveLength(5)
+    expect(relationships(back).length).toBe(relationships(split).length)
   })
 })
 
 describe('suggestions from sample rows', () => {
   it('suggests FDs the rows support', () => {
-    const t = enrolment()
+    const t = sheet()
     t.columns = t.columns.map(c => ({ ...c, dependsOn: [] }))
     const s = suggestFds(t)
-    expect(s).toContainEqual({ from: 'student_id', to: 'student_name' })
-    expect(s).toContainEqual({ from: 'lecturer_id', to: 'lecturer_name' })
+    expect(s).toContainEqual({ from: 'pet_id', to: 'pet_name' })
+    expect(s).toContainEqual({ from: 'owner_id', to: 'owner_phone' })
   })
 })

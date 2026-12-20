@@ -3,28 +3,32 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import SchemaStudio from './index.jsx'
 
+const sqlText = container => {
+  fireEvent.click(screen.getByRole('tab', { name: 'SQL' }))
+  return container.querySelector('.ss-code').textContent
+}
+
 describe('Schema Studio', () => {
   beforeEach(() => localStorage.clear())
   afterEach(cleanup)
 
-  it('loads the example, flags it 1NF, and splits it into four 3NF tables', () => {
+  it('loads the example, flags the sheet 1NF, and splits it into 3NF tables', () => {
     const { container } = render(<SchemaStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Example/ }))
     const props = screen.getByRole('complementary', { name: 'Properties' })
-    const list = within(props).getByRole('button', { name: /enrolment/ })
-    expect(list.textContent).toContain('1NF')
-    fireEvent.click(list)
+    const item = within(props).getByRole('button', { name: /visit_sheet/ })
+    expect(item.textContent).toContain('1NF')
+    fireEvent.click(item)
     fireEvent.click(screen.getByRole('button', { name: /Apply the split/ }))
-    const cards = container.querySelectorAll('.ss-card')
-    expect(cards).toHaveLength(4)
-    expect([...container.querySelectorAll('.ss-form text')].map(t => t.textContent)).toEqual(['3NF', '3NF', '3NF', '3NF'])
-    expect(container.querySelector('.ss-code').textContent).toContain('CREATE TABLE lecturer')
+    expect(container.querySelectorAll('.ss-card')).toHaveLength(9)
+    expect(new Set([...container.querySelectorAll('.ss-form text')].map(t => t.textContent))).toEqual(new Set(['3NF']))
+    expect(sqlText(container)).toContain('CREATE TABLE owner')
   })
 
   it('adds a table and a column from the panel', () => {
     const { container } = render(<SchemaStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Add table/ }))
     fireEvent.click(screen.getByRole('button', { name: /Add column/ }))
-    expect(container.querySelector('.ss-code').textContent).toMatch(/CREATE TABLE new_table \(\n {2}new_table_id INTEGER PRIMARY KEY,\n {2}column_2 TEXT\n\);/)
+    expect(sqlText(container)).toMatch(/CREATE TABLE new_table \(\n {2}new_table_id INTEGER PRIMARY KEY,\n {2}column_2 TEXT\n\);/)
   })
 })

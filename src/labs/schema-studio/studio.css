@@ -4,7 +4,7 @@
   height: 100%;
   min-height: 600px;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) 230px;
+  grid-template-rows: auto minmax(0, 1fr);
   background: var(--app-bg);
   color: var(--app-text);
   font-size: 13px;
@@ -125,16 +125,26 @@
 .ss-pill-bad { color: var(--app-error); }
 .ss-help { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.45; }
 
-/* SQL panel */
-.ss-bottom { display: grid; grid-template-rows: auto minmax(0, 1fr); border-top: 1px solid var(--app-line); background: var(--app-panel); min-height: 0; }
-.ss-tabs { display: flex; gap: 2px; padding: 0 8px; background: var(--app-sunk); border-bottom: 1px solid var(--app-line); }
-.ss-tabs button { border: 0; background: none; color: var(--app-muted); padding: 6px 10px; cursor: pointer; border-bottom: 2px solid transparent; }
-.ss-tabs button.is-on { color: var(--app-text); border-bottom-color: var(--app-accent); font-weight: 600; }
-.ss-bottom-body { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; }
-.ss-bottom-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; }
-.ss-code { margin: 0; padding: 8px 12px; overflow: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.5; background: var(--app-sunk); color: var(--app-text); white-space: pre; min-height: 0; }
+/* view tabs */
+.ss-views { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.ss-views button { border: 0; background: none; color: var(--app-muted); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.ss-views button.is-on { background: var(--app-panel); color: var(--app-text); box-shadow: 0 0 0 1px var(--app-line-strong); }
+
+/* canvas zoom */
+.ss-canvas-wrap { position: relative; min-height: 0; display: grid; }
+.ss-zoombar { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 8px; background: var(--app-panel); border: 1px solid var(--app-line-strong); }
+.ss-zoombar .ss-zoom { border: 0; background: none; color: var(--app-text); cursor: pointer; }
+.ss-zoomhint { color: var(--app-muted); font-size: 11px; padding: 0 6px; }
+
+/* SQL view */
+.ss-sqlview { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1px; background: var(--app-line); min-height: 0; }
+.ss-pane { display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--app-panel); min-height: 0; }
+.ss-pane-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--app-line); }
+.ss-pane-bar strong { margin-right: 6px; }
+.ss-msg { margin: 0; padding: 6px 10px; font-size: 12px; }
+.ss-code { margin: 0; padding: 10px 14px; overflow: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.55; background: var(--app-sunk); color: var(--app-text); white-space: pre; min-height: 0; }
 .ss-paste { border: 0; resize: none; width: 100%; height: 100%; }
-.ss-err { margin: 0 8px 6px; padding: 6px 10px; border-left: 3px solid var(--app-error); background: var(--app-sunk); color: var(--app-error); font-size: 12px; white-space: pre-wrap; }
+.ss-err { margin: 6px 10px; padding: 6px 10px; border-left: 3px solid var(--app-error); background: var(--app-sunk); color: var(--app-error); font-size: 12px; white-space: pre-wrap; }
 .ss-ok { color: var(--app-ok); font-size: 12px; }
 .ss-bad { color: var(--app-error); font-size: 12px; }
 

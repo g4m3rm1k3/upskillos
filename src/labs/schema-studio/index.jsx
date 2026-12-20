@@ -4,17 +4,23 @@
 // read back). PNGs of the diagram and of every 3NF table. Plan: docs/plans/schema-studio-plan.md
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  Download, FileJson, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
-  Undo2, Upload, FilePlus2, Images,
+  FileJson, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
+  Undo2, FilePlus2, Images, Maximize,
 } from 'lucide-react'
-import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
-import Diagram, { CARD_W } from './Diagram.jsx'
+import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
 import PropertiesPanel from './PropertiesPanel.jsx'
-import { applySplit, designFromSchema, designSql, emptyDesign, newColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import SqlView from './SqlView.jsx'
+import { applySplit, emptyDesign, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import { exampleDesign } from './examples.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgToPngBlob } from './exportPng.js'
 import './studio.css'
 
 const STORAGE_KEY = 'upskillos.schema-studio.v1'
+
+const VIEWS = [
+  { id: 'diagram', label: 'Diagram' },
+  { id: 'sql', label: 'SQL' },
+]
 
 function loadDesign() {
   try {
@@ -22,26 +28,6 @@ function loadDesign() {
     if (d && Array.isArray(d.tables)) return d
   } catch { /* nothing saved */ }
   return emptyDesign()
-}
-
-function exampleDesign() {
-  const t = newTable('enrolment', 60, 60)
-  const c = (name, extra) => newColumn(name, extra)
-  t.columns = [
-    c('student_id', { type: 'TEXT', pk: true, notNull: true }),
-    c('student_name', { dependsOn: ['student_id'] }),
-    c('course_code', { type: 'TEXT', pk: true, notNull: true }),
-    c('course_title', { dependsOn: ['course_code'] }),
-    c('lecturer_id', { dependsOn: ['course_code'] }),
-    c('lecturer_name', { dependsOn: ['lecturer_id'] }),
-    c('enrol_date', { type: 'DATE' }),
-  ]
-  t.rows = [
-    ['S1', 'Ana', 'CS101', 'Intro CS', 'L1', 'Dr Lee', '2024-01-10'],
-    ['S1', 'Ana', 'MATH201', 'Linear Algebra', 'L2', 'Dr Kim', '2024-01-11'],
-    ['S2', 'Ben', 'CS101', 'Intro CS', 'L1', 'Dr Lee', '2024-01-10'],
-  ]
-  return { tables: [t] }
 }
 
 // Tables in rows of three, each row as tall as its tallest table.
@@ -78,70 +64,6 @@ function useHistory(initial) {
   return { design: state.present, commit, preview, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
 }
 
-function SqlPanel({ design, onImport }) {
-  const [tab, setTab] = useState('sql')
-  const [withRows, setWithRows] = useState(true)
-  const [test, setTest] = useState(null)
-  const [paste, setPaste] = useState('')
-  const [importMsg, setImportMsg] = useState(null)
-  const sql = designSql(design, { withRows })
-  useEffect(() => setTest(null), [sql])
-
-  async function runTest() {
-    const db = await createDatabase()
-    const r = runSqlScript(db, sql)
-    db.close()
-    setTest(r.ok ? { ok: true, text: `SQLite ran all ${r.statementsRun} statements without an error.` } : { ok: false, text: `${r.error}\n\nIn: ${r.failedSql}` })
-  }
-
-  async function runImport(text, mode) {
-    const db = await createDatabase()
-    const r = runSqlScript(db, text)
-    if (!r.ok) { setImportMsg({ ok: false, text: `SQLite stopped: ${r.error}\n\nIn: ${r.failedSql}` }); db.close(); return }
-    const schema = introspectSchema(db)
-    db.close()
-    if (!schema.tables.length) { setImportMsg({ ok: false, text: 'The script ran but made no tables. It needs CREATE TABLE statements.' }); return }
-    onImport(designFromSchema(schema), mode)
-    setImportMsg({ ok: true, text: `Built ${schema.tables.length} table${schema.tables.length === 1 ? '' : 's'} from the script. Set each column’s “Decided by (FD)” to check normal forms: SQL doesn’t record them.` })
-  }
-
-  return (
-    <div className="ss-bottom">
-      <div className="ss-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'sql'} className={tab === 'sql' ? 'is-on' : ''} onClick={() => setTab('sql')}>SQL schema</button>
-        <button type="button" role="tab" aria-selected={tab === 'import'} className={tab === 'import' ? 'is-on' : ''} onClick={() => setTab('import')}>Import SQL</button>
-      </div>
-      {tab === 'sql' ? (
-        <div className="ss-bottom-body">
-          <div className="ss-bottom-bar">
-            <label className="ss-flag"><input type="checkbox" checked={withRows} onChange={e => setWithRows(e.target.checked)} /> Include sample rows as INSERTs</label>
-            <button type="button" className="ss-btn-sm" onClick={runTest}>Test in SQLite</button>
-            <button type="button" className="ss-btn-sm" onClick={() => navigator.clipboard?.writeText(sql)}>Copy</button>
-            <button type="button" className="ss-btn-sm" onClick={() => downloadText(sql, 'schema.sql', 'application/sql')}><Download size={13} /> Download .sql</button>
-            {test && <span className={test.ok ? 'ss-ok' : 'ss-bad'}>{test.ok ? '✓ ' : '✗ '}{test.text.split('\n')[0]}</span>}
-          </div>
-          {test && !test.ok && <pre className="ss-err">{test.text}</pre>}
-          <pre className="ss-code">{sql}</pre>
-        </div>
-      ) : (
-        <div className="ss-bottom-body">
-          <div className="ss-bottom-bar">
-            <label className="ss-btn-sm ss-file"><Upload size={13} /> Upload .sql
-              <input type="file" accept=".sql,.txt,text/plain" onChange={async e => { const f = e.target.files?.[0]; if (f) setPaste(await f.text()); e.target.value = '' }} />
-            </label>
-            <button type="button" className="ss-btn-sm ss-primary" disabled={!paste.trim()} onClick={() => runImport(paste, 'replace')}>Replace design</button>
-            <button type="button" className="ss-btn-sm" disabled={!paste.trim()} onClick={() => runImport(paste, 'add')}>Add to design</button>
-            {importMsg && <span className={importMsg.ok ? 'ss-ok' : 'ss-bad'}>{importMsg.text.split('\n')[0]}</span>}
-          </div>
-          {importMsg && !importMsg.ok && <pre className="ss-err">{importMsg.text}</pre>}
-          <textarea className="ss-code ss-paste" value={paste} onChange={e => setPaste(e.target.value)} spellCheck={false}
-            placeholder={'Paste CREATE TABLE statements here, or upload a .sql file.\n\nCREATE TABLE customer (\n  customer_id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE\n);'} />
-        </div>
-      )}
-    </div>
-  )
-}
-
 // Rendered off-screen only while exporting: each sheet is a static diagram to turn into a PNG.
 function ExportSheets({ sheets, onReady }) {
   const refs = useRef([])
@@ -158,7 +80,10 @@ const atOrigin = t => ({ ...t, x: 0, y: 0 })
 export default function SchemaStudio() {
   const { design, commit, preview, undo, redo, canUndo, canRedo } = useHistory(loadDesign())
   const [sel, setSel] = useState({ table: null, column: null })
+  const [view, setView] = useState('diagram')
   const [zoom, setZoom] = useState(1)
+  const canvasRef = useRef(null)
+  const zoomAnchor = useRef(null)
   const [exportJob, setExportJob] = useState(null)
   const [status, setStatus] = useState('')
   const dragBase = useRef(null)
@@ -178,6 +103,49 @@ export default function SchemaStudio() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [undo, redo])
+
+  // Zoom only the diagram, keeping the point under the cursor (or the view's centre) still.
+  const zoomBy = useCallback((factor, at) => {
+    const el = canvasRef.current
+    setZoom(z => {
+      const next = Math.min(2.5, Math.max(0.25, +(z * factor).toFixed(3)))
+      if (el) {
+        const mx = at?.x ?? el.clientWidth / 2
+        const my = at?.y ?? el.clientHeight / 2
+        zoomAnchor.current = { mx, my, cx: (el.scrollLeft + mx) / z, cy: (el.scrollTop + my) / z }
+      }
+      return next
+    })
+  }, [])
+  useLayoutEffect(() => {
+    const el = canvasRef.current
+    const a = zoomAnchor.current
+    if (!el || !a) return
+    el.scrollLeft = a.cx * zoom - a.mx
+    el.scrollTop = a.cy * zoom - a.my
+    zoomAnchor.current = null
+  }, [zoom])
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el) return
+    // Not passive: Ctrl + wheel would otherwise zoom the whole app.
+    const onWheel = e => {
+      if (!(e.ctrlKey || e.metaKey)) return
+      e.preventDefault()
+      const r = el.getBoundingClientRect()
+      zoomBy(Math.exp(-e.deltaY * 0.0015), { x: e.clientX - r.left, y: e.clientY - r.top })
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [view, zoomBy])
+  function fit() {
+    const el = canvasRef.current
+    if (!el || !design.tables.length) return
+    const b = designBounds(design.tables)
+    zoomAnchor.current = null
+    setZoom(Math.min(2.5, Math.max(0.25, +Math.min(el.clientWidth / b.w, el.clientHeight / b.h).toFixed(3))))
+    requestAnimationFrame(() => { el.scrollLeft = 0; el.scrollTop = 0 })
+  }
 
   const onSelect = useCallback((table, column) => {
     setSel({ table, column })
@@ -262,15 +230,17 @@ export default function SchemaStudio() {
   return (
     <div className="ss-root">
       <div className="ss-toolbar" role="toolbar" aria-label="Schema Studio">
+        <div className="ss-views" role="tablist" aria-label="View">
+          {VIEWS.map(v => (
+            <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? 'is-on' : ''} onClick={() => setView(v.id)}>{v.label}</button>
+          ))}
+        </div>
+        <span className="ss-sep" />
         <button type="button" className="ss-btn ss-primary" onClick={addTable}><Plus size={14} /> Add table</button>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)"><Redo2 size={14} /></button>
         <button type="button" className="ss-btn" onClick={() => commit(autoLayout(design), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
-        <span className="ss-sep" />
-        <button type="button" className="ss-btn" onClick={() => setZoom(z => Math.max(0.4, +(z - 0.1).toFixed(1)))} aria-label="Zoom out"><Minus size={14} /></button>
-        <span className="ss-zoom">{Math.round(zoom * 100)}%</span>
-        <button type="button" className="ss-btn" onClick={() => setZoom(z => Math.min(2, +(z + 0.1).toFixed(1)))} aria-label="Zoom in"><Plus size={14} /></button>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length}><ImageIcon size={14} /> Diagram PNG</button>
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, and one PNG per 3NF table"><Images size={14} /> 3NF table PNGs</button>
@@ -283,14 +253,24 @@ export default function SchemaStudio() {
         {status && <span className="ss-status" role="status">{status}</span>}
       </div>
 
-      <div className="ss-main">
-        <div className="ss-canvas">
-          <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} zoom={zoom} minSize={{ w: 1200, h: 800 }} />
+      {view === 'diagram' && (
+        <div className="ss-main">
+          <div className="ss-canvas-wrap">
+            <div className="ss-canvas" ref={canvasRef}>
+              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} zoom={zoom} minSize={{ w: 1200, h: 800 }} />
+            </div>
+            <div className="ss-zoombar" aria-label="Diagram zoom">
+              <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>
+              <button type="button" className="ss-zoom" onClick={() => setZoom(1)} title="Back to 100%">{Math.round(zoom * 100)}%</button>
+              <button type="button" className="ss-btn" onClick={() => zoomBy(1.15)} aria-label="Zoom in"><Plus size={14} /></button>
+              <button type="button" className="ss-btn" onClick={fit} title="Fit the whole design" aria-label="Fit to view"><Maximize size={14} /></button>
+              <span className="ss-zoomhint">Ctrl + wheel to zoom</span>
+            </div>
+          </div>
+          <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} />
         </div>
-        <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} />
-      </div>
-
-      <SqlPanel design={design} onImport={onImport} />
+      )}
+      {view === 'sql' && <SqlView design={design} onImport={onImport} />}
       {exportJob && <ExportSheets sheets={exportJob.sheets} onReady={onSheetsReady} />}
     </div>
   )
