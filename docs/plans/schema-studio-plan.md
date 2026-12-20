@@ -107,6 +107,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Keep a table in 1NF/2NF on purpose (`keepForm`): badge `2NF ✓`, no column marks, checker note instead of warnings | done |
 | SQL syntax colours (`SqlEditor.jsx`, Prism over a transparent textarea) in the SQL tab and the Database tab | done, checked in Chromium |
 | Split names camelCase keys too (`DepartmentCode` → `Department`) | done |
+| Docs export (`docs.js`): zip with `database-design.md` (requirements and design template, design-derived sections filled in, Mermaid ERDs, image links), images, `schema.sql`, `schema_3nf.sql`, design JSON | done, checked in Chromium |
 
 ## Known limits / next
 

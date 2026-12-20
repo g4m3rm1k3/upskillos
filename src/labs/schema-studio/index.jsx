@@ -4,7 +4,7 @@
 // read back). PNGs of the diagram and of every 3NF table. Plan: docs/plans/schema-studio-plan.md
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  FileJson, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
+  FileJson, FileText, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
   Undo2, FilePlus2, Images, Maximize,
 } from 'lucide-react'
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
@@ -13,7 +13,8 @@ import SqlView from './SqlView.jsx'
 import DbView from './DbView.jsx'
 import NormalizeView, { stepSheets } from './NormalizeView.jsx'
 import DepDiagram from './DepDiagram.jsx'
-import { applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
+import { designDoc, docImages } from './docs.js'
+import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
 import { exampleDesign } from './examples.js'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
@@ -221,11 +222,39 @@ export default function SchemaStudio() {
       ],
     })
   }
+  // The design document: a Markdown write-up with its images, the SQL and the design file.
+  function exportDocs() {
+    if (!design.tables.length) return
+    const title = window.prompt('Project name for the document', localStorage.getItem(`${STORAGE_KEY}.docTitle`) || 'Database')
+    if (title === null) return
+    localStorage.setItem(`${STORAGE_KEY}.docTitle`, title)
+    const images = docImages(design)
+    const sheets = [
+      { name: images.draft, design },
+      ...(images.finalDesign ? [{ name: images.final, design: arrange(images.finalDesign, { details }) }] : []),
+      ...Object.values(images.deps).flat().map(sh => ({ ...sh, name: sh.path })),
+    ]
+    const text = (name, body) => ({ name, blob: new Blob([body], { type: 'text/plain' }) })
+    setExportJob({
+      kind: 'docs', sheets, zipName: `${safeFileName(title)}_database_design.zip`,
+      files: [
+        text('database-design.md', designDoc(design, { title })),
+        text('schema.sql', designSql(design, { withRows: true })),
+        ...(images.finalDesign ? [text('schema_3nf.sql', designSql(images.finalDesign, { withRows: true }))] : []),
+        text('design.schema.json', JSON.stringify(design, null, 2)),
+      ],
+    })
+  }
   const onSheetsReady = useCallback(async svgs => {
     const job = exportJob
     if (!job) return
     try {
-      if (job.kind === 'diagram') {
+      if (job.kind === 'docs') {
+        const entries = [...job.files]
+        for (let i = 0; i < svgs.length; i++) entries.push({ name: job.sheets[i].name, blob: await svgToPngBlob(svgs[i]) })
+        await downloadPngZip(entries, job.zipName)
+        setStatus(`Saved ${job.zipName}: database-design.md, schema.sql and ${svgs.length} images. Fill in the blank parts of the .md.`)
+      } else if (job.kind === 'diagram') {
         downloadBlob(await svgToPngBlob(svgs[0]), 'diagram.png')
         setStatus('Saved diagram.png')
       } else {
@@ -286,6 +315,7 @@ export default function SchemaStudio() {
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
+        <button type="button" className="ss-btn" onClick={exportDocs} disabled={!design.tables.length} title="A zip with a Markdown design document (requirements template with the tables, keys, relationships, types, rules and normalization filled in), its images, schema.sql and the design file"><FileText size={14} /> Docs</button>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={() => downloadText(JSON.stringify(design, null, 2), 'design.schema.json', 'application/json')}><FileJson size={14} /> Save</button>
         <button type="button" className="ss-btn" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
