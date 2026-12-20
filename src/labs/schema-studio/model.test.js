@@ -207,3 +207,27 @@ describe('denormalized on purpose', () => {
   })
 })
 
+
+describe('keys go to the top', () => {
+  const make = () => {
+    const t = { id: 't1', name: 'menu', x: 0, y: 0, columns: ['crust', 'price', 'menu_id', 'store_id'].map(n => newColumn(n)), rows: [['thin', '9', 'M1', 'S1']] }
+    return { tables: [t, { id: 't2', name: 'store', x: 0, y: 0, columns: [newColumn('store_id', { pk: true })], rows: [] }] }
+  }
+  const names = d => d.tables[0].columns.map(c => c.name)
+  it('moves a new primary key to the top and a new foreign key after the keys, rows too', () => {
+    let d = make()
+    const col = n => d.tables[0].columns.find(c => c.name === n).id
+    d = updateColumn(d, 't1', col('menu_id'), { pk: true })
+    expect(names(d)).toEqual(['menu_id', 'crust', 'price', 'store_id'])
+    expect(d.tables[0].rows).toEqual([['M1', 'thin', '9', 'S1']])
+    d = updateColumn(d, 't1', col('store_id'), { fk: { table: 'store', column: 'store_id' } })
+    expect(names(d)).toEqual(['menu_id', 'store_id', 'crust', 'price'])
+    expect(d.tables[0].rows).toEqual([['M1', 'S1', 'thin', '9']])
+  })
+  it('leaves a key that is already above the others where it is', () => {
+    let d = make()
+    const crust = d.tables[0].columns[0].id
+    d = updateColumn(d, 't1', crust, { pk: true })
+    expect(names(d)).toEqual(['crust', 'price', 'menu_id', 'store_id'])
+  })
+})

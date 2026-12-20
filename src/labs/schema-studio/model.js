@@ -82,6 +82,31 @@ export function updateColumn(design, tableId, colId, patch) {
   const old = table?.columns.find(c => c.id === colId)
   if (!old) return design
   const renamed = patch.name !== undefined && patch.name !== old.name
+  // A column that just became a key moves up to the keys.
+  const becameKey = (patch.pk && !old.pk) || (patch.fk && !old.fk)
+  const next = updateColumnIn(design, table, old, patch, renamed)
+  return becameKey ? placeKey(next, tableId, colId) : next
+}
+
+// Keys first: primary key columns at the top, then foreign keys, then the rest. A column that
+// becomes a key moves up to the end of its block; one already above it stays where it is.
+export function placeKey(design, tableId, colId) {
+  const t = design.tables.find(x => x.id === tableId)
+  const i = t.columns.findIndex(c => c.id === colId)
+  const col = t.columns[i]
+  const inBlock = c => (col.pk ? c.pk : c.pk || c.fk)
+  let at = 0
+  t.columns.forEach((c, k) => { if (k !== i && inBlock(c)) at = Math.max(at, k + (k < i ? 1 : 0)) })
+  if (at >= i) return design
+  const order = t.columns.map((_, k) => k)
+  order.splice(i, 1)
+  order.splice(at, 0, i)
+  return updateTable(design, tableId, { columns: order.map(k => t.columns[k]), rows: t.rows.map(r => order.map(k => r[k] ?? '')) })
+}
+
+function updateColumnIn(design, table, old, patch, renamed) {
+  const tableId = table.id
+  const colId = old.id
   return {
     ...design,
     tables: design.tables.map(t => ({
