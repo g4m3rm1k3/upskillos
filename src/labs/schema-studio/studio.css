@@ -600,3 +600,8 @@
 .dv-didyou { border-color: var(--app-warn); }
 .dv-choice { display: flex; align-items: flex-start; gap: 4px; }
 .dv-choice textarea { flex: 1; min-width: 0; }
+.dv-hints { border: 1px solid var(--app-line); border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+.dv-hints summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.dv-hints ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.dv-hints li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.dv-hints li > span { flex: 1; }

@@ -16,6 +16,7 @@ import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
+import { checklistFill, descriptionDraft, questionFromHint, questionHints } from './endResult.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
 export function parseGuide(md) {
@@ -699,13 +700,36 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
           {notes}
         </>
       )
-    case '1.4':
+    case '1.4': {
+      const er = data.endResult
+      const setER = patch => set({ endResult: { ...er, ...patch } })
+      const hints = questionHints(data)
+      const fill = checklistFill(data)
       return (
         <>
-          <Field area label="The finished database (2 to 3 sentences: what it holds, who uses it, what it replaces)" value={data.endResult.description} onChange={description => set({ endResult: { ...data.endResult, description } })} />
+          <Field area label="The finished database (2 to 3 sentences: what it holds, who uses it, what it replaces)" value={er.description} onChange={description => setER({ description })} />
+          <button type="button" className="ss-btn-sm dv-selfstart" title="Writes a first draft from 1.2 roles, 1.3 processes and the things they touch, to edit"
+            onClick={() => (!String(er.description || '').trim() || window.confirm('Replace your description with a fresh draft?')) && setER({ description: descriptionDraft(design, data) })}>
+            <Wand2 size={13} /> Draft from earlier sections
+          </button>
           <div className="dv-sub">Questions it must answer</div>
-          <StringList items={data.endResult.questions} idOf={ids.question} addLabel="Add question" placeholder="A question in plain English"
-            onChange={questions => set({ endResult: { ...data.endResult, questions } })} onMap={moved('question', questions => ({ endResult: { ...data.endResult, questions } }))} />
+          <StringList items={er.questions} idOf={ids.question} addLabel="Add question" placeholder="A question in plain English"
+            onChange={questions => setER({ questions })} onMap={moved('question', questions => ({ endResult: { ...er, questions } }))} />
+          {hints.length > 0 && (
+            <details className="dv-hints">
+              <summary>Where questions hide <span className="sc-count">{hints.length}</span> <span className="dv-muted">steps that read data, and Must requirements</span></summary>
+              <ul>
+                {hints.map(h => (
+                  <li key={h.from}>
+                    <span><strong>{h.from}</strong> {h.text}{h.reads.length > 0 && <span className="dv-muted"> (reads {h.reads.join(', ')})</span>}</span>
+                    <button type="button" className="ss-btn-sm" title="Adds a question started from this, to rewrite in your own words"
+                      onClick={() => setER({ questions: [...er.questions, questionFromHint(h)], usedHints: [...(er.usedHints || []), h.from] })}><Plus size={13} /> Start a question</button>
+                    <button type="button" className="ss-icon" aria-label={`Skip ${h.from}`} title="No question here" onClick={() => setER({ usedHints: [...(er.usedHints || []), h.from] })}><X size={12} /></button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <div className="dv-sub">Success checklist</div>
           <div className="dv-list">
             {data.endResult.checklist.map((c, i) => (
@@ -715,11 +739,16 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
                 <RowTools list={data.endResult.checklist} i={i} onChange={checklist => set({ endResult: { ...data.endResult, checklist } })} />
               </div>
             ))}
-            <button type="button" className="ss-btn-sm" onClick={() => set({ endResult: { ...data.endResult, checklist: [...data.endResult.checklist, { text: '', done: false }] } })}><Plus size={13} /> Add item</button>
+            <div className="sc-tools">
+              <button type="button" className="ss-btn-sm" onClick={() => setER({ checklist: [...er.checklist, { text: '', done: false }] })}><Plus size={13} /> Add item</button>
+              <button type="button" className="ss-btn-sm" disabled={!fill.length} title="One item for each objective, Must requirement, rule and question not on the list yet"
+                onClick={() => setER({ checklist: [...er.checklist, ...fill] })}><Wand2 size={13} /> Fill from earlier sections{fill.length ? ` (${fill.length})` : ''}</button>
+            </div>
           </div>
           {notes}
         </>
       )
+    }
     case '2.1': {
       const m = data.modeling
       const setM = patch => set({ modeling: { ...m, ...patch } })

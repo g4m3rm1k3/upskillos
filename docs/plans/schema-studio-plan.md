@@ -142,6 +142,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | 1.3 things picked, not typed: each thing is a list (things already used, Scratch groups, tables, 2.2 Entity rows) with "New thing…" (hint "Did you mean X?" one or two letters off, `closeTo`) and "Rename everywhere…" (`renameThing`, merges letters when a step then names it twice); warning when two things look like one spelled two ways | done, checked in Chromium |
 | Scratch keeps items made into tables: an item gets `tableId` instead of leaving the list; "In tables" lists them (Use again, Delete); when the table is deleted the stale id is dropped (`scratchOf`) and the items are back in the list | done, checked in Chromium |
 | 1.3 rules: Type and Enforced where are lists (`RULE_TYPES`, `RULE_WHERE`, column flag `other: true`, `ChoiceCell`) with Other… for your own; the guide has a table of the types | done, checked in Chromium |
+| 1.4 filled from earlier sections (`endResult.js`): Draft from earlier sections (holds: 1.3 things; used by: who the roles are for; to: the processes; "It replaces ____" left blank), Where questions hide (steps that read data and Must requirements; Start a question or skip, `usedHints`), Fill the checklist (each objective, Must requirement, rule with where, question; skips IDs already listed) | done, checked in Chromium |
 
 ## Known limits / next
 
