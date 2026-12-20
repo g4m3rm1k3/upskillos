@@ -111,6 +111,17 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Docs tab (`DocsView.jsx`): the document saved in the design (`design.doc`), Monaco + shared MarkdownToolbar + preview with live diagrams; generated parts between `<!-- auto:name -->` markers, `refreshDoc` rewrites only those; column Description fills Meaning | done, checked in Chromium |
 | Seed scripts as a saved list (`design.seeds`, old `seedSql` read as seed.sql): upload several, tick which run, edit/rename/download/delete; in the Docs zip under `seeds/` | done, checked in Chromium (survives reload) |
 
+### Seventh round (2026-12-20)
+
+| Piece | State |
+|---|---|
+| Docs tab rebuilt as forms (`DocsView.jsx`): section list, a form per section (grids, CRUD tick boxes, nested goals/processes), generated sections read-only with notes; data in `design.docData`, Markdown built by `docs.js` | done, checked in Chromium |
+| Guide as help per section (`docGuide.md`, owner's guide with the examples rewritten to the vet clinic) | done |
+| Example loads a fully filled document (`exampleDocData` in `examples.js`), column Descriptions filled | done |
+| Word export (`exportDocx.js`, `docx` package loaded on demand; Markdown → Word with tables, lists, embedded diagrams) | done; file checked structurally (18 tables, 15 images), not yet opened in Word here |
+| Noise removed: empty rows/fields left out, tables can be left out of the document, 3.2/3.4 no longer repeat keys | done |
+| Export checks (`exportChecks`): errors/warnings open a list before export, notes don't block | done, checked in Chromium |
+
 ## Known limits / next
 
 - CHECK constraints are read back from imported SQL only when written on the column's own line;

@@ -80,6 +80,7 @@
     "acorn": "^8.17.0",
     "d3": "^7.9.0",
     "d3-selection": "^3.0.0",
+    "docx": "^9.18.0",
     "fabric": "^7.4.0",
     "fflate": "^0.8.2",
     "firebase": "^12.14.0",
@@ -113,11 +114,13 @@
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
     "sql.js": "^1.12.0",
     "three": "0.186.0",
     "tone": "^15.1.22",
     "trystero": "^0.23.1",
-    "ts-fsrs": "^5.4.2"
+    "ts-fsrs": "^5.4.2",
+    "unified": "^11.0.5"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.2",

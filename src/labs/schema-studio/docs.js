@@ -1,15 +1,23 @@
-// The design written up as a Markdown document: a database requirements and design template
-// with every part the design can answer filled in (tables, keys, relationships, types, rules
-// the constraints enforce, the normalization proof, ERDs as images and as Mermaid text) and
-// the parts only a person can answer (stakeholders, requirements, decisions) left blank.
-// Meant to be handed to a developer or an agent along with schema.sql.
+// The design document: a database requirements and design write-up. The parts only a person
+// can answer (stakeholders, requirements, rules, decisions) come from the forms on the Docs tab
+// (design.docData); the parts the design can answer (entities, keys, relationships, types, the
+// rules the constraints enforce, the normalization proof, ERDs as images and Mermaid text) are
+// generated from the design every time, so they never go stale. Output is Markdown, which the
+// Docs tab previews and exportDocx turns into Word.
 import { analyzeTable, applySplit, dependencyGroups, relationships, splitTable } from './model.js'
+import { validateDesign } from './validate.js'
 import { stepSheets } from './NormalizeView.jsx'
 import { safeFileName } from './exportPng.js'
 
 const cell = v => String(v ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const row = cells => `| ${cells.map(cell).join(' | ')} |`
-const table = (head, rows) => [row(head), row(head.map(() => '---')), ...(rows.length ? rows : [head.map(() => '')]).map(row)].join('\n')
+// A row with nothing typed in it (apart from its generated ID) is left out, and so is a table
+// with no rows left: the document shows only what was filled in.
+const emptyRow = cells => cells.every((v, i) => String(v ?? '').trim() === '' || (i === 0 && /^[A-Z]{1,2}-?\d+(\.\d+)?$/.test(String(v))))
+const table = (head, rows) => {
+  const kept = rows.filter(r => !emptyRow(r))
+  return kept.length ? [row(head), row(head.map(() => '---')), ...kept.map(row)].join('\n') : ''
+}
 const list = names => (!names.length ? '' : names.length === 1 ? names[0] : `(${names.join(', ')})`)
 
 // The image files the document links to; the export renders exactly these.
@@ -68,7 +76,7 @@ function enforcedRules(design) {
       }
     }
   }
-  return out.map((r, i) => [`BR-${String(i + 1).padStart(2, '0')}`, ...r])
+  return out.map((r, i) => [`C-${String(i + 1).padStart(2, '0')}`, ...r])
 }
 
 function normalizationBlock(t, images) {
@@ -96,107 +104,259 @@ function normalizationBlock(t, images) {
   return lines.join('\n')
 }
 
-// Generated parts sit between markers, so "Refresh from design" can rewrite them and leave
-// everything the person wrote alone. The markers are HTML comments: invisible when rendered.
-const AUTO_RE = /<!-- auto:([\w-]+)[^>]*-->[\s\S]*?<!-- \/auto:\1 -->/g
-const auto = (name, ...parts) => `<!-- auto:${name} (Schema Studio refreshes this part from the design: edit outside it) -->\n\n${parts.join('\n\n')}\n\n<!-- /auto:${name} -->`
+export const pad2 = n => String(n).padStart(2, '0')
+const blank = v => (v == null || String(v).trim() === '')
+const orBlank = (v, hint = '____') => (blank(v) ? hint : String(v).trim())
 
-// Every generated block of a design's document, by name.
-function autoBlocks(design, images) {
-  const rels = relationships(design)
-  const nfs = design.tables.map(t => [t, analyzeTable(t)])
-  const rules = enforcedRules(design)
-  const glance = tables => table(['Table', 'Columns'], tables.map(t => [t.name.toUpperCase(), t.columns.map(c => `${c.name}${c.pk ? ' (PK)' : ''}${c.fk?.table ? ' (FK)' : ''}`).join(', ')]))
-  const splits = nfs.filter(([t, a]) => a.issues.length && !t.keepForm)
+// ── The document's data, as the forms edit it ───────────────────────────────
+export function emptyDocData() {
   return {
-    rules: auto('rules', 'Rules the schema already enforces (add the rest below this part):', table(['ID', 'Rule (always true or false)', 'Type', 'Enforced where: constraint, trigger, or application'], rules)),
-    entities: auto('entities', ...design.tables.flatMap(t => {
-      const key = t.columns.filter(c => c.pk).map(c => c.name)
-      return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : '(none)'}`, table(['Attribute', 'Meaning', 'Example', 'Required?', 'Notes: identifier, composite, multi-valued, derived'],
-        t.columns.map((c, i) => [c.name, c.note || '', t.rows[0]?.[i] ?? '', c.pk || c.notNull ? 'Yes' : 'No',
-          [c.pk && 'identifier', c.fk?.table && `refers to ${c.fk.table}.${c.fk.column}`].filter(Boolean).join('; ')]))]
-    }), 'Relationships in words (one sentence each, both directions):',
-    rels.map(r => `- Each ${r.to.name} has ${childWords(r)} ${r.from.name}; each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name} (through ${r.fromColumn.name}).`).join('\n') || '- (none yet)'),
-    'erd-draft': auto('erd-draft', `![Draft ERD](${images.draft})`, 'Mermaid text of the same diagram (renders on GitHub and in most Markdown viewers):', '```mermaid\n' + mermaidErd(design) + '\n```'),
-    keys: auto('keys', 'At a glance:', glance(design.tables), table(['Table', 'Primary key', 'Foreign keys and what they point to', 'Other unique columns'], design.tables.map(t => [t.name,
-      list(t.columns.filter(c => c.pk).map(c => c.name)) || '(none)',
-      t.columns.filter(c => c.fk?.table).map(c => `${c.name} → ${c.fk.table}.${c.fk.column}`).join('; '),
-      t.columns.filter(c => c.unique && !c.pk).map(c => c.name).join(', ')]))),
-    relationships: auto('relationships', table(['Relationship', 'Reading A to B', 'Reading B to A', 'Type', 'How it is built'], rels.map(r => [
-      `${r.to.name} – ${r.from.name}`, `Each ${r.to.name} has ${childWords(r)} ${r.from.name}`, `Each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name}`,
-      r.many ? '1 : M' : '1 : 1', `FK ${r.from.name}.${r.fromColumn.name} → ${r.to.name}.${r.toColumn?.name}${r.many ? '' : ' (UNIQUE)'}${r.fromColumn.fk?.onDelete ? `, ON DELETE ${r.fromColumn.fk.onDelete}` : ''}`]))),
-    types: auto('types', table(['Table', 'Column', 'Type and size', 'Null?', 'Constraint or default'], design.tables.flatMap(t => t.columns.map(c => [
-      t.name, c.name, c.type, c.pk || c.notNull ? 'NOT NULL' : 'NULL',
-      [c.pk && 'PRIMARY KEY', c.unique && !c.pk && 'UNIQUE', c.default !== '' && c.default != null && `DEFAULT ${c.default}`, c.check?.trim() && `CHECK (${c.check.trim()})`, c.fk?.table && `REFERENCES ${c.fk.table}(${c.fk.column})`].filter(Boolean).join(', ')])))),
-    normalization: auto('normalization', ...design.tables.map(t => normalizationBlock(t, images)),
-      'Proof summary:', table(['Table', 'Primary key', 'Dependencies found', '1NF', '2NF', '3NF', 'Verdict'], nfs.map(([t, a]) => {
-        const n = a.form === 'none' ? 0 : a.form === '1NF' ? 1 : a.form === '2NF' ? 2 : 3
-        return [t.name, list(a.key) || '(none)', dependencyGroups(t).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; '),
-          n >= 1 ? 'Yes' : 'No', n >= 2 ? 'Yes' : 'No', n >= 3 ? 'Yes' : 'No',
-          a.intended ? `${a.form}, kept on purpose` : a.assumed ? '3NF assumed (dependencies not reviewed)' : n === 3 ? '3NF' : `${a.form}: split`]
-      }))),
-    final: auto('final', `![Final ERD](${images.final})`, 'What changed from the draft ERD, and why:', splits.length
-      ? splits.map(([t, a]) => `- ${t.name} was split to remove ${a.issues.length} ${a.form === '1NF' ? 'partial/transitive' : 'transitive'} dependenc${a.issues.length === 1 ? 'y' : 'ies'}: ${splitTable(t, []).map(x => x.name).join(', ')}.`).join('\n')
-      : '- Nothing: every table was already in 3NF (or kept below it on purpose).',
-    ...(images.finalDesign ? ['Final tables:', glance(images.finalDesign.tables), '```mermaid\n' + mermaidErd(images.finalDesign) + '\n```'] : [])),
-    gaps: auto('gaps', rules.filter(r => /Application/.test(r[3])).map(r => `- ${r[0]}: ${r[1]} (application or trigger)`).join('\n') || '- (nothing the schema leaves to the application yet)'),
+    header: { name: '', version: '1.0', author: '', readers: '', inScope: '', outScope: '', assumptions: '', dbms: 'SQLite', scenario: '' },
+    stakeholders: [],
+    purpose: '',
+    goals: [],
+    requirements: [],
+    roleAreas: [],
+    roles: [],
+    processes: [],
+    rules: [],
+    endResult: { description: '', questions: [], checklist: [] },
+    modeling: { considered: '', chosen: 'Entity-relationship model, normalized to 3NF', reason: '', notation: 'Crow’s foot' },
+    candidates: [],
+    decisions: [],
+    summary: '',
+    trace: [],
+    schemaGaps: '',
+    gaps: '',
+    sources: [],
+    notes: {},
+    excludeTables: [],
   }
 }
 
-export function designDoc(design, { title = 'Database', date = new Date().toISOString().slice(0, 10) } = {}) {
-  const images = docImages(design)
-  const A = autoBlocks(design, images)
-  const ents = design.tables.map(t => t.name)
-  const nfs = design.tables.map(t => [t, analyzeTable(t)])
-  const rules = enforcedRules(design)
-  const s = []
-  const p = (...x) => x.forEach(v => s.push(v, ''))
-
-  p(`# ${title}: Database Requirements and Design`)
-  p('> Started by Schema Studio on ' + date + '. The parts between “auto” markers (tables, keys, relationships, types, enforced rules, normalization, ERDs) come from the design, and “Refresh from design” updates them. Everything else is yours: fill in the ____ and the empty rows. `schema.sql` beside this file builds the database.')
-
-  p('## 0. Project header and stakeholders', '### 0.1 Header')
-  p([`- Name: ${title}`, `- Version and date: 1.0, ${date}`, '- Author:', '- Intended readers:', '- In scope:', '- Out of scope:', '- Assumptions (A-1, A-2, ...):',
-    '- Target DBMS: SQLite (schema.sql is standard SQL; check types and AUTOINCREMENT for another DBMS)', '- Source scenario (paste or link):'].join('\n'))
-  p('### 0.2 Stakeholders', table(['Stakeholder', 'Type', 'Goal', 'What they do with the data', 'Power H/M/L', 'Interest H/M/L', 'How I will hear from them'], []))
-
-  p('## 1. Requirement gathering', '### 1.1 Purpose, goals, and objectives', 'Purpose: The database exists to ___ for ___ so that ___.')
-  p('- G1: [broad outcome]\n  - O1.1: [specific, measurable, time-based step]\n- G2: [broad outcome]\n  - O2.1:')
-  p('### 1.2 User requirements', table(['ID', 'Type F or NF', 'Requirement: [Stakeholder] needs to ___ so that ___', 'Stakeholder', 'Priority Must, Should, Could', 'Check that proves it'], [['UR-01', '', '', '', '', '']]))
-  p('Roles and permissions (C = create, R = read, U = update, D = delete):', table(['Role', ...ents, 'Reports'], []))
-  p('### 1.3 Business processes and restrictions', 'Process P1: [verb phrase]\n1. [Step] (reads / creates / changes: [data])\n2. ')
-  p(A.rules, table(['ID', 'Rule (always true or false)', 'Type', 'Enforced where: constraint, trigger, or application'], [[`BR-${String(rules.length + 1).padStart(2, '0')}`, '', '', '']]))
-  p('### 1.4 End result', 'The finished database (2 to 3 sentences: what it holds, who uses it, what it replaces):', 'Questions it must answer:\n- Q1:\n- Q2:', 'Success checklist:\n- [ ] [Must requirement or goal met]')
-
-  p('## 2. Conceptual design', '### 2.1 Modeling approach')
-  p('- Approaches considered:\n- Chosen approach: Entity-relationship model, normalized to 3NF\n- Reason (tied to my requirements):\n- Notation: Crow’s foot')
-  p('### 2.2 What is in the model and what is left out', table(['Candidate', 'Decision: entity, attribute, or left out', 'Reason', 'Requirement or rule'], ents.map(n => [n, 'Entity', '', ''])))
-  p('### 2.3 Data sets: entities and attributes', 'Each column’s Meaning comes from its Description in the properties panel.', A.entities)
-
-  p('## 3. Design revision', '### 3.1 Draft ERD', A['erd-draft'])
-  p('### 3.2 Primary and foreign keys', A.keys)
-  p('### 3.3 Table relationships', A.relationships)
-  p('### 3.4 Data types and sizes', A.types)
-  p('### 3.5 Normalization', A.normalization)
-
-  p('## 4. Design finalization', '### 4.1 Final ERD', A.final)
-  p('### 4.2 Process summary', 'In a few paragraphs: the decisions that shaped the design, what changed after normalization, and what I assumed.')
-  p(table(['Decision', 'Options', 'Choice', 'Reason'], nfs.filter(([, a]) => a.intended).map(([t, a]) => [`Normal form of ${t.name}`, '3NF, or keep denormalized', `Keep in ${a.form}`, '____'])))
-  p('### 4.3 How the design achieves the end result', table(['Item (G, UR, BR, or Q)', 'How the design meets it', 'Where: tables and columns'], rules.map(r => [r[0], r[3], ''])))
-  p('What the schema does not do by itself, and what does:', A.gaps)
-  p('Gaps and next steps:', '## Sources')
-  return s.join('\n')
+// A saved document with any fields a later version added.
+export function docDataOf(design) {
+  const d = emptyDocData()
+  const saved = design.docData || {}
+  return { ...d, ...saved, header: { ...d.header, ...saved.header }, endResult: { ...d.endResult, ...saved.endResult }, modeling: { ...d.modeling, ...saved.modeling }, notes: { ...saved.notes } }
 }
 
-// The document with its generated parts brought up to date with the design. Parts the person
-// deleted stay deleted; everything outside the markers is kept exactly.
-export function refreshDoc(doc, design) {
-  const A = autoBlocks(design, docImages(design))
-  return doc.replace(AUTO_RE, (whole, name) => A[name] ?? whole)
+// The design as the document sees it: without the tables left out of the document.
+export function docDesign(design, data) {
+  const out = new Set(data?.excludeTables || [])
+  return out.size ? { ...design, tables: design.tables.filter(t => !out.has(t.name)) } : design
 }
 
-// The title the document gives itself (its first heading, before the colon), for file names.
-export const docTitle = doc => (/^#\s+(.+?)(:|$)/m.exec(doc || '')?.[1] || 'Database').trim()
+export const docTitle = data => orBlank(data?.header?.name, 'Database')
 
-// Markdown for a file: the markers are only for the studio.
-export const stripMarkers = doc => doc.replace(/\n?<!-- \/?auto:[^>]*-->\n?/g, '\n').replace(/\n{3,}/g, '\n\n')
+// The sections, in order, with the part each belongs to. auto: written from the design.
+export const PARTS = [
+  { id: '0', title: '0. Project header and stakeholders' },
+  { id: '1', title: '1. Requirement gathering' },
+  { id: '2', title: '2. Conceptual design' },
+  { id: '3', title: '3. Design revision' },
+  { id: '4', title: '4. Design finalization' },
+]
+export const SECTIONS = [
+  { id: '0.1', title: 'Header' },
+  { id: '0.2', title: 'Stakeholders' },
+  { id: '1.1', title: 'Purpose, goals, and objectives' },
+  { id: '1.2', title: 'User requirements' },
+  { id: '1.3', title: 'Business processes and restrictions' },
+  { id: '1.4', title: 'End result' },
+  { id: '2.1', title: 'Modeling approach' },
+  { id: '2.2', title: 'What is in the model and what is left out' },
+  { id: '2.3', title: 'Data sets: entities and attributes', auto: true },
+  { id: '3.1', title: 'Draft ERD', auto: true },
+  { id: '3.2', title: 'Primary and foreign keys', auto: true },
+  { id: '3.3', title: 'Table relationships', auto: true },
+  { id: '3.4', title: 'Data types and sizes', auto: true },
+  { id: '3.5', title: 'Normalization', auto: true },
+  { id: '4.1', title: 'Final ERD', auto: true },
+  { id: '4.2', title: 'Process summary' },
+  { id: '4.3', title: 'How the design achieves the end result' },
+  { id: 'sources', title: 'Sources' },
+]
+
+// IDs the forms show beside each row.
+export const ids = {
+  stakeholder: () => '',
+  goal: i => `G${i + 1}`,
+  objective: (g, i) => `O${g + 1}.${i + 1}`,
+  requirement: i => `UR-${pad2(i + 1)}`,
+  process: i => `P${i + 1}`,
+  rule: i => `BR-${pad2(i + 1)}`,
+  question: i => `Q${i + 1}`,
+}
+
+const CRUD = ['C', 'R', 'U', 'D']
+export const permText = v => (Array.isArray(v) ? (v.length === 4 ? 'all' : v.length ? CRUD.filter(x => v.includes(x)).join(' ') : 'none') : orBlank(v, ''))
+
+// Markdown for one section (without its heading).
+function sectionBody(id, design, data, ctx) {
+  const { images, rels, nfs, rules } = ctx
+  const h = data.header
+  const notes = blank(data.notes[id]) ? [] : [data.notes[id].trim()]
+  const lines = text => String(text || '').split('\n').map(x => x.trim()).filter(Boolean)
+  const glance = tables => table(['Table', 'Columns'], tables.map(t => [t.name.toUpperCase(), t.columns.map(c => `${c.name}${c.pk ? ' (PK)' : ''}${c.fk?.table ? ' (FK)' : ''}`).join(', ')]))
+  switch (id) {
+    case '0.1': {
+      const as = lines(h.assumptions)
+      const field = (label, v) => (blank(v) ? null : `- ${label}: ${String(v).trim()}`)
+      const sc = lines(h.scenario)
+      return [[
+        field('Name', h.name), `- Version and date: ${[h.version, ctx.date].filter(x => !blank(x)).join(', ')}`, field('Author', h.author),
+        field('Intended readers', h.readers), field('In scope', h.inScope), field('Out of scope', h.outScope),
+        as.length ? `- Assumptions:\n${as.map(a => `  - ${a}`).join('\n')}` : null,
+        field('Target DBMS', h.dbms), sc.length === 1 ? field('Source scenario', sc[0]) : sc.length ? '- Source scenario:' : null,
+      ].filter(Boolean).join('\n'), ...(sc.length > 1 ? [sc.map(x => `> ${x}`).join('\n>\n')] : [])]
+    }
+    case '0.2':
+      return [table(['Stakeholder', 'Type', 'Goal', 'What they do with the data', 'Power H/M/L', 'Interest H/M/L', 'How I will hear from them'],
+        data.stakeholders.map(x => [x.name, x.type, x.goal, x.data, x.power, x.interest, x.contact])), ...notes]
+    case '1.1':
+      return [blank(data.purpose) ? '' : `Purpose: ${data.purpose.trim()}`,
+        data.goals.filter(g => !blank(g.text)).map((g, gi) => [`- ${ids.goal(gi)}: ${g.text.trim()}`, ...(g.objectives || []).filter(o => !blank(o)).map((o, oi) => `  - ${ids.objective(gi, oi)}: ${o.trim()}`)].join('\n')).join('\n'), ...notes]
+    case '1.2': {
+      const areas = data.roleAreas.length ? data.roleAreas : [...design.tables.map(t => t.name), 'Reports']
+      return [table(['ID', 'Type F or NF', 'Requirement', 'Stakeholder', 'Priority', 'Check that proves it'],
+        data.requirements.map((r, i) => [ids.requirement(i), r.type, r.text, r.stakeholder, r.priority, r.check])),
+      ...(data.roles.length ? ['Roles and permissions (C = create, R = read, U = update, D = delete):', table(['Role', ...areas], data.roles.map(r => [r.role, ...areas.map(a => permText(r.perms?.[a]))]))] : []), ...notes]
+    }
+    case '1.3':
+      return [
+        ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}: ${orBlank(p.name)}`, ...(p.steps || []).filter(st => !blank(st.text)).map((st, si) => `${si + 1}. ${st.text.trim()}${blank(st.data) ? '' : ` *(${st.data.trim()})*`}`)].join('\n')),
+        ...(data.rules.length ? ['Business rules:', table(['ID', 'Rule (always true or false)', 'Type', 'Enforced where: constraint, trigger, or application'], data.rules.map((r, i) => [ids.rule(i), r.text, r.type, r.where]))] : []),
+        ...(rules.length ? ['Rules the schema already enforces (from its constraints):', table(['ID', 'Rule', 'Type', 'Enforced by'], rules)] : []), ...notes]
+    case '1.4':
+      const qs = data.endResult.questions.map((q, i) => [i, q]).filter(([, q]) => !blank(q))
+      const cl = data.endResult.checklist.filter(c => !blank(c.text))
+      return [orBlank(data.endResult.description, ''),
+        ...(qs.length ? ['Questions it must answer:', qs.map(([i, q]) => `- ${ids.question(i)}: ${q.trim()}`).join('\n')] : []),
+        ...(cl.length ? ['Success checklist:', cl.map(c => `- [${c.done ? 'x' : ' '}] ${c.text.trim()}`).join('\n')] : []), ...notes]
+    case '2.1': {
+      const m = data.modeling
+      return [[['Approaches considered', m.considered], ['Chosen approach', m.chosen], ['Reason (tied to my requirements)', m.reason], ['Notation', m.notation]].filter(([, v]) => !blank(v)).map(([k, v]) => `- ${k}: ${v.trim()}`).join('\n'), ...notes]
+    }
+    case '2.2':
+      return [table(['Candidate', 'Decision: entity, attribute, or left out', 'Reason', 'Requirement or rule'], data.candidates.map(c => [c.candidate, c.decision, c.reason, c.ref])), ...notes]
+    case '2.3':
+      return [...design.tables.flatMap(t => {
+        const key = t.columns.filter(c => c.pk).map(c => c.name)
+        return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : '(none)'}`, table(['Attribute', 'Meaning', 'Example', 'Required?', 'Notes: identifier, composite, multi-valued, derived'],
+          t.columns.map((c, i) => [c.name, c.note || '', t.rows[0]?.[i] ?? '', c.pk || c.notNull ? 'Yes' : 'No',
+            [c.pk && 'identifier', c.fk?.table && `refers to ${c.fk.table}.${c.fk.column}`].filter(Boolean).join('; ')]))]
+      }), 'Relationships in words (one sentence each, both directions):',
+      rels.map(r => `- Each ${r.to.name} has ${childWords(r)} ${r.from.name}; each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name} (through ${r.fromColumn.name}).`).join('\n') || '- (none yet)', ...notes]
+    case '3.1':
+      return [`![Draft ERD](${images.draft})`, 'Tables at a glance:', glance(design.tables), 'Mermaid text of the same diagram (renders on GitHub and in most Markdown viewers):', '```mermaid\n' + mermaidErd(design) + '\n```', ...notes]
+    case '3.2':
+      return [table(['Table', 'Primary key', 'Foreign keys and what they point to', 'Other unique columns'], design.tables.map(t => [t.name,
+        list(t.columns.filter(c => c.pk).map(c => c.name)) || '(none)',
+        t.columns.filter(c => c.fk?.table).map(c => `${c.name} → ${c.fk.table}.${c.fk.column}`).join('; '),
+        t.columns.filter(c => c.unique && !c.pk).map(c => c.name).join(', ')])), ...notes]
+    case '3.3':
+      return [table(['Relationship', 'Reading A to B', 'Reading B to A', 'Type', 'How it is built'], rels.map(r => [
+        `${r.to.name} – ${r.from.name}`, `Each ${r.to.name} has ${childWords(r)} ${r.from.name}`, `Each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name}`,
+        r.many ? '1 : M' : '1 : 1', `FK ${r.from.name}.${r.fromColumn.name} → ${r.to.name}.${r.toColumn?.name}${r.many ? '' : ' (UNIQUE)'}${r.fromColumn.fk?.onDelete ? `, ON DELETE ${r.fromColumn.fk.onDelete}` : ''}`])), ...notes]
+    case '3.4':
+      // Keys and uniqueness are in 3.2; this table is only about each column's values.
+      return ['Keys are in 3.2 and relationships in 3.3; this lists what each column may hold.', table(['Table', 'Column', 'Type and size', 'Null?', 'Default or check'], design.tables.flatMap(t => t.columns.map(c => [
+        t.name, c.name, c.type, c.pk || c.notNull ? 'NOT NULL' : 'NULL',
+        [c.default !== '' && c.default != null && `DEFAULT ${c.default}`, c.check?.trim() && `CHECK (${c.check.trim()})`].filter(Boolean).join(', ')]))), ...notes]
+    case '3.5':
+      return [...design.tables.map(t => normalizationBlock(t, images)), 'Proof summary:',
+        table(['Table', 'Primary key', 'Dependencies found', '1NF', '2NF', '3NF', 'Verdict'], nfs.map(([t, a]) => {
+          const n = a.form === 'none' ? 0 : a.form === '1NF' ? 1 : a.form === '2NF' ? 2 : 3
+          return [t.name, list(a.key) || '(none)', dependencyGroups(t).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; '),
+            n >= 1 ? 'Yes' : 'No', n >= 2 ? 'Yes' : 'No', n >= 3 ? 'Yes' : 'No',
+            a.intended ? `${a.form}, kept on purpose` : a.assumed ? '3NF assumed (dependencies not reviewed)' : n === 3 ? '3NF' : `${a.form}: split`]
+        })), ...notes]
+    case '4.1': {
+      const splits = nfs.filter(([t, a]) => a.issues.length && !t.keepForm)
+      return [`![Final ERD](${images.final})`, 'What changed from the draft ERD, and why:', splits.length
+        ? splits.map(([t, a]) => `- ${t.name} was split to remove ${a.issues.length} ${a.form === '1NF' ? 'partial/transitive' : 'transitive'} dependenc${a.issues.length === 1 ? 'y' : 'ies'}: ${splitTable(t, []).map(x => x.name).join(', ')}.`).join('\n')
+        : '- Nothing: every table was already in 3NF (or kept below it on purpose).', ...notes,
+      ...(images.finalDesign ? ['Final tables:', glance(images.finalDesign.tables), '```mermaid\n' + mermaidErd(images.finalDesign) + '\n```'] : [])]
+    }
+    case '4.2': {
+      const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '____' }))
+      return [orBlank(data.summary, ''),
+        table(['Decision', 'Options', 'Choice', 'Reason'], [...data.decisions, ...kept].map(x => [x.decision, x.options, x.choice, x.reason])), ...notes]
+    }
+    case '4.3': {
+      const appRules = [...data.rules.map((r, i) => [ids.rule(i), r.text, r.where]).filter(r => /app|trigger|code/i.test(r[2] || '')),
+        ...rules.filter(r => /Application/.test(r[3])).map(r => [r[0], r[1], r[3]])]
+      const beyond = [orBlank(data.schemaGaps, ''), appRules.map(r => `- ${r[0]}: ${r[1]} (${r[2] || 'application'})`).join('\n')].filter(Boolean).join('\n\n')
+      return [table(['Item (G, UR, BR, or Q)', 'How the design meets it', 'Where: tables and columns'], data.trace.filter(x => !blank(x.item) || !blank(x.how)).map(x => [x.item, x.how, x.where])),
+        ...(beyond ? ['What the schema does not do by itself, and what does:', beyond] : []),
+        ...(blank(data.gaps) ? [] : ['Gaps and next steps:', data.gaps.trim()]), ...notes]
+    }
+    case 'sources':
+      return [data.sources.filter(x => !blank(x)).map(x => `- ${x.trim()}`).join('\n')]
+    default:
+      return []
+  }
+}
+
+function context(design, date) {
+  return {
+    images: docImages(design),
+    rels: relationships(design),
+    nfs: design.tables.map(t => [t, analyzeTable(t)]),
+    rules: enforcedRules(design),
+    date,
+  }
+}
+
+// One section as Markdown, for the Docs tab's view of a generated section.
+export function sectionMarkdown(design, data, id, { date = new Date().toISOString().slice(0, 10) } = {}) {
+  const d = docDesign(design, data)
+  return sectionBody(id, d, data, context(d, date)).filter(Boolean).join('\n\n')
+}
+
+export function designDoc(design, { data = docDataOf(design), date = new Date().toISOString().slice(0, 10) } = {}) {
+  design = docDesign(design, data)
+  const ctx = context(design, date)
+  const out = [`# ${docTitle(data)}: Database Requirements and Design`]
+  let part = null
+  for (const sec of SECTIONS) {
+    const p = sec.id.split('.')[0]
+    if (sec.id !== 'sources' && p !== part) { part = p; out.push(`## ${PARTS.find(x => x.id === p).title}`) }
+    out.push(sec.id === 'sources' ? '## Sources' : `### ${sec.id} ${sec.title}`)
+    const body = sectionBody(sec.id, design, data, ctx).filter(Boolean)
+    if (sec.id === 'sources' && !body.length) { out.pop(); continue }
+    out.push(...body)
+  }
+  return out.join('\n\n') + '\n'
+}
+
+// What to look at before exporting: design errors, tables not verified, sections not filled.
+// Each item: { level: 'error' | 'warning' | 'info', text, section?, tableId? }.
+export function exportChecks(design, data) {
+  const d = docDesign(design, data)
+  const out = []
+  const add = (level, text, where = {}) => out.push({ level, text, ...where })
+  for (const p of validateDesign(d)) if (p.level === 'error') add('error', `${p.where ? `${p.where}: ` : ''}${p.text}`, { tableId: p.tableId })
+  for (const t of d.tables) {
+    const a = analyzeTable(t)
+    if (a.assumed) add('warning', `${t.name}: functional dependencies not reviewed (3NF?). Its normalization proof is an assumption.`, { tableId: t.id, section: '3.5' })
+    else if ((a.form === '1NF' || a.form === '2NF') && !a.intended) add('info', `${t.name} is in ${a.form}. The document shows it split in the final ERD; apply the split if the design should match.`, { tableId: t.id, section: '4.1' })
+  }
+  const noNote = d.tables.reduce((n, t) => n + t.columns.filter(c => blank(c.note)).length, 0)
+  if (noNote) add('info', `${noNote} column${noNote === 1 ? ' has' : 's have'} no Description, so 2.3’s Meaning is empty for ${noNote === 1 ? 'it' : 'them'}.`, { section: '2.3' })
+  const sectionFilled = {
+    '0.1': !blank(data.header.name), '0.2': data.stakeholders.length > 0, '1.1': !blank(data.purpose) && data.goals.length > 0,
+    '1.2': data.requirements.some(r => !blank(r.text)), '1.3': data.rules.some(r => !blank(r.text)) || data.processes.length > 0,
+    '1.4': data.endResult.questions.some(q => !blank(q)), '2.1': !blank(data.modeling.reason), '2.2': data.candidates.length > 0,
+    '4.2': !blank(data.summary), '4.3': data.trace.some(x => !blank(x.how)),
+  }
+  for (const sec of SECTIONS) if (sectionFilled[sec.id] === false) add('warning', `${sec.id} ${sec.title} is empty.`, { section: sec.id })
+  data.rules.forEach((r, i) => { if (!blank(r.text) && blank(r.where)) add('warning', `${ids.rule(i)} has no enforcement point.`, { section: '1.3' }) })
+  const traced = data.trace.map(x => x.item || '').join(' ')
+  data.requirements.forEach((r, i) => {
+    if (r.priority === 'Must' && !blank(r.text) && !traced.includes(ids.requirement(i))) add('warning', `${ids.requirement(i)} (Must) is not in the 4.3 traceability table.`, { section: '4.3' })
+  })
+  const rank = { error: 0, warning: 1, info: 2 }
+  return out.sort((a, b) => rank[a.level] - rank[b.level])
+}

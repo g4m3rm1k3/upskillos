@@ -4,7 +4,7 @@
 // read back). PNGs of the diagram and of every 3NF table. Plan: docs/plans/schema-studio-plan.md
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
-  FileJson, FileText, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
+  FileJson, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
   Undo2, FilePlus2, Images, Maximize,
 } from 'lucide-react'
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
@@ -13,7 +13,7 @@ import SqlView from './SqlView.jsx'
 import DbView from './DbView.jsx'
 import NormalizeView, { stepSheets } from './NormalizeView.jsx'
 import DepDiagram from './DepDiagram.jsx'
-import { designDoc, docImages, docTitle, refreshDoc, stripMarkers } from './docs.js'
+import { designDoc, docDataOf, docDesign, docImages, docTitle } from './docs.js'
 import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
 import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable } from './model.js'
@@ -227,29 +227,27 @@ export default function SchemaStudio() {
   }
   // The design document: a Markdown write-up with its images, the SQL and the design file.
   // The document is the one on the Docs tab (refreshed from the design) when there is one.
-  function exportDocs(docText = design.doc) {
+  // The design document (Docs tab): 'word' saves the .docx alone, 'zip' saves everything.
+  function exportDocs(kind = 'zip') {
     if (!design.tables.length) return
-    let title
-    if (docText) title = docTitle(docText)
-    else {
-      title = window.prompt('Project name for the document', localStorage.getItem(`${STORAGE_KEY}.docTitle`) || 'Database')
-      if (title === null) return
-      localStorage.setItem(`${STORAGE_KEY}.docTitle`, title)
-    }
-    const doc = stripMarkers(docText ? refreshDoc(docText, design) : designDoc(design, { title }))
-    const images = docImages(design)
+    const data = docDataOf(design)
+    const title = docTitle(data)
+    const dd = docDesign(design, data)
+    const doc = designDoc(design, { data })
+    const images = docImages(dd)
     const sheets = [
-      { name: images.draft, design },
+      { name: images.draft, design: dd },
       ...(images.finalDesign ? [{ name: images.final, design: arrange(images.finalDesign, { details }) }] : []),
       ...Object.values(images.deps).flat().map(sh => ({ ...sh, name: sh.path })),
     ]
     const text = (name, body) => ({ name, blob: new Blob([body], { type: 'text/plain' }) })
+    const base = `${safeFileName(title)}_database_design`
     setExportJob({
-      kind: 'docs', sheets, zipName: `${safeFileName(title)}_database_design.zip`,
+      kind: 'docs', mode: kind, sheets, base, doc, title,
       files: [
-        text('database-design.md', doc),
+        text(`${base}.md`, doc),
         ...seedScripts(design).map(x => text(`seeds/${safeFileName(x.name.replace(/\.sql$/i, ''))}.sql`, x.sql)),
-        text('schema.sql', designSql(design, { withRows: true })),
+        text('schema.sql', designSql(dd, { withRows: true })),
         ...(images.finalDesign ? [text('schema_3nf.sql', designSql(images.finalDesign, { withRows: true }))] : []),
         text('design.schema.json', JSON.stringify(design, null, 2)),
       ],
@@ -260,10 +258,25 @@ export default function SchemaStudio() {
     if (!job) return
     try {
       if (job.kind === 'docs') {
-        const entries = [...job.files]
-        for (let i = 0; i < svgs.length; i++) entries.push({ name: job.sheets[i].name, blob: await svgToPngBlob(svgs[i]) })
-        await downloadPngZip(entries, job.zipName)
-        setStatus(`Saved ${job.zipName}: database-design.md, schema.sql and ${svgs.length} images. Fill in the blank parts of the .md.`)
+        // Each diagram as a PNG, with its size for Word (rendered at 2x).
+        const pngs = []
+        for (let i = 0; i < svgs.length; i++) {
+          const blob = await svgToPngBlob(svgs[i])
+          const bmp = await createImageBitmap(blob)
+          pngs.push({ name: job.sheets[i].name, blob, width: bmp.width / 2, height: bmp.height / 2 })
+          bmp.close?.()
+        }
+        const images = {}
+        for (const p of pngs) images[p.name] = { data: new Uint8Array(await p.blob.arrayBuffer()), width: p.width, height: p.height }
+        const { markdownToDocx } = await import('./exportDocx.js')
+        const docx = await markdownToDocx(job.doc, images, { title: job.title })
+        if (job.mode === 'word') {
+          downloadBlob(docx, `${job.base}.docx`)
+          setStatus(`Saved ${job.base}.docx with ${pngs.length} diagrams.`)
+        } else {
+          await downloadPngZip([{ name: `${job.base}.docx`, blob: docx }, ...job.files, ...pngs], `${job.base}.zip`)
+          setStatus(`Saved ${job.base}.zip: Word, Markdown, schema.sql, seed scripts and ${pngs.length} images.`)
+        }
       } else if (job.kind === 'diagram') {
         downloadBlob(await svgToPngBlob(svgs[0]), 'diagram.png')
         setStatus('Saved diagram.png')
@@ -325,7 +338,6 @@ export default function SchemaStudio() {
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
         <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
-        <button type="button" className="ss-btn" onClick={() => exportDocs()} disabled={!design.tables.length} title="A zip with a Markdown design document (requirements template with the tables, keys, relationships, types, rules and normalization filled in), its images, schema.sql and the design file"><FileText size={14} /> Docs</button>
         <span className="ss-sep" />
         <button type="button" className="ss-btn" onClick={() => downloadText(JSON.stringify(design, null, 2), 'design.schema.json', 'application/json')}><FileJson size={14} /> Save</button>
         <button type="button" className="ss-btn" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
@@ -352,7 +364,7 @@ export default function SchemaStudio() {
           <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} />
         </div>
       )}
-      {view === 'docs' && <DocsView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} details={details} onExportZip={exportDocs} />}
+      {view === 'docs' && <DocsView design={design} commitTyping={commit} details={details} onExport={exportDocs} />}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
       {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}
