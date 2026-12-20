@@ -53,6 +53,20 @@ describe('design document', () => {
     expect(checks.some(c => c.text === '1.2 User requirements is empty.')).toBe(true)
   })
 
+  it('uses the writer’s own columns: renamed, hidden, and added', () => {
+    const d = exampleDesign()
+    const data = docDataOf(d)
+    data.stakeholders[0].budget = '£5k'
+    data.columns = { stakeholders: { labels: { name: 'Who' }, hidden: ['contact'], extra: [{ key: 'budget', label: 'Budget' }] } }
+    const md = designDoc(d, { data, date: '2026-12-20' })
+    const head = md.split('\n').find(l => l.startsWith('| Who'))
+    expect(head).toContain('| Power H/M/L |')
+    expect(head).toContain('| Budget |')
+    expect(head).not.toContain('How I will hear')
+    expect(md).toContain('£5k')
+    expect(md).not.toContain('Weekly meeting')
+  })
+
   it('writes a Mermaid ERD with crow’s-foot ends', () => {
     const m = mermaidErd(design)
     expect(m).toContain('supplier ||--o{ stock_item : "supplier_id"')

@@ -131,14 +131,48 @@ export function emptyDocData() {
     sources: [],
     notes: {},
     excludeTables: [],
+    // Per table (GRIDS name): { labels: {key: heading}, hidden: [key], extra: [{key, label}] }
+    columns: {},
   }
+}
+
+// The form tables whose columns the writer can rename, hide, and add to. label: the form's
+// heading; doc: the document's heading when it differs. A renamed heading is used in both.
+const HML = ['H', 'M', 'L']
+export const GRIDS = {
+  stakeholders: [{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data' },
+    { key: 'power', label: 'Power', doc: 'Power H/M/L', options: HML, width: 70 }, { key: 'interest', label: 'Interest', doc: 'Interest H/M/L', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them' }],
+  requirements: [{ key: 'type', label: 'F / NF', doc: 'Type F or NF', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___', doc: 'Requirement' },
+    { key: 'stakeholder', label: 'Stakeholder', width: '14%' }, { key: 'priority', label: 'Priority', options: ['Must', 'Should', 'Could'], width: 90 }, { key: 'check', label: 'Check that proves it' }],
+  rules: [{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%' }, { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%' }],
+  candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision: entity, attribute, or left out', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
+    { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '16%' }],
+  decisions: [{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }],
+  trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', width: '18%' }, { key: 'how', label: 'How the design meets it' }, { key: 'where', label: 'Where: tables and columns' }],
+}
+
+// Every column of a table, built-in then added, with the writer's headings applied.
+export function allGridCols(data, name) {
+  const cfg = data?.columns?.[name] || {}
+  const hidden = new Set(cfg.hidden || [])
+  return [...GRIDS[name], ...(cfg.extra || []).map(c => ({ ...c, custom: true }))].map(c => {
+    const own = cfg.labels?.[c.key]
+    return { ...c, label: blank(own) ? c.label : own, doc: blank(own) ? (c.doc ?? c.label) : own, hidden: hidden.has(c.key) }
+  })
+}
+export const gridCols = (data, name) => allGridCols(data, name).filter(c => !c.hidden)
+
+// A form table as Markdown, in the writer's columns.
+function gridTable(data, name, rows, idOf) {
+  const cols = gridCols(data, name)
+  return table([...(idOf ? ['ID'] : []), ...cols.map(c => c.doc)], rows.map((r, i) => [...(idOf ? [idOf(i)] : []), ...cols.map(c => r[c.key])]))
 }
 
 // A saved document with any fields a later version added.
 export function docDataOf(design) {
   const d = emptyDocData()
   const saved = design.docData || {}
-  return { ...d, ...saved, header: { ...d.header, ...saved.header }, endResult: { ...d.endResult, ...saved.endResult }, modeling: { ...d.modeling, ...saved.modeling }, notes: { ...saved.notes } }
+  return { ...d, ...saved, header: { ...d.header, ...saved.header }, endResult: { ...d.endResult, ...saved.endResult }, modeling: { ...d.modeling, ...saved.modeling }, notes: { ...saved.notes }, columns: { ...saved.columns } }
 }
 
 // The design as the document sees it: without the tables left out of the document.
@@ -212,21 +246,19 @@ function sectionBody(id, design, data, ctx) {
       ].filter(Boolean).join('\n'), ...(sc.length > 1 ? [sc.map(x => `> ${x}`).join('\n>\n')] : [])]
     }
     case '0.2':
-      return [table(['Stakeholder', 'Type', 'Goal', 'What they do with the data', 'Power H/M/L', 'Interest H/M/L', 'How I will hear from them'],
-        data.stakeholders.map(x => [x.name, x.type, x.goal, x.data, x.power, x.interest, x.contact])), ...notes]
+      return [gridTable(data, 'stakeholders', data.stakeholders), ...notes]
     case '1.1':
       return [blank(data.purpose) ? '' : `Purpose: ${data.purpose.trim()}`,
         data.goals.filter(g => !blank(g.text)).map((g, gi) => [`- ${ids.goal(gi)}: ${g.text.trim()}`, ...(g.objectives || []).filter(o => !blank(o)).map((o, oi) => `  - ${ids.objective(gi, oi)}: ${o.trim()}`)].join('\n')).join('\n'), ...notes]
     case '1.2': {
       const areas = data.roleAreas.length ? data.roleAreas : [...design.tables.map(t => t.name), 'Reports']
-      return [table(['ID', 'Type F or NF', 'Requirement', 'Stakeholder', 'Priority', 'Check that proves it'],
-        data.requirements.map((r, i) => [ids.requirement(i), r.type, r.text, r.stakeholder, r.priority, r.check])),
+      return [gridTable(data, 'requirements', data.requirements, ids.requirement),
       ...(data.roles.length ? ['Roles and permissions (C = create, R = read, U = update, D = delete):', table(['Role', ...areas], data.roles.map(r => [r.role, ...areas.map(a => permText(r.perms?.[a]))]))] : []), ...notes]
     }
     case '1.3':
       return [
         ...data.processes.map((p, pi) => [`Process ${ids.process(pi)}: ${orBlank(p.name)}`, ...(p.steps || []).filter(st => !blank(st.text)).map((st, si) => `${si + 1}. ${st.text.trim()}${blank(st.data) ? '' : ` *(${st.data.trim()})*`}`)].join('\n')),
-        ...(data.rules.length ? ['Business rules:', table(['ID', 'Rule (always true or false)', 'Type', 'Enforced where: constraint, trigger, or application'], data.rules.map((r, i) => [ids.rule(i), r.text, r.type, r.where]))] : []),
+        ...(data.rules.length ? ['Business rules:', gridTable(data, 'rules', data.rules, ids.rule)] : []),
         ...(rules.length ? ['Rules the schema already enforces (from its constraints):', table(['ID', 'Rule', 'Type', 'Enforced by'], rules)] : []), ...notes]
     case '1.4':
       const qs = data.endResult.questions.map((q, i) => [i, q]).filter(([, q]) => !blank(q))
@@ -239,7 +271,7 @@ function sectionBody(id, design, data, ctx) {
       return [[['Approaches considered', m.considered], ['Chosen approach', m.chosen], ['Reason (tied to my requirements)', m.reason], ['Notation', m.notation]].filter(([, v]) => !blank(v)).map(([k, v]) => `- ${k}: ${v.trim()}`).join('\n'), ...notes]
     }
     case '2.2':
-      return [table(['Candidate', 'Decision: entity, attribute, or left out', 'Reason', 'Requirement or rule'], data.candidates.map(c => [c.candidate, c.decision, c.reason, c.ref])), ...notes]
+      return [gridTable(data, 'candidates', data.candidates), ...notes]
     case '2.3':
       return [...design.tables.flatMap(t => {
         const key = t.columns.filter(c => c.pk).map(c => c.name)
@@ -282,13 +314,13 @@ function sectionBody(id, design, data, ctx) {
     case '4.2': {
       const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '____' }))
       return [orBlank(data.summary, ''),
-        table(['Decision', 'Options', 'Choice', 'Reason'], [...data.decisions, ...kept].map(x => [x.decision, x.options, x.choice, x.reason])), ...notes]
+        gridTable(data, 'decisions', [...data.decisions, ...kept]), ...notes]
     }
     case '4.3': {
       const appRules = [...data.rules.map((r, i) => [ids.rule(i), r.text, r.where]).filter(r => /app|trigger|code/i.test(r[2] || '')),
         ...rules.filter(r => /Application/.test(r[3])).map(r => [r[0], r[1], r[3]])]
       const beyond = [orBlank(data.schemaGaps, ''), appRules.map(r => `- ${r[0]}: ${r[1]} (${r[2] || 'application'})`).join('\n')].filter(Boolean).join('\n\n')
-      return [table(['Item (G, UR, BR, or Q)', 'How the design meets it', 'Where: tables and columns'], data.trace.filter(x => !blank(x.item) || !blank(x.how)).map(x => [x.item, x.how, x.where])),
+      return [gridTable(data, 'trace', data.trace.filter(x => !blank(x.item) || !blank(x.how))),
         ...(beyond ? ['What the schema does not do by itself, and what does:', beyond] : []),
         ...(blank(data.gaps) ? [] : ['Gaps and next steps:', data.gaps.trim()]), ...notes]
     }

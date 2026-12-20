@@ -127,6 +127,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Piece | State |
 |---|---|
 | Projects (`projects.js`, `ProjectMenu.jsx`): each project keeps its whole design (tables, seeds, document) in browser storage; Projects menu to switch, rename, delete, start new; Open/Example/New make new projects; undo history per project; the old single saved design becomes the first project | done, checked in Chromium (switch, reload reopens the last project) |
+| Columns per form table (`GRIDS` in `docs.js`, Columns button in `DocsView.jsx`): rename a heading, hide a column (data kept), add your own; saved in `docData.columns`, used by the form and every export | done, checked in Chromium |
 
 ## Known limits / next
 

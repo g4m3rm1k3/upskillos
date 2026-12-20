@@ -7,11 +7,11 @@
 import { useMemo, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Download, Eye, FileText, FolderDown, ListPlus, Plus, Trash2, Wand2, X } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Download, Eye, FileText, FolderDown, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
-import { PARTS, SECTIONS, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, ids, sectionMarkdown } from './docs.js'
+import { GRIDS, PARTS, SECTIONS, allGridCols, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, sectionMarkdown } from './docs.js'
 import { downloadText, safeFileName } from './exportPng.js'
 import guideText from './docGuide.md?raw'
 
@@ -90,6 +90,57 @@ function RowTools({ list, i, onChange }) {
       <button type="button" className="ss-icon" aria-label="Move down" disabled={i === list.length - 1} onClick={() => onChange(move(list, i, 1))}><ArrowDown size={13} /></button>
       <button type="button" className="ss-icon" aria-label="Delete row" onClick={() => onChange(list.filter((_, k) => k !== i))}><Trash2 size={13} /></button>
     </span>
+  )
+}
+
+// The writer's own columns for one form table: rename, hide, add. Hidden columns keep their
+// data, so showing one again brings it back.
+function ColumnsEditor({ data, name, onChange, onClose }) {
+  const cfg = data.columns[name] || {}
+  const all = allGridCols(data, name)
+  const shown = all.filter(c => !c.hidden).length
+  const put = patch => onChange({ ...data.columns, [name]: { ...cfg, ...patch } })
+  const builtIn = new Map(GRIDS[name].map(c => [c.key, c]))
+  return (
+    <div className="dv-colsed" role="group" aria-label="Columns">
+      <div className="dv-colsed-head">
+        <strong>Columns</strong>
+        <span>Untick to hide (what you typed is kept). Headings you type here are used in the export too.</span>
+        <button type="button" className="ss-icon" aria-label="Close columns" onClick={onClose}><X size={14} /></button>
+      </div>
+      {all.map(c => (
+        <div key={c.key} className="dv-colsed-row">
+          <input type="checkbox" checked={!c.hidden} disabled={!c.hidden && shown === 1} aria-label={`Show ${c.label}`}
+            onChange={e => put({ hidden: e.target.checked ? (cfg.hidden || []).filter(k => k !== c.key) : [...(cfg.hidden || []), c.key] })} />
+          {c.custom
+            ? <input className="ss-in" value={c.label} aria-label="Column heading"
+                onChange={e => put({ extra: cfg.extra.map(x => (x.key === c.key ? { ...x, label: e.target.value } : x)) })} />
+            : <input className="ss-in" value={cfg.labels?.[c.key] ?? ''} placeholder={builtIn.get(c.key).label} aria-label="Column heading"
+                onChange={e => put({ labels: { ...cfg.labels, [c.key]: e.target.value } })} />}
+          {c.custom
+            ? <button type="button" className="ss-icon" aria-label={`Remove column ${c.label}`} onClick={() => put({ extra: cfg.extra.filter(x => x.key !== c.key), hidden: (cfg.hidden || []).filter(k => k !== c.key) })}><Trash2 size={13} /></button>
+            : <span className="dv-colsed-tag">built in</span>}
+        </div>
+      ))}
+      <div className="dv-colsed-foot">
+        <button type="button" className="ss-btn-sm" onClick={() => put({ extra: [...(cfg.extra || []), { key: `x${Date.now().toString(36)}`, label: 'New column' }] })}><Plus size={13} /> Add column</button>
+        <button type="button" className="ss-btn-sm" disabled={!data.columns[name]} onClick={() => { const { [name]: _, ...rest } = data.columns; onChange(rest) }}><RotateCcw size={13} /> Reset to the template's columns</button>
+      </div>
+    </div>
+  )
+}
+
+// A form table in the writer's columns (GRIDS in docs.js), with its Columns editor.
+function DocGrid({ name, data, set, rows, onChange, idOf, addLabel, label }) {
+  const [editing, setEditing] = useState(false)
+  return (
+    <div className="dv-docgrid">
+      <div className="dv-docgrid-tools">
+        <button type="button" className={`ss-btn-sm ${editing ? 'on' : ''}`} aria-expanded={editing} onClick={() => setEditing(e => !e)}><SlidersHorizontal size={13} /> Columns</button>
+      </div>
+      {editing && <ColumnsEditor data={data} name={name} onChange={columns => set({ columns })} onClose={() => setEditing(false)} />}
+      <Grid label={label} rows={rows} onChange={onChange} idOf={idOf} addLabel={addLabel} cols={gridCols(data, name)} />
+    </div>
   )
 }
 
@@ -228,9 +279,6 @@ function RolesEditor({ design, data, set }) {
   )
 }
 
-const PRIORITY = ['Must', 'Should', 'Could']
-const HML = ['H', 'M', 'L']
-
 // The form for one section.
 function SectionForm({ id, design, data, set, live, details }) {
   const h = data.header
@@ -267,9 +315,7 @@ function SectionForm({ id, design, data, set, live, details }) {
     case '0.2':
       return (
         <>
-          <Grid label="Stakeholders" rows={data.stakeholders} onChange={stakeholders => set({ stakeholders })} addLabel="Add stakeholder"
-            cols={[{ key: 'name', label: 'Stakeholder' }, { key: 'type', label: 'Type' }, { key: 'goal', label: 'Goal' }, { key: 'data', label: 'What they do with the data' },
-              { key: 'power', label: 'Power', options: HML, width: 70 }, { key: 'interest', label: 'Interest', options: HML, width: 70 }, { key: 'contact', label: 'How I will hear from them' }]} />
+          <DocGrid name="stakeholders" data={data} set={set} label="Stakeholders" rows={data.stakeholders} onChange={stakeholders => set({ stakeholders })} addLabel="Add stakeholder" />
           {notes}
         </>
       )
@@ -285,9 +331,7 @@ function SectionForm({ id, design, data, set, live, details }) {
     case '1.2':
       return (
         <>
-          <Grid label="User requirements" rows={data.requirements} idOf={ids.requirement} onChange={requirements => set({ requirements })} addLabel="Add requirement"
-            cols={[{ key: 'type', label: 'F / NF', options: ['F', 'NF'], width: 70 }, { key: 'text', label: 'Requirement: [stakeholder] needs to ___ so that ___' },
-              { key: 'stakeholder', label: 'Stakeholder', width: '14%' }, { key: 'priority', label: 'Priority', options: PRIORITY, width: 90 }, { key: 'check', label: 'Check that proves it' }]} />
+          <DocGrid name="requirements" data={data} set={set} label="User requirements" rows={data.requirements} idOf={ids.requirement} onChange={requirements => set({ requirements })} addLabel="Add requirement" />
           <div className="dv-sub">Roles and permissions</div>
           <RolesEditor design={design} data={data} set={set} />
           {notes}
@@ -299,8 +343,7 @@ function SectionForm({ id, design, data, set, live, details }) {
           <div className="dv-sub">Business processes</div>
           <ProcessesEditor processes={data.processes} onChange={processes => set({ processes })} />
           <div className="dv-sub">Business rules</div>
-          <Grid label="Business rules" rows={data.rules} idOf={ids.rule} onChange={rules => set({ rules })} addLabel="Add rule"
-            cols={[{ key: 'text', label: 'Rule (always true or false)' }, { key: 'type', label: 'Type', width: '18%' }, { key: 'where', label: 'Enforced where: constraint, trigger, or application', width: '30%' }]} />
+          <DocGrid name="rules" data={data} set={set} label="Business rules" rows={data.rules} idOf={ids.rule} onChange={rules => set({ rules })} addLabel="Add rule" />
           <p className="dv-autonote"><Wand2 size={13} /> The rules your constraints already enforce are listed after these automatically (C-01, C-02…).</p>
           {notes}
         </>
@@ -342,8 +385,7 @@ function SectionForm({ id, design, data, set, live, details }) {
     case '2.2':
       return (
         <>
-          <Grid label="Candidates" rows={data.candidates} onChange={candidates => set({ candidates })} addLabel="Add candidate"
-            cols={[{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 }, { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', width: '16%' }]} />
+          <DocGrid name="candidates" data={data} set={set} label="Candidates" rows={data.candidates} onChange={candidates => set({ candidates })} addLabel="Add candidate" />
           <button type="button" className="ss-btn-sm" onClick={() => {
             const have = new Set(data.candidates.map(c => c.candidate))
             set({ candidates: [...data.candidates, ...design.tables.filter(t => !have.has(t.name)).map(t => ({ candidate: t.name, decision: 'Entity', reason: '', ref: '' }))] })
@@ -356,8 +398,7 @@ function SectionForm({ id, design, data, set, live, details }) {
         <>
           <Field area rows={6} label="Process summary: the decisions that shaped the design, what changed after normalization, what you assumed" value={data.summary} onChange={summary => set({ summary })} />
           <div className="dv-sub">Decision log</div>
-          <Grid label="Decisions" rows={data.decisions} onChange={decisions => set({ decisions })} addLabel="Add decision"
-            cols={[{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }]} />
+          <DocGrid name="decisions" data={data} set={set} label="Decisions" rows={data.decisions} onChange={decisions => set({ decisions })} addLabel="Add decision" />
           <p className="dv-autonote"><Wand2 size={13} /> Tables you kept below 3NF on purpose are added to the log automatically.</p>
           {notes}
         </>
@@ -365,8 +406,7 @@ function SectionForm({ id, design, data, set, live, details }) {
     case '4.3':
       return (
         <>
-          <Grid label="Traceability" rows={data.trace} onChange={trace => set({ trace })} addLabel="Add row"
-            cols={[{ key: 'item', label: 'Item (G, UR, BR, or Q)', width: '18%' }, { key: 'how', label: 'How the design meets it' }, { key: 'where', label: 'Where: tables and columns' }]} />
+          <DocGrid name="trace" data={data} set={set} label="Traceability" rows={data.trace} onChange={trace => set({ trace })} addLabel="Add row" />
           <button type="button" className="ss-btn-sm" onClick={() => {
             const have = new Set(data.trace.map(t => t.item))
             const items = [
