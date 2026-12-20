@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDesign } from './model.js'
-import { addToTable, columnNames, groupsOf, guessType, makeTable, makeTablesFromGroups, newItem, scratchOf, sheetToItems, sheetToTable, withScratch } from './scratch.js'
+import { addToTable, columnNames, groupsOf, guessType, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, parseDelimited, pasteIntoSheet, pendingCount, scratchOf, sheetRepeats, sheetToItems, sheetToTable, updateItem, withScratch } from './scratch.js'
+import { docDataOf } from './docs.js'
 
 const items = [
   newItem({ name: 'Owner name', type: 'TEXT', example: 'Sam Lee', group: 'Owner' }),
@@ -45,5 +46,48 @@ describe('scratch', () => {
     const { table } = sheetToTable(emptyDesign(), sheet, 'Visit sheet')
     expect(table.name).toBe('visit_sheet')
     expect(table.rows).toEqual([['Sam', '3'], ['Ana', '1']])
+  })
+})
+
+describe('scratch, second round', () => {
+  it('adds items from typed lines, with optional type, example and group', () => {
+    const got = itemsFromLines('owner name\nowner phone | text | 555-0101 | Owner\n\npet birth date | DATE\nnickname | Biscuit\nvet name | | Dr Patel | Vet')
+    expect(got.map(i => [i.name, i.type, i.example, i.group])).toEqual([
+      ['owner name', 'TEXT', '', ''], ['owner phone', 'TEXT', '555-0101', 'Owner'], ['pet birth date', 'DATE', '', ''], ['nickname', 'TEXT', 'Biscuit', ''],
+      ['vet name', 'TEXT', 'Dr Patel', 'Vet'],
+    ])
+  })
+
+  it('makes required items NOT NULL and only the ticked groups into tables', () => {
+    const list = [newItem({ name: 'owner name', group: 'Owner', required: true }), newItem({ name: 'pet name', group: 'Pet' })]
+    const { design, tables } = makeTablesFromGroups(withScratch(emptyDesign(), { items: list }), new Set(['owner']))
+    expect(tables.map(t => t.name)).toEqual(['owner'])
+    expect(tables[0].columns[0].notNull).toBe(true)
+    expect(scratchOf(design).items.map(i => i.name)).toEqual(['pet name'])
+  })
+
+  it('parks an item into 2.2 as left out, keeps its reason in step, and takes it back out', () => {
+    const it = newItem({ name: 'visit total' })
+    let d = withScratch(emptyDesign(), { items: [it] })
+    d = parkItem(d, it.id, true)
+    d = updateItem(d, it.id, { reason: 'Derived from the lines and prices' })
+    expect(groupsOf(scratchOf(d).items)).toEqual([])
+    expect(pendingCount(d)).toBe(0)
+    expect(docDataOf(d).candidates).toEqual([{ ref: '', candidate: 'visit total', decision: 'Left out', reason: 'Derived from the lines and prices', fromScratch: it.id }])
+    d = parkItem(d, it.id, false)
+    expect(docDataOf(d).candidates).toEqual([])
+    expect(pendingCount(d)).toBe(1)
+  })
+
+  it('pastes spreadsheet cells into the sheet and finds repeated values', () => {
+    const sheet = { headings: ['', ''], rows: [['', '']] }
+    const pasted = pasteIntoSheet(sheet, -1, 0, 'owner\tphone\tpet\nSam Lee\t555-0101\tBiscuit\nsam lee \t555-0101\tRex\nAna\t555-0199\tMilo\n')
+    expect(pasted.headings).toEqual(['owner', 'phone', 'pet'])
+    expect(pasted.rows.length).toBe(3)
+    const rep = sheetRepeats(pasted)
+    expect(rep[0].get('sam lee')).toEqual({ count: 2, n: 0 })
+    expect(rep[1].get('555-0101').count).toBe(2)
+    expect(rep[2].size).toBe(0)
+    expect(parseDelimited('a,"b, c",d\n1,2,3')).toEqual([['a', 'b, c', 'd'], ['1', '2', '3']])
   })
 })

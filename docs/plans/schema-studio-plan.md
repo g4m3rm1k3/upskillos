@@ -133,6 +133,7 @@ Checked in a real browser (Playwright against Vite) on 2026-12-20: diagram PNG, 
 | Preview: jump bar of section numbers; the preview follows the section being edited | done, checked in Chromium |
 | Diagram PNGs at up to ~8000 px (`pngScale`, falls back to 2x), SVG copies in the zips; Word lays images out at drawn size | done, checked in Chromium (draft ERD 6828×4284) |
 | Scratch tab (`ScratchView.jsx`, `scratch.js`, `design.scratch`): unsorted data items (name, type, example, note, group), sort, make a table per group or from picked items, add to a table; a hand-typed scratch sheet that becomes a table or items (types guessed); notes. No keys or dependencies decided | done, tests + Chromium |
+| Scratch, second round: Add several (typed list, `name | type | example | group`), Required tick (NOT NULL), pick which groups become tables, Park with a reason (listed in 2.2 as Left out, kept in step, `fromScratch`), count on the tab, paste cells from a spreadsheet into the sheet, repeated values coloured with ×N | done, tests + Chromium |
 | Example document complete: every field, every section's notes, every 2.2 link (UR-09 as a Won't requirement; "Won't" added to priorities); a test keeps it complete with no export warnings | done, tests |
 
 ## Known limits / next

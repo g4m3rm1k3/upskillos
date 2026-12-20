@@ -1,13 +1,16 @@
 // The Scratch tab's data: thinking before there are tables. Saved with the design as
 // design.scratch = { items, sheet, notes }:
-//   items: data items jotted down in any order: { id, name, type, example, note, group }.
+//   items: data items jotted down in any order:
+//          { id, name, type, example, note, group, required, parked, reason }.
 //          Items given the same group can be made into one table; an item leaves the list
-//          when it becomes a column.
+//          when it becomes a column. A parked item is set aside with a reason, and shows in
+//          the document's 2.2 as left out (its candidate row carries fromScratch: item id).
 //   sheet: a small grid typed by hand: { headings: [text], rows: [[text]] }.
 //   notes: free text.
 // Nothing here decides keys or dependencies: those stay the writer's.
 import { TYPES, newColumn, newId, uniqueTableName } from './model.js'
 import { CARD_W } from './Diagram.jsx'
+import { docDataOf } from './docs.js'
 
 export const emptyScratch = () => ({ items: [], sheet: { headings: ['', '', ''], rows: [['', '', ''], ['', '', '']] }, notes: '' })
 export function scratchOf(design) {
@@ -16,7 +19,47 @@ export function scratchOf(design) {
   return { ...d, ...s, sheet: { ...d.sheet, ...s.sheet } }
 }
 export const withScratch = (design, patch) => ({ ...design, scratch: { ...scratchOf(design), ...patch } })
-export const newItem = (extra = {}) => ({ id: newId('i'), name: '', type: 'TEXT', example: '', note: '', group: '', ...extra })
+export const newItem = (extra = {}) => ({ id: newId('i'), name: '', type: 'TEXT', example: '', note: '', group: '', required: false, parked: false, reason: '', ...extra })
+const live = items => items.filter(i => !i.parked)
+
+// Items with a name still waiting to become columns (for the count on the tab).
+export const pendingCount = design => live(scratchOf(design).items).filter(i => String(i.name || '').trim()).length
+
+// One item per typed line. A line may also give the type, an example and a group, separated
+// by | or a tab: "owner phone | TEXT | 555-0101 | Owner". A second part that isn't a type
+// is taken as the example.
+export function itemsFromLines(text) {
+  return String(text ?? '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(line => {
+    const parts = line.split(/\s*[|\t]\s*/)
+    const name = parts.shift()
+    // The type slot: a known type, or left empty ("name | | example") for none.
+    const t = parts[0] && TYPES.find(x => x.toLowerCase() === parts[0].toLowerCase())
+    if (t || (parts.length > 1 && parts[0] === '')) parts.shift()
+    return newItem({ name, type: t || 'TEXT', example: parts[0] || '', group: parts[1] || '' })
+  })
+}
+
+// Set one item's fields; a parked item's row in 2.2 follows its name and reason.
+export function updateItem(design, id, patch) {
+  const items = scratchOf(design).items.map(i => (i.id === id ? { ...i, ...patch } : i))
+  return syncLeftOut(withScratch(design, { items }), items.find(i => i.id === id))
+}
+export const parkItem = (design, id, parked) => updateItem(design, id, { parked })
+
+// Keep the 2.2 "left out" row of a parked item in step with it; drop it when unparked.
+function syncLeftOut(design, item) {
+  if (!item) return design
+  const data = docDataOf(design)
+  const at = data.candidates.findIndex(c => c.fromScratch === item.id)
+  if (!item.parked && at < 0) return design
+  let candidates
+  if (!item.parked) candidates = data.candidates.filter(c => c.fromScratch !== item.id)
+  else {
+    const row = { ...(at >= 0 ? data.candidates[at] : { ref: '' }), candidate: item.name, decision: 'Left out', reason: item.reason || '', fromScratch: item.id }
+    candidates = at >= 0 ? data.candidates.map((c, k) => (k === at ? row : c)) : [...data.candidates, row]
+  }
+  return { ...design, docData: { ...(design.docData || {}), candidates } }
+}
 
 // Names as column or table names: lower case, words joined by _, unique among `taken`.
 export function columnNames(names, taken = []) {
@@ -52,11 +95,11 @@ export function guessType(values) {
 // don't split a group ("Owner" and "owner " are one).
 export function groupsOf(items) {
   const map = new Map()
-  for (const it of items) {
+  for (const it of live(items)) {
     const g = String(it.group || '').trim()
     if (!g) continue
     const k = g.toLowerCase()
-    if (!map.has(k)) map.set(k, { name: g, items: [] })
+    if (!map.has(k)) map.set(k, { key: k, name: g, items: [] })
     map.get(k).items.push(it)
   }
   return [...map.values()]
@@ -67,7 +110,7 @@ const hasExample = items => items.some(i => String(i.example ?? '').trim())
 
 function columnsFrom(items, taken) {
   const names = columnNames(items.map(i => i.name), taken)
-  return items.map((it, k) => newColumn(names[k], { type: TYPES.includes(it.type) ? it.type : 'TEXT', note: String(it.note || '').trim() }))
+  return items.map((it, k) => newColumn(names[k], { type: TYPES.includes(it.type) ? it.type : 'TEXT', note: String(it.note || '').trim(), notNull: !!it.required }))
 }
 
 // A new table from some items, which leave the list. Returns { design, table }.
@@ -82,11 +125,12 @@ export function makeTable(design, items, name) {
   return { design: next, table: t }
 }
 
-// One table per group. Returns { design, tables }.
-export function makeTablesFromGroups(design) {
+// One table per group (only the groups whose keys are in `only`, if given). Returns { design, tables }.
+export function makeTablesFromGroups(design, only) {
   let d = design
   const tables = []
   for (const g of groupsOf(scratchOf(design).items)) {
+    if (only && !only.has(g.key)) continue
     const r = makeTable(d, g.items, g.name)
     d = r.design
     tables.push(r.table)
@@ -132,4 +176,63 @@ export function sheetToTable(design, sheet, name) {
     rows: Array.from({ length: n }, (_, r) => cols.map(c => c.values[r] ?? '')),
   }
   return { design: { ...design, tables: [...design.tables, t] }, table: t }
+}
+
+// ── The scratch sheet ───────────────────────────────────────────────────────
+// Rows of cells from text copied out of a spreadsheet (tab-separated) or CSV.
+export function parseDelimited(text) {
+  const src = String(text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\n+$/, '')
+  const first = src.split('\n', 1)[0]
+  const delim = first.includes('\t') ? '\t' : first.includes(',') ? ',' : null
+  if (!delim) return src.split('\n').map(l => [l.trim()])
+  const rows = []
+  let row = []
+  let cell = ''
+  let quoted = false
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i]
+    if (quoted) {
+      if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++ } else if (ch === '"') quoted = false
+      else cell += ch
+    } else if (ch === '"' && cell === '') quoted = true
+    else if (ch === delim) { row.push(cell.trim()); cell = '' }
+    else if (ch === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = '' }
+    else cell += ch
+  }
+  row.push(cell.trim())
+  rows.push(row)
+  return rows
+}
+
+// Pasted cells written into the sheet from row r, column c (r = -1: starting at the
+// headings), growing it as needed, the way a spreadsheet does.
+export function pasteIntoSheet(sheet, r, c, text) {
+  const cells = parseDelimited(text)
+  const width = Math.max(sheet.headings.length, c + Math.max(...cells.map(x => x.length)))
+  const pad = row => Array.from({ length: width }, (_, j) => row[j] ?? '')
+  const grid = [pad(sheet.headings), ...sheet.rows.map(pad)]
+  cells.forEach((line, i) => {
+    const y = r + 1 + i
+    while (grid.length <= y) grid.push(pad([]))
+    line.forEach((v, j) => { grid[y][c + j] = v })
+  })
+  return { headings: grid[0], rows: grid.slice(1) }
+}
+
+// Values that appear in more than one row of a column, case and spaces ignored:
+// repeats[column] = Map(value key -> { count, n }), n numbering the repeated values across
+// the sheet so each can have its own colour. A repeated value hints at a table of its own.
+export const cellKey = v => String(v ?? '').trim().toLowerCase()
+export function sheetRepeats(sheet) {
+  let next = 0
+  return sheet.headings.map((_, c) => {
+    const counts = new Map()
+    for (const row of sheet.rows) {
+      const k = cellKey(row[c])
+      if (k) counts.set(k, (counts.get(k) || 0) + 1)
+    }
+    const out = new Map()
+    for (const [k, count] of counts) if (count > 1) out.set(k, { count, n: next++ })
+    return out
+  })
 }

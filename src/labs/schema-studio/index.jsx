@@ -21,6 +21,7 @@ import { exampleDesign } from './examples.js'
 import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import ProjectMenu from './ProjectMenu.jsx'
 import ScratchView from './ScratchView.jsx'
+import { pendingCount } from './scratch.js'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
@@ -345,7 +346,9 @@ export default function SchemaStudio() {
       <div className="ss-toolbar" role="toolbar" aria-label="Schema Studio">
         <div className="ss-views" role="tablist" aria-label="View">
           {VIEWS.map(v => (
-            <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? 'is-on' : ''} onClick={() => setView(v.id)}>{v.label}</button>
+            <button key={v.id} type="button" role="tab" aria-selected={view === v.id} className={view === v.id ? 'is-on' : ''} onClick={() => setView(v.id)}>
+              {v.label}{v.id === 'scratch' && pendingCount(design) > 0 && <span className="sc-tabcount" title={`${pendingCount(design)} data item${pendingCount(design) === 1 ? '' : 's'} not yet in a table`}>{pendingCount(design)}</span>}
+            </button>
           ))}
         </div>
         <span className="ss-sep" />

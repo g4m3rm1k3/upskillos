@@ -452,3 +452,25 @@
 .sc-sheet th { min-width: 110px; }
 .sc-sheet td .ss-in, .sc-headcell .ss-in { padding: 3px 5px; }
 .sc-notes { resize: vertical; font: inherit; line-height: 1.5; }
+.sc-tabcount { margin-left: 5px; padding: 0 5px; border-radius: 8px; font-size: 10.5px; font-weight: 700; background: var(--app-accent); color: var(--app-on-accent); }
+.sc-center { text-align: center; vertical-align: middle !important; }
+.sc-rowbtns { white-space: nowrap; }
+.sc-several { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.sc-several textarea { resize: vertical; font: inherit; line-height: 1.5; }
+.sc-groups { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid var(--app-line); }
+.sc-label { font-size: 12.5px; color: var(--app-muted); }
+.sc-groupchip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 5px; border: 1px solid var(--app-line-strong); border-radius: 12px; font-size: 12.5px; cursor: pointer; }
+.sc-parked { border-top: 1px solid var(--app-line); padding-top: 6px; }
+.sc-parked summary { cursor: pointer; font-size: 13px; font-weight: 600; display: flex; align-items: baseline; gap: 6px; }
+.sc-parked summary .sc-hint { font-weight: 400; }
+.sc-parked table { margin-top: 6px; }
+.sc-cell { display: flex; align-items: center; gap: 3px; }
+.sc-repn { flex: none; font-size: 10.5px; font-weight: 700; color: var(--app-text); }
+.sc-rep .ss-in { border-width: 1.5px; }
+.sc-rep-0 .ss-in { border-color: var(--app-chart-teal); background: color-mix(in srgb, var(--app-chart-teal) 14%, var(--app-panel)); }
+.sc-rep-1 .ss-in { border-color: var(--app-chart-orange); background: color-mix(in srgb, var(--app-chart-orange) 14%, var(--app-panel)); }
+.sc-rep-2 .ss-in { border-color: var(--app-chart-purple); background: color-mix(in srgb, var(--app-chart-purple) 14%, var(--app-panel)); }
+.sc-rep-3 .ss-in { border-color: var(--app-chart-red); background: color-mix(in srgb, var(--app-chart-red) 14%, var(--app-panel)); }
+.sc-rep-4 .ss-in { border-color: var(--app-chart-blue); background: color-mix(in srgb, var(--app-chart-blue) 14%, var(--app-panel)); }
+.sc-rep-5 .ss-in { border-color: var(--app-chart-green); background: color-mix(in srgb, var(--app-chart-green) 14%, var(--app-panel)); }
+.sc-sheet p.sc-hint, .sc-card > p.sc-hint { margin: 0; line-height: 1.45; }

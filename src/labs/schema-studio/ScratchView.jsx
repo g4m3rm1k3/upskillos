@@ -1,21 +1,49 @@
 // The Scratch tab: somewhere to think before there are tables. Jot down data items with a
-// type in any order, sort them into groups, and make tables from them; or type a small sheet
-// of made-up rows; or just write notes. All of it is saved with the project (scratch.js).
+// type in any order (one at a time or a typed list), sort them into groups, and make tables
+// from them; park the ones you drop, with a reason, which the document's 2.2 lists as left
+// out. Or type (or paste) a small sheet of rows, where values that repeat are coloured: a
+// repeated value hints at a table of its own. Or just write notes. All saved with the project
+// (scratch.js).
 import { useState } from 'react'
-import { ArrowDownAZ, Layers, ListPlus, Plus, Table2, Trash2, X } from 'lucide-react'
+import { ArrowDownAZ, Archive, ArchiveRestore, Layers, ListPlus, Plus, Table2, Trash2, X } from 'lucide-react'
 import { TYPES } from './model.js'
-import { addToTable, groupsOf, makeTable, makeTablesFromGroups, newItem, scratchOf, sheetToItems, sheetToTable, withScratch } from './scratch.js'
+import {
+  addToTable, cellKey, groupsOf, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, pasteIntoSheet,
+  scratchOf, sheetRepeats, sheetToItems, sheetToTable, updateItem, withScratch,
+} from './scratch.js'
 
-function ItemsList({ design, s, set, commit, say }) {
+const cols = n => `${n} column${n === 1 ? '' : 's'}`
+
+function AddSeveral({ onAdd, onClose }) {
+  const [text, setText] = useState('')
+  const n = itemsFromLines(text).length
+  return (
+    <div className="sc-several">
+      <textarea className="ss-in" rows={6} autoFocus value={text} onChange={e => setText(e.target.value)} aria-label="Data items, one per line"
+        placeholder={'One data item per line, for example:\nowner name\nowner phone | TEXT | 555-0101 | Owner\npet birth date | DATE\n\nAfter the name you can add | type | example | group.'} />
+      <div className="sc-tools">
+        <button type="button" className="ss-btn-sm ss-primary" disabled={!n} onClick={() => { onAdd(itemsFromLines(text)); onClose() }}><Plus size={13} /> Add {n || ''} item{n === 1 ? '' : 's'}</button>
+        <button type="button" className="ss-btn-sm" onClick={onClose}>Cancel</button>
+      </div>
+    </div>
+  )
+}
+
+function ItemsList({ design, s, commit, commitTyping, say }) {
   const [picked, setPicked] = useState(() => new Set())
+  const [skipGroups, setSkipGroups] = useState(() => new Set())
   const [into, setInto] = useState('')
-  const items = s.items
-  const groups = groupsOf(items)
+  const [several, setSeveral] = useState(false)
+  const [showParked, setShowParked] = useState(true)
+  const items = s.items.filter(i => !i.parked)
+  const parked = s.items.filter(i => i.parked)
+  const groups = groupsOf(s.items)
+  const chosenGroups = groups.filter(g => !skipGroups.has(g.key))
   const chosen = items.filter(i => picked.has(i.id))
-  const put = (id, patch) => set({ items: items.map(i => (i.id === id ? { ...i, ...patch } : i)) })
+  const put = (id, patch) => commitTyping(updateItem(design, id, patch))
   const pick = (id, on) => setPicked(p => { const n = new Set(p); if (on) n.add(id); else n.delete(id); return n })
   const done = (d, text) => { commit(d); setPicked(new Set()); say(text) }
-  const cols = n => `${n} column${n === 1 ? '' : 's'}`
+  const setItems = list => commit(withScratch(design, { items: [...list, ...parked] }))
   const byGroup = (a, b) => {
     const ga = String(a.group || '').trim().toLowerCase(); const gb = String(b.group || '').trim().toLowerCase()
     return ga === gb ? 0 : !ga ? 1 : !gb ? -1 : ga < gb ? -1 : 1
@@ -24,41 +52,60 @@ function ItemsList({ design, s, set, commit, say }) {
     <section className="sc-card sc-items" aria-label="Unsorted data">
       <header>
         <h3>Unsorted data <span className="sc-count">{items.length}</span></h3>
-        <p>Every piece of data you think you’ll need, in any order: a name, a type, an example. Give items the same <b>group</b> to sort them into a table.</p>
+        <p>Every piece of data you think you’ll need, in any order: a name, a type, an example. Give items the same <b>group</b> to sort them into a table. Park the ones you decide against.</p>
       </header>
       <div className="sc-tools">
-        <button type="button" className="ss-btn-sm" onClick={() => commit(withScratch(design, { items: [...items].sort(byGroup) }))} disabled={items.length < 2}><Layers size={13} /> Sort by group</button>
-        <button type="button" className="ss-btn-sm" onClick={() => commit(withScratch(design, { items: [...items].sort((a, b) => a.name.localeCompare(b.name)) }))} disabled={items.length < 2}><ArrowDownAZ size={13} /> Sort by name</button>
-        <span className="ss-sep" />
-        <button type="button" className="ss-btn-sm ss-primary" disabled={!groups.length}
-          title={groups.map(g => `${g.name}: ${g.items.map(i => i.name || '?').join(', ')}`).join('\n')}
-          onClick={() => { const r = makeTablesFromGroups(design); done(r.design, `Made ${r.tables.map(t => `${t.name} (${cols(t.columns.length)})`).join(', ')}. They are on the Diagram tab.`) }}>
-          <Table2 size={13} /> Make a table from each group{groups.length ? ` (${groups.length})` : ''}
-        </button>
+        <button type="button" className="ss-btn-sm" onClick={() => setItems([...items].sort(byGroup))} disabled={items.length < 2}><Layers size={13} /> Sort by group</button>
+        <button type="button" className="ss-btn-sm" onClick={() => setItems([...items].sort((a, b) => a.name.localeCompare(b.name)))} disabled={items.length < 2}><ArrowDownAZ size={13} /> Sort by name</button>
       </div>
       <div className="dv-grid-wrap">
         <table className="dv-grid sc-grid" aria-label="Unsorted data items">
           <thead><tr><th style={{ width: 26 }}><input type="checkbox" aria-label="Pick all" checked={items.length > 0 && chosen.length === items.length} onChange={e => setPicked(new Set(e.target.checked ? items.map(i => i.id) : []))} /></th>
-            <th>Data item</th><th style={{ width: 130 }}>Type</th><th>Example</th><th>Note</th><th style={{ width: 130 }}>Group</th><th /></tr></thead>
+            <th>Data item</th><th style={{ width: 130 }}>Type</th><th style={{ width: 44 }} title="Required: every row must have a value (NOT NULL)">Req.</th><th>Example</th><th>Note</th><th style={{ width: 130 }}>Group</th><th style={{ width: 54 }} /></tr></thead>
           <tbody>
             {items.map((it, k) => (
               <tr key={it.id} className={picked.has(it.id) ? 'is-picked' : ''}>
                 <td><input type="checkbox" aria-label={`Pick ${it.name || 'item'}`} checked={picked.has(it.id)} onChange={e => pick(it.id, e.target.checked)} /></td>
-                <td><input className="ss-in" value={it.name} placeholder="e.g. owner phone" aria-label="Data item" autoFocus={k === items.length - 1 && !it.name}
+                <td><input className="ss-in" value={it.name} placeholder={k === 0 ? 'e.g. owner phone' : ''} aria-label="Data item" autoFocus={k === items.length - 1 && !it.name}
                   onChange={e => put(it.id, { name: e.target.value })}
-                  onKeyDown={e => { if (e.key === 'Enter' && k === items.length - 1) commit(withScratch(design, { items: [...items, newItem({ group: it.group })] })) }} /></td>
+                  onKeyDown={e => { if (e.key === 'Enter' && k === items.length - 1) setItems([...items, newItem({ group: it.group })]) }} /></td>
                 <td><select className="ss-in" value={TYPES.includes(it.type) ? it.type : 'TEXT'} aria-label="Type" onChange={e => put(it.id, { type: e.target.value })}>{TYPES.map(t => <option key={t}>{t}</option>)}</select></td>
-                <td><input className="ss-in" value={it.example} placeholder="e.g. 555-0101" aria-label="Example" onChange={e => put(it.id, { example: e.target.value })} /></td>
+                <td className="sc-center"><input type="checkbox" checked={!!it.required} aria-label={`${it.name || 'Item'} is required`} title="Required: becomes NOT NULL" onChange={e => put(it.id, { required: e.target.checked })} /></td>
+                <td><input className="ss-in" value={it.example} placeholder={k === 0 ? 'e.g. 555-0101' : ''} aria-label="Example" onChange={e => put(it.id, { example: e.target.value })} /></td>
                 <td><input className="ss-in" value={it.note} aria-label="Note" onChange={e => put(it.id, { note: e.target.value })} /></td>
-                <td><input className="ss-in" value={it.group} list="sc-groups" placeholder="e.g. Owner" aria-label="Group" onChange={e => put(it.id, { group: e.target.value })} /></td>
-                <td><button type="button" className="ss-icon" aria-label="Delete item" onClick={() => commit(withScratch(design, { items: items.filter(i => i.id !== it.id) }))}><Trash2 size={13} /></button></td>
+                <td><input className="ss-in" value={it.group} list="sc-groups" placeholder={k === 0 ? 'e.g. Owner' : ''} aria-label="Group" onChange={e => put(it.id, { group: e.target.value })} /></td>
+                <td className="sc-rowbtns">
+                  <button type="button" className="ss-icon" aria-label={`Park ${it.name || 'item'}`} title="Park it: set it aside with a reason (listed in 2.2 as left out)" onClick={() => { commit(parkItem(design, it.id, true)); setShowParked(true) }}><Archive size={13} /></button>
+                  <button type="button" className="ss-icon" aria-label="Delete item" onClick={() => setItems(items.filter(i => i.id !== it.id))}><Trash2 size={13} /></button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <datalist id="sc-groups">{groups.map(g => <option key={g.name} value={g.name} />)}</datalist>
-        <button type="button" className="ss-btn-sm" onClick={() => commit(withScratch(design, { items: [...items, newItem()] }))}><Plus size={13} /> Add data item</button>
+        <datalist id="sc-groups">{groups.map(g => <option key={g.key} value={g.name} />)}</datalist>
+        <div className="sc-tools">
+          <button type="button" className="ss-btn-sm" onClick={() => setItems([...items, newItem()])}><Plus size={13} /> Add data item</button>
+          <button type="button" className="ss-btn-sm" aria-expanded={several} onClick={() => setSeveral(v => !v)}><ListPlus size={13} /> Add several</button>
+        </div>
+        {several && <AddSeveral onClose={() => setSeveral(false)} onAdd={list => { setItems([...items, ...list]); say(`Added ${list.length} item${list.length === 1 ? '' : 's'}.`) }} />}
       </div>
+
+      {groups.length > 0 && (
+        <div className="sc-groups" role="group" aria-label="Groups">
+          <span className="sc-label">Groups:</span>
+          {groups.map(g => (
+            <label key={g.key} className="sc-groupchip" title={g.items.map(i => i.name || '?').join(', ')}>
+              <input type="checkbox" checked={!skipGroups.has(g.key)} onChange={e => setSkipGroups(p => { const n = new Set(p); if (e.target.checked) n.delete(g.key); else n.add(g.key); return n })} />
+              {g.name} <span className="sc-count">{g.items.length}</span>
+            </label>
+          ))}
+          <button type="button" className="ss-btn-sm ss-primary" disabled={!chosenGroups.length}
+            onClick={() => { const r = makeTablesFromGroups(design, new Set(chosenGroups.map(g => g.key))); done(r.design, `Made ${r.tables.map(t => `${t.name} (${cols(t.columns.length)})`).join(', ')}. They are on the Diagram tab.`) }}>
+            <Table2 size={13} /> Make {chosenGroups.length === 1 ? 'a table' : `${chosenGroups.length} tables`} from {chosenGroups.length === groups.length ? (groups.length === 1 ? 'the group' : 'the groups') : 'the ticked groups'}
+          </button>
+        </div>
+      )}
+
       {chosen.length > 0 && (
         <div className="sc-picked">
           <strong>{chosen.length} picked</strong>
@@ -82,6 +129,27 @@ function ItemsList({ design, s, set, commit, say }) {
           <button type="button" className="ss-icon" aria-label="Clear picks" onClick={() => setPicked(new Set())}><X size={13} /></button>
         </div>
       )}
+
+      {parked.length > 0 && (
+        <details className="sc-parked" open={showParked} onToggle={e => setShowParked(e.currentTarget.open)}>
+          <summary>Parked <span className="sc-count">{parked.length}</span> <span className="sc-hint">set aside; each is listed in the document’s 2.2 as left out, with your reason</span></summary>
+          <table className="dv-grid" aria-label="Parked items">
+            <thead><tr><th style={{ width: '30%' }}>Data item</th><th>Why it was left out</th><th style={{ width: 54 }} /></tr></thead>
+            <tbody>
+              {parked.map(it => (
+                <tr key={it.id}>
+                  <td><input className="ss-in" value={it.name} aria-label="Parked item" onChange={e => put(it.id, { name: e.target.value })} /></td>
+                  <td><input className="ss-in" value={it.reason} placeholder="e.g. derived from other data; out of scope (0.1)" aria-label={`Why ${it.name || 'it'} was left out`} onChange={e => put(it.id, { reason: e.target.value })} /></td>
+                  <td className="sc-rowbtns">
+                    <button type="button" className="ss-icon" aria-label={`Bring back ${it.name || 'item'}`} title="Bring it back to the list (and out of 2.2)" onClick={() => commit(parkItem(design, it.id, false))}><ArchiveRestore size={13} /></button>
+                    <button type="button" className="ss-icon" aria-label="Delete parked item" onClick={() => commit(withScratch(parkItem(design, it.id, false), { items: s.items.filter(i => i.id !== it.id) }))}><Trash2 size={13} /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
     </section>
   )
 }
@@ -91,12 +159,22 @@ function Sheet({ design, s, set, commit, say }) {
   const [name, setName] = useState('')
   const put = sheet => set({ sheet: { ...s.sheet, ...sheet } })
   const setCell = (r, c, v) => put({ rows: rows.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)) })
+  const repeats = sheetRepeats(s.sheet)
+  // Cells copied from a spreadsheet fill the grid from where they're pasted.
+  const onPaste = (r, c) => e => {
+    const text = e.clipboardData.getData('text/plain')
+    if (!/[\t\n]/.test(text.replace(/\n+$/, ''))) return
+    e.preventDefault()
+    commit(withScratch(design, { sheet: pasteIntoSheet(s.sheet, r, c, text) }))
+    say('Pasted into the sheet.')
+  }
   const width = headings.length
+  const repeated = repeats.reduce((n, m) => n + m.size, 0)
   return (
     <section className="sc-card" aria-label="Scratch sheet">
       <header>
         <h3>Scratch sheet</h3>
-        <p>Type some headings and made-up rows to see what the data looks like. Rows that repeat a value hint at a separate table.</p>
+        <p>Type some headings and made-up rows (or paste cells from a spreadsheet) to see what the data looks like. Values that repeat are coloured: a repeated value usually belongs in a table of its own.</p>
       </header>
       <div className="dv-grid-wrap">
         <table className="dv-grid sc-sheet" aria-label="Scratch sheet">
@@ -105,7 +183,7 @@ function Sheet({ design, s, set, commit, say }) {
               {headings.map((h, c) => (
                 <th key={c}>
                   <span className="sc-headcell">
-                    <input className="ss-in" value={h} placeholder={`heading ${c + 1}`} aria-label={`Heading ${c + 1}`} onChange={e => put({ headings: headings.map((x, j) => (j === c ? e.target.value : x)) })} />
+                    <input className="ss-in" value={h} placeholder={`heading ${c + 1}`} aria-label={`Heading ${c + 1}`} onPaste={onPaste(-1, c)} onChange={e => put({ headings: headings.map((x, j) => (j === c ? e.target.value : x)) })} />
                     <button type="button" className="ss-icon" aria-label={`Delete column ${c + 1}`} disabled={width === 1} onClick={() => put({ headings: headings.filter((_, j) => j !== c), rows: rows.map(r => r.filter((_, j) => j !== c)) })}><X size={12} /></button>
                   </span>
                 </th>
@@ -116,7 +194,17 @@ function Sheet({ design, s, set, commit, say }) {
           <tbody>
             {rows.map((row, r) => (
               <tr key={r}>
-                {row.map((v, c) => <td key={c}><input className="ss-in" value={v} aria-label={`Row ${r + 1}, ${headings[c] || `column ${c + 1}`}`} onChange={e => setCell(r, c, e.target.value)} /></td>)}
+                {row.map((v, c) => {
+                  const rep = repeats[c]?.get(cellKey(v))
+                  return (
+                    <td key={c} className={rep ? `sc-rep sc-rep-${rep.n % 6}` : undefined} title={rep ? `“${v}” appears in ${rep.count} rows` : undefined}>
+                      <span className="sc-cell">
+                        <input className="ss-in" value={v} aria-label={`Row ${r + 1}, ${headings[c] || `column ${c + 1}`}`} onPaste={onPaste(r, c)} onChange={e => setCell(r, c, e.target.value)} />
+                        {rep && <span className="sc-repn">×{rep.count}</span>}
+                      </span>
+                    </td>
+                  )
+                })}
                 <td><button type="button" className="ss-icon" aria-label={`Delete row ${r + 1}`} disabled={rows.length === 1} onClick={() => put({ rows: rows.filter((_, i) => i !== r) })}><Trash2 size={12} /></button></td>
               </tr>
             ))}
@@ -124,6 +212,12 @@ function Sheet({ design, s, set, commit, say }) {
         </table>
         <button type="button" className="ss-btn-sm" onClick={() => put({ rows: [...rows, headings.map(() => '')] })}><Plus size={13} /> Add row</button>
       </div>
+      {repeated > 0 && (
+        <p className="sc-hint">
+          Repeating: {repeats.map((m, c) => (m.size ? `${headings[c] || `column ${c + 1}`} (${m.size} value${m.size === 1 ? '' : 's'})` : null)).filter(Boolean).join(', ')}.
+          Facts that repeat with these values (a phone with an owner, say) can move to their own table.
+        </p>
+      )}
       <div className="sc-tools">
         <button type="button" className="ss-btn-sm" onClick={() => {
           const add = sheetToItems(s.sheet)
@@ -138,7 +232,7 @@ function Sheet({ design, s, set, commit, say }) {
           if (!r.table.columns.length) return say('Type some headings first.')
           commit(r.design)
           const n = r.table.rows.length
-          say(`Made ${r.table.name}: ${r.table.columns.length} column${r.table.columns.length === 1 ? '' : 's'} and ${n} sample row${n === 1 ? '' : 's'}. It is on the Diagram tab, ready to normalize.`)
+          say(`Made ${r.table.name}: ${cols(r.table.columns.length)} and ${n} sample row${n === 1 ? '' : 's'}. It is on the Diagram tab, ready to normalize.`)
         }}><Table2 size={13} /> Turn into a table</button>
       </div>
     </section>
@@ -149,12 +243,12 @@ export default function ScratchView({ design, commit, commitTyping }) {
   const s = scratchOf(design)
   const [msg, setMsg] = useState('')
   const set = patch => commitTyping(withScratch(design, patch))
-  const props = { design, s, set, commit, say: setMsg }
+  const props = { design, s, set, commit, commitTyping, say: setMsg }
   return (
     <div className="sc-root">
       <div className="ss-pane-bar">
         <strong>Scratch</strong>
-        <span className="sc-hint">Think here before you have tables. Nothing on this tab goes into the SQL or the document.</span>
+        <span className="sc-hint">Think here before you have tables. Nothing on this tab goes into the SQL; only parked items reach the document (2.2).</span>
         {msg && <span className="sc-msg" role="status">{msg}</span>}
       </div>
       <div className="sc-body">
