@@ -9,11 +9,12 @@ import { Choice, Predict } from './Blocks.jsx'
 //                               (right, or "Show me the answer") unlocks the next step
 //   { task: Component, props }  an interactive task that calls onDone when finished
 // The whole sequence calls onDone when its last question or task is done.
-// How far each sequence has got, kept while the lab is open, so leaving Try it and coming
-// back doesn't start it again. (Answered questions are saved in the record as well.)
+// How far each sequence has got. Each finished step is saved in the lesson's record as a solved
+// check (its question's id, or try-task-<n> for a task), so a reload reopens Try it where the
+// learner was; the WeakMap covers a step finished before the record has saved.
 const reachedSoFar = new WeakMap()
 
-export default function TrySequence({ spec, onDone, solved = [] }) {
+export default function TrySequence({ spec, onDone, solved = [], onSolved }) {
   const groups = []
   let pending = []
   for (const step of spec.steps) {
@@ -21,9 +22,16 @@ export default function TrySequence({ spec, onDone, solved = [] }) {
     if (step.choice || step.predict || step.task) { groups.push(pending); pending = [] }
   }
   if (pending.length) groups.push(pending)
-  const [reached, setReachedState] = useState(() => reachedSoFar.get(spec) ?? 0)
+  const stepId = k => {
+    const q = groups[k].find(step => step.choice || step.predict || step.task)
+    return q ? (q.choice?.id ?? q.predict?.id ?? `try-task-${k}`) : null
+  }
+  const savedReach = () => { let k = 0; while (k < groups.length && stepId(k) && solved.includes(stepId(k))) k++; return k }
+  const [reached, setReachedState] = useState(() => Math.max(reachedSoFar.get(spec) ?? 0, savedReach()))
   const setReached = n => { reachedSoFar.set(spec, n); setReachedState(n) }
   const advance = k => {
+    const id = stepId(k)
+    if (id && onSolved && !solved.includes(id)) onSolved(id)
     const next = Math.max(reached, k + 1)
     setReached(next)
     if (next >= groups.length) onDone()

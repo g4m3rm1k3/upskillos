@@ -68,7 +68,7 @@ export default function LessonView({ meta, content, record, update, stage, setSt
 
       {current === 'try' && (
         <section className="mlf-stage-body">
-          {Try ? <Try onDone={() => markStage('try')} /> : <TrySequence spec={content.tryIt} onDone={() => markStage('try')} />}
+          {Try ? <Try onDone={() => markStage('try')} /> : <TrySequence spec={content.tryIt} solved={record.checks} onSolved={solve} onDone={() => markStage('try')} />}
           {record.stages.try && <div className="mlf-next-stage"><p className="mlf-feedback good">✓ Done. Now watch the code do what you just did.</p><button type="button" className="mlf-primary" onClick={() => setStage('watch')}>Watch it run →</button></div>}
         </section>
       )}
