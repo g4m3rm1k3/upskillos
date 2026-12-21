@@ -290,6 +290,30 @@ export function Spreadsheet({ book: given = null, store = null, entryKey = null,
     setNotice('Added the sheet "' + target.name + '" with ' + (rows.length - 1) + ' rows' + (ds.sheets ? ', and the sheets it joins to' : '') + '. The panel on the right says what the columns mean and suggests things to try.')
     focusGrid()
   }
+  // The Statistics Lab's Data Bench hands over its table and the open tool's formulas
+  // (statistics-lab/bench/handoff.js): the table at A1 of a new sheet, the formulas beside it,
+  // live where they only use cells, as text where they name a value to fill in.
+  const openBenchHandoff = () => {
+    let h = null
+    try { h = JSON.parse(localStorage.getItem('upskillos.statistics-lab.bench-handoff') ?? 'null') } catch { /* nothing to open */ }
+    if (!h?.rows?.length) return
+    const target = wb.addSheet(h.name)
+    const at = h.rows[0].length + 1
+    const cells = h.rows.flatMap((r, i) => r.map((v, c) => ({ sheetId: target.id, row: i, col: c, input: String(v), ...(i === 0 ? { style: { bold: true } } : {}) })))
+    if (h.formulas?.length) {
+      cells.push({ sheetId: target.id, row: 0, col: at, input: (h.tool ?? 'Data Bench') + ': formulas', style: { bold: true } })
+      h.formulas.forEach((f, i) => {
+        cells.push({ sheetId: target.id, row: i + 1, col: at, input: "'" + f.label })
+        cells.push({ sheetId: target.id, row: i + 1, col: at + 1, input: f.live ? f.formula : "'" + f.formula })
+      })
+    }
+    wb.setCells(cells)
+    wb.setSize(target.id, 'col', at, 260)
+    setSheetId(target.id)
+    setSel(cellSelection(0, 0))
+    setNotice('Added the sheet "' + target.name + '" from the Data Bench: ' + (h.rows.length - 1) + ' rows' + (h.formulas?.length ? ', with the formulas of "' + h.tool + '" to the right of the data. Formulas shown as text name a value for you to fill in.' : '.'))
+    focusGrid()
+  }
   // A deep link opens a dataset, then carries out one of its "things to try" once its sheet is showing:
   // ?dataset=shop-orders&try=2, or a lesson's exercise, with the learner's own formula if they had one
   // (Data Science Studio sends ?dataset=shop-orders&exercise=<lesson id:block>&formula=<formula>).
@@ -297,6 +321,7 @@ export function Spreadsheet({ book: given = null, store = null, entryKey = null,
   useEntryLink(entryKey ?? '', (search) => {
     if (!entryKey) return
     const q = new URLSearchParams(search)
+    if (q.get('from') === 'statistics-bench') { openBenchHandoff(); return }
     const ds = DATASETS.find((d) => d.id === q.get('dataset'))
     if (!ds) return
     openDataset(ds.id).then(async () => {
