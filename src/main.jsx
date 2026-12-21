@@ -14,14 +14,18 @@ if (saved === "dark" || !saved) {
   document.documentElement.classList.add("dark");
 }
 
-function showUpdateBanner(onReload) {
+// Closing the banner keeps it closed for that version for the rest of the session: the
+// version check below runs every minute and would otherwise bring it straight back.
+const DISMISSED = "oc-update-dismissed";
+function showUpdateBanner(onReload, version = "worker") {
   if (document.getElementById("oc-update-banner")) return;
+  try { if (sessionStorage.getItem(DISMISSED) === version) return; } catch {}
   const banner = document.createElement("div");
   banner.id = "oc-update-banner";
   banner.innerHTML = `
     <span style="flex:1">A new version of UpSkillOS is available.</span>
     <button id="oc-reload-btn" style="background:#fff;color:#1d4ed8;border:none;border-radius:6px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap">Reload</button>
-    <button onclick="this.parentElement.remove()" style="background:transparent;color:#fff;border:none;font-size:18px;line-height:1;cursor:pointer;padding:0 4px">×</button>
+    <button id="oc-dismiss-btn" aria-label="Close" style="background:transparent;color:#fff;border:none;font-size:18px;line-height:1;cursor:pointer;padding:0 4px">×</button>
   `;
   Object.assign(banner.style, {
     position: "fixed",
@@ -43,6 +47,10 @@ function showUpdateBanner(onReload) {
   });
   document.body.appendChild(banner);
   document.getElementById("oc-reload-btn").onclick = onReload || (() => window.location.reload());
+  document.getElementById("oc-dismiss-btn").onclick = () => {
+    try { sessionStorage.setItem(DISMISSED, version); } catch {}
+    banner.remove();
+  };
 }
 
 // Register service worker — keeps index.html fresh so deploys don't blank the page
@@ -94,7 +102,7 @@ async function _checkVersion() {
   try {
     const { v } = await fetch(`${_base}version.json?t=${Date.now()}`).then(r => r.json());
     if (!_deployVersion) { _deployVersion = v; return; }
-    if (v !== _deployVersion) showUpdateBanner();
+    if (v !== _deployVersion) showUpdateBanner(undefined, String(v));
   } catch {}
 }
 _checkVersion();

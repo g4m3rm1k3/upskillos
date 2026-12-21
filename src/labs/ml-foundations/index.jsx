@@ -76,7 +76,7 @@ export default function MlFoundationsLab() {
                     return (
                       <li key={l.id}>
                         <button type="button" className={`mlf-nav${place.id === l.id ? ' on' : ''}${l.built ? '' : ' planned'}`} onClick={() => open(l.id)} aria-current={place.id === l.id ? 'page' : undefined}>
-                          <span className="mlf-nav-n">{finished ? '✓' : l.number}</span>
+                          <span className="mlf-nav-n" title={finished ? (c.challenges?.length ? 'Done: its code passes. Watch, Understand and Keep are there to help, and are not required.' : 'Done: Keep reached.') : undefined}>{finished ? '✓' : l.number}</span>
                           <span className="mlf-nav-title">{l.title}{!l.built && <small> · planned</small>}</span>
                           {c && !finished && sd > 0 && <span className="mlf-dots" aria-label={`${sd} of ${st} stages done`}>{Array.from({ length: st }, (_, i) => <i key={i} className={i < sd ? 'on' : ''} />)}</span>}
                         </button>

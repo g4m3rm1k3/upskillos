@@ -104,30 +104,47 @@ function LengthChart({ lens, shortest }) {
   )
 }
 
+// The trainer's session (map, knobs, the games played and what the mouse learned) is saved on
+// this device like the rest of the lab, so a reload doesn't throw a training run away.
+const TRAINER_STORE = 'upskillos.ml-foundations.trainer'
+function loadSession(initial) {
+  try {
+    const s = JSON.parse(localStorage.getItem(TRAINER_STORE))
+    return s && s.initial === initial && typeof s.text === 'string' && Array.isArray(s.lens) && s.q && typeof s.q === 'object' ? s : null
+  } catch { return null }
+}
+
 export function Trainer({ initial = SEVEN }) {
-  const [text, setText] = useState(initial)
+  const saved = useRef(undefined)
+  if (saved.current === undefined) saved.current = loadSession(initial)
+  const start = saved.current
+  const [text, setText] = useState(start?.text ?? initial)
   const maze = useMemo(() => tryParse(text).maze, [text])
-  const [alpha, setAlpha] = useState(0.5)
-  const [g, setG] = useState(0.9)
-  const [eps, setEps] = useState(0.1)
-  const [slip, setSlip] = useState(0)
+  const [alpha, setAlpha] = useState(start?.alpha ?? 0.5)
+  const [g, setG] = useState(start?.g ?? 0.9)
+  const [eps, setEps] = useState(start?.eps ?? 0.1)
+  const [slip, setSlip] = useState(start?.slip ?? 0)
   const [, force] = useState(0)
   const brain = useRef(null)
-  const [lens, setLens] = useState([])
+  const [lens, setLens] = useState(start?.lens ?? [])
   const [mouse, setMouse] = useState(null)
   const [trail, setTrail] = useState([])
-  const [showPlan, setShowPlan] = useState(true)
+  const [showPlan, setShowPlan] = useState(start?.showPlan ?? true)
   const timer = useRef(null)
 
   function reset() {
     clearInterval(timer.current); timer.current = null
     const table = buildTable(maze, slip)
-    brain.current = { table, q: newQ(table), rng: makeRng(Date.now() % 100000) }
+    brain.current = { table, q: newQ(table), rng: makeRng(Date.now() % 100000), builtFor: `${text}|${slip}` }
     setLens([]); setMouse(null); setTrail([]); force(n => n + 1)
   }
-  useEffect(reset, [text, slip]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Changing the map or slip starts afresh; a restored session (built for the same map) is kept.
+  useEffect(() => { if (brain.current?.builtFor !== `${text}|${slip}`) reset() }, [text, slip]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => clearInterval(timer.current), [])
-  if (!brain.current) { const table = buildTable(maze, slip); brain.current = { table, q: newQ(table), rng: makeRng(7) } }
+  if (!brain.current) { const table = buildTable(maze, slip); brain.current = { table, q: start?.q ?? newQ(table), rng: makeRng(7), builtFor: `${text}|${slip}` } }
+  useEffect(() => {
+    try { localStorage.setItem(TRAINER_STORE, JSON.stringify({ initial, text, alpha, g, eps, slip, showPlan, lens, q: brain.current.q })) } catch { /* storage full or unavailable */ }
+  }, [initial, text, alpha, g, eps, slip, showPlan, lens])
 
   const train = n => {
     clearInterval(timer.current); timer.current = null

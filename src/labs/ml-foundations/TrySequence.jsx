@@ -9,6 +9,10 @@ import { Choice, Predict } from './Blocks.jsx'
 //                               (right, or "Show me the answer") unlocks the next step
 //   { task: Component, props }  an interactive task that calls onDone when finished
 // The whole sequence calls onDone when its last question or task is done.
+// How far each sequence has got, kept while the lab is open, so leaving Try it and coming
+// back doesn't start it again. (Answered questions are saved in the record as well.)
+const reachedSoFar = new WeakMap()
+
 export default function TrySequence({ spec, onDone, solved = [] }) {
   const groups = []
   let pending = []
@@ -17,7 +21,8 @@ export default function TrySequence({ spec, onDone, solved = [] }) {
     if (step.choice || step.predict || step.task) { groups.push(pending); pending = [] }
   }
   if (pending.length) groups.push(pending)
-  const [reached, setReached] = useState(0)
+  const [reached, setReachedState] = useState(() => reachedSoFar.get(spec) ?? 0)
+  const setReached = n => { reachedSoFar.set(spec, n); setReachedState(n) }
   const advance = k => {
     const next = Math.max(reached, k + 1)
     setReached(next)

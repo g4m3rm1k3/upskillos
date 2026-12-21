@@ -19,12 +19,16 @@ const FILL_TEXT = 'S...\n.##.\n....\n.#.G'
 const FILL = parseMap(FILL_TEXT)
 const FILL_DIST = stepsToGoalPiece(FILL)
 
+// What has been typed, kept while the lab is open, so a look at another stage doesn't wipe it.
+let typedSoFar = {}
+
 function FillSteps({ onDone }) {
-  const [typed, setTyped] = useState({})
+  const [typed, setTypedState] = useState(() => typedSoFar)
+  const setTyped = next => { typedSoFar = next; setTypedState(next) }
   const [at, setAt] = useState(null)
   const [value, setValue] = useState('')
   const [note, setNote] = useState(null)
-  const cells = openCells(FILL)
+  const cells = openCells(FILL).filter(c => c !== FILL.goal) // the cheese is already labelled 0
   const done = cells.every(c => typed[c] === FILL_DIST[c])
   function enter(e) {
     e.preventDefault()
@@ -58,7 +62,7 @@ function FillSteps({ onDone }) {
         <form onSubmit={enter} className="mlf-ask-form" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
           <span>{at ? <>Moves from <strong>({unkey(at).join(', ')})</strong> to the cheese:</> : done ? 'All done.' : 'Click a square first.'}</span>
           <div className="mlf-ask-form"><input value={value} onChange={e => setValue(e.target.value)} aria-label="Moves to the cheese" inputMode="numeric" disabled={!at || done} /><button className="mlf-primary" disabled={!at || done}>Enter</button></div>
-          <span className="mlf-muted">{cells.filter(c => typed[c] === FILL_DIST[c]).length} of {cells.length - 1} squares filled</span>
+          <span className="mlf-muted">{cells.filter(c => typed[c] === FILL_DIST[c]).length} of {cells.length} squares filled</span>
         </form>
       </div>
       {note && <p className={`mlf-feedback ${note.ok ? 'good' : 'bad'}`} role="status">{note.text}</p>}
