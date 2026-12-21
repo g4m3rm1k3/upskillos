@@ -81,10 +81,16 @@ declare function print(...args: unknown[]): void;
 `;
 
 type Lang = 'js' | 'python';
-const STORE: Record<Lang, string> = { js: 'meshlab.script', python: 'meshlab.script.py' };
-const LANG_STORE = 'meshlab.script.lang';
+// Its own keys and event, so its scripts never overwrite MeshLab's (they once shared them).
+const STORE: Record<Lang, string> = { js: 'meshengine.script', python: 'meshengine.script.py' };
+const LANG_STORE = 'meshengine.script.lang';
+const LOAD_EVENT = 'meshengine:load-script';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
+// One time: a script saved under the old shared keys is copied over, so nobody loses theirs.
+for (const [from, to] of [['meshlab.script', STORE.js], ['meshlab.script.py', STORE.python], ['meshlab.script.lang', LANG_STORE]]) {
+  if (read(to) === null) { const v = read(from); if (v !== null) write(to, v); }
+}
 
 const STEP_CSS = `.ml-step-line { background: var(--app-accent-soft); } .ml-step-glyph { background: var(--app-accent); width: 4px !important; margin-left: 4px; }
 .ml-err-line { background: color-mix(in srgb, var(--app-error) 22%, transparent); }`;
@@ -120,8 +126,8 @@ export function ScriptPanel({ editor, onRun, incoming }: { editor: Editor; onRun
   useEffect(() => { write(LANG_STORE, lang); }, [lang]);
   useEffect(() => {
     const load = (e: Event) => { setLang('js'); setCodes((c) => ({ ...c, js: (e as CustomEvent<string>).detail })); };
-    window.addEventListener('meshlab:load-script', load);
-    return () => window.removeEventListener('meshlab:load-script', load);
+    window.addEventListener(LOAD_EVENT, load);
+    return () => window.removeEventListener(LOAD_EVENT, load);
   }, []);
   useEffect(() => {
     if (!incoming) return;
@@ -185,7 +191,7 @@ export function ScriptPanel({ editor, onRun, incoming }: { editor: Editor; onRun
     edRef.current = ed; monacoRef.current = monaco;
     const ts = monaco.languages.typescript;
     ts.javascriptDefaults.setCompilerOptions({ target: ts.ScriptTarget.ES2020, allowNonTsExtensions: true, checkJs: false, lib: ['es2020'] });
-    ts.javascriptDefaults.addExtraLib(API_DTS, 'meshlab-api.d.ts');
+    ts.javascriptDefaults.addExtraLib(API_DTS, 'meshengine-api.d.ts');
     ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => execRef.current(false));
   };
 
@@ -271,7 +277,7 @@ export function LogPanel({ editor }: { editor: Editor }) {
       <div style={{ display: 'flex', gap: 6, alignItems: 'center', padding: '4px 8px', borderBottom: `1px solid ${C.border}` }}>
         <span style={{ color: C.dim, fontSize: 11 }}>Every action you take, as the script line that does the same thing.</span>
         <span style={{ flex: 1 }} />
-        <Btn small disabled={!all} onClick={() => window.dispatchEvent(new CustomEvent('meshlab:load-script', { detail: `// Recorded from the GUI. Run it on a new scene to rebuild the model.\n${all}` }))}>Open as script</Btn>
+        <Btn small disabled={!all} onClick={() => window.dispatchEvent(new CustomEvent(LOAD_EVENT, { detail: `// Recorded from the GUI. Run it on a new scene to rebuild the model.\n${all}` }))}>Open as script</Btn>
         <Btn small disabled={!all} onClick={() => navigator.clipboard?.writeText(all)}>Copy</Btn>
       </div>
       <div style={{ flex: 1, overflowY: 'auto', fontFamily: C.mono, fontSize: 11.5, padding: '4px 10px' }}>

@@ -38,7 +38,7 @@ const RENAMED_SERIES = {
   'dynaic-programming/': 'dynamic-programming/',
   'machine-learning-fundementals/': 'machine-learning-fundamentals/',
 }
-function currentSlug(slug) {
+function renamedSlug(slug) {
   for (const [from, to] of Object.entries(RENAMED_SERIES)) if (slug?.startsWith(from)) return to + slug.slice(from.length)
   return slug
 }
@@ -123,7 +123,7 @@ export default function BlogPostPage() {
   const [readSlugs, setReadSlugs] = useLocalStorage('oc-blog-read', [])
 
   useEffect(() => {
-    const renamed = currentSlug(slug)
+    const renamed = renamedSlug(slug)
     if (renamed !== slug) { navigate('/blog/' + renamed, { replace: true }); return }
     const loader = SLUG_TO_LOADER[slug]
     if (!loader) {

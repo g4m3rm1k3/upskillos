@@ -74,3 +74,27 @@ export function exportOBJ(scene: Scene, { applyModifiers = true } = {}): string 
   }
   return lines.join('\n') + '\n';
 }
+
+/**
+ * Parse an STL file into triangle corner positions (x, y, z per corner, three corners per triangle).
+ * Binary STL: an 80-byte header, the triangle count (uint32) at byte 80, then 50 bytes per triangle
+ * (a normal, three corners as little-endian float32, and 2 attribute bytes). Text STL: "vertex x y z"
+ * lines inside "facet … endfacet". A binary file can also begin with "solid", so the size decides first.
+ * The corners are separate per triangle; weld them to get a connected mesh.
+ */
+export function parseSTL(data: ArrayBuffer): Float32Array {
+  const view = new DataView(data);
+  if (data.byteLength >= 84) {
+    const n = view.getUint32(80, true);
+    if (84 + 50 * n === data.byteLength) {
+      const pos = new Float32Array(n * 9);
+      for (let t = 0; t < n; t++) for (let k = 0; k < 9; k++) pos[t * 9 + k] = view.getFloat32(84 + 50 * t + 12 + 4 * k, true);
+      return pos;
+    }
+  }
+  const text = new TextDecoder().decode(data);
+  if (!/^\s*solid\b/i.test(text)) throw new Error('not an STL file: a binary STL’s size must be 84 + 50 × its triangle count, and a text STL starts with “solid”');
+  const nums = [...text.matchAll(/\bvertex\s+(\S+)\s+(\S+)\s+(\S+)/gi)].flatMap((m) => [m[1], m[2], m[3]].map(Number));
+  if (!nums.length || nums.length % 9 || nums.some((v) => !Number.isFinite(v))) throw new Error('the text STL’s vertex lines don’t form whole triangles of numbers');
+  return Float32Array.from(nums);
+}

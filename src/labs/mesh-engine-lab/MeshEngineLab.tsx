@@ -1,4 +1,4 @@
-// MeshLab: a small 3D modelling application and graphics laboratory.
+// Mesh Engine Lab: takes meshes apart to see how a 3D engine stores and draws them (built from MeshLab).
 //
 // Layers (see docs/guides/meshlab.md §35):
 //   core/    the scene model, mesh operations, traces, scripting: plain TypeScript, tested headlessly
@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Editor } from '../../engines/mesh/core/Editor';
 import type { SceneJSON } from '../../engines/mesh/core/Scene';
 import type { PrimitiveType } from '../../engines/mesh/core/primitives';
-import { exportOBJ, parseOBJ } from '../../engines/mesh/core/formats';
+import { exportOBJ, parseOBJ, parseSTL } from '../../engines/mesh/core/formats';
 import { EditMesh } from '../../engines/mesh/core/EditMesh';
 import { Viewport, type GizmoMode, type ViewOptions } from '../../engines/mesh/render/Viewport';
 import { exportGLB, importGLTF } from '../../engines/mesh/render/io';
@@ -30,7 +30,7 @@ import { Inspector } from '../../engines/mesh/ui/Inspector';
 import { TracePanel } from '../../engines/mesh/ui/TracePanel';
 import { LogPanel, ScriptPanel } from './ui/ScriptPanel';
 
-interface MeshLabProps { onBack?: () => void }
+interface MeshEngineLabProps { onBack?: () => void }
 
 const AUTOSAVE = 'meshenginelab.autosave';
 const PRIMS: [PrimitiveType, string][] = [['cube', 'Cube'], ['plane', 'Plane'], ['grid', 'Grid'], ['circle', 'Circle'], ['cylinder', 'Cylinder'], ['cone', 'Cone'], ['uvSphere', 'UV sphere'], ['torus', 'Torus']];
@@ -41,7 +41,7 @@ function download(name: string, data: BlobPart, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function MeshLab({ onBack }: MeshLabProps) {
+export default function MeshEngineLab({ onBack }: MeshEngineLabProps) {
   const editor = useMemo(() => {
     const e = new Editor();
     e.traceEnabled = true;
@@ -91,7 +91,7 @@ export default function MeshLab({ onBack }: MeshLabProps) {
     v.onThroughChange = setThrough;
     setVp(v);
     // A handle for debugging and browser tests, in development only.
-    if (import.meta.env?.DEV) (window as unknown as { __meshlab?: unknown }).__meshlab = { editor, viewport: v };
+    if (import.meta.env?.DEV) (window as unknown as { __meshengine?: unknown }).__meshengine = { editor, viewport: v };
     return () => { v.dispose(); setVp(null); };
   }, [editor]);
   useEffect(() => { vp?.setGizmoMode(gizmo); }, [vp, gizmo]);
@@ -100,9 +100,9 @@ export default function MeshLab({ onBack }: MeshLabProps) {
     if (!vp) return;
     try {
       const blob = await vp.renderStill();
-      download('meshlab-render.png', blob, 'image/png');
+      download('meshengine-render.png', blob, 'image/png');
       const cam = editor.scene.get(editor.scene.activeCamera!);
-      editor.say(`Rendered ${vp.renderSize.width} × ${vp.renderSize.height} from ${cam?.name}: meshlab-render.png`);
+      editor.say(`Rendered ${vp.renderSize.width} × ${vp.renderSize.height} from ${cam?.name}: meshengine-render.png`);
     } catch (e) { editor.say(e instanceof Error ? e.message : String(e)); }
   }, [vp, editor]);
   const cameraFromView = () => { if (vp) editor.addCamera(vp.viewPose()); };
@@ -201,7 +201,7 @@ export default function MeshLab({ onBack }: MeshLabProps) {
   });
 
   // ── files ─────────────────────────────────────────────────────────────
-  const saveFile = () => download('scene.meshlab.json', JSON.stringify(editor.modelScene.toJSON(), null, 1), 'application/json');
+  const saveFile = () => download('scene.meshengine.json', JSON.stringify(editor.modelScene.toJSON(), null, 1), 'application/json');
   const openFile = async (f: File) => {
     try { editor.load(JSON.parse(await f.text()) as SceneJSON); vp?.frameAll(); }
     catch (err) { editor.say(`Could not open ${f.name}: ${err instanceof Error ? err.message : err}`); }
@@ -211,7 +211,9 @@ export default function MeshLab({ onBack }: MeshLabProps) {
       const ext = f.name.split('.').pop()?.toLowerCase();
       const items = ext === 'obj'
         ? parseOBJ(await f.text()).map((o) => ({ name: o.name, mesh: new EditMesh(o.verts, o.faces) }))
-        : await importGLTF(await f.arrayBuffer());
+        : ext === 'stl'
+          ? [{ name: f.name.replace(/\.stl$/i, ''), mesh: EditMesh.fromTriangles(parseSTL(await f.arrayBuffer())).weld(1e-6).compact() }]
+          : await importGLTF(await f.arrayBuffer());
       if (!items.length) { editor.say(`${f.name}: no meshes found`); return; }
       editor.exitEdit();
       editor.run(`Import ${f.name}`, null, () => { for (const it of items) editor.scene.add({ name: it.name, mesh: it.mesh }); });
@@ -280,9 +282,9 @@ export default function MeshLab({ onBack }: MeshLabProps) {
   const menus: Record<string, [string, (() => void) | null, string?][]> = {
     File: [
       ['New scene', () => { if (confirm('Start a new scene? (Undo history is cleared; save first if you want to keep this one.)')) { editor.newScene(); vp?.frameAll(); } }],
-      ['Open… (.meshlab.json)', () => fileRef.current?.click()],
+      ['Open… (.json)', () => fileRef.current?.click()],
       ['Save (download)', saveFile, 'Ctrl+S'],
-      ['Import OBJ / glTF / GLB…', () => importRef.current?.click()],
+      ['Import OBJ / STL / glTF / GLB…', () => importRef.current?.click()],
       ['Export OBJ (keeps quads, for Blender)', () => download('scene.obj', exportOBJ(editor.modelScene), 'text/plain')],
       ['Export GLB', exportGlb],
     ],
@@ -334,12 +336,12 @@ export default function MeshLab({ onBack }: MeshLabProps) {
   return (
     <div style={{ display: 'grid', gridTemplateRows: `30px 36px 1fr ${bottomH}px 22px`, gridTemplateColumns: '220px 1fr 310px', height: '100%', width: '100%', background: C.bg, color: C.text, fontFamily: 'system-ui, -apple-system, Segoe UI, sans-serif', overflow: 'hidden' }} onClick={() => menu && setMenu(null)}>
       <input ref={fileRef} type="file" accept=".json" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = ''; }} />
-      <input ref={importRef} type="file" accept=".obj,.glb,.gltf" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
+      <input ref={importRef} type="file" accept=".obj,.stl,.glb,.gltf" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
 
       {/* Menu bar */}
       <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 2, padding: '0 8px', background: C.panel2, borderBottom: `1px solid ${C.border}`, fontSize: 12, position: 'relative', zIndex: 20 }}>
         {onBack && <button onClick={onBack} title="Back" style={{ background: 'none', border: 'none', color: C.dim, cursor: 'pointer', fontSize: 14, marginRight: 4 }}>←</button>}
-        <b style={{ marginRight: 10, letterSpacing: 0.5 }}>MeshLab</b>
+        <b style={{ marginRight: 10, letterSpacing: 0.5 }}>Mesh Engine Lab</b>
         {Object.entries(menus).map(([name, items]) => (
           <div key={name} style={{ position: 'relative' }}>
             <button onClick={(e) => { e.stopPropagation(); setMenu(menu === name ? null : name); }} onMouseEnter={() => menu && setMenu(name)}

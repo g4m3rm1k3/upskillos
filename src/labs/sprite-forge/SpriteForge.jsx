@@ -274,7 +274,7 @@ export default function SpriteForge({ onBack }) {
       {/* Header */}
       <div className="flex shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-slate-800">
         {onBack && (
-          <button type="button" onClick={onBack} className={headerBtn} title="Back to labs">
+          <button type="button" onClick={onBack} className={headerBtn} title="Close this lab">
             ✕ Close
           </button>
         )}
