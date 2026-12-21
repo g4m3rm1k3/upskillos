@@ -25,6 +25,19 @@ describe('Schema Studio', () => {
     expect(sqlText(container)).toContain('CREATE TABLE owner')
   })
 
+  it('walks the document guided: a step card per section, its lesson, and on to the next', () => {
+    render(<SchemaStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Docs' }))
+    fireEvent.click(screen.getByRole('button', { name: /Guided/ }))
+    const card = () => screen.getByLabelText('Guided step')
+    expect(card().textContent).toContain('Step 1 of 16')
+    fireEvent.click(within(card()).getByRole('button', { name: /0.2 Stakeholders/ }))
+    expect(card().textContent).toContain('Step 2 of 16')
+    expect(within(card()).getByRole('button', { name: /Learn it first: Sprint 8/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: '0.2 Stakeholders' })).toBeTruthy()
+  })
+
   it('adds a table and a column from the panel', () => {
     const { container } = render(<SchemaStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Add table/ }))

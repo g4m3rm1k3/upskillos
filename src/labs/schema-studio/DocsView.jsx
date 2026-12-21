@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Download, Eye, FileText, FolderDown, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileText, FolderDown, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
@@ -919,12 +919,50 @@ function TakeDocument({ design, projectId, commit }) {
   )
 }
 
+// The first line of a section's guide ("What it is. …"), for the guided walk's step card.
+export const whatItIs = text => (/\*\*What it is\.\*\*\s*(.+)/.exec(text || '') || [])[1]?.trim() ?? ''
+
+// Guided: the document one section at a time. Each step says what the section is, offers its lesson
+// first (it opens beside the document and brings you back), and moves on when you are ready. The same
+// forms as the plain view: guided only adds the walk.
+function GuidedStep({ sec, data, steps, onGo, onGuide, openLesson }) {
+  const at = steps.findIndex(s => s.id === sec)
+  const meta = steps[at]
+  if (!meta) return null
+  const next = steps[at + 1], prev = steps[at - 1]
+  const done = meta.auto || filled(sec, data)
+  const lessons = SECTION_LESSONS[sec] || []
+  return (
+    <div className="dv-guided" aria-label="Guided step">
+      <div className="dv-guided-head">
+        <span className="dv-guided-step">Step {at + 1} of {steps.length}</span>
+        <span className={`dv-guided-state${done ? ' is-done' : ''}`}>{meta.auto ? 'Written from your design' : done ? <><Check size={12} /> Started</> : 'Not started'}</span>
+      </div>
+      <p className="dv-guided-what">{whatItIs(GUIDE[sec]) || meta.title}</p>
+      {meta.auto && <p className="dv-guided-note">Build it on the Diagram and Normalization tabs; this section fills itself in. Check it here, and add your notes.</p>}
+      <div className="dv-guided-actions">
+        {lessons.map(l => (
+          <button key={l.sprint} type="button" className="ss-btn-sm ss-primary" onClick={() => openLesson(l.sprint)}><BookOpen size={13} /> Learn it first: Sprint {l.sprint}, {l.title}</button>
+        ))}
+        <button type="button" className="ss-btn-sm" onClick={onGuide}>How to write it</button>
+        <span className="ss-sep" />
+        {prev && <button type="button" className="ss-btn-sm" onClick={() => onGo(prev.id)}>← {prev.id}</button>}
+        {next ? <button type="button" className="ss-btn-sm" onClick={() => onGo(next.id)}>I’m done: {next.id} {next.title} →</button>
+          : <span className="dv-guided-note">Last step: run the export check, then export.</span>}
+      </div>
+    </div>
+  )
+}
+
 export default function DocsView({ design, commitTyping, details, onExport, projectId, openAt }) {
   const data = useMemo(() => docDataOf(design), [design])
   const [sec, setSec] = useState(() => openAt?.sec && SECTIONS.some(s => s.id === openAt.sec) ? openAt.sec : '0.1')
   // A link back from a lesson ("Back to your document") opens its section.
   useEffect(() => { if (openAt?.sec && SECTIONS.some(s => s.id === openAt.sec)) setSec(openAt.sec) }, [openAt])
   const openLab = useOpenLab()
+  // Guided walk on or off (the same for every project, kept in this browser).
+  const [guided, setGuided] = useState(() => localStorage.getItem('schema-studio.guided') === 'on')
+  useEffect(() => { localStorage.setItem('schema-studio.guided', guided ? 'on' : 'off') }, [guided])
   const [side, setSide] = useState('help')
   const [whole, setWhole] = useState(false)
   const [pending, setPending] = useState(null)
@@ -962,6 +1000,8 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
   const toolbar = (
     <div className="ss-pane-bar">
       <strong className="dv-title"><FileText size={14} /> {docTitle(data)}</strong>
+      <button type="button" className={`ss-btn-sm${guided ? ' ss-primary' : ''}`} aria-pressed={guided} onClick={() => { setGuided(g => !g); setWhole(false) }}
+        title="Walk through the document one section at a time, with the lesson for each section first"><Compass size={13} /> Guided</button>
       <button type="button" className={`ss-btn-sm${whole ? ' ss-primary' : ''}`} aria-pressed={whole} onClick={() => setWhole(w => !w)}><Eye size={13} /> Whole document</button>
       <TakeDocument design={design} projectId={projectId} commit={commitTyping} />
       <span className="ss-sep" />
@@ -1011,6 +1051,10 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
           <h2>{`${sec} ${meta.title}`}</h2>
           {isExcluded(data, sec) && (
             <p className="dv-outnote">This section is left out of the document. Its answers are kept. <button type="button" className="ss-btn-sm" onClick={() => toggleSection(sec)}>Put it back</button></p>
+          )}
+          {guided && (
+            <GuidedStep sec={sec} data={data} steps={SECTIONS.filter(s => !isExcluded(data, s.id))} onGo={setSec} onGuide={() => setSide('help')}
+              openLesson={n => openLab('database-lab', lessonLink(n, sec))} />
           )}
           <SectionForm id={sec} design={design} data={data} set={set} live={live} details={details} commitDesign={commitTyping} />
           {(() => {

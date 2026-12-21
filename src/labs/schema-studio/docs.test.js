@@ -220,4 +220,10 @@ describe('pasting rows into a form table', () => {
     expect(out[3]).toEqual({ text: 'Fixed prices: Thin/Regular 13 , P a n 13,Pan15, topping $2 each', type: 'Domain/validation', where: 'CHECK or values in crust/topping tables' })
     expect(out[4].type).toBe('Validation')
   })
+  it('has a "What it is" line in the guide for every section (the guided step card shows it)', async () => {
+    const { whatItIs, parseGuide } = await import('./DocsView.jsx')
+    const fs = await import('node:fs')
+    const guide = parseGuide(fs.readFileSync(new URL('./docGuide.md', import.meta.url), 'utf8'))
+    for (const s of SECTIONS) expect(whatItIs(guide[s.id]), s.id).not.toBe('')
+  })
 })
