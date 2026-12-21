@@ -61,7 +61,7 @@ export default function ProseParagraph({ text, isFirst = false, compact = false 
         <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-app-accent">{parseProse(headingText(heading))}</p>
       )}
       {heading && !compact && (
-        <h3 className="mb-3 max-w-[68ch] font-sans text-[22px] font-bold leading-snug tracking-tight text-app-text sm:text-[24px]">
+        <h3 className="mb-3 max-w-[72ch] font-[family-name:var(--reading-font)] text-[22px] font-bold leading-snug tracking-tight text-app-heading sm:text-[24px]">
           {parseProse(headingText(heading))}
         </h3>
       )}

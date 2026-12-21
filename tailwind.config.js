@@ -72,6 +72,8 @@ export default {
           'chart-red': 'var(--app-chart-red)',
           'chart-blue': 'var(--app-chart-blue)',
           'chart-green': 'var(--app-chart-green)',
+          heading: 'var(--app-heading)',
+          strong: 'var(--app-strong)',
         },
         // Semantic tokens backed by CSS variables — auto dark-mode aware
         surface:    'var(--color-surface)',

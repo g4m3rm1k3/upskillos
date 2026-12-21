@@ -36,7 +36,7 @@ export default function LessonContent({ lesson, progressKey }) {
             <div className="mb-8">
               <MarkdownProse
                 text={lesson.hook.question}
-                className="[&_p]:text-[20px] [&_p]:sm:text-[22px] [&_p]:font-serif [&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-brand-900 [&_p]:dark:text-brand-100 italic border-l-4 border-brand-200 dark:border-brand-800 pl-6 my-6"
+                className="[&_p]:text-[20px] [&_p]:sm:text-[22px] [&_p]:font-[family-name:var(--reading-font)] [&_p]:font-medium [&_p]:leading-relaxed [&_p]:text-brand-900 [&_p]:dark:text-brand-100 italic border-l-4 border-brand-200 dark:border-brand-800 pl-6 my-6"
               />
             </div>
           )}

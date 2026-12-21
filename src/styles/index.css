@@ -520,6 +520,8 @@
 
 /* Inside something that already has a frame (a visualization, a card), a formula has no
    frame of its own. */
+.symbol-term .katex-display { overflow: visible; }
+
 .math-bare .katex-display {
   margin: 0 !important;
   padding: 0.25rem;

@@ -26,27 +26,27 @@ import { remarkLineBreaks, separateBlocks } from "./lineBreaks.js";
 // One reading style for every lesson. The text is one colour (the theme's), so a heading stands out
 // by size and weight and a bold word by weight alone: when headings and key terms shared a colour,
 // everything on the page looked equally important. Lines stay near 68 characters, an easy measure.
-const BODY = "text-[17px] sm:text-[18.5px] leading-[1.75] text-app-text font-serif max-w-[68ch]";
+const BODY = "text-[length:calc(17px*var(--reading-scale))] sm:text-[length:calc(18px*var(--reading-scale))] leading-[1.75] text-app-text font-[family-name:var(--reading-font)] max-w-[72ch]";
 
 const PROSE_COMPONENTS = {
   // Headings
   h1: ({ children }) => (
-    <h1 className="text-3xl sm:text-[34px] font-sans font-bold tracking-tight text-app-text mt-12 mb-5 max-w-[68ch]">
+    <h1 className="text-3xl sm:text-[34px] font-[family-name:var(--reading-font)] font-bold tracking-tight text-app-heading mt-12 mb-5 max-w-[72ch]">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="text-2xl sm:text-[28px] font-sans font-bold tracking-tight text-app-text mt-12 mb-4 max-w-[68ch]">
+    <h2 className="text-2xl sm:text-[28px] font-[family-name:var(--reading-font)] font-bold tracking-tight text-app-heading mt-12 mb-4 max-w-[72ch]">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-[20px] sm:text-[22px] font-sans font-bold tracking-tight text-app-text mt-10 mb-3 max-w-[68ch]">
+    <h3 className="text-[20px] sm:text-[22px] font-[family-name:var(--reading-font)] font-bold tracking-tight text-app-heading mt-10 mb-3 max-w-[72ch]">
       {children}
     </h3>
   ),
   h4: ({ children }) => (
-    <h4 className="text-[12px] font-sans font-bold uppercase tracking-[0.16em] text-app-muted mt-6 mb-2 max-w-[68ch]">
+    <h4 className="text-[12px] font-sans font-bold uppercase tracking-[0.16em] text-app-muted mt-6 mb-2 max-w-[72ch]">
       {children}
     </h4>
   ),
@@ -58,7 +58,7 @@ const PROSE_COMPONENTS = {
   ),
   // Bold: weight, not colour
   strong: ({ children }) => (
-    <strong className="font-semibold text-app-text">
+    <strong className="font-bold text-app-strong">
       {children}
     </strong>
   ),
@@ -92,12 +92,12 @@ const PROSE_COMPONENTS = {
   li: ({ children }) => <li className="pl-2">{children}</li>,
   // Block quote
   blockquote: ({ children }) => (
-    <blockquote className="border-l-4 border-app-accent pl-6 pr-4 py-3 my-8 text-app-text font-serif text-[17px] sm:text-[18.5px] leading-[1.75] bg-app-sunk rounded-r-xl max-w-[68ch]">
+    <blockquote className="border-l-4 border-app-accent pl-6 pr-4 py-3 my-8 text-app-text font-[family-name:var(--reading-font)] text-[length:calc(17px*var(--reading-scale))] sm:text-[length:calc(18px*var(--reading-scale))] leading-[1.75] bg-app-sunk rounded-r-xl max-w-[72ch]">
       {children}
     </blockquote>
   ),
   // Horizontal rule
-  hr: () => <hr className="my-10 border-t border-app-line max-w-[68ch]" />,
+  hr: () => <hr className="my-10 border-t border-app-line max-w-[72ch]" />,
   // Tables
   table: ({ children }) => (
     <div className="overflow-x-auto my-8 rounded-xl border border-app-line">

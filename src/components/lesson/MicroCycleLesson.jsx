@@ -383,13 +383,13 @@ function SemanticsBlock({ semantics }) {
           {semantics.core?.map((item, i) => (
             <div
               key={i}
-              className="flex items-baseline gap-4 border-b border-app-line py-3 last:border-b-0"
+              className="grid grid-cols-[minmax(5.5rem,max-content)_1fr] items-baseline gap-4 border-b border-app-line py-3 last:border-b-0"
             >
-              <dt className="math-bare w-20 flex-shrink-0 text-center font-mono text-[20px] font-bold text-app-text">
+              <dt className="math-bare symbol-term whitespace-nowrap text-center text-[20px] font-bold text-app-heading">
                 {symbolKind(item.symbol) === 'text' ? item.symbol : <KatexBlock expr={item.symbol} />}
               </dt>
               <dd className="m-0 flex-1 min-w-0">
-                <MarkdownProse text={item.meaning} className="[&_p]:font-sans [&_p]:text-[15.5px] [&_p]:leading-relaxed [&_p]:mb-0" />
+                <MarkdownProse text={item.meaning} className="[&_p]:text-[15.5px] [&_p]:leading-relaxed [&_p]:mb-0" />
               </dd>
             </div>
           ))}
@@ -512,13 +512,13 @@ function LocalLinearity({ config }) {
         Local Linearity Principle
       </h3>
       <div className="pl-6 border-l-4 border-slate-200 dark:border-slate-800">
-        <p className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-4 leading-relaxed font-serif">
+        <p className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-4 leading-relaxed font-[family-name:var(--reading-font)]">
           {config.statement}
         </p>
         <div className="mb-4">
           <KatexBlock expr={config.formula} />
         </div>
-        <p className="text-[16px] text-slate-600 dark:text-slate-400 font-serif">
+        <p className="text-[16px] text-slate-600 dark:text-slate-400 font-[family-name:var(--reading-font)]">
           <span className="font-semibold text-slate-700 dark:text-slate-300">Meaning:</span> {config.meaning}
         </p>
       </div>
@@ -585,7 +585,7 @@ function IntuitionBlock({ data, lesson }) {
   return (
     <div className="mb-16" id={lesson?.id ? `${lesson.id}-intuition` : undefined}>
       <div className="mb-8 flex items-center gap-4">
-        <h2 className="text-3xl font-black text-slate-900 dark:text-slate-100 font-serif">
+        <h2 className="text-3xl font-black text-app-heading font-[family-name:var(--reading-font)]">
           The idea
         </h2>
         <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
@@ -655,7 +655,7 @@ function MathBlock({ data, lessonId }) {
       className="mb-16 group"
     >
       <div className="mb-8 flex items-center gap-4">
-        <h2 className="text-3xl font-black text-slate-900 dark:text-slate-100 font-serif">
+        <h2 className="text-3xl font-black text-app-heading font-[family-name:var(--reading-font)]">
           Operational Mathematics
         </h2>
         <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />
@@ -725,7 +725,7 @@ function RigorBlock({ data, lessonId }) {
       className="mb-16 group"
     >
       <div className="mb-8 flex items-center gap-4">
-        <h2 className="text-3xl font-black text-slate-900 dark:text-slate-100 font-serif">
+        <h2 className="text-3xl font-black text-app-heading font-[family-name:var(--reading-font)]">
           Going deeper
         </h2>
         <div className="flex-1 h-px bg-slate-200 dark:bg-slate-800" />

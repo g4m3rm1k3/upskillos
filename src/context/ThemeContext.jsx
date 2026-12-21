@@ -29,6 +29,7 @@ const ThemeContext = createContext({
 });
 
 export const FONT_OPTIONS = [
+  { id: 'inter', name: 'Inter (default)' },
   { id: 'sans', name: 'System Sans' },
   { id: 'serif', name: 'System Serif' },
   { id: 'mono', name: 'System Mono' },
@@ -44,6 +45,7 @@ export const FONT_OPTIONS = [
 
 export const getFontFamily = (f) => {
   switch(f) {
+    case 'inter': return "'Inter', system-ui, sans-serif"
     case 'sans': return 'system-ui, sans-serif'
     case 'serif': return 'ui-serif, Georgia, serif'
     case 'mono': return 'ui-monospace, monospace'
@@ -198,7 +200,7 @@ export function ThemeProvider({ children }) {
       if (saved) return JSON.parse(saved);
     } catch (e) {}
     return {
-      font: 'sans',
+      font: 'inter',
       fontSize: 'base',
       textAlign: 'left',
       width: 'wide',
@@ -206,6 +208,15 @@ export function ThemeProvider({ children }) {
       basicWebpage: false
     };
   });
+
+  // Lessons read these two variables (MarkdownProse, ProseParagraph), so the font and size
+  // picked in Settings > Typography reach every course, not only the blog.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--reading-font', getFontFamily(typography?.font));
+    const scale = { sm: 0.9, base: 1, lg: 1.1, xl: 1.2 }[typography?.fontSize] ?? 1;
+    root.setProperty('--reading-scale', String(scale));
+  }, [typography?.font, typography?.fontSize]);
 
   const setTypography = useCallback((newPrefs) => {
     setTypographyState(prev => {

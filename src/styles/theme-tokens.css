@@ -26,6 +26,13 @@
   --app-chart-red: #b0413e;
   --app-chart-blue: #3f5bb5;
   --app-chart-green: #2f7d4f;
+
+  /* Reading text (lessons, notes): headings in the theme's colour, bold words warm, so both
+     stand out from body text. The font follows Settings > Typography (ThemeContext). */
+  --app-heading: rgb(var(--tw-custom-brand-700));
+  --app-strong: #9a3412;
+  --reading-font: 'Inter', system-ui, sans-serif;
+  --reading-scale: 1;
 }
 
 .dark {
@@ -51,4 +58,7 @@
   --app-chart-red: #fca5a5;
   --app-chart-blue: #93b4fd;
   --app-chart-green: #86efac;
+
+  --app-heading: rgb(var(--tw-custom-brand-300));
+  --app-strong: #fcd34d;
 }
