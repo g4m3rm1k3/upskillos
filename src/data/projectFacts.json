@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 78,
+    "labs": 79,
     "games": 16
   },
   "courses": [
@@ -776,6 +776,12 @@
       "label": "Sprite Forge",
       "kind": "builder",
       "path": "/lab/sprite-forge"
+    },
+    {
+      "id": "statistics-lab",
+      "label": "Statistics Lab",
+      "kind": "lab",
+      "path": "/lab/statistics-lab"
     },
     {
       "id": "svg-studio",

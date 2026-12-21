@@ -1,0 +1,76 @@
+// Lesson blocks: prose with maths, notation, multiple-choice questions, and the "predict, then break
+// it" tasks that sit beside a playground.
+import { useMemo, useState } from 'react'
+import katex from 'katex'
+import 'katex/dist/katex.min.css'
+import MarkdownProse from '../../components/math/MarkdownProse.jsx'
+
+export function Md({ children, className = 'st-prose' }) { return <div className={className}><MarkdownProse text={children} /></div> }
+
+export function Tex({ children, display = false }) {
+  const html = useMemo(() => { try { return katex.renderToString(children, { displayMode: display, throwOnError: false, strict: false }) } catch { return null } }, [children, display])
+  return html ? <span className={display ? 'st-tex-display' : undefined} dangerouslySetInnerHTML={{ __html: html }} /> : <code>{children}</code>
+}
+
+export function Notation({ items }) {
+  if (!items?.length) return null
+  return <section className="st-card st-notation st-compact"><div className="st-eyebrow">In symbols</div>
+    <dl>{items.map((item, i) => <div key={i}><dt><Tex display>{item.tex}</Tex></dt><dd><Md>{item.say}</Md></dd></div>)}</dl>
+  </section>
+}
+
+// A stable shuffle, so options are not always in authored order but never move between renders.
+function order(n, seed) {
+  let h = 0
+  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const idx = Array.from({ length: n }, (_, i) => i)
+  for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [idx[i], idx[j]] = [idx[j], idx[i]] }
+  return idx
+}
+
+/** One multiple-choice question. `item`: { q, options, answer (index), why }. A wrong pick explains itself. */
+export function Choice({ item, seed, onAnswer, answered = false, label }) {
+  const [picked, setPicked] = useState(answered ? item.answer : null)
+  const shown = useMemo(() => order(item.options.length, seed), [item, seed])
+  const settled = picked !== null
+  return <div className="st-choice">
+    <Md>{item.q}</Md>
+    <div className="st-options" role="group" aria-label={label}>{shown.map(i => {
+      const state = !settled ? '' : i === item.answer ? 'st-right' : i === picked ? 'st-wrong' : 'st-dim'
+      return <button key={i} type="button" className={`st-option ${state}`} disabled={settled} onClick={() => { setPicked(i); onAnswer?.(i === item.answer) }}><Md>{item.options[i]}</Md></button>
+    })}</div>
+    {settled && <div className={`st-feedback ${picked === item.answer ? 'st-good' : 'st-bad'}`} role="status"><strong>{picked === item.answer ? 'Right.' : 'Not quite.'}</strong> <Md>{item.why}</Md></div>}
+  </div>
+}
+
+export function QuickCheck({ lesson, answered, onAnswer }) {
+  if (!lesson.quiz?.length) return null
+  return <section className="st-card st-compact"><div className="st-eyebrow">Quick check</div><h2>Can you recall it?</h2>
+    <p className="st-muted">Answer from memory, then read why.</p>
+    {lesson.quiz.map((item, i) => <Choice key={i} item={item} seed={`${lesson.id}:${i}`} label={`Question ${i + 1}`} answered={answered?.includes(i)} onAnswer={correct => onAnswer(i, correct)} />)}
+  </section>
+}
+
+/**
+ * Predict, then break it. A task: { id, title, predict: { q, options, answer, why }, task, goal(state), done }.
+ * The prediction comes first; then the task is live, and it is solved when goal(state) holds for the
+ * playground's current state.
+ */
+export function BreakIt({ tasks = [], state, solved = [], onSolve }) {
+  const [predicted, setPredicted] = useState({})
+  if (!tasks.length) return null
+  return <div className="st-compact">
+    <div className="st-eyebrow">Predict, then break it</div>
+    {tasks.map(t => {
+      const isSolved = solved.includes(t.id)
+      const ready = isSolved || predicted[t.id]
+      const met = ready && !isSolved && t.goal(state)
+      if (met) queueMicrotask(() => onSolve(t.id))
+      return <section key={t.id} className={`st-break ${isSolved || met ? 'st-solved' : ''}`}>
+        <h3>{t.title}<span className={`st-break-state ${isSolved || met ? 'st-done' : ''}`}>{isSolved || met ? '✓ Done' : ready ? 'Your turn' : 'Predict first'}</span></h3>
+        {!isSolved && <Choice item={t.predict} seed={t.id} label={`Prediction: ${t.title}`} onAnswer={() => setPredicted(p => ({ ...p, [t.id]: true }))} />}
+        {ready && <Md>{isSolved || met ? t.done : t.task}</Md>}
+      </section>
+    })}
+  </div>
+}
