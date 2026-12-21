@@ -154,3 +154,35 @@ describe('subtype tables', () => {
     expect(r.text).toMatch(/^Every boring_holder is also a holder/)
   })
 })
+
+describe('retyping a linked name', () => {
+  it('keeps the link while the name is blank, then renames the table', async () => {
+    let d = fillFromDesign(await designOf(SQL)).design
+    const setTerm = term => x => ({ ...x, docData: { ...x.docData, glossary: x.docData.glossary.map((g, i) => (i === 1 ? { ...g, term } : g)) } })
+    d = edit(d, setTerm(''))
+    expect(d.tables.map(t => t.name)).toEqual(['owner', 'pet'])
+    expect(data(d).glossary[1].link).toBeTruthy()
+    d = edit(d, setTerm('animal'))
+    expect(d.tables.map(t => t.name)).toEqual(['owner', 'animal'])
+  })
+})
+
+describe('seed scripts follow renames', () => {
+  it('rewrites identifiers, not strings or comments, even when the name was cleared first', async () => {
+    let d = await designOf(SQL)
+    d = { ...d, seeds: [{ id: 's', name: 'seed.sql', on: true, sql: "-- pet rows\nINSERT INTO pet (pet_id, owner_id, weight) VALUES (1, 1, 2); SELECT 'pet' FROM \"pet\";" }] }
+    const pet = T(d, 'pet')
+    d = edit(d, x => renameTable(x, pet.id, ''))
+    expect(T(d, '').wasNamed).toBe('pet')
+    d = edit(d, x => renameTable(x, pet.id, 'animal'))
+    expect(d.seeds[0].sql).toBe("-- pet rows\nINSERT INTO animal (animal_id, owner_id, weight) VALUES (1, 1, 2); SELECT 'pet' FROM \"animal\";")
+    expect(T(d, 'animal').wasNamed).toBeUndefined()
+    const w = T(d, 'animal').columns.find(c => c.name === 'weight')
+    d = edit(d, x => updateColumn(x, w.tableId ?? T(x, 'animal').id, w.id, { name: 'weight_kg' }))
+    expect(d.seeds[0].sql).toContain('(animal_id, owner_id, weight_kg)')
+    // owner_id is in two tables: renaming one leaves the script alone.
+    const oid = T(d, 'animal').columns.find(c => c.name === 'owner_id')
+    d = edit(d, x => updateColumn(x, T(x, 'animal').id, oid.id, { name: 'keeper_id' }))
+    expect(d.seeds[0].sql).toContain('owner_id')
+  })
+})

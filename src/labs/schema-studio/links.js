@@ -9,13 +9,13 @@
 //   1.3 rule       { text, type, where, auto: { kind, t, c } }   a rule the design enforces
 // A linked name and its table's name are one name: rename either and the other follows. A row
 // whose name matches a table (thingKey: "Owners" is owner) is linked to it as soon as both
-// exist; a linked row cleared to blank lets go. Rules from the design are rewritten from it
+// exist, and stays linked while its name is cleared and retyped. Rules from the design are rewritten from it
 // until their text is edited (then `edited`), and go when their constraint goes.
 // Scratch items made into columns carry { tableId, colId } and follow that column's name.
 //
 // syncDesign(prev, next) runs on every edit (index.jsx's commit): it returns `next` itself
 // when nothing needs changing, so an edit that touches no names costs one pass and no copy.
-import { relationships, renameTable, updateColumn } from './model.js'
+import { quoteId, relationships, renameTable, updateColumn } from './model.js'
 import { docDataOf, emptyDocData } from './docs.js'
 import { thingKey } from './mapping.js'
 
@@ -160,22 +160,41 @@ function docRenames(before, design) {
   return d
 }
 
-// The design's renames, in references that hold only a name.
+// The design's renames, in references that hold only a name. A table or column whose name is
+// cleared to be retyped remembers the last one (wasNamed), so the rename lands when it's typed.
 function designRenames(before, design) {
   const tRen = new Map() // old name → new name
-  const cRen = new Map() // "table.col" (old) → "table.col" (new); colId → new name
-  const colName = new Map()
-  for (const t of design.tables) {
+  const cRen = new Map() // "table.col" (old) → "table.col" (new)
+  const colName = new Map() // colId → new name
+  const colRen = new Map() // old column name → new, for SQL text (only names no other column has)
+  let memo = false
+  const tables = design.tables.map(t => {
     const o = before.get(t.id)
-    if (!o) continue
-    if (o.name !== t.name) tRen.set(o.name, t.name)
-    for (const c of t.columns) {
+    if (!o) return t
+    const oldT = o.name || o.wasNamed || ''
+    let out = t
+    if (!t.name && oldT) { out = { ...out, wasNamed: oldT }; memo = true }
+    else if (t.name && t.wasNamed !== undefined) { const { wasNamed, ...rest } = out; out = rest; memo = true } // eslint-disable-line no-unused-vars
+    if (t.name && oldT && oldT !== t.name) tRen.set(oldT, t.name)
+    const columns = out.columns.map(c => {
       const oc = o.columns.find(x => x.id === c.id)
-      if (oc && (oc.name !== c.name || o.name !== t.name)) { cRen.set(`${o.name}.${oc.name}`, `${t.name}.${c.name}`); if (oc.name !== c.name) colName.set(c.id, c.name) }
-    }
-  }
-  if (!tRen.size && !cRen.size) return design
-  let d = design
+      if (!oc) return c
+      const oldC = oc.name || oc.wasNamed || ''
+      let nc = c
+      if (!c.name && oldC) { nc = { ...c, wasNamed: oldC }; memo = true }
+      else if (c.name && c.wasNamed !== undefined) { const { wasNamed, ...rest } = c; nc = rest; memo = true } // eslint-disable-line no-unused-vars
+      if (c.name && oldC && t.name && oldT && (oldC !== c.name || oldT !== t.name)) cRen.set(`${oldT}.${oldC}`, `${t.name}.${c.name}`)
+      if (c.name && oldC && oldC !== c.name) { colName.set(c.id, c.name); colRen.set(oldC, c.name) }
+      return nc
+    })
+    return columns.some((c, i) => c !== out.columns[i]) ? { ...out, columns } : out
+  })
+  let d = memo ? { ...design, tables } : design
+  if (!tRen.size && !cRen.size && !colRen.size) return d
+  // A column name is rewritten in SQL text only when no other column, before or after, has it.
+  const count = new Map()
+  for (const src of [[...before.values()], d.tables]) for (const t of src) for (const c of t.columns) count.set(c.name.toLowerCase(), (count.get(c.name.toLowerCase()) || 0) + 1)
+  for (const [a, b] of [...colRen]) if ((count.get(a.toLowerCase()) || 0) > 1 || (count.get(b.toLowerCase()) || 0) > 1) colRen.delete(a)
   if (d.docData) {
     const data = d.docData
     const patch = {}
@@ -191,7 +210,51 @@ function designRenames(before, design) {
   }
   const items = d.scratch?.items
   if (items?.some(i => colName.has(i.colId))) d = { ...d, scratch: { ...d.scratch, items: items.map(i => (colName.has(i.colId) ? { ...i, name: colName.get(i.colId) } : i)) } }
+  // Seed scripts: the identifiers in their SQL.
+  if (Array.isArray(d.seeds) && d.seeds.length) {
+    const seeds = d.seeds.map(x => { const sql = renameSqlIdentifiers(x.sql, tRen, colRen); return sql === x.sql ? x : { ...x, sql } })
+    if (seeds.some((x, i) => x !== d.seeds[i])) d = { ...d, seeds }
+  } else if (d.seedSql) {
+    const seedSql = renameSqlIdentifiers(d.seedSql, tRen, colRen)
+    if (seedSql !== d.seedSql) d = { ...d, seedSql }
+  }
   return d
+}
+
+// SQL with identifiers renamed (tables by tRen, columns by colRen; case ignored), leaving
+// string literals and comments alone and keeping each identifier's quoting.
+export function renameSqlIdentifiers(sql, tRen, colRen = new Map()) {
+  if (!sql || (!tRen.size && !colRen.size)) return sql
+  const lower = m => new Map([...m].map(([a, b]) => [a.toLowerCase(), b]))
+  const T = lower(tRen)
+  const C = lower(colRen)
+  const to = name => T.get(name.toLowerCase()) ?? C.get(name.toLowerCase())
+  let out = ''
+  let i = 0
+  while (i < sql.length) {
+    const ch = sql[i]
+    const rest = sql.slice(i)
+    let m
+    if (ch === "'") { m = /^'(?:[^']|'')*'?/.exec(rest); out += m[0]; i += m[0].length; continue }
+    if (rest.startsWith('--')) { const e = sql.indexOf('\n', i); const j = e < 0 ? sql.length : e; out += sql.slice(i, j); i = j; continue }
+    if (rest.startsWith('/*')) { const e = sql.indexOf('*/', i + 2); const j = e < 0 ? sql.length : e + 2; out += sql.slice(i, j); i = j; continue }
+    if ((m = /^"((?:[^"]|"")*)"/.exec(rest)) || (m = /^\[([^\]]*)\]/.exec(rest)) || (m = /^`([^`]*)`/.exec(rest))) {
+      const name = m[1].replace(/""/g, '"')
+      const n = to(name)
+      out += n === undefined ? m[0] : m[0][0] + (m[0][0] === '"' ? n.replace(/"/g, '""') : n) + m[0].at(-1)
+      i += m[0].length
+      continue
+    }
+    if ((m = /^[A-Za-z_][A-Za-z0-9_]*/.exec(rest))) {
+      const n = to(m[0])
+      out += n === undefined ? m[0] : quoteId(n)
+      i += m[0].length
+      continue
+    }
+    out += ch
+    i++
+  }
+  return out
 }
 
 // "owner, pet.name; visit" with each table or table.column renamed.
@@ -226,7 +289,9 @@ function relinkDoc(design) {
     const out = (rows || []).map(r => {
       if (r.link) {
         const name = nameOf(tables, r.link)
-        if (name === undefined || blank(r[field])) { changed = true; const { link, ...rest } = r; return rest } // eslint-disable-line no-unused-vars
+        if (name === undefined) { changed = true; const { link, ...rest } = r; return rest } // eslint-disable-line no-unused-vars
+        // Cleared to retype: keep the link; the new name renames the table once typed.
+        if (blank(r[field])) return r
         if (r[field] !== name && thingKey(r[field]) !== thingKey(name)) { changed = true; return { ...r, [field]: name } }
         return r
       }
@@ -249,7 +314,8 @@ function relinkDoc(design) {
         const touches = (st.touches || []).map(t => {
           if (t.tableId) {
             const tb = tables.get(t.tableId)
-            if (!tb || blank(t.thing)) { sc = true; const { tableId, ...rest } = t; return rest } // eslint-disable-line no-unused-vars
+            if (!tb) { sc = true; const { tableId, ...rest } = t; return rest } // eslint-disable-line no-unused-vars
+            if (blank(t.thing)) return t
             if (thingKey(t.thing) !== thingKey(tb.name)) {
               sc = true
               const attrsFor = thingKey(st.attrsFor) === thingKey(t.thing) ? tb.name : null
