@@ -2,7 +2,7 @@
 // hover work (input, scene, Vec2, the node classes). Edits stay in the editor until
 // saved (Ctrl/Cmd+S, or Run, which saves first); an unsaved script shows ● on its tab.
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import type { Store } from './store';
 import { C, useStore } from './kit';
@@ -86,6 +86,8 @@ let typesAdded = false;
 export function ScriptEditor({ store, path }: { store: Store; path: string }) {
   useStore(store);
   const ed = useRef<MonacoEditor | null>(null);
+  // Monaco draws no ring of its own when it has the keyboard; the frame around it shows that.
+  const [focused, setFocused] = useState(false);
   const text = store.scriptText(path);
   const svg = path.endsWith('.svg'), wav = path.endsWith('.wav');
 
@@ -119,6 +121,9 @@ export function ScriptEditor({ store, path }: { store: Store; path: string }) {
 
   const onMount: OnMount = (editor, monaco) => {
     ed.current = editor;
+    editor.onDidFocusEditorWidget(() => setFocused(true));
+    editor.onDidBlurEditorWidget(() => setFocused(false));
+    setFocused(editor.hasWidgetFocus());
     // For browser tests, in development only (like window.__gameStudio).
     if (import.meta.env?.DEV) (window as unknown as { __gameStudioMonaco?: unknown }).__gameStudioMonaco = monaco;
     if (!typesAdded) {
@@ -151,13 +156,14 @@ export function ScriptEditor({ store, path }: { store: Store; path: string }) {
         {path.startsWith('scripts/tools/') && (
           <button data-testid="run-tool" onClick={() => store.runTool(path)} title="Run this tool: its function builds part of the project, as one step you can undo (GUI → code shows it as project.runTool)" style={{ background: C.accent, color: '#fff', border: 'none', borderRadius: 4, padding: '1px 10px', marginRight: 12, cursor: 'pointer', fontFamily: 'system-ui, sans-serif' }}>▶ Run tool</button>
         )}
-        <span role="link" data-testid="script-reference" onClick={() => store.showReference()} title="Every class, method and global a script can use" style={{ color: C.accent, cursor: 'pointer', fontFamily: 'system-ui, sans-serif' }}>API reference</span>
+        <span role="link" tabIndex={0} data-testid="script-reference" onClick={() => store.showReference()}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); store.showReference(); } }} title="Every class, method and global a script can use" style={{ color: C.accent, cursor: 'pointer', fontFamily: 'system-ui, sans-serif' }}>API reference</span>
       </div>
       <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
         {/* The preview on the left: a task's panel sits over the right of this area. */}
         {svg && <SvgPreview text={text} />}
         {wav && <SoundPreview store={store} text={text} />}
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div data-testid="script-editor-frame" style={{ flex: 1, minWidth: 0, border: `2px solid ${focused ? C.accent : 'transparent'}` }}>
         <Editor
           path={`file:///${path}`}
           keepCurrentModel   // every script stays a model (see syncModels), so closing a tab does not dispose one
@@ -166,7 +172,7 @@ export function ScriptEditor({ store, path }: { store: Store; path: string }) {
           value={text}
           onChange={(v) => store.editScript(path, v ?? '')}
           onMount={onMount}
-          options={{ fontSize: 13, minimap: { enabled: false }, tabSize: 2, scrollBeyondLastLine: false, automaticLayout: true, wordWrap: svg ? 'on' : 'off' }}
+          options={{ ariaLabel: `Script editor: ${path}`, fontSize: 13, minimap: { enabled: false }, tabSize: 2, scrollBeyondLastLine: false, automaticLayout: true, wordWrap: svg ? 'on' : 'off' }}
         />
         </div>
       </div>
