@@ -263,8 +263,10 @@
 .db-tables { display: grid; gap: 2px; }
 .db-tables button { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border: 0; border-radius: 5px; background: none; color: var(--app-text); cursor: pointer; text-align: left; }
 .db-tables button:hover { background: var(--app-sunk); }
-.db-tables button span:first-of-type { flex: 1; }
-.db-count { color: var(--app-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.db-tables button { width: 100%; min-width: 0; box-sizing: border-box; }
+.db-tables button span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-blob { font-family: var(--font-mono, monospace); color: var(--app-muted); }
+.db-count { flex-shrink: 0; color: var(--app-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .db-main { display: flex; flex-direction: column; min-height: 0; background: var(--app-panel); }
 .ss-tabs-inline { display: flex; gap: 2px; padding: 0 8px; background: var(--app-sunk); border-bottom: 1px solid var(--app-line); }
 .ss-tabs-inline button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--app-muted); padding: 7px 12px; cursor: pointer; border-bottom: 2px solid transparent; }
@@ -629,3 +631,4 @@
 .sc-fromdoc { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .sc-fromdoc li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sc-fromdoc li .ss-btn-sm { margin-left: auto; }
+.dv-linked { display: inline-flex; vertical-align: middle; margin-right: 4px; color: var(--ss-accent, #38bdf8); opacity: 0.8; cursor: help; }

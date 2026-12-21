@@ -144,3 +144,13 @@ describe('reading SQL back', () => {
     on.close()
   })
 })
+
+describe('subtype tables', () => {
+  it('words a key that is also a foreign key as a subtype', async () => {
+    const d = await designOf(`CREATE TABLE holder (id INTEGER PRIMARY KEY, name TEXT);
+      CREATE TABLE boring_holder (id INTEGER PRIMARY KEY REFERENCES holder(id), min_bore REAL);`)
+    const r = fillFromDesign(d).design.docData.rules[0]
+    expect(r).toMatchObject({ type: 'One-to-one', where: 'Foreign key' })
+    expect(r.text).toMatch(/^Every boring_holder is also a holder/)
+  })
+})

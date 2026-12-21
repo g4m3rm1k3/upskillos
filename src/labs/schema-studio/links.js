@@ -68,7 +68,10 @@ function ruleText(tables, a, design) {
     if (!c.fk) return ''
     const parent = design.tables.find(x => x.name === c.fk.table)
     if (!parent) return ''
-    const one = c.unique || (c.pk && t.columns.filter(x => x.pk).length === 1)
+    const soleKey = c.pk && t.columns.filter(x => x.pk).length === 1
+    // Its whole key is the parent's key: a subtype, one table per kind of thing.
+    if (soleKey) return `Every ${t.name} is also a ${parent.name}: it shares that row’s key, so it adds columns only that kind has (${t.name}.${c.name} → ${parent.name}.${c.fk.column}).`
+    const one = c.unique
     const must = c.notNull || c.pk
     const many = one ? `each ${parent.name} has at most one ${t.name}` : `each ${parent.name} can have many ${t.name} rows`
     return `Each ${t.name} ${must ? 'must belong to' : 'may belong to'} one ${parent.name}; ${many} (${t.name}.${c.name} → ${parent.name}.${c.fk.column}).`

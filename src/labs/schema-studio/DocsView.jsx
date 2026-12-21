@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileText, FolderDown, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileText, FolderDown, Link2, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
@@ -273,7 +273,13 @@ function Grid({ cols, rows, onChange, onMap, idOf, addLabel = 'Add row', label, 
                     : <textarea className="ss-in" rows={1} value={r[c.key] ?? ''} aria-label={c.label} placeholder={c.placeholder} onChange={e => set(i, c.key, e.target.value)} />}
                 </td>
               ))}
-              <td><RowTools list={rows} i={i} onChange={onChange} onMap={onMap} /></td>
+              <td>
+                {(r.link || (r.auto && !r.edited)) && (
+                  <span className="dv-linked" title={r.link ? 'Linked to the design: rename it here or on the diagram and both change.' : 'Written from the design: it follows the constraint until you edit the text.'}
+                    aria-label={r.link ? 'Linked to the design' : 'Written from the design'}><Link2 size={12} /></span>
+                )}
+                <RowTools list={rows} i={i} onChange={onChange} onMap={onMap} />
+              </td>
             </tr>
           ))}
         </tbody>
