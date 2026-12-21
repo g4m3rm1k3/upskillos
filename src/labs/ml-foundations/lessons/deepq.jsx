@@ -175,12 +175,12 @@ The checks replay it with \`Seeded(n)\`: use the generator in exactly that order
   },
   {
     id: 'deepq-fix-target', piece: null, title: 'Bug hunt: the target that looked backwards', kind: 'fix', uses: USES,
-    prompt: 'This learner never learns the open room, however long it trains. Compare its target with lesson 10\'s: which square should the target look at?',
+    prompt: 'This learner\'s route through the open room looks right, yet its weights fail the checks: they are not the weights the real learner ends with. A route that looks right is not proof that a learner learned. Compare its target with lesson 10\'s: which square should the target look at?',
     starter: PIECES.train_formula.code.replace('r + g * best(q_row(n))', 'r + g * best(q_row(s))') + '\n',
     solution: PIECES.train_formula.code,
-    compare: 'The target must be "what this move paid, plus the worth of where it **landed**": `q_row(n)`. With `q_row(s)` every square bootstraps from itself, so the worth of the cheese never flows back: each square learns only "my own guess, discounted, plus a step cost", which settles near −0.04 / (1 − g) everywhere. One letter, and the information stops moving.',
-    runCalls: [`len(formula_route(train_formula(${OPEN_LIT}, coord_features(${OPEN_LIT}), episodes=60, rng=Seeded(1)), coord_features(${OPEN_LIT}), ${OPEN_LIT})) - 1`],
-    cases: [rCase(OPEN, OPEN_LIT, 'coords', 60, 1), wCase(SMALL, 'SMALL', 'table', 3, 1), wCase(OPEN, OPEN_LIT, 'coords', 5, 3)],
+    compare: 'The target must be "what this move paid, plus the worth of where it **landed**": `q_row(n)`. With `q_row(s)` every square bootstraps from itself, so the worth of the cheese never flows back: only the move that reaches the cheese sees its reward, and every other square learns just "my own guess, discounted, plus a step cost". One letter, and the information stops moving. The route can still come out right, because the row-and-column formula spreads the one value it did learn across the whole map. That is why the checks look at the weights, not only at the route.',
+    runCalls: [`train_formula(${OPEN_LIT}, coord_features(${OPEN_LIT}), episodes=5, rng=Seeded(3))`, `len(formula_route(train_formula(${OPEN_LIT}, coord_features(${OPEN_LIT}), episodes=60, rng=Seeded(1)), coord_features(${OPEN_LIT}), ${OPEN_LIT})) - 1`],
+    cases: [wCase(SMALL, 'SMALL', 'table', 3, 1, 'the weights on SMALL'), wCase(OPEN, OPEN_LIT, 'coords', 5, 3, 'the weights in the open room'), rCase(OPEN, OPEN_LIT, 'coords', 60, 1, 'and the route still works')],
     hints: ['In each remembered move `(s, a2, r, n)`, which is the square the move led to?', 'Lesson 10: the target uses the best guess at the **next** square.'],
   },
 ]
