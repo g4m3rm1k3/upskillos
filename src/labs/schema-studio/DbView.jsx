@@ -47,7 +47,7 @@ export default function DbView({ design, commit, commitTyping = commit }) {
   const refresh = () => dbRef.current && setSchema(introspectSchema(dbRef.current))
 
   const rebuild = useCallback(async () => {
-    const db = await createDatabase()
+    const db = await createDatabase('', { foreignKeys: design.foreignKeys !== false })
     try { dbRef.current?.close() } catch { /* already closed */ }
     dbRef.current = db
     const steps = [['The design (tables and sample rows)', designSql(design, { withRows: true })], ['The seed scripts', enabledSeedSql(design)]]
@@ -130,6 +130,9 @@ export default function DbView({ design, commit, commitTyping = commit }) {
         <button type="button" className={`ss-btn-sm${stale ? ' ss-primary' : ''}`} onClick={rebuild} title="Start again from the design and the seed script">
           <RotateCcw size={13} /> Rebuild database
         </button>
+        <label className="ss-flag" title="On: SQLite refuses a row whose foreign key points at nothing. Off: the keys are only documented, as in databases built without checks (and in imported files, whose sample rows may point at rows not kept).">
+          <input type="checkbox" checked={design.foreignKeys !== false} onChange={e => commit({ ...design, foreignKeys: e.target.checked ? undefined : false })} /> Check foreign keys
+        </label>
         {stale && <p className="db-stale">The design or seed changed since this database was built.</p>}
         {built?.error && <pre className="ss-err">{built.error.what} stopped:{'\n'}{built.error.text}{'\n\n'}In: {built.error.failedSql}</pre>}
         <div className="db-tables">

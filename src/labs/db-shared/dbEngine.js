@@ -157,12 +157,14 @@ export function explainSqlError(rawMessage) {
 }
 
 /**
- * Create a fresh SQLite database with PRAGMA foreign_keys = ON and optional seed SQL.
+ * Create a fresh SQLite database with optional seed SQL. Foreign keys are checked unless
+ * { foreignKeys: false }; runSqlScript keeps to that choice on every run.
  */
-export async function createDatabase(seedSql = '') {
+export async function createDatabase(seedSql = '', { foreignKeys = true } = {}) {
   const SQL = await getSqlJs()
   const db = new SQL.Database()
-  db.run('PRAGMA foreign_keys = ON;')
+  db.foreignKeysOff = !foreignKeys
+  db.run(fkPragma(db))
   if (seedSql && seedSql.trim()) {
     const res = runSqlScript(db, seedSql)
     if (res.error) {
@@ -195,7 +197,8 @@ export async function cloneDatabase(db) {
   const SQL = await getSqlJs()
   const bytes = db.export()
   const copy = new SQL.Database(bytes)
-  copy.run('PRAGMA foreign_keys = ON;')
+  copy.foreignKeysOff = !!db.foreignKeysOff
+  copy.run(fkPragma(copy))
   return copy
 }
 
@@ -203,8 +206,10 @@ export async function cloneDatabase(db) {
  * Execute one or more SQL statements against an open sql.js Database.
  * Returns { ok, results, statementsRun, changes, error }.
  */
+const fkPragma = db => `PRAGMA foreign_keys = ${db.foreignKeysOff ? 'OFF' : 'ON'};`
+
 export function runSqlScript(db, sql) {
-  db.run('PRAGMA foreign_keys = ON;')
+  db.run(fkPragma(db))
   const stmts = splitSqlStatements(sql)
   const results = []
   let totalChanges = 0

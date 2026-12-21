@@ -125,3 +125,22 @@ describe('the document, not yet in the design', () => {
     expect(r.attrs.map(a => `${a.group}.${a.name}`)).toEqual(['Visit.date', 'Visit.reason', 'owner.phone'])
   })
 })
+
+describe('reading SQL back', () => {
+  it('finds a CHECK however the statement is laid out', async () => {
+    const d = await designOf(`CREATE TABLE item (id INTEGER PRIMARY KEY, qty INTEGER CHECK (qty > 0), "unit price" REAL CHECK ("unit price" >= 0), note TEXT);`)
+    expect(T(d, 'item').columns.map(c => c.check)).toEqual(['', 'qty > 0', '"unit price" >= 0', ''])
+  })
+
+  it('builds with foreign key checks off when the design says so', async () => {
+    const d = { ...(await designOf(SQL)), foreignKeys: false }
+    T(d, 'pet').rows = [['1', '99', '3']] // owner 99 isn't there
+    expect(designSql(d)).toMatch(/^PRAGMA foreign_keys = OFF;/)
+    const off = await createDatabase('', { foreignKeys: false })
+    expect(runSqlScript(off, designSql(d)).ok).toBe(true)
+    off.close()
+    const on = await createDatabase()
+    expect(runSqlScript(on, designSql({ ...d, foreignKeys: undefined })).ok).toBe(false)
+    on.close()
+  })
+})

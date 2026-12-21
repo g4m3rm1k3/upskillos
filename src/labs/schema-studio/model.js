@@ -330,7 +330,9 @@ export function insertSql(t) {
 
 export function designSql(design, { withRows = true } = {}) {
   const tables = orderedTables(design)
-  const parts = ['PRAGMA foreign_keys = ON;', ...tables.map(tableSql)]
+  // A design can switch foreign key checks off (design.foreignKeys === false), as databases
+  // like Mastercam's tool libraries are built: the keys are documented but never checked.
+  const parts = [`PRAGMA foreign_keys = ${design.foreignKeys === false ? 'OFF' : 'ON'};`, ...tables.map(tableSql)]
   if (withRows) parts.push(...tables.map(insertSql).filter(Boolean))
   return parts.join('\n\n') + '\n'
 }
@@ -373,17 +375,45 @@ export function cellText(v) {
   return String(v)
 }
 
-// The CHECK written on a column's own line, e.g. `price REAL CHECK (price >= 0)`.
+// The parts of a CREATE TABLE's body, split at its top-level commas (not those inside
+// brackets, quotes or a CHECK's own parentheses).
+function bodyParts(createSql = '') {
+  const open = createSql.indexOf('(')
+  if (open < 0) return []
+  const parts = []
+  let depth = 0
+  let cur = ''
+  let quote = null
+  for (let i = open + 1; i < createSql.length; i++) {
+    const ch = createSql[i]
+    if (quote) { cur += ch; if (ch === quote) quote = null; continue }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; cur += ch; continue }
+    if (ch === '[') { quote = ']'; cur += ch; continue }
+    if (ch === '(') depth++
+    if (ch === ')') { if (depth === 0) break; depth-- }
+    if (ch === ',' && depth === 0) { parts.push(cur.trim()); cur = ''; continue }
+    cur += ch
+  }
+  if (cur.trim()) parts.push(cur.trim())
+  return parts
+}
+const unquote = n => n.replace(/^["`[]|["`\]]$/g, '')
+
+// The CHECK on a column's own definition, e.g. `price REAL CHECK (price >= 0)`, wherever it
+// sits in the statement (one line or many).
 function checkFor(createSql = '', colName) {
-  const line = createSql.split(/,\s*\n|\n/).find(l => new RegExp(`^\\s*["\`\\[]?${colName}["\`\\]]?\\s`, 'i').test(l))
-  if (!line) return ''
-  const at = line.search(/CHECK\s*\(/i)
+  const def = bodyParts(createSql).find(p => {
+    const m = /^("[^"]*"|`[^`]*`|\[[^\]]*\]|[^\s(]+)/.exec(p)
+    return m && unquote(m[1]).toLowerCase() === String(colName).toLowerCase()
+  })
+  if (!def) return ''
+  const at = def.search(/\bCHECK\s*\(/i)
   if (at < 0) return ''
   let depth = 0
-  const start = line.indexOf('(', at)
-  for (let i = start; i < line.length; i++) {
-    if (line[i] === '(') depth++
-    if (line[i] === ')' && --depth === 0) return line.slice(start + 1, i).trim()
+  const start = def.indexOf('(', at)
+  for (let i = start; i < def.length; i++) {
+    if (def[i] === '(') depth++
+    if (def[i] === ')' && --depth === 0) return def.slice(start + 1, i).trim()
   }
   return ''
 }

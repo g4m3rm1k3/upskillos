@@ -227,12 +227,13 @@ export default function SchemaStudio() {
   function onImport(imported, mode, { fill = false, name = '' } = {}) {
     keepVersion(projectId, design, { force: true })
     let next
-    if (mode === 'replace') { next = { ...design, ...imported }; setSel({ table: null, column: null }) }
+    if (mode === 'replace') { next = { ...design, ...imported, foreignKeys: imported.foreignKeys }; setSel({ table: null, column: null }) }
     else if (mode === 'merge') next = mergeFromSql(design, imported)
     else {
       const taken = new Set(design.tables.map(t => t.name))
       const offsetY = design.tables.length ? Math.max(...design.tables.map(t => t.y + 34 + t.columns.length * 24)) + 80 : 0
       next = { ...design, tables: [...design.tables, ...imported.tables.filter(t => !taken.has(t.name)).map(t => ({ ...t, y: t.y + offsetY }))] }
+      if (imported.foreignKeys === false) next.foreignKeys = false
     }
     let added = null
     if (fill) ({ design: next, added } = fillFromDesign(next, { name }))

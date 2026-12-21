@@ -54,7 +54,10 @@ export function validateDesign(design) {
         else {
           const parentPk = parent.columns.filter(x => x.pk)
           const unique = (target.pk && parentPk.length === 1) || target.unique
-          if (!unique) add('error', `References ${parent.name}.${target.name}, which isn’t that table’s whole primary key or UNIQUE. SQLite refuses it (“foreign key mismatch”).`, t, c, 'A foreign key must point at a key: something that identifies exactly one row.')
+          if (!unique) {
+            if (design.foreignKeys === false) add('warning', `References ${parent.name}.${target.name}, which isn’t that table’s whole primary key or UNIQUE. Foreign key checks are off, so SQLite accepts it, but it can never be checked.`, t, c, 'A foreign key must point at a key: something that identifies exactly one row. A column shared by several rows (a group or collection ID) needs a table of its own for the key to point at.')
+            else add('error', `References ${parent.name}.${target.name}, which isn’t that table’s whole primary key or UNIQUE. SQLite refuses it (“foreign key mismatch”).`, t, c, 'A foreign key must point at a key: something that identifies exactly one row.')
+          }
           if (family(c.type) !== family(target.type)) add('warning', `Type ${c.type || '?'} doesn’t match ${parent.name}.${target.name} (${target.type || '?'}).`, t, c, 'A foreign key holds the same kind of value as the key it points at.')
         }
       } else if (!c.pk && /(_id|Id|ID)$/.test(c.name)) {

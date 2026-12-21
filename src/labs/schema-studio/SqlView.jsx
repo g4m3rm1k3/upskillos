@@ -8,6 +8,7 @@ import { createDatabase, introspectSchema, openDatabaseFile, runSqlScript } from
 import { designFromSchema, designSql } from './model.js'
 import { downloadText } from './exportPng.js'
 import { errorText } from './DbView.jsx'
+import { validateDesign } from './validate.js'
 import SqlEditor from './SqlEditor.jsx'
 
 // What an import added to the document, as a sentence ('' if nothing).
@@ -46,7 +47,7 @@ export default function SqlView({ design, onImport }) {
   }
 
   async function runTest() {
-    const db = await createDatabase()
+    const db = await createDatabase('', { foreignKeys: design.foreignKeys !== false })
     const r = runSqlScript(db, sql)
     db.close()
     setTest(r.ok ? { ok: true, text: `SQLite ran all ${r.statementsRun} statements without an error.` } : { ok: false, text: `${errorText(r.error)}\n\nIn: ${r.failedSql}` })
@@ -78,9 +79,18 @@ export default function SqlView({ design, onImport }) {
   }
   function applyDbFile(mode) {
     const { name, schema } = dbFile
-    const added = onImport(designFromSchema(schema), mode, { fill: true, name: name.replace(/\.[^.]+$/, '') })
+    const imported = designFromSchema(schema)
+    // Keys that point at something not unique, or sample rows cut short while tables are
+    // linked: rebuilding with checks on would fail, so they start off (the file's own way).
+    const mismatch = validateDesign(imported).some(p => /foreign key mismatch/.test(p.text))
+    const cut = schema.relationships.length > 0 && schema.tables.some(t => t.rowCount > t.previewRows.length)
+    if (mismatch || cut) imported.foreignKeys = false
+    const added = onImport(imported, mode, { fill: true, name: name.replace(/\.[^.]+$/, '') })
     const rows = schema.tables.reduce((n, t) => n + t.rowCount, 0)
-    setImportMsg({ ok: true, text: `Opened ${name}: ${schema.tables.length} tables (${rows.toLocaleString()} rows; up to 40 of each kept as sample rows).${filledText(added)} On the Docs tab, the “to check” list shows what the document still needs.` })
+    const fkNote = imported.foreignKeys === false
+      ? ` Foreign key checks are off (Database tab): ${mismatch ? 'some keys point at columns that aren’t unique, which SQLite only allows unchecked' : 'only some rows were kept, so some keys point at rows that aren’t there'}.`
+      : ''
+    setImportMsg({ ok: true, text: `Opened ${name}: ${schema.tables.length} tables (${rows.toLocaleString()} rows; up to 40 of each kept as sample rows).${filledText(added)}${fkNote} On the Docs tab, the “to check” list shows what the document still needs.` })
     setDbFile(null)
   }
 
