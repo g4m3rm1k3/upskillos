@@ -84,7 +84,7 @@ export default function Callout({ type = 'tip', title, body }) {
   const headerColor = HEADER_COLORS[type] || 'text-current'
 
   return (
-    <div className={`callout callout-${type}`}>
+    <div className={`callout callout-${type} max-w-[55rem]`}>
       <div className={`flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-3 font-sans ${headerColor}`}>
         <div className="flex items-center gap-2">
           <span className="text-[22px] drop-shadow-sm" aria-hidden>{icon}</span>

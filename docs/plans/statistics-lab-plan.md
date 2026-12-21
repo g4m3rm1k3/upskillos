@@ -38,6 +38,21 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | Bar, line and pie charts (picking a chart, truncated axes) | Chart chooser | Done |
 | Samples and bias | Population, sampling methods | Done |
 
+## Data Bench
+
+The lab's free playground (`src/labs/statistics-lab/bench/`), opened from the sidebar. It is built for a learner working through a statistics course with their own data: everything a course asks for is in one place.
+
+- **Data:** built-in made-up data sets, each suited to some methods (e-bikes, paired before/after, four groups for ANOVA, a categorical survey, regression days); a CSV or .xlsx file (read with the Spreadsheet Lab's reader); pasted cells. The table is editable: cells, column names, sort, add and delete rows and columns. Python reads it as `data.csv`.
+- **Tools** (`bench/tools.js`), grouped as a statistics package groups them. Describe: summary statistics by group, frequency and two-way tables, correlation matrix, z-scores and percentiles. Graph: histogram (with normal curve), box plot, dot plot, scatter (with fit), bar, pie, line, normal Q–Q. Distributions: a probability calculator for normal, t, chi-square, F, binomial, Poisson and uniform, with draggable cutoffs. Tests: one mean (t, or z with σ), one proportion, two means (Welch or pooled), paired t, two proportions, chi-square goodness of fit and independence, one-way ANOVA with Tukey's HSD, correlation. Tests that a textbook gives as summaries also take n, x̄ and s. Regression: simple and multiple, with coefficient tests, R² and adjusted R², F, residual plot, and confidence and prediction intervals at a point. Simulate and plan: sampling distributions and the bootstrap, confidence-interval coverage, sample size.
+- **Every result** redraws as the options change, and shows its Python (scipy, statsmodels, pandas, matplotlib), runnable on the table; its spreadsheet formulas, with the table's real ranges; and the formula. A result can be pinned to a results log kept between visits.
+- **Python workspace:** pandas on the same table; a changed `df` can be made the table, so a computed column is available to every tool.
+- **Spreadsheet Lab:** "Open in Spreadsheet Lab" puts the table on a new sheet with the open tool's formulas beside it (`bench/handoff.js`; the Spreadsheet Lab reads it on `?from=statistics-bench`).
+- **Checks:** `bench/bench.test.js` compares every distribution, test, interval, ANOVA, Tukey and regression with scipy and statsmodels in Pyodide; `bench/tools.test.js` runs every tool on every data set and runs the Python it shows; `bench/sheet.test.js` calculates every spreadsheet formula in the Spreadsheet Lab's engine and compares the main ones with the bench.
+
+A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with-data.js`), runs through the Applied Statistics course, this lab, the Spreadsheet Lab and Data Science Studio.
+
+**Not yet in the bench** (add when a learner needs them): nonparametric tests (sign, Wilcoxon, Mann–Whitney, Kruskal–Wallis), normality tests (Shapiro–Wilk), two-way ANOVA, logistic regression, categorical predictors in regression, power calculations.
+
 ## Handoff
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.

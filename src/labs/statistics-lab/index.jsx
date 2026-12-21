@@ -1,7 +1,7 @@
 // Statistics Lab: a companion to an applied statistics course taught in Python. Layout after the
 // Linear Algebra Lab (sidebar curriculum, lesson tabs); colours from the app theme. Plan and status:
 // docs/plans/statistics-lab-plan.md.
-import { useEffect, useId, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react'
 import { LESSONS, MODULES, moduleOf } from './curriculum.js'
 import { readProgress, saveProgress } from './storage.js'
 import { runPython } from './python.js'
@@ -11,6 +11,8 @@ import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/descri
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
 import './lab.css'
+
+const Bench = lazy(() => import('./bench/Bench.jsx'))
 
 const PLAYGROUNDS = { table: TablePlay, center: CenterPlay, spread: SpreadPlay, box: BoxPlay, hist: HistPlay, shape: ShapePlay, scatter: ScatterPlay, charts: ChartsPlay, sampling: SamplingPlay }
 const TABS = [['learn', 'Learn & run'], ['play', 'Playground'], ['practice', 'Practice']]
@@ -64,13 +66,14 @@ export default function StatisticsLab() {
   const demo = store.demos?.[lesson.id] ?? lesson.demo.code
   const draft = store.drafts?.[lesson.id] ?? lesson.challenge.starter
   const Playground = PLAYGROUNDS[lesson.playground]
+  const onBench = store.view === 'bench'
 
   useEffect(() => { setSaved(saveProgress(store)) }, [store])
 
   const update = fn => setStore(previous => fn(previous))
   function go(next) {
     runToken.current++
-    update(s => ({ ...s, current: next.id })); setMenu(false)
+    update(s => ({ ...s, current: next.id, view: 'lesson' })); setMenu(false)
     setResult(null); setRunning(false); setHints(0); setTab('learn')
     main.current?.scrollTo?.({ top: 0 })
   }
@@ -97,6 +100,10 @@ export default function StatisticsLab() {
     <aside className={`st-sidebar ${menu ? 'st-open' : ''}`} aria-label="Curriculum">
       <div className="st-brand"><svg className="st-brand-icon" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="16" width="5" height="10" rx="1" /><rect x="8" y="8" width="5" height="18" rx="1" /><rect x="14" y="4" width="5" height="22" rx="1" /><rect x="20" y="12" width="5" height="14" rx="1" /></svg><div>Statistics Lab<small>Python · pandas · matplotlib</small></div></div>
       <div className="st-progress"><div><strong>{doneCount} / {LESSONS.length}</strong><span>challenges passed</span></div><div className="st-bar-track"><i style={{ width: `${(100 * doneCount) / LESSONS.length}%` }} /></div><progress className="st-sr" aria-label="Challenges passed" max={LESSONS.length} value={doneCount} /><small>{(store.tasks ?? []).length} break-it tasks solved</small></div>
+      <button type="button" className="st-bench-link" aria-current={onBench ? 'page' : undefined} onClick={() => { update(s => ({ ...s, view: 'bench' })); setMenu(false); main.current?.scrollTo?.({ top: 0 }) }}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></svg>
+        <span><strong>Data Bench</strong><small>Your data, every tool: describe, graph, test, model</small></span>
+      </button>
       <nav aria-label="Modules and lessons">{MODULES.map((m, mi) => {
         const items = LESSONS.filter(l => l.module === m.name), finished = items.filter(l => done[l.id]).length
         return <details key={m.name} className="st-module" style={{ '--mod': m.hue }} open={lesson.module === m.name || undefined}>
@@ -108,8 +115,8 @@ export default function StatisticsLab() {
       <div className="st-sidebar-note">Runs Python in your browser: the first run downloads pandas and matplotlib. The data is a made-up fleet of 32 electric bikes.</div>
     </aside>
     <main className="st-main" ref={main}>
-      <header className="st-topbar"><button type="button" className="st-menu-button" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Curriculum'}</button><span className="st-crumb"><i />{lesson.module}<b>›</b>{lesson.title}</span></header>
-      <div className="st-content">
+      <header className="st-topbar"><button type="button" className="st-menu-button" aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? 'Close' : 'Curriculum'}</button><span className="st-crumb"><i />{onBench ? 'Data Bench' : <>{lesson.module}<b>›</b>{lesson.title}</>}</span></header>
+      {onBench ? <div className="st-content st-content-wide"><Suspense fallback={<p className="st-muted">Opening the Data Bench…</p>}><Bench /></Suspense></div> : <div className="st-content">
         {index === 0 && <Hero />}
         {!saved && <p role="status" className="st-feedback st-bad">Browser storage is unavailable: your work lasts until this lab closes.</p>}
         <section className="st-lesson-header">
@@ -167,7 +174,7 @@ export default function StatisticsLab() {
           <span>{index + 1} of {LESSONS.length}</span>
           <button type="button" disabled={index === LESSONS.length - 1} onClick={() => go(LESSONS[index + 1])}>Next →</button>
         </footer>
-      </div>
+      </div>}
     </main>
   </div>
 }

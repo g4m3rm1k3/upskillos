@@ -26,26 +26,43 @@ function useReadAloud(text) {
   return { isPlaying, toggle }
 }
 
+// A bold opening that asks the reader to stop and think is a prompt, not a topic: it gets a box.
+const PROMPT = /^(before (reading|you read|going) on|pause|predict|stop and (think|predict)|try (it|this)|your turn|check yourself|quick check|think first|guess first)/i
+
+/** The heading's words without the punctuation that joined them to the paragraph ("The leap." → "The leap"). */
+const headingText = heading => heading.replace(/\s*[.:]$/, '')
+
 /**
- * One paragraph of a lesson, with a button to hear it. A bold opening becomes its heading.
+ * One paragraph of a lesson, with a button to hear it. A bold opening becomes its heading: larger
+ * than the text and with space above it, so the page reads as sections rather than a run of equal
+ * paragraphs. A prompt to predict or try something becomes a box instead.
  * `compact` is for narrow layouts and side sections, where that heading is a small label.
  */
 export default function ProseParagraph({ text, isFirst = false, compact = false }) {
   const { isPlaying, toggle } = useReadAloud(text)
   const { heading, body } = splitLeadIn(text) ?? { heading: null, body: text }
-  const spacing = compact ? 'mb-4 last:mb-0' : heading ? 'mt-8 mb-4' : 'mb-6 last:mb-0'
-  const divider = heading && !isFirst && !compact ? 'border-t border-app-line pt-8' : ''
+
+  if (heading && !compact && PROMPT.test(heading)) {
+    return (
+      <div className="group relative !my-8 max-w-[55rem] rounded-xl border border-app-line border-l-4 border-l-app-accent bg-app-sunk px-6 py-5">
+        <ReadAloudButton isPlaying={isPlaying} onClick={toggle} />
+        <p className="mb-2 font-sans text-[12px] font-bold uppercase tracking-[0.14em] text-app-accent">{parseProse(headingText(heading))}</p>
+        {body && <MarkdownProse text={body} breaks />}
+      </div>
+    )
+  }
+
+  const spacing = compact ? 'mb-4 last:mb-0' : heading ? (isFirst ? 'mb-5' : '!mt-14 mb-5') : 'mb-5 last:mb-0'
 
   return (
-    <div className={`group relative ${spacing} ${divider}`}>
+    <div className={`group relative ${spacing}`}>
       <ReadAloudButton isPlaying={isPlaying} onClick={toggle} />
       {heading && compact && (
-        <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-brand-600 dark:text-sky-400">{parseProse(heading)}</p>
+        <p className="mb-2 text-[11px] font-black uppercase tracking-[0.14em] text-app-accent">{parseProse(headingText(heading))}</p>
       )}
       {heading && !compact && (
-        <h3 className="mb-4 flex items-center gap-3 text-xl font-bold text-slate-900 dark:text-sky-400">
-          <span className="inline-block h-6 w-2 rounded-full bg-brand-500 dark:bg-brand-400" />
-          {parseProse(heading)}
+        <h3 className="mb-3 max-w-[68ch] font-sans text-[22px] font-bold leading-snug tracking-tight text-app-text sm:text-[24px]">
+          {parseProse(headingText(heading))}
         </h3>
       )}
       {body && <MarkdownProse text={body} breaks />}

@@ -374,27 +374,26 @@ function SemanticsBlock({ semantics }) {
   if (!semantics) return null;
   return (
     <div className="mb-12 mt-4">
-      <h3 className="text-[13px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400 mb-6 flex items-center gap-3">
-        <span className="w-8 h-px bg-slate-200 dark:bg-slate-700"></span>
+      <h3 className="text-[12px] font-bold uppercase tracking-[0.16em] text-app-muted mb-4 flex items-center gap-3">
+        <span className="w-8 h-px bg-app-line"></span>
         Symbols & Meaning
       </h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* A glossary: the symbol large on the left, what it means at reading size on the right. */}
+      <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1 rounded-2xl border border-app-line bg-app-panel px-5 py-3">
           {semantics.core?.map((item, i) => (
             <div
               key={i}
-              className="flex flex-col items-stretch gap-3 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-200"
+              className="flex items-baseline gap-4 border-b border-app-line py-3 last:border-b-0"
             >
-              <div className="flex-shrink-0 w-full flex justify-center mb-1">
-                <div className="math-bare p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center font-mono text-lg font-bold text-slate-800 dark:text-slate-200 shadow-sm w-full">
-                  {symbolKind(item.symbol) === 'text' ? item.symbol : <KatexBlock expr={item.symbol} />}
-                </div>
-              </div>
-              <div className="flex-1 min-h-[2.5rem] text-[16px] text-slate-700 dark:text-slate-300 leading-relaxed text-center">
-                <MarkdownProse text={item.meaning} />
-              </div>
+              <dt className="math-bare w-20 flex-shrink-0 text-center font-mono text-[20px] font-bold text-app-text">
+                {symbolKind(item.symbol) === 'text' ? item.symbol : <KatexBlock expr={item.symbol} />}
+              </dt>
+              <dd className="m-0 flex-1 min-w-0">
+                <MarkdownProse text={item.meaning} className="[&_p]:font-sans [&_p]:text-[15.5px] [&_p]:leading-relaxed [&_p]:mb-0" />
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
         {semantics.rulesOfThumb?.length > 0 && (
           <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-5 mt-6 shadow-sm">
             <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-3">

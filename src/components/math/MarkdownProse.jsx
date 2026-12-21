@@ -23,43 +23,48 @@ import { remarkLineBreaks, separateBlocks } from "./lineBreaks.js";
 
 // ─── Tailwind class maps for ReactMarkdown elements ───────────────────────────
 
+// One reading style for every lesson. The text is one colour (the theme's), so a heading stands out
+// by size and weight and a bold word by weight alone: when headings and key terms shared a colour,
+// everything on the page looked equally important. Lines stay near 68 characters, an easy measure.
+const BODY = "text-[17px] sm:text-[18.5px] leading-[1.75] text-app-text font-serif max-w-[68ch]";
+
 const PROSE_COMPONENTS = {
   // Headings
   h1: ({ children }) => (
-    <h1 className="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-slate-900 dark:text-slate-200 mt-10 mb-6 max-w-[70ch]">
+    <h1 className="text-3xl sm:text-[34px] font-sans font-bold tracking-tight text-app-text mt-12 mb-5 max-w-[68ch]">
       {children}
     </h1>
   ),
   h2: ({ children }) => (
-    <h2 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-slate-800 dark:text-slate-300 mt-10 mb-4 max-w-[70ch]">
+    <h2 className="text-2xl sm:text-[28px] font-sans font-bold tracking-tight text-app-text mt-12 mb-4 max-w-[68ch]">
       {children}
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="text-xl sm:text-2xl font-serif font-semibold text-slate-800 dark:text-slate-300 mt-8 mb-3 max-w-[70ch]">
+    <h3 className="text-[20px] sm:text-[22px] font-sans font-bold tracking-tight text-app-text mt-10 mb-3 max-w-[68ch]">
       {children}
     </h3>
   ),
   h4: ({ children }) => (
-    <h4 className="text-[13px] font-sans font-bold uppercase tracking-[0.2em] text-brand-600 dark:text-brand-400 mt-6 mb-2 max-w-[70ch]">
+    <h4 className="text-[12px] font-sans font-bold uppercase tracking-[0.16em] text-app-muted mt-6 mb-2 max-w-[68ch]">
       {children}
     </h4>
   ),
   // Paragraphs
   p: ({ children }) => (
-    <p className="mb-6 last:mb-0 text-[18px] sm:text-[20px] leading-[1.8] text-slate-800 dark:text-slate-300 font-serif tracking-[0.01em] max-w-[75ch]">
+    <p className={`mb-5 last:mb-0 ${BODY}`}>
       {children}
     </p>
   ),
-  // Bold
+  // Bold: weight, not colour
   strong: ({ children }) => (
-    <strong className="font-bold text-rose-700 dark:text-rose-400">
+    <strong className="font-semibold text-app-text">
       {children}
     </strong>
   ),
   // Italic
   em: ({ children }) => (
-    <em className="italic text-teal-700 dark:text-teal-300">{children}</em>
+    <em className="italic">{children}</em>
   ),
   // Fenced code blocks get the shared pre wrapper + Prism highlighting;
   // inline code (single backtick) keeps its own pill styling.
@@ -67,54 +72,54 @@ const PROSE_COMPONENTS = {
   code: ({ className, children }) => (
     <CodeBlockCode
       className={className}
-      inlineClassName="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-[0.85em] text-brand-700 dark:text-brand-300 border border-slate-200 dark:border-slate-700/50"
+      inlineClassName="px-1.5 py-0.5 rounded-md bg-app-sunk font-mono text-[0.85em] text-app-text border border-app-line"
     >
       {children}
     </CodeBlockCode>
   ),
   // Unordered list
   ul: ({ children }) => (
-    <ul className="list-disc pl-8 space-y-3 mb-6 text-[18px] sm:text-[20px] leading-[1.8] text-slate-800 dark:text-slate-300 font-serif tracking-[0.01em] max-w-[75ch] marker:text-amber-600 dark:marker:text-amber-400 marker:font-bold">
+    <ul className={`list-disc pl-7 space-y-2 mb-5 ${BODY} marker:text-app-muted`}>
       {children}
     </ul>
   ),
   // Ordered list
   ol: ({ children }) => (
-    <ol className="list-decimal pl-8 space-y-3 mb-6 text-[18px] sm:text-[20px] leading-[1.8] text-slate-800 dark:text-slate-300 font-serif tracking-[0.01em] max-w-[75ch] marker:text-amber-600 dark:marker:text-amber-400 marker:font-bold">
+    <ol className={`list-decimal pl-7 space-y-2 mb-5 ${BODY} marker:text-app-muted marker:font-sans marker:font-semibold`}>
       {children}
     </ol>
   ),
   li: ({ children }) => <li className="pl-2">{children}</li>,
   // Block quote
   blockquote: ({ children }) => (
-    <blockquote className="border-l-4 border-brand-300 dark:border-brand-600 pl-6 py-1 my-8 italic text-slate-700 dark:text-slate-300 font-serif text-[19px] sm:text-[21px] leading-[1.8] bg-slate-50 dark:bg-slate-900/50 rounded-r-2xl shadow-sm tracking-[0.01em] max-w-[70ch]">
+    <blockquote className="border-l-4 border-app-accent pl-6 pr-4 py-3 my-8 text-app-text font-serif text-[17px] sm:text-[18.5px] leading-[1.75] bg-app-sunk rounded-r-xl max-w-[68ch]">
       {children}
     </blockquote>
   ),
   // Horizontal rule
-  hr: () => <hr className="my-10 border-t border-slate-200 dark:border-slate-800 max-w-[70ch]" />,
+  hr: () => <hr className="my-10 border-t border-app-line max-w-[68ch]" />,
   // Tables
   table: ({ children }) => (
-    <div className="overflow-x-auto my-8 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <table className="w-full text-[16px] border-collapse font-sans">{children}</table>
+    <div className="overflow-x-auto my-8 rounded-xl border border-app-line">
+      <table className="w-full text-[15px] border-collapse font-sans">{children}</table>
     </div>
   ),
   thead: ({ children }) => (
-    <thead className="bg-slate-50 dark:bg-slate-900/80">{children}</thead>
+    <thead className="bg-app-sunk">{children}</thead>
   ),
   tbody: ({ children }) => <tbody>{children}</tbody>,
   tr: ({ children }) => (
-    <tr className="border-b border-slate-200 dark:border-slate-700">
+    <tr className="border-b border-app-line">
       {children}
     </tr>
   ),
   th: ({ children }) => (
-    <th className="px-3 py-2 text-left font-semibold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+    <th className="px-3 py-2 text-left font-semibold text-app-text border border-app-line">
       {children}
     </th>
   ),
   td: ({ children }) => (
-    <td className="px-3 py-2 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+    <td className="px-3 py-2 text-app-text border border-app-line">
       {children}
     </td>
   ),
