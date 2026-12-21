@@ -28,18 +28,43 @@ function words(text: unknown): string[] {
   return String(text ?? '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
 }
 
-/** An exact word match counts 3 and a partial one 1; no match at all scores 0. */
-function matchScore(video: Video, keywords: string[]): number {
+/** Words this short ("x" in "sin(x)/x") match by accident, so they are left out of a phrase. */
+const MIN_WORD = 3
+/** A word must be at least this long to match part of another ("limit" in "delimited", "limits"). */
+const MIN_PARTIAL = 4
+
+/** A keyword's words that are long enough to tell videos apart. */
+function phraseWords(keyword: string): string[] {
+  return words(keyword).filter(word => word.length >= MIN_WORD)
+}
+
+/**
+ * A keyword is a phrase, such as a lesson tag: "squeeze theorem" matches a video only when every one
+ * of its words does, so "Green's theorem" does not. Each word scores 3 for an exact match and 1 for a
+ * partial one; a phrase with a word that matches neither way scores 0.
+ */
+function matchScore(video: Video, phrases: string[][]): number {
   const videoWords = new Set([
-    ...(video.keywords ?? []), ...(video.tags ?? []), ...words(video.title), ...words(video.source),
+    ...(video.keywords ?? []), ...(video.tags ?? []).flatMap(words), ...words(video.title), ...words(video.source),
   ])
-  const partial = (keyword: string) => [...videoWords].some(word => word.includes(keyword) || keyword.includes(word))
-  return keywords.reduce((score, keyword) => score + (videoWords.has(keyword) ? 3 : partial(keyword) ? 1 : 0), 0)
+  const partial = (word: string) => word.length >= MIN_PARTIAL
+    && [...videoWords].some(other => other.length >= MIN_PARTIAL && (other.includes(word) || word.includes(other)))
+  const wordScore = (word: string) => videoWords.has(word) ? 3 : partial(word) ? 1 : 0
+  return phrases.reduce((score, phrase) => {
+    const scores = phrase.map(wordScore)
+    return scores.includes(0) ? score : score + scores.reduce((a, b) => a + b, 0)
+  }, 0)
 }
 
 /** The videos that match the keywords, best first. */
 export function rankByKeywords(videos: Video[], keywords: string[]): Video[] {
-  const wanted = [...new Set(keywords.flatMap(words))]
+  const seen = new Set<string>()
+  const wanted = keywords.map(phraseWords).filter(phrase => {
+    const key = phrase.join(' ')
+    if (!key || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
   if (wanted.length === 0) return []
   return videos
     .map(video => ({ video, score: matchScore(video, wanted) }))
@@ -72,7 +97,7 @@ export function lessonVideoSections({ lessonKey, ownVideos, courseVideos, lesson
   if (!place) return []
   const forLesson = (lesson?.videos ?? []).map(listed => inCourse(listed, courseVideos))
   const fromChapter = courseVideos.filter(video => video.chapter === place.chapter && !forLesson.includes(video))
-  const related = lesson === null ? [] : rankByKeywords(courseVideos, [...lesson.tags, place.course])
+  const related = lesson === null ? [] : rankByKeywords(courseVideos, lesson.tags)
     .slice(0, RELATED_LIMIT)
     .filter(video => !fromChapter.includes(video) && !forLesson.includes(video))
   return [

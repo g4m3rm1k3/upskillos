@@ -18,6 +18,15 @@ describe('rankByKeywords', () => {
     expect(found.map(v => v.id)).toEqual(['b', 'a'])
   })
   it('finds nothing without keywords', () => expect(rankByKeywords([video('a')], [' '])).toEqual([]))
+  it('matches a tag only when every word of it matches, and ignores one-letter words', () => {
+    const videos = [
+      video('squeeze', { title: 'Squeeze theorem (sandwich theorem) | Limits' }),
+      video('green', { title: "Green's theorem example 1" }),
+      video('sinx', { title: 'Proof: lim (sin x)/x' }),
+      video('exp', { title: 'Exponential functions' }),
+    ]
+    expect(rankByKeywords(videos, ['squeeze theorem', 'sin(x)/x']).map(v => v.id)).toEqual(['squeeze', 'sinx'])
+  })
 })
 
 describe('lessonVideoSections', () => {
