@@ -28,6 +28,10 @@ export default function CodePanel({
   const monacoRef        = useRef(null)
   const hoverDisposables = useRef([])
   const decorationsRef   = useRef(null) // IStandaloneCodeEditor decoration collection
+  // The editor binds Ctrl+Enter once, at mount. Calling through a ref runs the
+  // current files, not the ones the editor opened with.
+  const onRunRef         = useRef(onRun)
+  onRunRef.current = onRun
   const [naming, setNaming] = useState(false)
   const [newName, setNewName] = useState('')
   const nameInputRef = useRef(null)
@@ -42,7 +46,7 @@ export default function CodePanel({
     registerVueLanguage(monaco)
     hoverDisposables.current.forEach(d => d.dispose())
     hoverDisposables.current = registerVueHoverProviders(monaco)
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, onRun)
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => onRunRef.current?.())
     // Inject CSS for live value annotations
     if (!document.getElementById('vue-studio-decorations-css')) {
       const style = document.createElement('style')
@@ -50,7 +54,7 @@ export default function CodePanel({
       style.textContent = `.vue-ref-annotation { color: #64748b; font-style: italic; } .vue-ref-annotation-changed { color: #f59e0b; font-style: italic; font-weight: 600; }`
       document.head.appendChild(style)
     }
-  }, [onRun])
+  }, [])
 
   // Live value annotations — update Monaco decorations when reactive history changes
   useEffect(() => {
