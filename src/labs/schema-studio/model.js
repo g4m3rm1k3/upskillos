@@ -265,11 +265,14 @@ export const parentEndPatch = id => ({ notNull: !PARENT_ENDS.find(x => x.id === 
 
 // ── SQL out ──────────────────────────────────────────────────────────────────
 
-export const quoteId = name => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : `"${String(name).replace(/"/g, '""')}"`)
+// SQLite's keywords: a table or column named one (an "Update" column, say) must be quoted.
+const KEYWORDS = new Set(('ABORT ACTION ADD AFTER ALL ALTER ALWAYS ANALYZE AND AS ASC ATTACH AUTOINCREMENT BEFORE BEGIN BETWEEN BY CASCADE CASE CAST CHECK COLLATE COLUMN COMMIT CONFLICT CONSTRAINT CREATE CROSS CURRENT CURRENT_DATE CURRENT_TIME CURRENT_TIMESTAMP DATABASE DEFAULT DEFERRABLE DEFERRED DELETE DESC DETACH DISTINCT DO DROP EACH ELSE END ESCAPE EXCEPT EXCLUDE EXCLUSIVE EXISTS EXPLAIN FAIL FILTER FIRST FOLLOWING FOR FOREIGN FROM FULL GENERATED GLOB GROUP GROUPS HAVING IF IGNORE IMMEDIATE IN INDEX INDEXED INITIALLY INNER INSERT INSTEAD INTERSECT INTO IS ISNULL JOIN KEY LAST LEFT LIKE LIMIT MATCH MATERIALIZED NATURAL NO NOT NOTHING NOTNULL NULL NULLS OF OFFSET ON OR ORDER OTHERS OUTER OVER PARTITION PLAN PRAGMA PRECEDING PRIMARY QUERY RAISE RANGE RECURSIVE REFERENCES REGEXP REINDEX RELEASE RENAME REPLACE RESTRICT RETURNING RIGHT ROLLBACK ROW ROWS SAVEPOINT SELECT SET TABLE TEMP TEMPORARY THEN TIES TO TRANSACTION TRIGGER UNBOUNDED UNION UNIQUE UPDATE USING VACUUM VALUES VIEW VIRTUAL WHEN WHERE WINDOW WITH WITHOUT').split(' '))
+export const quoteId = name => (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !KEYWORDS.has(String(name).toUpperCase()) ? name : `"${String(name).replace(/"/g, '""')}"`)
 
 export function sqlValue(v, type) {
   if (v === '' || v === null || v === undefined) return 'NULL'
   if (/^(NULL)$/i.test(v)) return 'NULL'
+  if (/^X'(?:[0-9a-f]{2})*'$/i.test(v)) return v
   if (/INT|REAL|NUM|DEC|FLOAT|DOUBLE/i.test(type) && /^-?\d+(\.\d+)?$/.test(String(v))) return String(v)
   return `'${String(v).replace(/'/g, "''")}'`
 }
@@ -357,9 +360,17 @@ export function designFromSchema(schema) {
           onUpdate: c.fk.onUpdate === 'NO ACTION' ? '' : c.fk.onUpdate || '',
         } : null,
       })),
-      rows: (t.previewRows || []).map(r => r.map(v => (v === null ? '' : String(v)))),
+      rows: (t.previewRows || []).map(r => r.map(cellText)),
     })),
   }
+}
+
+// A value read from SQLite as sample-row text. A BLOB (bytes, e.g. a 16-byte ID) becomes a
+// SQL hex literal, X'0a1b…', which sqlValue writes back unquoted, so it round-trips.
+export function cellText(v) {
+  if (v === null || v === undefined) return ''
+  if (v instanceof Uint8Array) return `X'${Array.from(v, b => b.toString(16).padStart(2, '0')).join('')}'`
+  return String(v)
 }
 
 // The CHECK written on a column's own line, e.g. `price REAL CHECK (price >= 0)`.

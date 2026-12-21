@@ -18,6 +18,7 @@ import { SECTION_LESSONS, lessonLink } from './lessons.js'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
+import { fillFromDesign } from './links.js'
 import { candidatesFill, checklistFill, descriptionDraft, questionFromHint, questionHints, traceFill } from './endResult.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
@@ -979,6 +980,13 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
     onExport(kind)
   }
   const set = patch => commitTyping({ ...design, docData: { ...data, ...patch } })
+  const [filledMsg, setFilledMsg] = useState('')
+  const fill = () => {
+    const { design: next, added } = fillFromDesign(design)
+    const n = added.candidates + added.glossary + added.rules
+    if (n) commitTyping(next)
+    setFilledMsg(n ? `Added ${[[added.candidates, '2.1'], [added.glossary, '0.3'], [added.rules, '1.3']].filter(([k]) => k).map(([k, sec]) => `${k} in ${sec}`).join(', ')}.` : 'Nothing to add: the document already has every table and rule.')
+  }
   const doc = useMemo(() => (whole || side === 'preview' ? designDoc(design, { data }) : ''), [design, data, whole, side])
   const meta = SECTIONS.find(s => s.id === sec)
   const part = sec.split('.')[0]
@@ -1004,6 +1012,9 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
         title="Walk through the document one section at a time, with the lesson for each section first"><Compass size={13} /> Guided</button>
       <button type="button" className={`ss-btn-sm${whole ? ' ss-primary' : ''}`} aria-pressed={whole} onClick={() => setWhole(w => !w)}><Eye size={13} /> Whole document</button>
       <TakeDocument design={design} projectId={projectId} commit={commitTyping} />
+      <button type="button" className="ss-btn-sm" disabled={!design.tables.length} onClick={fill}
+        title="Put what the tables already say into the document: an entity per table (2.1), a glossary term per table (0.3), a rule per foreign key, UNIQUE and CHECK (1.3). Rows already there are kept; the new ones follow the design as it changes."><Wand2 size={13} /> Fill from the design</button>
+      {filledMsg && <span className="ss-ok" role="status">{filledMsg}</span>}
       <span className="ss-sep" />
       <button type="button" className="ss-btn-sm ss-primary" onClick={() => tryExport('word')} title="A Word document with the diagrams in it"><FileText size={13} /> Word (.docx)</button>
       <button type="button" className="ss-btn-sm" onClick={() => tryExport('md')}><Download size={13} /> Markdown with images</button>

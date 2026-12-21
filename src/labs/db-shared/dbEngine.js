@@ -174,6 +174,20 @@ export async function createDatabase(seedSql = '') {
 }
 
 /**
+ * Open a SQLite database file's bytes (a .sqlite, .db, or any SQLite file under another
+ * extension) as an in-memory copy: the file on disk is never changed. Throws if the bytes
+ * aren't a SQLite database.
+ */
+export async function openDatabaseFile(bytes) {
+  const SQL = await getSqlJs()
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
+  if (new TextDecoder().decode(data.slice(0, 15)) !== 'SQLite format 3') throw new Error('That file isn’t a SQLite database.')
+  const db = new SQL.Database(data)
+  db.exec('SELECT name FROM sqlite_master LIMIT 1;')
+  return db
+}
+
+/**
  * Safely clone an in-memory SQLite database so business consequence tests
  * can attempt invalid inserts/deletes without mutating the learner's workspace.
  */

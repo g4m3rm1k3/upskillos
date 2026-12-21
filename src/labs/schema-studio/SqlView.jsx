@@ -1,18 +1,30 @@
 // The SQL tab: the design's CREATE TABLE script (tested in a real SQLite on request) beside
-// the import box, where a pasted or uploaded script is run by SQLite and read back as a design.
+// the import box, where a pasted or uploaded script is run by SQLite and read back as a design,
+// or a database file is opened and read the same way. Importing also fills in what the tables
+// already say in the document (links.js fillFromDesign).
 import { useEffect, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
-import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
+import { Database, Download, Upload } from 'lucide-react'
+import { createDatabase, introspectSchema, openDatabaseFile, runSqlScript } from '../db-shared/dbEngine.js'
 import { designFromSchema, designSql } from './model.js'
 import { downloadText } from './exportPng.js'
 import { errorText } from './DbView.jsx'
 import SqlEditor from './SqlEditor.jsx'
+
+// What an import added to the document, as a sentence ('' if nothing).
+function filledText(added) {
+  if (!added) return ''
+  const parts = [[added.candidates, 'entity', 'entities', '2.1'], [added.glossary, 'glossary term', 'glossary terms', '0.3'], [added.rules, 'rule', 'rules', '1.3']]
+    .filter(([n]) => n).map(([n, one, many, sec]) => `${n} ${n === 1 ? one : many} (${sec})`)
+  return parts.length ? ` The document got ${parts.join(', ')}.` : ''
+}
 
 export default function SqlView({ design, onImport }) {
   const [withRows, setWithRows] = useState(true)
   const [test, setTest] = useState(null)
   const [paste, setPaste] = useState('')
   const [importMsg, setImportMsg] = useState(null)
+  // A database file read and waiting for Replace or Add: { name, schema }.
+  const [dbFile, setDbFile] = useState(null)
   const generated = designSql(design, { withRows })
   // The schema pane is editable: null means it shows the generated SQL; text means edits not yet applied.
   const [draft, setDraft] = useState(null)
@@ -47,8 +59,29 @@ export default function SqlView({ design, onImport }) {
     const schema = introspectSchema(db)
     db.close()
     if (!schema.tables.length) { setImportMsg({ ok: false, text: 'The script ran but made no tables. It needs CREATE TABLE statements.' }); return }
-    onImport(designFromSchema(schema), mode)
-    setImportMsg({ ok: true, text: `Built ${schema.tables.length} table${schema.tables.length === 1 ? '' : 's'}. Set each column’s “Decided by (FD)” on the Diagram tab to check normal forms: SQL doesn’t record them.` })
+    const added = onImport(designFromSchema(schema), mode, { fill: true })
+    setImportMsg({ ok: true, text: `Built ${schema.tables.length} table${schema.tables.length === 1 ? '' : 's'}.${filledText(added)} Set each column’s “Decided by (FD)” on the Diagram tab to check normal forms: SQL doesn’t record them.` })
+  }
+
+  // A database file: read its tables, keys and up to 40 rows of each, to Replace or Add.
+  async function readDbFile(file) {
+    setImportMsg(null)
+    try {
+      const db = await openDatabaseFile(await file.arrayBuffer())
+      const schema = introspectSchema(db)
+      db.close()
+      if (!schema.tables.length) { setImportMsg({ ok: false, text: `${file.name} has no tables.` }); return }
+      setDbFile({ name: file.name, schema })
+    } catch (e) {
+      setImportMsg({ ok: false, text: `Couldn’t open ${file.name}: ${e.message}` })
+    }
+  }
+  function applyDbFile(mode) {
+    const { name, schema } = dbFile
+    const added = onImport(designFromSchema(schema), mode, { fill: true, name: name.replace(/\.[^.]+$/, '') })
+    const rows = schema.tables.reduce((n, t) => n + t.rowCount, 0)
+    setImportMsg({ ok: true, text: `Opened ${name}: ${schema.tables.length} tables (${rows.toLocaleString()} rows; up to 40 of each kept as sample rows).${filledText(added)} On the Docs tab, the “to check” list shows what the document still needs.` })
+    setDbFile(null)
   }
 
   return (
@@ -81,7 +114,19 @@ export default function SqlView({ design, onImport }) {
           </label>
           <button type="button" className="ss-btn-sm ss-primary" disabled={!paste.trim()} onClick={() => runImport('replace')}>Replace design</button>
           <button type="button" className="ss-btn-sm" disabled={!paste.trim()} onClick={() => runImport('add')}>Add to design</button>
+          <span className="ss-sep" />
+          <label className="ss-btn-sm ss-file" title="A SQLite database file (.sqlite, .db, or another extension such as .tooldb). It is read here; the file isn't changed."><Database size={13} /> Open a database file
+            <input type="file" aria-label="Open a database file" onChange={e => { const f = e.target.files?.[0]; if (f) readDbFile(f); e.target.value = '' }} />
+          </label>
         </header>
+        {dbFile && (
+          <div className="ss-draftbar" role="group" aria-label="Database file">
+            <span><b>{dbFile.name}</b>: {dbFile.schema.tables.length} tables, {dbFile.schema.relationships.length} foreign keys, {dbFile.schema.tables.filter(t => t.rowCount).length} with rows.</span>
+            <button type="button" className="ss-btn-sm ss-primary" onClick={() => applyDbFile('replace')}>Replace design</button>
+            <button type="button" className="ss-btn-sm" onClick={() => applyDbFile('add')}>Add to design</button>
+            <button type="button" className="ss-btn-sm" onClick={() => setDbFile(null)}>Cancel</button>
+          </div>
+        )}
         {importMsg && <p className={`ss-msg ${importMsg.ok ? 'ss-ok' : 'ss-bad'}`}>{importMsg.text}</p>}
         <SqlEditor value={paste} onChange={setPaste} label="SQL to import"
           placeholder={'Paste CREATE TABLE statements here, or upload a .sql file.\n\nCREATE TABLE customer (\n  customer_id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE\n);'} />

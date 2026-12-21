@@ -23,6 +23,7 @@ import { createProject, deleteProject, keepVersion, listProjects, listVersions, 
 import ProjectMenu from './ProjectMenu.jsx'
 import ScratchView from './ScratchView.jsx'
 import { pendingCount } from './scratch.js'
+import { fillFromDesign, syncDesign } from './links.js'
 import { arrange } from './layout.js'
 import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
@@ -42,25 +43,28 @@ const VIEWS = [
 
 // Undo history. Edits within a short burst (typing a name) count as one step.
 function useHistory(initial) {
-  const [state, setState] = useState(() => ({ past: [], present: tidyDesign(initial), future: [] }))
+  const [state, setState] = useState(() => ({ past: [], present: syncDesign(null, tidyDesign(initial)), future: [] }))
   const last = useRef(0)
   const commit = useCallback((next, { merge = true } = {}) => {
     const now = Date.now()
     const burst = merge && now - last.current < 700
     last.current = now
-    next = tidyDesign(next)
-    setState(s => (next === s.present ? s : {
-      past: burst && s.past.length ? s.past : [...s.past.slice(-99), s.present],
-      present: next,
-      future: [],
-    }))
+    // Every edit, wherever it was made, keeps the design, the document and Scratch in step (links.js).
+    setState(s => {
+      const n = syncDesign(s.present, tidyDesign(next))
+      return n === s.present ? s : {
+        past: burst && s.past.length ? s.past : [...s.past.slice(-99), s.present],
+        present: n,
+        future: [],
+      }
+    })
   }, [])
   // A change shown live but not yet a step (a drag in progress).
   const preview = useCallback(next => setState(s => ({ ...s, present: next })), [])
   const undo = useCallback(() => setState(s => (s.past.length ? { past: s.past.slice(0, -1), present: s.past.at(-1), future: [s.present, ...s.future] } : s)), [])
   const redo = useCallback(() => setState(s => (s.future.length ? { past: [...s.past, s.present], present: s.future[0], future: s.future.slice(1) } : s)), [])
   // Another project: its own design, with no undo steps from the last one.
-  const reset = useCallback(next => setState({ past: [], present: tidyDesign(next), future: [] }), [])
+  const reset = useCallback(next => setState({ past: [], present: syncDesign(null, tidyDesign(next)), future: [] }), [])
   return { design: state.present, commit, preview, undo, redo, reset, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
 }
 
@@ -217,14 +221,23 @@ export default function SchemaStudio() {
     setSel({ table: t.id, column: null })
   }
 
-  // SQL replaces or merges the tables only; the document, Scratch and the rest are kept.
-  function onImport(imported, mode) {
+  // SQL (or a database file) replaces or merges the tables; the document, Scratch and the rest
+  // are kept. With fill, what the tables already say goes into the document too (links.js):
+  // returns what was added there.
+  function onImport(imported, mode, { fill = false, name = '' } = {}) {
     keepVersion(projectId, design, { force: true })
-    if (mode === 'replace') { commit({ ...design, ...imported }, { merge: false }); setSel({ table: null, column: null }); return }
-    if (mode === 'merge') { commit(mergeFromSql(design, imported), { merge: false }); return }
-    const taken = new Set(design.tables.map(t => t.name))
-    const offsetY = design.tables.length ? Math.max(...design.tables.map(t => t.y + 34 + t.columns.length * 24)) + 80 : 0
-    commit({ ...design, tables: [...design.tables, ...imported.tables.filter(t => !taken.has(t.name)).map(t => ({ ...t, y: t.y + offsetY }))] }, { merge: false })
+    let next
+    if (mode === 'replace') { next = { ...design, ...imported }; setSel({ table: null, column: null }) }
+    else if (mode === 'merge') next = mergeFromSql(design, imported)
+    else {
+      const taken = new Set(design.tables.map(t => t.name))
+      const offsetY = design.tables.length ? Math.max(...design.tables.map(t => t.y + 34 + t.columns.length * 24)) + 80 : 0
+      next = { ...design, tables: [...design.tables, ...imported.tables.filter(t => !taken.has(t.name)).map(t => ({ ...t, y: t.y + offsetY }))] }
+    }
+    let added = null
+    if (fill) ({ design: next, added } = fillFromDesign(next, { name }))
+    commit(next, { merge: false })
+    return added
   }
 
   // ── exports ──

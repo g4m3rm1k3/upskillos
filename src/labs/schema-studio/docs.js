@@ -501,6 +501,16 @@ export function exportChecks(design, data) {
     if (a.assumed) add('warning', `${t.name}: functional dependencies not reviewed (3NF?). Its normalization proof is an assumption.`, { tableId: t.id, section: '3.5' })
     else if ((a.form === '1NF' || a.form === '2NF') && !a.intended) add('info', `${t.name} is in ${a.form}. The document shows it split under 3.5; apply the split if the design should match.`, { tableId: t.id, section: '3.5' })
   }
+  // Rows filled from the design (links.js) that still need your words.
+  const tableIds = new Set(d.tables.map(t => t.id))
+  if (!isExcluded(data, '0.3')) {
+    const terms = data.glossary.filter(r => r.link && tableIds.has(r.link.t) && blank(r.meaning) && !blank(r.term)).map(r => r.term.trim())
+    if (terms.length) add('warning', `0.3: ${terms.length} term${terms.length === 1 ? ' has' : 's have'} no meaning yet: ${terms.slice(0, 8).join(', ')}${terms.length > 8 ? '…' : ''}.`, { section: '0.3' })
+  }
+  if (!isExcluded(data, '2.1')) {
+    const why = data.candidates.filter(r => r.link && tableIds.has(r.link.t) && blank(r.reason) && !blank(r.candidate)).map(r => r.candidate.trim())
+    if (why.length) add('warning', `2.1: ${why.length} entit${why.length === 1 ? 'y has' : 'ies have'} no reason yet: ${why.slice(0, 8).join(', ')}${why.length > 8 ? '…' : ''}.`, { section: '2.1' })
+  }
   const noNote = d.tables.reduce((n, t) => n + t.columns.filter(c => blank(c.note)).length, 0)
   if (noNote) add('info', `${noNote} column${noNote === 1 ? ' has' : 's have'} no Description, so 2.2’s Meaning is empty for ${noNote === 1 ? 'it' : 'them'}.`, { section: '2.2' })
   const sectionFilled = {

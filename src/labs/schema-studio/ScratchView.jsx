@@ -5,12 +5,13 @@
 // repeated value hints at a table of its own. Or just write notes. All saved with the project
 // (scratch.js).
 import { useState } from 'react'
-import { ArrowDownAZ, Archive, ArchiveRestore, Layers, ListPlus, Plus, Table2, Trash2, X } from 'lucide-react'
+import { ArrowDownAZ, Archive, ArchiveRestore, FileText, ListPlus, Plus, Table2, Trash2, X } from 'lucide-react'
 import { TYPES } from './model.js'
 import { docDataOf } from './docs.js'
 import { processThings, thingKey } from './mapping.js'
+import { docOnly } from './links.js'
 import {
-  addToTable, cellKey, groupsOf, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, pasteIntoSheet,
+  addToTable, sendToScratch, cellKey, groupsOf, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, pasteIntoSheet,
   scratchOf, sheetRepeats, sheetToItems, sheetToTable, updateItem, withScratch,
 } from './scratch.js'
 
@@ -55,6 +56,7 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
   const parked = s.items.filter(i => i.parked)
   const used = s.items.filter(i => !i.parked && i.tableId)
   const [showUsed, setShowUsed] = useState(false)
+  const tableAt = it => design.tables.findIndex(t => t.id === it.tableId)
   const groups = groupsOf(s.items)
   const chosenGroups = groups.filter(g => !skipGroups.has(g.key))
   const chosen = items.filter(i => picked.has(i.id))
@@ -62,18 +64,26 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
   const pick = (id, on) => setPicked(p => { const n = new Set(p); if (on) n.add(id); else n.delete(id); return n })
   const done = (d, text) => { commit(d); setPicked(new Set()); say(text) }
   const setItems = list => commit(withScratch(design, { items: [...list, ...parked, ...used] }))
-  const byGroup = (a, b) => {
-    const ga = String(a.group || '').trim().toLowerCase(); const gb = String(b.group || '').trim().toLowerCase()
-    return ga === gb ? 0 : !ga ? 1 : !gb ? -1 : ga < gb ? -1 : 1
+  // Shown gathered by group, in the order each group first appears, ungrouped last; the list
+  // itself keeps the order typed. k is the item's place in that list.
+  const gk = it => thingKey(it.group)
+  const order = [...new Set(items.map(gk).filter(Boolean)), '']
+  const shown = []
+  for (const key of order) {
+    const members = items.map((it, k) => ({ it, k })).filter(x => gk(x.it) === key)
+    if (!members.length) continue
+    const name = String(members[0].it.group || '').trim()
+    const table = key ? design.tables.find(t => thingKey(t.name) === key) : null
+    const several = order.length > 1
+    members.forEach((m, j) => shown.push({ ...m, head: j === 0 && several ? { key: key || '_none', name, n: members.length, table } : null }))
   }
   return (
     <section className="sc-card sc-items" aria-label="Unsorted data">
       <header>
         <h3>Unsorted data <span className="sc-count">{items.length}</span></h3>
-        <p>Every piece of data you think you’ll need, in any order: a name, a type, an example. Give items the same <b>group</b> to sort them into a table. Park the ones you decide against.</p>
+        <p>Every piece of data you think you’ll need, in any order: a name, a type, an example. Give items the same <b>group</b> and they gather under it, ready to become a table (or to join the table of that name). Park the ones you decide against.</p>
       </header>
       <div className="sc-tools">
-        <button type="button" className="ss-btn-sm" onClick={() => setItems([...items].sort(byGroup))} disabled={items.length < 2}><Layers size={13} /> Sort by group</button>
         <button type="button" className="ss-btn-sm" onClick={() => setItems([...items].sort((a, b) => a.name.localeCompare(b.name)))} disabled={items.length < 2}><ArrowDownAZ size={13} /> Sort by name</button>
       </div>
       <div className="dv-grid-wrap">
@@ -81,7 +91,11 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
           <thead><tr><th style={{ width: 26 }}><input type="checkbox" aria-label="Pick all" checked={items.length > 0 && chosen.length === items.length} onChange={e => setPicked(new Set(e.target.checked ? items.map(i => i.id) : []))} /></th>
             <th>Data item</th><th style={{ width: 130 }}>Type</th><th style={{ width: 44 }} title="Required: every row must have a value (NOT NULL)">Req.</th><th>Example</th><th>Note</th><th style={{ width: 130 }}>Group</th><th style={{ width: 54 }} /></tr></thead>
           <tbody>
-            {items.map((it, k) => (
+            {shown.map(({ it, k, head }) => [head && (
+              <tr key={`g-${head.key}`} className="sc-grouprow">
+                <td colSpan={8}>{head.name ? <><b>{head.name}</b> <span className="sc-count">{head.n}</span>{head.table ? <span className="sc-hint"> joins the table {head.table.name}</span> : <span className="sc-hint"> a new table</span>}</> : <span className="sc-hint">No group yet</span>}</td>
+              </tr>
+            ), (
               <tr key={it.id} className={picked.has(it.id) ? 'is-picked' : ''}>
                 <td><input type="checkbox" aria-label={`Pick ${it.name || 'item'}`} checked={picked.has(it.id)} onChange={e => pick(it.id, e.target.checked)} /></td>
                 <td><input className="ss-in" value={it.name} placeholder={k === 0 ? 'e.g. owner phone' : ''} aria-label="Data item" autoFocus={k === items.length - 1 && !it.name}
@@ -98,7 +112,7 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
                   <button type="button" className="ss-icon" aria-label="Delete item" onClick={() => setItems(items.filter(i => i.id !== it.id))}><Trash2 size={13} /></button>
                 </td>
               </tr>
-            ))}
+            )])}
           </tbody>
         </table>
         <datalist id="sc-groups">{groupSuggestions(design, groups).map(n => <option key={n} value={n} />)}</datalist>
@@ -153,12 +167,13 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
         <details className="sc-parked" open={showUsed} onToggle={e => setShowUsed(e.currentTarget.open)}>
           <summary>In tables <span className="sc-count">{used.length}</span> <span className="sc-hint">kept here; delete the table and they come back to the list</span></summary>
           <table className="dv-grid" aria-label="Items in tables">
-            <thead><tr><th style={{ width: '30%' }}>Data item</th><th>Table</th><th style={{ width: 54 }} /></tr></thead>
+            <thead><tr><th style={{ width: '30%' }}>Data item</th><th>Table</th><th>Column</th><th style={{ width: 54 }} /></tr></thead>
             <tbody>
-              {used.map(it => (
+              {[...used].sort((a, b) => tableAt(a) - tableAt(b)).map(it => (
                 <tr key={it.id}>
                   <td>{it.name}{it.from && <div className="sc-from">from {it.from}</div>}</td>
                   <td>{design.tables.find(t => t.id === it.tableId)?.name}</td>
+                  <td>{design.tables.find(t => t.id === it.tableId)?.columns.find(c => c.id === it.colId)?.name ?? ''}</td>
                   <td className="sc-rowbtns">
                     <button type="button" className="ss-icon" aria-label={`Use ${it.name || 'item'} again`} title="Back to the list, to use in another table (the table keeps its column)" onClick={() => commit(updateItem(design, it.id, { tableId: '' }))}><ArchiveRestore size={13} /></button>
                     <button type="button" className="ss-icon" aria-label={`Delete ${it.name || 'item'}`} onClick={() => commit(withScratch(design, { items: s.items.filter(i => i.id !== it.id) }))}><Trash2 size={13} /></button>
@@ -279,6 +294,55 @@ function Sheet({ design, s, set, commit, say }) {
   )
 }
 
+// What the document names that the design doesn't have yet (links.js docOnly): things with no
+// table, and process-step attributes that aren't columns or Scratch items. Worked out fresh
+// each time, so it is always what's missing now.
+function FromDocument({ design, commit, say }) {
+  const { things, attrs } = docOnly(design)
+  if (!things.length && !attrs.length) return null
+  const sendAttrs = list => {
+    const r = sendToScratch(design, list)
+    commit(r.design)
+    say(`Added ${r.added} item${r.added === 1 ? '' : 's'} to Unsorted data, grouped by the thing each describes.`)
+  }
+  const makeFor = name => {
+    const r = makeTable(design, [], name)
+    commit(r.design)
+    say(`Made ${r.table.name}. It is on the Diagram tab; the document's rows for it now follow its name.`)
+  }
+  return (
+    <section className="sc-card" aria-label="From the document">
+      <header>
+        <h3><FileText size={14} /> From the document <span className="sc-count">{things.length + attrs.length}</span></h3>
+        <p>Named in the document but not in the design yet. Make the table, or send the data to Unsorted data to sort first.</p>
+      </header>
+      {things.length > 0 && (
+        <ul className="sc-fromdoc">
+          {things.map(t => (
+            <li key={t.name}>
+              <b>{t.name}</b> <span className="sc-from">{t.from}{t.inScratch ? ' · has a group in Unsorted data' : ''}</span>
+              <button type="button" className="ss-btn-sm" onClick={() => makeFor(t.name)}><Table2 size={13} /> Make the table</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {attrs.length > 0 && (
+        <>
+          <ul className="sc-fromdoc">
+            {attrs.map(a => (
+              <li key={`${a.group}|${a.name}`}>
+                {a.name} <span className="sc-from">of {a.group || '?'} · {a.from}</span>
+                <button type="button" className="ss-btn-sm" onClick={() => sendAttrs([a])}><ListPlus size={13} /> To Unsorted data</button>
+              </li>
+            ))}
+          </ul>
+          {attrs.length > 1 && <button type="button" className="ss-btn-sm" onClick={() => sendAttrs(attrs)}><ListPlus size={13} /> Send all {attrs.length}</button>}
+        </>
+      )}
+    </section>
+  )
+}
+
 export default function ScratchView({ design, commit, commitTyping }) {
   const s = scratchOf(design)
   const [msg, setMsg] = useState('')
@@ -288,12 +352,13 @@ export default function ScratchView({ design, commit, commitTyping }) {
     <div className="sc-root">
       <div className="ss-pane-bar">
         <strong>Scratch</strong>
-        <span className="sc-hint">Think here before you have tables. Nothing on this tab goes into the SQL; only parked items reach the document (2.1).</span>
+        <span className="sc-hint">Think here before you have tables. Items follow the tables and columns they become; parked items are listed in the document (2.1) as left out.</span>
         {msg && <span className="sc-msg" role="status">{msg}</span>}
       </div>
       <div className="sc-body">
         <ItemsList {...props} />
         <div className="sc-side">
+          <FromDocument {...props} />
           <Sheet {...props} />
           <section className="sc-card" aria-label="Notes">
             <header><h3>Notes</h3></header>

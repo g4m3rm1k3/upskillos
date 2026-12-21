@@ -1,7 +1,7 @@
 // The Scratch tab's data: thinking before there are tables. Saved with the design as
 // design.scratch = { items, sheet, notes }:
 //   items: data items jotted down in any order:
-//          { id, name, type, example, note, group, required, parked, reason }.
+//          { id, name, type, example, note, group, required, parked, reason, tableId, colId }.
 //          Items given the same group can be made into one table; an item leaves the list
 //          when it becomes a column. A parked item is set aside with a reason, and shows in
 //          the document's 2.1 as left out (its candidate row carries fromScratch: item id).
@@ -19,7 +19,7 @@ export function scratchOf(design) {
   const s = design.scratch || {}
   // An item made into a table keeps that table's id; once the table is deleted it is free again.
   const tables = new Set((design.tables || []).map(t => t.id))
-  const items = (s.items || d.items).map(i => (i.tableId && !tables.has(i.tableId) ? { ...i, tableId: '' } : i))
+  const items = (s.items || d.items).map(i => (i.tableId && !tables.has(i.tableId) ? { ...i, tableId: '', colId: '' } : i))
   return { ...d, ...s, items, sheet: { ...d.sheet, ...s.sheet } }
 }
 export const withScratch = (design, patch) => ({ ...design, scratch: { ...scratchOf(design), ...patch } })
@@ -135,12 +135,13 @@ function withIdColumn(t) {
 // A new table from some items. They stay in Scratch, marked as in that table, and come back
 // to the list if the table is deleted. Returns { design, table }.
 export function makeTable(design, items, name) {
+  const columns = columnsFrom(items, [])
   const t = withIdColumn({
     id: newId('t'), name: uniqueTableName(design, columnNames([name || 'new_table'])[0]), ...spot(design.tables.length),
-    columns: columnsFrom(items, []),
+    columns,
     rows: hasExample(items) ? [items.map(i => String(i.example ?? '').trim())] : [],
   })
-  const next = withScratch({ ...design, tables: [...design.tables, t] }, { items: markUsed(design, items, t.id) })
+  const next = withScratch({ ...design, tables: [...design.tables, t] }, { items: markUsed(design, items, t.id, columns) })
   return { design: next, table: t }
 }
 
@@ -157,24 +158,27 @@ export function makeTablesFromGroups(design, only) {
   return { design: d, tables }
 }
 
-// Items marked as in a table.
-function markUsed(design, items, tableId) {
-  const used = new Set(items.map(i => i.id))
-  return scratchOf(design).items.map(i => (used.has(i.id) ? { ...i, tableId } : i))
+// Items marked as in a table, each with the column it became (columns[k] for items[k]), so it
+// follows that column's name (links.js).
+function markUsed(design, items, tableId, columns = []) {
+  const col = new Map(items.map((i, k) => [i.id, columns[k]?.id || '']))
+  return scratchOf(design).items.map(i => (col.has(i.id) ? { ...i, tableId, colId: col.get(i.id) } : i))
 }
 
 // Items added to an existing table as new columns; they stay, marked as in that table.
 export function addToTable(design, items, tableId) {
+  let made = []
   const tables = design.tables.map(t => {
     if (t.id !== tableId) return t
     const cols = columnsFrom(items, t.columns.map(c => c.name))
+    made = cols
     const ex = items.map(i => String(i.example ?? '').trim())
     const rows = t.rows.length
       ? t.rows.map((r, k) => [...r, ...(k === 0 ? ex : ex.map(() => ''))])
       : hasExample(items) ? [[...t.columns.map(() => ''), ...ex]] : []
     return { ...t, columns: [...t.columns, ...cols], rows }
   })
-  return withScratch({ ...design, tables }, { items: markUsed(design, items, tableId) })
+  return withScratch({ ...design, tables }, { items: markUsed(design, items, tableId, made) })
 }
 
 // The sheet's filled columns: [{ heading, values }].

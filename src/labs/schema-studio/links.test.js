@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest'
+import { createDatabase, introspectSchema, openDatabaseFile, runSqlScript } from '../db-shared/dbEngine.js'
+import { designFromSchema, designSql, removeColumn, renameTable, updateColumn } from './model.js'
+import { docDataOf } from './docs.js'
+import { docOnly, fillFromDesign, syncDesign } from './links.js'
+import { makeTable, newItem, scratchOf } from './scratch.js'
+
+async function designOf(sql) {
+  const db = await createDatabase(sql)
+  const d = designFromSchema(introspectSchema(db))
+  db.close()
+  return d
+}
+const SQL = `
+CREATE TABLE owner (owner_id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT);
+CREATE TABLE pet (
+  pet_id INTEGER PRIMARY KEY,
+  owner_id INTEGER NOT NULL REFERENCES owner(owner_id),
+  weight REAL CHECK (weight > 0)
+);`
+const T = (d, name) => d.tables.find(t => t.name === name)
+// An edit as the app makes it: the change, then syncDesign from the design before it.
+const edit = (d, fn) => syncDesign(d, fn(d))
+const data = d => docDataOf(d)
+
+describe('starting from a database', () => {
+  it('fills the document with what the tables already say', async () => {
+    const { design, added } = fillFromDesign(await designOf(SQL), { name: 'clinic' })
+    expect(added).toEqual({ candidates: 2, glossary: 2, rules: 3 })
+    const doc = data(design)
+    expect(doc.header.name).toBe('clinic')
+    expect(doc.candidates.map(c => [c.candidate, c.decision])).toEqual([['owner', 'Entity'], ['pet', 'Entity']])
+    expect(doc.rules.map(r => [r.type, r.where])).toEqual([
+      ['Mandatory one-to-many', 'Foreign key'], ['Uniqueness', 'UNIQUE constraint'], ['Validation', 'CHECK constraint']])
+    expect(doc.rules[0].text).toContain('Each pet must belong to one owner')
+    // A second fill adds nothing.
+    expect(fillFromDesign(design).added).toEqual({ candidates: 0, glossary: 0, rules: 0 })
+  })
+
+  it('opens a database file, BLOB keys and all, and its SQL runs again', async () => {
+    const src = await createDatabase(`CREATE TABLE tool (id BLOB PRIMARY KEY, name TEXT);
+      INSERT INTO tool VALUES (X'00ff10', 'end mill');`)
+    const bytes = src.export()
+    src.close()
+    const db = await openDatabaseFile(bytes)
+    const d = designFromSchema(introspectSchema(db))
+    db.close()
+    expect(T(d, 'tool').rows).toEqual([["X'00ff10'", 'end mill']])
+    const again = await createDatabase()
+    expect(runSqlScript(again, designSql(d)).ok).toBe(true)
+    expect(again.exec('SELECT hex(id) FROM tool')[0].values[0][0]).toBe('00FF10')
+    again.close()
+    await expect(openDatabaseFile(new TextEncoder().encode('not a database'))).rejects.toThrow('isn’t a SQLite')
+  })
+})
+
+describe('one name everywhere', () => {
+  it('a table renamed in the design is renamed in the document', async () => {
+    let d = fillFromDesign(await designOf(SQL)).design
+    d = { ...d, docData: { ...d.docData, trace: [{ item: 'UR-01', how: '', where: 'owner.email, pet' }], excludeTables: ['owner'] } }
+    d = edit(d, x => renameTable(x, T(x, 'owner').id, 'client'))
+    const doc = data(d)
+    expect(doc.glossary.map(g => g.term)).toEqual(['client', 'pet'])
+    expect(doc.candidates[0].candidate).toBe('client')
+    expect(doc.rules[0].text).toContain('Each pet must belong to one client')
+    expect(doc.trace[0].where).toBe('client.email, pet')
+    expect(doc.excludeTables).toEqual(['client'])
+  })
+
+  it('a name typed in the document renames the table', async () => {
+    let d = fillFromDesign(await designOf(SQL)).design
+    d = edit(d, x => ({ ...x, docData: { ...x.docData, glossary: x.docData.glossary.map(g => (g.term === 'pet' ? { ...g, term: 'animal' } : g)) } }))
+    expect(d.tables.map(t => t.name)).toEqual(['owner', 'animal'])
+    expect(data(d).candidates[1].candidate).toBe('animal')
+    expect(data(d).rules[0].text).toContain('Each animal must belong')
+  })
+
+  it('process steps link to the table they name, and follow it', async () => {
+    let d = await designOf(SQL)
+    const steps = [{ text: 'Register the owner', touches: [{ thing: 'Owners', crud: ['C'] }] }]
+    d = edit(d, x => ({ ...x, docData: { processes: [{ name: 'Sign up', steps }] } }))
+    expect(data(d).processes[0].steps[0].touches[0]).toMatchObject({ thing: 'Owners', tableId: T(d, 'owner').id })
+    d = edit(d, x => renameTable(x, T(x, 'owner').id, 'client'))
+    expect(data(d).processes[0].steps[0].touches[0].thing).toBe('client')
+  })
+
+  it('keeps an edited rule, and drops a generated one whose constraint went', async () => {
+    let d = fillFromDesign(await designOf(SQL)).design
+    d = edit(d, x => ({ ...x, docData: { ...x.docData, rules: x.docData.rules.map((r, i) => (i === 2 ? { ...r, text: 'Weights are in kg and positive.' } : r)) } }))
+    expect(data(d).rules[2].edited).toBe(true)
+    d = edit(d, x => updateColumn(x, T(x, 'owner').id, T(x, 'owner').columns.find(c => c.name === 'email').id, { unique: false }))
+    expect(data(d).rules.map(r => r.type)).toEqual(['Mandatory one-to-many', 'Validation'])
+    d = edit(d, x => updateColumn(x, T(x, 'pet').id, T(x, 'pet').columns.find(c => c.name === 'weight').id, { check: '' }))
+    expect(data(d).rules[1]).toMatchObject({ text: 'Weights are in kg and positive.' })
+    expect(data(d).rules[1].auto).toBeUndefined()
+  })
+
+  it('Scratch items follow the column they became', async () => {
+    let d = { tables: [], scratch: { items: [newItem({ name: 'owner phone', group: 'Owner' })] } }
+    d = makeTable(d, scratchOf(d).items, 'owner').design
+    const t = T(d, 'owner')
+    const c = t.columns.find(x => x.name === 'owner_phone')
+    d = edit(d, x => updateColumn(x, t.id, c.id, { name: 'phone' }))
+    expect(scratchOf(d).items[0]).toMatchObject({ name: 'phone', tableId: t.id, colId: c.id })
+    d = edit(d, x => removeColumn(x, t.id, c.id))
+    expect(scratchOf(d).items[0]).toMatchObject({ tableId: '', colId: '' })
+  })
+
+  it('changes nothing when nothing needs it', async () => {
+    const d = syncDesign(null, fillFromDesign(await designOf(SQL)).design)
+    const moved = { ...d, tables: d.tables.map(t => ({ ...t, x: t.x + 5 })) }
+    expect(syncDesign(d, moved)).toBe(moved)
+  })
+})
+
+describe('the document, not yet in the design', () => {
+  it('lists entities with no table and attributes that are not columns', async () => {
+    const d = { ...(await designOf(SQL)), docData: {
+      candidates: [{ candidate: 'Visit', decision: 'Entity' }, { candidate: 'Owner', decision: 'Entity' }],
+      processes: [{ name: 'Book', steps: [{ text: 'Book a visit', touches: [{ thing: 'Visit', crud: ['C'] }], attrs: 'date, reason' },
+        { text: 'Update owner', touches: [{ thing: 'owner', crud: ['U'] }], attrs: 'email, phone' }] }],
+    } }
+    const r = docOnly(d)
+    expect(r.things.map(t => t.name)).toEqual(['Visit'])
+    expect(r.attrs.map(a => `${a.group}.${a.name}`)).toEqual(['Visit.date', 'Visit.reason', 'owner.phone'])
+  })
+})
