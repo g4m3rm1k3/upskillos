@@ -32,3 +32,15 @@ describe('arrange', () => {
     expect(overlaps(arrange(d))).toEqual([])
   })
 })
+
+describe('focus', () => {
+  it('keeps a table and its neighbours, as far as asked', async () => {
+    const { focusDesign } = await import('./layout.js')
+    const { newColumn } = await import('./model.js')
+    const t = (id, name, fk) => ({ id, name, x: 0, y: 0, rows: [], columns: [newColumn('id', { pk: true }), ...(fk ? [newColumn(`${fk}_id`, { fk: { table: fk, column: 'id' } })] : [])] })
+    const d = { tables: [t('a', 'a'), t('b', 'b', 'a'), t('c', 'c', 'b'), t('d', 'd')] }
+    expect(focusDesign(d, 'b', 1).tables.map(x => x.id).sort()).toEqual(['a', 'b', 'c'])
+    expect(focusDesign(d, 'a', 1).tables.map(x => x.id).sort()).toEqual(['a', 'b'])
+    expect(focusDesign(d, 'a', 2).tables.map(x => x.id).sort()).toEqual(['a', 'b', 'c'])
+  })
+})

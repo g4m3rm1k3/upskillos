@@ -632,3 +632,4 @@
 .sc-fromdoc li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sc-fromdoc li .ss-btn-sm { margin-left: auto; }
 .dv-linked { display: inline-flex; vertical-align: middle; margin-right: 4px; color: var(--ss-accent, #38bdf8); opacity: 0.8; cursor: help; }
+.ss-depth { width: auto; padding: 2px 6px; font-size: 12px; }

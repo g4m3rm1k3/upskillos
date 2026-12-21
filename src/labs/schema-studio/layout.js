@@ -83,3 +83,25 @@ export function arrange(design, { details = true } = {}) {
 
   return { ...design, tables: design.tables.map(t => ({ ...t, ...placed.get(t.id) })) }
 }
+
+// "Focus": a table and the tables within `depth` foreign-key steps of it (either way), laid out
+// on their own. For reading a big schema one neighbourhood at a time; positions here are only
+// for showing, never saved. Returns a design with just those tables.
+export function focusDesign(design, tableId, depth = 1, opts) {
+  const start = design.tables.find(t => t.id === tableId)
+  if (!start) return design
+  const byName = new Map(design.tables.map(t => [t.name, t]))
+  const near = new Map(design.tables.map(t => [t.id, new Set()]))
+  for (const t of design.tables) for (const c of t.columns) {
+    const p = c.fk?.table && byName.get(c.fk.table)
+    if (p && p.id !== t.id) { near.get(t.id).add(p.id); near.get(p.id).add(t.id) }
+  }
+  const keep = new Set([start.id])
+  let edge = [start.id]
+  for (let d = 0; d < depth; d++) {
+    const next = []
+    for (const id of edge) for (const n of near.get(id)) if (!keep.has(n)) { keep.add(n); next.push(n) }
+    edge = next
+  }
+  return arrange({ ...design, tables: design.tables.filter(t => keep.has(t.id)) }, opts)
+}

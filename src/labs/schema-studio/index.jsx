@@ -2,9 +2,9 @@
 // the properties panel, give each column its functional dependency, and see which tables need
 // normalizing. SQL goes out (and is tested in a real SQLite) and comes in (run by SQLite, then
 // read back). PNGs of the diagram and of every 3NF table. Plan: docs/plans/schema-studio-plan.md
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
-  FileJson, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
+  FileJson, Focus, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
   Undo2, FilePlus2, Images, Maximize,
 } from 'lucide-react'
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
@@ -24,7 +24,7 @@ import ProjectMenu from './ProjectMenu.jsx'
 import ScratchView from './ScratchView.jsx'
 import { pendingCount } from './scratch.js'
 import { fillFromDesign, syncDesign } from './links.js'
-import { arrange } from './layout.js'
+import { arrange, focusDesign } from './layout.js'
 import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
 import './studio.css'
@@ -101,7 +101,12 @@ export default function SchemaStudio() {
   const [dbOpened, setDbOpened] = useState(false)
   useEffect(() => { if (view === 'database') setDbOpened(true) }, [view])
   const [zoom, setZoom] = useState(1)
+  // Focus: only the selected table and its neighbours (depth steps away), laid out on their own.
+  const [focus, setFocus] = useState(false)
+  const [depth, setDepth] = useState(1)
+  const focused = focus && sel.table && design.tables.some(t => t.id === sel.table)
   const [details, setDetails] = useState(() => localStorage.getItem(`${STORAGE_KEY}.details`) !== 'off')
+  const shown = useMemo(() => (focused ? focusDesign(design, sel.table, depth, { details }) : design), [focused, design, sel.table, depth, details])
   // Normal-form marks: the badge on each table and the 2NF/3NF mark on each column breaking it.
   const [nf, setNf] = useState(() => localStorage.getItem(`${STORAGE_KEY}.nf`) !== 'off')
   useEffect(() => { localStorage.setItem(`${STORAGE_KEY}.nf`, nf ? 'on' : 'off') }, [nf])
@@ -175,12 +180,15 @@ export default function SchemaStudio() {
   }, [view, zoomBy])
   function fit() {
     const el = canvasRef.current
-    if (!el || !design.tables.length) return
-    const b = designBounds(design.tables)
+    if (!el || !shown.tables.length) return
+    const b = designBounds(shown.tables)
     zoomAnchor.current = null
     setZoom(Math.min(2.5, Math.max(0.25, +Math.min(el.clientWidth / b.w, el.clientHeight / b.h).toFixed(3))))
     requestAnimationFrame(() => { el.scrollLeft = 0; el.scrollTop = 0 })
   }
+
+  // A new focus starts at the top left, where its layout begins.
+  useEffect(() => { if (focused) canvasRef.current?.scrollTo?.(0, 0) }, [focused, sel.table])
 
   const onSelect = useCallback((table, column) => {
     setSel({ table, column })
@@ -442,13 +450,26 @@ export default function SchemaStudio() {
         <div className="ss-main">
           <div className="ss-canvas-wrap">
             <div className="ss-canvas" ref={canvasRef}>
-              <Diagram design={design} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={onMove} onRename={onRename} onSetEnd={onSetEnd} onLink={onLink} zoom={zoom} details={details} nf={nf} minSize={{ w: 1200, h: 800 }} />
+              <Diagram design={shown} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={focused ? undefined : onMove} onRename={onRename} onSetEnd={onSetEnd} onLink={onLink} zoom={zoom} details={details} nf={nf} minSize={{ w: 1200, h: 800 }} />
             </div>
             <div className="ss-zoombar" aria-label="Diagram zoom">
               <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>
               <button type="button" className="ss-zoom" onClick={() => setZoom(1)} title="Back to 100%">{Math.round(zoom * 100)}%</button>
               <button type="button" className="ss-btn" onClick={() => zoomBy(1.15)} aria-label="Zoom in"><Plus size={14} /></button>
               <button type="button" className="ss-btn" onClick={fit} title="Fit the whole design" aria-label="Fit to view"><Maximize size={14} /></button>
+              <span className="ss-sep" />
+              <button type="button" className={`ss-btn${focus ? ' ss-primary' : ''}`} aria-pressed={focus} onClick={() => setFocus(f => !f)}
+                title="Show only the selected table and the tables linked to it. Click a neighbour to move the focus there. For reading a big schema one part at a time.">
+                <Focus size={14} /> Focus
+              </button>
+              {focus && (
+                <>
+                  <select className="ss-in ss-depth" value={depth} aria-label="Steps away" onChange={e => setDepth(+e.target.value)}>
+                    <option value={1}>neighbours</option><option value={2}>2 steps</option><option value={3}>3 steps</option>
+                  </select>
+                  <span className="ss-hint">{focused ? `${shown.tables.length} of ${design.tables.length} tables` : 'Click a table'}</span>
+                </>
+              )}
               <span className="ss-zoomhint">Ctrl + wheel to zoom</span>
             </div>
           </div>
