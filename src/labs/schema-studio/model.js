@@ -598,6 +598,45 @@ export function suggestFds(t) {
   return out
 }
 
+// suggestFds as groups to accept: [{ from, also: [column], to: [column] }], biggest first.
+//   - Columns already decided are left out.
+//   - Two columns that decide each other (a description and a part number) are one group: the
+//     likelier key leads (a name like *_id, *_number, *_code, *_part), the other is in `also`.
+//   - A dependency true only through another column (part → maker → maker's phone) is left
+//     out, so accepting a group never hides the next table to split off.
+const KEYISH = /(^|_)(id|no|num|number|code|sku|part|key)$/i
+export function suggestionGroups(t) {
+  const fds = suggestFds(t)
+  const has = new Set(fds.map(f => `${f.from}>${f.to}`))
+  const h = (a, b) => has.has(`${a}>${b}`)
+  const at = new Map(t.columns.map((c, i) => [c.name, i]))
+  const decided = new Set(t.columns.filter(c => c.dependsOn.length).map(c => c.name))
+  const cols = [...at.keys()]
+  // Through another column M (not one that A or C stands in for).
+  const through = (A, C) => cols.some(M => M !== A && M !== C && h(A, M) && h(M, C) && !h(M, A) && (!h(C, M) || at.get(M) < at.get(C)))
+  const groups = new Map()
+  for (const f of fds) {
+    if (decided.has(f.to) || through(f.from, f.to)) continue
+    if (!groups.has(f.from)) groups.set(f.from, [])
+    groups.get(f.from).push(f.to)
+  }
+  // Merge groups whose leads decide each other.
+  const lead = (a, b) => (KEYISH.test(a) !== KEYISH.test(b) ? (KEYISH.test(a) ? a : b) : at.get(a) <= at.get(b) ? a : b)
+  const out = []
+  const done = new Set()
+  for (const from of groups.keys()) {
+    if (done.has(from)) continue
+    const twins = [...groups.keys()].filter(x => x !== from && !done.has(x) && h(from, x) && h(x, from))
+    let main = from
+    for (const x of twins) main = lead(main, x)
+    const also = [from, ...twins].filter(x => x !== main)
+    ;[from, ...twins].forEach(x => done.add(x))
+    const to = [...new Set([from, ...twins].flatMap(x => groups.get(x)))].filter(x => x !== main && !also.includes(x))
+    if (to.length || also.length) out.push({ from: main, also, to: [...also, ...to] })
+  }
+  return out.sort((a, b) => b.to.length - a.to.length)
+}
+
 // The normalization sequence of one table: the table as it is (1NF, given a key), then without
 // partial dependencies (2NF), then without transitive ones (3NF). The 3NF tables are made from
 // the 2NF ones, so the names carry through the steps.

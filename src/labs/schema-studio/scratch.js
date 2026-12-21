@@ -300,3 +300,46 @@ export function rolesToScratch(design, roles) {
   const rows = list.map(r => [r.role.trim(), (r.for || []).join(', ')])
   return { ...res, design: withScratch(res.design, { sheet: { headings: ['role name', 'for'], rows } }), rows: rows.length }
 }
+
+// ── An example sheet: a shop's tool list ────────────────────────────────────
+// A made-up CNC tool list as a shop might keep it in a spreadsheet: one row per tool in the
+// machine, with the cutter, holder and where it's stored all in the same row. It repeats on
+// purpose: the same cutter sits in two pockets, holders are shared, makers supply many
+// cutters. Turned into a table, its sample rows show the dependencies to split on:
+//   manufacturer_part → description, type, sizes, flutes, manufacturer   (the cutter)
+//   manufacturer → manufacturer_phone                                     (the maker)
+//   holder → holder_type                                                  (the holder)
+// while tool_number decides the rest (which cutter, holder, gauge length, cabinet, drawer).
+const CUTTERS = {
+  'AP-EM-0500-3F': ['1/2 3FL square end mill', 'End mill', '0.500', '0', '1.000', '3.000', '3', 'Apex Cutting Tools'],
+  'AP-BN-0250': ['1/4 ball end mill', 'Ball end mill', '0.250', '0.125', '0.500', '2.500', '2', 'Apex Cutting Tools'],
+  'NL-BR-0375-030': ['3/8 bull nose .030R', 'Bull nose end mill', '0.375', '0.030', '0.750', '2.500', '4', 'Northline Tooling'],
+  'NL-DR-0201': ['#7 jobber drill', 'Drill', '0.201', '0', '1.500', '3.000', '2', 'Northline Tooling'],
+  'RC-SP-0500': ['1/2 90° spot drill', 'Spot drill', '0.500', '0', '0.500', '2.750', '2', 'Ridge Carbide'],
+  'RC-FM-2000': ['2.0 face mill', 'Face mill', '2.000', '0.031', '0.200', '2.000', '5', 'Ridge Carbide'],
+  'AP-TP-0250-20': ['1/4-20 spiral point tap', 'Tap', '0.250', '0', '0.750', '2.500', '3', 'Apex Cutting Tools'],
+  'NL-EM-0750-4F': ['3/4 4FL end mill .020R', 'End mill', '0.750', '0.020', '1.500', '4.000', '4', 'Northline Tooling'],
+  'RC-CH-0500': ['1/2 90° chamfer mill', 'Chamfer mill', '0.500', '0', '0.375', '2.500', '4', 'Ridge Carbide'],
+  'AP-EM-0125-2F': ['1/8 2FL square end mill', 'End mill', '0.125', '0', '0.375', '1.500', '2', 'Apex Cutting Tools'],
+}
+const MAKER_PHONE = { 'Apex Cutting Tools': '555-0140', 'Northline Tooling': '555-0172', 'Ridge Carbide': '555-0118' }
+const HOLDERS = { 'CAT40-ER32': 'Collet chuck', 'CAT40-EM050': 'End mill holder', 'CAT40-EM075': 'End mill holder', 'CAT40-SF038': 'Shrink fit', 'CAT40-SM100': 'Shell mill arbor', 'CAT40-TAP': 'Tapping head' }
+const POCKETS = [
+  ['1', 'AP-EM-0500-3F', 'CAT40-EM050', '4.250', 'A', '1'], ['2', 'NL-EM-0750-4F', 'CAT40-EM075', '4.800', 'A', '1'],
+  ['3', 'NL-BR-0375-030', 'CAT40-SF038', '3.900', 'A', '2'], ['4', 'AP-BN-0250', 'CAT40-ER32', '3.600', 'A', '2'],
+  ['5', 'RC-SP-0500', 'CAT40-ER32', '3.400', 'A', '3'], ['6', 'NL-DR-0201', 'CAT40-ER32', '4.100', 'A', '3'],
+  ['7', 'AP-TP-0250-20', 'CAT40-TAP', '4.600', 'B', '1'], ['8', 'RC-FM-2000', 'CAT40-SM100', '2.750', 'B', '1'],
+  ['9', 'RC-CH-0500', 'CAT40-EM050', '3.800', 'B', '2'], ['10', 'AP-EM-0125-2F', 'CAT40-ER32', '3.100', 'B', '2'],
+  ['11', 'AP-EM-0500-3F', 'CAT40-ER32', '4.500', 'B', '3'], ['12', 'AP-BN-0250', 'CAT40-ER32', '3.750', 'B', '3'],
+  ['13', 'NL-DR-0201', 'CAT40-ER32', '4.000', 'C', '1'], ['14', 'NL-BR-0375-030', 'CAT40-ER32', '4.050', 'C', '1'],
+]
+export function exampleToolList() {
+  return {
+    headings: ['Tool #', 'Description', 'Type', 'Diameter', 'Corner radius', 'Length of cut', 'Overall length', 'Flutes',
+      'Manufacturer', 'Manufacturer phone', 'Manufacturer part', 'Holder', 'Holder type', 'Gauge length', 'Cabinet', 'Drawer'],
+    rows: POCKETS.map(([tool, part, holder, gauge, cab, drawer]) => {
+      const [desc, type, dia, cr, loc, oal, flutes, maker] = CUTTERS[part]
+      return [tool, desc, type, dia, cr, loc, oal, flutes, maker, MAKER_PHONE[maker], part, holder, HOLDERS[holder], gauge, cab, drawer]
+    }),
+  }
+}

@@ -633,3 +633,10 @@
 .sc-fromdoc li .ss-btn-sm { margin-left: auto; }
 .dv-linked { display: inline-flex; vertical-align: middle; margin-right: 4px; color: var(--ss-accent, #38bdf8); opacity: 0.8; cursor: help; }
 .ss-depth { width: auto; padding: 2px 6px; font-size: 12px; }
+.fd-suggest-groups { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.fd-suggest-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.fd-suggest-group .ss-btn-sm { margin-left: auto; }
+.fd-to { opacity: 0.85; }
+.fd-hint { font-size: 11px; color: var(--app-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.fd-hintbtn { border: 1px dashed var(--app-line); background: none; color: inherit; border-radius: 4px; padding: 0 5px; font: inherit; font-family: var(--font-mono, monospace); cursor: pointer; }
+.fd-hintbtn:hover { border-style: solid; }

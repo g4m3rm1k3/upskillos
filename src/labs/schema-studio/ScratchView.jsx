@@ -11,7 +11,7 @@ import { docDataOf } from './docs.js'
 import { processThings, thingKey } from './mapping.js'
 import { docOnly } from './links.js'
 import {
-  addToTable, sendToScratch, cellKey, groupsOf, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, pasteIntoSheet,
+  addToTable, exampleToolList, sendToScratch, cellKey, groupsOf, itemsFromLines, makeTable, makeTablesFromGroups, newItem, parkItem, pasteIntoSheet,
   scratchOf, sheetRepeats, sheetToItems, sheetToTable, updateItem, withScratch,
 } from './scratch.js'
 
@@ -265,7 +265,17 @@ function Sheet({ design, s, set, commit, say }) {
             ))}
           </tbody>
         </table>
-        <button type="button" className="ss-btn-sm" onClick={() => put({ rows: [...rows, headings.map(() => '')] })}><Plus size={13} /> Add row</button>
+        <span className="sc-tools">
+          <button type="button" className="ss-btn-sm" onClick={() => put({ rows: [...rows, headings.map(() => '')] })}><Plus size={13} /> Add row</button>
+          <button type="button" className="ss-btn-sm" title="A made-up shop tool list: one row per tool, with its cutter, holder and storage place. It repeats data on purpose, to normalize."
+            onClick={() => {
+              const blank = [...headings, ...rows.flat()].every(v => !String(v ?? '').trim())
+              if (!blank && !window.confirm('Replace the sheet with the example tool list?')) return
+              commit(withScratch(design, { sheet: exampleToolList() }))
+              setName('tool_list')
+              say('Loaded an example tool list. Look at the coloured repeats, then Turn into a table and open Normalization: the suggested dependencies show what to split out.')
+            }}><Table2 size={13} /> Example: a tool list</button>
+        </span>
       </div>
       {repeated > 0 && (
         <p className="sc-hint">

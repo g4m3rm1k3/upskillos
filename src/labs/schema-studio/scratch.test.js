@@ -103,3 +103,31 @@ describe('scratch, second round', () => {
     expect(parseDelimited('a,"b, c",d\n1,2,3')).toEqual([['a', 'b, c', 'd'], ['1', '2', '3']])
   })
 })
+
+describe('the example tool list', () => {
+  it('becomes a table whose rows suggest the cutter, maker and holder splits', async () => {
+    const { exampleToolList, sheetToTable } = await import('./scratch.js')
+    const { suggestFds } = await import('./model.js')
+    const { table } = sheetToTable({ tables: [] }, exampleToolList(), 'tool_list')
+    expect(table.rows).toHaveLength(14)
+    expect(table.columns.find(c => c.name === 'diameter').type).toBe('REAL')
+    const fds = suggestFds(table).map(f => `${f.from}>${f.to}`)
+    for (const want of ['manufacturer_part>diameter', 'manufacturer_part>manufacturer', 'manufacturer>manufacturer_phone', 'holder>holder_type'])
+      expect(fds).toContain(want)
+    // Not decided by the cutter: where this copy of it lives.
+    expect(fds).not.toContain('manufacturer_part>drawer')
+    expect(fds).not.toContain('manufacturer_part>gauge_length')
+  })
+})
+
+describe('the example tool list, split', () => {
+  it('says the cutter does not decide the holder, and lengths are REAL', async () => {
+    const { exampleToolList, sheetToTable } = await import('./scratch.js')
+    const { suggestFds } = await import('./model.js')
+    const { table } = sheetToTable({ tables: [] }, exampleToolList(), 'tool_list')
+    const fds = suggestFds(table).map(f => `${f.from}>${f.to}`)
+    expect(fds).not.toContain('manufacturer_part>holder')
+    expect(table.columns.find(c => c.name === 'gauge_length').type).toBe('REAL')
+    expect(table.columns.find(c => c.name === 'overall_length').type).toBe('REAL')
+  })
+})
