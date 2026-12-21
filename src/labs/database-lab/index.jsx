@@ -3,7 +3,8 @@
 // This file holds the lab's frame (sprint list, skill mastery, progress) and its one
 // in-browser SQLite database, which the stages reach through the `db` object below.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { RotateCcw } from 'lucide-react'
+import { Link2, RotateCcw } from 'lucide-react'
+import { useEntryLink } from '../../utils/entryLinks.js'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
 import { GUIDED_SPRINTS, getGuidedSprint } from './curriculum/guided/index.js'
 import { createDatabase, introspectSchema, runQuery, runSqlScript } from '../db-shared/dbEngine.js'
@@ -82,8 +83,29 @@ export default function DatabaseDesignLab() {
   }
 
   function restartSprint() {
+    if (!window.confirm(`Restart Sprint ${sprint.number}? Your answers in this sprint will be cleared.`)) return
     patchSprint(sprint.id, { guided: {}, completed: false, rescued: false })
     setRestarts(n => n + 1)
+  }
+
+  // A link to a sprint and stage (#/lab/database-lab?sprint=3&stage=5) opens it; a stage not yet
+  // reached opens the furthest one reached instead, so a link never skips the work before it.
+  useEntryLink('database-lab', search => {
+    const q = new URLSearchParams(search)
+    const target = GUIDED_SPRINTS.find(s => String(s.number) === q.get('sprint'))
+    if (!target) return
+    const stage = Math.max(0, (Number(q.get('stage')) || 1) - 1)
+    setStore(prev => {
+      const g = prev.sprints[target.id]?.guided || {}
+      return { ...prev, currentSprintId: target.id, sprints: { ...prev.sprints, [target.id]: { ...(prev.sprints[target.id] || {}), guided: { ...g, current: Math.min(stage, g.reached || 0) } } } }
+    })
+    setRestarts(n => n + 1)
+  })
+  const [copied, setCopied] = useState(false)
+  function copyLink() {
+    const stage = (sprintState.guided?.current || 0) + 1
+    const url = `${window.location.origin}${window.location.pathname}#/lab/database-lab?sprint=${sprint.number}&stage=${stage}`
+    navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => window.prompt('Copy this link:', url))
   }
 
   // Done without help proves a sprint's skills; done after "Show me the answer" leaves them to prove later.
@@ -121,7 +143,7 @@ export default function DatabaseDesignLab() {
             {SKILLS.map(sk => {
               const st = store.mastery[sk.id] || 'untested'
               return (
-                <span key={sk.id} className={`db-skill-pill ${st}`} title={`${sk.label}: ${st === 'proven' ? 'proven without help' : st === 'debt' ? 'done with the answer shown: prove it on a later sprint' : 'not tested yet'}`}>
+                <span key={sk.id} className={`db-skill-pill ${st}`} title={`${sk.label}: ${st === 'proven' ? 'completed without showing the answer' : st === 'debt' ? 'done with the answer shown: prove it on a later sprint' : 'not tested yet'}`}>
                   {sk.short}{st === 'proven' ? ' ✓' : st === 'debt' ? ' !' : ''}
                 </span>
               )
@@ -148,7 +170,7 @@ export default function DatabaseDesignLab() {
         </nav>
 
         <div className="db-sidebar-foot">
-          <button type="button" className="db-btn-ghost" style={{ width: '100%', justifyContent: 'center' }} onClick={() => { setStore(clearProgress()); setRestarts(n => n + 1) }}>
+          <button type="button" className="db-btn-ghost" style={{ width: '100%', justifyContent: 'center' }} onClick={() => { if (!window.confirm('Reset all progress? Every sprint’s answers and every skill will be cleared.')) return; setStore(clearProgress()); setRestarts(n => n + 1) }}>
             <RotateCcw size={13} /> Reset all progress
           </button>
         </div>
@@ -163,6 +185,9 @@ export default function DatabaseDesignLab() {
             <strong>{sprint.title}</strong>
           </div>
           <div className="db-topbar-actions">
+            <button type="button" className="db-btn-ghost" title="A link that opens this sprint at this stage" onClick={copyLink}>
+              <Link2 size={14} /> {copied ? 'Link copied' : 'Copy link'}
+            </button>
             <button type="button" className="db-btn-ghost" title="Start this sprint again from its first stage" onClick={restartSprint}>
               <RotateCcw size={14} /> Restart sprint
             </button>

@@ -12,8 +12,10 @@ import { Requirements, ResultTable, Teach, shuffled } from './common.jsx'
 export function BuildStage({ stage, answers, save, requirements, db, base }) {
   const builtAll = answers.built || {}
   const [current, setCurrent] = useState(0)
-  const [problems, setProblems] = useState(null)
   const fkTargets = Object.keys(stage.keys || {})
+  const checkAll = () => stage.tables.map(t => ({ table: t.design.name, list: checkTable(t.design, builtAll[t.design.name] || [], requirements) }))
+  // A table already created (say, before a reload) shows its passed check and the created state again.
+  const [problems, setProblems] = useState(() => (answers.done ? checkAll() : null))
   const sqlFor = t => createTableSql(t.design, builtAll[t.design.name] || [], stage.keys)
 
   useEffect(() => { db.reset(answers.applied ? `${base}\n${answers.applied}` : base) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -22,7 +24,7 @@ export function BuildStage({ stage, answers, save, requirements, db, base }) {
     save({ built: { ...builtAll, [name]: built }, applied: null, done: false })
     setProblems(null)
   }
-  const check = () => setProblems(stage.tables.map(t => ({ table: t.design.name, list: checkTable(t.design, builtAll[t.design.name] || [], requirements) })))
+  const check = () => setProblems(checkAll())
   const allRight = problems && problems.every(p => p.list.length === 0)
   const create = async () => {
     const sql = stage.tables.map(sqlFor).join('\n\n')
