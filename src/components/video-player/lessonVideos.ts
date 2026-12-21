@@ -49,7 +49,7 @@ function matchScore(video: Video, phrases: string[][]): number {
   ])
   const partial = (word: string) => word.length >= MIN_PARTIAL
     && [...videoWords].some(other => other.length >= MIN_PARTIAL && (other.includes(word) || word.includes(other)))
-  const wordScore = (word: string) => videoWords.has(word) ? 3 : partial(word) ? 1 : 0
+  const wordScore = (word: string): number => videoWords.has(word) ? 3 : partial(word) ? 1 : 0
   return phrases.reduce((score, phrase) => {
     const scores = phrase.map(wordScore)
     return scores.includes(0) ? score : score + scores.reduce((a, b) => a + b, 0)
