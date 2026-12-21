@@ -865,11 +865,22 @@ function TablePicker({ design, data, set }) {
   )
 }
 
-// Shown before an export when something is missing or unchecked.
+// Shown before an export when something is missing or unchecked: a dialog in the middle of the
+// screen, over a dimmed backdrop, so it is seen wherever the document is scrolled to.
 function ExportCheck({ checks, onGo, onExport, onClose }) {
   const icon = { error: '✗', warning: '⚠', info: 'ℹ' }
+  const back = useRef(null)
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    back.current?.focus()
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close.current() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
   return (
-    <div className="dv-checks" role="dialog" aria-label="Before you export">
+    <div className="dv-checks-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="dv-checks" role="dialog" aria-modal="true" aria-label="Before you export">
       <header>
         <AlertTriangle size={15} /> <strong>Before you export: {checks.length} thing{checks.length === 1 ? '' : 's'} to look at</strong>
         <button type="button" className="ss-icon" aria-label="Close" onClick={onClose}><X size={14} /></button>
@@ -883,9 +894,10 @@ function ExportCheck({ checks, onGo, onExport, onClose }) {
         ))}
       </ul>
       <footer>
-        <button type="button" className="ss-btn-sm" onClick={onClose}>Go back and fix</button>
+        <button type="button" className="ss-btn-sm" ref={back} onClick={onClose}>Go back and fix</button>
         {onExport && <button type="button" className="ss-btn-sm ss-primary" onClick={onExport}>Export anyway</button>}
       </footer>
+    </div>
     </div>
   )
 }
