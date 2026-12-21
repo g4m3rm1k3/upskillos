@@ -61,6 +61,9 @@ function Lesson({ lesson, progress, setProgress, onOpen, onPython }) {
 export default function NeuralNetLab() {
   const [progress, setProgress] = useState(() => upgradeProgress(load(), lessonById))
   const [tab, setTab] = useState('lessons')
+  const [studioOpened, setStudioOpened] = useState(false)
+  useEffect(() => { if (tab === 'studio') setStudioOpened(true) }, [tab])
+  const keepStudio = studioOpened || tab === 'studio'
   const [python, setPython] = useState(null)
   const current = lessonById(progress.current) ?? LESSONS[0]
   const main = useRef(null)
@@ -80,9 +83,12 @@ export default function NeuralNetLab() {
         <Sidebar current={current.id} progress={progress} onOpen={open} />
         <main className="qm-main" ref={main}><Lesson key={current.id} lesson={current} progress={progress} setProgress={setProgress} onOpen={open} onPython={openPython} /></main>
       </>}
-      {tab !== 'lessons' && <main className="qm-main qm-wide">
+      {/* The studio stays mounted once opened (hidden on the other tabs), so a model being
+          trained survives a look at the lessons. */}
+      {(tab !== 'lessons' || keepStudio) && <main className="qm-main qm-wide" style={tab === 'lessons' ? { display: 'none' } : undefined}>
         <Suspense fallback={<p className="qm-hint">Loading…</p>}>
-          {tab === 'studio' ? <ModelStudio /> : <PythonTab request={python} onLesson={open} />}
+          {keepStudio && <div style={tab === 'studio' ? undefined : { display: 'none' }}><ModelStudio /></div>}
+          {tab === 'python' && <PythonTab request={python} onLesson={open} />}
         </Suspense>
       </main>}
     </div>

@@ -32,6 +32,7 @@ const DATASETS = {
   } },
   digits: { group: 'One of several', label: 'Handwritten digits: 1,797, 8 × 8', inputs: 64, classes: 10, names: Array.from({ length: 10 }, (_, d) => String(d)), loss: 'ce', view: 'classes', rate: 0.01, kind: 'adam', make: () => { const d = digitData(0); return { X: d.X, Y: d.Y, Xtest: d.Xtest, Ytest: d.Ytest } } },
 }
+const OPT_NAMES = { sgd: 'SGD', momentum: 'SGD with momentum', adam: 'Adam' }
 const PRESETS = {
   'one neuron': [],
   '1 hidden layer of 8 (ReLU)': [{ units: 8, activation: 'relu' }],
@@ -39,7 +40,7 @@ const PRESETS = {
   '1 hidden layer of 8 (tanh)': [{ units: 8, activation: 'tanh' }],
 }
 
-function LayerEditor({ hidden, setHidden, inputs, loss }) {
+function LayerEditor({ hidden, setHidden, inputs, loss, classes }) {
   const set = (i, k, v) => setHidden(h => h.map((l, j) => j === i ? { ...l, [k]: v } : l))
   return <div className="nn-layers">
     <span className="nn-chip in">input · {inputs}</span>
@@ -49,7 +50,7 @@ function LayerEditor({ hidden, setHidden, inputs, loss }) {
       <button className="qm-quiet" onClick={() => setHidden(h => h.filter((_, j) => j !== i))} aria-label={`remove layer ${i + 1}`}>✕</button>
     </span>)}
     <button onClick={() => setHidden(h => [...h, { units: 8, activation: 'relu' }])}>+ add a layer</button>
-    <span className="nn-chip out">output · 1 {loss === 'bce' ? '→ sigmoid → probability' : '(a number)'}</span>
+    <span className="nn-chip out">{loss === 'ce' ? `output · ${classes} → softmax → a probability for each class` : `output · 1 ${loss === 'bce' ? '→ sigmoid → probability' : '(a number)'}`}</span>
   </div>
 }
 
@@ -57,6 +58,8 @@ export default function ModelStudio() {
   const [dataset, setDataset] = useState('curve')
   const [hidden, setHidden] = useState([{ units: 8, activation: 'relu' }])
   const [opt, setOpt] = useState({ kind: 'sgd', rate: 0.05 })
+  // Changing the data set sets its own starting rate (they differ a hundredfold); say so.
+  const [reset, setReset] = useState('')
   const [seed, setSeed] = useState(0)
   const [added, setAdded] = useState({ pts: [], labels: [] }), [colour, setColour] = useState(1)
   const D = DATASETS[dataset]
@@ -95,14 +98,15 @@ export default function ModelStudio() {
     <p className="qm-hint">Build a network like Keras' <span className="mono">Sequential</span>: layers in order, each with its neurons and activation. Everything below is computed in your browser, with the same arithmetic as the lessons' Python (the lab's tests check it against PyTorch).</p>
     <div className="qm-fig">
       <div className="qm-fig-controls">
-        <label>Data <select value={dataset} onChange={e => { setDataset(e.target.value); setOpt(o => ({ ...o, rate: DATASETS[e.target.value].rate, kind: DATASETS[e.target.value].kind ?? o.kind })); setAdded({ pts: [], labels: [] }) }}>{groups.map(g => <optgroup key={g} label={g}>{Object.entries(DATASETS).filter(([, d]) => d.group === g).map(([k, d]) => <option key={k} value={k}>{d.label}</option>)}</optgroup>)}</select></label>
+        <label>Data <select value={dataset} onChange={e => { setDataset(e.target.value); { const next = DATASETS[e.target.value], kind = next.kind ?? opt.kind; const changed = [opt.rate !== next.rate && `the learning rate to ${next.rate}`, opt.kind !== kind && `the optimiser to ${OPT_NAMES[kind]}`].filter(Boolean); setReset(changed.length ? `Set ${changed.join(' and ')}: the starting point for this data set. Change ${changed.length > 1 ? 'them' : 'it'} again if you like.` : ''); setOpt({ ...opt, rate: next.rate, kind }) } setAdded({ pts: [], labels: [] }) }}>{groups.map(g => <optgroup key={g} label={g}>{Object.entries(DATASETS).filter(([, d]) => d.group === g).map(([k, d]) => <option key={k} value={k}>{d.label}</option>)}</optgroup>)}</select></label>
         <label>Start from <select value="" onChange={e => e.target.value && setHidden(PRESETS[e.target.value])}><option value="">a preset…</option>{Object.keys(PRESETS).map(p => <option key={p}>{p}</option>)}</select></label>
-        <label>Optimiser <select value={opt.kind} onChange={e => setOpt(o => ({ ...o, kind: e.target.value }))}><option value="sgd">SGD</option><option value="momentum">SGD with momentum</option><option value="adam">Adam</option></select></label>
-        <Slider label="learning rate" value={opt.rate} min={0.001} max={1} step={0.001} onChange={v => setOpt(o => ({ ...o, rate: v }))} />
+        <label>Optimiser <select value={opt.kind} onChange={e => { setReset(''); setOpt(o => ({ ...o, kind: e.target.value })) }}><option value="sgd">SGD</option><option value="momentum">SGD with momentum</option><option value="adam">Adam</option></select></label>
+        <Slider label="learning rate" value={opt.rate} min={0.001} max={1} step={0.001} onChange={v => { setReset(''); setOpt(o => ({ ...o, rate: v })) }} />
         <label>seed <input type="number" value={seed} onChange={e => setSeed(Number(e.target.value) || 0)} style={{ width: 52 }} /></label>
       </div>
-      <LayerEditor hidden={hidden} setHidden={setHidden} inputs={D.inputs} loss={D.loss} />
-      <p className="qm-hint">{countWeights(r.net).toLocaleString()} weights and biases · loss: {D.loss === 'bce' ? 'binary cross-entropy (Part 2)' : 'mean squared error (Part 1)'}. Part 5 explains momentum and Adam.</p>
+      {reset && <p className="qm-hint" role="status">{reset}</p>}
+      <LayerEditor hidden={hidden} setHidden={setHidden} inputs={D.inputs} loss={D.loss} classes={D.classes} />
+      <p className="qm-hint">{countWeights(r.net).toLocaleString()} weights and biases · loss: {D.loss === 'ce' ? 'cross-entropy over the classes (Part 3)' : D.loss === 'bce' ? 'binary cross-entropy (Part 2)' : 'mean squared error (Part 1)'}. Part 5 explains momentum and Adam.</p>
       <div className="qm-buttons">
         <button onClick={() => advance(1)}>One step</button><button onClick={() => advance(100)}>100 steps</button>
         <button className="qm-primary" onClick={() => setPlaying(p => !p)}>{playing ? '⏸ Pause' : '▶ Train'}</button>
