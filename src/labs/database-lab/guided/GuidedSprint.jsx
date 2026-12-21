@@ -6,6 +6,7 @@
 //   query(sql, params)  runs one statement with bound parameters;  handle()  the sql.js database.
 // Each stage starts from `base`: the sprint's starting SQL plus what earlier stages applied
 // (the tables the learner built, the SQL they wrote), so a reload rebuilds the same database.
+import { useEffect, useRef } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react'
 import ErdCanvas from '../ErdCanvas.jsx'
 import { ChooseStage, ClassifyStage, MessageStage } from './stages/TalkStages.jsx'
@@ -54,6 +55,21 @@ export default function GuidedSprint({ sprint, saved, onSave, db, schema, onComp
   const Stage = KINDS[stage.kind]
   const last = index === stages.length - 1
 
+  // A new stage starts at its top (the stage list, then the task statement), so nothing is missed. Not on first
+  // load: the learner may be returning to where they were.
+  const top = useRef(null)
+  const shown = useRef(index)
+  useEffect(() => {
+    if (shown.current === index) return
+    shown.current = index
+    // Scroll only the lab's own scrolling panel, so the page around the lab window stays put.
+    const el = top.current
+    let box = el?.parentElement
+    while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement
+    const off = box ? el.getBoundingClientRect().top - box.getBoundingClientRect().top - 8 : 0
+    if (off < 0) box.scrollTop += off // only upwards: a stage list already in view stays where it is
+  }, [index])
+
   return (
     <div className="db-guided">
       <section className="db-hero">
@@ -62,7 +78,7 @@ export default function GuidedSprint({ sprint, saved, onSave, db, schema, onComp
         {index === 0 && sprint.intro && <p className="db-briefing">{sprint.intro}</p>}
       </section>
 
-      <nav className="db-gstages" aria-label="Stages of this sprint">
+      <nav className="db-gstages" aria-label="Stages of this sprint" ref={top}>
         {stages.map((s, i) => (
           <button
             key={s.id}
