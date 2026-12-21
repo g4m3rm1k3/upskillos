@@ -4,7 +4,7 @@
 //          { id, name, type, example, note, group, required, parked, reason }.
 //          Items given the same group can be made into one table; an item leaves the list
 //          when it becomes a column. A parked item is set aside with a reason, and shows in
-//          the document's 2.2 as left out (its candidate row carries fromScratch: item id).
+//          the document's 2.1 as left out (its candidate row carries fromScratch: item id).
 //   sheet: a small grid typed by hand: { headings: [text], rows: [[text]] }.
 //   notes: free text.
 // Nothing here decides keys or dependencies: those stay the writer's.
@@ -44,14 +44,14 @@ export function itemsFromLines(text) {
   })
 }
 
-// Set one item's fields; a parked item's row in 2.2 follows its name and reason.
+// Set one item's fields; a parked item's row in 2.1 follows its name and reason.
 export function updateItem(design, id, patch) {
   const items = scratchOf(design).items.map(i => (i.id === id ? { ...i, ...patch } : i))
   return syncLeftOut(withScratch(design, { items }), items.find(i => i.id === id))
 }
 export const parkItem = (design, id, parked) => updateItem(design, id, { parked })
 
-// Keep the 2.2 "left out" row of a parked item in step with it; drop it when unparked.
+// Keep the 2.1 "left out" row of a parked item in step with it; drop it when unparked.
 function syncLeftOut(design, item) {
   if (!item) return design
   const data = docDataOf(design)

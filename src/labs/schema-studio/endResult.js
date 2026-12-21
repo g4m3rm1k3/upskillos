@@ -56,7 +56,7 @@ export function checklistFill(data) {
   return items
 }
 
-// ── 2.2 candidates from 1.3 and Scratch ─────────────────────────────────────
+// ── 2.1 candidates from 1.3 and Scratch ─────────────────────────────────────
 // Each thing the steps touch is an Entity and each attribute listed on a step an Attribute
 // (the writer already made those calls in 1.3); each Scratch group is an Entity and its items
 // Attributes. The reason says where each came from. A name already listed is skipped; the
@@ -106,10 +106,10 @@ export function candidatesFill(design, data) {
   return rows
 }
 
-// ── 4.3 traceability from the design ────────────────────────────────────────
+// ── 4.2 traceability from the design ────────────────────────────────────────
 // A row for every goal, Must requirement, rule and question, with "Where" filled from facts:
 // the tables and columns the item's own words name ("place an order" → orders), and the
-// tables whose 2.2 candidate traces to it. A rule's "How" is its own "Enforced by" choice.
+// tables whose 2.1 candidate traces to it. A rule's "How" is its own "Enforced by" choice.
 // The rest of "How" is the writer's to say. Cells already typed in are never replaced.
 const wordsOf = s => clean(s).toLowerCase().replace(/([a-z])([A-Z])/g, '$1 $2').split(/[^a-z0-9]+/).filter(Boolean)
 // Every run of 1 to 3 words in a text, as thing keys: "menu items" → menuitem.

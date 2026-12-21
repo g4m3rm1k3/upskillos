@@ -14,6 +14,8 @@ import { arrange } from './layout.js'
 import { pasteIntoGrid, GRIDS, PARTS, SECTIONS, allGridCols, stakeholderNames, withStakeholders, deleteMap, designDoc, docDataOf, docDesign, docImages, docTitle, exportChecks, gridCols, ids, isExcluded, linkTargets, moveMap, parseLinks, relink, sectionMarkdown } from './docs.js'
 import { listProjects, loadProject } from './projects.js'
 import guideText from './docGuide.md?raw'
+import { SECTION_LESSONS, lessonLink } from './lessons.js'
+import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
 import { candidatesFill, checklistFill, descriptionDraft, questionFromHint, questionHints, traceFill } from './endResult.js'
@@ -28,8 +30,7 @@ export function parseGuide(md) {
     if (/^## How to use/.test(line)) key = 'intro'
     else if ((m = /^## Part (\d)/.exec(line))) key = `part-${m[1]}`
     else if ((m = /^### (\d\.\d) /.exec(line))) key = m[1]
-    else if (/^## Reusing/.test(line)) key = 'agent'
-    else if (/^## Sources/.test(line)) key = 'sources'
+    else if (/^## Further reading/.test(line)) key = 'reading'
     if (key) out[key] = `${out[key] ?? ''}${line}\n`
   }
   return out
@@ -51,7 +52,7 @@ const textOf = c => (Array.isArray(c) ? c.map(textOf).join('') : typeof c === 's
 function headingSection(c) {
   const t = textOf(c)
   const m = /^(\d\.\d)\s/.exec(t)
-  return m ? m[1] : t === 'Sources' ? 'sources' : undefined
+  return m ? m[1] : undefined
 }
 
 // Section numbers to jump to in a preview of the whole document.
@@ -61,7 +62,7 @@ function JumpBar({ data, root, current }) {
       {SECTIONS.filter(s => !isExcluded(data, s.id)).map(s => (
         <button key={s.id} type="button" title={s.title} className={current === s.id ? 'is-on' : ''}
           onClick={() => root.current?.querySelector(`[data-sec="${s.id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
-          {s.id === 'sources' ? 'Sources' : s.id}
+          {s.id}
         </button>
       ))}
     </div>
@@ -651,7 +652,7 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
     return (
       <>
         <p className="dv-autonote"><Wand2 size={13} /> Written from the design, so it is always current. Change it on the Diagram and Normalization tabs
-          {id === '2.3' ? '; each column’s Meaning is its Description in the properties panel' : ''}.</p>
+          {id === '2.2' ? '; each column’s Meaning is its Description in the properties panel' : ''}.</p>
         {notes}
         <div className="dv-autoview ss-docs-preview"><Md live={live} details={details}>{sectionMarkdown(design, data, id)}</Md></div>
       </>
@@ -663,20 +664,31 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
         <div className="dv-form2">
           <Field label="Name" value={h.name} onChange={v => setH({ name: v })} placeholder="Project name" />
           <Field label="Version" value={h.version} onChange={v => setH({ version: v })} />
-          <Field label="Author" value={h.author} onChange={v => setH({ author: v })} />
+          <Field label="Owner" value={h.author} onChange={v => setH({ author: v })} />
           <Field label="Intended readers" value={h.readers} onChange={v => setH({ readers: v })} />
           <Field area label="In scope" value={h.inScope} onChange={v => setH({ inScope: v })} rows={2} />
           <Field area label="Out of scope" value={h.outScope} onChange={v => setH({ outScope: v })} rows={2} />
           <Field area label="Assumptions (one per line: A-1: …)" value={h.assumptions} onChange={v => setH({ assumptions: v })} />
-          <Field label="Target DBMS" value={h.dbms} onChange={v => setH({ dbms: v })} />
+          <Field label="Database engine" value={h.dbms} onChange={v => setH({ dbms: v })} placeholder="SQLite, SQL Server, PostgreSQL…" />
           <div className="dv-span"><Field area rows={5} label="Original request (optional): what you were asked for, in their words" value={h.scenario} onChange={v => setH({ scenario: v })}
-            placeholder="The request, interview or meeting notes, an email or a brief. Paste the text, or say where it’s kept. Leave blank if there isn’t one." /></div>
+            placeholder="The request, interview or meeting notes, an email or a ticket. Paste the text, or say where it’s kept. Leave blank if there isn’t one." /></div>
+          <div className="dv-span">
+            <DocGrid name="revisions" data={data} set={set} label="Revision history" rows={data.revisions} onChange={revisions => set({ revisions })} addLabel="Add revision" />
+          </div>
+          <div className="dv-span">{notes}</div>
         </div>
       )
     case '0.2':
       return (
         <>
           <DocGrid name="stakeholders" data={data} set={set} label="Stakeholders" rows={data.stakeholders} onChange={stakeholders => set(withStakeholders(data, stakeholders))} addLabel="Add stakeholder" />
+          {notes}
+        </>
+      )
+    case '0.3':
+      return (
+        <>
+          <DocGrid name="glossary" data={data} set={set} label="Glossary" rows={data.glossary} onChange={glossary => set({ glossary })} addLabel="Add term" />
           {notes}
         </>
       )
@@ -759,20 +771,7 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
         </>
       )
     }
-    case '2.1': {
-      const m = data.modeling
-      const setM = patch => set({ modeling: { ...m, ...patch } })
-      return (
-        <>
-          <Field label="Approaches considered" value={m.considered} onChange={v => setM({ considered: v })} placeholder="e.g. ERM, UML class diagram, dimensional model" />
-          <Field label="Chosen approach" value={m.chosen} onChange={v => setM({ chosen: v })} />
-          <Field area label="Reason (tied to my requirements)" value={m.reason} onChange={v => setM({ reason: v })} />
-          <Field label="Notation" value={m.notation} onChange={v => setM({ notation: v })} />
-          {notes}
-        </>
-      )
-    }
-    case '2.2':
+    case '2.1':
       return (
         <>
           <DocGrid name="candidates" data={data} set={set} label="Candidates" rows={data.candidates} onChange={candidates => set({ candidates })} addLabel="Add candidate" />
@@ -792,17 +791,15 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
           {notes}
         </>
       )
-    case '4.2':
+    case '4.1':
       return (
         <>
-          <Field area rows={6} label="Process summary: the decisions that shaped the design, what changed after normalization, what you assumed" value={data.summary} onChange={summary => set({ summary })} />
-          <div className="dv-sub">Decision log</div>
           <DocGrid name="decisions" data={data} set={set} label="Decisions" rows={data.decisions} onChange={decisions => set({ decisions })} addLabel="Add decision" />
           <p className="dv-autonote"><Wand2 size={13} /> Tables you kept below 3NF on purpose are added to the log automatically.</p>
           {notes}
         </>
       )
-    case '4.3':
+    case '4.2':
       return (
         <>
           <DocGrid name="trace" data={data} set={set} label="Traceability" rows={data.trace} onChange={trace => set({ trace })} addLabel="Add row" />
@@ -812,14 +809,12 @@ function SectionForm({ id, design, data, set, live, details, commitDesign }) {
           <Field area label="Gaps and next steps" value={data.gaps} onChange={gaps => set({ gaps })} />
         </>
       )
-    case 'sources':
-      return <StringList items={data.sources} onChange={sources => set({ sources })} addLabel="Add source" placeholder="Author, title, link" />
     default:
       return null
   }
 }
 
-// 4.3: a row per goal, Must requirement, rule and question, with the tables and columns each
+// 4.2: a row per goal, Must requirement, rule and question, with the tables and columns each
 // names. Only empty cells are filled; "How" stays the writer's except a rule's "Enforced by".
 function TraceFill({ design, data, set }) {
   const fill = traceFill(design, data)
@@ -827,7 +822,7 @@ function TraceFill({ design, data, set }) {
   return (
     <div className="sc-tools">
       <button type="button" className="ss-btn-sm ss-primary" disabled={!n}
-        title="Adds a row for every goal, Must requirement, rule and question, fills Where with the tables and columns each one names (or whose 2.2 candidate traces to it), and a rule's How with its Enforced by choice. Cells you typed in are kept. Check each Where; write each How in your own words."
+        title="Adds a row for every goal, Must requirement, rule and question, fills Where with the tables and columns each one names (or whose 2.1 candidate traces to it), and a rule's How with its Enforced by choice. Cells you typed in are kept. Check each Where; write each How in your own words."
         onClick={() => set({ trace: fill.trace })}><Wand2 size={13} /> Fill from the requirements, rules, questions and tables{n ? ` (${n})` : ''}</button>
     </div>
   )
@@ -838,10 +833,9 @@ function filled(id, data) {
   const any = v => (Array.isArray(v) ? v.some(any) : typeof v === 'object' && v ? Object.values(v).some(any) : !!String(v ?? '').trim())
   const h = data.header
   return ({
-    '0.1': any([h.name, h.author, h.inScope]), '0.2': any(data.stakeholders), '1.1': any([data.purpose]) || any(data.goals),
+    '0.1': any([h.name, h.author, h.inScope]), '0.2': any(data.stakeholders), '0.3': any(data.glossary), '1.1': any([data.purpose]) || any(data.goals),
     '1.2': any(data.requirements), '1.3': any(data.processes) || any(data.rules), '1.4': any(data.endResult.questions) || any([data.endResult.description]),
-    '2.1': any([data.modeling.reason]), '2.2': any(data.candidates), '4.2': any([data.summary]) || any(data.decisions),
-    '4.3': any(data.trace), sources: any(data.sources),
+    '2.1': any(data.candidates), '4.1': any(data.decisions), '4.2': any(data.trace),
   })[id]
 }
 
@@ -925,9 +919,12 @@ function TakeDocument({ design, projectId, commit }) {
   )
 }
 
-export default function DocsView({ design, commitTyping, details, onExport, projectId }) {
+export default function DocsView({ design, commitTyping, details, onExport, projectId, openAt }) {
   const data = useMemo(() => docDataOf(design), [design])
-  const [sec, setSec] = useState('0.1')
+  const [sec, setSec] = useState(() => openAt?.sec && SECTIONS.some(s => s.id === openAt.sec) ? openAt.sec : '0.1')
+  // A link back from a lesson ("Back to your document") opens its section.
+  useEffect(() => { if (openAt?.sec && SECTIONS.some(s => s.id === openAt.sec)) setSec(openAt.sec) }, [openAt])
+  const openLab = useOpenLab()
   const [side, setSide] = useState('help')
   const [whole, setWhole] = useState(false)
   const [pending, setPending] = useState(null)
@@ -1009,24 +1006,17 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
               ))}
             </div>
           ))}
-          <div className="dv-part">Sources</div>
-          <div className={`dv-navrow${isExcluded(data, 'sources') ? ' is-out' : ''}`}>
-            <button type="button" className={sec === 'sources' ? 'is-on' : ''} onClick={() => setSec('sources')}>
-              <span className={`dv-dot${filled('sources', data) ? ' is-done' : ''}`} /> Sources
-            </button>
-            {include('sources')}
-          </div>
         </nav>
         <section className="dv-form" aria-label={meta?.title}>
-          <h2>{sec === 'sources' ? 'Sources' : `${sec} ${meta.title}`}</h2>
+          <h2>{`${sec} ${meta.title}`}</h2>
           {isExcluded(data, sec) && (
             <p className="dv-outnote">This section is left out of the document. Its answers are kept. <button type="button" className="ss-btn-sm" onClick={() => toggleSection(sec)}>Put it back</button></p>
           )}
           <SectionForm id={sec} design={design} data={data} set={set} live={live} details={details} commitDesign={commitTyping} />
-          {sec !== 'sources' && (() => {
+          {(() => {
             const i = SECTIONS.findIndex(s => s.id === sec)
             const next = SECTIONS[i + 1]
-            return next ? <button type="button" className="ss-btn-sm dv-next" onClick={() => setSec(next.id)}>Next: {next.id === 'sources' ? 'Sources' : `${next.id} ${next.title}`} →</button> : null
+            return next ? <button type="button" className="ss-btn-sm dv-next" onClick={() => setSec(next.id)}>Next: {`${next.id} ${next.title}`} →</button> : null
           })()}
         </section>
         <aside className="dv-side">
@@ -1036,12 +1026,22 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
           </div>
           {side === 'help' ? (
             <div className="ss-docs-preview dv-help">
-              <Md guide>{GUIDE[sec] || GUIDE.sources || ''}</Md>
-              {sec !== 'sources' && GUIDE[`part-${part}`] && (
+              {SECTION_LESSONS[sec] && (
+                <div className="dv-learn" aria-label="Lessons for this section">
+                  <strong>Learn this section</strong>
+                  <span>A lesson opens beside your document; it brings you back here.</span>
+                  {SECTION_LESSONS[sec].map(l => (
+                    <button key={l.sprint} type="button" className="ss-btn-sm" onClick={() => openLab('database-lab', lessonLink(l.sprint, sec))}>
+                      <BookOpen size={13} /> Sprint {l.sprint}: {l.title}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <Md guide>{GUIDE[sec] || ''}</Md>
+              {GUIDE[`part-${part}`] && (
                 <details className="dv-partintro"><summary>About Part {part}</summary><Md guide>{GUIDE[`part-${part}`]}</Md></details>
               )}
               <details className="dv-partintro"><summary>How the document fits together</summary><Md guide>{GUIDE.intro}</Md></details>
-              <details className="dv-partintro"><summary>Using the document to prompt an agent</summary><Md guide>{GUIDE.agent}</Md></details>
             </div>
           ) : (
             <div className="ss-docs-preview dv-help" ref={previewRef}><JumpBar data={data} root={previewRef} current={sec} /><Md live={live} details={details}>{doc}</Md></div>

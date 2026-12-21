@@ -73,7 +73,7 @@ export default {
       id: 'tables', label: 'Which tables', kind: 'practice', need: 4,
       teach: [
         'For each question, follow the facts it mentions to their tables. A question about loans and members needs loan and member, and nothing else, however tempting it is to list every table.',
-        'The Where column of Schema Studio’s 4.3 is filled from exactly this: the tables (and columns) each item uses.',
+        'The Where column of Schema Studio’s 4.2 is filled from exactly this: the tables (and columns) each item uses.',
       ],
       prompt: 'Mark the tables each question needs.',
       rounds: [

@@ -1,6 +1,6 @@
 // The Scratch tab: somewhere to think before there are tables. Jot down data items with a
 // type in any order (one at a time or a typed list), sort them into groups, and make tables
-// from them; park the ones you drop, with a reason, which the document's 2.2 lists as left
+// from them; park the ones you drop, with a reason, which the document's 2.1 lists as left
 // out. Or type (or paste) a small sheet of rows, where values that repeat are coloured: a
 // repeated value hints at a table of its own. Or just write notes. All saved with the project
 // (scratch.js).
@@ -15,7 +15,7 @@ import {
 } from './scratch.js'
 
 // Group names to pick from: the groups so far, then the tables, the things the processes
-// touch (1.3) and the entities of 2.2.
+// touch (1.3) and the entities of 2.1.
 function groupSuggestions(design, groups) {
   const seen = new Set()
   const out = []
@@ -94,7 +94,7 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
                 <td><input className="ss-in" value={it.note} aria-label="Note" onChange={e => put(it.id, { note: e.target.value })} /></td>
                 <td><input className="ss-in" value={it.group} list="sc-groups" placeholder={k === 0 ? 'e.g. Owner' : ''} aria-label="Group" onChange={e => put(it.id, { group: e.target.value })} /></td>
                 <td className="sc-rowbtns">
-                  <button type="button" className="ss-icon" aria-label={`Park ${it.name || 'item'}`} title="Park it: set it aside with a reason (listed in 2.2 as left out)" onClick={() => { commit(parkItem(design, it.id, true)); setShowParked(true) }}><Archive size={13} /></button>
+                  <button type="button" className="ss-icon" aria-label={`Park ${it.name || 'item'}`} title="Park it: set it aside with a reason (listed in 2.1 as left out)" onClick={() => { commit(parkItem(design, it.id, true)); setShowParked(true) }}><Archive size={13} /></button>
                   <button type="button" className="ss-icon" aria-label="Delete item" onClick={() => setItems(items.filter(i => i.id !== it.id))}><Trash2 size={13} /></button>
                 </td>
               </tr>
@@ -172,7 +172,7 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
 
       {parked.length > 0 && (
         <details className="sc-parked" open={showParked} onToggle={e => setShowParked(e.currentTarget.open)}>
-          <summary>Parked <span className="sc-count">{parked.length}</span> <span className="sc-hint">set aside; each is listed in the document’s 2.2 as left out, with your reason</span></summary>
+          <summary>Parked <span className="sc-count">{parked.length}</span> <span className="sc-hint">set aside; each is listed in the document’s 2.1 as left out, with your reason</span></summary>
           <table className="dv-grid" aria-label="Parked items">
             <thead><tr><th style={{ width: '30%' }}>Data item</th><th>Why it was left out</th><th style={{ width: 54 }} /></tr></thead>
             <tbody>
@@ -181,7 +181,7 @@ function ItemsList({ design, s, commit, commitTyping, say }) {
                   <td><input className="ss-in" value={it.name} aria-label="Parked item" onChange={e => put(it.id, { name: e.target.value })} /></td>
                   <td><input className="ss-in" value={it.reason} placeholder="e.g. derived from other data; out of scope (0.1)" aria-label={`Why ${it.name || 'it'} was left out`} onChange={e => put(it.id, { reason: e.target.value })} /></td>
                   <td className="sc-rowbtns">
-                    <button type="button" className="ss-icon" aria-label={`Bring back ${it.name || 'item'}`} title="Bring it back to the list (and out of 2.2)" onClick={() => commit(parkItem(design, it.id, false))}><ArchiveRestore size={13} /></button>
+                    <button type="button" className="ss-icon" aria-label={`Bring back ${it.name || 'item'}`} title="Bring it back to the list (and out of 2.1)" onClick={() => commit(parkItem(design, it.id, false))}><ArchiveRestore size={13} /></button>
                     <button type="button" className="ss-icon" aria-label="Delete parked item" onClick={() => commit(withScratch(parkItem(design, it.id, false), { items: s.items.filter(i => i.id !== it.id) }))}><Trash2 size={13} /></button>
                   </td>
                 </tr>
@@ -288,7 +288,7 @@ export default function ScratchView({ design, commit, commitTyping }) {
     <div className="sc-root">
       <div className="ss-pane-bar">
         <strong>Scratch</strong>
-        <span className="sc-hint">Think here before you have tables. Nothing on this tab goes into the SQL; only parked items reach the document (2.2).</span>
+        <span className="sc-hint">Think here before you have tables. Nothing on this tab goes into the SQL; only parked items reach the document (2.1).</span>
         {msg && <span className="sc-msg" role="status">{msg}</span>}
       </div>
       <div className="sc-body">

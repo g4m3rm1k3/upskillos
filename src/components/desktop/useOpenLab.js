@@ -5,17 +5,22 @@
 //   const openLab = useOpenLab()
 //   openLab('game-studio', '?task=first-sprite&from=…')   // the query reaches the lab as a deep link would
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useInRouterContext, useNavigate } from 'react-router-dom'
 import { useDesktop } from './DesktopProvider.jsx'
 import { getLabEntry } from '../../labs/labLoader.js'
 import { LABS } from '../../labs/labRegistryLoader.js'
 import { setEntryLink } from '../../utils/entryLinks.js'
 
+const hashNavigate = (to) => { window.location.hash = `#${to}` }
+
 export function useOpenLab() {
   // No desktop around this component (rendered outside DesktopProvider, or a hot reload left a stale
   // context): open the lab's route instead of crashing the card that asked for it.
   const openWindow = useDesktop()?.openWindow
-  const navigate = useNavigate()
+  // No router either (a lab rendered on its own, as in its tests): the route is set by its hash. Whether there
+  // is a router never changes while a component lives, so the hook is called the same way every render.
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const navigate = useInRouterContext() ? useNavigate() : hashNavigate
   return useCallback(async (key, search = '') => {
     if (!openWindow) { navigate(`/lab/${key}${search}`); return }
     const entry = await getLabEntry(key)

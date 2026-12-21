@@ -1,15 +1,15 @@
-# Database requirements and design template: a learner’s guide
+# Database requirements and design document: a guide
 
 ## How to use this guide
 
-This guide teaches every part of a database requirements and design document, so you can fill the template in your own words and reuse it on real projects.
+This guide teaches every part of a database requirements and design document, so you can write one for any database, in your own words.
 
 Each part is taught the same way:
 
 - **What it is:** the definition in plain words.
 - **Why it matters:** what goes wrong when you skip it.
 - **How to write it:** the steps.
-- **Example:** the same running scenario every time.
+- **Example:** the same example project every time.
 - **Your turn:** the questions you answer in your own words.
 - **Watch out:** the usual mistakes.
 
@@ -19,11 +19,11 @@ The work moves from words, to a picture, to tables. Each phase answers one quest
 
 | Part | Question it answers | What you produce |
 | --- | --- | --- |
-| 0. Header and stakeholders | Who is this for, and who is involved? | Project header, stakeholder register |
-| 1. Requirement gathering | What must the database do, and why? | Purpose, user requirements, business processes and rules, end result |
-| 2. Conceptual design | Which things and facts does the business care about? | Modeling choice, entities, attributes |
-| 3. Design revision | How do those become tables that work? | ERD with keys, relationships, types; normalization proof |
-| 4. Design finalization | Is the final design right, and can I defend it? | Final ERD, process summary, proof it meets the requirements |
+| 0. Overview | What is this, who is involved, and what do the words mean? | Project header, revision history, stakeholders, glossary |
+| 1. Requirements | What must the database do, and why? | Purpose, requirements and roles, business processes and rules, the questions it must answer |
+| 2. Data model | Which things and facts does the business care about? | What is in and what is left out, entities and attributes |
+| 3. Schema | How do those become tables that work? | ERD, keys, relationships, types, normalization |
+| 4. Decisions and traceability | Why is it built this way, and does it do what was asked? | Decision log, traceability |
 
 It is not a straight line. Normalization in Part 3 often sends you back to change Part 2, and that is normal.
 
@@ -31,26 +31,26 @@ It is not a straight line. Normalization in Part 3 often sends you back to chang
 
 Go top to bottom once, quickly, then loop back as building teaches you things.
 
-1. **Parts 0 and 1, a rough first draft.** Header and first-guess scope, stakeholders, goals, requirements, roles, processes with the things each step touches (1.3), rules, and the questions the database must answer (1.4). Don’t polish. The questions are your test at the end. 1.4 and 2.2 have **Fill** buttons that start them from what you have already entered.
-2. **Scratch tab.** Pull every piece of data out of your requirements and questions, group it, and park what you decide against. Parked items fill 2.2’s “left out” rows. **Send to Scratch** on a 1.3 step, or on the roles in 1.2, puts that data here, each item saying where it came from. Make a table from a group to try it. It starts with an ID column as its primary key (customer_id for a customer table; an id you already listed is used instead), and its items move to **In tables**. Every table keeps its columns in the usual order: primary key first, then the other columns, then foreign keys last, and a foreign key always takes the type of the key it points at. Rename a table and its ID column follows (new_table_id becomes customer_id); a table with no key gets an **Add customer_id as the primary key** button, and if you delete the table they come back to the list.
-3. **Diagram and Normalization tabs.** Make the tables, choose keys, record dependencies and split. Sections 2.3 to 4.1 write themselves from the design.
+1. **Parts 0 and 1, a rough first draft.** Header and first-guess scope, stakeholders, goals, requirements, roles, processes with the things each step touches (1.3), rules, and the questions the database must answer (1.4). Don’t polish. The questions are your test at the end. 1.4 and 2.1 have **Fill** buttons that start them from what you have already entered.
+2. **Scratch tab.** Pull every piece of data out of your requirements and questions, group it, and park what you decide against. Parked items fill 2.1’s “left out” rows. **Send to Scratch** on a 1.3 step, or on the roles in 1.2, puts that data here, each item saying where it came from. Make a table from a group to try it. It starts with an ID column as its primary key (customer_id for a customer table; an id you already listed is used instead), and its items move to **In tables**. Every table keeps its columns in the usual order: primary key first, then the other columns, then foreign keys last, and a foreign key always takes the type of the key it points at. Rename a table and its ID column follows (new_table_id becomes customer_id); a table with no key gets an **Add customer_id as the primary key** button, and if you delete the table they come back to the list.
+3. **Diagram and Normalization tabs.** Make the tables, choose keys, record dependencies and split. Sections 2.2 to 3.5 write themselves from the design.
 4. **Loop back up** whenever building turns up something new: it becomes a requirement or rule, or goes out of scope on purpose.
-5. **Log each decision in 4.2 when you make it,** not at the end, while you still remember why.
-6. **Last:** the 4.2 summary, 4.3 traceability, and the export check. A clean export check is “done”.
+5. **Log each decision in 4.1 when you make it,** not at the end, while you still remember why.
+6. **Last:** 4.2 traceability and the export check. A clean export check is “done”.
 
-**Handing it in.** Every export carries the real dependency diagrams (boxes and arrows), one per table in 3NF and the 1NF → 3NF series for a table that was split, each as a figure with a caption under it in 3.5. **Word** puts them inside the document. **Markdown with images** saves a zip of the Markdown and the diagram images it links to: keep them together, or the Markdown shows only the captions.
+**Exporting.** Every export carries the real dependency diagrams (boxes and arrows), one per table in 3NF and the 1NF → 3NF series for a table that was split, each as a figure with a caption under it in 3.5. **Word** puts them inside the document. **Markdown with images** saves a zip of the Markdown and the diagram images it links to: keep them together, or the Markdown shows only the captions.
 
 Your work is saved in this browser as you go, and earlier versions are kept too: open the **Projects** menu and choose **Earlier versions of this project** to open one as a copy. **Take document from…** on the Docs tab copies another project’s document into this one without touching its tables. Still use **Save** now and then to keep a copy as a file: browser storage can be cleared.
 
 ### The running example
 
-Every example uses one invented scenario, the same one the **Example** button loads into Schema Studio, so you can open its tables beside the help. Your own scenario replaces it when you fill in the document.
+Every example uses one invented project, the same one the **Example** button loads into Schema Studio, so you can open its tables beside the help. Your own project replaces it when you fill in the document.
 
 > **Riverbend Vet Clinic.** A small vet clinic with three vets keeps every visit on one wide spreadsheet: a row per treatment given, repeating the pet’s and owner’s details each time. Receptionists book visits and take payment, vets record the treatments, and the practice manager keeps the medical stock and orders it from two suppliers. The owner wants correct invoices and no more running out of vaccines. Rules: every pet has exactly one owner, a visit is for one pet and is seen by one vet, a visit can include several treatments, each stock item comes from one supplier, and stock is reordered when it falls to its reorder level.
 
-Keep this scenario in mind. The visit spreadsheet is the table you will normalize in Part 3; the stock tables are already designed, and show keys, relationships and constraints done well.
+Keep this example in mind. The visit spreadsheet is the table you will normalize in Part 3; the stock tables are already designed, and show keys, relationships and constraints done well.
 
-## Part 0: Project header and stakeholders
+## Part 0: Overview
 
 Part 0 records what the project is and who it affects, because every later requirement comes from a person, or from a rule that person cares about.
 
@@ -58,11 +58,11 @@ Part 0 records what the project is and who it affects, because every later requi
 
 **What it is.** A short block of identifying facts at the top of the document: name, version, author, scope and context.
 
-**Why it matters.** Without a scope line, a reader can’t tell what the database is *not* meant to do, and requirements creep. The header also makes the document reusable: an agent or a teammate opening it cold knows what it is.
+**Why it matters.** Without a scope line, a reader can’t tell what the database is *not* meant to do, and requirements creep. The header also makes the document reusable: a teammate opening it cold knows what it is.
 
 **How to write it.** Fill one line per field. Keep “out of scope” as important as “in scope”. Your first scope is a guess at the boundary, and that’s fine: as you build, things turn up that could go either way, and each one is decided on purpose (in scope, or out with a reason), not left to drift in. Change the scope and the version when that happens.
 
-The **original request** is optional: whatever the project started from, in the asker’s words (interview or meeting notes, an email, a ticket, a brief). It lets a reader check your requirements against what was actually asked. Leave it blank if there isn’t one.
+The **original request** is optional: whatever the project started from, in the asker’s words (interview or meeting notes, an email, a ticket). It lets a reader check your requirements against what was actually asked. Leave it blank if there isn’t one.
 
 **Example (Riverbend Vet Clinic):**
 
@@ -75,7 +75,7 @@ The **original request** is optional: whatever the project started from, in the 
 | In scope | Owners, pets, visits, treatments given, vets, medical stock, suppliers, stock orders |
 | Out of scope | Appointment booking, staff payroll, card payments, the clinic website |
 | Assumptions | A-1: one clinic, one database. A-2: a treatment’s price is fixed until the clinic changes its price list. A-3: a pet has one owner on record |
-| Target DBMS | SQLite for the prototype; PostgreSQL in production |
+| Database engine | SQLite for the prototype; PostgreSQL in production |
 | Original request | The owner’s description from the first meeting (quoted above) |
 
 **Your turn.**
@@ -84,7 +84,7 @@ The **original request** is optional: whatever the project started from, in the 
 - What is clearly in scope, and what is clearly not?
 - What am I assuming that nobody has confirmed?
 
-**Watch out.** A blank “out of scope” is the most common gap. If the scenario doesn’t say, write your assumption and mark it as one.
+**Watch out.** A blank “out of scope” is the most common gap. If the request doesn’t say, write your assumption and mark it as one.
 
 ### 0.2 Stakeholders
 
@@ -142,13 +142,41 @@ The **original request** is optional: whatever the project started from, in the 
 - Treating power and interest as the same thing. A funder can have high power and low interest.
 - Hiding conflicts. When two stakeholders want opposite things, record both and say who decides.
 
-## Part 1: Requirement gathering
+### 0.3 Glossary
 
-Part 1 turns a scenario’s loose wording into a clear statement of why the database exists, what people need from it, which rules it must obey, and what finished looks like.
+**What it is.** The words the business uses, what each one means *here*, and the other names people use for the same thing.
 
-### Reading a scenario like an analyst
+**Why it matters.** Two people saying “order” can mean a customer’s order and a stock order. One thing can also have three names: a shop floor’s labels, a supplier’s catalogue, and the software each say it differently. A glossary settles the words once, and the table and column names follow it.
 
-Before filling anything in, read the scenario three times with a highlighter. Each kind of word feeds a different section.
+**How to write it.**
+
+1. List every noun that has caused a question, or that two groups say differently.
+2. Write what it means in this database in one sentence.
+3. Under *Also called*, list the other names, so a search for any of them finds the right thing.
+4. Use the glossary’s term for the table or column name.
+
+**Example (Riverbend Vet Clinic):**
+
+| Term | What it means here | Also called |
+| --- | --- | --- |
+| Visit | One appointment: a pet seen by one vet on one day | Consult, appointment |
+| Visit line | One treatment given during a visit, with its quantity | Invoice line |
+| Reorder level | The stock count at which an item should be ordered again | Minimum, par level |
+
+**Your turn.**
+
+- Which words did people use differently when you asked them?
+- Which things have a different name on paper, in software, and out loud?
+
+**Watch out.** Don’t define a word with itself (“a visit is a visit record”). Say what it is in the business.
+
+## Part 1: Requirements
+
+Part 1 turns a request’s loose wording into a clear statement of why the database exists, what people need from it, which rules it must obey, and what finished looks like.
+
+### Reading a request like an analyst
+
+Before filling anything in, read the request, notes or emails three times with a highlighter. Each kind of word feeds a different section.
 
 | Look for | It usually means | Goes into |
 | --- | --- | --- |
@@ -158,7 +186,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 | Numbers and limits (at most one owner, reorder at 10) | Business rules | 1.3 |
 | Words like *always*, *never*, *only*, *each*, *every* | Business rules | 1.3 |
 | The reason the project exists | Purpose and goals | 1.1 |
-| What the owner hopes to have at the end | End result | 1.4 |
+| What the owner wants to know or see at the end | Questions the database must answer | 1.4 |
 
 ### 1.1 Purpose, goals, and objectives
 
@@ -170,7 +198,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 | Goal | What broad outcome do we want? | Describes a result, not a feature | G1: Replace the visit spreadsheet with one record per owner, pet and visit |
 | Objective | What specific, checkable step reaches the goal? | You can say yes or no to it | O1.1: An owner’s phone number is stored once, however many visits their pets have |
 
-**Why it matters.** Everything later traces back to these. In Part 4.3 you will show that your design achieves them, and an entity that supports no goal is a sign you added too much.
+**Why it matters.** Everything later traces back to these. In Part 4.2 you will show that your design achieves them, and an entity that supports no goal is a sign you added too much.
 
 **How to write it.**
 
@@ -196,7 +224,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 
 **Watch out.** A goal that names a technology (“use PostgreSQL”) is a decision, not a goal. An objective you cannot test (“make it user friendly”) needs a number or a yes/no check.
 
-### 1.2 User requirements
+### 1.2 Requirements and roles
 
 **What it is.** Statements of what each stakeholder needs the database to store, do, or guarantee. There are two kinds. Functional requirements say what the system does. Non-functional requirements say how well, such as speed, security, and availability. [Jama Software](https://www.jamasoftware.com/blog/functional-vs-nonfunctional-requirements-whats-the-difference/) and [Planview](https://success.planview.com/Planview_Portfolios/Best_Practices/8.5.1_Functional_vs._Nonfunctional_Requirements) both explain the split.
 
@@ -245,7 +273,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 - Vague words such as *fast*, *easy*, *secure*. Replace each with a number or a test.
 - Requirements with no stakeholder behind them. If nobody asked, ask why it is there.
 
-### 1.3 Business processes and restrictions
+### 1.3 Business processes and rules
 
 **What it is.** A business process is a repeatable sequence of steps the organization follows, such as recording a visit or reordering stock. A restriction, or business rule, is a statement that limits the data or the process and is always either true or false for a given case.
 
@@ -253,7 +281,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 
 **How to write it.**
 
-1. List the processes the scenario describes. Name each with a verb phrase.
+1. List the processes the request describes. Name each with a verb phrase.
 2. Write each process as numbered steps. For each step, add the things it touches (Owner, Visit…) and tick C, R, U or D for each. Pick each thing from the list, or choose **New thing…**; if a new name is a letter or two off one you have, it asks “Did you mean…?”. To fix a spelling everywhere, choose **Rename everywhere…** on the thing. Put the details it handles (owner name, phone) under Attributes, not as things, in plain words (“phone number”: it becomes phone_number when it becomes a column). **Send to Scratch** puts those attributes in Scratch, grouped under the thing. The document then shows a table of which process creates, reads, updates or deletes each thing. Checks run as you type: a thing that nothing creates, one that is created but never used, one used before the step that creates it, and a table that no process touches.
 3. Collect rules by listening for *always, never, only, at most, at least, each, every, must*.
 4. Give each rule an ID and a type. Note where it will be enforced: in the database or in the application. Both columns are lists to choose from, and **Other…** lets you type your own. Rows copied from a spreadsheet or document can be pasted into any cell of this or any other form table: they fill the table from that cell, adding rows, and a first column of IDs (BR-04…) is dropped because the IDs are numbered for you.
@@ -301,7 +329,7 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 
 - What are the main processes, step by step?
 - At each step, which data is read, created, or changed?
-- Which limits, “musts”, and “nevers” does the scenario state?
+- Which limits, “musts”, and “nevers” does the request state?
 - Which rules does it imply but not state? Write them down as assumptions.
 
 **Watch out.**
@@ -310,11 +338,11 @@ Before filling anything in, read the scenario three times with a highlighter. Ea
 - A rule kept only in someone’s head gets forgotten. Write every rule with an ID.
 - Do not list a process step that touches no data. This section is about what the database must record and protect.
 
-### 1.4 End result
+### 1.4 Questions the database must answer
 
 **What it is.** A description of what exists when the work is done and how you would know it works. It has three pieces: a short description of the finished database, the questions it must be able to answer, and a checklist of success criteria.
 
-**Why it matters.** It is the finish line. In Part 4.3 you must explain how your design achieves the end result, and a clear list of questions and criteria makes that explanation a matter of pointing, not arguing.
+**Why it matters.** It is the finish line. In Part 4.2 you must explain how your design achieves the end result, and a clear list of questions and criteria makes that explanation a matter of pointing, not arguing.
 
 **How to write it.**
 
@@ -348,45 +376,11 @@ Success checklist:
 
 **Watch out.** If a question on your list needs data that no requirement asked for, either add the requirement or drop the question. The two lists must agree.
 
-## Part 2: Conceptual design
+## Part 2: Data model
 
 Part 2 turns the requirements into a technology-independent picture of the things the business tracks and the facts it keeps about them.
 
-### 2.1 Modeling approaches
-
-**What it is.** A conceptual model describes data the way the business sees it, before any tables, data types, or software are chosen. The [CUNY chapter](https://academicworks.cuny.edu/cgi/viewcontent.cgi?article=1056&context=ny_oers) calls the ERD the first formal model of the user requirements. It also notes the ERD does not show storage details or allowed values.
-
-Several approaches exist. For a relational database you will almost always use the first one, but it is good practice to *assess* them, so know what the others are for.
-
-| Approach | Core idea | Best for | Fit for Riverbend |
-| --- | --- | --- | --- |
-| Entity-relationship model (ERM) | Things (entities), their properties (attributes), and links (relationships) | Designing relational databases for transactions | Strong fit |
-| UML class diagram | Classes with attributes, operations, and associations | Object-oriented software where code and data are designed together | Possible, but it models behavior the database does not need |
-| Dimensional model | Facts (measurements) surrounded by dimensions (who, what, when) | Analytics and reporting warehouses | Overkill: the reports are simple totals |
-| Object-role modeling | Facts expressed as sentences about roles | Checking requirements in plain language with the business | Useful as a review step, rarely the final diagram |
-
-The ERM also comes in drawing styles. Chen notation draws relationships as diamonds. Crow’s foot notation puts symbols on the line ends and is the most widely used style, as [Sophia’s lesson](https://app.sophia.org/tutorials/entity-relationship-model-2) explains. UML notation is a third option. Pick one style and use it everywhere.
-
-**Why it matters.** The model you choose decides what your diagram can and cannot say. Explaining the choice shows you picked it on purpose.
-
-**How to write it.**
-
-1. Name two or three candidate approaches.
-2. Check each against your requirements: Is the target a relational DBMS? Is the work mostly transactions or mostly analysis? Who will read the diagram?
-3. Choose one, then state your reason in two or three sentences.
-4. Name your notation (for example, crow’s foot).
-
-**Example choice.** *I use an entity-relationship model in crow’s foot notation. The target is a relational DBMS, the work is mostly recording visits and stock movements, and every entity maps directly to a table. I rejected a dimensional model because the owner’s reports are simple totals, and a warehouse would add complexity with no benefit.*
-
-**Your turn.**
-
-- Which approaches did you consider?
-- What in your requirements points to the one you chose?
-- Which notation will you use, and why?
-
-**Watch out.** Don’t claim an approach is best in general. Say it is best *for these requirements*.
-
-### 2.2 Choosing the ERM: what goes in and what stays out
+### 2.1 What goes in and what stays out
 
 **What it is.** The set of decisions about which entities and attributes your model includes, and why. These are the building blocks.
 
@@ -437,7 +431,7 @@ The ERM also comes in drawing styles. Chen notation draws relationships as diamo
 - Adding “just in case” attributes that no requirement mentions.
 - Merging the price list into the visit lines. It looks simpler, and then one price change has to be made on every past row.
 
-### 2.3 Data sets: entities and attributes
+### 2.2 Entities and attributes
 
 **What it is.** The complete inventory of your entities, each with its attributes. These are sometimes called the data sets. At this stage you list *what* is kept, not yet *how* (no data types, no keys to other tables).
 
@@ -450,7 +444,7 @@ The ERM also comes in drawing styles. Chen notation draws relationships as diamo
 3. Classify tricky attributes:
    - *Composite:* made of parts, like an address (street, city, postal code). Decide whether to split it.
    - *Multi-valued:* can hold several values, like an owner with two phone numbers. Flag it. It cannot sit in one cell, and it will become its own table.
-   - *Derived:* calculated from others. Leave it out, as decided in 2.2.
+   - *Derived:* calculated from others. Leave it out, as decided in 2.1.
 4. Write the relationships in words, one sentence each. Foreign keys come in Part 3.
 
 **Example inventory for Riverbend** (identifier in bold):
@@ -500,7 +494,7 @@ The ERM also comes in drawing styles. Chen notation draws relationships as diamo
 - Storing a value that can be calculated, such as a visit’s total.
 - Forgetting the optional-versus-required question. It turns into your NULL rules later.
 
-## Part 3: Design revision
+## Part 3: Schema
 
 Part 3 turns your entity inventory into a drawn ERD with keys, relationships, and data types, then proves each table is in third normal form.
 
@@ -514,15 +508,15 @@ The order below is the order to work in, but expect to loop. Normalization in 3.
 
 **How to write it.**
 
-1. Draw one box per entity from 2.3 and list its attributes.
-2. Draw a line for each relationship from the sentences you wrote in 2.3.
+1. Draw one box per entity from 2.2 and list its attributes.
+2. Draw a line for each relationship from the sentences you wrote in 2.2.
 3. Add primary and foreign keys (3.2) and cardinality symbols (3.3).
 4. Add data types and sizes (3.4).
 5. Check it against Part 1: every Must requirement and every end-result question should be answerable from what is on the page.
 
-You can also write it as text. [Aalto University’s database course](https://opencs.aalto.fi/en/courses/databases/part-5/7-entity-relationship-diagrams) uses Mermaid, a text format that renders to a diagram. Text is easy for a program, or an agent, to read and write.
+You can also write it as text. [Aalto University’s database course](https://opencs.aalto.fi/en/courses/databases/part-5/7-entity-relationship-diagrams) uses Mermaid, a text format that renders to a diagram. Text is easy for a program to read and write.
 
-**Example: the conceptual ERD for Riverbend, relationships only.** (In Schema Studio the draft is the visit spreadsheet as the clinic keeps it, beside the stock tables; 3.5 turns it into this.)
+**Example: the conceptual ERD for Riverbend, relationships only.** (In Schema Studio the example starts with the visit spreadsheet as the clinic keeps it, beside the stock tables; 3.5 splits it into this.)
 
 ```mermaid
 erDiagram
@@ -633,7 +627,7 @@ Rule BR-08 (reorder at the reorder level) appears nowhere in this table. A relat
 
 - Asking the question in only one direction. Both answers are needed.
 - Mixing up *optional* and *many*. A link can be optional and one-to-one, or mandatory and many.
-- Leaving a many-to-many unresolved on the final ERD.
+- Leaving a many-to-many unresolved on the ERD.
 
 ### 3.4 Data types and sizes
 
@@ -643,10 +637,10 @@ Rule BR-08 (reorder at the reorder level) appears nowhere in this table. A relat
 
 **How to choose them.**
 
-1. Start from the 2.3 data dictionary. For each attribute, ask what kind of value it is.
+1. Start from the 2.2 data dictionary. For each attribute, ask what kind of value it is.
 2. Pick the type from the table below.
 3. Size it for the longest realistic value plus some margin. Don’t guess small, because truncation loses data, and don’t guess huge for no reason.
-4. Required in 2.3 means NOT NULL. Optional means NULL is allowed, and you should say what NULL means (for example, “not yet returned”).
+4. Required in 2.2 means NOT NULL. Optional means NULL is allowed, and you should say what NULL means (for example, “not yet returned”).
 5. Add constraints that encode your rules: UNIQUE for BR-05, CHECK for value lists and ranges.
 6. Write down your DBMS. Type names differ between systems, so check yours. [PostgreSQL’s data type chapter](https://www.postgresql.org/docs/16/datatype.html) is a good reference.
 
@@ -733,7 +727,7 @@ Fix, one determinant at a time:
 
 The split from pet goes two levels deep: owner\_id moves into pet, and then owner’s own details move out of pet. That is why you redraw the diagram after every split.
 
-**A rule can create a hidden dependency.** `treatment_code → unit_price` holds only while prices never change. If the clinic raises the vaccination price, past invoices must not change, so the price *charged* is a fact about the visit line, not the treatment. Riverbend records assumption A-2 (prices fixed until the list changes) and notes it in 4.2; a production design would add `price_charged` to the visit line. Whenever a rule changes which dependencies exist, write down the assumption.
+**A rule can create a hidden dependency.** `treatment_code → unit_price` holds only while prices never change. If the clinic raises the vaccination price, past invoices must not change, so the price *charged* is a fact about the visit line, not the treatment. Riverbend records assumption A-2 (prices fixed until the list changes) and notes it in 4.1; a production design would add `price_charged` to the visit line. Whenever a rule changes which dependencies exist, write down the assumption.
 
 **Your turn.**
 
@@ -742,6 +736,8 @@ The split from pet goes two levels deep: owner\_id moves into pet, and then owne
 - If so, how do you split the table, and what does the ERD look like afterward?
 - Which assumptions did you make about the rules, and have you recorded them?
 
+**After splitting.** When a table is still below 3NF, 3.5 ends with the ERD as it will be once the splits are applied, and the tables and columns after splitting. Apply the split on the Normalization tab when the design should match.
+
 **Watch out.**
 
 - Deriving dependencies from sample data alone. A coincidence in five rows is not a rule.
@@ -749,43 +745,22 @@ The split from pet goes two levels deep: owner\_id moves into pet, and then owne
 - Stopping after the first split. Redraw the diagram for every new table, because splitting can expose new problems.
 - Denormalizing on purpose for speed is legitimate, but do it only after normalizing, and document the reason.
 
-## Part 4: Design finalization
+## Part 4: Decisions and traceability
 
-Part 4 presents the final ERD after normalization, explains how you got there, and shows that the design delivers what Part 1 promised.
+Part 4 records why the design is the way it is, and shows that it delivers what Part 1 asked for.
 
-### 4.1 The final ERD
+### 4.1 Decision log
 
-**What it is.** The ERD as it stands after normalization: every entity and junction table, every key, every relationship, every data type. It replaces the draft from 3.1.
+**What it is.** One row per decision that shaped the design: what had to be decided, the options, what you chose, and why. Teams call these decision records.
 
-**Why it matters.** This is the diagram a developer would build from. Anything missing from it will be missing from the database.
-
-**How to write it.**
-
-1. Start from the draft ERD and apply every change that 3.5 produced.
-2. Replace any many-to-many link with its junction table.
-3. Check that each table has a primary key, and that each foreign key points to an existing key of the same type.
-4. Make sure every attribute from 2.3 either appears or has a recorded reason for being left out.
-5. Make sure every table has a row in your 3.5 proof table.
-
-**Your turn.**
-
-- Is every table from your normalization proof on the diagram, with its keys and types?
-- What changed between your first ERD and this one, and why?
-- Could a developer build the database from this diagram alone?
-
-**Watch out.** Don’t present the final ERD without saying what changed. The comparison with the draft is how a reader sees that normalization actually did something.
-
-### 4.2 Process summary
-
-**What it is.** A short account of how you developed the design, with the reasons for your decisions, including every adjustment you made after normalization.
-
-**Why it matters.** The ERD shows *what* you decided. This section shows *why*, which is what lets someone else trust it, review it, or change it later. It is also the section a future agent or teammate will read first.
+**Why it matters.** The ERD shows *what* you decided. The log shows *why*, which is what lets someone else trust it, review it, or change it later without undoing something on purpose. It is also where a future teammate looks first.
 
 **How to write it.**
 
-1. Tell the story in order: the scenario and stakeholders, the main requirements, the modeling approach, the key include and exclude decisions, keys and relationships and types, what normalization found, and the assumptions you made.
-2. Back the story with a decision log. One row per meaningful decision.
-3. Keep it to what changed your design. Skip the steps that were routine.
+1. Add a row when you make the decision, not at the end, while you still remember the options.
+2. Name the options you actually weighed, not every option that exists.
+3. Give the reason in terms of a requirement, a rule, or an assumption (A-2, BR-04), so the reason can be checked.
+4. Skip routine steps. A table getting a primary key is not a decision; choosing the clinic’s code over a generated number is.
 
 **Example decision log:**
 
@@ -798,17 +773,15 @@ Part 4 presents the final ERD after normalization, explains how you got there, a
 | Reorder rule | Constraint, or application | Application report | A constraint can’t act on a level being reached |
 | Corrected orders | Overwrite, or link the new order to the old | replaces\_order\_id | Keeps the history of what was ordered |
 
-**Example process paragraph.** *I began by listing the clinic’s stakeholders and took eight requirements and nine rules from the brief. I chose an entity-relationship model because the target is a relational DBMS with transactional work. The visit spreadsheet failed 2NF and 3NF, so I split it into owner, pet, vet, visit, treatment and the visit lines, which resolves the visit–treatment many-to-many. The stock tables were already in 3NF. I assumed prices stay fixed until the price list changes, and recorded that as A-2.*
-
 **Your turn.**
 
 - What were the three or four decisions that most shaped the design?
 - What did you change after normalization, and why?
-- What did you assume that the scenario did not say?
+- What did you assume that the request did not say?
 
-**Watch out.** Don’t write a diary (“first I did this, then I did that”). Write decisions and reasons.
+**Watch out.** Don’t write a diary (“first I did this, then I did that”). Write decisions and reasons. A decision with no options listed is usually a fact, not a decision.
 
-### 4.3 How the design achieves the end result
+### 4.2 Traceability: how the design meets the requirements
 
 **What it is.** An argument, with evidence, that the final design delivers the end result from 1.4 and meets the user requirements, business processes, and restrictions from Part 1.
 
@@ -821,7 +794,7 @@ Part 4 presents the final ERD after normalization, explains how you got there, a
 3. Be honest about what the schema alone does not do. Some requirements need application code or database accounts.
 4. Close with remaining risks and next steps.
 
-**Fill from the requirements, rules, questions and tables** adds the missing rows and fills only the empty cells. **Where** gets the tables and columns each item's own words name ("look up a customer by phone" → `customer (phone)`), plus any table whose 2.2 candidate traces to the item. A rule's **How** gets its own *Enforced by* choice. Check each Where: an item that names no table stays empty for you to fill. The rest of **How** is yours to write.
+**Fill from the requirements, rules, questions and tables** adds the missing rows and fills only the empty cells. **Where** gets the tables and columns each item's own words name ("look up a customer by phone" → `customer (phone)`), plus any table whose 2.1 candidate traces to the item. A rule's **How** gets its own *Enforced by* choice. Check each Where: an item that names no table stays empty for you to fill. The rest of **How** is yours to write.
 
 **Example traceability table:**
 
@@ -859,43 +832,7 @@ GROUP BY v.visit_id;
 - Skipping the non-functional requirements. They are easy to forget and part of “user requirements”.
 - Hiding a gap. Naming it is a sign of good analysis, not weakness.
 
-## Reusing the document for agent prompts
-
-The document already holds what a code-generating agent otherwise has to guess: why the system exists, who it is for, what it must do, which rules it must obey, what data it stores, and how to tell when it is right.
-
-- **Stable IDs.** G1, UR-01, BR-01, Q1. An agent can be told “implement UR-02 and BR-04” and a reviewer can check it.
-- **A check on every requirement.** The “Check” column is the acceptance test. Without it, “done” is a matter of opinion.
-- **An enforcement point on every rule.** It tells the agent whether a rule belongs in a constraint, a trigger, or application code.
-- **Explicit scope and assumptions.** Out-of-scope and assumption lists stop an agent from inventing features or silently filling gaps.
-- **What before how.** Parts 1 and 2 say what is needed. Parts 3 and 4 say how it is built.
-
-A prompt skeleton built from the document:
-
-```text
-ROLE AND CONTEXT
-You are building [project name] for [stakeholders]. Purpose: [1.1 purpose].
-
-SCOPE
-In scope: [0.1]. Out of scope: [0.1]. Assumptions: [0.1]. Do not add anything out of scope.
-
-REQUIREMENTS (implement all Musts)
-[1.2 table: ID, requirement, priority]
-
-RULES (each must be enforced where stated)
-[1.3 rules table]
-
-DATA MODEL (authoritative; do not change it without asking)
-[schema.sql from the export (the DDL), or the 4.1 final tables plus the 3.4 types and constraints]
-
-ACCEPTANCE
-[1.4 questions, each with its expected query path, plus the success checklist]
-
-OUTPUT
-Target DBMS: [0.1]. Produce: [DDL, migrations, seed data, tests].
-If anything is ambiguous, list your question instead of guessing.
-```
-
-## Sources
+## Further reading
 
 The running example, Riverbend Vet Clinic, is invented for this guide and matches the Example design in Schema Studio.
 

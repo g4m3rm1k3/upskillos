@@ -117,7 +117,9 @@ const orBlank = (v, hint = '____') => (blank(v) ? hint : String(v).trim())
 export function emptyDocData() {
   return {
     header: { name: '', version: '1.0', author: '', readers: '', inScope: '', outScope: '', assumptions: '', dbms: 'SQLite', scenario: '' },
+    revisions: [],
     stakeholders: [],
+    glossary: [],
     purpose: '',
     goals: [],
     requirements: [],
@@ -126,14 +128,11 @@ export function emptyDocData() {
     processes: [],
     rules: [],
     endResult: { description: '', questions: [], checklist: [] },
-    modeling: { considered: '', chosen: 'Entity-relationship model, normalized to 3NF', reason: '', notation: 'Crow’s foot' },
     candidates: [],
     decisions: [],
-    summary: '',
     trace: [],
     schemaGaps: '',
     gaps: '',
-    sources: [],
     notes: {},
     excludeTables: [],
     excludeSections: [],
@@ -157,6 +156,8 @@ export const GRIDS = {
     { key: 'where', label: 'Enforced where: constraint, trigger, or application', doc: 'Enforced by', width: '30%', options: ['', ...RULE_WHERE], other: true }],
   candidates: [{ key: 'candidate', label: 'Candidate' }, { key: 'decision', label: 'Decision', doc: 'Decision', options: ['Entity', 'Entity (junction)', 'Attribute', 'Left out', 'Entities'], width: 150 },
     { key: 'reason', label: 'Reason' }, { key: 'ref', label: 'Requirement or rule', doc: 'Traces to', width: '20%', link: true }],
+  revisions: [{ key: 'version', label: 'Version', width: 80 }, { key: 'date', label: 'Date', width: 110 }, { key: 'by', label: 'By', width: '16%' }, { key: 'change', label: 'What changed' }],
+  glossary: [{ key: 'term', label: 'Term', width: '20%' }, { key: 'meaning', label: 'What it means here' }, { key: 'aka', label: 'Also called', doc: 'Also called', width: '22%' }],
   decisions: [{ key: 'decision', label: 'Decision' }, { key: 'options', label: 'Options' }, { key: 'choice', label: 'Choice' }, { key: 'reason', label: 'Reason' }],
   trace: [{ key: 'item', label: 'Item (G, UR, BR, or Q)', doc: 'Item', width: '22%', link: true }, { key: 'how', label: 'How the design meets it', doc: 'How the design satisfies it' }, { key: 'where', label: 'Where: tables and columns', doc: 'Tables and columns' }],
 }
@@ -192,7 +193,7 @@ export function withStakeholders(data, next) {
 }
 
 // The section each form table is in.
-export const GRID_SECTION = { stakeholders: '0.2', requirements: '1.2', rules: '1.3', candidates: '2.2', decisions: '4.2', trace: '4.3' }
+export const GRID_SECTION = { revisions: '0.1', stakeholders: '0.2', glossary: '0.3', requirements: '1.2', rules: '1.3', candidates: '2.1', decisions: '4.1', trace: '4.2' }
 
 // ── Links: cells that name goals, objectives, requirements, rules, and questions ──
 // A link cell holds IDs ("UR-01, BR-03"). IDs are positions, so moving or deleting an item
@@ -293,7 +294,7 @@ function gridTable(data, name, rows, idOf) {
 export function docDataOf(design) {
   const d = emptyDocData()
   const saved = design.docData || {}
-  return { ...d, ...saved, header: { ...d.header, ...saved.header }, endResult: { ...d.endResult, ...saved.endResult }, modeling: { ...d.modeling, ...saved.modeling }, notes: { ...saved.notes }, columns: { ...saved.columns } }
+  return { ...d, ...saved, header: { ...d.header, ...saved.header }, endResult: { ...d.endResult, ...saved.endResult }, notes: { ...saved.notes }, columns: { ...saved.columns } }
 }
 
 // The design as the document sees it: without the tables left out of the document.
@@ -306,31 +307,29 @@ export const docTitle = data => orBlank(data?.header?.name, 'Database')
 
 // The sections, in order, with the part each belongs to. auto: written from the design.
 export const PARTS = [
-  { id: '0', title: '0. Project header and stakeholders' },
-  { id: '1', title: '1. Requirement gathering' },
-  { id: '2', title: '2. Conceptual design' },
-  { id: '3', title: '3. Design revision' },
-  { id: '4', title: '4. Design finalization' },
+  { id: '0', title: '0. Overview' },
+  { id: '1', title: '1. Requirements' },
+  { id: '2', title: '2. Data model' },
+  { id: '3', title: '3. Schema' },
+  { id: '4', title: '4. Decisions and traceability' },
 ]
 export const SECTIONS = [
-  { id: '0.1', title: 'Header' },
+  { id: '0.1', title: 'Project header' },
   { id: '0.2', title: 'Stakeholders' },
+  { id: '0.3', title: 'Glossary' },
   { id: '1.1', title: 'Purpose, goals, and objectives' },
-  { id: '1.2', title: 'User requirements' },
-  { id: '1.3', title: 'Business processes and restrictions' },
-  { id: '1.4', title: 'End result' },
-  { id: '2.1', title: 'Modeling approach' },
-  { id: '2.2', title: 'What is in the model and what is left out' },
-  { id: '2.3', title: 'Data sets: entities and attributes', auto: true },
-  { id: '3.1', title: 'Draft ERD', auto: true },
+  { id: '1.2', title: 'Requirements and roles' },
+  { id: '1.3', title: 'Business processes and rules' },
+  { id: '1.4', title: 'Questions the database must answer' },
+  { id: '2.1', title: 'What is in the model and what is left out' },
+  { id: '2.2', title: 'Entities and attributes', auto: true },
+  { id: '3.1', title: 'ERD', auto: true },
   { id: '3.2', title: 'Primary and foreign keys', auto: true },
   { id: '3.3', title: 'Table relationships', auto: true },
   { id: '3.4', title: 'Data types and sizes', auto: true },
   { id: '3.5', title: 'Normalization', auto: true },
-  { id: '4.1', title: 'Final ERD', auto: true },
-  { id: '4.2', title: 'Process summary' },
-  { id: '4.3', title: 'How the design achieves the end result' },
-  { id: 'sources', title: 'Sources' },
+  { id: '4.1', title: 'Decision log' },
+  { id: '4.2', title: 'Traceability: how the design meets the requirements' },
 ]
 
 // IDs the forms show beside each row.
@@ -360,14 +359,17 @@ function sectionBody(id, design, data, ctx) {
       const field = (label, v) => (blank(v) ? null : `- ${label}: ${String(v).trim()}`)
       const sc = lines(h.scenario)
       return [[
-        field('Name', h.name), `- Version and date: ${[h.version, ctx.date].filter(x => !blank(x)).join(', ')}`, field('Author', h.author),
+        field('Name', h.name), `- Version and date: ${[h.version, ctx.date].filter(x => !blank(x)).join(', ')}`, field('Owner', h.author),
         field('Intended readers', h.readers), field('In scope', h.inScope), field('Out of scope', h.outScope),
         as.length ? `- Assumptions:\n${as.map(a => `  - ${a}`).join('\n')}` : null,
-        field('Target DBMS', h.dbms), sc.length === 1 ? field('Original request', sc[0]) : sc.length ? '- Original request:' : null,
-      ].filter(Boolean).join('\n'), ...(sc.length > 1 ? [sc.map(x => `> ${x}`).join('\n>\n')] : [])]
+        field('Database engine', h.dbms), sc.length === 1 ? field('Original request', sc[0]) : sc.length ? '- Original request:' : null,
+      ].filter(Boolean).join('\n'), ...(sc.length > 1 ? [sc.map(x => `> ${x}`).join('\n>\n')] : []),
+      ...(data.revisions.some(r => !blank(r.change)) ? ['Revision history:', gridTable(data, 'revisions', data.revisions.filter(r => !blank(r.change)))] : []), ...notes]
     }
     case '0.2':
       return [gridTable(data, 'stakeholders', data.stakeholders), ...notes]
+    case '0.3':
+      return [gridTable(data, 'glossary', data.glossary.filter(g => !blank(g.term))), ...notes]
     case '1.1':
       return [blank(data.purpose) ? '' : `Purpose: ${data.purpose.trim()}`,
         data.goals.filter(g => !blank(g.text)).map((g, gi) => [`- ${ids.goal(gi)}: ${g.text.trim()}`, ...(g.objectives || []).filter(o => !blank(o)).map((o, oi) => `  - ${ids.objective(gi, oi)}: ${o.trim()}`)].join('\n')).join('\n'), ...notes]
@@ -398,13 +400,9 @@ function sectionBody(id, design, data, ctx) {
       return [orBlank(data.endResult.description, ''),
         ...(qs.length ? ['Questions the database must answer:', qs.map(([i, q]) => `- ${ids.question(i)}: ${q.trim()}`).join('\n')] : []),
         ...(cl.length ? ['Success checklist:', cl.map(c => `- [${c.done ? 'x' : ' '}] ${c.text.trim()}`).join('\n')] : []), ...notes]
-    case '2.1': {
-      const m = data.modeling
-      return [[['Approaches considered', m.considered], ['Chosen approach', m.chosen], ['Rationale', m.reason], ['Notation', m.notation]].filter(([, v]) => !blank(v)).map(([k, v]) => `- ${k}: ${v.trim()}`).join('\n'), ...notes]
-    }
-    case '2.2':
+    case '2.1':
       return [gridTable(data, 'candidates', data.candidates), ...notes]
-    case '2.3':
+    case '2.2':
       return [...design.tables.flatMap(t => {
         const key = t.columns.filter(c => c.pk).map(c => c.name)
         return [`Entity: ${t.name}. Identifier: ${key.length ? list(key) : 'none'}`, table(['Attribute', 'Meaning', 'Example', 'Required', 'Notes'],
@@ -413,7 +411,7 @@ function sectionBody(id, design, data, ctx) {
       }), ...(rels.length ? ['Relationships:',
         rels.map(r => `- Each ${r.to.name} has ${childWords(r)} ${r.from.name}; each ${r.from.name} belongs to ${parentWords(r)} ${r.to.name} (through ${r.fromColumn.name}).`).join('\n')] : []), ...notes]
     case '3.1':
-      return [`![Draft ERD](${images.draft})`, 'Tables and columns:', glance(design.tables), ...notes]
+      return [`![ERD](${images.draft})`, 'Tables and columns:', glance(design.tables), ...notes]
     case '3.2':
       return [table(['Table', 'Primary key', 'Foreign keys and what they point to', 'Other unique columns'], design.tables.map(t => [t.name,
         list(t.columns.filter(c => c.pk).map(c => c.name)) || 'None',
@@ -435,20 +433,19 @@ function sectionBody(id, design, data, ctx) {
           return [t.name, list(a.key) || 'None', dependencyGroups(t).map(g => `${list(g.from)} → ${g.to.join(', ')}`).join('; '),
             n >= 1 ? 'Yes' : 'No', n >= 2 ? 'Yes' : 'No', n >= 3 ? 'Yes' : 'No',
             a.intended ? `${a.form} (denormalized by design)` : a.assumed ? '3NF (assumed)' : n === 3 ? '3NF' : `${a.form}; split`]
-        })), ...notes]
+        })), ...(() => {
+          // Tables still below 3NF: the ERD with their splits applied, so the reader sees the schema to build.
+          const splits = nfs.filter(([t, a]) => a.issues.length && !t.keepForm)
+          if (!splits.length || !images.finalDesign) return []
+          return ['After splitting:', `![ERD after normalization](${images.final})`,
+            splits.map(([t, a]) => `- ${t.name} splits into ${splitTable(t, []).map(x => x.name).join(', ')} to remove ${a.issues.length} ${a.form === '1NF' ? 'partial/transitive' : 'transitive'} dependenc${a.issues.length === 1 ? 'y' : 'ies'}.`).join('\n'),
+            'Tables and columns after splitting:', glance(images.finalDesign.tables)]
+        })(), ...notes]
     case '4.1': {
-      const splits = nfs.filter(([t, a]) => a.issues.length && !t.keepForm)
-      return [`![Final ERD](${images.final})`, 'Changes from the draft ERD:', splits.length
-        ? splits.map(([t, a]) => `- ${t.name} was split to remove ${a.issues.length} ${a.form === '1NF' ? 'partial/transitive' : 'transitive'} dependenc${a.issues.length === 1 ? 'y' : 'ies'}: ${splitTable(t, []).map(x => x.name).join(', ')}.`).join('\n')
-        : '- None. Every table was already in 3NF or is denormalized by design.', ...notes,
-      ...(images.finalDesign ? ['Final tables and columns:', glance(images.finalDesign.tables)] : [])]
+      const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '' }))
+      return [gridTable(data, 'decisions', [...data.decisions, ...kept]), ...notes]
     }
     case '4.2': {
-      const kept = nfs.filter(([, a]) => a.intended).map(([t, a]) => ({ decision: `Normal form of ${t.name}`, options: '3NF, or keep denormalized', choice: `Keep in ${a.form}`, reason: '' }))
-      return [orBlank(data.summary, ''),
-        gridTable(data, 'decisions', [...data.decisions, ...kept]), ...notes]
-    }
-    case '4.3': {
       const appRules = [...data.rules.map((r, i) => [ids.rule(i), r.text, r.where]).filter(r => /app|trigger|code/i.test(r[2] || '')),
         ...rules.filter(r => /Application/.test(r[3])).map(r => [r[0], r[1], r[3]])]
       const beyond = [orBlank(data.schemaGaps, ''), appRules.map(r => `- ${r[0]}: ${r[1]} (${r[2] || 'application'})`).join('\n')].filter(Boolean).join('\n\n')
@@ -456,8 +453,6 @@ function sectionBody(id, design, data, ctx) {
         ...(beyond ? ['Rules enforced outside the schema:', beyond] : []),
         ...(blank(data.gaps) ? [] : ['Gaps and next steps:', data.gaps.trim()]), ...notes]
     }
-    case 'sources':
-      return [data.sources.filter(x => !blank(x)).map(x => `- ${x.trim()}`).join('\n')]
     default:
       return []
   }
@@ -487,11 +482,9 @@ export function designDoc(design, { data = docDataOf(design), date = new Date().
   for (const sec of SECTIONS) {
     if (isExcluded(data, sec.id)) continue
     const p = sec.id.split('.')[0]
-    if (sec.id !== 'sources' && p !== part) { part = p; out.push(`## ${PARTS.find(x => x.id === p).title}`) }
-    out.push(sec.id === 'sources' ? '## Sources' : `### ${sec.id} ${sec.title}`)
-    const body = sectionBody(sec.id, design, data, ctx).filter(Boolean)
-    if (sec.id === 'sources' && !body.length) { out.pop(); continue }
-    out.push(...body)
+    if (p !== part) { part = p; out.push(`## ${PARTS.find(x => x.id === p).title}`) }
+    out.push(`### ${sec.id} ${sec.title}`)
+    out.push(...sectionBody(sec.id, design, data, ctx).filter(Boolean))
   }
   return out.join('\n\n') + '\n'
 }
@@ -506,20 +499,20 @@ export function exportChecks(design, data) {
   for (const t of d.tables) {
     const a = analyzeTable(t)
     if (a.assumed) add('warning', `${t.name}: functional dependencies not reviewed (3NF?). Its normalization proof is an assumption.`, { tableId: t.id, section: '3.5' })
-    else if ((a.form === '1NF' || a.form === '2NF') && !a.intended) add('info', `${t.name} is in ${a.form}. The document shows it split in the final ERD; apply the split if the design should match.`, { tableId: t.id, section: '4.1' })
+    else if ((a.form === '1NF' || a.form === '2NF') && !a.intended) add('info', `${t.name} is in ${a.form}. The document shows it split under 3.5; apply the split if the design should match.`, { tableId: t.id, section: '3.5' })
   }
   const noNote = d.tables.reduce((n, t) => n + t.columns.filter(c => blank(c.note)).length, 0)
-  if (noNote) add('info', `${noNote} column${noNote === 1 ? ' has' : 's have'} no Description, so 2.3’s Meaning is empty for ${noNote === 1 ? 'it' : 'them'}.`, { section: '2.3' })
+  if (noNote) add('info', `${noNote} column${noNote === 1 ? ' has' : 's have'} no Description, so 2.2’s Meaning is empty for ${noNote === 1 ? 'it' : 'them'}.`, { section: '2.2' })
   const sectionFilled = {
     '0.1': !blank(data.header.name), '0.2': data.stakeholders.length > 0, '1.1': !blank(data.purpose) && data.goals.length > 0,
     '1.2': data.requirements.some(r => !blank(r.text)), '1.3': data.rules.some(r => !blank(r.text)) || data.processes.length > 0,
-    '1.4': data.endResult.questions.some(q => !blank(q)), '2.1': !blank(data.modeling.reason), '2.2': data.candidates.length > 0,
-    '4.2': !blank(data.summary), '4.3': data.trace.some(x => !blank(x.how)),
+    '1.4': data.endResult.questions.some(q => !blank(q)), '2.1': data.candidates.length > 0,
+    '4.2': data.trace.some(x => !blank(x.how)),
   }
   for (const sec of SECTIONS) if (sectionFilled[sec.id] === false && !isExcluded(data, sec.id)) add('warning', `${sec.id} ${sec.title} is empty.`, { section: sec.id })
   if (!isExcluded(data, '1.3')) data.rules.forEach((r, i) => { if (!blank(r.text) && blank(r.where)) add('warning', `${ids.rule(i)} has no enforcement point.`, { section: '1.3' }) })
   // Links: none to an item that isn't in the document, and every goal, requirement, rule and
-  // question linked from somewhere (2.2, 4.3, or a links column of your own).
+  // question linked from somewhere (2.1, 4.2, or a links column of your own).
   const targets = linkTargets(data)
   const real = new Set(targets.map(t => t.id))
   const linked = new Set()
@@ -558,7 +551,7 @@ export function exportChecks(design, data) {
   // The processes' data map (1.3).
   if (!isExcluded(data, '1.3')) for (const m of mappingIssues(d, data)) add(m.level, `1.3: ${m.text}`, { section: '1.3' })
   for (const t of targets) {
-    if (t.kind !== 'Objectives' && !linked.has(t.id)) add('warning', `${t.id} isn’t linked from any table (2.2, 4.3, or a links column).`, { section: isExcluded(data, '4.3') ? t.section : '4.3' })
+    if (t.kind !== 'Objectives' && !linked.has(t.id)) add('warning', `${t.id} isn’t linked from any table (2.1, 4.2, or a links column).`, { section: isExcluded(data, '4.2') ? t.section : '4.2' })
   }
   const rank = { error: 0, warning: 1, info: 2 }
   return out.sort((a, b) => rank[a.level] - rank[b.level])

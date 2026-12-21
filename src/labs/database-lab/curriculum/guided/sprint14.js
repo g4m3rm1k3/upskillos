@@ -1,4 +1,4 @@
-// Sprint 14: candidates (design document 2.1 and 2.2): every noun from the earlier sections is
+// Sprint 14: candidates (design document 2.1): every noun from the earlier sections is
 // decided as an entity, a junction, an attribute, or left out, with the reason written down.
 const DEC = [{ id: 'entity', label: 'Entity' }, { id: 'junction', label: 'Entity (junction)' }, { id: 'attribute', label: 'Attribute' }, { id: 'out', label: 'Left out' }]
 const sortc = (id, scene, items) => ({ id, type: 'sort', case: scene, question: 'Decide each candidate.', categories: DEC, items })
@@ -13,7 +13,7 @@ export default {
   accent: '#059669',
   skills: ['relationships', 'document'],
   headline: 'Decide every noun on purpose, and write down why',
-  intro: 'By now the document is full of nouns: member, tool, loan, due date, clipboard, donor, fault. Section 2.2 lists each one as a candidate and decides it: an entity (a table), a junction entity (a table that links two others in a many-to-many), an attribute (a column of some entity), or left out. The reason column is what a reviewer reads: it shows the decision was made, not stumbled into.',
+  intro: 'By now the document is full of nouns: member, tool, loan, due date, clipboard, donor, fault. Section 2.1 lists each one as a candidate and decides it: an entity (a table), a junction entity (a table that links two others in a many-to-many), an attribute (a column of some entity), or left out. The reason column is what a reviewer reads: it shows the decision was made, not stumbled into.',
   seedSql: '',
   stages: [
     {
@@ -124,7 +124,7 @@ export default {
     {
       id: 'model', label: 'Why this model', kind: 'practice', need: 3,
       teach: [
-        'Section 2.1 says which kind of model you chose and why: usually an entity-relationship model, normalized to 3NF, drawn in crow’s foot notation. The reason should come from the client: many related things, rules that must hold, questions that join them.',
+        'Before any candidate is decided, know why a relational model fits at all: usually an entity-relationship model, normalized to 3NF, drawn in crow’s foot notation. The reason comes from the client: many related things, rules that must hold, questions that join them.',
       ],
       prompt: 'Pick the reason that fits the client.',
       rounds: [
@@ -151,12 +151,12 @@ export default {
       ],
     },
     {
-      id: 'wrap', label: 'Your 2.2', kind: 'message',
+      id: 'wrap', label: 'Your 2.1', kind: 'message',
       from: 'Priya Nair',
       paragraphs: [
         'Thirteen nouns, thirteen decisions, each with a reason. Category became a table, donor became a column, age and counts are calculated, shifts are out. I can see why every table exists.',
       ],
-      closing: 'In Schema Studio’s 2.2, “Fill from 1.3, Scratch and tables” lists the candidates for you; you make each decision and write each reason. Next sprint: the dependency diagrams that prove each table is in 3NF.',
+      closing: 'In Schema Studio’s 2.1, “Fill from 1.3, Scratch and tables” lists the candidates for you; you make each decision and write each reason. Next sprint: the dependency diagrams that prove each table is in 3NF.',
     },
   ],
 }

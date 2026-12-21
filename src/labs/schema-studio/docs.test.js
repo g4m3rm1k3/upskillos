@@ -9,7 +9,7 @@ const md = designDoc(design, { date: '2026-12-20' })
 describe('design document', () => {
   it('writes the example’s filled-in answers and the generated parts', () => {
     expect(md).toMatch(/^# Riverbend Vet Clinic Records: Database Requirements and Design/)
-    expect(md).toContain('- Author: Your name')
+    expect(md).toContain('- Owner: Dana Ruiz, practice manager')
     expect(md).toContain('  - A-2: A treatment’s price is fixed until the clinic changes its price list.')
     expect(md).toContain('| UR-01 | F | Receptionists register an owner')
     expect(md).toContain('| Practice manager | R | R | C R U | all | R |')
@@ -50,7 +50,7 @@ describe('design document', () => {
     const bare = { tables: design.tables.map(t => ({ ...t, fdReviewed: false, columns: t.columns.map(c => ({ ...c, dependsOn: [] })) })) }
     const checks = exportChecks(bare, emptyDocData())
     expect(checks.some(c => /not reviewed/.test(c.text) && c.section === '3.5')).toBe(true)
-    expect(checks.some(c => c.text === '1.2 User requirements is empty.')).toBe(true)
+    expect(checks.some(c => c.text === '1.2 Requirements and roles is empty.')).toBe(true)
   })
 
   it('uses the writer’s own columns: renamed, hidden, and added', () => {
@@ -75,7 +75,7 @@ describe('design document', () => {
     const md = designDoc(d, { data, date: '2026-12-20' })
     expect(md).not.toContain('0.2 Stakeholders')
     expect(md).not.toContain('Business rules:')
-    expect(md).toContain('1.2 User requirements')
+    expect(md).toContain('1.2 Requirements and roles')
     // The rules are gone, so links to them point at nothing.
     const texts = exportChecks(d, data).map(c => c.text)
     expect(texts.some(t => /links to BR-01, which isn’t in the document/.test(t))).toBe(true)
@@ -88,8 +88,8 @@ describe('design document', () => {
     data.candidates[0].ref = 'UR-01, UR-42'
     data.trace = data.trace.filter(x => !x.item.includes('UR-08'))
     const texts = exportChecks(d, data).map(c => c.text)
-    expect(texts).toContain('2.2: row 1 links to UR-42, which isn’t in the document.')
-    expect(texts).toContain('UR-08 isn’t linked from any table (2.2, 4.3, or a links column).')
+    expect(texts).toContain('2.1: row 1 links to UR-42, which isn’t in the document.')
+    expect(texts).toContain('UR-08 isn’t linked from any table (2.1, 4.2, or a links column).')
   })
 
   it('renumbers links when items move or are deleted', () => {
@@ -117,7 +117,7 @@ describe('design document', () => {
       else if (typeof v === 'string' && !v.trim()) blanks.push(path)
     }
     walk({ ...data, notes: undefined, columns: undefined }, 'doc')
-    for (const s of SECTIONS) if (s.id !== 'sources' && !data.notes[s.id]?.trim()) blanks.push(`notes ${s.id}`)
+    for (const s of SECTIONS) if (!data.notes[s.id]?.trim()) blanks.push(`notes ${s.id}`)
     for (const t of d.tables) {
       for (const c of t.columns) if (!c.note?.trim()) blanks.push(`${t.name}.${c.name} description`)
       if (!t.rows.length) blanks.push(`${t.name} sample rows`)
@@ -160,7 +160,7 @@ describe('design document', () => {
     const { readFileSync } = await import('node:fs')
     const guide = readFileSync(new URL('./docGuide.md', import.meta.url), 'utf8')
     expect(guide).not.toMatch(/Pinecrest|member_id/)
-    for (const s of SECTIONS.filter(x => x.id !== 'sources')) expect(guide).toMatch(new RegExp(`^### ${s.id.replace('.', '\\.')} `, 'm'))
+    for (const s of SECTIONS) expect(guide).toMatch(new RegExp(`^### ${s.id.replace('.', '\\.')} `, 'm'))
   })
 
   it('turns the document into a Word file with its tables and images', async () => {

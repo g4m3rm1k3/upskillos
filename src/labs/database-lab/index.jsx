@@ -3,8 +3,10 @@
 // This file holds the lab's frame (sprint list, skill mastery, progress) and its one
 // in-browser SQLite database, which the stages reach through the `db` object below.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link2, RotateCcw } from 'lucide-react'
+import { FileText, Link2, RotateCcw } from 'lucide-react'
 import { useEntryLink } from '../../utils/entryLinks.js'
+import { useOpenLab } from '../../components/desktop/useOpenLab.js'
+import { documentLink } from '../schema-studio/lessons.js'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
 import { GUIDED_SPRINTS, getGuidedSprint } from './curriculum/guided/index.js'
 import { createDatabase, introspectSchema, runQuery, runSqlScript } from '../db-shared/dbEngine.js'
@@ -90,8 +92,12 @@ export default function DatabaseDesignLab() {
 
   // A link to a sprint and stage (#/lab/database-lab?sprint=3&stage=5) opens it; a stage not yet
   // reached opens the furthest one reached instead, so a link never skips the work before it.
+  // Opened from a section of Schema Studio's document: a way back to it (null when opened any other way).
+  const [returnTo, setReturnTo] = useState(null)
+  const openLab = useOpenLab()
   useEntryLink('database-lab', search => {
     const q = new URLSearchParams(search)
+    setReturnTo(q.get('from') === 'schema-studio' && q.get('sec') ? q.get('sec') : null)
     const target = GUIDED_SPRINTS.find(s => String(s.number) === q.get('sprint'))
     if (!target) return
     const stage = Math.max(0, (Number(q.get('stage')) || 1) - 1)
@@ -185,6 +191,11 @@ export default function DatabaseDesignLab() {
             <strong>{sprint.title}</strong>
           </div>
           <div className="db-topbar-actions">
+            {returnTo && (
+              <button type="button" className="db-btn-ghost" title={`Back to section ${returnTo} of your design document in Schema Studio`} onClick={() => openLab('schema-studio', documentLink(returnTo))}>
+                <FileText size={14} /> Back to your document ({returnTo})
+              </button>
+            )}
             <button type="button" className="db-btn-ghost" title="A link that opens this sprint at this stage" onClick={copyLink}>
               <Link2 size={14} /> {copied ? 'Link copied' : 'Copy link'}
             </button>

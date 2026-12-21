@@ -1,7 +1,7 @@
-// Sprint 16: closing the document (4.2 decisions, 4.3 traceability): which choices to log and
+// Sprint 16: closing the document (4.1 decisions, 4.2 traceability): which choices to log and
 // how, how each goal, requirement, rule and question is met and where, and what the schema
 // cannot do by itself.
-const LOG = [{ id: 'log', label: 'Log it in 4.2' }, { id: 'skip', label: 'No need to log' }]
+const LOG = [{ id: 'log', label: 'Log it in 4.1' }, { id: 'skip', label: 'No need to log' }]
 const BY = [{ id: 'schema', label: 'The schema enforces it' }, { id: 'outside', label: 'Needs the app, a job or a person' }]
 const pick = (id, scene, question, right, why, wrongs) => ({ id, type: 'choose', case: scene, question, options: [{ text: right, correct: true, why }, ...wrongs.map(([text, w]) => ({ text, why: w }))] })
 const FERN = 'Fernwood’s final tables: member(member_id, name, phone, address, joined_on), category(category_id, name), tool(tool_id, tag_number, name, category_id, status, donated_by), loan(loan_id, member_id, tool_id, out_on, due_on, returned_on), repair(repair_id, tool_id, fault, reported_on, fixed_on).'
@@ -15,7 +15,7 @@ export default {
   accent: '#0d9488',
   skills: ['document'],
   headline: 'Show your reasoning, then show that every need is met, and where',
-  intro: 'Section 4.2 is the decision log: each choice where a reasonable designer could have gone another way, with the options and why you chose. Section 4.3 is the closing proof: one row per goal, Must requirement, rule and question, saying how the design meets it and which tables and columns do the work, followed by an honest list of what the schema does not do by itself.',
+  intro: 'Section 4.1 is the decision log: each choice where a reasonable designer could have gone another way, with the options and why you chose. Section 4.2 is the closing proof: one row per goal, Must requirement, rule and question, saying how the design meets it and which tables and columns do the work, followed by an honest list of what the schema does not do by itself.',
   seedSql: '',
   stages: [
     {
@@ -54,7 +54,7 @@ export default {
     {
       id: 'entry', label: 'A good entry', kind: 'practice', need: 3,
       teach: [
-        'A 4.2 entry has four parts: the decision (the question you faced), the options you considered, the choice, and the reason. The reason should point at a requirement, rule or risk, not at taste.',
+        'A 4.1 entry has four parts: the decision (the question you faced), the options you considered, the choice, and the reason. The reason should point at a requirement, rule or risk, not at taste.',
       ],
       prompt: 'Pick the best log entry.',
       rounds: [
@@ -91,7 +91,7 @@ export default {
     {
       id: 'trace', label: 'Trace each item', kind: 'practice', need: 4,
       teach: [
-        'Each 4.3 row: the item (G1, UR-03, BR-02, Q1), how the design meets it in one sentence, and where: the tables and columns. Schema Studio’s Fill button finds the tables each item names; you write the how.',
+        'Each 4.2 row: the item (G1, UR-03, BR-02, Q1), how the design meets it in one sentence, and where: the tables and columns. Schema Studio’s Fill button finds the tables each item names; you write the how.',
       ],
       prompt: 'Pick the right row.',
       rounds: [
@@ -142,7 +142,7 @@ export default {
     {
       id: 'outside', label: 'What the schema can’t do', kind: 'practice', need: 3,
       teach: [
-        'Finish 4.3 honestly: some requirements need the application, a scheduled job, database accounts, or a person. Listing them is what makes the proof trustworthy.',
+        'Finish 4.2 honestly: some requirements need the application, a scheduled job, database accounts, or a person. Listing them is what makes the proof trustworthy.',
       ],
       prompt: 'Sort each item.',
       rounds: [
@@ -173,12 +173,12 @@ export default {
       ],
     },
     {
-      id: 'wrap', label: 'Your 4.2 and 4.3', kind: 'message',
+      id: 'wrap', label: 'Your 4.1 and 4.2', kind: 'message',
       from: 'Priya Nair',
       paragraphs: [
         'Seven decisions with reasons, a row for every goal, requirement, rule and question, and a short list of what the database leaves to the app, the nightly job and me. I could hand this to the council.',
       ],
-      closing: 'In Schema Studio’s 4.2, log each decision as you make it, not at the end; in 4.3, the Fill button adds every row and the tables each names, and you write each “how”. Last sprint: a new client, the whole document, with less help.',
+      closing: 'In Schema Studio’s 4.1, log each decision as you make it, not at the end; in 4.2, the Fill button adds every row and the tables each names, and you write each “how”. Last sprint: a new client, the whole document, with less help.',
     },
   ],
 }

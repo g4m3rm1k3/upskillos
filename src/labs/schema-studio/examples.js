@@ -79,7 +79,7 @@ export function exampleDocData() {
   const role = (name, forWho, ...perms) => ({ role: name, for: forWho, perms: Object.fromEntries(areas.map((a, i) => [a, perms[i].split('')])) })
   return {
     header: {
-      name: 'Riverbend Vet Clinic Records', version: '1.0', author: 'Your name',
+      name: 'Riverbend Vet Clinic Records', version: '1.0', author: 'Dana Ruiz, practice manager',
       readers: 'The clinic owner and practice manager, to confirm it; the developer who builds the clinic app',
       inScope: 'Owners, pets, visits, treatments given, vets, medical stock, suppliers, stock orders',
       outScope: 'Appointment booking, staff payroll, card payments, the clinic website',
@@ -87,6 +87,10 @@ export function exampleDocData() {
       dbms: 'SQLite for the prototype; PostgreSQL in production',
       scenario: 'A small vet clinic with three vets keeps every visit on one wide spreadsheet: a row per treatment given, repeating the pet’s and owner’s details each time. Receptionists book visits and take payment, vets record the treatments, and the practice manager keeps the medical stock and orders it from two suppliers. The owner wants correct invoices and no more running out of vaccines.',
     },
+    revisions: [
+      { version: '0.1', date: '2026-03-02', by: 'Dana Ruiz', change: 'First draft from the owner’s meeting notes' },
+      { version: '1.0', date: '2026-03-16', by: 'Dana Ruiz', change: 'Visit sheet split to 3NF; stock ordering added; reviewed with the vets' },
+    ],
     stakeholders: [
       stake('Clinic owner', 'Owner, sponsor', 'Correct invoices; no stock-outs', 'Reads reports', 'H', 'H', 'Weekly meeting'),
       stake('Receptionists', 'Primary user, data entry', 'Fast check-in and billing', 'Create owners, pets and visits', 'M', 'H', 'Watch a morning at the desk'),
@@ -95,6 +99,12 @@ export function exampleDocData() {
       stake('Pet owners', 'Affected, reader', 'A correct bill', 'Read their invoice', 'L', 'H', 'Short survey at the desk'),
       stake('Suppliers', 'External', 'Clear orders', 'Receive orders', 'L', 'L', 'Their order forms'),
       stake('IT contractor', 'Maintainer', 'Backups and accounts', 'Administers the database', 'M', 'M', 'Email'),
+    ],
+    glossary: [
+      { term: 'Visit', meaning: 'One appointment: a pet seen by one vet on one day', aka: 'Consult, appointment' },
+      { term: 'Visit line', meaning: 'One treatment given during a visit, with its quantity', aka: 'Invoice line' },
+      { term: 'Treatment code', meaning: 'The clinic’s own short code for a treatment, printed on invoices', aka: 'Item code' },
+      { term: 'Reorder level', meaning: 'The stock count at which an item should be ordered again', aka: 'Minimum, par level' },
     ],
     purpose: 'The database exists to record every pet’s visits and treatments and the clinic’s medical stock, for the clinic’s staff, so that the clinic bills correctly and never runs out of supplies.',
     goals: [
@@ -169,12 +179,6 @@ export function exampleDocData() {
         { text: 'All five questions can be answered from the tables', done: true },
       ],
     },
-    modeling: {
-      considered: 'Entity-relationship model; UML class diagram; dimensional model',
-      chosen: 'Entity-relationship model, normalized to 3NF',
-      reason: 'The target is a relational DBMS and the work is mostly recording visits and stock movements, so every entity maps directly to a table. A dimensional model was rejected: the owner’s reports are simple totals, and a warehouse would add complexity with no benefit.',
-      notation: 'Crow’s foot',
-    },
     candidates: [
       { candidate: 'Owner', decision: 'Entity', reason: 'Own identity and several facts', ref: 'UR-01' },
       { candidate: 'Pet', decision: 'Entity', reason: 'Has its own history; one owner, many visits', ref: 'UR-01, BR-01' },
@@ -195,7 +199,6 @@ export function exampleDocData() {
       { decision: 'Reorder rule', options: 'Constraint, or application', choice: 'Application report', reason: 'A constraint can’t act on a level being reached' },
       { decision: 'Corrected orders', options: 'Overwrite, or link the new order to the old', choice: 'replaces_order_id', reason: 'Keeps the history of what was ordered' },
     ],
-    summary: 'I began by listing the clinic’s stakeholders and took eight requirements and nine rules from the brief. I chose an entity-relationship model because the target is a relational DBMS with transactional work. The visit spreadsheet failed 2NF and 3NF, so I split it into owner, pet, vet, visit, treatment and the visit lines, which also resolves the visit–treatment many-to-many. The stock tables were already in 3NF. I assumed prices stay fixed until the price list changes, and recorded that as A-2.',
     trace: [
       { item: 'G1, O1.1, UR-01', how: 'An owner’s details are stored once and every pet points to them', where: 'owner; pet.owner_id' },
       { item: 'UR-02', how: 'Each treatment given is a line with a quantity', where: 'visit_sheet (visit_id, treatment_code, quantity)' },
@@ -216,28 +219,23 @@ export function exampleDocData() {
     ],
     schemaGaps: 'UR-07 (staff-only access) needs database accounts or the application. UR-08 (backups) is an operations task.',
     gaps: 'Before the clinic changes a price, add price_charged to the visit lines (assumption A-2). Appointment booking could be a later project.',
-    sources: [
-      'Watt, A. Database Design, 2nd ed., chapters 11 and 12 (BCcampus).',
-      'Redgate, Normalization in Relational Databases: 1NF, 2NF, and 3NF.',
-    ],
     notes: {
       '0.1': 'Version 1.0 covers the first build. The original request is the clinic owner’s own description from the first meeting.',
+      '0.3': 'Staff say “invoice line” and “visit line” for the same thing; the database uses visit line.',
       '0.2': 'Receptionists and vets use the data most but have the least say over the budget, so every requirement is checked with them as well as with the owner.',
       '1.1': 'G1 and G2 come from the owner, G3 from the practice manager. Each objective is written so that one query can prove it.',
       '1.2': 'UR-09 is recorded as Won’t so that a later version can pick it up without arguing scope again. Only staff log in, so the roles are staff roles; pet owners never use the database directly.',
       '1.3': 'BR-08 is a business process, not a data rule: no constraint can make someone reorder stock, so a daily report meets it instead.',
       '1.4': 'Q5 is the owner’s question about vaccinations. Counting visit lines per vet answers it, so it needs no extra table.',
-      '2.1': 'The same model could be drawn as a UML class diagram for the developer; nothing in the design depends on the notation.',
-      '2.2': 'Species stays a column of pet for now. If the clinic later wants vaccine schedules by species, it becomes a table of its own.',
-      '2.3': 'The example values come from the clinic’s visit sheet, with the names changed.',
-      '3.1': 'The draft keeps the visit sheet as the clinic keeps it today, so the change made in 3.5 can be seen.',
-      '3.2': 'Treatment is keyed by the clinic’s own codes (see the decision log in 4.2); every other table uses a generated number.',
+      '2.1': 'Species stays a column of pet for now. If the clinic later wants vaccine schedules by species, it becomes a table of its own.',
+      '2.2': 'The example values come from the clinic’s visit sheet, with the names changed.',
+      '3.1': 'The diagram shows the visit sheet as the clinic keeps it today; 3.5 shows it split.',
+      '3.2': 'Treatment is keyed by the clinic’s own codes (see the decision log in 4.1); every other table uses a generated number.',
       '3.3': 'stock_order.replaces_order_id is optional: only a corrected order points back to the order it replaces.',
       '3.4': 'Money is DECIMAL(8,2) so totals add up to the penny, and dates are DATE, not text, so they sort and compare correctly.',
       '3.5': 'The visit sheet is the clinic’s spreadsheet as it is today; the stock tables were designed in 3NF from the start.',
-      '4.1': 'Build from the final ERD. The draft in 3.1 is kept only to show where the split came from.',
-      '4.2': 'Any decision here can be revisited; A-2 (fixed prices) is the one most likely to change.',
-      '4.3': 'UR-07 and UR-08 are met outside the tables, by database accounts and a backup job; the list below says which.',
+      '4.1': 'Any decision here can be revisited; A-2 (fixed prices) is the one most likely to change.',
+      '4.2': 'UR-07 and UR-08 are met outside the tables, by database accounts and a backup job; the list below says which.',
     },
   }
 }

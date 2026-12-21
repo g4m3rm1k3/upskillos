@@ -16,6 +16,7 @@ import DepDiagram from './DepDiagram.jsx'
 import { designDoc, docDataOf, docDesign, docImages, docTitle } from './docs.js'
 import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
+import { useEntryLink } from '../../utils/entryLinks.js'
 import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable, tidyDesign } from './model.js'
 import { exampleDesign } from './examples.js'
 import { createProject, deleteProject, keepVersion, listProjects, listVersions, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
@@ -84,6 +85,14 @@ export default function SchemaStudio() {
   const { design, commit, preview, undo, redo, reset, canUndo, canRedo } = useHistory(first.design)
   const [sel, setSel] = useState({ table: null, column: null })
   const [view, setView] = useState('diagram')
+  // A link into the document (?view=docs&sec=1.2, a lesson's "Back to your document") opens that section.
+  const [docsAt, setDocsAt] = useState(null)
+  useEntryLink('schema-studio', search => {
+    const q = new URLSearchParams(search)
+    if (q.get('view') !== 'docs') return
+    setView('docs')
+    setDocsAt({ sec: q.get('sec') })
+  })
   // The Database tab keeps its live database while you look at other tabs, once opened.
   const [dbOpened, setDbOpened] = useState(false)
   useEffect(() => { if (view === 'database') setDbOpened(true) }, [view])
@@ -433,7 +442,7 @@ export default function SchemaStudio() {
         </div>
       )}
       {view === 'scratch' && <ScratchView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} />}
-      {view === 'docs' && <DocsView projectId={projectId} design={design} commitTyping={commit} details={details} onExport={exportDocs} />}
+      {view === 'docs' && <DocsView projectId={projectId} design={design} commitTyping={commit} details={details} onExport={exportDocs} openAt={docsAt} />}
       {view === 'sql' && <SqlView design={design} onImport={onImport} />}
       {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView key={projectId} design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}

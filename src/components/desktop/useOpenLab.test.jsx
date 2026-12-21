@@ -6,7 +6,7 @@ import { useOpenLab } from './useOpenLab.js'
 
 const navigate = vi.fn()
 const openWindow = vi.fn()
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }))
+vi.mock('react-router-dom', () => ({ useNavigate: () => navigate, useInRouterContext: () => true }))
 vi.mock('./DesktopProvider.jsx', () => ({ useDesktop: () => ({ openWindow }) }))
 vi.mock('../../labs/labLoader.js', () => ({ getLabEntry: vi.fn() }))
 
