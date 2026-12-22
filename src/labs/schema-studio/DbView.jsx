@@ -3,29 +3,45 @@
 // database; "Rebuild" starts again from the design. Seed scripts (uploaded, generated or typed)
 // are saved with the design as a list, each switched on or off for the next rebuild.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Blocks, Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
+import { Blocks, Braces, Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { cellText, designSql, updateTable } from './model.js'
 import { enabledSeedSql, generateSeed, newSeedName, seedScripts, withSeeds } from './seed.js'
 import { downloadBlob, downloadText } from './exportPng.js'
 import SqlEditor from './SqlEditor.jsx'
 import QueryBuilder from './QueryBuilder.jsx'
-import { emptyQuery } from './querybuild.js'
+import { emptyQuery, rowsAsJson } from './querybuild.js'
 
 // Bytes as short hex: a 16-byte ID shows as 58b8cc04…; the full X'…' literal is its tooltip.
 const blobText = v => (v.length > 8 ? `${cellText(v.slice(0, 4)).slice(2, -1)}…` : cellText(v)) + ` (${v.length} bytes)`
 
 export const errorText = e => (e ? (typeof e === 'string' ? e : [e.title, e.hint, e.raw && e.raw !== e.title ? `SQLite said: ${e.raw}` : ''].filter(Boolean).join('\n')) : '')
 
+const isEmpty = v => v === null || v === ''
+
 function ResultGrid({ res }) {
+  const [hideEmpty, setHideEmpty] = useState(false)
+  const [copied, setCopied] = useState('')
   if (!res.columns?.length) return null
+  const all = res.columns.map((_, i) => i)
+  const empty = all.filter(i => res.values.every(r => isEmpty(r[i])))
+  const keep = hideEmpty ? all.filter(i => !empty.includes(i)) : all
+  const copy = async () => {
+    const text = JSON.stringify(rowsAsJson(res.columns, res.values, keep), null, 2)
+    try { await navigator.clipboard.writeText(text); setCopied(`Copied ${res.values.length} row${res.values.length === 1 ? '' : 's'} as JSON`) } catch { setCopied('The browser refused the clipboard') }
+  }
   return (
     <div className="db-grid-wrap">
+      <div className="db-gridbar">
+        <label className="ss-flag" title="Leave out the columns where every row is empty (NULL or blank)"><input type="checkbox" checked={hideEmpty} onChange={e => setHideEmpty(e.target.checked)} /> Hide empty columns{empty.length ? ` (${empty.length})` : ''}</label>
+        <button type="button" className="ss-btn-sm" onClick={copy} title="Each row as an object, {column: value}, the shown columns only"><Braces size={13} /> Copy as JSON</button>
+        {copied && <span className="ss-ok" role="status">{copied}</span>}
+      </div>
       <table className="db-grid">
-        <thead><tr><th className="db-rownum">#</th>{res.columns.map(c => <th key={c}>{c}</th>)}</tr></thead>
+        <thead><tr><th className="db-rownum">#</th>{keep.map(i => <th key={i}>{res.columns[i]}</th>)}</tr></thead>
         <tbody>
-          {res.values.map((r, i) => (
-            <tr key={i}><td className="db-rownum">{i + 1}</td>{r.map((v, j) => <td key={j}>{v === null ? <em className="db-null">NULL</em> : v instanceof Uint8Array ? <span className="db-blob" title={cellText(v)}>{blobText(v)}</span> : String(v)}</td>)}</tr>
+          {res.values.map((row, i) => (
+            <tr key={i}><td className="db-rownum">{i + 1}</td>{keep.map(j => [row[j], j]).map(([v, j]) => <td key={j}>{v === null ? <em className="db-null">NULL</em> : v instanceof Uint8Array ? <span className="db-blob" title={cellText(v)}>{blobText(v)}</span> : String(v)}</td>)}</tr>
           ))}
         </tbody>
       </table>

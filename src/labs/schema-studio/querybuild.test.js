@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { designFromSchema, designSql, renameTable } from './model.js'
-import { addCondition, addJoin, buildQuery, emptyQuery, joinOptions, removeNode } from './querybuild.js'
+import { addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryRecipes, removeNode, rowsAsJson } from './querybuild.js'
 
 const SQL = `
 CREATE TABLE vendor (vendor_id INTEGER PRIMARY KEY, name TEXT);
@@ -100,5 +100,44 @@ describe('building a query', () => {
     let q = emptyQuery(d.tables.find(t => t.name === 'tool').id)
     q = addJoin(d, q, joinOptions(d, q).find(o => o.label === 'tool ← drill'))
     expect(buildQuery(d, q).lines[2].why).toContain('a 1 : 1 link, so no row repeats')
+  })
+})
+
+describe('example queries', () => {
+  const SHOP = `
+CREATE TABLE maker (maker_id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE item (item_id INTEGER PRIMARY KEY, name TEXT, maker_id INTEGER REFERENCES maker(maker_id));
+CREATE TABLE tool (item_id INTEGER PRIMARY KEY REFERENCES item(item_id), number INTEGER);
+CREATE TABLE drill (item_id INTEGER PRIMARY KEY REFERENCES tool(item_id), point_angle REAL);
+INSERT INTO maker VALUES (1, 'Apex'), (2, 'Ridge'), (3, 'Unused');
+INSERT INTO item VALUES (1, 'Drill 6', 1), (2, 'Drill 8', NULL), (3, 'Mill 10', 2);
+INSERT INTO tool VALUES (1, 11), (2, 12), (3, 13);
+INSERT INTO drill VALUES (1, 118), (2, 135);`
+  it('makes examples that run, from the keys of the table you start at', async () => {
+    const db = await createDatabase(SHOP)
+    const d = designFromSchema(introspectSchema(db))
+    const id = n => d.tables.find(t => t.name === n).id
+    const recipes = Object.fromEntries(queryRecipes(d, id('drill')).map(r => [r.id, r]))
+    // A subtype put back together up its chain: drill → tool → item.
+    const whole = buildQuery(d, recipes.whole.q).sql
+    expect(whole).toContain('INNER JOIN tool ON drill.item_id = tool.item_id')
+    expect(whole).toContain('INNER JOIN item ON tool.item_id = item.item_id')
+    expect(run(db, whole)).toEqual([[1, 118, 11, 'Drill 6', 1], [2, 135, 12, 'Drill 8', null]])
+    expect(recipes.whole.teaches).toContain('drill is a kind of tool, which is a kind of item')
+
+    const m = Object.fromEntries(queryRecipes(d, id('maker')).map(r => [r.id, r]))
+    expect(run(db, buildQuery(d, m.orphans.q).sql)).toEqual([[3, 'Unused']])
+    expect(run(db, buildQuery(d, m.children.q).sql)).toHaveLength(2)
+    expect(run(db, buildQuery(d, m.find.q).sql).map(r => r[1])).toEqual(['Apex'])
+
+    const i = Object.fromEntries(queryRecipes(d, id('item')).map(r => [r.id, r]))
+    expect(run(db, buildQuery(d, i.lookups.q).sql)).toEqual([[1, 'Drill 6', 'Apex'], [2, 'Drill 8', null], [3, 'Mill 10', 'Ridge']])
+  })
+})
+
+describe('rows as JSON', () => {
+  it('makes an object per row, keeps repeated names apart, writes BLOBs as hex', () => {
+    const rows = rowsAsJson(['ID', 'Name', 'ID', 'Empty'], [[new Uint8Array([1, 255]), 'Apex', 7, null]], [0, 1, 2])
+    expect(rows).toEqual([{ ID: "X'01ff'", Name: 'Apex', 'ID.2': 7 }])
   })
 })

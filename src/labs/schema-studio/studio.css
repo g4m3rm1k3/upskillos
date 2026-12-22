@@ -695,3 +695,9 @@
 .qb-line code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; color: var(--app-accent); }
 .qb-line span { font-size: 12px; opacity: .8; line-height: 1.4; }
 .db-buildok { margin: 0 0 6px; font-size: 12px; }
+.ss-props-focus { margin: 6px 10px 2px; align-self: flex-start; }
+.qb-recipes { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px dashed var(--app-line); border-radius: 8px; }
+.qb-recipes .qb-hint { display: inline-flex; align-items: center; gap: 5px; }
+.qb-recipe-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.qb-teaches { margin: 0; padding: 8px 10px; border-left: 3px solid var(--app-accent); border-radius: 6px; background: color-mix(in srgb, var(--app-accent) 7%, transparent); font-size: 12.5px; line-height: 1.5; }
+.db-gridbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }

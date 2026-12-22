@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { FdChips } from './FdEditor.jsx'
 import TypePicker from './TypePicker.jsx'
 import { validateDesign } from './validate.js'
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Scissors, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Focus, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
   CHILD_ENDS, FK_ACTIONS, formClass, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
   addIdKey, idStem, renameTable, splitTable, suggestFds, updateColumn, updateTable,
@@ -289,11 +289,17 @@ function DesignProps({ design, onSelect }) {
   )
 }
 
-export default function PropertiesPanel({ design, selectedTableId, selectedColumnId, commit, onSelect }) {
+export default function PropertiesPanel({ design, selectedTableId, selectedColumnId, commit, onSelect, focused, onFocus }) {
   const table = design.tables.find(t => t.id === selectedTableId)
   return (
     <aside className="ss-props" aria-label="Properties">
       <div className="ss-props-title">{table ? `Properties · ${table.name}` : 'Properties'}</div>
+      {table && onFocus && (
+        <button type="button" className={`ss-btn-sm ss-props-focus${focused ? ' ss-primary' : ''}`} aria-pressed={!!focused} onClick={onFocus}
+          title="Only this table and the tables related to it, laid out on their own; Show all brings your layout back">
+          <Focus size={13} /> {focused ? 'Show all tables' : 'Show only related'}
+        </button>
+      )}
       <datalist id="ss-types">{TYPES.map(t => <option key={t} value={t} />)}</datalist>
       {table
         ? <TableProps key={table.id} design={design} table={table} selectedColumnId={selectedColumnId} commit={commit} onSelect={onSelect} />

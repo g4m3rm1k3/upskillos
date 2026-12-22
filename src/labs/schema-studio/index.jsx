@@ -105,10 +105,12 @@ export default function SchemaStudio() {
   const [zoom, setZoom] = useState(1)
   // Focus: only the selected table and its neighbours (depth steps away), laid out on their own.
   const [focus, setFocus] = useState(false)
-  const [depth, setDepth] = useState(1)
+  const [depth, setDepth] = useState(99)
+  const [focusDir, setFocusDir] = useState('up')
+  const [keysOnly, setKeysOnly] = useState(false)
   const focused = focus && sel.table && design.tables.some(t => t.id === sel.table)
   const [details, setDetails] = useState(() => localStorage.getItem(`${STORAGE_KEY}.details`) !== 'off')
-  const shown = useMemo(() => (focused ? focusDesign(design, sel.table, depth, { details }) : design), [focused, design, sel.table, depth, details])
+  const shown = useMemo(() => (focused ? focusDesign(design, sel.table, depth, { details, dir: focusDir, keysOnly }) : design), [focused, design, sel.table, depth, details, focusDir, keysOnly])
   // Normal-form marks: the badge on each table and the 2NF/3NF mark on each column breaking it.
   const [nf, setNf] = useState(() => localStorage.getItem(`${STORAGE_KEY}.nf`) !== 'off')
   useEffect(() => { localStorage.setItem(`${STORAGE_KEY}.nf`, nf ? 'on' : 'off') }, [nf])
@@ -190,7 +192,14 @@ export default function SchemaStudio() {
   }
 
   // A new focus starts at the top left, where its layout begins.
-  useEffect(() => { if (focused) canvasRef.current?.scrollTo?.(0, 0) }, [focused, sel.table])
+  // A new focus scrolls to the chosen table (its parents are laid out before it, so it can sit far right).
+  useEffect(() => {
+    if (!focused) return
+    const t = shown.tables.find(x => x.id === sel.table)
+    const el = canvasRef.current
+    if (!t || !el?.scrollTo) return
+    el.scrollTo(Math.max(0, t.x * zoom - el.clientWidth / 3), Math.max(0, t.y * zoom - 60))
+  }, [focused, sel.table, focusDir, depth, keysOnly]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onSelect = useCallback((table, column) => {
     setSel({ table, column })
@@ -462,21 +471,26 @@ export default function SchemaStudio() {
               <button type="button" className="ss-btn" onClick={fit} title="Fit the whole design" aria-label="Fit to view"><Maximize size={14} /></button>
               <span className="ss-sep" />
               <button type="button" className={`ss-btn${focus ? ' ss-primary' : ''}`} aria-pressed={focus} onClick={() => setFocus(f => !f)}
-                title="Show only the selected table and the tables linked to it. Click a neighbour to move the focus there. For reading a big schema one part at a time.">
-                <Focus size={14} /> Focus
+                title="Show only the selected table and the tables related to it, laid out on their own. Your own layout comes back when you turn it off. Click a table to move the focus there.">
+                <Focus size={14} /> {focus ? 'Show all' : 'Show only related'}
               </button>
               {focus && (
                 <>
-                  <select className="ss-in ss-depth" value={depth} aria-label="Steps away" onChange={e => setDepth(+e.target.value)}>
-                    <option value={1}>neighbours</option><option value={2}>2 steps</option><option value={3}>3 steps</option>
+                  <select className="ss-in ss-depth" value={focusDir} aria-label="Which related tables" onChange={e => setFocusDir(e.target.value)}
+                    title="Parents: the tables it points at, and theirs. Children: the tables that point at it. Both: either way.">
+                    <option value="up">its parents</option><option value="down">its children</option><option value="both">parents and children</option>
                   </select>
+                  <select className="ss-in ss-depth" value={depth} aria-label="Steps away" onChange={e => setDepth(+e.target.value)}>
+                    <option value={1}>1 step</option><option value={2}>2 steps</option><option value={3}>3 steps</option><option value={99}>all the way</option>
+                  </select>
+                  <label className="ss-flag" title="The other tables show only their keys and foreign keys: the columns that link them"><input type="checkbox" checked={keysOnly} onChange={e => setKeysOnly(e.target.checked)} /> Keys only</label>
                   <span className="ss-hint">{focused ? `${shown.tables.length} of ${design.tables.length} tables` : 'Click a table'}</span>
                 </>
               )}
               <span className="ss-zoomhint">Ctrl + wheel to zoom</span>
             </div>
           </div>
-          <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} />
+          <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} focused={focused} onFocus={() => setFocus(f => !f)} />
         </div>
       )}
       {view === 'scratch' && <ScratchView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} />}

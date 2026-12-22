@@ -1,10 +1,13 @@
 // Build a query by choosing (Database tab): a table, the joins its foreign keys allow, columns,
 // conditions and order. The SQL is written as you choose, each line with what it does.
 import { useMemo } from 'react'
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Code2, KeyRound, Link2, Play, Plus, X } from 'lucide-react'
-import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, removeNode } from './querybuild.js'
+import { ArrowDownWideNarrow, GraduationCap, ArrowUpNarrowWide, Code2, KeyRound, Link2, Play, Plus, X } from 'lucide-react'
+import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, removeNode } from './querybuild.js'
 
 export default function QueryBuilder({ design, q, setQ, onRun, onEdit }) {
+  const startId = q.nodes[0]?.tableId
+  const recipes = useMemo(() => queryRecipes(design, startId), [design, startId])
+  const recipe = recipes.find(r => r.id === q.recipe)
   const nodes = useMemo(() => queryNodes(design, q), [design, q])
   const joins = useMemo(() => joinOptions(design, q), [design, q])
   const { sql, lines } = useMemo(() => buildQuery(design, q), [design, q])
@@ -30,6 +33,18 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit }) {
             </select>
           </label>
         </div>
+
+        {recipes.length > 0 && (
+          <div className="qb-recipes" aria-label="Example queries">
+            <span className="qb-hint"><GraduationCap size={13} /> Examples for {nodes[0]?.alias}: pick one, read what it teaches, Run it, then change it.</span>
+            <div className="qb-recipe-list">
+              {recipes.map(r => (
+                <button key={r.id} type="button" className={`ss-btn-sm${q.recipe === r.id ? ' ss-primary' : ''}`} onClick={() => setQ({ ...r.q, recipe: r.id })}>{r.title}</button>
+              ))}
+            </div>
+            {recipe && <p className="qb-teaches">{recipe.teaches}</p>}
+          </div>
+        )}
 
         {nodes.length > 0 && <>
           <div className="qb-step">

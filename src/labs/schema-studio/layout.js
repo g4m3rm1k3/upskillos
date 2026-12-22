@@ -87,21 +87,38 @@ export function arrange(design, { details = true } = {}) {
 // "Focus": a table and the tables within `depth` foreign-key steps of it (either way), laid out
 // on their own. For reading a big schema one neighbourhood at a time; positions here are only
 // for showing, never saved. Returns a design with just those tables.
-export function focusDesign(design, tableId, depth = 1, opts) {
+export function focusDesign(design, tableId, depth = 1, opts = {}) {
+  const { dir = 'both', keysOnly = false, ...arrangeOpts } = opts || {}
   const start = design.tables.find(t => t.id === tableId)
   if (!start) return design
   const byName = new Map(design.tables.map(t => [t.name, t]))
-  const near = new Map(design.tables.map(t => [t.id, new Set()]))
+  // up: the tables a table points at (its parents); down: the tables that point at it.
+  const up = new Map(design.tables.map(t => [t.id, new Set()]))
+  const down = new Map(design.tables.map(t => [t.id, new Set()]))
   for (const t of design.tables) for (const c of t.columns) {
     const p = c.fk?.table && byName.get(c.fk.table)
-    if (p && p.id !== t.id) { near.get(t.id).add(p.id); near.get(p.id).add(t.id) }
+    if (p && p.id !== t.id) { up.get(t.id).add(p.id); down.get(p.id).add(t.id) }
   }
   const keep = new Set([start.id])
   let edge = [start.id]
-  for (let d = 0; d < depth; d++) {
+  for (let d = 0; d < depth && edge.length; d++) {
     const next = []
-    for (const id of edge) for (const n of near.get(id)) if (!keep.has(n)) { keep.add(n); next.push(n) }
+    for (const id of edge) {
+      const near = [...(dir !== 'down' ? up.get(id) : []), ...(dir !== 'up' ? down.get(id) : [])]
+      for (const n of near) if (!keep.has(n)) { keep.add(n); next.push(n) }
+    }
     edge = next
   }
-  return arrange({ ...design, tables: design.tables.filter(t => keep.has(t.id)) }, opts)
+  let tables = design.tables.filter(t => keep.has(t.id))
+  // Keys only: the other tables show just what links them (keys, foreign keys, and the columns
+  // a foreign key points at); the chosen table keeps every column.
+  if (keysOnly) {
+    const target = new Set(tables.flatMap(t => t.columns.filter(c => c.fk?.table).map(c => `${c.fk.table}.${c.fk.column}`)))
+    tables = tables.map(t => {
+      if (t.id === start.id) return t
+      const idx = t.columns.map((c, i) => (c.pk || c.fk?.table || target.has(`${t.name}.${c.name}`) ? i : -1)).filter(i => i >= 0)
+      return idx.length === t.columns.length ? t : { ...t, columns: idx.map(i => t.columns[i]), rows: (t.rows || []).map(r => idx.map(i => r[i])) }
+    })
+  }
+  return arrange({ ...design, tables }, arrangeOpts)
 }
