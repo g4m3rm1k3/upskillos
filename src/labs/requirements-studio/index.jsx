@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { BookOpen, ChevronLeft, ChevronRight, Copy, Database, Download, Eye, FileJson, FileText, FolderOpen, PanelRightClose, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { BookOpen, Boxes, ChevronLeft, ChevronRight, Copy, Database, Download, Eye, FileJson, FileText, FolderOpen, PanelRightClose, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import Form, { CheckList } from './Form.jsx'
 import { UmlView } from './Uml.jsx'
 import { GUIDE, PARTS, SECTIONS, sectionById } from './sections.js'
@@ -208,6 +208,7 @@ export default function RequirementsStudio() {
   useEntryLink('requirements-studio', search => {
     const q = new URLSearchParams(search)
     if (q.get('schema')) openLinked(q.get('schema'))
+    if (q.get('project') && listProjects().some(p => p.id === q.get('project'))) switchTo(q.get('project'))
     if (sectionById(q.get('sec'))) go(q.get('sec'))
     if (q.get('view') === 'doc') setView('doc')
   })
@@ -301,6 +302,7 @@ export default function RequirementsStudio() {
           )}
         </span>
         <button type="button" className="rs-btn" title="Open Schema Studio, to design the database these requirements need" onClick={() => openLab('schema-studio', '?view=docs')}><Database size={14} /> Design the database</button>
+        <button type="button" className="rs-btn" title="Open UML Studio, to design the software these requirements need: classes and components, each linked to the stories and requirements it serves" onClick={() => openLab('uml-studio', `?req=${projectId}`)}><Boxes size={14} /> Design the software</button>
         <button type="button" className="rs-btn" title="Open the Pinecrest library example as its own project" onClick={() => newProject('Example: Pinecrest lending system', exampleDoc())}><Sparkles size={14} /> Example</button>
         <span className="rs-status" role="status">{status}</span>
         <div className="rs-views" role="tablist" aria-label="View">

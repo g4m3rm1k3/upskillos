@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 80,
+    "labs": 81,
     "games": 16
   },
   "courses": [
@@ -812,6 +812,12 @@
       "label": "OpenSocial — TypeScript Lab",
       "kind": "lesson",
       "path": "/lab/ts-lab"
+    },
+    {
+      "id": "uml-studio",
+      "label": "UML Studio",
+      "kind": "builder",
+      "path": "/lab/uml-studio"
     },
     {
       "id": "universal-calc",

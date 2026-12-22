@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 80 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 81 labs · 16 games
 
 ## How things are counted
 
@@ -139,6 +139,7 @@
 | Tabletop RL Lab | `tabletop-rl-lab` | lab | `/lab/tabletop-rl-lab` |
 | Tile Mapper | `tile-mapper` | builder | `/lab/tile-mapper` |
 | OpenSocial — TypeScript Lab | `ts-lab` | lesson | `/lab/ts-lab` |
+| UML Studio | `uml-studio` | builder | `/lab/uml-studio` |
 | Universal Calc | `universal-calc` | lab | `/universal-calc` |
 | Visual Code Studio | `visual-code` | builder | `/lab/visual-code` |
 | Viz Builder | `viz-builder` | builder | `/viz-builder` |
