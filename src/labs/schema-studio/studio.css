@@ -741,3 +741,7 @@ p.qb-warn svg { flex-shrink: 0; margin-top: 2px; color: #e0a030; }
 .ss-colorkey i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .ss-ck-fk { opacity: .85; }
 .ss-ck-sep { opacity: .65; }
+.qb-joinfrom { margin-top: 6px; font-size: 12px; opacity: .9; }
+.qb-joinfrom select { font-size: 12px; }
+.qb-via b { font-weight: 700; }
+.db-results.is-stale .db-grid, .db-results.is-stale .db-buildok, .db-results.is-stale .db-gridbar { opacity: .4; }

@@ -157,7 +157,9 @@ INSERT INTO po VALUES (1, 1), (2, 1);`
     let q = emptyQuery(d.tables.find(t => t.name === 'supplier').id)
     q = addJoin(d, q, opt(d, q, 'supplier ← item'))
     expect(queryWarnings(d, q)).toEqual([])
-    q = addJoin(d, q, opt(d, q, 'supplier ← item'))
+    // The menu no longer offers a link a table has taken; a query made another way can still have it.
+    expect(opt(d, q, 'supplier ← item')).toBeUndefined()
+    q = addJoin(d, q, { from: 'n0', relId: q.nodes[1].join.relId, dir: 'in' })
     expect(stepCountSql(d, q).map(s => run(db, s)[0][0])).toEqual([2, 4, 10])
     expect(rowMeaning(d, q)).toBe('One row of the result is one supplier, with one of its item rows and one of its item_2 rows.')
     expect(queryWarnings(d, q).map(w => w.kind)).toEqual(['twice'])
@@ -183,5 +185,36 @@ INSERT INTO po VALUES (1, 1), (2, 1);`
     expect(queryWarnings(d, { ...q, where: [{ id: 'w', node: n1, col: name, op: '=', value: 'Apex' }] }).map(w => w.kind)).toEqual(['leftwhere'])
     expect(queryWarnings(d, { ...q, where: [{ id: 'w', node: n1, col: name, op: 'IS NULL', value: '' }] })).toEqual([])
     expect(rowMeaning(d, q)).toBe('One row of the result is one item, with the supplier its item.supplier_id points at (or none).')
+  })
+})
+
+describe('joins as a tree', () => {
+  const SHOP = `
+CREATE TABLE supplier (supplier_id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE item (item_id INTEGER PRIMARY KEY, supplier_id INTEGER REFERENCES supplier(supplier_id), name TEXT);
+CREATE TABLE po (po_id INTEGER PRIMARY KEY, item_id INTEGER REFERENCES item(item_id));
+CREATE TABLE contact (contact_id INTEGER PRIMARY KEY, supplier_id INTEGER REFERENCES supplier(supplier_id));`
+  it('writes each join under the table it hangs off, whatever order they were added in', async () => {
+    const db = await createDatabase(SHOP)
+    const d = designFromSchema(introspectSchema(db))
+    const o = (q, label) => joinOptions(d, q).find(x => x.label === label)
+    let q = emptyQuery(d.tables.find(t => t.name === 'supplier').id)
+    q = addJoin(d, q, o(q, 'supplier ← item'))
+    q = addJoin(d, q, o(q, 'item ← po'))
+    q = addJoin(d, q, o(q, 'supplier ← contact'))
+    const joins = buildQuery(d, q).lines.filter(l => l.clause === 'join').map(l => l.sql.split(' ON ')[0])
+    expect(joins).toEqual(['INNER JOIN item', 'INNER JOIN po', 'INNER JOIN contact'])
+    // Adding a second join from supplier puts it before po? No: po hangs off item, so item's
+    // subtree stays together and supplier's later joins come after it.
+    expect(runSqlScript(db, buildQuery(d, q).sql).ok).toBe(true)
+  })
+
+  it('does not offer the link back to the table a table came from', async () => {
+    const db = await createDatabase(SHOP)
+    const d = designFromSchema(introspectSchema(db))
+    let q = emptyQuery(d.tables.find(t => t.name === 'supplier').id)
+    q = addJoin(d, q, joinOptions(d, q).find(x => x.label === 'supplier ← item'))
+    const fromItem = joinOptions(d, q).filter(x => x.from === q.nodes[1].id).map(x => x.label)
+    expect(fromItem).toEqual(['item ← po'])
   })
 })

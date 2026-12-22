@@ -92,9 +92,9 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
             <div className="qb-body">
               <strong>Tables and columns</strong>
               <ColorKey />
-              <span className="qb-hint">Tick the columns to show. Join another table along a foreign key: → goes to the table a row points at, ← brings in the rows that point at it.</span>
+              <span className="qb-hint">Tick the columns to show. Each table has its own joins: → goes to the table a row points at, ← brings in the rows that point at it. A joined table sits under the table it hangs off.</span>
               {nodes.map(n => (
-                <div key={n.id} className="qb-table" style={{ '--tc': colorOf.get(n.id) }}>
+                <div key={n.id} className="qb-table" style={{ '--tc': colorOf.get(n.id), marginLeft: `${n.depth * 22}px` }}>
                   <div className="qb-thead">
                     <b className="qb-tname">{n.alias}</b>{n.alias !== n.table.name && <em> ({n.table.name})</em>}
                     {n.join && <>
@@ -102,7 +102,7 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
                         title="INNER: only rows that match. LEFT: every row of the table it joins from, matched or not.">
                         <option value="INNER">INNER JOIN</option><option value="LEFT">LEFT JOIN</option>
                       </select>
-                      <span className="qb-via">{n.join.dir === 'out' ? `${n.join.fromNode.alias} → ${n.alias}` : `${n.join.fromNode.alias} ← ${n.alias}`} on {n.join.rel.fromColumn.name}</span>
+                      <span className="qb-via">↳ joined to <b style={{ color: colorOf.get(n.join.from) }}>{n.join.fromNode.alias}</b> {n.join.dir === 'out' ? '→' : '←'} on {n.join.rel.fromColumn.name}</span>
                       <button type="button" className="ss-icon-btn" aria-label={`Take ${n.alias} out of the query`} onClick={() => setQ(removeNode(q, n.id))}><X size={13} /></button>
                     </>}
                   </div>
@@ -115,16 +115,17 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
                       </button>
                     ))}
                   </div>
+                  {joins.some(o => o.from === n.id) && (
+                    <label className="qb-row qb-joinfrom">
+                      <Plus size={12} /> Join from {n.alias}
+                      <select className="ss-in" aria-label={`Join a table to ${n.alias}`} value="" onChange={e => { const o = joins[+e.target.value]; if (o) setQ(addJoin(design, q, o)) }}>
+                        <option value="">Choose a link…</option>
+                        {joins.map((o, i) => (o.from === n.id ? <option key={i} value={i}>{o.dir === 'out' ? '→' : '←'} {o.label.split(/ [→←] /)[1]} ({o.how})</option> : null))}
+                      </select>
+                    </label>
+                  )}
                 </div>
               ))}
-              {joins.length > 0 && (
-                <label className="qb-row">Join
-                  <select className="ss-in" aria-label="Join a table" value="" onChange={e => { const o = joins[+e.target.value]; if (o) setQ(addJoin(design, q, o)) }}>
-                    <option value="">Choose a link…</option>
-                    {joins.map((o, i) => <option key={i} value={i}>{o.label} ({o.how})</option>)}
-                  </select>
-                </label>
-              )}
               <label className="ss-flag"><input type="checkbox" checked={!!q.distinct} onChange={e => setQ({ ...q, distinct: e.target.checked })} /> Each different row once (DISTINCT)</label>
             </div>
           </div>

@@ -38,7 +38,17 @@ export function queryNodes(design, q) {
     seen.set(table.name, k)
     out.push({ id: n.id, table, alias: k === 1 ? table.name : `${table.name}_${k}`, join })
   }
-  return out
+  // Tree order: each table straight after the table it hangs off (and after that table's earlier
+  // joins), so the joins from one table sit together. Names stay as first given.
+  const kids = new Map(out.map(n => [n.id, []]))
+  for (const n of out) if (n.join) kids.get(n.join.from).push(n)
+  const tree = []
+  const walk = (n, depth) => { tree.push({ ...n, depth }); kids.get(n.id).forEach(k => walk(k, depth + 1)) }
+  if (out.length) walk(out[0], 0)
+  // fromNode points at the tree copies.
+  const byId = new Map(tree.map(n => [n.id, n]))
+  for (const n of tree) if (n.join) n.join = { ...n.join, fromNode: byId.get(n.join.from) }
+  return tree
 }
 
 // Every join the query could take next: from each table already in it, along each foreign key
@@ -56,7 +66,14 @@ export function joinOptions(design, q) {
       }
     }
   }
-  return opts
+  // The link a table was joined by, taken the other way, only leads back to the table it came from.
+  // A link a table has already taken would only repeat that join: every row twice over.
+  const taken = new Set(nodes.filter(n => n.join).map(n => `${n.join.from}|${n.join.relId}|${n.join.dir}`))
+  return opts.filter(o => {
+    const n = nodes.find(x => x.id === o.from)
+    if (n.join && o.relId === n.join.relId && o.dir !== n.join.dir) return false
+    return !taken.has(`${o.from}|${o.relId}|${o.dir}`)
+  })
 }
 
 export function addJoin(design, q, opt, kind = 'INNER') {

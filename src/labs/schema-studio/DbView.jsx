@@ -10,7 +10,7 @@ import { enabledSeedSql, generateSeed, newSeedName, seedScripts, withSeeds } fro
 import { downloadBlob, downloadText } from './exportPng.js'
 import SqlEditor from './SqlEditor.jsx'
 import QueryBuilder from './QueryBuilder.jsx'
-import { emptyQuery, rowsAsJson } from './querybuild.js'
+import { buildQuery, emptyQuery, rowsAsJson } from './querybuild.js'
 
 // Bytes as short hex: a 16-byte ID shows as 58b8cc04…; the full X'…' literal is its tooltip.
 const blobText = v => (v.length > 8 ? `${cellText(v.slice(0, 4)).slice(2, -1)}…` : cellText(v)) + ` (${v.length} bytes)`
@@ -145,13 +145,15 @@ export default function DbView({ design, commit, commitTyping = commit }) {
   }
 
   const lastWithRows = result?.results?.filter(r => r.columns?.length).at(-1)
+  const buildSqlNow = panel === 'build' ? buildQuery(design, buildQ).sql : ''
   // One number from the live database (the builder's row counts); null if it can't be had.
   const countRows = useCallback(sql => {
     try { return dbRef.current?.exec(sql)?.[0]?.values?.[0]?.[0] ?? null } catch { return null }
   }, [])
   const results = (
-    <div className="db-results">
+    <div className={`db-results${result && panel === 'build' && result.sql !== buildSqlNow ? ' is-stale' : ''}`}>
       {result && !result.ok && <pre className="ss-err">{errorText(result.error)}{'\n\n'}In: {result.failedSql}</pre>}
+      {result && panel === 'build' && result.sql !== buildSqlNow && <p className="db-stale">{result.sql ? 'These rows are from an earlier query, not the one above: press Run.' : ''}</p>}
       {result?.ok && panel === 'build' && <p className="ss-ok db-buildok">✓ {lastWithRows ? lastWithRows.values.length : 0} row{lastWithRows?.values.length === 1 ? '' : 's'} in {result.ms} ms</p>}
       {lastWithRows ? <ResultGrid res={lastWithRows} />
         : result?.ok && (panel === 'build'
