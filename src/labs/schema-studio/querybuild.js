@@ -90,12 +90,12 @@ export function buildQuery(design, q) {
   const fields = q.fields.map(f => colOf(f.node, f.col)).filter(Boolean)
   const distinct = q.distinct ? 'DISTINCT ' : ''
   lines.push(fields.length
-    ? { sql: `SELECT ${distinct}${fields.map(ref).join(', ')}`, why: `Show ${fields.length === 1 ? 'this column' : `these ${fields.length} columns`}${q.distinct ? ', and each different row only once (DISTINCT)' : ''}.` }
-    : { sql: `SELECT ${distinct}*`, why: `Show every column${many ? ' of every table in the query' : ''} (*). Tick columns below to choose.` })
+    ? { clause: 'select', sql: `SELECT ${distinct}${fields.map(ref).join(', ')}`, why: `Show ${fields.length === 1 ? 'this column' : `these ${fields.length} columns`}${q.distinct ? ', and each different row only once (DISTINCT)' : ''}.` }
+    : { clause: 'select', sql: `SELECT ${distinct}*`, why: `Show every column${many ? ' of every table in the query' : ''} (*). Tick columns below to choose.` })
 
   const base = nodes[0]
   const as = n => (n.alias === n.table.name ? quoteId(n.table.name) : `${quoteId(n.table.name)} AS ${quoteId(n.alias)}`)
-  lines.push({ sql: `FROM ${as(base)}`, why: `Start with the rows of ${base.table.name}.` })
+  lines.push({ clause: 'from', node: base.id, sql: `FROM ${as(base)}`, why: `Start with the rows of ${base.table.name}.` })
 
   for (const n of nodes.slice(1)) {
     const { rel, fromNode: a, dir, kind } = n.join
@@ -107,7 +107,7 @@ export function buildQuery(design, q) {
       : !rel.many
         ? `Each ${a.alias} row meets its ${n.alias} row, if it has one: a 1 : 1 link, so no row repeats. ${left ? `A ${a.alias} row without one is kept, with empty (NULL) ${n.alias} columns (LEFT JOIN).` : `A ${a.alias} row without one is dropped (INNER JOIN).`}`
       : `Each ${a.alias} row meets every ${n.alias} row that points at it, so a ${a.alias} row shows once per ${n.alias} row. ${left ? `A ${a.alias} row with none is kept, with empty (NULL) ${n.alias} columns (LEFT JOIN).` : `A ${a.alias} row with none is dropped (INNER JOIN).`}`
-    lines.push({ sql: `${kind} JOIN ${as(n)} ON ${on}`, why })
+    lines.push({ clause: 'join', node: n.id, sql: `${kind} JOIN ${as(n)} ON ${on}`, why })
   }
 
   const conds = q.where.map(w => ({ w, x: colOf(w.node, w.col) })).filter(({ w, x }) => x && (NO_VALUE.has(w.op) || String(w.value ?? '') !== ''))
@@ -116,16 +116,16 @@ export function buildQuery(design, q) {
     const text = `${ref(x)} ${w.op}${value}`
     const shown = NO_VALUE.has(w.op) ? '' : ` ${w.value}`
     lines.push(i === 0
-      ? { sql: `WHERE ${text}`, why: `Keep only the rows where ${said(x)} ${OP_WORDS[w.op]}${shown}.${w.op === 'LIKE' ? ' In LIKE, % stands for any run of characters and _ for one.' : ''}` }
-      : { sql: `  AND ${text}`, why: `…and where ${said(x)} ${OP_WORDS[w.op]}${shown}: every condition must hold.` })
+      ? { clause: 'where', sql: `WHERE ${text}`, why: `Keep only the rows where ${said(x)} ${OP_WORDS[w.op]}${shown}.${w.op === 'LIKE' ? ' In LIKE, % stands for any run of characters and _ for one.' : ''}` }
+      : { clause: 'where', sql: `  AND ${text}`, why: `…and where ${said(x)} ${OP_WORDS[w.op]}${shown}: every condition must hold.` })
   })
 
   const order = q.order.map(o => ({ o, x: colOf(o.node, o.col) })).filter(({ x }) => x)
   if (order.length) {
-    lines.push({ sql: `ORDER BY ${order.map(({ o, x }) => `${ref(x)}${o.desc ? ' DESC' : ''}`).join(', ')}`, why: `Sort by ${order.map(({ o, x }) => `${said(x)} (${o.desc ? 'largest first' : 'smallest first'})`).join(', then ')}. Without ORDER BY, rows come in no promised order.` })
+    lines.push({ clause: 'order', sql: `ORDER BY ${order.map(({ o, x }) => `${ref(x)}${o.desc ? ' DESC' : ''}`).join(', ')}`, why: `Sort by ${order.map(({ o, x }) => `${said(x)} (${o.desc ? 'largest first' : 'smallest first'})`).join(', then ')}. Without ORDER BY, rows come in no promised order.` })
   }
   const limit = Number(q.limit)
-  if (limit > 0) lines.push({ sql: `LIMIT ${Math.floor(limit)}`, why: `Stop after ${Math.floor(limit)} rows.` })
+  if (limit > 0) lines.push({ clause: 'limit', sql: `LIMIT ${Math.floor(limit)}`, why: `Stop after ${Math.floor(limit)} rows.` })
 
   return { sql: `${lines.map(l => l.sql).join('\n')};`, lines }
 }
@@ -275,3 +275,6 @@ export function queryWarnings(design, q) {
   return warn
 }
 const isUnder = (nodes, n, m) => { for (let x = n; x?.join; x = nodes.find(y => y.id === x.join.from)) if (x.join.from === m.id) return true; return false }
+
+// Colours: the tables in a query take the studio's theme colours (colors.js).
+export { tableColor } from './colors.js'

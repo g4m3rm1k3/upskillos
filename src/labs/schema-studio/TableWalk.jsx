@@ -3,6 +3,9 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, KeyRound, Lightbulb, Link2, X } from 'lucide-react'
 import { setTableAnswer, tableClues, walkTables } from './walk.js'
+import { relationships } from './model.js'
+import { PK_COLOR, relColor, typeColor } from './colors.js'
+import ColorKey from './ColorKey.jsx'
 
 const SHOW_COLS = 12
 const short = v => { const s = String(v ?? ''); return s.length > 28 ? `${s.slice(0, 26)}…` : s }
@@ -15,6 +18,7 @@ export default function TableWalk({ design, commitTyping, onClose, onDone }) {
   const cur = list[i]
   const done = list.filter(x => x.done).length
   const clues = useMemo(() => (cur ? tableClues(design, cur.table) : []), [design, cur])
+  const fkColor = useMemo(() => new Map(relationships(design).map((r, i) => [r.fromColumn.id, relColor(i)])), [design])
   if (!cur) return <p className="dv-walk-empty">No tables yet. Make some on the Diagram tab, or open a database file on the SQL tab.</p>
 
   const t = cur.table
@@ -48,11 +52,12 @@ export default function TableWalk({ design, commitTyping, onClose, onDone }) {
         </ul>
       )}
 
+      <ColorKey />
       <div className="dv-walk-cols" aria-label="Columns">
         {cols.map(c => (
-          <span key={c.id} className={`dv-walk-col${c.pk ? ' is-pk' : ''}`} title={c.note || undefined}>
-            {c.pk && <KeyRound size={11} aria-label="Primary key" />}{c.fk && <Link2 size={11} aria-label="Foreign key" />}
-            <b>{c.name}</b> <em>{c.type}</em>{c.fk && <span className="dv-walk-to">→ {c.fk.table}</span>}
+          <span key={c.id} className={`dv-walk-col${c.pk ? ' is-pk' : ''}${c.fk ? ' is-fk' : ''}`} title={c.note || undefined} style={{ '--kc': c.fk ? fkColor.get(c.id) : c.pk ? PK_COLOR : undefined }}>
+            {c.pk && <KeyRound size={11} aria-label="Primary key" style={{ color: PK_COLOR }} />}{c.fk && <Link2 size={11} aria-label="Foreign key" style={{ color: fkColor.get(c.id) }} />}
+            <b>{c.name}</b> <em style={{ color: typeColor(c.type) }}>{c.type}</em>{c.fk && <span className="dv-walk-to" style={{ color: fkColor.get(c.id) }}>→ {c.fk.table}</span>}
           </span>
         ))}
         {t.columns.length > SHOW_COLS && (

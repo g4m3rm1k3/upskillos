@@ -5,6 +5,7 @@
 // Lines run at right angles, each in its own colour. Where several meet one row they are
 // spread along it (the row grows to fit), each with its own connection point, and a line
 // hops over any line it crosses.
+import { PK_COLOR, relColor, typeColor } from './colors.js'
 import { useRef, useState } from 'react'
 import { CHILD_ENDS, PARENT_ENDS, analyzeTable, formClass, childEndOf, parentEndOf, relationships } from './model.js'
 
@@ -15,12 +16,8 @@ const PORT_GAP = 12
 const STUB = 30
 const HOP = 5
 
-const COLORS = ['--app-chart-blue', '--app-chart-orange', '--app-chart-green', '--app-chart-purple', '--app-chart-red', '--app-chart-teal']
-// Six theme colours, then the same six mixed toward the text colour: twelve before one repeats.
-export const relColor = i => {
-  const base = `var(${COLORS[i % COLORS.length]})`
-  return Math.floor(i / COLORS.length) % 2 ? `color-mix(in srgb, ${base} 55%, var(--app-text))` : base
-}
+// Colours come from colors.js (one scheme for the whole studio); relColor stays exported from here too.
+export { relColor }
 
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
 
@@ -246,10 +243,10 @@ function Card({ t, card, fkColor, details, nf, selected, selectedColumnId, analy
           <g key={c.id} onPointerDown={e => { e.stopPropagation(); onColumnClick?.(e, c.id) }} className={`ss-col${issue ? ' has-issue' : ''}${selectedColumnId === c.id ? ' is-selected' : ''}`}>
             {issue && <title>{issue.why}</title>}
             <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-col-bg" />
-            {c.pk && <text x="10" y={y} className="ss-col-tag">PK</text>}
+            {c.pk && <text x="10" y={y} className="ss-col-tag" style={{ fill: PK_COLOR }}>PK</text>}
             {c.fk?.table && <text x={c.pk ? 26 : 10} y={y} className="ss-col-tag" style={fkColor[c.id] ? { fill: fkColor[c.id] } : undefined}>FK</text>}
             <text x="46" y={y} className={c.pk ? 'ss-col-name is-pk' : 'ss-col-name'}>{clip(c.name, nameChars)}</text>
-            <text x={typeEnd} y={y} textAnchor="end" className="ss-col-type">{type}</text>
+            <text x={typeEnd} y={y} textAnchor="end" className="ss-col-type" style={issue ? undefined : { fill: typeColor(c.type) }}>{type}</text>
             {dropTarget === c.id && <rect x="1" y={top + 1} width={CARD_W - 2} height={h - 2} className="ss-drop-row" />}
             {badges.map(bd => {
               const w = bd.w || 20

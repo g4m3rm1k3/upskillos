@@ -2,7 +2,27 @@
 // conditions and order. The SQL is written as you choose, each line with what it does.
 import { useMemo } from 'react'
 import { AlertTriangle, ArrowDownWideNarrow, GraduationCap, ArrowUpNarrowWide, Code2, KeyRound, Link2, Play, Plus, X } from 'lucide-react'
-import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, queryWarnings, removeNode, rowMeaning, stepCountSql } from './querybuild.js'
+import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, queryWarnings, removeNode, rowMeaning, stepCountSql, tableColor } from './querybuild.js'
+import { quoteId, relationships } from './model.js'
+import { PK_COLOR, relColor, typeColor } from './colors.js'
+import ColorKey from './ColorKey.jsx'
+
+// Clause colours (the same on the step numbers, the rows that make each clause, and the SQL).
+const CLAUSE = { select: '#5cc98a', where: '#f0a35e', order: '#b48cf0', limit: '#9aa4b2' }
+const KEYWORDS = /^(SELECT|DISTINCT|FROM|INNER|LEFT|JOIN|ON|AS|WHERE|AND|ORDER|BY|DESC|LIMIT|IS|NOT|NULL|LIKE)$/
+
+// A line of SQL with its keywords in the clause's colour and each table's name in that table's colour.
+function Sql({ text, clause, color, names }) {
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const list = [...names.keys()].sort((a, b) => b.length - a.length)
+  const re = new RegExp(`(${[...list.map(esc), '[A-Za-z_]+'].join('|')})`, 'g')
+  const parts = text.split(re)
+  return parts.map((p, i) => {
+    if (names.has(p) && (parts[i + 1]?.startsWith('.') || /(FROM|JOIN|AS)\s*$/.test(parts[i - 1] || '') || /\s$/.test(parts[i - 1] || ''))) return <span key={i} style={{ color: names.get(p), fontWeight: 600 }}>{p}</span>
+    if (KEYWORDS.test(p)) return <span key={i} className="qb-kw" style={{ color: clause === 'from' || clause === 'join' ? color : CLAUSE[clause] }}>{p}</span>
+    return p
+  })
+}
 
 export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows, dbAt }) {
   const startId = q.nodes[0]?.tableId
@@ -12,6 +32,10 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
   const joins = useMemo(() => joinOptions(design, q), [design, q])
   const { sql, lines } = useMemo(() => buildQuery(design, q), [design, q])
   const meaning = useMemo(() => rowMeaning(design, q), [design, q])
+  const colorOf = new Map(nodes.map((n, i) => [n.id, tableColor(i)]))
+  // Each foreign key column in its relationship's colour, as on the diagram.
+  const fkColor = useMemo(() => new Map(relationships(design).map((r, i) => [r.fromColumn.id, relColor(i)])), [design])
+  const names = new Map(nodes.map((n, i) => [quoteId(n.alias), tableColor(i)]))
   const warnings = useMemo(() => queryWarnings(design, q), [design, q])
   // Rows after the FROM and after each join, from the live database: where they multiply or drop.
   const counts = useMemo(() => (countRows ? stepCountSql(design, q).map(countRows) : []), [design, q, countRows, dbAt]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -64,14 +88,15 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
 
         {nodes.length > 0 && <>
           <div className="qb-step">
-            <span className="qb-num">2</span>
+            <span className="qb-num" style={{ background: CLAUSE.select }}>2</span>
             <div className="qb-body">
               <strong>Tables and columns</strong>
+              <ColorKey />
               <span className="qb-hint">Tick the columns to show. Join another table along a foreign key: → goes to the table a row points at, ← brings in the rows that point at it.</span>
               {nodes.map(n => (
-                <div key={n.id} className="qb-table">
+                <div key={n.id} className="qb-table" style={{ '--tc': colorOf.get(n.id) }}>
                   <div className="qb-thead">
-                    <b>{n.alias}</b>{n.alias !== n.table.name && <em> ({n.table.name})</em>}
+                    <b className="qb-tname">{n.alias}</b>{n.alias !== n.table.name && <em> ({n.table.name})</em>}
                     {n.join && <>
                       <select className="ss-in qb-kind" aria-label={`How ${n.alias} is joined`} value={n.join.kind} onChange={e => setNode(n.id, { kind: e.target.value })}
                         title="INNER: only rows that match. LEFT: every row of the table it joins from, matched or not.">
@@ -83,8 +108,10 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
                   </div>
                   <div className="qb-cols">
                     {n.table.columns.map(c => (
-                      <button key={c.id} type="button" className={`qb-col${picked(n.id, c.id) ? ' is-on' : ''}`} aria-pressed={picked(n.id, c.id)} onClick={() => toggle(n.id, c.id)} title={`${c.type}${c.fk ? ` → ${c.fk.table}` : ''}`}>
-                        {c.pk && <KeyRound size={11} />}{c.fk && <Link2 size={11} />}{c.name}
+                      <button key={c.id} type="button" className={`qb-col${c.pk ? ' is-pk' : ''}${c.fk ? ' is-fk' : ''}${picked(n.id, c.id) ? ' is-on' : ''}`} aria-pressed={picked(n.id, c.id)} onClick={() => toggle(n.id, c.id)}
+                        style={{ '--kc': c.fk ? fkColor.get(c.id) : c.pk ? PK_COLOR : undefined }} title={`${c.type}${c.fk ? ` → ${c.fk.table}` : ''}`}>
+                        <i className="qb-typedot" style={{ background: typeColor(c.type) }} />
+                        {c.pk && <KeyRound size={11} className="qb-pk" />}{c.fk && <Link2 size={11} className="qb-fk" />}{c.name}
                       </button>
                     ))}
                   </div>
@@ -103,11 +130,11 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
           </div>
 
           <div className="qb-step">
-            <span className="qb-num">3</span>
+            <span className="qb-num" style={{ background: CLAUSE.where }}>3</span>
             <div className="qb-body">
               <strong>Keep only rows where…</strong>
               {q.where.map(w => (
-                <div key={w.id} className="qb-cond">
+                <div key={w.id} className="qb-cond is-clause" style={{ '--cc': CLAUSE.where }}>
                   {colSelect(`${w.node}|${w.col}`, (node, col) => setQ({ ...q, where: q.where.map(x => (x.id === w.id ? { ...x, node, col } : x)) }), 'Condition column')}
                   <select className="ss-in qb-op" aria-label="Comparison" value={w.op} onChange={e => setQ({ ...q, where: q.where.map(x => (x.id === w.id ? { ...x, op: e.target.value } : x)) })}>
                     {OPS.map(o => <option key={o} value={o}>{o}</option>)}
@@ -121,11 +148,11 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
           </div>
 
           <div className="qb-step">
-            <span className="qb-num">4</span>
+            <span className="qb-num" style={{ background: CLAUSE.order }}>4</span>
             <div className="qb-body">
               <strong>Sort and limit</strong>
               {q.order.map((o, i) => (
-                <div key={i} className="qb-cond">
+                <div key={i} className="qb-cond is-clause" style={{ '--cc': CLAUSE.order }}>
                   {colSelect(`${o.node}|${o.col}`, (node, col) => setQ({ ...q, order: q.order.map((x, k) => (k === i ? { ...x, node, col } : x)) }), 'Sort column')}
                   <button type="button" className="ss-btn-sm" onClick={() => setQ({ ...q, order: q.order.map((x, k) => (k === i ? { ...x, desc: !x.desc } : x)) })}>
                     {o.desc ? <><ArrowDownWideNarrow size={13} /> Largest first</> : <><ArrowUpNarrowWide size={13} /> Smallest first</>}
@@ -155,7 +182,7 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
                 return (
                   <span key={n.id} className="qb-flowstep">
                     {i > 0 && <span className="qb-flowarrow">{n.join.dir === 'out' ? '→' : '←'}</span>}
-                    <span className={`qb-flowbox${grew ? ' is-grew' : ''}${fell ? ' is-fell' : ''}`}
+                    <span style={{ '--tc': colorOf.get(n.id) }} className={`qb-flowbox${grew ? ' is-grew' : ''}${fell ? ' is-fell' : ''}`}
                       title={grew ? `More rows than the step before: each earlier row met several ${n.alias} rows` : fell ? 'Fewer rows than the step before: rows with no match were dropped (INNER JOIN)' : undefined}>
                       <b>{n.alias}</b>{i > 0 && n.join.fromNode.id !== nodes[i - 1].id && <small>joined to {n.join.fromNode.alias}</small>}{c != null && <em>{c} row{c === 1 ? '' : 's'}{grew && prev ? ` (×${(c / prev).toFixed(1).replace(/\.0$/, '')})` : ''}</em>}
                     </span>
@@ -167,7 +194,7 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
             {warnings.map(w => <p key={w.kind} className="qb-warn" role="alert"><AlertTriangle size={13} /> {w.text}</p>)}
           </div>
           {lines.map((l, i) => (
-            <div key={i} className="qb-line"><code>{l.sql}{i === lines.length - 1 ? ';' : ''}</code><span>{l.why}</span></div>
+            <div key={i} className="qb-line" style={{ '--cc': l.node ? colorOf.get(l.node) : CLAUSE[l.clause] }}><code><Sql text={l.sql} clause={l.clause} color={colorOf.get(l.node)} names={names} />{i === lines.length - 1 ? ';' : ''}</code><span>{l.why}</span></div>
           ))}
           <div className="db-editor-bar">
             <button type="button" className="ss-btn-sm ss-primary" onClick={() => onRun(sql)}><Play size={13} /> Run</button>
