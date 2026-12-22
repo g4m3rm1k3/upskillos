@@ -670,7 +670,10 @@
 .dv-walk-badge { margin-left: 5px; padding: 0 6px; border-radius: 8px; background: var(--app-accent); color: #fff; font-size: 11px; line-height: 16px; }
 
 /* Build a query (Database tab) */
-.db-build { grid-template-rows: minmax(200px, 60%) minmax(0, 1fr); }
+.db-build { display: grid; grid-template-rows: minmax(0, 1fr) auto; flex: 1; min-height: 0; }
+.db-build.has-results { grid-template-rows: minmax(160px, 1fr) auto minmax(120px, 40%); }
+.db-resbar { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-top: 1px solid var(--app-line); background: color-mix(in srgb, var(--app-line) 30%, transparent); color: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left; }
+.db-rescount { font-weight: 400; opacity: .75; }
 .qb { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; min-height: 0; overflow: hidden; border-bottom: 1px solid var(--app-line); }
 .qb-build { overflow: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 10px; }
 .qb-step { display: flex; gap: 8px; align-items: flex-start; }
@@ -745,3 +748,4 @@ p.qb-warn svg { flex-shrink: 0; margin-top: 2px; color: #e0a030; }
 .qb-joinfrom select { font-size: 12px; }
 .qb-via b { font-weight: 700; }
 .db-results.is-stale .db-grid, .db-results.is-stale .db-buildok, .db-results.is-stale .db-gridbar { opacity: .4; }
+.qb-parts { margin: 0; padding-left: 18px; list-style: disc; font-size: 12.5px; line-height: 1.45; }

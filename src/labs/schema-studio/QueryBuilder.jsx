@@ -2,7 +2,7 @@
 // conditions and order. The SQL is written as you choose, each line with what it does.
 import { useMemo } from 'react'
 import { AlertTriangle, ArrowDownWideNarrow, GraduationCap, ArrowUpNarrowWide, Code2, KeyRound, Link2, Play, Plus, X } from 'lucide-react'
-import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, queryWarnings, removeNode, rowMeaning, stepCountSql, tableColor } from './querybuild.js'
+import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, queryWarnings, removeNode, rowMeaning, rowParts, stepCountSql, tableColor } from './querybuild.js'
 import { quoteId, relationships } from './model.js'
 import { PK_COLOR, relColor, typeColor } from './colors.js'
 import ColorKey from './ColorKey.jsx'
@@ -32,6 +32,7 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
   const joins = useMemo(() => joinOptions(design, q), [design, q])
   const { sql, lines } = useMemo(() => buildQuery(design, q), [design, q])
   const meaning = useMemo(() => rowMeaning(design, q), [design, q])
+  const pieces = useMemo(() => rowParts(design, q), [design, q])
   const colorOf = new Map(nodes.map((n, i) => [n.id, tableColor(i)]))
   // Each foreign key column in its relationship's colour, as on the diagram.
   const fkColor = useMemo(() => new Map(relationships(design).map((r, i) => [r.fromColumn.id, relColor(i)])), [design])
@@ -92,9 +93,9 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
             <div className="qb-body">
               <strong>Tables and columns</strong>
               <ColorKey />
-              <span className="qb-hint">Tick the columns to show. Each table has its own joins: → goes to the table a row points at, ← brings in the rows that point at it. A joined table sits under the table it hangs off.</span>
+              <span className="qb-hint">Tick the columns to show. Each table has its own joins: → goes to the table a row points at, ← brings in the rows that point at it. Each joined table says which table it hangs off, in that table’s colour.</span>
               {nodes.map(n => (
-                <div key={n.id} className="qb-table" style={{ '--tc': colorOf.get(n.id), marginLeft: `${n.depth * 22}px` }}>
+                <div key={n.id} className="qb-table" style={{ '--tc': colorOf.get(n.id) }}>
                   <div className="qb-thead">
                     <b className="qb-tname">{n.alias}</b>{n.alias !== n.table.name && <em> ({n.table.name})</em>}
                     {n.join && <>
@@ -174,7 +175,9 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows
         <div className="qb-sql" aria-label="The SQL, line by line">
           <div className="qb-get" aria-label="What you’ll get">
             <strong>What you’ll get</strong>
-            <p>{meaning}</p>
+            {pieces.parts.length > 3
+              ? <><p>One row of the result is one {pieces.start}, with:</p><ul className="qb-parts">{pieces.parts.map((x, i) => <li key={i}>{x}</li>)}</ul></>
+              : <p>{meaning}</p>}
             <div className="qb-flow" aria-label="Rows at each step">
               {nodes.map((n, i) => {
                 const c = counts[i], prev = counts[i - 1]

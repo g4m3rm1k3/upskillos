@@ -3,7 +3,7 @@
 // database; "Rebuild" starts again from the design. Seed scripts (uploaded, generated or typed)
 // are saved with the design as a list, each switched on or off for the next rebuild.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Blocks, Braces, Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
+import { Blocks, Braces, ChevronDown, ChevronUp, Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { cellText, designSql, updateTable } from './model.js'
 import { enabledSeedSql, generateSeed, newSeedName, seedScripts, withSeeds } from './seed.js'
@@ -59,6 +59,8 @@ export default function DbView({ design, commit, commitTyping = commit }) {
   const [result, setResult] = useState(null)
   // The query being built by choosing (Build a query); kept while the tab is open.
   const [buildQ, setBuiltQ] = useState(() => emptyQuery(design.tables[0]?.id))
+  // Build a query's results: folded away until Run, so the builder has the room.
+  const [resOpen, setResOpen] = useState(false)
   const seeds = seedScripts(design)
   const [seedSel, setSeedSel] = useState(null)
   const current = seeds.find(x => x.id === seedSel) || seeds[0] || null
@@ -212,9 +214,14 @@ export default function DbView({ design, commit, commitTyping = commit }) {
             {results}
           </div>
         ) : panel === 'build' ? (
-          <div className="db-query db-build">
-            <QueryBuilder design={design} q={buildQ} setQ={setBuiltQ} countRows={countRows} dbAt={built?.at} onRun={sql => { setQuery(sql); run(sql) }} onEdit={sql => { setQuery(sql); setPanel('query') }} />
-            {results}
+          <div className={`db-build${resOpen ? ' has-results' : ''}`}>
+            <QueryBuilder design={design} q={buildQ} setQ={setBuiltQ} countRows={countRows} dbAt={built?.at} onRun={sql => { setQuery(sql); run(sql); setResOpen(true) }} onEdit={sql => { setQuery(sql); setPanel('query') }} />
+            <button type="button" className="db-resbar" aria-expanded={resOpen} onClick={() => setResOpen(o => !o)}>
+              {resOpen ? <ChevronDown size={14} /> : <ChevronUp size={14} />} Results
+              {result?.ok && result.sql === buildSqlNow && <span className="db-rescount">{lastWithRows ? lastWithRows.values.length : 0} row{lastWithRows?.values.length === 1 ? '' : 's'}</span>}
+              {result && result.sql !== buildSqlNow && <span className="db-rescount">not run since the last change</span>}
+            </button>
+            {resOpen && results}
           </div>
         ) : (
           <div className="db-seed">

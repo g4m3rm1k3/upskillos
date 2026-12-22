@@ -238,8 +238,15 @@ export function rowsAsJson(columns, values, keep = columns.map((_, i) => i)) {
 // ── Seeing what a query does ─────────────────────────────────────────────────
 // What one row of the result is, in words: "one supplier, with one of its stock_item rows, …".
 export function rowMeaning(design, q) {
+  const { start, parts } = rowParts(design, q)
+  if (!start) return ''
+  return `One row of the result is one ${start}${parts.length ? `, with ${parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`}` : ''}.`
+}
+
+// The same, in pieces: { start, parts }, for showing as a list when there are many joins.
+export function rowParts(design, q) {
   const nodes = queryNodes(design, q)
-  if (!nodes.length) return ''
+  if (!nodes.length) return { start: '', parts: [] }
   const parts = nodes.slice(1).map(n => {
     const { rel, fromNode: a, dir, kind } = n.join
     const opt = kind === 'LEFT' ? ' (or none)' : ''
@@ -247,7 +254,7 @@ export function rowMeaning(design, q) {
     if (!rel.many) return `its ${n.alias} row${opt}`
     return `one of ${a.alias === nodes[0].alias ? 'its' : `that ${a.alias}’s`} ${n.alias} rows${opt}`
   })
-  return `One row of the result is one ${nodes[0].alias}${parts.length ? `, with ${parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`}` : ''}.`
+  return { start: nodes[0].alias, parts }
 }
 
 // The SQL to count the rows after the FROM and after each join (before WHERE and LIMIT), so the
