@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 79,
+    "labs": 80,
     "games": 16
   },
   "courses": [
@@ -734,6 +734,12 @@
       "label": "React 0 to Mastery",
       "kind": "lesson",
       "path": "/web-learn/react-mastery"
+    },
+    {
+      "id": "requirements-studio",
+      "label": "Requirements Studio",
+      "kind": "lab",
+      "path": "/lab/requirements-studio"
     },
     {
       "id": "resource-lab",

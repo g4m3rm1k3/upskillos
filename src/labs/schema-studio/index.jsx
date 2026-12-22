@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   FileJson, Focus, FolderOpen, Image as ImageIcon, LayoutGrid, Minus, Plus, Redo2, Sparkles,
-  Undo2, FilePlus2, Images, Maximize,
+  Undo2, FilePlus2, Images, Maximize, ClipboardList,
 } from 'lucide-react'
 import Diagram, { CARD_W, designBounds } from './Diagram.jsx'
 import PropertiesPanel from './PropertiesPanel.jsx'
@@ -17,6 +17,7 @@ import { designDoc, docDataOf, docDesign, docImages, docTitle } from './docs.js'
 import { seedScripts } from './seed.js'
 import DocsView from './DocsView.jsx'
 import { useEntryLink } from '../../utils/entryLinks.js'
+import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import { designSql, applySplit, childEndPatch, linkColumns, emptyDesign, mergeFromSql, parentEndPatch, renameTable, updateColumn, newTable, splitTable, uniqueTableName, updateTable, tidyDesign } from './model.js'
 import { exampleDesign } from './examples.js'
 import { createProject, deleteProject, keepVersion, listProjects, listVersions, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
@@ -86,6 +87,7 @@ const atOrigin = t => ({ ...t, x: 0, y: 0 })
 export default function SchemaStudio() {
   const [first] = useState(() => openLastProject(emptyDesign, { nameOf: d => docDataOf(d).header.name || 'My project' }))
   const [projectId, setProjectId] = useState(first.id)
+  const openLab = useOpenLab()
   const { design, commit, preview, undo, redo, reset, canUndo, canRedo } = useHistory(first.design)
   const [sel, setSel] = useState({ table: null, column: null })
   const [view, setView] = useState('diagram')
@@ -442,6 +444,7 @@ export default function SchemaStudio() {
         <button type="button" className="ss-btn" title="Open a saved .schema.json file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
         <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openJson(f); e.target.value = '' }} />
         <button type="button" className="ss-btn" title="Open the vet clinic example as its own project" onClick={() => newProject('Example: Riverbend Vet Clinic', exampleDesign())}><Sparkles size={14} /> Example</button>
+        <button type="button" className="ss-btn" title="Requirements Studio: the BRD, PRD and UML this database is built for. It opens with this project's stakeholders, requirements, rules and processes." onClick={() => openLab('requirements-studio', `?schema=${projectId}`)}><ClipboardList size={14} /> Requirements</button>
         <button type="button" className="ss-btn" title="Start a new, empty project (this one stays in Projects)" onClick={() => newProject('Untitled project', emptyDesign())}><FilePlus2 size={14} /> New</button>
         {status && <span className="ss-status" role="status">{status}</span>}
       </div>
