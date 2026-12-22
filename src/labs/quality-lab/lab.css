@@ -131,7 +131,8 @@
 .ql-tile.is-act { border-top-color: var(--act); } .ql-tile.is-watch { border-top-color: var(--watch); } .ql-tile.is-ok { border-top-color: var(--good); }
 .ql-tile-top { display: flex; align-items: center; gap: 8px; }
 .ql-tile-name { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ql-tile-figs { display: grid; grid-template-columns: auto auto 1fr; gap: 14px; }
+.ql-tile-figs { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 14px; }
+.ql-tile-figs span:last-child { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
 .ql-tile-figs small { display: block; font-size: 10.5px; color: var(--app-muted); text-transform: uppercase; letter-spacing: .05em; }
 .ql-tile-figs b { font-size: 17px; font-variant-numeric: tabular-nums; }
 .ql-tile-figs b.is-small { font-size: 12px; font-weight: 600; font-family: var(--mono); font-variant-ligatures: none; }
@@ -325,4 +326,39 @@
 @container ql-main (max-width: 640px) {
   .ql-page { padding: 16px; }
   .ql-top { padding: 0 14px; }
+}
+
+/* ── The design-studio look (shared with Schema, Requirements and UML Studio; see design-studios.css):
+   gradients from the theme's accent, an accent bar on the current item, gradient headings for the
+   current selection, quiet secondary buttons in the top bar. ── */
+.ql-root { background: linear-gradient(180deg, var(--app-bg), color-mix(in srgb, var(--app-sunk) 60%, var(--app-bg))); }
+.ql-side { background: linear-gradient(180deg, color-mix(in srgb, var(--app-accent) 4%, var(--app-panel)), var(--app-panel) 220px); }
+.ql-top { background: linear-gradient(180deg, color-mix(in srgb, var(--app-panel) 92%, transparent), color-mix(in srgb, var(--app-sunk) 55%, var(--app-panel))); box-shadow: 0 1px 0 var(--app-line), 0 6px 18px -14px color-mix(in srgb, var(--app-text) 40%, transparent); }
+.ql-btn.is-primary { background: linear-gradient(135deg, var(--app-accent), color-mix(in srgb, var(--app-accent) 70%, var(--app-chart-purple))); border-color: transparent; box-shadow: 0 4px 14px -6px color-mix(in srgb, var(--app-accent) 80%, transparent); }
+.ql-btn.is-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--app-accent) 90%, transparent); }
+.ql-nav button[aria-current], .ql-items li button[aria-current], .ql-lesson-list button[aria-current] {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--app-accent) 22%, transparent), transparent);
+  box-shadow: inset 3px 0 0 var(--app-accent); color: var(--app-heading);
+}
+.ql-top .ql-btn:not([aria-pressed=true]) { border-color: transparent; background: transparent; min-height: 32px; }
+.ql-top .ql-btn:not([aria-pressed=true]):hover { background: var(--app-sunk); border-color: var(--app-line); color: var(--app-text); }
+.ql-btn[aria-pressed=true], .ql-rule-btn[aria-pressed=true], .ql-seg button[aria-pressed=true] {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--app-accent) 22%, var(--app-panel)), var(--app-panel));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--app-accent) 55%, var(--app-line-strong)), 0 3px 10px -6px var(--app-accent);
+  color: var(--app-heading);
+}
+.ql-chart-head h2 .ql-title, .ql-lesson h2, .ql-welcome h1 {
+  background: linear-gradient(90deg, var(--app-text) 30%, var(--app-accent)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ql-lesson h2, .ql-welcome h1 { width: fit-content; }
+.ql-card, .ql-tile, .ql-template, .ql-explain { background: linear-gradient(160deg, var(--app-panel), color-mix(in srgb, var(--app-sunk) 50%, var(--app-panel))); }
+.ql-card h3 { padding-left: 10px; position: relative; }
+.ql-card h3::before { content: ''; position: absolute; left: 0; top: 3px; width: 4px; height: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--app-accent), var(--app-chart-purple)); }
+.ql-study { background: color-mix(in srgb, var(--app-sunk) 70%, var(--app-panel)); }
+
+/* A desktop window can be much narrower than the browser. */
+@container studio (max-width: 1100px) {
+  .design-studio > .ql-root { grid-template-columns: 218px minmax(0, 1fr); }
+  .ql-brand { padding: 14px 14px 10px; }
+  .ql-study { margin: 0 10px 8px; }
 }

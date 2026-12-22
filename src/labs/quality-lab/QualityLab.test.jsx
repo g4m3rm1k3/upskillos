@@ -85,7 +85,7 @@ describe('Quality Lab', () => {
     const list = screen.getByRole('navigation', { name: 'Lessons' })
     fireEvent.click(within(list).getByRole('button', { name: /Capability: Cp, Cpk/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Open it' }))
-    expect(await screen.findByText(/Overall length/, { selector: 'h2' })).toBeTruthy()
+    expect(await screen.findByText('Overall length', { selector: '.ql-title' })).toBeTruthy()
     expect(screen.getByText('Cpk', { selector: 'small' })).toBeTruthy()
   })
 })

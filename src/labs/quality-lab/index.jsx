@@ -18,6 +18,7 @@ import Setup from './Setup.jsx'
 import ImportView from './ImportView.jsx'
 import Learn, { LESSONS } from './Learn.jsx'
 import { useEntryLink } from '../../utils/entryLinks.js'
+import DesignStudioFrame from '../DesignStudioFrame.jsx'
 import './lab.css'
 
 const VIEWS = [
@@ -70,6 +71,7 @@ export default function QualityLab() {
   const [explain, setExplain] = useState(() => { try { return localStorage.getItem(EXPLAIN) !== 'off' } catch { return true } })
   const [msg, setMsg] = useState('')
   const fileRef = useRef(null)
+  const mainRef = useRef(null)
 
   const refresh = useCallback(async () => setStudies(await listStudies()), [])
   const open = useCallback((s, v) => {
@@ -171,10 +173,12 @@ export default function QualityLab() {
     setCharId(id); setView('chart')
   }
   const needsChar = view === 'chart' || view === 'capability'
+  const showing = `${view}|${study?.id}|${needsChar ? charId : ''}|${showNew}|${lesson}`
+  useEffect(() => { mainRef.current?.scrollTo?.({ top: 0 }) }, [showing])
   const welcome = ready && (!study || showNew)
 
   return (
-    <div className="ql-root">
+    <DesignStudioFrame className="ql-root">
       <aside className="ql-side">
         <div className="ql-brand"><Mark /><div>Quality Lab<small>Control charts and capability</small></div></div>
         <div className="ql-study">
@@ -222,7 +226,7 @@ export default function QualityLab() {
         <p className="ql-side-note"><Gauge size={14} /> Studies are kept in this browser. Save as a file to back one up or share it.</p>
       </aside>
 
-      <main className="ql-main">
+      <main className="ql-main" ref={mainRef}>
         <header className="ql-top">
           <div className="ql-crumb">
             {welcome ? <span>Welcome</span> : (
@@ -238,7 +242,7 @@ export default function QualityLab() {
             {msg && <span className="ql-msg" role="status">{msg}</span>}
             <button type="button" className="ql-icon" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!canUndo} onClick={undo}><Undo2 size={16} /></button>
             <button type="button" className="ql-icon" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!canRedo} onClick={redo}><Redo2 size={16} /></button>
-            <button type="button" className="ql-btn" aria-pressed={explain} onClick={() => setExplain(!explain)} title="Read the results in plain sentences"><MessageSquareText size={15} /> Explain</button>
+            <button type="button" className="ql-btn ql-explain-toggle" aria-pressed={explain} onClick={() => setExplain(!explain)} title="Read the results in plain sentences"><MessageSquareText size={15} /> Explain</button>
           </div>
         </header>
 
@@ -254,7 +258,7 @@ export default function QualityLab() {
           : view === 'chart' ? <ChartView key={char.id} study={study} item={item} char={char} commit={commit} explain={explain} />
           : <CapabilityView study={study} item={item} char={char} explain={explain} openChart={() => setView('chart')} />}
       </main>
-    </div>
+    </DesignStudioFrame>
   )
 }
 

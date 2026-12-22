@@ -165,7 +165,7 @@ export default function Entry({ study, item, commit, openChart }) {
       <h3 className="ql-h3">Recent samples</h3>
       {samples.length === 0 ? <p className="ql-muted">None yet. Your first sample will appear here.</p> : (
         <table className="ql-table">
-          <thead><tr><th>#</th><th>When</th><th>By</th><th className="is-num">Readings</th><th className="is-num">Out of tolerance</th><th>Note</th><th /></tr></thead>
+          <thead><tr><th>#</th><th>When</th><th>By</th><th>Machine · lot</th><th className="is-num">Readings</th><th className="is-num">Out of tolerance</th><th>Note</th><th /></tr></thead>
           <tbody>
             {samples.slice(-12).reverse().map(sm => {
               const idx = samples.indexOf(sm)
@@ -176,6 +176,7 @@ export default function Entry({ study, item, commit, openChart }) {
                   <td>{idx + 1}</td>
                   <td>{new Date(sm.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td>
                   <td>{sm.by}</td>
+                  <td className="ql-muted">{[sm.machine, sm.lot].filter(Boolean).join(' · ')}</td>
                   <td className="is-num">{count}</td>
                   <td className={`is-num ${out ? 'ql-bad' : ''}`}>{out || ''}</td>
                   <td className="ql-note-cell">{sm.note}{sm.changes.length ? <em> · {sm.changes.length} correction{sm.changes.length > 1 ? 's' : ''}</em> : ''}</td>

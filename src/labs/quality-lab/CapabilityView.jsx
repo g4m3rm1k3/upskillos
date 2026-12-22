@@ -33,7 +33,7 @@ export default function CapabilityView({ study, item, char, explain, openChart }
 
       <div className="ql-chart-head">
         <div>
-          <h2><span className="ql-balloon-badge">{char.balloon}</span> {char.name} <StatusChip status={a.status} /></h2>
+          <h2><span className="ql-balloon-badge">{char.balloon}</span> <span className="ql-title">{char.name}</span> <StatusChip status={a.status} /></h2>
           <p className="ql-muted">Tolerance {toleranceText(char)} {char.unit} · {a.last?.label ?? ''} · {values.length} readings{a.stages.length > 1 ? ' (current stage only)' : ''}</p>
         </div>
       </div>

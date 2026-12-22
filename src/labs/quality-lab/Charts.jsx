@@ -193,12 +193,16 @@ export function Histogram({ values, cap, decimals = 3 }) {
     if (!values.length) return null
     const marks = [cap.lsl, cap.usl].filter(v => v != null)
     const s = cap.sigmaOverall || 1e-9
-    let lo = Math.min(...values, ...marks, cap.mean - 3.5 * s)
-    let hi = Math.max(...values, ...marks, cap.mean + 3.5 * s)
-    const span = hi - lo
-    lo -= span * 0.04; hi += span * 0.04
-    const bins = Math.min(30, Math.max(7, Math.round(Math.sqrt(values.length) * 1.3)))
-    const w = (hi - lo) / bins
+    // Bin width from the data's own spread, so a narrow process inside a wide tolerance still shows its shape.
+    const dmin = Math.min(...values)
+    const dmax = Math.max(...values)
+    const per = Math.min(30, Math.max(6, Math.round(Math.sqrt(values.length) * 1.3)))
+    const w = (dmax - dmin || s) / per
+    let lo = Math.min(dmin, ...marks, cap.mean - 3.5 * s)
+    let hi = Math.max(dmax, ...marks, cap.mean + 3.5 * s)
+    lo = dmin - Math.ceil((dmin - lo) / w + 0.5) * w
+    hi = dmin + Math.ceil((hi - dmin) / w + 0.5) * w
+    const bins = Math.max(1, Math.min(400, Math.round((hi - lo) / w)))
     const counts = Array(bins).fill(0)
     for (const v of values) counts[Math.min(bins - 1, Math.max(0, Math.floor((v - lo) / w)))]++
     return { lo, hi, w, counts }

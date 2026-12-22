@@ -36,7 +36,7 @@ export default function ChartView({ study, item, char, commit, explain }) {
 
       <div className="ql-chart-head">
         <div>
-          <h2><span className="ql-balloon-badge">{char.balloon}</span> {char.name} <StatusChip status={a.status} /></h2>
+          <h2><span className="ql-balloon-badge">{char.balloon}</span> <span className="ql-title">{char.name}</span> <StatusChip status={a.status} /></h2>
           <p className="ql-muted">{CHART_NAMES[a.kind]} · {a.n === 1 ? 'single readings' : `subgroups of ${a.n}`} · tolerance {toleranceText(char)} {char.unit} · {a.rows.length} samples</p>
         </div>
         <div className="ql-chart-tools">
