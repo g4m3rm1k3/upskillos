@@ -59,6 +59,14 @@ export default {
       ],
     },
     {
+      title: 'Check the parts you make',
+      why: 'A program that runs is half the job; the parts have to stay in tolerance, part after part. The Quality Lab charts your measurements so you see a tool wearing or a setup shifting before it makes scrap, and says whether the process can hold the drawing\'s tolerance.',
+      optional: true,
+      steps: [
+        'lab:quality-lab',
+      ],
+    },
+    {
       title: 'Go further: macros',
       why: 'One program for a family of parts: variables, loops and logic in G-code.',
       optional: true,

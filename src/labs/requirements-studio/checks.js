@@ -20,7 +20,9 @@ function wording(sec, ref, text, { design = false, shall = false } = {}) {
   const t = String(text ?? '')
   const vague = VAGUE.exec(t)
   if (vague && !hasNumber(t)) out.push(issue(sec, 'warn', `Unambiguous: “${vague[0]}” has no number or test. Say how much, or how it is checked.`, ref))
-  if (/\band\b/i.test(t) && !/\bbetween\b/i.test(t)) out.push(issue(sec, 'tip', 'Singular: “and” may hide two requirements. Split it if each half could pass or fail alone.', ref))
+  // The “and” that closes a list (“time, operator and machine”) is one requirement, not two.
+  const unlisted = t.replace(/,[^,.;]*?\band\b/gi, ',')
+  if (/\band\b/i.test(unlisted) && !/\bbetween\b/i.test(t)) out.push(issue(sec, 'tip', 'Singular: “and” may hide two requirements. Split it if each half could pass or fail alone.', ref))
   if (design) {
     const d = DESIGN.exec(t)
     if (d) out.push(issue(sec, 'warn', `Free of design: “${d[0]}” says how. State the need behind it.`, ref))

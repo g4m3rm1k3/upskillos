@@ -37,8 +37,8 @@ Reuse to check first: the Statistics Lab's Data Bench (runs this path's methods 
 | Piece | State |
 |---|---|
 | Requirements Studio | Live (bf028511, 33316cef) |
-| UML Studio | Built 2026-12-22 (src/labs/uml-studio/): class and component diagrams, properties panel, linked to a Requirements Studio project, checks, design document (Markdown + Mermaid, Word with pictures), guide. Not yet pushed |
-| Quality Lab documents | Next: owner writes them in the studios, with coaching |
-| Quality Lab | Not started |
-| Document design path | Not started |
+| UML Studio | Live 2026-12-22 (57e312a2): class and component diagrams, properties panel, linked to a Requirements Studio project, checks, design document (Markdown + Mermaid, Word with pictures), guide. |
+| Quality Lab documents | Written 2026-12-22 as loadable examples (owner decided the agent writes them): requirements-studio/example-quality-lab.js (BRD, PRD), uml-studio/example-quality-lab.js (design). Owner answers: hand gauges and CMM CSV (column matching), single readings and subgroups of 3-5, 20-50 characteristics, dozens of parts |
+| Quality Lab | Release 1 built 2026-12-22 (src/labs/quality-lab/, uncommitted): FR-01 to FR-16, FR-21, FR-26, plus notes and stages (FR-17, FR-18). Engine checked against SciPy/statsmodels (engine/reference.py → reference.json, spc.test.js); 13 lessons with worked examples (machined part, batch process, service times); Explain panel on charts and capability. Next: release 2 (gauge R&R, group comparisons, linked selection: FR-19, FR-20, FR-22, FR-23), then release 3 (factorial DOE, profiler: FR-24, FR-25). |
+| Document design path | Built 2026-12-22: src/paths/catalog/document-design.js (Requirements → Schema → UML Studio → Quality Lab). Quality Lab also added to the statistics path and, optional, to the CNC programmer path. |
 | Spreadsheet Lab focus | Not started |

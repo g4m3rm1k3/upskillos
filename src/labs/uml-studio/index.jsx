@@ -16,6 +16,8 @@ import Panel from './Panel.jsx'
 import { autoLayout, bounds, rectsOf } from './geometry.js'
 import { checkDesign, designMarkdown, diagramMermaid, loadRequirements, reqProjects, requirementItems, trace } from './design.js'
 import { exampleDesign } from './example.js'
+import { qualityLabDesign } from './example-quality-lab.js'
+import { qualityLabDoc } from '../requirements-studio/example-quality-lab.js'
 import guideText from './guide.md?raw'
 import { createProject as createReqProject, projectStore } from '../requirements-studio/projects.js'
 import { exampleDoc as exampleRequirements } from '../requirements-studio/example.js'
@@ -73,6 +75,7 @@ export default function UmlStudio() {
   const [zoom, setZoom] = useState(1)
   const [full, setFull] = useState(false)
   const [status, setStatus] = useState('')
+  const [examplesOpen, setExamplesOpen] = useState(false)
   const [reqList, setReqList] = useState(() => reqProjects())
   const scroller = useRef(null)
   const svgRef = useRef(null)
@@ -126,12 +129,17 @@ export default function UmlStudio() {
     else newProject('My design', M.emptyDoc())
   }
   // The example opens with Requirements Studio's example as its requirements.
-  const openExample = () => {
-    const name = 'Example: Pinecrest lending system'
-    let reqId = reqProjects().find(p => p.name === name)?.id
-    if (!reqId) reqId = createReqProject(name, exampleRequirements())
+  const EXAMPLES = {
+    pinecrest: { req: 'Example: Pinecrest lending system', makeReq: exampleRequirements, name: 'Example: Pinecrest design', make: exampleDesign },
+    quality: { req: 'Example: Quality Lab', makeReq: qualityLabDoc, name: 'Example: Quality Lab design', make: qualityLabDesign },
+  }
+  const openExample = key => {
+    const x = EXAMPLES[key]
+    setExamplesOpen(false)
+    let reqId = reqProjects().find(p => p.name === x.req)?.id
+    if (!reqId) reqId = createReqProject(x.req, x.makeReq())
     setReqList(reqProjects())
-    newProject('Example: Pinecrest design', { ...exampleDesign(), reqProjectId: reqId })
+    newProject(x.name, { ...x.make(), reqProjectId: reqId })
   }
   const linkTo = reqId => {
     const r = loadRequirements(reqId)
@@ -306,7 +314,15 @@ export default function UmlStudio() {
           <button type="button" className="us-btn" title="Save this design as a file" onClick={() => downloadText(JSON.stringify(doc, null, 2), `${safeName(M.docTitle(doc))}.uml.json`, 'application/json')}><FileJson size={14} /> Save</button>
           <button type="button" className="us-btn" title="Open a UML Studio file as a new design" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
           <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
-          <button type="button" className="us-btn" title="Open the Pinecrest library design, with its requirements" onClick={openExample}><Sparkles size={14} /> Example</button>
+          <span className="us-menu">
+            <button type="button" className="us-btn" aria-expanded={examplesOpen} title="Open a finished design, with its requirements" onClick={() => setExamplesOpen(o => !o)}><Sparkles size={14} /> Example</button>
+            {examplesOpen && (
+              <div className="us-menu-pop" role="menu">
+                <button type="button" role="menuitem" onClick={() => openExample('pinecrest')}>Pinecrest library: a lending system</button>
+                <button type="button" role="menuitem" onClick={() => openExample('quality')}>Quality Lab: tracking machined parts</button>
+              </div>
+            )}
+          </span>
         </header>
 
         {view === 'design' && g && (

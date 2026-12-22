@@ -14,6 +14,7 @@ import { blank, docOf, docTitle, emptyDoc, getPath, storyText } from './model.js
 import { checkDoc } from './checks.js'
 import { agentBrief, brdMarkdown, prdMarkdown } from './markdown.js'
 import { exampleDoc } from './example.js'
+import { qualityLabDoc } from './example-quality-lab.js'
 import { fromSchema, isSchemaFile, loadSchemaProject, refreshFromSchema, schemaProjects, toSchemaFile } from './interop.js'
 import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import { markdownToDocx } from '../schema-studio/exportDocx.js'
@@ -169,6 +170,7 @@ export default function RequirementsStudio() {
   }, [full])
   const [status, setStatus] = useState('')
   const [importOpen, setImportOpen] = useState(false)
+  const [examplesOpen, setExamplesOpen] = useState(false)
   const openRef = useRef(null)
   const mainRef = useRef(null)
 
@@ -304,7 +306,15 @@ export default function RequirementsStudio() {
           </span>
           <button type="button" className="rs-btn" title="Open Schema Studio, to design the database these requirements need" onClick={() => openLab('schema-studio', '?view=docs')}><Database size={14} /> Design the database</button>
           <button type="button" className="rs-btn" title="Open UML Studio, to design the software these requirements need: classes and components, each linked to the stories and requirements it serves" onClick={() => openLab('uml-studio', `?req=${projectId}`)}><Boxes size={14} /> Design the software</button>
-          <button type="button" className="rs-btn" title="Open the Pinecrest library example as its own project" onClick={() => newProject('Example: Pinecrest lending system', exampleDoc())}><Sparkles size={14} /> Example</button>
+          <span className="rs-menu">
+            <button type="button" className="rs-btn" aria-expanded={examplesOpen} title="Open a finished example as its own project" onClick={() => setExamplesOpen(o => !o)}><Sparkles size={14} /> Example</button>
+            {examplesOpen && (
+              <div className="rs-menu-pop" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setExamplesOpen(false); newProject('Example: Pinecrest lending system', exampleDoc()) }}>Pinecrest library: a lending system</button>
+                <button type="button" role="menuitem" onClick={() => { setExamplesOpen(false); newProject('Example: Quality Lab', qualityLabDoc()) }}>Quality Lab: tracking machined parts</button>
+              </div>
+            )}
+          </span>
         </div>
         <span className="rs-status" role="status">{status}</span>
         <div className="rs-views" role="tablist" aria-label="View">

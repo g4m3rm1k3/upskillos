@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 81 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 82 labs · 16 games
 
 ## How things are counted
 
@@ -125,6 +125,7 @@
 | Project Studio | `project-studio` | lab | `/lab/project-studio` |
 | PyCade | `pycade` | lab | `/lab/pycade` |
 | QMaze Lab | `qmaze-lab` | lab | `/lab/qmaze-lab` |
+| Quality Lab | `quality-lab` | builder | `/lab/quality-lab` |
 | React 0 to Mastery | `react-mastery` | lesson | `/web-learn/react-mastery` |
 | Requirements Studio | `requirements-studio` | builder | `/lab/requirements-studio` |
 | Resource Lab | `resource-lab` | lab | `/resource-lab` |

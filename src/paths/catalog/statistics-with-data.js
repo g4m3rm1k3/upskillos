@@ -80,6 +80,13 @@ export default {
       ],
     },
     {
+      title: 'Statistics at work: is the process changing?',
+      why: 'The most common use of statistics in industry is watching a process: a control chart tells a real change from ordinary noise, and a capability study says whether the process can hold its tolerance. Both rest on the normal curve and the confidence intervals of the stages before. The Quality Lab teaches them with worked examples and is built to use on real measurements.',
+      steps: [
+        'lab:quality-lab',
+      ],
+    },
+    {
       title: 'An analysis of your own',
       why: 'Pick a question and a data set, then do every step yourself, in Python, from reading and cleaning the data to the test and its write-up. Check each result on the Data Bench as you go.',
       steps: [

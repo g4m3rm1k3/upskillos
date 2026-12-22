@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 81,
+    "labs": 82,
     "games": 16
   },
   "courses": [
@@ -728,6 +728,12 @@
       "label": "QMaze Lab",
       "kind": "lab",
       "path": "/lab/qmaze-lab"
+    },
+    {
+      "id": "quality-lab",
+      "label": "Quality Lab",
+      "kind": "builder",
+      "path": "/lab/quality-lab"
     },
     {
       "id": "react-mastery",

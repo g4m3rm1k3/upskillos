@@ -1,0 +1,328 @@
+/* Quality Lab. Theme colours only (--app-*), so it follows the theme the learner picked.
+   Layout after the Linear Algebra Lab: a quiet sidebar, a sticky blurred top bar, serif headings
+   on reading pages, generous cards. Charts use the theme's chart hues; red means a signal. */
+.ql-root {
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Source Serif Pro', Georgia, serif;
+  --mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --soft: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  --shadow: 0 1px 2px color-mix(in srgb, var(--app-text) 6%, transparent), 0 6px 22px color-mix(in srgb, var(--app-text) 6%, transparent);
+  --act: var(--app-error); --watch: var(--app-warn); --good: var(--app-ok); --new: var(--app-muted);
+  --c-line: var(--app-chart-blue); --c-limit: var(--app-chart-red); --c-centre: var(--app-chart-green); --c-spec: var(--app-chart-purple); --c-within: var(--app-chart-teal); --c-overall: var(--app-chart-orange);
+  position: relative; display: grid; grid-template-columns: 264px minmax(0, 1fr); width: 100%; height: 100%; min-height: 0;
+  background: var(--app-bg); color: var(--app-text); font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 13.5px; overflow: hidden;
+}
+.ql-root *, .ql-root *::before, .ql-root *::after { box-sizing: border-box; }
+.ql-root button, .ql-root input, .ql-root select, .ql-root textarea { font: inherit; color: inherit; }
+.ql-root :focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.ql-root input, .ql-root select, .ql-root textarea { min-width: 0; padding: 6px 9px; border: 1px solid var(--app-line-strong); border-radius: 8px; background: var(--app-panel); color: var(--app-text); }
+.ql-root input:focus, .ql-root select:focus, .ql-root textarea:focus { border-color: var(--app-accent); outline: none; box-shadow: 0 0 0 3px var(--soft); }
+.ql-root textarea { width: 100%; resize: vertical; line-height: 1.5; }
+.ql-root h1, .ql-root h2, .ql-root h3, .ql-root p { margin: 0; }
+.ql-root code, .ql-root kbd { font-family: var(--mono); font-size: .88em; font-variant-ligatures: none; padding: 1px 5px; border-radius: 5px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+
+.ql-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--app-line-strong); border-radius: 9px; background: var(--app-panel); cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background .15s, transform .05s; }
+.ql-btn:hover:not(:disabled) { border-color: var(--app-accent); color: var(--app-accent); }
+.ql-btn:active:not(:disabled) { transform: translateY(1px); }
+.ql-btn:disabled { opacity: .45; cursor: default; }
+.ql-btn[aria-pressed=true] { background: var(--soft); border-color: var(--app-accent); color: var(--app-accent); }
+.ql-btn.is-primary { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 650; }
+.ql-btn.is-primary:hover:not(:disabled) { color: var(--app-on-accent); filter: brightness(1.08); }
+.ql-btn.is-danger:hover:not(:disabled) { border-color: var(--app-error); color: var(--app-error); }
+.ql-icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--app-muted); cursor: pointer; }
+.ql-icon:hover:not(:disabled) { background: var(--app-sunk); color: var(--app-text); }
+.ql-icon:disabled { opacity: .35; cursor: default; }
+.ql-icon.is-danger:hover:not(:disabled) { color: var(--app-error); }
+.ql-mini { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--app-line); border-radius: 7px; background: var(--app-panel); color: var(--app-muted); font-size: 12px; cursor: pointer; }
+.ql-mini:hover:not(:disabled) { color: var(--app-accent); border-color: var(--app-accent); }
+.ql-mini:disabled { opacity: .45; cursor: default; }
+.ql-mini.is-danger:hover { color: var(--app-error); border-color: var(--app-error); }
+.ql-link { border: 0; padding: 0; background: none; color: var(--app-accent); cursor: pointer; text-align: left; font-weight: 550; }
+.ql-link:hover { text-decoration: underline; }
+.ql-muted { color: var(--app-muted); font-size: 12.5px; line-height: 1.6; }
+.ql-hint { margin: 6px 0 0 !important; color: var(--app-muted); font-size: 12px; line-height: 1.55; }
+.ql-bad { color: var(--app-error); font-weight: 600; }
+.ql-msg { color: var(--app-text); font-size: 12.5px; padding: 6px 10px; border-radius: 8px; background: var(--soft); }
+.ql-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--soft); color: var(--app-accent); font-size: 11px; font-weight: 650; vertical-align: middle; }
+.ql-empty { padding: 48px 24px; border: 1.5px dashed var(--app-line-strong); border-radius: 14px; text-align: center; color: var(--app-muted); line-height: 1.7; background: var(--app-panel); }
+.ql-h3 { margin: 28px 0 12px !important; font-size: 15px; font-weight: 700; color: var(--app-heading); }
+.ql-eyebrow { font-size: 11px; letter-spacing: .1em; font-weight: 750; color: var(--app-accent); text-transform: uppercase; }
+
+/* sidebar */
+.ql-side { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; background: var(--app-panel); border-right: 1px solid var(--app-line); padding-bottom: 14px; }
+.ql-brand { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px; font-weight: 750; font-size: 15.5px; letter-spacing: -.02em; color: var(--app-heading); }
+.ql-brand small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--app-muted); }
+.ql-mark { width: 40px; height: 40px; flex-shrink: 0; filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--app-accent) 35%, transparent)); }
+.ql-mark rect { fill: var(--app-accent); }
+.ql-mark-lim { stroke: var(--app-on-accent); stroke-width: 1.2; stroke-dasharray: 2.5 2.5; opacity: .6; fill: none; }
+.ql-mark-cl { stroke: var(--app-on-accent); stroke-width: 1; opacity: .45; fill: none; }
+.ql-mark-line { stroke: var(--app-on-accent); stroke-width: 2.2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.ql-mark-dot { fill: var(--app-on-accent); stroke: var(--app-accent); stroke-width: 1.2; }
+.ql-study { display: grid; gap: 6px; margin: 0 14px 10px; padding: 10px; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-sunk); }
+.ql-study select, .ql-study input { width: 100%; font-size: 12.5px; }
+.ql-study-name { font-weight: 650; }
+.ql-study-btns { display: flex; justify-content: space-between; }
+.ql-nav { display: grid; gap: 1px; padding: 4px 10px 10px; border-bottom: 1px solid var(--app-line); }
+.ql-nav button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--app-muted); text-align: left; cursor: pointer; font-weight: 550; }
+.ql-nav button:hover:not(:disabled) { background: var(--app-sunk); color: var(--app-text); }
+.ql-nav button[aria-current] { background: var(--soft); color: var(--app-accent); font-weight: 700; }
+.ql-nav button:disabled { opacity: .4; cursor: default; }
+.ql-items { padding: 10px 10px 0; }
+.ql-items select { width: 100%; margin-bottom: 6px; }
+.ql-side-h { padding: 4px 8px 6px; font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: var(--app-muted); }
+.ql-side-h small { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ql-items ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ql-items li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; font-size: 12.5px; color: var(--app-text); }
+.ql-items li button:hover { background: var(--app-sunk); }
+.ql-items li button[aria-current] { background: var(--soft); font-weight: 650; }
+.ql-side-balloon { min-width: 22px; font-family: var(--mono); font-size: 11px; color: var(--app-muted); }
+.ql-side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--new); opacity: .5; }
+.ql-dot.is-act { background: var(--act); opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--act) 20%, transparent); }
+.ql-dot.is-watch { background: var(--watch); opacity: 1; }
+.ql-dot.is-ok { background: var(--good); opacity: 1; }
+.ql-side-note { display: flex; gap: 7px; margin-top: auto; padding: 16px 18px 0; font-size: 11.5px; line-height: 1.6; color: var(--app-muted); }
+.ql-side-note svg { flex-shrink: 0; margin-top: 2px; }
+
+/* main column */
+.ql-main { min-width: 0; min-height: 0; overflow-y: auto; container: ql-main / inline-size; }
+.ql-top { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 52px; padding: 0 24px; border-bottom: 1px solid var(--app-line); background: color-mix(in srgb, var(--app-panel) 86%, transparent); backdrop-filter: blur(10px); }
+.ql-crumb { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--app-muted); font-size: 13px; white-space: nowrap; overflow: hidden; }
+.ql-crumb span { overflow: hidden; text-overflow: ellipsis; }
+.ql-crumb b { color: var(--app-line-strong); font-weight: 400; }
+.ql-crumb .is-view { color: var(--app-text); font-weight: 650; }
+.ql-top-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ql-page { max-width: 1320px; margin: 0 auto; padding: 22px 28px 48px; }
+.ql-card { padding: 16px 18px; margin-bottom: 16px; border: 1px solid var(--app-line); border-radius: 14px; background: var(--app-panel); box-shadow: var(--shadow); }
+.ql-card h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--app-heading); }
+.ql-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+
+/* the why box */
+.ql-why { margin-bottom: 18px; border: 1px solid color-mix(in srgb, var(--app-accent) 30%, var(--app-line)); border-radius: 14px; background: linear-gradient(135deg, var(--soft), transparent 70%), var(--app-panel); }
+.ql-why-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 16px; border: 0; background: none; color: var(--app-heading); font-weight: 700; text-align: left; cursor: pointer; }
+.ql-why-head span { flex: 1; }
+.ql-why-body { padding: 0 18px 14px 39px; }
+.ql-why-body p { max-width: 82ch; margin-bottom: 8px; line-height: 1.7; }
+.ql-why-more { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--app-line); }
+.ql-why-more p { color: var(--app-text); }
+
+/* explain */
+.ql-explain { padding: 16px 18px; border: 1px solid var(--app-line); border-left: 3px solid var(--app-accent); border-radius: 12px; background: var(--app-panel); box-shadow: var(--shadow); }
+.ql-explain h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 10px; font-size: 13px; font-weight: 750; color: var(--app-heading); text-transform: uppercase; letter-spacing: .05em; }
+.ql-explain p { margin-bottom: 10px; font-family: var(--serif); font-size: 15px; line-height: 1.65; }
+.ql-explain p:last-child { margin-bottom: 0; }
+
+/* status */
+.ql-status { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 750; letter-spacing: .02em; vertical-align: middle; }
+.ql-status.is-act { background: color-mix(in srgb, var(--act) 16%, transparent); color: var(--act); }
+.ql-status.is-watch { background: color-mix(in srgb, var(--watch) 16%, transparent); color: var(--watch); }
+.ql-status.is-ok { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.ql-status.is-new { background: var(--app-sunk); color: var(--app-muted); }
+.ql-balloon-badge { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border: 1.5px solid currentColor; border-radius: 99px; font: 700 12px var(--mono); color: var(--app-accent); vertical-align: middle; }
+
+/* overview */
+.ql-ov-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ql-counts { display: flex; gap: 8px; flex-wrap: wrap; }
+.ql-count { padding: 6px 12px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); color: var(--app-muted); }
+.ql-count b { font-size: 17px; margin-right: 4px; font-variant-numeric: tabular-nums; color: var(--app-text); }
+.ql-count.is-act b { color: var(--act); } .ql-count.is-watch b { color: var(--watch); } .ql-count.is-ok b { color: var(--good); }
+.ql-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.ql-tile { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--app-line); border-top: 4px solid var(--new); border-radius: 14px; background: var(--app-panel); box-shadow: var(--shadow); text-align: left; cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.ql-tile:hover { transform: translateY(-2px); border-color: var(--app-accent); }
+.ql-tile.is-act { border-top-color: var(--act); } .ql-tile.is-watch { border-top-color: var(--watch); } .ql-tile.is-ok { border-top-color: var(--good); }
+.ql-tile-top { display: flex; align-items: center; gap: 8px; }
+.ql-tile-name { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-tile-figs { display: grid; grid-template-columns: auto auto 1fr; gap: 14px; }
+.ql-tile-figs small { display: block; font-size: 10.5px; color: var(--app-muted); text-transform: uppercase; letter-spacing: .05em; }
+.ql-tile-figs b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ql-tile-figs b.is-small { font-size: 12px; font-weight: 600; font-family: var(--mono); font-variant-ligatures: none; }
+.ql-tile-why { font-size: 12px; line-height: 1.5; color: var(--app-muted); }
+.ql-tile-item { font-size: 11px; color: var(--app-muted); }
+.ql-spark { width: 100%; height: 54px; }
+.ql-spark-band { fill: color-mix(in srgb, var(--c-centre) 9%, transparent); }
+.ql-spark .ql-centre { stroke: var(--c-centre); stroke-width: 1; opacity: .7; }
+.ql-spark .ql-line { fill: none; stroke: var(--c-line); stroke-width: 1.4; }
+.ql-spark circle { fill: var(--c-line); }
+.ql-spark circle.is-signal { fill: var(--act); }
+.ql-spark circle.is-excluded { fill: var(--app-panel); stroke: var(--app-muted); }
+
+/* entry */
+.ql-entry-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.ql-entry-head label { display: grid; gap: 4px; font-size: 12px; color: var(--app-muted); font-weight: 600; }
+.ql-entry-head label.is-wide { flex: 1; min-width: 240px; }
+.ql-seg { display: inline-flex; border: 1px solid var(--app-line-strong); border-radius: 9px; overflow: hidden; }
+.ql-seg button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border: 0; background: var(--app-panel); cursor: pointer; color: var(--app-muted); }
+.ql-seg button + button { border-left: 1px solid var(--app-line-strong); }
+.ql-seg button[aria-pressed=true] { background: var(--soft); color: var(--app-accent); font-weight: 650; }
+.ql-grid-wrap { overflow-x: auto; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-panel); }
+.ql-entry, .ql-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ql-entry th, .ql-table th { padding: 8px 10px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--app-muted); background: var(--app-sunk); border-bottom: 1px solid var(--app-line); white-space: nowrap; }
+.ql-entry td, .ql-table td { padding: 5px 10px; border-bottom: 1px solid var(--app-line); vertical-align: top; }
+.ql-entry tr:last-child td, .ql-table tr:last-child td { border-bottom: 0; }
+.ql-table tr.is-sel td { background: var(--soft); }
+.ql-root .is-num { text-align: right; }
+.ql-balloon span { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-top: 3px; border: 1.5px solid var(--app-accent); border-radius: 99px; font: 700 11px var(--mono); color: var(--app-accent); }
+.ql-entry td:nth-child(2) { padding-top: 9px; font-weight: 600; }
+.ql-tol { padding-top: 9px !important; font-family: var(--mono); font-size: 12px; font-variant-ligatures: none; color: var(--app-muted); white-space: nowrap; }
+.ql-cell { min-width: 110px; }
+.ql-cell input { width: 100%; text-align: right; font-family: var(--mono); font-variant-ligatures: none; }
+.ql-cell.is-out input { border-color: var(--act); background: color-mix(in srgb, var(--act) 10%, var(--app-panel)); color: var(--act); font-weight: 700; }
+.ql-cell.is-suspect input, .ql-cell.is-odd input { border-color: var(--watch); background: color-mix(in srgb, var(--watch) 12%, var(--app-panel)); }
+.ql-cell.is-kept input { border-style: dashed; border-color: var(--watch); }
+.ql-cell-msg { display: block; max-width: 220px; margin-top: 3px; font-size: 11px; line-height: 1.4; color: var(--app-muted); }
+.ql-cell.is-out .ql-cell-msg { color: var(--act); }
+.ql-note-cell { color: var(--app-muted); max-width: 320px; }
+.ql-row-actions { white-space: nowrap; text-align: right; }
+
+/* chart screen */
+.ql-chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.ql-chart-head h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-family: var(--serif); font-size: 24px; letter-spacing: -.01em; color: var(--app-text); }
+.ql-chart-tools { display: flex; gap: 8px; }
+.ql-rules { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 14px; }
+.ql-rules > span { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; color: var(--app-muted); margin-right: 4px; }
+.ql-rule-btn { padding: 3px 9px; border: 1px solid var(--app-line); border-radius: 99px; background: var(--app-panel); color: var(--app-muted); font-size: 11.5px; cursor: pointer; }
+.ql-rule-btn:hover { border-color: var(--app-accent); color: var(--app-accent); }
+.ql-rule-btn[aria-pressed=true] { background: var(--soft); border-color: var(--app-accent); color: var(--app-accent); font-weight: 650; }
+.ql-chart-work, .ql-cap-work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.ql-cap-work { grid-template-columns: minmax(0, 1fr); }
+.ql-cap-work.has-explain { grid-template-columns: minmax(0, 1fr) 340px; }
+.ql-side-col { display: grid; gap: 14px; position: sticky; top: 66px; }
+@container ql-main (max-width: 980px) {
+  .ql-chart-work, .ql-cap-work.has-explain { grid-template-columns: minmax(0, 1fr); }
+  .ql-side-col { position: static; }
+}
+.ql-chart { display: block; width: 100%; height: auto; }
+.ql-chart text, .ql-hist text, .ql-prob text { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.ql-grid { stroke: var(--app-line); stroke-width: 1; }
+.ql-tick { fill: var(--app-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ql-axis { fill: var(--app-muted); font-size: 11.5px; font-weight: 650; }
+.ql-zone2 { fill: color-mix(in srgb, var(--c-centre) 5%, transparent); }
+.ql-zone1 { fill: color-mix(in srgb, var(--c-centre) 7%, transparent); }
+.ql-limit { fill: none; stroke: var(--c-limit); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.ql-centre { fill: none; stroke: var(--c-centre); stroke-width: 1.5; }
+.ql-spec { stroke: var(--c-spec); stroke-width: 2; }
+.ql-spec-label { fill: var(--c-spec); font-size: 11px; font-weight: 700; }
+.ql-target { stroke: var(--app-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.ql-target-label { fill: var(--app-muted); font-size: 11px; }
+.ql-limit-labels text { fill: var(--c-limit); font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ql-limit-labels text.is-centre { fill: var(--c-centre); }
+.ql-line { fill: none; stroke: var(--c-line); stroke-width: 1.6; stroke-linejoin: round; }
+.ql-pt { cursor: pointer; }
+.ql-pt circle { fill: var(--c-line); stroke: var(--app-panel); stroke-width: 1.5; transition: r .1s; }
+.ql-pt:hover circle { r: 6; }
+.ql-pt.is-signal circle { fill: var(--act); }
+.ql-pt.is-excluded circle { fill: var(--app-panel); stroke: var(--app-muted); stroke-width: 1.5; }
+.ql-pt.is-sel circle { stroke: var(--app-text); stroke-width: 2.5; }
+.ql-x { stroke: var(--app-muted); stroke-width: 1.4; }
+.ql-rule { fill: var(--act); font-size: 10.5px; font-weight: 800; }
+.ql-flag { fill: var(--app-accent); }
+.ql-stage line { stroke: var(--app-line-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.ql-stage text { fill: var(--app-heading); font-size: 11.5px; font-weight: 700; }
+.ql-stages { display: grid; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--app-line); }
+.ql-stage-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ql-point h3 { margin-bottom: 2px; }
+.ql-point.is-empty { display: flex; gap: 10px; align-items: flex-start; color: var(--app-muted); line-height: 1.6; }
+.ql-point.is-empty svg { flex-shrink: 0; margin-top: 3px; }
+.ql-values { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 !important; }
+.ql-values span { padding: 3px 8px; border-radius: 6px; background: var(--app-sunk); font: 600 12.5px var(--mono); font-variant-ligatures: none; }
+.ql-signal-list { margin: 0 0 10px; padding-left: 18px; color: var(--act); font-size: 12.5px; line-height: 1.55; }
+.ql-note { margin-bottom: 10px !important; font-size: 12.5px; color: var(--app-muted); }
+.ql-field { display: grid; gap: 5px; margin-bottom: 10px; font-size: 12px; font-weight: 650; color: var(--app-muted); }
+.ql-check { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.ql-check input { width: auto; }
+.ql-check.is-inline { display: inline-flex; margin-left: 8px; font-size: 12px; }
+.ql-point .ql-btn { margin-top: 12px; }
+
+/* capability */
+.ql-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; background: var(--app-sunk); border: 1px solid var(--app-line); font-size: 13px; }
+.ql-banner.is-warn { background: color-mix(in srgb, var(--watch) 12%, var(--app-panel)); border-color: color-mix(in srgb, var(--watch) 40%, transparent); }
+.ql-hist { display: block; width: 100%; height: auto; }
+.ql-bar { fill: color-mix(in srgb, var(--c-line) 55%, transparent); }
+.ql-bar.is-out { fill: color-mix(in srgb, var(--act) 70%, transparent); }
+.ql-curve { fill: none; stroke-width: 2.2; }
+.ql-curve.is-within { stroke: var(--c-within); }
+.ql-curve.is-overall { stroke: var(--c-overall); stroke-dasharray: 7 4; }
+.ql-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px !important; font-size: 12px; color: var(--app-muted); }
+.ql-legend i { display: inline-block; width: 22px; height: 0; margin-right: -8px; border-top: 2.5px solid; vertical-align: middle; }
+.ql-legend i.is-within { border-color: var(--c-within); }
+.ql-legend i.is-overall { border-color: var(--c-overall); border-top-style: dashed; }
+.ql-legend i.is-spec { border-color: var(--c-spec); }
+.ql-cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.ql-cap-grid .ql-card { margin-bottom: 0; }
+.ql-cap-grid h3 + p { margin-bottom: 8px; }
+.ql-big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ql-big > div { padding: 12px 14px; border-radius: 12px; background: var(--app-sunk); border: 1px solid var(--app-line); }
+.ql-big small { display: block; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; color: var(--app-muted); }
+.ql-big b { font-size: 30px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ql-big .is-great b, .ql-big .is-good b { color: var(--good); }
+.ql-big .is-marginal b { color: var(--watch); }
+.ql-big .is-poor b { color: var(--act); }
+.ql-kv { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 12px; }
+.ql-kv th, .ql-kv td { padding: 5px 6px; border-bottom: 1px solid var(--app-line); text-align: left; font-size: 12.5px; }
+.ql-kv thead th { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--app-muted); }
+.ql-kv tbody th { font-weight: 600; color: var(--app-muted); }
+.ql-kv tr.is-strong td, .ql-kv tr.is-strong th { font-weight: 750; color: var(--app-text); }
+.ql-prob { display: block; width: 100%; max-width: 380px; height: auto; }
+.ql-prob-pt { fill: var(--c-line); opacity: .8; }
+
+/* setup and import */
+.ql-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.ql-form-grid label, .ql-inline { display: grid; gap: 4px; font-size: 12px; font-weight: 650; color: var(--app-muted); }
+.ql-form-grid label small { font-weight: 500; color: var(--app-accent); }
+.ql-form-grid .is-wide { grid-column: 1 / -1; }
+.ql-inline { display: inline-grid; margin-bottom: 10px; }
+.ql-chars input { width: 100%; }
+.ql-chars input.is-short { width: 64px; }
+.ql-chars input.is-num { width: 96px; text-align: right; font-family: var(--mono); }
+.ql-card > .ql-btn + .ql-btn { margin-left: 8px; }
+.ql-card > .ql-btn { margin-top: 12px; }
+.ql-paste { margin: 10px 0 6px; font-family: var(--mono); font-size: 12.5px; font-variant-ligatures: none; }
+.ql-preview { margin: 10px 0; border: 1px solid var(--app-line); border-radius: 10px; overflow: hidden; }
+.ql-drop { display: grid; justify-items: center; gap: 8px; padding: 26px; text-align: center; border-style: dashed; border-width: 1.5px; color: var(--app-muted); }
+.ql-drop details { width: min(100%, 640px); text-align: left; }
+.ql-drop summary { cursor: pointer; font-size: 12.5px; }
+.ql-map td:nth-child(2) { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ql-map select { min-width: 220px; }
+
+/* learn */
+.ql-learn { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+@container ql-main (max-width: 860px) { .ql-learn { grid-template-columns: minmax(0, 1fr); } }
+.ql-lesson-list { position: sticky; top: 70px; padding: 12px; border: 1px solid var(--app-line); border-radius: 14px; background: var(--app-panel); }
+.ql-lesson-list h3 { padding: 2px 6px 8px; font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--app-muted); }
+.ql-lesson-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.ql-lesson-list button { display: flex; gap: 9px; width: 100%; padding: 7px 8px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 12.5px; line-height: 1.4; color: var(--app-muted); cursor: pointer; }
+.ql-lesson-list button span { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 6px; background: var(--app-sunk); font-size: 10.5px; font-weight: 750; }
+.ql-lesson-list button:hover { background: var(--app-sunk); color: var(--app-text); }
+.ql-lesson-list button[aria-current] { background: var(--soft); color: var(--app-text); font-weight: 650; }
+.ql-lesson-list button[aria-current] span { background: var(--app-accent); color: var(--app-on-accent); }
+.ql-lesson { max-width: 760px; }
+.ql-lesson h2 { margin: 6px 0 18px; font-family: var(--serif); font-size: 32px; line-height: 1.2; letter-spacing: -.02em; color: var(--app-text); }
+.ql-prose p, .ql-prose li { font-family: var(--serif); font-size: 16.5px; line-height: 1.75; }
+.ql-prose p { margin-bottom: 16px; }
+.ql-prose ul, .ql-prose ol { margin: 0 0 16px; padding-left: 24px; }
+.ql-prose li { margin-bottom: 6px; }
+.ql-prose strong { color: var(--app-strong); }
+.ql-prose table { width: 100%; margin: 6px 0 20px; border-collapse: collapse; font-size: 13.5px; }
+.ql-prose th, .ql-prose td { padding: 7px 10px; border-bottom: 1px solid var(--app-line); text-align: left; vertical-align: top; }
+.ql-prose th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--app-muted); background: var(--app-sunk); }
+.ql-try { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--app-accent) 35%, var(--app-line)); border-radius: 14px; background: linear-gradient(135deg, var(--soft), transparent 75%), var(--app-panel); }
+.ql-try b { color: var(--app-heading); }
+.ql-try p { margin-top: 3px; color: var(--app-muted); line-height: 1.55; }
+.ql-lesson-nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid var(--app-line); }
+.ql-lesson-nav .ql-btn { max-width: 48%; overflow: hidden; text-overflow: ellipsis; }
+
+/* welcome */
+.ql-welcome { max-width: 1040px; padding-top: 48px; }
+.ql-welcome h1 { max-width: 22ch; margin: 10px 0 16px; font-family: var(--serif); font-size: clamp(30px, 4vw, 44px); line-height: 1.12; letter-spacing: -.025em; color: var(--app-text); }
+.ql-lede { max-width: 72ch; font-size: 16px; line-height: 1.7; color: var(--app-muted); }
+.ql-welcome-actions { display: flex; gap: 10px; margin: 22px 0 8px; }
+.ql-templates { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.ql-template { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--app-line); border-radius: 14px; background: var(--app-panel); box-shadow: var(--shadow); text-align: left; cursor: pointer; transition: transform .12s, border-color .12s; }
+.ql-template:hover { transform: translateY(-2px); border-color: var(--app-accent); }
+.ql-template b { font-size: 15px; color: var(--app-heading); }
+.ql-template p { font-size: 13px; line-height: 1.6; color: var(--app-text); }
+.ql-template small { margin-top: auto; font-size: 11.5px; line-height: 1.5; color: var(--app-muted); }
+
+@container ql-main (max-width: 640px) {
+  .ql-page { padding: 16px; }
+  .ql-top { padding: 0 14px; }
+}

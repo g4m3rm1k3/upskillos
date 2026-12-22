@@ -63,6 +63,10 @@
 .us-trace span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* top bar */
+.us-menu { position: relative; }
+.us-menu-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: flex; flex-direction: column; min-width: 260px; padding: 5px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); box-shadow: var(--shadow); }
+.us-menu-pop button { padding: 8px 10px; border: 0; border-radius: 7px; background: none; text-align: left; cursor: pointer; }
+.us-menu-pop button:hover { background: var(--soft); color: var(--app-accent); }
 .us-work { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .us-top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 6px; height: 52px; flex-shrink: 0; padding: 0 14px; border-bottom: 1px solid var(--app-line); background: color-mix(in srgb, var(--app-panel) 88%, transparent); backdrop-filter: blur(10px); }
 .us-views { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--app-sunk); }

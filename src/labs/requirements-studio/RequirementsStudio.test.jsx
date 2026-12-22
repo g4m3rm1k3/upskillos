@@ -48,7 +48,7 @@ describe('Requirements Studio', () => {
 
   it('opens the example, walks the stories, and writes the PRD and the build brief', () => {
     render(<RequirementsStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     fireEvent.click(screen.getByRole('button', { name: /P4 User stories/ }))
     const story = screen.getByRole('article', { name: 'Story US-02' })
     expect(within(story).getByRole('textbox', { name: 'US-02 action' }).value).toBe('to lend a copy by scanning it')
@@ -66,7 +66,7 @@ describe('Requirements Studio', () => {
 
   it('edits use cases on the canvas, and the stakeholders and stories follow', () => {
     render(<RequirementsStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     goTo('M1')
     pick('Actor Librarians')
     const name = within(panel()).getByRole('textbox', { name: 'Actor name' })
@@ -85,7 +85,7 @@ describe('Requirements Studio', () => {
 
   it('zooms a diagram and gives it the whole window', () => {
     const { container } = render(<RequirementsStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     goTo('M1')
     const svg = () => screen.getByRole('group', { name: /Use case/ })
     const w = Number(svg().getAttribute('width'))
@@ -101,7 +101,7 @@ describe('Requirements Studio', () => {
 
   it('edits a sequence diagram on the canvas, and its Mermaid follows', () => {
     render(<RequirementsStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     goTo('M3')
     pick('Message scan the copy')
     fireEvent.change(within(panel()).getByRole('textbox', { name: 'Message text' }), { target: { value: 'scan the copy barcode' } })
@@ -119,7 +119,7 @@ describe('Requirements Studio', () => {
 
   it('edits a state machine on the canvas', () => {
     render(<RequirementsStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     goTo('M4')
     pick('State Lost')
     fireEvent.click(within(panel()).getByRole('checkbox', { name: 'Can end here' }))
@@ -132,7 +132,7 @@ describe('Requirements Studio', () => {
 
   it('edits an activity’s steps, and the process follows', () => {
     render(<RequirementsStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     goTo('M2')
     pick('Step 2: Scan the copy')
     fireEvent.click(within(panel()).getByRole('button', { name: 'Move step earlier' }))

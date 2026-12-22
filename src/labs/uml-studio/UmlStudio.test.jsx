@@ -21,7 +21,7 @@ describe('UML Studio', () => {
 
   it('opens the example with its requirements, and edits a class in the properties panel', () => {
     render(<UmlStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     expect(screen.getByRole('combobox', { name: 'Requirements project' }).selectedOptions[0].textContent).toBe('Example: Pinecrest lending system')
     pick('class Member')
     expect(within(panel()).getByRole('textbox', { name: 'Attributes 1 name' }).value).toBe('name')
@@ -40,9 +40,19 @@ describe('UML Studio', () => {
     expect(screen.getByRole('button', { name: 'class Borrower' })).toBeTruthy()
   })
 
-  it('reads a relationship aloud, and changes it', () => {
+  it('opens the Quality Lab example: its design serves every Must requirement', () => {
     render(<UmlStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Quality Lab/ }))
+    expect(screen.getByRole('combobox', { name: 'Requirements project' }).selectedOptions[0].textContent).toBe('Example: Quality Lab')
+    expect(screen.getByRole('list', { name: 'Requirements served' }).querySelectorAll('.is-gap')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('tab', { name: /Checks/ }))
+    expect(screen.queryAllByText('Fix')).toHaveLength(0)
+  })
+
+  it('reads a relationship aloud, and changes it', () => {
+    render(<UmlStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     pick('Relationship Member to Loan')
     expect(within(panel()).getByLabelText('Read aloud').textContent).toBe('Each Member holds 0..5 Loans; each Loan belongs to one Member.')
     fireEvent.change(within(panel()).getByRole('combobox', { name: 'Relationship kind' }), { target: { value: 'aggregation' } })
@@ -68,7 +78,7 @@ describe('UML Studio', () => {
 
   it('writes the design document, and lists the checks', () => {
     render(<UmlStudio />)
-    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
     fireEvent.click(screen.getByRole('tab', { name: /Document/ }))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Pinecrest lending system: Design')
     expect(screen.getByRole('heading', { level: 2, name: 'Traceability' })).toBeTruthy()
