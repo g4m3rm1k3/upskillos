@@ -738,7 +738,7 @@
     {
       "id": "requirements-studio",
       "label": "Requirements Studio",
-      "kind": "lab",
+      "kind": "builder",
       "path": "/lab/requirements-studio"
     },
     {
@@ -756,7 +756,7 @@
     {
       "id": "schema-studio",
       "label": "Schema Studio",
-      "kind": "lab",
+      "kind": "builder",
       "path": "/lab/schema-studio"
     },
     {

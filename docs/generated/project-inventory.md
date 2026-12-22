@@ -126,10 +126,10 @@
 | PyCade | `pycade` | lab | `/lab/pycade` |
 | QMaze Lab | `qmaze-lab` | lab | `/lab/qmaze-lab` |
 | React 0 to Mastery | `react-mastery` | lesson | `/web-learn/react-mastery` |
-| Requirements Studio | `requirements-studio` | lab | `/lab/requirements-studio` |
+| Requirements Studio | `requirements-studio` | builder | `/lab/requirements-studio` |
 | Resource Lab | `resource-lab` | lab | `/resource-lab` |
 | Robot Arm Simulator | `robot-arm-sim` | lab | `/robot-arm-lab` |
-| Schema Studio | `schema-studio` | lab | `/lab/schema-studio` |
+| Schema Studio | `schema-studio` | builder | `/lab/schema-studio` |
 | SICP — JavaScript | `sicp-js` | lesson | `/learn/sicp/1-1` |
 | Sim Lab | `sim-lab` | lab | `/sim-lab` |
 | Spreadsheet Lab | `spreadsheet-lab` | lab | `/lab/spreadsheet-lab` |

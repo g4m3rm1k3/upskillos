@@ -6,8 +6,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { BookOpen, ChevronLeft, ChevronRight, Copy, Database, Download, FileJson, FileText, FolderOpen, PanelRightClose, PanelRightOpen, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Copy, Database, Download, Eye, FileJson, FileText, FolderOpen, PanelRightClose, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import Form, { CheckList } from './Form.jsx'
+import { UmlView } from './Uml.jsx'
 import { GUIDE, PARTS, SECTIONS, sectionById } from './sections.js'
 import { blank, docOf, docTitle, emptyDoc, getPath, storyText } from './model.js'
 import { checkDoc } from './checks.js'
@@ -88,6 +89,56 @@ function DocumentView({ doc, setStatus }) {
   )
 }
 
+// Where each section lands in the documents: which one, and the headings it writes there
+// ([level, start of the heading]). The preview opens that document at those headings.
+const h2 = (...ps) => ps.map(p => [2, p])
+const LANDS = {
+  '0.1': ['brd', [[1, '']]], '0.2': ['brd', h2('3. ')], '0.3': ['brd', h2('11. ')],
+  B1: ['brd', h2('1. ')], B2: ['brd', h2('2. ')], B3: ['brd', h2('4. ')], B4: ['brd', h2('5. ')], B5: ['brd', h2('6. ')],
+  B6: ['brd', h2('7. ')], B7: ['brd', h2('8. ')], B8: ['brd', h2('9. ')], B9: ['brd', h2('10. ')],
+  P1: ['prd', h2('1. ')], P2: ['prd', h2('2. ')], P3: ['prd', h2('3. ')], P4: ['prd', h2('4. ')], P5: ['prd', h2('5. ')],
+  P6: ['prd', h2('6. ')], P7: ['prd', h2('7. ')], P8: ['prd', h2('8. ', '9. ')],
+  M1: ['prd', [[3, 'Use cases']]], M2: ['prd', [[3, 'Activity:']]], M3: ['prd', [[3, 'Sequence:']]], M4: ['prd', [[3, 'State machine:']]],
+  Q1: ['brief', []], Q2: ['prd', h2('11. ')], Q3: ['brd', h2('12. ')],
+}
+const NONE = []
+const textOf = c => (Array.isArray(c) ? c.map(textOf).join('') : typeof c === 'string' || typeof c === 'number' ? String(c) : c?.props ? textOf(c.props.children) : '')
+
+// The document as it stands, beside the form: it changes as you type, opens at the part this
+// section writes, and marks it.
+function Preview({ doc, sec, box }) {
+  const [home, targets] = LANDS[sec] || ['brd', []]
+  const [pick, setPick] = useState(null)
+  useEffect(() => setPick(null), [sec])
+  const which = pick || home
+  const d = DOCS.find(x => x.id === which)
+  const md = useMemo(() => d.make(doc), [d, doc])
+  const marks = which === home ? targets : NONE
+  const present = marks.some(([l, p]) => md.split('\n').some(line => line.startsWith(`${'#'.repeat(l)} ${p}`)))
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current?.querySelector('.is-here'), b = box.current
+    if (!b) return
+    b.scrollTop = el ? el.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 104 : 0
+  }, [sec, which, present, box])
+  const heading = level => function Heading({ children }) {
+    const t = textOf(children)
+    const here = marks.some(([l, p]) => l === level && t.startsWith(p))
+    const H = `h${level}`
+    return <H className={here ? 'is-here' : undefined}>{children}</H>
+  }
+  const components = useMemo(() => ({ h1: heading(1), h2: heading(2), h3: heading(3) }), [marks]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="rs-preview" ref={ref}>
+      <div className="rs-doctabs" role="tablist" aria-label="Preview of">
+        {DOCS.map(x => <button key={x.id} type="button" role="tab" aria-selected={x.id === which} onClick={() => setPick(x.id)}>{x.label}</button>)}
+      </div>
+      {marks.length > 0 && !present && <p className="rs-muted rs-preview-note">This section is still empty, so the {d.label} leaves it out. Fill it in and it appears here.</p>}
+      <div className="rs-md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{md}</ReactMarkdown></div>
+    </div>
+  )
+}
+
 function Md({ children }) {
   return <div className="rs-md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children: c }) => <a href={href} target="_blank" rel="noreferrer">{c}</a> }}>{children}</ReactMarkdown></div>
 }
@@ -103,6 +154,18 @@ export default function RequirementsStudio() {
   // Each remembers its own choice.
   const [helpForms, setHelpForms] = useState(true)
   const [helpUml, setHelpUml] = useState(false)
+  // The side panel shows the guide or a preview of the document being written.
+  const [panel, setPanel] = useState('guide')
+  const panelRef = useRef(null)
+  // A UML canvas in full screen (Esc leaves it).
+  const [full, setFull] = useState(false)
+  const umlView = useMemo(() => ({ full, setFull }), [full])
+  useEffect(() => {
+    if (!full) return undefined
+    const onKey = e => { if (e.key === 'Escape') setFull(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [full])
   const [status, setStatus] = useState('')
   const [importOpen, setImportOpen] = useState(false)
   const openRef = useRef(null)
@@ -206,7 +269,7 @@ export default function RequirementsStudio() {
   const here = ['Q1', 'Q2'].includes(sec) ? [] : bySec[sec] || []
 
   return (
-    <div className={`rs-root${view === 'write' && help ? ' has-help' : ''}`}>
+    <div className={`rs-root${full && uml && view === 'write' ? ' is-full' : ''}${view === 'write' && help ? ` has-help${panel === 'preview' ? ' has-preview' : ''}` : ''}`}>
       <header className="rs-toolbar">
         <span className="rs-brand"><span className="rs-mark">BRD<br />PRD</span>Requirements Studio</span>
         <select className="rs-project" aria-label="Project" value={projectId} onChange={e => switchTo(e.target.value)}>
@@ -286,7 +349,7 @@ export default function RequirementsStudio() {
             <div className="rs-eyebrow">{PARTS.find(p => p.id === section.part).title} · {section.id}</div>
             <h2>{section.id} {section.title}</h2>
             {section.hint && <p className="rs-muted">{section.hint}</p>}
-            <Form section={section} doc={doc} onChange={commit} checks={checks} go={go} />
+            <UmlView.Provider value={umlView}><Form section={section} doc={doc} onChange={commit} checks={checks} go={go} /></UmlView.Provider>
             {here.length > 0 && (
               <section className="rs-review" aria-label="Review of this section">
                 <h3>A reviewer would say</h3>
@@ -304,17 +367,25 @@ export default function RequirementsStudio() {
       </main>
 
       {view === 'write' && (help ? (
-        <aside className="rs-help" aria-label="Guide">
+        <aside className="rs-help" aria-label={panel === 'preview' ? 'Preview' : 'Guide'} ref={panelRef}>
           <div className="rs-help-head">
-            <BookOpen size={15} /> <b>Guide</b>
-            <button type="button" className="rs-icon" aria-label="Hide the guide" onClick={() => setHelp(false)}><PanelRightClose size={16} /></button>
+            <div className="rs-paneltabs" role="tablist" aria-label="Side panel">
+              <button type="button" role="tab" aria-selected={panel === 'guide'} onClick={() => setPanel('guide')}><BookOpen size={14} /> Guide</button>
+              <button type="button" role="tab" aria-selected={panel === 'preview'} title="The document as you write it" onClick={() => setPanel('preview')}><Eye size={14} /> Preview</button>
+            </div>
+            <button type="button" className="rs-icon" aria-label="Hide the side panel" onClick={() => setHelp(false)}><PanelRightClose size={16} /></button>
           </div>
-          <Md>{GUIDE[sec] || ''}</Md>
-          {sec === '0.1' && <Md>{GUIDE.intro}</Md>}
-          {sec === 'Q3' && <Md>{GUIDE.agent}</Md>}
+          {panel === 'preview' ? <Preview doc={doc} sec={sec} box={panelRef} /> : <>
+            <Md>{GUIDE[sec] || ''}</Md>
+            {sec === '0.1' && <Md>{GUIDE.intro}</Md>}
+            {sec === 'Q3' && <Md>{GUIDE.agent}</Md>}
+          </>}
         </aside>
       ) : (
-        <button type="button" className="rs-help-open rs-icon" aria-label="Show the guide" onClick={() => setHelp(true)}><PanelRightOpen size={16} /></button>
+        <span className="rs-help-open">
+          <button type="button" className="rs-icon" aria-label="Show the guide" title="Guide" onClick={() => { setPanel('guide'); setHelp(true) }}><BookOpen size={15} /></button>
+          <button type="button" className="rs-icon" aria-label="Show the preview" title="Preview: the document as you write it" onClick={() => { setPanel('preview'); setHelp(true) }}><Eye size={15} /></button>
+        </span>
       ))}
     </div>
   )

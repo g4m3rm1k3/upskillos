@@ -28,6 +28,24 @@ describe('Requirements Studio', () => {
     expect(review()).toMatch(/Links to BO-07, which is not in the document/)
   })
 
+  it('previews the document beside the form, at the part this section writes, as you type', () => {
+    render(<RequirementsStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /B5 Business and stakeholder requirements/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /Preview/ }))
+    const preview = () => screen.getByRole('complementary', { name: 'Preview' })
+    expect(preview().textContent).toMatch(/still empty, so the BRD leaves it out/)
+    fireEvent.click(screen.getByRole('button', { name: /Add a requirement/ }))
+    fireEvent.change(screen.getByRole('textbox', { name: /needs to…, row 1/ }), { target: { value: 'Members need to see what they owe' } })
+    expect(preview().textContent).toContain('Members need to see what they owe')
+    const here = preview().querySelector('.is-here')
+    expect(here.textContent).toBe('6. Business and stakeholder requirements')
+    // A PRD section opens the PRD; the tabs pick another document.
+    fireEvent.click(screen.getByRole('button', { name: /P5 Functional requirements/ }))
+    expect(within(preview()).getByRole('tab', { name: 'PRD' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.click(within(preview()).getByRole('tab', { name: 'Build brief' }))
+    expect(preview().querySelector('h1').textContent).toMatch(/^Build brief/)
+  })
+
   it('opens the example, walks the stories, and writes the PRD and the build brief', () => {
     render(<RequirementsStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Example/ }))
@@ -63,6 +81,22 @@ describe('Requirements Studio', () => {
     expect(screen.getByRole('textbox', { name: 'Stakeholder, row 2' }).value).toBe('Desk staff')
     goTo('P4')
     expect(screen.getByRole('textbox', { name: 'US-07 role' }).value).toBe('Desk staff')
+  })
+
+  it('zooms a diagram and gives it the whole window', () => {
+    const { container } = render(<RequirementsStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    goTo('M1')
+    const svg = () => screen.getByRole('group', { name: /Use case/ })
+    const w = Number(svg().getAttribute('width'))
+    fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }))
+    expect(Number(svg().getAttribute('width'))).toBeCloseTo(w * 1.25)
+    fireEvent.click(screen.getByRole('button', { name: '125%' }))
+    expect(Number(svg().getAttribute('width'))).toBe(w)
+    fireEvent.click(screen.getByRole('button', { name: /Full screen/ }))
+    expect(container.querySelector('.rs-root.is-full')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(container.querySelector('.rs-root.is-full')).toBeNull()
   })
 
   it('edits a sequence diagram on the canvas, and its Mermaid follows', () => {

@@ -4,8 +4,8 @@
 // stakeholders and stories, activities are process or flow steps, sequences and state
 // machines are their Mermaid text, which stays editable under the canvas. Every diagram
 // downloads as SVG or PNG (theme colours copied in by Schema Studio's exporter).
-import { useId, useRef, useState } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImageDown, LayoutGrid, Plus, Trash2 } from 'lucide-react'
+import { createContext, useContext, useId, useRef, useState } from 'react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ImageDown, LayoutGrid, Maximize2, Minimize2, Plus, Trash2, ZoomIn, ZoomOut } from 'lucide-react'
 import { activities, knownNames, layoutActivity, layoutSequence, layoutStates, layoutUseCases, parseSequence, parseStates, thingKey, useCases } from './uml.js'
 import * as E from './umlEdit.js'
 import { addRow, idOf, parseLinks, removeRow, updateRow } from './model.js'
@@ -61,19 +61,40 @@ const shape = (d, key, x, y, label, { selected, canDrag = true } = {}) => ({
   onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.select(key) } },
 })
 
+// Full screen: the studio gives the canvas and its properties the whole window (index.jsx holds it).
+export const UmlView = createContext({ full: false, setFull: () => {} })
+const ZOOMS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 2.5]
+
 function Canvas({ title, file, box, d, onBackground, children }) {
   const ref = useRef(null)
+  const scroller = useRef(null)
   const markerId = useId().replace(/:/g, '')
+  const { full, setFull } = useContext(UmlView)
+  const [zoom, setZoom] = useState(1)
   const { x = 0, y = 0, width, height } = box
+  const step = dir => setZoom(z => (dir > 0 ? ZOOMS.find(v => v > z + 0.01) ?? z : [...ZOOMS].reverse().find(v => v < z - 0.01) ?? z))
+  const fit = () => {
+    const el = scroller.current
+    if (el) setZoom(Math.max(0.25, Math.min(3, Math.min((el.clientWidth - 4) / width, full ? (el.clientHeight - 4) / height : Infinity))))
+  }
   return (
     <figure className="rs-fig rs-canvas">
       <div className="rs-fig-head">
         <figcaption>{title}</figcaption>
+        <span className="rs-zoom">
+          <button type="button" className="rs-icon" aria-label="Zoom out" title="Zoom out" onClick={() => step(-1)}><ZoomOut size={14} /></button>
+          <button type="button" className="rs-btn-sm" title="Back to full size" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</button>
+          <button type="button" className="rs-icon" aria-label="Zoom in" title="Zoom in" onClick={() => step(1)}><ZoomIn size={14} /></button>
+          <button type="button" className="rs-btn-sm" title="Fit the diagram to the space" onClick={fit}>Fit</button>
+        </span>
+        <button type="button" className="rs-btn-sm" aria-pressed={full} title={full ? 'Back to the studio (Esc)' : 'Give the diagram and its properties the whole window'} onClick={() => setFull(!full)}>
+          {full ? <Minimize2 size={13} /> : <Maximize2 size={13} />} {full ? 'Exit full screen' : 'Full screen'}
+        </button>
         <button type="button" className="rs-btn-sm" onClick={() => downloadBlob(svgBlob(ref.current), `${safe(file || title)}.svg`)}>SVG</button>
         <button type="button" className="rs-btn-sm" onClick={async () => downloadBlob(await svgToPngBlob(ref.current), `${safe(file || title)}.png`)}><ImageDown size={13} /> PNG</button>
       </div>
-      <div className="rs-fig-scroll">
-        <svg ref={ref} className="rs-uml" viewBox={`${x} ${y} ${width} ${height}`} width={width} height={height} role="group" aria-label={title}
+      <div className="rs-fig-scroll" ref={scroller}>
+        <svg ref={ref} className="rs-uml" viewBox={`${x} ${y} ${width} ${height}`} width={width * zoom} height={height * zoom} role="group" aria-label={title}
           onPointerMove={d?.move} onPointerUp={d?.end} onPointerDown={() => onBackground?.()}>
           <defs>
             <marker id={`${markerId}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path className="rs-u-head" d="M0,0 L10,5 L0,10 z" /></marker>
