@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
+import { designFromSchema, designSql, renameTable } from './model.js'
+import { addCondition, addJoin, buildQuery, emptyQuery, joinOptions, removeNode } from './querybuild.js'
+
+const SQL = `
+CREATE TABLE vendor (vendor_id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE tool (tool_id INTEGER PRIMARY KEY, vendor_id INTEGER REFERENCES vendor(vendor_id), dia REAL, parent_id INTEGER REFERENCES tool(tool_id));
+INSERT INTO vendor VALUES (1, 'Apex'), (2, 'Ridge'), (3, 'Unused');
+INSERT INTO tool VALUES (10, 1, 0.5, NULL), (11, 1, 0.25, 10), (12, 2, 1.0, NULL), (13, NULL, 0.125, NULL);`
+async function setup() {
+  const db = await createDatabase(SQL)
+  const d = designFromSchema(introspectSchema(db))
+  return { db, d }
+}
+const T = (d, n) => d.tables.find(t => t.name === n)
+const C = (d, t, c) => T(d, t).columns.find(x => x.name === c).id
+const run = (db, sql) => { const r = runSqlScript(db, sql); expect(r.ok, JSON.stringify(r.error)).toBe(true); return r.results.at(-1).values }
+
+describe('building a query', () => {
+  it('starts as SELECT * from one table, explained line by line', async () => {
+    const { d } = await setup()
+    const { sql, lines } = buildQuery(d, emptyQuery(T(d, 'tool').id))
+    expect(sql).toBe('SELECT *\nFROM tool\nLIMIT 100;')
+    expect(lines.map(l => l.why)[1]).toBe('Start with the rows of tool.')
+  })
+
+  it('offers the joins the foreign keys allow, both ways, and the self-link both ways', async () => {
+    const { d } = await setup()
+    const q = emptyQuery(T(d, 'tool').id)
+    const labels = joinOptions(d, q).map(o => o.label)
+    expect(labels).toEqual(expect.arrayContaining(['tool → vendor', 'tool → tool', 'tool ← tool']))
+    expect(joinOptions(d, emptyQuery(T(d, 'vendor').id)).map(o => o.label)).toEqual(['vendor ← tool'])
+  })
+
+  it('writes joins that run, INNER dropping and LEFT keeping rows with no match', async () => {
+    const { db, d } = await setup()
+    let q = emptyQuery(T(d, 'tool').id)
+    const toVendor = joinOptions(d, q).find(o => o.label === 'tool → vendor')
+    const inner = addJoin(d, q, toVendor)
+    const n1 = inner.nodes[1].id
+    q = { ...inner, fields: [{ node: 'n0', col: C(d, 'tool', 'tool_id') }, { node: n1, col: C(d, 'vendor', 'name') }], order: [{ node: 'n0', col: C(d, 'tool', 'tool_id') }] }
+    const a = buildQuery(d, q)
+    expect(a.sql).toContain('INNER JOIN vendor ON tool.vendor_id = vendor.vendor_id')
+    expect(run(db, a.sql)).toEqual([[10, 'Apex'], [11, 'Apex'], [12, 'Ridge']])
+    const left = { ...q, nodes: q.nodes.map(n => (n.join ? { ...n, join: { ...n.join, kind: 'LEFT' } } : n)) }
+    expect(run(db, buildQuery(d, left).sql)).toEqual([[10, 'Apex'], [11, 'Apex'], [12, 'Ridge'], [13, null]])
+    expect(buildQuery(d, left).lines[2].why).toContain('LEFT JOIN')
+  })
+
+  it('joins a table to itself with a second name, and explains the fan-out', async () => {
+    const { db, d } = await setup()
+    let q = emptyQuery(T(d, 'tool').id)
+    q = addJoin(d, q, joinOptions(d, q).find(o => o.label === 'tool ← tool'))
+    const { sql, lines } = buildQuery(d, q)
+    expect(sql).toContain('INNER JOIN tool AS tool_2 ON tool_2.parent_id = tool.tool_id')
+    expect(lines[2].why).toContain('once per tool_2 row')
+    expect(run(db, sql)).toHaveLength(1)
+  })
+
+  it('filters, sorts, and quotes values by type', async () => {
+    const { db, d } = await setup()
+    let q = emptyQuery(T(d, 'tool').id)
+    q = addCondition(q, 'n0', C(d, 'tool', 'dia'))
+    q = { ...q, where: [{ ...q.where[0], op: '<', value: '0.6' }], order: [{ node: 'n0', col: C(d, 'tool', 'dia'), desc: true }], fields: [{ node: 'n0', col: C(d, 'tool', 'tool_id') }] }
+    q = addCondition(q, 'n0', C(d, 'tool', 'vendor_id'))
+    q = { ...q, where: [q.where[0], { ...q.where[1], op: 'IS NOT NULL' }] }
+    const { sql } = buildQuery(d, q)
+    expect(sql).toBe('SELECT tool_id\nFROM tool\nWHERE dia < 0.6\n  AND vendor_id IS NOT NULL\nORDER BY dia DESC\nLIMIT 100;')
+    expect(run(db, sql)).toEqual([[10], [11]])
+    // A condition with no value yet is left out rather than written half done.
+    expect(buildQuery(d, addCondition(q, 'n0', C(d, 'tool', 'dia'))).sql).toBe(sql)
+  })
+
+  it('follows renames, and removing a table removes what hangs off it', async () => {
+    const { d } = await setup()
+    let q = emptyQuery(T(d, 'tool').id)
+    q = addJoin(d, q, joinOptions(d, q).find(o => o.label === 'tool → vendor'))
+    const n1 = q.nodes[1].id
+    q = { ...q, fields: [{ node: n1, col: C(d, 'vendor', 'name') }] }
+    const d2 = renameTable(d, T(d, 'vendor').id, 'maker')
+    expect(buildQuery(d2, q).sql).toContain('INNER JOIN maker ON tool.maker_id = maker.maker_id')
+    const q2 = removeNode(q, n1)
+    expect(q2.nodes).toHaveLength(1)
+    expect(q2.fields).toEqual([])
+  })
+
+  it('quotes names that need it', async () => {
+    const db = await createDatabase('CREATE TABLE "Order" ("Update" INTEGER PRIMARY KEY);')
+    const d = designFromSchema(introspectSchema(db))
+    const q = { ...emptyQuery(d.tables[0].id), fields: [{ node: 'n0', col: d.tables[0].columns[0].id }] }
+    const { sql } = buildQuery(d, q)
+    expect(sql).toBe('SELECT "Update"\nFROM "Order"\nLIMIT 100;')
+    expect(designSql(d)).toContain('"Order"')
+    expect(runSqlScript(db, sql).ok).toBe(true)
+  })
+  it('says a 1 : 1 link (a subtype) repeats no rows', async () => {
+    const db = await createDatabase('CREATE TABLE tool (tool_id INTEGER PRIMARY KEY); CREATE TABLE drill (tool_id INTEGER PRIMARY KEY REFERENCES tool(tool_id), angle REAL);')
+    const d = designFromSchema(introspectSchema(db))
+    let q = emptyQuery(d.tables.find(t => t.name === 'tool').id)
+    q = addJoin(d, q, joinOptions(d, q).find(o => o.label === 'tool ← drill'))
+    expect(buildQuery(d, q).lines[2].why).toContain('a 1 : 1 link, so no row repeats')
+  })
+})

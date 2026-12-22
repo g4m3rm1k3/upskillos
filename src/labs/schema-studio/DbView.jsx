@@ -3,12 +3,14 @@
 // database; "Rebuild" starts again from the design. Seed scripts (uploaded, generated or typed)
 // are saved with the design as a list, each switched on or off for the next rebuild.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
+import { Blocks, Database, Download, FilePlus2, Play, RotateCcw, Sprout, Table2, Trash2, Upload, Wand2 } from 'lucide-react'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { cellText, designSql, updateTable } from './model.js'
 import { enabledSeedSql, generateSeed, newSeedName, seedScripts, withSeeds } from './seed.js'
 import { downloadBlob, downloadText } from './exportPng.js'
 import SqlEditor from './SqlEditor.jsx'
+import QueryBuilder from './QueryBuilder.jsx'
+import { emptyQuery } from './querybuild.js'
 
 // Bytes as short hex: a 16-byte ID shows as 58b8cc04…; the full X'…' literal is its tooltip.
 const blobText = v => (v.length > 8 ? `${cellText(v.slice(0, 4)).slice(2, -1)}…` : cellText(v)) + ` (${v.length} bytes)`
@@ -39,6 +41,8 @@ export default function DbView({ design, commit, commitTyping = commit }) {
   const [panel, setPanel] = useState('query')
   const [query, setQuery] = useState('')
   const [result, setResult] = useState(null)
+  // The query being built by choosing (Build a query); kept while the tab is open.
+  const [buildQ, setBuiltQ] = useState(() => emptyQuery(design.tables[0]?.id))
   const seeds = seedScripts(design)
   const [seedSel, setSeedSel] = useState(null)
   const current = seeds.find(x => x.id === seedSel) || seeds[0] || null
@@ -125,6 +129,17 @@ export default function DbView({ design, commit, commitTyping = commit }) {
   }
 
   const lastWithRows = result?.results?.filter(r => r.columns?.length).at(-1)
+  const results = (
+    <div className="db-results">
+      {result && !result.ok && <pre className="ss-err">{errorText(result.error)}{'\n\n'}In: {result.failedSql}</pre>}
+      {result?.ok && panel === 'build' && <p className="ss-ok db-buildok">✓ {lastWithRows ? lastWithRows.values.length : 0} row{lastWithRows?.values.length === 1 ? '' : 's'} in {result.ms} ms</p>}
+      {lastWithRows ? <ResultGrid res={lastWithRows} />
+        : result?.ok && (panel === 'build'
+          ? <p className="ss-hint db-norows">No rows came back. Look at the row counts on the left: an empty table, an INNER JOIN with no matches, or a condition nothing meets all return none.</p>
+          : <p className="ss-hint db-norows">Done. Nothing to show: the last statement returns no rows.</p>)}
+      {!result && <p className="ss-hint db-norows">{panel === 'build' ? 'Choose a table above, then Run.' : 'Click a table on the left to browse it, or write a query above.'}</p>}
+    </div>
+  )
 
   return (
     <div className="db">
@@ -153,6 +168,7 @@ export default function DbView({ design, commit, commitTyping = commit }) {
       <section className="db-main">
         <div className="ss-tabs-inline" role="tablist">
           <button type="button" role="tab" aria-selected={panel === 'query'} className={panel === 'query' ? 'is-on' : ''} onClick={() => setPanel('query')}>Query</button>
+          <button type="button" role="tab" aria-selected={panel === 'build'} className={panel === 'build' ? 'is-on' : ''} onClick={() => setPanel('build')}><Blocks size={13} /> Build a query</button>
           <button type="button" role="tab" aria-selected={panel === 'seed'} className={panel === 'seed' ? 'is-on' : ''} onClick={() => setPanel('seed')}><Sprout size={13} /> Seed script</button>
         </div>
 
@@ -171,11 +187,12 @@ export default function DbView({ design, commit, commitTyping = commit }) {
                 {shownTable && <button type="button" className="ss-btn-sm" onClick={useAsSampleRows} title="Copy these rows (up to 50) into the table's sample rows, so the Normalization tab can suggest dependencies from them"><Wand2 size={13} /> Use as sample rows of {shownTable.name}</button>}
               </div>
             </div>
-            <div className="db-results">
-              {result && !result.ok && <pre className="ss-err">{errorText(result.error)}{'\n\n'}In: {result.failedSql}</pre>}
-              {lastWithRows ? <ResultGrid res={lastWithRows} /> : result?.ok && <p className="ss-hint db-norows">Done. Nothing to show: the last statement returns no rows.</p>}
-              {!result && <p className="ss-hint db-norows">Click a table on the left to browse it, or write a query above.</p>}
-            </div>
+            {results}
+          </div>
+        ) : panel === 'build' ? (
+          <div className="db-query db-build">
+            <QueryBuilder design={design} q={buildQ} setQ={setBuiltQ} onRun={sql => { setQuery(sql); run(sql) }} onEdit={sql => { setQuery(sql); setPanel('query') }} />
+            {results}
           </div>
         ) : (
           <div className="db-seed">

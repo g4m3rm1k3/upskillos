@@ -668,3 +668,30 @@
 .dv-walk-aka span { font-size: 12px; opacity: .8; }
 .dv-walk-empty { opacity: .8; }
 .dv-walk-badge { margin-left: 5px; padding: 0 6px; border-radius: 8px; background: var(--app-accent); color: #fff; font-size: 11px; line-height: 16px; }
+
+/* Build a query (Database tab) */
+.db-build { grid-template-rows: minmax(200px, 60%) minmax(0, 1fr); }
+.qb { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; min-height: 0; overflow: hidden; border-bottom: 1px solid var(--app-line); }
+.qb-build { overflow: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 10px; }
+.qb-step { display: flex; gap: 8px; align-items: flex-start; }
+.qb-num { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: var(--app-accent); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; margin-top: 2px; }
+.qb-body { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; font-size: 13px; }
+.qb-row { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+.qb-row select { width: auto; max-width: 100%; }
+.qb-hint { font-size: 12px; opacity: .75; line-height: 1.45; }
+.qb-table { border: 1px solid var(--app-line); border-radius: 8px; padding: 6px 8px; }
+.qb-thead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; font-size: 13px; }
+.qb-thead em { opacity: .7; font-style: normal; }
+.qb-kind { width: auto; font-size: 12px; padding: 1px 4px; }
+.qb-via { font-size: 12px; opacity: .75; }
+.qb-cols { display: flex; flex-wrap: wrap; gap: 4px; }
+.qb-col { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border: 1px solid var(--app-line); border-radius: 6px; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
+.qb-col.is-on { background: var(--app-accent); border-color: var(--app-accent); color: #fff; }
+.qb-cond { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.qb-cond select, .qb-cond input:not([type=number]) { width: auto; min-width: 0; max-width: 220px; }
+.qb-op { width: auto; }
+.qb-sql { overflow: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--app-line); }
+.qb-line { display: flex; flex-direction: column; gap: 1px; }
+.qb-line code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; color: var(--app-accent); }
+.qb-line span { font-size: 12px; opacity: .8; line-height: 1.4; }
+.db-buildok { margin: 0 0 6px; font-size: 12px; }
