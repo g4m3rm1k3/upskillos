@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDatabase, introspectSchema, runSqlScript } from '../db-shared/dbEngine.js'
 import { designFromSchema, designSql, renameTable } from './model.js'
-import { addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryRecipes, removeNode, rowsAsJson } from './querybuild.js'
+import { addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryRecipes, queryWarnings, removeNode, rowMeaning, rowsAsJson, stepCountSql } from './querybuild.js'
 
 const SQL = `
 CREATE TABLE vendor (vendor_id INTEGER PRIMARY KEY, name TEXT);
@@ -139,5 +139,49 @@ describe('rows as JSON', () => {
   it('makes an object per row, keeps repeated names apart, writes BLOBs as hex', () => {
     const rows = rowsAsJson(['ID', 'Name', 'ID', 'Empty'], [[new Uint8Array([1, 255]), 'Apex', 7, null]], [0, 1, 2])
     expect(rows).toEqual([{ ID: "X'01ff'", Name: 'Apex', 'ID.2': 7 }])
+  })
+})
+
+describe('seeing what a query does', () => {
+  const SHOP = `
+CREATE TABLE supplier (supplier_id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE item (item_id INTEGER PRIMARY KEY, supplier_id INTEGER REFERENCES supplier(supplier_id), name TEXT);
+CREATE TABLE po (po_id INTEGER PRIMARY KEY, supplier_id INTEGER REFERENCES supplier(supplier_id));
+INSERT INTO supplier VALUES (1, 'Apex'), (2, 'Ridge');
+INSERT INTO item VALUES (1, 1, 'a'), (2, 1, 'b'), (3, 1, 'c'), (4, 2, 'd');
+INSERT INTO po VALUES (1, 1), (2, 1);`
+  const opt = (d, q, label) => joinOptions(d, q).find(o => o.label === label)
+  it('counts the rows after each step, says what a row is, and warns about a join taken twice', async () => {
+    const db = await createDatabase(SHOP)
+    const d = designFromSchema(introspectSchema(db))
+    let q = emptyQuery(d.tables.find(t => t.name === 'supplier').id)
+    q = addJoin(d, q, opt(d, q, 'supplier ← item'))
+    expect(queryWarnings(d, q)).toEqual([])
+    q = addJoin(d, q, opt(d, q, 'supplier ← item'))
+    expect(stepCountSql(d, q).map(s => run(db, s)[0][0])).toEqual([2, 4, 10])
+    expect(rowMeaning(d, q)).toBe('One row of the result is one supplier, with one of its item rows and one of its item_2 rows.')
+    expect(queryWarnings(d, q).map(w => w.kind)).toEqual(['twice'])
+  })
+
+  it('warns when two one-to-many branches multiply, but not along a chain', async () => {
+    const db = await createDatabase(SHOP)
+    const d = designFromSchema(introspectSchema(db))
+    let q = emptyQuery(d.tables.find(t => t.name === 'supplier').id)
+    q = addJoin(d, q, opt(d, q, 'supplier ← item'))
+    q = addJoin(d, q, opt(d, q, 'supplier ← po'))
+    expect(queryWarnings(d, q).map(w => w.kind)).toEqual(['fan'])
+    expect(stepCountSql(d, q).map(s => run(db, s)[0][0])).toEqual([2, 4, 6])
+  })
+
+  it('warns when a WHERE undoes a LEFT JOIN', async () => {
+    const db = await createDatabase(SHOP)
+    const d = designFromSchema(introspectSchema(db))
+    let q = emptyQuery(d.tables.find(t => t.name === 'item').id)
+    q = addJoin(d, q, opt(d, q, 'item → supplier'), 'LEFT')
+    const n1 = q.nodes[1].id
+    const name = d.tables.find(t => t.name === 'supplier').columns.find(c => c.name === 'name').id
+    expect(queryWarnings(d, { ...q, where: [{ id: 'w', node: n1, col: name, op: '=', value: 'Apex' }] }).map(w => w.kind)).toEqual(['leftwhere'])
+    expect(queryWarnings(d, { ...q, where: [{ id: 'w', node: n1, col: name, op: 'IS NULL', value: '' }] })).toEqual([])
+    expect(rowMeaning(d, q)).toBe('One row of the result is one item, with the supplier its item.supplier_id points at (or none).')
   })
 })

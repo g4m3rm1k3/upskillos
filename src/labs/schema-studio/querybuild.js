@@ -217,3 +217,61 @@ export function rowsAsJson(columns, values, keep = columns.map((_, i) => i)) {
   const keys = names.map(n => { const k = (seen.get(n) || 0) + 1; seen.set(n, k); return k === 1 ? n : `${n}.${k}` })
   return values.map(r => Object.fromEntries(keep.map((i, k) => [keys[k], r[i] instanceof Uint8Array ? cellText(r[i]) : r[i]])))
 }
+
+// ── Seeing what a query does ─────────────────────────────────────────────────
+// What one row of the result is, in words: "one supplier, with one of its stock_item rows, …".
+export function rowMeaning(design, q) {
+  const nodes = queryNodes(design, q)
+  if (!nodes.length) return ''
+  const parts = nodes.slice(1).map(n => {
+    const { rel, fromNode: a, dir, kind } = n.join
+    const opt = kind === 'LEFT' ? ' (or none)' : ''
+    if (dir === 'out') return `the ${n.alias} its ${a.alias}.${rel.fromColumn.name} points at${opt}`
+    if (!rel.many) return `its ${n.alias} row${opt}`
+    return `one of ${a.alias === nodes[0].alias ? 'its' : `that ${a.alias}’s`} ${n.alias} rows${opt}`
+  })
+  return `One row of the result is one ${nodes[0].alias}${parts.length ? `, with ${parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`}` : ''}.`
+}
+
+// The SQL to count the rows after the FROM and after each join (before WHERE and LIMIT), so the
+// count can be shown beside each step: where rows multiply, or drop, is where a query goes wrong.
+export function stepCountSql(design, q) {
+  const nodes = queryNodes(design, q)
+  return nodes.map((_, k) => {
+    const part = { ...q, nodes: q.nodes.filter(n => nodes.slice(0, k + 1).some(x => x.id === n.id)), fields: [], where: [], order: [], limit: 0, distinct: false }
+    return `SELECT COUNT(*) FROM (${buildQuery(design, part).sql.replace(/;$/, '')})`
+  })
+}
+
+// Mistakes the builder can't stop (each is valid SQL) but can point out.
+// Returns [{ kind, text }].
+export function queryWarnings(design, q) {
+  const nodes = queryNodes(design, q)
+  const warn = []
+  // The same link taken twice from the same table.
+  const seen = new Map()
+  for (const n of nodes.slice(1)) {
+    const k = `${n.join.from}|${n.join.relId}|${n.join.dir}`
+    if (seen.has(k)) {
+      const first = seen.get(k)
+      warn.push({ kind: 'twice', text: `${n.alias} is joined the same way as ${first.alias}. Every ${n.join.fromNode.alias} row meets each of its ${first.table.name} rows once for every one of them: with 3, that’s 3 × 3 = 9 rows. Take one out, unless you want every pair (then add a condition, such as ${first.alias}.${first.table.columns.find(c => c.pk)?.name ?? 'id'} < ${n.alias}.${n.table.columns.find(c => c.pk)?.name ?? 'id'}).` })
+    } else seen.set(k, n)
+  }
+  // Two one-to-many joins on separate branches multiply each other.
+  const fans = nodes.slice(1).filter(n => n.join.dir === 'in' && n.join.rel.many)
+  const branches = fans.filter((n, i) => fans.some((m, j) => j < i && !isUnder(nodes, n, m) && !isUnder(nodes, m, n) && `${m.join.from}|${m.join.relId}|${m.join.dir}` !== `${n.join.from}|${n.join.relId}|${n.join.dir}`))
+  if (branches.length) {
+    const [a, b] = [fans[0], branches[0]]
+    warn.push({ kind: 'fan', text: `${a.alias} and ${b.alias} both bring in many rows, on separate branches, so they multiply: each ${a.alias} row is paired with each ${b.alias} row. A count of either will be too high. To see both, query them one at a time.` })
+  }
+  // A WHERE on a LEFT-joined table that rows with no match can’t pass: the LEFT does nothing.
+  for (const w of q.where || []) {
+    const n = nodes.find(x => x.id === w.node)
+    if (n?.join?.kind === 'LEFT' && w.op !== 'IS NULL' && (w.op === 'IS NOT NULL' || String(w.value ?? '') !== '')) {
+      warn.push({ kind: 'leftwhere', text: `The condition on ${n.alias} drops the rows the LEFT JOIN kept: where nothing matched, ${n.alias}’s columns are NULL, and NULL passes no comparison. So this LEFT JOIN works like an INNER JOIN. If that’s what you want, make it INNER; if not, test with IS NULL too.` })
+      break
+    }
+  }
+  return warn
+}
+const isUnder = (nodes, n, m) => { for (let x = n; x?.join; x = nodes.find(y => y.id === x.join.from)) if (x.join.from === m.id) return true; return false }

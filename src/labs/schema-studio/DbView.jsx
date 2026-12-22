@@ -145,6 +145,10 @@ export default function DbView({ design, commit, commitTyping = commit }) {
   }
 
   const lastWithRows = result?.results?.filter(r => r.columns?.length).at(-1)
+  // One number from the live database (the builder's row counts); null if it can't be had.
+  const countRows = useCallback(sql => {
+    try { return dbRef.current?.exec(sql)?.[0]?.values?.[0]?.[0] ?? null } catch { return null }
+  }, [])
   const results = (
     <div className="db-results">
       {result && !result.ok && <pre className="ss-err">{errorText(result.error)}{'\n\n'}In: {result.failedSql}</pre>}
@@ -153,7 +157,7 @@ export default function DbView({ design, commit, commitTyping = commit }) {
         : result?.ok && (panel === 'build'
           ? <p className="ss-hint db-norows">No rows came back. Look at the row counts on the left: an empty table, an INNER JOIN with no matches, or a condition nothing meets all return none.</p>
           : <p className="ss-hint db-norows">Done. Nothing to show: the last statement returns no rows.</p>)}
-      {!result && <p className="ss-hint db-norows">{panel === 'build' ? 'Choose a table above, then Run.' : 'Click a table on the left to browse it, or write a query above.'}</p>}
+      {!result && <p className="ss-hint db-norows">{panel === 'build' ? 'Press Run to see the rows.' : 'Click a table on the left to browse it, or write a query above.'}</p>}
     </div>
   )
 
@@ -207,7 +211,7 @@ export default function DbView({ design, commit, commitTyping = commit }) {
           </div>
         ) : panel === 'build' ? (
           <div className="db-query db-build">
-            <QueryBuilder design={design} q={buildQ} setQ={setBuiltQ} onRun={sql => { setQuery(sql); run(sql) }} onEdit={sql => { setQuery(sql); setPanel('query') }} />
+            <QueryBuilder design={design} q={buildQ} setQ={setBuiltQ} countRows={countRows} dbAt={built?.at} onRun={sql => { setQuery(sql); run(sql) }} onEdit={sql => { setQuery(sql); setPanel('query') }} />
             {results}
           </div>
         ) : (

@@ -701,3 +701,18 @@
 .qb-recipe-list { display: flex; flex-wrap: wrap; gap: 5px; }
 .qb-teaches { margin: 0; padding: 8px 10px; border-left: 3px solid var(--app-accent); border-radius: 6px; background: color-mix(in srgb, var(--app-accent) 7%, transparent); font-size: 12.5px; line-height: 1.5; }
 .db-gridbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.qb-get { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; margin-bottom: 4px; border: 1px solid var(--app-line); border-radius: 8px; background: color-mix(in srgb, var(--app-accent) 5%, transparent); }
+.qb-get p { margin: 0; font-size: 13px; line-height: 1.45; }
+.qb-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.qb-flowstep { display: inline-flex; align-items: center; gap: 4px; }
+.qb-flowarrow { opacity: .7; font-weight: 700; }
+.qb-flowbox { display: inline-flex; flex-direction: column; padding: 3px 8px; border: 1px solid var(--app-line); border-radius: 6px; font-size: 12px; line-height: 1.3; }
+.qb-flowbox em { font-style: normal; opacity: .8; font-size: 11.5px; }
+.qb-flowbox.is-grew { border-color: #e0a030; background: color-mix(in srgb, #e0a030 12%, transparent); }
+.qb-flowbox.is-fell { border-color: #6aa0e0; background: color-mix(in srgb, #6aa0e0 12%, transparent); }
+p.qb-warn { display: flex; gap: 6px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; border: 1px solid #e0a030; background: color-mix(in srgb, #e0a030 10%, transparent); font-size: 12.5px; }
+p.qb-warn svg { flex-shrink: 0; margin-top: 2px; color: #e0a030; }
+.qb-how { font-size: 12.5px; border: 1px solid var(--app-line); border-radius: 8px; padding: 6px 10px; }
+.qb-how summary { cursor: pointer; font-weight: 600; }
+.qb-how ol { margin: 6px 0 2px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
+.qb-flowbox small { font-size: 10.5px; opacity: .75; }

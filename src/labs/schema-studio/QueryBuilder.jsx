@@ -1,16 +1,20 @@
 // Build a query by choosing (Database tab): a table, the joins its foreign keys allow, columns,
 // conditions and order. The SQL is written as you choose, each line with what it does.
 import { useMemo } from 'react'
-import { ArrowDownWideNarrow, GraduationCap, ArrowUpNarrowWide, Code2, KeyRound, Link2, Play, Plus, X } from 'lucide-react'
-import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, removeNode } from './querybuild.js'
+import { AlertTriangle, ArrowDownWideNarrow, GraduationCap, ArrowUpNarrowWide, Code2, KeyRound, Link2, Play, Plus, X } from 'lucide-react'
+import { OPS, addCondition, addJoin, buildQuery, emptyQuery, joinOptions, queryNodes, queryRecipes, queryWarnings, removeNode, rowMeaning, stepCountSql } from './querybuild.js'
 
-export default function QueryBuilder({ design, q, setQ, onRun, onEdit }) {
+export default function QueryBuilder({ design, q, setQ, onRun, onEdit, countRows, dbAt }) {
   const startId = q.nodes[0]?.tableId
   const recipes = useMemo(() => queryRecipes(design, startId), [design, startId])
   const recipe = recipes.find(r => r.id === q.recipe)
   const nodes = useMemo(() => queryNodes(design, q), [design, q])
   const joins = useMemo(() => joinOptions(design, q), [design, q])
   const { sql, lines } = useMemo(() => buildQuery(design, q), [design, q])
+  const meaning = useMemo(() => rowMeaning(design, q), [design, q])
+  const warnings = useMemo(() => queryWarnings(design, q), [design, q])
+  // Rows after the FROM and after each join, from the live database: where they multiply or drop.
+  const counts = useMemo(() => (countRows ? stepCountSql(design, q).map(countRows) : []), [design, q, countRows, dbAt]) // eslint-disable-line react-hooks/exhaustive-deps
   const picked = (node, col) => q.fields.some(f => f.node === node && f.col === col)
   const toggle = (node, col) => setQ({ ...q, fields: picked(node, col) ? q.fields.filter(f => !(f.node === node && f.col === col)) : [...q.fields, { node, col }] })
   const setNode = (id, patch) => setQ({ ...q, nodes: q.nodes.map(n => (n.id === id ? { ...n, join: { ...n.join, ...patch } } : n)) })
@@ -33,6 +37,18 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit }) {
             </select>
           </label>
         </div>
+
+        <details className="qb-how">
+          <summary>How to build a query</summary>
+          <ol>
+            <li><b>Say the question first</b>, in words: “which tools does each supplier make?”. The table that question is about is where you start.</li>
+            <li><b>Join only what the question needs.</b> → follows a link to the one row it points at (each item’s supplier): rows stay the same. ← brings in the rows that point back (a supplier’s items): each row repeats once per match.</li>
+            <li><b>Read “What you’ll get”</b> after every join. If the sentence isn’t what you asked, or the row count jumps where you didn’t expect, undo that join.</li>
+            <li><b>Never take two ← branches at once</b> (a supplier’s items and its orders): they multiply each other. Ask one, then the other.</li>
+            <li><b>INNER or LEFT?</b> INNER keeps only rows that found a match. LEFT keeps every row and leaves the joined columns empty (NULL) where nothing matched.</li>
+            <li><b>Then</b> pick columns, add conditions, sort. Run, and check a row or two against the tables.</li>
+          </ol>
+        </details>
 
         {recipes.length > 0 && (
           <div className="qb-recipes" aria-label="Example queries">
@@ -128,6 +144,28 @@ export default function QueryBuilder({ design, q, setQ, onRun, onEdit }) {
 
       {sql && (
         <div className="qb-sql" aria-label="The SQL, line by line">
+          <div className="qb-get" aria-label="What you’ll get">
+            <strong>What you’ll get</strong>
+            <p>{meaning}</p>
+            <div className="qb-flow" aria-label="Rows at each step">
+              {nodes.map((n, i) => {
+                const c = counts[i], prev = counts[i - 1]
+                const grew = i > 0 && c != null && prev != null && c > prev
+                const fell = i > 0 && c != null && prev != null && c < prev
+                return (
+                  <span key={n.id} className="qb-flowstep">
+                    {i > 0 && <span className="qb-flowarrow">{n.join.dir === 'out' ? '→' : '←'}</span>}
+                    <span className={`qb-flowbox${grew ? ' is-grew' : ''}${fell ? ' is-fell' : ''}`}
+                      title={grew ? `More rows than the step before: each earlier row met several ${n.alias} rows` : fell ? 'Fewer rows than the step before: rows with no match were dropped (INNER JOIN)' : undefined}>
+                      <b>{n.alias}</b>{i > 0 && n.join.fromNode.id !== nodes[i - 1].id && <small>joined to {n.join.fromNode.alias}</small>}{c != null && <em>{c} row{c === 1 ? '' : 's'}{grew && prev ? ` (×${(c / prev).toFixed(1).replace(/\.0$/, '')})` : ''}</em>}
+                    </span>
+                  </span>
+                )
+              })}
+            </div>
+            {counts.length > 1 && <span className="qb-hint">Rows after each join, before conditions and the limit. A jump means rows repeat; a drop means rows found no match.</span>}
+            {warnings.map(w => <p key={w.kind} className="qb-warn" role="alert"><AlertTriangle size={13} /> {w.text}</p>)}
+          </div>
           {lines.map((l, i) => (
             <div key={i} className="qb-line"><code>{l.sql}{i === lines.length - 1 ? ';' : ''}</code><span>{l.why}</span></div>
           ))}
