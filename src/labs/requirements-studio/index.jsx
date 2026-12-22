@@ -21,6 +21,7 @@ import { downloadBlob } from '../schema-studio/exportPng.js'
 import { useEntryLink } from '../../utils/entryLinks.js'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import './studio.css'
+import DesignStudioFrame from '../DesignStudioFrame.jsx'
 
 const safeName = s => String(s || 'requirements').trim().replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '') || 'requirements'
 const downloadText = (text, name, type = 'text/markdown') => downloadBlob(new Blob([text], { type }), name)
@@ -270,8 +271,8 @@ export default function RequirementsStudio() {
   const here = ['Q1', 'Q2'].includes(sec) ? [] : bySec[sec] || []
 
   return (
-    <div className={`rs-root${full && uml && view === 'write' ? ' is-full' : ''}${view === 'write' && help ? ` has-help${panel === 'preview' ? ' has-preview' : ''}` : ''}`}>
-      <header className="rs-toolbar">
+    <DesignStudioFrame className={`rs-root${full && uml && view === 'write' ? ' is-full' : ''}${view === 'write' && help ? ` has-help${panel === 'preview' ? ' has-preview' : ''}` : ''}`}>
+      <header className="rs-toolbar oc-header-gradient">
         <span className="rs-brand"><span className="rs-mark">BRD<br />PRD</span>Requirements Studio</span>
         <select className="rs-project" aria-label="Project" value={projectId} onChange={e => switchTo(e.target.value)}>
           {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -281,34 +282,41 @@ export default function RequirementsStudio() {
         <span className="rs-sep" />
         <button type="button" className="rs-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16} /></button>
         <button type="button" className="rs-icon" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16} /></button>
-        <span className="rs-sep" />
-        <button type="button" className="rs-btn" title="Save this project as a file" onClick={() => downloadText(JSON.stringify(doc, null, 2), `${safeName(docTitle(doc))}.requirements.json`, 'application/json')}><FileJson size={14} /> Save</button>
-        <button type="button" className="rs-btn" title="Open a Requirements Studio or Schema Studio file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
-        <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
-        <span className="rs-menu">
-          <button type="button" className="rs-btn" aria-expanded={importOpen} onClick={() => setImportOpen(o => !o)}><FileJson size={14} /> Schema Studio file</button>
-          {importOpen && (
-            <div className="rs-menu-pop" role="menu">
-              <button type="button" role="menuitem" onClick={() => { setImportOpen(false); downloadText(JSON.stringify(toSchemaFile(doc), null, 2), `${safeName(docTitle(doc))}.schema.json`, 'application/json'); setStatus('Saved a .schema.json: open it in Schema Studio to design the database.') }}>
-                Save for Schema Studio (.schema.json)
-              </button>
-              {linkedMeta && <button type="button" role="menuitem" onClick={() => { setImportOpen(false); updateFromSchema() }}>Update from “{linkedMeta.name}”</button>}
-              <div className="rs-menu-label">Open one of your Schema Studio projects</div>
-              {schemaProjects().map(p => (
-                <button key={p.id} type="button" role="menuitem" onClick={() => { setImportOpen(false); openLinked(p.id) }}>{p.name}</button>
-              ))}
-              {!schemaProjects().length && <div className="rs-menu-label is-empty">None in this browser yet.</div>}
-            </div>
-          )}
-        </span>
-        <button type="button" className="rs-btn" title="Open Schema Studio, to design the database these requirements need" onClick={() => openLab('schema-studio', '?view=docs')}><Database size={14} /> Design the database</button>
-        <button type="button" className="rs-btn" title="Open UML Studio, to design the software these requirements need: classes and components, each linked to the stories and requirements it serves" onClick={() => openLab('uml-studio', `?req=${projectId}`)}><Boxes size={14} /> Design the software</button>
-        <button type="button" className="rs-btn" title="Open the Pinecrest library example as its own project" onClick={() => newProject('Example: Pinecrest lending system', exampleDoc())}><Sparkles size={14} /> Example</button>
+        <div className="studio-files">
+          <button type="button" className="rs-btn" title="Save this project as a file" onClick={() => downloadText(JSON.stringify(doc, null, 2), `${safeName(docTitle(doc))}.requirements.json`, 'application/json')}><FileJson size={14} /> Save</button>
+          <button type="button" className="rs-btn" title="Open a Requirements Studio or Schema Studio file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
+          <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openFile(f); e.target.value = '' }} />
+          <span className="rs-menu">
+            <button type="button" className="rs-btn" aria-expanded={importOpen} onClick={() => setImportOpen(o => !o)}><FileJson size={14} /> Schema Studio file</button>
+            {importOpen && (
+              <div className="rs-menu-pop" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setImportOpen(false); downloadText(JSON.stringify(toSchemaFile(doc), null, 2), `${safeName(docTitle(doc))}.schema.json`, 'application/json'); setStatus('Saved a .schema.json: open it in Schema Studio to design the database.') }}>
+                  Save for Schema Studio (.schema.json)
+                </button>
+                {linkedMeta && <button type="button" role="menuitem" onClick={() => { setImportOpen(false); updateFromSchema() }}>Update from “{linkedMeta.name}”</button>}
+                <div className="rs-menu-label">Open one of your Schema Studio projects</div>
+                {schemaProjects().map(p => (
+                  <button key={p.id} type="button" role="menuitem" onClick={() => { setImportOpen(false); openLinked(p.id) }}>{p.name}</button>
+                ))}
+                {!schemaProjects().length && <div className="rs-menu-label is-empty">None in this browser yet.</div>}
+              </div>
+            )}
+          </span>
+          <button type="button" className="rs-btn" title="Open Schema Studio, to design the database these requirements need" onClick={() => openLab('schema-studio', '?view=docs')}><Database size={14} /> Design the database</button>
+          <button type="button" className="rs-btn" title="Open UML Studio, to design the software these requirements need: classes and components, each linked to the stories and requirements it serves" onClick={() => openLab('uml-studio', `?req=${projectId}`)}><Boxes size={14} /> Design the software</button>
+          <button type="button" className="rs-btn" title="Open the Pinecrest library example as its own project" onClick={() => newProject('Example: Pinecrest lending system', exampleDoc())}><Sparkles size={14} /> Example</button>
+        </div>
         <span className="rs-status" role="status">{status}</span>
         <div className="rs-views" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === 'write'} onClick={() => setView('write')}>Write</button>
           <button type="button" role="tab" aria-selected={view === 'doc'} onClick={() => setView('doc')}>Documents</button>
         </div>
+        {view === 'write' && !help && (
+          <span className="rs-help-open">
+            <button type="button" className="rs-icon" aria-label="Show the guide" title="Guide" onClick={() => { setPanel('guide'); setHelp(true) }}><BookOpen size={15} /></button>
+            <button type="button" className="rs-icon" aria-label="Show the preview" title="Preview: the document as you write it" onClick={() => { setPanel('preview'); setHelp(true) }}><Eye size={15} /></button>
+          </span>
+        )}
       </header>
 
       <nav className="rs-side" aria-label="Sections">
@@ -348,7 +356,7 @@ export default function RequirementsStudio() {
                 <button type="button" className="rs-btn-sm" onClick={updateFromSchema}>Update from Schema Studio</button>
               </div>
             )}
-            <div className="rs-eyebrow">{PARTS.find(p => p.id === section.part).title} · {section.id}</div>
+            <div className="rs-eyebrow">{PARTS.find(p => p.id === section.part).title}</div>
             <h2>{section.id} {section.title}</h2>
             {section.hint && <p className="rs-muted">{section.hint}</p>}
             <UmlView.Provider value={umlView}><Form section={section} doc={doc} onChange={commit} checks={checks} go={go} /></UmlView.Provider>
@@ -368,7 +376,7 @@ export default function RequirementsStudio() {
         )}
       </main>
 
-      {view === 'write' && (help ? (
+      {view === 'write' && help && (
         <aside className="rs-help" aria-label={panel === 'preview' ? 'Preview' : 'Guide'} ref={panelRef}>
           <div className="rs-help-head">
             <div className="rs-paneltabs" role="tablist" aria-label="Side panel">
@@ -383,12 +391,7 @@ export default function RequirementsStudio() {
             {sec === 'Q3' && <Md>{GUIDE.agent}</Md>}
           </>}
         </aside>
-      ) : (
-        <span className="rs-help-open">
-          <button type="button" className="rs-icon" aria-label="Show the guide" title="Guide" onClick={() => { setPanel('guide'); setHelp(true) }}><BookOpen size={15} /></button>
-          <button type="button" className="rs-icon" aria-label="Show the preview" title="Preview: the document as you write it" onClick={() => { setPanel('preview'); setHelp(true) }}><Eye size={15} /></button>
-        </span>
-      ))}
-    </div>
+      )}
+    </DesignStudioFrame>
   )
 }

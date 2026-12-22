@@ -138,9 +138,8 @@
 .rs-help { overflow-y: auto; border-left: 1px solid var(--app-line); background: var(--app-panel); padding: 0 18px 30px; }
 .rs-help-head { position: sticky; top: 0; display: flex; align-items: center; gap: 7px; padding: 12px 0 10px; background: var(--app-panel); border-bottom: 1px solid var(--app-line); margin-bottom: 4px; color: var(--app-heading); }
 .rs-help-head button { margin-left: auto; }
-.rs-help-open { position: absolute; right: 10px; top: 56px; display: flex; flex-direction: column; gap: 4px; }
+.rs-help-open { display: flex; gap: 4px; }
 .rs-help-open .rs-icon { background: var(--app-panel); border: 1px solid var(--app-line); }
-.rs-root.has-help.has-preview { grid-template-columns: 270px minmax(0, 1fr) minmax(340px, 34%); }
 .rs-paneltabs { display: flex; gap: 4px; }
 .rs-paneltabs [role=tab] { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--app-line-strong); border-radius: 7px; background: transparent; color: var(--app-text); font: inherit; font-size: 13px; cursor: pointer; }
 .rs-paneltabs [role=tab][aria-selected=true] { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); font-weight: 650; }
@@ -180,11 +179,6 @@
 .rs-dochint { margin: 0 0 10px; }
 .rs-paper { background: var(--app-panel); border: 1px solid var(--app-line); border-radius: 12px; padding: 32px 40px; }
 
-@media (max-width: 1100px) {
-  .rs-root.has-help { grid-template-columns: 230px minmax(0, 1fr); }
-  .rs-root.has-help .rs-help { grid-column: 2; border-left: 0; border-top: 1px solid var(--app-line); max-height: 40vh; }
-  .rs-root { grid-template-columns: 230px minmax(0, 1fr); }
-}
 
 /* names that belong to the database design (Schema Studio) */
 .rs-linked { display: flex; flex-direction: column; gap: 2px; }

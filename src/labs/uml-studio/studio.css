@@ -79,9 +79,6 @@
 .us-grow { flex: 1; }
 .us-pct { min-width: 56px; justify-content: center; font-variant-numeric: tabular-nums; }
 .us-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; }
-.us-empty-state { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); max-width: 420px; padding: 22px 26px; border: 1px dashed var(--app-line-strong); border-radius: 14px; background: var(--app-panel); text-align: center; box-shadow: var(--shadow); pointer-events: none; }
-.us-empty-state b { display: block; margin-bottom: 6px; font-family: var(--serif); font-size: 19px; color: var(--app-heading); }
-.us-empty-state span { color: var(--app-muted); line-height: 1.6; }
 .us-root.is-full { grid-template-columns: minmax(0, 1fr); }
 .us-root.is-full .us-side { display: none; }
 
@@ -205,10 +202,7 @@
 .us-toc button { padding: 6px 10px; border: 0; border-radius: 7px; background: none; text-align: left; color: var(--app-muted); cursor: pointer; }
 .us-toc button:hover { background: var(--app-sunk); color: var(--app-text); }
 
-@media (max-width: 1000px) {
-  .us-root { grid-template-columns: 220px minmax(0, 1fr); }
-  .us-design { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 40%); }
-  .us-panel { border-left: 0; border-top: 1px solid var(--app-line); }
+@container studio (max-width: 1100px) {
   .us-guide { grid-template-columns: minmax(0, 1fr); }
   .us-toc { position: static; flex-direction: row; flex-wrap: wrap; }
 }

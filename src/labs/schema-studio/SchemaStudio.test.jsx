@@ -12,6 +12,27 @@ describe('Schema Studio', () => {
   beforeEach(() => localStorage.clear())
   afterEach(cleanup)
 
+  it('keeps foreign key destinations visible and editable in Properties', () => {
+    render(<SchemaStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ }))
+    const panel = () => within(screen.getByRole('complementary', { name: 'Properties' }))
+    fireEvent.click(panel().getByRole('button', { name: /stock_order/ }))
+    const link = panel().getByRole('button', { name: 'FK → stock_order.order_id' })
+    fireEvent.click(link)
+    expect(link.getAttribute('aria-expanded')).toBe('true')
+    expect(panel().getByRole('combobox', { name: 'References column' }).value).toBe('order_id')
+    fireEvent.click(panel().getByRole('button', { name: 'Show only related' }))
+    expect(panel().getByRole('button', { name: 'FK → stock_item.item_id' })).toBeTruthy()
+  })
+
+  it('creates the first table from the empty diagram and selects it for editing', () => {
+    const { container } = render(<SchemaStudio />)
+    fireEvent.click(screen.getByRole('button', { name: 'Create first table' }))
+    expect(screen.queryByText('Create first table')).toBeNull()
+    expect(screen.getByRole('button', { name: /Add column/ })).toBeTruthy()
+    expect(sqlText(container)).toContain('CREATE TABLE new_table')
+  })
+
   it('loads the example, flags the sheet 1NF, and splits it into 3NF tables', () => {
     const { container } = render(<SchemaStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Example/ }))

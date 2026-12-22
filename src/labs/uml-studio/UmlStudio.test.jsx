@@ -10,6 +10,15 @@ describe('UML Studio', () => {
   beforeEach(() => localStorage.clear())
   afterEach(cleanup)
 
+  it('starts a class diagram from the canvas and brings back the prompt on undo', () => {
+    render(<UmlStudio />)
+    fireEvent.click(screen.getByRole('button', { name: 'Add first class' }))
+    expect(screen.getByRole('button', { name: 'class NewClass' })).toBeTruthy()
+    expect(screen.queryByText('Add first class')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(screen.getByRole('button', { name: 'Add first class' })).toBeTruthy()
+  })
+
   it('opens the example with its requirements, and edits a class in the properties panel', () => {
     render(<UmlStudio />)
     fireEvent.click(screen.getByRole('button', { name: /Example/ }))

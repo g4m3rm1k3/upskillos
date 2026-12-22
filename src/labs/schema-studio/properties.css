@@ -1,0 +1,107 @@
+/* Use the same visual vocabulary as the diagram, including the line for each FK. */
+.ss-main .ss-props {
+  scrollbar-gutter: stable;
+  background: var(--app-panel);
+  --row-tint: color-mix(in srgb, var(--app-sunk) 55%, var(--app-panel));
+}
+.ss-main .ss-props-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: var(--app-panel);
+  border-bottom: 2px solid transparent;
+  border-image: linear-gradient(90deg, var(--app-accent), var(--app-chart-purple), transparent) 1;
+  color: var(--app-heading);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.ss-props-title > div { min-width: 0; }
+.ss-props-title strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--app-text);
+  font-size: 20px;
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+.ss-props-title .ss-props-focus { align-self: center; margin: 0; font-weight: 500; }
+.ss-props .ss-sec-head { padding: 10px 14px 8px 10px; margin-bottom: 8px; }
+.ss-props .ss-sec-head > button:first-child { font-size: 15px; gap: 6px; font-weight: 700; }
+.ss-props .ss-sec-head > button:first-child svg { color: var(--app-accent); }
+.ss-props .ss-sec-head .ss-danger { background: transparent; border-color: transparent; color: var(--app-muted); }
+.ss-props .ss-sec-head .ss-danger:hover { color: var(--app-error); }
+.ss-props .ss-sec-body { grid-template-columns: minmax(0, 1fr); padding: 0 14px 14px; gap: 6px; }
+.ss-props .ss-sec-body > .ss-prop { grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+.ss-props .ss-nf { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--app-muted); font-size: 12px; }
+.ss-props .ss-nf strong { flex: none; margin: 0; }
+.ss-props .ss-colrow {
+  padding: 3px 8px 6px;
+  border-radius: 9px;
+  scroll-margin-top: 84px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--type-color) 8%, var(--app-panel)), var(--row-tint) 75%);
+  border-left: 3px solid var(--type-color);
+}
+.ss-props .ss-colrow.is-open, .ss-props .ss-colrow:focus-within { box-shadow: 0 0 0 1px var(--type-color), var(--studio-shadow); }
+.ss-props .ss-colrow-main { gap: 5px; }
+.ss-colrow-main > .ss-icon { flex: none; padding: 4px; }
+.ss-colrow-main .ss-colname {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 3px 5px;
+  background: transparent;
+  border-color: transparent;
+  text-overflow: ellipsis;
+}
+.ss-colrow-main .ss-colname:is(:hover,:focus) { background: var(--app-panel); border-color: var(--app-line-strong); }
+.ss-reference {
+  flex: none;
+  max-width: 50%;
+  overflow-wrap: anywhere;
+  text-align: right;
+  color: var(--fk-color);
+  background: none;
+  font: 600 11px/1.4 ui-monospace, Consolas, monospace;
+  cursor: pointer;
+}
+.ss-reference:hover { text-decoration: underline; }
+.ss-colrow-settings { display: flex; align-items: center; gap: 5px; margin: 1px 0 0 27px; }
+.ss-colrow-settings :is(.tp, .ss-fktype) { flex: 1; min-width: 0; }
+.ss-colrow-settings .tp .ss-in, .ss-colrow-settings .ss-fktype {
+  padding: 4px 6px;
+  color: var(--type-color);
+  font: 600 12px/1.4 ui-monospace, Consolas, monospace;
+  background: color-mix(in srgb, var(--type-color) 8%, var(--app-panel));
+  border: 1px solid color-mix(in srgb, var(--type-color) 32%, var(--app-line));
+}
+.ss-colrow-settings option { color: var(--app-text); background: var(--app-panel); }
+.ss-colrow-settings .ss-flag {
+  --flag-color: var(--app-accent);
+  font-size: 11px;
+  font-weight: 650;
+  border: 1px solid var(--app-line);
+  border-radius: 5px;
+  padding: 4px 6px;
+  height: 27px;
+  cursor: pointer;
+}
+.ss-colrow-settings .ss-flag:first-of-type { --flag-color: var(--pk-color); }
+.ss-colrow-settings .ss-flag:has(:checked) {
+  background: color-mix(in srgb, var(--flag-color) 13%, var(--app-panel));
+  border-color: color-mix(in srgb, var(--flag-color) 60%, var(--app-line));
+  color: var(--app-text);
+}
+.ss-colrow-settings input[type=checkbox] { accent-color: var(--flag-color); width: 12px; height: 12px; }
+.ss-colrow-settings .ss-flag:has(:disabled) { cursor: default; }
+.ss-props .ss-colrow-more { margin-top: 8px; padding: 10px 2px 3px; border-top: 1px solid var(--app-line); }
+.ss-props .ss-colrow-more .ss-prop { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.ss-colrow-more .ss-prop > span { overflow-wrap: anywhere; }
+.ss-props .ss-rows { grid-template-columns: minmax(0, 1fr); }
+.ss-props .ss-rows th { padding: 7px 8px; border-top: 3px solid var(--type-color, var(--app-line)); }
+.ss-props .ss-rows td .ss-in { border-color: transparent; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+.ss-props .ss-rows td .ss-in:hover { border-color: var(--app-line-strong); }
+.ss-props .ss-rows > button { justify-self: start; }

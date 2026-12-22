@@ -29,6 +29,7 @@ import { arrange, focusDesign } from './layout.js'
 import { validateDesign } from './validate.js'
 import { downloadBlob, downloadPngZip, downloadText, safeFileName, svgBlob, svgSize, svgToPngBlob } from './exportPng.js'
 import './studio.css'
+import DesignStudioFrame from '../DesignStudioFrame.jsx'
 
 const STORAGE_KEY = 'upskillos.schema-studio.v1'
 
@@ -410,7 +411,7 @@ export default function SchemaStudio() {
   }
 
   return (
-    <div className="ss-root">
+    <DesignStudioFrame className="ss-root">
       <div className="ss-toolbar" role="toolbar" aria-label="Schema Studio">
         <div className="ss-views" role="tablist" aria-label="View">
           {VIEWS.map(v => (
@@ -419,43 +420,45 @@ export default function SchemaStudio() {
             </button>
           ))}
         </div>
-        <span className="ss-sep" />
-        <button type="button" className="ss-btn ss-primary" onClick={addTable}><Plus size={14} /> Add table</button>
-        <span className="ss-sep" />
-        <button type="button" className="ss-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={14} /></button>
-        <button type="button" className="ss-btn" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)"><Redo2 size={14} /></button>
-        <button type="button" className="ss-btn" onClick={() => commit(arrange(design, { details }), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
-        {(() => {
-          const pr = validateDesign(design)
-          const errors = pr.filter(p => p.level === 'error').length
-          const warnings = pr.filter(p => p.level === 'warning').length
-          return (
-            <button type="button" className={`ss-btn ss-check${errors ? ' has-errors' : warnings ? ' has-warnings' : ''}`}
-              onClick={() => { setView('diagram'); setSel({ table: null, column: null }) }} title={`Check the design: ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}. Click for the Problems list.`}>
-              {errors || warnings ? `✗ ${errors}  ⚠ ${warnings}` : '✓ Check'}
-            </button>
-          )
-        })()}
-        <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
-          <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints
-        </label>
-        <label className="ss-toggle" title="Show each table’s normal form and mark the columns that break 2NF or 3NF (also in the PNGs)">
-          <input type="checkbox" checked={nf} onChange={e => setNf(e.target.checked)} /> Normal forms
-        </label>
-        <span className="ss-sep" />
-        <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
-        <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
-        <span className="ss-sep" />
-        <ProjectMenu projects={projects} currentId={projectId} name={projectName} onSwitch={switchTo} onDelete={removeProject}
-          onRename={name => { renameProject(projectId, name); refreshProjects() }}
-          getVersions={() => listVersions(projectId)} onRestore={v => newProject(`${projectName} (as at ${new Date(v.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })})`, v.design)} onOpen={refreshProjects} onNew={() => newProject('Untitled project', emptyDesign())} />
-        <button type="button" className="ss-btn" title="Save this project (tables, sample rows, seed scripts and the document) as a file" onClick={() => downloadText(JSON.stringify(design, null, 2), `${safeFileName(projectName)}.schema.json`, 'application/json')}><FileJson size={14} /> Save</button>
-        <button type="button" className="ss-btn" title="Open a saved .schema.json file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
-        <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openJson(f); e.target.value = '' }} />
-        <button type="button" className="ss-btn" title="Open the vet clinic example as its own project" onClick={() => newProject('Example: Riverbend Vet Clinic', exampleDesign())}><Sparkles size={14} /> Example</button>
-        <button type="button" className="ss-btn" title="Requirements Studio: the BRD, PRD and UML this database is built for. It opens with this project's stakeholders, requirements, rules and processes." onClick={() => openLab('requirements-studio', `?schema=${projectId}`)}><ClipboardList size={14} /> Requirements</button>
-        <button type="button" className="ss-btn" title="Start a new, empty project (this one stays in Projects)" onClick={() => newProject('Untitled project', emptyDesign())}><FilePlus2 size={14} /> New</button>
-        {status && <span className="ss-status" role="status">{status}</span>}
+        <div className="studio-files">
+          <ProjectMenu projects={projects} currentId={projectId} name={projectName} onSwitch={switchTo} onDelete={removeProject}
+            onRename={name => { renameProject(projectId, name); refreshProjects() }}
+            getVersions={() => listVersions(projectId)} onRestore={v => newProject(`${projectName} (as at ${new Date(v.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })})`, v.design)} onOpen={refreshProjects} onNew={() => newProject('Untitled project', emptyDesign())} />
+          <button type="button" className="ss-btn" title="Save this project (tables, sample rows, seed scripts and the document) as a file" onClick={() => downloadText(JSON.stringify(design, null, 2), `${safeFileName(projectName)}.schema.json`, 'application/json')}><FileJson size={14} /> Save</button>
+          <button type="button" className="ss-btn" title="Open a saved .schema.json file as a new project" onClick={() => openRef.current?.click()}><FolderOpen size={14} /> Open</button>
+          <input ref={openRef} type="file" accept=".json" hidden onChange={e => { const f = e.target.files?.[0]; if (f) openJson(f); e.target.value = '' }} />
+          <button type="button" className="ss-btn" title="Open the vet clinic example as its own project" onClick={() => newProject('Example: Riverbend Vet Clinic', exampleDesign())}><Sparkles size={14} /> Example</button>
+          <button type="button" className="ss-btn" title="Requirements Studio: the BRD, PRD and UML this database is built for. It opens with this project's stakeholders, requirements, rules and processes." onClick={() => openLab('requirements-studio', `?schema=${projectId}`)}><ClipboardList size={14} /> Requirements</button>
+          <button type="button" className="ss-btn" title="Start a new, empty project (this one stays in Projects)" onClick={() => newProject('Untitled project', emptyDesign())}><FilePlus2 size={14} /> New</button>
+          {status && <span className="ss-status" role="status">{status}</span>}
+        </div>
+        <div className="studio-tools">
+          <button type="button" className="ss-btn ss-primary" onClick={addTable}><Plus size={14} /> Add table</button>
+          <span className="ss-sep" />
+          <button type="button" className="ss-btn" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)"><Undo2 size={14} /></button>
+          <button type="button" className="ss-btn" onClick={redo} disabled={!canRedo} title="Redo (Ctrl+Y)"><Redo2 size={14} /></button>
+          <button type="button" className="ss-btn" onClick={() => commit(arrange(design, { details }), { merge: false })} disabled={!design.tables.length}><LayoutGrid size={14} /> Arrange</button>
+          {(() => {
+            const pr = validateDesign(design)
+            const errors = pr.filter(p => p.level === 'error').length
+            const warnings = pr.filter(p => p.level === 'warning').length
+            return (
+              <button type="button" className={`ss-btn ss-check${errors ? ' has-errors' : warnings ? ' has-warnings' : ''}`}
+                onClick={() => { setView('diagram'); setSel({ table: null, column: null }) }} title={`Check the design: ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}. Click for the Problems list.`}>
+                {errors || warnings ? `✗ ${errors}  ⚠ ${warnings}` : '✓ Check'}
+              </button>
+            )
+          })()}
+          <label className="ss-toggle" title="Show NOT NULL, UNIQUE, DEFAULT and CHECK under each column">
+            <input type="checkbox" checked={details} onChange={e => setDetails(e.target.checked)} /> Constraints
+          </label>
+          <label className="ss-toggle" title="Show each table’s normal form and mark the columns that break 2NF or 3NF (also in the PNGs)">
+            <input type="checkbox" checked={nf} onChange={e => setNf(e.target.checked)} /> Normal forms
+          </label>
+          <span className="ss-sep" />
+          <button type="button" className="ss-btn" onClick={exportDiagram} disabled={!design.tables.length} title="Save the diagram as a PNG"><ImageIcon size={14} /> PNG</button>
+          <button type="button" className="ss-btn" onClick={export3nf} disabled={!design.tables.length} title="A zip: the whole design in 3NF, one PNG per 3NF table, and every table’s 1NF → 2NF → 3NF dependency diagrams"><Images size={14} /> 3NF PNGs</button>
+        </div>
       </div>
 
       {view === 'diagram' && (
@@ -464,6 +467,14 @@ export default function SchemaStudio() {
             <div className="ss-canvas" ref={canvasRef}>
               <Diagram design={shown} selectedTableId={sel.table} selectedColumnId={sel.column} onSelect={onSelect} onMove={focused ? undefined : onMove} onRename={onRename} onSetEnd={onSetEnd} onLink={onLink} zoom={zoom} details={details} nf={nf} minSize={{ w: 1200, h: 800 }} />
             </div>
+            {!design.tables.length && (
+              <div className="studio-start">
+                <LayoutGrid size={28} aria-hidden="true" />
+                <b>What will your database store?</b>
+                <span>Start with one table, like Customers. Add columns for the details you need to keep.</span>
+                <button type="button" onClick={addTable}><Plus size={16} /> Create first table</button>
+              </div>
+            )}
             <div className="ss-zoombar" aria-label="Diagram zoom">
               <button type="button" className="ss-btn" onClick={() => zoomBy(1 / 1.15)} aria-label="Zoom out"><Minus size={14} /></button>
               <button type="button" className="ss-zoom" onClick={() => setZoom(1)} title="Back to 100%">{Math.round(zoom * 100)}%</button>
@@ -490,7 +501,7 @@ export default function SchemaStudio() {
               <span className="ss-zoomhint">Ctrl + wheel to zoom</span>
             </div>
           </div>
-          <PropertiesPanel design={design} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} focused={focused} onFocus={() => setFocus(f => !f)} />
+          <PropertiesPanel design={design} diagram={shown} selectedTableId={sel.table} selectedColumnId={sel.column} commit={commit} onSelect={onSelect} focused={focused} onFocus={() => setFocus(f => !f)} />
         </div>
       )}
       {view === 'scratch' && <ScratchView design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} />}
@@ -499,6 +510,6 @@ export default function SchemaStudio() {
       {dbOpened && <div className="ss-dbhost" style={view === 'database' ? undefined : { display: 'none' }}><DbView key={projectId} design={design} commit={c => commit(c, { merge: false })} commitTyping={commit} /></div>}
       {view === 'normalize' && <NormalizeView design={design} commit={c => commit(c, { merge: false })} selectedTableId={sel.table} onSelect={onSelect} />}
       {exportJob && <ExportSheets sheets={exportJob.sheets} details={details} nf={nf} onReady={onSheetsReady} />}
-    </div>
+    </DesignStudioFrame>
   )
 }

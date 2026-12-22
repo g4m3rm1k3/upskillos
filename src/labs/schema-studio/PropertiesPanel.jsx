@@ -3,11 +3,13 @@
 import { useState } from 'react'
 import { FdChips } from './FdEditor.jsx'
 import TypePicker from './TypePicker.jsx'
+import { PK_COLOR, relColor, typeColor } from './colors.js'
+import './properties.css'
 import { validateDesign } from './validate.js'
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Focus, Plus, Scissors, Trash2 } from 'lucide-react'
 import {
   CHILD_ENDS, FK_ACTIONS, formClass, PARENT_ENDS, TYPES, addColumn, childEndOf, childEndPatch, parentEndOf, parentEndPatch, analyzeTable, applySplit, moveColumn, newColumn, removeColumn, removeTable,
-  addIdKey, idStem, renameTable, splitTable, suggestFds, updateColumn, updateTable,
+  addIdKey, idStem, relationships, renameTable, splitTable, suggestFds, updateColumn, updateTable,
 } from './model.js'
 
 
@@ -15,8 +17,8 @@ function Section({ title, children, defaultOpen = true, extra }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
     <section className="ss-sec">
-      <header className="ss-sec-head">
-        <button type="button" onClick={() => setOpen(o => !o)}>
+      <header className="ss-sec-head ss-pane-bar">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />} {title}
         </button>
         {extra}
@@ -26,17 +28,21 @@ function Section({ title, children, defaultOpen = true, extra }) {
   )
 }
 
-function ColumnEditor({ design, table, col, index, open, onToggle, commit }) {
+function ColumnEditor({ design, table, col, index, open, onToggle, commit, fkColor, issue }) {
   const fkTable = design.tables.find(t => t.name === col.fk?.table)
   const set = patch => commit(updateColumn(design, table.id, col.id, patch))
-  const issue = analyzeTable(table).issues.find(i => i.column === col.name)
+  const target = col.fk?.table && `${col.fk.table}.${col.fk.column}`
   return (
-    <div className={`ss-colrow${open ? ' is-open' : ''}${issue ? ' has-issue' : ''}`} id={`ss-col-${col.id}`}>
+    <div className={`ss-colrow${open ? ' is-open' : ''}${issue ? ' has-issue' : ''}`} id={`ss-col-${col.id}`}
+      style={{ '--type-color': issue ? 'var(--app-warn)' : typeColor(col.type), '--fk-color': fkColor || 'var(--app-accent)' }}>
       <div className="ss-colrow-main">
-        <button type="button" className="ss-icon" onClick={onToggle} aria-label={open ? 'Hide column details' : 'Show column details'}>
+        <button type="button" className="ss-icon" onClick={onToggle} aria-expanded={open} aria-label={open ? 'Hide column details' : 'Show column details'}>
           {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
         </button>
-        <input className="ss-in ss-colname" value={col.name} onChange={e => set({ name: e.target.value })} aria-label="Column name" />
+        <input className="ss-in ss-colname" title={col.name} value={col.name} onChange={e => set({ name: e.target.value })} aria-label="Column name" />
+        {target && <button type="button" className="ss-reference" onClick={onToggle} aria-expanded={open} title={`Foreign key to ${target}`}>FK → {target}</button>}
+      </div>
+      <div className="ss-colrow-settings">
         {col.fk && fkTable?.columns.some(c => c.name === col.fk.column)
           ? <span className="ss-in ss-fktype" title={`Foreign key: it has the type of ${col.fk.table}.${col.fk.column}. Change the type there and this follows.`}>{col.type}</span>
           : <TypePicker value={col.type} onChange={type => set({ type })} />}
@@ -125,7 +131,7 @@ function RowsEditor({ design, table, commit }) {
       {table.rows.length > 0 && (
         <div className="ss-rows-scroll">
           <table>
-            <thead><tr>{table.columns.map(c => <th key={c.id}>{c.name}</th>)}<th /></tr></thead>
+            <thead><tr>{table.columns.map(c => <th key={c.id} style={{ '--type-color': typeColor(c.type) }}>{c.name}</th>)}<th /></tr></thead>
             <tbody>
               {table.rows.map((r, ri) => (
                 <tr key={ri}>
@@ -157,7 +163,9 @@ export function KeepFormToggle({ design, table, a, commit }) {
   )
 }
 
-function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
+function TableProps({ design, diagram, table, selectedColumnId, commit, onSelect }) {
+  // Focus can change the order of the visible edges, and therefore their colours.
+  const links = new Map(relationships(diagram).map((r, i) => [r.fromColumn.id, relColor(i)]))
   const tableProblems = validateDesign(design).filter(p => p.tableId === table.id)
   const [openCols, setOpenCols] = useState({})
   const a = analyzeTable(table)
@@ -166,18 +174,19 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
   const isOpen = id => openCols[id] ?? id === selectedColumnId
   return (
     <div>
-      <Section title="Table">
+      <Section title="Table" extra={
+        <button type="button" className="ss-btn-sm ss-danger" onClick={() => { commit(removeTable(design, table.id)); onSelect(null, null) }}><Trash2 size={13} /> Delete table</button>
+      }>
         <label className="ss-prop"><span>Name</span>
           <input className="ss-in" value={table.name} onChange={e => commit(renameTable(design, table.id, e.target.value))} />
         </label>
         <div className={`ss-nf ss-nf-${formClass(a)}`}>
-          <strong>{a.label}</strong> {a.message}
+          <strong className={`ss-pill ss-pill-${formClass(a)}`}>{a.label}</strong> <span>{a.message}</span>
         </div>
         <KeepFormToggle design={design} table={table} a={a} commit={commit} />
         {!table.columns.some(c => c.pk) && (
           <button type="button" className="ss-btn-sm ss-primary" onClick={() => commit(addIdKey(design, table.id))}><Plus size={13} /> Add {idStem(table.name) || 'table'}_id as the primary key</button>
         )}
-        <button type="button" className="ss-btn-sm ss-danger" onClick={() => { commit(removeTable(design, table.id)); onSelect(null, null) }}><Trash2 size={13} /> Delete table</button>
       </Section>
 
       {tableProblems.length > 0 && (
@@ -194,6 +203,7 @@ function TableProps({ design, table, selectedColumnId, commit, onSelect }) {
       }>
         {table.columns.map((c, i) => (
           <ColumnEditor key={c.id} design={design} table={table} col={c} index={i} commit={commit}
+            fkColor={links.get(c.id)} issue={a.issues.find(issue => issue.column === c.name)}
             open={isOpen(c.id)} onToggle={() => setOpenCols(o => ({ ...o, [c.id]: !isOpen(c.id) }))} />
         ))}
       </Section>
@@ -289,20 +299,22 @@ function DesignProps({ design, onSelect }) {
   )
 }
 
-export default function PropertiesPanel({ design, selectedTableId, selectedColumnId, commit, onSelect, focused, onFocus }) {
+export default function PropertiesPanel({ design, diagram = design, selectedTableId, selectedColumnId, commit, onSelect, focused, onFocus }) {
   const table = design.tables.find(t => t.id === selectedTableId)
   return (
-    <aside className="ss-props" aria-label="Properties">
-      <div className="ss-props-title">{table ? `Properties · ${table.name}` : 'Properties'}</div>
-      {table && onFocus && (
-        <button type="button" className={`ss-btn-sm ss-props-focus${focused ? ' ss-primary' : ''}`} aria-pressed={!!focused} onClick={onFocus}
-          title="Only this table and the tables related to it, laid out on their own; Show all brings your layout back">
-          <Focus size={13} /> {focused ? 'Show all tables' : 'Show only related'}
-        </button>
-      )}
+    <aside key={table?.id} className="ss-props" aria-label="Properties" style={{ '--pk-color': PK_COLOR }}>
+      <div className="ss-props-title oc-header-gradient">
+        <div>Properties{table && <strong title={table.name}>{table.name}</strong>}</div>
+        {table && onFocus && (
+          <button type="button" className={`ss-btn-sm ss-props-focus${focused ? ' ss-primary' : ''}`} aria-pressed={!!focused} onClick={onFocus}
+            title="Only this table and the tables related to it, laid out on their own; Show all brings your layout back">
+            <Focus size={13} /> {focused ? 'Show all tables' : 'Show only related'}
+          </button>
+        )}
+      </div>
       <datalist id="ss-types">{TYPES.map(t => <option key={t} value={t} />)}</datalist>
       {table
-        ? <TableProps key={table.id} design={design} table={table} selectedColumnId={selectedColumnId} commit={commit} onSelect={onSelect} />
+        ? <TableProps design={design} diagram={diagram} table={table} selectedColumnId={selectedColumnId} commit={commit} onSelect={onSelect} />
         : <DesignProps design={design} onSelect={onSelect} />}
     </aside>
   )

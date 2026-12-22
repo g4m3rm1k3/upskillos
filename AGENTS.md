@@ -29,6 +29,17 @@ There is no `src/content/` folder and no chapter `index.js` to register lessons 
 6. **Use the theme's colours.** A lab, tool or game takes its colours from the `--app-*` names in `src/styles/theme-tokens.css` (or their Tailwind classes, such as `bg-app-panel`), so it follows the theme the learner picked. `src/styles/themeUse.test.js` fails for a new one that doesn't. See [docs/contributing/theming.md](docs/contributing/theming.md).
 7. **Don't commit or push unless asked.**
 
+## UI review before calling an app complete
+
+For each new app, lab, tool or major screen, include a visual and usability pass in the feature work. Recheck the whole workflow when the last feature lands.
+
+- Open the real route in a browser. Start empty, then load a realistic project with long names and enough rows to scroll. Can a first-time user tell where they are, what to do next and whether the action worked?
+- Give the work itself the most room. Group related commands, make the current selection obvious and give the main action more emphasis than secondary controls. Reuse theme tokens, type sizes, spacing and control heights across related screens.
+- Inspect the app's existing classes and computed styles first. Use the same colour source for an item on the canvas, in Properties and in previews. Keep the text label too. Use the app's header gradients and larger type to distinguish the active project or selection, then quieter section headings and readable field values. Preserve working diagram styles when polishing surrounding controls.
+- Review these apps on desktop only. Inspect screenshots in light and dark themes, both maximized and in a resized desktop window. Keep the editor usable beside its inspectors. Confine scrolling for wide tables and diagrams to their own panes.
+- Complete the main task with the keyboard. Check visible focus, accessible names, empty and error states, and how to undo or recover. Fix clipping, overlap, unreadable contrast and unreachable controls, then reopen the screen and verify the fix.
+- Report the routes, sizes, themes and actions actually checked, plus any gaps. Passing unit tests alone does not complete the visual review.
+
 ## Generated files
 
 | File | Regenerate with |

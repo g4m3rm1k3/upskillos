@@ -24,6 +24,7 @@ import { downloadBlob, svgBlob, svgToPngBlob } from '../schema-studio/exportPng.
 import { useEntryLink } from '../../utils/entryLinks.js'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import './studio.css'
+import DesignStudioFrame from '../DesignStudioFrame.jsx'
 
 const P = projectStore('upskillos.uml-studio', 'u')
 
@@ -234,9 +235,10 @@ export default function UmlStudio() {
     },
   }
 
+  const [firstType, firstLabel] = ADD[g?.kind ?? 'class'][0]
   const linked = reqList.find(p => p.id === doc.reqProjectId)
   return (
-    <div className={`us-root${full ? ' is-full' : ''}`}>
+    <DesignStudioFrame className={`us-root${full ? ' is-full' : ''}`}>
       <nav className="us-side" aria-label="Design">
         <div className="us-brand">
           <span className="us-mark" aria-hidden="true"><i /><i /><i /></span>
@@ -291,7 +293,7 @@ export default function UmlStudio() {
       </nav>
 
       <div className="us-work">
-        <header className="us-top">
+        <header className="us-top oc-header-gradient">
           <div className="us-views" role="tablist" aria-label="View">
             <button type="button" role="tab" aria-selected={view === 'design'} onClick={() => setView('design')}><PenTool size={14} /> Design</button>
             <button type="button" role="tab" aria-selected={view === 'doc'} onClick={() => setView('doc')}><FileText size={14} /> Document</button>
@@ -327,11 +329,11 @@ export default function UmlStudio() {
                 <Canvas g={g} selected={selected} onSelect={select} zoom={zoom} warned={warned} svgRef={svgRef} minSize={minSize}
                   onMove={(id, x, y) => commit(M.updateNode(doc, g.id, id, { x, y }))} onConnect={connect} />
                 {!g.nodes.length && (
-                  <div className="us-empty-state">
-                    <b>{g.kind === 'class' ? 'What does the software keep track of?' : 'What are the separate parts of the system?'}</b>
-                    <span>{g.kind === 'class'
-                      ? 'Start with the nouns in your requirements’ glossary and stories: each is a class. Add one with the toolbar, or open the Example.'
-                      : 'Each part you build and run, each place data is kept, each outside service: add them with the toolbar.'}</span>
+                  <div className="studio-start">
+                    <Boxes size={28} aria-hidden="true" />
+                    <b>{g.kind === 'class' ? 'What does your app track?' : 'What are the separate parts of the system?'}</b>
+                    <span>{g.kind === 'class' ? 'Start with a noun from your requirements, like Book or Member.' : 'Start with a service or application, then connect it to the parts it uses.'}</span>
+                    <button type="button" onClick={() => addNode(firstType, firstLabel)}><Plus size={16} /> Add first {g.kind}</button>
                   </div>
                 )}
               </div>
@@ -382,6 +384,6 @@ export default function UmlStudio() {
           </div>
         )}
       </div>
-    </div>
+    </DesignStudioFrame>
   )
 }
