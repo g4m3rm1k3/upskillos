@@ -640,3 +640,31 @@
 .fd-hint { font-size: 11px; color: var(--app-muted); display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .fd-hintbtn { border: 1px dashed var(--app-line); background: none; color: inherit; border-radius: 4px; padding: 0 5px; font: inherit; font-family: var(--font-mono, monospace); cursor: pointer; }
 .fd-hintbtn:hover { border-style: solid; }
+
+/* The table walk (Docs: Tables, one at a time) */
+.dv-walk { display: flex; flex-direction: column; gap: 10px; }
+.dv-walk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.dv-walk-bar { flex: 1 1 80px; height: 6px; border-radius: 3px; background: var(--app-line); overflow: hidden; min-width: 60px; }
+.dv-walk-bar > span { display: block; height: 100%; background: var(--app-accent); }
+.dv-walk-count { opacity: .75; }
+.dv-walk-pick { width: auto; max-width: 220px; }
+.dv-walk-intro { margin: 0; padding: 10px 12px; border-left: 3px solid var(--app-accent); border-radius: 8px; background: color-mix(in srgb, var(--app-accent) 6%, transparent); font-size: 13px; line-height: 1.5; }
+.dv-walk-name { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 18px; }
+.dv-walk-ok { color: var(--app-accent); }
+.dv-walk-clues { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.dv-walk-clues li { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.45; }
+.dv-walk-clues svg { flex-shrink: 0; margin-top: 3px; color: var(--app-accent); }
+.dv-walk-cols { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dv-walk-col { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border: 1px solid var(--app-line); border-radius: 6px; font-size: 12px; }
+.dv-walk-col.is-pk { border-color: var(--app-accent); }
+.dv-walk-col em { opacity: .6; font-style: normal; font-size: 11px; }
+.dv-walk-to { opacity: .75; font-size: 11px; }
+.dv-walk-rows { overflow-x: auto; }
+.dv-walk-rows table { border-collapse: collapse; font-size: 12px; }
+.dv-walk-rows th, .dv-walk-rows td { padding: 3px 8px; border: 1px solid var(--app-line); text-align: left; white-space: nowrap; }
+.dv-walk-rows th { font-weight: 600; background: color-mix(in srgb, var(--app-line) 40%, transparent); }
+.dv-walk-more { display: block; margin-top: 3px; font-size: 11.5px; opacity: .7; }
+.dv-walk-q { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.dv-walk-aka span { font-size: 12px; opacity: .8; }
+.dv-walk-empty { opacity: .8; }
+.dv-walk-badge { margin-left: 5px; padding: 0 6px; border-radius: 8px; background: var(--app-accent); color: #fff; font-size: 11px; line-height: 16px; }

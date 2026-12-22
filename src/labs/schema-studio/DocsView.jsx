@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileText, FolderDown, Link2, ListPlus, Plus, RotateCcw, SlidersHorizontal, Trash2, Wand2, X } from 'lucide-react'
+import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Compass, Download, Eye, FileText, FolderDown, Link2, ListPlus, Plus, RotateCcw, SlidersHorizontal, Table2, Trash2, Wand2, X } from 'lucide-react'
 import Diagram from './Diagram.jsx'
 import DepDiagram from './DepDiagram.jsx'
 import { arrange } from './layout.js'
@@ -19,6 +19,8 @@ import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import { CRUD, attrList, closeTo, impliedCrud, mappingIssues, processThings, renameThing, stepAttrTarget, stepTouches, thingKey } from './mapping.js'
 import { groupsOf, rolesToScratch, scratchOf, sendToScratch } from './scratch.js'
 import { fillFromDesign } from './links.js'
+import TableWalk from './TableWalk.jsx'
+import { WALK_HELP, walkTables } from './walk.js'
 import { candidatesFill, checklistFill, descriptionDraft, questionFromHint, questionHints, traceFill } from './endResult.js'
 
 // ── The guide, split into the chunk for each section ─────────────────────────
@@ -987,6 +989,9 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
   }
   const set = patch => commitTyping({ ...design, docData: { ...data, ...patch } })
   const [filledMsg, setFilledMsg] = useState('')
+  // The table walk: one table at a time, its meaning and reason (0.3 and 2.1).
+  const [walk, setWalk] = useState(false)
+  const toExplain = useMemo(() => walkTables(design).filter(x => !x.done).length, [design])
   const fill = () => {
     const { design: next, added } = fillFromDesign(design)
     const n = added.candidates + added.glossary + added.rules
@@ -1016,6 +1021,8 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
       <strong className="dv-title"><FileText size={14} /> {docTitle(data)}</strong>
       <button type="button" className={`ss-btn-sm${guided ? ' ss-primary' : ''}`} aria-pressed={guided} onClick={() => { setGuided(g => !g); setWhole(false) }}
         title="Walk through the document one section at a time, with the lesson for each section first"><Compass size={13} /> Guided</button>
+      <button type="button" className={`ss-btn-sm${walk ? ' ss-primary' : ''}`} aria-pressed={walk} disabled={!design.tables.length} onClick={() => { setWalk(w => !w); setWhole(false) }}
+        title="Go through the tables one at a time: what each holds, how it’s linked, and in your words what one row is and why it’s there (0.3 and 2.1)"><Table2 size={13} /> Tables, one at a time{toExplain > 0 && <span className="dv-walk-badge">{toExplain}</span>}</button>
       <button type="button" className={`ss-btn-sm${whole ? ' ss-primary' : ''}`} aria-pressed={whole} onClick={() => setWhole(w => !w)}><Eye size={13} /> Whole document</button>
       <TakeDocument design={design} projectId={projectId} commit={commitTyping} />
       <button type="button" className="ss-btn-sm" disabled={!design.tables.length} onClick={fill}
@@ -1054,7 +1061,7 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
               <div className="dv-part">{p.title}</div>
               {SECTIONS.filter(s => s.id.split('.')[0] === p.id).map(s => (
                 <div key={s.id} className={`dv-navrow${isExcluded(data, s.id) ? ' is-out' : ''}`}>
-                  <button type="button" className={sec === s.id ? 'is-on' : ''} aria-current={sec === s.id ? 'true' : undefined} onClick={() => setSec(s.id)}>
+                  <button type="button" className={sec === s.id && !walk ? 'is-on' : ''} aria-current={sec === s.id && !walk ? 'true' : undefined} onClick={() => { setSec(s.id); setWalk(false) }}>
                     <span className={`dv-dot${s.auto ? ' is-auto' : filled(s.id, data) ? ' is-done' : ''}`} title={s.auto ? 'Written from the design' : filled(s.id, data) ? 'Filled in' : 'Not started'} />
                     <span className="dv-num">{s.id}</span> {s.title}
                   </button>
@@ -1064,6 +1071,11 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
             </div>
           ))}
         </nav>
+        {walk ? (
+        <section className="dv-form" aria-label="Tables, one at a time">
+          <TableWalk design={design} commitTyping={commitTyping} onClose={() => setWalk(false)} onDone={() => { setWalk(false); setSec('1.3') }} />
+        </section>
+        ) : (
         <section className="dv-form" aria-label={meta?.title}>
           <h2>{`${sec} ${meta.title}`}</h2>
           {isExcluded(data, sec) && (
@@ -1080,12 +1092,15 @@ export default function DocsView({ design, commitTyping, details, onExport, proj
             return next ? <button type="button" className="ss-btn-sm dv-next" onClick={() => setSec(next.id)}>Next: {`${next.id} ${next.title}`} →</button> : null
           })()}
         </section>
+        )}
         <aside className="dv-side">
           <div className="ss-tabs-inline" role="tablist" aria-label="Side panel">
             <button type="button" role="tab" aria-selected={side === 'help'} className={side === 'help' ? 'is-on' : ''} onClick={() => setSide('help')}><BookOpen size={13} /> Guide</button>
             <button type="button" role="tab" aria-selected={side === 'preview'} className={side === 'preview' ? 'is-on' : ''} onClick={() => setSide('preview')}><Eye size={13} /> Preview</button>
           </div>
-          {side === 'help' ? (
+          {side === 'help' && walk ? (
+            <div className="ss-docs-preview dv-help"><Md guide>{WALK_HELP}</Md></div>
+          ) : side === 'help' ? (
             <div className="ss-docs-preview dv-help">
               {SECTION_LESSONS[sec] && (
                 <div className="dv-learn" aria-label="Lessons for this section">
