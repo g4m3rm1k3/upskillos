@@ -347,3 +347,19 @@ describe("Clear empties the page", () => {
     expect(s.bodyStyles).toEqual(s0.bodyStyles);
   });
 });
+
+// Styles and scripts need an HTML name for the element; the lab gives a readable one.
+describe("elements get readable ids when code needs them", () => {
+  it("names an element the moment Properties gives it a style", () => {
+    const s0: LabState = { ...initialState, elements: [el("a", "h1", null, 0), el("b", "h1", null, 1)], selectedId: "b" };
+    const s = labReducer(s0, { type: "UPDATE_STYLE", payload: { prop: "color", value: "red" } });
+    expect(s.elements.find((e) => e.id === "b")?.attrs.id).toBe("heading-1");
+    expect(s.elements.find((e) => e.id === "a")?.attrs.id ?? "").toBe("");
+  });
+
+  it("names elements a script is about to point at, skipping ids already taken", () => {
+    const s0: LabState = { ...initialState, elements: [{ ...el("a", "button", null, 0), attrs: { id: "button-1" } }, el("b", "button", null, 1)] };
+    const s = labReducer(s0, { type: "NAME_ELEMENTS", payload: ["b"] });
+    expect(s.elements.find((e) => e.id === "b")?.attrs.id).toBe("button-2");
+  });
+});

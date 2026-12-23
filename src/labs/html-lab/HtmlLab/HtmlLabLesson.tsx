@@ -540,6 +540,7 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
                 dispatch({ type: "UPDATE_ATTR", payload: { prop, value } })
               }
               javascript={mainJsCode(state.jsFiles)}
+              onNameElements={(ids: string[]) => dispatch({ type: "NAME_ELEMENTS", payload: ids })}
               onInsertJavascript={(snippet: string) => {
                 dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), snippet) });
                 bumpJsJumpToken();

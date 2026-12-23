@@ -189,6 +189,8 @@ export type Action =
   | { type: "RESET_BODY_THEME" }
   | { type: "UNDO" }
   | { type: "CLEAR" }
+  /** Give these elements (bookkeeping ids) a readable HTML id if they have none. */
+  | { type: "NAME_ELEMENTS"; payload: string[] }
   | { type: "TOGGLE_MULTIPAGE" }
   | { type: "SWITCH_PAGE"; payload: string }
   | { type: "ADD_PAGE"; payload?: string }

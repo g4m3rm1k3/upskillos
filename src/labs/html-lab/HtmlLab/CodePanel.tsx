@@ -15,6 +15,7 @@ import { COMPONENTS } from "./componentLibrary";
 import { JS_PRESETS } from "./jsPresets";
 import { CDN_LIBRARIES } from "./cdnLibraries";
 import { CONTAINER_TAGS } from "./labReducer";
+import { elementsToHtmlWithRanges } from "./htmlSync";
 import type { LabElement, ComponentTheme, JsFile } from "./types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore — JSX panel, no type declarations
@@ -708,48 +709,22 @@ function TreeBranch({
 
 interface LineRange { start: number; end: number; }
 
-function findHtmlRanges(text: string, selectedId: string): LineRange[] {
-  const lines = text.split("\n");
-  const marker = `data-lab-id="${selectedId}"`;
-
-  let openLine = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes(marker)) { openLine = i; break; }
-  }
-  if (openLine === -1) return [];
-
-  if (lines[openLine].trimEnd().endsWith("/>")) {
-    return [{ start: openLine + 1, end: openLine + 1 }];
-  }
-
-  const tagMatch = lines[openLine].match(/<(\w[\w-]*)/);
-  if (!tagMatch) return [{ start: openLine + 1, end: openLine + 1 }];
-  const tagName = tagMatch[1];
-
-  const openRe  = new RegExp(`<${tagName}[\\s>/]`);
-  const closeRe = new RegExp(`</${tagName}>`);
-
-  let depth     = 0;
-  let closeLine = openLine;
-
-  for (let i = openLine; i < lines.length; i++) {
-    const line  = lines[i];
-    const opens  = (line.match(openRe)  || []).length;
-    const closes = (line.match(closeRe) || []).length;
-    depth += opens - closes;
-    if (depth <= 0 && i >= openLine) { closeLine = i; break; }
-  }
-
-  return [{ start: openLine + 1, end: closeLine + 1 }];
+function findHtmlRanges(text: string, selectedId: string, elements: LabElement[]): LineRange[] {
+  // The editor shows exactly what the lab generated, so the generator knows
+  // which lines each element took. Once the learner has typed, it may not.
+  const generated = elementsToHtmlWithRanges(elements);
+  if (generated.text !== text) return [];
+  const range = generated.ranges.get(selectedId);
+  return range ? [range] : [];
 }
 
-function findCssRanges(text: string, selectedId: string): LineRange[] {
+function findCssRanges(text: string, htmlId: string): LineRange[] {
   const lines  = text.split("\n");
-  const marker = `[data-lab-id="${selectedId}"]`;
+  const marker = new RegExp(`(^|[\\s,>+~])#${htmlId.replace(/[^\w-]/g, "\\$&")}(?![\\w-])`);
 
   let startLine = -1;
   for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes(marker)) { startLine = i; break; }
+    if (marker.test(lines[i]) && lines[i].includes("{")) { startLine = i; break; }
   }
   if (startLine === -1) return [];
 
@@ -766,19 +741,22 @@ function findCssRanges(text: string, selectedId: string): LineRange[] {
   return [{ start: startLine + 1, end: endLine + 1 }];
 }
 
-function findJsRanges(text: string, selectedId: string): LineRange[] {
+function findJsRanges(text: string, htmlId: string): LineRange[] {
   const lines = text.split("\n");
+  const quoted = [`"#${htmlId}"`, `'#${htmlId}'`, `"${htmlId}"`, `'${htmlId}'`];
   return lines.reduce<LineRange[]>((acc, line, i) => {
-    if (line.includes(selectedId)) acc.push({ start: i + 1, end: i + 1 });
+    if (quoted.some(q => line.includes(q))) acc.push({ start: i + 1, end: i + 1 });
     return acc;
   }, []);
 }
 
-function findRanges(text: string, selectedId: string, tab: string): LineRange[] {
+function findRanges(text: string, selectedId: string, tab: string, elements: LabElement[]): LineRange[] {
   if (!text || !selectedId) return [];
-  if (tab === "html")       return findHtmlRanges(text, selectedId);
-  if (tab === "css")        return findCssRanges(text, selectedId);
-  if (tab === "javascript") return findJsRanges(text, selectedId);
+  if (tab === "html") return findHtmlRanges(text, selectedId, elements);
+  const htmlId = elements.find(el => el.id === selectedId)?.attrs?.id?.trim();
+  if (!htmlId) return [];
+  if (tab === "css")        return findCssRanges(text, htmlId);
+  if (tab === "javascript") return findJsRanges(text, htmlId);
   return [];
 }
 
@@ -1035,7 +1013,7 @@ export default function CodePanel({
     if (!selectedId) return;
 
     const text   = editor.getValue();
-    const ranges = findRanges(text, selectedId, activeTab);
+    const ranges = findRanges(text, selectedId, activeTab, elements);
     if (ranges.length === 0) return;
 
     const newDecorations = ranges.map(({ start, end }) => ({

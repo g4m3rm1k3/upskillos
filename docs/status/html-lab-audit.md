@@ -89,7 +89,7 @@ Phases 1 and 2 are bug fixes with clear right answers. Phase 3 is a redesign of 
 Owner, 2026-12-23: go ahead with all phases; keep the three ways to add behaviour (Visual JS, Properties event handlers, presets) but make them align; more beginner-friendly examples; must still look beautiful; push to main after each verified piece (they test later); then do the same for CodeLens.
 
 - [x] Phase 1: basic loop (new elements go beside the selection, Clear empties CSS and JS, runnable block defaults, plain-words errors over the preview, live preview on, window no longer scrolls the toolbar away)
-- [ ] Phase 2: learner's code stays clean
+- [x] Phase 2: learner's code stays clean (no data-lab-id in HTML, CSS, export, Properties or scripts; styled elements get readable ids like `heading-1`; HTML is indented and read back without being rewritten; Properties styles are `#id` rules so media queries and hover work in the preview)
 - [ ] Phase 3: Visual JS easier than typing, three ways aligned
 - [ ] Phase 4: layout, polish, beginner examples
 - [ ] Phase 5: lessons

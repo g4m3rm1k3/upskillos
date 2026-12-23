@@ -7,7 +7,7 @@
 // applyImportedCssToDoc). These guard against both regressing silently.
 
 import { describe, it, expect } from "vitest";
-import { parseHtmlDocument, elementsToCss, applyCssToElements, elementsToHtml, htmlToElements, generateExportHtml, generateLinkedHtml } from "./htmlSync";
+import { parseHtmlDocument, elementsToCss, applyCssToElements, elementsToHtml, htmlToElements, generateExportHtml, generateLinkedHtml, buildHtmlBody } from "./htmlSync";
 import type { LabElement } from "./types";
 
 describe("generateExportHtml / generateLinkedHtml — page title & favicon", () => {
@@ -220,9 +220,15 @@ describe("applyCssToElements — real incident: pasted class/id/tag CSS never re
     expect(updated.find((e) => e.id === "e1")?.styles.padding).toBeUndefined();
   });
 
-  it("preserves an ID selector in the stylesheet", () => {
-    const { elements: updated } = applyCssToElements("#header { border: 1px solid black; }", elements());
-    expect(updated.find((e) => e.id === "e1")?.styles.border).toBeUndefined();
+  it("reads a rule for one element's id as that element's styles, so Properties shows it", () => {
+    const { elements: updated, customCss } = applyCssToElements("#header { border: 1px solid black; }", elements());
+    expect(updated.find((e) => e.attrs.id === "header")?.styles.border).toBe("1px solid black");
+    expect(customCss).not.toContain("#header");
+  });
+
+  it("keeps an id rule for an element that isn't on the page as the learner's CSS", () => {
+    const { customCss } = applyCssToElements("#missing { border: 1px solid black; }", elements());
+    expect(customCss).toContain("#missing");
   });
 
   it("preserves a tag selector in the stylesheet", () => {
@@ -374,11 +380,15 @@ it('does not hoist a conditional :root rule out of its media query', () => {
   expect(elementsToCss([], css, {})).toContain(css);
 });
 
-it('exports property overrides as inline styles so an ID rule cannot defeat a visual edit', () => {
-  const elements = htmlToElements('<div id="card">A</div>')!;
+it('exports an element\'s styles as a readable id rule, with no lab bookkeeping in the page', () => {
+  const elements = htmlToElements('<div>A</div>')!;
   elements[0].styles.color = 'green';
-  const doc = new DOMParser().parseFromString(generateExportHtml(elements, {}, '#card { color:red; }', ''), 'text/html');
-  expect(doc.getElementById('card')?.getAttribute('style')).toContain('color: green');
+  const html = generateExportHtml(elements, {}, '', '');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  expect(html).not.toContain('data-lab-id');
+  expect(doc.querySelector('div')?.getAttribute('style')).toBeNull();
+  expect(doc.querySelector('div')?.id).toBe('box-1');
+  expect(doc.querySelector('style')?.textContent).toMatch(/#box-1 \{\s*color: green;\s*\}/);
 });
 
 it('round-trips managed responsive styles without duplicating or flattening them', () => {
@@ -392,4 +402,44 @@ it('round-trips managed responsive styles without duplicating or flattening them
   expect(elements[0].styles.display).toBeUndefined();
   expect(elements[0].mediaQueries).toEqual([{breakpoint:'768px',prop:'display',value:'grid'}]);
   expect(elementsToCss(elements, css, {}).match(/@media/g)).toHaveLength(1);
+});
+
+describe("the learner's HTML reads like hand-written HTML", () => {
+  const page = () => htmlToElements('<section><h1>Hi</h1><p>Some <strong>bold</strong> words.</p><ul><li>One</li><li>Two</li></ul></section><nav><a href="#">A</a> <a href="#">B</a></nav>')!;
+
+  it("has no lab bookkeeping and puts block elements on their own indented lines", () => {
+    const html = elementsToHtml(page());
+    expect(html).not.toContain("data-lab-id");
+    expect(html).toContain('<body>\n  <section>\n    <h1>Hi</h1>\n    <p>Some <strong>bold</strong> words.</p>\n    <ul>\n      <li>One</li>\n      <li>Two</li>\n    </ul>\n  </section>\n  <nav><a href="#">A</a> <a href="#">B</a></nav>\n</body>');
+  });
+
+  it("reads its own output back to the same page, so the code is not rewritten", () => {
+    const first = page();
+    const html = elementsToHtml(first);
+    const again = htmlToElements(html, first)!;
+    expect(elementsToHtml(again)).toBe(html);
+    expect(again.map((e) => e.id)).toEqual(first.map((e) => e.id));
+    expect(again.find((e) => e.tag === "h1")?.content).toBe("Hi");
+  });
+
+  it("keeps an element's styles with its id when another element is typed in before it", () => {
+    let els = page();
+    els = els.map((e) => (e.tag === "h1" ? { ...e, styles: { color: "red" } } : e));
+    const named = applyCssToElements(elementsToCss(els), els).elements;
+    const html = elementsToHtml(named).replace("<h1", "<h2>New</h2><h1");
+    const after = htmlToElements(html, named)!;
+    expect(after.find((e) => e.tag === "h1")?.styles.color).toBe("red");
+    expect(after.find((e) => e.tag === "h2")?.styles.color).toBeUndefined();
+  });
+
+  it("the preview copy is tagged so clicks can find elements", () => {
+    expect(buildHtmlBody(page(), { labIds: true })).toContain("data-lab-id=");
+  });
+});
+
+it("stacks a heading and links on separate lines but keeps the links' own spacing", () => {
+  const els = htmlToElements('<nav><h3>Site</h3><a href="#">A</a> <a href="#">B</a></nav>')!;
+  const html = elementsToHtml(els);
+  expect(html).toContain('  <nav>\n    <h3>Site</h3>\n    <a href="#">A</a> <a href="#">B</a>\n  </nav>');
+  expect(elementsToHtml(htmlToElements(html, els)!)).toBe(html);
 });

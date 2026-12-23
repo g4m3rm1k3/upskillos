@@ -212,16 +212,15 @@ export function explainError(text: string): string {
 
 export default function LivePreview({ elements, bodyStyles, customCss, javascript, error, cdnTags = [], pageTitle = '', faviconUrl = '', inspect, selectedId, showLabels = true, showOverlay = false, onSelect, onDelete, onMove }: Props) {
   const iframe = useRef<HTMLIFrameElement>(null);
-  const appliedStyles = useRef<Record<string, Record<string, string>>>({});
   const channel = useRef(`html-lab-${Math.random().toString(36).slice(2)}`).current;
   const [autoRun, setAutoRun] = useState(true);
   const [logs, setLogs] = useState<Log[]>([]);
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [viewport, setViewport] = useState('100%');
   const css = elementsToCss(elements, customCss, bodyStyles);
-  const body = buildHtmlBody(elements);
+  const body = buildHtmlBody(elements, { labIds: true });
   const documentKey = JSON.stringify([body, cdnTags, pageTitle, faviconUrl]);
-  const makeRun = () => ({ documentKey, javascript, html: previewDocument(generateExportHtml(elements, bodyStyles, customCss, error ? '' : javascript, cdnTags, pageTitle, faviconUrl), channel, { inspect, selected: selectedId, canDelete: !!onDelete, canMove: !!onMove, labels: showLabels, boxModel: showOverlay }) });
+  const makeRun = () => ({ documentKey, javascript, html: previewDocument(generateExportHtml(elements, bodyStyles, customCss, error ? '' : javascript, cdnTags, pageTitle, faviconUrl, { labIds: true }), channel, { inspect, selected: selectedId, canDelete: !!onDelete, canMove: !!onMove, labels: showLabels, boxModel: showOverlay }) });
   const [run, setRun] = useState(makeRun);
   const [revision, setRevision] = useState(0);
   const elementStyles = useMemo(() => Object.fromEntries(elements.map(el => [el.id, el.styles])), [elements]);
@@ -236,23 +235,8 @@ export default function LivePreview({ elements, bodyStyles, customCss, javascrip
     try {
       const style = frame?.contentDocument?.querySelector('[data-html-lab-css]');
       if (style && style.textContent !== latest.current.css) style.textContent = latest.current.css;
-      // Property edits are inline overrides, just like imported style attributes.
-      // Patch only authored properties that changed; keep unrelated runtime styles.
-      if (style) {
-        for (const el of frame!.contentDocument!.querySelectorAll<HTMLElement>('[data-lab-id]')) {
-          const id = el.dataset.labId!;
-          const next = latest.current.elementStyles[id];
-          if (!next) continue;
-          const previous = appliedStyles.current[id] || {};
-          for (const key of new Set([...Object.keys(previous), ...Object.keys(next)])) {
-            if (previous[key] === next[key]) continue;
-            const prop = key.startsWith('--') ? key : key.replace(/[A-Z]/g, c => `-${c.toLowerCase()}`);
-            if (!next[key]) el.style.removeProperty(prop);
-            else el.style.setProperty(prop, next[key].replace(/\s*!important\s*$/, ''), /!important\s*$/.test(next[key]) ? 'important' : '');
-          }
-        }
-        appliedStyles.current = latest.current.elementStyles;
-      }
+      // Property edits arrive as CSS (each styled element has an id rule), so
+      // replacing the stylesheet is enough; inline styles stay the learner's.
     } catch { /* Cross-origin navigation: Run returns to the learner document. */ }
     frame?.contentWindow?.postMessage({ channel, type: 'inspect', inspect: latest.current.inspect, selected: latest.current.selectedId, labels: latest.current.showLabels, boxModel: latest.current.showOverlay, canDelete: !!latest.current.onDelete, canMove: !!latest.current.onMove }, '*');
   }

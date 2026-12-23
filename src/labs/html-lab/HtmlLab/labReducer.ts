@@ -1,3 +1,4 @@
+import { withReadableIds } from "./readableIds";
 import type { Action, BodyThemeState, JsFile, LabElement, LabPage, LabState, StyleUpdate } from "./types";
 import { cascadeComponentThemes } from "./componentLibrary";
 
@@ -465,7 +466,20 @@ function applyStyleUpdates(elements: LabElement[], updates: StyleUpdate[]): LabE
 }
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
+// Every state the lab produces keeps the learner's code readable: an element
+// whose styles live in CSS has an HTML id to hang them on (see readableIds.ts).
 export function labReducer(state: LabState, action: Action): LabState {
+  if (action.type === "NAME_ELEMENTS") {
+    const elements = withReadableIds(state.elements, action.payload);
+    return elements === state.elements ? state : { ...state, elements };
+  }
+  const next = reduceLab(state, action);
+  if (next === state) return next;
+  const elements = withReadableIds(next.elements);
+  return elements === next.elements ? next : { ...next, elements };
+}
+
+function reduceLab(state: LabState, action: Action): LabState {
   switch (action.type) {
     case "LOAD_EXAMPLE": {
       const s = withHistory(state);

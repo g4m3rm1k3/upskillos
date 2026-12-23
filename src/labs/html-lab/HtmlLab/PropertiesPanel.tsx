@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { withReadableIds } from "./readableIds";
 import styles from "./HtmlLab.module.css";
 import {
   COMPONENT_PRESETS,
@@ -234,6 +235,8 @@ interface PropsPanelProps {
   javascript?: string;
   onInsertJavascript: (code: string) => void;
   onInsertJsPreset?: (template: LabElement[], code: string) => void;
+  /** Give these elements an HTML id before code that points at them is inserted. */
+  onNameElements?: (ids: string[]) => void;
   onApplyPreset: (styles: Record<string, string>) => void;
   onAddMediaQuery: (mq: MediaQuery) => void;
   onRemoveMediaQuery: (index: number) => void;
@@ -261,6 +264,7 @@ export default function PropertiesPanel({
   javascript = "",
   onInsertJavascript,
   onInsertJsPreset,
+  onNameElements,
   onApplyPreset,
   onAddMediaQuery,
   onRemoveMediaQuery,
@@ -316,7 +320,7 @@ export default function PropertiesPanel({
           <span>&lt;body&gt; · page root</span>
         ) : (
           <>
-            <span className={styles.panelHeaderTag}>&lt;{element.tag}&gt; · {element.id}</span>
+            <span className={styles.panelHeaderTag}>&lt;{element.tag}&gt;{element.attrs?.id?.trim() ? ` · #${element.attrs.id.trim()}` : ""}</span>
             {element.parentId && <span className={styles.nestedBadge}>nested</span>}
             <button
               className={styles.propDeleteBtn}
@@ -380,6 +384,7 @@ export default function PropertiesPanel({
                     javascript={javascript}
                     onInsertJavascript={onInsertJavascript}
                     onInsertJsPreset={onInsertJsPreset}
+                    onNameElements={onNameElements}
                   />
                 ) : sec.special === "mediaQueries" ? (
                   <MediaQueriesSection
@@ -779,17 +784,29 @@ interface JavascriptToolsProps {
   javascript?: string;
   onInsertJavascript: (code: string) => void;
   onInsertJsPreset?: (template: LabElement[], code: string) => void;
+  onNameElements?: (ids: string[]) => void;
 }
 
 type HandlerActionType = "none" | "style" | "toggleClass";
 
-function JavascriptTools({ element, allElements, javascript = "", onInsertJavascript, onInsertJsPreset }: JavascriptToolsProps) {
+function JavascriptTools({ element, allElements, javascript = "", onInsertJavascript: insertCode, onInsertJsPreset, onNameElements }: JavascriptToolsProps) {
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const isBody = element.tag === "body";
+  const pool = allElements && allElements.length > 0 ? allElements : [element];
+  // Code can only point at an element by a name it has in the HTML. Elements
+  // without an id get a readable one (`button-1`) the moment code needs it.
+  const selectorOf = (target: LabElement): string => {
+    const named = withReadableIds(pool, [element.id, target.id]);
+    return `#${named.find((e) => e.id === target.id)?.attrs.id ?? target.tag}`;
+  };
+  const onInsertJavascript = (code: string, targetId?: string): void => {
+    if (!isBody) onNameElements?.(targetId && targetId !== element.id ? [element.id, targetId] : [element.id]);
+    insertCode(code);
+  };
 
-  const selector = isBody ? null : getElementSelector(element);
+  const selector = isBody ? null : selectorOf(element);
   const selectorLiteral = selector ? JSON.stringify(selector) : null;
-  const varName = isBody ? null : toVarName(element.attrs?.id || element.id);
+  const varName = isBody ? null : toVarName(selector!.slice(1));
   const hasSelector = selector ? javascript.includes(selector) : false;
   const styleObject = isBody ? null : stylesToJsObject(element.styles);
 
@@ -876,8 +893,9 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
 
     const targetIsSelf = targetElementId === element.id;
     const targetElement = targetOptions.find((el) => el.id === targetElementId);
-    const targetSelectorLiteral = targetIsSelf ? selectorLiteral : (targetElement ? JSON.stringify(getElementSelector(targetElement)) : selectorLiteral);
-    const targetVarName = targetIsSelf ? varName : toVarName(targetElement?.attrs?.id || targetElement?.id || "target");
+    const targetSelector = targetIsSelf || !targetElement ? selector! : selectorOf(targetElement);
+    const targetSelectorLiteral = JSON.stringify(targetSelector);
+    const targetVarName = targetIsSelf ? varName : toVarName(targetSelector.slice(1));
 
     // Only declare a second `const` (and its own null-check) when the
     // action actually reaches for a *different* element than the one
@@ -897,7 +915,7 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
     }
 
     const code = `(() => {\n  const ${varName} = document.querySelector(${selectorLiteral});\n  if (!${varName}) return;\n\n  function ${name}(event) {\n${targetLookupLines}    ${actionLine}\n  }\n\n  ${varName}.addEventListener(${JSON.stringify(eventType)}, ${name});\n})();`;
-    onInsertJavascript(code);
+    onInsertJavascript(code, targetElement?.id);
   }
 
   const snippets = isBody ? [] : [
@@ -1106,12 +1124,6 @@ function getRowsForSection(section: Section, element: LabElement): SectionRow[] 
   return [...section.rows, ...(TAG_ATTR_ROWS[element.tag] || [])];
 }
 
-function getElementSelector(element: LabElement): string {
-  const htmlId = element.attrs?.id?.trim();
-  if (htmlId) return `#${cssEscape(htmlId)}`;
-  return `[data-lab-id="${element.id}"]`;
-}
-
 function toVarName(value: string): string {
   const cleaned = String(value)
     .replace(/[^a-zA-Z0-9_$]+/g, " ")
@@ -1119,11 +1131,6 @@ function toVarName(value: string): string {
     .replace(/\s+([a-zA-Z0-9_$])/g, (_, c: string) => c.toUpperCase())
     .replace(/^[^a-zA-Z_$]+/, "");
   return cleaned || "selectedElement";
-}
-
-function cssEscape(value: string): string {
-  if (typeof CSS !== "undefined" && CSS.escape) return CSS.escape(value);
-  return String(value).replace(/["\\#.;:[\],>+~*='()\s]/g, "\\$&");
 }
 
 function stylesToJsObject(styles: Record<string, string> = {}): string {
