@@ -17,6 +17,8 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
   - `atWork`: the idea used on manufacturing data to make a shop-floor decision, with its Python.
   - `ml`: where the same idea shows up in machine learning.
   - `expect` checks on `byHand` and `atWork`: every number the text quotes is the number Python gets (`challenges.test.js`).
+  - `yourTurn` (in `lessons/<module>Turns.js`, attached by lesson id in `curriculum.js`): the learner works a fresh small example by hand and types each step's answer, checked one step at a time, with a plain-words hint, the answer after two misses, the whole working and "New numbers". `YourTurn.test.jsx` deals 300 seeds per exercise and checks every answer and every working.
+- **No maths background assumed (owner, 2026-12-23).** The lab is open source, for everyone. Say each step in words before its symbol, explain a symbol the first time it is used, and keep numbers in exercises friendly (whole-number means). The "Read them in plain words" guide (`SymbolGuide` in `Study.jsx`) opens from every formula card; add any new symbol a module introduces to it.
   - **Status:** all 9 module 1 lessons have them (2026-12-23); `challenges.test.js` requires them for module 1. Modules 2–6 are written in this shape from the start.
 - **Course order:** modules 1–6 follow the course's order. The course puts probability rules (1.14–1.19) in its module 1; here they open module 2. The course's modules 5–7 (regression) are module 5 here, and its module 8 is module 6.
 - **Python runtime:** the ML Lab's notebook worker (`src/labs/ml-lab/notebook/runtime.js`), shared, so matplotlib figures come back as images with alt text.

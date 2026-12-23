@@ -156,7 +156,7 @@ n_cargo = (bikes['type'] == 'cargo').sum()`,
       title: 'Five bikes, one of them misread',
       work: `Five ranges, in km: **48, 50, 47, 49, 101**. The 101 is a misread.
 
-**The mean: add, then share equally.** $\\bar x = \\dfrac{48+50+47+49+101}{5} = \\dfrac{295}{5} = 59$ km. Four of the five bikes went less far than "average".
+**The mean: add, then share equally.** Statisticians write the mean as $\\bar x$, said "x-bar"; it is only shorthand for "add them up and divide by how many". $\\bar x =\\dfrac{48+50+47+49+101}{5} = \\dfrac{295}{5} = 59$ km. Four of the five bikes went less far than "average".
 
 **The median: sort, then take the middle.**
 

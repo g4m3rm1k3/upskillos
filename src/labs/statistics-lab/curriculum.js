@@ -1,6 +1,11 @@
 // The course: six modules, in order. A module with `lessons` is built; the others list what they
 // will teach (docs/plans/statistics-lab-plan.md), shown in the sidebar as "next".
-import { describeLessons } from './lessons/describe.js'
+import { describeLessons as describeOnly } from './lessons/describe.js'
+import { describeTurns } from './lessons/describeTurns.js'
+
+// Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
+const withTurns = (lessons, turns) => lessons.map(l => (turns[l.id] ? { ...l, yourTurn: turns[l.id] } : l))
+const describeLessons = withTurns(describeOnly, describeTurns)
 
 export const MODULES = [
   { name: 'Describing data', short: 'Describe', hue: 'var(--app-chart-teal)', lessons: describeLessons },

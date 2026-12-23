@@ -13,10 +13,36 @@ export function Tex({ children, display = false }) {
   return html ? <span className={display ? 'st-tex-display' : undefined} dangerouslySetInnerHTML={{ __html: html }} /> : <code>{children}</code>
 }
 
+// Statistics writes ordinary steps in shorthand. This reads every symbol the lab uses in plain words,
+// so a learner who has not done maths in years can follow a formula one piece at a time.
+const SYMBOLS = [
+  ['x', 'One value from your data: one bike\'s range, one part\'s diameter.'],
+  ['x_i', 'The value in row i. x₁ is the first value, x₂ the second, and so on.'],
+  ['n', 'How many values you have.'],
+  ['\\sum', 'Sigma, "add them all up". Whatever follows it, do for every value, then total.'],
+  ['\\bar x', '"x-bar": the mean (average) of your sample. Add the values, divide by n.'],
+  ['\\mu', '"mu": the mean of the whole population, which usually you can only estimate.'],
+  ['x - \\bar x', 'How far one value is from the mean. Negative means below it.'],
+  ['(\\ldots)^2', 'Squared: the number times itself. 3² = 9 and (−3)² = 9, so squares are never negative.'],
+  ['\\sqrt{\\;}', 'Square root: the number that, times itself, gives what is inside. √9 = 3. It undoes squaring.'],
+  ['s, \\; s^2', 'The sample standard deviation and the variance (which is s squared).'],
+  ['\\sigma', '"sigma" (small): the standard deviation of the whole population.'],
+  ['Q_1, \\; Q_3', 'The first and third quartiles: a quarter and three quarters of the way through the sorted data.'],
+  ['r', 'The correlation: how closely two columns follow a straight line, from −1 to 1.'],
+  ['\\approx', '"About equal to": the number has been rounded.'],
+]
+export function SymbolGuide() {
+  return <details className="st-details st-symbols"><summary>New to the symbols? Read them in plain words</summary>
+    <p className="st-muted">A formula is a recipe written in shorthand. Read it from the inside out: do what is in the brackets first, then the powers and roots, then multiply and divide, then add.</p>
+    <dl>{SYMBOLS.map(([tex, say]) => <div key={tex} style={{ display: 'contents' }}><dt><Tex>{tex}</Tex></dt><dd>{say}</dd></div>)}</dl>
+  </details>
+}
+
 export function Notation({ items }) {
   if (!items?.length) return null
   return <section className="st-card st-notation st-compact"><div className="st-eyebrow">In symbols</div>
     <dl>{items.map((item, i) => <div key={i}><dt><Tex display>{item.tex}</Tex></dt><dd><Md>{item.say}</Md></dd></div>)}</dl>
+    <SymbolGuide />
   </section>
 }
 
@@ -26,6 +52,7 @@ export function ByHand({ hand, onTry }) {
   if (!hand) return null
   return <section className="st-card st-hand"><div className="st-section-title"><div><div className="st-eyebrow">By hand first</div><h2>{hand.title}</h2></div><span className="st-badge">Pencil</span></div>
     <Md>{hand.work}</Md>
+    <SymbolGuide />
     {hand.code && <>
       <h3>The same steps in Python</h3>
       <CodeView code={hand.code} label="The pencil steps in Python" />

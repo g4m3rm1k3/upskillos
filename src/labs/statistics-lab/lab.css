@@ -128,6 +128,29 @@
 .st-work .st-details button { margin-top: 8px; }
 .st-ml { border-left: 4px solid var(--c-mean); background: linear-gradient(90deg, color-mix(in srgb, var(--c-mean) 6%, var(--paper)), var(--paper) 60%); }
 .st-ml .st-eyebrow { color: var(--c-mean); }
+/* Your turn, by hand */
+.st-turn { border-top: 4px solid var(--ok); }
+.st-turn .st-eyebrow { color: var(--ok); }
+.st-turn-data { background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px; margin: 10px 0; }
+.st-turn-steps { list-style: none; counter-reset: turn; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.st-turn-steps > li { counter-increment: turn; display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.st-turn-steps > li::before { content: counter(turn); grid-row: span 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 12.5px; font-weight: 750; color: var(--ok); background: color-mix(in srgb, var(--ok) 13%, transparent); }
+.st-turn-steps > li.is-right { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); background: color-mix(in srgb, var(--ok) 5%, var(--paper)); }
+.st-turn-steps > li.is-wrong { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+.st-turn-answer, .st-turn-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.st-turn-answer input { width: 9em; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font-variant-numeric: tabular-nums; }
+.st-turn-answer input:focus-visible, .st-turn-options button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-turn-options button.is-picked { border-color: var(--accent); color: var(--accent); }
+.st-turn-feedback:empty { display: none; }
+.st-turn-feedback .st-good { display: inline-block; margin-top: 6px; color: var(--ok); font-weight: 650; font-size: 13.5px; }
+.st-turn-feedback .st-hint { margin-bottom: 0; }
+.st-turn-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; margin-top: 14px; }
+.st-turn-actions .st-details { flex: 1 1 300px; }
+/* Symbols in plain words */
+.st-lab .st-symbols { margin-top: 14px; }
+.st-lab .st-symbols dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 4px 0 0; }
+.st-lab .st-symbols dt { font-weight: 700; text-align: center; min-width: 3em; }
+.st-lab .st-symbols dd { margin: 0; }
 .st-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
 .st-pair > .st-card { margin: 0; }
 .st-procedure { border-top: 4px solid var(--accent); }

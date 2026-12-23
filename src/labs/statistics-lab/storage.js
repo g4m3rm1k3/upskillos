@@ -4,6 +4,7 @@
 //     drafts: { [lessonId]: code }, demos: { [lessonId]: code }   edited code
 //     viewed: { [lessonId]: true }                 solution opened
 //     tasks: [taskId]                              break-it tasks solved
+//     hand: [lessonId]                             "Your turn, by hand" finished
 //     quiz: { [lessonId]: [question index] } }     quick-check questions answered right
 export const KEY = 'upskillos.statistics-lab.v1'
 

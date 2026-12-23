@@ -7,6 +7,7 @@ import { readProgress, saveProgress } from './storage.js'
 import { runPython } from './python.js'
 import { CodeView, Output, PyEditor } from './Code.jsx'
 import { ByHand, Md, Notation, QuickCheck, UseIt } from './Study.jsx'
+import { YourTurn } from './YourTurn.jsx'
 import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/describe.jsx'
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
@@ -40,7 +41,7 @@ function Hero() {
     <div>
       <div className="st-eyebrow">A companion to your statistics course</div>
       <h1>Statistics you can <em>see</em>, <em>run</em> and <em>trust</em>.</h1>
-      <p>Every idea comes with a picture to drag and break, the Python (pandas and matplotlib) that computes it, the formula with today's numbers in it, and a challenge that checks your code. Use it beside your course: it goes deeper, with its own data, so nothing here is a copy of your assignments.</p>
+      <p>No maths background needed: every symbol is explained in plain words the first time you need it. Each idea is worked by hand first, then you work one yourself with every step checked. You also get a picture to drag and break, the Python (pandas and matplotlib) that does the same calculation, where it is used at work and in machine learning, and a coding challenge. Use it beside a course or on its own. It has its own data, so nothing here is a copy of anyone's assignments.</p>
       <ol className="st-path">{MODULES.map(m => <li key={m.name} style={{ '--mod': m.hue }}>{m.short}</li>)}</ol>
     </div>
     <HeroArt />
@@ -139,6 +140,7 @@ export default function StatisticsLab() {
             {lesson.history && <section className="st-card st-history st-compact"><div className="st-eyebrow">Where it came from</div><Md>{lesson.history}</Md></section>}
             <Notation items={lesson.notation} />
             <ByHand hand={lesson.byHand} onTry={tryCode} />
+            {lesson.yourTurn && <YourTurn key={lesson.id} lesson={lesson} solved={store.hand?.includes(lesson.id)} onSolve={id => update(s => (s.hand?.includes(id) ? s : { ...s, hand: [...(s.hand ?? []), id] }))} />}
             <div className="st-pair">
               <section className="st-card st-procedure st-compact"><div className="st-eyebrow">A procedure to keep</div><ol>{lesson.procedure.map((step, i) => <li key={i}><Md>{step}</Md></li>)}</ol></section>
               <section className="st-card st-compact"><div className="st-eyebrow">Pause and predict</div><Md>{lesson.prediction.question}</Md><details className="st-details"><summary>Compare your reasoning</summary><Md>{lesson.prediction.answer}</Md></details></section>
