@@ -39,6 +39,13 @@ const SYMBOLS = [
   ['X \\sim N(\\mu, \\sigma)', '"X is normally distributed with mean μ and standard deviation σ." The ~ is read "follows".'],
   ['df', 'Degrees of freedom: how many values are free to vary once the estimates are fixed. Often n − 1.'],
   ['\\chi^2', '"chi-square" (said "kai"): a sum of squared differences; never negative.'],
+  ['SE', 'The standard error: how much a sample statistic, such as the mean, varies from sample to sample. For a mean, σ/√n.'],
+  ['\\hat p', '"p-hat": the proportion in your sample. The hat marks an estimate of the true p.'],
+  ['\\pm', '"Plus or minus": subtract for the low end, add for the high end.'],
+  ['z^*, \\; t^*', 'Critical values: the cutoffs with a chosen area (say 2.5%) beyond them. 1.96 is z* for 95%.'],
+  ['H_0, \\; H_a', 'The null hypothesis ("nothing has changed") and the alternative (what you suspect).'],
+  ['\\alpha', '"alpha": the significance level, the false-alarm rate you accept. Reject H₀ when p < α.'],
+  ['\\beta', '"beta": the chance a test misses a real difference. Power is 1 − β.'],
   ['\\approx', '"About equal to": the number has been rounded.'],
 ]
 export function SymbolGuide() {

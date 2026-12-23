@@ -9,6 +9,7 @@ import { CITY_RANGES } from './playgrounds/describe.jsx'
 import { draw, peaks } from './playgrounds/shape.jsx'
 import { POP_MEAN, SALES, TYPE_COUNTS, sampleOnce } from './playgrounds/relate.jsx'
 import { padded } from './chart.jsx'
+import { coverage, fillerTest, oneTest, power, sampling } from './playgrounds/inference.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
 const spreadState = values => ({ values, n: values.length, range: Math.max(...values) - Math.min(...values), iqr: quantile(values, 0.75) - quantile(values, 0.25), var0: variance(values, 0), var1: variance(values, 1) })
@@ -67,5 +68,57 @@ describe('break-it tasks are solvable', () => {
     const random = Array.from({ length: 20 }, () => mean(sampleOnce('random', 300, rand)))
     expect(Math.abs(mean(random) - POP_MEAN)).toBeLessThan(3)
     expect(std(Array.from({ length: 20 }, () => mean(sampleOnce('random', 10, rand))))).toBeGreaterThan(2 * std(random))
+  })
+
+  it('sampling distribution: n = 1 copies the population, n = 16 quarters σ, medians spread more', () => {
+    expect(goal('stat-sampling-dist', 'clt-skewed-one')({ from: 'skewed', stat: 'mean', n: 1 })).toBe(true)
+    const r = sampling({ from: 'skewed', stat: 'mean', n: 30, seed: 1 })
+    expect(goal('stat-sampling-dist', 'clt-skewed-bell')({ from: 'skewed', stat: 'mean', n: 30 })).toBe(true)
+    expect(Math.abs(r.se - r.theorySe) / r.theorySe).toBeLessThan(0.1)
+    expect(goal('stat-sampling-dist', 'clt-quarter')({ n: 16 })).toBe(true)
+    const med = sampling({ from: 'normal', stat: 'median', n: 30, seed: 1 })
+    expect(goal('stat-sampling-dist', 'clt-median')({ from: 'normal', stat: 'median', n: 30 })).toBe(true)
+    expect(med.se).toBeGreaterThan(1.1 * med.theorySe)
+  })
+  it('coverage: a seed with more than 5 misses, 99%, and a narrow enough width within the slider', () => {
+    const seeds = Array.from({ length: 40 }, (_, i) => i + 3)
+    expect(seeds.some(seed => { const r = coverage({ n: 15, conf: 0.95, seed }); return goal('stat-confidence', 'ci-count')({ conf: 0.95, hits: r.hits }) })).toBe(true)
+    expect(goal('stat-confidence', 'ci-99')({ conf: 0.99 })).toBe(true)
+    expect(goal('stat-confidence', 'ci-narrow')({ conf: 0.95, width: coverage({ n: 200, conf: 0.95, seed: 3 }).width })).toBe(true)
+  })
+  it('p-values: the lesson numbers, the edge of rejection and a big enough n', () => {
+    expect(fillerTest(498.2, 16, 'less', 0.05).p).toBeCloseTo(0.0359, 4)
+    const two = fillerTest(498.2, 16, 'two-sided', 0.05)
+    expect(two.p).toBeCloseTo(0.0719, 4)
+    expect(goal('stat-hypothesis', 'p-two-sided')({ xbar: 498.2, n: 16, alt: 'two-sided' })).toBe(true)
+    const xs = Array.from({ length: 121 }, (_, i) => +(494 + i * 0.1).toFixed(1))   // the slider's values
+    expect(xs.some(xbar => goal('stat-hypothesis', 'p-edge')({ alt: 'two-sided', n: 16, alpha: 0.05, p: fillerTest(xbar, 16, 'two-sided', 0.05).p }))).toBe(true)
+    const n = Array.from({ length: 200 }, (_, i) => i + 1).find(k => fillerTest(499, k, 'two-sided', 0.05).reject)
+    expect(n).toBe(62)
+    expect(goal('stat-hypothesis', 'p-big-n')({ xbar: 499, alt: 'two-sided', alpha: 0.05, reject: true })).toBe(true)
+  })
+  it('power: 80% at n = 99, α trades against β, and power = α when nothing is wrong', () => {
+    const n = Array.from({ length: 200 }, (_, i) => i + 1).find(k => power({ n: k, mu1: 499, alpha: 0.05 }).power >= 0.8)
+    expect(n).toBe(99)
+    expect(goal('stat-errors', 'power-80')({ mu1: 499, alpha: 0.05, power: power({ n, mu1: 499, alpha: 0.05 }).power })).toBe(true)
+    expect(power({ n: 16, mu1: 498, alpha: 0.05 }).beta).toBeCloseTo(0.361, 3)
+    expect(power({ n: 16, mu1: 498, alpha: 0.01 }).beta).toBeCloseTo(0.628, 3)
+    expect(goal('stat-errors', 'power-alpha')({ n: 16, mu1: 498, alpha: 0.01 })).toBe(true)
+    expect(power({ n: 16, mu1: 500, alpha: 0.05 }).power).toBeCloseTo(0.05, 12)
+    expect(power({ n: 16, mu1: 497, alpha: 0.05 }).beta).toBeCloseTo(0.0877, 4)
+  })
+  it('one-sample tests: the lesson numbers, test and interval agree, and the small-sample warning', () => {
+    const base = { kind: 'mean', n: 9, xbar: 62, s: 2.739, mu0: 60, conf: 0.95 }
+    const greater = oneTest({ ...base, alt: 'greater' })
+    expect(greater.p).toBeCloseTo(0.0299, 3)
+    expect(goal('stat-one-sample', 'one-greater')({ ...base, alt: 'greater' })).toBe(true)
+    const two = oneTest({ ...base, alt: 'two-sided' })
+    expect(two.p).toBeCloseTo(0.0598, 3)
+    expect(two.ci[0] < 60 && 60 < two.ci[1]).toBe(true)
+    const moved = oneTest({ ...base, xbar: 63, alt: 'two-sided' })
+    expect(goal('stat-one-sample', 'one-ci-agree')({ alt: 'two-sided', conf: 0.95, p: moved.p, ci: moved.ci, target: 60 })).toBe(true)
+    const small = oneTest({ kind: 'proportion', x: 1, n: 100, p0: 0.02, alt: 'greater', conf: 0.95 })
+    expect(goal('stat-one-sample', 'one-small')({ kind: 'proportion', warnings: small.warnings.length })).toBe(true)
+    expect(oneTest({ kind: 'proportion', x: 236, n: 250, p0: 0.9, alt: 'greater', conf: 0.95 }).p).toBeCloseTo(0.0102, 4)
   })
 })

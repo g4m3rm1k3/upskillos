@@ -5,6 +5,8 @@
 // of only finding out from a failed CI check after opening a PR.
 import katex from 'katex'
 import { preprocess, extractMathSegments } from './latexPreprocess.js'
+import { rawTex } from './unwrapMath.js'
+import { symbolKind } from '../lesson/symbolKind.js'
 
 // 'math' is used in walkthrough steps and similar fields — always raw LaTeX,
 // never prose with embedded delimiters. Must bypass preprocess/wrapBareLatex
@@ -12,7 +14,9 @@ import { preprocess, extractMathSegments } from './latexPreprocess.js'
 const RAW_TEX_KEYS = new Set(['tex', 'expression', 'math'])
 const KATEX_OPTIONS = { throwOnError: true, strict: false, trust: false }
 
-function checkRawTex(tex, path, errors) {
+function checkRawTex(value, path, errors) {
+  // Unwrapped as KatexBlock unwraps it, so the check sees what the page shows.
+  const tex = rawTex(value)
   // A raw value with no LaTeX command ("#100 = 10", a CNC macro line) is code or
   // plain text; KatexBlock shows it as text when KaTeX can't parse it.
   if (!/\\[a-zA-Z]/.test(tex)) return
@@ -50,7 +54,12 @@ function walk(value, path, parentKey, errors) {
   if (SKIP_KEYS.has(parentKey)) return
   if (typeof value === 'string') {
     if (RAW_TEX_KEYS.has(parentKey)) checkRawTex(value, path, errors)
-    else checkProse(value, path, errors)
+    // A "Symbols & Meaning" card shows a symbol as text, as Markdown, or straight through KaTeX.
+    else if (parentKey === 'symbol') {
+      const kind = symbolKind(value)
+      if (kind === 'math') checkRawTex(value, path, errors)
+      else if (kind === 'prose') checkProse(value, path, errors)
+    } else checkProse(value, path, errors)
     return
   }
   if (Array.isArray(value)) {

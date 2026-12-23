@@ -29,7 +29,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 |---|---|---|
 | 1 | Describing data: tables, center, spread, shape, charts, sampling | **Done** (2026-12-21) |
 | 2 | Probability and distributions: rules, random variables, normal, t, F, chi-square, shaded tail areas | **Done** (2026-12-23) |
-| 3 | Confidence intervals and hypothesis tests: one mean, one proportion, p-values, Type I and II errors | Planned |
+| 3 | Confidence intervals and hypothesis tests: one mean, one proportion, p-values, Type I and II errors | **Done** (2026-12-23) |
 | 4 | Two populations: difference of two means, two proportions | Planned |
 | 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | Planned |
 | 6 | ANOVA, Tukey's HSD and chi-square tests: group variance, contingency tables | Planned |
@@ -61,6 +61,18 @@ The playgrounds are in `playgrounds/probability.jsx`. They reuse the dice of Boo
 | The normal curve and z-scores | 2.4 | Normal curve, draggable cutoffs, z of a | Done |
 | Student's t, chi-square and F | 2.5–2.7 | t, chi-square and F, with the normal's area beside t's | Done |
 
+## Module 3 lessons
+
+The playgrounds are in `playgrounds/inference.jsx`. They run the Data Bench's own simulations and tests (`tool('sampling')`, `tool('coverage')`, `oneSampleZ`, `oneSampleTStats`, `oneProportion`) and draw them with its `Result` and `DistPicture`. Only the two-curve power picture is new. One running example, a 500 g filler with σ = 4 g, carries through lessons 1–4. The course section numbers (3.1–3.6) follow the module 2 numbering and have not been checked against the syllabus: correct `course` in `lessons/inference.js` if they differ.
+
+| Lesson | Course sections | Playground | Status |
+|---|---|---|---|
+| The sampling distribution and the central limit theorem | 3.1 | 2,000 samples from a skewed, normal or flat population; mean or median; n slider | Done |
+| Confidence intervals for a mean and a proportion | 3.2, 3.3 | 100 intervals from a known population, misses in red; n and confidence level | Done |
+| Hypothesis tests: null, alternative and p-values | 3.4 | The filler z test: shade the p-value or the rejection region; x̄, n, Hₐ, α | Done |
+| Type I and Type II errors, and power | 3.5 | Two curves (H₀ and the truth) with α and β shaded; n, true mean, α | Done |
+| Testing one mean and one proportion | 3.6 | The Bench's one-mean t test and one-proportion z test from a summary, with interval and conditions | Done |
+
 ## Data Bench
 
 The lab's free playground (`src/labs/statistics-lab/bench/`), opened from the sidebar. It is built for a learner working through a statistics course with their own data: everything a course asks for is in one place.
@@ -80,4 +92,4 @@ A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**Next: module 3, Confidence intervals and hypothesis tests.** It covers course sections 3.1–3.6 (check each section title against the syllabus before setting `course`): sampling distribution and the central limit theorem, confidence intervals for a mean and a proportion, null and alternative, p-values, Type I and II errors, one-mean and one-proportion tests. Follow module 2's files: `lessons/inference.js`, `lessons/inferenceTurns.js`, `playgrounds/inference.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js`. Reuse before building: the Bench's Simulate tools (sampling distribution, confidence-interval coverage) and its one-mean and one-proportion tests, and `DistPicture` with `stat` for "where the observed value falls". Playground ideas: draw many samples and watch the means pile into a normal curve; 100 intervals, some missing the true mean; a test with its rejection region and the observed statistic. The tests already cover every built lesson; add new symbols to `SYMBOLS` in `Study.jsx`. Check the module in a browser in both themes before pushing.
+**Next: module 4, Two populations.** Comparing two means (independent with Welch's and pooled t, and paired) and two proportions. Follow module 3's files: `lessons/twogroups.js`, `lessons/twogroupsTurns.js`, `playgrounds/twogroups.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js`. Reuse before building: the Bench's `twoSampleTStats`, `pairedT` and `twoProportion` (`bench/inference.js`), drawn with `Result` exactly as `OneTestPlay` does, and its paired before/after data set (`bench/datasets.js`). Playground ideas: two dot plots whose overlap you drag, with t and p reacting; the same numbers analysed as paired and as independent (paired wins when units differ a lot); two defect rates with the pooled p̂. `playgrounds.test.js` checks every task is solvable: add module 4's there, as module 3 did. Add new symbols to `SYMBOLS` in `Study.jsx`. Check the module in a browser in both themes; `.cache/stats-m3/check.cjs` is a Playwright pass to copy (it needs a dev server on port 5191).

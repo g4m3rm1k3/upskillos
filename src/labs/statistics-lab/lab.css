@@ -156,6 +156,12 @@
 .st-part.is-fn { fill: var(--paper); stroke: var(--c-flag); stroke-width: 1.5; }
 .st-part.is-fp { fill: var(--c-median); }
 .st-part.is-tn { fill: color-mix(in srgb, var(--muted) 30%, var(--paper)); }
+/* Module 3: alpha, beta and power, two curves (playgrounds/inference.jsx) */
+.st-power-null { fill: none; stroke: var(--c-data); stroke-width: 2.2; }
+.st-power-true { fill: none; stroke: var(--c-mean); stroke-width: 2.2; }
+.st-power-alpha { fill: var(--c-spread); fill-opacity: .45; }
+.st-power-beta { fill: var(--c-mean); fill-opacity: .22; }
+.st-power-null-tag { fill: var(--c-data); } .st-power-true-tag { fill: var(--c-mean); }
 .st-two-way { width: auto; margin-top: 8px; }
 .st-two-way th:first-child { text-align: left; }
 .st-sliders { flex-wrap: wrap; gap: 10px 22px; }

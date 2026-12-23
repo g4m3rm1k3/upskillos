@@ -25,7 +25,7 @@ import SpiralLinks from "./SpiralLinks.jsx";
 import { parseProse } from "../math/parseProse.jsx";
 import MarkdownProse from "../math/MarkdownProse.jsx";
 import KatexBlock from "../math/KatexBlock.jsx";
-import { symbolKind } from "./symbolKind.js";
+import { symbolKind, symbolTex } from "./symbolKind.js";
 import { useProgress } from "../../hooks/useProgress.js";
 import SVGImage from "./SVGImage.jsx";
 
@@ -386,7 +386,9 @@ function SemanticsBlock({ semantics }) {
               className="grid grid-cols-[minmax(5.5rem,max-content)_1fr] items-baseline gap-4 border-b border-app-line py-3 last:border-b-0"
             >
               <dt className="math-bare symbol-term whitespace-nowrap text-center text-[20px] font-bold text-app-heading">
-                {symbolKind(item.symbol) === 'text' ? item.symbol : <KatexBlock expr={item.symbol} />}
+                {symbolKind(item.symbol) === 'text' ? item.symbol
+                  : symbolKind(item.symbol) === 'prose' ? <MarkdownProse text={item.symbol} className="[&_p]:mb-0" />
+                  : <KatexBlock expr={symbolTex(item.symbol)} />}
               </dt>
               <dd className="m-0 flex-1 min-w-0">
                 <MarkdownProse text={item.meaning} className="[&_p]:text-[15.5px] [&_p]:leading-relaxed [&_p]:mb-0" />

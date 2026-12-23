@@ -1,5 +1,6 @@
 import katex from 'katex'
 import { useMemo } from 'react'
+import { rawTex } from './unwrapMath.js'
 
 const escapeHtml = (text) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -9,12 +10,13 @@ const escapeHtml = (text) =>
 // and showing them as red KaTeX error text hid what the author wrote. Anything
 // that doesn't parse is shown as the original text in code type instead.
 // scripts/check_latex.mjs still reports a failing value that contains a LaTeX
-// command, since that one was meant to be a formula.
+// command, since that one was meant to be a formula. A formula written with its prose delimiters
+// ($v_i$) is unwrapped first: KaTeX cannot read a $ (unwrapMath.js).
 export default function KatexBlock({ expr, className = '' }) {
   const html = useMemo(() => {
     if (!expr) return ''
     try {
-      return katex.renderToString(expr, {
+      return katex.renderToString(rawTex(expr), {
         displayMode: true,
         throwOnError: true,
         trust: false,
