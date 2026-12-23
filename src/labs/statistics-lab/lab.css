@@ -146,6 +146,25 @@
 .st-turn-feedback .st-hint { margin-bottom: 0; }
 .st-turn-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; margin-top: 14px; }
 .st-turn-actions .st-details { flex: 1 1 300px; }
+/* Module 2 playgrounds: dice, a defect test, counting, sliders */
+.st-dice-grid { width: 100%; max-width: 300px; display: block; margin: 8px auto; }
+.st-die-cell { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+.st-die-cell.is-a { fill: color-mix(in srgb, var(--c-data) 55%, var(--paper)); }
+.st-die-cell.is-b { stroke: var(--c-mean); stroke-width: 3.5; }
+.st-bayes-grid { width: 100%; max-width: 520px; display: block; margin: 8px 0; }
+.st-part.is-tp { fill: var(--c-flag); }
+.st-part.is-fn { fill: var(--paper); stroke: var(--c-flag); stroke-width: 1.5; }
+.st-part.is-fp { fill: var(--c-median); }
+.st-part.is-tn { fill: color-mix(in srgb, var(--muted) 30%, var(--paper)); }
+.st-two-way { width: auto; margin-top: 8px; }
+.st-two-way th:first-child { text-align: left; }
+.st-sliders { flex-wrap: wrap; gap: 10px 22px; }
+.st-slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; min-width: 200px; font-size: 13px; }
+.st-slider input { grid-column: 1 / -1; accent-color: var(--accent); }
+.st-num { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.st-num input { width: 7.5em; padding: 5px 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.st-arrangements { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; max-height: 220px; overflow: auto; }
+.st-arrangements span { font: 600 13px/1 var(--mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); }
 /* Symbols in plain words */
 .st-lab .st-symbols { margin-top: 14px; }
 .st-lab .st-symbols dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 4px 0 0; }

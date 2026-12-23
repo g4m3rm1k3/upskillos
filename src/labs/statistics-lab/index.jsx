@@ -11,11 +11,15 @@ import { YourTurn } from './YourTurn.jsx'
 import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/describe.jsx'
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
+import { BayesPlay, CountPlay, DicePlay, DiscretePlay, FamilyPlay, NormalPlay } from './playgrounds/probability.jsx'
 import './lab.css'
 
 const Bench = lazy(() => import('./bench/Bench.jsx'))
 
-const PLAYGROUNDS = { table: TablePlay, center: CenterPlay, spread: SpreadPlay, box: BoxPlay, hist: HistPlay, shape: ShapePlay, scatter: ScatterPlay, charts: ChartsPlay, sampling: SamplingPlay }
+const PLAYGROUNDS = {
+  table: TablePlay, center: CenterPlay, spread: SpreadPlay, box: BoxPlay, hist: HistPlay, shape: ShapePlay, scatter: ScatterPlay, charts: ChartsPlay, sampling: SamplingPlay,
+  dice: DicePlay, bayes: BayesPlay, count: CountPlay, discrete: DiscretePlay, normal: NormalPlay, family: FamilyPlay,
+}
 const TABS = [['learn', 'Learn & run'], ['play', 'Playground'], ['practice', 'Practice']]
 const pad = n => String(n).padStart(2, '0')
 const hueOf = lesson => ({ '--mod': moduleOf(lesson)?.hue })
@@ -140,7 +144,7 @@ export default function StatisticsLab() {
             {lesson.history && <section className="st-card st-history st-compact"><div className="st-eyebrow">Where it came from</div><Md>{lesson.history}</Md></section>}
             <Notation items={lesson.notation} />
             <ByHand hand={lesson.byHand} onTry={tryCode} />
-            {lesson.yourTurn && <YourTurn key={lesson.id} lesson={lesson} solved={store.hand?.includes(lesson.id)} onSolve={id => update(s => (s.hand?.includes(id) ? s : { ...s, hand: [...(s.hand ?? []), id] }))} />}
+            {lesson.yourTurn && <YourTurn key={`turn-${lesson.id}`} lesson={lesson} solved={store.hand?.includes(lesson.id)} onSolve={id => update(s => (s.hand?.includes(id) ? s : { ...s, hand: [...(s.hand ?? []), id] }))} />}
             <div className="st-pair">
               <section className="st-card st-procedure st-compact"><div className="st-eyebrow">A procedure to keep</div><ol>{lesson.procedure.map((step, i) => <li key={i}><Md>{step}</Md></li>)}</ol></section>
               <section className="st-card st-compact"><div className="st-eyebrow">Pause and predict</div><Md>{lesson.prediction.question}</Md><details className="st-details"><summary>Compare your reasoning</summary><Md>{lesson.prediction.answer}</Md></details></section>

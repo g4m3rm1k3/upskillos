@@ -10,7 +10,7 @@ import { LESSONS } from './curriculum.js'
 let py
 beforeAll(async () => {
   py = await startPython()
-  await py.loadPackage(['numpy', 'pandas', 'matplotlib'])
+  await py.loadPackage(['numpy', 'pandas', 'matplotlib', 'scipy'])
   py.runPython("import os; os.environ['MPLBACKEND'] = 'Agg'")
 }, 300000)
 
@@ -38,8 +38,8 @@ describe('lessons', () => {
 describe('learn once, use it everywhere', () => {
   // Built modules carry the course section, the pencil working, a shop-floor use and the ML link,
   // and both code blocks prove the numbers their text quotes (docs/plans/statistics-lab-plan.md).
-  it('every lesson of module 1 has all four, with checks', () => {
-    for (const l of LESSONS.filter(x => x.module === 'Describing data')) {
+  it('every built lesson has all four, with checks', () => {
+    for (const l of LESSONS) {
       expect(l.course, l.id).toBeTruthy()
       expect(l.ml, l.id).toBeTruthy()
       for (const key of ['byHand', 'atWork']) {

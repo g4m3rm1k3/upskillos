@@ -6,6 +6,14 @@ import { runPython } from '../python.js'
 import { XAxis, keyNudge, padded, scale, useSvgPoint } from '../chart.jsx'
 import { fmt } from '../stats.js'
 
+/** A playground page: the picture and its live code on the left, the read-outs and tasks beside it. */
+export function Layout({ stage, side, code }) {
+  return <div className="st-play">
+    <div>{stage}{code}</div>
+    <div className="st-play-side">{side}</div>
+  </div>
+}
+
 /** stats: [[label, value, tone?]] — tone is 'mean', 'median', 'spread' or 'fit', matching the picture's colours. */
 export function Readout({ stats }) {
   return <div className="st-readout">{stats.map(([label, value, tone]) => <div key={label} className={`st-stat ${tone ? `st-${tone}` : ''}`}><span>{label}</span><strong>{typeof value === 'number' ? fmt(value) : value}</strong></div>)}</div>
@@ -29,7 +37,7 @@ export function LiveCode({ code, note = 'This is the Python for what the picture
     try { setResult(await runPython(code)); setRanCode(code) } finally { setRunning(false) }
   }
   return <section className="st-card st-compact">
-    <div className="st-section-title"><div className="st-eyebrow">Live code</div><span className="st-badge">Python · pandas</span></div>
+    <div className="st-section-title"><div className="st-eyebrow">Live code</div><span className="st-badge">{/scipy/.test(code) ? 'Python · scipy' : 'Python · pandas'}</span></div>
     <p className="st-muted">{note}</p>
     <CodeView code={code} label="Python for the current picture" />
     <div className="st-actions"><button type="button" className="st-primary" disabled={running} onClick={go}>▶ {running ? 'Running…' : 'Run in Python'}</button>

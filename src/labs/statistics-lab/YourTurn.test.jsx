@@ -9,8 +9,8 @@ afterEach(cleanup)
 const withTurn = LESSONS.filter(l => l.yourTurn)
 
 describe('Your turn, by hand: the exercises', () => {
-  it('every module 1 lesson has one', () => {
-    for (const l of LESSONS.filter(x => x.module === 'Describing data')) expect(l.yourTurn, l.id).toBeTruthy()
+  it('every built lesson has one', () => {
+    for (const l of LESSONS) expect(l.yourTurn, l.id).toBeTruthy()
   })
 
   it.each(withTurn.map(l => [l.id, l]))('%s deals sensible numbers for any seed', (id, lesson) => {

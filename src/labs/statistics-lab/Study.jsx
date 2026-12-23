@@ -29,6 +29,16 @@ const SYMBOLS = [
   ['\\sigma', '"sigma" (small): the standard deviation of the whole population.'],
   ['Q_1, \\; Q_3', 'The first and third quartiles: a quarter and three quarters of the way through the sorted data.'],
   ['r', 'The correlation: how closely two columns follow a straight line, from −1 to 1.'],
+  ['P(A)', 'The probability of event A: a number from 0 (never) to 1 (always).'],
+  ['P(A \\mid B)', 'The probability of A given that B happened. The bar is read "given".'],
+  ['n!', '"n factorial": n × (n − 1) × … × 1. 4! = 24.'],
+  ['\\tbinom{n}{k}', '"n choose k": how many ways to pick k things from n when order does not matter.'],
+  ['E(X)', 'The expected value: the long-run average of a random number X.'],
+  ['\\lambda', '"lambda": the average rate of events, in the Poisson distribution.'],
+  ['z', 'A z-score: how many standard deviations a value is from the mean.'],
+  ['X \\sim N(\\mu, \\sigma)', '"X is normally distributed with mean μ and standard deviation σ." The ~ is read "follows".'],
+  ['df', 'Degrees of freedom: how many values are free to vary once the estimates are fixed. Often n − 1.'],
+  ['\\chi^2', '"chi-square" (said "kai"): a sum of squared differences; never negative.'],
   ['\\approx', '"About equal to": the number has been rounded.'],
 ]
 export function SymbolGuide() {

@@ -28,7 +28,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | # | Module | Status |
 |---|---|---|
 | 1 | Describing data: tables, center, spread, shape, charts, sampling | **Done** (2026-12-21) |
-| 2 | Probability and distributions: rules, random variables, normal, t, F, chi-square, shaded tail areas | Planned |
+| 2 | Probability and distributions: rules, random variables, normal, t, F, chi-square, shaded tail areas | **Done** (2026-12-23) |
 | 3 | Confidence intervals and hypothesis tests: one mean, one proportion, p-values, Type I and II errors | Planned |
 | 4 | Two populations: difference of two means, two proportions | Planned |
 | 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | Planned |
@@ -47,6 +47,19 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | Scatter plots and correlation (r, outliers, causation) | Draggable scatter, lurking variable | Done |
 | Bar, line and pie charts (picking a chart, truncated axes) | Chart chooser | Done |
 | Samples and bias | Population, sampling methods | Done |
+
+## Module 2 lessons
+
+The playgrounds are in `playgrounds/probability.jsx`. They reuse the dice of Book of Nature (`src/labs/book-of-nature/chance.js`) and the Data Bench's distributions and picture (`bench/distributions.js`, `DistPicture` in `bench/results.jsx`), so a fix to either helps both labs.
+
+| Lesson | Course sections | Playground | Status |
+|---|---|---|---|
+| Chance as counting: the rules of probability | 1.14–1.16 | Two dice: pick events A and B, throw 10, 100 or 1,000 | Done |
+| Given that: conditional probability and Bayes | 1.17, 1.18 | 1,000-part inspection grid and two-way table, base-rate sliders | Done |
+| Counting: orders and choices | 1.19 | n and k sliders, every arrangement listed | Done |
+| Random variables: discrete and continuous | 2.1–2.3 | Binomial, Poisson and uniform with shaded probability | Done |
+| The normal curve and z-scores | 2.4 | Normal curve, draggable cutoffs, z of a | Done |
+| Student's t, chi-square and F | 2.5–2.7 | t, chi-square and F, with the normal's area beside t's | Done |
 
 ## Data Bench
 
@@ -67,4 +80,4 @@ A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**Next (2026-12-23): module 2, Probability and distributions.** It covers course sections 1.14–1.19 and 2.1–2.7. Use one lesson of `lessons/describe.js` (stat-spread is the fullest) as the pattern for every field. Add `lessons/probability.js` and `lessons/probabilityTurns.js`, a playground file `playgrounds/probability.jsx` registered in `PLAYGROUNDS` (index.jsx), and the module's `lessons` in `curriculum.js` in place of `planned`. Playground ideas: a two-dice or deck sampler for the rules; a two-way table for conditional probability and Bayes (a defect-test example works well: base rates fool people); a distribution explorer with parameter sliders and a shaded tail area for the normal, t, chi-square and F distributions. Extend the "learn once" test in `challenges.test.js` and the exercise test in `YourTurn.test.jsx` to module 2, and add any new symbols (P(A), P(A | B), σ, z) to `SymbolGuide`. Check the module in a browser in both themes before pushing.
+**Next: module 3, Confidence intervals and hypothesis tests.** It covers course sections 3.1–3.6 (check each section title against the syllabus before setting `course`): sampling distribution and the central limit theorem, confidence intervals for a mean and a proportion, null and alternative, p-values, Type I and II errors, one-mean and one-proportion tests. Follow module 2's files: `lessons/inference.js`, `lessons/inferenceTurns.js`, `playgrounds/inference.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js`. Reuse before building: the Bench's Simulate tools (sampling distribution, confidence-interval coverage) and its one-mean and one-proportion tests, and `DistPicture` with `stat` for "where the observed value falls". Playground ideas: draw many samples and watch the means pile into a normal curve; 100 intervals, some missing the true mean; a test with its rejection region and the observed statistic. The tests already cover every built lesson; add new symbols to `SYMBOLS` in `Study.jsx`. Check the module in a browser in both themes before pushing.

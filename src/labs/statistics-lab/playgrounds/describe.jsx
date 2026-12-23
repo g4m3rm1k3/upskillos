@@ -4,16 +4,9 @@ import { useState } from 'react'
 import { EBIKES, COLUMNS, column } from '../data.js'
 import { boxStats, fmt, mean, median, modes, quantile, range, std, variance } from '../stats.js'
 import { BreakIt } from '../Study.jsx'
-import { DotPlot, Formula, LiveCode, Readout, pyList } from './common.jsx'
+import { DotPlot, Formula, Layout, LiveCode, Readout, pyList } from './common.jsx'
 
 export const CITY_RANGES = EBIKES.filter(b => b.type === 'city').map(b => b.range_km)
-
-function Layout({ stage, side, code }) {
-  return <div className="st-play">
-    <div>{stage}{code}</div>
-    <div className="st-play-side">{side}</div>
-  </div>
-}
 
 const NUMERIC = COLUMNS.filter(c => typeof EBIKES[0][c] === 'number')
 const dtype = c => (typeof EBIKES[0][c] !== 'number' ? 'object' : EBIKES.every(b => Number.isInteger(b[c])) ? 'int64' : 'float64')

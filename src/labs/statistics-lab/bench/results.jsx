@@ -176,13 +176,15 @@ export function DistPicture({ name, params, region, a, b, stat, onMove, label })
   const d = distribution(name, params)
   const { svg, drag } = useSvgPoint()
   if (!d) return null
-  const loX = Math.min(d.lo, Number.isFinite(stat) ? stat - 0.5 : d.lo), hiX = Math.max(d.hi, Number.isFinite(stat) ? stat + 0.5 : d.hi)
+  // A count's bars are centred on whole numbers: half a step of room each side keeps the end bars inside the axes.
+  const edge = d.discrete ? 0.5 : 0
+  const loX = Math.min(d.lo, Number.isFinite(stat) ? stat - 0.5 : d.lo) - edge, hiX = Math.max(d.hi, Number.isFinite(stat) ? stat + 0.5 : d.hi) + edge
   const x = scale([loX, hiX], [M.l, W - M.r])
   const lowCut = Math.min(a, b ?? a), highCut = Math.max(a, b ?? a)
   const inside = v => (region === 'below' ? v <= a : region === 'above' ? v >= a : region === 'between' ? v >= lowCut && v <= highCut : region === 'outside' ? v <= lowCut || v >= highCut : region === 'two-tail' ? Math.abs(v) >= Math.abs(a) : false)
   let shapes, top
   if (d.discrete) {
-    const ks = []; for (let k = Math.max(0, Math.floor(loX)); k <= Math.ceil(hiX); k++) ks.push(k)
+    const ks = []; for (let k = Math.max(0, Math.ceil(loX)); k <= Math.floor(hiX); k++) ks.push(k)
     top = Math.max(...ks.map(d.pdf)) * 1.15
     const y = scale([0, top], [H - M.b, M.t]), w = Math.max(2, (x(1) - x(0)) * 0.8)
     shapes = <>{ks.map(k => <rect key={k} className={inside(k) ? 'sb-area-bar sb-in' : 'sb-area-bar'} x={x(k) - w / 2} width={w} y={y(d.pdf(k))} height={y(0) - y(d.pdf(k))}><title>{`P(X = ${k}) = ${num(d.pdf(k))}`}</title></rect>)}<YAxis y={y} x={M.l} lo={0} hi={top} width={W - M.l - M.r} grid /></>
