@@ -254,17 +254,4 @@ export const SPOTLIGHT = [
     ],
     bestFor: 'Understanding what a web backend is made of, and why.',
   },
-  {
-    kind: 'lab',
-    key: 'database-lab',
-    headline: 'Design a database from the owner’s words to SQL that refuses bad data',
-    description:
-      'Harborline Craft Supply keeps its orders in a spreadsheet. Sort what the owner says into requirements, build the tables by picking columns and keys, watch the design break on real rows, split it into normal form, and change it as new requests arrive. Then write the queries, constraints and permissions, and finish by designing a second database on your own.',
-    highlights: [
-      'Starts at requirements, not at SQL: what the owner wants is not yet what the database enforces',
-      'Build tables by choosing columns, keys and links, then try to break them with real rows',
-      'Every step runs on a real SQLite database in the browser, with an ER diagram that follows along',
-    ],
-    bestFor: 'Learning practical database design, normalization (1NF–3NF) and SQL for school and work.',
-  },
 ]
