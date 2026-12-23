@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 83 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 84 labs · 16 games
 
 ## How things are counted
 
@@ -95,6 +95,7 @@
 | Dynamic Programming Lab | `dynamic-programming` | lab | `/lab/dynamic-programming` |
 | 5-Axis Kinematics | `five-axis` | visualizer | `/five-axis` |
 | Game Studio | `game-studio` | builder | `/lab/game-studio` |
+| Grapher Lab | `grapher-lab` | lab | `/lab/grapher-lab` |
 | HTML Lab | `html-lab` | builder | `/html-lab` |
 | HTML Lab Lessons | `html-lessons` | lesson | `/lab/html-lessons` |
 | Image Lab Junior | `image-lab` | lab | `/lab/image-lab` |

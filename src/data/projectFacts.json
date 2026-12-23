@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 83,
+    "labs": 84,
     "games": 16
   },
   "courses": [
@@ -548,6 +548,12 @@
       "label": "Game Studio",
       "kind": "builder",
       "path": "/lab/game-studio"
+    },
+    {
+      "id": "grapher-lab",
+      "label": "Grapher Lab",
+      "kind": "lab",
+      "path": "/lab/grapher-lab"
     },
     {
       "id": "html-lab",

@@ -1,0 +1,118 @@
+# Grapher Lab: learn the maths by building a 2D/3D graphing calculator
+
+Status board at the bottom. Lab folder: `src/labs/grapher-lab/`, route `#/lab/grapher-lab`.
+
+## The idea
+
+The learner builds a working graphing calculator in JavaScript, one small piece at a time, and learns
+the maths each piece needs on the way. Then they use the calculator they built to solve problems that
+check whether the maths stuck.
+
+It is not a page of explanation followed by a block of code. Every step is a loop:
+
+1. **Why** — a concrete reason the next piece is needed ("`calculate("2+3")` gives NaN. Why?").
+2. **The maths** — the idea, worked by hand on one example, with a small interactive picture
+   (a place-value machine, an expression tree you collapse step by step, a zoom you drag).
+3. **Predict** — a question answered on paper before the code exists.
+4. **Type it** — 3 to 15 lines added to the learner's own project file, `grapher.js`. Each line has a note.
+   When a step changes an existing function, the new lines are highlighted.
+5. **Try it** — run tiny examples against the project (`tokenize("12+3")`) and see the result drawn:
+   tokens as chips, trees as trees, numbers as numbers. A free console line takes anything else.
+6. **Check** — hidden calls test the new piece. The reference answer passes them and the project
+   as it was before the step fails them (checked by `curriculum.test.js`), so a check always tests
+   something the step added.
+7. **Quick check** — two questions on the maths, not the syntax.
+
+The learner's project carries from step to step. Two safety nets: **Insert it for me** (marked as
+assisted) and **Reset to the start of this step** (the reference project up to the previous step).
+
+## How it runs
+
+- **Project model** (`project.js`): each step's code is a list of operations: `append` a block, or
+  `replace` a top-level function by name. Applying the operations of steps 1..n gives the reference
+  project after step n. The same code drives "Insert it for me", "Reset", and the tests.
+- **Sandbox** (`sandbox.js`): learner code runs in a Web Worker created inside a hidden
+  `sandbox="allow-scripts"` iframe (opaque origin). The worker matters: Chrome runs a sandboxed srcdoc
+  frame on the page's own thread, so an endless loop there froze the lab before the time limit could
+  fire. After 3 s the frame (and its worker) is removed and a fresh one made. Before running, the lab
+  compiles (without running) the project and each console line, so a typo is reported as being in
+  grapher.js or in the console line. Canvas steps (Phase 3): pass an OffscreenCanvas to the worker.
+- **Widgets** use the reference project itself (built by `project.js`), so the pictures are drawn by
+  exactly the code the learner is writing.
+- **The calculator** (Phase 4): a TI-Nspire-style page set (Calculator, Graphs, 3D Graphs, Lists &
+  Table) in a sandboxed frame. It runs **the learner's own engine**; a switch runs the reference engine
+  instead, and any function the learner has not built yet falls back to the reference with a badge.
+  The engine plugs in through fixed names (`calculate`, `compile`, `toScreen`, `niceStep`, `plotFunction`,
+  `findRoot`, `derivative`, `integrate`, `rotate`, `project`, `drawSurface`, ...).
+
+Design follows the Linear Algebra Lab (sidebar of modules with hues, lesson header, cards, footer
+navigation), coloured from the app theme (`--app-*`).
+
+## Curriculum
+
+Part A — the calculator's brain
+
+- **M1 Numbers and tokens** (quick arithmetic): a first `calculate` that only reads one number; place
+  value and Horner's rule (`readNumber`); decimals and why `0.1 + 0.2` is not `0.3`; tokens; spaces and
+  readable errors.
+- **M2 Order of operations**: expressions are trees (`num`, `bin`); evaluating a tree by recursion;
+  a token reader; sums left to right (why `10 − 4 − 3 = 3`); products bind tighter; brackets; powers are
+  right-associative (`2^3^2 = 512`); unary minus as multiplying by −1 (`−3^2 = −9`); `calculate` complete.
+- **M3 Names and functions**: identifiers; π and e (and where e comes from); variables and scope;
+  `sin`, `sqrt`, `ln`, `abs`, radians against degrees; implicit multiplication `2x`, `3(x+1)`;
+  compile once, evaluate many times; definitions `f(x):=x^2+1`, `ans`; error messages.
+
+Part B — graphing in 2D
+
+- **M4 The plane on a screen**: pixels and y-down; the linear map from world to screen; axes; nice tick
+  steps (1, 2, 5 × 10^k, logarithms); grid and labels.
+- **M5 Drawing functions**: sampling one point per pixel; gaps where a function is undefined;
+  asymptotes (`tan x`, `1/x`) and limits; several functions; pan (translation); zoom about the mouse
+  (scaling about a point); trace.
+- **M6 Calculus tools**: tables; roots by bisection (intermediate value theorem); numeric derivative and
+  tangent lines; Newton's method; minimum and maximum; intersections; Riemann, trapezoid and Simpson
+  sums with their errors; a symbolic derivative on the tree (sum, product, chain rules) and simplifying it.
+- **M7 Beyond y = f(x)**: parametric curves, polar curves, implicit curves by marching squares.
+
+Part C — 3D
+
+- **M8 Points in space**: 3D coordinates and the right-hand rule; orthographic projection; rotation
+  matrices derived from the unit circle; composing rotations; perspective by similar triangles; drag to
+  orbit.
+- **M9 Surfaces**: functions of two variables on a grid; wireframe; faces and the painter's algorithm;
+  colour by height; shading with normals (cross product) and light (dot product); level curves;
+  partial derivatives and the gradient; parametric surfaces.
+- **M10 The finished calculator**: Nspire pages, 2D/3D switch, using your own engine.
+
+Part D — use it
+
+Each module ends with a problem set worked **in the calculator**: order-of-operations puzzles, where
+two graphs meet, the largest box from a sheet, tangent slopes, areas, saddle points. Answers are checked
+numbers.
+
+## Phases
+
+| Phase | Scope |
+|---|---|
+| 1 | Lab shell, sandbox, project model, step view, console, checks, widgets; M1–M2; tests |
+| 2 | M3 |
+| 3 | Canvas steps; M4–M5 |
+| 4 | Calculator tab (Calculator + 2D Graphs pages), problem sets for M1–M5 |
+| 5 | M6 |
+| 6 | M7 |
+| 7 | M8–M9, 3D Graphs page |
+| 8 | M10, problem sets, full UI review (light/dark, maximized/resized, keyboard) |
+
+## Verification
+
+- `npx vitest run src/labs/grapher-lab`: every step's checks pass on the reference project after the
+  step and fail on the project before it; every `replace` finds its function; try-it calls run without
+  throwing (unless marked).
+- Browser pass on `#/lab/grapher-lab` per AGENTS.md "UI review".
+
+## Status
+
+| Phase | State |
+|---|---|
+| 1 | Done 2026-12-23, uncommitted: shell, sandbox, project model, widgets (place value, tree explorer), M1 (5 steps) + M2 (9 steps). 58 curriculum tests. Browser pass: light 1600×1000 and dark 1200×800, insert → check → try-it → endless loop stopped → reset → tree collapse. Not yet done: keyboard-only pass. |
+| 2 | Next: M3 names and functions |
