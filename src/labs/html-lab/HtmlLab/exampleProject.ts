@@ -1,5 +1,5 @@
 import type { LabElement, SinglePageData } from "./types";
-import { JS_PRESETS } from "./jsPresets";
+import { JS_PRESETS, MODAL_CODE, MODAL_CSS, withPresetCss } from "./jsPresets";
 
 function mk(
   id: string,
@@ -24,9 +24,9 @@ function usePreset(
   newParentId: string | null | undefined,
   newOrder: number | undefined,
   rootStyleOverrides?: Record<string, string>,
-): { elements: LabElement[]; code: string } {
+): { elements: LabElement[]; code: string; css: string } {
   const preset = JS_PRESETS.find(p => p.id === presetId);
-  if (!preset?.template) return { elements: [], code: "" };
+  if (!preset?.template) return { elements: [], code: "", css: "" };
 
   let counter = 0;
   const prefix = `${presetId.replace(/-/g, "_")}_`;
@@ -49,12 +49,13 @@ function usePreset(
     if (rootStyleOverrides)       root.styles    = { ...root.styles, ...rootStyleOverrides };
   }
 
-  return { elements: cloned, code: preset.code };
+  return { elements: cloned, code: preset.code, css: preset.css ?? "" };
 }
 
 export function generateExampleProject(): SinglePageData {
   const els: LabElement[] = [];
   const code: string[] = [];
+  let css = "";
   let seq = 1;
   const id = () => `ex${seq++}`;
 
@@ -97,7 +98,7 @@ export function generateExampleProject(): SinglePageData {
     display: "block", maxWidth: "780px",
   }));
   els.push(mk(id(), "p", heroId, 2,
-    "Hit ▶ Preview in the toolbar to see it live — every component below is wired up with vanilla JavaScript. In Edit mode, click any element to inspect and change its styles.", {
+    "Click Interact in the toolbar to try every component below. In Inspect mode, click any element to change it in Properties, or open Visual JS to read its behaviour as sentences.", {
       fontSize: "18px", color: "#94a3b8", marginBottom: "44px",
       lineHeight: "1.7", display: "block", maxWidth: "580px",
   }));
@@ -164,6 +165,7 @@ export function generateExampleProject(): SinglePageData {
   if (lbl) lbl.styles.color = "#64748b";
   els.push(...counter.elements);
   if (counter.code) code.push(counter.code);
+  css = withPresetCss(css, counter.css);
 
   const showHide = usePreset("show-hide", row1Id, 1, {
     width: "100%", boxSizing: "border-box",
@@ -177,6 +179,7 @@ export function generateExampleProject(): SinglePageData {
   }
   els.push(...showHide.elements);
   if (showHide.code) code.push(showHide.code);
+  css = withPresetCss(css, showHide.css);
 
   // ── 5. Tabs section ───────────────────────────────────────────────────────────
   const tabsSec = id();
@@ -201,10 +204,11 @@ export function generateExampleProject(): SinglePageData {
   if (tabRow) tabRow.styles.backgroundColor = "#0f172a";
   const panel1 = tabs.elements.find(e => e.attrs?.class?.includes("js-panel-1"));
   const panel2 = tabs.elements.find(e => e.attrs?.class?.includes("js-panel-2"));
-  if (panel1) { panel1.styles.color = "#94a3b8"; panel1.content = "This is Tab 1 content. Tabs are great for grouping related information without cluttering the page. The JavaScript listens for clicks on each tab button and toggles display on the panels."; }
-  if (panel2) { panel2.styles.color = "#94a3b8"; panel2.content = "Tab 2 is hidden by default (display: none). When you click Tab 2, the JS sets Tab 1 panel to display:none and this panel to display:block. Select the tab buttons in the Tree to see the JS class names used to wire everything up."; }
+  if (panel1) { panel1.styles.color = "#94a3b8"; panel1.content = "This is Tab 1 content. Tabs are great for grouping related information without cluttering the page. The JavaScript listens for clicks on each tab button and switches classes on the panels."; }
+  if (panel2) { panel2.styles.color = "#94a3b8"; panel2.content = "Tab 2 starts with the class is-hidden. Clicking a tab moves the is-active and is-hidden classes between the tabs and panels, and the CSS decides how each class looks."; }
   els.push(...tabs.elements);
   if (tabs.code) code.push(tabs.code);
+  css = withPresetCss(css, tabs.css);
 
   // ── 6. Toast section ─────────────────────────────────────────────────────────
   const toastSec = id();
@@ -217,7 +221,7 @@ export function generateExampleProject(): SinglePageData {
     textTransform: "uppercase", letterSpacing: "0.1em",
     marginBottom: "8px", display: "block",
   }));
-  els.push(mk(id(), "h2", toastSec, 1, "Trigger and auto-dismiss", {
+  els.push(mk(id(), "h2", toastSec, 1, "Show and dismiss", {
     fontSize: "32px", fontWeight: "800", color: "#f8fafc",
     marginBottom: "32px", display: "block",
   }));
@@ -225,6 +229,7 @@ export function generateExampleProject(): SinglePageData {
   const toast = usePreset("toast", toastSec, 2);
   els.push(...toast.elements);
   if (toast.code) code.push(toast.code);
+  css = withPresetCss(css, toast.css);
 
   // ── 7. CTA banner ─────────────────────────────────────────────────────────────
   const ctaSec = id();
@@ -258,11 +263,11 @@ export function generateExampleProject(): SinglePageData {
   // ── 8. Modal overlay ──────────────────────────────────────────────────────────
   const overlayId = id();
   els.push(mk(overlayId, "div", null, 7, "", {
-    display: "none", position: "fixed", top: "0", left: "0",
+    position: "fixed", top: "0", left: "0",
     width: "100%", height: "100%",
     backgroundColor: "rgba(0,0,0,0.75)",
     alignItems: "center", justifyContent: "center", zIndex: "1000",
-  }, "js-modal-overlay"));
+  }, "js-modal-overlay is-hidden"));
   const boxId = id();
   els.push(mk(boxId, "div", overlayId, 0, "", {
     backgroundColor: "#1e293b", borderRadius: "20px",
@@ -275,7 +280,7 @@ export function generateExampleProject(): SinglePageData {
     margin: "0 0 16px", display: "block",
   }));
   els.push(mk(id(), "p", boxId, 1,
-    "Every component uses CSS class selectors (.js-count, .js-modal-open, etc.) so the JavaScript keeps working even after elements are rearranged. Switch to the JavaScript tab in the editor to read the code — each block is an IIFE so they stay independent. Hit ▶ Preview to run it.", {
+    "Every component finds its elements by class (.js-count, .js-modal-open…), so the code keeps working when you move things around. Open Visual JS to read each behaviour as a sentence, or the JavaScript tab to read the same thing as code.", {
       fontSize: "15px", color: "#94a3b8", lineHeight: "1.7",
       margin: "0 0 28px", display: "block",
   }));
@@ -285,21 +290,8 @@ export function generateExampleProject(): SinglePageData {
     fontWeight: "600", cursor: "pointer", display: "inline-block",
   }, "js-modal-close", { type: "button" }));
 
-  code.push(`(function () {
-  var overlay = document.querySelector('.js-modal-overlay');
-  var openBtn = document.querySelector('.js-modal-open');
-  var closeBtn = document.querySelector('.js-modal-close');
-  if (!overlay || !openBtn) return;
-  openBtn.addEventListener('click', function () {
-    overlay.style.display = 'flex';
-  });
-  if (closeBtn) closeBtn.addEventListener('click', function () {
-    overlay.style.display = 'none';
-  });
-  overlay.addEventListener('click', function (e) {
-    if (e.target === overlay) overlay.style.display = 'none';
-  });
-})();`);
+  code.push(MODAL_CODE());
+  css = withPresetCss(css, MODAL_CSS);
 
   // ── 9. Footer ─────────────────────────────────────────────────────────────────
   const footerId = id();
@@ -338,5 +330,6 @@ export function generateExampleProject(): SinglePageData {
     },
     elements: els,
     javascript: code.join("\n\n"),
+    customCss: css,
   };
 }

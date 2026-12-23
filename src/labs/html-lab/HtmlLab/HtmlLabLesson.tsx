@@ -1,4 +1,5 @@
 import { useState, useReducer, useCallback, useRef, useMemo, useEffect } from "react";
+import PanelDivider from "./PanelDivider";
 import LessonToolbar from "./LessonToolbar";
 import LivePreview from "./LivePreview";
 import { transpileBundle, hasJsx } from "./jsxTranspile";
@@ -168,12 +169,6 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
     return "html";
   }, [playback]);
 
-  const dividerDragging      = useRef<boolean>(false);
-  const dividerStartX        = useRef<number>(0);
-  const dividerStartW        = useRef<number>(0);
-  const propsDividerDragging = useRef<boolean>(false);
-  const propsDividerStartX   = useRef<number>(0);
-  const propsDividerStartW   = useRef<number>(0);
 
   const askConfirm = useCallback((storageKey: string, message: string): Promise<boolean> => {
     if (shouldSkip(storageKey)) return Promise.resolve(true);
@@ -345,43 +340,16 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
     dispatch({ type: "SET_FROM_CSS", payload: parsed });
   }, [state.elements, state.jsFiles]);
 
-  const handleDividerMouseDown = (e: React.MouseEvent): void => {
-    dividerDragging.current = true;
-    dividerStartX.current   = e.clientX;
-    dividerStartW.current   = codePanelWidth;
-    e.preventDefault();
-    const onMouseMove = (ev: MouseEvent): void => {
-      if (!dividerDragging.current) return;
-      const delta = ev.clientX - dividerStartX.current;
-      setCodePanelWidth(Math.max(200, Math.min(640, dividerStartW.current + delta)));
-    };
-    const onUp = (): void => {
-      dividerDragging.current = false;
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onUp);
-  };
-
-  const handlePropsDividerMouseDown = (e: React.MouseEvent): void => {
-    propsDividerDragging.current = true;
-    propsDividerStartX.current   = e.clientX;
-    propsDividerStartW.current   = propsPanelWidth;
-    e.preventDefault();
-    const onMouseMove = (ev: MouseEvent): void => {
-      if (!propsDividerDragging.current) return;
-      const delta = propsDividerStartX.current - ev.clientX;
-      setPropsPanelWidth(Math.max(200, Math.min(560, propsDividerStartW.current + delta)));
-    };
-    const onUp = (): void => {
-      propsDividerDragging.current = false;
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onUp);
-  };
+  // Visual JS needs room: while it is open the left panel has its own,
+  // wider width, which the divider adjusts instead.
+  const mainRef = useRef<HTMLDivElement | null>(null);
+  const [visualOpen, setVisualOpen] = useState(false);
+  const [visualPanelWidth, setVisualPanelWidth] = useState<number | null>(null);
+  const mainWidth = mainRef.current?.clientWidth ?? 1200;
+  const leftWidth = visualOpen
+    ? (visualPanelWidth ?? Math.max(codePanelWidth, Math.round(mainWidth * 0.56)))
+    : codePanelWidth;
+  const leftMax = visualOpen ? Math.max(640, mainWidth - 380) : 640;
 
   return (
     <div className={styles.app} style={hlVars as React.CSSProperties}>
@@ -435,13 +403,14 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
         onChangePageMeta={(next) => dispatch({ type: "SET_PAGE_META", payload: next })}
       />
 
-      <div className={styles.main}>
+      <div className={styles.main} ref={mainRef}>
         <CodePanel
           html={generatedCode}
           css={generatedCss}
           jsFiles={state.jsFiles}
           activeJsFileId={state.activeJsFileId}
-          width={codePanelWidth}
+          width={leftWidth}
+          onTabChange={(tab) => setVisualOpen(tab === "visual")}
           selectedId={state.selectedId}
           elements={state.elements}
           multiSelectedIds={multiSelectedIds}
@@ -473,7 +442,8 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
           onInsertTemplate={(template, autoTheme) =>
             dispatch({ type: "INSERT_TEMPLATE", payload: { template, autoTheme } })
           }
-          onInsertJsPreset={(template, code) => {
+          onInsertJsPreset={(template, code, css) => {
+            if (css) dispatch({ type: "ADD_PRESET_CSS", payload: css });
             dispatch({ type: "INSERT_TEMPLATE", payload: { template } });
             dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), code) });
             bumpJsJumpToken();
@@ -495,7 +465,15 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
           }
         />
 
-        <div className={styles.divider} onMouseDown={handleDividerMouseDown} />
+        <PanelDivider
+          className={styles.divider}
+          label="Resize the code panel"
+          value={leftWidth}
+          min={200}
+          max={leftMax}
+          direction={1}
+          onChange={visualOpen ? setVisualPanelWidth : setCodePanelWidth}
+        />
 
         <LivePreview
           elements={state.elements} bodyStyles={state.bodyStyles} customCss={state.customCss}
@@ -508,7 +486,15 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
           onSelect={(id) => { dispatch({ type: "SELECT", payload: id }); setMultiSelectedIds([]); }}
         />
         {!previewMode && (<>
-            <div className={styles.propsDivider} onMouseDown={handlePropsDividerMouseDown} />
+            <PanelDivider
+              className={styles.propsDivider}
+              label="Resize the Properties panel"
+              value={propsPanelWidth}
+              min={200}
+              max={560}
+              direction={-1}
+              onChange={setPropsPanelWidth}
+            />
             <PropertiesPanel
               style={{ width: propsPanelWidth, flexShrink: 0 }}
               element={selectedElement}
@@ -545,7 +531,8 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
                 dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), snippet) });
                 bumpJsJumpToken();
               }}
-              onInsertJsPreset={(template, code) => {
+              onInsertJsPreset={(template, code, css) => {
+            if (css) dispatch({ type: "ADD_PRESET_CSS", payload: css });
                 dispatch({ type: "INSERT_TEMPLATE", payload: { template } });
                 dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), code) });
                 bumpJsJumpToken();

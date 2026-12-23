@@ -191,6 +191,8 @@ export type Action =
   | { type: "CLEAR" }
   /** Give these elements (bookkeeping ids) a readable HTML id if they have none. */
   | { type: "NAME_ELEMENTS"; payload: string[] }
+  /** Add a preset's CSS rules to the page's CSS, skipping rules already there. */
+  | { type: "ADD_PRESET_CSS"; payload: string }
   | { type: "TOGGLE_MULTIPAGE" }
   | { type: "SWITCH_PAGE"; payload: string }
   | { type: "ADD_PAGE"; payload?: string }

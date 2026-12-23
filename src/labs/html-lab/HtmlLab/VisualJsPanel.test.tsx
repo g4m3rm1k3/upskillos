@@ -22,7 +22,7 @@ it('does not write into either file when switching the active file', async () =>
   const {rerender} = render(<VisualJsPanel {...props} activeJsFileId="a" />);
   await waitFor(() => expect(screen.getAllByTitle('Delete')).toHaveLength(1));
   rerender(<VisualJsPanel {...props} activeJsFileId="b" />);
-  await waitFor(() => expect(screen.getByText(/Visual JS · b.js/)).toBeTruthy());
+  await waitFor(() => expect(screen.getByText('b.js', { selector: 'strong' })).toBeTruthy());
   expect(onCodeChange).not.toHaveBeenCalled();
   fireEvent.click(screen.getByTitle('Delete'));
   await waitFor(() => expect(onCodeChange).toHaveBeenCalledWith('b',''));
@@ -51,9 +51,9 @@ it('imports mixed syntax as separate blocks and reports button completion', asyn
   expect(imported.blocks[1].fields.expression).toContain('// explanation');
   const onCodeChange = vi.fn();
   render(<VisualJsPanel elements={[]} html="" jsFiles={[{id:'a',name:'a.js',code}]} activeJsFileId="a" onCodeChange={onCodeChange} />);
-  fireEvent.click(screen.getByRole('button', {name:'← Import from JS'}));
+  fireEvent.click(screen.getByRole('button', {name:'Read the file again'}));
   await waitFor(() => expect(screen.getAllByTitle('Delete')).toHaveLength(3));
-  expect(screen.getByRole('button', {name:'✓ Imported from JS'})).toBeTruthy();
+  expect(screen.getByRole('button', {name:'✓ Read from the file'})).toBeTruthy();
   expect(onCodeChange).not.toHaveBeenCalled();
 });
 

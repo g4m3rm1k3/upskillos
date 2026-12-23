@@ -127,7 +127,10 @@ function parseStmt(raw: string): Block | null {
   // document.querySelector('sel')?.addEventListener('evt', (event) => { ... });
   // or, just as commonly, a variable captured earlier:
   // varName?.addEventListener('evt', (event) => { ... });
-  if (s.includes('addEventListener')) {
+  // A statement that starts with if/for/function is that statement, whatever
+  // it contains; the matchers below only look at a statement's own start.
+  const compound = /^(?:if|for|while|function|async\s+function)\b/.test(s)
+  if (!compound && s.includes('addEventListener')) {
     const selM = s.match(/document\.querySelector\(['"`]([^'"`]+)['"`]\)/)
     const varM = !selM ? s.match(/^([A-Za-z_$][\w$]*)\??\.addEventListener\(/) : null
     const evtM = s.match(/\.addEventListener\(['"`]([^'"`]+)['"`]/)
@@ -161,7 +164,7 @@ function parseStmt(raw: string): Block | null {
 
   // ── classList ────────────────────────────────────────────────────────────
   const CLASS_MAP = { add: 'addClass', remove: 'removeClass', toggle: 'toggleClass' } as const
-  const clsM = s.match(/document\.querySelector\(['"`]([^'"`]+)['"`]\)\??\.classList\.(add|remove|toggle)\(['"`]([^'"`]+)['"`]\)/)
+  const clsM = s.match(/^document\.querySelector\(['"`]([^'"`]+)['"`]\)\??\.classList\.(add|remove|toggle)\(['"`]([^'"`]+)['"`]\)/)
   if (clsM) {
     return mkBlock(CLASS_MAP[clsM[2] as keyof typeof CLASS_MAP], { targetKind: 'selector', selector: clsM[1], className: clsM[3] })
   }
@@ -181,7 +184,7 @@ function parseStmt(raw: string): Block | null {
   // Falls through to the generic assign matcher below instead, which
   // renders its value raw, unquoted.
   if (s.includes('.style.')) {
-    const styleM = s.match(/document\.querySelector\(['"`]([^'"`]+)['"`]\)(?:\s*as\s*\w+)?.*?\.style\.(\w+)\s*=\s*(['"`])((?:(?!\3).)*)\3$/)
+    const styleM = s.match(/^\(?document\.querySelector\(['"`]([^'"`]+)['"`]\)(?:\s*as\s*\w+)?.*?\.style\.(\w+)\s*=\s*(['"`])((?:(?!\3).)*)\3$/)
     if (styleM) {
       return mkBlock('setStyle', { targetKind: 'selector', selector: styleM[1], property: styleM[2], value: styleM[4] })
     }
@@ -195,7 +198,7 @@ function parseStmt(raw: string): Block | null {
   // document.querySelector('sel').textContent = String(val)
   // or varName.textContent = String(val)
   if (s.includes('textContent') || s.includes('innerText')) {
-    const txtM = s.match(/document\.querySelector\(['"`]([^'"`]+)['"`]\)\??\.(?:textContent|innerText)\s*=\s*([\s\S]+)/)
+    const txtM = s.match(/^document\.querySelector\(['"`]([^'"`]+)['"`]\)\??\.(?:textContent|innerText)\s*=\s*([\s\S]+)/)
     if (txtM) {
       let text = txtM[2].trim()
       const wrap = text.match(/^String\((.+)\)$/)

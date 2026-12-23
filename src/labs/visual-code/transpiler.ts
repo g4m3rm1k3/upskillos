@@ -214,8 +214,13 @@ function renderBlock(item: Block, depth: number, diags: Diagnostic[]): string {
       const target = targetExpr(f, diags, item, '#app')
       return `${pad}${target}?.addEventListener(${JSON.stringify(f.event || 'click')}, (event) => {\n${body || `${INDENT.repeat(depth + 1)}// Add event handler blocks here.`}\n${pad}});`
     }
-    case 'htmlText':
-      return `${pad}${targetExpr(f, diags, item, '#app')}.textContent = String(${val(f.text, '""')});`
+    case 'htmlText': {
+      // Words in quotes are already text; anything else (a number, a
+      // variable) is turned into text first.
+      const text = val(f.text, '""')
+      const value = isStringLiteral(text) ? text : `String(${text})`
+      return `${pad}${targetExpr(f, diags, item, '#app')}.textContent = ${value};`
+    }
     case 'readValue': {
       const isVar = f.targetKind === 'variable'
       const cast = !isVar ? ' as HTMLInputElement' : ''
@@ -378,6 +383,12 @@ function renderChildren(
 // reference to a variable the student already captured earlier in the file
 // (e.g. `const btn = document.querySelector('#btn')` then later reusing
 // `btn`). Explicit via targetKind, not inferred from the selector string.
+function isStringLiteral(source: string): boolean {
+  const t = source.trim()
+  if (/^"(?:[^"\\\n]|\\.)*"$/.test(t) || /^'(?:[^'\\\n]|\\.)*'$/.test(t)) return true
+  return /^`(?:[^`\\$]|\\.|\$(?!\{))*`$/.test(t)
+}
+
 function targetExpr(f: Record<string, string>, diags: Diagnostic[], item: Block, fallbackSelector: string): string {
   if (f.targetKind === 'variable') return safeId(f.variableName, 'el', diags, item)
   return `document.querySelector(${JSON.stringify(f.selector || fallbackSelector)})`

@@ -172,7 +172,7 @@ function ElementsSection({ onAddElement, onHover }: ElementsSectionProps) {
 interface ComponentsSectionProps {
   bodyIsDark: boolean;
   onInsertTemplate: (template: LabElement[], autoTheme: ComponentTheme | null) => void;
-  onInsertJsPreset: (template: LabElement[], code: string) => void;
+  onInsertJsPreset: (template: LabElement[], code: string, css?: string) => void;
   onOpenTableBuilder: () => void;
   onHover: (desc: string | null) => void;
 }
@@ -220,7 +220,7 @@ function ComponentsSection({ bodyIsDark, onInsertTemplate, onInsertJsPreset, onO
             <button
               key={preset.id}
               className={styles.compCard}
-              onClick={() => onInsertJsPreset(preset.template, preset.code)}
+              onClick={() => onInsertJsPreset(preset.template, preset.code, preset.css)}
               onMouseEnter={() => onHover(preset.description)}
               onMouseLeave={() => onHover(null)}
               onFocus={() => onHover(preset.description)}
@@ -279,7 +279,7 @@ interface ToolboxPickerProps {
   onAddElement: (tag: string) => void;
   bodyIsDark: boolean;
   onInsertTemplate: (template: LabElement[], autoTheme: ComponentTheme | null) => void;
-  onInsertJsPreset: (template: LabElement[], code: string) => void;
+  onInsertJsPreset: (template: LabElement[], code: string, css?: string) => void;
   onOpenTableBuilder: () => void;
   cdnLinks: string[];
   onToggleCdn: (id: string) => void;
@@ -804,7 +804,7 @@ interface CodePanelProps {
   onAddElement: (tag: string) => void;
   bodyIsDark: boolean;
   onInsertTemplate: (template: LabElement[], autoTheme: ComponentTheme | null) => void;
-  onInsertJsPreset: (template: LabElement[], code: string) => void;
+  onInsertJsPreset: (template: LabElement[], code: string, css?: string) => void;
   onOpenTableBuilder: () => void;
   cdnLinks: string[];
   onToggleCdn: (id: string) => void;
@@ -812,6 +812,8 @@ interface CodePanelProps {
   onNestElement: (childId: string, parentId: string, order: number) => void;
   onMoveElementToRoot: (id: string, order: number) => void;
   onDuplicateElement: (id: string, parentId: string | null, order: number) => void;
+  /** Told which tab is open, so the lab can give Visual JS more room. */
+  onTabChange?: (tab: string) => void;
 }
 
 export default function CodePanel({
@@ -848,6 +850,7 @@ export default function CodePanel({
   onNestElement,
   onMoveElementToRoot,
   onDuplicateElement,
+  onTabChange,
 }: CodePanelProps) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const C: any = useThemeColors();
@@ -903,6 +906,8 @@ export default function CodePanel({
     if (editor.getValue() !== activeSource) editor.setValue(activeSource);
   }, [activeSource, forceSync]);
 
+  useEffect(() => { onTabChange?.(activeTab); }, [activeTab, onTabChange]);
+
   useEffect(() => {
     monacoRef.current?.editor.setTheme(monacoTheme);
   }, [monacoTheme]);
@@ -929,7 +934,11 @@ export default function CodePanel({
   }, [focusTab]);
 
   useEffect(() => {
-    if (jsJumpToken !== undefined) setActiveTab("javascript");
+    // Added behaviour opens in Visual JS, where it reads as blocks next to
+    // the same code. Already there: re-read the file so the blocks appear.
+    if (jsJumpToken === undefined) return;
+    if (activeTab === "visual") setVisualTabCount(c => c + 1);
+    else switchTab("visual");
     // Only ever reacts to jsJumpToken changing, deliberately excluding
     // anything else from the dependency array — this must fire once per
     // insertion, not once per render for any other reason.

@@ -1,4 +1,5 @@
 import { withReadableIds } from "./readableIds";
+import { withPresetCss } from "./jsPresets";
 import type { Action, BodyThemeState, JsFile, LabElement, LabPage, LabState, StyleUpdate } from "./types";
 import { cascadeComponentThemes } from "./componentLibrary";
 
@@ -472,6 +473,10 @@ export function labReducer(state: LabState, action: Action): LabState {
   if (action.type === "NAME_ELEMENTS") {
     const elements = withReadableIds(state.elements, action.payload);
     return elements === state.elements ? state : { ...state, elements };
+  }
+  if (action.type === "ADD_PRESET_CSS") {
+    const customCss = withPresetCss(state.customCss, action.payload);
+    return customCss === state.customCss ? state : { ...state, customCss };
   }
   const next = reduceLab(state, action);
   if (next === state) return next;

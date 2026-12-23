@@ -445,3 +445,48 @@ select.propInput optgroup {
   .groupLabel { grid-column:1 / -1; text-align:left; }
   .paletteBtn { margin:0; padding:5px 7px; }
 }
+
+/* ── Three panes: blocks to pick, the program, and the code it writes ── */
+.twoPane { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1.1fr); }
+.palette { width: auto; }
+.codePane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--hl-border);
+  background: var(--hl-bg);
+}
+.codeLines {
+  flex: 1;
+  margin: 0;
+  padding: 8px 0;
+  overflow: auto;
+  font: 12px/1.65 "JetBrains Mono", ui-monospace, monospace;
+  color: var(--hl-text);
+  white-space: pre;
+}
+.codeLine, .codeLineOn { display: block; padding: 0 10px 0 0; }
+.codeLineOn { background: var(--hl-accent-bg); box-shadow: inset 3px 0 0 var(--hl-accent); }
+.lineNo {
+  display: inline-block;
+  width: 3.2em;
+  padding-right: 0.9em;
+  text-align: right;
+  color: var(--hl-hint);
+  user-select: none;
+}
+.blockSummary { font-family: inherit; color: var(--hl-text); font-size: 13px; line-height: 1.45; }
+.guide strong { color: var(--hl-text); }
+.emptyState strong { color: var(--hl-text); }
+
+/* Narrower: the code goes under the blocks. */
+@container (max-width: 760px) {
+  .twoPane { grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(120px, 38%); }
+  .codePane { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hl-border); }
+}
+@container (max-width: 380px) {
+  .twoPane { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(120px, 34%); }
+  .codePane { grid-column: auto; }
+}
+.childActions select { width: auto; max-width: 100%; min-height: 30px; font-size: 12px; cursor: pointer; }

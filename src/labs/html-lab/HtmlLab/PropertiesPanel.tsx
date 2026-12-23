@@ -8,6 +8,7 @@ import {
   CSS_PROPS_LIST,
 } from "./styleLibrary";
 import { JS_PRESETS } from "./jsPresets";
+import { B, blocksToCode } from "./behaviourBlocks";
 import type { LabElement, MediaQuery, Component, ComponentTheme, BodyThemeState } from "./types";
 
 const TAGS = [
@@ -234,7 +235,7 @@ interface PropsPanelProps {
   onAttrChange: (attr: string, value: string) => void;
   javascript?: string;
   onInsertJavascript: (code: string) => void;
-  onInsertJsPreset?: (template: LabElement[], code: string) => void;
+  onInsertJsPreset?: (template: LabElement[], code: string, css?: string) => void;
   /** Give these elements an HTML id before code that points at them is inserted. */
   onNameElements?: (ids: string[]) => void;
   onApplyPreset: (styles: Record<string, string>) => void;
@@ -783,11 +784,20 @@ interface JavascriptToolsProps {
   allElements?: LabElement[];
   javascript?: string;
   onInsertJavascript: (code: string) => void;
-  onInsertJsPreset?: (template: LabElement[], code: string) => void;
+  onInsertJsPreset?: (template: LabElement[], code: string, css?: string) => void;
   onNameElements?: (ids: string[]) => void;
 }
 
-type HandlerActionType = "none" | "style" | "toggleClass";
+type BehaviourAction = "text" | "style" | "toggleClass" | "addClass" | "removeClass" | "none";
+
+const BEHAVIOUR_ACTIONS: { value: BehaviourAction; label: string }[] = [
+  { value: "text", label: "change the text of" },
+  { value: "style", label: "set a style on" },
+  { value: "toggleClass", label: "switch a class on/off on" },
+  { value: "addClass", label: "add a class to" },
+  { value: "removeClass", label: "remove a class from" },
+  { value: "none", label: "do nothing yet (I'll add blocks)" },
+];
 
 function JavascriptTools({ element, allElements, javascript = "", onInsertJavascript: insertCode, onInsertJsPreset, onNameElements }: JavascriptToolsProps) {
   const [activePreset, setActivePreset] = useState<string | null>(null);
@@ -795,8 +805,8 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
   const pool = allElements && allElements.length > 0 ? allElements : [element];
   // Code can only point at an element by a name it has in the HTML. Elements
   // without an id get a readable one (`button-1`) the moment code needs it.
-  const selectorOf = (target: LabElement): string => {
-    const named = withReadableIds(pool, [element.id, target.id]);
+  const selectorOf = (target: LabElement, also: string[] = []): string => {
+    const named = withReadableIds(pool, [element.id, ...also, target.id]);
     return `#${named.find((e) => e.id === target.id)?.attrs.id ?? target.tag}`;
   };
   const onInsertJavascript = (code: string, targetId?: string): void => {
@@ -806,26 +816,14 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
 
   const selector = isBody ? null : selectorOf(element);
   const selectorLiteral = selector ? JSON.stringify(selector) : null;
-  const varName = isBody ? null : toVarName(selector!.slice(1));
   const hasSelector = selector ? javascript.includes(selector) : false;
-  const styleObject = isBody ? null : stylesToJsObject(element.styles);
+  const targetOptions = pool.filter((el) => el.tag !== "body");
 
-  // Every element in the project is a candidate *target* for the action —
-  // deliberately independent of `element` (which is only ever the listener).
-  // Clicking a button and hiding some other panel entirely is the normal
-  // case, not a special one.
-  const targetOptions = (allElements && allElements.length > 0 ? allElements : [element]).filter((el) => el.tag !== "body");
-
-  // "Grouped content" has no separate concept of its own in this project's
-  // data model — an element with two or more direct children already *is*
-  // a group, exactly the way a <ul> and its <li>s, or a <div> and its card
-  // children, already relate to each other via parentId. Reusing that
-  // existing relationship means this needs no new state at all: selecting
-  // any such container is what makes the option appear.
+  // "Grouped content" is any element with two or more direct children.
   const directChildren = (allElements || []).filter((el) => el.parentId === element.id);
 
   function addDragAndDropReordering(): void {
-    if (!varName || !selectorLiteral) return;
+    if (!selectorLiteral) return;
     const code = [
       "(() => {",
       `  const container = document.querySelector(${selectorLiteral});`,
@@ -872,62 +870,99 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
   }
 
   const [eventType, setEventType] = useState(EVENT_TYPES[0].value);
-  const [handlerName, setHandlerName] = useState(() => defaultHandlerName(EVENT_TYPES[0].value, varName || "element"));
-  const [actionType, setActionType] = useState<HandlerActionType>("none");
+  const [action, setAction] = useState<BehaviourAction>("text");
   const [targetElementId, setTargetElementId] = useState(element.id);
-  const [actionProperty, setActionProperty] = useState(CSS_PROPS_LIST[0]);
-  const [actionClassName, setActionClassName] = useState("");
+  const [words, setWords] = useState("Clicked!");
+  const [actionProperty, setActionProperty] = useState("backgroundColor");
+  const [actionValue, setActionValue] = useState("gold");
+  const [actionClassName, setActionClassName] = useState("is-active");
 
-  // Selecting a different element on the canvas doesn't remount this
-  // component — without this, the target dropdown would keep quietly
-  // pointing at whichever element was selected the *first* time this panel
-  // opened, well after the student moved on to a different one.
+  // Selecting a different element doesn't remount this component; aim the
+  // form at the new one.
   useEffect(() => {
     setTargetElementId(element.id);
   }, [element.id]);
-  const [actionValue, setActionValue] = useState("");
 
-  function addEventHandler(): void {
-    if (!varName || !selectorLiteral) return;
-    const name = handlerName.trim() || defaultHandlerName(eventType, varName);
+  const targetElement = targetOptions.find((el) => el.id === targetElementId) ?? element;
+  const targetSelector = targetElement.id === element.id ? selector! : selectorOf(targetElement);
 
-    const targetIsSelf = targetElementId === element.id;
-    const targetElement = targetOptions.find((el) => el.id === targetElementId);
-    const targetSelector = targetIsSelf || !targetElement ? selector! : selectorOf(targetElement);
-    const targetSelectorLiteral = JSON.stringify(targetSelector);
-    const targetVarName = targetIsSelf ? varName : toVarName(targetSelector.slice(1));
-
-    // Only declare a second `const` (and its own null-check) when the
-    // action actually reaches for a *different* element than the one
-    // listening — targeting "this element" keeps the body exactly as
-    // simple as it was before targeting existed at all.
-    const targetLookupLines = targetIsSelf
-      ? ""
-      : `    const ${targetVarName} = document.querySelector(${targetSelectorLiteral});\n    if (!${targetVarName}) return;\n\n`;
-
-    let actionLine: string;
-    if (actionType === "style" && actionValue.trim()) {
-      actionLine = `${targetVarName}.style.${actionProperty} = ${JSON.stringify(actionValue.trim())};`;
-    } else if (actionType === "toggleClass" && actionClassName.trim()) {
-      actionLine = `${targetVarName}.classList.toggle(${JSON.stringify(actionClassName.trim())});`;
-    } else {
-      actionLine = `// TODO: add your code here`;
+  function behaviourBlocks() {
+    switch (action) {
+      case "text": return [B.setText(targetSelector, words)];
+      case "style": return actionValue.trim() ? [B.setStyle(targetSelector, actionProperty, actionValue.trim())] : [];
+      case "toggleClass": return actionClassName.trim() ? [B.toggleClass(targetSelector, actionClassName.trim())] : [];
+      case "addClass": return actionClassName.trim() ? [B.addClass(targetSelector, actionClassName.trim())] : [];
+      case "removeClass": return actionClassName.trim() ? [B.removeClass(targetSelector, actionClassName.trim())] : [];
+      default: return [];
     }
-
-    const code = `(() => {\n  const ${varName} = document.querySelector(${selectorLiteral});\n  if (!${varName}) return;\n\n  function ${name}(event) {\n${targetLookupLines}    ${actionLine}\n  }\n\n  ${varName}.addEventListener(${JSON.stringify(eventType)}, ${name});\n})();`;
-    onInsertJavascript(code, targetElement?.id);
   }
+  const behaviourCode = isBody ? "" : blocksToCode([B.when(selector!, eventType, behaviourBlocks())]);
 
-  const snippets = isBody ? [] : [
-    { label: "Select", code: `const ${varName} = document.querySelector(${selectorLiteral});` },
-    { label: "Apply",  code: `(() => {\n  const ${varName} = document.querySelector(${selectorLiteral});\n  if (!${varName}) return;\n\n  Object.assign(${varName}.style, ${styleObject});\n})();` },
-    { label: "Reset",  code: `(() => {\n  const ${varName} = document.querySelector(${selectorLiteral});\n  if (!${varName}) return;\n\n  ${varName}.removeAttribute("style");\n})();` },
-    { label: "Click",  code: `(() => {\n  const ${varName} = document.querySelector(${selectorLiteral});\n  if (!${varName}) return;\n\n  ${varName}.addEventListener("click", () => {\n    ${varName}.classList.toggle("is-active");\n  });\n})();` },
-  ];
+  function addBehaviour(): void {
+    onInsertJavascript(behaviourCode, targetElement.id);
+  }
 
   return (
     <div className={styles.jsTools}>
-      <div className={styles.jsPresetsLabel}>Presets</div>
+      {!isBody && (
+        <>
+          <div className={styles.jsPresetsLabel}>Add behaviour</div>
+          <div className={styles.behaviourSentence}>
+            <span>When this element is</span>
+            <select className={styles.eventHandlerSelect} aria-label="When this element is" value={eventType} onChange={(e) => setEventType(e.target.value)}>
+              {EVENT_TYPES.map((et) => (
+                <option key={et.value} value={et.value}>{et.label}</option>
+              ))}
+            </select>
+            <span>,</span>
+            <select className={styles.eventHandlerSelect} aria-label="What happens" value={action} onChange={(e) => setAction(e.target.value as BehaviourAction)}>
+              {BEHAVIOUR_ACTIONS.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
+            </select>
+            {action !== "none" && (
+              <select className={styles.eventHandlerSelect} aria-label="Which element" value={targetElementId} onChange={(e) => setTargetElementId(e.target.value)}>
+                {targetOptions.map((el) => (
+                  <option key={el.id} value={el.id}>
+                    {el.id === element.id ? `this element (${elementLabel(el)})` : elementLabel(el)}
+                  </option>
+                ))}
+              </select>
+            )}
+            {action === "text" && (
+              <label className={styles.behaviourField}>
+                <span>to the words</span>
+                <input type="text" className={styles.eventHandlerInput} value={words} onChange={(e) => setWords(e.target.value)} placeholder="Clicked!" />
+              </label>
+            )}
+            {action === "style" && (
+              <>
+                <select className={styles.eventHandlerSelect} aria-label="Style property" value={actionProperty} onChange={(e) => setActionProperty(e.target.value)}>
+                  {CSS_PROPS_LIST.map((prop) => <option key={prop} value={prop}>{prop}</option>)}
+                </select>
+                <label className={styles.behaviourField}>
+                  <span>to</span>
+                  <input type="text" className={styles.eventHandlerInput} value={actionValue} onChange={(e) => setActionValue(e.target.value)} placeholder="e.g. gold" spellCheck={false} />
+                </label>
+              </>
+            )}
+            {(action === "toggleClass" || action === "addClass" || action === "removeClass") && (
+              <label className={styles.behaviourField}>
+                <span>class</span>
+                <input type="text" className={styles.eventHandlerInput} value={actionClassName} onChange={(e) => setActionClassName(e.target.value)} placeholder="is-active" spellCheck={false} />
+              </label>
+            )}
+          </div>
+          <pre className={styles.behaviourCode} aria-label="The JavaScript this adds">{behaviourCode}</pre>
+          <button type="button" className={styles.behaviourAdd} onClick={addBehaviour}>
+            Add behaviour
+          </button>
+          <div className={styles.jsLinked} style={{ color: "var(--hl-hint)" }}>
+            Adds these blocks to Visual JS, where you can change them or add more. The JavaScript tab shows the same code. In code this element is <code>{selector}</code>.
+          </div>
+          {hasSelector && <div className={styles.jsLinked}>Your JavaScript already uses this element.</div>}
+        </>
+      )}
+
+      <div className={styles.jsPresetsLabel} style={{ marginTop: 10 }}>Ready-made behaviours</div>
       <div className={styles.jsPresetGrid}>
         {JS_PRESETS.map((preset) => (
           <button
@@ -937,9 +972,9 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
             title={preset.description}
             onClick={() => {
               if (preset.template && onInsertJsPreset) {
-                onInsertJsPreset(preset.template, preset.code);
+                onInsertJsPreset(preset.template, preset.code, preset.css);
               } else {
-                onInsertJavascript(preset.code);
+                insertCode(preset.code);
               }
               setActivePreset(preset.id);
               setTimeout(() => setActivePreset(null), 1200);
@@ -951,132 +986,20 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
         ))}
       </div>
 
-      {!isBody && (
+      {!isBody && directChildren.length >= 2 && (
         <>
-          <div className={styles.jsPresetsLabel} style={{ marginTop: 6 }}>Element</div>
-          <div className={styles.selectorBox}>
-            <span>selector</span>
-            <code>{selector}</code>
-          </div>
-          <div className={styles.jsToolButtons}>
-            {snippets.map((snippet) => (
-              <button key={snippet.label} type="button" className={styles.jsToolBtn} onClick={() => onInsertJavascript(snippet.code)}>
-                {snippet.label}
-              </button>
-            ))}
-          </div>
-          {hasSelector && <div className={styles.jsLinked}>JavaScript references this element</div>}
-
-          <div className={styles.jsPresetsLabel} style={{ marginTop: 6 }}>Event Handlers</div>
-          <div className={styles.eventHandlerRow}>
-            <select
-              className={styles.eventHandlerSelect}
-              value={eventType}
-              onChange={(e) => {
-                const nextEvent = e.target.value;
-                setEventType(nextEvent);
-                setHandlerName(defaultHandlerName(nextEvent, varName || "element"));
-              }}
-            >
-              {EVENT_TYPES.map((et) => (
-                <option key={et.value} value={et.value}>{et.label}</option>
-              ))}
-            </select>
-            <input
-              type="text"
-              className={styles.eventHandlerInput}
-              value={handlerName}
-              onChange={(e) => setHandlerName(e.target.value)}
-              placeholder="handlerFunctionName"
-              spellCheck={false}
-            />
-          </div>
-          <div className={styles.eventHandlerRow}>
-            <select
-              className={styles.eventHandlerSelect}
-              value={targetElementId}
-              onChange={(e) => setTargetElementId(e.target.value)}
-            >
-              {targetOptions.map((el) => (
-                <option key={el.id} value={el.id}>
-                  {el.id === element.id ? `This element (${elementLabel(el)})` : elementLabel(el)}
-                </option>
-              ))}
-            </select>
-            <select
-              className={styles.eventHandlerSelect}
-              value={actionType}
-              onChange={(e) => setActionType(e.target.value as HandlerActionType)}
-            >
-              <option value="none">Write it myself</option>
-              <option value="style">Set a style property</option>
-              <option value="toggleClass">Toggle a class</option>
-            </select>
-          </div>
-          {actionType === "style" && (
-            <div className={styles.eventHandlerRow}>
-              <select
-                className={styles.eventHandlerSelect}
-                value={actionProperty}
-                onChange={(e) => setActionProperty(e.target.value)}
-              >
-                {CSS_PROPS_LIST.map((prop) => (
-                  <option key={prop} value={prop}>{prop}</option>
-                ))}
-              </select>
-              <input
-                type="text"
-                className={styles.eventHandlerInput}
-                value={actionValue}
-                onChange={(e) => setActionValue(e.target.value)}
-                placeholder="e.g. red"
-                spellCheck={false}
-              />
-            </div>
-          )}
-          {actionType === "toggleClass" && (
-            <div className={styles.eventHandlerRow}>
-              <input
-                type="text"
-                className={styles.eventHandlerInput}
-                value={actionClassName}
-                onChange={(e) => setActionClassName(e.target.value)}
-                placeholder="class-name-to-toggle"
-                spellCheck={false}
-              />
-            </div>
-          )}
-          <div className={styles.eventHandlerRow}>
-            <button type="button" className={styles.jsToolBtn} style={{ gridColumn: "1 / -1" }} onClick={addEventHandler}>
-              + Add
-            </button>
-          </div>
+          <div className={styles.jsPresetsLabel} style={{ marginTop: 6 }}>Drag and Drop</div>
           <div className={styles.jsLinked} style={{ color: "var(--hl-hint)" }}>
-            {actionType === "none" && "Inserts a named function wired up with addEventListener, with an empty body for you to fill in."}
-            {actionType === "style" && (actionValue.trim()
-              ? `Inserts a handler that sets the target's style.${actionProperty} to "${actionValue.trim()}".`
-              : "Pick a property and type a value above — the target is whichever element you chose, not necessarily this one.")}
-            {actionType === "toggleClass" && (actionClassName.trim()
-              ? `Inserts a handler that toggles the class "${actionClassName.trim()}" on the target.`
-              : "Type a class name above to toggle on the target element.")}
+            {directChildren.length} direct children found inside this element — enable dragging to reorder them.
           </div>
-
-          {directChildren.length >= 2 && (
-            <>
-              <div className={styles.jsPresetsLabel} style={{ marginTop: 6 }}>Drag and Drop</div>
-              <div className={styles.jsLinked} style={{ color: "var(--hl-hint)" }}>
-                {directChildren.length} direct children found inside this element — enable dragging to reorder them.
-              </div>
-              <button
-                type="button"
-                className={styles.jsToolBtn}
-                style={{ width: "100%", marginTop: 4 }}
-                onClick={addDragAndDropReordering}
-              >
-                Enable Drag &amp; Drop Reordering
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            className={styles.jsToolBtn}
+            style={{ width: "100%", marginTop: 4 }}
+            onClick={addDragAndDropReordering}
+          >
+            Enable Drag &amp; Drop Reordering
+          </button>
         </>
       )}
     </div>
@@ -1085,23 +1008,18 @@ function JavascriptTools({ element, allElements, javascript = "", onInsertJavasc
 
 // ─── Event handler helpers ────────────────────────────────────────────────────
 
+// Labels finish the sentence "When this element is …".
 const EVENT_TYPES: { value: string; label: string }[] = [
-  { value: "click", label: "Click" },
-  { value: "mouseenter", label: "Hover (enter)" },
-  { value: "mouseleave", label: "Hover (leave)" },
-  { value: "focus", label: "Focus" },
-  { value: "blur", label: "Blur" },
-  { value: "keydown", label: "Key Down" },
-  { value: "input", label: "Input" },
-  { value: "change", label: "Change" },
-  { value: "submit", label: "Submit" },
+  { value: "click", label: "clicked" },
+  { value: "mouseenter", label: "pointed at" },
+  { value: "mouseleave", label: "left by the pointer" },
+  { value: "focus", label: "focused" },
+  { value: "blur", label: "left (blur)" },
+  { value: "keydown", label: "given a key press" },
+  { value: "input", label: "typed in" },
+  { value: "change", label: "changed" },
+  { value: "submit", label: "submitted" },
 ];
-
-function defaultHandlerName(eventType: string, elementVarName: string): string {
-  const capitalizedEvent = eventType.charAt(0).toUpperCase() + eventType.slice(1);
-  const capitalizedElement = elementVarName.charAt(0).toUpperCase() + elementVarName.slice(1);
-  return `handle${capitalizedElement}${capitalizedEvent}`;
-}
 
 // A short, readable name for one entry in the target-element dropdown —
 // enough to tell elements apart at a glance without dumping a full selector
@@ -1122,22 +1040,6 @@ function elementLabel(el: LabElement): string {
 function getRowsForSection(section: Section, element: LabElement): SectionRow[] {
   if (section.key !== "content") return section.rows;
   return [...section.rows, ...(TAG_ATTR_ROWS[element.tag] || [])];
-}
-
-function toVarName(value: string): string {
-  const cleaned = String(value)
-    .replace(/[^a-zA-Z0-9_$]+/g, " ")
-    .trim()
-    .replace(/\s+([a-zA-Z0-9_$])/g, (_, c: string) => c.toUpperCase())
-    .replace(/^[^a-zA-Z_$]+/, "");
-  return cleaned || "selectedElement";
-}
-
-function stylesToJsObject(styles: Record<string, string> = {}): string {
-  const body = Object.entries(styles)
-    .map(([key, value]) => `\n    ${JSON.stringify(key)}: ${JSON.stringify(value)}`)
-    .join(",");
-  return `{${body ? `${body}\n  ` : ""}}`;
 }
 
 // ─── Box Model Visual ─────────────────────────────────────────────────────────

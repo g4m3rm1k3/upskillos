@@ -90,7 +90,7 @@ Owner, 2026-12-23: go ahead with all phases; keep the three ways to add behaviou
 
 - [x] Phase 1: basic loop (new elements go beside the selection, Clear empties CSS and JS, runnable block defaults, plain-words errors over the preview, live preview on, window no longer scrolls the toolbar away)
 - [x] Phase 2: learner's code stays clean (no data-lab-id in HTML, CSS, export, Properties or scripts; styled elements get readable ids like `heading-1`; HTML is indented and read back without being rewritten; Properties styles are `#id` rules so media queries and hover work in the preview)
-- [ ] Phase 3: Visual JS easier than typing, three ways aligned
+- [x] Phase 3: Visual JS easier than typing, three ways aligned (Properties "Add behaviour" and the presets build Visual JS blocks and let the block generator write the code, so all three give the same code and open as blocks; Visual JS gets a wide pane with blocks read as sentences and the code beside them, selected block highlighted; one "Add a step inside" menu; presets switch classes with their CSS added; opening example rebuilt the same way and loads its CSS; side-panel dividers no longer stick when released over the preview, and work from the keyboard)
 - [ ] Phase 4: layout, polish, beginner examples
 - [ ] Phase 5: lessons
 - [ ] CodeLens audit and improvements

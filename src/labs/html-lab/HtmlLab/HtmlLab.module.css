@@ -1493,6 +1493,66 @@
   border-color: var(--hl-string);
 }
 
+/* "Add behaviour": a sentence with blanks, the code it writes, one button. */
+.behaviourSentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  font-size: 11px;
+  color: var(--hl-text);
+  line-height: 1.6;
+}
+.behaviourSentence .eventHandlerSelect,
+.behaviourSentence .eventHandlerInput {
+  font-size: 11px;
+  padding: 4px 6px;
+  max-width: 100%;
+}
+.behaviourField {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.behaviourField .eventHandlerInput {
+  flex: 1;
+}
+.behaviourCode {
+  margin: 4px 0 0;
+  padding: 8px;
+  border: 1px solid var(--hl-border);
+  border-radius: 6px;
+  background: var(--hl-bg);
+  color: var(--hl-keyword);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.behaviourAdd {
+  padding: 7px 10px;
+  border: 1px solid var(--hl-accent);
+  border-radius: 6px;
+  background: var(--hl-accent-bg);
+  color: var(--hl-accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.behaviourAdd:hover {
+  background: var(--hl-accent);
+  color: var(--hl-bg);
+}
+.behaviourAdd:focus-visible,
+.eventHandlerSelect:focus-visible,
+.eventHandlerInput:focus-visible {
+  outline: 2px solid var(--hl-accent);
+  outline-offset: 1px;
+}
+
 .multiSelectHint {
   font-size: 10px;
   color: var(--hl-positive);
@@ -2547,3 +2607,8 @@
 .propsDivider:active {
   background: var(--hl-accent);
 }
+
+/* Dividers: a wider grab area than the line they draw, and a visible focus. */
+.divider, .propsDivider { position: relative; touch-action: none; }
+.divider::after, .propsDivider::after { content: ""; position: absolute; inset: 0 -4px; }
+.divider:focus-visible, .propsDivider:focus-visible { outline: none; background: var(--hl-accent); }

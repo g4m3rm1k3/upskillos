@@ -8,7 +8,7 @@
 // class names are now injected per host (the two hosts use genuinely
 // different, independent theming systems — see BlockEditorClassNames below).
 
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import {
   BLOCK_GROUPS, BLOCK_LIBRARY, blockDefinition, canContainChildren, childOptionsFor, summarizeBlock,
 } from './blocks.ts'
@@ -136,6 +136,17 @@ export function computeVariableHints(blocks: Block[]): string[] {
 // so this widget takes its class names as a prop bundle instead of importing
 // its own stylesheet. All keys are optional; an omitted key just renders
 // with no class (unstyled, not broken) so a host can supply a partial bundle.
+/** Optional wording a host lab can give the editor: how a block reads on its
+ *  card, and how an element appears in target lists. Without it, cards show
+ *  the code-like summary and targets their selector. */
+export interface BlockEditorLook {
+  summarize?: (block: Block) => React.ReactNode
+  describeTarget?: (hint: string) => string
+  /** Offer a block's possible children as one menu instead of a button each. */
+  childMenu?: boolean
+}
+export const BlockEditorLookContext = createContext<BlockEditorLook>({})
+
 export interface BlockEditorClassNames {
   paletteSearchWrap?: string
   searchInput?: string
@@ -346,6 +357,7 @@ function BlockRow({ block, selectedBlockId, onSelect, onDelete, onMove, onAddChi
   const childOptions = childOptionsFor(block.type)
   const isSelected = selectedBlockId === block.id
   const depthClass = cls.depthClass ?? NO_DEPTH_CLASS
+  const look = useContext(BlockEditorLookContext)
 
   return (
     <div className={cls.blockRowWrapper}>
@@ -365,7 +377,7 @@ function BlockRow({ block, selectedBlockId, onSelect, onDelete, onMove, onAddChi
             <button type="button" className={cls.iconBtn} title="Delete" onClick={e => { e.stopPropagation(); onDelete(block.id) }}>✕</button>
           </div>
         </div>
-        <code className={cls.blockSummary}>{summarizeBlock(block)}</code>
+        {look.summarize ? <span className={cls.blockSummary}>{look.summarize(block)}</span> : <code className={cls.blockSummary}>{summarizeBlock(block)}</code>}
         {isSelected && def?.fields?.length ? (
           <div className={cls.fieldEditor} onClick={e => e.stopPropagation()}>
             {def.fields.filter(field => !filterField || filterField(field, block)).map(field => (
@@ -408,6 +420,20 @@ function BlockRow({ block, selectedBlockId, onSelect, onDelete, onMove, onAddChi
               filterField={filterField}
             />
           ))}
+          {look.childMenu ? (
+            <div className={cls.childActions}>
+              <select
+                className={cls.propInput}
+                aria-label={`Add a step inside ${def?.label ?? block.type}`}
+                value=""
+                onClick={e => e.stopPropagation()}
+                onChange={e => { if (e.target.value) onAddChild(e.target.value as BlockType, block.id) }}
+              >
+                <option value="">+ Add a step inside…</option>
+                {childOptions.map(opt => <option key={opt.type} value={opt.type}>{opt.label}</option>)}
+              </select>
+            </div>
+          ) : (
           <div className={cls.childActions}>
             {childOptions.map(opt => {
               const color = CATEGORY_COLORS[opt.category] || '#94a3b8'
@@ -430,6 +456,7 @@ function BlockRow({ block, selectedBlockId, onSelect, onDelete, onMove, onAddChi
               )
             })}
           </div>
+          )}
         </div>
       )}
     </div>
@@ -516,6 +543,8 @@ function TargetField({ block, domHints, variableHints, onChange, classNames: cls
   onChange: (patch: Record<string, string>) => void
   classNames: BlockEditorClassNames
 }) {
+  const look = useContext(BlockEditorLookContext)
+  const show = (hint: string) => look.describeTarget?.(hint) ?? hint
   const targetKind = block.fields?.targetKind === 'variable' ? 'variable' : 'selector'
   const selector = block.fields?.selector ?? ''
   const variableName = block.fields?.variableName ?? ''
@@ -555,9 +584,9 @@ function TargetField({ block, domHints, variableHints, onChange, classNames: cls
           onChange={e => handleSelect(e.target.value)}
         >
           <option value="__empty__" disabled>— pick an element or variable —</option>
-          {ids.length > 0 && <optgroup label="By ID">{ids.map(h => <option key={h} value={h}>{h}</option>)}</optgroup>}
-          {classes.length > 0 && <optgroup label="By class">{classes.map(h => <option key={h} value={h}>{h}</option>)}</optgroup>}
-          {tags.length > 0 && <optgroup label="By tag">{tags.map(h => <option key={h} value={h}>{h}</option>)}</optgroup>}
+          {ids.length > 0 && <optgroup label="By ID">{ids.map(h => <option key={h} value={h}>{show(h)}</option>)}</optgroup>}
+          {classes.length > 0 && <optgroup label="By class">{classes.map(h => <option key={h} value={h}>{show(h)}</option>)}</optgroup>}
+          {tags.length > 0 && <optgroup label="By tag">{tags.map(h => <option key={h} value={h}>{show(h)}</option>)}</optgroup>}
           {variableHints.length > 0 && (
             <optgroup label="Variables">
               {variableHints.map(v => <option key={v} value={`__var__:${v}`}>{v}</option>)}

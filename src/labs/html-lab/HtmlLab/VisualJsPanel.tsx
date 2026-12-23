@@ -5,11 +5,12 @@ import {
 } from '../../visual-code/transpiler.ts'
 import { importVisualJs } from './visualJsImport'
 import {
-  BlockPalette, BlockProgram, computeDomHints, computeClassHints, computeVariableHints,
+  BlockPalette, BlockProgram, BlockEditorLookContext, computeDomHints, computeClassHints, computeVariableHints,
   type BlockEditorClassNames,
 } from '../../visual-code/BlockEditor.tsx'
 import type { Block, BlockType, Project } from '../../visual-code/types.ts'
 import type { LabElement, JsFile } from './types'
+import { blockSentence, describeTargetFor } from './blockSentences'
 import styles from './VisualJsPanel.module.css'
 
 interface Props {
@@ -223,10 +224,23 @@ export default function VisualJsPanel({ elements, html, css = '', jsFiles, activ
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tabVisitCount, activeJsFileId, jsFiles])
 
+  // The selected block's lines in the generated code (top-level block that holds it).
+  const highlighted = useMemo(() => {
+    if (!selectedBlockId) return null
+    const holds = (b: Block): boolean => b.id === selectedBlockId || (b.children ?? []).some(holds)
+    const top = blocks.find(holds)
+    return top ? generated.sourceMap[top.id] ?? null : null
+  }, [selectedBlockId, blocks, generated])
+  const codeLines = (generated.code || '// No blocks in this file yet.').split('\n')
+  const look = useMemo(() => ({ summarize: blockSentence, describeTarget: describeTargetFor(elements), childMenu: true }), [elements])
+
   return (
+    <BlockEditorLookContext.Provider value={look}>
     <div className={styles.root}>
-      <div className={styles.guide}>Visual JS · {file?.name}<br />Choose a block, fill its fields, then Run in the page preview. Changes update this file.</div>
-      {preservedSource && blocks.length > 0 && <p className={styles.guide}>This syntax is kept as an editable code block to preserve its behavior and comments.</p>}
+      <div className={styles.guide}>
+        <strong>{file?.name}</strong> · Pick a block on the left, choose its element and words, and the page updates. The JavaScript it writes is on the right.
+      </div>
+      {preservedSource && blocks.length > 0 && <p className={styles.guide}>Code the blocks can't show yet stays as a “Run this code” block, so it keeps working.</p>}
       <div className={styles.twoPane}>
 
         {/* ── Left: Block palette ── */}
@@ -240,10 +254,10 @@ export default function VisualJsPanel({ elements, html, css = '', jsFiles, activ
           />
         </div>
 
-        {/* ── Right: Program ── */}
+        {/* ── Middle: Program ── */}
         <div className={styles.program}>
           <BlockProgram
-            emptyMessage="Choose a block from the palette to begin."
+            emptyMessage={<>Start with <strong>Event Listener</strong> (“When … is clicked”), then add what should happen inside it, such as <strong>HTML Text</strong>.</>}
             blocks={blocks}
             selectedBlockId={selectedBlockId}
             onSelect={id => setSelectedBlockId(prev => prev === id ? null : id)}
@@ -260,17 +274,29 @@ export default function VisualJsPanel({ elements, html, css = '', jsFiles, activ
               <button
                 type="button"
                 className={`${styles.importBtn} ${importFlash ? styles.importBtnFlash : ''}`}
-                title="Convert the JavaScript file to visual blocks (replaces current blocks)"
+                title="Read the JavaScript file again as blocks (replaces the blocks shown)"
                 onClick={() => importFromJs(activeJsCode, activeJsFileId)}
               >
-                {importFlash ? '✓ Imported from JS' : '← Import from JS'}
+                {importFlash ? '✓ Read from the file' : 'Read the file again'}
               </button>
             ) : undefined}
           />
         </div>
 
+        {/* ── Right: the JavaScript the blocks write ── */}
+        <section className={styles.codePane} aria-label="The JavaScript these blocks write">
+          <div className={styles.programHeader}>JavaScript</div>
+          <pre className={styles.codeLines}>
+            {codeLines.map((line, i) => (
+              <span key={i} className={highlighted && i >= highlighted[0] && i <= highlighted[1] ? styles.codeLineOn : styles.codeLine}>
+                <span className={styles.lineNo} aria-hidden="true">{i + 1}</span>{line || ' '}
+              </span>
+            ))}
+          </pre>
+        </section>
+
       </div>
-      <details className={styles.sourcePreview}><summary>See generated JavaScript</summary><pre>{generated.code || '// No blocks in this file.'}</pre></details>
     </div>
+    </BlockEditorLookContext.Provider>
   )
 }

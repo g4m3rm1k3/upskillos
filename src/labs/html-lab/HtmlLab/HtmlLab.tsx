@@ -1,4 +1,5 @@
 import { useState, useReducer, useCallback, useRef, useMemo, useEffect } from "react";
+import PanelDivider from "./PanelDivider";
 import Toolbar from "./Toolbar";
 import LivePreview from "./LivePreview";
 import CodePanel from "./CodePanel";
@@ -71,18 +72,10 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
   };
 
   const [state, dispatch] = useReducer(labReducer, undefined, () => {
+    // The opening example loads exactly as if picked from the gallery (CSS,
+    // files and all), with nothing to undo.
     const exData = (EXAMPLES.find(e => e.id === "showcase") ?? EXAMPLES[0]).generate();
-    const ex = 'pages' in exData
-      ? { elements: exData.pages[0]?.elements ?? [], bodyStyles: exData.pages[0]?.bodyStyles ?? {}, jsFiles: exData.pages[0]?.jsFiles ?? [] }
-      : { elements: exData.elements, bodyStyles: exData.bodyStyles, jsFiles: jsFilesFromLegacy(exData.javascript, exData.jsFiles) };
-    return {
-      ...initialState,
-      elements: ex.elements,
-      bodyStyles: ex.bodyStyles,
-      bodyTheme: inferBodyTheme(ex.bodyStyles),
-      jsFiles: ex.jsFiles,
-      activeJsFileId: ex.jsFiles[0]?.id ?? "",
-    };
+    return { ...labReducer(initialState, { type: "LOAD_EXAMPLE", payload: exData }), history: [] };
   });
   const [codePanelWidth, setCodePanelWidth]   = useState<number>(360);
   const [propsPanelWidth, setPropsPanelWidth] = useState<number>(280);
@@ -143,13 +136,7 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
     return { id: "__multi__", tag: "div", styles: sharedStyles, attrs: {}, content: "", parentId: null, mediaQueries: [] };
   }, [multiSelectedIds, state.elements]);
 
-  const dividerDragging      = useRef<boolean>(false);
-  const dividerStartX        = useRef<number>(0);
-  const dividerStartW        = useRef<number>(0);
   const fileInputRef         = useRef<HTMLInputElement | null>(null);
-  const propsDividerDragging = useRef<boolean>(false);
-  const propsDividerStartX   = useRef<number>(0);
-  const propsDividerStartW   = useRef<number>(0);
 
   const askConfirm = useCallback((storageKey: string, message: string): Promise<boolean> => {
     if (shouldSkip(storageKey)) return Promise.resolve(true);
@@ -185,43 +172,16 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
     [state.elements, state.jsFiles],
   );
 
-  const handleDividerMouseDown = (e: React.MouseEvent): void => {
-    dividerDragging.current = true;
-    dividerStartX.current   = e.clientX;
-    dividerStartW.current   = codePanelWidth;
-    e.preventDefault();
-    const onMouseMove = (ev: MouseEvent): void => {
-      if (!dividerDragging.current) return;
-      const delta = ev.clientX - dividerStartX.current;
-      setCodePanelWidth(Math.max(200, Math.min(640, dividerStartW.current + delta)));
-    };
-    const onUp = (): void => {
-      dividerDragging.current = false;
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onUp);
-  };
-
-  const handlePropsDividerMouseDown = (e: React.MouseEvent): void => {
-    propsDividerDragging.current = true;
-    propsDividerStartX.current   = e.clientX;
-    propsDividerStartW.current   = propsPanelWidth;
-    e.preventDefault();
-    const onMouseMove = (ev: MouseEvent): void => {
-      if (!propsDividerDragging.current) return;
-      const delta = propsDividerStartX.current - ev.clientX;
-      setPropsPanelWidth(Math.max(200, Math.min(560, propsDividerStartW.current + delta)));
-    };
-    const onUp = (): void => {
-      propsDividerDragging.current = false;
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onUp);
-    };
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", onUp);
-  };
+  // Visual JS needs room: while it is open the left panel has its own,
+  // wider width, which the divider adjusts instead.
+  const mainRef = useRef<HTMLDivElement | null>(null);
+  const [visualOpen, setVisualOpen] = useState(false);
+  const [visualPanelWidth, setVisualPanelWidth] = useState<number | null>(null);
+  const mainWidth = mainRef.current?.clientWidth ?? 1200;
+  const leftWidth = visualOpen
+    ? (visualPanelWidth ?? Math.max(codePanelWidth, Math.round(mainWidth * 0.56)))
+    : codePanelWidth;
+  const leftMax = visualOpen ? Math.max(640, mainWidth - 380) : 640;
 
   const handleFileImport = useCallback(async (e: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
     const files = Array.from(e.target.files ?? []);
@@ -444,13 +404,14 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
         />
       )}
 
-      <div className={styles.main}>
+      <div className={styles.main} ref={mainRef}>
         <CodePanel
           html={generatedCode}
           css={generatedCss}
           jsFiles={state.jsFiles}
           activeJsFileId={state.activeJsFileId}
-          width={codePanelWidth}
+          width={leftWidth}
+          onTabChange={(tab) => setVisualOpen(tab === "visual")}
           selectedId={state.selectedId}
           elements={state.elements}
           multiSelectedIds={multiSelectedIds}
@@ -480,7 +441,8 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
           onInsertTemplate={(template, autoTheme) =>
             dispatch({ type: "INSERT_TEMPLATE", payload: { template, autoTheme } })
           }
-          onInsertJsPreset={(template, code) => {
+          onInsertJsPreset={(template, code, css) => {
+            if (css) dispatch({ type: "ADD_PRESET_CSS", payload: css });
             dispatch({ type: "INSERT_TEMPLATE", payload: { template } });
             dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), code) });
           }}
@@ -501,7 +463,15 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
           }
         />
 
-        <div className={styles.divider} onMouseDown={handleDividerMouseDown} />
+        <PanelDivider
+          className={styles.divider}
+          label="Resize the code panel"
+          value={leftWidth}
+          min={200}
+          max={leftMax}
+          direction={1}
+          onChange={visualOpen ? setVisualPanelWidth : setCodePanelWidth}
+        />
 
         <LivePreview
           elements={state.elements} bodyStyles={state.bodyStyles} customCss={state.customCss}
@@ -514,7 +484,15 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
           onSelect={(id) => { dispatch({ type: "SELECT", payload: id }); setMultiSelectedIds([]); }}
         />
         {!previewMode && (<>
-            <div className={styles.propsDivider} onMouseDown={handlePropsDividerMouseDown} />
+            <PanelDivider
+              className={styles.propsDivider}
+              label="Resize the Properties panel"
+              value={propsPanelWidth}
+              min={200}
+              max={560}
+              direction={-1}
+              onChange={setPropsPanelWidth}
+            />
             <PropertiesPanel
               style={{ width: propsPanelWidth, flexShrink: 0 }}
               element={selectedElement}
@@ -551,7 +529,8 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
                 dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), snippet) });
                 bumpJsJumpToken();
               }}
-              onInsertJsPreset={(template, code) => {
+              onInsertJsPreset={(template, code, css) => {
+            if (css) dispatch({ type: "ADD_PRESET_CSS", payload: css });
                 dispatch({ type: "INSERT_TEMPLATE", payload: { template } });
                 dispatch({ type: "APPEND_MAIN_JS", payload: appendJavascriptSnippet(mainJsCode(state.jsFiles), code) });
                 bumpJsJumpToken();
