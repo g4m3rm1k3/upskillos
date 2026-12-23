@@ -156,6 +156,22 @@ const PALETTES: Record<string, CodeLensUiPalette> = {
   },
 }
 
+// The palette for the app's light mode. The field names keep their dark-mode
+// meaning ("textBright" is the strongest text, "amberDeep" a quiet amber
+// background), so every panel reads the same in either mode.
+export const LIGHT_PALETTE: CodeLensUiPalette = {
+  bg: '#f1f5f9', headerBg: '#ffffff', panelBg: '#ffffff', panelBg2: '#f8fafc',
+  border: '#e2e8f0', borderStrong: '#cbd5e1',
+  textFaint: '#64748b', textMuted: '#526074', textDim: '#475569',
+  text: '#1e293b', textBright: '#0f172a', textSoft: '#334155',
+  accent: '#4f46e5', accentBright: '#4338ca', accentSolid: '#6366f1', accentDeep: '#4338ca',
+  accentBg: '#eef2ff', accentBgSolid: '#e0e7ff',
+  cyan: '#0e7490', green: '#15803d', greenBright: '#047857', greenDeep: '#dcfce7',
+  amber: '#b45309', amberSoft: '#92400e', amberDeep: '#fef3c7',
+  pink: '#be185d', purple: '#6d28d9',
+  red: '#dc2626', redSoft: '#b91c1c', redSolid: '#ef4444', redDeep: '#dc2626',
+}
+
 function extractHex(str: string): string | null {
   if (!str) return null;
   const match = str.match(/#([0-9a-fA-F]{3,8})/);
@@ -207,6 +223,12 @@ export const CODELENS_THEMES: CodeLensTheme[] = Object.entries(STUDIO_THEMES).ma
 
 export const DEFAULT_CODELENS_THEME_ID = 'default'
 
-export function getCodeLensTheme(id: string): CodeLensTheme {
-  return CODELENS_THEMES.find(t => t.id === id) ?? CODELENS_THEMES.find(t => t.id === DEFAULT_CODELENS_THEME_ID)!
+/** The theme for an app theme id. `light` is the app's light mode: a theme that
+ *  has a light variant (or is light only) then gets the light palette. */
+export function getCodeLensTheme(id: string, light = false): CodeLensTheme {
+  const theme = CODELENS_THEMES.find(t => t.id === id) ?? CODELENS_THEMES.find(t => t.id === DEFAULT_CODELENS_THEME_ID)!
+  const def: any = (STUDIO_THEMES as any)[theme.id]
+  const useLight = def?.forceLight || (light && def?.dynamic)
+  if (!useLight) return theme
+  return { ...theme, monaco: def.monacoLight ?? 'open-calc-light', ui: LIGHT_PALETTE }
 }

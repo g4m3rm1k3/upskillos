@@ -75,7 +75,7 @@ export default function InspectorWorkspace({ state, onChange, tabs, render }: {
           <section aria-label={`Inspector pane ${index + 1}`} onDragOver={e => {
             if (e.dataTransfer.types.includes(DRAG_TYPE)) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOver(index) }
           }} onDrop={e => drop(e)} style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, border: `1px solid ${dragging && over === index ? ui.accent : ui.border}`, borderRadius: 8, overflow: 'hidden' }}>
-            <div role="tablist" aria-label={`Pane ${index + 1} tabs`} style={{ display: 'flex', overflowX: 'auto', flexShrink: 0, padding: 3, gap: 3, background: ui.panelBg }}>
+            <div role="tablist" aria-label={`Pane ${index + 1} tabs`} style={{ display: 'flex', flexWrap: 'wrap', flexShrink: 0, padding: 3, gap: 3, background: ui.panelBg }}>
               {visible.map(tab => <button key={tab.id} role="tab" id={`inspector-tab-${tab.id}`} aria-controls={`inspector-pane-${index}`} aria-selected={active === tab.id} tabIndex={active === tab.id ? 0 : -1}
                 draggable onDragStart={e => { e.dataTransfer.setData(DRAG_TYPE, tab.id); e.dataTransfer.effectAllowed = 'move'; setDragging(tab.id) }} onDragEnd={() => { setDragging(null); setOver(null) }}
                 onDrop={e => drop(e, tab.id)}

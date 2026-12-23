@@ -63,6 +63,23 @@ import { describedValue, isDescribedValue } from './describedValue'
 // Playback speeds are shared with MeshLab's algorithm traces (utils/playback).
 const SPEED_CONFIG = CODE_SPEEDS
 
+/** The note after a code line, cut to the room left on that line so it never
+ *  wraps under the code (the editor wraps long lines, and a note that wrapped
+ *  split the line it explains). No note when too little room is left: the
+ *  Explain pane says it in full. */
+function fitHint(ed: any, monacoNs: any, line: number, text: string): string {
+  const model = ed?.getModel?.()
+  if (!model || !text) return ''
+  const charW: number = ed.getOption(monacoNs.editor.EditorOption.fontInfo)?.typicalHalfwidthCharacterWidth || 7.8
+  const tab = ' '.repeat(model.getOptions().tabSize ?? 2)
+  const used = model.getLineContent(line).replace(/\t/g, tab).length * charW
+  const room = ed.getLayoutInfo().contentWidth - used - 2 * charW
+  // The editor wraps by its own font's width, whatever size the note is drawn at.
+  const max = Math.floor(room / charW) - 2
+  if (max < 16) return ''
+  return text.length <= max ? text : text.slice(0, max - 1).trimEnd() + '…'
+}
+
 function limitGuidance(kind: ExecutionLimitKind): string {
   if (kind === 'steps' || kind === 'events' || kind === 'timeout') {
     return 'This often means a loop never finishes or its condition is not being updated. Check the loop condition and the variables changed inside it.'
@@ -397,7 +414,7 @@ function PrimaryRunBtn({ onClick, disabled = false, children }: PrimaryRunBtnPro
         boxShadow: disabled ? 'none' : (hover ? '0 0 15px rgba(147, 51, 234, 0.6)' : '0 0 8px rgba(79, 70, 229, 0.4)'),
         borderRadius: 6, padding: '5px 14px',
         cursor: disabled ? 'default' : 'pointer',
-        fontSize: 13, fontWeight: 700,
+        fontSize: 13, fontWeight: 700, whiteSpace: 'nowrap',
         display: 'flex', alignItems: 'center', gap: 6,
         transform: hover && !disabled ? 'scale(1.03)' : 'scale(1)',
         transition: 'all 0.15s ease-out',
@@ -932,6 +949,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   const programReadsInput = project ? Object.values(project.files).some(text => /\binput\s*\(/.test(text)) : readsInput(source, lang)
   useEffect(() => { if (programReadsInput) setInputOpen(true) }, [programReadsInput])
   const eventListRef                = useRef<HTMLDivElement>(null)
+  const [layoutTick, setLayoutTick] = useState(0)
   const editorRef                   = useRef<Parameters<NonNullable<Parameters<typeof Editor>[0]['onMount']>>[0] | null>(null)
   const decorRef                    = useRef<string[]>([])
   const bpDecorRef                  = useRef<string[]>([])
@@ -1053,7 +1071,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
     }
     const explain = currentEvent ? explainEvent(currentEvent) : undefined
     // The editor shows plain text: drop the backticks that mark code in the panels.
-    const hintText = explain?.summary ? '   ⟵ ' + explain.summary.replace(/`/g, '').slice(0, 72) : ''
+    const hintText = explain?.summary ? fitHint(ed, monaco, line, '   ⟵ ' + explain.summary.replace(/`/g, '').slice(0, 72)) : ''
     // The `after` widget anchors to the RANGE's end column, not to the end
     // of the line's actual content — anchoring at column 1 (as this used to)
     // rendered the hint before any code on the line, where it was invisible.
@@ -1126,7 +1144,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
     shadowDecorRef.current = ed.deltaDecorations(shadowDecorRef.current,
       [...lastEventPerLine.entries()].map(([line, evt]) => {
         const summary = explainEvent(evt).summary
-        const hintText = summary ? '   ⟵ ' + summary.replace(/`/g, '').slice(0, 60) : ''
+        const hintText = summary ? fitHint(ed, monaco, line, '   ⟵ ' + summary.replace(/`/g, '').slice(0, 60)) : ''
         const endCol = model?.getLineMaxColumn(line) ?? 1
         return {
           range: new monaco.Range(line, 1, line, endCol),
@@ -1140,7 +1158,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
         }
       })
     )
-  }, [step, execution, monaco, source, viewed, project])
+  }, [step, execution, monaco, source, viewed, project, layoutTick])
 
   // Auto-scroll event list to current step
   useEffect(() => {
@@ -1556,8 +1574,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
           background: rgba(99,102,241,0.14) !important;
           border-left: 3px solid #6366f1 !important;
         }
+        @media (max-width: 1560px) { .cl-wide-label { display: none } }
         .cl-inline-hint {
-          color: #fbbf24 !important;
+          color: ${ui.amber} !important;
           opacity: 0.9 !important;
           font-style: italic !important;
           font-size: 11.5px !important;
@@ -1575,7 +1594,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
           border-radius: 2px;
         }
         .cl-inline-hint-dim {
-          color: #64748b !important;
+          color: ${ui.textMuted} !important;
           opacity: 0.65 !important;
           font-style: italic !important;
           font-size: 11px !important;
@@ -1600,7 +1619,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
       `}</style>
       {/* ── Header ── */}
       <div style={{
-        display: 'flex', alignItems: 'center', gap: 10,
+        display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', rowGap: 6,
         padding: '8px 14px', borderBottom: `1px solid ${ui.border}`,
         background: ui.headerBg, flexShrink: 0,
       }}>
@@ -1614,7 +1633,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
         </button>
         <Code2 size={17} color={ui.accent} />
         <span style={{ fontWeight: 700, fontSize: 14 }}>CodeLens</span>
-        <span style={{ fontSize: 12, color: ui.textFaint }}>· Execution Visualizer</span>
+        <span className="cl-wide-label" style={{ fontSize: 12, color: ui.textFaint }}>· Execution Visualizer</span>
         {runHost && <span style={{ fontSize: 11, color: ui.textFaint }} title="Where the last run happened">· ran on {runHost}</span>}
         {running && runProgress && !project && <span style={{ fontSize: 11, color: ui.amberSoft }} role="status">· {runProgress}</span>}
 
@@ -1698,7 +1717,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
           {CODE_TABS.map(({ id, label, icon: Icon }) => (
             <Btn key={id} onClick={() => setCodeModalTab(id)} title={`View ${label}`}>
               <Icon size={12} />
-              {label}
+              <span className="cl-wide-label">{label}</span>
             </Btn>
           ))}
 
@@ -1709,20 +1728,20 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
             title="Open floating watch window"
           >
             <Eye size={12} />
-            Watch
+            <span className="cl-wide-label">Watch</span>
           </Btn>
 
           {/* What heap, frame, #1 and the other words in the panels mean */}
           <Btn onClick={() => setWordsAt('top')} active={!!wordsAt} title="What the words in the panels mean (heap, frame, #1, …)">
             <BookA size={12} />
-            Words
+            <span className="cl-wide-label">Words</span>
           </Btn>
 
           {/* Theme picker — now recolors the whole UI, not just the editor */}
           <div style={{ position: 'relative' }}>
-            <Btn onClick={() => setShowThemes(v => !v)} active={showThemes} title="Theme">
+            <Btn onClick={() => setShowThemes(v => !v)} active={showThemes} title={`Theme: ${activeTheme.label}`}>
               <Palette size={12} />
-              {activeTheme.label}
+              <span className="cl-wide-label">{activeTheme.label}</span>
             </Btn>
             {showThemes && (
               <div style={{
@@ -2032,6 +2051,8 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
                 beforeMount={setupOpenCalcMonaco}
                 onMount={(ed, mo) => {
                   editorRef.current = ed
+                  // The line notes are cut to the editor's width: fit them again when it changes.
+                  ed.onDidLayoutChange(() => setLayoutTick(t => t + 1))
                   ed.onMouseDown((e) => {
                     const T = mo.editor.MouseTargetType
                     if (
@@ -2194,12 +2215,13 @@ export default function CodeLens(props: CodeLensProps) {
 // Converts `backtick-wrapped` segments in explanation strings to styled <code>.
 
 function InlineText({ text }: { text?: string }) {
+  const { theme: { ui } } = useCodeLensTheme()
   if (!text) return null
   const parts = String(text).split(/(`[^`\n]+`)/)
   return parts.map((part, i) =>
     part.startsWith('`') && part.endsWith('`') ? (
       <code key={i} style={{
-        background: '#1e293b', color: '#7dd3fc',
+        background: ui.border, color: ui.cyan,
         padding: '1px 5px', borderRadius: 3,
         fontSize: '0.88em', fontFamily: 'JetBrains Mono, monospace',
       }}>{part.slice(1, -1)}</code>

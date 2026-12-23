@@ -29,10 +29,10 @@ export function CodeLensThemeProvider({ children }: { children: ReactNode }) {
 }
 
 export function useCodeLensTheme(): CodeLensThemeContextValue {
-  const { studioTheme, setStudioTheme } = useGlobalTheme()
+  const { studioTheme, setStudioTheme, isDarkGlobal } = useGlobalTheme()
   return {
     themeId: studioTheme,
     setThemeId: setStudioTheme,
-    theme: getCodeLensTheme(studioTheme),
+    theme: getCodeLensTheme(studioTheme, !isDarkGlobal),
   }
 }
