@@ -7,9 +7,10 @@ export const meta = {
 }
 
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import CodeLens from './codelens/CodeLens'
+import { readProgramLink } from './codelens/programLink'
 
 interface CodelensHandoff { code?: string; lang?: string }
 
@@ -34,7 +35,9 @@ function peekLessonReturn(): { path: string | null; label: string | null } {
 
 export default function CodeLensPage() {
   const navigate = useNavigate()
-  const [handoff] = useState(peekHandoff)
+  const location = useLocation()
+  // A program handed over inside the app, else one in the link (#/codelens?lang=…&code=…).
+  const [handoff] = useState(() => peekHandoff() ?? readProgramLink(location.search))
   const [lessonReturn] = useState(peekLessonReturn)
   const cleanedUp = useRef(false)
 

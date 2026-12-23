@@ -36,6 +36,7 @@ import ProjectBar from './ProjectBar'
 import { GlossaryContext, IdText, Term } from './Term'
 import { glossaryEntries, type GlossaryId } from './glossary'
 import { canOpenProjects, pickProject, rememberProject, TRY_FILE, type CodeLensProject } from './projectSession'
+import { FILE_ACCEPT, MAX_FILE_BYTES, NATIVE_LANGS, languageOfFile, programLink } from './programLink'
 import StagePanel from './StagePanel'
 import PackagesDialog from './PackagesDialog'
 import ExpressionSteps from './ExpressionSteps'
@@ -54,7 +55,7 @@ import type {
 import {
   ChevronRight, ChevronDown, Code2, Boxes, Braces, ArrowLeft,
   Zap, Play, Pause, StepForward, StepBack, SkipForward, Terminal,
-  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, BookA, RotateCcw, Package, FolderOpen,
+  Palette, Info, Network, Layers, GitBranch, X, Eye, Square, BookOpen, BookA, RotateCcw, Package, FolderOpen, FileUp, Link2,
   type LucideIcon,
 } from 'lucide-react'
 import { describedValue, isDescribedValue } from './describedValue'
@@ -363,7 +364,7 @@ function Btn({ onClick, disabled = false, title, children, active = false }: Btn
         color: disabled ? ui.textFaint : active ? ui.accentBright : ui.textSoft,
         borderRadius: 6, padding: '4px 10px',
         cursor: disabled ? 'default' : 'pointer',
-        fontSize: 12, fontWeight: 600,
+        fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap',
         display: 'flex', alignItems: 'center', gap: 5,
         transition: 'all 0.12s',
       }}
@@ -891,7 +892,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   // Project mode (desktop): a folder instead of one program (projectSession.ts). `viewed` is the
   // file in the editor: it follows the trace, and the learner can look at another.
   const [project, setProject]       = useState<CodeLensProject | null>(null)
-  const [projectError, setProjectError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [viewed, setViewed]         = useState(TRY_FILE)
   const source = !project ? program : viewed === TRY_FILE ? project.code : project.files[viewed] ?? ''
   const viewedRef = useRef<string | null>(null)   // for editor callbacks, which outlive a render
@@ -942,20 +943,23 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   // Languages beyond JS/TS/Python, offered only where they can actually run: C and C++
   // need the desktop app with GDB; Go needs the CodeLens backend with go and dlv.
   const [extraLangs, setExtraLangs] = useState<Lang[]>([])
+  // Set once both checks above have answered, so a language missing here can be said to be missing.
+  const [toolsChecked, setToolsChecked] = useState(false)
   // The desktop app's CodeLens Python environment, for the Packages menu; null elsewhere.
   const [pythonEnv, setPythonEnv]   = useState<CodeLensPythonStatus | null>(null)
   const [showPackages, setShowPackages] = useState(false)
   useEffect(() => { codelensPythonStatus().then(setPythonEnv) }, [])
   useEffect(() => {
     let alive = true
-    nativeToolchains().then(toolchains => {
+    const native = nativeToolchains().then(toolchains => {
       if (!alive || !toolchains) return
-      const native = (['c', 'cpp', 'cs'] as NativeLang[]).filter(l => toolchains.languages[l])
-      setExtraLangs(current => [...new Set([...current, ...native])])
+      const found = (['c', 'cpp', 'cs'] as NativeLang[]).filter(l => toolchains.languages[l])
+      setExtraLangs(current => [...new Set([...current, ...found])])
     })
-    checkBackendTools().then((tools: any) => {
+    const backend = checkBackendTools().then((tools: any) => {
       if (alive && tools?.go?.ok && tools?.dlv?.ok) setExtraLangs(current => [...new Set([...current, 'go' as Lang])])
     })
+    Promise.allSettled([native, backend]).then(() => { if (alive) setToolsChecked(true) })
     return () => { alive = false }
   }, [])
   const runGenerationRef           = useRef(0)
@@ -1252,19 +1256,57 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
     setPlaying(false)
     setBreakpoints(new Set())
     setLoadedExample(null)
-    setProjectError(null)
+    setLoadError(null)
     setProject(next)
     if (next) { setLang('py'); setViewed(next.entry) }
   }, [abandonActiveRun])
   const openProject = useCallback(async () => {
     const picked = await pickProject()
     if (picked.project) switchProject(picked.project)
-    else if (picked.error) setProjectError(picked.error)
+    else if (picked.error) setLoadError(picked.error)
   }, [switchProject])
   const updateProject = useCallback((change: Partial<CodeLensProject>) => {
     setProject(current => current && { ...current, ...change })
   }, [])
   useEffect(() => { if (project) rememberProject(project) }, [project])
+
+  // Open file: one source file from disk into the editor, its language from its extension. A file
+  // replaces the program in the editor like a Library example does; it never runs by itself.
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const openFile = useCallback(async (file: File | undefined) => {
+    if (!file) return
+    const fileLang = languageOfFile(file.name)
+    if (!fileLang) { setLoadError(`${file.name}: CodeLens can't step through this kind of file. It reads ${FILE_ACCEPT.split(',').join(' ')}.`); return }
+    if (file.size > MAX_FILE_BYTES) { setLoadError(`${file.name} is ${(file.size / 1e6).toFixed(1)} MB: too large to step through. Open a single source file.`); return }
+    let text: string
+    try { text = await file.text() } catch (e) { setLoadError(`${file.name} could not be read: ${(e as Error).message}`); return }
+    if (project) switchProject(null)
+    abandonActiveRun()
+    setLang(fileLang)
+    setSource(text)
+    setInputText('')
+    setExecution(null)
+    setStep(0)
+    setModel(null)
+    setBreakpoints(new Set())
+    setLoadedExample(null)
+    setLoadError(null)
+  }, [project, switchProject, abandonActiveRun])
+
+  // Copy link: the program in the editor as a link that opens it here (programLink.ts). Offered only
+  // where the app has an address others can open; the desktop app has none.
+  const shareable = typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)
+  const [linkCopied, setLinkCopied] = useState(false)
+  const copyLink = useCallback(async () => {
+    const made = programLink(window.location.href, { code: program, lang })
+    if ('error' in made) { setLoadError(made.error); return }
+    try {
+      await navigator.clipboard.writeText(made.link)
+      setLoadError(null)
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 2000)
+    } catch { setLoadError('The browser would not let CodeLens copy the link.') }
+  }, [program, lang])
 
   const handleContinue = useCallback(() => {
     if (!execution) return
@@ -1619,6 +1661,19 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
           <BookOpen size={12} /> Library
         </Btn>
 
+        {/* One file from disk (programLink.ts): its language comes from its extension */}
+        <Btn onClick={() => fileInputRef.current?.click()} title="Open a source file from your computer to step through">
+          <FileUp size={12} /> Open file
+        </Btn>
+        <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} hidden aria-label="Source file to open"
+          onChange={e => { openFile(e.target.files?.[0]); e.target.value = '' }} />
+
+        {shareable && !project && (
+          <Btn onClick={copyLink} active={linkCopied} title="Copy a link that opens this program in CodeLens">
+            <Link2 size={12} /> {linkCopied ? 'Link copied' : 'Copy link'}
+          </Btn>
+        )}
+
         {/* Desktop app: a whole project folder, stepped through across its files (projectSession.ts) */}
         {pythonEnv && canOpenProjects() && (
           <Btn onClick={openProject} active={!!project} title="Open a folder with a Python program in it and step through all its files">
@@ -1740,8 +1795,13 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
         )}
       </div>
 
-      {projectError && (
-        <div role="alert" style={{ padding: '7px 14px', fontSize: 12, color: ui.redSoft, borderBottom: `1px solid ${ui.border}` }}>{projectError}</div>
+      {loadError && (
+        <div role="alert" style={{ padding: '7px 14px', fontSize: 12, color: ui.redSoft, borderBottom: `1px solid ${ui.border}` }}>{loadError}</div>
+      )}
+      {toolsChecked && NATIVE_LANGS.includes(lang) && !extraLangs.includes(lang) && (
+        <div role="status" style={{ padding: '7px 14px', fontSize: 12, color: ui.amberSoft, borderBottom: `1px solid ${ui.border}` }}>
+          This is {LANGUAGE_LABELS[lang] ?? lang} code. CodeLens steps through {LANGUAGE_LABELS[lang] ?? lang} only {lang === 'go' ? 'with the CodeLens backend running (npm run backend) and go and dlv installed' : 'in the desktop app, with its compiler installed'}. You can read and edit it here, but Run can't trace it.
+        </div>
       )}
       {project && (
         <ProjectBar project={project} viewed={viewed} events={execution?.events ?? []} running={running} progress={runProgress}

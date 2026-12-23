@@ -9,6 +9,7 @@ Format: [Semantic Versioning](https://semver.org). Dates are YYYY-MM-DD.
 ## [Unreleased]
 
 ### Added
+- CodeLens: a link opens CodeLens with a program in the editor (`#/codelens?lang=cs&code=…`; it never runs until Run is pressed), **Copy link** makes one from the editor, and **Open file** loads a source file from disk in any language CodeLens traces (`src/labs/codelens/codelens/programLink.ts`). A language this app can't run says so instead of failing at Run.
 - 30-course curriculum (up from initial 24): SQL Fundamentals, Python+SQL, NoSQL Databases, Applied Statistics, Command Line, C++ Programming
 - Agent workflow documentation system (`docs/AGENT_WORKFLOW.md`)
 - Automated doc-drift checker (`scripts/check-doc-drift.js`)
