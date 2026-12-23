@@ -35,10 +35,34 @@ describe('lessons', () => {
   })
 })
 
+describe('learn once, use it everywhere', () => {
+  // Built modules carry the course section, the pencil working, a shop-floor use and the ML link,
+  // and both code blocks prove the numbers their text quotes (docs/plans/statistics-lab-plan.md).
+  it('every lesson of module 1 has all four, with checks', () => {
+    for (const l of LESSONS.filter(x => x.module === 'Describing data')) {
+      expect(l.course, l.id).toBeTruthy()
+      expect(l.ml, l.id).toBeTruthy()
+      for (const key of ['byHand', 'atWork']) {
+        expect(l[key]?.code, `${l.id}.${key}`).toBeTruthy()
+        expect(l[key].expect?.length, `${l.id}.${key}.expect`).toBeGreaterThan(0)
+      }
+    }
+  })
+})
+
 describe.each(LESSONS.map(l => [l.id, l]))('%s', (id, lesson) => {
   it('the worked example runs', async () => {
     await expect(run(lesson.demo.code)).resolves.toBeNull()
   }, 120000)
+  // The pencil working and the at-work example: their code runs, and the numbers the text quotes are
+  // the numbers Python gets (each block's `expect`, in the same form as challenge checks).
+  for (const key of ['byHand', 'atWork']) {
+    if (!lesson[key]?.code) continue
+    it(`${key} code runs and agrees with the text`, async () => {
+      const results = await run(lesson[key].code, lesson[key].expect ?? [])
+      ;(results ?? []).forEach((pass, i) => expect(pass, `${id} ${key}: ${lesson[key].expect[i].name}`).toBe(true))
+    }, 120000)
+  }
   it('the solution passes every check', async () => {
     const results = await run(lesson.challenge.solution, lesson.challenge.checks)
     results.forEach((pass, i) => expect(pass, `${id}: ${lesson.challenge.checks[i].name}`).toBe(true))

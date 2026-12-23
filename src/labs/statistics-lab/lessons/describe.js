@@ -24,6 +24,67 @@ export const describeLessons = [
       { tex: 'x_1, x_2, \\dots, x_n', say: 'The values of one variable, one per case: for example the 32 ranges.' },
     ],
     procedure: ['Read the file, then look at `df.shape` and `df.head()` before anything else.', 'For each column ask: numeric or categorical? Does averaging it mean something?', 'Check `df.dtypes`: a column of numbers read as `object` means some cell is not a number.'],
+    course: '1.1, 1.4',
+    byHand: {
+      title: 'Read a table before you compute anything',
+      work: `Here is a whole CSV file, as text:
+
+\`\`\`
+part,machine,diameter_mm,passed
+P1,A,25.002,yes
+P2,B,24.995,yes
+P3,A,25.011,no
+\`\`\`
+
+**1. Rows and columns.** The first line is the header. That leaves **3 rows**, one per part (one **observation** each), and **4 columns** (one **variable** each). Its shape is 3 × 4.
+
+**2. What kind is each column?**
+
+| Column | Kind | Can you average it? |
+|---|---|---|
+| part | identifier | No: P1 is a name, not an amount |
+| machine | categorical (a label) | No: count it instead |
+| diameter_mm | numeric, continuous | Yes |
+| passed | categorical (yes or no) | Count it, or the share of yes |
+
+**3. What pandas will decide.** A column becomes numbers only if **every** cell is a number. Only diameter_mm qualifies: \`float64\`. The other three stay text: \`object\`.`,
+      code: `import io
+import pandas as pd
+
+text = """part,machine,diameter_mm,passed
+P1,A,25.002,yes
+P2,B,24.995,yes
+P3,A,25.011,no"""
+parts = pd.read_csv(io.StringIO(text))   # read the text as if it were a file
+print(parts.shape)       # (3, 4): rows, columns
+print(parts.dtypes)      # one type per column
+print(parts['passed'].value_counts())   # count a category; don't average it`,
+      expect: [
+        { name: 'shape', expr: 'parts.shape == (3, 4)', message: '' },
+        { name: 'numeric', expr: "str(parts['diameter_mm'].dtype) == 'float64'", message: '' },
+        { name: 'text', expr: "str(parts['machine'].dtype) == 'object'", message: '' },
+      ],
+      after: 'Your pencil answers (3 rows, 4 columns, one numeric column) are exactly what `shape` and `dtypes` print.',
+    },
+    atWork: {
+      title: 'One typed note turns a column of measurements into text',
+      story: `A gauge export has a diameter column. On one line an inspector typed **rework** instead of a number. pandas then reads the **whole column as text**, and \`.mean()\` fails or gives nonsense.
+
+The fix is to convert on purpose and count what didn't convert: \`pd.to_numeric(..., errors='coerce')\` turns anything that isn't a number into **NaN** (missing). Then look at the missing rows before deciding what to do. Dropping them quietly can hide exactly the parts you care about: the reworked ones.`,
+      code: `import pandas as pd
+
+gauge = pd.DataFrame({'part': ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'],
+                      'diameter_mm': ['25.002', '24.998', '25.001', 'rework', '24.997', '25.003']})
+print(gauge['diameter_mm'].dtype)          # object: text, because of one cell
+gauge['diameter_mm'] = pd.to_numeric(gauge['diameter_mm'], errors='coerce')
+print(gauge[gauge['diameter_mm'].isna()])  # the row that did not convert
+print(round(gauge['diameter_mm'].mean(), 4), 'from', gauge['diameter_mm'].count(), 'parts')`,
+      expect: [
+        { name: 'one missing', expr: "gauge['diameter_mm'].isna().sum() == 1", message: '' },
+        { name: 'five counted', expr: "gauge['diameter_mm'].count() == 5", message: '' },
+      ],
+    },
+    ml: `A machine-learning data set is exactly this table: **one row per example, one column per feature**, plus the column you want to predict. In scikit-learn the features are called **X** and the answer column **y**. Models need numbers only, so a categorical column like machine becomes one 0/1 column per label (\`pd.get_dummies\`, "one-hot encoding"), and missing values must be dealt with before training: most models refuse NaN.`,
     prediction: { question: 'The `model` column holds names like "Metro". What dtype will pandas give it, and what will `.mean()` do on it?', answer: '`object` (text). The mean of text has no meaning: pandas raises a TypeError, because it cannot add the names up.' },
     demo: {
       code: `import pandas as pd
@@ -90,6 +151,68 @@ n_cargo = (bikes['type'] == 'cargo').sum()`,
       { tex: '\\tilde x', say: 'The median: the middle of the sorted values.' },
     ],
     procedure: ['Compute both the mean and the median.', 'If they differ a lot, look for an outlier or a long tail on the side the mean moved toward.', 'Report the median for skewed data such as prices or incomes; the mean when the data is roughly symmetric.'],
+    course: '1.12',
+    byHand: {
+      title: 'Five bikes, one of them misread',
+      work: `Five ranges, in km: **48, 50, 47, 49, 101**. The 101 is a misread.
+
+**The mean: add, then share equally.** $\\bar x = \\dfrac{48+50+47+49+101}{5} = \\dfrac{295}{5} = 59$ km. Four of the five bikes went less far than "average".
+
+**The median: sort, then take the middle.**
+
+| Position | 1 | 2 | **3** | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| Sorted value | 47 | 48 | **49** | 50 | 101 |
+
+With n = 5 the middle is position $(n+1)/2 = 3$: the median is **49** km. The 101 could be 1,000 and the median would not move.
+
+**An even count has no single middle.** For 47, 48, 49, 50, average the two middle values: $(48 + 49)/2 = 48.5$.`,
+      code: `import numpy as np
+import pandas as pd
+
+ranges = np.array([48, 50, 47, 49, 101])
+n = len(ranges)                   # 5
+mean = ranges.sum() / n           # 295 / 5 = 59
+in_order = np.sort(ranges)        # 47, 48, 49, 50, 101
+median = in_order[(n + 1) // 2 - 1]   # position 3, but Python counts from 0, so index 2
+print(mean, in_order, median)
+
+# The short way:
+print(pd.Series(ranges).mean(), pd.Series(ranges).median())`,
+      expect: [
+        { name: 'mean', expr: 'mean == 59', message: '' },
+        { name: 'median', expr: 'median == 49 and pd.Series(ranges).median() == 49', message: '' },
+        { name: 'even count', expr: 'pd.Series([47, 48, 49, 50]).median() == 48.5', message: '' },
+      ],
+      after: 'Note the index: the 3rd value is `in_order[2]`, because Python counts from 0. That off-by-one is the most common bug in a hand-written median.',
+    },
+    atWork: {
+      title: 'Cycle times: the median for "typical", the mean for output',
+      story: `Ten cycle times on a press, in seconds: nine around 44 and one **122** when a part jammed. The **median is 44 s** and the **mean is 52 s**. Which is right?
+
+Both, for different questions. A typical cycle is the median, 44 s. But an 8-hour shift (28,800 s) makes **28,800 ÷ mean** parts, because jams really do eat the time:
+
+| Planned with | Parts per shift |
+|---|---:|
+| median, 44 s | about 655 |
+| mean, 52 s | about 554 |
+
+Plan output with the median and you promise about 100 parts a shift that the press won't make. Use the median to describe a typical cycle, and the mean whenever the total matters.`,
+      code: `import pandas as pd
+
+cycle_s = pd.Series([44, 45, 43, 44, 46, 44, 45, 43, 44, 122])
+print('median', cycle_s.median(), 's   mean', cycle_s.mean(), 's')
+shift_s = 8 * 60 * 60
+print('parts per shift, planned from the median:', round(shift_s / cycle_s.median()))
+print('parts per shift, planned from the mean:  ', round(shift_s / cycle_s.mean()))
+print('check: total time for 10 parts =', cycle_s.sum(), 's = 10 x mean')`,
+      expect: [
+        { name: 'median', expr: 'cycle_s.median() == 44', message: '' },
+        { name: 'mean', expr: 'cycle_s.mean() == 52', message: '' },
+        { name: 'parts', expr: 'round(shift_s / cycle_s.median()) == 655 and round(shift_s / cycle_s.mean()) == 554', message: '' },
+      ],
+    },
+    ml: `Training a model means choosing the "middle" that makes its errors smallest. A model scored by **squared error** (MSE) is pulled toward the **mean**, outliers and all. One scored by **absolute error** (MAE) is pulled toward the **median**, and shrugs off a few wild values. The simplest model of all predicts the training mean for everyone. Every real model has to beat that **baseline** before it is worth anything (scikit-learn's \`DummyRegressor\`).`,
     prediction: { question: 'Ten bikes have ranges around 47 km. One is re-measured: 150 km, not 48.9. Which moves more, the mean or the median?', answer: 'The mean: it rises by (150 − 48.9) / 10 ≈ 10 km. The median stays put, because the two middle values are unchanged.' },
     demo: {
       code: `import pandas as pd
@@ -158,6 +281,85 @@ cargo_price = bikes[bikes['type'] == 'cargo']['price_usd'].median()`,
       { tex: 's = \\sqrt{s^2}', say: 'The standard deviation, in the data\'s own units.' },
     ],
     procedure: ['Decide: is this the whole population, or a sample? That sets ddof.', 'Report the standard deviation (same units as the data), not the variance.', 'With outliers, also report the IQR: it is not pulled by them.'],
+    course: '1.13',
+    byHand: {
+      title: 'Five bikes, with a pencil',
+      work: `Five bikes went **48, 51, 47, 50 and 49 km** on a charge. Work the sample standard deviation the way the formula says, one column at a time.
+
+**1. The mean.** $\\bar x = \\dfrac{48+51+47+50+49}{5} = \\dfrac{245}{5} = 49$ km.
+
+**2. Each value's distance from the mean, then its square.**
+
+| $x_i$ | $x_i - \\bar x$ | $(x_i - \\bar x)^2$ |
+|---:|---:|---:|
+| 48 | −1 | 1 |
+| 51 | 2 | 4 |
+| 47 | −2 | 4 |
+| 50 | 1 | 1 |
+| 49 | 0 | 0 |
+| **sum** | **0** | **10** |
+
+The deviations always add up to 0: the mean is the balance point. That is why we square them before adding.
+
+**3. Divide by n − 1.** $s^2 = \\dfrac{10}{5-1} = 2.5$ km². (The whole-population version divides by 5 and gives 2.)
+
+**4. Square root, back to km.** $s = \\sqrt{2.5} \\approx 1.58$ km. A typical bike lands about 1.6 km from the average.`,
+      code: `import numpy as np
+import pandas as pd
+
+ranges = np.array([48, 51, 47, 50, 49])
+n = len(ranges)                  # 5
+mean = ranges.sum() / n          # 245 / 5 = 49
+deviations = ranges - mean       # -1, 2, -2, 1, 0
+squares = deviations ** 2        # 1, 4, 4, 1, 0
+var_sample = squares.sum() / (n - 1)   # 10 / 4 = 2.5
+std_sample = np.sqrt(var_sample)       # 1.58
+print(deviations, squares, var_sample, round(std_sample, 2))
+
+# The short way gives the same answer:
+print(pd.Series(ranges).var(), round(pd.Series(ranges).std(), 2))`,
+      expect: [
+        { name: 'mean', expr: 'mean == 49', message: '' },
+        { name: 'sum of squares', expr: 'squares.sum() == 10', message: '' },
+        { name: 'variance', expr: 'var_sample == 2.5 and pd.Series(ranges).var() == 2.5', message: '' },
+        { name: 'std', expr: 'round(std_sample, 2) == 1.58', message: '' },
+      ],
+      after: 'Each line of the code is one step of the pencil working. Once you have done it this way, `.std()` is no longer magic: it is these five lines.',
+    },
+    atWork: {
+      title: 'Every part passed, and one machine will still make scrap',
+      story: `A shaft is drawn at **25.000 ± 0.010 mm**. Two lathes each make 8 shafts, and **every one measures inside the tolerance**. Both average exactly 25.000 mm. Is it fine to run either?
+
+The standard deviation says no. Machine A's is **0.0020 mm**; machine B's is **0.0057 mm**. For a roughly bell-shaped process, nearly all parts (99.7%) land within **3 standard deviations** of the mean:
+
+| Machine | $s$ (mm) | mean ± 3s (mm) | Fits 24.990 to 25.010? |
+|---|---:|---|---|
+| A | 0.0020 | 24.994 to 25.006 | Yes, with room to spare |
+| B | 0.0057 | 24.983 to 25.017 | No: about 8% of parts will fall outside |
+
+Eight good parts from B were luck. The spread, not the parts you happened to check, predicts the scrap. Comparing 6s with the tolerance width is the **capability index Cp** (0.020 ÷ 6s: 1.67 for A, 0.58 for B), which the Quality Lab and the Statistics Workbench work out for real data.`,
+      code: `import pandas as pd
+
+shafts = pd.DataFrame({
+    'machine': ['A'] * 8 + ['B'] * 8,
+    'diameter_mm': [25.002, 24.998, 25.001, 24.997, 25.003, 25.000, 24.999, 25.000,
+                    25.006, 24.993, 25.004, 24.995, 25.008, 24.997, 25.002, 24.995],
+})
+by_machine = shafts.groupby('machine')['diameter_mm']
+summary = by_machine.agg(['mean', 'std', 'min', 'max'])
+summary['low_3s'] = summary['mean'] - 3 * summary['std']
+summary['high_3s'] = summary['mean'] + 3 * summary['std']
+print(summary.round(4))`,
+      expect: [
+        { name: 'means', expr: "all(abs(summary['mean'] - 25.0) < 1e-9)", message: '' },
+        { name: 'std A', expr: "round(summary.loc['A', 'std'], 4) == 0.0020", message: '' },
+        { name: 'std B', expr: "round(summary.loc['B', 'std'], 4) == 0.0057", message: '' },
+        { name: 'B 3s band', expr: "round(summary.loc['B', 'low_3s'], 3) == 24.983 and round(summary.loc['B', 'high_3s'], 3) == 25.017", message: '' },
+        { name: 'A 3s band', expr: "round(summary.loc['A', 'low_3s'], 3) == 24.994 and round(summary.loc['A', 'high_3s'], 3) == 25.006", message: '' },
+        { name: 'all in tolerance', expr: "shafts['diameter_mm'].between(24.990, 25.010).all()", message: '' },
+      ],
+    },
+    ml: `Before most machine-learning models train, every input column is **standardised**: subtract its mean, divide by its standard deviation, $z = (x - \\bar x)/s$. A column in millimetres and one in bar then count equally. In scikit-learn that is \`StandardScaler\`, and it divides by **n**, not n − 1 (ddof = 0), so its numbers differ slightly from pandas'. The idea behind Bessel's correction comes back too: a number worked out from the same data it describes looks a little too good. That is why a model is always scored on data it was **not** trained on.`,
     prediction: { question: 'With only 2 values, how much bigger is the sample variance (ddof = 1) than the population variance (ddof = 0)?', answer: 'Twice as big: it divides by n − 1 = 1 instead of n = 2. With 100 values the difference is only 1%.' },
     demo: {
       code: `import numpy as np
@@ -239,6 +441,81 @@ iqr_range = r.quantile(0.75) - r.quantile(0.25)`,
       { tex: 'Q_1 - 1.5\\,\\text{IQR}, \\quad Q_3 + 1.5\\,\\text{IQR}', say: 'Tukey\'s fences. Points outside them are drawn as outliers.' },
     ],
     procedure: ['Sort, then find Q1, the median and Q3.', 'IQR = Q3 − Q1; fences at 1.5 IQR beyond the box.', 'Investigate each outlier: real, or an error?'],
+    course: '1.9',
+    byHand: {
+      title: 'Nine values, five numbers, two fences',
+      work: `Nine ranges, already sorted: **41, 43, 44, 46, 47, 48, 50, 52, 70** km.
+
+**1. Quartiles, pandas' way.** The quartile $p$ sits at position $(n-1)\\,p$ in the sorted list, counting from 0. With n = 9 those positions are whole numbers:
+
+| | Position | Value |
+|---|---:|---:|
+| Q1 ($p = 0.25$) | 8 × 0.25 = 2 | **44** |
+| Median ($p = 0.5$) | 8 × 0.5 = 4 | **47** |
+| Q3 ($p = 0.75$) | 8 × 0.75 = 6 | **50** |
+
+**2. Five-number summary:** min 41, Q1 44, median 47, Q3 50, max 70.
+
+**3. Tukey's fences.** IQR = 50 − 44 = 6, and 1.5 × IQR = 9. Low fence 44 − 9 = **35**; high fence 50 + 9 = **59**. Only **70** is beyond a fence, so it is drawn as an outlier dot. The upper whisker stops at **52**, the largest value inside the fence.
+
+**Watch out: there is more than one way to find quartiles.** Many textbooks and calculators take the median of each half instead: lower half 41, 43, 44, 46 gives Q1 = **43.5**, and upper half 48, 50, 52, 70 gives Q3 = **51**. Both methods are legitimate. Use the one your course asks for, and know that pandas uses the position rule.`,
+      code: `import numpy as np
+import pandas as pd
+
+ranges = np.array([41, 43, 44, 46, 47, 48, 50, 52, 70])
+n = len(ranges)
+q1 = ranges[int((n - 1) * 0.25)]        # position 2 -> 44
+median = ranges[int((n - 1) * 0.5)]     # position 4 -> 47
+q3 = ranges[int((n - 1) * 0.75)]        # position 6 -> 50
+iqr = q3 - q1                           # 6
+low_fence = q1 - 1.5 * iqr              # 35
+high_fence = q3 + 1.5 * iqr             # 59
+outliers = ranges[(ranges < low_fence) | (ranges > high_fence)]
+print(q1, median, q3, iqr, low_fence, high_fence, outliers)
+
+# The short way, with pandas' quantile:
+r = pd.Series(ranges)
+print(r.quantile([0.25, 0.5, 0.75]).tolist())`,
+      expect: [
+        { name: 'quartiles', expr: 'q1 == 44 and median == 47 and q3 == 50', message: '' },
+        { name: 'pandas agrees', expr: 'r.quantile([0.25, 0.5, 0.75]).tolist() == [44.0, 47.0, 50.0]', message: '' },
+        { name: 'fences', expr: 'low_fence == 35 and high_fence == 59', message: '' },
+        { name: 'outlier', expr: 'outliers.tolist() == [70]', message: '' },
+      ],
+      after: 'The positions came out whole because n − 1 = 8 divides by 4. With other counts, pandas goes part way between two neighbours: that is the "linear interpolation" in its documentation.',
+    },
+    atWork: {
+      title: 'Same median, six times the spread: compare shifts side by side',
+      story: `Nine torque readings (N·m) from each shift on the same assembly station. The medians barely differ: **20.1 day, 20.2 night**. The boxes tell the real story:
+
+| Shift | Q1 | Median | Q3 | IQR |
+|---|---:|---:|---:|---:|
+| Day | 20.0 | 20.1 | 20.2 | **0.2** |
+| Night | 19.6 | 20.2 | 20.8 | **1.2** |
+
+The middle half of the night shift's readings is **six times wider**. That is a question to take to the floor (a different tool, less training, an unwarmed machine), and the side-by-side box plot finds it in one glance. Comparing groups this way is what box plots are best at.`,
+      code: `import pandas as pd
+import matplotlib.pyplot as plt
+
+torque = pd.DataFrame({
+    'shift': ['day'] * 9 + ['night'] * 9,
+    'torque_nm': [20.1, 20.3, 19.9, 20.0, 20.2, 20.1, 19.8, 20.0, 20.4,
+                  19.6, 20.5, 20.9, 19.2, 20.0, 21.3, 19.5, 20.2, 20.8],
+})
+quartiles = torque.groupby('shift')['torque_nm'].quantile([0.25, 0.5, 0.75]).unstack()
+quartiles['IQR'] = quartiles[0.75] - quartiles[0.25]
+print(quartiles.round(2))
+torque.boxplot(column='torque_nm', by='shift')
+plt.suptitle('')
+plt.ylabel('torque (N·m)')
+plt.show()`,
+      expect: [
+        { name: 'day IQR', expr: "round(quartiles.loc['day', 'IQR'], 2) == 0.2", message: '' },
+        { name: 'night IQR', expr: "round(quartiles.loc['night', 'IQR'], 2) == 1.2", message: '' },
+        { name: 'medians', expr: "round(quartiles.loc['day', 0.5], 2) == 20.1 and round(quartiles.loc['night', 0.5], 2) == 20.2", message: '' },
+      ],
+    },
+    ml: `Tukey's fences are the simplest **anomaly detector** there is: flag anything beyond 1.5 IQR from the box. Many monitoring systems start exactly there. The IQR also scales data for models: scikit-learn's \`RobustScaler\` subtracts the median and divides by the IQR, so a few wild sensor readings don't squash every other value, as they would with the mean and standard deviation.`,
     prediction: { question: 'Can a value become an outlier without changing, just because the other values moved?', answer: 'Yes. The fences depend on the quartiles of all the data. If the others crowd together, the IQR shrinks, the fences close in, and a value that did not move can end up outside.' },
     demo: {
       code: `import pandas as pd
@@ -312,6 +589,70 @@ outliers = sorted(w[(w < q1 - 1.5 * iqr) | (w > q3 + 1.5 * iqr)])`,
       { tex: 'k \\approx 1 + \\log_2 n', say: 'Sturges\' rule: about 6 bins for $n = 32$.' },
     ],
     procedure: ['Start near Sturges\' number of bins.', 'Try several bin counts; trust only features that survive.', 'Say how many bins you used when you show a histogram.'],
+    course: '1.10',
+    byHand: {
+      title: 'Tally marks: a histogram is a count',
+      work: `Twelve ranges, in km: **41, 45, 46, 47, 48, 48, 49, 51, 52, 53, 46, 43**. Use three bins of width 5: 40–45, 45–50 and 50–55.
+
+**The edge rule.** A value exactly on an edge goes in the bin to its **right**: 45 belongs to 45–50, not 40–45. (Only the very last edge, 55, is kept by the bin to its left.) NumPy and matplotlib both follow this rule.
+
+| Bin | Values | Count | Share |
+|---|---|---:|---:|
+| 40 to under 45 | 41, 43 | **2** | 2/12 ≈ 17% |
+| 45 to under 50 | 45, 46, 46, 47, 48, 48, 49 | **7** | 7/12 ≈ 58% |
+| 50 to 55 | 51, 52, 53 | **3** | 3/12 = 25% |
+| **total** | | **12** | 100% |
+
+That table is a **frequency table**. Draw a bar for each count, with no gaps between bars because the bins touch, and you have the histogram.`,
+      code: `import numpy as np
+
+ranges = np.array([41, 45, 46, 47, 48, 48, 49, 51, 52, 53, 46, 43])
+edges = [40, 45, 50, 55]
+counts, edges = np.histogram(ranges, bins=edges)   # the tally
+shares = counts / counts.sum()                     # relative frequency
+print(counts)            # [2 7 3]
+print(shares.round(2))   # [0.17 0.58 0.25]
+
+import matplotlib.pyplot as plt
+plt.hist(ranges, bins=edges, edgecolor='white')    # draws the same counts
+plt.xlabel('range (km)'); plt.ylabel('bikes')
+plt.show()`,
+      expect: [
+        { name: 'counts', expr: 'counts.tolist() == [2, 7, 3]', message: '' },
+        { name: 'shares sum to 1', expr: 'abs(shares.sum() - 1) < 1e-12', message: '' },
+      ],
+      after: '`plt.hist` calls the same counting as `np.histogram`, then draws it. Ask for `bins=10` and it chooses 10 equal bins from the smallest value to the largest.',
+    },
+    atWork: {
+      title: 'Two humps: two machines mixed in one box',
+      story: `A box of 80 shafts arrives from the floor. The tolerance is **24.990 to 25.010 mm**. A histogram with the two tolerance limits drawn on it answers three questions at once: **Is the process centred? How wide is it? Is it one process?**
+
+Here the answer to the last is no. There are **two humps about 0.006 mm apart**: two machines' output mixed together, one of them running high. The mean of the whole box (about 25.003) describes neither machine. Before computing any statistic, split the data by machine. The second hump sits close to the upper limit, which is where the out-of-tolerance parts will come from.
+
+Re-run it with \`bins=3\` or \`bins=4\` and watch the dip between the humps fill in, until the two machines can look like one wide process. That is the bin-width trap at work.`,
+      code: `import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(7)          # fixed seed: the same "random" parts every run
+box = pd.DataFrame({
+    'machine': ['A'] * 40 + ['B'] * 40,
+    'diameter_mm': np.concatenate([rng.normal(25.000, 0.0015, 40),
+                                   rng.normal(25.006, 0.0015, 40)]),
+})
+plt.hist(box['diameter_mm'], bins=20, edgecolor='white')
+plt.axvline(24.990, color='red'); plt.axvline(25.010, color='red')   # tolerance limits
+plt.xlabel('diameter (mm)'); plt.ylabel('parts')
+plt.show()
+print(box.groupby('machine')['diameter_mm'].mean().round(4))
+print('above 25.010:', (box['diameter_mm'] > 25.010).sum(), 'parts')`,
+      expect: [
+        { name: 'A centred', expr: "abs(box[box.machine == 'A'].diameter_mm.mean() - 25.000) < 0.0008", message: '' },
+        { name: 'B high', expr: "abs(box[box.machine == 'B'].diameter_mm.mean() - 25.006) < 0.0008", message: '' },
+        { name: 'whole mean', expr: 'abs(box.diameter_mm.mean() - 25.003) < 0.0006', message: '' },
+      ],
+    },
+    ml: `Before training, look at a histogram of every feature: it shows skew, impossible values and mixed groups that would quietly mislead a model. Binning is also inside some of the strongest models: histogram-based gradient boosting (scikit-learn's \`HistGradientBoostingRegressor\`, LightGBM) bins each feature, up to 255 bins, so it can search for good split points fast.`,
     prediction: { question: 'You draw range_km with 2 bins, then 30 bins. Which one can show two humps?', answer: 'Only the 30-bin one can show any humps at all: two bars can only say "more on the left" or "more on the right". But with 30 bins and 32 values, some humps will be pure chance.' },
     demo: {
       code: `import pandas as pd
@@ -387,6 +728,66 @@ plt.savefig('range_hist.png')`,
       { tex: 'g_1 = \\frac{1}{n}\\sum\\Big(\\frac{x_i - \\bar x}{s}\\Big)^3', say: 'Skewness: the average cubed z-score. Cubing keeps the sign, so a long right tail makes it positive. pandas adds a small-sample adjustment.' },
     ],
     procedure: ['Draw a histogram first.', 'Compare the mean and the median: the mean leans toward the tail.', 'For strongly skewed data, report the median and the IQR.'],
+    course: '1.10, 1.12',
+    byHand: {
+      title: 'Why one long repair makes the skew positive',
+      work: `Seven repair times, in hours: **2, 3, 3, 4, 4, 5, 14**.
+
+**1. Mean and median.** The mean is $35/7 = 5$ hours; the median (4th of 7 sorted values) is **4**. The mean sits to the right of the median: a first sign of a right tail.
+
+**2. Cube the deviations.** Squares, as used for variance, throw away the sign. Cubes keep it, and they let far values dominate:
+
+| $x$ | $x - \\bar x$ | $(x - \\bar x)^3$ |
+|---:|---:|---:|
+| 2 | −3 | −27 |
+| 3 | −2 | −8 |
+| 3 | −2 | −8 |
+| 4 | −1 | −1 |
+| 4 | −1 | −1 |
+| 5 | 0 | 0 |
+| 14 | 9 | **729** |
+| **sum** | **0** | **684** |
+
+The six short repairs add up to −45. The single long one adds **+729**. The sum is positive, so the skew is positive: **right-skewed**. The skewness statistic divides this sum by $n s^3$ (pandas also applies a small-sample correction) so that it has no units, but the sign comes from the table.`,
+      code: `import numpy as np
+import pandas as pd
+
+hours = np.array([2, 3, 3, 4, 4, 5, 14])
+mean = hours.mean()                   # 5
+deviations = hours - mean             # -3, -2, -2, -1, -1, 0, 9
+cubes = deviations ** 3               # -27, -8, -8, -1, -1, 0, 729
+print(mean, np.median(hours), cubes, cubes.sum())
+
+# The short way: positive means a right tail
+print(round(pd.Series(hours).skew(), 2))`,
+      expect: [
+        { name: 'mean and median', expr: 'mean == 5 and np.median(hours) == 4', message: '' },
+        { name: 'cubes', expr: 'cubes.sum() == 684', message: '' },
+        { name: 'skew positive', expr: 'pd.Series(hours).skew() > 0', message: '' },
+      ],
+      after: 'Try changing 14 to 1 (now there is no tail on the right) and predict the sign before you run it.',
+    },
+    atWork: {
+      title: 'Measurements that cannot go below zero are skewed',
+      story: `Surface roughness (Ra), flatness, runout and leak rate can't be negative, and good parts crowd close to zero. So their data has a **long right tail**: most parts near 0.4 µm, a few at 0.9 or 1.3.
+
+For the 15 roughness readings in the code, the **median is 0.44 µm** and the **mean is about 0.54**, dragged up by the tail. That matters on the floor. The usual capability numbers (Cp, Cpk) assume a bell shape. On skewed data they predict the wrong amount of scrap, so look at the shape first. A common fix is to work with **log(Ra)**, which pulls the long tail in. The code shows the skew shrinking.`,
+      code: `import numpy as np
+import pandas as pd
+
+ra_um = pd.Series([0.42, 0.38, 0.51, 0.45, 0.40, 0.62, 0.39, 0.44,
+                   0.95, 0.41, 0.47, 0.43, 1.30, 0.46, 0.40])
+print('median', ra_um.median(), ' mean', round(ra_um.mean(), 3))
+print('skew of Ra:     ', round(ra_um.skew(), 2))
+print('skew of log(Ra):', round(np.log(ra_um).skew(), 2))`,
+      expect: [
+        { name: 'median', expr: 'ra_um.median() == 0.44', message: '' },
+        { name: 'mean', expr: 'round(ra_um.mean(), 2) == 0.54', message: '' },
+        { name: 'right skew', expr: 'ra_um.skew() > 1', message: '' },
+        { name: 'log helps', expr: 'abs(np.log(ra_um).skew()) < ra_um.skew()', message: '' },
+      ],
+    },
+    ml: `Skewed columns are common in real data sets: prices, lifetimes, defect counts. Many models learn better after a **log transform** (\`np.log1p\`) or scikit-learn's \`PowerTransformer\`, because then a few extreme rows no longer dominate the fit. When the thing you predict is skewed (time to failure, say), models are often trained on log(y), and the prediction is converted back afterwards.`,
     prediction: { question: 'A country\'s incomes: is the mean income above or below the median?', answer: 'Above. Incomes have a long right tail; the few very high incomes pull the mean up, while the median stays with the middle earner.' },
     demo: {
       code: `import pandas as pd
@@ -453,6 +854,66 @@ tail = 'right' if p.mean() > p.median() else 'left'`,
       { tex: '-1 \\le r \\le 1', say: 'The sign gives the direction; the size, how close the points are to a straight line.' },
     ],
     procedure: ['Plot first: check the form is roughly a straight line.', 'Compute r and say direction and strength.', 'Before claiming a cause, name a variable that could drive both.'],
+    course: '1.7 (and 5.3)',
+    byHand: {
+      title: 'r for five bikes, one column at a time',
+      work: `Battery size $x$ (in hundreds of Wh) and range $y$ (km) for five bikes:
+
+| $x$ | $y$ | $x - \\bar x$ | $y - \\bar y$ | product | $(x-\\bar x)^2$ | $(y-\\bar y)^2$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 3 | 30 | −2 | −10 | 20 | 4 | 100 |
+| 4 | 40 | −1 | 0 | 0 | 1 | 0 |
+| 5 | 45 | 0 | 5 | 0 | 0 | 25 |
+| 6 | 40 | 1 | 0 | 0 | 1 | 0 |
+| 7 | 45 | 2 | 5 | 10 | 4 | 25 |
+| **sum** | | | | **30** | **10** | **150** |
+
+The means are $\\bar x = 5$ and $\\bar y = 40$. A **product** is positive when a bike is above average on both, or below average on both: the points agree with an upward trend. A product is negative when they disagree.
+
+$$r = \\frac{\\sum (x-\\bar x)(y-\\bar y)}{\\sqrt{\\sum (x-\\bar x)^2 \\cdot \\sum (y-\\bar y)^2}} = \\frac{30}{\\sqrt{10 \\times 150}} = \\frac{30}{38.73} \\approx 0.77$$
+
+The bottom line rescales the top so that r always lands between −1 and 1, whatever the units.`,
+      code: `import numpy as np
+
+battery = np.array([3, 4, 5, 6, 7])        # hundreds of Wh
+range_km = np.array([30, 40, 45, 40, 45])
+dx = battery - battery.mean()               # -2, -1, 0, 1, 2
+dy = range_km - range_km.mean()             # -10, 0, 5, 0, 5
+top = (dx * dy).sum()                       # 30
+bottom = np.sqrt((dx ** 2).sum() * (dy ** 2).sum())   # sqrt(10 * 150)
+r = top / bottom
+print(top, round(bottom, 2), round(r, 4))
+
+# The short way:
+print(round(np.corrcoef(battery, range_km)[0, 1], 4))`,
+      expect: [
+        { name: 'top', expr: 'top == 30', message: '' },
+        { name: 'r', expr: 'round(r, 4) == 0.7746', message: '' },
+        { name: 'numpy agrees', expr: 'abs(np.corrcoef(battery, range_km)[0, 1] - r) < 1e-12', message: '' },
+      ],
+      after: 'Put the battery sizes in plain Wh by multiplying `battery` by 100 (300, 400, …). Predict r first. It does not change, because r has no units.',
+    },
+    atWork: {
+      title: 'Coolant temperature "causes" diameter, until you add the clock',
+      story: `Across a morning, coolant temperature and shaft diameter move together: **r ≈ 0.91**. Should you chill the coolant to bring the diameter down?
+
+Add a third column, **minutes since start-up**, and both are even more closely tied to the clock: r ≈ 0.99 for temperature and 0.87 for diameter. The machine is **warming up**. The spindle, the slides and the coolant all grow with time, so the coolant may only be a passenger. Correlation told you **where to look**. To find the cause you have to change one thing on purpose and hold the rest still: that's a **designed experiment**, later in this course.`,
+      code: `import pandas as pd
+
+morning = pd.DataFrame({
+    'minutes': [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150],
+    'coolant_c': [20.2, 20.3, 21.3, 22.2, 22.2, 23.0, 23.9, 23.8, 25.0, 25.3, 26.1],
+    'diameter_mm': [25.001, 25.000, 25.001, 25.003, 25.001, 25.004, 25.004, 25.003, 25.006, 25.005, 25.005],
+})
+print(morning.corr().round(2))       # every pair at once
+morning.plot.scatter(x='coolant_c', y='diameter_mm')`,
+      expect: [
+        { name: 'temp vs diameter', expr: "round(morning['coolant_c'].corr(morning['diameter_mm']), 2) == 0.91", message: '' },
+        { name: 'clock vs temp', expr: "round(morning['minutes'].corr(morning['coolant_c']), 2) == 0.99", message: '' },
+        { name: 'clock vs diameter', expr: "round(morning['minutes'].corr(morning['diameter_mm']), 2) == 0.87", message: '' },
+      ],
+    },
+    ml: `r only measures **straight-line** relationships: a perfect U-shape can have r = 0. Two features that are strongly correlated with each other confuse a linear model, which can't tell which one deserves the credit (the regression modules deal with this, "multicollinearity"). Square r and you get **R²**, the share of the variation a straight line explains. That is exactly the score scikit-learn's linear regression reports with \`.score()\`.`,
     prediction: { question: 'Motor power against range: will r be strongly negative (bigger motors go much less far)?', answer: 'Only weakly negative here (about −0.27). Big motors use more energy per km, but the same bikes carry bigger batteries, which hides much of the effect. Colour the dots by battery size to see it.' },
     demo: {
       code: `import pandas as pd
@@ -523,6 +984,72 @@ plt.savefig('battery_range.png')`,
     history: 'William Playfair, a Scottish engineer and economist, invented the line chart and the bar chart in 1786 and the pie chart in 1801, to show England\'s trade figures. Florence Nightingale\'s 1858 "rose" diagrams of soldiers\' deaths, most from disease rather than wounds, changed army hospital policy: an early proof that a good chart can change decisions.',
     notation: [],
     procedure: ['Name the data: categories, one numeric column, two numeric columns, or a time series.', 'Pick the chart that matches.', 'Bar charts start at 0; label both axes and give units.'],
+    course: '1.5, 1.6, 1.8',
+    byHand: {
+      title: 'From counts to bars and slices',
+      work: `A week's rejected parts, by defect: **scratch 18, burr 12, dimension 6, other 4**.
+
+| Defect | Count | Share = count ÷ 40 | Pie slice = share × 360° |
+|---|---:|---:|---:|
+| scratch | 18 | 45% | 162° |
+| burr | 12 | 30% | 108° |
+| dimension | 6 | 15% | 54° |
+| other | 4 | 10% | 36° |
+| **total** | **40** | **100%** | **360°** |
+
+A **bar chart** draws the counts as lengths from a zero baseline. A **pie chart** draws the shares as angles. People judge lengths far better than angles, so 30% against 45% is plain in bars and much harder to see in slices. That is why the course calls pie charts optional.
+
+A **line chart** is for a quantity **over time** (rejects per week, say), where the order of the points means something.`,
+      code: `import pandas as pd
+import matplotlib.pyplot as plt
+
+defects = pd.Series({'scratch': 18, 'burr': 12, 'dimension': 6, 'other': 4})
+total = defects.sum()                  # 40
+share = defects / total * 100          # 45, 30, 15, 10 (%)
+angle = share * 3.6                    # 360 degrees / 100% = 3.6 degrees per %
+print(pd.DataFrame({'count': defects, 'share_%': share, 'angle_deg': angle}))
+
+defects.plot.bar()                     # bars start at 0: lengths are honest
+plt.ylabel('parts rejected')
+plt.show()`,
+      expect: [
+        { name: 'shares', expr: 'share.round(9).tolist() == [45.0, 30.0, 15.0, 10.0]', message: '' },
+        { name: 'angles', expr: "[round(a, 6) for a in angle.tolist()] == [162.0, 108.0, 54.0, 36.0]", message: '' },
+      ],
+      after: 'The angles add to 360° for the same reason the shares add to 100%: every part is in exactly one slice.',
+    },
+    atWork: {
+      title: 'The Pareto chart: which problem to fix first',
+      story: `Sort the bars from largest to smallest and add a line for the **running total**. That is a **Pareto chart**, one of the most used charts in any factory's quality meetings.
+
+| Defect | Count | Running total |
+|---|---:|---:|
+| scratch | 18 | 45% |
+| burr | 12 | **75%** |
+| dimension | 6 | 90% |
+| other | 4 | 100% |
+
+Two causes out of four account for **three quarters** of the rejects. Fix scratches and burrs first. This "vital few" pattern is so common it is called the 80/20 rule, though the numbers are rarely exactly 80 and 20.`,
+      code: `import pandas as pd
+import matplotlib.pyplot as plt
+
+defects = pd.Series({'scratch': 18, 'burr': 12, 'dimension': 6, 'other': 4})
+pareto = defects.sort_values(ascending=False)
+running = pareto.cumsum() / pareto.sum() * 100     # cumulative share, %
+print(pd.DataFrame({'count': pareto, 'running_%': running}))
+
+fig, ax = plt.subplots()
+ax.bar(pareto.index, pareto.values)
+ax.set_ylabel('parts rejected')
+ax2 = ax.twinx()                                    # a second y axis, 0 to 100%
+ax2.plot(pareto.index, running.values, marker='o', color='black')
+ax2.set_ylim(0, 105); ax2.set_ylabel('running total (%)')
+plt.show()`,
+      expect: [
+        { name: 'running total', expr: 'running.round(9).tolist() == [45.0, 75.0, 90.0, 100.0]', message: '' },
+      ],
+    },
+    ml: `Two charts show up in almost every machine-learning project. A **line chart of the loss** (the model's error) after each pass over the training data shows whether it is still learning, or has started to memorise. A **bar chart of the class counts** comes before any training: if only 4% of parts are defective, a model that always says "good" scores 96% accuracy and is useless. The bar chart shows the imbalance before the accuracy number fools you.`,
     prediction: { question: 'Folding bikes: 6. City bikes: 10. If the bar chart\'s axis starts at 5, how big does the folding bar look next to the city bar?', answer: '(6 − 5) / (10 − 5) = 1/5 of it, instead of 6/10. The picture triples the real difference.' },
     demo: {
       code: `import pandas as pd
@@ -600,6 +1127,66 @@ plt.savefig('types.png')`,
       { tex: '\\text{wobble} \\approx \\frac{\\sigma}{\\sqrt n}', say: 'Random samples\' means wobble about σ/√n around μ: four times the sample, half the wobble. Bias is extra, and n does not shrink it.' },
     ],
     procedure: ['Name the population you want to describe.', 'Ask how the sample was chosen: could some members be more likely to be in it?', 'A bigger sample reduces wobble, never bias.'],
+    course: '1.11',
+    byHand: {
+      title: 'Two honest samples, two different answers',
+      work: `Pretend we know the whole **population**: 8 bikes, with ranges **52, 48, 50, 47, 53, 49, 51, 46** km. Its true mean is $\\mu = 396/8 = 49.5$ km. In real life you never see this number; that is why you sample.
+
+Draw two random samples of 3 bikes:
+
+| Sample | Bikes drawn | Values | Sample mean | Error |
+|---|---|---|---:|---:|
+| A | #2, #5, #7 | 48, 53, 51 | 152/3 ≈ **50.67** | +1.17 |
+| B | #1, #4, #8 | 52, 47, 46 | 145/3 ≈ **48.33** | −1.17 |
+
+Neither sample did anything wrong, yet each is off by more than a kilometre. That wobble is **sampling error**. It's honest and unavoidable, and it shrinks as samples grow. **Bias** is different: a method that misses in the **same direction every time**, such as only ever weighing the bikes that come back to the shop. A bigger biased sample is just as wrong, only more confidently so.`,
+      code: `import numpy as np
+
+population = np.array([52, 48, 50, 47, 53, 49, 51, 46])
+mu = population.mean()                       # 49.5, the truth
+sample_a = population[[1, 4, 6]]             # bikes #2, #5, #7 (Python counts from 0)
+sample_b = population[[0, 3, 7]]             # bikes #1, #4, #8
+print(mu, sample_a.mean().round(2), sample_b.mean().round(2))
+
+# Let the computer draw: a different sample, a different mean, every seed
+rng = np.random.default_rng(1)
+draws = [rng.choice(population, 3, replace=False).mean() for _ in range(1000)]
+print('average of 1000 sample means:', round(np.mean(draws), 2))   # close to 49.5: no bias`,
+      expect: [
+        { name: 'truth', expr: 'mu == 49.5', message: '' },
+        { name: 'samples', expr: 'round(sample_a.mean(), 2) == 50.67 and round(sample_b.mean(), 2) == 48.33', message: '' },
+        { name: 'unbiased on average', expr: 'abs(np.mean(draws) - 49.5) < 0.15', message: '' },
+      ],
+      after: 'The last two lines draw 1,000 random samples. Each one wobbles, but their average lands on the truth: that is what "unbiased" means. Module 3 turns that wobble into a confidence interval.',
+    },
+    atWork: {
+      title: 'Every 20th part, and the fixture has 20 nests',
+      story: `Checking **the first 5 parts after a tool change** is convenient and biased: a fresh, cold set-up is not how the next 500 parts will be made.
+
+A subtler trap: inspecting **every 20th part** sounds fair (it is called **systematic sampling**). But if the fixture has **20 nests**, every 20th part comes from the **same nest**. If that nest is worn and makes parts 0.008 mm big, your sample says the whole process is off. If you happen to land on a good nest, you never see the worn one at all. A sampling pattern that lines up with a cycle in the process is blind to everything else.
+
+The code makes 400 parts with one bad nest and compares the two methods. A random sample, or one rotated across the nests, sees the real process.`,
+      code: `import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(3)
+parts = pd.DataFrame({'part': range(400)})
+parts['nest'] = parts['part'] % 20                     # 20-nest fixture, in turn
+worn = (parts['nest'] == 7) * 0.008                    # nest 7 makes parts 0.008 mm big
+parts['diameter_mm'] = 25.000 + worn + rng.normal(0, 0.002, 400)
+
+every_20th = parts.iloc[7::20]                         # starts on part 7: always nest 7
+at_random = parts.sample(20, random_state=3)
+print('true process mean ', round(parts['diameter_mm'].mean(), 4))
+print('every 20th part   ', round(every_20th['diameter_mm'].mean(), 4), '<- all from nest', every_20th['nest'].unique())
+print('20 parts at random', round(at_random['diameter_mm'].mean(), 4))`,
+      expect: [
+        { name: 'one nest', expr: "every_20th['nest'].nunique() == 1", message: '' },
+        { name: 'systematic biased', expr: "every_20th['diameter_mm'].mean() > 25.006", message: '' },
+        { name: 'random close', expr: "abs(at_random['diameter_mm'].mean() - parts['diameter_mm'].mean()) < 0.002", message: '' },
+      ],
+    },
+    ml: `A model only knows the world its training data was sampled from. Train a defect detector on day-shift parts only and it can fail at night, with no warning. That is sampling bias, called **distribution shift** in machine learning. This is also why the **test set** is split off at random (\`train_test_split\` shuffles by default), and why, when the class you care about is rare, you ask for \`stratify=y\`, so that both halves get their share of the rare defects.`,
     prediction: { question: 'An online poll gets 400 answers; a random sample gets 30. Which estimate of the typical rider\'s weekly distance is closer?', answer: 'Usually the random 30. The poll over-represents keen riders, who are more likely to answer, so it overestimates, and 400 answers make it consistently wrong, not right.' },
     demo: {
       code: `import pandas as pd

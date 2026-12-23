@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
+import { CodeView } from './Code.jsx'
 
 export function Md({ children, className = 'st-prose' }) { return <div className={className}><MarkdownProse text={children} /></div> }
 
@@ -17,6 +18,31 @@ export function Notation({ items }) {
   return <section className="st-card st-notation st-compact"><div className="st-eyebrow">In symbols</div>
     <dl>{items.map((item, i) => <div key={i}><dt><Tex display>{item.tex}</Tex></dt><dd><Md>{item.say}</Md></dd></div>)}</dl>
   </section>
+}
+
+// The same calculation three ways round: by hand, then each pencil step as a line of Python, then the
+// one-call library version agreeing with it. `onTry` puts the code into the lesson's editor to run.
+export function ByHand({ hand, onTry }) {
+  if (!hand) return null
+  return <section className="st-card st-hand"><div className="st-section-title"><div><div className="st-eyebrow">By hand first</div><h2>{hand.title}</h2></div><span className="st-badge">Pencil</span></div>
+    <Md>{hand.work}</Md>
+    {hand.code && <>
+      <h3>The same steps in Python</h3>
+      <CodeView code={hand.code} label="The pencil steps in Python" />
+      <div className="st-try"><Md className="st-compact">{hand.after}</Md><button type="button" onClick={() => onTry(hand.code)}>Run it in the editor below</button></div>
+    </>}
+  </section>
+}
+
+// The same idea where it earns its keep: a manufacturing decision, and where it reappears in machine learning.
+export function UseIt({ work, ml, onTry }) {
+  if (!work && !ml) return null
+  return <div className="st-use">
+    {work && <section className="st-card st-work"><div className="st-eyebrow">At work</div><h2>{work.title}</h2><Md>{work.story}</Md>
+      {work.code && <details className="st-details"><summary>The Python for this</summary><CodeView code={work.code} label="At work, in Python" /><button type="button" onClick={() => onTry(work.code)}>Run it in the editor</button></details>}
+    </section>}
+    {ml && <section className="st-card st-ml st-compact"><div className="st-eyebrow">Toward machine learning</div><Md>{ml}</Md></section>}
+  </div>
 }
 
 // A stable shuffle, so options are not always in authored order but never move between renders.

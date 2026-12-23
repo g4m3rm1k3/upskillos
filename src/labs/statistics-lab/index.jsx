@@ -6,7 +6,7 @@ import { LESSONS, MODULES, moduleOf } from './curriculum.js'
 import { readProgress, saveProgress } from './storage.js'
 import { runPython } from './python.js'
 import { CodeView, Output, PyEditor } from './Code.jsx'
-import { Md, Notation, QuickCheck } from './Study.jsx'
+import { ByHand, Md, Notation, QuickCheck, UseIt } from './Study.jsx'
 import { BoxPlay, CenterPlay, SpreadPlay, TablePlay } from './playgrounds/describe.jsx'
 import { HistPlay, ShapePlay } from './playgrounds/shape.jsx'
 import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
@@ -51,6 +51,7 @@ export default function StatisticsLab() {
   const instance = useId()
   const tabButtons = useRef({})
   const main = useRef(null)
+  const example = useRef(null)
   const [store, setStore] = useState(readProgress)
   const [tab, setTab] = useState('learn')
   const [menu, setMenu] = useState(false)
@@ -79,6 +80,8 @@ export default function StatisticsLab() {
   }
   function switchTab(next) { runToken.current++; setRunning(false); setResult(null); setTab(next) }
   function edit(field, code) { setResult(null); update(s => ({ ...s, [field]: { ...s[field], [lesson.id]: code } })) }
+  // Put a block's code into the worked-example editor and bring it into view; "Restore the example" undoes it.
+  function tryCode(code) { runToken.current++; setRunning(false); edit('demos', code); example.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) }
   async function run(practice) {
     const token = ++runToken.current
     setRunning(true); setResult(null)
@@ -120,7 +123,7 @@ export default function StatisticsLab() {
         {index === 0 && <Hero />}
         {!saved && <p role="status" className="st-feedback st-bad">Browser storage is unavailable: your work lasts until this lab closes.</p>}
         <section className="st-lesson-header">
-          <div className="st-meta"><span className="st-chip">{lesson.module}</span><span>Lesson {pad(index + 1)} of {LESSONS.length}</span><span>about {lesson.minutes} min</span></div>
+          <div className="st-meta"><span className="st-chip">{lesson.module}</span><span>Lesson {pad(index + 1)} of {LESSONS.length}</span><span>about {lesson.minutes} min</span>{lesson.course && <span title="The matching section of an Applied Statistics for STEM course">Course section {lesson.course}</span>}</div>
           <h1>{lesson.title}</h1><p>{lesson.objective}</p>
           {done[lesson.id] && <span className="st-earned">✓ {done[lesson.id].assisted ? 'Challenge passed after viewing the solution' : 'Challenge passed'}</span>}
         </section>
@@ -135,19 +138,22 @@ export default function StatisticsLab() {
             <section className="st-card st-reading"><div className="st-eyebrow">The idea</div>{lesson.prose.map((p, i) => <Md key={i}>{p}</Md>)}</section>
             {lesson.history && <section className="st-card st-history st-compact"><div className="st-eyebrow">Where it came from</div><Md>{lesson.history}</Md></section>}
             <Notation items={lesson.notation} />
+            <ByHand hand={lesson.byHand} onTry={tryCode} />
             <div className="st-pair">
               <section className="st-card st-procedure st-compact"><div className="st-eyebrow">A procedure to keep</div><ol>{lesson.procedure.map((step, i) => <li key={i}><Md>{step}</Md></li>)}</ol></section>
               <section className="st-card st-compact"><div className="st-eyebrow">Pause and predict</div><Md>{lesson.prediction.question}</Md><details className="st-details"><summary>Compare your reasoning</summary><Md>{lesson.prediction.answer}</Md></details></section>
             </div>
-            <section className="st-card"><div className="st-section-title"><div><div className="st-eyebrow">Worked example</div><h2>Read it. Change it. Run it.</h2></div><span className="st-badge">Python</span></div>
+            <section className="st-card" ref={example}><div className="st-section-title"><div><div className="st-eyebrow">Worked example</div><h2>Read it. Change it. Run it.</h2></div><span className="st-badge">Python</span></div>
               <p className="st-muted">The example is yours to edit. Change one thing, predict what it will print, then run it. Every run starts fresh, with ebikes.csv ready to read.</p>
               <div className="st-workbench">
                 <div><PyEditor label="Worked example" code={demo} onChange={code => edit('demos', code)} onRun={() => run(false)} disabled={running} />{runButtons(false, 'Run the example')}</div>
                 <Output result={result} running={running} />
               </div>
               <h3>Line by line</h3>
+              {demo !== lesson.demo.code && <p className="st-muted">These notes explain the lesson's own example. The editor holds other code now: “Restore the example” brings it back.</p>}
               <dl className="st-explain">{lesson.demo.explain.map((line, i) => <div key={i}><dt><CodeView code={line.code} inline /></dt><dd><Md className="st-compact">{line.meaning}</Md></dd></div>)}</dl>
             </section>
+            <UseIt work={lesson.atWork} ml={lesson.ml} onTry={tryCode} />
             <QuickCheck key={lesson.id} lesson={lesson} answered={store.quiz?.[lesson.id]} onAnswer={answer} />
             <div className="st-next"><p>Now break it: the playground lets you drag the data and watch every number react.</p><button type="button" className="st-primary" onClick={() => switchTab('play')}>Open the playground →</button></div>
           </>}

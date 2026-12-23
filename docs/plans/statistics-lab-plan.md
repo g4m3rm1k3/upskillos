@@ -11,6 +11,14 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 - **Data:** the lab's own data, never a course's assignment data. The built-in data set is a made-up fleet of 32 electric bikes. It has the same shape of problem as classic car data (power against range), so every skill transfers, but no answer can be copied into an assignment.
 - **History:** where it helps intuition, say who found an idea and why (Bessel's correction, Galton and Pearson's correlation, Tukey's box plot).
 - **Python is the truth:** each statistic the playground computes in JavaScript is tested against pandas and NumPy, with the same conventions (`ddof=1` by default in pandas, linear quartile interpolation, NumPy's bin edges). Every Python challenge's solution passes its checks, and its starter fails them, in Pyodide (`statistics-lab/challenges.test.js`).
+- **Learn once, use it everywhere (owner, 2026-12-23).** The owner takes an Applied Statistics for STEM course next term, works in manufacturing, and wants to learn machine learning afterwards. Each lesson therefore also has:
+  - `course`: the matching course section (for example `'1.13'`), shown in the lesson header.
+  - `byHand`: a small example worked with a pencil (a table of the arithmetic), then the same steps as Python, one line per step, then the library call agreeing with it.
+  - `atWork`: the idea used on manufacturing data to make a shop-floor decision, with its Python.
+  - `ml`: where the same idea shows up in machine learning.
+  - `expect` checks on `byHand` and `atWork`: every number the text quotes is the number Python gets (`challenges.test.js`).
+  - **Status:** all 9 module 1 lessons have them (2026-12-23); `challenges.test.js` requires them for module 1. Modules 2–6 are written in this shape from the start.
+- **Course order:** modules 1–6 follow the course's order. The course puts probability rules (1.14–1.19) in its module 1; here they open module 2. The course's modules 5–7 (regression) are module 5 here, and its module 8 is module 6.
 - **Python runtime:** the ML Lab's notebook worker (`src/labs/ml-lab/notebook/runtime.js`), shared, so matplotlib figures come back as images with alt text.
 
 ## Modules
