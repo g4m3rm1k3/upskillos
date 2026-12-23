@@ -1,5 +1,6 @@
 /* ── Reset ───────────────────────────────────────────────────────────────────── */
 .app {
+  position: relative; /* the floating JavaScript window is placed in here */
   display: flex;
   flex-direction: column;
   height: 100%;

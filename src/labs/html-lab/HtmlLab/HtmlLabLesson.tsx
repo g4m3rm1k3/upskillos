@@ -352,7 +352,7 @@ export default function HtmlLabLesson({ lesson, onBack }: Props) {
   const leftMax = visualOpen ? Math.max(640, mainWidth - 380) : 640;
 
   return (
-    <div className={styles.app} style={hlVars as React.CSSProperties}>
+    <div className={styles.app} style={hlVars as React.CSSProperties} data-html-lab-root="">
       {confirmDialog && (
         <ConfirmDialog
           storageKey={confirmDialog.storageKey}

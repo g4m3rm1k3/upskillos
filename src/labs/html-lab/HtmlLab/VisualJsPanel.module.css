@@ -1,4 +1,5 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -446,17 +447,85 @@ select.propInput optgroup {
   .paletteBtn { margin:0; padding:5px 7px; }
 }
 
-/* ── Three panes: blocks to pick, the program, and the code it writes ── */
-.twoPane { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1.1fr); }
+/* ── Two panes: blocks to pick and the program. The code floats in a window. ── */
+.twoPane { display: grid; grid-template-columns: 160px minmax(0, 1fr); }
 .palette { width: auto; }
-.codePane {
+.guideRow { display: flex; align-items: center; gap: 10px; }
+.guideRow > span { flex: 1; min-width: 0; }
+.codeToggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--hl-border);
+  border-radius: 8px;
+  background: var(--hl-surface);
+  color: var(--hl-text);
+  font: 600 12px Inter, ui-sans-serif, sans-serif;
+  cursor: pointer;
+}
+.codeToggle > span { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--hl-accent); }
+.codeToggle:hover { border-color: var(--hl-accent); }
+.codeToggleOn { background: var(--hl-accent-bg); border-color: var(--hl-accent); }
+.codeToggle:focus-visible, .codeWindowBtn:focus-visible, .codeLines:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 2px; }
+.codeWindow {
+  position: absolute;
+  z-index: 60;
+  font-size: 12px;
+  font-family: Inter, ui-sans-serif, sans-serif;
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  border-left: 1px solid var(--hl-border);
+  width: 460px;
+  max-height: min(420px, 80%);
+  min-width: 240px;
+  min-height: 90px;
+  max-width: 90%;
+  resize: both;
+  overflow: hidden;
+  border: 1px solid var(--hl-border);
+  border-radius: 10px;
   background: var(--hl-bg);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.16);
 }
+.codeWindowBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 5px 6px 5px 10px;
+  border-bottom: 1px solid var(--hl-border);
+  background: var(--hl-surface);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.codeWindowBar:active { cursor: grabbing; }
+.codeWindowTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hl-text);
+}
+.codeWindowTitle > span { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--hl-accent); }
+.codeWindowTitle em { font-style: normal; font-weight: 500; color: var(--hl-muted); }
+.codeWindowBtn {
+  flex-shrink: 0;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--hl-border);
+  border-radius: 6px;
+  background: var(--hl-bg);
+  color: var(--hl-text);
+  font-size: 11px;
+  cursor: pointer;
+}
+.codeWindowBtn:hover { border-color: var(--hl-accent); }
+.codeWindowHint { margin: 0; padding: 6px 10px; border-top: 1px solid var(--hl-border); color: var(--hl-hint); font-size: 11px; }
 .codeLines {
   flex: 1;
   margin: 0;
@@ -480,13 +549,8 @@ select.propInput optgroup {
 .guide strong { color: var(--hl-text); }
 .emptyState strong { color: var(--hl-text); }
 
-/* Narrower: the code goes under the blocks. */
-@container (max-width: 760px) {
-  .twoPane { grid-template-columns: 150px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(120px, 38%); }
-  .codePane { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hl-border); }
-}
+/* Narrow: the palette goes above the program. */
 @container (max-width: 380px) {
-  .twoPane { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(120px, 34%); }
-  .codePane { grid-column: auto; }
+  .twoPane { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 }
 .childActions select { width: auto; max-width: 100%; min-height: 30px; font-size: 12px; cursor: pointer; }

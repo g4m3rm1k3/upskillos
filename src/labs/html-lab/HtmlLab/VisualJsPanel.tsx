@@ -11,6 +11,7 @@ import {
 import type { Block, BlockType, Project } from '../../visual-code/types.ts'
 import type { LabElement, JsFile } from './types'
 import { blockSentence, describeTargetFor } from './blockSentences'
+import { JsCodeWindow } from './JsCodeWindow'
 import styles from './VisualJsPanel.module.css'
 
 interface Props {
@@ -229,16 +230,31 @@ export default function VisualJsPanel({ elements, html, css = '', jsFiles, activ
     if (!selectedBlockId) return null
     const holds = (b: Block): boolean => b.id === selectedBlockId || (b.children ?? []).some(holds)
     const top = blocks.find(holds)
-    return top ? generated.sourceMap[top.id] ?? null : null
+    return top ? { lines: generated.sourceMap[top.id] ?? null, block: top } : null
   }, [selectedBlockId, blocks, generated])
-  const codeLines = (generated.code || '// No blocks in this file yet.').split('\n')
+  const [codeOpen, setCodeOpen] = useState<boolean>(() => {
+    try { return localStorage.getItem('htmllab.jsWindow.open') === '1' } catch { return false }
+  })
+  const toggleCode = useCallback((open: boolean) => {
+    setCodeOpen(open)
+    try { localStorage.setItem('htmllab.jsWindow.open', open ? '1' : '0') } catch { /* private mode */ }
+  }, [])
   const look = useMemo(() => ({ summarize: blockSentence, describeTarget: describeTargetFor(elements), childMenu: true }), [elements])
 
   return (
     <BlockEditorLookContext.Provider value={look}>
     <div className={styles.root}>
-      <div className={styles.guide}>
-        <strong>{file?.name}</strong> · Pick a block on the left, choose its element and words, and the page updates. The JavaScript it writes is on the right.
+      <div className={`${styles.guide} ${styles.guideRow}`}>
+        <span><strong>{file?.name}</strong> · Pick a block on the left, choose its element and words, and the page updates.</span>
+        <button
+          type="button"
+          className={`${styles.codeToggle} ${codeOpen ? styles.codeToggleOn : ''}`}
+          aria-pressed={codeOpen}
+          onClick={() => toggleCode(!codeOpen)}
+          title="Show the JavaScript these blocks write in a window you can move"
+        >
+          <span aria-hidden="true">{'{ }'}</span> {codeOpen ? 'Hide JavaScript' : 'Show JavaScript'}
+        </button>
       </div>
       {preservedSource && blocks.length > 0 && <p className={styles.guide}>Code the blocks can't show yet stays as a “Run this code” block, so it keeps working.</p>}
       <div className={styles.twoPane}>
@@ -283,19 +299,16 @@ export default function VisualJsPanel({ elements, html, css = '', jsFiles, activ
           />
         </div>
 
-        {/* ── Right: the JavaScript the blocks write ── */}
-        <section className={styles.codePane} aria-label="The JavaScript these blocks write">
-          <div className={styles.programHeader}>JavaScript</div>
-          <pre className={styles.codeLines}>
-            {codeLines.map((line, i) => (
-              <span key={i} className={highlighted && i >= highlighted[0] && i <= highlighted[1] ? styles.codeLineOn : styles.codeLine}>
-                <span className={styles.lineNo} aria-hidden="true">{i + 1}</span>{line || ' '}
-              </span>
-            ))}
-          </pre>
-        </section>
 
       </div>
+      {codeOpen && (
+        <JsCodeWindow
+          code={generated.code}
+          highlighted={highlighted?.lines ?? null}
+          blockLabel={highlighted ? blockSentence(highlighted.block) : undefined}
+          onClose={() => toggleCode(false)}
+        />
+      )}
     </div>
     </BlockEditorLookContext.Provider>
   )

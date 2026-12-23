@@ -292,7 +292,7 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
   }, [state.elements, state.bodyStyles, state.customCss, state.jsFiles, state.cdnLinks]);
 
   return (
-    <div className={styles.app} style={hlVars as React.CSSProperties}>
+    <div className={styles.app} style={hlVars as React.CSSProperties} data-html-lab-root="">
       <input
         ref={fileInputRef}
         type="file"
