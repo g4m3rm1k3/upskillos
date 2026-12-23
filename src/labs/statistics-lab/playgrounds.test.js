@@ -11,6 +11,7 @@ import { POP_MEAN, SALES, TYPE_COUNTS, sampleOnce } from './playgrounds/relate.j
 import { padded } from './chart.jsx'
 import { coverage, fillerTest, oneTest, power, sampling } from './playgrounds/inference.jsx'
 import { E, normalScores, pairedData, pairedVsIndependent, twoMeans, twoProps } from './playgrounds/twogroups.jsx'
+import { BEST_ADJ, FIT_Y, bandData, bands, fitByEye, multiModel, residualModel } from './playgrounds/regression.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
 const spreadState = values => ({ values, n: values.length, range: Math.max(...values) - Math.min(...values), iqr: quantile(values, 0.75) - quantile(values, 0.25), var0: variance(values, 0), var1: variance(values, 1) })
@@ -174,5 +175,65 @@ describe('break-it tasks are solvable', () => {
     expect(rates(300).warnings).toEqual([])
     const small = twoProps({ x1: 2, n1: 40, x2: 1, n2: 40, alt: 'two-sided' })
     expect(goal('stat-two-props', 'props-small')({ warnings: small.warnings.length })).toBe(true)
+  })
+
+  it('fitting by eye: the start is poor, ±5% is reachable, the flat line at ȳ costs SST, one point ruins R²', () => {
+    const start = fitByEye({ ya: 48, yb: 28 })
+    expect(goal('stat-least-squares', 'ls-close')({ ratio: start.ratio })).toBe(false)
+    const b = start.best.coefficients.map(c => c.coef), snap = v => Math.round(v * 2) / 2
+    const near = fitByEye({ ya: snap(b[0] + b[1] * 150), yb: snap(b[0] + b[1] * 240) })
+    expect(goal('stat-least-squares', 'ls-close')({ ratio: near.ratio })).toBe(true)
+    const flat = fitByEye({ ya: 33, yb: 33 })
+    expect(flat.flatAtMean).toBe(true)
+    expect(flat.sseMine).toBeCloseTo(303, 9)
+    expect(flat.best.r2).toBeCloseTo(0.967, 3)
+    expect(goal('stat-least-squares', 'ls-mean')({ flatAtMean: flat.flatAtMean })).toBe(true)
+    const ruined = fitByEye({ ya: 33, yb: 33, ys: FIT_Y.map((y, i) => (i === 9 ? 56 : y)) })
+    expect(goal('stat-least-squares', 'ls-outlier')({ moved: 1, r2: ruined.best.r2 })).toBe(true)
+  })
+  it('bands: the fitted slope and s are exactly the sliders\' values; noise 2.5 hides the slope; n = 24 makes the ratio 5', () => {
+    for (const o of [{ n: 4, slope: 0, noise: 0.5 }, { n: 10, slope: 0.5, noise: 2.5 }, { n: 60, slope: 2, noise: 6 }]) {
+      const r = bands({ ...o, x0: 5 }).r
+      expect(r.coefficients[1].coef).toBeCloseTo(o.slope, 9)
+      expect(r.s).toBeCloseTo(o.noise, 9)
+      expect(bandData(o).xs.at(-1)).toBeCloseTo(10, 12)
+    }
+    expect(bands({ n: 10, slope: 0.5, noise: 2, x0: 5 }).p).toBeLessThan(0.05)
+    const hidden = bands({ n: 10, slope: 0.5, noise: 2.5, x0: 5 })
+    expect(hidden.p).toBeCloseTo(0.078, 3)
+    expect(goal('stat-slope-test', 'band-hide')({ slope: 0.5, n: 10, p: hidden.p })).toBe(true)
+    const at = n => bands({ n, slope: 0.5, noise: 1.5, x0: 5 })
+    expect(goal('stat-slope-test', 'band-ratio')({ x0: 5, piW: at(23).piW, ciW: at(23).ciW })).toBe(false)
+    expect(goal('stat-slope-test', 'band-ratio')({ x0: 5, piW: at(24).piW, ciW: at(24).ciW })).toBe(true)
+    expect(goal('stat-slope-test', 'band-out')({ x0: 12 })).toBe(true)
+    expect(bands({ n: 10, slope: 0.5, noise: 1.5, x0: 12 }).outside).toBe(true)
+  })
+  it('residuals: the curve has R² 0.94 and a U, x² fixes it, the far point can turn the slope negative', () => {
+    const curve = residualModel({ shape: 'curve', quad: false })
+    expect(curve.fit.r2).toBeCloseTo(0.944, 3)
+    const e = curve.residuals
+    expect(e[0] > 0 && e.at(-1) > 0 && e[5] < 0 && e[6] < 0).toBe(true)
+    expect(goal('stat-diagnostics', 'res-curve')({ shape: 'curve', quad: false })).toBe(true)
+    expect(residualModel({ shape: 'curve', quad: true }).fit.r2).toBeGreaterThan(0.99)
+    expect(goal('stat-diagnostics', 'res-quad')({ shape: 'curve', quad: true })).toBe(true)
+    const lev = residualModel({ shape: 'leverage', quad: false })
+    expect(lev.slope).toBeGreaterThan(0.9)
+    expect(lev.lev.reduce((a, b) => a + b, 0)).toBeCloseTo(2, 12)
+    const flipped = residualModel({ shape: 'leverage', quad: false, far: 0 })
+    expect(goal('stat-diagnostics', 'res-lever')({ shape: 'leverage', slope: flipped.slope })).toBe(true)
+  })
+  it('multiple regression: the three tasks\' models, and the best adjusted R²', () => {
+    const two = multiModel(['battery_wh', 'motor_w'])
+    expect(two.key).toBe('motor_w+battery_wh')
+    expect(two.r.r2).toBeCloseTo(0.8873, 4)
+    expect(goal('stat-multiple', 'multi-two')({ key: two.key })).toBe(true)
+    const all = multiModel(['price_usd', 'weight_kg', 'battery_wh', 'motor_w']), three = multiModel(['motor_w', 'battery_wh', 'weight_kg'])
+    expect(all.r.r2).toBeGreaterThan(three.r.r2)
+    expect(all.r.adjR2).toBeLessThan(three.r.adjR2)
+    expect(three.r.adjR2).toBeCloseTo(BEST_ADJ, 12)
+    expect(goal('stat-multiple', 'multi-adj')({ key: all.key })).toBe(true)
+    const pb = multiModel(['price_usd', 'battery_wh'])
+    expect(multiModel(['price_usd']).coef.price_usd).toBeGreaterThan(0)
+    expect(goal('stat-multiple', 'multi-sign')({ key: pb.key, coef: pb.coef })).toBe(true)
   })
 })

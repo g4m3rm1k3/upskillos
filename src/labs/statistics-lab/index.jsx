@@ -14,6 +14,7 @@ import { ChartsPlay, SamplingPlay, ScatterPlay } from './playgrounds/relate.jsx'
 import { BayesPlay, CountPlay, DicePlay, DiscretePlay, FamilyPlay, NormalPlay } from './playgrounds/probability.jsx'
 import { CltPlay, CoveragePlay, OneTestPlay, PValuePlay, PowerPlay } from './playgrounds/inference.jsx'
 import { PairedPlay, TwoMeansPlay, TwoPropsPlay } from './playgrounds/twogroups.jsx'
+import { BandsPlay, FitLinePlay, MultiPlay, ResidualPlay } from './playgrounds/regression.jsx'
 import './lab.css'
 
 const Bench = lazy(() => import('./bench/Bench.jsx'))
@@ -23,6 +24,7 @@ const PLAYGROUNDS = {
   dice: DicePlay, bayes: BayesPlay, count: CountPlay, discrete: DiscretePlay, normal: NormalPlay, family: FamilyPlay,
   clt: CltPlay, coverage: CoveragePlay, pvalue: PValuePlay, power: PowerPlay, onetest: OneTestPlay,
   twomeans: TwoMeansPlay, paired: PairedPlay, twoprops: TwoPropsPlay,
+  fitline: FitLinePlay, bands: BandsPlay, residuals: ResidualPlay, multi: MultiPlay,
 }
 const TABS = [['learn', 'Learn & run'], ['play', 'Playground'], ['practice', 'Practice']]
 const pad = n => String(n).padStart(2, '0')

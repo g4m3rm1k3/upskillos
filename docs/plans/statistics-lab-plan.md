@@ -31,7 +31,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | 2 | Probability and distributions: rules, random variables, normal, t, F, chi-square, shaded tail areas | **Done** (2026-12-23) |
 | 3 | Confidence intervals and hypothesis tests: one mean, one proportion, p-values, Type I and II errors | **Done** (2026-12-23) |
 | 4 | Two populations: difference of two means (Welch's, pooled, paired), two proportions | **Done** (2026-12-23) |
-| 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | Planned |
+| 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | **Done** (2026-12-23) |
 | 6 | ANOVA, Tukey's HSD and chi-square tests: group variance, contingency tables | Planned |
 
 ## Module 1 lessons
@@ -83,6 +83,17 @@ The playgrounds are in `playgrounds/twogroups.jsx`. The tests are the Data Bench
 | Paired samples: before and after | 4.2 | Eight parts: effect, part-to-part spread, noise; analyse paired or as two groups | Done |
 | Comparing two proportions | 4.3 | Two lines' defect counts, pooled p̂, rates with intervals, small-count warning | Done |
 
+## Module 5 lessons
+
+The playgrounds are in `playgrounds/regression.jsx`. Every fit is the Data Bench's `regression` (with its `predict` for both intervals). New: a line fitted by dragging two handles, with each residual's square drawn; confidence and prediction bands with a movable x₀, built so the fitted slope and s are exactly the sliders' values; a residual plot for five shapes of data (straight, curve, funnel, outlier, one far point) with an "add x²" switch; the e-bike fleet with predictors ticked in and out. The course numbers (5.1, 6.1, 6.2, 7.1) follow the course's modules 5–7 and have not been checked against the syllabus. `challenges.test.js` now loads statsmodels for the multiple-regression examples.
+
+| Lesson | Course sections | Playground | Status |
+|---|---|---|---|
+| Fitting a line: least squares, r and R² | 5.1 | Drag your line against least squares; SSE as squares; flat line at ȳ = SST; one point ruins R² | Done |
+| Testing a slope; confidence vs prediction intervals | 6.1 | Bands, n, slope, noise, x₀; noise hides the slope; n = 24 makes the prediction interval 5× wider; extrapolation warning | Done |
+| Is a line the right shape? Residuals and diagnostics | 6.2 | Five data shapes, residual plot, add x², a far point with its leverage | Done |
+| Multiple regression and adjusted R² | 7.1 | E-bike predictors: R² against adjusted R², a slope that flips sign | Done |
+
 ## Data Bench
 
 The lab's free playground (`src/labs/statistics-lab/bench/`), opened from the sidebar. It is built for a learner working through a statistics course with their own data: everything a course asks for is in one place.
@@ -102,4 +113,4 @@ A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**Next: module 5, Regression.** Simple and multiple regression, residuals, r, R² and adjusted R², testing a slope, diagnostics, confidence vs prediction intervals (the course's modules 5–7). Follow module 4's files: `lessons/regression.js`, `lessons/regressionTurns.js`, `playgrounds/regression.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js`. Reuse before building: the Bench's `regression` (`bench/inference.js`) and its regression view in `Result`, the regression-days data set (`bench/datasets.js`), and module 1's draggable scatter (`playgrounds/relate.jsx`). `playgrounds.test.js` checks every task is solvable: add module 5's there. Add new symbols to `SYMBOLS` in `Study.jsx`. Draw new pictures with the lab's own stage sizing, not the Bench's `sb-chart` (its 540 px minimum overflows the playground card; module 3's power picture still uses it). Check the module in a browser in both themes; `.cache/stats-m4/check.cjs` is a Playwright pass to copy (it needs a dev server on port 5191).
+**Next: module 6, ANOVA and chi-square.** One-way ANOVA (variance between and within groups), Tukey's HSD, chi-square tests of independence and homogeneity (the course's module 8). Follow module 5's files: `lessons/<name>.js`, `lessons/<name>Turns.js`, `playgrounds/<name>.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js` (it is still a `planned` list). Reuse before building: the Bench's `anova`, `tukeyHSD`, `chiSquareIndependence` and `chiSquareGOF` (`bench/inference.js`) and the tomato-beds and commuter-survey data sets (`bench/datasets.js`). `playgrounds.test.js` checks every task is solvable: add module 6's there. Add new symbols to `SYMBOLS` in `Study.jsx`. Fit each picture's axes to its data (module 5's bands do). Check the module in a browser in both themes; `.cache/stats-m5/check.cjs` is a Playwright pass to copy (it needs a dev server on port 5191). Work out every number a lesson quotes with the lab's own JavaScript first (`.cache/stats-m5/nums.mjs` shows how), then let `challenges.test.js` confirm it in Pyodide.

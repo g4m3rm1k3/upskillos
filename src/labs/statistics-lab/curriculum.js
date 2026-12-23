@@ -8,6 +8,8 @@ import { inferenceLessons as inferenceOnly } from './lessons/inference.js'
 import { inferenceTurns } from './lessons/inferenceTurns.js'
 import { twoGroupsLessons as twoGroupsOnly } from './lessons/twogroups.js'
 import { twoGroupsTurns } from './lessons/twogroupsTurns.js'
+import { regressionLessons as regressionOnly } from './lessons/regression.js'
+import { regressionTurns } from './lessons/regressionTurns.js'
 
 // Each lesson's "Your turn, by hand" exercise lives beside it, keyed by lesson id.
 const withTurns = (lessons, turns) => lessons.map(l => (turns[l.id] ? { ...l, yourTurn: turns[l.id] } : l))
@@ -15,13 +17,14 @@ const describeLessons = withTurns(describeOnly, describeTurns)
 const probabilityLessons = withTurns(probabilityOnly, probabilityTurns)
 const inferenceLessons = withTurns(inferenceOnly, inferenceTurns)
 const twoGroupsLessons = withTurns(twoGroupsOnly, twoGroupsTurns)
+const regressionLessons = withTurns(regressionOnly, regressionTurns)
 
 export const MODULES = [
   { name: 'Describing data', short: 'Describe', hue: 'var(--app-chart-teal)', lessons: describeLessons },
   { name: 'Probability and distributions', short: 'Probability', hue: 'var(--app-chart-blue)', lessons: probabilityLessons },
   { name: 'Confidence intervals and tests', short: 'Inference', hue: 'var(--app-chart-purple)', lessons: inferenceLessons },
   { name: 'Two populations', short: 'Two groups', hue: 'var(--app-chart-orange)', lessons: twoGroupsLessons },
-  { name: 'Regression', short: 'Regression', hue: 'var(--app-chart-green)', planned: ['Fitting a line by least squares, residuals', 'Assumptions and diagnostics', 'r, R² and interpreting a model', 'Testing a slope', 'Multiple regression and adjusted R²', 'Confidence vs prediction intervals'] },
+  { name: 'Regression', short: 'Regression', hue: 'var(--app-chart-green)', lessons: regressionLessons },
   { name: 'ANOVA and chi-square', short: 'ANOVA', hue: 'var(--app-chart-red)', planned: ['One-way ANOVA: variance between and within groups', 'Tukey\'s HSD: which groups differ', 'Chi-square tests of independence and homogeneity'] },
 ]
 

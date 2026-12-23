@@ -51,6 +51,16 @@ const SYMBOLS = [
   ['d, \\; \\bar d, \\; s_d', 'Paired data: d is one pair\'s difference, d-bar the mean of the differences, s_d their standard deviation.'],
   ['\\mu_d', 'The population mean difference, for paired data. H₀ usually says it is 0.'],
   ['\\hat p_1 - \\hat p_2', 'The gap between two sample proportions. With no number below it, p-hat is the pooled proportion of both samples together.'],
+  ['\\hat y', '"y-hat": the value a model predicts for y. The hat marks a prediction or estimate.'],
+  ['b_0, \\; b_1', 'A fitted line\'s intercept (the prediction at x = 0) and slope (the change in y for one more unit of x).'],
+  ['\\beta_0, \\; \\beta_1', '"beta-nought" and "beta-one": the true line\'s intercept and slope, which b₀ and b₁ estimate.'],
+  ['e_i', 'A residual: point i\'s actual y minus the predicted ŷ. Positive means the point is above the line.'],
+  ['S_{xx}, \\; S_{xy}', 'Sums for a line: Sxx adds the squared x deviations, Sxy the products of the x and y deviations.'],
+  ['SSE, \\; SST', 'The squared misses left by a model, and the total squared variation around ȳ.'],
+  ['R^2, \\; R^2_{adj}', 'The share of the variation in y a model explains, and the same with a charge for each predictor.'],
+  ['x_0, \\; \\hat y_0', '"x-nought": the value you predict at; ŷ₀ is the prediction there.'],
+  ['h_i', 'Leverage: how far point i is out along x. Far points can tilt a line on their own.'],
+  ['k', 'In regression, the number of predictors.'],
   ['\\approx', '"About equal to": the number has been rounded.'],
 ]
 export function SymbolGuide() {

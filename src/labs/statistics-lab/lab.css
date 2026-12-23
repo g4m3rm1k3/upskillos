@@ -326,3 +326,26 @@
   .st-notation dl > div { grid-template-columns: 1fr; gap: 4px; }
 }
 .st-m4-chart { margin: 4px 0 6px; overflow: visible; }
+
+/* Module 5: regression pictures. */
+.st-m5-mine { stroke: var(--c-mean); stroke-width: 3; }
+.st-m5-best { stroke: var(--c-fit); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.st-m5-resid { stroke: var(--c-spread); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.st-m5-square { fill: var(--c-spread); fill-opacity: .1; stroke: var(--c-spread); stroke-opacity: .35; }
+.st-m5-handle circle { fill: var(--c-mean); fill-opacity: .25; stroke: var(--c-mean); stroke-width: 2; cursor: ns-resize; }
+.st-m5-handle circle:focus-visible { outline: none; stroke-width: 3.5; fill-opacity: .45; }
+.st-m5-point { fill: var(--c-data); fill-opacity: .85; stroke: var(--paper); stroke-width: 1; }
+.st-m5-point.st-m5-flag { fill: var(--c-flag); }
+.st-m5-pi { fill: var(--c-fit); fill-opacity: .12; }
+.st-m5-ci { fill: var(--c-fit); fill-opacity: .32; }
+.st-m5-outside { fill: var(--sunk); fill-opacity: .7; }
+.st-m5-x0 { stroke: var(--c-median); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.st-m5-pi-bar { stroke: var(--c-spread); stroke-width: 4; stroke-linecap: round; }
+.st-m5-ci-bar { stroke: var(--c-mean); stroke-width: 8; stroke-linecap: round; }
+.st-m5-x0-handle { fill: var(--c-median); fill-opacity: .06; stroke: var(--c-median); stroke-opacity: .35; cursor: ew-resize; }
+.st-m5-x0-handle:focus-visible { outline: none; stroke-opacity: 1; stroke-width: 2.5; fill-opacity: .16; }
+.st-m5-zero { stroke: var(--line-strong); stroke-dasharray: 4 3; }
+.st-m5-diag { stroke: var(--c-fit); stroke-width: 2; stroke-dasharray: 6 4; }
+.st-m5-warn { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line)); background: color-mix(in srgb, var(--warn) 10%, var(--paper)); font-size: 13px; }
+.st-m5-vars { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; gap: 8px 18px; }
+.st-m5-vars legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
