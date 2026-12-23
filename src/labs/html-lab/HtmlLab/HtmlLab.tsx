@@ -411,7 +411,7 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
         }}
         onUndo={() => dispatch({ type: "UNDO" })}
         onClear={async () => {
-          const ok = await askConfirm("clear_canvas", "Clear all elements from the canvas?");
+          const ok = await askConfirm("clear_canvas", "Clear the page? This removes every element, the CSS and the JavaScript. Page colours and settings stay.");
           if (ok) dispatch({ type: "CLEAR" });
         }}
         onExport={() => {

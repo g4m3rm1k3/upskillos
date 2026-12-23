@@ -83,3 +83,14 @@ Each phase ends with the same browser walkthrough as this audit (light and dark,
 **Phase 5. Lessons (owner's call).** Decide whether the React, TypeScript and Video Notes series stay in this lab's Lessons tab, and make a lesson load its starting files when it opens.
 
 Phases 1 and 2 are bug fixes with clear right answers. Phase 3 is a redesign of the Visual JS panel and needs the owner's eye on a first version before it spreads.
+
+## Progress
+
+Owner, 2026-12-23: go ahead with all phases; keep the three ways to add behaviour (Visual JS, Properties event handlers, presets) but make them align; more beginner-friendly examples; must still look beautiful; push to main after each verified piece (they test later); then do the same for CodeLens.
+
+- [x] Phase 1: basic loop (new elements go beside the selection, Clear empties CSS and JS, runnable block defaults, plain-words errors over the preview, live preview on, window no longer scrolls the toolbar away)
+- [ ] Phase 2: learner's code stays clean
+- [ ] Phase 3: Visual JS easier than typing, three ways aligned
+- [ ] Phase 4: layout, polish, beginner examples
+- [ ] Phase 5: lessons
+- [ ] CodeLens audit and improvements

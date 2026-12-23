@@ -225,6 +225,49 @@ function cloneElements(elements: LabElement[]): LabElement[] {
   return JSON.parse(JSON.stringify(elements)) as LabElement[];
 }
 
+// Where a new element goes, given what is selected. Containers (div, section,
+// main, form...) take it inside. A text element (p, h1, li, button...) takes
+// only inline pieces inside (bold text in a paragraph); anything else goes
+// right after it as a sibling, the way a learner adding pieces one after
+// another expects. Lists, selects and tables take only their own parts.
+const INLINE_TAGS = new Set(["strong", "em", "b", "i", "u", "s", "small", "mark", "sub", "sup", "kbd", "code", "span", "a", "br", "time", "abbr", "q", "cite"]);
+const TEXT_TAGS = new Set(["p", "span", "li", "dt", "dd", "th", "td", "summary", "figcaption", "blockquote", "label", "h1", "h2", "h3", "h4", "h5", "h6", "a", "button", "pre", "code", "address", "legend", "caption"]);
+const ONLY_CHILDREN: Record<string, string[]> = {
+  ul: ["li"], ol: ["li"], select: ["option", "optgroup"], dl: ["dt", "dd"],
+  table: ["caption", "thead", "tbody", "tfoot", "tr"], thead: ["tr"], tbody: ["tr"], tfoot: ["tr"], tr: ["th", "td"],
+};
+
+export interface Placement { parentId: string | null; order: number; elements: LabElement[]; where: "inside" | "after" | "end" }
+
+/** Decide where a new element (first tag `newTag`) is placed, and make room for it among its siblings. */
+export function placeNew(elements: LabElement[], selectedId: string | null, newTag: string): Placement {
+  const sel = selectedId ? elements.find(e => e.id === selectedId) : null;
+  const appendTo = (parentId: string | null, where: Placement["where"]): Placement => {
+    const max = elements.filter(e => (e.parentId ?? null) === parentId).reduce((m, e) => Math.max(m, e.order ?? 0), -1);
+    return { parentId, order: max + 1, elements, where };
+  };
+  if (!sel) return appendTo(null, "end");
+  const only = ONLY_CHILDREN[sel.tag];
+  const inside = only
+    ? only.includes(newTag)
+    : TEXT_TAGS.has(sel.tag)
+      ? INLINE_TAGS.has(newTag) && CONTAINER_TAGS.has(sel.tag)
+      : CONTAINER_TAGS.has(sel.tag);
+  if (inside) return appendTo(sel.id, "inside");
+  // After the selection: renumber its siblings so the new one fits right behind it.
+  const parentId = sel.parentId ?? null;
+  const siblings = elements.filter(e => (e.parentId ?? null) === parentId).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const at = siblings.findIndex(e => e.id === sel.id);
+  const newOrder = new Map<string, number>();
+  siblings.forEach((e, i) => newOrder.set(e.id, i <= at ? i : i + 1));
+  return {
+    parentId,
+    order: at + 1,
+    elements: elements.map(e => (newOrder.has(e.id) && newOrder.get(e.id) !== e.order ? { ...e, order: newOrder.get(e.id) } : e)),
+    where: "after",
+  };
+}
+
 function withHistory(state: LabState): LabState {
   const history = [...state.history, cloneElements(state.elements)];
   return { ...state, history: history.slice(-40) };
@@ -496,10 +539,8 @@ export function labReducer(state: LabState, action: Action): LabState {
     case "ADD_ELEMENT": {
       const s = withHistory(state);
       const tag = action.payload;
-      const selectedEl = s.selectedId ? s.elements.find(e => e.id === s.selectedId) : null;
-      const parentId = (selectedEl && CONTAINER_TAGS.has(selectedEl.tag)) ? selectedEl.id : null;
-      const siblings = s.elements.filter(e => (e.parentId ?? null) === parentId);
-      const maxOrder = siblings.reduce((m, e) => Math.max(m, e.order ?? 0), -1);
+      const place = placeNew(s.elements, s.selectedId, tag);
+      const parentId = place.parentId;
       const el: LabElement = {
         id: genId(),
         tag,
@@ -507,10 +548,10 @@ export function labReducer(state: LabState, action: Action): LabState {
         styles: { ...(TAG_DEFAULTS[tag] || TAG_DEFAULTS.div) },
         content: TAG_CONTENT[tag] ?? "",
         parentId,
-        order: maxOrder + 1,
+        order: place.order,
         mediaQueries: [],
       };
-      return { ...s, elements: [...s.elements, el], selectedId: el.id };
+      return { ...s, elements: [...place.elements, el], selectedId: el.id };
     }
 
     case "DELETE_ELEMENT": {
@@ -827,15 +868,19 @@ export function labReducer(state: LabState, action: Action): LabState {
       const templateElements = Array.isArray(action.payload) ? action.payload : action.payload.template;
       const autoTheme = Array.isArray(action.payload) ? null : (action.payload.autoTheme ?? null);
 
-      const selectedEl = s.selectedId ? s.elements.find(e => e.id === s.selectedId) : null;
-      const insertParentId = (selectedEl && CONTAINER_TAGS.has(selectedEl.tag)) ? selectedEl.id : null;
+      const firstTag = templateElements.find(t => !t.parentId)?.tag ?? "div";
+      const place = placeNew(s.elements, s.selectedId, firstTag);
+      const insertParentId = place.parentId;
 
       const idMap = new Map<string, string>();
       templateElements.forEach(el => idMap.set(el.id, genId()));
 
-      const rootOffset = s.elements
-        .filter(e => (e.parentId ?? null) === insertParentId)
-        .reduce((m, e) => Math.max(m, e.order ?? 0), -1) + 1;
+      // Template roots keep their own order among themselves, starting at the chosen spot.
+      const rootOffset = place.order;
+      const rootCount = templateElements.filter(t => !t.parentId).length;
+      const baseElements = place.where === "after"
+        ? place.elements.map(e => ((e.parentId ?? null) === insertParentId && (e.order ?? 0) >= place.order ? { ...e, order: (e.order ?? 0) + rootCount - 1 } : e))
+        : place.elements;
 
       let newElements: LabElement[] = templateElements.map(el => ({
         ...el,
@@ -871,7 +916,7 @@ export function labReducer(state: LabState, action: Action): LabState {
 
       return {
         ...s,
-        elements: [...s.elements, ...newElements],
+        elements: [...baseElements, ...newElements],
         selectedId: firstRoot?.id ?? null,
       };
     }
@@ -925,8 +970,10 @@ export function labReducer(state: LabState, action: Action): LabState {
     }
 
     case "CLEAR": {
+      // The page's JavaScript and CSS go too: scripts left behind would keep
+      // running against the new page. Colours, title and settings stay.
       const s = withHistory(state);
-      return { ...s, elements: [], selectedId: null };
+      return { ...s, elements: [], selectedId: null, customCss: "", jsFiles: s.jsFiles.map(f => ({ ...f, code: "" })) };
     }
 
     case "TOGGLE_MULTIPAGE": {

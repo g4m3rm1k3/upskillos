@@ -194,11 +194,27 @@ interface Props {
   onMove?: (id: string, parentId: string | null, order: number) => void;
 }
 interface Log { level: string; text: string }
+/**
+ * A script error, said in plain words for the notice above the page. The raw
+ * message stays in the console; this says what usually causes it.
+ */
+export function explainError(text: string): string {
+  const undefinedName = /^(?:Uncaught )?ReferenceError: (\S+) is not defined|^(\S+) is not defined/.exec(text);
+  if (undefinedName) {
+    const name = undefinedName[1] ?? undefinedName[2];
+    return `The script stopped: it used the name “${name}”, which nothing defines. If you meant the words, put them in quotes: "${name}". If it is a variable, create it before this line.`;
+  }
+  if (/Cannot (?:read|set) propert(?:y|ies) of (?:null|undefined)/.test(text)) {
+    return `The script stopped: it looked for an element that isn't on the page, so there was nothing to change. Check the target's id or class matches the HTML. (${text})`;
+  }
+  return `The script stopped: ${text}`;
+}
+
 export default function LivePreview({ elements, bodyStyles, customCss, javascript, error, cdnTags = [], pageTitle = '', faviconUrl = '', inspect, selectedId, showLabels = true, showOverlay = false, onSelect, onDelete, onMove }: Props) {
   const iframe = useRef<HTMLIFrameElement>(null);
   const appliedStyles = useRef<Record<string, Record<string, string>>>({});
   const channel = useRef(`html-lab-${Math.random().toString(36).slice(2)}`).current;
-  const [autoRun, setAutoRun] = useState(false);
+  const [autoRun, setAutoRun] = useState(true);
   const [logs, setLogs] = useState<Log[]>([]);
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [viewport, setViewport] = useState('100%');
@@ -212,6 +228,7 @@ export default function LivePreview({ elements, bodyStyles, customCss, javascrip
   const latest = useRef({ css, elementStyles, inspect, selectedId, showLabels, showOverlay, onSelect, onDelete, onMove, elements });
   latest.current = { css, elementStyles, inspect, selectedId, showLabels, showOverlay, onSelect, onDelete, onMove, elements };
   const pending = run.javascript !== javascript;
+  const lastError = [...logs].reverse().find(log => log.level === 'error');
   function sync() {
     const frame = iframe.current;
     // Same-origin preview access matches the lab's existing sandbox contract.
@@ -276,6 +293,7 @@ export default function LivePreview({ elements, bodyStyles, customCss, javascrip
     </div>
     <p className={styles.hint}>{inspect ? 'Select an element. Drag ↕ to move it, or use × to delete. Escape cancels a move.' : 'Buttons, forms and JavaScript are interactive.'} CSS updates live. HTML changes restart the page.</p>
     {(error || pending) && <p role="status" className={styles.notice}>{error ? `Code error — keeping the last working page. ${error}` : 'JavaScript changed. Run to apply it; the current page is still running.'}</p>}
+    {lastError && <p role="alert" className={`${styles.notice} ${styles.errorNotice}`}>{explainError(lastError.text)} <button type="button" className={styles.noticeLink} onClick={() => setConsoleOpen(true)}>Show console</button></p>}
     <div className={styles.stage}><iframe key={revision} ref={iframe} title="Live HTML preview" srcDoc={run.html} onLoad={sync} style={{ width: viewport }} sandbox="allow-scripts allow-forms allow-downloads allow-same-origin allow-modals" /></div>
     {consoleOpen && <div className={styles.console} aria-label="Preview console"><button type="button" onClick={() => setLogs([])}>Clear console</button>{logs.length ? logs.map((log, i) => <pre key={i} data-level={log.level}>{log.level}: {log.text}</pre>) : <p>No output yet. Use console.log() in your code.</p>}</div>}
   </section>;

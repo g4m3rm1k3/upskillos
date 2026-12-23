@@ -9,7 +9,7 @@
 //     actually sitting on (an ancestor's gradient/solid background).
 
 import { describe, it, expect } from "vitest";
-import { labReducer, initialState, CONTAINER_TAGS, computeBodyStyles, inferBodyTheme } from "./labReducer";
+import { labReducer, initialState, CONTAINER_TAGS, computeBodyStyles, inferBodyTheme, placeNew } from "./labReducer";
 import type { LabElement, LabState, BodyThemeState } from "./types";
 
 function el(id: string, tag: string, parentId: string | null, order: number, styles: Record<string, string> = {}, content = ""): LabElement {
@@ -299,5 +299,51 @@ describe("DUPLICATE_ELEMENT — Ctrl/Alt+drag in the Tree", () => {
     const next = labReducer(state, { type: "DUPLICATE_ELEMENT", payload: { id: "a", parentId: null, order: 1 } });
     const roots = next.elements.filter((e) => !e.parentId).sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
     expect(roots.map((e) => e.content)).toEqual(["First", "First", "Second"]);
+  });
+});
+
+// (3) Adding a paragraph and then a button put the button INSIDE the paragraph,
+//     because the paragraph was still selected and "p" is a container for
+//     rendering. Setting the paragraph's text then deleted the button.
+describe("where a new element goes", () => {
+  const add = (state: LabState, tag: string) => labReducer(state, { type: "ADD_ELEMENT", payload: tag });
+  const kids = (state: LabState, parentId: string | null) => state.elements.filter(e => (e.parentId ?? null) === parentId).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)).map(e => e.tag);
+
+  it("p then button gives two siblings, in that order", () => {
+    let s = add({ ...initialState, elements: [] }, "p");
+    s = add(s, "button");
+    expect(kids(s, null)).toEqual(["p", "button"]);
+  });
+  it("a heading's next element goes right after it, not at the end of the page", () => {
+    const s0 = { ...initialState, elements: [el("a", "h1", null, 0), el("b", "p", null, 1)], selectedId: "a" };
+    const s = add(s0, "h2");
+    expect(kids(s, null)).toEqual(["h1", "h2", "p"]);
+  });
+  it("bold text goes inside a selected paragraph", () => {
+    const s = add({ ...initialState, elements: [el("a", "p", null, 0)], selectedId: "a" }, "strong");
+    expect(kids(s, "a")).toEqual(["strong"]);
+  });
+  it("containers still take new elements inside, and lists take only list items", () => {
+    const base = { ...initialState, elements: [el("d", "div", null, 0), el("u", "ul", null, 1)] };
+    expect(kids(add({ ...base, selectedId: "d" }, "p"), "d")).toEqual(["p"]);
+    expect(kids(add({ ...base, selectedId: "u" }, "li"), "u")).toEqual(["li"]);
+    expect(kids(add({ ...base, selectedId: "u" }, "p"), null)).toEqual(["div", "ul", "p"]);
+  });
+  it("placeNew says where it put it", () => {
+    expect(placeNew([], null, "p").where).toBe("end");
+    expect(placeNew([el("a", "p", null, 0)], "a", "button").where).toBe("after");
+    expect(placeNew([el("a", "section", null, 0)], "a", "button").where).toBe("inside");
+  });
+});
+
+// (4) Clear left the example's script.js running against the learner's new page.
+describe("Clear empties the page", () => {
+  it("removes elements, CSS and JavaScript, keeping the files and page colours", () => {
+    const s0: LabState = { ...initialState, elements: [el("a", "p", null, 0)], customCss: ".x { color: red }", jsFiles: [{ id: "f1", name: "script.js", code: "alert(1)" }], activeJsFileId: "f1" };
+    const s = labReducer(s0, { type: "CLEAR" });
+    expect(s.elements).toEqual([]);
+    expect(s.customCss).toBe("");
+    expect(s.jsFiles).toEqual([{ id: "f1", name: "script.js", code: "" }]);
+    expect(s.bodyStyles).toEqual(s0.bodyStyles);
   });
 });

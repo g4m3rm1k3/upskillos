@@ -676,7 +676,7 @@ function ExpressionField({ label, value, domHints, variableHints, onChange, nest
         />
       ))}
       <label className={cls.propRow}>
-        <span className={cls.propLabel}>{template ? 'Code' : label}</span>
+        <span className={cls.propLabel} title={template ? 'The JavaScript this pattern writes. Edit the boxes above; typing here switches to Custom JavaScript.' : undefined}>{template ? 'As JavaScript' : label}</span>
         <input className={cls.propInput} aria-label={`${label} code`} value={value} spellCheck={false} onChange={e => {
           const next = detectTemplate(e.target.value)
           setTemplateId(next?.id ?? null)

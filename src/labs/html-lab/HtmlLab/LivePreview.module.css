@@ -10,5 +10,8 @@
 .stage iframe { flex-shrink:0; height:100%; min-height:100%; border:0; margin:0 auto; background:white; }
 .console { max-height:180px; overflow:auto; border-top:1px solid var(--hl-border); padding:8px; font-size:12px; }
 .console pre { margin:4px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
-.console pre[data-level=error] { color:#dc2626; }
+.console pre[data-level=error] { color:var(--hl-danger); }
 .console pre[data-level=warn] { color:#b45309; }
+.errorNotice { background:var(--hl-danger-bg); color:var(--hl-danger); border-left:3px solid var(--hl-danger); font-size:13px; line-height:1.5; }
+.noticeLink { border:0; background:none; color:inherit; text-decoration:underline; cursor:pointer; padding:0; font:inherit; font-weight:600; }
+.noticeLink:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:2px; }

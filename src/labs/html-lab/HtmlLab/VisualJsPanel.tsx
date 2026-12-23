@@ -22,6 +22,18 @@ interface Props {
   onCodeChange: (fileId: string, code: string) => void
 }
 
+// Starting values for blocks in the HTML Lab: plain, runnable on any page.
+const PAGE_DEFAULTS: Partial<Record<string, Record<string, string>>> = {
+  htmlText: { text: '"Hello!"' },
+  log: { expression: '"It worked!"' },
+  variable: { kind: 'let', name: 'count', type: '', value: '0' },
+  assign: { target: 'count', value: 'count + 1' },
+  if: { condition: 'count > 3' },
+  call: { expression: 'alert("Hi!")' },
+  return: { expression: 'count' },
+  function: { name: 'sayHello', params: '', returnType: '', async: 'false' },
+}
+
 // Maps this file's own CSS Modules classes onto the shared widget's generic
 // slots — see BlockEditor.tsx's own comment for why this is a classNames
 // bundle rather than a shared stylesheet (HTML Lab and Visual Code Studio
@@ -128,10 +140,13 @@ export default function VisualJsPanel({ elements, html, css = '', jsFiles, activ
 
   function addBlock(type: BlockType, parentId: string | null = null) {
     const raw = createBlock(type)
-    // Clear VCS-specific selector defaults — learner picks from their own page elements
-    const block = raw.fields && 'selector' in raw.fields
-      ? { ...raw, fields: { ...raw.fields, selector: '' } }
-      : raw
+    // Visual Code Studio's defaults come from its game examples (player.label,
+    // new Player("Ada")); here a block starts with something that runs on any
+    // page: words in quotes, a counter. Selectors start empty, so the learner
+    // picks from their own page elements.
+    const fields = { ...raw.fields, ...((Object.prototype.hasOwnProperty.call(PAGE_DEFAULTS, type) ? PAGE_DEFAULTS[type] : undefined) ?? {}) }
+    if ('selector' in fields) fields.selector = ''
+    const block = { ...raw, fields }
     commit(bs => insertBlock(bs, parentId, block))
     setSelectedBlockId(block.id)
   }

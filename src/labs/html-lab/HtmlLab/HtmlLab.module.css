@@ -3,7 +3,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled by code (focusing
+     an editor), which slid the toolbar out of sight with no way back. */
+  overflow: clip;
   font-family:
     system-ui,
     -apple-system,
@@ -477,7 +479,8 @@
 .main {
   display: flex;
   flex: 1;
-  overflow: hidden;
+  min-height: 0;
+  overflow: clip;
 }
 
 /* ── Panel header ────────────────────────────────────────────────────────────── */
