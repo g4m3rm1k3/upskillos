@@ -28,7 +28,7 @@ function App() {
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', textAlign: 'center', padding: '48px', color: '#f8fafc' }}>
       <h1 style={{ margin: '0 0 8px' }}>Hello, React</h1>
-      <p style={{ color: '#94a3b8', margin: '0 0 20px' }}>Edit App.jsx and press ▶ Preview to see changes.</p>
+      <p style={{ color: '#94a3b8', margin: '0 0 20px' }}>Edit App.jsx and the page updates as you type.</p>
       <button
         onClick={() => setCount(count + 1)}
         style={{ padding: '10px 22px', borderRadius: '8px', background: '#3b82f6', color: 'white', border: 'none', cursor: 'pointer', fontSize: '15px' }}
@@ -49,7 +49,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);`;
     el("root", "div", null, {
       display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center",
       textAlign: "center", fontFamily: "system-ui, sans-serif", fontSize: "16px", color: "#94a3b8",
-    }, "This canvas is static — press ▶ Preview above to run the React app.", { id: "root" }),
+    }, "Loading the React app…", { id: "root" }),
   ];
 
   const bodyStyles: BodyStyles = {
@@ -66,7 +66,7 @@ function generateThreeJsStarter(): SinglePageData {
       position: "relative", width: "100%", height: "100vh", overflow: "hidden", background: "#0f172a",
       display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
       fontFamily: "system-ui, sans-serif", fontSize: "16px", color: "#94a3b8",
-    }, "This canvas is static — press ▶ Preview above to run the Three.js scene.", { class: "three-starter-root" }),
+    }, "Loading the Three.js scene…", { class: "three-starter-root" }),
   ];
 
   const bodyStyles: BodyStyles = {

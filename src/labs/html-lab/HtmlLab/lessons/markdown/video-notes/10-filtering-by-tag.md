@@ -187,7 +187,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**, add a few notes with overlapping and distinct tags,
+Click **▶ Interact**, add a few notes with overlapping and distinct tags,
 then click one tag: only notes carrying it remain, a banner confirms the
 active filter, and clicking the same tag again (or "× Clear") restores the
 full list.

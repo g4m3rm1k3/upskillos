@@ -21,6 +21,8 @@ export const B = {
   setText: (selector: string, words: string) => block('htmlText', { ...target(selector), text: JSON.stringify(words) }),
   /** Shows the value of a JavaScript expression (a variable, a sum) in the element. */
   showValue: (selector: string, expression: string) => block('htmlText', { ...target(selector), text: expression }),
+  /** Saves what's typed in an input as a variable. */
+  readValue: (name: string, selector: string) => block('readValue', { name, ...target(selector) }),
   addClass: (selector: string, className: string) => block('addClass', { ...target(selector), className }),
   removeClass: (selector: string, className: string) => block('removeClass', { ...target(selector), className }),
   toggleClass: (selector: string, className: string) => block('toggleClass', { ...target(selector), className }),

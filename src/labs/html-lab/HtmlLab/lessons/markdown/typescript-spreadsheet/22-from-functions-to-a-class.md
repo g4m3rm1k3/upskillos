@@ -254,7 +254,7 @@ const result = evaluate(parseResult.ast, (name) => spreadsheet.lookupValue(name,
 const style = spreadsheet.getStyle(cellId(coordinate));
 ```
 
-Click **▶ Preview**. Every feature behaves identically to before this
+Click **▶ Interact**. Every feature behaves identically to before this
 lesson.
 
 ---

@@ -126,7 +126,7 @@ textarea.addEventListener('input', () => {
 });
 ```
 
-Click **▶ Preview**. Add a video, write some notes, then reload the page
+Click **▶ Interact**. Add a video, write some notes, then reload the page
 entirely (not just click Preview again — actually reload the browser tab).
 Everything is exactly as you left it.
 

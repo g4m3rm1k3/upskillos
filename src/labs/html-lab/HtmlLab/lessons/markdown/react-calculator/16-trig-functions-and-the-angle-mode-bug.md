@@ -107,7 +107,7 @@ established in lesson 14 keeps paying off.
 
 ## Step 3 — See the Bug
 
-Click **▶ Preview**. Toggle Scientific mode. Type `3`, `0`. Click `sin`.
+Click **▶ Interact**. Toggle Scientific mode. Type `3`, `0`. Click `sin`.
 
 The display shows approximately `-0.98803...` — not `0.5`, the answer
 every calculator's `sin(30)` button is expected to give.

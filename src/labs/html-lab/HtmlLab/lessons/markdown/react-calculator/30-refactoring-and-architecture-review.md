@@ -79,7 +79,7 @@ function handleMemoryAdd(): void { withCurrentValue(memoryAdd); }
 function handleMemorySubtract(): void { withCurrentValue(memorySubtract); }
 ```
 
-Click **▶ Preview**. Every memory button still works exactly as before —
+Click **▶ Interact**. Every memory button still works exactly as before —
 this refactor changes nothing about what the calculator does, only how
 its own code is organized.
 

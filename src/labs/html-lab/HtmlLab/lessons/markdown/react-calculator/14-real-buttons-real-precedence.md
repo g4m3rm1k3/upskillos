@@ -206,7 +206,7 @@ function Keypad({ onDigit, onOperator, onParen, onEquals, onPercent, onSignChang
 
 `Button.tsx` needs no changes — it was already a generic `label` +
 `onClick` component since lesson 06, with no idea what any specific button
-does. Click **▶ Preview**. Type `2`, `+`, `3`, `×`, `4`, `=`. The display
+does. Click **▶ Interact**. Type `2`, `+`, `3`, `×`, `4`, `=`. The display
 shows `14`.
 
 ---

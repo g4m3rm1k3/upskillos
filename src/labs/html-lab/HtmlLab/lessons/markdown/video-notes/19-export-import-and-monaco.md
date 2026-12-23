@@ -74,7 +74,7 @@ document.getElementById('export-library-button').addEventListener('click', () =>
 });
 ```
 
-Click **▶ Preview**, add a video or two, and click "↓ Export": a real
+Click **▶ Interact**, add a video or two, and click "↓ Export": a real
 `video-notes-export.json` file downloads, containing every video and note.
 
 **Walkthrough — `Blob`, a file-shaped piece of data with no real file
@@ -178,7 +178,7 @@ document.getElementById('import-file-input').addEventListener('change', (event) 
 });
 ```
 
-Click **▶ Preview**, export the library, then click "↑ Import" and select
+Click **▶ Interact**, export the library, then click "↑ Import" and select
 the very file you just downloaded: every video reappears a second time —
 imported as *new* entries alongside the originals, not replacing them.
 
@@ -289,7 +289,7 @@ document.getElementById('scratchpad-toggle-button').addEventListener('click', ()
 });
 ```
 
-Click **▶ Preview**, then click "🧪 Code Scratchpad": a real Monaco editor
+Click **▶ Interact**, then click "🧪 Code Scratchpad": a real Monaco editor
 appears, with syntax highlighting, bracket matching, and every editing
 feature Monaco itself provides — genuinely the same editor this project's
 own HTML Lab, and Visual Studio Code, are both built on.

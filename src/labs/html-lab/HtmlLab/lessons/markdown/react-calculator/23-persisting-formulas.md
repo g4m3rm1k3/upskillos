@@ -2,7 +2,7 @@
 
 ## What You Will Build
 
-Saved formulas that survive leaving and re-entering ▶ Preview — closed
+Saved formulas that survive leaving and re-entering ▶ Interact — closed
 tab, reopened tab, real persistence, using `localStorage` and `useEffect`
 for the first time in this project.
 
@@ -19,7 +19,7 @@ Lesson 22 — a working Formula Library: add, edit, delete, all held in
 
 Every piece of state this project has built so far — `expression`,
 `memory`, `formulas`, all of it — lives in memory, inside variables
-JavaScript is tracking while the page is running. The moment ▶ Preview's
+JavaScript is tracking while the page is running. The moment ▶ Interact's
 iframe reloads (or the page is closed), every one of those variables is
 destroyed completely; there is no "recovering" it, because it never
 existed anywhere except in that one running program's memory. Saving a
@@ -134,8 +134,8 @@ React.useEffect(() => {
 }, [formulas]);
 ```
 
-Click **▶ Preview**. Save a formula. Click back to **Edit**, then
-**▶ Preview** again — the formula is still there, without ever being
+Click **▶ Interact**. Save a formula. Click back to **Edit**, then
+**▶ Interact** again — the formula is still there, without ever being
 re-saved by hand.
 
 **Walkthrough — `useEffect(effect, dependencies)`, a hook used for the

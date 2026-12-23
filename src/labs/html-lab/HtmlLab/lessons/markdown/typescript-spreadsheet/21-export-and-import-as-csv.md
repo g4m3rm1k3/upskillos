@@ -71,7 +71,7 @@ requireElement('export-csv-button').addEventListener('click', () => {
 });
 ```
 
-Click **▶ Preview**, fill in a few cells, and click "Download CSV": a
+Click **▶ Interact**, fill in a few cells, and click "Download CSV": a
 real `.csv` file downloads, readable by any spreadsheet program.
 
 **Walkthrough — `csvEscape`, and why a comma inside a value is a real
@@ -223,7 +223,7 @@ requireElement('import-csv-input').addEventListener('change', async (event) => {
 });
 ```
 
-Click **▶ Preview**, export a CSV, clear a few cells, then import that
+Click **▶ Interact**, export a CSV, clear a few cells, then import that
 same file back in: the grid is restored.
 
 **Walkthrough — `Promise<string>`, a value that arrives later.** A

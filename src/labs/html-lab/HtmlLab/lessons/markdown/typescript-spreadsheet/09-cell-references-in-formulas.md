@@ -90,7 +90,7 @@ function parsePrimary(): ExpressionNode {
 }
 ```
 
-Click **▶ Preview**, select a cell containing `=A1+B1`: the debug panel's
+Click **▶ Interact**, select a cell containing `=A1+B1`: the debug panel's
 AST now shows a real `CellReference` node wherever `A1` or `B1` appears,
 with no other function touched at all.
 
@@ -179,7 +179,7 @@ Update `updateDebugPanel`'s result line the same way:
 resultOutput.textContent = evaluate(parseResult.ast, lookupCellValue).toString();
 ```
 
-Click **▶ Preview**. Put `5` in A1, `3` in B1, then `=A1+B1` in C1: it
+Click **▶ Interact**. Put `5` in A1, `3` in B1, then `=A1+B1` in C1: it
 shows `8`. Change A1 to `10` and re-commit C1's own formula (retyping the
 same text and pressing Enter again): it now shows `13`.
 

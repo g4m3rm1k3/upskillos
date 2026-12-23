@@ -258,7 +258,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**, add a note like `This is **important** and *timely*`,
+Click **▶ Interact**, add a note like `This is **important** and *timely*`,
 then click "✏️ Edit" on it: a raw text box appears beside a live rendered
 preview. Type into the box, and the preview updates on every keystroke.
 Click "✓ Done" to close the editor back to the compact, rendered-only view.

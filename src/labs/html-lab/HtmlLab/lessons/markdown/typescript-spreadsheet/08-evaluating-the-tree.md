@@ -168,7 +168,7 @@ if (isEditing) {
   // ...rest of this block is unchanged
 ```
 
-Click **▶ Preview**. Type `=10+5*2` into a cell and press Enter: it shows
+Click **▶ Interact**. Type `=10+5*2` into a cell and press Enter: it shows
 `20`. Double-click it again to edit: the input shows `=10+5*2`, exactly
 as typed, not `20`.
 
@@ -241,7 +241,7 @@ function updateDebugPanel(coordinate: Coordinate | null): void {
 }
 ```
 
-Click **▶ Preview** and select a formula cell: the panel now shows tokens,
+Click **▶ Interact** and select a formula cell: the panel now shows tokens,
 tree, and final number together, in order — the entire pipeline, visible
 in one place.
 

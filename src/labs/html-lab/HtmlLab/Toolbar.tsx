@@ -1,5 +1,6 @@
 import styles from "./HtmlLab.module.css";
 import PageSettingsControl from "./PageSettingsControl";
+import ToolbarMenu from "./ToolbarMenu";
 
 interface Props {
   showOverlay: boolean;
@@ -58,115 +59,53 @@ export default function Toolbar({
       <span className={styles.toolbarLogo}>HTML Lab</span>
       <div className={styles.toolbarSep} />
 
+      {/* The two things done all the time: try the page, take back a change. */}
       <button
         className={`${styles.tbBtn} ${previewMode ? styles.tbBtnGoEdit : styles.tbBtnGoPreview}`}
         onClick={onTogglePreview}
-        title={previewMode ? "Inspect elements (Esc)" : "Interact with the live page"}
+        title={previewMode ? "Go back to selecting and editing elements (Esc)" : "Click and type in your page as a visitor would"}
       >
         {previewMode ? "✎ Inspect" : "▶ Interact"}
       </button>
-
-      <button
-        className={`${styles.tbBtn} ${multiPageMode ? styles.tbBtnActive : ""}`}
-        onClick={onToggleMultiPage}
-        title={multiPageMode ? "Join all pages into one" : "Split into multiple pages"}
-      >
-        {multiPageMode ? "⊟ Single page" : "⊞ Multi-page"}
-      </button>
-
-      <div className={styles.toolbarSep} />
-
-      <button
-        className={styles.tbBtn}
-        onClick={onImport}
-        title="Import HTML, CSS, or JS files (select multiple to batch-import)"
-      >
-        ↑ Import
-      </button>
-
-      <button
-        className={styles.tbBtn}
-        onClick={onExport}
-        title={multiPageMode ? "Download all pages as separate self-contained HTML files" : "Download as single self-contained index.html"}
-      >
-        {multiPageMode ? "↓ Export All" : "↓ Export"}
-      </button>
-      {!multiPageMode && (
-        <button
-          className={styles.tbBtn}
-          onClick={onExportSplit}
-          title="Download as 3 separate files: index.html + styles.css + script.js"
-        >
-          ↓ Split files
-        </button>
-      )}
-
-      <div className={styles.toolbarSep} />
-
-      <button
-        className={`${styles.tbBtn} ${showLabels ? styles.tbBtnActive : ""}`}
-        onClick={onToggleLabels}
-        title="Show/hide element tag labels"
-      >
-        &lt;/&gt; Labels
-      </button>
-
-      <button
-        className={`${styles.tbBtn} ${showOverlay ? styles.tbBtnActive : ""}`}
-        onClick={onToggleOverlay}
-        title="Toggle box model overlay on selected element"
-      >
-        ⬜ Box model
-      </button>
-
-      <button
-        className={styles.tbBtn}
-        onClick={onUndo}
-        disabled={!canUndo}
-        title="Undo last action"
-      >
+      <button className={styles.tbBtn} onClick={onUndo} disabled={!canUndo} title="Undo the last change">
         ↩ Undo
       </button>
 
       <div className={styles.toolbarSep} />
 
-      <PageSettingsControl pageTitle={pageTitle} faviconUrl={faviconUrl} onChange={onChangePageMeta} />
-
-      <div className={styles.toolbarSep} />
-
-      <button
-        className={`${styles.tbBtn} ${styles.tbBtnNew}`}
-        onClick={onNew}
-        title="Start a new blank project"
-      >
+      {/* Where a project comes from. */}
+      <button className={`${styles.tbBtn} ${styles.tbBtnNew}`} onClick={onNew} title="Start a new blank page">
         <span className={styles.newIcon}>+</span> New
       </button>
-
-      <button
-        className={`${styles.tbBtn} ${styles.tbBtnDanger}`}
-        onClick={onClear}
-        title="Clear canvas"
-      >
-        ✕ Clear
+      <button className={`${styles.tbBtn} ${styles.tbBtnExample}`} onClick={onLoadExample} title="Open a finished example project to explore">
+        🌟 Examples
+      </button>
+      <button className={`${styles.tbBtn} ${styles.tbBtnStarter}`} onClick={onLoadStarter} title="Open a small starting file for one tool or technique">
+        🧩 Starters
       </button>
 
       <div className={styles.toolbarSep} />
 
-      <button
-        className={`${styles.tbBtn} ${styles.tbBtnStarter}`}
-        onClick={onLoadStarter}
-        title="Load a bare-bones starter file for one tool or technique"
-      >
-        🧩 Starter Files
-      </button>
-
-      <button
-        className={`${styles.tbBtn} ${styles.tbBtnExample}`}
-        onClick={onLoadExample}
-        title="Load a full example project"
-      >
-        🌟 Load Example
-      </button>
+      <ToolbarMenu
+        label="File"
+        items={[
+          { label: "Import files…", hint: "HTML, CSS or JavaScript", onSelect: onImport },
+          { label: multiPageMode ? "Export all pages" : "Export as one HTML file", onSelect: onExport },
+          ...(!multiPageMode ? [{ label: "Export as separate files", hint: "index.html, styles.css, script.js", onSelect: onExportSplit }] : []),
+          "separator",
+          { label: multiPageMode ? "Join pages into one" : "Use several pages", onSelect: onToggleMultiPage },
+          "separator",
+          { label: "Clear the page…", danger: true, onSelect: onClear },
+        ]}
+      />
+      <ToolbarMenu
+        label="View"
+        items={[
+          { label: "Tag labels on the page", checked: showLabels, onSelect: onToggleLabels },
+          { label: "Box model of the selection", checked: showOverlay, onSelect: onToggleOverlay },
+        ]}
+      />
+      <PageSettingsControl pageTitle={pageTitle} faviconUrl={faviconUrl} onChange={onChangePageMeta} />
     </div>
   );
 }

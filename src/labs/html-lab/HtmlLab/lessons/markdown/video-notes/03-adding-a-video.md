@@ -63,7 +63,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**. A form now appears above the video list. Clicking "Add"
+Click **▶ Interact**. A form now appears above the video list. Clicking "Add"
 does nothing meaningful yet — Step 3 wires it up.
 
 **Walkthrough:** `<form>` is the element that groups related inputs together
@@ -176,7 +176,7 @@ function handleAddVideo(event) {
 document.getElementById('add-video-form').addEventListener('submit', handleAddVideo);
 ```
 
-Click **▶ Preview**. Paste a real YouTube URL (for example, `https://www.
+Click **▶ Interact**. Paste a real YouTube URL (for example, `https://www.
 youtube.com/watch?v=dQw4w9WgXcQ`) and a title, click Add: a fourth video
 appears in the list immediately, and the form clears.
 
@@ -268,7 +268,7 @@ of what went wrong.
 - [ ] You can explain what `event.preventDefault()` prevents here, specifically, and what would happen without it
 - [ ] You can explain the two YouTube URL shapes this project handles and how `extractYouTubeId` tells them apart
 - [ ] You can explain why mutating the `videos` array with `.push()` is correct here, and why the same approach would be wrong in a React-based project
-- [ ] Run ▶ Preview once more and confirm your added videos are exactly as you typed them
+- [ ] Run ▶ Interact once more and confirm your added videos are exactly as you typed them
 
 ---
 

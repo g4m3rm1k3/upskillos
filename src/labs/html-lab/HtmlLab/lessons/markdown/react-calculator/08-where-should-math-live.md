@@ -255,7 +255,7 @@ function Keypad({ onDigit, onOperator, onEquals, onClear }: KeypadProps) {
 }
 ```
 
-Click **▶ Preview**. Click `2`, `+`, `3`, `=`. The display shows `5`.
+Click **▶ Interact**. Click `2`, `+`, `3`, `=`. The display shows `5`.
 
 **Walkthrough.** `onClick={() => onOperator("+")}` follows the exact same
 closure pattern lesson 06 used for digits — a tiny wrapper supplying the

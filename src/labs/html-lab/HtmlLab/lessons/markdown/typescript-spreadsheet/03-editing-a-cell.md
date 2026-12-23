@@ -203,7 +203,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**. Double-click any cell: a text input appears. Type
+Click **▶ Interact**. Double-click any cell: a text input appears. Type
 something and press Enter: the input disappears, replaced by the text you
 typed. Select a different cell and press Enter without double-clicking:
 editing starts the same way.

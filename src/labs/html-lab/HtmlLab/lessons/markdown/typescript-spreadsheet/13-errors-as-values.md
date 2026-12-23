@@ -280,7 +280,7 @@ resultOutput.textContent = result.kind === 'success'
   : `Error: ${result.message}`;
 ```
 
-Click **▶ Preview**. Every formula that worked before still works
+Click **▶ Interact**. Every formula that worked before still works
 identically. Type `=5/0`: the cell shows `#ERROR`, and the debug panel
 shows the specific reason, `Error: Division by zero` — the first time
 this project has ever surfaced that particular failure clearly, rather

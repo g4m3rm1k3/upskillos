@@ -86,7 +86,7 @@ function loadSpreadsheet(): void {
 Call `loadSpreadsheet();` near the bottom of `script.ts`, immediately
 *before* `renderGrid();`.
 
-Click **▶ Preview**, build a sheet with a few numbers, formulas, and
+Click **▶ Interact**, build a sheet with a few numbers, formulas, and
 styles, then reload the browser tab (not just click Preview again —
 actually reload). Everything is exactly as you left it.
 

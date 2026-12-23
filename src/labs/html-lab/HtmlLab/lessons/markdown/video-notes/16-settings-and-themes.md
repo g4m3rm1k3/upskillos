@@ -181,7 +181,7 @@ document.getElementById('settings-toggle-button').addEventListener('click', () =
 });
 ```
 
-Click **▶ Preview**. Clicking "⚙️ Settings" opens and closes the panel; the
+Click **▶ Interact**. Clicking "⚙️ Settings" opens and closes the panel; the
 buttons and dropdown inside it do nothing meaningful yet.
 
 **Walkthrough — `classList`, a new way to change an element's classes.**
@@ -245,7 +245,7 @@ document.getElementById('theme-light-button').addEventListener('click', () => {
 applyTheme();
 ```
 
-Click **▶ Preview**, open Settings, and click "☀️ Light": every panel,
+Click **▶ Interact**, open Settings, and click "☀️ Light": every panel,
 border, and text colour on the page changes instantly, because every one of
 them was already written as `var(--colour-...)`, never a hardcoded value.
 Reload the page: the light theme is still active.
@@ -399,7 +399,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**. Every video now shows "Added just now" (or similar)
+Click **▶ Interact**. Every video now shows "Added just now" (or similar)
 beneath its title. Switch the dropdown to "Absolute": the same videos now
 show a real calendar date instead.
 

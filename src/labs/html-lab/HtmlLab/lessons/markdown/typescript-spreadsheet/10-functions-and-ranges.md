@@ -247,7 +247,7 @@ function parseArgument(): ExpressionNode {
 inside the function-call parsing from Step 2 to `args.push(parseArgument())`
 instead.
 
-Click **▶ Preview**. `=SUM(A1:A10)` now parses correctly — the debug
+Click **▶ Interact**. `=SUM(A1:A10)` now parses correctly — the debug
 panel's AST shows a real `Range` node with `from: "A1"` and `to: "A10"`
 inside the function call's `args` array.
 
@@ -369,7 +369,7 @@ case 'formula': {
 }
 ```
 
-Click **▶ Preview**. Fill A1 through A10 with numbers, then type
+Click **▶ Interact**. Fill A1 through A10 with numbers, then type
 `=SUM(A1:A10)`: the correct total appears. Try `=AVG(A1:A10)`,
 `=MAX(A1:A5)`, `=COUNT(A1:A10)` — each one works through the same
 dispatch table. Type `=TOTAL(A1:A5)` (not a real function) or `=A1:A5` (a

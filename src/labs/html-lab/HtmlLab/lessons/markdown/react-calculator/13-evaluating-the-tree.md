@@ -189,7 +189,7 @@ and is never skipped, which `evaluate` guarantees here.
 
 ## Step 3 — Confirm It in the Console
 
-Click **▶ Preview**, open DevTools (F12) → Console, and try:
+Click **▶ Interact**, open DevTools (F12) → Console, and try:
 
 ```js
 evaluate("2+3×4")

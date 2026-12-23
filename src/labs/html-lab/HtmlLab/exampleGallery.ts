@@ -1,3 +1,4 @@
+import { generateFirstPage, generateSayHello, generateLightSwitch } from "./beginnerExamples";
 import type { LabElement, BodyStyles, JsFile, MultiPageData, SinglePageData, ExampleData, Example } from "./types";
 import { generateExampleProject } from "./exampleProject";
 
@@ -795,7 +796,7 @@ ReactDOM.createRoot(document.getElementById('tetris-root')).render(<Game />);`;
     el("tetris-root", "div", null, {
       display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center",
       textAlign: "center", fontFamily: "system-ui, sans-serif", fontSize: "16px", color: "#94a3b8",
-    }, "This canvas is static — press ▶ Preview above to run the React game.", { id: "tetris-root" }),
+    }, "Loading the React game…", { id: "tetris-root" }),
   ];
 
   const bodyStyles: BodyStyles = {
@@ -808,6 +809,30 @@ ReactDOM.createRoot(document.getElementById('tetris-root')).render(<Game />);`;
 
 // ── Gallery export ─────────────────────────────────────────────────────────────
 export const EXAMPLES: Example[] = [
+  {
+    id: "first-page",
+    name: "Your First Page",
+    description: "A heading, a paragraph, a list and a link: plain HTML with a few CSS rules. No JavaScript yet.",
+    icon: "👋",
+    generate: generateFirstPage as () => ExampleData,
+    badge: "Beginner",
+  },
+  {
+    id: "say-hello",
+    name: "Say Hello",
+    description: "Type your name, press a button, get a greeting. Open Visual JS to read the behaviour as two sentences.",
+    icon: "💬",
+    generate: generateSayHello as () => ExampleData,
+    badge: "Beginner",
+  },
+  {
+    id: "light-switch",
+    name: "Light Switch",
+    description: "One button switches a class on a lamp; the CSS says what the class looks like.",
+    icon: "💡",
+    generate: generateLightSwitch as () => ExampleData,
+    badge: "Beginner",
+  },
   {
     id: "multipage",
     name: "Portfolio Site",

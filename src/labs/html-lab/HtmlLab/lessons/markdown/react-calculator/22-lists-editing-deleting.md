@@ -177,7 +177,7 @@ function handleDeleteFormula(id: string): void {
 </ul>
 ```
 
-Click **▶ Preview**. Save two formulas. Click Edit on the first, change
+Click **▶ Interact**. Save two formulas. Click Edit on the first, change
 its expression, save — it updates in place, still first in the list.
 Click Delete on the second — only it disappears.
 

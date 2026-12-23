@@ -175,7 +175,7 @@ function commitEdit(coordinate: Coordinate, rawInput: string): void {
 }
 ```
 
-Click **▶ Preview**. Type `12` into a cell and press Enter: it displays as
+Click **▶ Interact**. Type `12` into a cell and press Enter: it displays as
 `12`, exactly as before — but type `12` into a *different* cell, then look
 at what `typeof` would call it: it is now genuinely a number. Type `hello`
 into a third cell: it stays text. Nothing looks different yet — lesson 07

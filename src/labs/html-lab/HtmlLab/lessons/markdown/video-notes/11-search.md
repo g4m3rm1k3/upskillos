@@ -97,7 +97,7 @@ const visibleNotes = video.notes.filter((note) => {
 });
 ```
 
-Click **▶ Preview** and type into the search box: after a brief pause, the
+Click **▶ Interact** and type into the search box: after a brief pause, the
 notes list narrows to only notes whose text contains what you typed,
 combined correctly with any active tag filter.
 

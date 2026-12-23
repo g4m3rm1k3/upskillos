@@ -410,7 +410,7 @@ Update the debug panel in the HTML tab:
 </div>
 ```
 
-Click **▶ Preview**. Type `=10+5*2` into a cell, keep it selected: the
+Click **▶ Interact**. Type `=10+5*2` into a cell, keep it selected: the
 panel shows both the token list and, below it, a real nested tree — a
 `BinaryExpression` with operator `+`, whose `right` field is *itself* a
 whole `BinaryExpression` with operator `*`. Type something intentionally

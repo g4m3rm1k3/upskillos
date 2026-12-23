@@ -225,7 +225,7 @@ function ScientificPad({ onFunction }: ScientificPadProps) {
 }
 ```
 
-Click **▶ Preview**. Toggle Scientific mode. Type `30`, click `sin` — the
+Click **▶ Interact**. Toggle Scientific mode. Type `30`, click `sin` — the
 display shows `0.5`. Click the `DEG`/`RAD` button to switch to radians,
 type `0.5235987756`, click `sin` — also `0.5`, the same answer, correctly,
 from the same angle expressed in its other unit.

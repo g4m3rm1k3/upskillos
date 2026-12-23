@@ -181,7 +181,7 @@ function Keypad({ onDigit, onClear }: KeypadProps) {
 }
 ```
 
-Click **▶ Preview**. Type a few digits, then click `C`. The display resets
+Click **▶ Interact**. Type a few digits, then click `C`. The display resets
 to `"0"`.
 
 **Walkthrough.** Notice `<Button label="C" onClick={onClear} />` passes

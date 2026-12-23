@@ -26,7 +26,7 @@ function Keypad({ onDigit, onOperator, onParen, onEquals, onPercent, onSignChang
   // ...existing return unchanged...
 ```
 
-Click **▶ Preview**, open DevTools (F12) → Console, and press a few digit
+Click **▶ Interact**, open DevTools (F12) → Console, and press a few digit
 buttons. `"Keypad rendered"` prints once for **every single press** — not
 just the button you clicked, the entire `Keypad` component, all fourteen
 of its buttons, every time.
@@ -67,7 +67,7 @@ const Keypad = React.memo(function Keypad({ onDigit, onOperator, onParen, onEqua
 });
 ```
 
-Click **▶ Preview** again. Press a digit. **`"Keypad rendered"` still
+Click **▶ Interact** again. Press a digit. **`"Keypad rendered"` still
 prints, every time** — `React.memo` alone did not fix anything yet.
 
 **Walkthrough — `React.memo`, and exactly what it checks.**
@@ -124,7 +124,7 @@ const handleClear = React.useCallback(() => dispatch({ type: "clear" }), [dispat
 />
 ```
 
-Click **▶ Preview**. Press several digits. `"Keypad rendered"` prints
+Click **▶ Interact**. Press several digits. `"Keypad rendered"` prints
 **once** — on the initial mount — and never again for a digit press.
 Compute a calculation, save a formula, toggle Scientific mode — none of
 it triggers another `Keypad` render, because none of it changes anything

@@ -204,7 +204,7 @@ Render it from `Calculator.tsx`, always visible, alongside the keypad:
 />
 ```
 
-Click **▶ Preview**. Type `20`, press `MS`. Clear the display, type `5`,
+Click **▶ Interact**. Type `20`, press `MS`. Clear the display, type `5`,
 press `M+`. Press `MC`, then `MR` — the display shows `0`. Press `MR`
 again without clearing memory first (repeat the `20`, `MS` step) — the
 display shows `20`.

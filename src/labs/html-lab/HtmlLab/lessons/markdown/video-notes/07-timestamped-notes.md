@@ -200,7 +200,7 @@ function renderPlayer() {
 }
 ```
 
-Click **▶ Preview** and select a video. It plays exactly as it did with the
+Click **▶ Interact** and select a video. It plays exactly as it did with the
 plain `<iframe>` — visually nothing has changed yet, which is the correct
 result: this step only changes *how* the player is created, not what it
 looks like.
@@ -310,7 +310,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**, play a video, let it run a few seconds, then click
+Click **▶ Interact**, play a video, let it run a few seconds, then click
 "+ Add Note at Current Time" and type something. A new note appears in the
 list.
 

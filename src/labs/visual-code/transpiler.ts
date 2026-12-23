@@ -386,7 +386,8 @@ function renderChildren(
 function isStringLiteral(source: string): boolean {
   const t = source.trim()
   if (/^"(?:[^"\\\n]|\\.)*"$/.test(t) || /^'(?:[^'\\\n]|\\.)*'$/.test(t)) return true
-  return /^`(?:[^`\\$]|\\.|\$(?!\{))*`$/.test(t)
+  // A template literal is text even with ${…} inside it.
+  return /^`(?:[^`\\]|\\.)*`$/.test(t)
 }
 
 function targetExpr(f: Record<string, string>, diags: Diagnostic[], item: Block, fallbackSelector: string): string {

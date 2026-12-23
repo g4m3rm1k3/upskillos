@@ -74,7 +74,7 @@ produces a `Result<number>`; calling `ok([1, 2, 3])` produces a
 tell TypeScript explicitly which one you meant. `T` is inferred
 automatically from whatever argument is actually passed in.
 
-Click **▶ Preview** — every formula still evaluates identically. This
+Click **▶ Interact** — every formula still evaluates identically. This
 step changes nothing about what the code does, only how much of it needed
 to be written to say so.
 
@@ -153,7 +153,7 @@ Every other method referencing `this.cells[name]` directly (inside
 `computeCellValue`, for instance) updates the same way: `this.cells.get
 (name)` in place of the old direct property access.
 
-Click **▶ Preview** one final time. Every feature — selection, editing,
+Click **▶ Interact** one final time. Every feature — selection, editing,
 formulas, formatting, styling, undo, persistence, CSV export — behaves
 exactly as it did at the end of lesson 22.
 

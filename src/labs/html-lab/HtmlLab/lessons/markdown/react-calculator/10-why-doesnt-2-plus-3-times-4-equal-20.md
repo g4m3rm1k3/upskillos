@@ -18,7 +18,7 @@ single operator in them.
 
 ## Step 1 — See the Bug
 
-Click **▶ Preview**. Type `2`, `+`, `3`, `×`, `4`, `=`.
+Click **▶ Interact**. Type `2`, `+`, `3`, `×`, `4`, `=`.
 
 The display shows `20`.
 
@@ -86,7 +86,7 @@ return (
 );
 ```
 
-Click **▶ Preview** again. Type `2`. Press `+`. The panel shows
+Click **▶ Interact** again. Type `2`. Press `+`. The panel shows
 `previousValue: 2`, `pendingOperator: +`. Press `3`. Press `×`. **Watch the
 panel the instant you press `×`** — `previousValue` jumps straight to `5`,
 before `4` has even been typed. The addition already happened, the moment

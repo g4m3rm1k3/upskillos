@@ -25,3 +25,14 @@ describe("the three ways to add behaviour write the same code", () => {
     expect(withPresetCss(once, ".is-hidden {\n  display: none;\n}")).toBe(once);
   });
 });
+
+describe("beginner examples", () => {
+  it("open in Visual JS as blocks, with text written as text", async () => {
+    const { generateSayHello, generateLightSwitch } = await import("./beginnerExamples");
+    for (const ex of [generateSayHello(), generateLightSwitch()]) {
+      const code = ex.jsFiles![0].code;
+      expect(importVisualJs(code).preserved).toBe(false);
+      expect(code).not.toContain("String(");
+    }
+  });
+});

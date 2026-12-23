@@ -219,7 +219,7 @@ function commitEdit(coordinate: Coordinate, rawInput: string): void {
 }
 ```
 
-Click **▶ Preview**. Put `5` in A1, `=A1+1` in B1 (shows `6`), `=B1+1` in
+Click **▶ Interact**. Put `5` in A1, `=A1+1` in B1 (shows `6`), `=B1+1` in
 C1 (shows `7`). Change A1 to `10`: B1 updates to `11` and C1 updates to
 `12`, automatically, with no need to touch either one yourself.
 

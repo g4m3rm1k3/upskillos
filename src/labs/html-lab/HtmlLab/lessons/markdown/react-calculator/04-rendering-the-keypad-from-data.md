@@ -52,7 +52,7 @@ function Keypad() {
 }
 ```
 
-Click **▶ Preview**. The same ten buttons appear, in the same order —
+Click **▶ Interact**. The same ten buttons appear, in the same order —
 identical output to lesson 03, from four lines of new code instead of ten
 repeated ones.
 
@@ -215,7 +215,7 @@ Keypad.tsx   digitLabels — the data: ten strings, defined once
 
 ## What Breaks Without This
 
-**Removing `key={label}` entirely:** ▶ Preview still works — the ten
+**Removing `key={label}` entirely:** ▶ Interact still works — the ten
 buttons still appear, correctly. Open the browser console (F12 → Console)
 and you'll see a real warning: `Warning: Each child in a list should have
 a unique "key" prop.` Nothing is broken *yet*, because this specific list
@@ -236,7 +236,7 @@ to never depend on position.
 
 - [ ] `Keypad` renders its ten buttons from a `digitLabels` array via `.map()`
 - [ ] Every `<Button />` inside the `.map()` has a `key` prop
-- [ ] ▶ Preview shows the same ten buttons, in the same order, as lesson 03
+- [ ] ▶ Interact shows the same ten buttons, in the same order, as lesson 03
 - [ ] You can explain what `.map()` returns, and that it does not modify the original array
 - [ ] You can explain what problem the `key` prop solves, and why index-as-key is risky
 - [ ] You can explain what makes an array a "reference type," using `const copy = digitLabels` as the example

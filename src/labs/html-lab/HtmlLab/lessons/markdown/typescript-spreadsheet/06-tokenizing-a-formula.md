@@ -288,7 +288,7 @@ function commitEdit(coordinate: Coordinate, rawInput: string): void {
 }
 ```
 
-Click **▶ Preview**. Type `=A1+B2*5` into a cell and press Enter, with
+Click **▶ Interact**. Type `=A1+B2*5` into a cell and press Enter, with
 that cell still selected: the panel below the grid shows a real, indented
 JSON array — five tokens, each with its own `type` and value. Select a
 cell holding plain text or a number instead: the panel resets to its

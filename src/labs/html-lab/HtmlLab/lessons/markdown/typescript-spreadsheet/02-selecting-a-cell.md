@@ -133,7 +133,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**. Click any cell: it highlights with a blue outline.
+Click **▶ Interact**. Click any cell: it highlights with a blue outline.
 Click a different cell: the highlight moves there, and only there.
 
 **Walkthrough — the closure, and why `let col` and `let row` make it

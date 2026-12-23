@@ -20,7 +20,11 @@ function quotedWords(source: string): string | null {
 
 function value(source: string | undefined): string {
   const words = quotedWords(source ?? '')
-  return words !== null ? `“${words}”` : (source ?? '').trim() || '…'
+  if (words !== null) return `“${words}”`
+  const t = (source ?? '').trim()
+  // Text with values filled in: show it as words, the ${…} parts as they are.
+  if (/^`(?:[^`\\]|\\.)*`$/.test(t)) return `“${t.slice(1, -1)}”`
+  return t || '…'
 }
 
 function target(f: Record<string, string>): string {

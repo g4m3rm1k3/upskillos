@@ -114,7 +114,7 @@ Update `renderCell`'s call site in `script.ts`:
 element.textContent = displayCell(cell, cellId(coordinate));
 ```
 
-Click **▶ Preview**. Type `=B1` into A1, then `=A1` into B1: both show
+Click **▶ Interact**. Type `=B1` into A1, then `=A1` into B1: both show
 `#ERROR` instead of freezing the tab. Check the debug panel's result for
 either cell — it shows the real message, `Circular reference detected:
 A1 → B1 → A1`.

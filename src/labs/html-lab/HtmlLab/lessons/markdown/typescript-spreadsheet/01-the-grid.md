@@ -14,7 +14,7 @@ two numbers instead of typing sixty cells by hand.
 
 Nothing about this project specifically. If this is your first time in
 **HTML Lab** at all, [Video Notes lesson 01](../video-notes/01-the-app-shell.md)
-gives the full tour of its tabs, the ▶ Preview button, and what HTML Lab
+gives the full tour of its tabs, the ▶ Interact button, and what HTML Lab
 generates for you automatically. This lesson assumes that much and moves
 straight to what's different here: every file in the JavaScript tab will
 end in `.ts`, not `.js`.
@@ -92,7 +92,7 @@ body {
 }
 ```
 
-Click **▶ Preview**. An empty table frame appears — no headers, no cells
+Click **▶ Interact**. An empty table frame appears — no headers, no cells
 yet, because nothing has generated them.
 
 **Walkthrough:** `<table>` is HTML's dedicated element for genuinely
@@ -235,7 +235,7 @@ function renderGrid(): void {
 renderGrid();
 ```
 
-Click **▶ Preview**. A full grid appears: column letters `A` through `F`
+Click **▶ Interact**. A full grid appears: column letters `A` through `F`
 along the top, row numbers `1` through `10` down the side, and sixty empty,
 bordered cells filling the space between them.
 
@@ -324,7 +324,7 @@ than clearly naming which id was actually wrong.
 ## Definition of Done
 
 - [ ] Renaming `script.js` to `script.ts` is done, and Monaco is checking the file
-- [ ] Clicking ▶ Preview shows a full 6×10 grid with correct column letters and row numbers
+- [ ] Clicking ▶ Interact shows a full 6×10 grid with correct column letters and row numbers
 - [ ] Every cell's real DOM id follows the `cell-A1` pattern, verified by inspecting one in the browser's DevTools
 - [ ] You can explain the difference between an `interface` and a `type` alias, and why this project uses each where it does
 - [ ] You can explain what `HTMLElement | null` means as `getElementById`'s real return type, and how `requireElement` turns it into a plain `HTMLElement`

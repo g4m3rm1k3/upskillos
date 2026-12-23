@@ -158,7 +158,7 @@ function renderNoteMarkdown(text) {
 }
 ```
 
-Click **▶ Preview**, add a note with text like
+Click **▶ Interact**, add a note with text like
 `The area is $$\pi r^2$$, always.`, and open its editor: within a moment of
 the page loading, the `$$...$$` span renders as a real, properly typeset
 equation, both in the compact view and the live split-view preview.
@@ -246,7 +246,7 @@ changes needed at either call site.
 ## What Breaks Without This
 
 **Typing `<script src="...katex.min.js"></script>` directly into the HTML
-tab instead of loading it from JavaScript:** Click ▶ Preview and check the
+tab instead of loading it from JavaScript:** Click ▶ Interact and check the
 JavaScript tab's console. `katex is not defined` — the tag was silently
 dropped from the page entirely, exactly as the Concept section above
 explained, because HTML Lab treats `<script>` tags typed into the HTML tab

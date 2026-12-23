@@ -208,7 +208,7 @@ untracked back channel.
 
 Wire `MemoryPanel`'s props to `handleMemoryStore`, `handleMemoryRecall`,
 `memoryClear`, `handleMemoryAdd`, and `handleMemorySubtract`. Click
-**▶ Preview** and confirm every memory button still works exactly as it
+**▶ Interact** and confirm every memory button still works exactly as it
 did at the end of lesson 19.
 
 ---

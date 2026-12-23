@@ -219,7 +219,7 @@ function App() {
 (Leave `requireElement` and the `ReactDOM.createRoot(...).render(<App />)`
 line at the bottom of `App.tsx` exactly as lesson 01 left them.)
 
-Click **▶ Preview**. You'll see a "Calculator" heading, the digit `0`, and
+Click **▶ Interact**. You'll see a "Calculator" heading, the digit `0`, and
 three number buttons — visually similar to lesson 01, structurally
 completely different underneath.
 
@@ -307,7 +307,7 @@ App.tsx         App() — composes Header + Calculator; still owns the one
 Fragment or wrapping element:** Babel refuses to compile the file at all —
 "Adjacent JSX elements must be wrapped in an enclosing tag" is the real
 error you'll see, either as a red squiggly line from Monaco or as a failed
-▶ Preview. This is not a runtime bug; it's JSX syntax being invalid before
+▶ Interact. This is not a runtime bug; it's JSX syntax being invalid before
 your code ever runs, the same category of failure as a missing closing
 brace.
 
@@ -340,7 +340,7 @@ does. This is not a teaching simplification; it is the actual convention.
 
 - [ ] Four new files exist: `Header.tsx`, `Display.tsx`, `Keypad.tsx`, `Calculator.tsx`
 - [ ] `App.tsx` composes `Header` and `Calculator` inside a Fragment
-- [ ] ▶ Preview shows the same visual result as lesson 01, restructured underneath
+- [ ] ▶ Interact shows the same visual result as lesson 01, restructured underneath
 - [ ] You can explain why `<Display />` calls your function but `<display />` would not
 - [ ] You can explain what a Fragment is and what problem it solves
 - [ ] You can point at the component tree and say which components are leaves and which are branches

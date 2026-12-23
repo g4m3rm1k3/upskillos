@@ -205,7 +205,7 @@ function Keypad() {
 }
 ```
 
-Click **▶ Preview**. Ten number buttons appear, laid out in the order
+Click **▶ Interact**. Ten number buttons appear, laid out in the order
 they're written.
 
 **Walkthrough.** `<Button label="7" />` calls `Button({ label: "7" })`.
@@ -244,7 +244,7 @@ Keypad.tsx   ten <Button label="..." /> calls — the one component reused
 ## What Breaks Without This
 
 **Calling `<Button />` with no `label` prop at all:** Monaco flags it
-immediately, before you even click ▶ Preview — a red squiggly line under
+immediately, before you even click ▶ Interact — a red squiggly line under
 `<Button />` reading "Property 'label' is missing." `ButtonProps` declared
 `label: string` as required (not `label?: string`), so TypeScript refuses
 to accept a call site that doesn't provide it. This is exactly the same
@@ -268,7 +268,7 @@ lesson 06.
 
 - [ ] `Button.tsx` exists with a `ButtonProps` interface and a destructured `label` prop
 - [ ] `Keypad` renders ten digit buttons, all built from `<Button />`
-- [ ] ▶ Preview shows all ten buttons with correct labels
+- [ ] ▶ Interact shows all ten buttons with correct labels
 - [ ] You can explain what destructuring a parameter does, and why it's written that way here
 - [ ] You can explain why `label` is typed as `string`, not `number`
 - [ ] You can explain what "structural typing" means and why it matters for how props get checked

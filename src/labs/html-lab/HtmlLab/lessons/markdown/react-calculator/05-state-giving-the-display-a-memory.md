@@ -32,7 +32,7 @@ function Display() {
 }
 ```
 
-Click **▶ Preview**. The display shows `"99"` — because `value` was
+Click **▶ Interact**. The display shows `"99"` — because `value` was
 reassigned before the component ever returned anything, so this particular
 case looks like it worked. But add a way to change `value` *after* the
 first render — for instance, a click:
@@ -48,7 +48,7 @@ function Display() {
 }
 ```
 
-Click **▶ Preview** and click the display. Nothing changes on screen —
+Click **▶ Interact** and click the display. Nothing changes on screen —
 even though `value` genuinely is `"99"` internally the instant after the
 click.
 
@@ -116,7 +116,7 @@ function Display() {
 }
 ```
 
-Click **▶ Preview**. Click the display several times. The number actually
+Click **▶ Interact**. Click the display several times. The number actually
 grows — `"0"` becomes `"01"`, then `"011"`, then `"0111"` — a real,
 changing value, redrawn correctly every time.
 

@@ -172,7 +172,7 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
     [state.elements, state.jsFiles],
   );
 
-  // Visual JS needs room: while it is open the left panel has its own,
+  // Visual JS and the lessons need room: while one is open the left panel has its own,
   // wider width, which the divider adjusts instead.
   const mainRef = useRef<HTMLDivElement | null>(null);
   const [visualOpen, setVisualOpen] = useState(false);
@@ -411,7 +411,7 @@ export default function HtmlLab({ onBack }: HtmlLabProps) {
           jsFiles={state.jsFiles}
           activeJsFileId={state.activeJsFileId}
           width={leftWidth}
-          onTabChange={(tab) => setVisualOpen(tab === "visual")}
+          onTabChange={(tab) => setVisualOpen(tab === "visual" || tab === "lessons")}
           selectedId={state.selectedId}
           elements={state.elements}
           multiSelectedIds={multiSelectedIds}

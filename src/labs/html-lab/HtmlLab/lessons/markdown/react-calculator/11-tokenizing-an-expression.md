@@ -176,7 +176,7 @@ Update `Calculator.tsx`'s debug panel:
 </div>
 ```
 
-Click **▶ Preview**. Type `2`, `+`, `3`, `×`, `4` (don't press `=` yet —
+Click **▶ Interact**. Type `2`, `+`, `3`, `×`, `4` (don't press `=` yet —
 `display` still only holds whatever the eager model last computed, so for
 now, just watch `tokenize` run against whatever single number is currently
 showing). Try typing a lone multi-digit number, like `42`, and confirm the

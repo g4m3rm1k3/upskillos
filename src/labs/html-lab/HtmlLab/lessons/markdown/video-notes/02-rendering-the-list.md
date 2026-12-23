@@ -114,7 +114,7 @@ function renderVideoList() {
 renderVideoList();
 ```
 
-Click **▶ Preview**. Three video titles now appear in the sidebar, none of
+Click **▶ Interact**. Three video titles now appear in the sidebar, none of
 them highlighted — expected, since nothing marks any of them "active" yet.
 
 **Walkthrough:** `document.getElementById('video-list-items')` searches the

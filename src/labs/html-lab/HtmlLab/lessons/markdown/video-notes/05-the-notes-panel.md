@@ -136,7 +136,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**. Select a video, type some notes, then click a
+Click **▶ Interact**. Select a video, type some notes, then click a
 different video: the second video shows its own, empty notes field. Click
 back to the first: your typed notes are still exactly there.
 

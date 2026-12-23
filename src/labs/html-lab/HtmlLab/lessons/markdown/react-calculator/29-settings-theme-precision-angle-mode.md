@@ -161,7 +161,7 @@ Replace the Settings placeholder in `Calculator.tsx`:
 {route === "settings" && <SettingsPanel />}
 ```
 
-Click **▶ Preview**. Open Settings. Click the Angle Mode button — switch
+Click **▶ Interact**. Open Settings. Click the Angle Mode button — switch
 to Scientific; the `DEG`/`RAD` label there reflects the change too, and
 clicking it there updates Settings back. Neither component was given the
 other's information through props — both simply read and write the same
@@ -251,7 +251,7 @@ around percent.
 
 ## Step 4 — See the Bug, and Understand It
 
-Click **▶ Preview**. Type `0.1`, `+`, `0.2`, `=`. The display shows
+Click **▶ Interact**. Type `0.1`, `+`, `0.2`, `=`. The display shows
 `0.30000000000000004` — not `0.3`.
 
 **CS lens — this is not a bug in this project's code. It is how every
@@ -284,7 +284,7 @@ const displayValue = state.result !== null
   : (state.expression === "" ? "0" : state.expression);
 ```
 
-Click **▶ Preview**. Repeat `0.1 + 0.2 =` — the display now shows `0.3000`
+Click **▶ Interact**. Repeat `0.1 + 0.2 =` — the display now shows `0.3000`
 (at the default 4-decimal precision). Drag the precision slider to `1` —
 recompute — it shows `0.3`.
 

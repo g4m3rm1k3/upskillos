@@ -191,7 +191,7 @@ function reorderVideos(draggedId, targetId) {
 }
 ```
 
-Click **▶ Preview**, select "My Order" from the dropdown, then drag any
+Click **▶ Interact**, select "My Order" from the dropdown, then drag any
 video onto another one: it moves to that position immediately. Reload the
 page: the order you chose is still there.
 

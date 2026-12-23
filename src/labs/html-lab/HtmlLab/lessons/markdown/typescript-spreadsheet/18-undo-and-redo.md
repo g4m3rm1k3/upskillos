@@ -226,7 +226,7 @@ document.addEventListener('keydown', (event) => {
 });
 ```
 
-Click **▶ Preview**, type a few values, then press Ctrl+Z repeatedly: the
+Click **▶ Interact**, type a few values, then press Ctrl+Z repeatedly: the
 sheet steps backward, one whole edit at a time. Press Ctrl+Shift+Z: it
 steps forward again.
 

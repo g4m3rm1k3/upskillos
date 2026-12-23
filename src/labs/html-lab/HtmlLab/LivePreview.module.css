@@ -6,7 +6,7 @@
 .toolbar label { display:flex; align-items:center; gap:5px; }
 .hint { font-size:11px; color:var(--hl-muted); padding:6px 10px; margin:0; }
 .notice { margin:0; padding:8px 10px; font-size:12px; border-bottom:1px solid var(--hl-border); white-space:pre-wrap; max-height:110px; overflow:auto; }
-.stage { flex:1; min-height:100px; min-width:0; overflow:auto; display:flex; align-items:stretch; background:var(--hl-bg); }
+.stage { position:relative; flex:1; min-height:100px; min-width:0; overflow:auto; display:flex; align-items:stretch; background:var(--hl-bg); }
 .stage iframe { flex-shrink:0; height:100%; min-height:100%; border:0; margin:0 auto; background:white; }
 .console { max-height:180px; overflow:auto; border-top:1px solid var(--hl-border); padding:8px; font-size:12px; }
 .console pre { margin:4px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -15,3 +15,6 @@
 .errorNotice { background:var(--hl-danger-bg); color:var(--hl-danger); border-left:3px solid var(--hl-danger); font-size:13px; line-height:1.5; }
 .noticeLink { border:0; background:none; color:inherit; text-decoration:underline; cursor:pointer; padding:0; font:inherit; font-weight:600; }
 .noticeLink:focus-visible { outline:2px solid currentColor; outline-offset:2px; border-radius:2px; }
+.emptyPage { position:absolute; top:28px; left:50%; transform:translateX(-50%); width:min(420px, calc(100% - 32px)); display:flex; flex-direction:column; gap:6px; padding:16px 18px; border:1px dashed var(--hl-accent); border-radius:10px; background:var(--hl-surface); color:var(--hl-muted); font-size:13px; line-height:1.55; text-align:center; pointer-events:none; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+.emptyPage strong { color:var(--hl-text); font-size:15px; }
+.emptyPage b { color:var(--hl-text); font-weight:600; }

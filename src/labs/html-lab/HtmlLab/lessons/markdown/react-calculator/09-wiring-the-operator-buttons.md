@@ -124,7 +124,7 @@ function Keypad({ onDigit, onOperator, onEquals, onClear }: KeypadProps) {
 }
 ```
 
-Click **▶ Preview**. Try `9`, `-`, `4`, `=` (shows `5`). Try `6`, `×`, `7`,
+Click **▶ Interact**. Try `9`, `-`, `4`, `=` (shows `5`). Try `6`, `×`, `7`,
 `=` (shows `42`). `Calculator.tsx` was not opened this entire lesson.
 
 **Walkthrough — tracing one click all the way through, mechanically.**

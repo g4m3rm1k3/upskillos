@@ -115,7 +115,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**, add a couple of notes at different points in a video,
+Click **▶ Interact**, add a couple of notes at different points in a video,
 then click one of the timestamps: the video seeks there and starts
 playing.
 

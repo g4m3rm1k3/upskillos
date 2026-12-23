@@ -291,7 +291,7 @@ function Calculator() {
 }
 ```
 
-Click **▶ Preview**. Every existing feature — digits, operators,
+Click **▶ Interact**. Every existing feature — digits, operators,
 parentheses, percent, sign-change, trig functions, clear — still works
 exactly as before.
 

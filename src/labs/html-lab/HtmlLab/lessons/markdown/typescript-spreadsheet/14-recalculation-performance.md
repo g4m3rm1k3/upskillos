@@ -101,7 +101,7 @@ Update `updateDebugPanel` in `script.ts` to refresh it every time:
 requireElement('debug-compute-count').textContent = cellComputeCount.toString();
 ```
 
-Click **▶ Preview**, build the chain described above, and select its last
+Click **▶ Interact**, build the chain described above, and select its last
 cell a few times in a row. Watch the counter — it climbs by the entire
 chain's length on every single selection, even though nothing changed.
 
@@ -173,7 +173,7 @@ function commitEdit(coordinate: Coordinate, rawInput: string): void {
 }
 ```
 
-Click **▶ Preview**, rebuild the same chain, and select its last cell
+Click **▶ Interact**, rebuild the same chain, and select its last cell
 repeatedly again. The counter now climbs *once* per cell, the first time
 each one is ever computed — then stops climbing entirely on repeated
 selections of the same, unchanged chain. Edit a cell partway up the

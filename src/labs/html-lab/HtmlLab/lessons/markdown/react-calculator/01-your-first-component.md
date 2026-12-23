@@ -13,12 +13,12 @@ the next twenty-nine lessons builds on directly.
 
 If this is your first time in **HTML Lab** at all, [Video Notes lesson
 01](../video-notes/01-the-app-shell.md) gives the full tour of its tabs,
-the ▶ Preview button, and what HTML Lab generates for you automatically.
+the ▶ Interact button, and what HTML Lab generates for you automatically.
 This project also assumes you've read this series' own
 [README](README.md), specifically the note that everything the
 [TypeScript Spreadsheet](../typescript-spreadsheet/README.md) project's
 README says about Monaco checking types live while Babel silently deletes
-them before ▶ Preview applies here too, unchanged. Nothing about TypeScript
+them before ▶ Interact applies here too, unchanged. Nothing about TypeScript
 itself is re-taught here — `interface`, `type`, and function signatures are
 used starting in this lesson exactly as that project used them.
 
@@ -228,7 +228,7 @@ const container = requireElement('app');
 ReactDOM.createRoot(container).render(<App />);
 ```
 
-Click **▶ Preview**. A small box appears on the page containing the text
+Click **▶ Interact**. A small box appears on the page containing the text
 "Hello, Calculator."
 
 **Walkthrough — `requireElement`, reused on purpose.** This is the exact
@@ -291,7 +291,7 @@ explained); JSX is *transformed into different, real code*
 (`React.createElement(...)` calls) that does the equivalent job. Babel
 performs both transformations, back to back, on every `.tsx` file this
 project has: erase the types, then convert the JSX — by the time the
-result reaches ▶ Preview's iframe, it is 100% plain, ordinary JavaScript,
+result reaches ▶ Interact's iframe, it is 100% plain, ordinary JavaScript,
 with no trace of either TypeScript or JSX syntax left in it at all.
 
 **What `React.createElement` accepts beyond one child, briefly.** `App`'s
@@ -417,7 +417,7 @@ was expected.
 **Renaming `App.tsx` back to `App.jsx` (or `.js`):** With `.jsx`, this
 lesson's code still works — `.jsx` also allows JSX, it just skips
 TypeScript's checking of the `id: string` parameter and everything else.
-With plain `.js`, ▶ Preview fails outright: the JSX syntax `<div
+With plain `.js`, ▶ Interact fails outright: the JSX syntax `<div
 className="calculator">` is not valid JavaScript, and nothing renders.
 
 **Forgetting to return anything from `App` at all** (a bare `function App()
@@ -453,7 +453,7 @@ job, for a real product instead of a teaching example.
 ## Definition of Done
 
 - [ ] `#app` exists in the HTML tab, and `App.tsx` exists in the JavaScript tab
-- [ ] Clicking ▶ Preview shows a box containing the text "Hello, Calculator"
+- [ ] Clicking ▶ Interact shows a box containing the text "Hello, Calculator"
 - [ ] You can explain, without looking back, what `React.createElement` call your JSX compiles into
 - [ ] You can explain the difference between `.js`, `.ts`, `.jsx`, and `.tsx` in this environment
 - [ ] You can explain what "declarative" means, using `App()` versus `renderGrid()` as the contrast

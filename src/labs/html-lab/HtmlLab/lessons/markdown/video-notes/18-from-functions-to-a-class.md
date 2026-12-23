@@ -2,7 +2,7 @@
 
 ## What You Will Build
 
-Nothing new appears on screen. Click **▶ Preview** at the end of this
+Nothing new appears on screen. Click **▶ Interact** at the end of this
 lesson, and Video Notes behaves exactly as it did at the end of lesson 17 —
 every feature, unchanged. What changes is underneath: every function that
 reads or changes `videos` is gathered into one real `NoteLibrary` class,
@@ -152,7 +152,7 @@ function renderPlayer() {
 }
 ```
 
-Click **▶ Preview**. Every feature built so far — adding videos, playing
+Click **▶ Interact**. Every feature built so far — adding videos, playing
 one, notes, tags, search, sort, drag-to-reorder, themes, shortcuts — works
 exactly as it did before this lesson. Nothing should look or behave
 differently yet.
@@ -221,7 +221,7 @@ const video = library.findVideo(selectedVideoId);
 the same line, `library.findVideo(selectedVideoId)`, replacing whatever
 independent `.find(...)` call was there before.
 
-Click **▶ Preview** again. Behaviour is still identical — selecting a
+Click **▶ Interact** again. Behaviour is still identical — selecting a
 video, viewing its notes, and pressing `n` to add one all still work.
 
 **Walkthrough — the payoff.** Three separate, independent expressions —
@@ -324,7 +324,7 @@ function handleAddNote(video) {
 }
 ```
 
-Click **▶ Preview**. Adding a video and adding a note both still work
+Click **▶ Interact**. Adding a video and adding a note both still work
 exactly as before — but neither `handleAddVideo` nor `handleAddNote` calls
 `saveVideos()` (or anything like it) directly anymore.
 

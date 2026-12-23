@@ -265,11 +265,11 @@ Update the debug panel in `Calculator.tsx`:
 </p>
 ```
 
-Click **▶ Preview**. Type `42` — the tree is a single `{"kind":"number","value":42}`.
+Click **▶ Interact**. Type `42` — the tree is a single `{"kind":"number","value":42}`.
 There's no expression string builder yet (that's lesson 14), so full
 multi-operator trees aren't visible on the live display just yet — but you
 can confirm the parser directly, right now, using the Preview panel's own
-browser console: click ▶ Preview, open DevTools (F12) → Console, and run:
+browser console: click ▶ Interact, open DevTools (F12) → Console, and run:
 
 ```js
 JSON.stringify(parseExpression({ tokens: tokenize("2+3×4"), position: 0 }))

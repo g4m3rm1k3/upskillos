@@ -98,7 +98,7 @@ document.addEventListener('keydown', (event) => {
 });
 ```
 
-Click **▶ Preview**, select a cell, and use the arrow keys: the selection
+Click **▶ Interact**, select a cell, and use the arrow keys: the selection
 moves, stopping cleanly at the grid's edges.
 
 **Walkthrough — `event.preventDefault()`, yet another context.** By
@@ -137,7 +137,7 @@ input.addEventListener('keydown', (event) => {
 });
 ```
 
-Click **▶ Preview**. Type a value, press Enter: it commits, and the cell
+Click **▶ Interact**. Type a value, press Enter: it commits, and the cell
 below becomes selected. Start editing another cell, type something, then
 press Escape: the edit is discarded, and the cell shows whatever it held
 *before* you started typing.

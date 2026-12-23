@@ -123,7 +123,7 @@ function, `selectCell`, `moveSelection`, `commitEdit`, `startEditing`,
 and the `document.addEventListener('keydown', ...)` block. End the file
 with `loadSpreadsheet(); renderGrid();`, exactly as before.
 
-Click **▶ Preview**. Every feature — selection, editing, formulas,
+Click **▶ Interact**. Every feature — selection, editing, formulas,
 undo, styling, persistence — behaves identically to before this lesson.
 
 **Walkthrough — why this file is the largest, and that is fine.**

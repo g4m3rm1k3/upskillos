@@ -94,7 +94,7 @@ function displayCell(cell: Cell | undefined): string {
 }
 ```
 
-Click **▶ Preview**. Type `=A1+B1` into any cell and press Enter: it
+Click **▶ Interact**. Type `=A1+B1` into any cell and press Enter: it
 displays as `=A1+B1` — exactly what was typed, restored with its `=` sign.
 Nothing is computed yet; this is expected. Lesson 06 begins the real work
 of understanding what a formula's text actually means.
@@ -153,7 +153,7 @@ function displayCell(cell: Cell | undefined): string {
 }
 ```
 
-Click **▶ Preview** again — behaviour is identical to Step 2; this change
+Click **▶ Interact** again — behaviour is identical to Step 2; this change
 is purely about what TypeScript can prove.
 
 **Walkthrough — `never`, the type with no possible values.** `never` means

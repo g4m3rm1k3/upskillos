@@ -93,7 +93,7 @@ Update `renderCell`'s non-editing branch in `script.ts`:
 }
 ```
 
-Click **▶ Preview** — nothing looks different yet, since no style has
+Click **▶ Interact** — nothing looks different yet, since no style has
 been set on any cell.
 
 **Walkthrough:** `element.style.color = style.color ?? ''` sets the
@@ -149,7 +149,7 @@ requireElement('color-input').addEventListener('change', (event) => {
 });
 ```
 
-Click **▶ Preview**, select a cell, and click "B": it turns bold, with
+Click **▶ Interact**, select a cell, and click "B": it turns bold, with
 its colour and italic state completely unaffected. Pick a colour: it
 applies without disturbing bold or italic.
 

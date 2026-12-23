@@ -38,7 +38,7 @@ function FormulaEditor({ onSave, initialName = "", initialExpression = "" }: For
 }
 ```
 
-Click **▶ Preview**. Start typing an expression: `3`. The preview correctly
+Click **▶ Interact**. Start typing an expression: `3`. The preview correctly
 shows `3`. Type `+` next — `3+`. **The entire form disappears**, and
 HTML Lab's own preview shows a broken, blank result where the calculator
 used to be.
@@ -125,7 +125,7 @@ Wrap the formula editor in `Calculator.tsx`:
 </CalculatorErrorBoundary>
 ```
 
-Click **▶ Preview**. Type `3+` again. Instead of the whole app breaking,
+Click **▶ Interact**. Type `3+` again. Instead of the whole app breaking,
 a clear message appears: "Something went wrong: Expected a number or
 \"(\", but the expression ended" — with a "Try Again" button. Click it,
 and the form comes back, reset and usable.
@@ -199,7 +199,7 @@ function FormulaEditor({ onSave, initialName = "", initialExpression = "" }: For
 }
 ```
 
-Click **▶ Preview**. Type `3+` again. No crash at all — the preview simply
+Click **▶ Interact**. Type `3+` again. No crash at all — the preview simply
 shows the error message inline, exactly the way the main display already
 handles a bad expression.
 

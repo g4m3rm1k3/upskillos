@@ -158,7 +158,7 @@ function Button({ label, onClick }: ButtonProps) {
 }
 ```
 
-Click **▶ Preview**. Click `7`, then `8`. The display shows `78`.
+Click **▶ Interact**. Click `7`, then `8`. The display shows `78`.
 
 **Walkthrough — `onDigit: (digit: string) => void`, your first function
 prop type.** `KeypadProps` doesn't just describe data anymore — `onDigit`

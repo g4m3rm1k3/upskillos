@@ -196,7 +196,7 @@ function renderVideoList() {
 }
 ```
 
-Click **▶ Preview**, add a few videos with different titles, then change the
+Click **▶ Interact**, add a few videos with different titles, then change the
 dropdown: the list reorders instantly, and clicking a video still selects
 and plays the correct one no matter where it now sits in the list.
 
@@ -279,7 +279,7 @@ const visibleNotes = video.notes
   .sort((a, b) => a.timestamp - b.timestamp);
 ```
 
-Click **▶ Preview**, select a video, add a note, then use the player's own
+Click **▶ Interact**, select a video, add a note, then use the player's own
 scrubber to jump backward and add a second note at an earlier point in the
 video: the notes list shows the earlier timestamp first, regardless of
 which note was actually typed first.

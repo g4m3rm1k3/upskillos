@@ -108,7 +108,7 @@ function ScientificPad() {
 }
 ```
 
-Click **▶ Preview**. Click "Scientific" — three new buttons appear below
+Click **▶ Interact**. Click "Scientific" — three new buttons appear below
 the keypad. Click "Basic" (the same button, now relabeled) — they vanish.
 
 **Walkthrough — `{scientificMode && <ScientificPad />}`.** This is

@@ -231,7 +231,7 @@ Replace the old toggle button with:
 {route === "settings" && <p>Settings arrives in the next lesson.</p>}
 ```
 
-Click **▶ Preview**. Click "Scientific" — the scientific row appears, and
+Click **▶ Interact**. Click "Scientific" — the scientific row appears, and
 the URL's hash changes to `#scientific`. Click "Basic" — it disappears,
 hash changes to `#basic`. Manually edit the address bar's hash to
 `#scientific` and press Enter — the tab switches to match, entirely

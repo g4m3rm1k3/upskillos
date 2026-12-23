@@ -181,7 +181,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview** and add a note with a couple of tags, separated by
+Click **▶ Interact** and add a note with a couple of tags, separated by
 commas. The note now shows small, rounded pills beneath its text.
 
 **Walkthrough:** `createTagPills` takes a plain `string[]` — nothing about

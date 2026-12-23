@@ -49,7 +49,7 @@ requires no setup at all.
 
 **Babel — the tool that actually turns your code into something the
 browser can run — does something entirely different: it deletes your
-types.** Before your code ever reaches ▶ Preview, every type annotation,
+types.** Before your code ever reaches ▶ Interact, every type annotation,
 every `interface`, every generic parameter is stripped out completely.
 What is left is plain JavaScript. Babel never checks whether your types
 were used correctly — it does not even look.

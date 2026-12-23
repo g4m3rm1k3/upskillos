@@ -37,7 +37,7 @@ document.addEventListener('keydown', (event) => {
 });
 ```
 
-Click **▶ Preview**, open the browser console, and press a few keys
+Click **▶ Interact**, open the browser console, and press a few keys
 anywhere on the page: every keystroke logs, no matter where you clicked
 first.
 
@@ -75,7 +75,7 @@ document.addEventListener('keydown', (event) => {
 });
 ```
 
-Click **▶ Preview**, click anywhere on the page to make sure nothing is
+Click **▶ Interact**, click anywhere on the page to make sure nothing is
 focused inside a text field, then press `/`: the search box gains focus
 immediately, its cursor blinking, ready to type into.
 
@@ -118,7 +118,7 @@ document.addEventListener('keydown', (event) => {
 });
 ```
 
-Click **▶ Preview**, open a note's editor, and type a sentence containing a
+Click **▶ Interact**, open a note's editor, and type a sentence containing a
 literal `/` character into it: the character types normally, and focus
 stays exactly where it was.
 
@@ -221,7 +221,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**, select a video, click somewhere outside any text
+Click **▶ Interact**, select a video, click somewhere outside any text
 field, and press `n`: the same prompt sequence `handleAddNote` has always
 shown appears immediately.
 

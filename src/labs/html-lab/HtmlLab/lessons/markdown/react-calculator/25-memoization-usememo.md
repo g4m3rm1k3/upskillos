@@ -44,7 +44,7 @@ const historyTotal = expensiveHistoryTotal(state.history);
 <p className="history-total">Total of all results: {historyTotal}</p>
 ```
 
-Click **▶ Preview**. Compute a calculation or two. Then just press digit
+Click **▶ Interact**. Compute a calculation or two. Then just press digit
 buttons — `1`, `2`, `3` — with nothing to do with history at all. Notice
 the real, felt delay after every single press.
 
@@ -82,7 +82,7 @@ const historyTotal = React.useMemo(
 );
 ```
 
-Click **▶ Preview** again. Type digits — the lag is gone. Compute a new
+Click **▶ Interact** again. Type digits — the lag is gone. Compute a new
 calculation — the total updates correctly, with the expected brief delay,
 exactly when it actually needs to.
 

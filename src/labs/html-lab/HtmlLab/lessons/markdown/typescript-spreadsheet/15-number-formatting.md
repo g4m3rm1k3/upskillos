@@ -141,7 +141,7 @@ requireElement('format-select').addEventListener('change', (event) => {
 });
 ```
 
-Click **▶ Preview**, select a cell holding a number, and choose
+Click **▶ Interact**, select a cell holding a number, and choose
 "Currency": it reformats immediately. Reference that same cell from a
 formula elsewhere (`=A1*2`, if A1 is the formatted cell): the formula
 computes using A1's real, unrounded value, completely unaffected by how

@@ -179,7 +179,7 @@ Render the editor and a read-only list beneath it:
 </ul>
 ```
 
-Click **▶ Preview**. Save "Area of Circle" with expression
+Click **▶ Interact**. Save "Area of Circle" with expression
 `3.14159×5×5`. It appears in the list below. Save a second formula — both
 appear, in the order saved.
 

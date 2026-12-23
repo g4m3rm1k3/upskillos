@@ -25,14 +25,16 @@ import VisualJsPanel from "./VisualJsPanel";
 type MonacoEditor = Parameters<OnMount>[0];
 type MonacoApi    = Parameters<OnMount>[1];
 
+// Two groups: the page's code (three files and the blocks that write one of
+// them), and the tools for building it. Each group stays on one line.
 const TABS = [
-  { key: "html",       label: "HTML",       language: "html" },
-  { key: "css",        label: "CSS",        language: "css" },
-  { key: "javascript", label: "JavaScript", language: "javascript" },
-  { key: "tree",       label: "Tree",       language: null },
-  { key: "toolbox",    label: "Toolbox",    language: null },
-  { key: "lessons",    label: "Lessons",    language: null },
-  { key: "visual",     label: "Visual JS",  language: null },
+  { key: "html",       label: "HTML",       language: "html",       group: "code" },
+  { key: "css",        label: "CSS",        language: "css",        group: "code" },
+  { key: "javascript", label: "JavaScript", language: "javascript", group: "code" },
+  { key: "visual",     label: "Visual JS",  language: null,         group: "code" },
+  { key: "toolbox",    label: "Toolbox",    language: null,         group: "build" },
+  { key: "tree",       label: "Tree",       language: null,         group: "build" },
+  { key: "lessons",    label: "Lessons",    language: null,         group: "build" },
 ] as const;
 
 type TabKey = typeof TABS[number]["key"];
@@ -1102,15 +1104,20 @@ export default function CodePanel({
     <div className={styles.codePanel} style={{ width }}>
       <div className={styles.panelHeader}>
         <div className={styles.codeTabs}>
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              className={`${styles.codeTab} ${activeTab === tab.key ? styles.codeTabActive : ""}`}
-              onClick={() => switchTab(tab.key)}
-              type="button"
-            >
-              {tab.label}
-            </button>
+          {(["code", "build"] as const).map((group) => (
+            <div key={group} className={styles.codeTabGroup} role="group" aria-label={group === "code" ? "Code" : "Build"}>
+              {TABS.filter((tab) => tab.group === group).map((tab) => (
+                <button
+                  key={tab.key}
+                  className={`${styles.codeTab} ${activeTab === tab.key ? styles.codeTabActive : ""}`}
+                  aria-pressed={activeTab === tab.key}
+                  onClick={() => switchTab(tab.key)}
+                  type="button"
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           ))}
         </div>
       </div>

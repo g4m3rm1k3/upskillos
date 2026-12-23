@@ -32,12 +32,12 @@ tab holds this page's structure, the **CSS** tab holds its appearance, and
 the **JavaScript** tab (empty for now) will hold its behaviour once lesson 02
 needs it.
 
-**▶ Preview**, in the top toolbar, is how you see your work actually running
-— as a real, live web page, exactly as a visitor's browser would render it.
-Editing HTML or CSS updates the canvas in the middle of the screen already,
-but Preview is the honest test: it runs your page the same way it will run
-everywhere else. Click it often. Every step in this lesson ends by telling
-you what you should see there.
+The page in the middle of the screen is your work running live, as a
+visitor's browser would show it: it updates as you type. In **Inspect** mode
+a click selects an element so you can change it; **▶ Interact**, in the top
+toolbar, switches to using the page as a visitor would, so buttons and
+inputs respond. Every step in this lesson ends by telling you what you
+should see there.
 
 **Something HTML Lab does for you, worth knowing explicitly:** a full web
 page needs a `<!DOCTYPE html>` declaration, an `<html>` root element, a
@@ -77,7 +77,7 @@ Click the **HTML** tab and type:
 </div>
 ```
 
-Click **▶ Preview**. You will see three regions stacked on top of each other,
+Click **▶ Interact**. You will see three regions stacked on top of each other,
 unstyled — plain black text on a white background, in the order they appear
 in the HTML. That is correct. Structure exists; appearance does not yet.
 
@@ -301,7 +301,7 @@ h1 {
 }
 ```
 
-Click **▶ Preview**. Three panels now sit side by side, filling the height
+Click **▶ Interact**. Three panels now sit side by side, filling the height
 of the window: a dark sidebar with a highlighted "JavaScript Basics" entry,
 a centred placeholder message, and a matching sidebar on the right.
 
@@ -380,7 +380,7 @@ occurrence anywhere else in the file stays the old colour with no warning.
 
 ## Definition of Done
 
-- [ ] Clicking ▶ Preview shows three side-by-side panels filling the window height
+- [ ] Clicking ▶ Interact shows three side-by-side panels filling the window height
 - [ ] The video list shows one highlighted, hardcoded video entry
 - [ ] The player area and notes panel both show placeholder text explaining what belongs there
 - [ ] The CSS file contains no hardcoded colour, spacing, or radius value — every one is a `var(--...)`

@@ -142,7 +142,7 @@ intermediate variables:
 </ul>
 ```
 
-Click **▶ Preview**. Compute a few different calculations. The most
+Click **▶ Interact**. Compute a few different calculations. The most
 recent one appears at the top of the history list. Click an older entry —
 its expression loads back into the display.
 

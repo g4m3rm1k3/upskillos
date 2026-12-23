@@ -59,7 +59,10 @@ function previewBridge(channel: string, containerTags: string[], initial: Inspec
       const visible = rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
       actions.style.display = visible ? 'flex' : 'none';
       actions.style.left = `${Math.max(0, Math.min(rect.right - actions.offsetWidth, innerWidth - actions.offsetWidth))}px`;
-      actions.style.top = `${Math.max(0, Math.min(rect.top >= 36 ? rect.top - 36 : rect.top, innerHeight - 36))}px`;
+      // Sit outside the element: above it, or below when there's no room above.
+      const h = actions.offsetHeight || 30;
+      const top = rect.top >= h + 2 ? rect.top - h - 2 : rect.bottom + h + 2 <= innerHeight ? rect.bottom + 2 : rect.top;
+      actions.style.top = `${Math.max(0, Math.min(top, innerHeight - h))}px`;
       const remove = actions.querySelector<HTMLButtonElement>('[data-lab-action=delete]')!;
       remove.disabled = !canDelete;
       actions.querySelector<HTMLButtonElement>('[data-lab-action=move]')!.disabled = !canMove;
@@ -151,13 +154,13 @@ function previewBridge(channel: string, containerTags: string[], initial: Inspec
     remove.setAttribute('data-lab-action', 'delete');
     remove.setAttribute('aria-label', 'Delete selected element');
     remove.title = 'Delete selected element (Delete / Backspace). Undo restores it.';
-    remove.style.cssText = 'flex-shrink:0;width:36px;height:36px;border:0;border-radius:4px;background:#b91c1c;color:white;font:24px/1 system-ui;cursor:pointer;';
+    remove.style.cssText = 'flex-shrink:0;width:30px;height:30px;border:0;border-radius:4px;background:#b91c1c;color:white;font:20px/1 system-ui;cursor:pointer;';
     const move = document.createElement('button');
     move.type = 'button'; move.textContent = '↕';
     move.setAttribute('data-lab-action', 'move');
     move.setAttribute('aria-label', 'Move selected element');
     move.title = 'Drag to move. Drop near an edge to reorder, or in a container to nest. Escape cancels.';
-    move.style.cssText = 'flex-shrink:0;width:36px;height:36px;border:0;border-radius:4px;background:#075985;color:white;font:22px/1 system-ui;cursor:grab;touch-action:none;';
+    move.style.cssText = 'flex-shrink:0;width:30px;height:30px;border:0;border-radius:4px;background:#075985;color:white;font:18px/1 system-ui;cursor:grab;touch-action:none;';
     marker = document.createElement('div');
     marker.setAttribute('role', 'status');
     marker.style.cssText = 'position:fixed;display:none;box-sizing:border-box;outline:2px solid #0284c7;pointer-events:none;color:#075985;font:bold 12px/1.5 system-ui;';
@@ -278,7 +281,12 @@ export default function LivePreview({ elements, bodyStyles, customCss, javascrip
     <p className={styles.hint}>{inspect ? 'Select an element. Drag ↕ to move it, or use × to delete. Escape cancels a move.' : 'Buttons, forms and JavaScript are interactive.'} CSS updates live. HTML changes restart the page.</p>
     {(error || pending) && <p role="status" className={styles.notice}>{error ? `Code error — keeping the last working page. ${error}` : 'JavaScript changed. Run to apply it; the current page is still running.'}</p>}
     {lastError && <p role="alert" className={`${styles.notice} ${styles.errorNotice}`}>{explainError(lastError.text)} <button type="button" className={styles.noticeLink} onClick={() => setConsoleOpen(true)}>Show console</button></p>}
-    <div className={styles.stage}><iframe key={revision} ref={iframe} title="Live HTML preview" srcDoc={run.html} onLoad={sync} style={{ width: viewport }} sandbox="allow-scripts allow-forms allow-downloads allow-same-origin allow-modals" /></div>
+    <div className={styles.stage}>{elements.length === 0 && (
+      <div className={styles.emptyPage} role="note">
+        <strong>Your page is empty.</strong>
+        <span>Add an element from <b>Toolbox</b>, type HTML in the <b>HTML</b> tab, or open <b>🌟 Examples</b> to start from a finished page.</span>
+      </div>
+    )}<iframe key={revision} ref={iframe} title="Live HTML preview" srcDoc={run.html} onLoad={sync} style={{ width: viewport }} sandbox="allow-scripts allow-forms allow-downloads allow-same-origin allow-modals" /></div>
     {consoleOpen && <div className={styles.console} aria-label="Preview console"><button type="button" onClick={() => setLogs([])}>Clear console</button>{logs.length ? logs.map((log, i) => <pre key={i} data-level={log.level}>{log.level}: {log.text}</pre>) : <p>No output yet. Use console.log() in your code.</p>}</div>}
   </section>;
 }

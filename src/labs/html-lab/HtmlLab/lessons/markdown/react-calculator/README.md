@@ -14,11 +14,11 @@ something the calculator actually needs.
 
 This project is built entirely inside **HTML Lab**, using real `.tsx` and
 `.ts` files in the JavaScript tab — the same tab, the same Monaco editor,
-the same ▶ Preview button used by the [TypeScript Spreadsheet](../typescript-spreadsheet/README.md)
+the same ▶ Interact button used by the [TypeScript Spreadsheet](../typescript-spreadsheet/README.md)
 project. If you have not done that project, at least read its
 ["How TypeScript Actually Works in This Environment"](../typescript-spreadsheet/README.md#concept-how-typescript-actually-works-in-this-environment)
 section first — everything it says about Monaco checking types live while
-Babel silently deletes them before ▶ Preview applies here without
+Babel silently deletes them before ▶ Interact applies here without
 change. What's new in this project is JSX: files ending in `.tsx` (not
 `.ts`) can contain HTML-like syntax directly inside TypeScript, and HTML
 Lab already knows how to turn that into a running page — the exact

@@ -176,7 +176,7 @@ Add to the CSS tab:
 }
 ```
 
-Click **▶ Preview**, then click a video in the list: it loads and plays in
+Click **▶ Interact**, then click a video in the list: it loads and plays in
 the centre panel, and the sidebar entry highlights.
 
 **Walkthrough:** `videos.find((v) => v.id === selectedVideoId)` searches the
