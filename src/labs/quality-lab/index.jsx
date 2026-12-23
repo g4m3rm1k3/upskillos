@@ -247,7 +247,7 @@ export default function QualityLab() {
         </header>
 
         {!ready ? <div className="ql-page"><p className="ql-muted">Opening…</p></div>
-          : welcome && view !== 'learn' ? <Welcome hasStudy={!!study} onCreate={create} onLearn={() => { setShowNew(false); setView('learn') }} onCancel={study ? () => setShowNew(false) : null} />
+          : showNew || (welcome && view !== 'learn') ? <Welcome hasStudy={!!study} onCreate={create} onLearn={() => { setShowNew(false); setView('learn') }} onCancel={study ? () => setShowNew(false) : null} />
           : view === 'learn' ? <Learn index={lesson} setIndex={setLesson} onTry={tryLesson} />
           : !item ? <div className="ql-page"><div className="ql-empty">This study has no items. Add one in Setup.</div></div>
           : view === 'overview' ? <Overview study={study} openChart={openChart} />

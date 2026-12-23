@@ -34,6 +34,18 @@ describe('Quality Lab', () => {
     expect((await screen.findAllByText(/Cp and Cpk are not shown/)).length).toBeGreaterThan(0)
   })
 
+  it('New study shows the templates, from a study screen and from the lessons', async () => {
+    render(<QualityLab />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Batch process/ }))
+    await screen.findByText('The overview: where to look first')
+    for (const from of ['Overview', 'Learn']) {
+      nav(from)
+      fireEvent.click(screen.getByRole('button', { name: 'New study' }))
+      expect(await screen.findByText('New study from a template')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Back to my study' }))
+    }
+  })
+
   it('enters a sample with the keyboard: Enter moves on, a slip asks first, out of tolerance is marked', async () => {
     render(<QualityLab />)
     fireEvent.click(await screen.findByRole('button', { name: /^Blank/ }))
