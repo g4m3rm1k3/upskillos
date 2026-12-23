@@ -864,10 +864,12 @@ interface CodeLensProps {
   onBack: () => void
   initialCode?: string
   initialLang?: string
+  /** Why a program handed in couldn't be opened, such as a damaged link. */
+  initialError?: string
   backLabel?: string
 }
 
-function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLensProps) {
+function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLabel }: CodeLensProps) {
   const { themeId, setThemeId, theme: activeTheme } = useCodeLensTheme()
   const ui = activeTheme.ui
   const [lang, setLang]             = useState<Lang>(() => {
@@ -892,7 +894,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   // Project mode (desktop): a folder instead of one program (projectSession.ts). `viewed` is the
   // file in the editor: it follows the trace, and the learner can look at another.
   const [project, setProject]       = useState<CodeLensProject | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(initialError ?? null)
   const [viewed, setViewed]         = useState(TRY_FILE)
   const source = !project ? program : viewed === TRY_FILE ? project.code : project.files[viewed] ?? ''
   const viewedRef = useRef<string | null>(null)   // for editor callbacks, which outlive a render
@@ -1296,17 +1298,18 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
   // Copy link: the program in the editor as a link that opens it here (programLink.ts). Offered only
   // where the app has an address others can open; the desktop app has none.
   const shareable = typeof window !== 'undefined' && /^https?:$/.test(window.location.protocol)
-  const [linkCopied, setLinkCopied] = useState(false)
+  const [linkCopied, setLinkCopied] = useState<{ length: number; note: string | null } | null>(null)
   const copyLink = useCallback(async () => {
     const made = programLink(window.location.href, { code: program, lang })
     if ('error' in made) { setLoadError(made.error); return }
     try {
       await navigator.clipboard.writeText(made.link)
       setLoadError(null)
-      setLinkCopied(true)
-      setTimeout(() => setLinkCopied(false), 2000)
+      setLinkCopied({ length: made.link.length, note: made.note })
     } catch { setLoadError('The browser would not let CodeLens copy the link.') }
   }, [program, lang])
+  // What Copy link said goes when the program changes: it was about the program as it was.
+  useEffect(() => { setLinkCopied(null) }, [program, lang])
 
   const handleContinue = useCallback(() => {
     if (!execution) return
@@ -1669,7 +1672,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
           onChange={e => { openFile(e.target.files?.[0]); e.target.value = '' }} />
 
         {shareable && !project && (
-          <Btn onClick={copyLink} active={linkCopied} title="Copy a link that opens this program in CodeLens">
+          <Btn onClick={copyLink} active={!!linkCopied} title="Copy a link that opens this program in CodeLens">
             <Link2 size={12} /> {linkCopied ? 'Link copied' : 'Copy link'}
           </Btn>
         )}
@@ -1797,6 +1800,11 @@ function CodeLensInner({ onBack, initialCode, initialLang, backLabel }: CodeLens
 
       {loadError && (
         <div role="alert" style={{ padding: '7px 14px', fontSize: 12, color: ui.redSoft, borderBottom: `1px solid ${ui.border}` }}>{loadError}</div>
+      )}
+      {linkCopied && (
+        <div role="status" style={{ padding: '7px 14px', fontSize: 12, color: linkCopied.note ? ui.amberSoft : ui.textSoft, borderBottom: `1px solid ${ui.border}` }}>
+          {linkCopied.note ?? `Link copied: ${linkCopied.length.toLocaleString()} characters. Opening it fills the editor with this program; it runs only when Run is pressed.`}
+        </div>
       )}
       {toolsChecked && NATIVE_LANGS.includes(lang) && !extraLangs.includes(lang) && (
         <div role="status" style={{ padding: '7px 14px', fontSize: 12, color: ui.amberSoft, borderBottom: `1px solid ${ui.border}` }}>

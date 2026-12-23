@@ -36,8 +36,10 @@ function peekLessonReturn(): { path: string | null; label: string | null } {
 export default function CodeLensPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  // A program handed over inside the app, else one in the link (#/codelens?lang=…&code=…).
-  const [handoff] = useState(() => peekHandoff() ?? readProgramLink(location.search))
+  // A program handed over inside the app, else one in the link (#/codelens?lang=…&z=… or &code=…),
+  // or why the link's couldn't be read.
+  const [handoff] = useState<CodelensHandoff | { error: string } | null>(() => peekHandoff() ?? readProgramLink(location.search))
+  const linked = handoff && !('error' in handoff) ? handoff : null
   const [lessonReturn] = useState(peekLessonReturn)
   const cleanedUp = useRef(false)
 
@@ -75,8 +77,9 @@ export default function CodeLensPage() {
     >
       <CodeLens
         onBack={handleBack}
-        initialCode={handoff?.code}
-        initialLang={handoff?.lang}
+        initialCode={linked?.code}
+        initialLang={linked?.lang}
+        initialError={handoff && 'error' in handoff ? handoff.error : undefined}
         backLabel={lessonReturn?.label || undefined}
       />
     </div>
