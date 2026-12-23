@@ -2,7 +2,7 @@
 
 # Project inventory
 
-44 courses · 240 chapters · 1379 lessons · 82 labs · 16 games
+44 courses · 240 chapters · 1379 lessons · 83 labs · 16 games
 
 ## How things are counted
 
@@ -136,6 +136,7 @@
 | Spreadsheet Lab | `spreadsheet-lab` | lab | `/lab/spreadsheet-lab` |
 | Sprite Forge | `sprite-forge` | builder | `/lab/sprite-forge` |
 | Statistics Lab | `statistics-lab` | lab | `/lab/statistics-lab` |
+| Statistics Workbench | `stats-workbench` | builder | `/lab/stats-workbench` |
 | SVG Studio | `svg-studio` | builder | `/lab/svg-studio` |
 | Tabletop RL Lab | `tabletop-rl-lab` | lab | `/lab/tabletop-rl-lab` |
 | Tile Mapper | `tile-mapper` | builder | `/lab/tile-mapper` |

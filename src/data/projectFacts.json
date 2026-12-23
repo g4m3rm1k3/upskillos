@@ -11,7 +11,7 @@
     "courses": 44,
     "chapters": 240,
     "lessons": 1379,
-    "labs": 82,
+    "labs": 83,
     "games": 16
   },
   "courses": [
@@ -794,6 +794,12 @@
       "label": "Statistics Lab",
       "kind": "lab",
       "path": "/lab/statistics-lab"
+    },
+    {
+      "id": "stats-workbench",
+      "label": "Statistics Workbench",
+      "kind": "builder",
+      "path": "/lab/stats-workbench"
     },
     {
       "id": "svg-studio",

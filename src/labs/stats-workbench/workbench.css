@@ -1,0 +1,155 @@
+/* Statistics Workbench. The root also carries .ql-root, so the frame, sidebar, top bar, buttons and
+   Explain panels are the Quality Lab's (lab.css); this file adds the table, the linked plots and the
+   analysis windows. Every colour is an --app-* theme colour. Selected rows are the accent colour in
+   every view, the table included. */
+.wb-root {
+  --sel: var(--app-chart-orange);
+  --sel-soft: color-mix(in srgb, var(--app-chart-orange) 16%, transparent);
+  --bar: color-mix(in srgb, var(--app-chart-blue) 55%, var(--app-panel));
+  --pt: var(--app-chart-blue);
+}
+
+/* Sidebar */
+.wb-data { padding: 4px 12px 10px; display: grid; gap: 8px; }
+.wb-data .ql-side-h { padding: 4px 0 0; }
+.wb-data select { width: 100%; }
+.wb-about { font-size: 12px; line-height: 1.55; color: var(--app-muted); }
+.wb-data { min-width: 0; }
+.wb-data-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.wb-data-btns .ql-btn { justify-content: center; min-width: 0; padding: 6px 8px; font-size: 12.5px; white-space: normal; text-align: center; line-height: 1.25; }
+.wb-data-btns .ql-btn svg { flex-shrink: 0; }
+.wb-analyze { display: grid; gap: 2px; padding: 4px 12px; }
+.wb-analyze .ql-side-h { padding: 10px 8px 4px; }
+.wb-group-h { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--app-text); cursor: pointer; text-align: left; font-size: 13px; }
+.wb-group-h:hover { background: var(--app-sunk); }
+.wb-group-h span { flex: 1; }
+.wb-group-h small { color: var(--app-muted); font-size: 11px; }
+.wb-chev { color: var(--app-muted); transform: rotate(-90deg); transition: transform .15s; }
+.wb-group-h[aria-expanded=true] .wb-chev { transform: none; }
+.wb-group ul { margin: 0 0 4px; padding: 0 0 0 22px; list-style: none; border-left: 1px solid var(--app-line); margin-left: 16px; }
+.wb-group li button { display: block; width: 100%; padding: 5px 10px; border: 0; border-radius: 7px; background: none; color: var(--app-text); text-align: left; font-size: 12.5px; cursor: pointer; }
+.wb-group li button:hover { background: var(--soft); color: var(--app-accent); }
+.wb-mark-bars { fill: var(--app-on-accent); opacity: .85; }
+
+/* The main area fills the window; the table and the analyses scroll in their own panes. */
+.wb-main { display: flex; flex-direction: column; overflow: hidden; }
+.wb-main > .ql-top { flex-shrink: 0; }
+.wb-rowstate { display: flex; align-items: center; gap: 4px; padding-right: 8px; margin-right: 4px; border-right: 1px solid var(--app-line); }
+.wb-rowstate .ql-btn { padding: 5px 10px; font-size: 12.5px; }
+.wb-selcount { min-width: 78px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--app-muted); text-align: center; }
+.wb-selcount.is-on { background: var(--sel-soft); color: var(--sel); font-weight: 700; }
+.wb-learn { flex: 1; min-height: 0; overflow-y: auto; }
+.wb-work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(320px, 34%) minmax(0, 1fr); }
+.wb-table-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 14px 0 10px 16px; }
+.wb-hint { flex-shrink: 0; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: var(--app-muted); }
+.wb-windows { min-height: 0; min-width: 0; overflow-y: auto; padding: 14px 18px 40px; display: flex; flex-direction: column; gap: 16px; }
+.wb-windows > * { flex-shrink: 0; }
+@container studio (max-width: 1180px) {
+  .wb-work { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(200px, 36%) minmax(0, 1fr); }
+  .wb-table-pane { padding: 10px 14px 6px; }
+  .wb-hint { display: none; }
+  .wb-rowstate .wb-selcount { min-width: 0; }
+}
+
+/* The table */
+.wb-table-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--app-line); border-radius: 12px; background: var(--app-panel); box-shadow: var(--shadow); overflow: hidden; }
+.wb-table-scroll { flex: 1; min-height: 0; overflow: auto; }
+.wb-table { border-collapse: separate; border-spacing: 0; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.wb-table th, .wb-table td { height: 28px; padding: 0 10px; border-bottom: 1px solid var(--app-line); white-space: nowrap; text-align: left; }
+.wb-table td { max-width: 220px; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+.wb-table .is-num { text-align: right; }
+.wb-table thead th { position: sticky; top: 0; z-index: 2; background: var(--app-sunk); font-weight: 650; color: var(--app-heading); border-bottom: 1px solid var(--app-line-strong); }
+.wb-kind { display: inline-block; margin-right: 6px; padding: 0 4px; border-radius: 4px; font: 700 10px/16px var(--mono); }
+.wb-kind.is-continuous { background: color-mix(in srgb, var(--app-chart-blue) 16%, transparent); color: var(--app-chart-blue); }
+.wb-kind.is-nominal { background: color-mix(in srgb, var(--app-chart-orange) 16%, transparent); color: var(--app-chart-orange); }
+.wb-rowhead { position: sticky; left: 0; z-index: 1; width: 1%; padding: 0 !important; background: var(--app-panel); border-right: 1px solid var(--app-line); }
+thead .wb-rowhead { z-index: 3; background: var(--app-sunk); }
+.wb-rowhead button { display: flex; align-items: center; justify-content: flex-end; gap: 4px; width: 100%; min-width: 52px; height: 27px; padding: 0 8px; border: 0; background: none; color: var(--app-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.wb-rowhead button:hover { background: var(--app-sunk); color: var(--app-text); }
+.wb-table tr.is-sel td { background: var(--sel-soft); }
+.wb-table tr.is-sel .wb-rowhead { background: color-mix(in srgb, var(--app-chart-orange) 22%, var(--app-panel)); box-shadow: inset 3px 0 0 var(--sel); }
+.wb-table tr.is-sel .wb-rowhead button { color: var(--sel); font-weight: 700; }
+.wb-table tr.is-ex td { color: var(--app-muted); opacity: .55; }
+.wb-ex { color: var(--app-error); font-size: 12px; }
+.wb-missing { color: var(--app-muted); }
+.wb-table td input { width: 100%; min-width: 60px; height: 24px; padding: 0 6px; font-size: 12.5px; }
+.wb-table-foot { flex-shrink: 0; padding: 6px 12px; border-top: 1px solid var(--app-line); font-size: 11.5px; color: var(--app-muted); background: var(--app-sunk); }
+
+/* Analysis windows */
+.wb-win { border: 1px solid var(--app-line); border-radius: 14px; background: var(--app-panel); box-shadow: var(--shadow); overflow: hidden; }
+.wb-win > :not(.wb-win-h) { margin-left: 18px; margin-right: 18px; }
+.wb-win > :last-child { margin-bottom: 16px; }
+.wb-win-h { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 18px; border-bottom: 1px solid var(--app-line); background: linear-gradient(100deg, color-mix(in srgb, var(--app-accent) 10%, var(--app-panel)), var(--app-panel) 70%); }
+.wb-win-h > svg { color: var(--app-accent); flex-shrink: 0; }
+.wb-win-h > div { flex: 1; min-width: 0; }
+.wb-win-h small { display: block; font-size: 10.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--app-accent); }
+.wb-win-h h2 { font-family: var(--serif); font-size: 19px; letter-spacing: -.01em; color: var(--app-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-win-opts { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; padding: 12px 0 4px; }
+.wb-pick { display: grid; gap: 4px; font-size: 11.5px; font-weight: 650; color: var(--app-muted); }
+.wb-pick select { min-width: 160px; max-width: 260px; font-weight: 500; color: var(--app-text); }
+.wb-check { display: inline-flex; align-items: center; gap: 7px; height: 32px; font-size: 12.5px; }
+.wb-check input { width: auto; }
+.wb-kind-tag { margin-left: auto; align-self: center; padding: 3px 10px; border-radius: 99px; background: var(--soft); color: var(--app-accent); font-size: 11.5px; font-weight: 650; }
+.wb-win-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 16px; align-items: start; padding: 10px 0 6px; }
+.wb-win-body:has(> .wb-tables:only-child), .wb-win-body:has(> .wb-stats:only-child) { grid-template-columns: minmax(0, 1fr); }
+@container studio (max-width: 1400px) { .wb-win-body { grid-template-columns: minmax(0, 1fr); } }
+.wb-win .ql-explain { margin-top: 8px; box-shadow: none; }
+.wb-tables { display: grid; gap: 12px; min-width: 0; overflow-x: auto; }
+
+.wb-stats { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.wb-stats th, .wb-stats td { padding: 5px 8px; border-bottom: 1px solid var(--app-line); text-align: left; vertical-align: top; }
+.wb-stats tbody th { font-weight: 500; color: var(--app-muted); white-space: nowrap; }
+.wb-stats thead th { font-size: 11.5px; font-weight: 700; color: var(--app-heading); background: var(--app-sunk); }
+.wb-stats .is-num { text-align: right; white-space: nowrap; }
+.wb-stats tr.is-strong td { font-weight: 650; color: var(--app-heading); }
+.wb-stats code { white-space: nowrap; }
+
+/* Plots */
+.wb-plot { display: block; width: 100%; height: auto; max-height: 400px; user-select: none; touch-action: none; }
+.wb-plot.is-bars { max-width: 520px; }
+.wb-plot.is-brush { cursor: crosshair; }
+.wb-grid { stroke: var(--app-line); stroke-width: 1; }
+.wb-axis-line { stroke: var(--app-line-strong); }
+.wb-tick { fill: var(--app-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.wb-level { fill: var(--app-text); font-size: 11px; font-weight: 600; }
+.wb-axis { fill: var(--app-text); font-size: 12px; font-weight: 650; }
+.wb-bar { cursor: pointer; }
+.wb-bar-all { fill: var(--bar); }
+.wb-bar:hover .wb-bar-all { fill: color-mix(in srgb, var(--app-chart-blue) 72%, var(--app-panel)); }
+.wb-bar-sel { fill: var(--sel); pointer-events: none; }
+.wb-box rect { fill: color-mix(in srgb, var(--app-chart-blue) 18%, var(--app-panel)); stroke: var(--app-chart-blue); stroke-width: 1.5; }
+.wb-box line { stroke: var(--app-chart-blue); stroke-width: 1.5; }
+.wb-box line.wb-median { stroke: var(--app-heading); stroke-width: 2.5; }
+.wb-mean { fill: var(--app-heading); stroke: var(--app-panel); stroke-width: 1; }
+.wb-pt { fill: var(--pt); fill-opacity: .7; stroke: var(--app-panel); stroke-width: 1; cursor: pointer; }
+.wb-pt.is-dim { fill: var(--app-muted); fill-opacity: .3; }
+.wb-pt.is-sel { fill: var(--sel); fill-opacity: 1; stroke: var(--app-heading); stroke-width: 1.2; }
+.wb-pt:hover { fill-opacity: 1; stroke: var(--app-heading); }
+.wb-fit { stroke: var(--app-chart-red); stroke-width: 2.2; }
+.wb-band { fill: color-mix(in srgb, var(--app-chart-red) 13%, transparent); }
+.wb-diamond { fill: color-mix(in srgb, var(--app-chart-green) 16%, transparent); stroke: var(--app-chart-green); stroke-width: 1.4; }
+.wb-mosaic { fill-opacity: .55; stroke: var(--app-panel); stroke-width: 1; }
+.wb-bar:hover .wb-mosaic { fill-opacity: .8; }
+.wb-mosaic-sel { fill: var(--sel); fill-opacity: .55; pointer-events: none; }
+.wb-brush { fill: var(--sel-soft); stroke: var(--sel); stroke-width: 1; stroke-dasharray: 4 3; pointer-events: none; }
+
+/* Data Bench tools and the Python panels, in the Bench's own styles (they sit inside .st-lab) */
+.wb-root .wb-st.st-lab { --accent: var(--app-accent); display: block; width: auto; height: auto; overflow: visible; container: none; background: none; }
+.wb-root .wb-st.st-lab p { font-size: 13px; line-height: 1.6; margin-bottom: 8px; }
+.wb-root .wb-st.st-lab h3 { margin: 12px 0 8px; }
+.wb-tool { padding-top: 12px; }
+.wb-blurb { color: var(--app-muted); }
+.wb-fields .sb-form { margin: 4px 0 12px; }
+.wb-tool-result { min-width: 0; overflow-x: auto; }
+.wb-code { margin-top: 10px; border-top: 1px solid var(--app-line); padding-top: 8px; }
+.wb-code summary { cursor: pointer; font-size: 12.5px; font-weight: 650; color: var(--app-accent); padding: 4px 0; }
+.wb-code[open] summary { margin-bottom: 8px; }
+
+/* Paste, empty, lessons */
+.wb-paste { display: grid; gap: 10px; margin: 0; }
+.wb-paste .ql-h3 { margin: 0 !important; }
+.wb-paste textarea { font: 12.5px/1.5 var(--mono); }
+.wb-paste-btns, .wb-empty-btns { display: flex; gap: 8px; justify-content: center; }
+.wb-paste-btns { justify-content: flex-start; }
+.wb-empty { display: grid; gap: 8px; justify-items: center; }
+.wb-empty b { color: var(--app-heading); font-size: 15px; }
