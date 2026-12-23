@@ -30,7 +30,7 @@ The lab lives in `src/labs/statistics-lab/`. Route: `#/lab/statistics-lab`.
 | 1 | Describing data: tables, center, spread, shape, charts, sampling | **Done** (2026-12-21) |
 | 2 | Probability and distributions: rules, random variables, normal, t, F, chi-square, shaded tail areas | **Done** (2026-12-23) |
 | 3 | Confidence intervals and hypothesis tests: one mean, one proportion, p-values, Type I and II errors | **Done** (2026-12-23) |
-| 4 | Two populations: difference of two means, two proportions | Planned |
+| 4 | Two populations: difference of two means (Welch's, pooled, paired), two proportions | **Done** (2026-12-23) |
 | 5 | Regression: simple and multiple, residuals, r, R² and adjusted R², diagnostics, confidence vs prediction intervals | Planned |
 | 6 | ANOVA, Tukey's HSD and chi-square tests: group variance, contingency tables | Planned |
 
@@ -73,6 +73,16 @@ The playgrounds are in `playgrounds/inference.jsx`. They run the Data Bench's ow
 | Type I and Type II errors, and power | 3.5 | Two curves (H₀ and the truth) with α and β shaded; n, true mean, α | Done |
 | Testing one mean and one proportion | 3.6 | The Bench's one-mean t test and one-proportion z test from a summary, with interval and conditions | Done |
 
+## Module 4 lessons
+
+The playgrounds are in `playgrounds/twogroups.jsx`. The tests are the Data Bench's own (`twoSampleTStats`, `pairedT`, `twoProportion`), drawn with its `Result`. New: two dot plots on one axis with a draggable mean (arrow keys too), eight parts before and after analysed paired and as independent groups, and two defect rates with the pooled p̂ and a small-count warning that names Fisher's exact test. The course section numbers (4.1–4.3) follow the module 2 and 3 numbering and have not been checked against the syllabus: correct `course` in `lessons/twogroups.js` if they differ.
+
+| Lesson | Course sections | Playground | Status |
+|---|---|---|---|
+| Comparing two means: independent samples (Welch's and pooled) | 4.1 | Two lines' dot plots: gap, sds, sizes, Welch's or pooled; a supplier example where they disagree | Done |
+| Paired samples: before and after | 4.2 | Eight parts: effect, part-to-part spread, noise; analyse paired or as two groups | Done |
+| Comparing two proportions | 4.3 | Two lines' defect counts, pooled p̂, rates with intervals, small-count warning | Done |
+
 ## Data Bench
 
 The lab's free playground (`src/labs/statistics-lab/bench/`), opened from the sidebar. It is built for a learner working through a statistics course with their own data: everything a course asks for is in one place.
@@ -92,4 +102,4 @@ A learning path, "Statistics with real data" (`src/paths/catalog/statistics-with
 
 Start a session by reading this file, then `src/labs/statistics-lab/curriculum.js`. Update the status columns before stopping.
 
-**Next: module 4, Two populations.** Comparing two means (independent with Welch's and pooled t, and paired) and two proportions. Follow module 3's files: `lessons/twogroups.js`, `lessons/twogroupsTurns.js`, `playgrounds/twogroups.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js`. Reuse before building: the Bench's `twoSampleTStats`, `pairedT` and `twoProportion` (`bench/inference.js`), drawn with `Result` exactly as `OneTestPlay` does, and its paired before/after data set (`bench/datasets.js`). Playground ideas: two dot plots whose overlap you drag, with t and p reacting; the same numbers analysed as paired and as independent (paired wins when units differ a lot); two defect rates with the pooled p̂. `playgrounds.test.js` checks every task is solvable: add module 4's there, as module 3 did. Add new symbols to `SYMBOLS` in `Study.jsx`. Check the module in a browser in both themes; `.cache/stats-m3/check.cjs` is a Playwright pass to copy (it needs a dev server on port 5191).
+**Next: module 5, Regression.** Simple and multiple regression, residuals, r, R² and adjusted R², testing a slope, diagnostics, confidence vs prediction intervals (the course's modules 5–7). Follow module 4's files: `lessons/regression.js`, `lessons/regressionTurns.js`, `playgrounds/regression.jsx` registered in `PLAYGROUNDS`, and the module's `lessons` in `curriculum.js`. Reuse before building: the Bench's `regression` (`bench/inference.js`) and its regression view in `Result`, the regression-days data set (`bench/datasets.js`), and module 1's draggable scatter (`playgrounds/relate.jsx`). `playgrounds.test.js` checks every task is solvable: add module 5's there. Add new symbols to `SYMBOLS` in `Study.jsx`. Draw new pictures with the lab's own stage sizing, not the Bench's `sb-chart` (its 540 px minimum overflows the playground card; module 3's power picture still uses it). Check the module in a browser in both themes; `.cache/stats-m4/check.cjs` is a Playwright pass to copy (it needs a dev server on port 5191).

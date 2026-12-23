@@ -162,6 +162,23 @@
 .st-power-alpha { fill: var(--c-spread); fill-opacity: .45; }
 .st-power-beta { fill: var(--c-mean); fill-opacity: .22; }
 .st-power-null-tag { fill: var(--c-data); } .st-power-true-tag { fill: var(--c-mean); }
+/* Module 4: two groups. Line 1 and before take the data colour, Line 2 and after the mean colour. */
+.st-tm-1 { --tm: var(--c-data); } .st-tm-2 { --tm: var(--c-mean); }
+.st-tm-dot { fill: var(--tm); fill-opacity: .75; }
+.st-tm-base { stroke: var(--line); stroke-width: 1; }
+.st-tm-name { fill: var(--muted); font: 650 12px var(--mono); }
+.st-tm-mean { stroke: var(--tm, var(--c-mean)); stroke-width: 2.5; }
+.st-tm-tag { fill: var(--tm); }
+.st-tm-handle { fill: var(--tm); fill-opacity: .08; stroke: var(--tm); stroke-opacity: .5; cursor: ew-resize; }
+.st-tm-handle:focus-visible { outline: none; stroke-opacity: 1; stroke-width: 2.5; fill-opacity: .2; }
+.st-pair-line { stroke: var(--line-strong); stroke-width: 1.5; }
+.st-pair-before { fill: var(--c-data); } .st-pair-after { fill: var(--c-mean); } .st-pair-diff { fill: var(--c-fit); fill-opacity: .85; }
+.st-pair-zero { stroke: var(--line-strong); stroke-dasharray: 4 3; }
+.st-pair-dbar { --tm: var(--c-mean); }
+.st-pair-col { fill: var(--muted); font: 650 11px var(--mono); }
+.st-rate-a { fill: var(--c-data); fill-opacity: .7; } .st-rate-b { fill: var(--c-mean); fill-opacity: .7; }
+.st-rate-ci { stroke: var(--ink); stroke-width: 2; }
+.st-pool-line { stroke: var(--c-median); stroke-width: 2; stroke-dasharray: 6 4; } .st-pool-tag { fill: var(--c-median); }
 .st-two-way { width: auto; margin-top: 8px; }
 .st-two-way th:first-child { text-align: left; }
 .st-sliders { flex-wrap: wrap; gap: 10px 22px; }
@@ -308,3 +325,4 @@
   .st-hero-art { display: none; }
   .st-notation dl > div { grid-template-columns: 1fr; gap: 4px; }
 }
+.st-m4-chart { margin: 4px 0 6px; overflow: visible; }

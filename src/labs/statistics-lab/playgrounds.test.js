@@ -10,6 +10,7 @@ import { draw, peaks } from './playgrounds/shape.jsx'
 import { POP_MEAN, SALES, TYPE_COUNTS, sampleOnce } from './playgrounds/relate.jsx'
 import { padded } from './chart.jsx'
 import { coverage, fillerTest, oneTest, power, sampling } from './playgrounds/inference.jsx'
+import { E, normalScores, pairedData, pairedVsIndependent, twoMeans, twoProps } from './playgrounds/twogroups.jsx'
 
 const goal = (lessonId, taskId) => LESSONS.find(l => l.id === lessonId).tasks.find(t => t.id === taskId).goal
 const spreadState = values => ({ values, n: values.length, range: Math.max(...values) - Math.min(...values), iqr: quantile(values, 0.75) - quantile(values, 0.25), var0: variance(values, 0), var1: variance(values, 1) })
@@ -120,5 +121,58 @@ describe('break-it tasks are solvable', () => {
     const small = oneTest({ kind: 'proportion', x: 1, n: 100, p0: 0.02, alt: 'greater', conf: 0.95 })
     expect(goal('stat-one-sample', 'one-small')({ kind: 'proportion', warnings: small.warnings.length })).toBe(true)
     expect(oneTest({ kind: 'proportion', x: 236, n: 250, p0: 0.9, alt: 'greater', conf: 0.95 }).p).toBeCloseTo(0.0102, 4)
+  })
+
+  it('two means: n = 32 each, s = 2 at n = 10, and pooled rejecting where Welch\'s does not', () => {
+    const at = o => twoMeans({ diff: 2, s1: 4, s2: 4, n1: 10, n2: 10, equalVar: false, ...o })
+    const n = Array.from({ length: 59 }, (_, i) => i + 2).find(k => at({ n1: k, n2: k }).r.p < 0.05)
+    expect(n).toBe(32)
+    expect(goal('stat-two-means', 'two-n')({ diff: 2, s1: 4, s2: 4, reject: true })).toBe(true)
+    expect(at({ s1: 2, s2: 2 }).r.p).toBeCloseTo(0.0382, 4)
+    expect(goal('stat-two-means', 'two-spread')({ n1: 10, n2: 10, diff: 2, reject: at({ s1: 2, s2: 2 }).r.p < 0.05 })).toBe(true)
+    const sup = twoMeans({ diff: 8, s1: 5, n1: 20, s2: 12, n2: 6, equalVar: true })
+    expect(sup.pooled.p).toBeCloseTo(0.0227, 4)
+    expect(sup.welch.p).toBeCloseTo(0.1666, 4)
+    expect(goal('stat-two-means', 'two-welch')({ pPooled: sup.pooled.p, pWelch: sup.welch.p })).toBe(true)
+  })
+  it('two means: the dots have exactly the slider\'s mean and sd', () => {
+    for (const n of [2, 5, 10, 60]) {
+      const z = normalScores(n)
+      expect(mean(z)).toBeCloseTo(0, 12)
+      expect(std(z)).toBeCloseTo(1, 12)
+    }
+    expect(mean(E)).toBe(0)
+    expect(std(E)).toBeCloseTo(1, 12)
+  })
+  it('paired: the wrong test loses the effect, identical parts make them agree, noise 2.5 hides it', () => {
+    const v = pairedVsIndependent({ effect: 2, spread: 15, noise: 2 })
+    expect(v.paired.p).toBeCloseTo(0.0255, 4)
+    expect(v.independent.p).toBeGreaterThan(0.7)
+    expect(goal('stat-paired', 'paired-ind')({ analysis: 'independent', pPaired: v.paired.p, pInd: v.independent.p })).toBe(true)
+    const same = pairedVsIndependent({ effect: 2, spread: 0, noise: 2 })
+    expect(same.independent.p).toBeCloseTo(same.paired.p, 12)
+    expect(goal('stat-paired', 'paired-alike')({ spread: 0 })).toBe(true)
+    const noisy = pairedVsIndependent({ effect: 2, spread: 15, noise: 2.5 })
+    expect(noisy.paired.p).toBeCloseTo(0.0581, 4)
+    expect(goal('stat-paired', 'paired-noise')({ analysis: 'paired', effect: 2, pPaired: noisy.paired.p })).toBe(true)
+    // The data stay on the picture's axes at every slider extreme.
+    for (const o of [{ effect: 5, spread: 30, noise: 6 }, { effect: 0, spread: 30, noise: 6 }]) {
+      const { before, after } = pairedData(o)
+      expect(Math.min(...before, ...after)).toBeGreaterThanOrEqual(40)
+      expect(Math.max(...before, ...after)).toBeLessThanOrEqual(160)
+      after.forEach((a, i) => expect(a - before[i]).toBeGreaterThanOrEqual(-10))
+    }
+  })
+  it('two proportions: 400 per line rejects, one-sided halves p, and small counts warn', () => {
+    const rates = n => twoProps({ x1: 0.06 * n, n1: n, x2: 0.03 * n, n2: n, alt: 'two-sided' })
+    expect(rates(300).p).toBeCloseTo(0.0763, 4)
+    const n = [100, 200, 300, 400, 500].find(k => rates(k).p < 0.05)
+    expect(n).toBe(400)
+    expect(goal('stat-two-props', 'props-more')({ x1: 24, n1: 400, x2: 12, n2: 400, alt: 'two-sided', reject: true })).toBe(true)
+    expect(twoProps({ x1: 18, n1: 300, x2: 9, n2: 300, alt: 'greater' }).p).toBeCloseTo(0.0382, 4)
+    expect(goal('stat-two-props', 'props-side')({ x1: 18, n1: 300, x2: 9, n2: 300, alt: 'greater' })).toBe(true)
+    expect(rates(300).warnings).toEqual([])
+    const small = twoProps({ x1: 2, n1: 40, x2: 1, n2: 40, alt: 'two-sided' })
+    expect(goal('stat-two-props', 'props-small')({ warnings: small.warnings.length })).toBe(true)
   })
 })

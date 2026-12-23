@@ -46,6 +46,11 @@ const SYMBOLS = [
   ['H_0, \\; H_a', 'The null hypothesis ("nothing has changed") and the alternative (what you suspect).'],
   ['\\alpha', '"alpha": the significance level, the false-alarm rate you accept. Reject H₀ when p < α.'],
   ['\\beta', '"beta": the chance a test misses a real difference. Power is 1 − β.'],
+  ['\\bar x_1 - \\bar x_2', 'The gap between two sample means. The small 1 and 2 say which group.'],
+  ['s_p', 'The pooled standard deviation: one spread shared by two groups, used only by the pooled t test.'],
+  ['d, \\; \\bar d, \\; s_d', 'Paired data: d is one pair\'s difference, d-bar the mean of the differences, s_d their standard deviation.'],
+  ['\\mu_d', 'The population mean difference, for paired data. H₀ usually says it is 0.'],
+  ['\\hat p_1 - \\hat p_2', 'The gap between two sample proportions. With no number below it, p-hat is the pooled proportion of both samples together.'],
   ['\\approx', '"About equal to": the number has been rounded.'],
 ]
 export function SymbolGuide() {
