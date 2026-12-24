@@ -3,7 +3,6 @@ import { COURSES, ALL_LESSONS } from "../../courses/index.js";
 import { useProgress } from "../../hooks/useProgress.js";
 import TopicTable from '../ui/TopicTable.jsx';
 import SpotlightGrid from '../ui/SpotlightGrid.jsx';
-import ChooseAPath from '../../paths/ChooseAPath.jsx';
 import { LABS } from '../../labs/labRegistryLoader.js';
 import { buildProgressKey } from '../../context/progressMigration.ts';
 
@@ -131,10 +130,8 @@ export default function MobileHomePage() {
         </section>
       )}
 
-      <ChooseAPath />
-
       <div className="mb-12">
-        <SpotlightGrid intro="The apps that give you the most for your time. Start here." />
+        <SpotlightGrid />
       </div>
 
       <section data-tour="courses-grid" className="pb-12">
@@ -164,7 +161,7 @@ export default function MobileHomePage() {
       </section>
       <section aria-label="All labs and tools" className="mt-8">
         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-4">Labs & tools · {LABS.length}</h2>
-        <TopicTable group={{ label: 'All labs & tools', items: LABS.map(l => ({ kind: 'lab', key: l.key })) }} query="" matchItem={() => true} />
+        <TopicTable groupByTopic group={{ label: 'All labs & tools', items: LABS.map(l => ({ kind: 'lab', key: l.key })) }} query="" matchItem={() => true} />
       </section>
     </div>
   );

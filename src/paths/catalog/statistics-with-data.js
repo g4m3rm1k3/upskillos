@@ -1,6 +1,7 @@
 export default {
   title: 'Statistics with real data',
   icon: '📈',
+  topic: 'data-ai',
   order: 7,
   startsFrom: 'You can do arithmetic, and read a little Python or are willing to.',
   goal: 'Take a data set and a question, choose the right method, run it in Python and in a spreadsheet, and say what the result does and does not show.',

@@ -1,6 +1,7 @@
 export default {
   title: 'Build a web app',
   icon: '🕸️',
+  topic: 'programming',
   order: 3,
   startsFrom: 'You can use a computer. Programming experience helps, but is not needed.',
   goal: 'Build a web app with its own state that loads data from a server.',

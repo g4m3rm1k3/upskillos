@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { completeTopics, normalizeLab, labSubjects, LAB_KINDS } from './catalogNavigation.js'
+import { catalogSections } from './catalogSections.js'
 import { TOPICS, TOPIC_ORDER, ALL_ITEMS } from './topicGroups.js'
 import { LABS } from '../labs/labRegistryLoader.js'
 import { getAllCourses, getCourseMeta } from '../courses/courseLoader.js'
@@ -13,6 +14,14 @@ describe('automatic catalog navigation', () => {
     expect(TOPICS.all.subtopics.everything.items).toEqual(ALL_ITEMS)
     expect(TOPIC_ORDER).toContain('all')
     expect(new Set(ALL_ITEMS.map(i => `${i.kind}:${i.key}`)).size).toBe(ALL_ITEMS.length)
+  })
+  it('groups the full catalog once per item by subject and type', () => {
+    const sections = catalogSections(ALL_ITEMS)
+    const items = sections.flatMap(({ types }) => Object.values(types).flat())
+    expect(items).toHaveLength(ALL_ITEMS.length)
+    expect(new Set(items)).toEqual(new Set(ALL_ITEMS))
+    expect(sections.find(s => s.id === 'science').types.lab).toContainEqual({ kind: 'lab', key: 'physics' })
+    expect(sections.find(s => s.id === 'creative').types.lab).toContainEqual({ kind: 'lab', key: 'mesh-lab' })
   })
   it('includes every lab subject and supplies usable styles', () => {
     const subjects = labSubjects(LABS)

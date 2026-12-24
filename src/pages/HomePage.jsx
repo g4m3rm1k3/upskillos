@@ -8,7 +8,6 @@ import UniverseBackground from '../components/backgrounds/UniverseBackground.jsx
 import TopicFilterHeader from '../components/ui/TopicFilterHeader.jsx'
 import TopicTable from '../components/ui/TopicTable.jsx'
 import SpotlightGrid from '../components/ui/SpotlightGrid.jsx'
-import ChooseAPath from '../paths/ChooseAPath.jsx'
 import ContinueLessons from '../components/ui/ContinueLessons.jsx'
 import { TOPICS, TOPIC_ORDER, getSubtopicGroup, firstSubtopicId, ALL_ITEMS } from '../data/topicGroups.js'
 
@@ -95,12 +94,11 @@ export default function HomePage() {
           {!isSearching && activeTopicId === 'spotlight' ? (
             <div className="w-[90vw] max-w-none mx-auto">
               <ContinueLessons limit={3} className="mb-8" />
-              <ChooseAPath />
               <SpotlightGrid />
             </div>
           ) : group ? (
             <div className="w-[90vw] max-w-none mx-auto">
-              <TopicTable group={group} query={isSearching ? searchQuery : ''} matchItem={matchItem} onSearch={setSearchQuery} />
+              <TopicTable groupByTopic={isSearching || activeTopicId === 'all' || activeTopicId === 'in-progress'} group={group} query={isSearching ? searchQuery : ''} matchItem={matchItem} onSearch={setSearchQuery} />
             </div>
           ) : (
             <div className="max-w-lg mx-auto text-center rounded-3xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/30 p-8">

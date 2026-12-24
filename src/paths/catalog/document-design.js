@@ -1,6 +1,7 @@
 export default {
   title: 'Design it before you build it',
   icon: '📐',
+  topic: 'engineering',
   order: 8,
   startsFrom: 'You have an idea for a tool, an app or a change at work, and want to say clearly what it should do before anyone (you, a developer or a coding agent) builds it.',
   goal: 'Write the documents that let a tool be built right the first time: a business case, product requirements with stories and acceptance criteria, a data model and a software design, each traced to the others.',

@@ -21,6 +21,10 @@ describe('Home catalog search', () => {
     expect(screen.getByRole('heading', { name: 'Spotlight' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '⚛ Science', exact: true }))
 
+    expect(screen.getByRole('button', { name: '⚛ Science' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /Spotlight/ }).getAttribute('aria-pressed')).toBe('false')
+    expect(screen.getByRole('button', { name: 'Physics' }).getAttribute('aria-pressed')).toBe('true')
+
     const input = screen.getByRole('textbox', { name: 'Search courses, labs and games' })
     for (const [query, name] of [
       ['ML Found', 'ML Foundations Lab'],

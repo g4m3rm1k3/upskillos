@@ -1,6 +1,7 @@
 export default {
   title: 'Start coding from zero',
   icon: '🌱',
+  topic: 'programming',
   order: 1,
   startsFrom: 'You have never written a program.',
   goal: 'Write a Python program of your own, test it, and keep its history in Git.',

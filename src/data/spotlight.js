@@ -254,4 +254,12 @@ export const SPOTLIGHT = [
     ],
     bestFor: 'Understanding what a web backend is made of, and why.',
   },
+  {
+    kind: 'lab',
+    key: 'physics',
+    headline: 'Explore motion, forces and waves',
+    description: 'Use the Physics Engine to experiment with the motion of rigid bodies, springs and pendulums.',
+    highlights: ['Rigid body dynamics', 'Springs and pendulums', 'Wave mechanics'],
+    bestFor: 'Connecting a physics equation to the motion it describes.',
+  },
 ]

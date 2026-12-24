@@ -21,6 +21,7 @@ export interface LearningPath {
   id: string
   title: string
   icon: string
+  topic?: string
   /** Where the path starts: what the learner can already do. */
   startsFrom: string
   /** What the learner can do at the end. */

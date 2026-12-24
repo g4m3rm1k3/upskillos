@@ -1,6 +1,7 @@
 export default {
   title: 'Maths for machine learning',
   icon: '📐',
+  topic: 'mathematics',
   order: 2,
   startsFrom: 'You can solve an equation such as 2x + 3 = 11.',
   goal: 'Read the equations of machine learning, say what each symbol does, and build a first learning program.',

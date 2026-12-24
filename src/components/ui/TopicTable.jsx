@@ -1,3 +1,6 @@
+import { ArrowUpRight } from 'lucide-react'
+import { catalogSections } from '../../data/catalogSections.js'
+import CatalogSection from './CatalogSection.jsx'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppCard from './AppCard.jsx'
@@ -107,7 +110,7 @@ const KIND_LABEL = { course: 'COURSE', lesson: 'LESSON', lab: 'LAB', builder: 'B
 // Searches people often run, offered when a search finds nothing.
 const POPULAR = ['python', 'calculus', 'machine learning', 'databases', 'game development', 'linear algebra']
 
-export default function TopicTable({ group, query, matchItem, onSearch }) {
+export default function TopicTable({ groupByTopic = false, group, query, matchItem, onSearch }) {
   const { getLessonProgress } = useProgress()
   const { openPin } = usePinLauncher()
   const navigate = useNavigate()
@@ -120,9 +123,83 @@ export default function TopicTable({ group, query, matchItem, onSearch }) {
   const fuzzy = Boolean(query) && exact.length === 0
   const filtered = fuzzy ? resolved.filter((r) => matchItem(r.cardItem, query, kindsOf(r), { fuzzy: true })) : exact
 
-  const courses = filtered.filter((r) => r.kind === 'course')
-  const labs = filtered.filter((r) => r.kind === 'lab')
-  const games = filtered.filter((r) => r.kind === 'game')
+  function renderGrid(entries) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 relative z-10 mt-2">
+        {entries.map((r) => {
+          const meta = GLASS_META[r.cardItem.color] ?? GLASS_META.slate;
+          const progressPct = courseProgressPct(r, getLessonProgress)
+          return (
+            <div
+              key={`${r.kind}-${r.key}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setOpenItem(r)
+                }
+              }}
+              onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); setOpenItem(r) }}
+              className="h-[110px] cursor-pointer min-w-0 rounded-2xl focus-visible:outline-app-accent"
+            >
+              <fieldset
+                className={`h-full min-w-0 w-full border-[2px] ${meta.border} bg-white/80 dark:bg-[#0b0f19]/95 backdrop-blur-2xl rounded-[20px] transition-all duration-300 hover:-translate-y-1 group/fieldset relative z-10 overflow-hidden`}
+                style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}
+                onMouseEnter={(e) => { if (document.documentElement.classList.contains('dark')) e.currentTarget.style.boxShadow = meta.glow }}
+                onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.05)' }}
+              >
+                <legend className={`px-2 mx-4 text-[10px] font-black uppercase tracking-wider ${meta.text} relative z-20 bg-[#f8fafc] dark:bg-[#0b0f19] rounded-full`}>
+                  {KIND_LABEL[r.badgeKind] ?? r.badgeKind.toUpperCase()}
+                  <ArrowUpRight aria-hidden size={12} className="ml-1 inline-block transition-transform group-hover/fieldset:translate-x-0.5" />
+                </legend>
+
+                {progressPct !== null && (
+                  <div className="absolute top-2.5 right-3 z-20">
+                    <span className={`text-[10px] font-bold ${meta.text} bg-white/40 dark:bg-black/30 px-2 py-1 rounded-full backdrop-blur-sm border border-black/5 dark:border-white/5 shadow-sm`}>
+                      {progressPct.completed} / {progressPct.total}
+                    </span>
+                  </div>
+                )}
+
+                {/* Wrap content in a rounded overflow-hidden container to clip PremiumHeaderBackground */}
+                <div className="absolute inset-0 z-0 overflow-hidden rounded-[18px] pointer-events-none">
+                  <PremiumHeaderBackground meta={meta} />
+                  <div className={`absolute right-[-10px] top-1/2 -translate-y-1/2 pointer-events-none select-none leading-none font-black text-[80px] tracking-tighter opacity-[0.06] dark:opacity-[0.12] ${meta.text}`}>
+                    {r.cardItem.cover?.mark || r.cardItem.icon || r.cardItem.emoji}
+                  </div>
+                </div>
+
+                <div className="relative z-10 flex items-center h-full px-4 pb-2 pt-0 min-w-0">
+                  <span className="text-[2.5rem] leading-none filter drop-shadow-sm transition-transform duration-300 group-hover/fieldset:scale-110 mr-3">
+                    {r.cardItem.icon || r.cardItem.emoji}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h4 className={`font-extrabold text-[15px] leading-tight drop-shadow-sm tracking-tight ${meta.text} truncate`}>
+                      {r.cardItem.label}
+                    </h4>
+                    <span className="text-slate-500 dark:text-slate-400 text-[11px] font-medium block truncate mt-1" title={r.cardItem.description || r.cardItem.desc}>
+                      {r.cardItem.description || r.cardItem.desc}
+                    </span>
+                    {r.size && (
+                      <span className={`text-[10px] font-bold block mt-1 ${r.size.inProgress ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                        {courseSizeText(r.size)}
+                      </span>
+                    )}
+                    {progressPct !== null && (
+                      <div className="mt-2.5 w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                        <div className={`h-full ${meta.bar} transition-all duration-500`} style={{ width: `${progressPct.pct * 100}%` }} />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
 
   function launch(entry) {
     setOpenItem(null)
@@ -167,70 +244,15 @@ export default function TopicTable({ group, query, matchItem, onSearch }) {
           )}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 relative z-10 mt-2">
-          {filtered.map((r) => {
-            const meta = GLASS_META[r.cardItem.color] ?? GLASS_META.slate;
-            const progressPct = courseProgressPct(r, getLessonProgress)
-            return (
-              <div
-                key={`${r.kind}-${r.key}`}
-                onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); setOpenItem(r) }}
-                className="h-[110px] cursor-pointer min-w-0"
-              >
-                <fieldset
-                  className={`h-full min-w-0 w-full border-[2px] ${meta.border} bg-white/80 dark:bg-[#0b0f19]/95 backdrop-blur-2xl rounded-[20px] transition-all duration-300 hover:-translate-y-1 group/fieldset relative z-10 overflow-hidden`}
-                  style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}
-                  onMouseEnter={(e) => { if (document.documentElement.classList.contains('dark')) e.currentTarget.style.boxShadow = meta.glow }}
-                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.05)' }}
-                >
-                  <legend className={`px-2 mx-4 text-[10px] font-black uppercase tracking-wider ${meta.text} relative z-20 bg-[#f8fafc] dark:bg-[#0b0f19] rounded-full`}>
-                    {KIND_LABEL[r.badgeKind] ?? r.badgeKind.toUpperCase()}
-                  </legend>
-
-                  {progressPct !== null && (
-                    <div className="absolute top-2.5 right-3 z-20">
-                      <span className={`text-[10px] font-bold ${meta.text} bg-white/40 dark:bg-black/30 px-2 py-1 rounded-full backdrop-blur-sm border border-black/5 dark:border-white/5 shadow-sm`}>
-                        {progressPct.completed} / {progressPct.total}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Wrap content in a rounded overflow-hidden container to clip PremiumHeaderBackground */}
-                  <div className="absolute inset-0 z-0 overflow-hidden rounded-[18px] pointer-events-none">
-                    <PremiumHeaderBackground meta={meta} />
-                    <div className={`absolute right-[-10px] top-1/2 -translate-y-1/2 pointer-events-none select-none leading-none font-black text-[80px] tracking-tighter opacity-[0.06] dark:opacity-[0.12] ${meta.text}`}>
-                      {r.cardItem.cover?.mark || r.cardItem.icon || r.cardItem.emoji}
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 flex items-center h-full px-4 pb-2 pt-0 min-w-0">
-                    <span className="text-[2.5rem] leading-none filter drop-shadow-sm transition-transform duration-300 group-hover/fieldset:scale-110 mr-3">
-                      {r.cardItem.icon || r.cardItem.emoji}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <h4 className={`font-extrabold text-[15px] leading-tight drop-shadow-sm tracking-tight ${meta.text} truncate`}>
-                        {r.cardItem.label}
-                      </h4>
-                      <span className="text-slate-500 dark:text-slate-400 text-[11px] font-medium block truncate mt-1" title={r.cardItem.description || r.cardItem.desc}>
-                        {r.cardItem.description || r.cardItem.desc}
-                      </span>
-                      {r.size && (
-                        <span className={`text-[10px] font-bold block mt-1 ${r.size.inProgress ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                          {courseSizeText(r.size)}
-                        </span>
-                      )}
-                      {progressPct !== null && (
-                        <div className="mt-2.5 w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
-                          <div className={`h-full ${meta.bar} transition-all duration-500`} style={{ width: `${progressPct.pct * 100}%` }} />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </fieldset>
-              </div>
-            )
-          })}
-        </div>
+        groupByTopic ? (
+          <div className="relative mt-4 space-y-5">
+            {catalogSections(filtered).map(section => (
+              <CatalogSection key={section.id} section={section}>
+                {(_, entries) => renderGrid(entries)}
+              </CatalogSection>
+            ))}
+          </div>
+        ) : renderGrid(filtered)
       )}
 
       <ItemInfoModal item={openItem} onClose={() => setOpenItem(null)} onLaunch={() => launch(openItem)} getLessonProgress={getLessonProgress} />

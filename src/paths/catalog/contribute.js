@@ -1,6 +1,7 @@
 export default {
   title: 'Contribute to UpSkillOS',
   icon: '🤝',
+  topic: 'programming',
   order: 6,
   startsFrom: 'You use this app and would like to improve it.',
   goal: 'Open a pull request that changes this app, and take it through review.',

@@ -1,6 +1,7 @@
 export default {
   title: 'Become a CNC programmer',
   icon: '⚙️',
+  topic: 'engineering',
   order: 5,
   startsFrom: 'You can work with decimals and simple geometry. You don’t need a machine.',
   goal: 'Write a G-code program for a part, check it in the simulator, and know what the machine will do on each line.',

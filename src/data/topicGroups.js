@@ -539,7 +539,7 @@ const CURATED_TOPICS = {
   },
 
   creative: {
-    label: 'Creative',
+    label: 'Art & Design',
     icon: '∇',
     color: 'pink',
     subtopics: {
@@ -621,6 +621,7 @@ const additions = [
   ['programming', 'web-development', 'lab', 'code-typing'],
   ['computer-science', 'runtime', 'course', 'native-languages'],
   ['computer-science', 'runtime', 'lab', 'little-schemer'],
+  ['creative', 'creative-tools', 'lab', 'mesh-lab'],
   ['creative', 'creative-tools', 'lab', 'canvas-notes'],
   ['creative', 'creative-tools', 'lab', 'project-studio'],
   ['creative', 'game-dev', 'lab', 'sprite-forge'],

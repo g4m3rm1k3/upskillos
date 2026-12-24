@@ -1,6 +1,7 @@
 export default {
   title: 'Make a game, then teach it to play',
   icon: '🎮',
+  topic: 'creative',
   order: 4,
   startsFrom: 'You have read or written a little code in any language.',
   goal: 'Build Tetris, and train a program that learns to play a game by itself.',
