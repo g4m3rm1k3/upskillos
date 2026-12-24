@@ -1020,6 +1020,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
 
   const links = useMemo(() => showCalls && execution ? callLinks(execution.events, lang) : [], [showCalls, execution, lang])
   const drawLinks = links.length > 0 && source === ranSource
+  const linkWidth = useMemo(() => gutterWidth(links), [links])
   const totalSteps   = execution?.events?.length ?? 0
   const currentEvent: TraceEvent | null = execution?.events?.[step]      ?? null
   const prevEvent: TraceEvent | null    = execution?.events?.[step - 1]  ?? null
@@ -2131,7 +2132,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
                   lineNumbers: 'on',
                   glyphMargin: true,
                   lineNumbersMinChars: 3,
-                  lineDecorationsWidth: drawLinks ? gutterWidth + 3 : 10,
+                  // The call connectors draw where the folding arrows would be.
+                  lineDecorationsWidth: drawLinks ? linkWidth + 4 : 10,
+                  folding: !drawLinks,
                   scrollBeyondLastLine: false,
                   wordWrap: 'on',
                   fontFamily: 'JetBrains Mono, monospace',
@@ -2139,7 +2142,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
                 }}
               />
               {drawLinks && editorRef.current &&
-                <CallGutter ed={editorRef.current} links={links} step={step} file={project ? viewed : null} />}
+                <CallGutter ed={editorRef.current} links={links} step={step} width={linkWidth} file={project ? viewed : null} />}
             </div>
           </div>
           <InputPanel

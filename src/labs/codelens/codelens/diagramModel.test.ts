@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { run } from '../../../engines/js/interpreter/interpreter.js'
 import { diagramModel, jumps, nextChange } from './diagramModel'
 import { jsFlow, layoutFlow, rowFor } from './sourceFlow'
-import { callLinks } from './callLinks'
+import { callLinks, type CallLink } from './callLinks'
+import { gutterWidth, packLanes } from './CallGutter'
 import { annotateJavaScriptTrace } from './interpreter/jsExecutionClient'
 import { INSPECTOR_IDS, layouts, presetWorkspace, restoreWorkspace, type Layout } from './inspectorLayoutState'
 import { SNIPPET_CATEGORIES } from './snippets'
@@ -90,5 +91,20 @@ describe('diagrams on the CodeLens timeline', () => {
     for (const example of LIBRARY) for (const lang of Object.keys(example.variants)) {
       expect(['js', 'ts', 'py', 'cs', 'cpp', 'c']).toContain(lang)
     }
+  })
+})
+
+describe('call connector strip', () => {
+  const link = (start: number, end: number): CallLink => ({ from: { line: 1 }, to: { line: 2 }, name: 'f', start, end, depth: 0 })
+  it('is only as wide as the most calls open at once', () => {
+    const one = gutterWidth([link(0, 5), link(6, 9)])
+    expect(one).toBeLessThan(10)
+    expect(gutterWidth([link(0, 9), link(1, 8)])).toBeGreaterThan(one)
+    // Deep recursion is capped, and the circles tell the shared lane apart.
+    expect(gutterWidth(Array.from({ length: 30 }, (_, i) => link(i, 99 - i)))).toBeLessThanOrEqual(16)
+  })
+  it('shares a lane between lines that do not overlap on screen', () => {
+    const [a, b, c] = packLanes([{ link: link(0, 9), a: 10, b: 40 }, { link: link(1, 9), a: 60, b: 90 }, { link: link(2, 9), a: 20, b: 70 }])
+    expect([a.lane, b.lane, c.lane]).toEqual([0, 0, 1])
   })
 })
