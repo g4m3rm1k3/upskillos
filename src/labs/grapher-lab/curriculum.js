@@ -15,6 +15,7 @@ import { curveCalculus } from './steps/curve-calculus.js'
 import { sequences } from './steps/sequences.js'
 import { taylor } from './steps/taylor.js'
 import { vectorsLA } from './steps/vectors-la.js'
+import { transformations } from './steps/transformations.js'
 import { areas } from './steps/areas.js'
 import { exact } from './steps/exact.js'
 import { curves } from './steps/curves.js'
@@ -22,5 +23,5 @@ import { space } from './steps/space.js'
 import { surfaces } from './steps/surfaces.js'
 import { commandSteps } from './steps/commands.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...space, ...surfaces, ...commandSteps]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions, ...slopes, ...limits, ...shape, ...areas, ...exact, ...curves, ...implicit, ...integrals, ...applications, ...curveCalculus, ...sequences, ...taylor, ...vectorsLA, ...transformations, ...space, ...surfaces, ...commandSteps]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]
