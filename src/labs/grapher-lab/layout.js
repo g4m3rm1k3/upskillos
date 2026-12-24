@@ -34,7 +34,7 @@ const GROUPS = {
   'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
   'surfaces.js': 'surfaceGrid drawWireframe gridFaces faceDepth drawSurface heightColor drawContours gradient drawGraph3D',
   'commands.js': 'splitArgs COMMANDS readCommand',
-  'ode.js': 'drawSlopeField eulerStep solveODE errorOf orderOf heunStep rk4Step drawSolution equilibria',
+  'ode.js': 'drawSlopeField eulerStep solveODE errorOf orderOf heunStep rk4Step drawSolution equilibria isSolution separable separableIVP linearSolution exponentialModel halfLife coolingModel coolingRate logistic',
   'multi.js': 'partials partialAt sliceX sliceY tangentPlane differential directionalDerivative rateAlong hessian jacobian newtonSystem criticalPoint classify gradientDescent lagrange doubleIntegral regionIntegral regionIntegralY polarIntegral changeOfVariables tripleIntegral sphericalIntegral drawField velocity lineIntegral curl2 potentialAt greenCircle flux divergence2 divergence3 curl3',
   'matrix.js': 'add scale combine drawArrow dotProduct norm angleBetween projectOnto cross2 coordinates matVec column drawTransformed rotation stretch shear matMul transpose identity plotTransformed augment swapRows scaleRow addRowMultiple rowEchelon backSubstitute solveSystem rref rank nullSpace det2 determinant minor detByCofactors inverse cramer isInvertible unit isOrthonormal gramSchmidt qr leastSquares fitLine fitPolynomial eigenvalueOf powerIteration characteristic eigenvalues eigenvectorsFor diagonalize matPower singularValues',
   'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum powerSeries radiusOfConvergence taylorCoefficients taylorPolynomial lagrangeBound taylorTable taylorText',

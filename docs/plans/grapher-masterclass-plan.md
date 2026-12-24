@@ -205,5 +205,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | F3 | done 2026-12-24: module Multiple integrals (7 steps: doubleIntegral, regionIntegral, regionIntegralY, polarIntegral, changeOfVariables (det of jacobian), tripleIntegral, sphericalIntegral) and 4 problems |
 | F4 | done 2026-12-24: module Vector fields and the big theorems (7 steps: drawField, velocity/lineIntegral, curl2, potentialAt, greenCircle, flux/divergence2, divergence3/curl3) and 4 problems. Part 5 complete |
 | G1 | done 2026-12-24: module Slope fields and numerical solutions (7 steps, opens ode.js: drawSlopeField, eulerStep/solveODE, errorOf/orderOf, heunStep, rk4Step, drawSolution, equilibria) and 4 problems |
-| G2 | next: exact first-order solutions and models (separable via integrate, checking a solution, linear with integrating factor, growth/decay, cooling, logistic, all checked against RK4); then G3 second-order equations, systems and phase portraits |
+| G2 | done 2026-12-24: module Exact solutions and models (7 steps: isSolution, separable, separableIVP, linearSolution (integrating factor), exponentialModel/halfLife, coolingModel/coolingRate, logistic; all checked against RK4) and 4 problems |
+| G3 | next: second-order equations and systems (vector RK4, the spring as a system, characteristic equation and damping, resonance, phase portraits, classifying equilibria by trace/det and eigenvalues, predator–prey); last module of Part 6 |
 | H | not started |

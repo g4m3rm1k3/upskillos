@@ -34,7 +34,7 @@ function partialAt(text, v, a, b) {
       { code: 'function partials(text) {', meaning: 'Both partial derivatives of a formula in x and y, as formulas.' },
       { code: "  return { x: derive(text, 'x'), y: derive(text, 'y') }", meaning: 'derive in x (y counts as a constant), then in y (x counts as a constant).' },
       { code: 'function partialAt(text, v, a, b) {', meaning: 'The value of ∂f/∂v at the point (a, b).' },
-      { code: "  return makeFunction2(derive(text, v), 'x', 'y')(a, b)", meaning: 'Differentiate, turn the result into a function of x and y (Module 9), and call it at (a, b).' },
+      { code: "  return makeFunction2(derive(text, v), 'x', 'y')(a, b)", meaning: 'Differentiate, turn the result into a function of x and y (makeFunction2, Module 11), and call it at (a, b).' },
     ],
     tryIt: ["partials('x^2*y + sin(y)')", "partials('x^3*y^2')", "partialAt('x^3*y^2', 'x', 1, 2)", "partialAt('x^3*y^2', 'y', 1, 2)", "partials('exp(x*y)')"],
     checks: [
@@ -109,7 +109,7 @@ drawTangent(ctx, view, sliceX(f, 1), 1.5, colors.ink)`,
     explain: [
       { code: 'function tangentPlane(f, a, b) {', meaning: 'The flat surface that touches z = f(x, y) at (a, b), as a new function of x and y.' },
       { code: '  const height = f(a, b)', meaning: 'Where it touches: the height of the surface there.' },
-      { code: '  const [fx, fy] = gradient(f, a, b)', meaning: 'The two slopes, from your gradient in Module 11, unpacked by position.' },
+      { code: '  const [fx, fy] = gradient(f, a, b)', meaning: 'The two slopes, from your gradient in the Surfaces module, unpacked by position.' },
       { code: '  return (x, y) => height + fx * (x - a) + fy * (y - b)', meaning: 'Start at the touching height and climb fx per unit of x and fy per unit of y.' },
     ],
     picture: `const view3 = { width: canvas.width, height: canvas.height, scale: 30, distance: 14 }
