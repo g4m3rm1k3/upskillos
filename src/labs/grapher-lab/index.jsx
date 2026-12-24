@@ -11,6 +11,9 @@ import { runInSandbox } from './sandbox.js'
 import { CodeView, ProjectEditor } from './code.jsx'
 import { ValueView } from './values.jsx'
 import { Widget, useResolvedColors } from './widgets.jsx'
+import CalculatorTab from './Calculator.jsx'
+import ProblemsTab from './Problems.jsx'
+import { PROBLEMS } from './problems.js'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
 import './lab.css'
@@ -184,7 +187,12 @@ export default function GrapherLab() {
   const missing = store.done[step.id] || store.loaded === step.id ? 0 : STEPS.slice(0, index).filter(s => !store.done[s.id]).length
 
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(store)) } catch { /* storage full or blocked: work lasts until the lab closes */ } }, [store])
-  const go = s => { setStore(prev => ({ ...prev, current: s.id })); scroller.current?.scrollTo?.({ top: 0 }) }
+  const go = s => { setStore(prev => ({ ...prev, current: s.id, tab: 'build' })); scroller.current?.scrollTo?.({ top: 0 }) }
+  const tab = store.tab || 'build'
+  const [request, setRequest] = useState(null)
+  const setTab = value => setStore(prev => ({ ...prev, tab: value }))
+  const openInCalculator = open => { setRequest({ ...open, at: Date.now() }); setTab('calculator') }
+  const solvedCount = PROBLEMS.filter(p => store.solved?.[p.id]).length
 
   return <div ref={root} className={`gr-lab ${colors.dark ? 'gr-dark' : ''} ${menu ? '' : 'gr-menu-closed'}`} style={hue(step.module)}>
     <aside className="gr-sidebar" aria-label="Curriculum">
@@ -197,23 +205,28 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: calculus tools, 3D surfaces, and a TI-Nspire-style calculator that runs your own engine.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: calculus tools (roots, slopes, areas), curves beyond y = f(x), and 3D surfaces with a 3D Graphs page.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
       <header className="gr-topbar">
         <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu}>{menu ? '⟨ Hide steps' : '☰ Steps'}</button>
-        <span className="gr-crumb"><i />{step.module}<b>›</b>{step.title}</span>
-        <span className="gr-nav-buttons"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next →</button></span>
+        <div className="gr-main-tabs" role="tablist" aria-label="Lab sections">
+          {[['build', 'Build'], ['calculator', 'Calculator'], ['problems', `Problems ${solvedCount}/${PROBLEMS.length}`]].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+        </div>
+        <span className="gr-crumb">{tab === 'build' && <><i />{step.module}<b>›</b>{step.title}</>}</span>
+        {tab === 'build' && <span className="gr-nav-buttons"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous</button><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next →</button></span>}
       </header>
-      <div className="gr-panes">
+      {tab === 'calculator' && <CalculatorTab store={store} setStore={setStore} colors={pictureColors} request={request} />}
+      {tab === 'problems' && <ProblemsTab store={store} setStore={setStore} onOpen={openInCalculator} current={step.module} />}
+      {tab === 'build' && <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
           {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so grapher.js may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
           <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>
         <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} pictureColors={pictureColors} />
-      </div>
+      </div>}
     </main>
   </div>
 }

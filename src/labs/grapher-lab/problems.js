@@ -1,0 +1,34 @@
+// Problem sets: each module ends with problems worked in the calculator the learner built (or, for
+// the screen maths of Module 4, in the console). Work by hand first, then check with the tool.
+// `open` says which page to open and what to put there.
+
+export const PROBLEMS = [
+  // Module 1
+  { id: 'p-binary', module: 'Numbers and tokens', prompt: 'Read the binary numeral **110101** with Horner\'s rule, "times 2, plus the digit". Then check it in the calculator by typing the rule out: `((((1*2+1)*2+0)*2+1)*2+0)*2+1`.', answer: 53, open: { page: 'calculator', line: '((((1*2+1)*2+0)*2+1)*2+0)*2+1' } },
+  { id: 'p-hex', module: 'Numbers and tokens', prompt: 'Hexadecimal (base 16) has digit values 0 to 15; F means 15. Read **2F** with "times 16, plus the digit".', answer: 47, open: { page: 'calculator', line: '2*16+15' } },
+  { id: 'p-tokens', module: 'Numbers and tokens', prompt: 'How many tokens does `3.5*(20-4)^2` have? Count by hand, then check with `tokenize("3.5*(20-4)^2").length` in the console.', answer: 9 },
+  // Module 2
+  { id: 'p-order-1', module: 'Order of operations', prompt: 'By hand, then in the calculator: $2 + 3 \\times 4^2$', answer: 50, open: { page: 'calculator', line: '2+3*4^2' } },
+  { id: 'p-order-2', module: 'Order of operations', prompt: 'By hand, then in the calculator: $2^{3^2} \\div 8$ (typed `2^3^2/8`)', answer: 64, open: { page: 'calculator', line: '2^3^2/8' } },
+  { id: 'p-order-3', module: 'Order of operations', prompt: 'By hand, then in the calculator: `-2^4`', answer: -16, open: { page: 'calculator', line: '-2^4' } },
+  { id: 'p-order-4', module: 'Order of operations', prompt: 'By hand, then in the calculator: `100/10/2*5`', answer: 25, open: { page: 'calculator', line: '100/10/2*5' } },
+  { id: 'p-order-5', module: 'Order of operations', prompt: 'By hand, then in the calculator: $(2+3)^2 - 2 \\times 3^2$', answer: 7, open: { page: 'calculator', line: '(2+3)^2-2*3^2' } },
+  // Module 3
+  { id: 'p-circle', module: 'Names and functions', prompt: 'Define `r:=2.5`, then `A:=pi r^2`. What is the area A? (3 decimal places are enough.)', answer: 19.634954084936208, tolerance: 0.001, open: { page: 'calculator', line: 'r:=2.5' } },
+  { id: 'p-shift', module: 'Names and functions', prompt: 'Define `f(x):=x^2-3x` and `g(x):=f(x+1)`. What is g(4)? Work out f(5) by hand first.', answer: 10, open: { page: 'calculator', line: 'f(x):=x^2-3x' } },
+  { id: 'p-trig', module: 'Names and functions', prompt: 'What is sin(30°) + cos(60°)? Picture the unit circle first.', answer: 1, open: { page: 'calculator', line: 'sin(30deg)+cos(60deg)' } },
+  { id: 'p-sqrt2', module: 'Names and functions', prompt: 'Type `2`, then run `ans/2 + 1/ans` five times. What number does ans settle on? (This is an ancient way to find a square root.)', answer: Math.SQRT2, tolerance: 1e-6, open: { page: 'calculator', line: 'ans/2+1/ans' } },
+  { id: 'p-interest', module: 'Names and functions', prompt: '1000 dollars at 5% a year, paid monthly for 10 years, grows to $1000(1 + 0.05/12)^{120}$. How much is that, to the cent?', answer: 1647.00949769028, tolerance: 0.006, open: { page: 'calculator', line: '1000(1+0.05/12)^120' } },
+  // Module 4
+  { id: 'p-col', module: 'The plane on a screen', prompt: 'A window shows x from −4 to 12 on a canvas 800 pixels wide. Which pixel column is x = 0? Check with `toScreenX(0, { xmin: -4, xmax: 12, width: 800 })` in the console.', answer: 200 },
+  { id: 'p-ppu', module: 'The plane on a screen', prompt: 'In that same window, how many pixels is one unit of x?', answer: 50 },
+  { id: 'p-row', module: 'The plane on a screen', prompt: 'y runs from −2 to 8 on 500 pixel rows. Which row is y = 3?', answer: 250 },
+  { id: 'p-nice', module: 'The plane on a screen', prompt: 'What does niceStep(37) give? Work out raw, power and leftover first.', answer: 5 },
+  { id: 'p-count', module: 'The plane on a screen', prompt: 'How many ticks does a window from −0.25 to 0.55 get? (Find niceStep(0.8), then count the multiples.)', answer: 8 },
+  // Module 5
+  { id: 'p-min', module: 'Drawing functions', prompt: 'Graph `x^3/8 - 3x/2`. At what positive x does it turn round (its lowest point on the right)? Trace or zoom in; 2 decimal places.', answer: 2, tolerance: 0.03, open: { page: 'graphs', functions: ['x^3/8 - 3x/2'] } },
+  { id: 'p-cross', module: 'Drawing functions', prompt: 'Graph `x^2/4` and `cos(x)`. Where do they cross for x > 0? Zoom in on the crossing; 2 decimal places.', answer: 1.2015382993405752, tolerance: 0.01, open: { page: 'graphs', functions: ['x^2/4', 'cos(x)'] } },
+  { id: 'p-count-cross', module: 'Drawing functions', prompt: 'Graph `sin(x)` and `0.3x`. How many times do they cross?', answer: 3, open: { page: 'graphs', functions: ['sin(x)', '0.3x'] } },
+  { id: 'p-cross-2', module: 'Drawing functions', prompt: 'For the same pair, where is the crossing with the largest x? 2 decimal places.', answer: 2.3564411498561615, tolerance: 0.01, open: { page: 'graphs', functions: ['sin(x)', '0.3x'] } },
+  { id: 'p-asym', module: 'Drawing functions', prompt: 'Graph `1/(x^2-4)`. Its graph has two vertical asymptotes. What is the positive one?', answer: 2, open: { page: 'graphs', functions: ['1/(x^2-4)'] } },
+]
