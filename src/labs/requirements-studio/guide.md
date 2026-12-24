@@ -438,6 +438,8 @@ UML (the Unified Modeling Language, an [OMG standard](https://www.omg.org/spec/U
 
 Two are drawn for you from what you have written. Two you write yourself, in [Mermaid](https://mermaid.js.org/) syntax: plain text that GitHub draws, that sits in the PRD as it is, and that a coding agent reads.
 
+Every diagram goes into the documents with the words. The Documents view draws each one in place; Word and HTML carry them as pictures (HTML prints to PDF); the Markdown keeps them as Mermaid text. **All documents (.zip)** saves the BRD, PRD and build brief in all three forms, every diagram as SVG and PNG, and the project file: keep it beside the code, and save it again as the design changes.
+
 ### M1. Use case diagram
 
 **What it is.** Who uses the product (actors) and what each one does with it (use cases), inside the product’s boundary.

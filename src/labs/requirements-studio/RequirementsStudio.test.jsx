@@ -60,6 +60,22 @@ describe('Requirements Studio', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Open questions: do not guess these' })).toBeTruthy()
   })
 
+  it('draws every diagram into the documents, not their Mermaid text', () => {
+    const { container } = render(<RequirementsStudio />)
+    fireEvent.click(screen.getByRole('button', { name: /Example/ })); fireEvent.click(screen.getByRole('menuitem', { name: /Pinecrest/ }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Documents' }))
+    // The BRD draws its future processes.
+    expect(container.querySelectorAll('.rs-paper .rs-docfig svg.rs-uml').length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('tab', { name: 'PRD' }))
+    const paper = container.querySelector('.rs-paper')
+    for (const kind of ['Use cases', 'Activity', 'Sequence', 'State machine']) expect(within(paper).getAllByRole('group', { name: new RegExp(`^${kind}:`) }).length, kind).toBeGreaterThan(0)
+    // No Mermaid block is left as bare code: each sits folded under its picture.
+    expect([...paper.querySelectorAll('pre')].filter(pre => /^(flowchart|sequenceDiagram|stateDiagram)/.test(pre.textContent) && !pre.closest('details'))).toEqual([])
+    // A still drawing has nothing to click.
+    expect(paper.querySelector('.rs-docfig [role=button]')).toBeNull()
+    for (const name of ['Word', 'HTML', 'All documents (.zip)']) expect(screen.getByRole('button', { name: new RegExp(name.replace(/[.()]/g, '\\$&')) })).toBeTruthy()
+  })
+
   const pick = name => fireEvent.keyDown(screen.getByRole('button', { name }), { key: 'Enter' })
   const panel = () => screen.getByRole('complementary', { name: 'Properties' })
   const goTo = sec => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${sec} `) }))

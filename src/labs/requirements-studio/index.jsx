@@ -1,24 +1,26 @@
 // Requirements Studio: write a BRD and a PRD one section at a time, with the guide's help for
 // each section beside its form and a reviewer's checks under it. The studio writes the BRD, the
-// PRD and a build brief (for a developer or a coding agent) as Markdown or Word, traces every
+// PRD and a build brief (for a developer or a coding agent) as Markdown, Word or HTML with its
+// diagrams drawn in (diagrams.jsx), traces every
 // objective down to its tests, and shares stakeholders, requirements, rules and processes with
 // Schema Studio (interop.js). Data: model.js. Checks: checks.js. Documents: markdown.js.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { BookOpen, Boxes, ChevronLeft, ChevronRight, Copy, Database, Download, Eye, FileJson, FileText, FolderOpen, PanelRightClose, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react'
+import { BookOpen, Boxes, ChevronLeft, ChevronRight, Copy, Database, Download, Eye, FileCode, FileJson, FileText, FolderDown, FolderOpen, PanelRightClose, Plus, Redo2, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import Form, { CheckList } from './Form.jsx'
 import { UmlView } from './Uml.jsx'
 import { GUIDE, PARTS, SECTIONS, sectionById } from './sections.js'
 import { blank, docOf, docTitle, emptyDoc, getPath, storyText } from './model.js'
 import { checkDoc } from './checks.js'
 import { agentBrief, brdMarkdown, prdMarkdown } from './markdown.js'
+import { diagramComponents, docDiagrams, docxImages, htmlDocument, renderDiagrams, withPictures } from './diagrams.jsx'
 import { exampleDoc } from './example.js'
 import { qualityLabDoc } from './example-quality-lab.js'
 import { fromSchema, isSchemaFile, loadSchemaProject, refreshFromSchema, schemaProjects, toSchemaFile } from './interop.js'
 import { createProject, deleteProject, listProjects, loadProject, openLastProject, renameProject, saveProject, setCurrentProject } from './projects.js'
 import { markdownToDocx } from '../schema-studio/exportDocx.js'
-import { downloadBlob } from '../schema-studio/exportPng.js'
+import { downloadBlob, downloadPngZip } from '../schema-studio/exportPng.js'
 import { useEntryLink } from '../../utils/entryLinks.js'
 import { useOpenLab } from '../../components/desktop/useOpenLab.js'
 import './studio.css'
@@ -68,25 +70,75 @@ const DOCS = [
   { id: 'brief', label: 'Build brief', make: agentBrief, file: 'build-brief', hint: 'What a developer or a coding agent builds from.' },
 ]
 
+// Each diagram as a file of its own, beside the documents that link to it.
+const pictureUrl = g => `diagrams/${g.key}.svg`
+const wordUrl = g => `${g.key}.png`
+const textBlob = (text, type) => new Blob([text], { type: `${type};charset=utf-8` })
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 function DocumentView({ doc, setStatus }) {
   const [which, setWhich] = useState('brd')
+  const [busy, setBusy] = useState('')
   const d = DOCS.find(x => x.id === which)
   const md = useMemo(() => d.make(doc), [d, doc])
-  const base = `${safeName(docTitle(doc))}-${d.file}`
-  const word = async () => {
-    try { downloadBlob(await markdownToDocx(md, {}, { title: `${docTitle(doc)}: ${d.label}` }), `${base}.docx`) } catch (e) { setStatus(`Word export failed: ${e.message}`) }
+  const diagrams = useMemo(() => docDiagrams(doc), [doc])
+  const components = useMemo(() => diagramComponents(diagrams), [diagrams])
+  const name = docTitle(doc)
+  const base = `${safeName(name)}-${d.file}`
+  // The diagrams this document holds, drawn for the files (Word needs them as PNGs).
+  const drawn = async (text, png) => {
+    const mine = diagrams.filter(g => text.includes(g.mermaid))
+    return renderDiagrams(mine, { png })
   }
+  const run = async (what, job) => {
+    setBusy(what)
+    try { await job() } catch (e) { setStatus(`${what} export failed: ${e.message}`) } finally { setBusy('') }
+  }
+  const wordFile = async (x, text) => {
+    const pics = await drawn(text, true)
+    return { blob: await markdownToDocx(withPictures(text, pics, wordUrl), await docxImages(pics, wordUrl), { title: `${name}: ${x.label}` }), count: pics.length }
+  }
+  const word = () => run('Word', async () => {
+    const { blob, count } = await wordFile(d, md)
+    downloadBlob(blob, `${base}.docx`)
+    setStatus(`Saved ${base}.docx with ${plural(count, 'diagram')}.`)
+  })
+  const html = () => run('HTML', async () => {
+    const pics = await drawn(md, false)
+    downloadBlob(textBlob(await htmlDocument(md, pics, `${name}: ${d.label}`), 'text/html'), `${base}.html`)
+    setStatus(`Saved ${base}.html with ${plural(pics.length, 'diagram')}: open it in a browser; Print → Save as PDF makes a PDF.`)
+  })
+  // Everything, for keeping beside the code: each document as Word, HTML and Markdown (with
+  // picture links and the Mermaid text), each diagram as SVG and PNG, and the project file.
+  const all = () => run('Zip', async () => {
+    const pics = await renderDiagrams(diagrams, { png: true })
+    const files = []
+    for (const x of DOCS) {
+      const text = x.make(doc)
+      const mine = pics.filter(g => text.includes(g.mermaid))
+      const stem = `${safeName(name)}-${x.file}`
+      files.push({ name: `${stem}.md`, blob: textBlob(withPictures(text, mine, pictureUrl, { source: true }), 'text/markdown') })
+      files.push({ name: `${stem}.html`, blob: textBlob(await htmlDocument(text, mine, `${name}: ${x.label}`), 'text/html') })
+      files.push({ name: `${stem}.docx`, blob: await markdownToDocx(withPictures(text, mine, wordUrl), await docxImages(mine, wordUrl), { title: `${name}: ${x.label}` }) })
+    }
+    for (const g of pics) files.push({ name: `diagrams/${g.key}.svg`, blob: textBlob(g.svg, 'image/svg+xml') }, { name: `diagrams/${g.key}.png`, blob: g.png })
+    files.push({ name: `${safeName(name)}.requirements.json`, blob: textBlob(JSON.stringify(doc, null, 2), 'application/json') })
+    await downloadPngZip(files, `${safeName(name)}-documents.zip`)
+    setStatus(`Saved ${safeName(name)}-documents.zip: the BRD, PRD and build brief as Word, HTML and Markdown, ${plural(pics.length, 'diagram')} as SVG and PNG, and the project file.`)
+  })
   return (
     <div className="rs-docview">
       <div className="rs-doctabs" role="tablist" aria-label="Document">
         {DOCS.map(x => <button key={x.id} type="button" role="tab" aria-selected={x.id === which} onClick={() => setWhich(x.id)}>{x.label}</button>)}
         <span className="rs-spacer" />
-        <button type="button" className="rs-btn" onClick={() => navigator.clipboard?.writeText(md).then(() => setStatus('Copied the Markdown.'))}><Copy size={14} /> Copy</button>
-        <button type="button" className="rs-btn" onClick={() => downloadText(md, `${base}.md`)}><Download size={14} /> Markdown</button>
-        <button type="button" className="rs-btn" onClick={word}><FileText size={14} /> Word</button>
+        <button type="button" className="rs-btn" title="Copy this document as Markdown, its diagrams as Mermaid text" onClick={() => navigator.clipboard?.writeText(md).then(() => setStatus('Copied the Markdown.'))}><Copy size={14} /> Copy</button>
+        <button type="button" className="rs-btn" title="One .md file, its diagrams as Mermaid text: GitHub, VS Code and coding agents read them" onClick={() => downloadText(md, `${base}.md`)}><Download size={14} /> Markdown</button>
+        <button type="button" className="rs-btn" disabled={!!busy} title="A Word file with every diagram drawn in" onClick={word}><FileText size={14} /> {busy === 'Word' ? 'Saving…' : 'Word'}</button>
+        <button type="button" className="rs-btn" disabled={!!busy} title="One web page with every diagram drawn in: opens in any browser, and prints to PDF" onClick={html}><FileCode size={14} /> {busy === 'HTML' ? 'Saving…' : 'HTML'}</button>
+        <button type="button" className="rs-btn rs-primary" disabled={!!busy} title="All three documents as Word, HTML and Markdown, every diagram as SVG and PNG, and the project file, in one zip" onClick={all}><FolderDown size={14} /> {busy === 'Zip' ? 'Saving…' : 'All documents (.zip)'}</button>
       </div>
       {d.hint && <p className="rs-muted rs-dochint">{d.hint}</p>}
-      <article className="rs-paper rs-md"><ReactMarkdown remarkPlugins={[remarkGfm]}>{md}</ReactMarkdown></article>
+      <article className="rs-paper rs-md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{md}</ReactMarkdown></article>
     </div>
   )
 }
@@ -129,7 +181,8 @@ function Preview({ doc, sec, box }) {
     const H = `h${level}`
     return <H className={here ? 'is-here' : undefined}>{children}</H>
   }
-  const components = useMemo(() => ({ h1: heading(1), h2: heading(2), h3: heading(3) }), [marks]) // eslint-disable-line react-hooks/exhaustive-deps
+  const diagrams = useMemo(() => docDiagrams(doc), [doc])
+  const components = useMemo(() => ({ h1: heading(1), h2: heading(2), h3: heading(3), ...diagramComponents(diagrams, { source: false }) }), [marks, diagrams]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="rs-preview" ref={ref}>
       <div className="rs-doctabs" role="tablist" aria-label="Preview of">

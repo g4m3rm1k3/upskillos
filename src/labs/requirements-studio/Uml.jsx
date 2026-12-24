@@ -50,8 +50,13 @@ function useDrag(onMove, onSelect) {
   return { drag, start, move, end, at, select: onSelect }
 }
 
-// What a shape needs to be clickable, draggable and reachable from the keyboard.
-const shape = (d, key, x, y, label, { selected, canDrag = true } = {}) => ({
+// A drawing with nothing to select or drag: the same shapes, drawn into the documents
+// (diagrams.jsx). Every shape is placed where it was saved.
+export const STILL = { still: true, drag: null, start() {}, move() {}, end() {}, select() {}, at: (_key, x, y) => ({ x, y }) }
+
+// What a shape needs to be clickable, draggable and reachable from the keyboard: nothing, in a
+// still drawing.
+const shape = (d, key, x, y, label, { selected, canDrag = true } = {}) => (d.still ? {} : {
   role: 'button',
   tabIndex: 0,
   'aria-label': label,
@@ -65,13 +70,30 @@ const shape = (d, key, x, y, label, { selected, canDrag = true } = {}) => ({
 export const UmlView = createContext({ full: false, setFull: () => {} })
 const ZOOMS = [0.5, 0.67, 0.8, 1, 1.25, 1.5, 2, 2.5]
 
+// The drawing itself: arrowheads, background and shapes, at a zoom. The canvas puts controls
+// around it; the documents draw it as it is. children(arrow, openArrow) draws the shapes.
+export function SvgFrame({ svgRef, box, zoom = 1, title, d, onBackground, children }) {
+  const markerId = useId().replace(/:/g, '')
+  const { x = 0, y = 0, width, height } = box
+  return (
+    <svg ref={svgRef} className="rs-uml" viewBox={`${x} ${y} ${width} ${height}`} width={width * zoom} height={height * zoom} role="group" aria-label={title}
+      onPointerMove={d?.move} onPointerUp={d?.end} onPointerDown={() => onBackground?.()}>
+      <defs>
+        <marker id={`${markerId}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path className="rs-u-head" d="M0,0 L10,5 L0,10 z" /></marker>
+        <marker id={`${markerId}-o`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path className="rs-u-open" d="M0,0 L10,5 L0,10" /></marker>
+      </defs>
+      <rect className="rs-u-bg" x={x} y={y} width={width} height={height} />
+      {children(`url(#${markerId}-a)`, `url(#${markerId}-o)`)}
+    </svg>
+  )
+}
+
 function Canvas({ title, file, box, d, onBackground, children }) {
   const ref = useRef(null)
   const scroller = useRef(null)
-  const markerId = useId().replace(/:/g, '')
   const { full, setFull } = useContext(UmlView)
   const [zoom, setZoom] = useState(1)
-  const { x = 0, y = 0, width, height } = box
+  const { width, height } = box
   const step = dir => setZoom(z => (dir > 0 ? ZOOMS.find(v => v > z + 0.01) ?? z : [...ZOOMS].reverse().find(v => v < z - 0.01) ?? z))
   const fit = () => {
     const el = scroller.current
@@ -94,15 +116,7 @@ function Canvas({ title, file, box, d, onBackground, children }) {
         <button type="button" className="rs-btn-sm" onClick={async () => downloadBlob(await svgToPngBlob(ref.current), `${safe(file || title)}.png`)}><ImageDown size={13} /> PNG</button>
       </div>
       <div className="rs-fig-scroll" ref={scroller}>
-        <svg ref={ref} className="rs-uml" viewBox={`${x} ${y} ${width} ${height}`} width={width * zoom} height={height * zoom} role="group" aria-label={title}
-          onPointerMove={d?.move} onPointerUp={d?.end} onPointerDown={() => onBackground?.()}>
-          <defs>
-            <marker id={`${markerId}-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path className="rs-u-head" d="M0,0 L10,5 L0,10 z" /></marker>
-            <marker id={`${markerId}-o`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path className="rs-u-open" d="M0,0 L10,5 L0,10" /></marker>
-          </defs>
-          <rect className="rs-u-bg" x={x} y={y} width={width} height={height} />
-          {children(`url(#${markerId}-a)`, `url(#${markerId}-o)`)}
-        </svg>
+        <SvgFrame svgRef={ref} box={box} zoom={zoom} title={title} d={d} onBackground={onBackground}>{children}</SvgFrame>
       </div>
     </figure>
   )
@@ -173,6 +187,74 @@ function Pills({ items, current, onPick, onAdd }) {
 }
 
 // ── M1: use cases ───────────────────────────────────────────────────────────
+// ── The drawings: the same on the canvas (d: the drag) and in the documents (d: STILL) ──
+export const useCaseBox = l => ({ x: l.minX, y: l.minY, width: l.width, height: l.height })
+
+export function UseCaseShapes({ l, d = STILL, actorKey = null, caseId = null }) {
+  const placeA = a => d.at(`a:${a.key}`, a.x, a.y)
+  const placeC = c => d.at(`c:${c.id}`, c.x, c.y)
+  return (
+    <>
+      <rect className="rs-u-boundary" x={l.box.x} y={l.box.y} width={l.box.w} height={l.box.h} rx="6" />
+      <text className="rs-u-title" x={l.box.x + 12} y={l.box.y + 20}>{l.system}</text>
+      {l.lines.map((ln, i) => {
+        const a = placeA(l.actors.find(x => x.key === ln.actor))
+        const c = l.cases.find(x => x.id === ln.case)
+        const cp = placeC(c)
+        const right = cp.x >= a.x
+        return <line key={i} className="rs-u-line" x1={a.x + (right ? 18 : -18)} y1={a.y} x2={cp.x + (right ? -c.rx : c.rx)} y2={cp.y} />
+      })}
+      {l.cases.map(c => {
+        const p = placeC(c)
+        return (
+          <g key={c.id} {...shape(d, `c:${c.id}`, c.x, c.y, `Use case ${c.id}: ${c.label}`, { selected: caseId === c.id })}>
+            <ellipse className="rs-u-case" cx={p.x} cy={p.y} rx={c.rx} ry={c.ry} />
+            <text className="rs-u-text" x={p.x} y={p.y + 4} textAnchor="middle">{c.label}</text>
+            <text className="rs-u-id" x={p.x + c.rx - 8} y={p.y - c.ry + 2} textAnchor="end">{c.id}</text>
+          </g>
+        )
+      })}
+      {l.actors.map(a => {
+        const p = placeA(a)
+        return (
+          <g key={a.key} {...shape(d, `a:${a.key}`, a.x, a.y, `Actor ${a.name}`, { selected: actorKey === a.key })}>
+            <rect className="rs-u-hitbox" x={p.x - 40} y={p.y - 40} width="80" height="86" />
+            <Actor x={p.x} y={p.y} name={a.name} />
+          </g>
+        )
+      })}
+    </>
+  )
+}
+
+// An activity's steps, laid out (an empty step still gets a box to click).
+export const activityLayout = a => layoutActivity({ ...a, steps: a.steps.map(s => s || '(empty step)') })
+
+export function ActivityShapes({ l, d = STILL, step = null, arrow }) {
+  const cx = l.start.x
+  const pts = [{ y: l.start.y + 10 }, ...l.steps.map(s => ({ top: s.y, bottom: s.y + s.h })), { top: l.end.y - 11 }]
+  return (
+    <>
+      <circle className="rs-u-start" cx={cx} cy={l.start.y} r="10" />
+      {pts.slice(1).map((p, i) => <line key={i} className="rs-u-line" x1={cx} y1={pts[i].bottom ?? pts[i].y} x2={cx} y2={p.top} markerEnd={arrow} />)}
+      {l.steps.map((s, i) => (
+        <g key={i} {...shape(d, i, 0, 0, `Step ${i + 1}: ${s.text}`, { selected: step === i, canDrag: false })}>
+          <rect className="rs-u-step" x={s.x} y={s.y} width={s.w} height={s.h} rx="14" />
+          <text className="rs-u-text" x={cx} y={s.y + s.h / 2 + 4} textAnchor="middle">{s.text}</text>
+        </g>
+      ))}
+      <circle className="rs-u-end-ring" cx={cx} cy={l.end.y} r="11" />
+      <circle className="rs-u-start" cx={cx} cy={l.end.y} r="6.5" />
+      {l.note && (
+        <g>
+          <path className="rs-u-notebox" d={`M${l.note.x} ${l.note.y} h${l.note.w - 10} l10 10 V${l.note.y + l.note.h} H${l.note.x} z`} />
+          {l.note.lines.map((t, i) => <text key={i} className="rs-u-small" x={l.note.x + 10} y={l.note.y + 20 + i * 16}>{t}</text>)}
+        </g>
+      )}
+    </>
+  )
+}
+
 export function UseCasesSection({ doc, onChange, go }) {
   const [sel, setSel] = useState(null) // 'a:<key>' | 'c:<US-xx>'
   const pos = doc.models.layout?.usecase || {}
@@ -182,9 +264,6 @@ export function UseCasesSection({ doc, onChange, go }) {
   const caseId = sel?.startsWith('c:') ? sel.slice(2) : null
   const actor = l.actors.find(a => a.key === actorKey)
   const story = caseId ? doc.prd.stories[E.storyIndex(doc, caseId)] : null
-  const placeA = a => d.at(`a:${a.key}`, a.x, a.y)
-  const placeC = c => d.at(`c:${c.id}`, c.x, c.y)
-
   const addActor = () => { const r = E.addActor(doc); onChange(r.doc); setSel(`a:${thingKey(r.name)}`) }
   const addCase = () => {
     const next = E.addUseCase(doc, actor?.name || l.actors[0]?.name || '')
@@ -206,39 +285,8 @@ export function UseCasesSection({ doc, onChange, go }) {
           <button type="button" className="rs-btn-sm" title="Put every shape back where the studio would place it" onClick={() => onChange(E.clearLayout(doc, 'usecase'))}><LayoutGrid size={13} /> Tidy</button>
         </div>
         {l.cases.length || l.actors.length ? (
-          <Canvas title={`Use cases: ${l.system}`} file="use-cases" box={{ x: l.minX, y: l.minY, width: l.width, height: l.height }} d={d} onBackground={() => setSel(null)}>
-            {() => (
-              <>
-                <rect className="rs-u-boundary" x={l.box.x} y={l.box.y} width={l.box.w} height={l.box.h} rx="6" />
-                <text className="rs-u-title" x={l.box.x + 12} y={l.box.y + 20}>{l.system}</text>
-                {l.lines.map((ln, i) => {
-                  const a = placeA(l.actors.find(x => x.key === ln.actor))
-                  const c = l.cases.find(x => x.id === ln.case)
-                  const cp = placeC(c)
-                  const right = cp.x >= a.x
-                  return <line key={i} className="rs-u-line" x1={a.x + (right ? 18 : -18)} y1={a.y} x2={cp.x + (right ? -c.rx : c.rx)} y2={cp.y} />
-                })}
-                {l.cases.map(c => {
-                  const p = placeC(c)
-                  return (
-                    <g key={c.id} {...shape(d, `c:${c.id}`, c.x, c.y, `Use case ${c.id}: ${c.label}`, { selected: caseId === c.id })}>
-                      <ellipse className="rs-u-case" cx={p.x} cy={p.y} rx={c.rx} ry={c.ry} />
-                      <text className="rs-u-text" x={p.x} y={p.y + 4} textAnchor="middle">{c.label}</text>
-                      <text className="rs-u-id" x={p.x + c.rx - 8} y={p.y - c.ry + 2} textAnchor="end">{c.id}</text>
-                    </g>
-                  )
-                })}
-                {l.actors.map(a => {
-                  const p = placeA(a)
-                  return (
-                    <g key={a.key} {...shape(d, `a:${a.key}`, a.x, a.y, `Actor ${a.name}`, { selected: actorKey === a.key })}>
-                      <rect className="rs-u-hitbox" x={p.x - 40} y={p.y - 40} width="80" height="86" />
-                      <Actor x={p.x} y={p.y} name={a.name} />
-                    </g>
-                  )
-                })}
-              </>
-            )}
+          <Canvas title={`Use cases: ${l.system}`} file="use-cases" box={useCaseBox(l)} d={d} onBackground={() => setSel(null)}>
+            {() => <UseCaseShapes l={l} d={d} actorKey={actorKey} caseId={caseId} />}
           </Canvas>
         ) : <p className="rs-muted">Add an actor (someone who uses the product), then a use case: what they do with it.</p>}
       </div>
@@ -316,8 +364,7 @@ export function ActivitiesSection({ doc, onChange }) {
   const ref = a.ref
   const row = ref.kind === 'process' ? doc.brd.processes[ref.index] : doc.prd.flows[ref.index]
   const path = ref.kind === 'process' ? 'brd.processes' : 'prd.flows'
-  const l = layoutActivity({ ...a, steps: a.steps.map(s => s || '(empty step)') })
-  const cx = l.start.x
+  const l = activityLayout(a)
   const touches = ref.kind === 'process' && step != null ? (row.steps[step]?.touches || []).filter(t => t.thing) : []
   return (
     <div>
@@ -328,29 +375,7 @@ export function ActivitiesSection({ doc, onChange }) {
             <button type="button" className="rs-btn-sm" onClick={() => { const i = step == null ? a.steps.length : step + 1; onChange(E.addStep(doc, ref, i)); setStep(i) }}><Plus size={13} /> Step {step == null ? 'at the end' : 'after this one'}</button>
           </div>
           <Canvas title={`Activity: ${a.name}`} file={`activity-${a.name}`} box={{ width: l.width, height: l.height }} d={d} onBackground={() => setStep(null)}>
-            {arrow => {
-              const pts = [{ y: l.start.y + 10 }, ...l.steps.map(s => ({ top: s.y, bottom: s.y + s.h })), { top: l.end.y - 11 }]
-              return (
-                <>
-                  <circle className="rs-u-start" cx={cx} cy={l.start.y} r="10" />
-                  {pts.slice(1).map((p, i) => <line key={i} className="rs-u-line" x1={cx} y1={pts[i].bottom ?? pts[i].y} x2={cx} y2={p.top} markerEnd={arrow} />)}
-                  {l.steps.map((s, i) => (
-                    <g key={i} {...shape(d, i, 0, 0, `Step ${i + 1}: ${s.text}`, { selected: step === i, canDrag: false })}>
-                      <rect className="rs-u-step" x={s.x} y={s.y} width={s.w} height={s.h} rx="14" />
-                      <text className="rs-u-text" x={cx} y={s.y + s.h / 2 + 4} textAnchor="middle">{s.text}</text>
-                    </g>
-                  ))}
-                  <circle className="rs-u-end-ring" cx={cx} cy={l.end.y} r="11" />
-                  <circle className="rs-u-start" cx={cx} cy={l.end.y} r="6.5" />
-                  {l.note && (
-                    <g>
-                      <path className="rs-u-notebox" d={`M${l.note.x} ${l.note.y} h${l.note.w - 10} l10 10 V${l.note.y + l.note.h} H${l.note.x} z`} />
-                      {l.note.lines.map((t, i) => <text key={i} className="rs-u-small" x={l.note.x + 10} y={l.note.y + 20 + i * 16}>{t}</text>)}
-                    </g>
-                  )}
-                </>
-              )
-            }}
+            {arrow => <ActivityShapes l={l} d={d} step={step} arrow={arrow} />}
           </Canvas>
         </div>
         {step != null && step < a.steps.length ? (
@@ -416,6 +441,69 @@ const FRAME_WORDS = { alt: 'one of several cases', opt: 'may not happen', loop: 
 const DASHED = new Set(['reply', 'replyOpen', 'lostReply', 'asyncReply'])
 const OPEN = new Set(['async', 'asyncReply', 'open', 'replyOpen'])
 
+// A sequence diagram's frames, lifelines and messages.
+export function SequenceShapes({ l, d = STILL, pid = null, ei = null, arrow, open }) {
+  return (
+    <>
+      {l.frames.map(f => {
+        const tab = Math.max(44, f.frame.length * 8 + 14)
+        return (
+          <g key={`f${f.i}`}>
+            <rect className="rs-u-frame" x={f.x} y={f.y} width={f.w} height={f.h} />
+            <g {...shape(d, `e:${f.i}`, 0, 0, `Frame ${f.frame} ${f.text}`, { selected: ei === f.i, canDrag: false })}>
+              <path className="rs-u-frame-tab" d={`M${f.x} ${f.y} h${tab} v12 l-6 6 H${f.x} z`} />
+              <text className="rs-u-frame-word" x={f.x + 6} y={f.y + 13}>{f.frame}</text>
+              {f.text && <text className="rs-u-small" x={f.x + tab + 8} y={f.y + 13}>[{f.text}]</text>}
+            </g>
+            {f.dividers.map(dv => (
+              <g key={dv.i} {...shape(d, `e:${dv.i}`, 0, 0, `Else ${dv.text}`, { selected: ei === dv.i, canDrag: false })}>
+                <rect className="rs-u-hitbox" x={f.x} y={dv.y - 5} width={f.w} height={22} />
+                <line className="rs-u-divider" x1={f.x} x2={f.x + f.w} y1={dv.y} y2={dv.y} />
+                <text className="rs-u-small" x={f.x + 8} y={dv.y + 13}>[{dv.text || 'else'}]</text>
+              </g>
+            ))}
+          </g>
+        )
+      })}
+      {l.cols.map(c => (
+        <g key={c.id}>
+          <line className="rs-u-life" x1={c.x} x2={c.x} y1={l.top + l.headH} y2={l.lifeEnd} />
+          {[l.top, l.lifeEnd].map((y, k) => (
+            <g key={k} {...shape(d, `p:${c.id}`, 0, 0, `${c.actor ? 'Actor' : 'Participant'} ${c.label}${k ? ' (bottom)' : ''}`, { selected: pid === c.id, canDrag: false })}>
+              {c.actor ? (
+                <><rect className="rs-u-hitbox" x={c.x - 40} y={y} width="80" height="80" /><Actor x={c.x} y={y + 30} name={c.label} /></>
+              ) : (
+                <>
+                  <rect className="rs-u-part" x={c.x - (c.label.length * 3.4 + 16)} y={y} width={c.label.length * 6.8 + 32} height={l.headH} rx="4" />
+                  <text className="rs-u-text" x={c.x} y={y + l.headH / 2 + 4} textAnchor="middle">{c.label}</text>
+                </>
+              )}
+            </g>
+          ))}
+        </g>
+      ))}
+      {l.items.map(e => (
+        <g key={e.i} {...shape(d, `e:${e.i}`, 0, 0, e.kind === 'note' ? `Note ${e.text}` : `Message ${e.text}`, { selected: ei === e.i, canDrag: false })}>
+          {e.kind === 'note' ? (
+            <>
+              <rect className="rs-u-notebox" x={e.x} y={e.y} width={e.w} height={e.h} />
+              <text className="rs-u-small" x={e.x + e.w / 2} y={e.y + 17} textAnchor="middle">{e.text}</text>
+            </>
+          ) : (
+            <>
+              <rect className="rs-u-hitbox" x={Math.min(e.x1, e.x2) - 4} y={e.y - 22} width={Math.abs(e.x2 - e.x1) + (e.self ? 60 : 8)} height={e.self ? 46 : 30} />
+              {e.self
+                ? <path className={`rs-u-msg${DASHED.has(e.style) ? ' is-dashed' : ''}`} d={`M${e.x1} ${e.y} h34 v18 h-34`} markerEnd={OPEN.has(e.style) ? open : arrow} />
+                : <line className={`rs-u-msg${DASHED.has(e.style) ? ' is-dashed' : ''}`} x1={e.x1} x2={e.x2 + (e.x2 > e.x1 ? -2 : 2)} y1={e.y} y2={e.y} markerEnd={OPEN.has(e.style) ? open : arrow} />}
+              <text className="rs-u-text" x={e.self ? e.x1 + 40 : (e.x1 + e.x2) / 2} y={e.y - 6} textAnchor={e.self ? 'start' : 'middle'}>{e.text}</text>
+            </>
+          )}
+        </g>
+      ))}
+    </>
+  )
+}
+
 export function SequencesSection({ doc, onChange }) {
   const [at, setAt] = useState(0)
   const [sel, setSel] = useState(null) // 'p:<id>' | 'e:<index>'
@@ -443,65 +531,7 @@ export function SequencesSection({ doc, onChange }) {
                 </div>
                 {l.cols.length ? (
                   <Canvas title={r.name || 'Sequence'} file={`sequence-${r.name}`} box={{ width: l.width, height: l.height }} d={d} onBackground={() => setSel(null)}>
-                    {(arrow, open) => (
-                      <>
-                        {l.frames.map(f => {
-                          const tab = Math.max(44, f.frame.length * 8 + 14)
-                          return (
-                            <g key={`f${f.i}`}>
-                              <rect className="rs-u-frame" x={f.x} y={f.y} width={f.w} height={f.h} />
-                              <g {...shape(d, `e:${f.i}`, 0, 0, `Frame ${f.frame} ${f.text}`, { selected: ei === f.i, canDrag: false })}>
-                                <path className="rs-u-frame-tab" d={`M${f.x} ${f.y} h${tab} v12 l-6 6 H${f.x} z`} />
-                                <text className="rs-u-frame-word" x={f.x + 6} y={f.y + 13}>{f.frame}</text>
-                                {f.text && <text className="rs-u-small" x={f.x + tab + 8} y={f.y + 13}>[{f.text}]</text>}
-                              </g>
-                              {f.dividers.map(dv => (
-                                <g key={dv.i} {...shape(d, `e:${dv.i}`, 0, 0, `Else ${dv.text}`, { selected: ei === dv.i, canDrag: false })}>
-                                  <rect className="rs-u-hitbox" x={f.x} y={dv.y - 5} width={f.w} height={22} />
-                                  <line className="rs-u-divider" x1={f.x} x2={f.x + f.w} y1={dv.y} y2={dv.y} />
-                                  <text className="rs-u-small" x={f.x + 8} y={dv.y + 13}>[{dv.text || 'else'}]</text>
-                                </g>
-                              ))}
-                            </g>
-                          )
-                        })}
-                        {l.cols.map(c => (
-                          <g key={c.id}>
-                            <line className="rs-u-life" x1={c.x} x2={c.x} y1={l.top + l.headH} y2={l.lifeEnd} />
-                            {[l.top, l.lifeEnd].map((y, k) => (
-                              <g key={k} {...shape(d, `p:${c.id}`, 0, 0, `${c.actor ? 'Actor' : 'Participant'} ${c.label}${k ? ' (bottom)' : ''}`, { selected: pid === c.id, canDrag: false })}>
-                                {c.actor ? (
-                                  <><rect className="rs-u-hitbox" x={c.x - 40} y={y} width="80" height="80" /><Actor x={c.x} y={y + 30} name={c.label} /></>
-                                ) : (
-                                  <>
-                                    <rect className="rs-u-part" x={c.x - (c.label.length * 3.4 + 16)} y={y} width={c.label.length * 6.8 + 32} height={l.headH} rx="4" />
-                                    <text className="rs-u-text" x={c.x} y={y + l.headH / 2 + 4} textAnchor="middle">{c.label}</text>
-                                  </>
-                                )}
-                              </g>
-                            ))}
-                          </g>
-                        ))}
-                        {l.items.map(e => (
-                          <g key={e.i} {...shape(d, `e:${e.i}`, 0, 0, e.kind === 'note' ? `Note ${e.text}` : `Message ${e.text}`, { selected: ei === e.i, canDrag: false })}>
-                            {e.kind === 'note' ? (
-                              <>
-                                <rect className="rs-u-notebox" x={e.x} y={e.y} width={e.w} height={e.h} />
-                                <text className="rs-u-small" x={e.x + e.w / 2} y={e.y + 17} textAnchor="middle">{e.text}</text>
-                              </>
-                            ) : (
-                              <>
-                                <rect className="rs-u-hitbox" x={Math.min(e.x1, e.x2) - 4} y={e.y - 22} width={Math.abs(e.x2 - e.x1) + (e.self ? 60 : 8)} height={e.self ? 46 : 30} />
-                                {e.self
-                                  ? <path className={`rs-u-msg${DASHED.has(e.style) ? ' is-dashed' : ''}`} d={`M${e.x1} ${e.y} h34 v18 h-34`} markerEnd={OPEN.has(e.style) ? open : arrow} />
-                                  : <line className={`rs-u-msg${DASHED.has(e.style) ? ' is-dashed' : ''}`} x1={e.x1} x2={e.x2 + (e.x2 > e.x1 ? -2 : 2)} y1={e.y} y2={e.y} markerEnd={OPEN.has(e.style) ? open : arrow} />}
-                                <text className="rs-u-text" x={e.self ? e.x1 + 40 : (e.x1 + e.x2) / 2} y={e.y - 6} textAnchor={e.self ? 'start' : 'middle'}>{e.text}</text>
-                              </>
-                            )}
-                          </g>
-                        ))}
-                      </>
-                    )}
+                    {(arrow, open) => <SequenceShapes l={l} d={d} pid={pid} ei={ei} arrow={arrow} open={open} />}
                   </Canvas>
                 ) : <p className="rs-muted">Add an actor or a participant.</p>}
               </div>
@@ -561,6 +591,53 @@ export function SequencesSection({ doc, onChange }) {
   )
 }
 
+// Where a state is drawn: where it is being dragged to, or its saved place.
+const placer = d => n => (n.kind === 'state' ? d.at(`s:${n.id}`, n.cx, n.cy) : { x: n.cx, y: n.cy })
+// The canvas grows to hold a state dragged past its edge.
+export const stateBox = (l, d = STILL) => {
+  const placed = placer(d)
+  return { width: Math.max(l.width, ...l.nodes.map(n => placed(n).x + 120)), height: Math.max(l.height, ...l.nodes.map(n => placed(n).y + 80)) }
+}
+
+// A state machine's states and transitions.
+export function StateShapes({ l, d = STILL, sid = null, ti = null, arrow }) {
+  const node = id => l.nodes.find(n => n.id === id)
+  const placed = placer(d)
+  // While a state is dragged, its arrows are drawn straight to it.
+  const dragging = d.drag?.moved ? d.drag.key.slice(2) : null
+  return (
+    <>
+      {l.lines.map(e => {
+        const a = node(e.from)
+        const b = node(e.to)
+        const pa = placed(a)
+        const pb = placed(b)
+        const moving = dragging && (e.from === dragging || e.to === dragging)
+        const top = pa.y - a.h / 2
+        const path = e.self ? `M${pa.x - 10} ${top} C ${pa.x - 30} ${top - 34}, ${pa.x + 30} ${top - 34}, ${pa.x + 10} ${top}` : moving ? `M${pa.x} ${pa.y} L${pb.x} ${pb.y}` : e.path
+        return (
+          <g key={e.i} {...shape(d, `t:${e.i}`, 0, 0, `Transition ${e.label || 'with no event'}`, { selected: ti === e.i, canDrag: false })}>
+            <path className="rs-u-hitline" d={path} />
+            <path className="rs-u-msg" d={path} markerEnd={arrow} />
+            {e.label && !moving && <text className="rs-u-small rs-u-label" x={e.self ? pa.x : e.labelX} y={e.self ? top - 30 : e.labelY} textAnchor="middle">{e.label}</text>}
+          </g>
+        )
+      })}
+      {l.nodes.map(n => {
+        const p = placed(n)
+        if (n.kind === 'start') return <circle key={n.id} className="rs-u-start" cx={p.x} cy={p.y} r="9" />
+        if (n.kind === 'end') return <g key={n.id}><circle className="rs-u-end-ring" cx={p.x} cy={p.y} r="11" /><circle className="rs-u-start" cx={p.x} cy={p.y} r="6.5" /></g>
+        return (
+          <g key={n.id} {...shape(d, `s:${n.id}`, n.cx, n.cy, `State ${n.label}`, { selected: sid === n.id })}>
+            <rect className="rs-u-step" x={p.x - n.w / 2} y={p.y - n.h / 2} width={n.w} height={n.h} rx="12" />
+            <text className="rs-u-text" x={p.x} y={p.y + 4} textAnchor="middle">{n.label}</text>
+          </g>
+        )
+      })}
+    </>
+  )
+}
+
 export function StatesSection({ doc, onChange }) {
   const [at, setAt] = useState(0)
   const [sel, setSel] = useState(null) // 's:<id>' | 't:<index>'
@@ -580,10 +657,6 @@ export function StatesSection({ doc, onChange }) {
         const st = sm.states.find(x => x.id === sid)
         const tr = ti != null ? sm.transitions[ti] : null
         const opts = sm.states.map(x => [x.id, x.label])
-        const node = id => l.nodes.find(n => n.id === id)
-        const placed = n => (n.kind === 'state' ? d.at(`s:${n.id}`, n.cx, n.cy) : { x: n.cx, y: n.cy })
-        // While a state is dragged, its arrows are drawn straight to it.
-        const dragging = d.drag?.moved ? d.drag.key.slice(2) : null
         const leaving = st ? sm.transitions.map((t, k) => [t, k]).filter(([t]) => t.from === st.id && t.to !== '[*]') : []
         return (
           <>
@@ -596,38 +669,8 @@ export function StatesSection({ doc, onChange }) {
                   <button type="button" className="rs-btn-sm" title="Put every state back where the studio would place it" onClick={() => onChange(updateRow(doc, 'models.states', i, { layout: {} }))}><LayoutGrid size={13} /> Tidy</button>
                 </div>
                 {l.nodes.length ? (
-                  <Canvas title={r.name || 'State machine'} file={`states-${r.name}`} box={{ width: Math.max(l.width, ...l.nodes.map(n => placed(n).x + 120)), height: Math.max(l.height, ...l.nodes.map(n => placed(n).y + 80)) }} d={d} onBackground={() => setSel(null)}>
-                    {arrow => (
-                      <>
-                        {l.lines.map(e => {
-                          const a = node(e.from)
-                          const b = node(e.to)
-                          const pa = placed(a)
-                          const pb = placed(b)
-                          const moving = dragging && (e.from === dragging || e.to === dragging)
-                          const top = pa.y - a.h / 2
-                          const path = e.self ? `M${pa.x - 10} ${top} C ${pa.x - 30} ${top - 34}, ${pa.x + 30} ${top - 34}, ${pa.x + 10} ${top}` : moving ? `M${pa.x} ${pa.y} L${pb.x} ${pb.y}` : e.path
-                          return (
-                            <g key={e.i} {...shape(d, `t:${e.i}`, 0, 0, `Transition ${e.label || 'with no event'}`, { selected: ti === e.i, canDrag: false })}>
-                              <path className="rs-u-hitline" d={path} />
-                              <path className="rs-u-msg" d={path} markerEnd={arrow} />
-                              {e.label && !moving && <text className="rs-u-small rs-u-label" x={e.self ? pa.x : e.labelX} y={e.self ? top - 30 : e.labelY} textAnchor="middle">{e.label}</text>}
-                            </g>
-                          )
-                        })}
-                        {l.nodes.map(n => {
-                          const p = placed(n)
-                          if (n.kind === 'start') return <circle key={n.id} className="rs-u-start" cx={p.x} cy={p.y} r="9" />
-                          if (n.kind === 'end') return <g key={n.id}><circle className="rs-u-end-ring" cx={p.x} cy={p.y} r="11" /><circle className="rs-u-start" cx={p.x} cy={p.y} r="6.5" /></g>
-                          return (
-                            <g key={n.id} {...shape(d, `s:${n.id}`, n.cx, n.cy, `State ${n.label}`, { selected: sid === n.id })}>
-                              <rect className="rs-u-step" x={p.x - n.w / 2} y={p.y - n.h / 2} width={n.w} height={n.h} rx="12" />
-                              <text className="rs-u-text" x={p.x} y={p.y + 4} textAnchor="middle">{n.label}</text>
-                            </g>
-                          )
-                        })}
-                      </>
-                    )}
+                  <Canvas title={r.name || 'State machine'} file={`states-${r.name}`} box={stateBox(l, d)} d={d} onBackground={() => setSel(null)}>
+                    {arrow => <StateShapes l={l} d={d} sid={sid} ti={ti} arrow={arrow} />}
                   </Canvas>
                 ) : <p className="rs-muted">Add a state.</p>}
               </div>

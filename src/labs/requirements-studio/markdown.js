@@ -46,10 +46,12 @@ const glossaryTable = d => table([col('Term', 'term'), col('What it means here',
 const rulesTable = d => table([col('ID', r => idOf('rules', r), { id: true }), col('Rule', 'text'), col('Type', 'type'), col('Enforced by', 'where'), col('Owner', 'owner')], d.brd.rules)
 const idCol = list => col('ID', r => idOf(list, r), { id: true })
 
+// The future process as a list, then each process as its activity diagram.
 function processesBlock(d) {
   const ps = d.brd.processes.filter(p => !blank(p.name))
   if (!ps.length) return ''
-  return `**Future process**\n\n${ps.map(p => `- **${p.name}:** ${(p.steps || []).map(s => s.text).filter(Boolean).join(' → ')}`).join('\n')}`
+  const pictures = activities(d).filter(a => a.ref.kind === 'process' && a.steps.some(Boolean)).map(a => `### Future process: ${a.name}\n\n${mermaid(activityMermaid(a))}`)
+  return [`**Future process**\n\n${ps.map(p => `- **${p.name}:** ${(p.steps || []).map(s => s.text).filter(Boolean).join(' → ')}`).join('\n')}`, ...pictures].join('\n\n')
 }
 
 export function brdMarkdown(d) {
@@ -113,8 +115,9 @@ export function prdMarkdown(d) {
   ])
 }
 
-// The UML models as Mermaid blocks: GitHub draws them, and an agent reads them as text.
-const mermaid = text => `\`\`\`mermaid\n${text}\n\`\`\``
+// The UML models as Mermaid blocks: GitHub draws them, and an agent reads them as text. The
+// studio draws each one in its place (diagrams.jsx), in the Documents view, Word and HTML.
+function mermaid(text) { return `\`\`\`mermaid\n${text}\n\`\`\`` }
 export function umlBlock(d, { activity = true } = {}) {
   const parts = []
   const uc = useCaseMermaid(d)

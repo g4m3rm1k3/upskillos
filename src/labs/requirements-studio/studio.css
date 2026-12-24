@@ -268,3 +268,10 @@
 @media (max-width: 1250px) { .rs-umlwork { grid-template-columns: minmax(0, 1fr); } .rs-props { position: static; } }
 .rs-root svg.rs-uml { user-select: none; -webkit-user-select: none; touch-action: none; }
 @container (max-width: 820px) { .rs-umlwork { grid-template-columns: minmax(0, 1fr); } .rs-umlwork .rs-props { position: static; } }
+/* Diagrams drawn into the documents (diagrams.jsx): as wide as the page allows, centred, with
+   their Mermaid text folded under them. */
+.rs-docfig { margin: 8px 0 18px; padding: 10px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-panel); overflow-x: auto; }
+.rs-root .rs-docfig svg.rs-uml { max-width: 100%; height: auto; margin: 0 auto; }
+.rs-docfig details { margin-top: 8px; font-size: 12px; }
+.rs-docfig summary { cursor: pointer; color: var(--app-muted); }
+.rs-docfig pre { margin: 6px 0 0; }

@@ -7,6 +7,7 @@ import remarkParse from 'remark-parse'
 import remarkGfm from 'remark-gfm'
 
 const MAX_W = 620 // px at 96 dpi: a 6.5 inch text column
+const MAX_H = 840 // and under 9 inches, so a tall diagram still fits on its page
 
 export async function markdownToDocx(md, images = {}, { title = 'Database design' } = {}) {
   const D = await import('docx')
@@ -39,7 +40,7 @@ export async function markdownToDocx(md, images = {}, { title = 'Database design
   function imageRun(n) {
     const img = images[n.url]
     if (!img) return null
-    const scale = Math.min(1, MAX_W / img.width)
+    const scale = Math.min(1, MAX_W / img.width, MAX_H / img.height)
     return new ImageRun({ type: 'png', data: img.data, transformation: { width: Math.round(img.width * scale), height: Math.round(img.height * scale) }, altText: { title: n.alt || '', description: n.alt || '', name: n.alt || 'diagram' } })
   }
 
