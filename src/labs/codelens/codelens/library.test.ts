@@ -10,7 +10,11 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { run } from '../../../engines/js/interpreter/interpreter.js'
 import { LIBRARY } from './library'
-import { compileTypeScript } from './interpreter/typescriptCompiler'
+import { jsFlow, layoutFlow } from './sourceFlow'
+import { diagramModel } from './diagramModel'
+import { annotateJavaScriptTrace } from './interpreter/jsExecutionClient'
+import { annotateOutcomes } from './traceOutcomes'
+import { compileTypeScript, remapTraceEvent } from './interpreter/typescriptCompiler'
 import { desktopScript, parseDesktopResult } from './interpreter/pythonExecutionClient'
 import { parseScriptedInput, stdinText } from './scriptedInput'
 import type { ExecutionResult } from './types'
@@ -59,6 +63,18 @@ const plainPython = variants('py').filter(([, v]) => v.input === undefined && !u
 const inputPython = variants('py').filter(([, v]) => v.input !== undefined && !usesPygame(v.code))
 const pygamePrograms = variants('py').filter(([, v]) => usesPygame(v.code))
 
+function checkFlow(result: ExecutionResult, code: string) {
+  const routines = result.flowRoutines ?? (result.events.some(e => e.nodeType) ? jsFlow(code) : [])
+  for (const routine of routines) {
+    const chart = layoutFlow(routine.body)
+    expect(chart.every(r => r.next >= 0 && r.next <= chart.length && (r.alternate == null || (r.alternate >= 0 && r.alternate <= chart.length)))).toBe(true)
+  }
+  const model = diagramModel(result, code)
+  expect(model.positions.length).toBe(result.events.length)
+  expect(model.nodes.some(n => n.line > 0 && n.label.trim())).toBe(true)
+  expect(model.nodes.every(n => model.nodes[model.positions[n.index]] === n)).toBe(true)
+}
+
 describe('CodeLens learning library', () => {
   it('has the teaching notes every example needs', () => {
     for (const example of LIBRARY) {
@@ -74,22 +90,30 @@ describe('CodeLens learning library', () => {
   })
 
   it.each(variants('js'))('%s: JavaScript prints its expected output', (_id, variant) => {
-    const result = run(variant.code, { stdin: stdinOf(variant.input) }) as { error: unknown; output: string[] }
+    const result = run(variant.code, { stdin: stdinOf(variant.input) }) as ExecutionResult
+    annotateJavaScriptTrace(result.events, variant.code, 'js')
     expect(result.error).toBeNull()
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
   })
 
   it.each(variants('ts'))('%s: TypeScript compiles and prints its expected output', (_id, variant) => {
     const compiled = compileTypeScript(variant.code)
     expect(compiled.diagnostics.filter(d => d.category === 'error')).toEqual([])
-    const result = run(compiled.code, { stdin: stdinOf(variant.input) }) as { error: unknown; output: string[] }
+    const result = run(compiled.code, { stdin: stdinOf(variant.input) }) as ExecutionResult
+    result.events = result.events.map(event => remapTraceEvent(event, compiled.mapPosition))
+    annotateJavaScriptTrace(result.events, variant.code, 'ts')
     expect(result.error).toBeNull()
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
   })
 
   it.skipIf(!python).each(plainPython)('%s: Python prints its expected output', (_id, variant) => {
     const result = spawnSync(python!, ['-c', variant.code], { encoding: 'utf8' })
     expect(result.stderr).toBe('')
+    const traced = traceOnPython(python!, variant.code, '')
+    expect(traced.error).toBeNull()
+    checkFlow(traced, variant.code)
     expect(result.stdout.replace(/\r\n/g, '\n').trimEnd().split('\n')).toEqual(variant.output)
   })
 
@@ -97,6 +121,7 @@ describe('CodeLens learning library', () => {
     const result = traceOnPython(python!, variant.code, variant.input!)
     expect(result.error).toBeNull()
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
   })
 
   it.skipIf(!pygamePython).each(pygamePrograms)('%s: the pygame game runs on its scripted input', (_id, variant) => {
@@ -104,27 +129,34 @@ describe('CodeLens learning library', () => {
     expect(result.error).toBeNull()
     expect(result.status).toBe('completed')
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
     expect(result.frames?.length).toBeGreaterThan(1)
   })
 
   it.skipIf(!hasDotnet).each(variants('cs'))('%s: C# traces and prints its expected output', async (_id, variant) => {
     const result = await traceOnDesktop('csharp', variant.code, variant.input)
+    annotateOutcomes(result.events, { loopVariableBoundEarly: true })
     expect(result.error).toBeNull()
     expect(result.status).toBe('completed')
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
   }, 120_000)
 
   it.skipIf(!hasGdb).each(variants('cpp'))('%s: C++ traces and prints its expected output', async (_id, variant) => {
     const result = await traceOnDesktop('cpp', variant.code, variant.input)
+    annotateOutcomes(result.events, { loopVariableBoundEarly: false })
     expect(result.error).toBeNull()
     expect(result.status).toBe('completed')
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
   }, 120_000)
 
   it.skipIf(!hasGdb).each(variants('c'))('%s: C traces and prints its expected output', async (_id, variant) => {
     const result = await traceOnDesktop('c', variant.code, variant.input)
+    annotateOutcomes(result.events, { loopVariableBoundEarly: false })
     expect(result.error).toBeNull()
     expect(result.status).toBe('completed')
     expect(result.output).toEqual(variant.output)
+    checkFlow(result, variant.code)
   }, 120_000)
 })

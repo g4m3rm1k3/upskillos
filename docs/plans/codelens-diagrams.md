@@ -1,0 +1,41 @@
+# CodeLens diagrams and guided stepping
+
+## Handoff
+
+Start here, read AGENTS.md, then check the implementation log at the end against the working tree. Keep existing user changes. No commit, push or deployment is required. The aim is to let a learner load their own code or any built-in example, see the logic, predict what will happen, then follow the same run forwards and backwards in the editor and diagrams. Keep the existing workspace usable and preserve saved layouts.
+
+## Architecture and contracts
+
+- The route is `#/codelens`. See `src/labs/codelens/CodeLensPage.tsx` for handoff and return to lesson. The files below live in `src/labs/codelens/codelens/`.
+- `CodeLens.tsx` owns execution, the zero-based event index, playback, breakpoints and the editor. Reuse these. Do not start another interpreter, evaluate expressions in the UI or advance the timeline when switching views.
+- Read `types.ts`, `traceOutcomes.ts`, `tracePresentation.ts`, `renderer/heapSnapshot.ts` and `interpreter/`. A recorded event may lack a line, name or stack. Key locations by file and line, and use the matching source as it ran. Account for TS remapping and project files. Do not infer that a missing event means false. A stopped, limited or failed run is not a normal exit.
+- Separate possible control flow from recorded execution. Parse source for unvisited branches where supported. A trace alone only proves the path it observed. Label that mode and explain missing information. Keep future values, answers and outcomes hidden on rewind. Repeated visits and recursive calls need distinct positions. Reuse existing language and theme support.
+- Keep models pure, derived once per run/source. Bound rendering for large traces and long labels. Use text nodes, keyboard-operable controls, visible focus and a local scroll area. Follow the current step without repeatedly stealing focus. Avoid changes to existing Picture, Stage, Calls, lessons or default layouts.
+
+## Work order and acceptance
+
+1. Add an optional Diagrams inspector via `inspectorLayoutState.ts`, `InspectorWorkspace.tsx` and `CodeLens.tsx`. Support old saved workspaces, no-run guidance and a discoverable entry point. Give the learner a simple way back.
+2. Build a flowchart from the source and execution. Distinguish actions, conditions, loops, calls and exits. Show branch labels, visit counts and current location. Allow jumping to a recorded occurrence, inspecting source for an unvisited node, scrubbing and rewinding. Start with JS/TS and Python. Provide a recorded-path view for every tracer. Test nested loops, early returns, recursion, multiple statements per line, multi-file code and errors.
+3. Add next line, decision, iteration, step into/over/out, next value change and run to node using the same timeline. Disable unavailable jumps. Offer optional preset layouts for learning, debugging, algorithms, objects, functions and architecture. Preserve the custom workspace.
+4. Draw UML sequences from recorded calls and returns. Preserve nested and recursive order. Show arguments and values only once observed. Distinguish an unfinished call from a return. Offer a useful explanation when there are no calls.
+5. Add class and object diagrams. Use declarations and verified inheritance for classes, recorded identities and references for objects. Keep static declarations separate from live instances. Explore editable transfer to UML Studio after checking its model. Do not guess ownership or method calls.
+6. Add opt-in prediction with reveal and explanation at decisions. Compare two runs of the same source with different input, keeping prior data local and bounded. Keep regular playback unchanged.
+7. Support lesson launch into the appropriate view and return. For inline diagrams reuse the model and renderers with a lesson-owned trace. Read docs/contributing/lesson-visualizations-and-notebooks.md before editing a lesson. Validate the actual lesson route and existing handoffs.
+8. Extend structural parsing for native languages and Go. Verify desktop compiler and debugger prerequisites before claiming runtime parity. State machines and dependency maps are follow-up explorations.
+
+## Verification and recovery
+
+- Enumerate `LIBRARY` variants and the snippet menu. See `library.test.ts` for input, compiler and tracer setup. Run real traces where possible, check outputs and diagram invariants, and distinguish skipped runtimes from successes. Include simple arithmetic without calls, input, pygame, classes and recursive programs. No hand-authored diagrams per example.
+- Run `npx vitest run src/labs/codelens`, `npm run typecheck` and production Vite build. For native tracers see the desktop Vitest project in vite.config.js. Record actual results and any gaps below.
+- In a local preview visit `#/codelens` in light and dark themes at wide and narrow desktop sizes. Load a real example, run, jump and rewind, change source, trigger a syntax error, repair it and inspect layout restoration. Confirm an ordinary library example works with diagrams closed. Stop temporary servers and remove temporary artifacts. Use ignored build paths.
+- If interrupted, review `git status` and the log, rerun targeted tests, then take the first unverified item. Keep incomplete features explicit. A legacy saved workspace must remain recoverable via the existing layout reset.
+
+## Implementation log
+
+### First local implementation
+
+- Added the opt-in Diagrams inspector, preset layouts and a link option (`#/codelens?view=flow`). The custom workspace remains the default. Presets are temporary. Existing handoffs can request the Learn layout by passing `{ diagrams: true }` as the fourth argument to sendToCodeLens.
+- diagramModel.ts indexes recorded visits and messages. DiagramPanel.tsx provides the recorded path, decision questions, comparison, sequence, classes and object references. sourceFlow.ts and FlowMap.tsx draw per-routine maps using Babel and Python AST metadata. The native languages, projects and unsupported constructs use the recorded path. Sequence and object diagrams require call or heap data. Class information currently comes from the existing JS/TS and Python structure views.
+- Additional user request: glow the currently executed source line and draw overlapping multicoloured connectors with circles between callers and callees. See callLinks.ts, CallGutter.tsx and the Monaco options in CodeLens.tsx. Keep the Calls toggle, preserve breakpoint clicks and test scrolling, repeated calls, nested returns and rewind. Native calls with no known location must not invent a connector.
+- Run library.test.ts and diagramModel.test.ts. All available language variants must produce usable nodes and preserve expected output. Tests for hardware-dependent tracers may skip if the toolchain is missing. The browser never silently runs code supplied in a link.
+- Remaining work includes full native-language structural maps, inline lesson authoring, improved static declaration extraction for complex class hierarchies and round trips to UML Studio. Check the verification notes before continuing.

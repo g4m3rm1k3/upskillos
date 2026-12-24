@@ -114,6 +114,7 @@ export interface ExecutionLimits {
 }
 
 export interface ExecutionResult {
+  flowRoutines?: import('./sourceFlow').Routine[]
   events: TraceEvent[]
   output: string[]
   error: RuntimeError | null

@@ -668,6 +668,50 @@ def _call_name(node):
         return None
 
 
+def flow_routines(source):
+    """Small statement maps for diagrams. Never execute a learner's expressions."""
+    if len(source) > 100000:
+        return []
+    routines = []
+    lines = source.splitlines()
+
+    def routine(name, node):
+        body = blocks(node.body)
+        if body:
+            routines.append(dict(name=name, line=getattr(node, 'lineno', 1),
+                                 end=getattr(node, 'end_lineno', len(lines)), body=body))
+
+    def blocks(nodes):
+        result = []
+        for node in nodes:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                routine(node.name, node)
+                continue
+            if isinstance(node, ast.ClassDef):
+                for method in node.body:
+                    if isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        routine(node.name + '.' + method.name, method)
+            item = dict(line=node.lineno, text=lines[node.lineno - 1].strip()[:150], kind='action')
+            if isinstance(node, (ast.If, ast.For, ast.While, ast.AsyncFor)):
+                test = ast.unparse(node.test) if hasattr(node, 'test') else 'Next in ' + ast.unparse(node.iter) + '?'
+                item.update(kind='if' if isinstance(node, ast.If) else 'loop',
+                            text=test[:150], yes=blocks(node.body), no=blocks(node.orelse))
+            elif isinstance(node, (ast.Return, ast.Raise)):
+                item['kind'] = 'return'
+            elif isinstance(node, (ast.Break, ast.Continue)):
+                item['kind'] = type(node).__name__.lower()
+            elif (hasattr(node, 'body') and not isinstance(node, ast.ClassDef)) or type(node).__name__ == 'Match':
+                raise ValueError('Use recorded path for this compound statement')
+            result.append(item)
+        return result
+
+    try:
+        routine('Program', ast.parse(source))
+        return routines[::-1]
+    except Exception:
+        return []  # A diagram must never prevent tracing.
+
+
 def statement_info(source):
     """line -> {kind, code, ...} for the statement that starts on each line.
 
@@ -1003,6 +1047,7 @@ def run(source, limits=None, inputs=None):
     if spans:
         result['expressions'] = spans
     result['docs'] = docs.result()
+    result['flowRoutines'] = flow_routines(source)
     return result
 
 

@@ -1,4 +1,4 @@
-export const INSPECTOR_IDS = ['explain', 'events', 'picture', 'stage', 'sql', 'docs', 'output', 'variables', 'heap', 'calltree', 'scope', 'structure', 'tokens', 'ast', 'screen'] as const
+export const INSPECTOR_IDS = ['explain', 'events', 'picture', 'stage', 'sql', 'docs', 'output', 'variables', 'heap', 'calltree', 'scope', 'structure', 'tokens', 'ast', 'screen', 'diagrams'] as const
 export type InspectorId = typeof INSPECTOR_IDS[number]
 export interface InspectorPane { tabs: InspectorId[]; active: InspectorId | null }
 export interface InspectorWorkspace {
@@ -13,7 +13,7 @@ export function defaultWorkspace(): InspectorWorkspace {
   return {
     panes: [
       { tabs: ['explain', 'events'], active: 'explain' },
-      { tabs: ['picture', 'stage', 'sql', 'docs', 'output', 'variables', 'heap', 'calltree', 'scope', 'structure', 'tokens', 'ast', 'screen'], active: 'picture' },
+      { tabs: ['picture', 'stage', 'sql', 'docs', 'output', 'variables', 'heap', 'calltree', 'scope', 'structure', 'tokens', 'ast', 'screen', 'diagrams'], active: 'picture' },
     ],
     direction: 'row', sizes: [1, 1],
   }
@@ -59,6 +59,10 @@ export function restoreWorkspace(value: unknown): InspectorWorkspace {
     pane.tabs.splice(pane.tabs.indexOf('sql') + 1, 0, 'docs')
     seen.add('docs')
   }
+  if (!seen.has('diagrams')) {
+    panes.find(p => p.tabs.includes('picture'))!.tabs.push('diagrams')
+    seen.add('diagrams')
+  }
   panes[0].tabs.push(...INSPECTOR_IDS.filter(id => !seen.has(id)))
   if (!panes[0].active) panes[0].active = panes[0].tabs[0] ?? null
   return {
@@ -97,4 +101,27 @@ export function setPaneCount(state: InspectorWorkspace, count: number): Inspecto
 export function readWorkspace(): InspectorWorkspace {
   try { return restoreWorkspace(JSON.parse(localStorage.getItem(WORKSPACE_KEY) ?? 'null')) }
   catch { return defaultWorkspace() }
+}
+
+export const layouts = {
+  Learn: ['explain', 'diagrams'],
+  Debug: ['variables', 'output'],
+  Algorithms: ['picture', 'diagrams'],
+  Objects: ['heap', 'diagrams'],
+  Functions: ['calltree', 'diagrams'],
+  Architecture: ['structure', 'diagrams'],
+} as const
+
+export type Layout = keyof typeof layouts
+
+export function presetWorkspace(name: Layout): InspectorWorkspace {
+  const [left, right] = layouts[name]
+  const state = defaultWorkspace()
+  return {
+    ...state,
+    panes: [
+      { tabs: [left, ...state.panes[0].tabs.filter(t => t !== left)], active: left },
+      { tabs: [right, ...state.panes[1].tabs.filter(t => t !== left && t !== right)], active: right },
+    ],
+  }
 }

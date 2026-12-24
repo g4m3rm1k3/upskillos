@@ -12,7 +12,7 @@ import { useGlobalTheme } from '../../context/ThemeContext.jsx'
 import CodeLens from './codelens/CodeLens'
 import { readProgramLink } from './codelens/programLink'
 
-interface CodelensHandoff { code?: string; lang?: string }
+interface CodelensHandoff { code?: string; lang?: string; diagrams?: boolean }
 
 function peekHandoff(): CodelensHandoff | null {
   try {
@@ -77,6 +77,7 @@ export default function CodeLensPage() {
     >
       <CodeLens
         onBack={handleBack}
+        diagrams={!!(linked && 'diagrams' in linked && linked.diagrams) || new URLSearchParams(location.search).get('view') === 'flow'}
         initialCode={linked?.code}
         initialLang={linked?.lang}
         initialError={handoff && 'error' in handoff ? handoff.error : undefined}

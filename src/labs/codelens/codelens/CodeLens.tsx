@@ -1,3 +1,5 @@
+import { callLinks } from './callLinks'
+import CallGutter, { gutterWidth } from './CallGutter'
 import { useState, useCallback, useContext, useEffect, useMemo, useRef, type ReactNode, type CSSProperties } from 'react'
 import Editor, { useMonaco } from '@monaco-editor/react'
 import { buildProgramModel } from '../../../engines/js/parser/jsParser.js'
@@ -16,9 +18,10 @@ import {
 import { EXPLAIN, CONCEPT_GLOSSARY } from '../../../engines/js/eventStream.js'
 import { buildHeapSnapshot } from './renderer/heapSnapshot'
 import HeapGraph from './renderer/HeapGraph'
+import DiagramPanel, { type DiagramView, type Comparison } from './DiagramPanel'
 import InspectorWorkspace from './InspectorWorkspace'
 import Picture from './Picture'
-import { readWorkspace, activateInspector, WORKSPACE_KEY, type InspectorId } from './inspectorLayoutState'
+import { presetWorkspace, type Layout, readWorkspace, activateInspector, WORKSPACE_KEY, type InspectorId } from './inspectorLayoutState'
 import { outputAtStep } from './tracePresentation'
 import CallGraphView from './renderer/CallGraphView'
 import VariableWatch from './renderer/VariableWatch'
@@ -466,6 +469,11 @@ function explainEvent(event: TraceEvent, snapshot?: HeapSnapshot | null): Explan
     ? explainTraceEvent(event)
     : EXPLAIN_MAP[event.type]?.(event) ?? { summary: event.type, why: '', concept: '' }
   // Objects are called by the variable (or path, with a snapshot) that reaches them, not "#3".
+  if (event.type === 'conditional_branch' && typeof event.result === 'boolean') {
+    const summary = '`' + event.condition + '` is ' + event.result
+    return { summary, why: event.branch === 'body' ? 'The loop body runs again.' : event.branch === 'exit' ? 'Control leaves the loop.'
+      : event.result ? 'Execution enters the if block.' : 'Execution skips the if block and follows the false path.', concept: 'Control Flow' }
+  }
   const names = objectNames(event, snapshot)
   return { ...explain, summary: nameObjects(explain.summary, names), why: explain.why && nameObjects(explain.why, names) }
 }
@@ -602,8 +610,9 @@ export function buildNarration(event: TraceEvent | null, prevEvent: TraceEvent |
   }
 
   if (t === 'conditional_branch') {
-    const taken = event.branch === 'then' ? 'if' : 'else'
-    return `The condition \`${event.condition}\` evaluated to ${event.result}. The ${taken} branch runs — the other branch is skipped entirely.`
+    const taken = event.branch === 'exit' ? 'The loop finishes.' : event.branch === 'body' ? 'Another iteration begins.'
+      : event.result ? 'The if block runs.' : 'The if block is skipped.'
+    return `The condition \`${event.condition}\` evaluated to ${event.result}. ${taken}`
   }
 
   if (t === 'loop_iteration') {
@@ -883,10 +892,11 @@ interface CodeLensProps {
   initialLang?: string
   /** Why a program handed in couldn't be opened, such as a damaged link. */
   initialError?: string
+  diagrams?: boolean
   backLabel?: string
 }
 
-function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLabel }: CodeLensProps) {
+function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLabel, diagrams }: CodeLensProps) {
   const { themeId, setThemeId, theme: activeTheme } = useCodeLensTheme()
   const ui = activeTheme.ui
   const [lang, setLang]             = useState<Lang>(() => {
@@ -920,10 +930,24 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   const [execution, setExecution]   = useState<ExecutionResult | null>(null)
   const [step, setStep]             = useState(0)
   const [running, setRunning]       = useState(false)
-  const [workspace, setWorkspace] = useState(readWorkspace)
+  const [preset, setPreset] = useState<Layout | 'Custom'>(diagrams ? 'Learn' : 'Custom')
+  const [workspace, setWorkspace] = useState(() => diagrams ? presetWorkspace('Learn') : readWorkspace())
+  const [diagramView, setDiagramView] = useState<DiagramView>('Flowchart')
+  const [comparison, setComparison] = useState<Comparison | null>(null)
+  const changePreset = (name: Layout | 'Custom') => {
+    setPreset(name)
+    setWorkspace(name === 'Custom' ? readWorkspace() : presetWorkspace(name))
+    if (name !== 'Custom') setDiagramView(name === 'Functions' ? 'Sequence' : name === 'Objects' ? 'Objects' : name === 'Architecture' ? 'Classes' : 'Flowchart')
+  }
+  const diagramClasses = useMemo(() => {
+    if (diagramView !== 'Classes') return []
+    if (lang === 'py') return parsePyStructure(source).classes
+    return lang === 'js' || lang === 'ts' ? model?.classes ?? [] : []
+  }, [diagramView, lang, source, model])
   useEffect(() => {
+    if (preset !== 'Custom') return
     try { localStorage.setItem(WORKSPACE_KEY, JSON.stringify(workspace)) } catch { /* storage may be unavailable */ }
-  }, [workspace])
+  }, [workspace, preset])
   const openInspector = useCallback((id: InspectorId) => setWorkspace(current => activateInspector(current, id)), [])
   const [codeModalTab, setCodeModalTab] = useState<CodeTab | null>(null)
   const [showThemes, setShowThemes] = useState(false)
@@ -949,6 +973,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   const programReadsInput = project ? Object.values(project.files).some(text => /\binput\s*\(/.test(text)) : readsInput(source, lang)
   useEffect(() => { if (programReadsInput) setInputOpen(true) }, [programReadsInput])
   const eventListRef                = useRef<HTMLDivElement>(null)
+  const [showCalls, setShowCalls] = useState(true)
   const [layoutTick, setLayoutTick] = useState(0)
   const editorRef                   = useRef<Parameters<NonNullable<Parameters<typeof Editor>[0]['onMount']>>[0] | null>(null)
   const decorRef                    = useRef<string[]>([])
@@ -993,6 +1018,8 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   // What the editor's text must equal for the trace's lines to fit it.
   const ranSource = project ? execution?.files?.[viewed] : lastRunSourceRef.current
 
+  const links = useMemo(() => showCalls && execution ? callLinks(execution.events, lang) : [], [showCalls, execution, lang])
+  const drawLinks = links.length > 0 && source === ranSource
   const totalSteps   = execution?.events?.length ?? 0
   const currentEvent: TraceEvent | null = execution?.events?.[step]      ?? null
   const prevEvent: TraceEvent | null    = execution?.events?.[step - 1]  ?? null
@@ -1025,7 +1052,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   // typing in the editor or a field, where those keys edit text.
   // Also called for keys pressed in the pop-out screen window (DataDock / ScreenPopOut).
   const stepFromKey = useCallback((e: KeyboardEvent) => {
-    if (!totalSteps) return
+    if (!totalSteps || e.defaultPrevented) return
     const target = e.target as HTMLElement | null
     if (e.altKey || e.ctrlKey || e.metaKey || !target) return
     if (target.closest?.('input, textarea, select, [contenteditable="true"], .monaco-editor, [role="dialog"]')) return
@@ -1065,7 +1092,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
     if (!ed || !monaco) return
     const stale = source !== ranSource || !!(project && currentFile !== viewed)
     const line = stale ? undefined : currentEvent?.sourceLocation?.line
-    if (!line) {
+    if (!line || line > (ed.getModel()?.getLineCount() ?? 0)) {
       decorRef.current = ed.deltaDecorations(decorRef.current, [])
       return
     }
@@ -1081,7 +1108,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
       options: {
         isWholeLine: true,
         className: 'cl-exec-line',
-        overviewRuler: { color: '#6366f1', position: monaco.editor.OverviewRulerLane.Full },
+        lineNumberClassName: 'cl-active-number',
+        zIndex: 20,
+        overviewRuler: { color: ui.accentSolid, position: monaco.editor.OverviewRulerLane.Full },
         ...(hintText ? {
           after: {
             content: hintText,
@@ -1185,6 +1214,9 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
 
   const handleRun = useCallback(async () => {
     const generation = ++runGenerationRef.current
+    const focusRunResult = () => {
+      if (preset === 'Custom') setWorkspace(current => current.panes.some(p => p.active === 'diagrams') ? current : activateInspector(current, 'explain'))
+    }
     setRunning(true)
     setRunHost(null)
     setExecution(null)
@@ -1233,7 +1265,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
       setExecution(result)
       setStep(0)
       setPlaying(false)
-      openInspector('explain')
+      focusRunResult()
     } catch (error) {
       if (generation !== runGenerationRef.current) return
       setExecution({
@@ -1247,14 +1279,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
       })
       setStep(0)
       setPlaying(false)
-      openInspector('explain')
+      focusRunResult()
     } finally {
       if (generation === runGenerationRef.current) {
         activeExecutionRef.current = null
         setRunning(false)
       }
     }
-  }, [source, lang, scriptedInput, project])
+  }, [source, lang, scriptedInput, project, preset])
 
   const handleStop = useCallback(() => {
     activeExecutionRef.current?.stop()
@@ -1392,6 +1424,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
   const hasSql = useMemo(() => !!execution?.events.some(event => event.sql), [execution])
   const inspectorTabs = [
     { id: 'explain' as const, label: 'Explain' }, { id: 'events' as const, label: 'Events' },
+    { id: 'diagrams' as const, label: 'Diagrams' },
     { id: 'picture' as const, label: 'Picture' }, { id: 'stage' as const, label: 'Stage' },
     // What the program asked its database (SqlPanel.tsx).
     ...(hasSql ? [{ id: 'sql' as const, label: 'SQL' }] : []),
@@ -1547,6 +1580,11 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
             {tabId === 'heap' && (
               <HeapPanel snapshot={heapSnapshot} heapDelta={currentEvent?.heapDelta} />
             )}
+            {tabId === 'diagrams' && <DiagramPanel lang={lang} source={project ? '' : source} run={execution} step={step} snapshot={dockSnapshot}
+              stale={!!execution && (project ? !!execution.files && source !== ranSource : source !== ranSource)}
+              classes={diagramClasses} view={diagramView} setView={setDiagramView}
+              comparison={comparison} pin={setComparison}
+              seek={s => { setPlaying(false); setStep(s) }} show={showInEditor} />}
             {tabId === 'picture' && (
               <Picture events={execution?.events ?? []} step={step} snapshot={dockSnapshot}
                 source={(project ? execution?.files?.[currentFile ?? viewed] : lastRunSourceRef.current) ?? source} lang={lang} />
@@ -1571,8 +1609,14 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
     }}>
       <style>{`
         .cl-exec-line {
-          background: rgba(99,102,241,0.14) !important;
-          border-left: 3px solid #6366f1 !important;
+          background: color-mix(in srgb, ${ui.accentSolid} 24%, transparent) !important;
+          box-shadow: inset 4px 0 ${ui.accentBright}, inset 0 0 0 1px color-mix(in srgb, ${ui.accentBright} 65%, transparent), 0 0 12px color-mix(in srgb, ${ui.accentSolid} 42%, transparent);
+          border-radius: 3px;
+        }
+        .cl-active-number {
+          color: ${ui.accentBright} !important;
+          font-weight: 900 !important;
+          text-shadow: 0 0 8px ${ui.accentSolid};
         }
         @media (max-width: 1560px) { .cl-wide-label { display: none } }
         .cl-inline-hint {
@@ -2023,17 +2067,22 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
             borderRadius: 10, overflow: 'hidden', minHeight: 160,
           }}>
             <div style={{
-              display: 'flex', alignItems: 'center', gap: 8,
+              display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', whiteSpace: 'nowrap',
               padding: '7px 12px', borderBottom: `1px solid ${ui.border}`,
               background: ui.headerBg,
             }}>
               <Code2 size={13} color={ui.accent} />
               <span style={{ fontSize: 11, fontWeight: 600, color: ui.text }}>{project ? viewed : 'Source'}</span>
+              <button type="button" aria-pressed={showCalls} onClick={() => setShowCalls(v => !v)}
+                title="Show active calls. Hollow circle at the caller, filled circle at the function. The last six calls are shown."
+                style={{ color: showCalls ? ui.accentBright : ui.textMuted, cursor: 'pointer', fontSize: 11, whiteSpace: 'nowrap' }}>○─● Calls</button>
+              <button type="button" onClick={() => openInspector('diagrams')} title="Follow the flowchart and UML diagrams"
+                style={{ color: ui.accentBright, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>Diagrams ↗</button>
               <span style={{ fontSize: 10, color: ui.textFaint, marginLeft: 'auto' }}>
                 {lang === 'ts' ? 'TypeScript' : lang === 'py' ? 'Python' : lang === 'go' ? 'Go' : lang === 'c' ? 'C' : lang === 'cpp' ? 'C++' : lang === 'cs' ? 'C#' : 'JavaScript'}
               </span>
             </div>
-            <div style={{ height: 'calc(100% - 33px)' }}>
+            <div style={{ height: 'calc(100% - 33px)', position: 'relative' }}>
               <Editor
                 height="100%"
                 // One editor model per language. With a single shared model, the JavaScript
@@ -2081,12 +2130,16 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
                   stickyScroll: { enabled: false },
                   lineNumbers: 'on',
                   glyphMargin: true,
+                  lineNumbersMinChars: 3,
+                  lineDecorationsWidth: drawLinks ? gutterWidth + 3 : 10,
                   scrollBeyondLastLine: false,
                   wordWrap: 'on',
                   fontFamily: 'JetBrains Mono, monospace',
                   padding: { top: 10 },
                 }}
               />
+              {drawLinks && editorRef.current &&
+                <CallGutter ed={editorRef.current} links={links} step={step} file={project ? viewed : null} />}
             </div>
           </div>
           <InputPanel
@@ -2118,7 +2171,7 @@ function CodeLensInner({ onBack, initialCode, initialLang, initialError, backLab
         </div>
 
         <HeapPreviewContext.Provider value={heapPreview}>
-          <InspectorWorkspace state={workspace} onChange={setWorkspace} tabs={inspectorTabs} render={renderInspector} />
+          <InspectorWorkspace preset={preset} onPreset={changePreset} state={workspace} onChange={setWorkspace} tabs={inspectorTabs} render={renderInspector} />
         </HeapPreviewContext.Provider>
 
       </div>

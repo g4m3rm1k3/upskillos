@@ -1,0 +1,75 @@
+.cl-diagram {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 250px;
+  font-size: 12px;
+  color: var(--dg-ink);
+  background: var(--dg-panel);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cl-diagram :is(button, select) {
+  cursor: pointer;
+  padding: 5px 9px;
+  border: 1px solid var(--dg-line);
+  border-radius: 7px;
+  background: var(--dg-card);
+  color: var(--dg-ink);
+  font: inherit;
+  max-width: 100%;
+}
+.cl-diagram :is(button:hover:not(:disabled), select:hover, button[aria-pressed=true], button[aria-current]) {
+  border-color: var(--dg-blue);
+  background: var(--dg-wash);
+  color: var(--dg-blue);
+}
+.cl-diagram :focus-visible { outline: 2px solid var(--dg-blue); outline-offset: 1px }
+.cl-diagram button:disabled { cursor: default; color: var(--dg-muted) }
+.cl-diagram code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px }
+.cl-diagram p { padding: 12px; color: var(--dg-muted) }
+.cl-diagram summary { cursor: pointer; color: var(--dg-blue) }
+.dg-toolbar, .dg-tools { padding: 8px; border-bottom: 1px solid var(--dg-line); overflow: auto; flex-shrink: 0; max-height: 34% }
+.dg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 11px }
+.dg-row + .dg-row, .dg-quiz, .dg-tools details { margin-top: 7px }
+.dg-row strong { margin-right: auto; font-size: 12px }
+.dg-quiz code { margin: 6px 0 }
+.dg-flow, .dg-scroll { position: relative; min-height: 0; flex: 1; overflow: auto; padding: 12px; overscroll-behavior: contain }
+.dg-flow { text-align: center; background: radial-gradient(var(--dg-line) .7px, transparent .8px) 0 0 / 18px 18px }
+.dg-stop { max-width: 510px; margin: 0 auto; padding-bottom: 3px }
+.dg-stop > svg { margin: 1px auto; color: var(--dg-blue) }
+.cl-diagram .dg-node { width: 92%; padding: 9px 12px; text-align: left; border-radius: 10px }
+.cl-diagram .dg-node[aria-current] { box-shadow: inset 3px 0 var(--dg-blue); background: var(--dg-card); color: var(--dg-ink) }
+.dg-caption { display: flex; align-items: center; gap: 5px; color: var(--dg-muted); font-size: 11px; margin-bottom: 4px; flex-wrap: wrap }
+.dg-caption b { margin-left: auto; color: var(--dg-blue) }
+.dg-caption span svg { display: inline }
+.dg-decision .dg-caption, .dg-iteration .dg-caption { color: var(--dg-gold) }
+.dg-call .dg-caption, .dg-return .dg-caption { color: var(--dg-green) }
+.cl-diagram :is(.dg-start, .dg-end) { width: auto; min-width: 110px; border-radius: 30px; text-align: center }
+.cl-diagram :is(.dg-start, .dg-end) .dg-caption { display: none }
+.dg-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; position: relative; margin: 14px 0 0 }
+.dg-branches::before { content: ''; position: absolute; top: -8px; left: 25%; right: 25%; height: 8px; border: 1px solid var(--dg-line); border-bottom: none }
+.dg-branches::after { content: ''; position: absolute; top: -14px; left: 50%; height: 7px; border-left: 1px solid var(--dg-line) }
+.dg-branches button { min-width: 0 }
+.cl-diagram .dg-branches [data-taken=true] { border-color: var(--dg-green); color: var(--dg-green) }
+.dg-flow > button { margin: 10px auto }
+.dg-scroll svg text { text-anchor: middle; fill: var(--dg-ink); font: 12px monospace }
+.dg-scroll g[role=button] { cursor: pointer }
+.dg-scroll g[role=button]:hover text { fill: var(--dg-blue) }
+.dg-class { margin: 14px auto; max-width: 430px; text-align: center }
+.dg-class strong, .dg-class > div:not(.dg-base) { display: block; padding: 9px; background: var(--dg-card); border: 1px solid var(--dg-blue) }
+.dg-class > div:not(.dg-base) { border-top: none; text-align: left }
+.dg-class button { display: block; width: 100%; border: none; text-align: inherit }
+.dg-base { color: var(--dg-blue); line-height: 1.1 }
+
+
+.dg-routines { padding: 5px 10px; justify-content: space-between }
+.dg-map { position: relative; min-width: 235px; max-width: 600px; margin: auto }
+.dg-map > button, .dg-exit { position: absolute; left: 16%; width: 68%; height: 60px; text-align: center }
+.dg-map button small { font-weight: 700; font-size: 11px; color: var(--dg-muted) }
+.dg-map button code { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.dg-map button[data-seen=true] { border-color: var(--dg-green) }
+.dg-map button.dg-test { border-radius: 24px; border-style: dashed }
+.dg-map button.dg-test small { color: var(--dg-gold) }
+.dg-map button[aria-current] { outline: 2px solid var(--dg-blue); outline-offset: 1px; border-style: solid }
+.dg-exit { bottom: 10px; height: 32px; padding-top: 5px; border-radius: 20px; border: 1px solid var(--dg-line) }

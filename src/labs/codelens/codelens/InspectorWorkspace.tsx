@@ -1,11 +1,13 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { useCodeLensTheme } from './ThemeContext'
-import { activateInspector, defaultWorkspace, moveInspector, setPaneCount, type InspectorId, type InspectorWorkspace as Workspace } from './inspectorLayoutState'
+import { layouts, type Layout, activateInspector, defaultWorkspace, moveInspector, setPaneCount, type InspectorId, type InspectorWorkspace as Workspace } from './inspectorLayoutState'
 
 const DRAG_TYPE = 'application/x-codelens-inspector'
 export interface InspectorTab { id: InspectorId; label: string }
 
-export default function InspectorWorkspace({ state, onChange, tabs, render }: {
+export default function InspectorWorkspace({ state, onChange, tabs, render, preset, onPreset }: {
+  preset?: Layout | 'Custom'
+  onPreset?: (name: Layout | 'Custom') => void
   state: Workspace
   onChange: (state: Workspace) => void
   tabs: InspectorTab[]
@@ -29,6 +31,10 @@ export default function InspectorWorkspace({ state, onChange, tabs, render }: {
 
   return <div style={{ display: 'flex', flexDirection: 'column', flex: '2 1 0', minWidth: 260, minHeight: 0, gap: 6 }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+      {onPreset && <select aria-label="Workspace preset" value={preset} onChange={e => onPreset(e.target.value as Layout | 'Custom')} style={{ ...control, color: ui.accentBright }}>
+        <option value="Custom">Custom layout</option>
+        {Object.entries(layouts).map(([name, ids]) => <option key={name} disabled={!ids.every(id => tabs.some(t => t.id === id))}>{name}</option>)}
+      </select>}
       <label style={{ color: ui.textMuted, fontSize: 11 }}>Workspace{' '}
         <select aria-label="Number of inspector panes" value={state.panes.length} onChange={e => onChange(setPaneCount(state, Number(e.target.value)))} style={control}>
           {[1, 2, 3].map(n => <option key={n} value={n}>{n} {n === 1 ? 'pane' : 'panes'}</option>)}
