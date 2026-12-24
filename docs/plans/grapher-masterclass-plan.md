@@ -207,4 +207,5 @@ Each phase ends with tests, a browser pass, and a push to main.
 | G1 | done 2026-12-24: module Slope fields and numerical solutions (7 steps, opens ode.js: drawSlopeField, eulerStep/solveODE, errorOf/orderOf, heunStep, rk4Step, drawSolution, equilibria) and 4 problems |
 | G2 | done 2026-12-24: module Exact solutions and models (7 steps: isSolution, separable, separableIVP, linearSolution (integrating factor), exponentialModel/halfLife, coolingModel/coolingRate, logistic; all checked against RK4) and 4 problems |
 | G3 | done 2026-12-24: module Second-order equations and systems (7 steps: rk4System (runs in solveODE unchanged), spring, charRoots, amplitude (resonance), trajectory, classifyLinear, linearize) and 4 problems. Part 6 complete |
-| H1 | next: capstone module (complex numbers on the plane, Euler's formula, Fourier series); then H2 a commands module after The finished calculator (antiderivative, taylor, dsolve, …), H3 full UI review and problem-set audit |
+| H1 | done 2026-12-24: module Capstone: complex numbers and Fourier series (7 steps, opens complex.js: cmul/ctext, cabs/carg/fromPolar, expSeries/cexp, complexEigen2, fourierCoefficients, fourierSum, harmonicResponse) and 4 problems |
+| H2 | next: a commands module after The finished calculator (antiderivative, taylor, dsolve, …); then H3 full UI review and problem-set audit |
