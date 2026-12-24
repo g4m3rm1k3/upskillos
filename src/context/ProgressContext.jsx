@@ -101,8 +101,10 @@ function useProgressValue() {
       }
     })
     // Monty's "nice work" nudge — only for genuinely new completions, not
-    // a no-op re-mark of something already done.
-    if (isNew) {
+    // a no-op re-mark of something already done. Reading a tab (read-*: scrolled past 60%) is
+    // bookkeeping, not an achievement: celebrating it fired "Checkpoint complete" while a learner
+    // was answering a quiz question wrong, as if the wrong answer had earned it.
+    if (isNew && !checkpoint.startsWith('read-')) {
       celebrate(checkpoint === 'quiz-passed' ? 'Quiz passed — nice work! 🎉' : 'Checkpoint complete — nice work! 🎉')
     }
     // Immediately persist to Firestore so progress is never lost on a crash

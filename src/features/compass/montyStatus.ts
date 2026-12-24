@@ -2,12 +2,12 @@ import type { Plan, PlanAction } from './types'
 
 type LessonProgress = { quiz?: { correct: number }; completedCheckpoints?: string[] }
 
-// Same formula the old desktop mascot used for its XP bar — kept here so
-// Monty (the Compass chat) can report the same numbers now that it owns
-// this job instead.
+// XP: 5 for each correct quiz answer, 2 for each checkpoint earned. Reading checkpoints (read-*,
+// recorded when a learner scrolls past 60% of a tab) earn nothing: XP measures answers and
+// finished work, and scrolling is neither.
 export function computeXp(progress: Record<string, LessonProgress>): number {
   return Object.values(progress).reduce(
-    (sum, p) => sum + (p.quiz?.correct ?? 0) * 5 + (p.completedCheckpoints?.length ?? 0) * 2,
+    (sum, p) => sum + (p.quiz?.correct ?? 0) * 5 + (p.completedCheckpoints?.filter(c => !c.startsWith('read-')).length ?? 0) * 2,
     0
   )
 }

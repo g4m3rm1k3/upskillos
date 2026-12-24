@@ -55,11 +55,13 @@ function robotArmEntry() {
 // opened) is the closest honest proxy: furthest lesson reached / total.
 function backendLabEntry() {
   const data = safeParse(localStorage.getItem('oc-backend-lab'), null)
-  const activeId = data?.activeLessonId
-  const idx = BACKEND_LESSONS.findIndex(l => l.id === activeId)
+  // A lesson is done when every item of its checklist is ticked, not when it is opened: counting the
+  // open lesson's position marked Lesson 1 done the moment the lab started.
+  const checks = data?.lessonChecks ?? {}
   const total = BACKEND_LESSONS.length
-  const done = idx >= 0 ? idx + 1 : 0
-  if (done === 0 || done >= total || total === 0) return null
+  const done = BACKEND_LESSONS.filter(l => l.checklist?.length && l.checklist.every(item => checks[l.id]?.includes(item))).length
+  const started = done > 0 || Object.values(checks).some(c => c?.length) || (data?.activeLessonId && data.activeLessonId !== BACKEND_LESSONS[0]?.id)
+  if (!started || done >= total || total === 0) return null
   return { key: 'backend-lab', done, total, noun: 'lessons' }
 }
 
