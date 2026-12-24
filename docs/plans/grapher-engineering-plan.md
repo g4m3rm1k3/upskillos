@@ -16,13 +16,13 @@ The other tools are not retired. The Statistics Lab and Workbench stay as they a
 
 ### Part S: the statistics engine (Modules 46–54)
 
-Lists of data, the link to the Spreadsheet Lab, and the TI-Nspire's *Data & Statistics* page, built by the learner, then used for the content of a first applied statistics course (the Statistics Lab's Modules 1–6).
+Lists of data and the TI-Nspire's *Data & Statistics* page, built by the learner, then used for the content of a first applied statistics course (the Statistics Lab's Modules 1–6).
 
 | Module | Topic | The learner builds | Ties back to |
 |---|---|---|---|
-| 46 | Lists and the link to the spreadsheet | lists as a calculator value (`L1 := {1, 2, 3}`, element-wise arithmetic, `L1[2]`); reading CSV by hand (quotes, commas inside fields, headers, missing values) into named lists; page **1.9 Lists**: columns of data the calculator can use; opening a sheet from the Spreadsheet Lab and sending results back to it, in the format that lab already uses; how two tools agree on a data format and what breaks when they don't | the tokenizer (2); the Spreadsheet Lab |
-| 47 | Describing data | mean, median, mode, quartiles (and why spreadsheets disagree on them), range, IQR, variance and standard deviation, with n − 1 explained; a one-pass (Welford) variance and why the textbook formula loses digits; `oneVar` like the Nspire | summation (16), floating-point error |
-| 48 | Pictures of data | page **1.10 Data & Statistics**: dot plot, histogram (and how bin width changes the story), box plot with outliers, scatter plot, all drawn by the learner's own plotting code; click a column on the spreadsheet to plot it | the Graphs page's drawing (5–8) |
+| 46 | Lists of data | lists as a calculator value (`L1 := {1, 2, 3}`, element-wise arithmetic, `L1[2]`, `sortA`, `seq`); page **1.9 Lists**: columns of data the calculator can use, typed or pasted; reading pasted CSV by hand (quotes, commas inside fields, headers, missing values) into named lists | the tokenizer (2) |
+| 47 | Describing data | mean, median, mode, quartiles (and why different tools disagree on them), range, IQR, variance and standard deviation, with n − 1 explained; a one-pass (Welford) variance and why the textbook formula loses digits; `oneVar` like the Nspire | summation (16), floating-point error |
+| 48 | Pictures of data | page **1.10 Data & Statistics**: dot plot, histogram (and how bin width changes the story), box plot with outliers, scatter plot, all drawn by the learner's own plotting code; click a column on the Lists page to plot it | the Graphs page's drawing (5–8) |
 | 49 | Continuous distributions | density and area: the uniform, normal and exponential densities, their CDFs as integrals the learner's `integral` computes, `erf` from its Taylor series, the inverse CDF by Newton's method, shaded tail areas on the Graphs page | Simpson's rule (14), Taylor series (17), Newton (10), discrete probability (43) |
 | 50 | Simulation | a seeded random-number generator and its period, sampling from any distribution by the inverse CDF, Monte Carlo areas and errors, the law of large numbers and the central limit theorem watched as histograms fill | `noise` (22), the Simulation page (36) |
 | 51 | Estimation | sampling distributions, standard error, confidence intervals for a mean and a proportion, the gamma function and the t distribution built from it, what "95% confident" means, shown by simulating 100 intervals | `integral`, Module 50 |
@@ -52,34 +52,25 @@ Only the maths; the ML lab itself is a later decision.
 | 63 | Information | entropy, cross-entropy, KL divergence, why classifiers minimise cross-entropy |
 | 64 | Automatic differentiation | a reverse-mode autodiff on the learner's expression trees, checked against their symbolic `d` and `nDeriv`; backpropagation through a tiny network |
 
-## Connecting the Spreadsheet Lab
+### Part X: connecting to other tools (Modules 65–66), last of all
 
-The Spreadsheet Lab already exists (`src/labs/spreadsheet-lab/`); nothing here rebuilds it. The work is the connection:
+Added only after all the maths above is in. By then the learner has a full maths and statistics engine, and this part teaches how to make it talk to other software.
 
-- Data moves both ways: a range from a sheet becomes lists on the Grapher's 1.9 Lists page, and a list or a table of results goes back to a sheet. Before Module 46 is built, read the Spreadsheet Lab's engine and datasets (`engine/`, `datasets/`) and use the format it already reads and writes; how the two labs hand data over (a shared helper outside both, like the Requirements and Schema Studios' interop) is decided then.
-- Each statistics function the learner builds (`mean`, `stdev`, quartiles, `linReg`, `normCdf`, `tTest`…) names its Excel equivalent (`AVERAGE`, `STDEV.S`, `QUARTILE.INC`, `LINEST`, `NORM.DIST`, `T.TEST`) and says how Excel's version differs, if it does (quartile methods, `STDEV.S` versus `STDEV.P`). A problem set has the learner compute the same answer in both labs and explain any difference.
+**Before Module 65 (agent work): give the Spreadsheet Lab a real API.** Today the Spreadsheet Lab has a solid engine (`engine/workbook.js` with smart recalculation, `engine/csv.js`, `engine/xlsx.js`) but no interface for other labs. The one link is ad hoc: the Statistics Lab's Data Bench writes a blob to `localStorage` (`statistics-lab/bench/handoff.js`) and `SpreadsheetLab.jsx` reads it in `openBenchHandoff`. Add a small, documented API module to the Spreadsheet Lab (like the Requirements and Schema Studios' `interop.js`): list the saved sheets, read a range as rows, write rows to a new or named sheet, and open the lab on a sheet, each call with a stated input, output and error, and tests. Move the Data Bench handoff onto it so there is one way in, and re-run the Spreadsheet Lab and Statistics Lab tests. The Spreadsheet Lab is not rebuilt.
 
-### The Spreadsheet Lab needs a real API first (agent work, before E1)
-
-Today the Spreadsheet Lab has a solid engine (`engine/workbook.js` with smart recalculation, `engine/csv.js`, `engine/xlsx.js`) but no interface for other labs. The one link is ad hoc: the Statistics Lab's Data Bench writes a blob to `localStorage` (`statistics-lab/bench/handoff.js`) and `SpreadsheetLab.jsx` reads it in `openBenchHandoff`. Before Module 46:
-
-- Add a small, documented API module to the Spreadsheet Lab (like the Requirements and Schema Studios' `interop.js`): list the saved sheets, read a range as rows, write rows to a new or named sheet, and open the lab on a sheet. Each call has a stated input, output and error, and tests.
-- Move the Data Bench handoff onto it, so there is one way in, and re-run the Spreadsheet Lab and Statistics Lab tests.
-- The learner never sees the inside of it, only the calls: Module 46 teaches what an API is by using this one.
-
-### Module 65: talking to other tools through APIs (bonus)
-
-The same lesson, one step further out each time. The learner's calculator sends its data and results somewhere else, and they learn what changes when the other side is not their own code.
+| Module | Topic | The learner builds |
+|---|---|---|
+| 65 | The Spreadsheet Lab link | calls the Spreadsheet Lab's API from the Grapher: a sheet's range becomes lists on page 1.9, results go back to a sheet; what an API is (a contract: names, inputs, outputs, errors) and what breaks when two tools disagree on a format. Each statistics function the learner built names its Excel equivalent (`AVERAGE`, `STDEV.S`, `QUARTILE.INC`, `LINEST`, `NORM.DIST`, `T.TEST`) and how Excel's version differs, if it does; a problem set computes the same answers in both labs and explains any difference |
+| 66 | Talking to other tools through APIs | the same lesson one step further out each time (below) |
 
 | Rung | What the learner does | What it teaches |
 |---|---|---|
-| 1 | Calls the Spreadsheet Lab's API from the Grapher (Module 46) | an API is a contract: names, inputs, outputs, errors |
-| 2 | Writes a CSV and a report file by hand | a file format is an API without a server; the Spreadsheet Lab's `xlsx.js` shows that a `.xlsx` (and a Word `.docx`) is a zip of XML files |
-| 3 | Reads a Google Sheet published to the web with `fetch` | HTTP, URLs, status codes, asynchronous code, CORS; no key needed for a published sheet |
-| 4 | Writes to a Google Sheet or Doc with the Google Sheets and Docs APIs | sign-in with OAuth, scopes, API keys and why they never go in public code, rate limits |
-| 5 | The same with Word through Microsoft Graph | two providers, one shape: request, authorise, send, handle errors |
+| 1 | Writes a CSV and a report file by hand | a file format is an API without a server; the Spreadsheet Lab's `xlsx.js` shows that a `.xlsx` (and a Word `.docx`) is a zip of XML files |
+| 2 | Reads a Google Sheet published to the web with `fetch` | HTTP, URLs, status codes, asynchronous code, CORS; no key needed for a published sheet |
+| 3 | Writes to a Google Sheet or Doc with the Google Sheets and Docs APIs | sign-in with OAuth, scopes, API keys and why they never go in public code, rate limits |
+| 4 | The same with Word through Microsoft Graph | two providers, one shape: request, authorise, send, handle errors |
 
-Rungs 4 and 5 need the learner's own Google or Microsoft developer account and credentials; the lesson walks through creating them, and the public app never holds a key. Decide before writing it whether these run in the browser or only in the desktop app.
+Rungs 3 and 4 need the learner's own Google or Microsoft developer account and credentials; the lesson walks through creating them, and the public app never holds a key. Decide before writing it whether these run in the browser or only in the desktop app.
 
 ## The calculator gains
 
@@ -89,17 +80,18 @@ Pages 1.9 Lists and 1.10 Data & Statistics; later a Spectrum page (57). Commands
 
 | Phase | Content | Status |
 |---|---|---|
-| E0 | Spreadsheet Lab API module; Data Bench handoff moved onto it | Planned |
-| E1 | Module 46 (lists and the Spreadsheet Lab link) | Planned |
+| E1 | Module 46 (lists of data) | Planned |
 | E2 | Modules 47–48 | Planned |
 | E3 | Modules 49–50 | Planned |
 | E4 | Modules 51–52 | Planned |
 | E5 | Modules 53–54 | Planned |
-| E6 | Part S commands, help topics, problems, solutions, generators; Spreadsheet Lab CSV round trip | Planned |
+| E6 | Part S commands, help topics, problems, solutions, generators | Planned |
 | E7 | Modules 55–58 | Planned |
 | E8 | Modules 59–61 | Planned |
 | E9 | Modules 62–64 | Planned |
-| E9b | Module 65 (APIs: files, Google, Microsoft) | Planned |
-| E10 | Whole-lab review: tests, both themes, two window sizes, keyboard, a real browser walk | Planned |
+| E10 | Last: the Spreadsheet Lab API module, Data Bench handoff moved onto it | Planned |
+| E11 | Module 65 (the Spreadsheet Lab link) | Planned |
+| E12 | Module 66 (APIs: files, Google, Microsoft) | Planned |
+| E13 | Whole-lab review: tests, both themes, two window sizes, keyboard, a real browser walk | Planned |
 
 Push each phase when its tests pass, as with Phases P and D.
