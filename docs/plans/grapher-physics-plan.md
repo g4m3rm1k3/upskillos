@@ -28,7 +28,7 @@ Inside Grapher Lab, the learner's engine does all of the mathematics and the phy
 | Physics Engine lab (`src/labs/physics`) | Virtual experiments: measure g, Hooke's law, Ohm's law, Snell's law, cooling; record data, linearize, fit | none | **New:** experiments run in the learner's own simulation, then fitted with their least squares (Module 22) |
 | Physics course (`src/courses/physics`, 9 chapters) | Foundations, vectors, kinematics, 2D motion, Newton's laws, work and energy, momentum, rotation, oscillations and waves | n/a | The physics thread follows these chapters' order, so the course and the lab agree |
 
-The separate tools keep working while this is built. Whether to retire each one once the lab covers it is the owner's decision (open questions).
+The separate tools stay as they are. The point is for the learner to build a calculator that can do all of this; the app's tools are not being replaced (owner, 2026-12-24).
 
 ## The simulation engine the learner builds
 
@@ -98,12 +98,11 @@ Each phase is one module's thread or one page, in this order, pushed only as the
 | P6 | Modules 30–33: integrators, drag and cooling, oscillators and orbits, waves |
 | P7 | Geometry page and Matrix page; calculator additions |
 | P8 | Problems, hints, worked solutions and review generators for every new physics step (same standard as Phase I: every answer checked by the reference engine) |
-| P9 | Whole-lab review in both themes and two window sizes; then the owner decides which separate tools to retire |
+| P9 | Whole-lab review in both themes and two window sizes |
 
 Size: about 2–5 new steps per module across 30 modules, roughly 90–120 steps, plus the three pages. Same session habit as the masterclass: one phase per session.
 
 ## Open questions for the owner
 
-1. When the lab covers a separate tool (Calculator, 2D Grapher, JSXGraph Pro, 3D Plotter, Matrix Reducer, Linear Algebra Calculator, Polynomial Solver, Sigma, the Physics Engine lab), should that tool be retired from the app, kept as is, or kept as a shortcut that opens the matching Grapher Lab page?
-2. MathOS's linked documents (cells that update when another changes): absorb as a Notes page in the lab, or leave MathOS separate?
-3. Units (m, s, N) in the calculator: wanted, or keep numbers plain?
+1. MathOS's linked documents (cells that update when another changes): absorb as a Notes page in the lab, or leave MathOS separate?
+2. Units (m, s, N) in the calculator: wanted, or keep numbers plain?

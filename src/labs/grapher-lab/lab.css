@@ -443,3 +443,31 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-review-progress { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--app-muted); }
 .gr-skills-used { max-width: 820px; margin: 12px auto 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gr-lab .gr-copy-link { margin-left: auto; padding: 2px 10px; font-size: 12px; }
+
+/* Help menu: topics, a short lesson and loadable examples, beside the calculator page. */
+.gr-calc-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.gr-calc-body.gr-with-help { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); }
+.gr-calc-work { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: auto; }
+.gr-lab .gr-help-toggle { margin-left: auto; font-weight: 600; }
+.gr-lab .gr-help-toggle[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--app-panel); }
+.gr-help { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--app-line); background: var(--app-panel); overflow-y: auto; }
+.gr-help-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--app-line); position: sticky; top: 0; background: var(--app-panel); z-index: 1; }
+.gr-help-head strong { font-size: 15px; }
+.gr-help-head .gr-muted { font-size: 12px; flex: 1; }
+.gr-lab .gr-help-head button { padding: 3px 10px; font-size: 12px; }
+.gr-lab .gr-help-head button:last-child { padding: 2px 9px; font-size: 16px; }
+.gr-help-topics { display: flex; flex-direction: column; gap: 14px; padding: 12px 14px 18px; }
+.gr-help-topics > div { display: flex; flex-direction: column; gap: 4px; }
+.gr-lab .gr-help-topics button { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; padding: 7px 10px; font-weight: 600; background: var(--app-bg); }
+.gr-help-topics button small { font-weight: 400; font-size: 11px; color: var(--app-muted); white-space: nowrap; }
+.gr-help-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.gr-lab .gr-help-nav button { font-size: 12px; }
+.gr-help-body h3:focus { outline: none; }
+.gr-help-body { padding: 12px 14px 18px; }
+.gr-help-body h3 { margin: 0 0 6px; font-size: 17px; }
+.gr-help-body > p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; }
+.gr-help-examples { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gr-help-examples li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 10px; border: 1px solid var(--app-line); border-radius: 10px; background: var(--app-bg); }
+.gr-help-examples li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.gr-help-examples li span { color: var(--app-muted); }
+.gr-help-examples code { font-size: 12px; color: var(--accent); overflow-wrap: anywhere; }

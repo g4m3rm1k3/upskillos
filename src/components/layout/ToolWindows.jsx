@@ -17,6 +17,7 @@ const TICalc = lazy(() => import("../../tools/calculator/index.jsx"));
 const SigmaCalc = lazy(() => import("../../tools/sigma/index.jsx"));
 const PolyCalc = lazy(() => import("../../tools/polynomial/index.jsx"));
 const LinearAlgebraCalc = lazy(() => import("../../tools/linear-algebra/index.jsx"));
+const GrapherCalc = lazy(() => import("../../tools/grapher-calc/index.jsx"));
 const HelpModal = lazy(() => import("../ui/HelpModal.jsx"));
 const TerminalHub = lazy(() => import("../../tools/terminal-hub/TerminalHub.jsx"));
 // Lazy: pulls in @mlc-ai/web-llm (a local LLM runtime) via useCompassAI —
@@ -105,6 +106,7 @@ export function ImmersiveToolWindows({ state, dispatch, isMobile }) {
       <Graphers state={state} dispatch={dispatch} />
       <Scratch state={state} dispatch={dispatch} isMobile={isMobile} />
       {state.open.matrixReducer && <MatrixReducer onBack={close("matrixReducer")} />}
+      {state.open.grapherCalc && <GrapherCalc onClose={close("grapherCalc")} />}
       {state.open.compassQuick && <CompassQuickPanel onClose={close("compassQuick")} />}
       <Monty />
       <TerminalHub isOpen={state.open.terminal} onClose={close("terminal")} />
@@ -132,6 +134,7 @@ export function ShellToolWindows({ state, dispatch, isMobile }) {
       {open.sigma && <SigmaCalc onClose={close("sigma")} />}
       {open.polynomial && <PolyCalc onClose={close("polynomial")} />}
       {open.linearAlgebra && <LinearAlgebraCalc onClose={close("linearAlgebra")} />}
+      {open.grapherCalc && <GrapherCalc onClose={close("grapherCalc")} />}
       {state.referenceKey && (
         // Below the 52px nav bar, which is drawn above it: starting at the top hid the
         // overlay's own header and its close button behind the nav.

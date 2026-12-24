@@ -6,7 +6,7 @@
 export const WINDOW_IDS = [
   'grapher2d', 'grapher3d', 'grapherJsx', 'scratch', 'terminal', 'help', 'chat', 'mathOs',
   'calculator', 'sigma', 'polynomial', 'linearAlgebra', 'matrixReducer', 'compassQuick',
-  'pool', 'basketball', 'golf', 'football', 'chemistry', 'physics',
+  'pool', 'basketball', 'golf', 'football', 'chemistry', 'physics', 'grapherCalc',
 ] as const
 export type WindowId = typeof WINDOW_IDS[number]
 
@@ -102,6 +102,7 @@ const TOOL_WINDOWS: Record<string, WindowId> = {
   'grapher-3d': 'grapher3d',
   jsxgraph: 'grapherJsx',
   'matrix-reducer': 'matrixReducer',
+  'grapher-calc': 'grapherCalc',
   'compass-quick': 'compassQuick',
 }
 

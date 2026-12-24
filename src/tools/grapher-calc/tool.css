@@ -1,0 +1,12 @@
+/* The Grapher Lab calculator in a tool window. Colours come from the app theme (--app-*). */
+.gr-tool-window { position: fixed; z-index: 2000; display: flex; flex-direction: column; min-width: 560px; min-height: 380px; resize: both; overflow: hidden; border: 1px solid var(--app-line-strong); border-radius: 14px; background: var(--app-panel); color: var(--app-text); box-shadow: 0 12px 48px #0004; }
+.gr-tool-window.gr-tool-max { resize: none; border-radius: 0; }
+.gr-tool-title { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 12px; border-bottom: 1px solid var(--app-line); background: var(--app-sunk); cursor: move; user-select: none; flex: none; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.gr-tool-max .gr-tool-title { cursor: default; }
+.gr-tool-glyph { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #4338ca, #312e81); color: #fff; font: italic 700 15px Georgia, serif; }
+.gr-tool-title strong { font-size: 13px; }
+.gr-tool-hint { flex: 1; font-size: 11px; color: var(--app-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gr-tool-title button { border: 1px solid transparent; background: none; color: var(--app-muted); border-radius: 6px; width: 28px; height: 26px; font-size: 15px; line-height: 1; cursor: pointer; }
+.gr-tool-title button:hover { border-color: var(--app-line-strong); color: var(--app-text); }
+.gr-tool-title button:focus-visible { outline: 2px solid var(--app-accent, #4338ca); outline-offset: 1px; }
+.gr-lab.gr-tool { display: flex; flex-direction: column; flex: 1; min-height: 0; height: auto; }

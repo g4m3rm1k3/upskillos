@@ -1,0 +1,1 @@
+export default { label: 'Grapher Lab Calculator', group: 'math', order: 4, glyph: 'ƒ', colorClass: 'text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 font-bold text-sm italic', eventTool: 'grapher-calc' }

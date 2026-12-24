@@ -9,6 +9,7 @@ import { referenceFiles, referenceSource } from './reference.js'
 import { PICTURE, loadFunctions } from './runner-core.js'
 import { runInSandbox } from './sandbox.js'
 import { fmtNumber, literal } from './values.jsx'
+import { HELP_GROUPS, HELP_TOPICS } from './help-topics.js'
 import { COMMAND_HELP, errorNote, normalizeLine, readGraphEntry, sliderLines, usageProblem, valueNote } from './help.js'
 
 const REFERENCE = referenceFiles(STEPS.length)
@@ -309,12 +310,56 @@ if (__z.length) { const lo = Math.min(...__z), hi = Math.max(...__z); const leve
   </div>
 }
 
+/** The Help menu: a contents page of topics, then a short lesson per topic with examples that load into the calculator. */
+function HelpPanel({ topicId, onTopic, onLoad, onClose }) {
+  const index = HELP_TOPICS.findIndex(t => t.id === topicId)
+  const topic = HELP_TOPICS[index]
+  const [prev, next] = [HELP_TOPICS[index - 1], HELP_TOPICS[index + 1]]
+  const body = useRef(null)
+  // Moving between topics starts at the top and moves keyboard focus there; opening the panel does not steal focus.
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!opened.current) { opened.current = true; return }
+    body.current?.scrollTo?.({ top: 0 }); body.current?.querySelector('h3, nav button')?.focus?.()
+  }, [topicId])
+  return <aside className="gr-help" aria-label="Calculator help" ref={body}>
+    <header className="gr-help-head">
+      {topic ? <button type="button" onClick={() => onTopic(null)}>← All topics</button> : <strong>Help</strong>}
+      <span className="gr-muted">{topic ? topic.group : 'What the calculator can do, with examples to load'}</span>
+      <button type="button" onClick={onClose} aria-label="Close help">×</button>
+    </header>
+    {!topic ? <nav className="gr-help-topics" aria-label="Help topics">
+      {HELP_GROUPS.map(({ group, topics }) => <div key={group}><span className="gr-eyebrow">{group}</span>
+        {topics.map(t => <button key={t.id} type="button" onClick={() => onTopic(t.id)}>{t.title}{' '}<small>{t.examples.length} examples</small></button>)}
+      </div>)}
+    </nav> : <article className="gr-help-body">
+      <h3 tabIndex={-1}>{topic.title}</h3>
+      <p>{topic.body}</p>
+      <ul className="gr-help-examples">{topic.examples.map(ex => <li key={ex.label}>
+        <div><strong>{ex.label}</strong><span>{ex.explain}</span>
+          <code>{[...(ex.load.lines || []), ...(ex.load.functions || []), ...(ex.load.surface ? [`z = ${ex.load.surface}`] : [])].join('   ·   ')}</code></div>
+        <button type="button" className="gr-primary" onClick={() => onLoad(ex.load)} aria-label={`Load example: ${ex.label}`}>Load</button>
+      </li>)}</ul>
+      <footer className="gr-help-nav">
+        {prev ? <button type="button" onClick={() => onTopic(prev.id)}>← {prev.title}</button> : <span />}
+        {next && <button type="button" onClick={() => onTopic(next.id)}>{next.title} →</button>}
+      </footer>
+    </article>}
+  </aside>
+}
+
 export default function CalculatorTab({ store, setStore, colors, request }) {
   const calc = { lines: [], functions: ['x^3/8 - 3x/2', 'cos(x)', '', ''], surface: 'sin(x) cos(y)', mode3d: 'surface', perspective: true, engine: 'mine', page: 'calculator', ...store.calc }
   const update = patch => setStore(s => ({ ...s, calc: { ...calc, ...s.calc, ...patch } }))
   const page = request?.page || calc.page
   useEffect(() => { if (request?.page) update({ page: request.page, ...(request.functions ? { functions: [...request.functions, '', '', ''].slice(0, 4) } : {}), ...(request.surface ? { surface: request.surface } : {}) }) }, [request]) // eslint-disable-line react-hooks/exhaustive-deps
   const mine = calc.engine === 'mine'
+  // Loading an example replaces what it names and remounts the page, so its view and entry line start fresh.
+  const [loadKey, setLoadKey] = useState(0)
+  const load = example => {
+    update({ page: example.page, ...(example.lines || example.page === 'calculator' ? { lines: example.lines || [] } : {}), ...(example.functions ? { functions: [...example.functions, '', '', ''].slice(0, 4) } : {}), ...(example.surface ? { surface: example.surface } : {}), ...(example.mode3d ? { mode3d: example.mode3d } : {}) })
+    setLoadKey(k => k + 1)
+  }
   const missing = useEngineCheck(store.files, mine)
   const needed = page === 'calculator' ? ['run'] : page === 'graphs3d' ? ['run', 'makeFunction2', 'drawGraph', calc.mode3d === 'contours' ? 'drawContours' : 'drawGraph3D'] : ['run', 'makeFunction', 'drawGraph']
   const gaps = needed.filter(n => missing.includes(n))
@@ -326,6 +371,7 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
       <div className="gr-doc-tabs" role="tablist" aria-label="Pages">
         {[['calculator', '1.1 Calculator'], ['graphs', '1.2 Graphs'], ['graphs3d', '1.3 3D Graphs']].map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={page === id} onClick={() => update({ page: id })}>{label}</button>)}
       </div>
+      <button type="button" className="gr-help-toggle" aria-pressed={!!calc.help} onClick={() => update({ help: !calc.help })}>? Help</button>
       <div className="gr-engine" role="group" aria-label="Which engine runs the calculator">
         <span className="gr-muted">Engine</span>
         <button type="button" aria-pressed={mine} onClick={() => update({ engine: 'mine' })}>My code</button>
@@ -337,6 +383,11 @@ export default function CalculatorTab({ store, setStore, colors, request }) {
         : mine ? `Your project has no ${gaps.join(' or ')} yet (step ${Math.max(...gaps.map(g => NEEDS[g]))} adds it), so this page is using the reference engine.`
           : 'Running the reference engine: the same code as the lessons\' solutions.'}
     </p>
-    {page === 'calculator' ? <CalculatorPage source={source} calc={calc} update={update} request={request} /> : page === 'graphs3d' ? <Graphs3DPage source={source} calc={calc} update={update} colors={colors} /> : <GraphsPage source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}
+    <div className={`gr-calc-body ${calc.help ? 'gr-with-help' : ''}`}>
+      <div className="gr-calc-work">
+        {page === 'calculator' ? <CalculatorPage key={loadKey} source={source} calc={calc} update={update} request={request} /> : page === 'graphs3d' ? <Graphs3DPage key={loadKey} source={source} calc={calc} update={update} colors={colors} /> : <GraphsPage key={loadKey} source={source} calc={calc} update={update} colors={colors} canTrace={canTrace} />}
+      </div>
+      {calc.help && <HelpPanel topicId={calc.helpTopic} onTopic={id => update({ helpTopic: id })} onLoad={load} onClose={() => update({ help: false })} />}
+    </div>
   </section>
 }
