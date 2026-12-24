@@ -199,6 +199,15 @@ details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-
 .gr-readout-row div { grid-template-columns: auto auto; gap: 8px; }
 .gr-picture-code { margin-top: 12px; }
 
+/* Widgets: sampling and the live graph */
+.gr-true-curve { fill: none; stroke: var(--app-line-strong); stroke-width: 4; opacity: .7; }
+.gr-sample-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.gr-live { display: block; width: 100%; aspect-ratio: 8 / 5; margin-top: 10px; border-radius: 10px; border: 1px solid var(--app-line); cursor: grab; touch-action: none; }
+.gr-live:active { cursor: grabbing; }
+.gr-live-bar { margin-top: 6px; justify-content: space-between; }
+.gr-live-bar .gr-muted { font-size: 12px; }
+.gr-swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+
 /* Workbench */
 .gr-bench { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-left: 1px solid var(--app-line); background: var(--app-panel); }
 .gr-bench-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--app-line); background: var(--app-sunk); }

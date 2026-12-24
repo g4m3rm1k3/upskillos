@@ -4,7 +4,8 @@ import { numbers } from './steps/numbers.js'
 import { parser } from './steps/parser.js'
 import { names } from './steps/names.js'
 import { plane } from './steps/plane.js'
+import { functions } from './steps/functions.js'
 
-export const STEPS = [...numbers, ...parser, ...names, ...plane]
+export const STEPS = [...numbers, ...parser, ...names, ...plane, ...functions]
 export const MODULES = [...new Set(STEPS.map(step => step.module))]
 export const PARTS = [['The calculator\'s brain', MODULES]]

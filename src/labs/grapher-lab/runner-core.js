@@ -44,7 +44,7 @@ export function buildProgram(source, calls, picture = '') {
   return `${PRELUDE}\nlet __pictureError = null\n${source}\n;${view}\n${draw}\nconst __results = [\n${runs.join(',\n')}\n]\nreturn { results: __results, pictureError: __pictureError }`
 }
 
-export const TEST_COLORS = { bg: '#fff', grid: '#e5e7eb', axis: '#6b7280', text: '#374151', curves: ['#2563eb', '#dc2626', '#16a34a', '#7c3aed', '#ea580c', '#0d9488'] }
+export const TEST_COLORS = { bg: '#fff', grid: '#e5e7eb', axis: '#6b7280', text: '#374151', ink: '#111827', curves: ['#2563eb', '#dc2626', '#16a34a', '#7c3aed', '#ea580c', '#0d9488'] }
 
 /** Run a program directly with a recording ctx (tests, and the host's reference widgets). */
 export function runProgram(source, calls, picture = '') {

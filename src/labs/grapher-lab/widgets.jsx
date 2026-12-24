@@ -1,6 +1,6 @@
 // Small interactive pictures for the maths of a step. The tree explorer is drawn by the reference
 // version of the very parser the learner is building.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { STEPS } from './curriculum.js'
 import { snapshot } from './project.js'
 import { loadFunctions } from './runner-core.js'
@@ -204,9 +204,117 @@ function NiceStep() {
   </div>
 }
 
+/** The theme's colours as plain rgb() strings, read from an element inside the lab. */
+export function useResolvedColors(ref, dark) {
+  const [value, setValue] = useState(null)
+  useEffect(() => {
+    if (!ref.current) return
+    const probe = document.createElement('span')
+    ref.current.appendChild(probe)
+    const read = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color }
+    setValue({ bg: read('--app-panel'), grid: read('--app-line'), axis: read('--app-muted'), text: read('--app-muted'), ink: read('--app-text'), curves: ['--app-chart-blue', '--app-chart-red', '--app-chart-green', '--app-chart-purple', '--app-chart-orange', '--app-chart-teal'].map(read) })
+    probe.remove()
+  }, [ref, dark])
+  return value
+}
+
+/** Sampling sin at n points: few samples alias into the wrong shape. */
+function Samples() {
+  const [n, setN] = useState(12)
+  const W = 420, H = 170, X = x => 10 + (x + 10) / 20 * (W - 20), Y = y => H / 2 - y * 30
+  const f = x => 2 * Math.sin(x)
+  const pts = n => Array.from({ length: n + 1 }, (_, i) => -10 + i * 20 / n).map(x => [X(x), Y(f(x))])
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>Samples = <strong className="gr-v-number">{n + 1}</strong><input type="range" min="2" max="160" step="1" value={n} onChange={e => setN(Number(e.target.value))} aria-label="Number of gaps between samples" /></label></div>
+    <svg viewBox={`0 0 ${W} ${H}`} className="gr-mini-plot gr-wide" role="img" aria-label={`2 sin x drawn from ${n + 1} samples`}>
+      <line x1={10} x2={W - 10} y1={H / 2} y2={H / 2} className="gr-axis" />
+      <polyline points={pts(600).map(p => p.join(',')).join(' ')} className="gr-true-curve" />
+      <polyline points={pts(n).map(p => p.join(',')).join(' ')} className="gr-sample-line" />
+      {n <= 60 && pts(n).map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3} className="gr-dot" />)}
+    </svg>
+    <p className="gr-muted">Faint: the true curve. Solid: straight lines between the samples. {n < 8 ? 'This few samples cannot follow the wave; at some counts they even show a slower, different wave.' : n < 40 ? 'Corners still show.' : 'Now the joins are too small to see.'}</p>
+  </div>
+}
+
+/** 1/x near 0, from both sides. */
+function Asymptote() {
+  const [power, setPower] = useState(0)
+  const h = Number((10 ** -power).toPrecision(3))
+  return <div className="gr-widget">
+    <div className="gr-widget-bar"><label>distance from 0, h = <strong className="gr-v-number">{h}</strong><input type="range" min="0" max="6" step="0.1" value={power} onChange={e => setPower(Number(e.target.value))} aria-label="How close x is to 0" /></label></div>
+    <dl className="gr-readout gr-readout-row">
+      <div><dt>1/(−h), from the left</dt><dd>{fmtNumber(Number((-1 / h).toPrecision(6)))}</dd></div>
+      <div><dt>1/h, from the right</dt><dd>{fmtNumber(Number((1 / h).toPrecision(6)))}</dd></div>
+    </dl>
+    <p className="gr-muted">Halve h and both values double. No value at 0 itself, and the two sides head in opposite directions: a vertical asymptote.</p>
+  </div>
+}
+
+const LIVE = ['makeFunction', 'drawGraph', 'dragView', 'zoom', 'drawTrace', 'toWorldX', 'toWorldY']
+const FEATURES = { 'gr-pan': ['pan'], 'gr-zoom': ['pan', 'zoom'], 'gr-trace': ['pan', 'zoom', 'trace'] }
+
+/** A real, interactive grapher, drawn by the reference version of the learner's own code. */
+function LiveGraph({ step, dark }) {
+  const box = useRef(null), canvas = useRef(null), drag = useRef(null)
+  const colors = useResolvedColors(box, dark)
+  const features = FEATURES[step.id] || ['pan', 'zoom', 'trace']
+  const engine = useMemo(() => colors && loadFunctions(snapshot(STEPS, STEPS.findLastIndex(s => s.module === step.module) + 1), LIVE, colors), [colors, step.module])
+  const [view, setView] = useState(VIEW)
+  const [texts, setTexts] = useState(['x^3/8 - 3x/2', 'cos(x)'])
+  const [hover, setHover] = useState(null)
+  const fns = useMemo(() => { if (!engine) return { list: [] }; try { return { list: texts.filter(t => t.trim()).map(t => engine.makeFunction(t, 'x')) } } catch (e) { return { list: [], error: e.message } } }, [engine, texts])
+  useEffect(() => {
+    const element = canvas.current
+    if (!element || !engine) return
+    const ctx = element.getContext('2d')
+    ctx.setTransform(2, 0, 0, 2, 0, 0)
+    ctx.font = '12px system-ui, sans-serif'
+    try { engine.drawGraph(ctx, view, fns.list); if (features.includes('trace') && hover !== null) fns.list.forEach(f => engine.drawTrace(ctx, view, f, hover)) } catch { /* a bad function shows its error below */ }
+  }, [engine, view, fns, hover, features])
+  const scale = () => 640 / canvas.current.getBoundingClientRect().width
+  const at = event => { const box = canvas.current.getBoundingClientRect(); return [(event.clientX - box.left) * scale(), (event.clientY - box.top) * scale()] }
+  useEffect(() => {
+    const element = canvas.current
+    if (!element || !engine || !features.includes('zoom')) return
+    const wheel = event => { event.preventDefault(); const [px, py] = at(event); setView(v => engine.zoom(v, event.deltaY > 0 ? 1.15 : 1 / 1.15, engine.toWorldX(px, v), engine.toWorldY(py, v))) }
+    element.addEventListener('wheel', wheel, { passive: false })
+    return () => element.removeEventListener('wheel', wheel)
+  }, [engine, features])
+  const key = event => {
+    if (!engine) return
+    const d = { ArrowLeft: [32, 0], ArrowRight: [-32, 0], ArrowUp: [0, 32], ArrowDown: [0, -32] }[event.key]
+    if (d) { event.preventDefault(); setView(v => engine.dragView(v, d[0], d[1])) }
+    if (features.includes('zoom') && (event.key === '+' || event.key === '=' || event.key === '-')) { event.preventDefault(); setView(v => engine.zoom(v, event.key === '-' ? 1.25 : 0.8, (v.xmin + v.xmax) / 2, (v.ymin + v.ymax) / 2)) }
+  }
+  const hint = ['Drag to pan', features.includes('zoom') && 'scroll or + / − to zoom about the mouse', features.includes('trace') && 'hover to trace'].filter(Boolean).join(' · ')
+  return <div className="gr-widget" ref={box}>
+    <div className="gr-widget-bar">
+      {texts.map((text, i) => <label key={i}><span className="gr-swatch" style={{ background: colors?.curves[i] }} />f{i + 1}(x) = <input value={text} onChange={e => setTexts(list => list.map((t, j) => j === i ? e.target.value : t))} spellCheck={false} aria-label={`Function ${i + 1}`} /></label>)}
+    </div>
+    <canvas ref={canvas} width={1280} height={800} className="gr-live" tabIndex={0} role="img" aria-label={`Live graph, x from ${view.xmin.toFixed(1)} to ${view.xmax.toFixed(1)}. Arrow keys pan${features.includes('zoom') ? ', plus and minus zoom' : ''}.`}
+      onKeyDown={key}
+      onPointerDown={event => { event.currentTarget.setPointerCapture(event.pointerId); drag.current = at(event) }}
+      onPointerUp={() => { drag.current = null }}
+      onPointerLeave={() => setHover(null)}
+      onPointerMove={event => {
+        const [px, py] = at(event)
+        if (drag.current && engine) { const [lx, ly] = drag.current; drag.current = [px, py]; setView(v => engine.dragView(v, px - lx, py - ly)) }
+        else setHover(px)
+      }} />
+    <div className="gr-widget-bar gr-live-bar">
+      <span className="gr-muted">{hint}. x: {view.xmin.toFixed(2)} to {view.xmax.toFixed(2)}, y: {view.ymin.toFixed(2)} to {view.ymax.toFixed(2)}</span>
+      <button type="button" onClick={() => setView(VIEW)}>Reset view</button>
+    </div>
+    {fns.error && <p className="gr-feedback gr-error" role="alert">{fns.error}</p>}
+  </div>
+}
+
 const STARTS = { 'gr-trees': '2+3*4', 'gr-evaluate': '(2+3)*4', 'gr-parse-sums': '10-4-3', 'gr-parse-products': '2*3+4*5', 'gr-parentheses': '((1+2)*(3+4))-1', 'gr-powers': '2^3^2', 'gr-unary-minus': '-3^2+(-3)^2', 'gr-calculate': '2+3*(4-1)^2/9', 'gr-calls': 'sqrt(16)+abs(-4)', 'gr-implicit': '6/2(1+2)', 'gr-variables': 'x^2-2x', 'gr-make-function': 'x^2/4-1' }
 
-export function Widget({ step }) {
+export function Widget({ step, dark }) {
+  if (step.widget === 'samples') return <Samples />
+  if (step.widget === 'asymptote') return <Asymptote />
+  if (step.widget === 'live-graph') return <LiveGraph key={step.id} step={step} dark={dark} />
   if (step.widget === 'place-value') return <PlaceValue />
   if (step.widget === 'tree') return <TreeExplorer key={step.id} start={STARTS[step.id] || '2+3*4'} engine={engineFor(step)} />
   if (step.widget === 'e-limit') return <ELimit />

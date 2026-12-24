@@ -10,7 +10,7 @@ import { grade } from './runner-core.js'
 import { runInSandbox } from './sandbox.js'
 import { CodeView, ProjectEditor } from './code.jsx'
 import { ValueView } from './values.jsx'
-import { Widget } from './widgets.jsx'
+import { Widget, useResolvedColors } from './widgets.jsx'
 import MarkdownProse from '../../components/math/MarkdownProse.jsx'
 import { useThemeColors } from '../../hooks/useThemeColors.js'
 import './lab.css'
@@ -59,7 +59,7 @@ function CodePiece({ step, index }) {
   })
 }
 
-function Lesson({ step, index, done }) {
+function Lesson({ step, index, done, dark }) {
   return <article className="gr-lesson">
     <header className="gr-lesson-header">
       <div className="gr-meta"><span className="gr-chip">{step.module}</span><span>Step {pad(index + 1)} of {STEPS.length}</span><span>about {step.minutes} min</span>{done && <span className="gr-earned">✓ {done.assisted ? 'Checked, with help' : 'Checked'}</span>}</div>
@@ -68,7 +68,7 @@ function Lesson({ step, index, done }) {
     <section className="gr-card gr-why"><div className="gr-eyebrow">Why this piece</div><h2>{step.why.title}</h2><Md>{step.why.story}</Md></section>
     <section className="gr-card"><div className="gr-eyebrow">The maths</div>{step.math.map((p, i) => <Md key={i}>{p}</Md>)}
       {step.notation?.map((n, i) => <div key={i} className="gr-notation"><Tex>{n.tex}</Tex><Md>{n.say}</Md></div>)}
-      <Widget step={step} />
+      <Widget step={step} dark={dark} />
     </section>
     <section className="gr-card gr-predict"><div className="gr-eyebrow">Predict on paper first</div><Md>{step.predict.question}</Md><details><summary>Compare your answer</summary><Md>{step.predict.answer}</Md></details></section>
     <section className="gr-card gr-type"><div className="gr-eyebrow">Type it into grapher.js →</div><h2>The code</h2>
@@ -171,24 +171,10 @@ function Workbench({ step, index, store, setStore, dark, pictureColors }) {
   </section>
 }
 
-// The theme's colours as plain rgb() strings, for drawing code that runs in the worker.
-function usePictureColors(root, dark) {
-  const [value, setValue] = useState(null)
-  useEffect(() => {
-    if (!root.current) return
-    const probe = document.createElement('span')
-    root.current.appendChild(probe)
-    const read = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color }
-    setValue({ bg: read('--app-panel'), grid: read('--app-line'), axis: read('--app-muted'), text: read('--app-muted'), ink: read('--app-text'), curves: ['--app-chart-blue', '--app-chart-red', '--app-chart-green', '--app-chart-purple', '--app-chart-orange', '--app-chart-teal'].map(read) })
-    probe.remove()
-  }, [root, dark])
-  return value
-}
-
 export default function GrapherLab() {
   const colors = useThemeColors()
   const root = useRef(null)
-  const pictureColors = usePictureColors(root, colors.dark)
+  const pictureColors = useResolvedColors(root, colors.dark)
   const [store, setStore] = useState(readStore)
   const [menu, setMenu] = useState(true)
   const scroller = useRef(null)
@@ -211,7 +197,7 @@ export default function GrapherLab() {
           <ol>{items.map(s => <li key={s.id}><button type="button" aria-current={s.id === step.id ? 'step' : undefined} onClick={() => go(s)}><span className={store.done[s.id] ? 'gr-status gr-complete' : 'gr-status'}>{store.done[s.id] ? '✓' : pad(STEPS.indexOf(s) + 1)}</span>{s.title}</button></li>)}</ol>
         </details>
       })}
-        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: 2D graphs, calculus tools, 3D surfaces, and a TI-Nspire-style calculator that runs your own engine.</p></div>
+        <div className="gr-coming"><div className="gr-module-num">…</div><p>Coming next: calculus tools, 3D surfaces, and a TI-Nspire-style calculator that runs your own engine.</p></div>
       </nav>
     </aside>
     <main className="gr-main">
@@ -223,7 +209,7 @@ export default function GrapherLab() {
       <div className="gr-panes">
         <div className="gr-scroll" ref={scroller}>
           {missing > 0 && <p className="gr-notice gr-notice-warn" role="status">{missing} earlier step{missing > 1 ? 's are' : ' is'} not checked yet, so grapher.js may be missing pieces this step needs. Go back, or use <strong>Reset to the start of this step</strong> to load the reference project.</p>}
-          <Lesson step={step} index={index} done={store.done[step.id]} />
+          <Lesson step={step} index={index} done={store.done[step.id]} dark={colors.dark} />
           <footer className="gr-footer"><button type="button" disabled={index === 0} onClick={() => go(STEPS[index - 1])}>← Previous step</button><span>{index + 1} of {STEPS.length}</span><button type="button" className="gr-primary" disabled={index === STEPS.length - 1} onClick={() => go(STEPS[index + 1])}>Next step →</button></footer>
         </div>
         <Workbench step={step} index={index} store={store} setStore={setStore} dark={colors.dark} pictureColors={pictureColors} />
