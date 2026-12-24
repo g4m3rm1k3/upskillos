@@ -22,6 +22,19 @@ export const SPOTLIGHT = [
   },
   {
     kind: 'lab',
+    key: 'grapher-lab',
+    headline: 'Learn the maths by building your own graphing calculator',
+    description:
+      'Write a 2D/3D graphing calculator in JavaScript a few lines at a time, and learn each piece of maths as you build the tool that uses it: a parser for expressions, graphs, derivatives and integrals, matrices and eigenvalues, differential equations, physics simulations and discrete mathematics. Then use the calculator you built to solve problems, with hints and worked solutions when you are stuck.',
+    highlights: [
+      'Every graph and every answer comes from code you typed, not a library',
+      'Calculus, linear algebra, multivariable calculus, ODEs, physics and discrete maths in one lab',
+      'Problem sets with hints and worked solutions, an algebra toolkit and spaced review',
+    ],
+    bestFor: 'Learning engineering maths by building the tool you use to solve it.',
+  },
+  {
+    kind: 'lab',
     key: 'codelens',
     headline: 'Watch your code run, one step at a time',
     description:
