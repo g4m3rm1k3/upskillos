@@ -201,5 +201,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | E5 | done 2026-12-24: module Orthogonality and least squares (6 steps: unit/isOrthonormal, Gram–Schmidt, QR, normal equations, fitLine with scatter picture, fitPolynomial) and 4 problems |
 | E6 | done 2026-12-24: module Eigenvalues and eigenvectors (6 steps: eigenvalueOf, powerIteration, characteristic/eigenvalues, eigenvectorsFor, diagonalize/matPower, singularValues with ellipse picture) and 4 problems. Part 4 complete |
 | F1 | done 2026-12-24: module Partial derivatives and tangent planes (7 steps, opens multi.js: partials/partialAt via derive, slices, tangentPlane, differential, directionalDerivative, rateAlong (chain rule), hessian) and 4 problems. The existing modules Points in space and Surfaces stay as they are (they already cover the camera, surfaces, contours and gradient) |
-| F2 | next: optimization (newtonSystem with solveSystem, critical points, second derivative test with the Hessian, gradient descent, Lagrange multipliers on a contour map); then F3 multiple integrals, F4 vector fields and the big theorems |
+| F2 | done 2026-12-24: module Optimization in several variables (6 steps: jacobian, newtonSystem (uses solveSystem), criticalPoint, classify (second derivative test), gradientDescent, lagrange) and 4 problems |
+| F3 | next: multiple integrals (iterated Simpson over rectangles and general regions, polar, triple, change of variables with det of jacobian, spherical); then F4 vector fields and the big theorems |
 | G–H | not started |
