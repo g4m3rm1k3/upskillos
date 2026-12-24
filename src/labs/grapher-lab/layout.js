@@ -23,7 +23,7 @@ const GROUPS = {
   'parse.js': 'num bin makeReader peek next isOp parsePrimary parseSum parseProduct parsePower parseUnary parse',
   'evaluate.js': 'evaluate CONSTANTS lookup FUNCTIONS callFunction',
   'plot.js': 'dot toScreenX toScreenY line drawAxes niceStep ticks drawGrid drawLabels toWorldX toWorldY sample plotFunction drawGraph pan dragView zoom traceAt drawTrace drawHole',
-  'calculus.js': 'table signChanges bisect roots slope drawLineThrough derivative derivativeOf drawTangent newton extrema intersections riemann drawRiemann trapezoid simpson areaFunction areaBetween approach leftLimit rightLimit limit limitAtInfinity isContinuousAt discontinuity findDelta isDifferentiableAt',
+  'calculus.js': 'table signChanges bisect roots slope drawLineThrough derivative derivativeOf drawTangent newton extrema intersections riemann drawRiemann trapezoid simpson areaFunction areaBetween approach leftLimit rightLimit limit limitAtInfinity isContinuousAt discontinuity findDelta isDifferentiableAt secondDerivative concavity inflections meanValuePoints maxOn minOn lhopital sketch',
   'symbolic.js': 'toText diff call hasVariable DERIVATIVES simplify derive',
   'curves.js': 'sampleParametric drawPath plotParametric polarPoint plotPolar crossing cellSegments plotImplicit',
   'vectors.js': 'sub3 cross normalize faceNormal dot3',
