@@ -43,6 +43,10 @@ describe('lessonVideoSections', () => {
     expect(sections({ courseVideos: listed, lesson: { tags: [], videos } })).toEqual([
       ['For this lesson', ['known', 'youtube-abcdef2']], ['From this chapter', ['here']]])
   })
+  it('puts the course list’s picks for this lesson under "For this lesson", whatever their old number', () => {
+    const listed = [...courseVideos, video('picked', { chapter: 2, lessonSlug: '04-limit-laws' }), video('elsewhere', { chapter: 3, lessonSlug: '04-limit-laws' })]
+    expect(sections({ courseVideos: listed, lesson: { tags: [], videos: [] } })).toEqual([['For this lesson', ['picked']], ['From this chapter', ['here']]])
+  })
   it('leaves out related videos until the lesson has loaded', () => {
     expect(sections({ lesson: null })).toEqual([['From this chapter', ['here']]])
   })

@@ -9,6 +9,8 @@ export type Video = {
   tags?: string[]
   keywords?: string[]
   chapter?: number | null
+  /** The lesson the video was picked for, as "04-squeeze-theorem": its number is an old one, so only the words count. */
+  lessonSlug?: string | null
   isMusic?: boolean
 }
 /** What a lesson file says about its videos: its own list, and the tags that find related ones. */
@@ -73,6 +75,11 @@ export function rankByKeywords(videos: Video[], keywords: string[]): Video[] {
     .map(({ video }) => video)
 }
 
+/** "04-squeeze-theorem" or "00b-geometry-review" -> "squeeze-theorem", the slug in the lesson's route. */
+function bareSlug(slug: string): string {
+  return slug.replace(/^\d+[a-z]?-/, '')
+}
+
 /** The course list's entry for a video the lesson names, so both share one id and one "watched" mark. */
 function inCourse({ title, url }: LessonInfo['videos'][number], courseVideos: Video[]): Video {
   const id = youTubeId(url)
@@ -80,7 +87,8 @@ function inCourse({ title, url }: LessonInfo['videos'][number], courseVideos: Vi
 }
 
 /**
- * A lesson's videos, most relevant group first: the learner's own, then the ones its file lists,
+ * A lesson's videos, most relevant group first: the learner's own, then the ones its file lists and
+ * the ones the course list picked for it (its `lessonSlug`),
  * then the rest of its chapter's, then those from the same course that share its tags. Other courses are left out: they
  * matched on chance words and outranked the lesson's own.
  *
@@ -95,7 +103,10 @@ export function lessonVideoSections({ lessonKey, ownVideos, courseVideos, lesson
 }): VideoSection[] {
   const place = parseLessonKey(lessonKey)
   if (!place) return []
-  const forLesson = (lesson?.videos ?? []).map(listed => inCourse(listed, courseVideos))
+  const named = (lesson?.videos ?? []).map(listed => inCourse(listed, courseVideos))
+  const picked = courseVideos.filter(video => video.chapter === place.chapter && video.lessonSlug
+    && bareSlug(video.lessonSlug) === place.slug && !named.includes(video))
+  const forLesson = [...named, ...picked]
   const fromChapter = courseVideos.filter(video => video.chapter === place.chapter && !forLesson.includes(video))
   const related = lesson === null ? [] : rankByKeywords(courseVideos, lesson.tags)
     .slice(0, RELATED_LIMIT)
