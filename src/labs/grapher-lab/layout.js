@@ -9,8 +9,9 @@ export const FILES = [
   ['evaluate.js', 'Working out a tree: names, constants and functions.'],
   ['plot.js', 'The screen: world and pixel coordinates, axes, grid and curves.'],
   ['calculus.js', 'Numerical calculus: roots, slopes, areas.'],
-  ['symbolic.js', 'Exact calculus on trees: derivatives and simplifying.'],
+  ['symbolic.js', 'Exact calculus on trees: derivatives, simplifying and integrating.'],
   ['curves.js', 'Parametric, polar and implicit curves.'],
+  ['series.js', 'Sequences, series and their convergence tests, Taylor polynomials.'],
   ['vectors.js', 'Vectors: dot and cross products, lengths.'],
   ['space.js', '3D points and the camera.'],
   ['surfaces.js', 'Surfaces z = f(x, y): grids, shading, contours.'],
@@ -30,6 +31,7 @@ const GROUPS = {
   'space.js': 'project rotate2 rotateZ rotateX toCamera line3 drawAxes3 dragCamera',
   'surfaces.js': 'surfaceGrid drawWireframe gridFaces faceDepth drawSurface heightColor drawContours gradient drawGraph3D',
   'commands.js': 'splitArgs COMMANDS readCommand',
+  'series.js': 'sequence drawSequence partialSums geometricSum termTest integralTest factorial ratioTest alternatingSum',
 }
 
 export const HOME = Object.fromEntries(Object.entries(GROUPS).flatMap(([file, names]) => names.split(' ').map(name => [name, file])))

@@ -192,5 +192,6 @@ Each phase ends with tests, a browser pass, and a push to main.
 | D1 | done 2026-12-24: new module Antiderivatives: integrating exactly (8 steps after Implicit differentiation: isAntiderivative, power rule backwards with ln|x|, linearity, monomials, table with linear inside, substitution, parts, definite integrals vs Simpson) and 5 problems |
 | D2 | done 2026-12-24: new module Improper integrals and applications (9 steps: limit table, toInfinity by substitution with a settle test, singular ends and the settle refactor, disks, shells, arc length, surface area, average value and work, centroid) and 5 problems |
 | D3 | done 2026-12-24: new module Calculus on parametric and polar curves (7 steps: parametric slope, cycloid tangent, parametric length, surveyor's area formula, polar slope, polar area, polar length) and 4 problems |
-| D4 | next: sequences and series (partial sums plotted, convergence tests), then power series and Taylor |
+| D4 | done 2026-12-24: new file series.js and module Sequences and series (8 steps: sequence, drawSequence, partial sums, geometric sum, term test, integral test, ratio test with factorial, alternating series with error bound) and 4 problems |
+| D5 | next: power series and Taylor polynomials (last module of Part 3), then a taylor command |
 | E–H | not started |
